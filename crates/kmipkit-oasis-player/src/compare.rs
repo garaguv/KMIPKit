@@ -103,6 +103,14 @@ pub(crate) fn message(
         .map_err(|(below, what)| format!("{}: {what}", under(&top, &below)))
 }
 
+/// The items of the payload of an operation of [`GENERATE`] that name what
+/// it made.
+const IDENTIFIERS: [Tag; 3] = [
+    Tag::UniqueIdentifier,
+    Tag::PrivateKeyUniqueIdentifier,
+    Tag::PublicKeyUniqueIdentifier,
+];
+
 /// The batch items of a response that are about an object the server
 /// generated: one that says an operation of [`GENERATE`] made it, or names
 /// one such, or answers a request that does. `known` learns the objects the
@@ -112,12 +120,18 @@ pub(crate) fn generated<'a>(
     response: &'a Ttlv,
     known: &mut Symbols,
 ) -> Vec<&'a Ttlv> {
-    fn texts<'a>(item: &'a Ttlv, all: &mut Vec<&'a [u8]>) {
+    fn text(item: &Ttlv) -> Option<&[u8]> {
         match &item.value {
             Value::TextString(text) | Value::Identifier(text) | Value::Reference(text) => {
-                all.push(text.as_bytes());
+                Some(text.as_bytes())
             }
-            _ => item.children().iter().for_each(|child| texts(child, all)),
+            _ => None,
+        }
+    }
+    fn names_one(item: &Ttlv, known: &Symbols) -> bool {
+        match text(item) {
+            Some(text) => known.generated.contains(text),
+            None => item.children().iter().any(|item| names_one(item, known)),
         }
     }
     let requests = request.children_with(Tag::BatchItem).map(Some);
@@ -128,18 +142,17 @@ pub(crate) fn generated<'a>(
             item.child(Tag::Operation)
                 .is_some_and(|item| item.value == Value::Enumeration(operation.value()))
         };
-        let mut named = Vec::new();
-        texts(item, &mut named);
-        let of_response = named.len();
-        if let Some(request) = request {
-            texts(request, &mut named);
-        }
-        let names_one = named.iter().any(|text| known.generated.contains(*text));
+        let names_one =
+            names_one(item, known) || request.is_some_and(|item| names_one(item, known));
         let generates = GENERATE.iter().any(is);
         // A key derived from a generated one is as much the server's.
         if generates || (is(&Operation::DeriveKey) && names_one) {
-            let made = named[..of_response].iter().map(|text| text.to_vec());
-            known.generated.extend(made);
+            let payload = item.child(Tag::ResponsePayload);
+            let made = payload.map_or(&[][..], Ttlv::children).iter();
+            let made = made.filter(|item| IDENTIFIERS.iter().any(|tag| item.tag == *tag));
+            known
+                .generated
+                .extend(made.filter_map(text).map(<[u8]>::to_vec));
         }
         // What a random number generator gives "inherently contains
         // variable output" (§4.1.1).
