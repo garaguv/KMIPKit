@@ -101,5 +101,3 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/terraform-build.yml
-    with:
-      sha: ${{ github.sha }}

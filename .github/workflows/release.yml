@@ -1705,8 +1705,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/terraform-build.yml
-    with:
-      sha: ${{ needs.plan.outputs.sha }}
 
   publish:
     name: tag and release

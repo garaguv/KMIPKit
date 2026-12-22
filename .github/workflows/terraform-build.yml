@@ -7,11 +7,6 @@ name: Terraform provider, programs
 
 on:
   workflow_call:
-    inputs:
-      sha:
-        description: The commit to build, its whole SHA
-        type: string
-        required: true
 
 permissions: {}
 
@@ -23,8 +18,25 @@ env:
   GO_VERSION: '1.27.5'
 
 jobs:
+  # The commit of the run, as release.yml works it out: no caller names one.
+  commit:
+    name: the commit
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - id: commit
+        env:
+          EVENT: ${{ github.event_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = workflow_run ]; then SHA="$RUN_SHA"; fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
   build:
     name: build / ${{ matrix.platform }}
+    needs: commit
     strategy:
       fail-fast: false
       matrix:
@@ -61,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sha }}
+          ref: ${{ needs.commit.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -110,7 +122,7 @@ jobs:
   # fake server of the tests. (macOS x86-64 has no runner of its own.)
   try:
     name: try / ${{ matrix.platform }}
-    needs: build
+    needs: [commit, build]
     strategy:
       fail-fast: false
       matrix:
@@ -135,7 +147,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sha }}
+          ref: ${{ needs.commit.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -194,13 +206,14 @@ jobs:
   # OpenSSL; and of the program, its Go modules and that library.
   sbom:
     name: SBOM
+    needs: commit
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sha }}
+          ref: ${{ needs.commit.outputs.sha }}
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
