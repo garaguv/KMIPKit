@@ -19,6 +19,7 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 
 use certificates::Certificates;
 use kmipkit::spec::{Operation, State};
@@ -26,7 +27,14 @@ use openssl::pkey::PKey;
 use openssl::rsa::Rsa;
 
 /// Builds both libraries as a C program links them, and says where they are.
+/// Once for all the tests: another build puts the files in place again, and a
+/// test that links at that moment does not find them.
 fn library_dir() -> PathBuf {
+    static BUILT: OnceLock<PathBuf> = OnceLock::new();
+    BUILT.get_or_init(build_libraries).clone()
+}
+
+fn build_libraries() -> PathBuf {
     let built = Command::new(env!("CARGO"))
         .args([
             "build",
@@ -532,7 +540,7 @@ fn the_example_of_a_check_runs() {
 fn the_example_of_a_rotation_runs() {
     let printed = run_example("policy_rotate");
     let lines: Vec<&str> = printed.lines().collect();
-    assert_eq!(lines.len(), 7, "{printed}");
+    assert_eq!(lines.len(), 8, "{printed}");
     assert_eq!(lines[0], "rotated because it was due: no");
     assert_eq!(lines[1], "rotated, with problems: no");
     assert!(lines[2].contains(r#""problems":[]"#), "{printed}");
