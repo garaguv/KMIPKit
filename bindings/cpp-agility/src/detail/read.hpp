@@ -14,6 +14,7 @@ namespace kmipkit::agility::detail {
 // know is `Other` or `Unknown`, and a key of JSON it does not know is passed over.
 
 SignatureCheck signature_check_of(std::uint32_t number, const char* why);
+std::vector<RotationProblem> problems_of(const Json& json);
 Rotated rotated_of(const Json& json);
 Inventory inventory_of(const Json& json);
 KmsReport report_of(const Json& json);

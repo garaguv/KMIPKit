@@ -1,0 +1,136 @@
+// The certificates of a server and their renewal, with the client of the core's binding and no
+// guard, against a server that is an authority.
+
+#include <algorithm>
+#include <chrono>
+#include <stdexcept>
+
+#include "agility_harness.hpp"
+#include "detail/steps.hpp"
+
+using namespace kmipkit;
+using namespace kmipkit::agility;
+using namespace kmipkit::agility::test;
+using namespace std::chrono_literals;
+
+using spec::Operation;
+
+namespace {
+
+constexpr std::chrono::days kMonth(30);
+
+Client connect() { return Client::connect(options(certificates_port(), nullptr)); }
+
+InventoryCertificate named(Client& client, const std::string& name) {
+    for (const auto& one : certificates(client, kMonth).certificates) {
+        if (one.names == std::vector<std::string>{name}) {
+            return one;
+        }
+    }
+    throw kmipkit::test::AssertionFailed("no certificate " + name);
+}
+
+void the_list_says_which_expire() {
+    auto client = connect();
+    const auto found = certificates(client, kMonth, 1);
+    KMIP_CHECK(found.complete);
+    KMIP_CHECK_EQ(found.certificates.size(), 3u);
+    const auto web = named(client, "web");
+    const auto now = std::chrono::system_clock::now();
+    KMIP_CHECK(web.expiring == true);
+    KMIP_CHECK_EQ(web.subject.value(), "CN=web.example.com, O=Example");
+    KMIP_CHECK_EQ(web.issuer.value(), "CN=Fake authority");
+    KMIP_CHECK_EQ(web.serial_number.value(), "1234");
+    KMIP_CHECK(web.state == spec::State::Active);
+    KMIP_CHECK(web.not_after.value() > now + std::chrono::days(9));
+    KMIP_CHECK(web.not_after.value() < now + std::chrono::days(11));
+    KMIP_CHECK(web.not_before.value() < now);
+    KMIP_CHECK(web.public_key && !web.replaced_by && !web.error);
+    const auto shop = named(client, "shop");
+    KMIP_CHECK(shop.expiring == false);
+    KMIP_CHECK((shop.alternative_names ==
+                std::vector<std::string>{"DNS:shop.example.com", "DNS:www.shop.example.com"}));
+    const auto broken = named(client, "broken");
+    KMIP_CHECK(!broken.expiring && !broken.not_after && broken.error);
+    fails(Status::InvalidArgument, [&] { (void)certificates(client, -1s); });
+}
+
+void the_same_key_and_a_new_one() {
+    auto client = connect();
+    const std::string old = named(client, "web").unique_identifier;
+    const auto renewed = renew_certificate(client, old);
+    KMIP_CHECK(renewed.problems.empty());
+    KMIP_CHECK((renewed.created.names == std::vector<std::string>{"web"}));
+    KMIP_CHECK_EQ(renewed.replaced.unique_identifier, old);
+    KMIP_CHECK(renewed.replaced.state == spec::State::Active);
+    const std::string id = renewed.created.unique_identifier;
+    KMIP_CHECK_EQ(renewed.replaced.replaced_by.value(), id);
+    KMIP_CHECK_EQ(renew_certificate(client, old).created.unique_identifier, id);
+
+    const std::string key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
+                                .send()
+                                .public_key_unique_identifier.text;
+    // Without the O of the old one: it does not take the name.
+    RenewOptions other{};
+    other.public_key = key;
+    other.offset = 1h;
+    other.attributes.add_text(Tag::CertificateSubjectCN, "web.example.com");
+    const auto wrong = renew_certificate(client, id, other);
+    KMIP_CHECK(wrong.problems.at(0).kind == RotationProblem::Kind::NotAsReplaced);
+    KMIP_CHECK_EQ(to_string(wrong.problems.at(0).kind), "NOT_AS_REPLACED");
+    KMIP_CHECK_EQ(wrong.created.public_key.value(), key);
+    KMIP_CHECK((wrong.replaced.names == std::vector<std::string>{"web"}));
+}
+
+void what_cannot_be_renewed() {
+    auto client = connect();
+    const std::string broken = named(client, "broken").unique_identifier;
+    fails(Status::NotKnown, [&] { renew_certificate(client, broken); });
+    const std::string web = named(client, "web").unique_identifier;
+    RenewOptions wrong{};
+    wrong.certificate_request = std::vector<std::uint8_t>{1, 2, 3};
+    fails(Status::Refused, [&] { renew_certificate(client, web, wrong); });
+    wrong = {};
+    wrong.offset = -1s;
+    fails(Status::InvalidArgument, [&] { renew_certificate(client, web, wrong); });
+    bool thrown = false;
+    try {
+        renew_certificate(client, "no such one");
+    } catch (const kmipkit::Error&) {
+        thrown = true;
+    }
+    KMIP_CHECK(thrown);
+}
+
+void an_error_after_the_re_certify_loses_nothing() {
+    bool made = false;
+    auto client = Client::connect(options(certificates_port(), [&](Item message) -> Verdict {
+        if (made) {
+            throw std::runtime_error("a mistake of the program");
+        }
+        made = operation_of(message) == Operation::ReCertify;
+        return Verdict::send();
+    }));
+    const std::string old = named(client, "web").unique_identifier;
+    const auto renewed = renew_certificate(client, old);
+    KMIP_CHECK(std::any_of(
+        renewed.problems.begin(), renewed.problems.end(),
+        [](const auto& problem) { return problem.kind == RotationProblem::Kind::Unread; }));
+    made = false;
+    // Called again, it goes on with the same one.
+    const auto again = renew_certificate(client, old);
+    KMIP_CHECK_EQ(again.created.unique_identifier, renewed.created.unique_identifier);
+    KMIP_CHECK(again.problems.empty());
+}
+
+} // namespace
+
+int main() {
+    return kmipkit::test::run_suite(
+        "certificates",
+        {{"the_list_says_which_expire", the_list_says_which_expire},
+         {"the_same_key_and_a_new_one", the_same_key_and_a_new_one},
+         {"what_cannot_be_renewed", what_cannot_be_renewed},
+         {"an_error_after_the_re_certify_loses_nothing",
+          an_error_after_the_re_certify_loses_nothing}});
+}

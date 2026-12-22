@@ -82,14 +82,6 @@ Done run_task(const std::shared_ptr<GuardState>& state, Client& client, const Ta
     return run(guard.get(), sender_of(client), task.c);
 }
 
-/// The *Offset* of a rotation, in seconds as an unsigned number.
-std::uint32_t c_offset(std::chrono::seconds offset) {
-    if (offset.count() < 0 || offset.count() > 0xFFFF'FFFFLL) {
-        fail(Status::InvalidArgument, "the offset is negative or too long");
-    }
-    return static_cast<std::uint32_t>(offset.count());
-}
-
 std::optional<Rotated> replace(
     const std::shared_ptr<GuardState>& state, Client& client, std::uint32_t kind,
     std::string_view recipe, std::string_view name, std::optional<std::chrono::seconds> offset) {
