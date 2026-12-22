@@ -58,8 +58,9 @@ fn run(arguments: &str) -> String {
     kubectl(arguments, "").unwrap_or_else(|error| panic!("kubectl {arguments}: {error}"))
 }
 
+/// A failure does not print the manifest: one of them holds a private key.
 fn apply(manifest: &str) {
-    kubectl("apply -f -", manifest).unwrap_or_else(|error| panic!("{error}\n{manifest}"));
+    kubectl("apply -f -", manifest).unwrap_or_else(|error| panic!("{error}"));
 }
 
 /// Applies a manifest that says its namespaces, as `kubectl apply` alone does.
