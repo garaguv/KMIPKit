@@ -328,6 +328,11 @@ jobs:
             fi
             echo "| $package | $version | \`$tag\` | ${last:-none} | $what |" >> "$GITHUB_STEP_SUMMARY"
           done < versions.txt
+          # Released with `go`, at its version. The tree says whether there is
+          # one: this file is main's, and a hotfix of 1.1 or before has none.
+          if [ -f bindings/go/otel/go.mod ]; then
+            versions+=("\"go/otel\":\"$(awk '$1 == "go" { print $2 }' versions.txt)\"")
+          fi
           # The wheels, the jars and the NuGet packages carry the C library,
           # and the jobs that build it build the programs of the probe and of
           # the command line, and the
@@ -1099,8 +1104,15 @@ jobs:
               one = {"type": "library", "bom-ref": ref, "name": name, "purl": ref}
               return {**one, "version": version} if version else {**one, "scope": "optional"}
 
-          # What the go.mod of the OpenTelemetry module asks for.
-          required = re.findall(r"^\t(\S+) (v\S+)", open("bindings/go/otel/go.mod").read(), re.M)
+          def named(manifest, *others):
+              # Those the package asks for at this commit: a hotfix of an
+              # older line may not ask for them, nor have the package.
+              text = open(manifest).read() if os.path.exists(manifest) else ""
+              return [one for one in others if one["name"] in text]
+
+          # What the go.mod of the OpenTelemetry module asks for, if there is one.
+          otel = "go/otel" in versions
+          required = re.findall(r"^\t(\S+) (v\S+)", open("bindings/go/otel/go.mod").read(), re.M) if otel else []
           telemetry = [outside("golang", name.lower(), version) for name, version in required if not name.startswith(go)]
 
           # The package, its purl type, name and file, what it needs of this
@@ -1111,12 +1123,13 @@ jobs:
               ("csharp-agility", "nuget", "KmipKit.Agility", "KmipKit.Agility",
                [("nuget", "KmipKit", "csharp"), ("generic", "kmipkit_agility_c", "c-agility")], []),
               ("csharp-aspnetcore", "nuget", "KmipKit.AspNetCore", "KmipKit.AspNetCore", [("nuget", "KmipKit", "csharp")],
-               [outside("nuget", "Microsoft.EntityFrameworkCore")]),
+               named("bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj",
+                     outside("nuget", "Microsoft.EntityFrameworkCore"))),
               ("cpp", "generic", "kmipkit-cpp", "kmipkit-cpp", [("generic", "kmipkit_c", "c")], []),
               ("cpp-agility", "generic", "kmipkit-agility-cpp", "kmipkit-agility-cpp",
                [("generic", "kmipkit-cpp", "cpp"), ("generic", "kmipkit_agility_c", "c-agility")], []),
               ("python", "pypi", "kmipkit", "kmipkit", [("generic", "kmipkit_c", "c")],
-               [outside("pypi", "opentelemetry-api"), outside("pypi", "sqlalchemy")]),
+               named("bindings/python/pyproject.toml", outside("pypi", "opentelemetry-api"), outside("pypi", "sqlalchemy"))),
               ("python-agility", "pypi", "kmipkit-agility", "kmipkit-agility",
                [("pypi", "kmipkit", "python"), ("generic", "kmipkit_agility_c", "c-agility")], []),
               ("go", "golang", f"{go}/go", "kmipkit-go", [("generic", "kmipkit_c", "c")], []),
@@ -1126,7 +1139,7 @@ jobs:
                [("golang", f"{go}/go", "go"), ("generic", "kmipkit_agility_c", "c-agility")], []),
           ]
           for package, kind, name, file, needs, others in packages:
-              if package not in build:
+              if package not in build or (file == "kmipkit-go-otel" and not otel):
                   continue
               component = library(kind, name, package)
               component["licenses"] = [{"license": {"id": "Apache-2.0"}}]
@@ -1794,7 +1807,7 @@ jobs:
           # The Go module bindings/go/otel has no release of its own: its tag
           # is made with the release of `go`, at the same version and commit.
           otel_tag() {
-            [ "$package" = go ] || return 0
+            if [ "$package" != go ] || ! jq -e 'has("go/otel")' <<< "$VERSIONS" > /dev/null; then return 0; fi
             local otel="bindings/go/otel/v$version"
             if gh api "repos/$GH_REPO/git/ref/tags/$otel" > /dev/null 2>&1; then return 0; fi
             if gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$otel" -f sha="$SHA" > /dev/null; then
@@ -2242,6 +2255,7 @@ jobs:
           for each in "go go" "go go/otel" "go-agility go-agility"; do
             read -r package name <<< "$each"
             printf '%s' "$RELEASED" | grep -q "\"$package\"" || continue
+            jq -e --arg n "$name" 'has($n)' <<< "$VERSIONS" > /dev/null || continue
             echo "$package $name $(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
           done > "$RUNNER_TEMP/publish.txt"
           while read -r _ name version; do
