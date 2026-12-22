@@ -38,7 +38,8 @@
 //! Signature Verify, with a signature that anybody could make.
 //! [`FakeServer::post_quantum`] is the exception: with it, ML-DSA, ML-KEM and
 //! AES-GCM are real (`post_quantum.rs`); and so is [`FakeServer::signs_tokens`],
-//! with it RSA, ECDSA and EdDSA are (`jose.rs`).
+//! with it RSA, ECDSA and EdDSA are (`jose.rs`). [`FakeServer::issues`] makes
+//! it a certificate authority, for Certify and Re-certify (`authority.rs`).
 //!
 //! Its answer to Get Attributes does not follow KMIP on purpose: beside the
 //! *Cryptographic Length* of the key, it has a *Short Unique Identifier*
@@ -65,6 +66,7 @@
 //! `--other-identifier`) need.
 #![allow(dead_code)] // each test binary uses a different part
 
+pub mod authority;
 pub mod jose;
 pub mod post_quantum;
 
@@ -152,6 +154,11 @@ pub struct FakeServer {
     /// and Certify (with a certificate nobody could verify, whose subject is
     /// that of Cosmian's *Certificate Attributes*). False by default.
     pub certifies: bool,
+    /// Whether it is a certificate authority: Certify and Re-certify are as
+    /// KMIP says, with real certificates (`authority.rs`). False by default.
+    pub issues: bool,
+    /// How many days those certificates last: 365 by default.
+    pub issued_days: u32,
     /// The operation that makes objects whose answer names another object
     /// instead: the oldest the server has. None by default.
     pub misnames: Option<Operation>,
@@ -222,6 +229,8 @@ pub struct FakeServer {
     /// Whether it says the *State* of an object. True by default.
     pub says_states: bool,
     objects: HashMap<String, Stored>,
+    /// The real key of each public key it certified.
+    certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
     /// How many objects were made (created or registered): each one's
     /// identifier, and the byte the key of a created one repeats.
     created: u64,
@@ -324,6 +333,9 @@ impl FakeServer {
             locates_twice: false,
             refuses_names: false,
             certifies: false,
+            issues: false,
+            issued_days: 365,
+            certified_keys: HashMap::new(),
             misnames: None,
             names_certificates: true,
             signs: false,
@@ -498,9 +510,11 @@ impl FakeServer {
                 self.signature_verify(fields, version)
             }
             Some(Operation::Create) => self.create(fields, version),
-            Some(Operation::CreateKeyPair) if self.certifies => {
+            Some(Operation::CreateKeyPair) if self.certifies || self.issues => {
                 self.create_key_pair(fields, version)
             }
+            Some(Operation::Certify) if self.issues => self.issue(fields, version),
+            Some(Operation::ReCertify) if self.issues => self.reissue(fields, version),
             Some(Operation::Certify) if self.certifies => self.certify(fields, version),
             Some(Operation::Register) => self.register(fields, version),
             Some(Operation::Get) => self.get(fields, version),
@@ -644,6 +658,7 @@ impl FakeServer {
                 LinkType::PublicKeyLink => Attribute::PublicKeyLink(to),
                 LinkType::PrivateKeyLink => Attribute::PrivateKeyLink(to),
                 LinkType::ReplacementObjectLink => Attribute::ReplacementObjectLink(to),
+                LinkType::CertificateLink => Attribute::CertificateLink(to),
                 _ => Attribute::ReplacedObjectLink(to),
             }
         };

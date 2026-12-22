@@ -12,8 +12,8 @@ use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 use kmipkit_agility::{
     Asked, Done, Encrypted, Guard, InventoryOptions, KeyError, Mode, Next, Policy,
-    ReencryptOptions, RotateOptions, SendAnswer, SignWith, SignatureCheck, Step, StepsError,
-    VerifyOptions,
+    ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SignWith, SignatureCheck, Step,
+    Steps, StepsError, VerifyOptions,
 };
 
 const POLICY: &str = "format: 1
@@ -90,7 +90,10 @@ fn send(client: &mut Client, step: &Step) -> Result<Vec<u8>, Error> {
         Encrypt: EncryptRequest,
         Decrypt: DecryptRequest,
         Sign: SignRequest,
-        SignatureVerify: SignatureVerifyRequest
+        SignatureVerify: SignatureVerifyRequest,
+        Get: GetRequest,
+        Certify: CertifyRequest,
+        ReCertify: ReCertifyRequest
     );
     Ok(ttlv::encode(&payload).unwrap())
 }
@@ -132,12 +135,14 @@ fn payload(step: &Step, version: Version) -> Vec<Ttlv> {
     };
     let mut fields = match step.operation {
         Operation::Locate | Operation::Create | Operation::CreateKeyPair => Vec::new(),
+        Operation::Certify if step.unique_identifier.is_none() => Vec::new(),
         Operation::ReKeyKeyPair if version < Version::V3_0 => {
             vec![id(Tag::PrivateKeyUniqueIdentifier)]
         }
         _ => vec![id(Tag::UniqueIdentifier)],
     };
     if let Some(offset) = step.offset {
+        assert_ne!(step.operation, Operation::Certify);
         fields.push(Ttlv::new(Tag::Offset, Value::Interval(offset)));
     }
     let one = |tag, index: usize| Ttlv::structure(tag, vec![step.items[index].clone()]);
@@ -179,7 +184,14 @@ fn run(
     asked: Asked,
     fails: usize,
 ) -> (Result<Done, StepsError>, Vec<Operation>) {
-    let mut steps = guard.steps(asked, client.version());
+    run_steps(guard.steps(asked, client.version()), client, fails)
+}
+
+fn run_steps(
+    mut steps: Steps,
+    client: &mut Client,
+    fails: usize,
+) -> (Result<Done, StepsError>, Vec<Operation>) {
     let mut next = steps.next(None);
     let mut sent = Vec::new();
     loop {
@@ -540,4 +552,59 @@ fn an_answer_that_is_not_a_payload_is_an_error_not_a_panic() {
     let mut steps = guard.steps(rotation("dek", false), Version::V2_1);
     let early = steps.next(Some(SendAnswer::Payload(b"")));
     assert!(matches!(early, Err(StepsError::Misused(_))));
+}
+
+/// The tasks of certificates have no guard; the JSON is what every language
+/// reads.
+#[test]
+fn a_certificate_is_renewed_step_by_step() {
+    for version in Version::ALL {
+        let shared = Shared::new(&[version]);
+        let mut server = shared.0.lock().unwrap();
+        server.issues = true;
+        server.stock_certificates(version);
+        drop(server);
+        let mut client = Client::over(shared.clone(), version);
+        let within = std::time::Duration::from_secs(30 * 86_400);
+        let steps = Steps::certificates(within, InventoryOptions::default(), version);
+        let (done, _) = run_steps(steps, &mut client, usize::MAX);
+        let json = done.unwrap().json.unwrap();
+        let read: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(read["complete"], true);
+        let web = &read["certificates"][0];
+        assert_eq!(web["names"][0], "web");
+        assert_eq!(web["expiring"], true);
+        assert_eq!(web["subject"], "CN=web.example.com, O=Example");
+        assert!(web["not_after"].is_i64() && web["replaced_by"].is_null());
+        assert_eq!(read["certificates"][1]["expiring"], false);
+        assert!(read["certificates"][2]["expiring"].is_null());
+        assert!(read["certificates"][2]["error"].is_string());
+
+        let id = web["unique_identifier"].as_str().unwrap();
+        shared.0.lock().unwrap().received.clear();
+        let steps = Steps::renew_certificate(id, RenewOptions::default(), version);
+        let (done, sent) = run_steps(steps, &mut client, usize::MAX);
+        let done = done.unwrap();
+        assert_eq!(received(&shared), sent);
+        assert!(sent.contains(&Operation::ReCertify));
+        assert_eq!(done.problems, []);
+        let key = done.key.unwrap();
+        assert!(key.public_key.is_some());
+        let read: serde_json::Value = serde_json::from_str(&done.json.unwrap()).unwrap();
+        let created = &read["created"];
+        assert_eq!(created["names"][0], "web");
+        let new = key.unique_identifier.to_string();
+        assert_eq!(created["unique_identifier"], new.as_str());
+        assert_eq!(read["replaced"]["replaced_by"], new.as_str());
+
+        // Of a new key: a Certify, whose attributes are in the fields.
+        shared.0.lock().unwrap().issued_days = 500;
+        let pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::Ec, 256);
+        let public = pair.send().unwrap().public_key_unique_identifier;
+        let options = RenewOptions::default().public_key(public);
+        let steps = Steps::renew_certificate(new, options, version);
+        let (done, sent) = run_steps(steps, &mut client, usize::MAX);
+        assert_eq!(done.unwrap().problems, []);
+        assert!(sent.contains(&Operation::Certify));
+    }
 }

@@ -96,6 +96,18 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
     server
 }
 
+/// A server as [`serve`] makes, of KMIP 2.1 and 3.0, that is a certificate
+/// authority and has some certificates ([`crate::fake::authority`]): what the
+/// tests of their expiry and renewal send to.
+pub fn serve_certificates(certificates: &Certificates) -> Server {
+    let server = serve(certificates, 0);
+    let mut state = server.state.lock().unwrap();
+    state.issues = true;
+    state.stock_certificates(Version::V2_1);
+    drop(state);
+    server
+}
+
 /// A server as [`serve`] makes, that sends eight bytes nobody asked for
 /// after each answer.
 pub fn serve_talkative(certificates: &Certificates) -> Server {

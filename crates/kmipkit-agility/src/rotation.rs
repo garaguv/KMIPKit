@@ -76,8 +76,8 @@ pub struct Rotated {
     pub problems: Vec<RotationProblem>,
 }
 
-/// Something that is not as it should be after a [`Guard::rotate`] or a
-/// [`Guard::migrate`].
+/// Something that is not as it should be after a [`Guard::rotate`], a
+/// [`Guard::migrate`] or a [`renew_certificate`](crate::renew_certificate).
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct RotationProblem {
@@ -108,7 +108,8 @@ pub enum RotationProblemKind {
     /// passed, or comes before its recipe's next rotation.
     Dates,
     /// With an *Offset*, a replaced key was not left *Active*: nothing
-    /// protects data until it passes.
+    /// protects data until it passes. Of a renewal, with or without one: the
+    /// server did not leave the replaced certificate *Active*.
     ReplacedNotActive,
     /// A new key does not have the mark of the policies in force
     /// ([`FindingKind::NotMarked`]).
@@ -126,6 +127,10 @@ pub enum RotationProblemKind {
     /// Of a migration: the replaced key has other names, which still lead
     /// to it.
     OtherNames,
+    /// Of a renewal (from 1.3.0 on): the new certificate is not for the
+    /// subject, the names or the key it had to be, or the server answered
+    /// with the one to replace. Do not install it.
+    NotAsReplaced,
 }
 
 /// Why a function of the [`Guard`] that takes the name of a key gave
@@ -413,7 +418,7 @@ pub(crate) fn today() -> i64 {
         .unwrap_or(0)
 }
 
-fn date(read: &GetAttributesResponse, wanted: Tag) -> Option<i64> {
+pub(crate) fn date(read: &GetAttributesResponse, wanted: Tag) -> Option<i64> {
     read.attributes
         .iter()
         .filter(|attribute| attribute.tag() == wanted)

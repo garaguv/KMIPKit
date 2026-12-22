@@ -35,7 +35,7 @@ pub const MIGRATING_SUFFIX: &str = "-migrating";
 
 /// The objects `read` is linked to as `kind` says: *Link* up to KMIP 2.1, an
 /// attribute of its own in 3.0.
-fn links(read: &GetAttributesResponse, kind: LinkType) -> Vec<String> {
+pub(crate) fn links(read: &GetAttributesResponse, kind: LinkType) -> Vec<String> {
     read.attributes
         .iter()
         .filter_map(|attribute| match attribute {
@@ -46,13 +46,16 @@ fn links(read: &GetAttributesResponse, kind: LinkType) -> Vec<String> {
             Attribute::ReplacedObjectLink(id) if kind == LinkType::ReplacedObjectLink => {
                 Some(id.to_string())
             }
+            Attribute::CertificateLink(id) if kind == LinkType::CertificateLink => {
+                Some(id.to_string())
+            }
             _ => None,
         })
         .collect()
 }
 
 /// The link `kind` to `to`, as `version` writes it.
-fn link(kind: LinkType, to: &Identifier, version: Version) -> Attribute {
+pub(crate) fn link(kind: LinkType, to: &Identifier, version: Version) -> Attribute {
     if version < Version::V3_0 {
         Attribute::Link(Link {
             link_type: kind.into(),
@@ -78,25 +81,25 @@ fn name_of(name: &str) -> Attribute {
 
 /// A key, the one that replaces it, and the name that has to move. Of a
 /// pair there are two.
-struct Half {
-    kind: ObjectType,
-    old: Identifier,
-    new: Identifier,
-    name: String,
+pub(crate) struct Half {
+    pub(crate) kind: ObjectType,
+    pub(crate) old: Identifier,
+    pub(crate) new: Identifier,
+    pub(crate) name: String,
     /// The name of the new key until then.
-    waiting: String,
+    pub(crate) waiting: String,
 }
 
 /// What [`Half::ready`] read last.
-struct Ready {
+pub(crate) struct Ready {
     /// Whether the old key has the name.
-    old_has: bool,
+    pub(crate) old_has: bool,
     /// The other names of the old key.
-    others: Vec<String>,
+    pub(crate) others: Vec<String>,
     /// The names of the new key.
-    names: Vec<String>,
-    old_state: Option<State>,
-    new_state: Option<State>,
+    pub(crate) names: Vec<String>,
+    pub(crate) old_state: Option<State>,
+    pub(crate) new_state: Option<State>,
 }
 
 /// Why something stops, for [`Rotated::problems`].
@@ -342,7 +345,7 @@ impl Half {
         let (old, new, name) = (&self.old, &self.new, &self.name);
         let unknown = |why: &dyn fmt::Display| {
             format!(
-                "whether the name {name:?} was taken from {old} for {new} is not known ({why}): migrate again"
+                "whether the name {name:?} was taken from {old} for {new} is not known ({why}): call it again"
             )
         };
         if let Some(why) = refused.filter(|why| why.lost()) {
@@ -353,7 +356,7 @@ impl Half {
             _ if names.contains(name) => Ok(None),
             None => Ok(Some(names)),
             Some(why) => Err(format!(
-                "another program took the name {name:?} from {old} before it could be given to {new} ({why}): migrate again"
+                "another program took the name {name:?} from {old} before it could be given to {new} ({why}): call it again"
             )),
         }
     }
@@ -403,7 +406,11 @@ impl Half {
 
     /// Takes the name from the old key and gives it to the new one. An error
     /// says which key has it.
-    async fn move_name(&self, client: &mut AnyClient<'_>, ready: &Ready) -> Result<(), String> {
+    pub(crate) async fn move_name(
+        &self,
+        client: &mut AnyClient<'_>,
+        ready: &Ready,
+    ) -> Result<(), String> {
         let (old, new, name) = (&self.old, &self.new, &self.name);
         let old_names = if ready.old_has {
             self.take(client).await?
@@ -429,7 +436,7 @@ impl Half {
             .map_or("it answered well".to_string(), |why| why.to_string());
         let names = names_of(client, new).await.map_err(|why| {
             format!(
-                "the name {name:?} was taken from {old}, and whether {new} has it is not known ({said}; {why}): migrate again"
+                "the name {name:?} was taken from {old}, and whether {new} has it is not known ({said}; {why}): call it again"
             )
         })?;
         if names.contains(name) {
@@ -452,7 +459,7 @@ impl Half {
             (Ok(()), Ok(_)) => "it answered well".to_string(),
         };
         Err(format!(
-            "no key is known to be named {name:?}: it was taken from {old}, could not be given to {new} ({said}), nor back ({back}): migrate again"
+            "no key is known to be named {name:?}: it was taken from {old}, could not be given to {new} ({said}), nor back ({back}): call it again"
         ))
     }
 }
