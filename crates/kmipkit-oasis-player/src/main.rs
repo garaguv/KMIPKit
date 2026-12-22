@@ -107,14 +107,17 @@ fn run(arguments: &[String]) -> Result<bool, String> {
         if !patterns.is_empty() && !patterns.iter().any(|pattern| matches(pattern, &name)) {
             continue;
         }
+        let mut reason = expected.iter().find(|(case, _)| *case == name);
         let result = Case::load(file)
             .map_err(|error| format!("the case cannot be read: {error}"))
             .and_then(|case| {
-                let mut server = TlsTransport::connect(host, port, &tls)
-                    .map_err(|error| format!("no connection: {error}"))?;
+                let mut server = TlsTransport::connect(host, port, &tls).map_err(|error| {
+                    // Not the failure the file knows: the case was not played.
+                    reason = None;
+                    format!("no connection: {error}")
+                })?;
                 play(&case, &mut server)
             });
-        let reason = expected.iter().find(|(case, _)| *case == name);
         let (count, line) = match (result, reason) {
             (Ok(()), None) => (0, format!("PASS {name}")),
             (Err(error), None) => (1, format!("FAIL {name}: {error}")),

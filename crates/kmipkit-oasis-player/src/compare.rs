@@ -71,7 +71,8 @@ type Difference = (String, String);
 
 /// Compares `actual` with the message of a case. `Err` is the first
 /// difference: `ResponseMessage/BatchItem/ResultStatus: expected ..., got
-/// ...`. What `actual` has where the case has a symbol is kept in `known`.
+/// ...`. What `actual` has where the case has a symbol is kept in `known`,
+/// also after a difference: the rest of the case destroys what it created.
 pub(crate) fn message(
     expected: &Message,
     actual: &Ttlv,
@@ -100,7 +101,10 @@ pub(crate) fn message(
             known,
             Within::default(),
         )
-        .map_err(|(below, what)| format!("{}: {what}", under(&top, &below)))
+        .map_err(|(below, what)| {
+            comparison.learn(actual, known);
+            format!("{}: {what}", under(&top, &below))
+        })
 }
 
 /// The items of the payload of an operation of [`GENERATE`] that name what
@@ -130,7 +134,10 @@ pub(crate) fn generated<'a>(
     }
     fn names_one(item: &Ttlv, known: &Symbols) -> bool {
         match text(item) {
-            Some(text) => known.generated.contains(text),
+            // Another text may be the same: a server may number its objects.
+            Some(text) => {
+                IDENTIFIERS.iter().any(|tag| item.tag == *tag) && known.generated.contains(text)
+            }
             None => item.children().iter().any(|item| names_one(item, known)),
         }
     }
@@ -296,6 +303,33 @@ impl Comparison<'_> {
             _ => {
                 known.values.insert(symbol.to_string(), content.to_vec());
                 Ok(())
+            }
+        }
+    }
+
+    /// Learns from a response with a difference the symbols nothing has given
+    /// a value yet: each from the item at its place, counting only the items
+    /// of its tag.
+    fn learn(&self, actual: &Ttlv, known: &mut Symbols) {
+        for (position, symbol) in &self.expected.symbols {
+            let (mut want, mut have) = (&self.expected.tree, Some(actual));
+            for &index in position {
+                let tag = want.children()[index].tag;
+                let same = want.children()[..index].iter();
+                let before = same.filter(|item| item.tag == tag).count();
+                want = &want.children()[index];
+                have = have.and_then(|item| {
+                    let mut same = item.children().iter().filter(|item| item.tag == tag);
+                    same.nth(before)
+                });
+            }
+            if let Some(have) = have
+                && want.value.item_type() == have.value.item_type()
+                && now_offset(symbol).is_none()
+                && !known.values.contains_key(symbol)
+            {
+                // It has no value to differ from.
+                let _ = self.symbol(symbol, have, known);
             }
         }
     }
