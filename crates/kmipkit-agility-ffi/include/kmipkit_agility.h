@@ -829,7 +829,7 @@ static inline kmip_status kmip_agility_create_key(
  *       "algorithm"           number or null
  *       "length"              number or null
  *       "quantum_safe"        whether it resists a quantum computer, from
- *                             its algorithm and length (from 1.2.0 on);
+ *                             its algorithm and length (from 1.1.0 on);
  *                             null: not known
  *       "made_under"          "in force", "other", "unmarked" or "unknown"
  *       "policies"            the mark: an array of {"name", "version":
@@ -1698,7 +1698,7 @@ static inline kmip_status kmip_agility_inventory(
  * The inventory `inventory` (the JSON kmip_agility_inventory gave) written
  * as `format`, KMIP_AGILITY_EXPORT_CSV or KMIP_AGILITY_EXPORT_CBOM
  * (docs/agility.md, "The inventory"), in `out`, to be freed with
- * kmip_agility_string_free. No request is sent. From 1.2.0 on.
+ * kmip_agility_string_free. No request is sent. From 1.1.0 on.
  * KMIP_STATUS_INVALID_ARGUMENT if `inventory` is not JSON or `format` is
  * another number.
  */

@@ -322,7 +322,7 @@ public keys, and secret data. It only reads. Of each key it says:
 |---|---|
 | Which policies it was made under, from its mark | Those in force; others (another version, usually older, or another set of policies); none, if it has no mark; unknown, if the mark cannot be read. |
 | Whether the rules would allow it to be made today | Allowed; refused, by which rule and why; unknown, and what was missing, or that no policy is in force. |
-| Whether it resists a quantum computer (from 1.2.0 on) | Yes, no, or unknown, from its algorithm and length only. A key of a symmetric cipher (AES, ChaCha20, Camellia, ARIA...) of 128 bits or more does; DES and Triple DES keys do not. RSA, DSA, Diffie-Hellman and elliptic curve keys never do. ML-KEM, ML-DSA, SLH-DSA and XMSS keys do, and so do the hybrids of ML-KEM with a curve. This is how NIST reads it: AES-128 defines its security category 1. The NSA's CNSA 2.0 asks for 256 bits: whoever follows it says so in a policy ([a rule](agility/policy-format.md) of *Cryptographic Length* with `allow: {at_least: 256}`), and `today` then tells the shorter keys. Any other algorithm, or one the server did not say, is unknown: it is never guessed. |
+| Whether it resists a quantum computer (from 1.2.0 on, 1.1.0 of Rust, C and Go) | Yes, no, or unknown, from its algorithm and length only. A key of a symmetric cipher (AES, ChaCha20, Camellia, ARIA...) of 128 bits or more does; DES and Triple DES keys do not. RSA, DSA, Diffie-Hellman and elliptic curve keys never do. ML-KEM, ML-DSA, SLH-DSA and XMSS keys do, and so do the hybrids of ML-KEM with a curve. This is how NIST reads it: AES-128 defines its security category 1. The NSA's CNSA 2.0 asks for 256 bits: whoever follows it says so in a policy ([a rule](agility/policy-format.md) of *Cryptographic Length* with `allow: {at_least: 256}`), and `today` then tells the shorter keys. Any other algorithm, or one the server did not say, is unknown: it is never guessed. |
 | Whether it is due to rotate | Yes; no; or not known. Only an *Active* key with a name is due, and a public key never is: it rotates with its private key. A key a rotation would refuse is not due, however old: one that is not what its recipe says now needs a new key, not a rotation. Of a pair only the private key is looked at here; the rotation looks at both. |
 
 The rules are the same engine that judges a request: the key is put as the
@@ -350,8 +350,8 @@ pages may hide another: on a server that does not say how many keys it has,
 that is not seen. Archived keys are not listed. A large server takes one
 request for each key.
 
-From 1.2.0 on, an inventory can be written out in two formats, for a
-spreadsheet or for tools that read a bill of materials:
+From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in
+two formats, for a spreadsheet or for tools that read a bill of materials:
 
 - **CSV** (RFC 4180): a header, then one row per key, with the columns
   `unique_identifier`, `object_type`, `names` (joined by `;`), `state`,

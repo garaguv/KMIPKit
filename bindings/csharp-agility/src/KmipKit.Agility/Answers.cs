@@ -480,7 +480,7 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
         }
         catch (EntryPointNotFoundException missing)
         {
-            throw new NotSupportedException("the kmipkit_agility_c library is older than 1.2.0", missing);
+            throw new NotSupportedException("the kmipkit_agility_c library is older than 1.1.0", missing);
         }
     }
 }

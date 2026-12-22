@@ -4,7 +4,7 @@ package agility
 #include <stdlib.h>
 #include "kmipkit_agility.h"
 
-// kmip_agility_inventory_export came with 1.2.0. It is not linked as the
+// kmip_agility_inventory_export came with 1.1.0. It is not linked as the
 // others are, so that the package still loads an older library: a weak
 // reference on Unix, looked up on Windows.
 #ifdef _WIN32
@@ -225,7 +225,7 @@ type InventoryKey struct {
 	// Failure is why the key could not be read, or "".
 	Failure string `json:"error"`
 	// QuantumSafe is whether it resists a quantum computer, from its
-	// algorithm and length; nil if it is not known (from 1.2.0 on).
+	// algorithm and length; nil if it is not known (from 1.1.0 on).
 	QuantumSafe *bool `json:"quantum_safe"`
 }
 
@@ -235,25 +235,25 @@ type Inventory struct {
 	// Complete is false if the server did not give every key it says it has.
 	Complete bool `json:"complete"`
 	// JSON is the library's JSON of it, which CSV and CBOM write out (from
-	// 1.2.0 on).
+	// 1.1.0 on).
 	JSON string `json:"-"`
 }
 
 // CSV is the inventory as CSV: a header, then a row for each key. No
-// request is sent. From 1.2.0 on.
+// request is sent. From 1.1.0 on.
 func (i *Inventory) CSV() (string, error) {
 	return i.export(C.KMIP_AGILITY_EXPORT_CSV)
 }
 
 // CBOM is the inventory as a CycloneDX 1.6 CBOM in JSON. No request is
-// sent. From 1.2.0 on.
+// sent. From 1.1.0 on.
 func (i *Inventory) CBOM() (string, error) {
 	return i.export(C.KMIP_AGILITY_EXPORT_CBOM)
 }
 
 func (i *Inventory) export(format C.uint32_t) (string, error) {
 	if C.kmipkit_inventory_export_present() == 0 {
-		return "", errors.New("the kmipkit_agility_c library is older than 1.2.0 and does not export an inventory")
+		return "", errors.New("the kmipkit_agility_c library is older than 1.1.0 and does not export an inventory")
 	}
 	var texts cstrings
 	defer texts.free()

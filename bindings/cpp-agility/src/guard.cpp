@@ -382,7 +382,7 @@ Inventory Guard::inventory(Client& client, std::uint32_t page_size) const {
 namespace {
 
 std::string exported(const std::string& json, std::uint32_t format) {
-    // Looked up, not linked: the binding still loads a library older than 1.2.0, which lacks it.
+    // Looked up, not linked: the binding still loads a library older than 1.1.0, which lacks it.
     using Export = decltype(&::kmip_agility_inventory_export);
 #ifdef _WIN32
     HMODULE library = GetModuleHandleA("kmipkit_agility_c.dll");
@@ -395,7 +395,7 @@ std::string exported(const std::string& json, std::uint32_t format) {
     if (function == nullptr) {
         throw std::runtime_error(
             "the kmipkit_agility_c library has no kmip_agility_inventory_export: it is older than "
-            "1.2.0, or linked statically");
+            "1.1.0, or linked statically");
     }
     char* written = nullptr;
     call_c([&](auto error) { return function(json.c_str(), format, &written, error); });

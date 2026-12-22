@@ -62,7 +62,7 @@ type CentralOptions struct {
 	// MessageTimeout is how long a whole message may take on a connection,
 	// from its first byte to its last, however its bytes are spread; 0: 120
 	// seconds. Past it the connection is closed, so that whoever sends a
-	// byte now and then cannot hold it. From 1.2.0 on; an older library
+	// byte now and then cannot hold it. From 1.1.0 on; an older library
 	// ignores it.
 	MessageTimeout time.Duration
 }

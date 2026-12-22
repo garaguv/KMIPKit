@@ -136,7 +136,7 @@ pub struct InventoryKey {
     /// Its length in bits; `None` if the server does not say.
     pub length: Option<i32>,
     /// Whether it resists a quantum computer, from its algorithm and length
-    /// (from 1.2.0 on): a key of a symmetric cipher of 128 bits or more
+    /// (from 1.1.0 on): a key of a symmetric cipher of 128 bits or more
     /// does, DES does not; RSA, DSA, DH and elliptic curves never do;
     /// ML-KEM, ML-DSA, SLH-DSA and XMSS do. This is NIST's reading; for
     /// CNSA 2.0, which asks for 256 bits, write a policy. `None`: not
@@ -1109,14 +1109,14 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
 }
 
 impl Inventory {
-    /// The inventory as CSV (RFC 4180, from 1.2.0 on): a header and one
+    /// The inventory as CSV (RFC 4180, from 1.1.0 on): a header and one
     /// row for each key; names are joined by `;`, and a cell that a
     /// spreadsheet would take for a formula begins with `'`.
     pub fn csv(&self) -> String {
         csv_of(&crate::steps::inventory_json(self))
     }
 
-    /// The inventory as a CycloneDX 1.6 CBOM in JSON (from 1.2.0 on): a
+    /// The inventory as a CycloneDX 1.6 CBOM in JSON (from 1.1.0 on): a
     /// `cryptographic-asset` component for each key (its type, state, size
     /// and algorithm), one for each algorithm, and the rest of what the
     /// inventory says in `kmipkit:` properties (`quantum-safe`,
