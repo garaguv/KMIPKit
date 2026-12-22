@@ -142,8 +142,8 @@ deleted.
 [0049](0049-field-encryption.md) adds to
 [0043](0043-envelope-encryption.md) and [0045](0045-integrations-with-frameworks.md).
 [0051](0051-the-oasis-case-player.md) adds to
-[0016](0016-verification-is-its-own-project.md); the numbers 0047 to 0050
-are those of decisions of 1.2.0 that are not merged yet.
+[0016](0016-verification-is-its-own-project.md); the number 0050 is
+that of a decision of 1.3.0, not merged yet.
 
 ## By question
 
