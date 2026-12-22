@@ -658,7 +658,10 @@ policy, or a KMS's every *Opaque Object* would be read.
   the file: whoever publishes tries again a moment later.
 - **To replace a policy kept on a KMIP server**, remove the old object, then
   add the new one with the same name: names are unique on a server that
-  follows KMIP. A refresh in between finds no policy: it keeps the version
+  follows KMIP. If the server says the name is still taken (*Non Unique Name
+  Attribute*; KMIP lets it keep the attributes of what is destroyed), remove
+  the *Name* with *Delete Attribute* before *Destroy*.
+  A refresh in between finds no policy: it keeps the version
   in force, or refuses until the next refresh if told to. On a server that
   lets two objects have one name, the store reads neither, and reports it.
 - **A guard is asked for once, then cloned.** Each request for one makes a

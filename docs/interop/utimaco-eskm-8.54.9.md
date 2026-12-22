@@ -45,6 +45,10 @@ What this says about the library:
   were refused to the user of the run (*Permission Denied*), so they are not
   measured. Over 3.0, `client.retire()` sends *Deactivate* and needs that
   permission.
+- The four checks of envelope encryption (*Envelope: ...*), which the
+  verification has since KMIPKit 1.2.0, are not in the tables below: they have
+  not been run against this server. What was tried of it by hand is in
+  [envelope.md](../envelope.md#servers).
 - The differences have not been reported to the vendor.
 
 The same verification written in C, Java, C#, C++, Python and Go gives the same

@@ -186,6 +186,8 @@ accommodates it is decided afterwards.
 | 2026-12-12 | Utimaco ESKM 8.54.9, the complete verification in the five languages, compared with what its guide documents | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 367, 389 and 384 of 582 checks pass, the same in the five languages; 184 of the 206 things the guide documents pass with every check. |
 | 2026-12-16 | Utimaco ESKM 8.54.9, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility* | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 396, 418 and 411 of 615 checks pass, the same in the seven languages. [Report and analysis](interop/utimaco-eskm-8.54.9.md). |
 | 2026-12-17 | PQCToday KMIP server 0.17.0, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility* | 3.0 | TTLV over TLS 1.3, port 5696, a connection for each request | 296 of 615 checks pass, the same in the seven languages. [Report and analysis](interop/pqctoday-kmip-0.17.0.md). |
+| 2026-12-22 | Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work. |
+| 2026-12-22 | PQCToday KMIP server 0.17.0, the same | 3.0 | TTLV over TLS 1.3, port 5696, a connection for each request | 300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](interop/pqctoday-kmip-0.17.0.md#p36-register-refuses-the-name-of-a-destroyed-object)). |
 
 No other server has been tested.
 
@@ -272,7 +274,8 @@ is how the C ABI is checked against a real server: `kmipkit-verify-c`
 the same options and writes the same report. Against Cosmian KMS 5.30.0
 both gave the same numbers in each of the six configurations (of 3714
 checks, 1834 passed the standard way and 801 more only the flexible way; with
-the stricter checks of 2026-12-16, 1828 and 807: over
+the stricter checks of 2026-12-16, 1828 and 807; with those of envelope
+encryption, 1844 and 815 of 3738: over
 JSON the library writes masks by name by default, which this server
 refuses, and its profile writes numbers); the reports are the same line for
 line, but for how some notes print a value.
