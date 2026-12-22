@@ -50,6 +50,34 @@ does not accept fails with `StatusConfiguration` before anything is sent.
 An envelope is used by many goroutines at once, each with its own client:
 `pool.Acquire` gives them ([concurrency](concurrency.md)).
 
+## A blind index
+
+From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for
+the same value, for a second column that finds the rows of an encrypted one.
+**It shows which rows have equal values**: [what it reveals, and when not to use
+it](../blind-index.md). [Encrypted columns](field-encryption.md#finding-a-row-by-its-value)
+use it with a database library.
+
+```go
+func fingerprintOf(envelope *kmipkit.Envelope, client *kmipkit.Client, iban string) (string, error) {
+	// Once, and kept with the settings of every program that uses the column.
+	sealedKey, err := kmipkit.NewBlindIndexKey(envelope, client)
+	if err != nil {
+		return "", err
+	}
+	// When the program starts, for each column: one Decrypt.
+	ibans, err := kmipkit.OpenBlindIndex(envelope, client, sealedKey, []byte("customers.iban"))
+	if err != nil {
+		return "", err
+	}
+	defer ibans.Close()
+	return ibans.Fingerprint([]byte(iban)) // 64 hexadecimal digits
+}
+```
+
+It is of one column, serves many goroutines at once, and asks the KMS only when it is
+opened.
+
 ## Settings
 
 Each waits for the calls running.

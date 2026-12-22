@@ -110,6 +110,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.pool.connect-at-start` | `false` | Connect when the application starts, and fail the start if that fails. |
 | `kmipkit.envelope.key` | none | The KMS key of the `Envelope` bean; without it there is none. |
 | `kmipkit.envelope.accept` | none | Other KMS keys whose sealed data is opened too: the former keys. |
+| `kmipkit.envelope.index-keys` | none | The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](field-encryption.md#finding-a-row-by-its-value) (from 1.3.0 on): one, or two while it is being changed. |
 | `kmipkit.agility.policy` | none | A policy file applied to every request (with `kmipkit-agility`). |
 | `kmipkit.agility.mode` | `enforce` | `enforce`, `warn` or `off`. |
 | `kmipkit.health.timeout` | `5s` | The time the health check may take. |

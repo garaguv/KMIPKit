@@ -24,7 +24,7 @@ The format of what is sealed, and its cryptography, are in
 | Use it for | Rather not for |
 |---|---|
 | Fields of a database: an IBAN, a document number, a column of personal data. | A few bytes that the KMS can encrypt itself, if a call per value is acceptable: *Encrypt* with the KMS key is simpler ([the operation](kmip.md)). |
-| Files, backups, exports, of any size: the KMS sees 32 bytes per file. | Data that must be searched or sorted while encrypted: it is opaque. |
+| Files, backups, exports, of any size: the KMS sees 32 bytes per file. | Data that must be searched or sorted while encrypted: it is opaque. Only an exact value can be found, with [a second column](blind-index.md). |
 | Many messages at a rate the KMS would not take one by one (with [reuse](#reusing-a-data-key-and-caching-opened-ones)). | Keys of a protocol (TLS, signatures): those are the KMS's keys, not data. |
 | Rotating the KMS key without touching the data ([rewrap](#rotating-the-kms-key)). | Data another program must open without KMIPKit: the format is KMIPKit's own, documented, but no other tool reads it today. |
 
@@ -129,7 +129,9 @@ identifier, IV, tag and data key encrypted by the KMS).
 
 To mark a column once and have it sealed and opened by JPA, Entity
 Framework Core, SQLAlchemy or `database/sql`:
-[encrypted columns](field-encryption.md) (from 1.2.0 on).
+[encrypted columns](field-encryption.md) (from 1.2.0 on). To find a row by the
+exact value of one: [a blind index](blind-index.md) (from 1.3.0 on), and what
+it reveals.
 
 ## Files
 

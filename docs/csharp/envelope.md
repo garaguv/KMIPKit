@@ -34,6 +34,26 @@ sealed with a KMS key the envelope does not accept fails with
 An envelope is used by many threads at once, each with its own client:
 `pool.Get()` gives them ([threads and pools](concurrency.md)).
 
+## A blind index
+
+From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for
+the same value, for a second column that finds the rows of an encrypted one.
+**It shows which rows have equal values**: [what it reveals, and when not to use
+it](../blind-index.md). [Encrypted columns](field-encryption.md#finding-a-row-by-its-value)
+use it with a database library.
+
+```csharp
+using var envelope = new Envelope(key);
+// Once, and kept with the settings of every program that uses the column.
+byte[] sealedKey = BlindIndex.NewKey(envelope, client);
+// When the program starts, for each column: one Decrypt.
+using var ibans = new BlindIndex(envelope, client, sealedKey, "customers.iban"u8);
+string fingerprint = ibans.Fingerprint("ES9121000418450200051332"); // 64 hexadecimal digits
+```
+
+It is of one column, serves many threads at once, and asks the KMS only when it is
+opened.
+
 ## Settings
 
 Each returns the envelope, and waits for the calls running.

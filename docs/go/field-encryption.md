@@ -53,6 +53,76 @@ does not cut short the wait for the KMS, which `Options.Timeout` and
 The example is
 [`field_encryption`](../../bindings/go/examples/field_encryption/main.go).
 
+## Finding a row by its value
+
+From 1.3.0 on. A second column holds a fingerprint of the value, which the
+queries compare. **It shows which rows have equal values**: read
+[what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
+use it, before anything else.
+
+`Fingerprint(index)` of a value gives the argument for the second column, and for
+the query: the 64 digits, or `NULL` for a `NULL`.
+
+```go
+// normalised is one way to write an IBAN, to store it and to look for it.
+func normalised(iban string) string {
+	return strings.ToUpper(strings.ReplaceAll(iban, " ", ""))
+}
+
+func saveIBAN(db *sql.DB, column sqlfield.Column, ibans *kmipkit.BlindIndex, id int64, iban string) error {
+	iban = normalised(iban)
+	field := column.String(&iban)
+	_, err := db.Exec("INSERT INTO customers (id, iban, iban_fingerprint) VALUES ($1, $2, $3)",
+		id, field, field.Fingerprint(ibans))
+	return err
+}
+
+func customerWithIBAN(db *sql.DB, column sqlfield.Column, ibans *kmipkit.BlindIndex, iban string) (id int64, err error) {
+	iban = normalised(iban)
+	err = db.QueryRow("SELECT id FROM customers WHERE iban_fingerprint = $1",
+		column.String(&iban).Fingerprint(ibans)).Scan(&id)
+	return id, err
+}
+```
+
+The index is opened once, when the program starts, with a key that is made once
+(`NewBlindIndexKey`, or [the command line](../blind-index.md#the-key)) and kept
+with the settings of the program:
+
+```go
+func openIBANs(envelope *kmipkit.Envelope, client *kmipkit.Client, sealedKey []byte) (*kmipkit.BlindIndex, error) {
+	return kmipkit.OpenBlindIndex(envelope, client, sealedKey, []byte("customers.iban"))
+}
+```
+
+The context of the index is that of the column, without the row: with
+`customers.iban.42` nothing would be found.
+
+### Adding it to a column with data, or changing its key
+
+[The steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key)
+are the same for both. The walk, for each row:
+
+```go
+func fillFingerprint(db *sql.DB, column sqlfield.Column, index *kmipkit.BlindIndex, id int64) error {
+	var stored, iban string
+	var old sql.NullString
+	if err := db.QueryRow("SELECT iban, iban_fingerprint_2 FROM customers WHERE id = $1 AND iban IS NOT NULL", id).
+		Scan(&stored, &old); err != nil {
+		return err
+	}
+	if err := column.String(&iban).Scan(stored); err != nil {
+		return err
+	}
+	fingerprint, err := index.Fingerprint([]byte(normalised(iban)))
+	if err != nil || fingerprint == old.String {
+		return err
+	}
+	_, err = db.Exec("UPDATE customers SET iban_fingerprint_2 = $1 WHERE id = $2 AND iban = $3", fingerprint, id, stored)
+	return err
+}
+```
+
 ## Fewer calls to the KMS
 
 Let the envelope reuse a data key and keep the opened ones

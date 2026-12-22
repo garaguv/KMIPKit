@@ -53,6 +53,31 @@ const std::vector<std::uint8_t> stored = envelope.seal(client, data, "customers.
 const kmipkit::Secret opened = envelope.open(client, stored, "customers.iban");
 ```
 
+### Finding a row by its value
+
+From 1.3.0 on. A second column holds a fingerprint of the value, which the
+queries compare. **It shows which rows have equal values**: read
+[what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
+use it, before anything else.
+
+```cpp
+const kmipkit::Envelope envelope{key};
+// Once, and kept with the settings of every program that uses the column.
+const std::vector<std::uint8_t> sealed_key = kmipkit::BlindIndex::new_key(envelope, client);
+// When the program starts, for each column: one Decrypt.
+const kmipkit::BlindIndex ibans{envelope, client, sealed_key, "customers.iban"};
+
+// 64 hexadecimal digits, to bind as text, of a value always written the same way:
+// INSERT INTO customers (iban, iban_fingerprint) VALUES (?, ?)
+// SELECT iban FROM customers WHERE iban_fingerprint = ?
+const std::string fingerprint = ibans.fingerprint("ES9121000418450200051332");
+```
+
+A `BlindIndex` is of one column, and many threads use it at once. It does not ask
+the KMS again. A missing value is `NULL` in both columns. To add it to a column
+with data, or to change its key:
+[the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
+
 ## Settings
 
 Each returns the envelope, and waits for the calls running.
