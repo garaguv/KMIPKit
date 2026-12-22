@@ -602,7 +602,8 @@ fn the_largest_serial_cannot_be_raised() {
     assert!(error.contains("the largest there is"), "{error}");
 }
 
-/// The lines logged, but those of debugging, by any test of this binary.
+/// The lines logged, but those of debugging, by any test of this binary, each
+/// after the thread that logged it.
 static LOGGED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 struct Logged;
@@ -614,7 +615,8 @@ impl log::Log for Logged {
 
     fn log(&self, record: &log::Record<'_>) {
         if self.enabled(record.metadata()) {
-            LOGGED.lock().unwrap().push(record.args().to_string());
+            let line = format!("{:?} {}", std::thread::current().id(), record.args());
+            LOGGED.lock().unwrap().push(line);
         }
     }
 
@@ -655,26 +657,29 @@ fn a_store_that_forgets_the_serials_of_signed_policies_says_so() {
     let folder = folder("forgotten-serials");
     let text = signing.sign(&policy("payments", 1, "DES")).unwrap();
     write(&folder, "payments", &text);
+    // Other tests make such stores at the same time, on their own threads.
+    let this = format!("{:?} ", std::thread::current().id());
     let warned = || {
         let logged = LOGGED.lock().unwrap();
         logged
             .iter()
-            .filter(|line| line.contains("remember_serials"))
+            .filter(|line| line.starts_with(&this) && line.contains("remember_serials"))
             .count()
     };
+    let before = warned();
     let remembers = Store::builder(Source::folder(&folder))
         .signed_by(trusted.clone())
         .remember_serials(folder.join("serials.json"))
         .build();
     remembers.guard(Mode::Enforce).unwrap();
-    assert_eq!(warned(), 0);
+    assert_eq!(warned(), before);
     let forgets = Store::builder(Source::folder(&folder))
         .signed_by(trusted)
         .build();
     for _ in 0..2 {
         forgets.guard(Mode::Enforce).unwrap();
     }
-    assert_eq!(warned(), 1);
+    assert_eq!(warned(), before + 1);
 }
 
 #[test]
