@@ -66,8 +66,8 @@ fn shown() -> String {
 /// Straight to the standard error: what a test prints with `eprintln!` is not
 /// seen when it passes.
 fn skipped() {
-    let why = "SKIPPED: the program openssl has no ML-DSA nor ML-KEM (it needs 3.5)";
-    writeln!(std::io::stderr(), "{why}").unwrap();
+    let why = "SKIPPED: the program openssl has no ML-DSA nor ML-KEM (it needs 3.5)\n";
+    std::io::stderr().write_all(why.as_bytes()).unwrap();
 }
 
 #[test]

@@ -6078,6 +6078,95 @@ mod docs_rust_operations_5 {
     }
 }
 
+/// `docs/rust/post-quantum.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::protocol::attributes::Attribute;
+        use kmipkit::protocol::operations::CreateKeyPairRequest;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+        let pair = client.send(&CreateKeyPairRequest {
+            common_attributes: Some(vec![Attribute::CryptographicAlgorithm(
+                CryptographicAlgorithm::MlDsa65.into(),
+            )]),
+            private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+                CryptographicUsageMask::SIGN,
+            )]),
+            public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+                CryptographicUsageMask::VERIFY,
+            )]),
+            ..CreateKeyPairRequest::default()
+        })?;
+        client.activate(&pair.private_key_unique_identifier).send()?;
+        client.activate(&pair.public_key_unique_identifier).send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/post-quantum.md`, example 2.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let signature: Vec<u8> = todo!();
+        use kmipkit::spec::ValidityIndicator;
+
+        let signature = client.sign(&private_key, &data[..]).send()?.signature_data;
+        let verified = client
+            .signature_verify(&public_key, &data[..], signature.unwrap_or_default())
+            .send()?;
+        let valid = verified.validity_indicator == Some(ValidityIndicator::Valid.into());
+        Ok(())
+    }
+}
+
+/// `docs/rust/post-quantum.md`, example 3.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
+        use kmipkit::spec::{CryptographicUsageMask, KemAlgorithm};
+
+        let kem = CryptographicParameters::new().kem_algorithm(KemAlgorithm::Mlkem);
+        let to_derive = vec![Attribute::CryptographicUsageMask(
+            CryptographicUsageMask::DERIVE_KEY,
+        )];
+        let sent = client
+            .encapsulate(&public_key)
+            .parameters(kem.clone())
+            .with(|request| request.attributes = Some(to_derive.clone()))
+            .send()?;
+
+        // `sent.data` goes to the receiver, who has the private key.
+        let received = client
+            .decapsulate(&private_key, sent.data)
+            .parameters(kem)
+            .with(|request| request.attributes = Some(to_derive))
+            .send()?;
+
+        client.activate(&sent.unique_identifier).send()?;
+        client.activate(&received.unique_identifier).send()?;
+        Ok(())
+    }
+}
+
 /// `docs/rust/request-hook.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_request_hook_1 {

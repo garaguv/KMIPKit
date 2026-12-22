@@ -1139,8 +1139,8 @@ fn the_programs_run_and_print_what_the_guide_shows() {
 fn the_example_of_post_quantum_keys_prints_what_the_page_shows() {
     let ground = Ground::new("c-example-post-quantum");
     let Some(server) = servers::serve_post_quantum(&ground.certificates) else {
-        let why = "SKIPPED: the program openssl has no ML-DSA nor ML-KEM (it needs 3.5)";
-        writeln!(std::io::stderr(), "{why}").unwrap();
+        let why = "SKIPPED: the program openssl has no ML-DSA nor ML-KEM (it needs 3.5)\n";
+        std::io::stderr().write_all(why.as_bytes()).unwrap();
         return;
     };
     let printed =

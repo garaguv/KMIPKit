@@ -201,6 +201,18 @@ Rust tests and `KMIP_TEST_OTHER_IDENTIFIER_PORT` of `abi.c`, which also
 has `KMIP_TEST_TRICKLING_PORT`, a server that answers a byte at a time
 (`servers::serve_trickling`), for `exchange_timeout_ms`.
 
+To the line `post-quantum` on its standard input it answers
+`post-quantum <port> <n>`: the port of a server like the first but of
+KMIP 3.0, started the first time, and how many objects it holds. That one
+also makes ML-DSA-65 and ML-KEM-768 key pairs, signs, verifies,
+encapsulates and decapsulates, derives a key with *HMAC* and encrypts with
+AES-GCM, all of it for real, with the program `openssl`. The port is 0, and
+there is no server, if that program is missing or older than 3.5: the tests
+are then skipped, and say so. The example of
+[post-quantum keys](post-quantum.md) of every language runs against it and
+must print what that page shows. The same server is
+`servers::serve_post_quantum` of the Rust tests.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`
