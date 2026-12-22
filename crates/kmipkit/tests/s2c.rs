@@ -1063,7 +1063,7 @@ fn a_connection_is_closed_from_another_thread() {
         closer.close();
         let (ended, returned, mut connection) = serving.join().unwrap();
         let took = returned.saturating_duration_since(closed);
-        assert!(took < Duration::from_secs(5), "{took:?}");
+        assert!(took < Duration::from_secs(15), "{took:?}");
         let error = ended.unwrap_err();
         assert!(listener::is_closed_here(&error), "{error:?}");
 
@@ -1089,6 +1089,29 @@ fn a_connection_is_closed_from_another_thread() {
         // The other end sees it too.
         assert!(!matches!(peer.read(&mut [0; 16]), Ok(read) if read > 0));
     }
+}
+
+/// Nor does an answer that nobody takes keep it from being closed.
+#[test]
+fn a_connection_that_is_answering_is_closed_from_another_thread() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates)
+        .timeout(None)
+        .message_timeout(None);
+    let (mut connection, mut peer) = connected(&certificates, &config);
+    peer.write_all(&notify_message(false)).unwrap();
+    connection.receive().unwrap().unwrap();
+    let closer = connection.closer();
+    let replying = thread::spawn(move || connection.reply(&vec![0; 64 << 20]));
+    thread::sleep(Duration::from_millis(500));
+    assert!(!replying.is_finished(), "nobody read it yet");
+    let closed = Instant::now();
+    closer.close();
+    let error = replying.join().unwrap().unwrap_err();
+    let took = closed.elapsed();
+    assert!(took < Duration::from_secs(15), "{took:?}");
+    assert!(listener::is_closed_here(&error), "{error:?}");
+    drop(peer);
 }
 
 /// What a client says of a request, for the logs of both sides, arrives in

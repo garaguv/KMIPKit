@@ -807,7 +807,8 @@ pub struct Closer {
 }
 
 impl Closer {
-    /// Closes the connection at once, whatever it is doing: a
+    /// Closes the connection at once (on Windows, what waits in it finds out
+    /// within a second), whatever it is doing: a
     /// [`receive`](Responder::receive), a [`reply`](Responder::reply) or a
     /// [`serve`](crate::s2c::serve) under way in another thread returns an
     /// error that [`is_closed_here`] recognizes, and so does every one after

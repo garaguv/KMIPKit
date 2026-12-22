@@ -226,7 +226,8 @@ and that `accept` and every later one fail with the kind `ListenerClosed`
 Neither is ending a connection that another thread serves, from 1.2.0 on:
 `Connection::closer` in Rust, `kmip_connection_close` in C, and the
 `close()` / `Close()` / `Dispose()` of the connection in the bindings. What
-the connection was doing fails at once with the kind `Connection`.
+the connection was doing fails with the kind `Connection`, at once or, on
+Windows, within a second.
 
 ## Loading the library (bindings)
 

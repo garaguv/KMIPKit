@@ -668,8 +668,9 @@ fn connection<'a>(connection: *mut kmip_connection) -> Result<&'a mut Connection
 
 /// Ends the connection from any thread, without freeing it: a
 /// `kmip_connection_serve` under way in another thread returns
-/// `KMIP_STATUS_CONNECTION` at once ("the connection was closed by this
-/// program"), and so does every one after it. A function of the handler
+/// `KMIP_STATUS_CONNECTION` at once, or within a second on Windows ("the
+/// connection was closed by this program"), and so does every one after it.
+/// A function of the handler
 /// that is running is not interrupted: its answer is what is no longer
 /// sent. It is how a server stops within a limit: close the listener, close
 /// each connection, wait for the threads that serve them, and free. The

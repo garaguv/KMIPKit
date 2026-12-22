@@ -1356,6 +1356,54 @@ impl Socket {
         Ok(())
     }
 
+    /// Whether a wait must look now and then for the end another thread put
+    /// to the connection ([`shared`](Socket::shared)): on Windows, shutting
+    /// a socket down does not wake the read or the write that waits in it,
+    /// and only those that come after fail.
+    fn waits_in_steps(&self) -> bool {
+        cfg!(windows) && Arc::weak_count(&self.tcp) > 0
+    }
+
+    /// Waits until a read would not. It peeks, because a read that Windows
+    /// gives up may lose what it had read.
+    fn wait_to_read(&self) -> io::Result<()> {
+        let limit = self.tcp.read_timeout()?;
+        let started = Instant::now();
+        let ended = loop {
+            let left = limit.map(|limit| limit.saturating_sub(started.elapsed()));
+            if left.is_some_and(|left| left.is_zero()) {
+                break Err(io::ErrorKind::TimedOut.into());
+            }
+            let step = left.map_or(READ_STEP, |left| left.min(READ_STEP));
+            let _ = self.tcp.set_read_timeout(Some(step));
+            match self.tcp.peek(&mut [0]) {
+                Err(error) if gave_up(&error) => {}
+                ended => break ended.map(drop),
+            }
+        };
+        let _ = self.tcp.set_read_timeout(limit);
+        ended
+    }
+
+    /// Writes what fits, waiting for room without being in a write.
+    fn write_in_steps(&self, bytes: &[u8]) -> io::Result<usize> {
+        let limit = self.tcp.write_timeout()?;
+        let started = Instant::now();
+        self.tcp.set_nonblocking(true)?;
+        let written = loop {
+            match (&*self.tcp).write(bytes) {
+                Err(error) if gave_up(&error) => {}
+                written => break written,
+            }
+            if limit.is_some_and(|limit| started.elapsed() >= limit) {
+                break Err(io::ErrorKind::TimedOut.into());
+            }
+            std::thread::sleep(WRITE_STEP);
+        };
+        self.tcp.set_nonblocking(false)?;
+        written
+    }
+
     fn uninterrupted<T>(
         &self,
         timeout: impl Fn(&TcpStream) -> io::Result<Option<Duration>>,
@@ -1377,6 +1425,21 @@ impl Socket {
     }
 }
 
+/// How long a wait of [`Socket::wait_to_read`] is, to which Windows adds
+/// about half a second.
+const READ_STEP: Duration = Duration::from_millis(100);
+
+/// How often [`Socket::write_in_steps`] looks for room.
+const WRITE_STEP: Duration = Duration::from_millis(10);
+
+/// Whether a step ended with nothing done.
+fn gave_up(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut | io::ErrorKind::Interrupted
+    )
+}
+
 impl Deref for Socket {
     type Target = TcpStream;
 
@@ -1388,6 +1451,9 @@ impl Deref for Socket {
 impl Read for Socket {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         self.within_deadline(true)?;
+        if self.waits_in_steps() {
+            self.wait_to_read()?;
+        }
         let read = self.uninterrupted(TcpStream::read_timeout, |mut tcp| tcp.read(buffer))?;
         if read > 0
             && let Some(limit) = self.from_next_byte
@@ -1401,6 +1467,9 @@ impl Read for Socket {
 impl Write for Socket {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         self.within_deadline(false)?;
+        if self.waits_in_steps() {
+            return self.write_in_steps(bytes);
+        }
         self.uninterrupted(TcpStream::write_timeout, |mut tcp| tcp.write(bytes))
     }
 

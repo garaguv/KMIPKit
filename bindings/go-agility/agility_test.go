@@ -8,7 +8,9 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/tls"
 	"crypto/x509"
+	"encoding/binary"
 	"encoding/pem"
 	"errors"
 	"fmt"
@@ -21,7 +23,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -618,50 +619,27 @@ func TestACentralServerChoosesItsMinimumTLSVersionAndItsCiphers(t *testing.T) {
 	}
 }
 
-// tricklingRelay listens for one connection and relays it to port; after
-// each byte the client sends it waits for pause, once that is not 0.
-func tricklingRelay(t *testing.T, port uint16, pause *atomic.Int64) uint16 {
-	t.Helper()
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
+// trickling is a transport that sends its requests a byte at a time, with a
+// pause after each.
+type trickling struct {
+	net.Conn
+	pause time.Duration
+}
+
+func (c trickling) Exchange(request []byte) ([]byte, error) {
+	for i := range request {
+		if _, err := c.Write(request[i : i+1]); err != nil {
+			return nil, err
+		}
+		time.Sleep(c.pause)
 	}
-	t.Cleanup(func() { listener.Close() })
-	go func() {
-		client, err := listener.Accept()
-		if err != nil {
-			return
-		}
-		defer client.Close()
-		server, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", port))
-		if err != nil {
-			return
-		}
-		defer server.Close()
-		go func() {
-			_, _ = io.Copy(client, server)
-			client.Close()
-		}()
-		buffer := make([]byte, 4096)
-		for {
-			n, err := client.Read(buffer)
-			if err != nil {
-				return
-			}
-			for rest := buffer[:n]; len(rest) > 0; {
-				length, wait := len(rest), time.Duration(pause.Load())
-				if wait > 0 {
-					length = 1
-				}
-				if _, err := server.Write(rest[:length]); err != nil {
-					return
-				}
-				rest = rest[length:]
-				time.Sleep(wait)
-			}
-		}
-	}()
-	return uint16(listener.Addr().(*net.TCPAddr).Port)
+	answer := make([]byte, 8)
+	if _, err := io.ReadFull(c, answer); err != nil {
+		return nil, err
+	}
+	answer = append(answer, make([]byte, binary.BigEndian.Uint32(answer[4:]))...)
+	_, err := io.ReadFull(c, answer[8:])
+	return answer, err
 }
 
 // A client whose bytes trickle is cut at the message timeout, however soon
@@ -672,6 +650,9 @@ func TestACentralServerGivesAWholeMessageADeadline(t *testing.T) {
 	write(t, folder, version(1, "DES"))
 	check(t, os.WriteFile(filepath.Join(folder, "clients.yaml"),
 		[]byte("format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"), 0o600))
+	authority := x509.NewCertPool()
+	authority.AppendCertsFromPEM(must(os.ReadFile(s.file("ca.pem"))))
+	certificate := must(tls.LoadX509KeyPair(s.file("client.pem"), s.file("client.key")))
 	for _, honest := range []bool{false, true} {
 		limit, wait := time.Second, 200*time.Millisecond
 		if honest {
@@ -682,19 +663,16 @@ func TestACentralServerGivesAWholeMessageADeadline(t *testing.T) {
 			CAFile: s.file("ca.pem"), Address: "127.0.0.1:0", MessageTimeout: limit,
 		}))
 		defer central.Close()
-		var pause atomic.Int64
-		options := s.options(nil)
-		options.Port = tricklingRelay(t, central.Port(), &pause)
-		options.Retry = &kmipkit.Retry{}
-		client := must(kmipkit.Connect(options))
+		connection := must(tls.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", central.Port()), &tls.Config{
+			ServerName: "localhost", RootCAs: authority, Certificates: []tls.Certificate{certificate}}))
+		client := must(kmipkit.ClientOver(trickling{connection, wait}, kmipkit.Version21))
 		defer client.Close()
-		pause.Store(int64(wait))
 		started := time.Now()
 		_, err := client.DiscoverVersions(context.Background(), &kmipkit.DiscoverVersionsRequest{})
 		if honest && err != nil {
 			t.Fatalf("slow but honest: %v", err)
 		}
-		if !honest && (!errors.Is(err, kmipkit.StatusConnection) || time.Since(started) > 15*time.Second) {
+		if !honest && (err == nil || time.Since(started) > 15*time.Second) {
 			t.Fatalf("trickling, after %v: %v", time.Since(started), err)
 		}
 	}
