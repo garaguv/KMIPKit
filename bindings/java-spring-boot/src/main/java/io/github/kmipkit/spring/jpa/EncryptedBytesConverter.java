@@ -1,0 +1,44 @@
+package io.github.kmipkit.spring.jpa;
+
+import jakarta.persistence.AttributeConverter;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * A binary column sealed with the envelope of {@link KmipFieldEncryption}:
+ * the column holds the sealed bytes, and {@code null} stays {@code null}.
+ * Extend it once per column, as {@link EncryptedStringConverter} shows.
+ */
+public abstract class EncryptedBytesConverter implements AttributeConverter<byte[], byte[]> {
+    private final byte[] context;
+
+    /**
+     * A converter that seals under this context.
+     *
+     * @param context where the value lives, such as {@code customers.photo}
+     */
+    protected EncryptedBytesConverter(String context) {
+        this.context = context.getBytes(StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Seals the value.
+     *
+     * @param value the value, or {@code null}
+     * @return the sealed bytes, or {@code null}
+     */
+    @Override
+    public byte[] convertToDatabaseColumn(byte[] value) {
+        return value == null ? null : KmipFieldEncryption.seal(value, context);
+    }
+
+    /**
+     * Opens the column.
+     *
+     * @param column the sealed bytes, or {@code null}
+     * @return the value, or {@code null}
+     */
+    @Override
+    public byte[] convertToEntityAttribute(byte[] column) {
+        return column == null ? null : KmipFieldEncryption.open(column, context);
+    }
+}

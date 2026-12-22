@@ -54,6 +54,18 @@ class ExamplesTest {
 
     @Test
     void theExampleApplication() throws Exception {
+        assertThat(run("KmipKitExample.java", "example.KmipKitExample"))
+            .contains("the server speaks KMIP [").contains("bytes, opened: hello");
+    }
+
+    @Test
+    void theFieldEncryptionExample() throws Exception {
+        assertThat(run("fields/FieldEncryptionExample.java", "example.fields.FieldEncryptionExample"))
+            .contains("read: ES91 2100 0418 4502 0005 1332").doesNotContain("stored: ES91");
+    }
+
+    /** Compiles an example of bindings/java-spring-boot/examples and runs it against the fake server. */
+    private static String run(String source, String main) throws Exception {
         Path examples = TestServer.repository().resolve("bindings/java-spring-boot/examples/src/main");
         // The example's own pom, which this test does not run, can be read.
         javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
@@ -61,7 +73,7 @@ class ExamplesTest {
         Path classes = Files.createTempDirectory("kmipkit-spring-example");
         int compiled = ToolProvider.getSystemJavaCompiler().run(null, null, null, "-Xlint:all,-processing", "-Werror",
             "-cp", System.getProperty("java.class.path"), "-d", classes.toString(),
-            examples.resolve("java/example/KmipKitExample.java").toString());
+            examples.resolve("java/example").resolve(source).toString());
         assertThat(compiled).isZero();
         Files.copy(examples.resolve("resources/application.yml"), classes.resolve("application.yml"));
 
@@ -75,12 +87,12 @@ class ExamplesTest {
             "--enable-native-access=ALL-UNNAMED",
             "-Dkmipkit.library.path=" + System.getProperty("kmipkit.library.path"),
             "-cp", classes + File.pathSeparator + System.getProperty("java.class.path"),
-            "example.KmipKitExample", "--kmipkit.envelope.key=" + key[0]));
+            main, "--kmipkit.envelope.key=" + key[0]));
         server.properties().forEach(property -> command.add("--" + property));
         Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(process.waitFor(60, TimeUnit.SECONDS)).isTrue();
         assertThat(process.exitValue()).as(output).isZero();
-        assertThat(output).contains("the server speaks KMIP [").contains("bytes, opened: hello");
+        return output;
     }
 }
