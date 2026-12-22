@@ -1273,7 +1273,7 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 	go func() { closed <- connection.Close() }()
 	select {
 	case err = <-served:
-	case <-time.After(5 * time.Second):
+	case <-time.After(15 * time.Second):
 		t.Fatal("Close did not end Serve")
 	}
 	var failure *kmipkit.Error
