@@ -11,6 +11,7 @@ import io.github.kmipkit.AddAttributeRequest;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Batch;
 import io.github.kmipkit.BatchResults;
+import io.github.kmipkit.CertifyRequest;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairRequest;
 import io.github.kmipkit.CreateRequest;
@@ -21,11 +22,13 @@ import io.github.kmipkit.EncryptRequest;
 import io.github.kmipkit.EncryptResponse;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.GetAttributesRequest;
+import io.github.kmipkit.GetRequest;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.LocateRequest;
 import io.github.kmipkit.ModifyAttributeRequest;
 import io.github.kmipkit.OperationData;
+import io.github.kmipkit.ReCertifyRequest;
 import io.github.kmipkit.ReKeyKeyPairRequest;
 import io.github.kmipkit.ReKeyRequest;
 import io.github.kmipkit.Receipt;
@@ -49,9 +52,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Keys by name, rotation, the inventory and the migration: the library says
- * each request and what the answers mean, and the program's client sends it
- * (decisions 0039 and 0040).
+ * Keys by name, rotation, the inventory, the migration and the certificates:
+ * the library says each request and what the answers mean, and the program's
+ * client sends it (decisions 0039, 0040 and 0059).
  */
 final class Steps {
     static final int KEY = 1;
@@ -100,24 +103,39 @@ final class Steps {
     /** The task, with {@code guard} held. */
     private static Done steps(Guard guard, int version, Function<Request<?>, Item> send, Supplier<Batch> batch,
             int kind, String recipe, String name, BiConsumer<Arena, MemorySegment> fill) {
-        MemorySegment steps;
-        // What is signed and the parameters may be secret.
-        try (Arena arena = Native.wiped(Arena.ofConfined())) {
+        boolean makes = kind == ROTATE || kind == ROTATE_IF_DUE || kind == MIGRATE;
+        return started(makes, send, batch, (arena, out) -> {
             MemorySegment task = arena.allocate(Native.TASK);
             task.set(JAVA_LONG, 0, Native.TASK.byteSize());
             task.set(JAVA_INT, Native.offset(Native.TASK, "kind"), kind);
             task.set(ADDRESS, Native.offset(Native.TASK, "recipe"), Native.c(arena, recipe));
             task.set(ADDRESS, Native.offset(Native.TASK, "name"), Native.c(arena, name));
-            MemorySegment out = arena.allocate(ADDRESS);
             if (fill != null) {
                 fill.accept(arena, task);
             }
             Native.check(arena, error -> (int) Native.GUARD_START.invokeExact(
                 guard.pointer(), task, version, out, error));
+        });
+    }
+
+    /**
+     * The task {@code start} begins, which needs no guard; {@code makes} says
+     * whether it makes an object that must not be lost.
+     */
+    static Done run(Client client, boolean makes, BiConsumer<Arena, MemorySegment> start) {
+        return started(makes, request -> client.sendRaw(request), client::batch, start);
+    }
+
+    private static Done started(boolean makes, Function<Request<?>, Item> send, Supplier<Batch> batch,
+            BiConsumer<Arena, MemorySegment> start) {
+        MemorySegment steps;
+        // What is signed and the parameters may be secret.
+        try (Arena arena = Native.wiped(Arena.ofConfined())) {
+            MemorySegment out = arena.allocate(ADDRESS);
+            start.accept(arena, out);
             steps = out.get(ADDRESS, 0);
         }
         try {
-            boolean makes = kind == ROTATE || kind == ROTATE_IF_DUE || kind == MIGRATE;
             Throwable failure = null;
             Error stopped = null;
             while (true) {
@@ -487,6 +505,15 @@ final class Steps {
                 .cryptographicParameters(fields.remove(Tag.CRYPTOGRAPHIC_PARAMETERS))
                 .data(data(fields))
                 .signatureData(bytes(fields, Tag.SIGNATURE_DATA));
+            case Operation.GET -> new GetRequest().uniqueIdentifier(key);
+            case Operation.CERTIFY -> new CertifyRequest().uniqueIdentifier(key)
+                .certificateRequestType(enumeration(fields, Tag.CERTIFICATE_REQUEST_TYPE))
+                .certificateRequestValue(bytes(fields, Tag.CERTIFICATE_REQUEST_VALUE))
+                .attributes(attributes(fields.remove(Tag.ATTRIBUTES)));
+            case Operation.RE_CERTIFY -> new ReCertifyRequest().uniqueIdentifier(key).offset(offset)
+                .certificateRequestType(enumeration(fields, Tag.CERTIFICATE_REQUEST_TYPE))
+                .certificateRequestValue(bytes(fields, Tag.CERTIFICATE_REQUEST_VALUE))
+                .attributes(attributes(fields.remove(Tag.ATTRIBUTES)));
             default -> null;
         };
         if (request == null || !fields.isEmpty()) {
@@ -511,6 +538,17 @@ final class Steps {
         if (value != null) {
             fields.remove(tag);
         }
+        return value;
+    }
+
+    /** The number of a field, taken as {@link #bytes(Map, int)} does; 0 if absent. */
+    private static int enumeration(Map<Integer, Item> fields, int tag) {
+        Item field = fields.get(tag);
+        Integer value = field == null ? null : field.enumerationValue();
+        if (value == null) {
+            return 0;
+        }
+        fields.remove(tag);
         return value;
     }
 

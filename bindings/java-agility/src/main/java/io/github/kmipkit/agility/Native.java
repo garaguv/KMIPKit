@@ -229,6 +229,10 @@ final class Native {
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("keys"),
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"));
 
+    static final StructLayout RENEWAL = MemoryLayout.structLayout(
+        JAVA_LONG.withName("size"), ADDRESS.withName("certificate"), ADDRESS.withName("offset"),
+        ADDRESS.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"));
+
     static final StructLayout STEP = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("operation"), JAVA_INT.withName("maximum_items"),
         JAVA_INT.withName("offset_items"), JAVA_INT.withName("offset"), JAVA_BOOLEAN.withName("has_offset"),
@@ -563,6 +567,10 @@ final class Native {
 
     static final MethodHandle GUARD_START = function(
         "kmip_agility_guard_start", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+    static final MethodHandle CERTIFICATES_START = function(
+        "kmip_agility_certificates_start", of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+    static final MethodHandle RENEWAL_START = function(
+        "kmip_agility_renewal_start", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle STEPS_NEXT = function("kmip_agility_steps_next",
         of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle STEPS_ANSWER = function("kmip_agility_steps_answer",
