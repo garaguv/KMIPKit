@@ -223,6 +223,13 @@ one. The tests of [signing tokens](jwt.md) of every language use the first, and
 the second or a library of the language; `docs/jwt/vectors.txt` has the examples
 of the RFCs.
 
+That server also signs *Digested Data* and decrypts with RSA-OAEP. To `verify <hash>
+<padding> <public> <message> <signature>`, the last three in hexadecimal and the padding
+`pss` or anything else, it answers `verify yes` or `verify no`: OpenSSL has verified
+the signature, for the tests of [keys of the platform](platform-keys.md) in C and C++,
+which have nothing else to do it with. To `digests` it answers `digests <n>`: how many
+digests that server has been asked to sign, and not messages.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`

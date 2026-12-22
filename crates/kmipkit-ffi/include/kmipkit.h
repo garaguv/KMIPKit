@@ -363,6 +363,12 @@ typedef struct kmip_blind_index kmip_blind_index;
  */
 typedef struct kmip_jws_key kmip_jws_key;
 
+/**
+ * A private key of the KMS that signs, by its name, and its public key. Freed
+ * with `kmip_signing_key_free`.
+ */
+typedef struct kmip_signing_key kmip_signing_key;
+
 #ifndef KMIP_NO_PROBE
 
 /**
@@ -4873,6 +4879,66 @@ kmip_status kmip_jws_jwk_set(
  * Frees a key. Null is accepted.
  */
 void kmip_jws_key_free(kmip_jws_key *key);
+
+/* ---- signing ---- */
+
+/**
+ * The pair of `private_key` and `public_key` (their *Unique Identifiers*).
+ * The public key is read with one *Get* of `client`; nothing is asked of the
+ * private one. `key` receives it.
+ *
+ * What is not a public key, and what is not RSA of 2048 bits or more, P-256,
+ * P-384, P-521 or Ed25519 fail with `KMIP_STATUS_CONFIGURATION`.
+ */
+kmip_status kmip_signing_key_read(
+    kmip_client *client,
+    const char *private_key,
+    const char *public_key,
+    kmip_signing_key **key,
+    kmip_error **error);
+
+/**
+ * The public key as a DER SubjectPublicKeyInfo, and in `length` how many
+ * bytes it has. Of the key: valid until it is freed.
+ */
+const uint8_t *kmip_signing_key_public_key(const kmip_signing_key *key, size_t *length);
+
+/**
+ * Signs with one *Sign* of `client`. `signature` receives the signature: of
+ * RSA, as RFC 8017 says; of ECDSA, in DER, whatever the server answers with;
+ * of Ed25519, its 64 bytes.
+ *
+ * `hashing_algorithm` is `KMIP_HASHING_ALGORITHM_SHA_256`, `..._SHA_384` or
+ * `..._SHA_512`, and 0 for Ed25519. `padding_method` is
+ * `KMIP_PADDING_METHOD_PKCS1_V1_5` or `KMIP_PADDING_METHOD_PSS` for RSA, and 0
+ * for the others. The mask of PSS uses the same hash, and its salt is as long
+ * as it. Anything else fails with `KMIP_STATUS_CONFIGURATION`, and nothing is
+ * sent.
+ *
+ * With `digested` false, `data` is the message, and the server hashes it; one
+ * of more than 1 MiB is hashed here. With `digested` true, `data` is the digest
+ * of the message with that hash, sent as *Digested Data*. The message is better
+ * when it is at hand: some servers hash the digest again.
+ *
+ * The signature is checked here with the public key before it is given. One
+ * that is not right fails with `KMIP_STATUS_INVALID_RESPONSE`: the private key
+ * is of another pair, or the server signs in another way.
+ */
+kmip_status kmip_signing_key_sign(
+    const kmip_signing_key *key,
+    kmip_client *client,
+    uint32_t hashing_algorithm,
+    uint32_t padding_method,
+    bool digested,
+    const uint8_t *data,
+    size_t data_len,
+    kmip_buffer *signature,
+    kmip_error **error);
+
+/**
+ * Frees a key. Null is accepted.
+ */
+void kmip_signing_key_free(kmip_signing_key *key);
 
 /* ---- probe ---- */
 

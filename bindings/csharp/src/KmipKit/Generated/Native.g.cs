@@ -855,6 +855,18 @@ internal static unsafe partial class Native
     internal static partial void kmip_jws_key_free(nint key);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_signing_key_read(nint client, nint privateKey, nint publicKey, nint key, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_signing_key_public_key(nint key, nint length);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_signing_key_sign(nint key, nint client, uint hashingAlgorithm, uint paddingMethod, [MarshalAs(UnmanagedType.U1)] bool digested, nint data, nuint dataLen, nint signature, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_signing_key_free(nint key);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_probe_stop_new();
 
     [LibraryImport(LibraryName)]
@@ -1212,6 +1224,10 @@ internal static unsafe partial class Native
         "kmip_jws_key_sign",
         "kmip_jws_jwk_set",
         "kmip_jws_key_free",
+        "kmip_signing_key_read",
+        "kmip_signing_key_public_key",
+        "kmip_signing_key_sign",
+        "kmip_signing_key_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

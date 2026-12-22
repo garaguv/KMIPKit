@@ -4640,6 +4640,86 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_SIGNING_KEY_READ =
+        Library.function("kmip_signing_key_read", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The pair of {@code private_key} and {@code public_key} (their <em>Unique Identifiers</em>).
+     * The public key is read with one <em>Get</em> of {@code client}; nothing is asked of the
+     * private one. {@code key} receives it.
+     *
+     * What is not a public key, and what is not RSA of 2048 bits or more, P-256,
+     * P-384, P-521 or Ed25519 fail with {@code KMIP_STATUS_CONFIGURATION}.
+     */
+    static int kmip_signing_key_read(MemorySegment client, MemorySegment privateKey, MemorySegment publicKey, MemorySegment key, MemorySegment error) {
+        try {
+            return (int) KMIP_SIGNING_KEY_READ.invokeExact(client, privateKey, publicKey, key, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SIGNING_KEY_PUBLIC_KEY =
+        Library.function("kmip_signing_key_public_key", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The public key as a DER SubjectPublicKeyInfo, and in {@code length} how many
+     * bytes it has. Of the key: valid until it is freed.
+     */
+    static MemorySegment kmip_signing_key_public_key(MemorySegment key, MemorySegment length) {
+        try {
+            return (MemorySegment) KMIP_SIGNING_KEY_PUBLIC_KEY.invokeExact(key, length);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SIGNING_KEY_SIGN =
+        Library.function("kmip_signing_key_sign", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, JAVA_BOOLEAN, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Signs with one <em>Sign</em> of {@code client}. {@code signature} receives the signature: of
+     * RSA, as RFC 8017 says; of ECDSA, in DER, whatever the server answers with;
+     * of Ed25519, its 64 bytes.
+     *
+     * {@code hashing_algorithm} is {@code KMIP_HASHING_ALGORITHM_SHA_256}, {@code ..._SHA_384} or
+     * {@code ..._SHA_512}, and 0 for Ed25519. {@code padding_method} is
+     * {@code KMIP_PADDING_METHOD_PKCS1_V1_5} or {@code KMIP_PADDING_METHOD_PSS} for RSA, and 0
+     * for the others. The mask of PSS uses the same hash, and its salt is as long
+     * as it. Anything else fails with {@code KMIP_STATUS_CONFIGURATION}, and nothing is
+     * sent.
+     *
+     * With {@code digested} false, {@code data} is the message, and the server hashes it; one
+     * of more than 1 MiB is hashed here. With {@code digested} true, {@code data} is the digest
+     * of the message with that hash, sent as <em>Digested Data</em>. The message is better
+     * when it is at hand: some servers hash the digest again.
+     *
+     * The signature is checked here with the public key before it is given. One
+     * that is not right fails with {@code KMIP_STATUS_INVALID_RESPONSE}: the private key
+     * is of another pair, or the server signs in another way.
+     */
+    static int kmip_signing_key_sign(MemorySegment key, MemorySegment client, int hashingAlgorithm, int paddingMethod, boolean digested, MemorySegment data, long dataLen, MemorySegment signature, MemorySegment error) {
+        try {
+            return (int) KMIP_SIGNING_KEY_SIGN.invokeExact(key, client, hashingAlgorithm, paddingMethod, digested, data, dataLen, signature, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SIGNING_KEY_FREE =
+        Library.function("kmip_signing_key_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees a key. Null is accepted.
+     */
+    static void kmip_signing_key_free(MemorySegment key) {
+        try {
+            KMIP_SIGNING_KEY_FREE.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_PROBE_STOP_NEW =
         Library.function("kmip_probe_stop_new", FunctionDescriptor.of(ADDRESS));
 
@@ -5591,6 +5671,10 @@ final class Native {
         "kmip_jws_key_sign",
         "kmip_jws_jwk_set",
         "kmip_jws_key_free",
+        "kmip_signing_key_read",
+        "kmip_signing_key_public_key",
+        "kmip_signing_key_sign",
+        "kmip_signing_key_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

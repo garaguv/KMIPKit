@@ -1039,6 +1039,46 @@ fn tokens_signed_from_c_are_verified_by_another_library() {
     assert_eq!(server.state.lock().unwrap().stored(), before);
 }
 
+/// A key of the KMS that signs for other libraries, from C
+/// (`tests/c/signing.c`) and in its example: OpenSSL verifies what it signs.
+#[test]
+fn what_a_key_of_the_kms_signs_from_c_is_verified_by_openssl() {
+    let ground = Ground::new("c-signing");
+    let server = servers::serve_signing_tokens(&ground.certificates);
+    let port = server.port.to_string();
+    let printed = ground.run_test_program_with("signing", &[("KMIP_TEST_PORT", port.clone())]);
+    let hex = |text: &str| -> Vec<u8> {
+        let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).unwrap();
+        (0..text.len()).step_by(2).map(byte).collect()
+    };
+    for line in printed.lines() {
+        let [hash, padding, public, signature] = line.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("{line}");
+        };
+        let (public, signature) = (hex(public), hex(signature));
+        assert!(
+            receiver::verifies(hash, padding, &public, b"message", &signature),
+            "{line}"
+        );
+    }
+    // Five kinds with three hashes and a digest, and Ed25519.
+    assert_eq!(printed.lines().count(), 5 * 4 + 1);
+    assert_eq!(server.state.lock().unwrap().digests_signed, 5);
+
+    let before = server.state.lock().unwrap().stored();
+    let printed = ground.run_example_with("signing_key", &[("KMIP_PORT", port)]);
+    let (pem, signature) = printed.split_once("-----END PUBLIC KEY-----").unwrap();
+    let pem = format!("{pem}-----END PUBLIC KEY-----\n");
+    let public = openssl::pkey::PKey::public_key_from_pem(pem.as_bytes()).unwrap();
+    let public = public.public_key_to_der().unwrap();
+    let signature: String = signature.split_whitespace().collect();
+    let signature = openssl::base64::decode_block(&signature).unwrap();
+    assert!(receiver::verifies(
+        "SHA-256", "other", &public, b"hello", &signature
+    ));
+    assert_eq!(server.state.lock().unwrap().stored(), before);
+}
+
 /// The library's logs from C: what the environment turns on, where it
 /// says, with a value it refuses in one line; and what a program sets with
 /// `kmip_log_set`, which wins (`tests/c/logs.c`).
