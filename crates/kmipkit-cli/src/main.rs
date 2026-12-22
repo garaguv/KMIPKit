@@ -204,6 +204,13 @@ pub const COMMANDS: &[Command] = &[
         "kmipkit policy rotate policies/ --dry-run",
     ),
     command(
+        "run",
+        "[--] PROGRAM [ARGUMENT...]",
+        &[],
+        "Runs a program with the secrets its environment names: a variable whose value is kmip@name=NAME, or kmip@ID, gets the value of that object. Its exit status is the program's.",
+        "DB_PASSWORD=kmip@name=database-password kmipkit run -- ./server --port 80",
+    ),
+    command(
         "completions",
         "SHELL",
         &[],
@@ -756,7 +763,9 @@ fn completions(shell: &str) -> Result<String, Failure> {
 
 /// Runs a command line and says how it ended.
 fn run(arguments: Vec<String>) -> u8 {
-    let json = arguments.iter().any(|argument| argument == "--json");
+    // Not what comes after `--`: that is of the program of `kmipkit run`.
+    let mut own = arguments.iter().take_while(|argument| *argument != "--");
+    let json = own.any(|argument| argument == "--json");
     let result = parse(arguments).and_then(|args| match args {
         None => Ok(None),
         Some(args) if args.command.path == "completions" => {

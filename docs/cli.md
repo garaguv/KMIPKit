@@ -395,6 +395,35 @@ $ kmipkit key create --length 128 --policy policies/payments.yaml
 kmipkit: error (REFUSED): ... aes-256 ...
 ```
 
+### `kmipkit run`
+
+`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in
+its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or
+`kmip@ID`, gets the value of that object; the rest of the environment goes as it
+is.
+
+```bash
+export KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=app.pem KMIP_KEY=app.key
+DB_PASSWORD=kmip@name=database-password kmipkit run -- ./server --port 80
+```
+
+It reads a *Secret Data*, an *Opaque Object* or a certificate, as text
+([what is accepted](config-secrets.md#what-it-may-be)). If one cannot be read, the
+program does not run and the exit status is 1. After that, on Linux and macOS,
+`kmipkit` *becomes* the program: the same process, with its signals and its exit
+status. On Windows it waits for it and ends with its status. If no variable names
+a secret, the program runs and the KMS is not asked. Write the `--`: without it,
+the options of the program are taken for those of `kmipkit`.
+
+**What an environment variable exposes.** It can be read by the same user and by
+root while the program runs (`/proc/PID/environ`, `ps e`), every process the
+program starts inherits it, and many tools print it: error pages, crash reports,
+`env` in a script. It does not change until the program restarts. Prefer that the
+program reads the secret [itself](config-secrets.md), or a file only it can read
+(`kmipkit key export ID --out FILE`); use this for a program you cannot change
+that takes only variables. The variables `KMIP_...` go to the program too: for the
+password of the connection, use `--password-file`.
+
 ### `kmipkit completions SHELL`
 
 A completion script for `bash`, `zsh`, `fish` or `powershell`
@@ -426,6 +455,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
 | `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}` |
+| `run` | None: the output is the program's |
 | an error | `{"error": {"kind", "message", "hint"}}` on standard error |
 
 `kind` is the library's [kind of error](diagnostics.md) (`SERVER`,
@@ -435,7 +465,7 @@ later version; none is removed or changed (a MAJOR version would).
 
 | Status | Meaning |
 |---|---|
-| 0 | Done. |
+| 0 | Done. (`run`: once the program runs, the status is the program's.) |
 | 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
 | 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`). |

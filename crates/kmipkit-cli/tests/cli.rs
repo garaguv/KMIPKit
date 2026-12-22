@@ -680,3 +680,132 @@ fn configuration_file_and_precedence() {
         assert!(!closed.err.contains("chmod"), "{}", closed.err);
     }
 }
+
+/// Runs `kmipkit run` with `env`, in a shell that prints DB_PASSWORD.
+fn run_program(lab: &Lab, env: &[(&str, &str)], script: &str) -> Ran {
+    let port = lab.server.port.to_string();
+    let (ca, cert, key) = (
+        lab.path("ca.pem"),
+        lab.path("client.pem"),
+        lab.path("client.key"),
+    );
+    let mut all = vec![
+        ("KMIP_HOST", "localhost"),
+        ("KMIP_PORT", &port),
+        ("KMIP_CA", &ca),
+        ("KMIP_CERT", &cert),
+        ("KMIP_KEY", &key),
+        ("KMIP_PROFILE", "Cosmian KMS 5.30.0"),
+    ];
+    all.extend_from_slice(env);
+    let shell = if cfg!(windows) {
+        ["cmd", "/C"]
+    } else {
+        ["sh", "-c"]
+    };
+    lab.bare(&["run", "--", shell[0], shell[1], script], &all)
+}
+
+#[test]
+fn a_program_runs_with_the_secrets_its_environment_names() {
+    use kmipkit::protocol::objects::{KeyBlock, ManagedObject, OpaqueObject, SecretData};
+    use kmipkit::spec::SecretDataType;
+
+    let lab = Lab::new("run");
+    let print = if cfg!(windows) {
+        "echo %DB_PASSWORD%"
+    } else {
+        r#"printf %s "$DB_PASSWORD""#
+    };
+    let mut client = kmipkit::Client::builder("localhost")
+        .port(lab.server.port)
+        .tls(
+            kmipkit::transport::tls::TlsConfig::new()
+                .ca_file(lab.path("ca.pem"))
+                .identity_files(lab.path("client.pem"), lab.path("client.key")),
+        )
+        .connect()
+        .unwrap();
+    let password = |value: &[u8]| {
+        ManagedObject::SecretData(SecretData::new(
+            SecretDataType::Password,
+            KeyBlock::opaque(value.to_vec()),
+        ))
+    };
+    let mut register = |name: &str, object: ManagedObject| {
+        let made = client.register(object).name(name).send().unwrap();
+        made.unique_identifier.to_string()
+    };
+    let id = register("db", password("hunter2 é ".as_bytes()));
+    register(
+        "opaque",
+        ManagedObject::OpaqueObject(OpaqueObject {
+            opaque_data_type: 0x8000_0001,
+            opaque_data_value: b"token".to_vec().into(),
+        }),
+    );
+    register("binary", password(b"hunter\xff"));
+    register("zero", password(b"hunter\0"));
+    register("twice", password(b"a"));
+    register("twice", password(b"b"));
+    let revoked = register("revoked", password(b"old"));
+    client.activate(revoked.as_str()).send().unwrap();
+    let why = kmipkit::spec::RevocationReasonCode::CessationOfOperation;
+    client
+        .revoke(
+            revoked.as_str(),
+            kmipkit::protocol::attributes::RevocationReason::new(why),
+        )
+        .send()
+        .unwrap();
+
+    // By name and by identifier, as it is; the rest of the environment too.
+    for reference in ["kmip@name=db".to_string(), format!("kmip@{id}")] {
+        let ran = run_program(&lab, &[("DB_PASSWORD", &reference)], print);
+        assert_eq!(ran.code, 0, "{}", ran.err);
+        if cfg!(unix) {
+            assert_eq!(ran.out, "hunter2 é ");
+        } else {
+            assert!(ran.out.contains("hunter2"), "{}", ran.out);
+        }
+        assert_eq!(ran.err, "");
+    }
+    let ran = run_program(&lab, &[("DB_PASSWORD", "kmip@name=opaque")], print);
+    assert_eq!(ran.out.trim_end(), "token");
+    // The exit status is the program's; without a secret, no KMS is needed.
+    let ran = run_program(&lab, &[("KMIP_PORT", "1")], "exit 7");
+    assert_eq!(ran.code, 7, "{}", ran.err);
+
+    for (reference, why) in [
+        ("kmip@name=none", "the KMS has no such object"),
+        ("kmip@none", "the KMS has no such object"),
+        ("kmip@", "it names no object"),
+        ("kmip@name=binary", "is not text in UTF-8"),
+        ("kmip@name=zero", "zero byte"),
+        ("kmip@name=twice", "2 objects of the KMS have that name"),
+        ("kmip@name=revoked", "is Deactivated"),
+    ] {
+        let ran = run_program(&lab, &[("DB_PASSWORD", reference)], print);
+        assert_eq!((ran.code, ran.out.as_str()), (1, ""), "{reference}");
+        let said = format!("DB_PASSWORD: {reference}: ");
+        assert!(
+            ran.err.contains(&said) && ran.err.contains(why),
+            "{}",
+            ran.err
+        );
+        assert!(!ran.err.contains("hunter"), "{}", ran.err);
+    }
+    // With the KMS down the program does not start.
+    let down = [("DB_PASSWORD", "kmip@name=db"), ("KMIP_PORT", "1")];
+    let ran = run_program(&lab, &down, print);
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""));
+    assert!(ran.err.contains("could not connect"), "{}", ran.err);
+    let own = [("KMIP_PASSWORD", "kmip@name=db")];
+    let ran = run_program(&lab, &own, print);
+    assert_eq!(ran.code, 2);
+    assert!(ran.err.contains("KMIP_PASSWORD says how"), "{}", ran.err);
+    assert_eq!(lab.bare(&["run"], &[]).code, 2);
+    let none = lab.bare(&["run", "--", "no-such-program"], &[]);
+    assert_eq!(none.code, 1);
+    assert!(none.err.contains("no-such-program: "), "{}", none.err);
+}

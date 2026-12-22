@@ -13,6 +13,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `kmipkit run -- PROGRAM [ARGUMENT...]`: runs a program with the secrets its
+  environment names. A variable whose value is `kmip@name=NAME`, or `kmip@ID`,
+  gets the value of that object of the KMS; if one cannot be read the program does
+  not run (docs/cli.md).
 - `policy inventory --format text|json|csv|cbom` writes the inventory as CSV or
   as a CycloneDX 1.6 CBOM; each key says whether it resists a quantum computer
   (`quantum_safe` in the JSON).
