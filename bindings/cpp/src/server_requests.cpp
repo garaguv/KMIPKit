@@ -4,6 +4,7 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <exception>
@@ -152,10 +153,26 @@ Connection::~Connection() noexcept {
 }
 
 void Connection::close() {
-    if (state_) {
-        const detail::Use use(state_);
-        kmip_connection_free(use->handle.exchange(nullptr));
+    const auto state = state_;
+    if (!state) {
+        return;
     }
+    if (detail::Inside::of(state.get())) {
+        detail::throw_inside("Connection");
+    }
+    // Ends the serve() in progress, which has the mutex...
+    try {
+        const std::lock_guard<std::mutex> freeing(state->freeing);
+        if (kmip_connection* open = state->handle.load()) {
+            KMIPKIT_C(kmip_connection_close)(open);
+        }
+    } catch (const LibraryError&) {
+        // An older kmipkit_c, which cannot end it: wait for it.
+    }
+    // ...so that it is soon had.
+    const detail::Use use(state);
+    const std::lock_guard<std::mutex> freeing(state->freeing);
+    kmip_connection_free(use->handle.exchange(nullptr));
 }
 
 std::string Connection::peer() const {

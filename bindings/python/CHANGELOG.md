@@ -30,6 +30,25 @@ of the package (docs/releases.md).
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/python/envelope.md](../../docs/python/envelope.md)).
   Both need a kmipkit_c of 1.3.0 or later.
+
+## [1.2.0] - 2026-12-23
+
+### Changed
+
+A program that changes nothing sees this:
+
+- With the native library of this release, a message on a connection of a
+  listener that takes longer than 120 s from its first byte to its last ends
+  the connection, unless `ListenerOptions.message_timeout_ms` says otherwise,
+  or its `timeout_ms` is longer or off.
+- `Connection.close` in another thread ends a `serve` under way at once, with
+  an error of kind connection, instead of waiting for it. With a native library
+  older than 1.2.0 it waits, as before.
+- A trace that prints every event prints one more line per call, the new
+  `CALL`.
+
+### Added
+
 - `kmipkit.sqlalchemy`, with the extra `kmipkit[sqlalchemy]`:
   `EncryptedString` and `EncryptedBytes`, types of SQLAlchemy 2 for a column
   sealed with an envelope on write and opened on read, bound to its column
@@ -40,11 +59,35 @@ of the package (docs/releases.md).
   `kmipkit.telemetry.Telemetry` makes OpenTelemetry metrics and spans of
   them, with the extra `kmipkit[otel]`
   ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
-
 - `Envelope.rewrap_files`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
-  how many were rewrapped or already done, and each file that failed with
-  its exception. Needs kmipkit_c 1.2.0 or later.
+  place; `RewrapReport` says how many were rewrapped or already done, and each
+  file that failed with its exception. Needs kmipkit_c 1.2.0 or later. A
+  stopped run goes on when it is run again.
+- `ListenerOptions.minimum_tls_version`, `cipher_list` and
+  `cipher_suites`: the oldest TLS a listener accepts and the cipher suites
+  of TLS 1.2 and of TLS 1.3 it accepts, as `Options` has them. Unset, a
+  listener behaves as before. They need the native library of this
+  release: with an older one, giving them raises `NotImplementedError`.
+- `ListenerOptions.message_timeout_ms`: the longest a whole message may take on
+  a connection of a listener, from its first byte to its last, received or
+  sent; 120 s by default, negative for no limit. With an older native
+  library, giving it is refused in the same way.
+- `client_correlation_value` of a call and of a batch: the *Client
+  Correlation Value* of a request header, a text a server may write in its
+  logs. An older native library ignores it.
+
+### Fixed
+
+- `Envelope(key)` interrupted while it was made (Ctrl+C) frees the envelope of
+  the C library. It passed it to the function that makes one instead.
+- With the native library of this release, `Envelope.rewrap_file` over a file
+  that exists keeps its permissions, its owner and its group (on Unix), or
+  fails and leaves it as it was if the system does not let the program: the
+  file was its owner's alone afterwards, and of whoever ran the program. A
+  target that is a link is followed instead of replaced.
+- Sealing, opening and rewrapping a file write its directory to the disk after
+  the rename (on Unix), so a power cut does not undo it. With the native
+  library of this release.
 
 ## [1.1.0] - 2026-12-18
 
@@ -640,7 +683,8 @@ Cosmian KMS 5.30.0.
 - `examples/profiles.py`: two servers, one with its profile, and one call
   with a setting of its own.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.0.0
 [0.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v0.4.0

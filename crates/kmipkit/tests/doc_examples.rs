@@ -779,6 +779,18 @@ mod docs_rust_connecting_14 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        client.ping().client_correlation_value("order-1234").send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 15.
+#[rustfmt::skip]
+mod docs_rust_connecting_15 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         use std::time::Duration;
@@ -792,9 +804,9 @@ mod docs_rust_connecting_14 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 15.
+/// `docs/rust/connecting.md`, example 16.
 #[rustfmt::skip]
-mod docs_rust_connecting_15 {
+mod docs_rust_connecting_16 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -810,9 +822,9 @@ mod docs_rust_connecting_15 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 16.
+/// `docs/rust/connecting.md`, example 17.
 #[rustfmt::skip]
-mod docs_rust_connecting_16 {
+mod docs_rust_connecting_17 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -823,9 +835,9 @@ mod docs_rust_connecting_16 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 17.
+/// `docs/rust/connecting.md`, example 18.
 #[rustfmt::skip]
-mod docs_rust_connecting_17 {
+mod docs_rust_connecting_18 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -843,9 +855,9 @@ mod docs_rust_connecting_17 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 18.
+/// `docs/rust/connecting.md`, example 19.
 #[rustfmt::skip]
-mod docs_rust_connecting_18 {
+mod docs_rust_connecting_19 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1255,7 +1267,7 @@ mod docs_rust_envelope_8 {
 
         let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
         let files = ["invoices/march.sealed", "invoices/april.sealed"];
-        let report: RewrapReport = envelope.rewrap_files(&mut client, files, "rewrap.journal")?;
+        let report: RewrapReport = envelope.rewrap_files(&mut client, files);
         println!("{} rewrapped, {} already done", report.rewrapped, report.already);
         for (file, error) in &report.failed {
             println!("{}: {error}", file.display());
@@ -6476,6 +6488,22 @@ mod docs_rust_server_requests_3 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::transport::listener::ListenerConfig;
+
+        let config = ListenerConfig::new()
+            .cipher_list("AES256-SHA256:AES128-SHA256")
+            .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_server_requests_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let error: kmipkit::Error = todo!();
         let mut handler = AnyHandler;
         let new_handler = || AnyHandler;
@@ -6500,9 +6528,9 @@ mod docs_rust_server_requests_3 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 4.
+/// `docs/rust/server-requests.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_server_requests_4 {
+mod docs_rust_server_requests_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6543,9 +6571,37 @@ mod docs_rust_server_requests_4 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 5.
+/// `docs/rust/server-requests.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_server_requests_5 {
+mod docs_rust_server_requests_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let error: kmipkit::Error = todo!();
+        let mut handler = AnyHandler;
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::s2c;
+        use kmipkit::transport::listener::is_closed_here;
+
+        let mut connection = listener.accept()?;
+        let closer = connection.closer();
+        let serving = std::thread::spawn(move || {
+            match s2c::serve(&mut connection, &mut handler) {
+                Err(error) if is_closed_here(&error) => {} // closed below: the end
+                Err(error) => eprintln!("the connection failed: {error}"),
+                Ok(_) => {}
+            }
+        });
+        // ... later, from this thread:
+        closer.close();
+        serving.join().unwrap();
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 7.
+#[rustfmt::skip]
+mod docs_rust_server_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {

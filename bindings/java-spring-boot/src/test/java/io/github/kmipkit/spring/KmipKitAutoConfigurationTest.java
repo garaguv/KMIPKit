@@ -18,14 +18,22 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.telemetry.Telemetry;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.sdk.OpenTelemetrySdk;
+import io.opentelemetry.sdk.metrics.SdkMeterProvider;
+import io.opentelemetry.sdk.metrics.data.MetricData;
+import io.opentelemetry.sdk.testing.exporter.InMemoryMetricReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.Status;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 /** The starter in a context of Spring, against the fake server. */
@@ -169,6 +177,43 @@ class KmipKitAutoConfigurationTest {
                 client.create(des);
             }
         }
+    }
+
+    @Test
+    void theCallsAndThePoolAreMeasuredIfAsked() {
+        InMemoryMetricReader reader = InMemoryMetricReader.create();
+        OpenTelemetrySdk sdk = OpenTelemetrySdk.builder()
+            .setMeterProvider(SdkMeterProvider.builder().registerMetricReader(reader).build()).build();
+        // Not closed with a context: the next ones, and the last check, need it.
+        ApplicationContextRunner with = runner().withBean(OpenTelemetry.class, () -> sdk,
+            bean -> bean.setDestroyMethodName(""));
+        // Off unless asked for, and without OpenTelemetry on the class path.
+        with.run(context -> assertThat(context).doesNotHaveBean(Telemetry.class));
+        runner().withPropertyValues("kmipkit.telemetry=true")
+            .withClassLoader(new FilteredClassLoader("io.opentelemetry"))
+            .run(context -> assertThat(context).hasNotFailed().hasSingleBean(Pool.class)
+                .doesNotHaveBean("kmipKitTelemetry"));
+        ApplicationContextRunner on = with.withPropertyValues("kmipkit.telemetry=true");
+        on.run(context -> {
+            try (Client client = context.getBean(Pool.class).get()) {
+                client.discoverVersions(new DiscoverVersionsRequest());
+                assertThat(reader.collectAllMetrics()).extracting(MetricData::getName).contains(
+                    "rpc.client.call.duration", "kmip.client.connection.count", "kmip.client.connection.max");
+            }
+        });
+        // The pool is no longer reported once the context is closed; the calls,
+        // which the same SDK keeps, are.
+        assertThat(reader.collectAllMetrics()).extracting(MetricData::getName)
+            .contains("rpc.client.call.duration").doesNotContain("kmip.client.connection.count");
+        // A trace of the application's own wins.
+        AtomicInteger events = new AtomicInteger();
+        on.withBean(KmipKitOptionsCustomizer.class, () -> options -> options.trace(event -> events.incrementAndGet()))
+            .run(context -> {
+                try (Client client = context.getBean(Pool.class).get()) {
+                    client.discoverVersions(new DiscoverVersionsRequest());
+                }
+            });
+        assertThat(events.get()).isPositive();
     }
 
     @Test

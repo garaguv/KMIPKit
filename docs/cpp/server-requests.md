@@ -101,6 +101,11 @@ closed, so that whoever sends a byte now and then cannot hold it. Unset, it is
 `lopts.timeout`; negative, there is no bound beyond `timeout` for each read and
 write; zero is refused.
 
+`lopts.message_timeout` does the same for each whole message after it, received
+or sent: 120 seconds unless set. Past it `serve()` throws
+`kmipkit::TimeoutError` and the connection is closed. The wait for the next
+message is not in it: that is `lopts.timeout`.
+
 ## Answering on the client's connection
 
 When a KMIP server expects to initiate operations on an already-open client
@@ -112,3 +117,8 @@ until the server returns the role or closes the connection.
 
 Call `listener.close()` from another thread to interrupt a blocked `accept()`
 (which throws `kmipkit::ListenerClosedError`) and release the listening socket.
+The connections already accepted go on. `connection.close()`, from another
+thread, ends a `serve()` in progress: it throws `kmipkit::ConnectionError` at
+once, or when the handler's function it is in returns, and `close()` waits for
+that. With a `kmipkit_c` older than 1.2.0, or linked statically, it waits for the
+server to close the connection, or for `timeout`.

@@ -1,7 +1,6 @@
 package io.github.kmipkit.spring.jpa;
 
 import jakarta.persistence.AttributeConverter;
-import java.nio.charset.StandardCharsets;
 
 /**
  * A binary column sealed with the envelope of {@link KmipFieldEncryption}:
@@ -20,7 +19,7 @@ public abstract class EncryptedBytesConverter implements AttributeConverter<byte
      * @param context where the value lives, such as {@code customers.photo}
      */
     protected EncryptedBytesConverter(String context) {
-        this.context = context.getBytes(StandardCharsets.UTF_8);
+        this.context = EncryptedStringConverter.utf8(context, "the context of an encrypted column is not valid Unicode");
     }
 
     /**

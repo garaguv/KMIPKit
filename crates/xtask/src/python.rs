@@ -914,9 +914,14 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
                     types.ctypes(&function.returns, Role::Return)?,
                     parameters.join(", ")
                 );
-                if let Some(feature) = function.feature.or_else(|| added_after_1_0(&function.name))
-                {
-                    let _ = writeln!(optional, "    \"{}\": \"{feature}\",", function.name);
+                // One of a feature that came later is missing for either
+                // reason, and says neither that the library is older nor
+                // that it lacks the feature.
+                let needs = [function.feature, added_after_1_0(&function.name)];
+                let needs: Vec<&str> = needs.into_iter().flatten().collect();
+                if !needs.is_empty() {
+                    let needs = needs.join(" ");
+                    let _ = writeln!(optional, "    \"{}\": \"{needs}\",", function.name);
                 }
             }
             Declaration::Number { name, value, .. } => {
@@ -942,7 +947,10 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
 fn added_after_1_0(name: &str) -> Option<&'static str> {
     match name {
         "kmip_openssl_version" | "kmip_sealed_info_free" => Some("1.1.0"),
-        "kmip_envelope_rewrap_files" => Some("1.2.0"),
+        "kmip_envelope_rewrap_files"
+        | "kmip_pool_in_use"
+        | "kmip_async_pool_in_use"
+        | "kmip_connection_close" => Some("1.2.0"),
         "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
         _ if name.starts_with("kmip_rewrap_report_") => Some("1.2.0"),
         _ if name.starts_with("kmip_envelope_") => Some("1.1.0"),

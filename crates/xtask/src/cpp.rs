@@ -1411,6 +1411,7 @@ fn generate_c_names_cpp(
         ("kmip_listener_close", "Listener::close"),
         ("kmip_listener_free", "~Listener"),
         ("kmip_connection_serve", "Connection::serve"),
+        ("kmip_connection_close", "Connection::close"),
         ("kmip_connection_free", "~Connection"),
         ("kmip_respond", "respond"),
         ("kmip_profile_find", "Profile::find"),
@@ -1447,6 +1448,10 @@ fn generate_c_names_cpp(
         (
             "kmip_listener_options.handshake_timeout_ms",
             "ListenerOptions.handshake_timeout",
+        ),
+        (
+            "kmip_listener_options.message_timeout_ms",
+            "ListenerOptions.message_timeout",
         ),
         ("kmip_call", "CallOptions"),
         ("kmip_settings", "Settings"),

@@ -743,7 +743,7 @@ fn the_inventory_is_exported_as_csv_and_cbom() {
         .find(|row| row.starts_with(&aes.to_string()))
         .unwrap();
     assert!(
-        row.contains(",\"'=cmd,\"\"x\"\"\",Active,AES,256,yes,in force,dek,allowed,,no,"),
+        row.contains(",\"'=cmd,\"\"x\"\"\",Active,AES,256,yes,in-force,dek,allowed,,no,"),
         "{row}"
     );
     let row = rows

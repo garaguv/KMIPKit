@@ -63,7 +63,8 @@ client.destroy(created).send();
 ```
 
 - **Revoking** with the reason `KEY_COMPROMISE` (or `CA_COMPROMISE`) leaves
-  the key *Compromised*; any other reason leaves it *Deactivated*.
+  the key *Compromised*; any other reason leaves it *Deactivated*, but in
+  KMIP 3.0 *Compromised* too (above).
   `.compromisedAt(seconds)` (or an `Instant`) says when.
 - **Destroying** erases the key material; a server may keep the attributes.
   KMIP 3.0 adds `client.deactivate(...)` and `client.obliterate(...)`, which

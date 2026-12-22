@@ -967,7 +967,10 @@ fn the_abi_works_from_a_c_program() {
 #[test]
 fn envelope_encryption_works_from_c() {
     let ground = Ground::new("c-envelope");
-    ground.server.state.lock().unwrap().authenticates = true;
+    {
+        let mut state = ground.server.state.lock().unwrap();
+        (state.authenticates, state.unique_names) = (true, true);
+    }
     let vectors = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/envelope/vectors");
     let printed = ground.run_test_program_with(
         "envelope",

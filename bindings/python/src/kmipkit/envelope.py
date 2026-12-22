@@ -34,7 +34,7 @@ from .client import Client
 from .errors import KmipError, check, error_from
 from .item import _new_buffer
 
-__all__ = ["Envelope", "Reader", "SealedInfo", "Writer"]
+__all__ = ["Envelope", "Reader", "RewrapReport", "SealedInfo", "Writer"]
 
 
 class Reader(Protocol):
@@ -90,9 +90,9 @@ class RewrapReport:
 
     Attributes:
         rewrapped: How many files this run rewrapped.
-        already: How many were already under the envelope's key, or in the
-            journal.
-        failed: Each file that failed, in order, with its exception; it was
+        already: How many were already under the envelope's key.
+        failed: Each file that failed, in order, with its exception (one
+            given twice is here once, with its last); it was
             left as it was.
     """
 
@@ -204,7 +204,7 @@ class Envelope(Uncopied):
         and opens only what it sealed."""
         lib = _lib()
         error = c_void_p()
-        with received(lib.kmip_envelope_new) as out:
+        with received(lib.kmip_envelope_free) as out:
             check(lib.kmip_envelope_new(c_text(key, "key"), byref(out), byref(error)), error)
             self._life = Life(taken(out), lib.kmip_envelope_free, "envelope")
         self._finalizer = weakref.finalize(self, self._life.finalize)
@@ -477,35 +477,28 @@ class Envelope(Uncopied):
             client, lambda h, cl_, e: _lib().kmip_envelope_rewrap_file(h, cl_, s, t, key, byref(e))
         )
 
-    def rewrap_files(
-        self,
-        client: Client,
-        files: Sequence[str | os.PathLike[str]],
-        journal: str | os.PathLike[str],
-    ) -> RewrapReport:
+    def rewrap_files(self, client: Client, files: Sequence[str | os.PathLike[str]]) -> RewrapReport:
         """Moves the sealed `files` to this envelope's key, in place: what a
         rotation of the KMS key needs. A file already under it is left alone;
         any other is rewrapped, so its key must be one the envelope accepts.
-        `journal` is a text file of the paths done, one per line, written
-        after each file: a second run with it skips them, so a run that was
-        stopped goes on where it was. A file that fails is in the report with
-        its exception, and the others go on. It raises only if the journal
-        cannot be read or written. Needs kmipkit_c 1.2.0 or later."""
+        The header of each file is read, every time, so a run that was
+        stopped goes on where it was when it is run again. A file that fails
+        is in the report with its exception, and the others go on.
+        `NotImplementedError` with a kmipkit_c older than 1.2.0."""
         encoded = [c_text(os.fspath(file), "files") for file in files]
         texts = cast(
             (c_char_p * max(len(encoded), 1))(*encoded),
             _ffi.FUNCTIONS["kmip_envelope_rewrap_files"][1][2],
         )
-        j = c_text(os.fspath(journal), "journal")
+        lib = _library.lib_1_2_0()
         out = c_void_p()
-        self._call(
-            client,
-            lambda h, cl_, e: _lib("1.2.0").kmip_envelope_rewrap_files(
-                h, cl_, texts, len(encoded), j, byref(out), byref(e)
-            ),
-        )
-        lib = _lib()
         try:
+            self._call(
+                client,
+                lambda h, cl_, e: lib.kmip_envelope_rewrap_files(
+                    h, cl_, texts, len(encoded), byref(out), byref(e)
+                ),
+            )
             failed = {}
             for index in range(lib.kmip_rewrap_report_failed_count(out)):
                 lent = lib.kmip_rewrap_report_failed_error(out, index)

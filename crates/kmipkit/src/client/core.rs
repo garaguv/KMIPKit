@@ -218,6 +218,7 @@ impl Core {
             message.header.credentials = self.credentials.clone();
         }
         message.header.asynchronous_indicator = options.asynchronous.map(Into::into);
+        message.header.client_correlation_value = options.client_correlation_value.clone();
         Ok(message)
     }
 

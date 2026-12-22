@@ -107,13 +107,13 @@ public sealed class EnvelopeTest
                     files.Add(file);
                 }
             }
-            string broken = Path.Combine(directory, "broken"), journal = Path.Combine(directory, "journal");
+            string broken = Path.Combine(directory, "broken");
             File.WriteAllText(broken, "not sealed data");
             using var envelope = new Envelope(rotated).Accept(old);
-            Assert.Equal(1ul, envelope.RewrapFiles(client, files.Take(1).ToList(), journal).Rewrapped);
+            Assert.Equal(1ul, envelope.RewrapFiles(client, files.Take(1).ToList()).Rewrapped);
             var all = new List<string>(files);
             all.Insert(1, broken);
-            RewrapReport report = envelope.RewrapFiles(client, all, journal);
+            RewrapReport report = envelope.RewrapFiles(client, all);
             Assert.Equal(2ul, report.Rewrapped);
             Assert.Equal(1ul, report.Already);
             Assert.Equal(new[] { broken }, report.Failed.Keys.ToArray());

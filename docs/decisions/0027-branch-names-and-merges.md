@@ -5,6 +5,7 @@
 each may be merged, and what a `release/` branch of any name releases.
 The rest of 0026 stands. Amended 2026-12-10: a refused pull request is
 no longer closed, only commented on ([below](#amendment-2026-12-10-comment-do-not-close)).
+Amended 2026-12-22: nor commented on ([below](#amendment-2026-12-22-no-comment-either)).
 
 ## Context
 
@@ -128,3 +129,13 @@ not even reopen such a pull request. The owner decided:
 - Its token may write to pull requests only (`pull-requests: write`), as
   before; it still checks nothing out and runs no code of the pull
   request.
+
+## Amendment 2026-12-22: no comment either
+
+`branches-comment.yml` never ran in the repository's present home: GitHub
+does not start `pull_request_target` workflows in a public repository
+unless its settings allow the event. The owner decided to remove the
+workflow instead of allowing it, with the copy of the table it held and the
+test that compared the two. The required check `branch names` blocks the
+merge as before, and its log gives the rules. No workflow of the repository
+runs on `pull_request_target`.

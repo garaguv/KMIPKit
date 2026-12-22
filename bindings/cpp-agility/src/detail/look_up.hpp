@@ -1,0 +1,57 @@
+#pragma once
+
+#include "kmipkit_agility.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
+
+#ifdef __ELF__
+// Linked if the library has it, the static one too; null if it does not.
+#pragma weak kmip_agility_inventory_export
+#endif
+
+namespace kmipkit::agility::detail {
+
+/// A function of the kmipkit_agility_c the program runs with, by name; null if it is not there, or
+/// if the library is linked statically.
+inline void* find(const char* name) noexcept {
+#ifdef _WIN32
+    HMODULE library = GetModuleHandleA("kmipkit_agility_c.dll");
+    return library != nullptr ? reinterpret_cast<void*>(GetProcAddress(library, name)) : nullptr;
+#else
+    // In the file it was loaded from: what a plugin brings is not in RTLD_DEFAULT.
+    Dl_info info{};
+    void* library = dladdr(reinterpret_cast<void*>(&::kmip_agility_abi_version), &info) != 0
+        ? dlopen(info.dli_fname, RTLD_LAZY | RTLD_NOLOAD)
+        : nullptr;
+    void* function = dlsym(library != nullptr ? library : RTLD_DEFAULT, name);
+    if (library != nullptr) {
+        dlclose(library);  // It stays: this program is linked to it.
+    }
+    return function;
+#endif
+}
+
+using InventoryExport = decltype(&::kmip_agility_inventory_export);
+
+/// `kmip_agility_inventory_export`, not linked as the others are, so that the binding still loads a
+/// library older than 1.1.0, which lacks it: null then.
+inline InventoryExport inventory_export() noexcept {
+#ifdef __ELF__
+    if (InventoryExport linked = &::kmip_agility_inventory_export) {
+        return linked;
+    }
+#endif
+    return reinterpret_cast<InventoryExport>(find("kmip_agility_inventory_export"));
+}
+
+/// Whether the library is older than 1.1.0. One linked statically, which cannot be looked into, is
+/// that of the header.
+inline bool older_than_1_2() noexcept {
+    return find("kmip_agility_abi_version") != nullptr && inventory_export() == nullptr;
+}
+
+}  // namespace kmipkit::agility::detail

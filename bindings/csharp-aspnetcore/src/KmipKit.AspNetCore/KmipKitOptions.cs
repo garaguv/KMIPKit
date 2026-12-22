@@ -56,9 +56,10 @@ public sealed class KmipKitOptions
 
     /// <summary>
     /// Metrics and activities of every call and of the pool (<see cref="KmipKit.Telemetry"/>, named <c>kmipkit</c>),
-    /// which OpenTelemetry exports when told <c>AddMeter("kmipkit")</c>. Default: true. From 1.2.0 on.
+    /// which OpenTelemetry exports when told <c>AddMeter("kmipkit")</c>. Default: false, because each call then
+    /// also makes the events of the trace, with the request and the response as text. From 1.2.0 on.
     /// </summary>
-    public bool Telemetry { get; set; } = true;
+    public bool Telemetry { get; set; }
 
     /// <summary>Connect when the host starts, and fail it if that fails; else at the first use.</summary>
     public bool ConnectAtStart { get; set; }

@@ -42,7 +42,10 @@ var noWrapper = map[string]string{
 	// The bytes of a reused data key and clearing them with 1.3.0.
 	"kmip_envelope_set_reuse_data_key_bytes": "called by shim.c through a reference that may be null",
 	"kmip_envelope_clear_data_keys":          "called by shim.c through a reference that may be null",
-	// And the batch rewrap of files with 1.2.0.
+	// And these with 1.2.0.
+	"kmip_connection_close":           "called by shim.c through a reference that may be null",
+	"kmip_pool_in_use":                "called by shim.c through a reference that may be null",
+	"kmip_async_pool_in_use":          "called by shim.c through a reference that may be null",
 	"kmip_envelope_rewrap_files":      "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_rewrapped":    "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_already":      "called by shim.c through a reference that may be null",

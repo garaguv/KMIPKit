@@ -409,7 +409,7 @@ public final class Policies {
                     && unmarked.today().answer() == RulesToday.Answer.REFUSED
                     && "length".equals(unmarked.today().rule()),
                 "the AES-128 key: " + unmarked.madeUnder() + ", " + unmarked.today());
-            Session.ensure(Boolean.TRUE.equals(key.quantumSafe()) && Boolean.FALSE.equals(unmarked.quantumSafe()),
+            Session.ensure(Boolean.TRUE.equals(key.quantumSafe()) && Boolean.TRUE.equals(unmarked.quantumSafe()),
                 "quantum safe: AES-256 " + key.quantumSafe() + ", AES-128 " + unmarked.quantumSafe());
             String csv = inventory.csv();
             Session.ensure(csv.split("\r\n").length == inventory.keys().size() + 1

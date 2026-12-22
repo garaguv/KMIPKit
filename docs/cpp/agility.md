@@ -929,6 +929,16 @@ version) and `status()` (the JSON of its `status.json`). The functions
 `agility::validate`, `agility::deprecate` and `agility::restore` are its
 commands.
 
+Four more options are those of [a listener](server-requests.md): which
+TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
+and how long a whole message may take:
+
+| Field | Default | What it does |
+|---|---|---|
+| `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it throws an `AgilityError` with `Status::Configuration`. |
+| `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving either throws an `AgilityError` with `Status::Configuration`. |
+| `message_timeout` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it throws an `AgilityError` with `Status::Configuration`. |
+
 A central server and a program of the same process that listens to it
 ([`central.cpp`](../../bindings/cpp-agility/examples/central.cpp)):
 

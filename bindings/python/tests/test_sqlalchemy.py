@@ -4,16 +4,22 @@ SQLite in memory."""
 from __future__ import annotations
 
 import base64
+import importlib
+import pickle
+import socket
+import traceback
+from typing import Any
 
 import pytest
 
 pytest.importorskip("sqlalchemy")
 
-from sqlalchemy import Column, MetaData, Table, create_engine, select, text
+from sqlalchemy import Column, Integer, MetaData, Table, create_engine, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
-from kmipkit import Envelope, Integrity, Pool, ServerError
+import kmipkit.sqlalchemy
+from kmipkit import ConnectionFailure, Envelope, Integrity, Pool, ServerError
 from kmipkit.sqlalchemy import EncryptedBytes, EncryptedString
 
 from .conftest import Servers
@@ -89,6 +95,123 @@ def test_a_column_uses_the_data_keys_its_envelope_keeps(servers: Servers) -> Non
                 with pytest.raises(ServerError):
                     connection.scalars(select(table.c.iban)).all()
             engine.dispose()
+
+
+def shown(error: BaseException) -> str:
+    """All that a log may write of an exception and of those behind it."""
+    text = "".join(traceback.format_exception(error))
+    behind: list[BaseException | None] = [error]
+    seen: set[int] = set()
+    while behind:
+        one = behind.pop()
+        if one is not None and id(one) not in seen:
+            seen.add(id(one))
+            text += f"{one} {one!r} {one.args!r} {vars(one)!r}"
+            behind += [one.__cause__, one.__context__]
+    return text
+
+
+def test_a_failure_to_seal_does_not_show_the_values(servers: Servers) -> None:
+    with socket.socket() as unused:
+        unused.bind(("localhost", 0))
+        nowhere = options(servers)
+        nowhere.port = unused.getsockname()[1]
+    with (
+        Pool(nowhere, 1) as down,
+        Pool(options(servers), 1) as up,
+        Envelope("no-such-key") as envelope,
+    ):
+        for pool, kind in ((down, ConnectionFailure), (up, ServerError)):
+            table = Table(
+                "customers",
+                MetaData(),
+                Column("id", Integer, primary_key=True),
+                Column("iban", EncryptedString(envelope, pool, "customers.iban")),
+                Column("photo", EncryptedBytes(envelope, pool, "customers.photo")),
+            )
+            engine = create_engine("sqlite://", poolclass=StaticPool)
+            table.metadata.create_all(engine)
+            row = {"iban": IBAN, "photo": b"ES91 in bytes"}
+            statements: list[tuple[Any, Any]] = [
+                (table.insert(), row),
+                (table.insert(), [row | {"id": 1}, row | {"id": 2}]),
+                (table.insert().values([row, row]), None),
+                (table.update().where(table.c.id == 1), row),
+                (select(table).where(table.c.iban == IBAN), None),
+                (select(table).where(table.c.iban.in_([IBAN, IBAN])), None),
+            ]
+            for statement, parameters in statements:
+                with engine.connect() as connection, pytest.raises(kind) as raised:
+                    connection.execute(statement, parameters)
+                assert "ES91" not in shown(raised.value), statement
+                again = pickle.loads(pickle.dumps(raised.value))
+                assert type(again) is kind and str(again) == str(raised.value)
+            engine.dispose()
+
+
+@pytest.mark.parametrize("value", [IBAN + "\ud800", IBAN.encode()])
+def test_a_value_that_is_not_text_is_refused_without_showing_it(
+    servers: Servers, value: object
+) -> None:
+    with Pool(options(servers), 1) as pool, Envelope("no-such-key") as envelope:
+        iban: Column[str] = Column("iban", EncryptedString(envelope, pool, "customers.iban"))
+        table = Table("customers", MetaData(), iban)
+        engine = create_engine("sqlite://")
+        with engine.connect() as connection, pytest.raises(ValueError, match="iban") as raised:
+            connection.execute(table.insert(), {"iban": value})
+        assert "ES91" not in shown(raised.value)
+        assert "position" not in shown(raised.value) and "d800" not in shown(raised.value)
+        engine.dispose()
+
+
+def test_a_value_is_never_written_in_the_text_of_a_statement(servers: Servers) -> None:
+    with Pool(options(servers), 1) as pool, Envelope("no-such-key") as envelope:
+        table = Table(
+            "customers",
+            MetaData(),
+            Column("iban", EncryptedString(envelope, pool, "customers.iban")),
+            Column("photo", EncryptedBytes(envelope, pool, "customers.photo")),
+        )
+        for statement in (
+            table.insert().values(iban=IBAN),
+            table.insert().values(photo=IBAN.encode()),
+            select(table).where(table.c.iban == IBAN),
+        ):
+            with pytest.raises(ValueError, match="literal_binds") as raised:
+                statement.compile(compile_kwargs={"literal_binds": True})
+            assert "ES91" not in shown(raised.value)
+        # What has no value of the column is written as always.
+        assert "NULL" in str(
+            table.insert().values(iban=None).compile(compile_kwargs={"literal_binds": True})
+        )
+
+
+def test_the_module_can_be_loaded_again() -> None:
+    importlib.reload(kmipkit.sqlalchemy)
+
+
+def test_what_was_opened_is_erased(servers: Servers) -> None:
+    given: list[bytearray] = []
+
+    class Kept(Envelope):
+        def open(self, *arguments: Any) -> bytearray:
+            given.append(super().open(*arguments))
+            return given[-1]
+
+    with Pool(options(servers), 1) as pool:
+        with pool.get() as client:
+            key = kms_key(client)
+        with Kept(key) as envelope:
+            text_type = EncryptedString(envelope, pool, "customers.iban")
+            bytes_type = EncryptedBytes(envelope, pool, "customers.iban")
+            dialect: Any = None
+            sealed = bytes_type.process_bind_param(b"KEY=\xfe", dialect)
+            assert sealed is not None
+            assert bytes_type.process_result_value(sealed, dialect) == b"KEY=\xfe"
+            with pytest.raises(ValueError, match="not valid Unicode") as raised:
+                text_type.process_result_value(base64.b64encode(sealed).decode(), dialect)
+            assert "xfe" not in shown(raised.value)
+    assert [bytes(one) for one in given] == [bytes(5)] * 2
 
 
 def test_the_example(servers: Servers) -> None:

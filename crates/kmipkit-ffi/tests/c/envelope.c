@@ -172,6 +172,18 @@ static void test_bytes(kmip_client *client, const char *key, const char *other)
     CHECK(STATUS(kmip_envelope_seal(envelope, client, NULL, 1, NULL, 0, &none, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(STATUS(kmip_envelope_new(NULL, &envelope, &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    /* The place for the result is looked at first: what is not sealed data
+     * would fail as such. */
+    kmip_buffer unset = {0};
+    const uint8_t sealed[] = "not sealed data";
+    CHECK(STATUS(kmip_envelope_seal(envelope, client, data, 1, NULL, 0, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_envelope_seal(envelope, client, data, 1, NULL, 0, &unset, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_envelope_open(envelope, client, sealed, sizeof sealed, NULL, 0, NULL,
+                                    &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_envelope_rewrap(envelope, client, sealed, sizeof sealed, "another", NULL,
+                                      &error)) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_envelope_free(envelope);
 }
 
@@ -303,19 +315,18 @@ static void test_files(kmip_client *client, const char *key, const char *other)
     CHECK(rmdir(directory) == 0); /* nothing else was left there */
 }
 
-/* Files moved to a new key: a second run with the journal skips what the
- * first did, and a broken file is reported while the others move. */
+/* Files moved to a new key: a second run leaves alone what the first
+ * did, and a broken file is reported while the others move. */
 static void test_rewrap_files(kmip_client *client, const char *key, const char *other)
 {
     kmip_error *error = NULL;
     char directory[] = "/tmp/kmipkit-rewrap-XXXXXX";
     CHECK(mkdtemp(directory) != NULL);
-    char plain[96], first[96], second[96], broken[96], journal[96];
+    char plain[96], first[96], second[96], broken[96];
     snprintf(plain, sizeof plain, "%s/plain", directory);
     snprintf(first, sizeof first, "%s/first", directory);
     snprintf(second, sizeof second, "%s/second", directory);
     snprintf(broken, sizeof broken, "%s/broken", directory);
-    snprintf(journal, sizeof journal, "%s/journal", directory);
     write_file(plain, "a row of the old key");
     write_file(broken, "not sealed data");
     kmip_envelope *old = NULL;
@@ -329,12 +340,15 @@ static void test_rewrap_files(kmip_client *client, const char *key, const char *
     OK(kmip_envelope_accept(envelope, key, &error));
     const char *some[] = {first};
     kmip_rewrap_report *report = NULL;
-    OK(kmip_envelope_rewrap_files(envelope, client, some, 1, journal, &report, &error));
+    /* Nowhere to receive the report: refused before any file changes. */
+    CHECK(STATUS(kmip_envelope_rewrap_files(envelope, client, some, 1, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    OK(kmip_envelope_rewrap_files(envelope, client, some, 1, &report, &error));
     CHECK(kmip_rewrap_report_rewrapped(report) == 1);
     kmip_rewrap_report_free(report);
     report = NULL;
     const char *all[] = {first, broken, second};
-    OK(kmip_envelope_rewrap_files(envelope, client, all, 3, journal, &report, &error));
+    OK(kmip_envelope_rewrap_files(envelope, client, all, 3, &report, &error));
     CHECK(kmip_rewrap_report_rewrapped(report) == 1);
     CHECK(kmip_rewrap_report_already(report) == 1);
     CHECK(kmip_rewrap_report_failed_count(report) == 1);
@@ -346,10 +360,9 @@ static void test_rewrap_files(kmip_client *client, const char *key, const char *
     OK(kmip_envelope_info_file(second, &info, &error));
     CHECK(info != NULL && strcmp(info->key, other) == 0);
     kmip_sealed_info_free(info);
-    CHECK(STATUS(kmip_envelope_rewrap_files(envelope, client, NULL, 1, journal, &report,
-                                            &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_envelope_rewrap_files(envelope, client, NULL, 1, &report, &error)) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_envelope_free(envelope);
-    unlink(plain), unlink(first), unlink(second), unlink(broken), unlink(journal);
+    unlink(plain), unlink(first), unlink(second), unlink(broken);
     CHECK(rmdir(directory) == 0);
 }
 

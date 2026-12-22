@@ -75,9 +75,14 @@ public:
     [[nodiscard]] std::vector<std::uint8_t> peer_certificate() const;
 
     /// Serves incoming server-to-client requests until the peer disconnects or roles restore.
+    /// Throws a `ConnectionError` if another thread closes the connection (`close`), and a
+    /// `TimeoutError` if a message takes longer than `ListenerOptions::message_timeout`.
     ServeEnd serve(const Handler& handler);
 
-    /// Closes the connection, once the call another thread is making with it ends. Throws
+    /// Closes the connection. A `serve` in another thread, whatever it waits for, throws a
+    /// `ConnectionError` at once, or as soon as the handler's function it is in returns, and
+    /// this waits for that. With a kmipkit_c older than 1.2.0, or linked statically, it waits
+    /// until the server closes the connection or `ListenerOptions::timeout` passes. Throws
     /// `LibraryError` if this thread is serving with it (from a function of its handler).
     void close();
 

@@ -146,9 +146,9 @@ func (p *AsyncPool) Idle() int {
 }
 
 // InUse is how many connections are lent to requests running now. From
-// 1.2.0 on.
+// 1.2.0 on: -1 with an older kmipkit_c, which does not say it.
 func (p *AsyncPool) InUse() int {
-	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_in_use(pool) })
+	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.size_t(C.kmipkit_go_async_pool_in_use(pool)) })
 }
 
 func (p *AsyncPool) count(f func(*C.kmip_async_pool) C.size_t) int {
