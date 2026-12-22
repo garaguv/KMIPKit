@@ -17,6 +17,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `Byok.Wrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
+  Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
+  ([docs/csharp/byok.md](../../docs/csharp/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
 - `KmipRsa` and `KmipECDsa`: a private key that stays in the KMS as an `RSA` or an
   `ECDsa`, for certificates, requests and whatever takes one to sign. `SslStream`
   does not: the page says why, and what to use

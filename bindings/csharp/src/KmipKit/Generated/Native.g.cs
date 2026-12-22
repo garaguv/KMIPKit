@@ -867,6 +867,9 @@ internal static unsafe partial class Native
     internal static partial void kmip_signing_key_free(nint key);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_byok_wrap(nint client, nint key, uint cloud, nint wrappingKey, nuint wrappingKeyLen, nint kekId, nint wrapped, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_probe_stop_new();
 
     [LibraryImport(LibraryName)]
@@ -1228,6 +1231,7 @@ internal static unsafe partial class Native
         "kmip_signing_key_public_key",
         "kmip_signing_key_sign",
         "kmip_signing_key_free",
+        "kmip_byok_wrap",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

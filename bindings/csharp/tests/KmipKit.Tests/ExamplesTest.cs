@@ -78,6 +78,17 @@ public sealed class ExamplesTest
         Assert.Equal(before, TestServer.Get().Ask("signing"));
     }
 
+    /// <summary>Against a server that wraps for real, with the public key of a cloud.</summary>
+    [Fact]
+    public void WrapsAKeyForAws()
+    {
+        string port = ByokTest.Server("well").ToString(CultureInfo.InvariantCulture);
+        string file = TestServer.Get().FilePath("wrapping-key.pem");
+        string printed = Run("ByokExample", ("KMIP_PORT", port), ("WRAPPING_KEY", file));
+        Assert.Equal("wrote 384 bytes for AWS KMS", printed.Trim());
+        Assert.Equal(384, new FileInfo(TestServer.Get().FilePath("EncryptedKeyMaterial.bin")).Length);
+    }
+
     /// <summary>
     /// Against the server of the test server that does ML-DSA and ML-KEM for real; without an OpenSSL
     /// that can, there is none, and the test says it was skipped.
