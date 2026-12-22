@@ -532,7 +532,7 @@ fn the_example_of_a_check_runs() {
 fn the_example_of_a_rotation_runs() {
     let printed = run_example("policy_rotate");
     let lines: Vec<&str> = printed.lines().collect();
-    assert_eq!(lines.len(), 7, "{printed}");
+    assert_eq!(lines.len(), 8, "{printed}");
     assert_eq!(lines[0], "rotated because it was due: no");
     assert_eq!(lines[1], "rotated, with problems: no");
     assert!(lines[2].contains(r#""problems":[]"#), "{printed}");
