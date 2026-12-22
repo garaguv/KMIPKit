@@ -149,7 +149,7 @@ has before you call it again.
 | Not as replaced | The new one is for another subject, lacks an alternative name, or is of another key; or the server answered with the old one. | Do not install it. Revoke it, and see what the authority behind the KMS issues. |
 | Dates | It has ended already, or does not last longer than the old one: many authorities end a certificate when they end themselves. | Look at `not_after`. If it had not ended, the renewal went on. |
 | Not active | It could not be activated. | Put the cause right and call it again. |
-| Not linked | A link could not be written, or leads to another certificate. | If it is another, somebody else renewed it too. Otherwise, call it again. |
+| Not linked | A link could not be written, or leads to another certificate; or the server did not link the public key to the new one. | If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again. |
 | Name not moved | The new one does not have the names. | Who looks for it by name still finds the old one: call it again. |
 | Replaced not active | The server took the old one out of use at once. | Install the new one now. |
 | Unread | Something could not be read, so it is not known to be right. | Call it again. |
