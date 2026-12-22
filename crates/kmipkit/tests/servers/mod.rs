@@ -96,7 +96,7 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
     server
 }
 
-/// A server as [`serve`] makes, of KMIP 2.1 and 3.0, that is a certificate
+/// A server as [`serve`] makes that is a certificate
 /// authority and has some certificates ([`crate::fake::authority`]): what the
 /// tests of their expiry and renewal send to.
 pub fn serve_certificates(certificates: &Certificates) -> Server {

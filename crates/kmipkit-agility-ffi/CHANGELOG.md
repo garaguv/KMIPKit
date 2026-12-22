@@ -12,6 +12,12 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `kmip_agility_certificates` gives the certificates of a server as JSON and
+  says which end within a time, and `kmip_agility_renew_certificate` renews
+  one, with `kmip_agility_renewal` (docs/certificates.md). Neither needs a
+  guard. For a program that sends the requests itself,
+  `kmip_agility_certificates_start` and `kmip_agility_renewal_start`. A renewal
+  may have a new problem, `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED`.
 - The inventory says whether each key resists a quantum computer
   (`quantum_safe`), and `kmip_agility_inventory_export` writes it as CSV or
   as a CycloneDX 1.6 CBOM.

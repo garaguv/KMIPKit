@@ -35,6 +35,7 @@ number KMIP_AGILITY_PROBLEM_DATES 4
 number KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED 1
 number KMIP_AGILITY_PROBLEM_NOT_ACTIVE 2
 number KMIP_AGILITY_PROBLEM_NOT_AS_RECIPE 64
+number KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED 512
 number KMIP_AGILITY_PROBLEM_NOT_LINKED 128
 number KMIP_AGILITY_PROBLEM_NOT_MARKED 16
 number KMIP_AGILITY_PROBLEM_OTHER_NAMES 256
@@ -98,6 +99,7 @@ function kmip_agility_central_port(const kmip_agility_central *) -> uint16_t
 function kmip_agility_central_refresh(const kmip_agility_central *, kmip_agility_strings **, kmip_agility_error **) -> kmip_status
 function kmip_agility_central_start(const kmip_agility_central_options *, kmip_agility_central **, kmip_agility_error **) -> kmip_status
 function kmip_agility_central_status(const kmip_agility_central *, char **, kmip_agility_error **) -> kmip_status
+function kmip_agility_certificates_start(uint64_t, uint32_t, uint32_t, kmip_agility_steps **, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_change
     size_t size
     const char * policy
@@ -202,6 +204,14 @@ function kmip_agility_policy_serial(const kmip_agility_policy *) -> uint64_t
 function kmip_agility_policy_version(const kmip_agility_policy *) -> const char *
 function kmip_agility_profile_load_file(const char *, kmip_agility_error **) -> kmip_status
 function kmip_agility_profile_load_text(const char *, kmip_agility_error **) -> kmip_status
+struct-sized kmip_agility_renewal
+    size_t size
+    const char * certificate
+    const uint32_t * offset
+    const char * public_key
+    kmip_bytes certificate_request
+    kmip_bytes attributes
+function kmip_agility_renewal_start(const kmip_agility_renewal *, uint32_t, kmip_agility_steps **, kmip_agility_error **) -> kmip_status
 function kmip_agility_restore(const char *, const char *, const kmip_agility_signing_key *, char **, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_sign_with
     size_t size

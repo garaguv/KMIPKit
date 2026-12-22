@@ -3,10 +3,12 @@
 //! So the procedure runs here a request at a time
 //! (`kmipkit_agility::Steps`), and the caller sends each request with its
 //! client: the header's `kmip_agility_run`, or a binding (decisions 0039 and
-//! 0040).
+//! 0040). So do the certificates of a server and their renewal, which need no
+//! guard (decision 0059).
 
 use std::ffi::{CString, c_char};
 use std::ptr;
+use std::time::Duration;
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
@@ -15,8 +17,8 @@ use kmipkit::ttlv::{self, Ttlv};
 use kmipkit::{Secret, Version};
 use kmipkit_agility::{
     Asked, Encrypted, InventoryOptions, KeyError, KeySignature, Next, ReencryptOptions,
-    RotateOptions, RotationProblemKind, SendAnswer, SignWith, SignatureCheck, Step, Steps,
-    StepsError, VerifyOptions,
+    RenewOptions, RotateOptions, RotationProblemKind, SendAnswer, SignWith, SignatureCheck, Step,
+    Steps, StepsError, VerifyOptions,
 };
 use zeroize::Zeroizing;
 
@@ -131,6 +133,24 @@ pub struct kmip_agility_task {
     pub signatures: [*const kmip_agility_signature; 2],
 }
 
+/// How a certificate is renewed (`kmip_agility_renewal`).
+#[repr(C)]
+pub struct kmip_agility_renewal {
+    /// `sizeof(kmip_agility_renewal)`: set by `KMIP_AGILITY_RENEWAL_INIT`.
+    pub size: usize,
+    /// The certificate to renew.
+    pub certificate: *const c_char,
+    /// The *Offset*, in seconds; null for none.
+    pub offset: *const u32,
+    /// The public key of a new pair; null for the same key.
+    pub public_key: *const c_char,
+    /// A PKCS#10 request, DER or PEM; null for none.
+    pub certificate_request: kmip_bytes,
+    /// The attributes of the request, an *Attributes* structure in TTLV;
+    /// null for none.
+    pub attributes: kmip_bytes,
+}
+
 /// A request to send, or the end (`kmip_agility_step`).
 #[repr(C)]
 pub struct kmip_agility_step {
@@ -157,7 +177,8 @@ pub struct kmip_agility_step {
     pub items: *mut u8,
     /// Their length.
     pub items_len: usize,
-    /// At the end, the answer of a rotation or an inventory.
+    /// At the end, the answer of a rotation, an inventory, the certificates
+    /// or a renewal.
     pub json: *mut c_char,
     /// The other fields of the request, in a *Request Payload* in TTLV: they
     /// may have a plaintext, and are wiped when freed.
@@ -702,13 +723,82 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
                 )));
             }
         };
-        let steps = kmip_agility_steps {
-            steps: guard.steps(asked, version),
-            version,
-            answers: Vec::new(),
-        };
         // SAFETY: checked not null.
-        unsafe { *out = Box::into_raw(Box::new(steps)) };
+        unsafe { *out = started(guard.steps(asked, version), version) };
+        Ok(())
+    })
+}
+
+/// `steps` for the caller, to free with `kmip_agility_steps_free`.
+fn started(steps: Steps, version: Version) -> *mut kmip_agility_steps {
+    Box::into_raw(Box::new(kmip_agility_steps {
+        steps,
+        version,
+        answers: Vec::new(),
+    }))
+}
+
+/// Begins to read the certificates of a server, as `kmip_agility_guard_start`
+/// begins a task: those that end in `within_seconds` are marked.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_certificates_start(
+    within_seconds: u64,
+    page_size: u32,
+    version: u32,
+    out: *mut *mut kmip_agility_steps,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        let version = version_of(version)?;
+        let mut options = InventoryOptions::default();
+        if page_size > 0 {
+            options.page_size = page_size;
+        }
+        let steps = Steps::certificates(Duration::from_secs(within_seconds), options, version);
+        // SAFETY: checked not null.
+        unsafe { *out = started(steps, version) };
+        Ok(())
+    })
+}
+
+/// Begins the renewal of a certificate, in the same way.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_renewal_start(
+    renewal: *const kmip_agility_renewal,
+    version: u32,
+    out: *mut *mut kmip_agility_steps,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        let version = version_of(version)?;
+        let mut options = RenewOptions::default();
+        // SAFETY: the header's contract for the structure and what it has.
+        let certificate = unsafe {
+            let it = one(renewal, "renewal")?;
+            options.offset = it.offset.as_ref().copied();
+            if !it.public_key.is_null() {
+                let public_key = str_at(it.public_key, "renewal.public_key")?;
+                options.public_key = Some(public_key.into());
+            }
+            options.certificate_request =
+                lent_or_none(it.certificate_request, "renewal.certificate_request")?;
+            if let Some(bytes) = lent_or_none(it.attributes, "renewal.attributes")? {
+                let wrong = |why: String| {
+                    Failure::argument(format!(
+                        "renewal.attributes is not an Attributes structure in TTLV: {why}"
+                    ))
+                };
+                let item = ttlv::decode(&bytes).map_err(|why| wrong(why.to_string()))?;
+                options.attributes = Attribute::decode_all(&item, Tag::Attributes, version)
+                    .map_err(|why| wrong(why.to_string()))?;
+            }
+            str_at(it.certificate, "renewal.certificate")?
+        };
+        let steps = Steps::renew_certificate(certificate, options, version);
+        // SAFETY: checked not null.
+        unsafe { *out = started(steps, version) };
         Ok(())
     })
 }
@@ -881,6 +971,7 @@ fn bit(kind: RotationProblemKind) -> u32 {
         RotationProblemKind::NotAsRecipe => 1 << 6,
         RotationProblemKind::NotLinked => 1 << 7,
         RotationProblemKind::OtherNames => 1 << 8,
+        RotationProblemKind::NotAsReplaced => 1 << 9,
         // Of a later kmipkit-agility: there is a problem, whatever it is.
         _ => 1 << 31,
     }
@@ -992,6 +1083,7 @@ mod tests {
             (RotationProblemKind::NotAsRecipe, "NOT_AS_RECIPE"),
             (RotationProblemKind::NotLinked, "NOT_LINKED"),
             (RotationProblemKind::OtherNames, "OTHER_NAMES"),
+            (RotationProblemKind::NotAsReplaced, "NOT_AS_REPLACED"),
         ] {
             defines(&format!("PROBLEM_{name}"), bit(kind));
         }
