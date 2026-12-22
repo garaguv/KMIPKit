@@ -17,8 +17,8 @@ and `size`.
 ## OpenTelemetry
 
 `kmipkit.telemetry.Telemetry` turns those events into OpenTelemetry metrics
-and spans. It needs the OpenTelemetry API, an extra of the package: the
-package alone has no dependency.
+and spans. It needs the OpenTelemetry API, 1.30 or later, an extra of the
+package: the package alone has no dependency.
 
 ```bash
 pip install "kmipkit[otel]"

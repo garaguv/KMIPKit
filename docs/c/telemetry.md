@@ -38,5 +38,9 @@ asynchronous pool. A program reads them when its metrics are collected.
 calls, the failures and the time from the events of a pool, and prints the
 connections in use:
 
+<!-- c-example: crates/kmipkit-ffi/examples/telemetry.c -->
+```c
+```
+
 Each call is a line such as `Get took 812 us, failed (status 7, Item Not
 Found)`; the numbers depend on the server.

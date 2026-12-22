@@ -18,6 +18,7 @@ import io.opentelemetry.api.trace.Tracer;
 import java.lang.ref.WeakReference;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -38,7 +39,14 @@ import java.util.function.Supplier;
  */
 public final class Telemetry implements Consumer<Event> {
     private static final String SCOPE = "kmipkit";
-    private static final AttributeKey<String> SYSTEM = AttributeKey.stringKey("rpc.system");
+    /**
+     * The bounds of the histograms' buckets, in seconds: those OpenTelemetry's
+     * conventions give for {@code rpc.client.call.duration}. The SDK's own are
+     * for milliseconds, and would put every call in the first bucket.
+     */
+    private static final List<Double> SECONDS = List.of(0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05,
+        0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0);
+    private static final AttributeKey<String> SYSTEM = AttributeKey.stringKey("rpc.system.name");
     private static final AttributeKey<String> METHOD = AttributeKey.stringKey("rpc.method");
     private static final AttributeKey<String> ERROR = AttributeKey.stringKey("error.type");
     private static final AttributeKey<String> REASON = AttributeKey.stringKey("kmip.result_reason");
@@ -60,9 +68,11 @@ public final class Telemetry implements Consumer<Event> {
         meter = openTelemetry.getMeter(SCOPE);
         tracer = openTelemetry.getTracer(SCOPE);
         calls = meter.histogramBuilder("rpc.client.call.duration").setUnit("s")
-            .setDescription("How long each KMIP call took, retries included.").build();
+            .setDescription("How long each KMIP call took, retries included.")
+            .setExplicitBucketBoundariesAdvice(SECONDS).build();
         waits = meter.histogramBuilder("kmip.client.connection.wait_time").setUnit("s")
-            .setDescription("How long a call waited for a connection of a full pool.").build();
+            .setDescription("How long a call waited for a connection of a full pool.")
+            .setExplicitBucketBoundariesAdvice(SECONDS).build();
     }
 
     /**

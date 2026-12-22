@@ -916,8 +916,7 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
                 );
                 // The release first: a library before it lacks the function
                 // whatever features it was built with.
-                if let Some(feature) = added_after_1_0(&function.name).or(function.feature)
-                {
+                if let Some(feature) = added_after_1_0(&function.name).or(function.feature) {
                     let _ = writeln!(optional, "    \"{}\": \"{feature}\",", function.name);
                 }
             }

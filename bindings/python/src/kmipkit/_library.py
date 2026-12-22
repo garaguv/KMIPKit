@@ -194,7 +194,9 @@ def lib_1_2_0() -> Any:
     """The library, for a function that came with kmipkit_c 1.2.0."""
     library = lib()
     if "1.2.0" in _missing:
-        raise NotImplementedError("the kmipkit_c library is older than this: it needs 1.2.0 or later")
+        raise NotImplementedError(
+            "the kmipkit_c library is older than this: it needs 1.2.0 or later"
+        )
     return library
 
 

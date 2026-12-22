@@ -21,6 +21,7 @@
 //! # }
 //! ```
 
+use std::sync::{Arc, Mutex, MutexGuard, Once, PoisonError};
 use std::time::SystemTime;
 
 use opentelemetry::global::{self, BoxedTracer};
@@ -33,6 +34,14 @@ use crate::client::Event;
 /// The name the library's meter and tracer have.
 const SCOPE: &str = "kmipkit";
 
+/// The bounds of the histograms' buckets, in seconds: those OpenTelemetry's
+/// conventions give for `rpc.client.call.duration`. The SDK's own are for
+/// milliseconds, and would put every call in the first bucket.
+const SECONDS: [f64; 18] = [
+    0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5,
+    5.0, 10.0, 30.0, 60.0,
+];
+
 /// Makes OpenTelemetry metrics and spans of a client's events; see the
 /// [module](self).
 pub struct Telemetry {
@@ -40,6 +49,8 @@ pub struct Telemetry {
     tracer: BoxedTracer,
     calls: Histogram<f64>,
     waits: Histogram<f64>,
+    pools: Arc<Pools>,
+    observing: Once,
 }
 
 impl Telemetry {
@@ -53,17 +64,21 @@ impl Telemetry {
             .f64_histogram("rpc.client.call.duration")
             .with_unit("s")
             .with_description("How long each KMIP call took, retries included.")
+            .with_boundaries(SECONDS.to_vec())
             .build();
         let waits = meter
             .f64_histogram("kmip.client.connection.wait_time")
             .with_unit("s")
             .with_description("How long a call waited for a connection of a full pool.")
+            .with_boundaries(SECONDS.to_vec())
             .build();
         Telemetry {
             tracer: global::tracer_provider().tracer_with_scope(scope),
             meter,
             calls,
             waits,
+            pools: Arc::default(),
+            observing: Once::new(),
         }
     }
 
@@ -79,7 +94,7 @@ impl Telemetry {
                 reason,
             } => {
                 let mut attributes = vec![
-                    KeyValue::new("rpc.system", "kmip"),
+                    KeyValue::new("rpc.system.name", "kmip"),
                     KeyValue::new("rpc.method", operation.clone()),
                 ];
                 if let Some(error) = error {
@@ -123,33 +138,52 @@ impl Telemetry {
     }
 
     fn observe(&self, name: &str, usage: impl Fn() -> Option<[usize; 3]> + Send + Sync + 'static) {
-        let usage = std::sync::Arc::new(usage);
-        let pool = KeyValue::new("kmip.pool.name", name.to_owned());
-        let (counted, of) = (std::sync::Arc::clone(&usage), pool.clone());
-        self.meter
-            .i64_observable_up_down_counter("kmip.client.connection.count")
-            .with_unit("{connection}")
-            .with_description("Connections of a pool, used or idle.")
-            .with_callback(move |observer| {
-                if let Some([used, idle, _]) = counted() {
-                    for (state, count) in [("used", used), ("idle", idle)] {
-                        let state = KeyValue::new("kmip.client.connection.state", state);
-                        observer.observe(count as i64, &[of.clone(), state]);
-                    }
-                }
-            })
-            .build();
-        self.meter
-            .i64_observable_up_down_counter("kmip.client.connection.max")
-            .with_unit("{connection}")
-            .with_description("The most connections a pool opens.")
-            .with_callback(move |observer| {
-                if let Some([_, _, size]) = usage() {
-                    observer.observe(size as i64, std::slice::from_ref(&pool));
-                }
-            })
-            .build();
+        let name = KeyValue::new("kmip.pool.name", name.to_owned());
+        lock(&self.pools).push((name, Box::new(usage)));
+        // Made once: the SDK cannot take a callback back, so there is not
+        // one for each pool, and a pool that is gone leaves nothing.
+        self.observing.call_once(|| {
+            let pools = Arc::clone(&self.pools);
+            self.meter
+                .i64_observable_up_down_counter("kmip.client.connection.count")
+                .with_unit("{connection}")
+                .with_description("Connections of a pool, used or idle.")
+                .with_callback(move |observer| {
+                    each(&pools, |name, [used, idle, _]| {
+                        for (state, count) in [("used", used), ("idle", idle)] {
+                            let state = KeyValue::new("kmip.client.connection.state", state);
+                            observer.observe(count as i64, &[name.clone(), state]);
+                        }
+                    });
+                })
+                .build();
+            let pools = Arc::clone(&self.pools);
+            self.meter
+                .i64_observable_up_down_counter("kmip.client.connection.max")
+                .with_unit("{connection}")
+                .with_description("The most connections a pool opens.")
+                .with_callback(move |observer| {
+                    each(&pools, |name, [_, _, size]| {
+                        observer.observe(size as i64, std::slice::from_ref(name));
+                    });
+                })
+                .build();
+        });
     }
+}
+
+/// The pools observed: the name of each, and what reads its connections in
+/// use, idle, and its size until it is gone.
+type Observed = (KeyValue, Box<dyn Fn() -> Option<[usize; 3]> + Send + Sync>);
+type Pools = Mutex<Vec<Observed>>;
+
+fn lock(pools: &Pools) -> MutexGuard<'_, Vec<Observed>> {
+    pools.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Reads every pool that lives, and forgets the others.
+fn each(pools: &Pools, mut read: impl FnMut(&KeyValue, [usize; 3])) {
+    lock(pools).retain(|(name, usage)| usage().map(|now| read(name, now)).is_some());
 }
 
 impl Default for Telemetry {

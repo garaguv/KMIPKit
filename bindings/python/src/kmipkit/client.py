@@ -870,6 +870,10 @@ def _trace_function(trace: Trace | None) -> Any:
         # not read.
         call = e.size >= sizeof(_ffi.kmip_event)
         error_kind = e.error_kind if call else 0
+        try:
+            failed = Status(error_kind) if error_kind else None
+        except ValueError:  # a kind of a newer library
+            failed = Status.INTERNAL
         # An exception is reported by ctypes (sys.unraisablehook) and goes
         # no further: the client carries on.
         trace(
@@ -888,7 +892,7 @@ def _trace_function(trace: Trace | None) -> Any:
                 hint=None if hint is None else in_python(hint),
                 operation=text(e.operation) if call else None,
                 duration_us=e.duration_us if call else 0,
-                error_kind=Status(error_kind) if error_kind else None,
+                error_kind=failed,
                 result_reason=text(e.result_reason) if call else None,
             )
         )

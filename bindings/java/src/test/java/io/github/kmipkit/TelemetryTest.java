@@ -65,6 +65,10 @@ class TelemetryTest {
                 List<String> measured = new ArrayList<>();
                 for (HistogramPointData point : metric(metrics, "rpc.client.call.duration")
                         .getHistogramData().getPoints()) {
+                    assertEquals(18, point.getBoundaries().size(), "the bounds, in seconds");
+                    assertEquals(0.0001, point.getBoundaries().get(0));
+                    assertEquals("kmip",
+                        point.getAttributes().get(AttributeKey.stringKey("rpc.system.name")));
                     measured.add(point.getAttributes().get(AttributeKey.stringKey("rpc.method")) + " "
                         + point.getAttributes().get(AttributeKey.stringKey("error.type")) + " "
                         + point.getCount());

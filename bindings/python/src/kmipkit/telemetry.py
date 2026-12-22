@@ -28,6 +28,30 @@ __all__ = ["Telemetry"]
 
 _SCOPE = "kmipkit"
 
+# The bounds of the histograms' buckets, in seconds: those OpenTelemetry's
+# conventions give for rpc.client.call.duration. The SDK's own are for
+# milliseconds, and would put every call in the first bucket.
+_SECONDS = (
+    0.0001,
+    0.00025,
+    0.0005,
+    0.001,
+    0.0025,
+    0.005,
+    0.01,
+    0.025,
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    1,
+    2.5,
+    5,
+    10,
+    30,
+    60,
+)
+
 
 class Telemetry:
     """Makes OpenTelemetry metrics and spans of a client's events. It is the
@@ -46,13 +70,16 @@ class Telemetry:
             "rpc.client.call.duration",
             unit="s",
             description="How long each KMIP call took, retries included.",
+            explicit_bucket_boundaries_advisory=_SECONDS,
         )
         self._lock = threading.Lock()
         self._pools: list[tuple[str, weakref.ref[Any]]] = []
+        self._observing = False
         self._waits = self._meter.create_histogram(
             "kmip.client.connection.wait_time",
             unit="s",
             description="How long a call waited for a connection of a full pool.",
+            explicit_bucket_boundaries_advisory=_SECONDS,
         )
 
     def __call__(self, event: Event) -> None:
@@ -64,7 +91,10 @@ class Telemetry:
             return
         if event.kind != EventKind.CALL:
             return
-        attributes: dict[str, str] = {"rpc.system": "kmip", "rpc.method": event.operation or ""}
+        attributes: dict[str, str] = {
+            "rpc.system.name": "kmip",
+            "rpc.method": event.operation or "",
+        }
         if event.error_kind is not None:
             attributes["error.type"] = event.error_kind.name
         if event.result_reason is not None:
@@ -88,8 +118,9 @@ class Telemetry:
         The gauges do not keep the pool alive."""
         with self._lock:
             self._pools.append((name, weakref.ref(pool)))
-            if len(self._pools) > 1:
+            if self._observing:
                 return
+            self._observing = True
         # The instruments are made once; each reads every pool observed.
         self._meter.create_observable_up_down_counter(
             "kmip.client.connection.count",
@@ -124,6 +155,7 @@ class Telemetry:
             del options
             observations: list[Observation] = []
             with self._lock:
+                self._pools = [entry for entry in self._pools if entry[1]() is not None]
                 pools = list(self._pools)
             for name, weak in pools:
                 pool = weak()
@@ -131,7 +163,7 @@ class Telemetry:
                     continue
                 try:
                     now = (pool.in_use, pool.idle, pool.size)
-                except ValueError:  # closed
+                except (ValueError, NotImplementedError):  # closed, or an older kmipkit_c
                     continue
                 observations.extend(read(name, now))
             return observations

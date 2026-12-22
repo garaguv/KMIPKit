@@ -24,6 +24,9 @@ fn histogram_points(metrics: &[ResourceMetrics], name: &str) -> Vec<String> {
             for metric in scope.metrics().filter(|metric| metric.name() == name) {
                 if let AggregatedMetrics::F64(MetricData::Histogram(histogram)) = metric.data() {
                     for point in histogram.data_points() {
+                        let bounds: Vec<f64> = point.bounds().collect();
+                        assert_eq!(bounds.len(), 18, "not in seconds: {bounds:?}");
+                        assert_eq!((bounds[0], bounds[17]), (0.0001, 60.0));
                         let mut attributes: Vec<String> = point
                             .attributes()
                             .map(|kv| format!("{}={}", kv.key, kv.value))
@@ -97,9 +100,9 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
     assert_eq!(
         histogram_points(&finished, "rpc.client.call.duration"),
         [
-            "error.type=SERVER,kmip.result_reason=Item Not Found,rpc.method=Get,rpc.system=kmip x1",
-            "rpc.method=Create,rpc.system=kmip x1",
-            "rpc.method=Get,rpc.system=kmip x1",
+            "error.type=SERVER,kmip.result_reason=Item Not Found,rpc.method=Get,rpc.system.name=kmip x1",
+            "rpc.method=Create,rpc.system.name=kmip x1",
+            "rpc.method=Get,rpc.system.name=kmip x1",
         ]
     );
     assert_eq!(

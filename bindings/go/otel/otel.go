@@ -23,6 +23,12 @@ import (
 // Scope is the name of the meter and of the tracer.
 const Scope = "kmipkit"
 
+// seconds are the bounds of the histograms' buckets: those OpenTelemetry's
+// conventions give for rpc.client.call.duration. The SDK's own are for
+// milliseconds, and would put every call in the first bucket.
+var seconds = metric.WithExplicitBucketBoundaries(0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1,
+	0.25, 0.5, 1, 2.5, 5, 10, 30, 60)
+
 // Pool is what ObservePool reads: *kmipkit.Pool and *kmipkit.AsyncPool.
 type Pool interface {
 	InUse() int
@@ -65,9 +71,9 @@ func New(meters metric.MeterProvider, tracers trace.TracerProvider) *Telemetry {
 	// An instrument that cannot be made is a no-op one, which the API gives
 	// with the error: the client's calls go on unmeasured.
 	t.calls, _ = t.meter.Float64Histogram("rpc.client.call.duration", metric.WithUnit("s"),
-		metric.WithDescription("How long each KMIP call took, retries included."))
+		metric.WithDescription("How long each KMIP call took, retries included."), seconds)
 	t.waits, _ = t.meter.Float64Histogram("kmip.client.connection.wait_time", metric.WithUnit("s"),
-		metric.WithDescription("How long a call waited for a connection of a full pool."))
+		metric.WithDescription("How long a call waited for a connection of a full pool."), seconds)
 	return t
 }
 
@@ -83,7 +89,7 @@ func (t *Telemetry) Record(event kmipkit.Event) {
 		t.waits.Record(ctx, event.Duration.Seconds())
 	case kmipkit.EventCall:
 		attributes := []attribute.KeyValue{
-			attribute.String("rpc.system", "kmip"),
+			attribute.String("rpc.system.name", "kmip"),
 			attribute.String("rpc.method", event.Operation),
 		}
 		if event.ErrorKind != 0 {
@@ -108,7 +114,8 @@ func (t *Telemetry) Record(event kmipkit.Event) {
 // ObservePool reports the connections of pool as
 // kmip.client.connection.count (used and idle) and
 // kmip.client.connection.max, with kmip.pool.name, until stop is called.
-// A closed pool reports nothing.
+// A closed pool reports nothing. Until then the pool is held: a program that
+// drops a pool without closing it calls stop.
 func (t *Telemetry) ObservePool(name string, pool Pool) (stop func()) {
 	entry := &observed{name: name, pool: pool}
 	t.mu.Lock()
@@ -123,8 +130,10 @@ func (t *Telemetry) ObservePool(name string, pool Pool) (stop func()) {
 			metric.WithDescription("Connections of a pool, used or idle."),
 			metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
 				t.each(func(name string, inUse, idle, _ int) {
-					o.Observe(int64(inUse), metric.WithAttributes(attribute.String("kmip.pool.name", name),
-						attribute.String("kmip.client.connection.state", "used")))
+					if inUse >= 0 { // a kmipkit_c older than 1.2.0 does not say it
+						o.Observe(int64(inUse), metric.WithAttributes(attribute.String("kmip.pool.name", name),
+							attribute.String("kmip.client.connection.state", "used")))
+					}
 					o.Observe(int64(idle), metric.WithAttributes(attribute.String("kmip.pool.name", name),
 						attribute.String("kmip.client.connection.state", "idle")))
 				})

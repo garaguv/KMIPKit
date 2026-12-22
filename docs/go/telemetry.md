@@ -31,7 +31,8 @@ go get github.com/garaguv/KMIPKit/bindings/go/otel
   log the trace as well, call it from your own function.
 - `ObservePool(name, pool)` reports the connections of a `Pool` or an
   `AsyncPool` until the function it returns is called; a closed pool
-  reports nothing.
+  reports nothing. It holds the pool: close the pool, or call that function,
+  when you are done with it.
 
 The event carries no `context.Context`: a span of a call has no parent.
 
