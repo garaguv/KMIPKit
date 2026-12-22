@@ -266,7 +266,9 @@ final class Native {
         ADDRESS.withName("signed_by"), JAVA_LONG.withName("signed_by_count"),
         ADDRESS.withName("clients_file"), ADDRESS.withName("state_folder"),
         JAVA_LONG.withName("handshakes"), JAVA_LONG.withName("handshakes_per_address"),
-        JAVA_LONG.withName("handshake_timeout_ms"), JAVA_LONG.withName("max_connections"));
+        JAVA_LONG.withName("handshake_timeout_ms"), JAVA_LONG.withName("max_connections"),
+        ADDRESS.withName("cipher_list"), ADDRESS.withName("cipher_suites"),
+        JAVA_INT.withName("minimum_tls_version"), MemoryLayout.paddingLayout(4));
 
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {
