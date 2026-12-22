@@ -94,6 +94,19 @@
       <artifactId>spring-boot-health</artifactId>
       <optional>true</optional>
     </dependency>
+    <!-- Used when the program has it (Actuator): hides the secrets of the KMS in /env and /configprops. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-actuator</artifactId>
+      <optional>true</optional>
+    </dependency>
+    <!-- Used when the program has it (Spring Cloud): its refresh reads the secrets of the KMS again. -->
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-context</artifactId>
+      <version>5.1.1</version>
+      <optional>true</optional>
+    </dependency>
     <!-- Used when the program has it (JPA): the converters of encrypted columns. -->
     <dependency>
       <groupId>jakarta.persistence</groupId>
@@ -109,6 +122,18 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- A data source that takes its password from the KMS. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- What /configprops of Actuator reads the beans with. -->
+    <dependency>
+      <groupId>tools.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
       <scope>test</scope>
     </dependency>
     <!-- What reads the example's application.yml, as spring-boot-starter brings it. -->
