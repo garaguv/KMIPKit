@@ -1,0 +1,728 @@
+//! What is asked of the KMS: the calls of `kmipkit`, one connection for each
+//! look, closed after it. Nothing here knows of Kubernetes but the
+//! declarations of [`crate::api`], and nothing outlives the call.
+
+use std::collections::BTreeMap;
+use std::fmt;
+
+use kmipkit::protocol::Enumerated;
+use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::{
+    Attribute, CryptographicDomainParameters, Name, RevocationReason,
+};
+use kmipkit::protocol::credential::Credential;
+use kmipkit::protocol::objects::{self, KeyBlock, ManagedObject};
+use kmipkit::spec::{
+    CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, ObjectType,
+    RecommendedCurve, ResultReason, RevocationReasonCode, SecretDataType, State, Tag,
+};
+use kmipkit::transport::Encoding;
+use kmipkit::transport::tls::TlsConfig;
+use kmipkit::vendors::{self, Product};
+use kmipkit::{Client, Error, Secret, Version, profiles};
+
+use crate::api::{KmipConnectionSpec, KmipObjectSpec, Transport};
+
+/// Why something is not as it was declared: a condition of a resource, or
+/// the error of a volume.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Failure {
+    /// One word, for programs: the `reason` of the condition.
+    pub reason: String,
+    /// A sentence for people. Never a secret.
+    pub message: String,
+}
+
+impl Failure {
+    /// A failure with its word and its sentence.
+    pub fn new(reason: &str, message: impl Into<String>) -> Failure {
+        Failure {
+            reason: reason.into(),
+            message: message.into(),
+        }
+    }
+}
+
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.reason, self.message)
+    }
+}
+
+/// An error of the library or of the server: `KmipTls`, `KmipServer`... after
+/// its kind. Its text never quotes a secret (docs/secrets.md).
+impl From<Error> for Failure {
+    fn from(error: Error) -> Failure {
+        let mut message = error.to_string();
+        if let Some(detail) = error.detail() {
+            message = format!("{message} ({detail})");
+        }
+        Failure::new(&format!("Kmip{:?}", error.kind()), message)
+    }
+}
+
+/// Who the client is: what the Secret of a connection has.
+pub struct Credentials {
+    identity: Option<(Vec<u8>, Secret<Vec<u8>>)>,
+    ca: Option<Vec<u8>>,
+    user: Option<(String, Option<Secret<String>>)>,
+}
+
+impl Credentials {
+    /// Takes `tls.crt`, `tls.key`, `ca.crt`, `username` and `password` out of
+    /// the contents of a Secret, and erases the rest.
+    pub fn new(data: BTreeMap<String, Vec<u8>>) -> Result<Credentials, Failure> {
+        let mut data: BTreeMap<String, Secret<Vec<u8>>> = data
+            .into_iter()
+            .map(|(key, value)| (key, value.into()))
+            .collect();
+        let text = |key: &str, value: &Secret<Vec<u8>>| {
+            std::str::from_utf8(value).map(str::to_string).map_err(|_| {
+                Failure::new(
+                    "InvalidSecret",
+                    format!("{key} of the Secret of the connection is not text"),
+                )
+            })
+        };
+        let identity = match (data.remove("tls.crt"), data.remove("tls.key")) {
+            (Some(certificate), Some(key)) => Some((certificate.to_vec(), key)),
+            (None, None) if data.contains_key("username") => None,
+            _ => {
+                return Err(Failure::new(
+                    "InvalidSecret",
+                    "the Secret of the connection needs tls.crt and tls.key, the certificate and the key of the client",
+                ));
+            }
+        };
+        let user = match data.get("username") {
+            Some(username) => Some((
+                text("username", username)?,
+                data.get("password")
+                    .map(|value| text("password", value).map(Secret::new))
+                    .transpose()?,
+            )),
+            None => None,
+        };
+        Ok(Credentials {
+            identity,
+            ca: data.get("ca.crt").map(|ca| ca.to_vec()),
+            user,
+        })
+    }
+}
+
+/// `PRODUCT VERSION`, or `PRODUCT` alone.
+fn product_version(text: &str) -> (&str, &str) {
+    match text.rsplit_once(' ') {
+        Some((product, version)) if version.starts_with(|c: char| c.is_ascii_digit()) => {
+            (product, version)
+        }
+        _ => (text, ""),
+    }
+}
+
+/// The product `text` names, for its extensions.
+fn product(text: &str) -> Result<Product, Failure> {
+    let (name, version) = product_version(text);
+    let known = || {
+        vendors::ALL
+            .iter()
+            .map(|vendor| vendor.product)
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let vendor = vendors::ALL
+        .iter()
+        .find(|vendor| vendor.product.eq_ignore_ascii_case(name))
+        .ok_or_else(|| {
+            invalid(format!(
+                "vendors: {name:?} is not a product KMIPKit has the names of: {}",
+                known()
+            ))
+        })?;
+    if version.is_empty() {
+        return Ok((*vendor).into());
+    }
+    let numbers: Vec<u16> = version
+        .split('.')
+        .filter_map(|part| part.parse().ok())
+        .collect();
+    match (numbers.as_slice(), version.split('.').count()) {
+        (&[major, minor, patch], 3) => Ok(Product::at(
+            vendor,
+            vendors::ProductVersion::new(major, minor, patch),
+        )),
+        _ => Err(invalid(format!(
+            "vendors: {version:?} is not a version such as 5.30.0"
+        ))),
+    }
+}
+
+/// A declaration that means nothing.
+fn invalid(message: impl Into<String>) -> Failure {
+    Failure::new("InvalidSpec", message)
+}
+
+/// Connects as `spec` says.
+pub fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Failure> {
+    let ca = spec
+        .ca
+        .as_ref()
+        .map(|ca| ca.clone().into_bytes())
+        .or(who.ca)
+        .ok_or_else(|| {
+            invalid("no authority to trust: give ca, or ca.crt in the Secret of the connection")
+        })?;
+    let mut tls = TlsConfig::new().ca_pem(ca);
+    if let Some((certificate, key)) = who.identity {
+        // The copy is the library's from here on, which erases it.
+        tls = tls.identity_pem(certificate, key.to_vec());
+    }
+    if let Some(name) = &spec.server_name {
+        tls = tls.server_name(name);
+    }
+    let mut builder = Client::builder(&spec.host).tls(tls);
+    builder = match spec.transport {
+        Transport::TtlvTls => builder.port(5696),
+        Transport::TtlvHttps => builder.https().port(9998),
+        Transport::JsonHttps => builder.https().port(9998).encoding(Encoding::Json),
+        Transport::XmlHttps => builder.https().port(9998).encoding(Encoding::Xml),
+    };
+    if let Some(port) = spec.port {
+        builder = builder.port(port);
+    }
+    if let Some(text) = &spec.kmip_version {
+        let version = Version::ALL
+            .into_iter()
+            .find(|version| version.to_string() == *text)
+            .ok_or_else(|| invalid(format!("kmipVersion {text:?}: 2.0, 2.1 or 3.0")))?;
+        builder = builder.version(version);
+    }
+    if let Some(named) = &spec.profile {
+        let (product, version) = product_version(named);
+        let profile = profiles::find(product, version)
+            .map_err(|error| invalid(format!("profile {named:?}: {error}")))?;
+        builder = builder.profile(profile);
+    }
+    for text in &spec.vendors {
+        builder = builder.vendor(product(text)?);
+    }
+    if let Some((username, password)) = who.user {
+        builder = builder.credential(Credential::UsernameAndPassword { username, password });
+    }
+    Ok(builder.connect()?)
+}
+
+/// What the server says of an object. What it does not say is `None`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Found {
+    /// Its *Unique Identifier*.
+    pub id: String,
+    /// Its *State*.
+    pub state: Option<Enumerated<State>>,
+    kind: Option<Enumerated<ObjectType>>,
+    names: Vec<String>,
+    algorithm: Option<Enumerated<CryptographicAlgorithm>>,
+    length: Option<i32>,
+    curve: Option<Enumerated<RecommendedCurve>>,
+    usage: Option<CryptographicUsageMask>,
+}
+
+/// The attributes of an object; `None` if the server no longer has it, or
+/// only its record.
+fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> {
+    let mut call = client.get_attributes(id);
+    for tag in [
+        Tag::ObjectType,
+        Tag::State,
+        Tag::Name,
+        Tag::CryptographicAlgorithm,
+        Tag::CryptographicLength,
+        Tag::CryptographicDomainParameters,
+        Tag::CryptographicUsageMask,
+    ] {
+        call = call.attribute(tag);
+    }
+    let answer = match call.send() {
+        Err(Error::Server {
+            reason:
+                Some(Enumerated::Known(
+                    ResultReason::ItemNotFound
+                    | ResultReason::ObjectNotFound
+                    | ResultReason::ObjectDestroyed,
+                )),
+            ..
+        }) => {
+            return Ok(None);
+        }
+        answer => answer?,
+    };
+    let mut found = Found {
+        id: id.to_string(),
+        state: None,
+        kind: None,
+        names: Vec::new(),
+        algorithm: None,
+        length: None,
+        curve: None,
+        usage: None,
+    };
+    for attribute in answer.attributes {
+        match attribute {
+            Attribute::ObjectType(kind) => found.kind = Some(kind),
+            Attribute::State(state) => found.state = Some(state),
+            Attribute::Name(name) => found.names.push(name.value),
+            Attribute::CryptographicAlgorithm(algorithm) => found.algorithm = Some(algorithm),
+            Attribute::CryptographicLength(length) => found.length = Some(length),
+            Attribute::CryptographicDomainParameters(of) => found.curve = of.recommended_curve,
+            Attribute::CryptographicUsageMask(usage) => found.usage = Some(usage),
+            _ => {}
+        }
+    }
+    let destroyed = [State::Destroyed, State::DestroyedCompromised];
+    let gone = found
+        .state
+        .is_some_and(|state| destroyed.iter().any(|of| state == *of));
+    Ok((!gone).then_some(found))
+}
+
+/// The objects that have that very name, and that type if it is given,
+/// whatever the server makes of a *Locate*.
+fn find(client: &mut Client, name: &str, kind: Option<ObjectType>) -> Result<Vec<Found>, Failure> {
+    let mut call = client.locate().name(name);
+    if let Some(kind) = kind {
+        call = call.attribute(Attribute::ObjectType(kind.into()));
+    }
+    let mut ids = call.send()?.unique_identifiers;
+    ids.sort_by_key(ToString::to_string);
+    ids.dedup();
+    let mut all = Vec::new();
+    for id in &ids {
+        all.extend(read(client, id)?.filter(|found| {
+            found.names.iter().any(|of| of == name)
+                && kind.is_none_or(|kind| found.kind.is_none_or(|of| of == kind))
+        }));
+    }
+    Ok(all)
+}
+
+fn ids(found: &[Found]) -> String {
+    found
+        .iter()
+        .map(|one| one.id.as_str())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// Whether the object was revoked: KMIP has no way back from it.
+fn revoked(found: &Found) -> bool {
+    [State::Deactivated, State::Compromised]
+        .iter()
+        .any(|of| found.state.is_some_and(|state| state == *of))
+}
+
+fn state(found: &Found) -> String {
+    found.state.map_or_else(
+        || "in a state the server does not say".into(),
+        |state| state.to_string(),
+    )
+}
+
+/// One object as it was declared.
+struct Wanted {
+    kind: ObjectType,
+    name: String,
+    algorithm: Option<CryptographicAlgorithm>,
+    length: Option<i32>,
+    curve: Option<RecommendedCurve>,
+    usage: CryptographicUsageMask,
+}
+
+fn named<T: Enumeration>(name: &str) -> Result<T, Failure> {
+    T::from_name(name).ok_or_else(|| invalid(format!("{name:?} is not a {}", T::SPEC_NAME)))
+}
+
+fn mask(names: &[String]) -> Result<CryptographicUsageMask, Failure> {
+    names
+        .iter()
+        .try_fold(CryptographicUsageMask::empty(), |mask, name| {
+            CryptographicUsageMask::FLAGS
+                .iter()
+                .find(|flag| flag.name == name)
+                .map(|flag| CryptographicUsageMask::from_bits(mask.bits() | flag.value))
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "{name:?} is not of the {}",
+                        CryptographicUsageMask::SPEC_NAME
+                    ))
+                })
+        })
+}
+
+/// The objects `spec` declares: one, or the private and the public key.
+fn wanted(spec: &KmipObjectSpec) -> Result<Vec<Wanted>, Failure> {
+    let name = spec.name.clone();
+    match (&spec.symmetric_key, &spec.key_pair, &spec.secret_data) {
+        (Some(key), None, None) => Ok(vec![Wanted {
+            kind: ObjectType::SymmetricKey,
+            name,
+            algorithm: Some(named(&key.algorithm)?),
+            length: Some(key.length),
+            curve: None,
+            usage: mask(&key.usage)?,
+        }]),
+        (None, Some(pair), None) => {
+            let half = |kind, name, usage: &[String]| {
+                Ok::<_, Failure>(Wanted {
+                    kind,
+                    name,
+                    algorithm: Some(named(&pair.algorithm)?),
+                    length: pair.length,
+                    curve: pair.curve.as_deref().map(named).transpose()?,
+                    usage: mask(usage)?,
+                })
+            };
+            Ok(vec![
+                half(ObjectType::PrivateKey, name, &pair.private_key_usage)?,
+                half(
+                    ObjectType::PublicKey,
+                    pair.public_key_name.clone(),
+                    &pair.public_key_usage,
+                )?,
+            ])
+        }
+        (None, None, Some(_)) => Ok(vec![Wanted {
+            kind: ObjectType::SecretData,
+            name,
+            algorithm: None,
+            length: None,
+            curve: None,
+            usage: CryptographicUsageMask::empty(),
+        }]),
+        _ => Err(invalid("give one of symmetricKey, keyPair and secretData")),
+    }
+}
+
+impl Wanted {
+    /// What the server says of the object that is not as declared. What it
+    /// does not say is not a difference.
+    fn differences(&self, found: &Found) -> Vec<String> {
+        let mut all = Vec::new();
+        let mut compare = |what: &str, wanted: Option<String>, has: Option<String>| {
+            if let (Some(wanted), Some(has)) = (wanted, has)
+                && wanted != has
+            {
+                all.push(format!("its {what} is {has}, not {wanted}"));
+            }
+        };
+        let text = |name: &dyn fmt::Display| name.to_string();
+        compare(
+            "algorithm",
+            self.algorithm.map(|of| text(&Enumerated::Known(of))),
+            found.algorithm.map(|of| text(&of)),
+        );
+        compare(
+            "length",
+            self.length.map(|of| text(&of)),
+            found.length.map(|of| text(&of)),
+        );
+        compare(
+            "curve",
+            self.curve.map(|of| text(&Enumerated::Known(of))),
+            found.curve.map(|of| text(&of)),
+        );
+        if let Some(has) = found.usage {
+            for flag in self
+                .usage
+                .flags()
+                .filter(|flag| has.bits() & flag.value == 0)
+            {
+                all.push(format!("it may not {}", flag.name));
+            }
+        }
+        all
+    }
+
+    /// What the object may do that was not declared.
+    fn extra(&self, found: &Found) -> Vec<&'static str> {
+        let more = found.usage.map_or(0, |has| has.bits() & !self.usage.bits());
+        // Secret data declares no usage: whatever the server gives it is right.
+        if self.usage.is_empty() {
+            return Vec::new();
+        }
+        CryptographicUsageMask::from_bits(more)
+            .flags()
+            .map(|flag| flag.name)
+            .collect()
+    }
+}
+
+/// The objects of a declaration as they are on the server.
+#[derive(Debug, PartialEq)]
+pub struct Ensured {
+    /// One, or the private and the public key.
+    pub objects: Vec<Found>,
+    /// Whether they were made now.
+    pub created: bool,
+    /// What they may do that was not declared, as KMIP names it.
+    pub extra_usage: Vec<String>,
+}
+
+/// Finds the objects `spec` declares, makes them if they were never seen,
+/// and activates them if it says so. `known` are the identifiers seen last
+/// time; `value` gives the value of secret data, asked for only to register
+/// it.
+///
+/// An object that was there and is not is a failure and is not made again: a
+/// new key of the same name would hide that the old one is lost, and a server
+/// that shows nothing (another client certificate, a restored database) would
+/// be filled with new keys.
+pub fn ensure(
+    client: &mut Client,
+    spec: &KmipObjectSpec,
+    known: &[String],
+    value: impl FnOnce() -> Result<Secret<Vec<u8>>, Failure>,
+) -> Result<Ensured, Failure> {
+    let wanted = wanted(spec)?;
+    let mut objects = Vec::new();
+    let mut missing = Vec::new();
+    for one in &wanted {
+        let mut found = find(client, &one.name, Some(one.kind))?;
+        match found.len() {
+            0 => missing.push(format!("no {} named {:?}", one.kind.name(), one.name)),
+            1 => objects.append(&mut found),
+            _ => {
+                return Err(Failure::new(
+                    "Ambiguous",
+                    format!(
+                        "{} objects of the KMS are named {:?}: {}",
+                        found.len(),
+                        one.name,
+                        ids(&found)
+                    ),
+                ));
+            }
+        }
+    }
+    let created = missing.len() == wanted.len() && known.is_empty();
+    if created {
+        for id in create(client, spec, &wanted, value)? {
+            objects.push(read(client, &id)?.ok_or_else(|| {
+                Failure::new(
+                    "Missing",
+                    format!("the KMS made {id} and says it has no such object"),
+                )
+            })?);
+        }
+    } else if !missing.is_empty() {
+        let seen = if known.is_empty() {
+            String::new()
+        } else {
+            format!(" (it was {})", known.join(", "))
+        };
+        return Err(Failure::new(
+            "Missing",
+            format!(
+                "the KMS has {}{seen}. It is not made again: what it protected would still be lost. \
+                 Delete this resource and declare it again to have a new one",
+                missing.join(" and ")
+            ),
+        ));
+    }
+    let mut extra_usage: Vec<String> = Vec::new();
+    for (one, found) in wanted.iter().zip(&mut objects) {
+        let differences = one.differences(found);
+        if !differences.is_empty() {
+            return Err(Failure::new(
+                "Mismatch",
+                format!(
+                    "{} is not what is declared: {}",
+                    found.id,
+                    differences.join("; ")
+                ),
+            ));
+        }
+        if revoked(found) {
+            return Err(Failure::new(
+                "Revoked",
+                format!("{} is {}, and KMIP has no way back", found.id, state(found)),
+            ));
+        }
+        if spec.activate && found.state.is_some_and(|state| state == State::PreActive) {
+            client.activate(found.id.as_str()).send()?;
+            if let Some(now) = read(client, &Identifier::from(found.id.as_str()))? {
+                *found = now;
+            }
+        }
+        extra_usage.extend(one.extra(found).into_iter().map(str::to_string));
+    }
+    Ok(Ensured {
+        objects,
+        created,
+        extra_usage,
+    })
+}
+
+/// Makes the objects of `spec`.
+fn create(
+    client: &mut Client,
+    spec: &KmipObjectSpec,
+    wanted: &[Wanted],
+    value: impl FnOnce() -> Result<Secret<Vec<u8>>, Failure>,
+) -> Result<Vec<Identifier>, Failure> {
+    match (wanted, &spec.secret_data) {
+        ([one], Some(secret)) => {
+            let kind: SecretDataType = named(&secret.kind)?;
+            let object = ManagedObject::SecretData(objects::SecretData::new(
+                kind,
+                KeyBlock::opaque(value()?),
+            ));
+            Ok(vec![
+                client
+                    .register(object)
+                    .name(&one.name)
+                    .send()?
+                    .unique_identifier,
+            ])
+        }
+        ([one], None) => {
+            let (Some(algorithm), Some(length)) = (one.algorithm, one.length) else {
+                return Err(invalid("a symmetric key has an algorithm and a length"));
+            };
+            let made = client
+                .create_symmetric_key(algorithm, length)
+                .name(&one.name)
+                .attribute(Attribute::CryptographicUsageMask(one.usage))
+                .send()?;
+            Ok(vec![made.unique_identifier])
+        }
+        ([private, public], _) => {
+            let mut common = Vec::new();
+            common.extend(
+                private
+                    .algorithm
+                    .map(|of| Attribute::CryptographicAlgorithm(of.into())),
+            );
+            common.extend(private.length.map(Attribute::CryptographicLength));
+            common.extend(private.curve.map(|curve| {
+                Attribute::CryptographicDomainParameters(CryptographicDomainParameters::curve(
+                    curve,
+                ))
+            }));
+            let own = |one: &Wanted| {
+                vec![
+                    Attribute::Name(Name::new(&one.name)),
+                    Attribute::CryptographicUsageMask(one.usage),
+                ]
+            };
+            let made = client.send(&kmipkit::protocol::operations::CreateKeyPairRequest {
+                common_attributes: Some(common),
+                private_key_attributes: Some(own(private)),
+                public_key_attributes: Some(own(public)),
+                ..Default::default()
+            })?;
+            Ok(vec![
+                made.private_key_unique_identifier,
+                made.public_key_unique_identifier,
+            ])
+        }
+        _ => Err(invalid("nothing is declared")),
+    }
+}
+
+/// Revokes and destroys the objects `spec` declares, if they are those the
+/// operator had seen, or what a rotation of them left under their name.
+/// Gives the identifiers destroyed; the rest is not touched.
+pub fn destroy(
+    client: &mut Client,
+    spec: &KmipObjectSpec,
+    known: &[String],
+) -> Result<Vec<String>, Failure> {
+    let mut destroyed = Vec::new();
+    if known.is_empty() {
+        return Ok(destroyed);
+    }
+    for one in wanted(spec)? {
+        let found = find(client, &one.name, Some(one.kind))?;
+        let only = found.len() == 1;
+        for object in found {
+            if known.contains(&object.id) || (only && one.differences(&object).is_empty()) {
+                let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+                client.retire(object.id.as_str(), reason).send()?;
+                destroyed.push(object.id);
+            }
+        }
+    }
+    Ok(destroyed)
+}
+
+/// The bytes of an object, and which one it is.
+#[derive(Debug)]
+pub struct Material {
+    /// Its *Unique Identifier*.
+    pub id: String,
+    /// Its bytes, erased when dropped.
+    pub bytes: Secret<Vec<u8>>,
+}
+
+/// The bytes of the object a name leads to, or of the one with an
+/// identifier. By name, it must be one, and not revoked; an identifier is
+/// given as the server gives it.
+pub fn fetch(
+    client: &mut Client,
+    name: Option<&str>,
+    id: Option<&str>,
+) -> Result<Material, Failure> {
+    let id = match (name, id) {
+        (None, Some(id)) => id.to_string(),
+        (Some(name), None) => {
+            let mut found = find(client, name, None)?;
+            match (found.pop(), found.is_empty()) {
+                (None, _) => {
+                    return Err(Failure::new(
+                        "NotFound",
+                        format!("the KMS has no object named {name:?}"),
+                    ));
+                }
+                (Some(last), false) => {
+                    found.push(last);
+                    return Err(Failure::new(
+                        "Ambiguous",
+                        format!(
+                            "{} objects of the KMS are named {name:?}: {}",
+                            found.len(),
+                            ids(&found)
+                        ),
+                    ));
+                }
+                (Some(one), true) if revoked(&one) => {
+                    return Err(Failure::new(
+                        "Revoked",
+                        format!(
+                            "{} ({name:?}) is {}: name its uniqueIdentifier to have it all the same",
+                            one.id,
+                            state(&one)
+                        ),
+                    ));
+                }
+                (Some(one), true) => one.id,
+            }
+        }
+        _ => return Err(invalid("give name or uniqueIdentifier")),
+    };
+    let got = client.get(id.as_str()).send()?;
+    let bytes: &[u8] = match &got.object {
+        ManagedObject::Certificate(certificate) => &certificate.certificate_value,
+        ManagedObject::OpaqueObject(opaque) => &opaque.opaque_data_value,
+        object => object.key_bytes().ok_or_else(|| {
+            Failure::new(
+                "NoBytes",
+                format!("the KMS gave {id} wrapped, or in a format that is not bytes"),
+            )
+        })?,
+    };
+    Ok(Material {
+        bytes: bytes.into(),
+        id,
+    })
+}

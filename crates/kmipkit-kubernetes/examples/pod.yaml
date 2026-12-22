@@ -1,0 +1,45 @@
+# The same password as a file of a pod, without any Secret of Kubernetes with
+# it; and, because secretObjects says so, in one while a pod mounts it.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: database
+spec:
+  provider: kmipkit
+  parameters:
+    connection: kms
+    objects: |
+      - path: password
+        name: database-password
+  # Optional, and only with syncSecret.enabled in the driver.
+  secretObjects:
+    - secretName: database-from-volume
+      type: Opaque
+      data:
+        - objectName: password
+          key: password
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+spec:
+  containers:
+    - name: web
+      image: busybox:1.37
+      command: [sleep, infinity]
+      volumeMounts:
+        - name: secrets
+          mountPath: /secrets
+          readOnly: true
+  terminationGracePeriodSeconds: 0
+  volumes:
+    - name: secrets
+      csi:
+        driver: secrets-store.csi.k8s.io
+        readOnly: true
+        volumeAttributes:
+          secretProviderClass: database
+        # The Secret of the KmipConnection.
+        nodePublishSecretRef:
+          name: kms-client

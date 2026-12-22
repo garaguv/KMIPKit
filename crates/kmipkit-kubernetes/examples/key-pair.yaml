@@ -1,0 +1,16 @@
+# A pair to sign with. deletionPolicy: Destroy, for a test environment: when
+# this is deleted, both keys are destroyed, for ever.
+apiVersion: kmipkit.github.io/v1alpha1
+kind: KmipObject
+metadata:
+  name: signing
+spec:
+  connection: kms
+  name: signing
+  keyPair:
+    algorithm: EC
+    curve: P-256
+    publicKeyName: signing-public
+    privateKeyUsage: [Sign]
+    publicKeyUsage: [Verify]
+  deletionPolicy: Destroy

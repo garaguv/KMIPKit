@@ -1,0 +1,201 @@
+//! The provider of the Secrets Store CSI Driver: what a pod mounts with a
+//! SecretProviderClass of `provider: kmipkit`. The driver calls it on a Unix
+//! socket of the node (`proto/service.proto`) and writes the files itself.
+//!
+//! It asks the API server for the KmipConnection and for nothing else: the
+//! certificate and the key of the client come in the call, from the Secret
+//! the volume names in `nodePublishSecretRef`. So a node has no way to read
+//! a Secret that none of its pods mounts.
+
+use std::collections::BTreeMap;
+use std::io;
+use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
+
+use kube::Client;
+use serde::Deserialize;
+use tokio::net::UnixListener;
+use tokio::signal::unix::{SignalKind, signal};
+use tokio_stream::wrappers::UnixListenerStream;
+use tonic::{Request, Response, Status};
+use zeroize::Zeroizing;
+
+use crate::kms::{self, Credentials, Failure};
+use crate::operator::{connection, with_kms};
+use crate::v1alpha1::csi_driver_provider_server::{CsiDriverProvider, CsiDriverProviderServer};
+use crate::v1alpha1::{
+    File, MountRequest, MountResponse, ObjectVersion, VersionRequest, VersionResponse,
+};
+
+/// The name of the provider: the `provider` of a SecretProviderClass, and
+/// that of the socket the driver looks for.
+pub const NAME: &str = "kmipkit";
+
+/// What the driver sends of a SecretProviderClass and of the pod.
+#[derive(Deserialize)]
+struct Attributes {
+    connection: Option<String>,
+    objects: Option<String>,
+    /// Written by the kubelet over whatever the volume says.
+    #[serde(rename = "csi.storage.k8s.io/pod.namespace")]
+    namespace: Option<String>,
+}
+
+/// One file: an element of `objects`.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Entry {
+    path: String,
+    name: Option<String>,
+    unique_identifier: Option<String>,
+}
+
+/// The files `objects` asks for.
+fn entries(objects: &str) -> Result<Vec<Entry>, Failure> {
+    let invalid = |message: String| Failure::new("InvalidParameters", message);
+    let entries: Vec<Entry> =
+        serde_saphyr::from_str(objects).map_err(|error| invalid(format!("objects: {error}")))?;
+    if entries.is_empty() {
+        return Err(invalid("objects: there is none".into()));
+    }
+    for (index, entry) in entries.iter().enumerate() {
+        // Those the driver takes: inside the volume, and written one way.
+        let fine = |part: &str| !part.is_empty() && part != "." && !part.starts_with("..");
+        if !entry.path.split('/').all(fine) {
+            return Err(invalid(format!(
+                "objects: {:?} is not a path inside the volume",
+                entry.path
+            )));
+        }
+        if entries[..index]
+            .iter()
+            .any(|before| before.path == entry.path)
+        {
+            return Err(invalid(format!(
+                "objects: {:?} is written twice",
+                entry.path
+            )));
+        }
+    }
+    Ok(entries)
+}
+
+/// The provider.
+pub struct Provider {
+    /// The API server.
+    pub client: Client,
+}
+
+impl Provider {
+    async fn files(&self, request: MountRequest) -> Result<MountResponse, Failure> {
+        let secrets = Zeroizing::new(request.secrets);
+        let invalid = |what: &str| Failure::new("InvalidParameters", what);
+        let attributes: Attributes = serde_json::from_str(&request.attributes)
+            .map_err(|_| invalid("the attributes of the volume are not a map of texts"))?;
+        let mode: u32 = serde_json::from_str(&request.permission)
+            .map_err(|_| invalid("the permission of the files is not a number"))?;
+        let namespace = attributes
+            .namespace
+            .ok_or_else(|| invalid("the driver did not say the namespace of the pod"))?;
+        let name = attributes.connection.ok_or_else(|| {
+            invalid("parameters.connection is missing: the KmipConnection to use")
+        })?;
+        let objects = attributes
+            .objects
+            .ok_or_else(|| invalid("parameters.objects is missing: the objects to mount"))?;
+        let entries = entries(&objects)?;
+        let connection = connection(&self.client, &namespace, &name).await?;
+        // Null, or empty, without a nodePublishSecretRef.
+        let given: Option<BTreeMap<String, String>> = serde_json::from_str(&secrets)
+            .map_err(|_| invalid("the Secret of the volume is not a map of texts"))?;
+        let given = given.filter(|given| !given.is_empty()).ok_or_else(|| {
+            invalid(&format!(
+                "the volume has no nodePublishSecretRef: it must name {:?}, the Secret of the KmipConnection {name:?}",
+                connection.spec.secret_name
+            ))
+        })?;
+        let who = Credentials::new(
+            given
+                .into_iter()
+                .map(|(key, value)| (key, value.into_bytes()))
+                .collect(),
+        )?;
+        with_kms(connection, who, move |client| {
+            let mut response = MountResponse::default();
+            for entry in entries {
+                let material = kms::fetch(
+                    client,
+                    entry.name.as_deref(),
+                    entry.unique_identifier.as_deref(),
+                )
+                .map_err(|error| {
+                    Failure::new(&error.reason, format!("{}: {}", entry.path, error.message))
+                })?;
+                // An object of KMIP never changes its bytes: which one it is
+                // says whether the file changed.
+                response.object_version.push(ObjectVersion {
+                    id: entry.path.clone(),
+                    version: material.id,
+                });
+                response.files.push(File {
+                    path: entry.path,
+                    mode: (mode & 0o777) as i32,
+                    contents: material.bytes.to_vec(),
+                });
+            }
+            Ok(response)
+        })
+        .await
+    }
+}
+
+#[tonic::async_trait]
+impl CsiDriverProvider for Provider {
+    async fn version(
+        &self,
+        _: Request<VersionRequest>,
+    ) -> Result<Response<VersionResponse>, Status> {
+        Ok(Response::new(VersionResponse {
+            version: "v1alpha1".into(),
+            runtime_name: NAME.into(),
+            runtime_version: env!("CARGO_PKG_VERSION").into(),
+        }))
+    }
+
+    async fn mount(
+        &self,
+        request: Request<MountRequest>,
+    ) -> Result<Response<MountResponse>, Status> {
+        self.files(request.into_inner())
+            .await
+            .map(Response::new)
+            .map_err(|failure| {
+                log::warn!("a volume was not mounted: {failure}");
+                // The driver puts it in the events of the pod.
+                Status::failed_precondition(failure.to_string())
+            })
+    }
+}
+
+/// Answers the driver on `socket`, until the program is told to end.
+pub async fn serve(client: Client, socket: &Path) -> io::Result<()> {
+    // The socket of a pod that ended before.
+    match std::fs::remove_file(socket) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+        _ => {}
+    }
+    let listener = UnixListener::bind(socket)?;
+    // For the driver, which is root: nobody else of the node.
+    std::fs::set_permissions(socket, std::fs::Permissions::from_mode(0o600))?;
+    log::info!("the provider answers on {}", socket.display());
+    let mut end = signal(SignalKind::terminate())?;
+    tonic::transport::Server::builder()
+        .add_service(CsiDriverProviderServer::new(Provider { client }))
+        .serve_with_incoming_shutdown(UnixListenerStream::new(listener), async move {
+            end.recv().await;
+        })
+        .await
+        .map_err(io::Error::other)?;
+    let _ = std::fs::remove_file(socket);
+    Ok(())
+}
