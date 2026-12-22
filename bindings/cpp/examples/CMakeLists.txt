@@ -7,6 +7,7 @@ set(KMIPKIT_CPP_EXAMPLES
     encrypt
     sign
     jwt
+    signing_key
     post_quantum
     wrap_export
     certificate

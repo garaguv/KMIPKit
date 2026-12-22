@@ -22,6 +22,7 @@
 #include "kmipkit/secret.hpp"
 #include "kmipkit/server_requests.hpp"
 #include "kmipkit/shortcuts.hpp"
+#include "kmipkit/signing_key.hpp"
 #include "kmipkit/structures.hpp"
 #include "kmipkit/transport.hpp"
 #include "kmipkit/types.hpp"

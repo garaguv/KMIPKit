@@ -31,32 +31,6 @@ std::string base64url(const Bytes& bytes) {
     return out;
 }
 
-/// An Active pair: its private and its public key.
-std::pair<std::string, std::string> pair_of(
-    Client& client, spec::CryptographicAlgorithm algorithm, std::int32_t length) {
-    CreateKeyPairRequest request{};
-    request.common_attributes = Attributes{}.cryptographic_algorithm(algorithm);
-    if (length > 0) {
-        request.common_attributes->cryptographic_length(length);
-    }
-    request.private_key_attributes = Attributes{}.usage(spec::CryptographicUsageMask::Sign);
-    request.public_key_attributes = Attributes{}.usage(spec::CryptographicUsageMask::Verify);
-    const auto made = client.create_key_pair(request);
-    client.activate(made.private_key_unique_identifier).send();
-    return {made.private_key_unique_identifier.text, made.public_key_unique_identifier.text};
-}
-
-template <typename Function>
-void refused(ErrorKind kind, Function function) {
-    try {
-        function();
-    } catch (const Error& error) {
-        KMIP_CHECK(error.kind() == kind);
-        return;
-    }
-    throw AssertionFailed("it was not refused");
-}
-
 } // namespace
 
 int main(int argc, char** argv) {

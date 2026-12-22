@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `SigningKey`: a private key that stays in the KMS, for the TLS libraries that
+  sign with a callback
+  ([docs/cpp/platform-keys.md](../../docs/cpp/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
 - `JwsKey`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
   writes it and checked before it is given; the example writes the token by hand
