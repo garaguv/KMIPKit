@@ -32,7 +32,7 @@ from .constants import (
     MaskGenerator,
     PaddingMethod,
 )
-from .errors import ConfigurationError, check
+from .errors import ConfigurationError, InvalidResponse, check
 from .item import _new_buffer, _take_buffer
 from .operations import DecryptRequest
 from .structures import CryptographicParameters
@@ -214,7 +214,8 @@ class _RSA(_Remote, rsa.RSAPrivateKey):
                     data=bytes(ciphertext),
                 )
             )
-        assert answer.data is not None
+        if answer.data is None:
+            raise InvalidResponse("KMIPKit: the answer to Decrypt has no Data")
         return bytes(answer.data)
 
 

@@ -216,6 +216,9 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 		if err != nil {
 			return err
 		}
+		if answer.Data == nil {
+			return &Error{Kind: StatusInvalidResponse, Message: libraryPrefix + "the answer to Decrypt has no Data"}
+		}
 		plain = answer.Data
 		return nil
 	})

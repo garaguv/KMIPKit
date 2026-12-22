@@ -132,7 +132,8 @@ public sealed class KmipRsa : RSA
                 MaskGenerator = MaskGenerator.Mgf1,
                 MaskGeneratorHashingAlgorithm = hash,
             }.ToItem())
-            .WithData(data)).Data!;
+            .WithData(data)).Data
+            ?? throw new KmipLibraryException(ErrorKind.InvalidResponse, "KMIPKit: the answer to Decrypt has no Data");
     }
 
     /// <summary>The public key; <see cref="CryptographicException"/> for the private one.</summary>
