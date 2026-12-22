@@ -279,6 +279,70 @@ int main() {
             KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(10));
 #endif
         }},
+        {"a_listener_chooses_its_minimum_tls_version_and_its_ciphers", [&] {
+            const auto listening = [&] {
+                ListenerOptions opts{};
+                opts.certificate_file = (server.dir / "server.pem").string();
+                opts.key_file = (server.dir / "server.key").string();
+                opts.ca_file = (server.dir / "ca.pem").string();
+                opts.timeout = std::chrono::seconds(10);
+                return opts;
+            };
+            // One connection from a client to a listener: whether TLS agreed. If not, both
+            // sides say so with a `TlsError`.
+            const auto handshake = [&](const ListenerOptions& opts, ClientOptions client) {
+                auto listener = Listener::bind(opts);
+                auto accepting = std::async(std::launch::async, [&] {
+                    try {
+                        (void)listener.accept();
+                        return true;
+                    } catch (const TlsError&) {
+                        return false;
+                    }
+                });
+                // One version of KMIP: connecting is the TLS handshake and no more.
+                client.port = listener.port();
+                client.versions = {Version::V2_1};
+                bool connected = true;
+                try {
+                    (void)Client::connect(client);
+                } catch (const TlsError&) {
+                    connected = false;
+                }
+                KMIP_CHECK_EQ(accepting.get(), connected);
+                return connected;
+            };
+            auto at_most_1_2 = server.tls_options(0);
+            at_most_1_2.maximum_tls_version = TlsVersion::Tls1_2;
+            auto only_1_3_client = server.tls_options(0);
+            only_1_3_client.minimum_tls_version = TlsVersion::Tls1_3;
+
+            KMIP_CHECK(handshake(listening(), at_most_1_2));
+            auto only_1_3 = listening();
+            only_1_3.minimum_tls_version = TlsVersion::Tls1_3;
+            KMIP_CHECK(!handshake(only_1_3, at_most_1_2));
+            KMIP_CHECK(handshake(only_1_3, server.tls_options(0)));
+
+            // The certificates of the tests have elliptic curve keys.
+            auto one_cipher = listening();
+            one_cipher.cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384";
+            at_most_1_2.cipher_list = "ECDHE-ECDSA-AES128-GCM-SHA256";
+            KMIP_CHECK(!handshake(one_cipher, at_most_1_2));
+            at_most_1_2.cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384";
+            KMIP_CHECK(handshake(one_cipher, at_most_1_2));
+
+            auto one_suite = listening();
+            one_suite.cipher_suites = "TLS_AES_256_GCM_SHA384";
+            only_1_3_client.cipher_suites = "TLS_AES_128_GCM_SHA256";
+            KMIP_CHECK(!handshake(one_suite, only_1_3_client));
+            only_1_3_client.cipher_suites = "TLS_AES_256_GCM_SHA384";
+            KMIP_CHECK(handshake(one_suite, only_1_3_client));
+
+            // A list OpenSSL does not have is said when the listener is made.
+            one_cipher.cipher_list = "NO-SUCH-CIPHER";
+            (void)error_of<ConfigurationError>(
+                [&] { (void)Listener::bind(one_cipher); }, ErrorKind::Configuration);
+        }},
         {"a_handler_cannot_use_or_close_the_connection_it_serves", [&] {
             ListenerOptions opts{};
             opts.certificate_file = (server.dir / "server.pem").string();

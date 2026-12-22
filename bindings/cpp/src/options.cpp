@@ -234,6 +234,11 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.timeout_ms = timeout(opts.timeout, "timeout");
     c.accept_timeout_ms = timeout(opts.accept_timeout, "accept_timeout");
     c.handshake_timeout_ms = timeout(opts.handshake_timeout, "handshake_timeout");
+    if (opts.minimum_tls_version) {
+        c.minimum_tls_version = static_cast<std::uint32_t>(*opts.minimum_tls_version);
+    }
+    c.cipher_list = optional_text(opts.cipher_list);
+    c.cipher_suites = optional_text(opts.cipher_suites);
     c.max_message_size = opts.max_message_size;
     c.max_depth = opts.max_depth;
     if (opts.naming.has_value()) {
