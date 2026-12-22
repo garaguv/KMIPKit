@@ -1,13 +1,14 @@
 """Keys by name, their rotation, the inventory and the migration
 (docs/agility.md): the library says each request and what the answers mean,
-and the program's client sends it (decisions 0039 and 0040)."""
+and the program's client sends it (decisions 0039 and 0040). The certificates
+(`renewal`) are done the same way."""
 
 from __future__ import annotations
 
 import json
 import signal
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from ctypes import byref, c_uint32, c_void_p, pointer, sizeof, string_at
 from dataclasses import dataclass
 from enum import Enum
@@ -18,14 +19,17 @@ from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, Sta
 from kmipkit.operations import (
     ActivateRequest,
     AddAttributeRequest,
+    CertifyRequest,
     CreateKeyPairRequest,
     CreateRequest,
     DecryptRequest,
     DeleteAttributeRequest,
     EncryptRequest,
     GetAttributesRequest,
+    GetRequest,
     LocateRequest,
     ModifyAttributeRequest,
+    ReCertifyRequest,
     ReKeyKeyPairRequest,
     ReKeyRequest,
     SignatureVerifyRequest,
@@ -78,6 +82,10 @@ class RotationProblemKind(Enum):
     NOT_LINKED = "not linked"
     #: Of a migration: the replaced key has other names, which lead to it.
     OTHER_NAMES = "other names"
+    #: Of a renewal: the new certificate is not for the subject, the names or
+    #: the key it had to be, or the server answered with the one to replace.
+    #: Do not install it. From 1.3.0 on.
+    NOT_AS_REPLACED = "not as replaced"
     #: A kind of a newer library that this package does not know.
     OTHER = "other"
 
@@ -89,8 +97,8 @@ class RotationProblemKind(Enum):
 
 @dataclass(frozen=True)
 class RotationProblem:
-    """Something that is not as it should be although the new key was made:
-    its `kind`, and the `message`, with the identifier of the key."""
+    """Something that is not as it should be although the new key, or the new
+    certificate, was made: its `kind`, and the `message`, with its identifier."""
 
     kind: RotationProblemKind
     message: str
@@ -263,17 +271,36 @@ def run(
         offset=after,
         **fields,
     )
+    keeps = ("rotated", rotated_of) if kind in _MAKE else None
+    return run_steps(
+        client,
+        lambda handle, version: made(lib().kmip_agility_guard_start, handle, byref(task), version),
+        keeps,
+        guard,
+    )
+
+
+def run_steps(
+    client: Client,
+    start: Callable[[int, int], int],
+    keeps: tuple[str, Callable[[Any], Any]] | None,
+    guard: Owned | None = None,
+) -> Done:
+    """Does the task `start` begins, given the pointer of `guard` (0 without
+    one) and the version. `keeps`, of a task that makes an object: the
+    attribute of an order to stop that says what was made, and what reads it."""
     done: Done | None = None
     ended: Exception | None = None
     with _stops_held() as stops:
         try:
-            done = _run(guard, client, task, stops)
+            done = _run(client, start, keeps is not None, guard, stops)
         except Exception as why:  # noqa: BLE001 - raised below, or the cause of a stop
             ended = why
     if stops:
         stop = stops[0]
-        if done is not None and done.answer is not None and kind in _MAKE:
-            stop.rotated = rotated_of(done.answer)  # type: ignore[attr-defined]
+        if done is not None and done.answer is not None and keeps is not None:
+            attribute, read = keeps
+            setattr(stop, attribute, read(done.answer))
         if ended is not stop:
             stop.__cause__ = ended
         raise stop
@@ -318,14 +345,20 @@ def _stops_held() -> Iterator[list[BaseException]]:
                 signal.signal(held_number, handler)
 
 
-def _run(guard: Owned, client: Client, task: _ffi.Task, stops: list[BaseException]) -> Done | None:
+def _run(
+    client: Client,
+    start: Callable[[int, int], int],
+    makes: bool,
+    guard: Owned | None,
+    stops: list[BaseException],
+) -> Done | None:
     """The task, a request at a time. Every failure of one is told to the
     library, which knows whether a new key was made: only then does it not
     end the task. Nothing is sent once there is something in `stops`."""
     version = int(client.version)
     # Not until the task ends: a function of the client may close the guard.
-    with guard._use() as handle:
-        steps = c_void_p(made(lib().kmip_agility_guard_start, handle, byref(task), version))
+    with nullcontext(0) if guard is None else guard._use() as handle:
+        steps = c_void_p(start(handle, version))
     failure: BaseException | None = None
     try:
         while True:
@@ -337,7 +370,7 @@ def _run(guard: Owned, client: Client, task: _ffi.Task, stops: list[BaseExceptio
                     failure = _exchange(client, steps, step)
                     if failure is not None and not isinstance(failure, Exception):
                         stops.append(failure)
-                elif task.kind in _MAKE:
+                elif makes:
                     failure = stops[0]
                     _tell(steps, None, failure)
                 else:
@@ -449,6 +482,12 @@ def _request(step: _ffi.Step) -> Request[Any]:
             del fields[tag]
         return data
 
+    def enumeration(tag: Tag) -> int:
+        value = fields[tag].get_enumeration() if tag in fields else None
+        if value is not None:
+            del fields[tag]
+        return value or 0
+
     def listed(tag: Tag) -> Attributes | None:
         field = fields.pop(tag, None)
         return None if field is None else Attributes(*field)
@@ -484,6 +523,23 @@ def _request(step: _ffi.Step) -> Request[Any]:
             common_attributes=listed(Tag.COMMON_ATTRIBUTES),
             private_key_attributes=listed(Tag.PRIVATE_KEY_ATTRIBUTES),
             public_key_attributes=listed(Tag.PUBLIC_KEY_ATTRIBUTES),
+        )
+    elif operation == Operation.GET:
+        request = GetRequest(unique_identifier=key)
+    elif operation == Operation.CERTIFY:
+        request = CertifyRequest(
+            unique_identifier=key,
+            certificate_request_type=enumeration(Tag.CERTIFICATE_REQUEST_TYPE),
+            certificate_request_value=taken(Tag.CERTIFICATE_REQUEST_VALUE),
+            attributes=listed(Tag.ATTRIBUTES),
+        )
+    elif operation == Operation.RE_CERTIFY:
+        request = ReCertifyRequest(
+            unique_identifier=key,
+            certificate_request_type=enumeration(Tag.CERTIFICATE_REQUEST_TYPE),
+            certificate_request_value=taken(Tag.CERTIFICATE_REQUEST_VALUE),
+            offset=offset,
+            attributes=listed(Tag.ATTRIBUTES),
         )
     elif operation in _WITH_DATA and Tag.DATA in fields:
         of = fields[Tag.DATA].get_enumeration()
@@ -532,7 +588,7 @@ def _text(address: int | None) -> str | None:
     return string_at(address).decode("utf-8") if address else None
 
 
-def _state(number: int | None) -> State | int | None:
+def state_of(number: int | None) -> State | int | None:
     return None if number is None else known(State, number)
 
 
@@ -545,16 +601,20 @@ def rotated_of(value: dict[str, Any]) -> Rotated:
     created, replaced = value["created"], value["replaced"]
     return Rotated(
         _key(created),
-        _state(created["state"]),
-        _state(created["public_state"]),
+        state_of(created["state"]),
+        state_of(created["public_state"]),
         _key(replaced),
-        _state(replaced["state"]),
-        _state(replaced["public_state"]),
-        [
-            RotationProblem(RotationProblemKind(problem["kind"]), problem["message"])
-            for problem in value["problems"]
-        ],
+        state_of(replaced["state"]),
+        state_of(replaced["public_state"]),
+        problems_of(value["problems"]),
     )
+
+
+def problems_of(value: list[dict[str, Any]]) -> list[RotationProblem]:
+    return [
+        RotationProblem(RotationProblemKind(problem["kind"]), problem["message"])
+        for problem in value
+    ]
 
 
 def inventory_of(value: dict[str, Any]) -> Inventory:
@@ -570,7 +630,7 @@ def _inventory_key(key: dict[str, Any]) -> InventoryKey:
         key["unique_identifier"],
         known(ObjectType, key["object_type"]),
         key["names"],
-        _state(key["state"]),
+        state_of(key["state"]),
         None if algorithm is None else known(CryptographicAlgorithm, algorithm),
         key["length"],
         MadeUnder(key["made_under"]),

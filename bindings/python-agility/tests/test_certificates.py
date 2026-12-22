@@ -1,0 +1,127 @@
+"""The certificates of a server and their renewal, with the client of the
+core's package and no guard, against a server that is an authority."""
+
+from __future__ import annotations
+
+import signal
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+import pytest
+from kmipkit import Client, Item, KmipError
+from kmipkit.constants import CryptographicAlgorithm, Operation, State, Tag
+
+import kmipkit_agility as agility
+from kmipkit_agility import (
+    AgilityError,
+    InventoryCertificate,
+    Renewed,
+    RotationProblemKind,
+    certificates,
+    renew_certificate,
+)
+from kmipkit_agility.renewal import _date
+
+from .conftest import Server
+from .test_agility import options
+from .test_rotation import Between, ctrl_c
+
+__all__ = ["ctrl_c"]
+MONTH = timedelta(days=30)
+
+
+def connect(server: Server) -> Client:
+    return Client(options(server, port=server.certificates()))
+
+
+def named(client: Client, name: str) -> InventoryCertificate:
+    (one,) = [one for one in certificates(client, MONTH).certificates if one.names == [name]]
+    return one
+
+
+def test_the_list_says_which_expire(server: Server) -> None:
+    with connect(server) as client:
+        found = certificates(client, MONTH, page_size=1)
+        assert found.complete and len(found.certificates) == 3
+        web = named(client, "web")
+        assert web.expiring is True
+        assert web.subject == "CN=web.example.com, O=Example"
+        assert (web.issuer, web.serial_number) == ("CN=Fake authority", "1234")
+        assert web.state is State.ACTIVE
+        assert web.not_before is not None and web.not_after is not None
+        now = datetime.now(timezone.utc)
+        assert web.not_before < now
+        assert timedelta(days=9) < web.not_after - now < timedelta(days=11)
+        assert web.public_key is not None
+        assert (web.replaced_by, web.error) == (None, None)
+        shop = named(client, "shop")
+        assert shop.expiring is False
+        assert shop.alternative_names == ["DNS:shop.example.com", "DNS:www.shop.example.com"]
+        broken = named(client, "broken")
+        assert broken.expiring is None and broken.not_after is None and broken.error
+        with pytest.raises(ValueError, match="within is negative"):
+            certificates(client, -MONTH)
+
+
+def test_the_same_key_and_a_new_one(server: Server) -> None:
+    with connect(server) as client:
+        old = named(client, "web").unique_identifier
+        renewed = renew_certificate(client, old)
+        assert renewed.problems == [] and renewed.created.names == ["web"]
+        assert renewed.replaced.unique_identifier == old
+        assert renewed.replaced.state is State.ACTIVE
+        new = renewed.created.unique_identifier
+        assert renewed.replaced.replaced_by == new
+        assert renew_certificate(client, old).created.unique_identifier == new
+
+        key = client.create_key_pair(CryptographicAlgorithm.EC, 256).public_key_unique_identifier
+        # Without the O of the old one: it does not take the name.
+        wrong = renew_certificate(
+            client,
+            new,
+            public_key=str(key),
+            offset=3600,
+            attributes=[Item.text(Tag.CERTIFICATE_SUBJECT_CN, "web.example.com")],
+        )
+        assert wrong.problems[0].kind is RotationProblemKind.NOT_AS_REPLACED
+        assert wrong.created.public_key == key
+        assert wrong.replaced.names == ["web"]
+
+
+def test_what_cannot_be_renewed(server: Server) -> None:
+    with connect(server) as client:
+        with pytest.raises(AgilityError) as error:
+            renew_certificate(client, named(client, "broken").unique_identifier)
+        assert error.value.status == agility.NOT_KNOWN
+        web = named(client, "web").unique_identifier
+        with pytest.raises(AgilityError) as error:
+            renew_certificate(client, web, certificate_request=b"not a request")
+        assert error.value.status == agility.REFUSED
+        with pytest.raises(KmipError):
+            renew_certificate(client, "no such one")
+
+
+def test_what_stops_after_the_re_certify_loses_nothing(server: Server, ctrl_c: Any) -> None:
+    with connect(server) as client:
+        old = named(client, "web").unique_identifier
+
+        def answered(payload: Item) -> Item:
+            if through.sent[-1] == Operation.RE_CERTIFY:
+                ctrl_c()
+            return payload
+
+        through: Any = Between(client, after=answered)
+        with pytest.raises(KeyboardInterrupt) as interrupted:
+            renew_certificate(through, old)
+        renewed: Renewed = interrupted.value.renewed  # type: ignore[attr-defined]
+        assert RotationProblemKind.UNREAD in [problem.kind for problem in renewed.problems]
+        # Called again, it goes on with the same one.
+        again = renew_certificate(client, old)
+        assert again.created.unique_identifier == renewed.created.unique_identifier
+        assert again.problems == []
+    assert signal.getsignal(signal.SIGINT) is signal.default_int_handler
+
+
+def test_a_date_python_does_not_have() -> None:
+    year_0 = -62_167_219_200
+    assert _date(year_0) == datetime.min.replace(tzinfo=timezone.utc)

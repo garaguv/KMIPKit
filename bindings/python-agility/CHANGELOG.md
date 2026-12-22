@@ -12,6 +12,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `certificates` gives the certificates of a server and says which end within
+  a time (`InventoryCertificate.expiring`), and `renew_certificate` renews
+  one, for the same key pair or for another (docs/certificates.md). Neither
+  needs a `Guard`. A renewal may have a new problem,
+  `RotationProblemKind.NOT_AS_REPLACED`. They need a C library of 1.3.0.
 - `InventoryKey.quantum_safe` says whether a key resists a quantum computer,
   and `Inventory.csv()` and `Inventory.cbom()` write the inventory as CSV and
   as a CycloneDX 1.6 CBOM. A library older than this package still loads.

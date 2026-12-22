@@ -58,6 +58,13 @@ from .guard import (
 )
 from .migration import Encrypted, KeySignature, SignWith
 from .policy import Policy, SigningKey, TrustedKey
+from .renewal import (
+    CertificateInventory,
+    InventoryCertificate,
+    Renewed,
+    certificates,
+    renew_certificate,
+)
 from .rotation import (
     Created,
     Inventory,
@@ -110,6 +117,7 @@ __all__ = [
     "AgilityError",
     "Capability",
     "CentralServer",
+    "CertificateInventory",
     "Change",
     "ChangeKind",
     "CheckAnswer",
@@ -122,6 +130,7 @@ __all__ = [
     "FindingKind",
     "Guard",
     "Inventory",
+    "InventoryCertificate",
     "InventoryKey",
     "KeySignature",
     "KmsCheck",
@@ -133,6 +142,7 @@ __all__ = [
     "Policy",
     "PolicyTag",
     "RecipeCheck",
+    "Renewed",
     "Rotated",
     "RotationProblem",
     "RotationProblemKind",
@@ -148,11 +158,13 @@ __all__ = [
     "TrustedKey",
     "Unavailable",
     "Unfinished",
+    "certificates",
     "check_with_server",
     "deprecate",
     "load_library",
     "load_profile",
     "load_profile_text",
+    "renew_certificate",
     "restore",
     "validate",
 ]
