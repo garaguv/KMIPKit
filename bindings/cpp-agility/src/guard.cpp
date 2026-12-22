@@ -366,7 +366,30 @@ std::optional<Rotated> Guard::rotate_if_due(
 Inventory Guard::inventory(Client& client, std::uint32_t page_size) const {
     detail::Task task(KMIP_AGILITY_TASK_INVENTORY, std::nullopt, std::nullopt);
     task.c.page_size = page_size;
-    return detail::inventory_of(detail::Json::read(detail::run_task(state_, client, task).json));
+    std::string json = detail::run_task(state_, client, task).json;
+    Inventory inventory = detail::inventory_of(detail::Json::read(json));
+    inventory.json = std::move(json);
+    return inventory;
+}
+
+namespace {
+
+std::string exported(const std::string& json, std::uint32_t format) {
+    char* written = nullptr;
+    call_c([&](auto error) {
+        return kmip_agility_inventory_export(json.c_str(), format, &written, error);
+    });
+    return detail::owned_text(written);
+}
+
+}  // namespace
+
+std::string Inventory::csv() const {
+    return exported(json, KMIP_AGILITY_EXPORT_CSV);
+}
+
+std::string Inventory::cbom() const {
+    return exported(json, KMIP_AGILITY_EXPORT_CBOM);
 }
 
 std::optional<Rotated> Guard::migrate(

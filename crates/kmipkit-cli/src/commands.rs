@@ -807,7 +807,7 @@ fn inventory_of(guard: &Guard, client: &mut Client) -> Result<(Vec<Value>, bool,
             };
             json!({"id": key.unique_identifier.to_string(), "type": key.object_type.name(), "names": key.names,
                 "state": key.state.map(Enumeration::name), "algorithm": key.algorithm.map(|a| a.to_string()),
-                "length": key.length, "made_under": made_under, "recipe": key.recipe, "today": today, "why": why,
+                "length": key.length, "quantum_safe": key.quantum_safe, "made_under": made_under, "recipe": key.recipe, "today": today, "why": why,
                 "due": key.due, "error": key.error})
         })
         .collect();
@@ -816,6 +816,34 @@ fn inventory_of(guard: &Guard, client: &mut Client) -> Result<(Vec<Value>, bool,
 
 fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     let guard = policies(args)?;
+    let format = args.value("format").unwrap_or("text");
+    if let Some(cbom) = match format {
+        "csv" => Some(false),
+        "cbom" => Some(true),
+        "text" | "json" => None,
+        other => {
+            return Err(Failure::Usage(format!(
+                "--format {other}: text, json, csv or cbom"
+            )));
+        }
+    } {
+        let inventory = guard.inventory(client, InventoryOptions::default())?;
+        let broken = inventory
+            .keys
+            .iter()
+            .any(|key| matches!(key.today, RulesToday::Refused { .. }));
+        // The terminal gets LF: `plain` would show a CR as `\r`.
+        let text = if cbom {
+            inventory.cbom() + "\n"
+        } else {
+            inventory.csv().replace("\r\n", "\n")
+        };
+        return Ok(Done {
+            json: Value::Null,
+            text,
+            code: if broken { FINDINGS } else { crate::OK },
+        });
+    }
     let (keys, broken, complete) = inventory_of(&guard, client)?;
     let mut text = String::new();
     for key in &keys {
@@ -847,8 +875,12 @@ fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     if !complete {
         text.push_str("the server has keys that are not listed: the inventory is not complete\n");
     }
+    let json = json!({"keys": keys, "complete": complete, "broken": broken});
+    if format == "json" {
+        text = format!("{json:#}\n");
+    }
     Ok(Done {
-        json: json!({"keys": keys, "complete": complete, "broken": broken}),
+        json,
         text,
         code: if broken { FINDINGS } else { crate::OK },
     })

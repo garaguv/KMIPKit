@@ -163,10 +163,11 @@ def test_the_rotation(server: Server) -> None:
         "the old order is read: True",
         "every page was read: True",
     ]
-    assert sorted(lines[5:]) == [
+    assert sorted(lines[5:-1]) == [
         "the new key, ACTIVE: made under 'in force', allowed today, due: False",
         "the old key, ACTIVE: made under 'in force', allowed today, due: False",
     ]
+    assert lines[-1] == "the CBOM is CycloneDX 1.6: True"
 
 
 def test_the_migration(server: Server) -> None:

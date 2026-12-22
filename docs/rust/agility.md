@@ -440,11 +440,16 @@ of `Client`, or an `Error::Refused` with the text.
 `inventory` returns the `keys`, each an
 `InventoryKey`, and `complete`, `false` if the server did not give every
 key it says it has. Of each key, `made_under` is a `MadeUnder` (`InForce`, `Other`,
-`Unmarked`, `Unknown`), `today` a `RulesToday` (`Allowed`, `Refused` with the
+`Unmarked`, `Unknown`), `quantum_safe` is `Some(true)`, `Some(false)` or
+`None` when it is not known (from 1.2.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the
 policy, the rule and why, `Unknown` with what was missing), `due` is `None`
 when it is not known, or when the recipe is not, and `error` says why the key
 could not be read. The names come from the server: escape them before
 printing them.
+
+From 1.2.0 on, `inventory.csv()` gives the inventory as CSV and
+`inventory.cbom()` as a CycloneDX 1.6 CBOM in JSON, both as a `String`
+([the formats](../agility.md#the-inventory)).
 
 ```bash
 cargo run -p kmipkit-agility --example policy_rotate
@@ -460,6 +465,7 @@ the old order is read: true
 every page was read: true
 the new key, Active: made under InForce, allowed today, due: Some(false)
 the old key, Deactivated: made under InForce, allowed today, due: Some(false)
+the CBOM is CycloneDX 1.6: true
 ```
 
 <!-- example: crates/kmipkit-agility/examples/policy_rotate.rs -->
@@ -615,6 +621,12 @@ fn example(
             key.due
         );
     }
+    // The same inventory as a CycloneDX CBOM, for tools that read one.
+    let cbom = inventory.cbom();
+    println!(
+        "the CBOM is CycloneDX 1.6: {}",
+        cbom.contains("\"specVersion\": \"1.6\"")
+    );
     Ok(())
 }
 ```

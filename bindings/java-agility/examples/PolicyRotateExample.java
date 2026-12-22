@@ -124,6 +124,9 @@ public final class PolicyRotateExample {
             System.out.println((found.names().isEmpty() ? "the old key, " : "the new key, ") + shown(found.state())
                 + ": made under " + found.madeUnder() + ", " + rules + ", due: " + found.due());
         }
+        // The same inventory as a CycloneDX CBOM, for tools that read one.
+        String cbom = inventory.cbom();
+        System.out.println("the CBOM is CycloneDX 1.6: " + cbom.contains("\"specVersion\": \"1.6\""));
         // [/inventory]
     }
 

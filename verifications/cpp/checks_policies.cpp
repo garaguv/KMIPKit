@@ -399,6 +399,24 @@ void the_inventory(Session& s) {
             unmarked.made_under == Key::MadeUnder::Unmarked &&
                 unmarked.today.answer == Answer::Refused && unmarked.today.rule == "length",
             [&] { return told("the AES-128 key", unmarked); });
+        ensure(
+            key.quantum_safe == true && unmarked.quantum_safe == false,
+            "quantum safe: AES-256 is, AES-128 is not");
+        const std::string csv = inventory.csv();
+        std::size_t rows = 0;
+        for (std::size_t at = csv.find("\r\n"); at != std::string::npos;
+             at = csv.find("\r\n", at + 2)) {
+            ++rows;
+        }
+        ensure(
+            rows == inventory.keys.size() + 1 &&
+                csv.find(made + ",Symmetric Key,") != std::string::npos,
+            "the CSV has not a row for each key");
+        const std::string cbom = inventory.cbom();
+        ensure(
+            cbom.find("\"specVersion\": \"1.6\"") != std::string::npos &&
+                cbom.find("\"bom-ref\": \"key:" + made + "\"") != std::string::npos,
+            "the CBOM has not the key");
     })(s);
 }
 
@@ -410,7 +428,8 @@ void marks(Session& s) {
         under_policy(mark));
     s.check(
         AREA, "Policy: the inventory",
-        "a key made under the policy, and one the policy would refuse today",
+        "a key made under the policy, and one the policy would refuse today; whether each "
+        "resists a quantum computer; the inventory as CSV and as a CBOM",
         "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get "
         "Attributes of every key",
         the_inventory);

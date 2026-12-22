@@ -642,6 +642,8 @@ static const char *of_inventory(session *s, const char *inventory, const char *i
     return NULL;
 }
 
+static bool inventory_exports(session *s, const char *inventory, const char *id);
+
 /* `argument`: the identifier of a key made without the policy. */
 static bool with_inventory(session *s, kmip_agility_guard *guard, const void *argument)
 {
@@ -676,11 +678,55 @@ static bool with_inventory(session *s, kmip_agility_guard *guard, const void *ar
     }
     today = json_member(old, "today");
     under = json_text(s, json_member(old, "made_under"));
-    return ensure(s,
-                  strcmp(under, "unmarked") == 0 &&
-                      strcmp(json_text(s, json_member(today, "rules")), "refused") == 0 &&
-                      strcmp(json_text(s, json_member(today, "rule")), "length") == 0,
-                  "the AES-128 key: %s, %s", under, json_text(s, today));
+    if (!ensure(s,
+                strcmp(under, "unmarked") == 0 &&
+                    strcmp(json_text(s, json_member(today, "rules")), "refused") == 0 &&
+                    strcmp(json_text(s, json_member(today, "rule")), "length") == 0,
+                "the AES-128 key: %s, %s", under, json_text(s, today))) {
+        return false;
+    }
+    const char *safe = json_text(s, json_member(key, "quantum_safe"));
+    const char *old_safe = json_text(s, json_member(old, "quantum_safe"));
+    if (!ensure(s, strcmp(safe, "true") == 0 && strcmp(old_safe, "false") == 0,
+                "quantum safe: AES-256 %s, AES-128 %s", safe, old_safe)) {
+        return false;
+    }
+    return inventory_exports(s, inventory, made->unique_identifier);
+}
+
+/* The inventory as CSV, a row for each key, and as a CBOM that has `id`. */
+static bool inventory_exports(session *s, const char *inventory, const char *id)
+{
+    char *csv = NULL;
+    char *cbom = NULL;
+    kmip_agility_error *said = NULL;
+    kmip_status status = kmip_agility_inventory_export(inventory, KMIP_AGILITY_EXPORT_CSV, &csv, &said);
+    if (!settle(s, "the CSV", status, said)) {
+        return false;
+    }
+    keep_other(s, csv, release_string);
+    status = kmip_agility_inventory_export(inventory, KMIP_AGILITY_EXPORT_CBOM, &cbom, &said);
+    if (!settle(s, "the CBOM", status, said)) {
+        return false;
+    }
+    keep_other(s, cbom, release_string);
+    size_t keys = 0;
+    for (const char *key = json_first(json_member(inventory, "keys")); key != NULL;
+         key = json_next(key)) {
+        keys++;
+    }
+    size_t rows = 0;
+    for (const char *at = strstr(csv, "\r\n"); at != NULL; at = strstr(at + 2, "\r\n")) {
+        rows++;
+    }
+    char row[512];
+    snprintf(row, sizeof row, "%s,Symmetric Key,", id);
+    char ref[512];
+    snprintf(ref, sizeof ref, "\"bom-ref\": \"key:%s\"", id);
+    return ensure(s, rows == keys + 1 && strstr(csv, row) != NULL,
+                  "the CSV has not a row for each key") &&
+           ensure(s, strstr(cbom, "\"specVersion\": \"1.6\"") != NULL && strstr(cbom, ref) != NULL,
+                  "the CBOM has not the key");
 }
 
 static bool inventory(session *s, const void *argument)
@@ -993,7 +1039,8 @@ void checks_policies(session *s)
                  "Information); Locate (by it)",
                  mark, NULL);
     check(s, AREA, "Policy: the inventory",
-          "a key made under the policy, and one the policy would refuse today",
+          "a key made under the policy, and one the policy would refuse today; whether each "
+          "resists a quantum computer; the inventory as CSV and as a CBOM",
           "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get "
           "Attributes of every key",
           inventory, NULL);

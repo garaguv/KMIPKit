@@ -384,6 +384,16 @@ public static class Policies
             Session.Ensure(unmarked.MadeUnder == MadeUnder.Unmarked
                     && unmarked.Today is { Answer: RulesAnswer.Refused, Rule: "length" },
                 $"the AES-128 key: {unmarked.MadeUnder}, {unmarked.Today}");
+            Session.Ensure(key.QuantumSafe == true && unmarked.QuantumSafe == false,
+                $"quantum safe: AES-256 {key.QuantumSafe}, AES-128 {unmarked.QuantumSafe}");
+            string csv = inventory.Csv();
+            Session.Ensure(csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length == inventory.Keys.Count + 1
+                    && csv.Contains($"{made},Symmetric Key,", StringComparison.Ordinal),
+                "the CSV has not a row for each key");
+            string cbom = inventory.Cbom();
+            Session.Ensure(cbom.Contains("\"specVersion\": \"1.6\"", StringComparison.Ordinal)
+                    && cbom.Contains($"\"bom-ref\": \"key:{made}\"", StringComparison.Ordinal),
+                "the CBOM has not the key");
         })(s);
     }
 
@@ -394,7 +404,8 @@ public static class Policies
                 + "Locate (by it)",
             UnderPolicy(Mark));
         s.Check(TableArea, "Policy: the inventory",
-            "a key made under the policy, and one the policy would refuse today",
+            "a key made under the policy, and one the policy would refuse today; whether each resists a quantum "
+                + "computer; the inventory as CSV and as a CBOM",
             "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of "
                 + "every key",
             TheInventory);

@@ -430,7 +430,15 @@ public sealed record InventoryKey(
         json.Text("recipe"),
         RulesToday.Of(json.GetProperty("today")),
         json.Value("due")?.GetBoolean(),
-        json.Text("error"));
+        json.Text("error"))
+    {
+        QuantumSafe = json.Value("quantum_safe")?.GetBoolean(),
+    };
+
+    /// <summary>
+    /// Whether it resists a quantum computer, from its algorithm and length; null if it is not known (from 1.2.0 on).
+    /// </summary>
+    public bool? QuantumSafe { get; init; }
 }
 
 /// <summary>The keys a client sees (<see cref="Guard.Inventory"/>).</summary>
@@ -439,5 +447,33 @@ public sealed record InventoryKey(
 public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
 {
     internal static Inventory Of(JsonElement json) =>
-        new(json.GetProperty("keys").All(InventoryKey.Of), json.GetProperty("complete").GetBoolean());
+        new(json.GetProperty("keys").All(InventoryKey.Of), json.GetProperty("complete").GetBoolean())
+        {
+            Json = json.GetRawText(),
+        };
+
+    /// <summary>The library's JSON of it, which <see cref="Csv"/> and <see cref="Cbom"/> write out (from 1.2.0 on).</summary>
+    public string? Json { get; init; }
+
+    /// <summary>The inventory as CSV: a header, then a row for each key. No request is sent. From 1.2.0 on.</summary>
+    /// <exception cref="InvalidOperationException">It has no <see cref="Json"/>.</exception>
+    public string Csv() => Export(1);
+
+    /// <summary>The inventory as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.</summary>
+    /// <exception cref="InvalidOperationException">It has no <see cref="Json"/>.</exception>
+    public string Cbom() => Export(2);
+
+    private string Export(uint format)
+    {
+        if (Json is null)
+        {
+            throw new InvalidOperationException("an inventory made without its JSON cannot be written out");
+        }
+
+        using var arena = new MarshalArena();
+        AgilityException.Check(
+            AgilityNative.kmip_agility_inventory_export(arena.Required(Json), format, out nint written, out nint error),
+            error);
+        return AgilityNative.Owned(written);
+    }
 }

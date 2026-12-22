@@ -18,6 +18,7 @@ import kmipkit_agility as agility
 from kmipkit_agility import (
     AgilityError,
     Guard,
+    Inventory,
     MadeUnder,
     Policy,
     Rotated,
@@ -396,6 +397,13 @@ def test_the_inventory(server: Server) -> None:
         assert (key.recipe, key.due, key.error) == ("dek", False, None)
         assert key.made_under is MadeUnder.IN_FORCE and key.today.rules is Rules.ALLOWED
         assert [(one.name, one.serial) for one in key.policies] == [("orders", 1)]
+        assert key.quantum_safe is True
+        assert whole.csv().startswith("unique_identifier,object_type,names,")
+        assert ",python-inventory,Active,AES,256,yes," in whole.csv()
+        assert '"specVersion": "1.6"' in whole.cbom()
+        assert f'"bom-ref": "key:{mine}"' in whole.cbom()
+        with pytest.raises(ValueError):
+            Inventory([], True).csv()
         paged: Any = Between(client)
         assert guard.inventory(paged, page_size=1) == whole
         assert paged.sent.count(Operation.LOCATE) > len(whole.keys)

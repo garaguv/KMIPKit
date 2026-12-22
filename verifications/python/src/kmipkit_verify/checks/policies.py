@@ -397,6 +397,22 @@ def _inventory(s: Session, argument: Any) -> bool:
             and unmarked.today.rule == "length",
             f"the AES-128 key: {unmarked.made_under.value}, {unmarked.today}",
         )
+        _ensure(
+            s,
+            made.quantum_safe is True and unmarked.quantum_safe is False,
+            f"quantum safe: AES-256 {made.quantum_safe}, AES-128 {unmarked.quantum_safe}",
+        )
+        csv, cbom = inventory.csv(), inventory.cbom()
+        _ensure(
+            s,
+            len(csv.split("\r\n")) == len(inventory.keys) + 2 and f"{new},Symmetric Key," in csv,
+            "the CSV has not a row for each key",
+        )
+        _ensure(
+            s,
+            '"specVersion": "1.6"' in cbom and f'"bom-ref": "key:{new}"' in cbom,
+            "the CBOM has not the key",
+        )
 
     return _under_policy(s, 256, body)
 
@@ -604,7 +620,8 @@ def run(s: Session) -> None:
     s.check(
         AREA,
         "Policy: the inventory",
-        "a key made under the policy, and one the policy would refuse today",
+        "a key made under the policy, and one the policy would refuse today; whether each "
+        "resists a quantum computer; the inventory as CSV and as a CBOM",
         "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get "
         "Attributes of every key",
         _inventory,

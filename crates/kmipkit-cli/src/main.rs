@@ -192,7 +192,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy inventory",
         "PATH",
-        &[],
+        &["format"],
         "Every key of the server against the policies: under which it was made, whether they allow it today, whether it is due to rotate.",
         "kmipkit policy inventory policies/ --json",
     ),
@@ -365,6 +365,11 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "The file of the files done, one per line: run again with it after a stop (rewrap-all).",
     ),
     ("dry-run", "", "Say what is due, change nothing."),
+    (
+        "format",
+        "FORMAT",
+        "text (default), json, csv, or cbom (a CycloneDX 1.6 CBOM).",
+    ),
 ];
 
 /// The global flags: every command takes them.

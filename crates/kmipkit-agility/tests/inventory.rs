@@ -140,6 +140,7 @@ fn each_key_is_compared_with_the_policies_in_force() {
         assert_eq!(key.state, Some(State::Active));
         assert_eq!(key.algorithm, Some(CryptographicAlgorithm::Aes.into()));
         assert_eq!(key.length, Some(256));
+        assert_eq!(key.quantum_safe, Some(true));
         assert_eq!(key.made_under, MadeUnder::InForce);
         assert_eq!(key.recipe.as_deref(), Some("dek"));
         assert_eq!(key.today, RulesToday::Allowed);
@@ -154,6 +155,7 @@ fn each_key_is_compared_with_the_policies_in_force() {
         let key = one(&inventory, &other);
         assert_eq!(key.made_under, MadeUnder::Unmarked);
         assert_eq!((key.recipe.as_deref(), key.due), (None, None));
+        assert_eq!(key.quantum_safe, Some(false));
 
         // It read, and changed nothing.
         let server = shared.0.lock().unwrap();
@@ -717,4 +719,63 @@ fn a_number_of_keys_below_zero_is_not_all_of_them() {
     let mut client = Client::over(Negative(shared), Version::V2_1);
     let inventory = inventory_of(&guard, &mut client).unwrap();
     assert_eq!((inventory.keys.len(), inventory.complete), (1, false));
+}
+
+/// The CSV has a row for each key, the CBOM a component for each key and
+/// each algorithm; texts of the server are quoted and never a formula.
+#[test]
+fn the_inventory_is_exported_as_csv_and_cbom() {
+    let (mut client, _shared, guard) = connected(Version::V2_1);
+    let aes = active(&mut client, &guard, "dek", "=cmd,\"x\"", now());
+    let signing = active(&mut client, &guard, "signing", "signing", now());
+    let inventory = inventory_of(&guard, &mut client).unwrap();
+
+    let csv = inventory.csv();
+    let rows: Vec<&str> = csv.split_terminator("\r\n").collect();
+    assert!(
+        rows[0].starts_with(
+            "unique_identifier,object_type,names,state,algorithm,length,quantum_safe,"
+        )
+    );
+    assert_eq!(rows.len(), 1 + inventory.keys.len());
+    let row = rows
+        .iter()
+        .find(|row| row.starts_with(&aes.to_string()))
+        .unwrap();
+    assert!(
+        row.contains(",\"'=cmd,\"\"x\"\"\",Active,AES,256,yes,in force,dek,allowed,,no,"),
+        "{row}"
+    );
+    let row = rows
+        .iter()
+        .find(|row| row.starts_with(&signing.to_string()))
+        .unwrap();
+    assert!(row.contains(",ECDSA,256,no,"), "{row}");
+
+    let cbom: serde_json::Value = serde_json::from_str(&inventory.cbom()).unwrap();
+    assert_eq!(
+        (cbom["bomFormat"].as_str(), cbom["specVersion"].as_str()),
+        (Some("CycloneDX"), Some("1.6"))
+    );
+    let components = cbom["components"].as_array().unwrap();
+    assert_eq!(components.len(), inventory.keys.len() + 2);
+    let key = components
+        .iter()
+        .find(|c| c["bom-ref"] == format!("key:{aes}"))
+        .unwrap();
+    let material = &key["cryptoProperties"]["relatedCryptoMaterialProperties"];
+    assert_eq!(material["type"], "secret-key");
+    assert_eq!(material["state"], "active");
+    assert_eq!(material["size"], 256);
+    assert_eq!(material["algorithmRef"], "algorithm:AES");
+    assert!(
+        key["properties"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!({"name": "kmipkit:quantum-safe", "value": "yes"}))
+    );
+    assert!(
+        components.iter().any(|c| c["bom-ref"] == "algorithm:ECDSA"
+            && c["cryptoProperties"]["assetType"] == "algorithm")
+    );
 }

@@ -10,6 +10,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The inventory says whether each key resists a quantum computer
+  (`InventoryKey::quantum_safe`), and `Inventory::csv` and `Inventory::cbom`
+  write it as CSV and as a CycloneDX 1.6 CBOM.
+
 ## [1.0.2] - 2026-12-18
 
 ### Fixed

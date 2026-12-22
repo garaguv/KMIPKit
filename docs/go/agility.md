@@ -200,7 +200,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.Inventory(ctx, client, options)` | Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
 | `Rotated`, `RotatedKey` | `Created` and `Replaced`: of each, its `UniqueIdentifier` and, of a pair, its `PublicKey`, and the `State` and `PublicState` read afterwards (nil if one could not be read, or there is no public key); and the `Problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `Message`, with the identifier of the key, and the `Kind`: `ProblemNameNotMoved`, `ProblemNotActive`, `ProblemDates`, `ProblemReplacedNotActive`, `ProblemNotMarked`, `ProblemUnread` ([what to do with each](../agility.md#rotating-a-key)); `ProblemOther`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `CSV()` and `CBOM()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; nil if it is not known; from 1.2.0 on), `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
 | `MadeUnder` | `MadeUnderInForce`, `MadeUnderOther`, `MadeUnderUnmarked`, `MadeUnderUnknown`. |
 | `RulesToday`, `Rules` | Whether the rules would allow the key today: `Rules` (`RulesAllowed`, `RulesRefused`, `RulesUnknown`), the `Policy` and the `Rule` that refuse it, and `Why`. |
 | `MarkedPolicy` | The `Name`, `Version` and `Serial` of a policy in a mark. |
@@ -316,6 +316,12 @@ for _, key := range inventory.Keys {
 	}
 	fmt.Printf("%s, %s: made under %q, %s, due: %s\n", which, shown(key.State), key.MadeUnder, rules, due)
 }
+// The same inventory as a CycloneDX CBOM, for tools that read one.
+cbom, err := inventory.CBOM()
+if err != nil {
+	return err
+}
+fmt.Println("the CBOM is CycloneDX 1.6:", strings.Contains(cbom, `"specVersion": "1.6"`))
 ```
 
 What it prints against Cosmian KMS 5.30.0, which deactivates the key it
@@ -329,6 +335,7 @@ the old order is read: true
 every page was read: true
 the new key, Active: made under "in force", allowed today, due: false
 the old key, Deactivated: made under "in force", allowed today, due: false
+the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `CreateKey`, take a `*kmipkit.Client`, and wait. A client

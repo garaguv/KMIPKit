@@ -828,6 +828,9 @@ static inline kmip_status kmip_agility_create_key(
  *       "state"               number or null
  *       "algorithm"           number or null
  *       "length"              number or null
+ *       "quantum_safe"        whether it resists a quantum computer, from
+ *                             its algorithm and length (from 1.2.0 on);
+ *                             null: not known
  *       "made_under"          "in force", "other", "unmarked" or "unknown"
  *       "policies"            the mark: an array of {"name", "version":
  *                             texts, "serial": a whole number up to 2^64 - 1}
@@ -1685,6 +1688,25 @@ static inline kmip_status kmip_agility_inventory(
     kmip_agility_step_free(&done);
     return status;
 }
+
+/** kmip_agility_inventory_export: CSV, a header and a row for each key. */
+#define KMIP_AGILITY_EXPORT_CSV 1u
+/** kmip_agility_inventory_export: a CycloneDX 1.6 CBOM in JSON. */
+#define KMIP_AGILITY_EXPORT_CBOM 2u
+
+/**
+ * The inventory `inventory` (the JSON kmip_agility_inventory gave) written
+ * as `format`, KMIP_AGILITY_EXPORT_CSV or KMIP_AGILITY_EXPORT_CBOM
+ * (docs/agility.md, "The inventory"), in `out`, to be freed with
+ * kmip_agility_string_free. No request is sent. From 1.2.0 on.
+ * KMIP_STATUS_INVALID_ARGUMENT if `inventory` is not JSON or `format` is
+ * another number.
+ */
+kmip_status kmip_agility_inventory_export(
+    const char *inventory,
+    uint32_t format,
+    char **out,
+    kmip_agility_error **error);
 
 /**
  * Replaces the Active key named `name` with one made as the recipe `recipe`

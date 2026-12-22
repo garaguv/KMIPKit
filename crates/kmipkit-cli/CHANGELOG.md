@@ -13,6 +13,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `policy inventory --format text|json|csv|cbom` writes the inventory as CSV or
+  as a CycloneDX 1.6 CBOM; each key says whether it resists a quantum computer
+  (`quantum_safe` in the JSON).
 - `kmipkit rewrap-all PATH... --from OLD --to NEW --journal FILE`: after a
   rotation of the KMS key, moves every sealed file of the paths (folders
   walked) to the new key in place. The journal lets a stopped run go on; a

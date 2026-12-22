@@ -1050,6 +1050,84 @@ jobs:
           path: out/
           if-no-files-found: error
 
+  # An SBOM (CycloneDX 1.6) of each package that is built neither by cargo
+  # nor by Maven, written here from what each needs: none of them needs a
+  # package of a registry other than the packages of this repository. Each
+  # also has, attached, the SBOM of the C library inside it or under it
+  # (job c-sbom). It is the only file of a Go module's release.
+  package-sbom:
+    name: Packages / SBOM
+    needs: plan
+    if: needs.plan.outputs.build != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      BUILD: ${{ needs.plan.outputs.build }}
+      VERSIONS: ${{ needs.plan.outputs.versions }}
+    steps:
+      - name: SBOM
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, time, uuid
+
+          build = json.loads(os.environ["BUILD"])
+          versions = json.loads(os.environ["VERSIONS"])
+          go = "github.com/garaguv/KMIPKit/bindings"
+
+          def purl(kind, name, package):
+              # A Go module's version has a v.
+              at = ("v" if kind == "golang" else "") + versions[package]
+              return f"pkg:{kind}/{name}@{at}"
+
+          def library(kind, name, package):
+              ref = purl(kind, name, package)
+              return {"type": "library", "bom-ref": ref, "name": name, "version": versions[package], "purl": ref}
+
+          # The package: its purl type, name and file, and what it needs.
+          packages = {
+              "csharp": ("nuget", "KmipKit", "KmipKit", [("generic", "kmipkit_c", "c")]),
+              "csharp-agility": ("nuget", "KmipKit.Agility", "KmipKit.Agility",
+                                 [("nuget", "KmipKit", "csharp"), ("generic", "kmipkit_agility_c", "c-agility")]),
+              "csharp-aspnetcore": ("nuget", "KmipKit.AspNetCore", "KmipKit.AspNetCore", [("nuget", "KmipKit", "csharp")]),
+              "cpp": ("generic", "kmipkit-cpp", "kmipkit-cpp", [("generic", "kmipkit_c", "c")]),
+              "cpp-agility": ("generic", "kmipkit-agility-cpp", "kmipkit-agility-cpp",
+                              [("generic", "kmipkit-cpp", "cpp"), ("generic", "kmipkit_agility_c", "c-agility")]),
+              "python": ("pypi", "kmipkit", "kmipkit", [("generic", "kmipkit_c", "c")]),
+              "python-agility": ("pypi", "kmipkit-agility", "kmipkit-agility",
+                                 [("pypi", "kmipkit", "python"), ("generic", "kmipkit_agility_c", "c-agility")]),
+              "go": ("golang", f"{go}/go", "kmipkit-go", [("generic", "kmipkit_c", "c")]),
+              "go-agility": ("golang", f"{go}/go-agility", "kmipkit-agility-go",
+                             [("golang", f"{go}/go", "go"), ("generic", "kmipkit_agility_c", "c-agility")]),
+          }
+          for package, (kind, name, file, needs) in packages.items():
+              if package not in build:
+                  continue
+              component = library(kind, name, package)
+              component["licenses"] = [{"license": {"id": "Apache-2.0"}}]
+              components = [library(*need) for need in needs]
+              bom = {
+                  "bomFormat": "CycloneDX",
+                  "specVersion": "1.6",
+                  "serialNumber": f"urn:uuid:{uuid.uuid4()}",
+                  "version": 1,
+                  "metadata": {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "component": component},
+                  "components": components,
+                  "dependencies": [{"ref": component["bom-ref"], "dependsOn": [one["bom-ref"] for one in components]}]
+                  + [{"ref": one["bom-ref"], "dependsOn": []} for one in components],
+              }
+              os.makedirs(f"out/{package}", exist_ok=True)
+              with open(f"out/{package}/{file}-{versions[package]}.cdx.json", "w") as out:
+                  json.dump(bom, out, indent=2)
+          PY
+          find out -type f | sort
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-package-sbom
+          path: out/
+          if-no-files-found: ignore
+
   # The crate of the profile probe and its SBOMs. Its programs are built by
   # the jobs of the C library, which have the same platforms.
   probe:
@@ -1264,10 +1342,32 @@ jobs:
             echo "$file: $size bytes"
             if [ "$size" -gt 104857600 ]; then echo "::error::$file is larger than 100 MiB"; exit 1; fi
           done
+      # An SBOM of each package's dependencies, as Maven resolves them; that
+      # of the C libraries inside is attached too (job c-sbom).
+      - name: SBOM
+        env:
+          BUILD: ${{ needs.plan.outputs.build }}
+          VERSIONS: ${{ needs.plan.outputs.versions }}
+        run: |
+          set -euo pipefail
+          for each in "java kmipkit" "java-agility kmipkit-agility" "java-spring-boot kmipkit-spring-boot-starter"; do
+            read -r package name <<< "$each"
+            printf '%s' "$BUILD" | grep -q "\"$package\"" || continue
+            file="$name-$(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]').cdx"
+            mvn -B -ntp -f "bindings/$package/pom.xml" org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeBom \
+              -DoutputFormat=json -DschemaVersion=1.6 -DprojectType=library "-DoutputName=$file"
+            mkdir -p "sbom/$package"
+            cp "bindings/$package/target/$file.json" "sbom/$package/"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-java
           path: out/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-java-sbom
+          path: sbom/
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -1594,7 +1694,7 @@ jobs:
 
   publish:
     name: tag and release
-    needs: [plan, rust, c, c-sbom, java, csharp, try-packages, cpp, python, probe, cli, editors]
+    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, try-packages, cpp, python, probe, cli, editors]
     if: >-
       !cancelled() && needs.plan.outputs.publish == 'true' &&
       !contains(needs.*.result, 'failure')
@@ -1627,8 +1727,6 @@ jobs:
           set -euo pipefail
           for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains; do
             printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
-            # A Go module has no files: its tag is its release.
-            case "$package" in go | go-agility) continue ;; esac
             mkdir -p "files/$package"
             cp artifacts/release-*/"$package"/* "files/$package/"
             # The SBOM of the library inside the wheels.
@@ -1694,8 +1792,7 @@ jobs:
               continue
             fi
             files=()
-            # Go has no files: an empty directory gives no arguments, not
-            # the pattern itself.
+            # An empty directory gives no arguments, not the pattern itself.
             if [ -d "files/$package" ]; then
               shopt -s nullglob
               files=("files/$package"/*)

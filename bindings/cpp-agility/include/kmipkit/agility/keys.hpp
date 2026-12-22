@@ -154,6 +154,9 @@ struct InventoryKey {
     std::optional<bool> due{};
     /// Why the key could not be read.
     std::optional<std::string> error{};
+    /// Whether it resists a quantum computer, from its algorithm and length; none if it is not
+    /// known (from 1.2.0 on).
+    std::optional<bool> quantum_safe{};
 
     bool operator==(const InventoryKey&) const = default;
 };
@@ -166,6 +169,14 @@ struct Inventory {
     std::vector<InventoryKey> keys{};
     /// False if the server did not give every key it says it has.
     bool complete{false};
+    /// The library's JSON of it, which `csv` and `cbom` write out (from 1.2.0 on).
+    std::string json{};
+
+    /// The inventory as CSV: a header, then a row for each key. No request is sent. From 1.2.0
+    /// on. Throws `AgilityError` if `json` is not the library's JSON.
+    [[nodiscard]] std::string csv() const;
+    /// The inventory as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.
+    [[nodiscard]] std::string cbom() const;
 
     bool operator==(const Inventory&) const = default;
 };

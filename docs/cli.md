@@ -355,6 +355,18 @@ $ kmipkit policy inventory policies/payments.yaml
 51e2...  legacy  made under: unmarked  today: refused (Cryptographic Length 128 is not at least 256)  due: unknown
 ```
 
+`--format` says how it is written (from 1.2.0 on): `text`, the default,
+above; `json`, the same document as `--json`; `csv`, a header and a row per
+key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key,
+whether it resists a quantum computer
+([the formats](agility.md#the-inventory)). On standard output the CSV rows
+end with LF, not CRLF. The exit status is the same in every format.
+
+```bash
+kmipkit policy inventory policies/ --format csv > inventory.csv
+kmipkit policy inventory policies/ --format cbom > cbom.json
+```
+
 ### `kmipkit policy rotate PATH`
 
 Rotates, by its recipe, every key that is due (its recipe's `rotate_every`
@@ -405,7 +417,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `inspect` | `{"file", "key", "segment_size", "header_size", "sealed_size", "plaintext_size"}` |
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}` |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
-| `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error"}], "complete", "broken"}` |
+| `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
 | `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}` |
 | an error | `{"error": {"kind", "message", "hint"}}` on standard error |
 

@@ -114,6 +114,10 @@ static void example(
                   << shown(found.state) << ": made under " << to_string(found.made_under) << ", "
                   << rules << ", due: " << shown(found.due) << '\n';
     }
+    // The same inventory as a CycloneDX CBOM, for tools that read one.
+    const std::string cbom = inventory.cbom();
+    std::cout << "the CBOM is CycloneDX 1.6: "
+              << (cbom.find("\"specVersion\": \"1.6\"") != std::string::npos) << '\n';
     // [/inventory]
 }
 

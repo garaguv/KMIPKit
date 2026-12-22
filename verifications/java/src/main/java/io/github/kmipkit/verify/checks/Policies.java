@@ -409,6 +409,15 @@ public final class Policies {
                     && unmarked.today().answer() == RulesToday.Answer.REFUSED
                     && "length".equals(unmarked.today().rule()),
                 "the AES-128 key: " + unmarked.madeUnder() + ", " + unmarked.today());
+            Session.ensure(Boolean.TRUE.equals(key.quantumSafe()) && Boolean.FALSE.equals(unmarked.quantumSafe()),
+                "quantum safe: AES-256 " + key.quantumSafe() + ", AES-128 " + unmarked.quantumSafe());
+            String csv = inventory.csv();
+            Session.ensure(csv.split("\r\n").length == inventory.keys().size() + 1
+                    && csv.contains(made + ",Symmetric Key,"), "the CSV has not a row for each key");
+            String cbom = inventory.cbom();
+            Session.ensure(cbom.contains("\"specVersion\": \"1.6\"")
+                    && cbom.contains("\"bom-ref\": \"key:" + made + "\""),
+                "the CBOM has not the key");
         }).run(s);
     }
 
@@ -418,7 +427,8 @@ public final class Policies {
                 + "Locate (by it)",
             underPolicy(Policies::mark));
         s.check(AREA, "Policy: the inventory",
-            "a key made under the policy, and one the policy would refuse today",
+            "a key made under the policy, and one the policy would refuse today; whether each resists a quantum "
+                + "computer; the inventory as CSV and as a CBOM",
             "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of "
                 + "every key",
             Policies::inventory);

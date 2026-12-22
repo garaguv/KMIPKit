@@ -304,8 +304,10 @@ request into `main` must pass the check of the branch model
 - Published security advisories (none has been needed).
 - A long release history: every release so far is of December 2026. The release
   workflow
-  attaches checksums, an SBOM and a build provenance attestation to every
-  file. The project has one signing key, a GPG key
+  attaches checksums and a build provenance attestation to every file, and
+  an SBOM to the release of every package (from 1.2.0 on, of every package
+  in every language, not only of the Rust crates, the C libraries and the
+  programs). The project has one signing key, a GPG key
   ([`docs/release-signing-key.asc`](../release-signing-key.asc)), and it
   signs only the files published to Maven Central
   ([the key](../releases.md#a-signature-from-maven-central),

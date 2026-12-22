@@ -34,7 +34,7 @@ from kmipkit.operations import (
 
 from . import _ffi
 from ._ffi import lib
-from ._owned import Owned, c_text, known, made, read_item, whole
+from ._owned import Owned, c_text, known, made, owned_text, read_item, whole
 from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
 
@@ -174,8 +174,9 @@ class InventoryKey:
     value of an enumeration KMIP does not have, its number. `policies` and
     `recipe` are those of its mark; `due` says whether its recipe's
     `rotate_every` has passed (None: not known); `error`, why the key could
-    not be read. The texts come from the server: escape them before a
-    terminal sees them."""
+    not be read; `quantum_safe`, whether it resists a quantum computer, from
+    its algorithm and length (None: not known; from 1.2.0 on). The texts
+    come from the server: escape them before a terminal sees them."""
 
     unique_identifier: str
     object_type: ObjectType | int
@@ -189,15 +190,35 @@ class InventoryKey:
     today: RulesToday
     due: bool | None
     error: str | None
+    quantum_safe: bool | None = None
 
 
 @dataclass(frozen=True)
 class Inventory:
     """The `keys` a client sees; not `complete` if the server did not give
-    every key it says it has."""
+    every key it says it has. `json` is the library's JSON of it, which
+    `csv()` and `cbom()` write out (from 1.2.0 on)."""
 
     keys: list[InventoryKey]
     complete: bool
+    json: str | None = None
+
+    def csv(self) -> str:
+        """The inventory as CSV: a header, then a row for each key. No
+        request is sent. From 1.2.0 on."""
+        return self._export(1)
+
+    def cbom(self) -> str:
+        """The inventory as a CycloneDX 1.6 CBOM in JSON. No request is
+        sent. From 1.2.0 on."""
+        return self._export(2)
+
+    def _export(self, format: int) -> str:
+        if self.json is None:
+            raise ValueError("an inventory made without its JSON cannot be written out")
+        out, given = c_void_p(), c_text(self.json)
+        check(lambda error: lib().kmip_agility_inventory_export(given, format, byref(out), error))
+        return owned_text(out)
 
 
 KEY, ROTATE, ROTATE_IF_DUE, INVENTORY = 1, 2, 3, 4
@@ -538,7 +559,9 @@ def rotated_of(value: dict[str, Any]) -> Rotated:
 
 def inventory_of(value: dict[str, Any]) -> Inventory:
     """The inventory the library's JSON says."""
-    return Inventory([_inventory_key(key) for key in value["keys"]], value["complete"])
+    return Inventory(
+        [_inventory_key(key) for key in value["keys"]], value["complete"], json.dumps(value)
+    )
 
 
 def _inventory_key(key: dict[str, Any]) -> InventoryKey:
@@ -556,4 +579,5 @@ def _inventory_key(key: dict[str, Any]) -> InventoryKey:
         RulesToday(Rules(today["rules"]), today.get("policy"), today.get("rule"), today.get("why")),
         key["due"],
         key["error"],
+        key.get("quantum_safe"),
     )

@@ -407,10 +407,26 @@ func policyInventory(s *session) bool {
 			}
 			keys[i] = inventory.Keys[at]
 		}
-		return s.ensure(keys[0].MadeUnder == agility.MadeUnderInForce && keys[0].Today.Rules == agility.RulesAllowed,
-			"the new key: %s, %+v", keys[0].MadeUnder, keys[0].Today) &&
-			s.ensure(keys[1].MadeUnder == agility.MadeUnderUnmarked && keys[1].Today.Rules == agility.RulesRefused &&
-				keys[1].Today.Rule == "length", "the AES-128 key: %s, %+v", keys[1].MadeUnder, keys[1].Today)
+		if !s.ensure(keys[0].MadeUnder == agility.MadeUnderInForce && keys[0].Today.Rules == agility.RulesAllowed,
+			"the new key: %s, %+v", keys[0].MadeUnder, keys[0].Today) ||
+			!s.ensure(keys[1].MadeUnder == agility.MadeUnderUnmarked && keys[1].Today.Rules == agility.RulesRefused &&
+				keys[1].Today.Rule == "length", "the AES-128 key: %s, %+v", keys[1].MadeUnder, keys[1].Today) ||
+			!s.ensure(keys[0].QuantumSafe != nil && *keys[0].QuantumSafe && keys[1].QuantumSafe != nil && !*keys[1].QuantumSafe,
+				"quantum safe: AES-256 %v, AES-128 %v", keys[0].QuantumSafe, keys[1].QuantumSafe) {
+			return false
+		}
+		csv, err := inventory.CSV()
+		if !s.settlePolicy("the CSV", err) {
+			return false
+		}
+		cbom, err := inventory.CBOM()
+		if !s.settlePolicy("the CBOM", err) {
+			return false
+		}
+		return s.ensure(len(strings.Split(strings.TrimSuffix(csv, "\r\n"), "\r\n")) == len(inventory.Keys)+1 &&
+			strings.Contains(csv, made.UniqueIdentifier+",Symmetric Key,"), "the CSV has not a row for each key") &&
+			s.ensure(strings.Contains(cbom, `"specVersion": "1.6"`) &&
+				strings.Contains(cbom, `"bom-ref": "key:`+made.UniqueIdentifier+`"`), "the CBOM has not the key")
 	})(s)
 }
 
@@ -419,7 +435,8 @@ func policyMarks(s *session) {
 		"Create (as the recipe says, marked); Get Attributes (Application Specific Information); Locate (by it)",
 		underPolicy(policyMark))
 	s.check(areaAgility, "Policy: the inventory",
-		"a key made under the policy, and one the policy would refuse today",
+		"a key made under the policy, and one the policy would refuse today; whether each resists a quantum "+
+			"computer; the inventory as CSV and as a CBOM",
 		"Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of every key",
 		policyInventory)
 }

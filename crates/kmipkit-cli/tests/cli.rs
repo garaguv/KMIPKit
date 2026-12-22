@@ -566,6 +566,27 @@ fn policies() {
     let keys = broken.json()["keys"].as_array().unwrap().clone();
     let weak = keys.iter().find(|key| key["names"][0] == "weak").unwrap();
     assert_eq!(weak["today"], "refused");
+    assert_eq!(weak["quantum_safe"], false);
+
+    let csv = lab.run(&["policy", "inventory", &policy, "--format", "csv"]);
+    assert_eq!(csv.code, 3, "{}", csv.err);
+    assert!(csv.out.starts_with("unique_identifier,object_type,names,"));
+    assert!(
+        csv.out.contains(",weak,Active,AES,128,no,")
+            || csv.out.contains(",weak,Pre-Active,AES,128,no,"),
+        "{}",
+        csv.out
+    );
+    let cbom = lab.run(&["policy", "inventory", &policy, "--format", "cbom"]);
+    let cbom: Value = serde_json::from_str(&cbom.out).unwrap();
+    assert_eq!(cbom["specVersion"], "1.6");
+    let json = lab.run(&["policy", "inventory", &policy, "--format", "json"]);
+    assert_eq!(
+        serde_json::from_str::<Value>(&json.out).unwrap()["broken"],
+        true
+    );
+    let wrong = lab.run(&["policy", "inventory", &policy, "--format", "xml"]);
+    assert_eq!(wrong.code, 2, "{}", wrong.err);
 
     let due = lab.ok(&["policy", "rotate", &policy, "--dry-run", "--json"]);
     assert!(due["due"].is_array() && due["rotated"] == serde_json::json!([]));

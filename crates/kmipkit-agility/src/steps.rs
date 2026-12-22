@@ -626,7 +626,7 @@ fn kind_word(kind: RotationProblemKind) -> &'static str {
     }
 }
 
-fn inventory_json(inventory: &Inventory) -> Json {
+pub(crate) fn inventory_json(inventory: &Inventory) -> Json {
     let keys: Vec<Json> = inventory.keys.iter().map(key_json).collect();
     json!({ "complete": inventory.complete, "keys": keys })
 }
@@ -655,6 +655,7 @@ fn key_json(key: &InventoryKey) -> Json {
         "state": number(key.state),
         "algorithm": key.algorithm.map(|algorithm| algorithm.value()),
         "length": key.length,
+        "quantum_safe": key.quantum_safe,
         "made_under": match key.made_under {
             MadeUnder::InForce => "in force",
             MadeUnder::Other => "other",

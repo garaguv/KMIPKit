@@ -73,9 +73,10 @@ final class Steps {
      * @param encrypted the data encrypted again, or null
      * @param signatures the two signatures, or null
      * @param checks what each signature is
+     * @param jsonText the JSON as the library wrote it, or null
      */
     record Done(String key, Map<?, ?> json, Encrypted encrypted, List<KeySignature> signatures,
-            List<SignatureCheck> checks) {}
+            List<SignatureCheck> checks, String jsonText) {}
 
     /**
      * Does a task with {@code client}, whose other fields {@code fill} writes
@@ -381,7 +382,7 @@ final class Steps {
         return new Done(text(step, "unique_identifier"), json == null ? null : (Map<?, ?>) Json.read(json),
             encrypted.equals(MemorySegment.NULL) ? null
                 : encrypted(Native.at(encrypted, Native.ENCRYPTED.byteSize())),
-            signatures.size() == 2 ? List.copyOf(signatures) : null, List.copyOf(checks));
+            signatures.size() == 2 ? List.copyOf(signatures) : null, List.copyOf(checks), json);
     }
 
     private static Encrypted encrypted(MemorySegment data) {

@@ -285,7 +285,9 @@ use a `CARGO_REGISTRY_TOKEN` if its environment had one; it has none.
 
 What builds a release is pinned too: the Rust toolchain by its version
 (`RUST_TOOLCHAIN` in `release.yml`, not "stable"); uv by its version;
-cargo-cyclonedx, which writes the SBOMs, by its version and `--locked`;
+cargo-cyclonedx, which writes the SBOMs of the crates, the C libraries and the
+programs, by its version and `--locked`; the CycloneDX Maven plugin, which
+writes those of the jars (from 1.2.0 on), by its version;
 `wheel` and `auditwheel`, which tag the wheels and check the Linux ones, and
 what they need, by version and SHA-256 (in `release.yml`, raised by hand); the AlmaLinux 9 image the Linux libraries are built in, by its
 digest; hatchling and what it needs by version and SHA-256
@@ -398,7 +400,9 @@ copies the source of every crate of `Cargo.lock` into `vendor/`.
   needs none. Dependabot proposes their updates, but no job checks them
   against an advisory database.
 
-Every release has its SBOM. For a commit that is not released, generate
+Every release has its SBOM; from 1.2.0 on, that of every package in every
+language ([what a release contains](../releases.md#what-a-release-contains)).
+For a commit that is not released, generate
 one from the lock file with your own tool (for example CycloneDX's cargo
 plugin, the one the release workflow uses); it will list the crates of
 this page.

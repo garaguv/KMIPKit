@@ -153,6 +153,15 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
                strstr(inventory, "\"complete\":true") != NULL ? "yes" : "no");
         printf("both keys are in the inventory: %s\n",
                listed(inventory, key) && listed(inventory, in_use) ? "yes" : "no");
+        /* The same inventory as a CycloneDX CBOM, for tools that read one. */
+        char *cbom = NULL;
+        status = kmip_agility_inventory_export(inventory, KMIP_AGILITY_EXPORT_CBOM, &cbom,
+                                               refused);
+        if (status == KMIP_STATUS_OK) {
+            printf("the CBOM is CycloneDX 1.6: %s\n",
+                   strstr(cbom, "\"specVersion\": \"1.6\"") != NULL ? "yes" : "no");
+        }
+        kmip_agility_string_free(cbom);
     }
     kmip_agility_string_free(inventory);
     /* [/inventory] */

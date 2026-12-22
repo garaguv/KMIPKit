@@ -198,7 +198,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`. Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
 
@@ -294,6 +294,10 @@ for (const auto& found : inventory.keys) {
               << shown(found.state) << ": made under " << to_string(found.made_under) << ", "
               << rules << ", due: " << shown(found.due) << '\n';
 }
+// The same inventory as a CycloneDX CBOM, for tools that read one.
+const std::string cbom = inventory.cbom();
+std::cout << "the CBOM is CycloneDX 1.6: "
+          << (cbom.find("\"specVersion\": \"1.6\"") != std::string::npos) << '\n';
 ```
 
 What it prints against Cosmian KMS 5.30.0, which deactivates the key it
@@ -307,6 +311,7 @@ the old order is read: true
 every page was read: true
 the new key, Active: made under IN_FORCE, allowed today, due: false
 the old key, Deactivated: made under IN_FORCE, allowed today, due: false
+the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `create_key`, take a `Client`, and wait. A client lent by

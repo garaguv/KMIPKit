@@ -384,7 +384,7 @@ fn marks(s: &mut Session) {
     s.check(
         AREA,
         "Policy: the inventory",
-        "a key made under the policy, and one the policy would refuse today",
+        "a key made under the policy, and one the policy would refuse today; whether each resists a quantum computer; the inventory as CSV and as a CBOM",
         "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of every key",
         |s| {
             let old = s.go("Create", |c| {
@@ -417,6 +417,21 @@ fn marks(s: &mut Session) {
                     old.made_under == MadeUnder::Unmarked
                         && matches!(&old.today, RulesToday::Refused { rule, .. } if rule == "length"),
                     || format!("the AES-128 key: {:?}, {:?}", old.made_under, old.today),
+                )?;
+                ensure(
+                    key.quantum_safe == Some(true) && old.quantum_safe == Some(false),
+                    || format!("quantum safe: AES-256 {:?}, AES-128 {:?}", key.quantum_safe, old.quantum_safe),
+                )?;
+                let (csv, cbom) = (inventory.csv(), inventory.cbom());
+                ensure(
+                    csv.lines().count() == inventory.keys.len() + 1
+                        && csv.contains(&format!("{},Symmetric Key,", key.unique_identifier)),
+                    || "the CSV has not a row for each key".into(),
+                )?;
+                ensure(
+                    cbom.contains("\"specVersion\": \"1.6\"")
+                        && cbom.contains(&format!("\"bom-ref\": \"key:{}\"", key.unique_identifier)),
+                    || "the CBOM has not the key".into(),
                 )
             })
         },

@@ -268,6 +268,21 @@ static void inventory(kmip_client *client, const kmip_agility_guard *guard)
     CHECK(strstr(whole, "\"made_under\":\"in force\"") != NULL);
     CHECK(strstr(whole, "\"rules\":\"allowed\"") != NULL);
     CHECK(strlen(whole) == strlen(paged));
+    CHECK(strstr(whole, "\"quantum_safe\":true") != NULL);
+    char *csv = NULL;
+    char *cbom = NULL;
+    CHECK(kmip_agility_inventory_export(whole, KMIP_AGILITY_EXPORT_CSV, &csv, &why) == KMIP_STATUS_OK);
+    CHECK(strncmp(csv, "unique_identifier,", 18) == 0 && strstr(csv, ",AES,256,yes,") != NULL);
+    CHECK(kmip_agility_inventory_export(whole, KMIP_AGILITY_EXPORT_CBOM, &cbom, &why) == KMIP_STATUS_OK);
+    CHECK(strstr(cbom, "\"specVersion\": \"1.6\"") != NULL);
+    CHECK(strstr(cbom, "\"cryptographic-asset\"") != NULL);
+    kmip_agility_string_free(csv);
+    kmip_agility_string_free(cbom);
+    CHECK(kmip_agility_inventory_export("nope", KMIP_AGILITY_EXPORT_CSV, &csv, &why) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(why != NULL);
+    kmip_agility_error_free(why);
+    why = NULL;
+    CHECK(kmip_agility_inventory_export(whole, 9, &csv, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_agility_string_free(whole);
     kmip_agility_string_free(paged);
 

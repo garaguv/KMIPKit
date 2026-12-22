@@ -176,7 +176,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.Inventory(client, pageSize)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `Created` and `Replaced`, a `Created` each; `State`, `PublicState`, `ReplacedState` and `ReplacedPublicState`, read afterwards (null if one could not be read, or there is no public key); and `Problems`. |
 | `RotationProblem` | The `Message`, with the identifier of the key, and the `Kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `Csv()` and `Cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `Answer` (`Allowed`, `Refused`, `Unknown`), the `Policy` and the `Rule` that refuse it, and `Why`. |
 | `MarkedPolicy` | The `Name`, `Version` and `Serial` of a policy in a mark. |
 
@@ -266,6 +266,9 @@ foreach (InventoryKey found in inventory.Keys.Where(found => mine.Contains(found
     Console.WriteLine($"{(found.Names.Count == 0 ? "the old key" : "the new key")}, {Shown(found.State)}: "
         + $"made under {found.MadeUnder}, {rules}, due: {(found.Due is { } isDue ? Word(isDue) : "not known")}");
 }
+// The same inventory as a CycloneDX CBOM, for tools that read one.
+string cbom = inventory.Cbom();
+Console.WriteLine($"the CBOM is CycloneDX 1.6: {Word(cbom.Contains("\"specVersion\": \"1.6\"", StringComparison.Ordinal))}");
 ```
 
 What it prints against the repository's test server. Cosmian KMS 5.30.0
@@ -280,6 +283,7 @@ the old order is read: true
 every page was read: true
 the new key, Active: made under InForce, allowed today, due: false
 the old key, Active: made under InForce, allowed today, due: false
+the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `CreateKey`, take a `Client`, and wait. A client lent by

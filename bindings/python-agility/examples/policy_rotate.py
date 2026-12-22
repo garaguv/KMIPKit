@@ -106,6 +106,9 @@ def example(client: Client, guard: Guard, name: str, mine: list[str]) -> None:
             f"{'the new key' if found.names else 'the old key'}, {shown(found.state)}: "
             f"made under {found.made_under.value!r}, {rules}, due: {found.due}"
         )
+    # The same inventory as a CycloneDX CBOM, for tools that read one.
+    cyclonedx_16 = '"specVersion": "1.6"' in inventory.cbom()
+    print(f"the CBOM is CycloneDX 1.6: {cyclonedx_16}")
     # [/inventory]
 
 

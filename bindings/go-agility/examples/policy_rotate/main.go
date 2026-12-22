@@ -12,6 +12,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	agility "github.com/garaguv/KMIPKit/bindings/go-agility"
@@ -147,6 +148,12 @@ func inventory(ctx context.Context, client *kmipkit.Client, guard *agility.Guard
 		}
 		fmt.Printf("%s, %s: made under %q, %s, due: %s\n", which, shown(key.State), key.MadeUnder, rules, due)
 	}
+	// The same inventory as a CycloneDX CBOM, for tools that read one.
+	cbom, err := inventory.CBOM()
+	if err != nil {
+		return err
+	}
+	fmt.Println("the CBOM is CycloneDX 1.6:", strings.Contains(cbom, `"specVersion": "1.6"`))
 	// [/inventory]
 	return nil
 }

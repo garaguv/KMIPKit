@@ -254,18 +254,38 @@ SHA-256, as are `wheel` and `auditwheel`
 | `csharp` | `KmipKit.X.Y.Z.nupkg`: the NuGet package published to [NuGet](#nuget), containing `KmipKit.dll`, `KmipKit.xml`, README and licence; from 1.1.0 on also `kmipkit_c` for the five platforms in `runtimes/<rid>/native/`, as the jar, with `LICENSE-OpenSSL.txt` and the two SBOMs of `c`. Up to 1.0.0 it had none. |
 | `cpp` | `kmipkit-cpp-X.Y.Z.tar.gz`: the sources, the headers and the CMake files. No native library inside: it needs the C library. |
 | `python` | The sdist (no native library) and a wheel per platform carrying `kmipkit_c` in `kmipkit/_lib/` (from 1.1.0 on with `LICENSE-OpenSSL.txt`), the files published to [PyPI](#pypi); the SBOM of that library. |
-| `go` | The tag and the notes: `go get` and the C release, and ABI, it needs, with a link to each archive. Go fetches the module by its tag ([Go](#go)). |
+| `go` | The tag and the notes: `go get` and the C release, and ABI, it needs, with a link to each archive. Go fetches the module by its tag ([Go](#go)). From 1.2.0 on, also the module's SBOM. |
 | `probe` | One archive per platform with the program, `kmipkit-probe-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`; `kmipkit-probe-X.Y.Z.crate`, what [crates.io](#cratesio) serves; two SBOMs, `-system-openssl.cdx.json` (Linux) and `-vendored-openssl.cdx.json` (macOS, Windows). |
 | `rust-agility` | `kmipkit-agility-X.Y.Z.crate` and its SBOM, as `rust`. The program of the central server, `kmipkit-agility-server`, comes with the crate (`cargo install`): there is no archive of it. |
 | `c-agility` | One archive per platform, `kmipkit_agility_c-X.Y.Z-<platform>`, and two SBOMs, as `c`: the header `kmipkit_agility.h`, the libraries (the shared one named for its [ABI](#the-abi-of-the-c-library-of-crypto-agility)), `kmipkit_agility.pc`. It needs the archive of `c`. |
 | `java-agility`, `csharp-agility`, `cpp-agility` | As `java`, `csharp` and `cpp`: `kmipkit-agility-X.Y.Z.jar` and the rest, `KmipKit.Agility.X.Y.Z.nupkg`, `kmipkit-agility-cpp-X.Y.Z.tar.gz`. From 1.1.0 on the jar and the nupkg carry `kmipkit_agility_c` as those of the core carry `kmipkit_c`, with the SBOMs of `c-agility`; the C++ sources need both C libraries. |
 | `python-agility` | The sdist and the five wheels, `kmipkit_agility-X.Y.Z...`, each with `kmipkit_agility_c` in `kmipkit_agility/_lib/`; the SBOM of that library. The `kmipkit` it brings has the other. |
-| `go-agility` | The tag and the notes, as `go`. |
+| `go-agility` | The tag and the notes, and the SBOM, as `go`. |
 | `java-spring-boot` | `kmipkit-spring-boot-starter-X.Y.Z.jar`, `-sources.jar`, `-javadoc.jar` and the pom, as `java`, without a C library: the jar of the core it brings has it. |
 | `csharp-aspnetcore` | `KmipKit.AspNetCore.X.Y.Z.nupkg`, without a C library: the package `KmipKit` it brings has it. |
 | `vscode` | `kmipkit-X.Y.Z.vsix`, tested (`node --test`) and packed with `vsce`. |
 | `jetbrains` | `kmipkit-jetbrains-X.Y.Z.zip`, built and tested with its Gradle wrapper. |
 | `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample, `completions bash`. |
+
+From 1.2.0 on, every package published to a registry also has an SBOM of
+its own (CycloneDX, JSON), next to the SBOMs of the C library it carries or
+needs:
+
+| Packages | SBOM | Made by |
+|---|---|---|
+| `java`, `java-agility`, `java-spring-boot` | `kmipkit-X.Y.Z.cdx.json`, `kmipkit-agility-X.Y.Z.cdx.json`, `kmipkit-spring-boot-starter-X.Y.Z.cdx.json`: every Maven dependency, with its version and licence | the CycloneDX Maven plugin (`makeBom`, version fixed in `release.yml`) |
+| `csharp`, `csharp-agility`, `csharp-aspnetcore` | `KmipKit-X.Y.Z.cdx.json`, `KmipKit.Agility-X.Y.Z.cdx.json`, `KmipKit.AspNetCore-X.Y.Z.cdx.json` | written by the job `package-sbom` |
+| `cpp`, `cpp-agility` | `kmipkit-cpp-X.Y.Z.cdx.json`, `kmipkit-agility-cpp-X.Y.Z.cdx.json` | the same |
+| `python`, `python-agility` | `kmipkit-X.Y.Z.cdx.json`, `kmipkit-agility-X.Y.Z.cdx.json` | the same |
+| `go`, `go-agility` | `kmipkit-go-X.Y.Z.cdx.json`, `kmipkit-agility-go-X.Y.Z.cdx.json` | the same |
+
+None of the packages the job `package-sbom` covers needs a package from a
+registry other than those of this repository, so their SBOM is written from a
+list in `release.yml`: the package, the packages of this repository it needs
+and the C library (`kmipkit_c` or `kmipkit_agility_c`), each with its
+version at the release's commit. A dependency added to one of them must be
+added to that list. The .NET framework that `KmipKit.AspNetCore` builds on
+(ASP.NET Core) is part of the runtime, not a package, and is not listed.
 
 The platforms of the C libraries, of the wheels and of the programs
 `kmipkit-probe` and `kmipkit`, which the same jobs build:
@@ -355,8 +375,9 @@ this repository, and prints the workflow and the commit the *workflow* was
 taken from. For a release that started by itself, that is the last commit of
 `main` then, which may be a later one than the release's: what the files
 were built from is the commit of the release's tag, which its notes say too
-(*Built from*). The SBOM lists
-every crate compiled into the file, with its version and licence.
+(*Built from*). The SBOM of a crate, a C library or a program lists
+every crate compiled into the file, with its version and licence; that of
+another package, what it needs ([above](#what-a-release-contains)).
 
 What a registry serves is the same files, and each registry has a check of
 its own:

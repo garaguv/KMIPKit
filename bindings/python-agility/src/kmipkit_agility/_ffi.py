@@ -252,6 +252,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_policy_free": (None, (_P,)),
     "kmip_agility_signing_key_from_pem": (_S, (_P, c_size_t, _PP, _PP)),
     "kmip_agility_signing_key_sign": (_S, (_P, c_char_p, _PP, _PP)),
+    "kmip_agility_inventory_export": (_S, (c_char_p, c_uint32, _PP, _PP)),
     "kmip_agility_signing_key_free": (None, (_P,)),
     "kmip_agility_trusted_key_from_pem": (_S, (_P, c_size_t, _PP, _PP)),
     "kmip_agility_trusted_key_free": (None, (_P,)),
@@ -381,7 +382,10 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
             )
         _check_abi(library)
         for name, (result, arguments) in FUNCTIONS.items():
-            function = getattr(library, name)
+            # An older library lacks the newer functions: only their calls fail.
+            function = getattr(library, name, None)
+            if function is None:
+                continue
             function.restype = result
             function.argtypes = list(arguments)
         _library = library
