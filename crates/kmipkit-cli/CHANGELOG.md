@@ -27,10 +27,16 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `kmipkit key revoke` with a reason that is not a compromise (`superseded`,
+  `cessation`...) sends *Deactivate* to a server of KMIP 3.0, and the key is
+  left *Deactivated*. It sent *Revoke*, which in 3.0 makes a key *Compromised*
+  whatever the reason is, and that cannot be undone. The answer says the state
+  the key is left in, and `--json` has it as `state`.
 - `--json` writes the control characters U+007F to U+009F of a name as
   `\u007f`: they reached the terminal as they were.
-- `kmipkit rewrap FILE` keeps the permissions of the file (on Unix) and,
-  where the system allows it, its owner and group. If FILE is a link, the
+- `kmipkit rewrap FILE` keeps the permissions, the owner and the group of the
+  file (on Unix), or fails and leaves it as it was if the system does not let
+  whoever runs it: run it as root or as the owner. If FILE is a link, the
   file it points to is rewrapped; the link was replaced by a file before.
 
 ## [1.1.0] - 2026-12-18

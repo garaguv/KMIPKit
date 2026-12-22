@@ -14,6 +14,7 @@ mod servers;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
+use kmipkit::Version;
 use serde_json::Value;
 
 /// A server of its own and a folder with its certificates.
@@ -121,6 +122,23 @@ impl Lab {
 fn mode(path: &str) -> u32 {
     use std::os::unix::fs::PermissionsExt;
     std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+}
+
+/// In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is: a
+/// key out of use for another one is deactivated.
+#[test]
+fn a_key_superseded_in_3_0_is_not_compromised() {
+    let lab = Lab::new("revoke-3-0");
+    lab.server.state.lock().unwrap().versions = vec![Version::V3_0];
+    for (reason, state) in [("superseded", "Deactivated"), ("compromise", "Compromised")] {
+        let made = lab.ok(&["key", "create", "--json"]);
+        let id = made["id"].as_str().unwrap();
+        lab.run(&["key", "activate", id]);
+        let gone = lab.run(&["key", "revoke", id, "--reason", reason, "--yes"]);
+        assert_eq!(gone.code, 0, "{}", gone.err);
+        assert_eq!(gone.out, format!("{id}: revoked ({reason}), now {state}\n"));
+        assert_eq!(lab.ok(&["key", "show", id, "--json"])["state"], state);
+    }
 }
 
 #[test]
@@ -277,7 +295,7 @@ fn the_life_of_a_key() {
             .code,
         2
     );
-    lab.ok(&[
+    let revoked = lab.ok(&[
         "key",
         "revoke",
         &id,
@@ -288,6 +306,7 @@ fn the_life_of_a_key() {
         "--yes",
         "--json",
     ]);
+    assert_eq!(revoked["state"], "Deactivated");
     assert_eq!(lab.run(&["key", "destroy", &id]).code, 2);
     assert_eq!(
         lab.ok(&["key", "destroy", &id, "--yes", "--json"])["state"],
