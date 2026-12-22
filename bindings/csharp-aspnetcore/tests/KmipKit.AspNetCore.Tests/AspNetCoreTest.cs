@@ -276,7 +276,7 @@ public sealed class AspNetCoreTest
                     ? blocks[i] : $"class Block{i}\n{{\nstatic void Run({given})\n{{\n{blocks[i]}}}\n}}\n";
                 await File.WriteAllTextAsync(Path.Combine(directory, $"Block{i}.cs"),
                     "#nullable enable\nusing KmipKit;\nusing KmipKit.AspNetCore;\nusing Microsoft.AspNetCore.DataProtection;\n"
-                    + $"using Microsoft.EntityFrameworkCore;\n{code}");
+                    + $"using Microsoft.EntityFrameworkCore;\nusing Microsoft.Extensions.Configuration;\n{code}");
             }
             await File.WriteAllTextAsync(Path.Combine(directory, "Guide.csproj"), $"""
                 <Project Sdk="Microsoft.NET.Sdk">
