@@ -179,6 +179,15 @@ Two checks of the *Credential* row change the credential of the run: one
 sends a *Device* credential, one sends none even if `--username` gives one,
 as servers that let *Query* through without authentication allow.
 
+## Tokens
+
+The rows of *Sign and Signature Verify* that start with `JWS:` sign a
+[JSON Web Token](../docs/jwt.md) with `JwsKey`, as a program does. The other rows
+of that table try each form of the parameters by itself; these try the one the
+library sends, which says the algorithm in the two ways that servers read. *Wrong
+result* means a server signs in another way than it was asked, and no token can
+be signed there with that algorithm.
+
 ## The package of crypto-agility
 
 The rows of the table *Crypto-agility* that start with `Policy:` use the

@@ -33,6 +33,11 @@ class ExamplesTest {
         import org.springframework.boot.*;
         import org.springframework.boot.autoconfigure.SpringBootApplication;
         import org.springframework.context.annotation.Bean;
+        import org.springframework.beans.factory.annotation.Value;
+        import org.springframework.http.*;
+        import org.springframework.web.bind.annotation.*;
+        import java.time.Duration;
+        import java.util.List;
         """;
 
     @Test

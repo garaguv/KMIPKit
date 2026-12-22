@@ -208,6 +208,50 @@ options, so every request of the pool goes through the policy
 ([crypto-agility in Java](agility.md)). For a store or a central server of
 policies, make the `Guard` bean yourself: the starter then uses it.
 
+## Tokens signed by the KMS
+
+An application that signs its own [tokens](../jwt.md) needs two beans: one that
+reads the keys and signs, and the address of the JWK Set. The starter does not
+bring them, since which keys and which tokens is the application's matter. The keys, from
+the settings:
+
+```java
+@Bean
+List<JwsKey> tokenKeys(Pool pool, @Value("${tokens.public-keys}") List<String> published) {
+    try (Client client = pool.get()) {
+        return published.stream().map(id -> JwsKey.read(client, id)).toList();
+    }
+}
+```
+
+And their address:
+
+```java
+@RestController
+static class Jwks {
+    private final String jwks;
+
+    Jwks(List<JwsKey> tokenKeys) {
+        jwks = JwsKey.jwkSet(tokenKeys);
+    }
+
+    @GetMapping(path = "/.well-known/jwks.json", produces = "application/jwk-set+json")
+    ResponseEntity<String> jwks() {
+        // Less than the time a new key is published before it signs.
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(10)).cachePublic()).body(jwks);
+    }
+}
+```
+
+If the application has Spring Security, let that address through without a user. The
+whole of it, with the signer of Nimbus JOSE + JWT (the library Spring Security
+uses), is
+[`TokensExample.java`](../../bindings/java-spring-boot/examples/src/main/java/example/tokens/TokensExample.java).
+The change of a key is a change of two settings,
+[one step at a time](../jwt.md#changing-the-key). Another Spring application verifies
+the tokens as those of any issuer, with
+`spring.security.oauth2.resourceserver.jwt.jwk-set-uri`.
+
 ## Tests of your application
 
 The beans can be replaced as in any Spring test. To run against a server in

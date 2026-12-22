@@ -1452,6 +1452,80 @@ mod docs_rust_errors_6 {
     }
 }
 
+/// `docs/rust/jwt.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_jwt_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::jws::JwsKey;
+
+        let signer = JwsKey::read(&mut client, "the-public-key-id", None)?;
+        let header = format!(r#"{{"alg":"{}","typ":"JWT","kid":"{}"}}"#, signer.algorithm(), signer.kid());
+        Ok(())
+    }
+}
+
+/// `docs/rust/jwt.md`, example 2.
+#[rustfmt::skip]
+mod docs_rust_jwt_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::jws::JwsKey;
+
+        let signer = JwsKey::read(&mut client, "the-public-key-id", Some("PS256"))?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/jwt.md`, example 3.
+#[rustfmt::skip]
+mod docs_rust_jwt_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let signature: Vec<u8> = todo!();
+        use kmipkit::jws::JwsKey;
+
+        fn signature(
+            client: &mut kmipkit::Client,
+            signer: &JwsKey,
+            signing_input: &str,
+        ) -> Result<Vec<u8>, kmipkit::Error> {
+            signer.sign(client, "the-private-key-id", signing_input.as_bytes())
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/jwt.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_jwt_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::jws::{self, JwsKey};
+
+        let current = JwsKey::read(&mut client, "the-public-key-id", None)?;
+        let previous = JwsKey::read(&mut client, "the-old-public-key-id", None)?;
+        let jwks: String = jws::jwk_set([&current, &previous]);
+        Ok(())
+    }
+}
+
 /// `docs/rust/keys.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_keys_1 {

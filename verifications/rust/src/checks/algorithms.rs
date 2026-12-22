@@ -1427,10 +1427,34 @@ fn signatures(s: &mut Session) {
 
     let curve = Some(RecommendedCurve::P256);
     for (row, name, algorithm, bits, curve) in [
-        ("JWS: RS256", "RS256", CryptographicAlgorithm::Rsa, 2048, None),
-        ("JWS: PS256", "PS256", CryptographicAlgorithm::Rsa, 2048, None),
-        ("JWS: ES256", "ES256", CryptographicAlgorithm::Ec, 256, curve),
-        ("JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm::Ed25519, 256, None),
+        (
+            "JWS: RS256",
+            "RS256",
+            CryptographicAlgorithm::Rsa,
+            2048,
+            None,
+        ),
+        (
+            "JWS: PS256",
+            "PS256",
+            CryptographicAlgorithm::Rsa,
+            2048,
+            None,
+        ),
+        (
+            "JWS: ES256",
+            "ES256",
+            CryptographicAlgorithm::Ec,
+            256,
+            curve,
+        ),
+        (
+            "JWS: EdDSA (Ed25519)",
+            "EdDSA",
+            CryptographicAlgorithm::Ed25519,
+            256,
+            None,
+        ),
     ] {
         s.check(
             Area::Signature,
