@@ -85,7 +85,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(20, sources.size(), sources::toString);
+        assertEquals(21, sources.size(), sources::toString);
     }
 
     @Test
@@ -196,6 +196,19 @@ class ExamplesTest {
         String shown = page.split("<!-- output: post_quantum -->\n```text\n")[1].split("```")[0];
         assertEquals(shown, output("PostQuantumExample", java("PostQuantumExample", variables)));
         assertEquals("post-quantum " + port + " 0", test.ask("post-quantum"), "it leaves nothing");
+    }
+
+    /** Against the server of the test server whose signatures are real. */
+    @Test
+    void theTokensPrintWhatThePageShows() throws Exception {
+        TestServer test = TestServer.get();
+        String[] before = test.ask("signing").split(" ");
+        Map<String, String> variables = new java.util.HashMap<>(server(test));
+        variables.put("KMIP_PORT", before[1]);
+        String page = Docs.read("docs/jwt.md").replace("\r\n", "\n");
+        String shown = page.split("<!-- output: jwt -->\n```text\n")[1].split("```")[0];
+        assertEquals(shown, output("JwtExample", java("JwtExample", variables)));
+        assertEquals(String.join(" ", before), test.ask("signing"), "it leaves nothing");
     }
 
     /** Against a server of the test server that authenticates its Encrypt (it says it is Acme KMS). */

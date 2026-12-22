@@ -39,6 +39,7 @@ each answer). `listener.cpp` reads only `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY` and
 | `request_hook.cpp` | A rule every request passes before it leaves: refuse it, or add fields to it |
 | `telemetry.cpp` | Metrics of every call from the events of the trace, and the connections a pool has lent ([the guide](../../../docs/cpp/telemetry.md)); from 1.2.0 on |
 | `post_quantum.cpp` | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/cpp/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
+| `jwt.cpp` | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own; any JOSE library verifies them ([the guide](../../../docs/cpp/jwt.md)). From 1.3.0 on |
 | `profiles.cpp` | Built-in server compatibility profiles, detection, and per-call overrides |
 | `diagnostics.cpp` | Native logging (`ScopedLogger`), trace callbacks, previews, `UnreadAnswer` |
 | `probe.cpp` | Running `Probe::run` against a server |

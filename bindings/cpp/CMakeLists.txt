@@ -93,6 +93,7 @@ add_library(kmipkit_cpp STATIC
     src/server_requests.cpp
     src/probe.cpp
     src/envelope.cpp
+    src/jws.cpp
     src/generated/constants.cpp
     src/generated/operations.cpp
     src/generated/c_names.cpp
@@ -119,7 +120,7 @@ target_include_directories(kmipkit_cpp
 target_link_libraries(kmipkit_cpp
     PRIVATE
         # dlsym: kmip_openssl_version and the envelope functions are looked up, not linked
-        # (src/version.cpp, src/envelope.cpp).
+        # (src/version.cpp, src/detail/look_up.hpp).
         ${CMAKE_DL_LIBS}
     PUBLIC
         Threads::Threads

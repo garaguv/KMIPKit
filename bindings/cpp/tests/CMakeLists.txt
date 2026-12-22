@@ -33,6 +33,10 @@ target_include_directories(test_hints PRIVATE
 add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 
+if(TARGET example_jwt)
+    add_kmipkit_cpp_test(test_jws test_jws.cpp "$<TARGET_FILE:example_jwt>")
+    add_dependencies(test_jws example_jwt)
+endif()
 if(TARGET example_post_quantum)
     add_kmipkit_cpp_test(test_post_quantum test_post_quantum.cpp "$<TARGET_FILE:example_post_quantum>")
     add_dependencies(test_post_quantum example_post_quantum)

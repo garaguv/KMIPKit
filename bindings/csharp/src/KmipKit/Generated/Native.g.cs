@@ -834,6 +834,27 @@ internal static unsafe partial class Native
     internal static partial void kmip_blind_index_free(nint index);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_jws_key_read(nint client, nint publicKey, nint algorithm, nint key, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_jws_key_algorithm(nint key);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_jws_key_kid(nint key);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_jws_key_jwk(nint key);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_jws_key_sign(nint key, nint client, nint privateKey, nint signingInput, nuint signingInputLen, nint signature, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_jws_jwk_set(nint keys, nuint count, nint jwkSet, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_jws_key_free(nint key);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_probe_stop_new();
 
     [LibraryImport(LibraryName)]
@@ -1184,6 +1205,13 @@ internal static unsafe partial class Native
         "kmip_blind_index_open",
         "kmip_blind_index_fingerprint",
         "kmip_blind_index_free",
+        "kmip_jws_key_read",
+        "kmip_jws_key_algorithm",
+        "kmip_jws_key_kid",
+        "kmip_jws_key_jwk",
+        "kmip_jws_key_sign",
+        "kmip_jws_jwk_set",
+        "kmip_jws_key_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

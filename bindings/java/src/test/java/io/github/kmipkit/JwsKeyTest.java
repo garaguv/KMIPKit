@@ -1,0 +1,109 @@
+package io.github.kmipkit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.Tag;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.List;
+import org.jose4j.jwk.JsonWebKeySet;
+import org.jose4j.jwk.PublicJsonWebKey;
+import org.jose4j.jws.JsonWebSignature;
+import org.jose4j.lang.JoseException;
+import org.junit.jupiter.api.Test;
+
+/** Signing tokens (docs/jwt.md), verified by jose4j from the JWK Set alone. */
+class JwsKeyTest {
+    private static Client client() {
+        TestServer server = TestServer.get();
+        return Client.connect(server.options().port(Integer.parseInt(server.ask("signing").split(" ")[1])));
+    }
+
+    /** An Active pair: its private and its public key. */
+    private static String[] pair(Client client, int algorithm, int length) {
+        Attributes common = new Attributes().addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm);
+        if (length > 0) {
+            common.addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
+        }
+        CreateKeyPairResponse pair = client.createKeyPair(new CreateKeyPairRequest().commonAttributes(common)
+            .privateKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.SIGN))
+            .publicKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.VERIFY)));
+        client.activate(pair.privateKeyUniqueIdentifier()).send();
+        return new String[] {pair.privateKeyUniqueIdentifier().text(), pair.publicKeyUniqueIdentifier().text()};
+    }
+
+    private static String base64url(byte[] bytes) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private static String token(Client client, JwsKey key, String privateKey) {
+        String header = "{\"alg\":\"" + key.algorithm() + "\",\"kid\":\"" + key.kid() + "\"}";
+        String input = base64url(header.getBytes(StandardCharsets.UTF_8)) + "."
+            + base64url("{\"sub\":\"ana\"}".getBytes(StandardCharsets.UTF_8));
+        return input + "." + base64url(key.sign(client, privateKey, input.getBytes(StandardCharsets.US_ASCII)));
+    }
+
+    /** What a receiver does: the key of the kid of the token, with the algorithm that key says. */
+    private static boolean verified(String jwks, String token) throws JoseException {
+        JsonWebSignature signature = new JsonWebSignature();
+        signature.setCompactSerialization(token);
+        PublicJsonWebKey key = (PublicJsonWebKey) new JsonWebKeySet(jwks)
+            .findJsonWebKey(signature.getKeyIdHeaderValue(), null, "sig", null);
+        assertEquals(key.getAlgorithm(), signature.getAlgorithmHeaderValue());
+        signature.setKey(key.getPublicKey());
+        return signature.verifySignature();
+    }
+
+    private static void signs(Client client, String[] pair, String asked, String algorithm) throws JoseException {
+        JwsKey key = JwsKey.read(client, pair[1], asked);
+        assertEquals(algorithm, key.algorithm());
+        String jwks = JwsKey.jwkSet(List.of(key, key));
+        assertEquals("{\"keys\":[" + key.jwk() + "]}", jwks);
+        String token = token(client, key, pair[0]);
+        assertTrue(verified(jwks, token), () -> algorithm + ": " + token);
+        String[] parts = token.split("\\.");
+        String forged = parts[0] + "." + base64url("{\"sub\":\"eva\"}".getBytes(StandardCharsets.UTF_8)) + "." + parts[2];
+        assertFalse(verified(jwks, forged), algorithm);
+    }
+
+    @Test
+    void anotherLibraryVerifiesEveryAlgorithm() throws JoseException {
+        try (Client client = client()) {
+            signs(client, pair(client, CryptographicAlgorithm.EC, 256), null, "ES256");
+            signs(client, pair(client, CryptographicAlgorithm.EC, 384), null, "ES384");
+            signs(client, pair(client, CryptographicAlgorithm.EC, 521), null, "ES512");
+            signs(client, pair(client, CryptographicAlgorithm.ED25519, 0), null, "EdDSA");
+            signs(client, pair(client, CryptographicAlgorithm.ED448, 0), "EdDSA", "EdDSA");
+            String[] rsa = pair(client, CryptographicAlgorithm.RSA, 2048);
+            signs(client, rsa, null, "RS256");
+            for (String algorithm : List.of("RS256", "RS384", "RS512", "PS256", "PS384", "PS512")) {
+                signs(client, rsa, algorithm, algorithm);
+            }
+        }
+    }
+
+    @Test
+    void whatWouldNotVerifyIsRefused() {
+        try (Client client = client()) {
+            String[] pair = pair(client, CryptographicAlgorithm.EC, 256);
+            String[] other = pair(client, CryptographicAlgorithm.EC, 256);
+            String[] weak = pair(client, CryptographicAlgorithm.RSA, 1024);
+            KmipException error = assertThrows(KmipException.class, () -> JwsKey.read(client, pair[0]));
+            assertEquals(ErrorKind.CONFIGURATION, error.kind());
+            assertTrue(error.getMessage().contains("Private Key"), error.getMessage());
+            for (String[] refused : List.of(new String[] {weak[1], null}, new String[] {pair[1], "HS256"})) {
+                error = assertThrows(KmipException.class, () -> JwsKey.read(client, refused[0], refused[1]));
+                assertEquals(ErrorKind.CONFIGURATION, error.kind());
+            }
+            JwsKey key = JwsKey.read(client, pair[1]);
+            error = assertThrows(KmipException.class, () -> key.sign(client, other[0], new byte[] {1}));
+            assertEquals(ErrorKind.INVALID_RESPONSE, error.kind());
+        }
+        assertEquals("{\"keys\":[]}", JwsKey.jwkSet(List.of()));
+    }
+}

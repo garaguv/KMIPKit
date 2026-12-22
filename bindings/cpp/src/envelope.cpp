@@ -14,47 +14,13 @@
 
 #include "kmipkit.h"
 
-#ifdef _WIN32
-#include <windows.h>
-#else
-#include <dlfcn.h>
-#endif
+#include "detail/look_up.hpp"
 
 namespace kmipkit {
 
 namespace {
 
-/// A function of the C library, looked up, not linked: a kmipkit_c older than 1.1.0 lacks them
-/// all and one older than 1.3.0 some, and the binding still builds and runs with that library
-/// (as `openssl_version` does).
-template <typename Function>
-Function look_up(const char* name) {
-#ifdef _WIN32
-    HMODULE library = GetModuleHandleA("kmipkit_c.dll");
-    auto function = library != nullptr
-        ? reinterpret_cast<Function>(GetProcAddress(library, name))
-        : nullptr;
-#else
-    auto function = reinterpret_cast<Function>(dlsym(RTLD_DEFAULT, name));
-#endif
-    if (function == nullptr) {
-        throw LibraryError(ErrorKind::Internal,
-            std::string("the kmipkit_c library has no ") + name,
-            "it is older than the release that added it (envelope encryption came with kmipkit_c 1.1.0, "
-            "rewrap_files with 1.2.0, reuse_data_key_bytes, clear_data_keys and BlindIndex with 1.3.0), or linked "
-            "statically: use a newer shared library");
-    }
-    return function;
-}
-
-#define KMIPKIT_C(name) look_up<decltype(&::name)>(#name)
-
-/// Takes where the error is, not the error: an argument may be read before the call that sets it.
-void check(kmip_status status, kmip_error* const* error) {
-    if (status != KMIP_STATUS_OK) {
-        detail::throw_error(status, *error);
-    }
-}
+using detail::check;
 
 const std::uint8_t* bytes(std::string_view text) {
     return reinterpret_cast<const std::uint8_t*>(text.data());
