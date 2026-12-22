@@ -236,6 +236,7 @@ private:
     friend class Pool;
     friend class Envelope;
     friend class BlindIndex;
+    friend class Byok;
     friend class JwsKey;
     friend class KmipKey;
     friend class detail::Bound<Client>;

@@ -94,6 +94,7 @@ add_library(kmipkit_cpp STATIC
     src/probe.cpp
     src/envelope.cpp
     src/jws.cpp
+    src/byok.cpp
     src/kmip_key.cpp
     src/generated/constants.cpp
     src/generated/operations.cpp
