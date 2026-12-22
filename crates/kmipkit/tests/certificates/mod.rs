@@ -71,7 +71,7 @@ pub fn identity(name: &str, issuer: Option<&Identity>, dns: Option<&str>) -> Ide
 
 /// A certificate for `key`, as [`identity`] makes one; `authority` says
 /// whether it may sign others.
-fn certified(
+pub fn certified(
     key: PKey<Private>,
     name: &str,
     issuer: Option<&Identity>,

@@ -216,7 +216,8 @@ pub struct FakeServer {
     /// Whether *Sign* hashes the *Digested Data* again, as Utimaco ESKM
     /// 8.54.9 does, with [`FakeServer::computes`].
     pub hashes_again: bool,
-    /// The user name and the password every request must bring, if any.
+    /// The user name and the password every request must bring, if any, but
+    /// for *Discover Versions*.
     pub password: Option<(String, String)>,
     objects: HashMap<String, Stored>,
     /// How many objects were made (created or registered): each one's
@@ -419,7 +420,9 @@ impl FakeServer {
                 let mut results = Vec::new();
                 let known = self.knows(&request.header.credentials);
                 for item in &request.batch_items {
-                    let mut result = match known {
+                    // KMIP lets anybody ask for the versions.
+                    let anybody = item.operation == Operation::DiscoverVersions;
+                    let mut result = match known || anybody {
                         true => self.result(item, version),
                         false => failure(
                             item.operation.known(),
