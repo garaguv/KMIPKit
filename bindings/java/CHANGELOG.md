@@ -23,7 +23,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 - Metrics and traces: `EventKind.CALL`, once per call when it ends, and
   `EventKind.POOL_WAITED`; `Event` gets `operation`, `durationMicros`,
-  `errorKind` and `resultReason` (its constructor of ten values stays);
+  `errorKind` and `resultReason`, its last components (its constructor of
+  ten values stays; a program that takes it apart with a record pattern adds
+  them);
   `Pool.inUse` and `AsyncPool.inUse`. `io.github.kmipkit.telemetry.Telemetry`
   makes OpenTelemetry metrics and spans of them, with
   `io.opentelemetry:opentelemetry-api` as an optional dependency

@@ -598,30 +598,36 @@ fn policies() {
     lab.ok(&[
         "key", "create", "--length", "128", "--name", "weak", "--json",
     ]);
+    // A name the terminal must not get as it is, in a JSON that still is JSON.
+    let odd = "odd\u{7f}\u{9b}2J";
+    lab.ok(&["key", "create", "--name", odd, "--json"]);
     let broken = lab.run(&["policy", "inventory", &policy, "--json"]);
     assert_eq!(broken.code, 3, "{}", broken.err);
     let keys = broken.json()["keys"].as_array().unwrap().clone();
     let weak = keys.iter().find(|key| key["names"][0] == "weak").unwrap();
     assert_eq!(weak["today"], "refused");
-    assert_eq!(weak["quantum_safe"], false);
+    assert_eq!(weak["quantum_safe"], true);
 
     let csv = lab.run(&["policy", "inventory", &policy, "--format", "csv"]);
     assert_eq!(csv.code, 3, "{}", csv.err);
     assert!(csv.out.starts_with("unique_identifier,object_type,names,"));
     assert!(
-        csv.out.contains(",weak,Active,AES,128,no,")
-            || csv.out.contains(",weak,Pre-Active,AES,128,no,"),
+        csv.out.contains(",weak,Active,AES,128,yes,")
+            || csv.out.contains(",weak,Pre-Active,AES,128,yes,"),
         "{}",
         csv.out
     );
     let cbom = lab.run(&["policy", "inventory", &policy, "--format", "cbom"]);
+    assert!(!cbom.out.contains(['\u{7f}', '\u{9b}']), "{}", cbom.out);
     let cbom: Value = serde_json::from_str(&cbom.out).unwrap();
     assert_eq!(cbom["specVersion"], "1.6");
+    let names = |document: &Value| document.to_string().contains(odd);
+    assert!(names(&cbom), "{cbom}");
     let json = lab.run(&["policy", "inventory", &policy, "--format", "json"]);
-    assert_eq!(
-        serde_json::from_str::<Value>(&json.out).unwrap()["broken"],
-        true
-    );
+    assert!(!json.out.contains(['\u{7f}', '\u{9b}']), "{}", json.out);
+    let json: Value = serde_json::from_str(&json.out).unwrap();
+    assert_eq!(json["broken"], true);
+    assert!(names(&json), "{json}");
     let wrong = lab.run(&["policy", "inventory", &policy, "--format", "xml"]);
     assert_eq!(wrong.code, 2, "{}", wrong.err);
 

@@ -374,7 +374,8 @@ $ kmipkit policy inventory policies/payments.yaml
 above; `json`, the same document as `--json`; `csv`, a header and a row per
 key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key,
 whether it resists a quantum computer
-([the formats](agility.md#the-inventory)). On standard output the CSV rows
+([the formats](agility.md#the-inventory)). The CSV has no place to say that
+the inventory is not complete: a warning on standard error does. On standard output the CSV rows
 end with LF, not CRLF. The exit status is the same in every format.
 
 ```bash

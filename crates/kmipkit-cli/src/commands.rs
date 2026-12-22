@@ -844,6 +844,8 @@ fn inventory_of(guard: &Guard, client: &mut Client) -> Result<(Vec<Value>, bool,
     Ok((keys, broken, inventory.complete))
 }
 
+const NOT_COMPLETE: &str = "the server has keys that are not listed: the inventory is not complete";
+
 fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     let guard = policies(args)?;
     let format = args.value("format").unwrap_or("text");
@@ -862,16 +864,24 @@ fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             .keys
             .iter()
             .any(|key| matches!(key.today, RulesToday::Refused { .. }));
-        // The terminal gets LF: `plain` would show a CR as `\r`.
-        let text = if cbom {
-            inventory.cbom() + "\n"
-        } else {
-            inventory.csv().replace("\r\n", "\n")
-        };
+        let code = if broken { FINDINGS } else { crate::OK };
+        if cbom {
+            let json = serde_json::from_str(&inventory.cbom())
+                .map_err(|error| Failure::Other(error.to_string(), None))?;
+            return Ok(Done {
+                json,
+                text: String::new(),
+                code,
+            });
+        }
+        if !inventory.complete {
+            eprintln!("kmipkit: warning: {NOT_COMPLETE}");
+        }
         return Ok(Done {
             json: Value::Null,
-            text,
-            code: if broken { FINDINGS } else { crate::OK },
+            // The terminal gets LF: `plain` would show a CR as `\r`.
+            text: inventory.csv().replace("\r\n", "\n"),
+            code,
         });
     }
     let (keys, broken, complete) = inventory_of(&guard, client)?;
@@ -903,12 +913,9 @@ fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         ));
     }
     if !complete {
-        text.push_str("the server has keys that are not listed: the inventory is not complete\n");
+        text.push_str(&format!("{NOT_COMPLETE}\n"));
     }
     let json = json!({"keys": keys, "complete": complete, "broken": broken});
-    if format == "json" {
-        text = format!("{json:#}\n");
-    }
     Ok(Done {
         json,
         text,

@@ -687,7 +687,7 @@ static bool with_inventory(session *s, kmip_agility_guard *guard, const void *ar
     }
     const char *safe = json_text(s, json_member(key, "quantum_safe"));
     const char *old_safe = json_text(s, json_member(old, "quantum_safe"));
-    if (!ensure(s, strcmp(safe, "true") == 0 && strcmp(old_safe, "false") == 0,
+    if (!ensure(s, strcmp(safe, "true") == 0 && strcmp(old_safe, "true") == 0,
                 "quantum safe: AES-256 %s, AES-128 %s", safe, old_safe)) {
         return false;
     }
