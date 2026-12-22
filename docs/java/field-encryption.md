@@ -7,7 +7,8 @@ sealed column and how the context works are on the
 
 The converters are in the package `io.github.kmipkit.spring.jpa` of the
 [Spring Boot starter](spring-boot.md). They are standard JPA (3.0 or
-later), tested with Hibernate 7.
+later), tested with Hibernate 7, alone and with the entity manager factory
+that Spring Boot 4.2 makes.
 
 ## Marking a column
 
@@ -38,6 +39,11 @@ public class Customer {
 Set `kmipkit.envelope.key`, and that is all: the starter gives the
 converters its `Envelope` and `Pool` before any entity manager factory is
 made.
+
+**With several `Envelope` beans** (one for each KMS key), mark the one of the
+encrypted columns `@Primary`. Without it the application starts, and the
+converters refuse to seal and to open: `no envelope for the encrypted
+columns`.
 
 With Hibernate, put `@Immutable` (`org.hibernate.annotations`) on the
 converter of a `byte[]`, and replace the array instead of changing it in
@@ -112,9 +118,13 @@ void rewrapIbans(Connection database, Envelope envelope, Client client, String n
 
 ## What can go wrong
 
+No error, and nothing Hibernate writes to its log at its default levels, has
+the clear value when the KMS or the pool fails.
+
 | What you see | Why |
 |---|---|
-| `no envelope for the encrypted columns` | No `kmipkit.envelope.key` and no `Envelope` bean, or `KmipFieldEncryption.use` was not called. |
+| `no envelope for the encrypted columns` | No `kmipkit.envelope.key` and no `Envelope` bean, several and none `@Primary`, or `KmipFieldEncryption.use` was not called. |
+| `the text is not valid Unicode` when a row is written | The string has half a surrogate pair, which UTF-8 cannot hold. |
 | `KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException` | The value was changed, or belongs to another column. |
 | `value too long for column` | `@Column(length = ...)` is too short for the [sealed size](../field-encryption.md#what-is-stored). |
 | A query by the column finds nothing | [Sealed values cannot be compared](../field-encryption.md#no-search-no-order-no-unique). |

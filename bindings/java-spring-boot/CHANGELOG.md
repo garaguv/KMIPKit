@@ -18,6 +18,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `io.github.kmipkit.spring.jpa`, seal a column on write and open it on read
   with the application's envelope and pool, and bind the value to its column
   ([docs/java/field-encryption.md](../../docs/java/field-encryption.md)).
+  With several `Envelope` beans, the `@Primary` one. In an application with
+  JPA and an envelope, the entity manager factories now wait for the envelope
+  and the pool: a `ClientOptions` or a customizer that reads its settings with
+  JPA would be a circular reference.
 
 ## [1.1.1] - 2026-12-18
 
