@@ -11,6 +11,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - `policy inventory --format text|json|csv|cbom` writes the inventory as CSV or
@@ -52,5 +54,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.1.0

@@ -39,7 +39,7 @@ export KMIP_LISTEN=127.0.0.1:15696
 export KMIP_CERT=client.pem KMIP_KEY=client.key KMIP_CA=kms-ca.pem
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=target/release/libkmipkit_c.so \
-     -cp bindings/java/target/kmipkit-1.1.0.jar \
+     -cp bindings/java/target/kmipkit-1.2.0.jar \
      bindings/java/examples/ListenerExample.java
 ```
 

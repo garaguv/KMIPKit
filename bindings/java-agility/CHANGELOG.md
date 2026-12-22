@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - `InventoryKey.quantumSafe()` says whether a key resists a quantum computer,
@@ -30,6 +32,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
   by default. Without it, whoever sent a byte now and then held a connection
   for ever. With an older native
   library, giving it is refused in the same way.
+
+### Fixed
+
+- A policy taken away while an earlier push of it was still on its way from
+  the central server was applied again until the program was told of the
+  withdrawal. A push of a policy the server did not give at the last read is
+  now checked against what it gives. With the native library of this release.
 
 ## [1.1.0] - 2026-12-18
 
@@ -71,6 +80,7 @@ carries.
   `Policy.check`, `Store.checkWith` and `CentralServer.check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-agility-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-agility-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.0.0

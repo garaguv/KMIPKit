@@ -12,9 +12,9 @@ library handles the versions *of KMIP* is another page:
 
 | | Today |
 |---|---|
-| Versions | Each published package has its own. Today the probe is `1.0.0`, the crate `kmipkit-agility` `1.0.2`, the C library and the Go module of crypto-agility `1.0.1`, Java, Go, the Spring Boot starter and `KmipKit.AspNetCore` `1.1.1`, and the others `1.1.0`; the first stable version was `1.0.0`. |
-| Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0 and 1.1.0, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0 and 1.0.0; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1 and 1.0.2, its C library and Go module 1.0.1, the others 1.1.0); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1). The first release of a package is started by hand; the later ones start by themselves from their release commit. |
-| Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`c-v1.1.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.1.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
+| Versions | Each published package has its own. Today the probe is `1.0.0`, the plugins of the editors and the crate, the C library and the Go module of crypto-agility `1.1.0`, and the others `1.2.0`; the first stable version was `1.0.0`. |
+| Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0 and 1.2.0, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0 and 1.0.0; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2 and 1.1.0, its C library and Go module 1.0.1 and 1.1.0, the others 1.1.0 and 1.2.0); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1 and 1.2.0, the command line 1.2.0). The first release of a package is started by hand; the later ones start by themselves from their release commit. |
+| Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
 | Changelogs | One per package: a section per release, and what is not released yet under *Unreleased*. |
 | ABI of the C libraries | `1` (`KMIP_ABI_VERSION`), the same since 0.1.0; that of crypto-agility, `1` (`KMIP_AGILITY_ABI_VERSION`). |
 
@@ -45,8 +45,8 @@ library handles the versions *of KMIP* is another page:
 
 The Go tag has the module's directory in front because Go requires it of a
 module that is not at the root of its repository:
-`go get github.com/garaguv/KMIPKit/bindings/go@v1.1.0` looks
-for the tag `bindings/go/v1.1.0`. The other crates of the workspace
+`go get github.com/garaguv/KMIPKit/bindings/go@v1.2.0` looks
+for the tag `bindings/go/v1.2.0`. The other crates of the workspace
 (xtask, the test server, the verification) are not published, keep the
 workspace's version and are never tagged.
 
@@ -69,8 +69,8 @@ ask for the version next to it.
 | `probe`, `rust-agility` | `kmipkit`, that version or a newer compatible one | `kmipkit = { ..., version = "X.Y.Z"` in its `Cargo.toml` |
 | `cli` | `kmipkit` and `kmipkit-agility`, those versions or newer compatible ones | `kmipkit = { ..., version = "X.Y.Z"` and `kmipkit-agility = { ..., version = "X.Y.Z"` in its `Cargo.toml` |
 | `java-agility` | `io.github.kmipkit:kmipkit` X.Y.Z | Its `pom.xml` (and `verifications/java/pom.xml`) |
-| `java-spring-boot` | `io.github.kmipkit:kmipkit` X.Y.Z, and `kmipkit-agility` X.Y.Z as an optional dependency | Its `pom.xml`. The starter needs the core that has the envelope, 1.1.0: until that release the pom asks for the version in this repository, which a local build installs (`mvn install` of `bindings/java` and `bindings/java-agility` first), and the release of `java` 1.1.0 moves it |
-| `csharp-aspnetcore` | `KmipKit`, that version or a newer one | Nothing to write: `dotnet pack` takes it from the project of `KmipKit`, which must be the release that has the envelope (1.1.0) |
+| `java-spring-boot` | `io.github.kmipkit:kmipkit` X.Y.Z, and `kmipkit-agility` X.Y.Z as an optional dependency | Its `pom.xml`. It is the version in this repository, which a local build installs first (`mvn install` of `bindings/java` and `bindings/java-agility`) |
+| `csharp-aspnetcore` | `KmipKit`, that version or a newer one | Nothing to write: `dotnet pack` takes it from the project of `KmipKit`, at the release's commit |
 | `csharp-agility` | `KmipKit`, exactly that version, whose internals it uses | Nothing to write: `dotnet pack` takes it from the project of `KmipKit` |
 | `cpp-agility` | `kmipkit-cpp`, that version or a newer compatible one | `KMIPKIT_CPP_NEEDED` in its `CMakeLists.txt` |
 | `python-agility` | `kmipkit>=X.Y.Z` | `dependencies` in its `pyproject.toml` |
@@ -112,7 +112,7 @@ Which KMIP versions a release speaks is not in its number. It is here:
 
 | Release | KMIP |
 |---|---|
-| Every package, 0.1.x to 0.4.x and 1.0.x | 2.0, 2.1, 3.0 (as in the OASIS draft) |
+| Every package, every release up to 1.2.0 | 2.0, 2.1, 3.0 (as in the OASIS draft) |
 
 ## The ABI of the C library
 
@@ -411,7 +411,7 @@ GitHub releases (whose files have GitHub's attestations), not commits.
 ```sh
 gpg --import docs/release-signing-key.asc           # from a clone, or the file's raw URL
 gpg --fingerprint 29C3530694DB050589F354BCB1B080DFFD2C1A70
-gpg --verify kmipkit-1.1.0.jar.asc kmipkit-1.1.0.jar
+gpg --verify kmipkit-1.2.0.jar.asc kmipkit-1.2.0.jar
 ```
 
 `gpg --verify` says `Good signature from "KMIPKit releases"`, with the

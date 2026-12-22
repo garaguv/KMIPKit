@@ -19,6 +19,25 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Changed
+
+A program that changes nothing sees this:
+
+- A message on a connection of a listener that takes longer than 120 s from its
+  first byte to its last ends the connection, or longer than the listener's
+  `timeout_ms` if that is more; with a negative `timeout_ms` or
+  `message_timeout_ms` there is no such limit, as before.
+- A structure of options or of a request larger than this library's (from a
+  program built with a newer header) is refused with
+  `KMIP_STATUS_INVALID_ARGUMENT` if it sets a field this library does not know:
+  it was ignored without a word. One that leaves it at zero works as before.
+- The room for a message grows as its bytes arrive, up to the largest accepted:
+  its header alone reserved the whole of it.
+- A trace that prints every event prints one more line per call, the new
+  `KMIP_EVENT_CALL`.
+
 ### Added
 
 - Metrics and traces: the trace is told `KMIP_EVENT_CALL` once per call
@@ -26,12 +45,10 @@ says so, and the heading of the release gives the new number.
   connection of a pool; `kmip_event` gets `operation`, `duration_us`,
   `error_kind` and `result_reason` at its end. `kmip_pool_in_use` and
   `kmip_async_pool_in_use` ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
-
-- `kmip_envelope_rewrap_files`: moves sealed files to the envelope's KMS
-  key in place; its report,
-  `kmip_rewrap_report`, says how many were rewrapped or already done, and
-  each file that failed with its error. A stopped run
-  goes on when it is run again.
+- `kmip_envelope_rewrap_files`: moves sealed files to the envelope's KMS key
+  in place; its report, `kmip_rewrap_report`, says how many were rewrapped or
+  already done, and each file that failed with its error. A stopped run goes
+  on when it is run again.
 - `kmip_listener_options.cipher_list`, `cipher_suites` and
   `minimum_tls_version` (at the end of the structure): the cipher suites
   of TLS 1.2 and of TLS 1.3 a listener accepts and the oldest TLS it
@@ -48,20 +65,6 @@ says so, and the heading of the release gives the new number.
   *Client Correlation Value* of a request header, of a call and, with
   `kmip_batch_set_call`, of a batch. An older library ignores it.
 
-### Changed
-
-- A message on a connection of a listener that takes longer than 120 s from
-  its first byte to its last ends the connection, or longer than the
-  listener's `timeout_ms` if that is more; with a negative `timeout_ms` or
-  `message_timeout_ms` there is no such limit, as before.
-- A structure of options or of a request larger than this library's (from a
-  program built with a newer header) is refused with
-  `KMIP_STATUS_INVALID_ARGUMENT` if it sets a field this library does not
-  know: it was ignored without a word. One that leaves it at zero works as
-  before.
-- The room for a message grows as its bytes arrive, up to the largest
-  accepted: its header alone reserved the whole of it.
-
 ### Fixed
 
 - `kmip_envelope_rewrap_file` over a file that exists keeps its permissions,
@@ -69,9 +72,11 @@ says so, and the heading of the release gives the new number.
   system does not let the program: the file was its owner's alone afterwards,
   and of whoever ran the program. A target that is a link is followed instead
   of replaced.
-- `kmip_envelope_seal`, `kmip_envelope_open` and `kmip_envelope_rewrap` look
-  at the place for the result (null, or its `size` not set) before they use
-  the server.
+- `kmip_envelope_seal`, `kmip_envelope_open` and `kmip_envelope_rewrap` look at
+  the place for the result (null, or its `size` not set) before they use the
+  server.
+- Sealing, opening and rewrapping a file write its directory to the disk after
+  the rename (on Unix), so a power cut does not undo it.
 
 ## [1.1.0] - 2026-12-18
 
@@ -724,7 +729,8 @@ server, Cosmian KMS 5.30.0.
   rpath, so the program is linked with `-Wl,-rpath,<archive>/lib`
   (docs/c/building.md).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.0.0
 [0.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v0.4.0

@@ -49,7 +49,7 @@ public static class Kmip
     /// <summary>Explicitly loads <c>kmipkit_c</c> from <paramref name="path"/> (or default search order when null).</summary>
     public static void LoadLibrary(string? path = null) => Library.Load(path);
 
-    /// <summary>Version of the loaded native <c>kmipkit_c</c> library (e.g., <c>"1.1.0"</c>).</summary>
+    /// <summary>Version of the loaded native <c>kmipkit_c</c> library (e.g., <c>"1.2.0"</c>).</summary>
     public static string LibraryVersion
     {
         get

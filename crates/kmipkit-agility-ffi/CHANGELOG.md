@@ -10,6 +10,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
 ### Added
 
 - The inventory says whether each key resists a quantum computer
@@ -88,6 +90,7 @@ program links `kmipkit_c` 1.0.0 (ABI 1), or a newer one of that ABI, too.
   (x86-64), with the header, the shared and the static library and
   `kmipkit_agility.pc`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.0.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.1.0...HEAD
+[1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.1.0
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.0.1
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.0.0

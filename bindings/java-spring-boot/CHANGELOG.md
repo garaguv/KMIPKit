@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - Encrypted columns with JPA (tested with Hibernate):
@@ -22,6 +24,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   JPA and an envelope, the entity manager factories now wait for the envelope
   and the pool: a `ClientOptions` or a customizer that reads its settings with
   JPA would be a circular reference.
+- `kmipkit.telemetry`, false by default: when true and the OpenTelemetry API
+  is on the class path, metrics and spans of every call and of the pool, with
+  the application's `OpenTelemetry` bean or the global one
+  ([docs/java/telemetry.md](../../docs/java/telemetry.md)).
 
 ## [1.1.1] - 2026-12-18
 
@@ -45,6 +51,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   code; the health indicator `kmipkit` with Actuator. A wrong setting stops
   the start with its name.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.1.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.1.1
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.1.0

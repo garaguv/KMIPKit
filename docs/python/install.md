@@ -46,7 +46,7 @@ python -m pip install kmipkit          # or: uv pip install kmipkit, uv add kmip
 ```
 
 The release workflow publishes the package to PyPI with each release
-`python-vX.Y.Z`, the first being 0.1.0 and the latest 1.1.0 ([releases](../releases.md#pypi)):
+`python-vX.Y.Z`, the first being 0.1.0 and the latest 1.2.0 ([releases](../releases.md#pypi)):
 the sdist and five wheels. pip takes the wheel of the machine when there is
 one:
 
@@ -81,7 +81,7 @@ package and no library: `import kmipkit` works, and the first `Client` or
 is [found](#how-the-library-is-found). The archives of a C release are
 built for the same systems as the wheels, so there the library is built
 from source ([below](#building-the-library)), from the release's tag
-(`c-v1.1.0` for the package 1.1.0), and `KMIPKIT_LIBRARY` names the file
+(`c-v1.2.0` for the package 1.2.0), and `KMIPKIT_LIBRARY` names the file
 ([the package and the library](#the-package-and-the-library)).
 
 ## Building the library
@@ -138,7 +138,7 @@ What else has been tried:
 | `pip install "kmipkit @ git+https://github.com/garaguv/KMIPKit#subdirectory=bindings/python"` | yes | Tried with pip 26.3 (Python 3.15, Git 2.53), in an empty virtual environment. pip clones with the system's `git`. It installs the package only: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` (`the KMIPKit C library (kmipkit_c) cannot be loaded; ...`) until the native library is [built with cargo](#building-the-library) and [found](#how-the-library-is-found). |
 | The same with `uv pip install`, or `uv add` (a `git` source in `[tool.uv.sources]`) | yes | Tried with uv 0.13.13. The same: the package only. |
 | The same address with a commit, `...KMIPKit@<commit>#subdirectory=bindings/python` | yes | Installs that commit. Tried with uv 0.13.13. |
-| The same address with a release's tag, `...KMIPKit@python-v1.1.0#subdirectory=bindings/python` | expected | Not tried: a tag is a Git reference as a commit is. PyPI is the simpler way to a release. |
+| The same address with a release's tag, `...KMIPKit@python-v1.2.0#subdirectory=bindings/python` | expected | Not tried: a tag is a Git reference as a commit is. PyPI is the simpler way to a release. |
 
 Installed this way, a version is a commit: the package still says the
 version of the last release in its `pyproject.toml` until the next one is
@@ -168,8 +168,8 @@ A package and a library work together when they have the same ABI and the
 library is the release the package was generated against, or a newer one
 ([releases](../releases.md#the-abi-of-the-c-library)). The versions of the
 two are their own and need not be equal. A wheel of a release carries such
-a library; for the sdist, `kmipkit_c` 1.1.0 (the C release `c-v1.1.0`, ABI
-1) fits the package 1.1.0. From a clone, building both from the same
+a library; for the sdist, `kmipkit_c` 1.2.0 (the C release `c-v1.2.0`, ABI
+1) fits the package 1.2.0. From a clone, building both from the same
 checkout is the simple way to have that. The check cannot see a
 library that claims the package's ABI and lays out a structure otherwise
 (one built apart from a modified source): build both from one clone.
@@ -212,13 +212,13 @@ print("package", kmipkit.__version__, "library", kmipkit.library_version())
 
 <!-- python-output: guide#library-version -->
 ```text
-package 1.1.0 library 1.1.0
+package 1.2.0 library 1.2.0
 ```
 
 `kmipkit.__version__` is the version of the package (the one in
 `pyproject.toml`), `library_version()` that of the library, and
 `abi_version()` the library's ABI. The two versions are equal here because
-both are at `1.1.0`; they are released apart and need not be.
+both are at `1.2.0`; they are released apart and need not be.
 
 On Windows, the directory of the library is added to the DLL search path
 (`os.add_dll_directory`) before it is loaded, so that DLLs next to it
@@ -251,12 +251,12 @@ same before sharing it.
 
 ### Installing a wheel file you have
 
-A wheel is one file (`kmipkit-1.1.0-py3-none-manylinux_2_34_x86_64.whl`):
+A wheel is one file (`kmipkit-1.2.0-py3-none-manylinux_2_34_x86_64.whl`):
 from a release, from the workflow's artifacts, or built as above. Install
 it into the project's virtual environment by its path:
 
 ```bash
-pip install ./kmipkit-1.1.0-py3-none-manylinux_2_34_x86_64.whl
+pip install ./kmipkit-1.2.0-py3-none-manylinux_2_34_x86_64.whl
 ```
 
 (`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip

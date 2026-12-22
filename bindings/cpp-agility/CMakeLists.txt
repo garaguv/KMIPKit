@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(kmipkit-agility-cpp VERSION 1.1.0 LANGUAGES CXX)
+project(kmipkit-agility-cpp VERSION 1.2.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -16,14 +16,14 @@ set(KMIPKIT_AGILITY_C_LIBRARY "" CACHE FILEPATH "Path to libkmipkit_agility_c (.
 # option KMIPKIT_CPP_FETCH_C of the core's binding, which this one turns on.
 option(KMIPKIT_AGILITY_CPP_FETCH_C "Download the release archives of kmipkit_agility_c and kmipkit_c when they are not found" OFF)
 # The release it downloads: the one this binding was released with (`cargo xtask check` holds it).
-set(KMIPKIT_AGILITY_C_RELEASE 1.0.1)
+set(KMIPKIT_AGILITY_C_RELEASE 1.1.0)
 if(KMIPKIT_AGILITY_CPP_FETCH_C)
     set(KMIPKIT_CPP_FETCH_C ON)
 endif()
 
 # The binding of the core: the one of the repository first, then the installed one,
 # at least of this version, the one next to it (`cargo xtask check` holds it).
-set(KMIPKIT_CPP_NEEDED 1.1.0)
+set(KMIPKIT_CPP_NEEDED 1.2.0)
 if(NOT TARGET kmipkit::cpp)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../cpp/CMakeLists.txt")
         add_subdirectory(../cpp kmipkit-cpp)

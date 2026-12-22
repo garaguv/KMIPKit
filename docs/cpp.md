@@ -36,7 +36,7 @@ kmipkit::Secret encrypt_with_new_key(
 | **Systems** | Linux, macOS and Windows (x86-64 and arm64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
 | **Brings in** | Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](c/building.md#openssl-built-into-the-library)). |
 | **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server. Not a KMIP server. |
-| **State** | Version 1.1.0 (the first release was 1.0.0), tagged [`cpp-v1.1.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.1.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. See [stability](cpp/stability.md). |
+| **State** | Version 1.2.0 (the first release was 1.0.0), tagged [`cpp-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. See [stability](cpp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -51,9 +51,9 @@ and checks it against the release's checksums, when it is not installed.
 On Linux x86-64:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/cpp-v1.1.0/kmipkit-cpp-1.1.0.tar.gz
-tar -xzf kmipkit-cpp-1.1.0.tar.gz
-cmake -S kmipkit-cpp-1.1.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/cpp-v1.2.0/kmipkit-cpp-1.2.0.tar.gz
+tar -xzf kmipkit-cpp-1.2.0.tar.gz
+cmake -S kmipkit-cpp-1.2.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
 cmake --build build --parallel
 cmake --install build --prefix "$HOME/.local"
 ```

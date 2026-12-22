@@ -10,6 +10,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - `InventoryKey.quantum_safe` says whether a key resists a quantum computer,
@@ -34,6 +36,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `ValueError`: it was taken as the default, without a word.
 - A native library that lacks a function every release of it has is refused
   when it is loaded, with the function's name, and not when it is called.
+- A policy taken away while an earlier push of it was still on its way from
+  the central server was applied again until the program was told of the
+  withdrawal. A push of a policy the server did not give at the last read is
+  now checked against what it gives. With the native library of this release.
 
 ## [1.1.0] - 2026-12-18
 
@@ -73,6 +79,7 @@ library.
   `Policy.check`, `Store.check_with` and `CentralServer.check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.0.0

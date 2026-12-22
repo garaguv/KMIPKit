@@ -18,6 +18,22 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Changed
+
+A program that changes nothing sees this:
+
+- With the native library of this release, a message on a connection of a
+  listener that takes longer than 120 s from its first byte to its last ends
+  the connection, unless `ListenerOptions.MessageTimeout` says otherwise, or
+  its `Timeout` is longer or off.
+- `Connection.Close` in another thread ends a `Serve` under way at once, with
+  an error of kind connection, instead of waiting for it. With a native library
+  older than 1.2.0 it waits, as before.
+- A trace that prints every event prints one more line per call, the new
+  `EventCall`.
+
 ### Added
 
 - The package `sqlfield`: columns sealed with an envelope through
@@ -31,13 +47,11 @@ its shared library: the notes of each release say which release of
   kmipkit_c older than 1.2.0). The module
   `github.com/garaguv/KMIPKit/bindings/go/otel` makes OpenTelemetry metrics
   and spans of them ([docs/go/telemetry.md](../../docs/go/telemetry.md)).
-
 - `Envelope.RewrapFiles`: moves sealed files to the envelope's KMS key in
-  place; `RewrapReport` says
-  how many were rewrapped or already done, and each file that failed with
-  its error. Needs kmipkit_c 1.2.0 or later: with an older one it returns
-  an error of kind `Configuration`. A stopped run
-  goes on when it is run again.
+  place; `RewrapReport` says how many were rewrapped or already done, and each
+  file that failed with its error. Needs kmipkit_c 1.2.0 or later: with an
+  older one it returns an error of kind `Configuration`. A stopped run goes on
+  when it is run again.
 - `ListenerOptions.MinimumTLSVersion`, `CipherList` and `CipherSuites`: the
   oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
   TLS 1.3 it accepts, as `Options` has them. Unset, a listener behaves as
@@ -51,22 +65,16 @@ its shared library: the notes of each release say which release of
   the *Client Correlation Value* of a request header, a text a server may
   write in its logs. An older native library ignores it.
 
-### Changed
-
-- With the native library of this release, a message on a connection of a
-  listener that takes longer than 120 s from its first byte to its last ends
-  the connection, unless the new option says otherwise, or its `Timeout` is
-  longer or off.
-- `Connection.Close` in another thread ends a `Serve` under way at once,
-  with an error of kind connection, instead of waiting for it. With a native
-  library older than 1.2.0 it waits, as before.
-
 ### Fixed
 
 - With the native library of this release, `Envelope.RewrapFile` over a file
   that exists keeps its permissions, its owner and its group (on Unix), or
   fails and leaves it as it was if the system does not let the program: the
-  file was its owner's alone afterwards, and of whoever ran the program.
+  file was its owner's alone afterwards, and of whoever ran the program. A
+  target that is a link is followed instead of replaced.
+- Sealing, opening and rewrapping a file write its directory to the disk after
+  the rename (on Unix), so a power cut does not undo it. With the native
+  library of this release.
 
 ## [1.1.1] - 2026-12-18
 
@@ -640,7 +648,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   Cosmian's subject structure when it names Cosmian KMS. `common.Retire`
   and `key_lifecycle` use `client.Retire`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.1.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.1.1
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.0.0
