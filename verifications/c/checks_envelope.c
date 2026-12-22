@@ -246,8 +246,11 @@ static bool files_moved(session *s, const char *const *files)
         passed = ensure(s, data != NULL, "a rewrapped file: %s cannot be read", files[0]);
         if (passed) {
             const kmip_bytes sealed = {keep_memory(s, data), length};
-            passed = opens(s, "Open with the new key", moving, sealed,
+            kmip_envelope *only_new = envelope_of(s, new_key);
+            passed = only_new != NULL &&
+                     opens(s, "Open with the new key", only_new, sealed,
                            "a file opened after the rewrap is not the data sealed");
+            kmip_envelope_free(only_new);
         }
     }
     kmip_envelope_free(first);

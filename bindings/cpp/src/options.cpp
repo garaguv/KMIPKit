@@ -1,5 +1,6 @@
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include "kmipkit.h"
@@ -216,6 +217,13 @@ kmip_options Arena::build_options(
 }
 
 kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts) {
+    if ((opts.message_timeout || opts.minimum_tls_version || opts.cipher_list || opts.cipher_suites) &&
+        older_than_1_2()) {
+        throw LibraryError(ErrorKind::Internal,
+            "the kmipkit_c library is older than message_timeout, minimum_tls_version, cipher_list "
+            "and cipher_suites of a listener, and would ignore them",
+            "use kmipkit_c 1.2.0 or later");
+    }
     kmip_listener_options c = {};
     c.size = sizeof(c);
     c.address = c_str(opts.address);

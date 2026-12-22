@@ -126,20 +126,30 @@ impl Telemetry {
     /// `kmip.client.connection.count` (with
     /// `kmip.client.connection.state` `used` or `idle`) and
     /// `kmip.client.connection.max`, each with `kmip.pool.name` `name`.
-    /// The gauges do not keep the pool open.
+    /// The gauges do not keep the pool open. A pool is reported once:
+    /// observed again, under its last name.
     pub fn observe_pool(&self, name: &str, pool: &crate::client::Pool) {
-        self.observe(name, pool.usage());
+        self.observe(name, pool.address(), pool.usage());
     }
 
     /// [`observe_pool`](Telemetry::observe_pool) for an asynchronous pool.
     #[cfg(feature = "tokio")]
     pub fn observe_async_pool(&self, name: &str, pool: &crate::aio::Pool) {
-        self.observe(name, pool.usage());
+        self.observe(name, pool.address(), pool.usage());
     }
 
-    fn observe(&self, name: &str, usage: impl Fn() -> Option<[usize; 3]> + Send + Sync + 'static) {
+    fn observe(
+        &self,
+        name: &str,
+        address: usize,
+        usage: impl Fn() -> Option<[usize; 3]> + Send + Sync + 'static,
+    ) {
         let name = KeyValue::new("kmip.pool.name", name.to_owned());
-        lock(&self.pools).push((name, Box::new(usage)));
+        {
+            let mut pools = lock(&self.pools);
+            pools.retain(|(_, other, _)| *other != address);
+            pools.push((name, address, Box::new(usage)));
+        }
         // Made once: the SDK cannot take a callback back, so there is not
         // one for each pool, and a pool that is gone leaves nothing.
         self.observing.call_once(|| {
@@ -172,9 +182,14 @@ impl Telemetry {
     }
 }
 
-/// The pools observed: the name of each, and what reads its connections in
-/// use, idle, and its size until it is gone.
-type Observed = (KeyValue, Box<dyn Fn() -> Option<[usize; 3]> + Send + Sync>);
+/// The pools observed: the name of each, its address, which no other has
+/// while it is here, and what reads its connections in use, idle, and its
+/// size until it is gone.
+type Observed = (
+    KeyValue,
+    usize,
+    Box<dyn Fn() -> Option<[usize; 3]> + Send + Sync>,
+);
 type Pools = Mutex<Vec<Observed>>;
 
 fn lock(pools: &Pools) -> MutexGuard<'_, Vec<Observed>> {
@@ -183,7 +198,7 @@ fn lock(pools: &Pools) -> MutexGuard<'_, Vec<Observed>> {
 
 /// Reads every pool that lives, and forgets the others.
 fn each(pools: &Pools, mut read: impl FnMut(&KeyValue, [usize; 3])) {
-    lock(pools).retain(|(name, usage)| usage().map(|now| read(name, now)).is_some());
+    lock(pools).retain(|(name, _, usage)| usage().map(|now| read(name, now)).is_some());
 }
 
 impl Default for Telemetry {

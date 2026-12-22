@@ -49,17 +49,20 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 ### Changed
 
 - A message on a connection of a listener that takes longer than 120 s from
-  its first byte to its last ends the connection; `None` in
-  `ListenerConfig::message_timeout` leaves it without that limit, as before.
+  its first byte to its last ends the connection, or longer than the
+  listener's `timeout` if that is more; without a `timeout`, or with `None` in
+  `ListenerConfig::message_timeout`, there is no such limit, as before.
 - The room for a message grows as its bytes arrive, up to the largest
   accepted: its header alone reserved the whole of it.
 
 ### Fixed
 
-- `Envelope::rewrap_file` over a file that exists keeps its permissions (on
-  Unix) and, where the system allows it, its owner and group: the file was
-  its owner's alone afterwards, and of whoever ran the program. A target that
-  is a link is followed instead of replaced.
+- `Envelope::rewrap_file` over a file that exists keeps its permissions, its
+  owner and its group (on Unix): the file was its owner's alone afterwards,
+  and of whoever ran the program. If the system does not let the program give
+  it that owner, or a group with permissions on it, the call fails and the
+  file is left as it was. A target that is a link is followed instead of
+  replaced; a link to nothing is an error.
 - `Envelope::seal_file`, `open_file` and `rewrap_file` write the directory to
   the disk after the rename (on Unix), so a power cut does not undo it.
 

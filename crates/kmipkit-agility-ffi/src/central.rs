@@ -267,6 +267,9 @@ pub struct kmip_agility_central_options {
     /// The oldest TLS accepted: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`; 0: TLS 1.2.
     pub minimum_tls_version: u32,
     /// How long a whole message may take, in milliseconds; 0: 120 seconds.
+    ///
+    /// A library older than 1.1.0 ignores this field, `cipher_list`,
+    /// `cipher_suites` and `minimum_tls_version`, and says nothing.
     pub message_timeout_ms: u64,
 }
 

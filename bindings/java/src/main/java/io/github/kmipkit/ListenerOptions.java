@@ -263,9 +263,9 @@ public final class ListenerOptions {
      * {@link KmipException} of kind {@link ErrorKind#TIMEOUT} and the
      * connection is closed. The wait for the next message is not in it: that
      * is the {@link #timeout}, which is also the longest between two bytes.
-     * Null, the default: 120 seconds. Negative: no bound beyond the timeout
-     * of each read and write. Zero is refused. From 1.2.0 on; an older native
-     * library ignores it.
+     * Null, the default: 120 seconds, or that timeout if it is longer or for
+     * ever. Negative: no bound beyond the timeout of each read and write. Zero is refused. From 1.2.0 on: with an older
+     * native library, which would ignore it, the listener is not made.
      *
      * @param timeout the time
      * @return these options
@@ -279,7 +279,7 @@ public final class ListenerOptions {
     /**
      * The oldest version of TLS accepted from whoever connects: one that
      * offers only older versions fails the handshake. Null, the default:
-     * TLS 1.2.
+     * TLS 1.2. From 1.2.0 on, as {@link #messageTimeout}.
      *
      * @param version the version, or null
      * @return these options
@@ -297,7 +297,7 @@ public final class ListenerOptions {
      * listener is made. Null, the default: those of Mozilla's
      * "intermediate" configuration for servers (ECDHE and DHE with AES-GCM
      * or ChaCha20-Poly1305). The suites of TLS 1.3 are another setting,
-     * {@link #cipherSuites}.
+     * {@link #cipherSuites}. From 1.2.0 on, as {@link #messageTimeout}.
      *
      * @param ciphers the list, or null
      * @return these options
@@ -311,6 +311,7 @@ public final class ListenerOptions {
      * The TLS 1.3 cipher suites accepted, in OpenSSL's syntax
      * ({@code "TLS_AES_256_GCM_SHA384"}). Null, the default:
      * {@code TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256}.
+     * From 1.2.0 on, as {@link #messageTimeout}.
      *
      * @param suites the suites, or null
      * @return these options
@@ -392,6 +393,9 @@ public final class ListenerOptions {
         o.set(JAVA_LONG, ACCEPT_TIMEOUT, millis(acceptTimeout));
         o.set(ADDRESS, NAMING, naming == null ? MemorySegment.NULL : naming.write(marshal));
         o.set(JAVA_LONG, HANDSHAKE_TIMEOUT, millis(handshakeTimeout));
+        if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {
+            Library.requireListenerSettings();
+        }
         o.set(JAVA_LONG, MESSAGE_TIMEOUT, millis(messageTimeout));
         o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ListenerOptions.cipherList"));
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ListenerOptions.cipherSuites"));

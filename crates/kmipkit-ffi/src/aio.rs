@@ -786,7 +786,7 @@ pub unsafe extern "C" fn kmip_async_pool_over(
         }
         // SAFETY: a `kmip_async_transport` of the caller, which starts with
         // its size.
-        let transport = unsafe { memory::sized(transport) }?;
+        let transport = unsafe { memory::sized_known(transport) }?;
         if transport.exchange.is_none() {
             return Err(Failure::argument(
                 "a transport with an exchange function is required",

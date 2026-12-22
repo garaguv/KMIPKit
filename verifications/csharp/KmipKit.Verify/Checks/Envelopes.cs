@@ -119,7 +119,8 @@ public static class Envelopes
         Session.Ensure(again.Rewrapped == 0 && again.Failed.Count == 0,
             () => $"the second run rewrapped {again.Rewrapped} files and failed {again.Failed.Count}");
         byte[] sealedData = File.ReadAllBytes(files[0]);
-        byte[] opened = Step(s, "Open with the new key", c => moving.Open(c, sealedData, Context));
+        using var onlyNew = new Envelope(newKey);
+        byte[] opened = Step(s, "Open with the new key", c => onlyNew.Open(c, sealedData, Context));
         Session.Ensure(opened.AsSpan().SequenceEqual(Plaintext),
             "a file opened after the rewrap is not the data sealed");
     }

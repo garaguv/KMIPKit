@@ -342,11 +342,17 @@ pub(super) fn read_growing(
 ) -> io::Result<()> {
     let end = message.len() + length;
     while message.len() < end {
-        let step = (end - message.len()).min(message.len().max(CHUNK));
-        let range = super::https::grow(message, step);
+        let range = grow_towards(message, end);
         stream.read_exact(&mut message[range])?;
     }
     Ok(())
+}
+
+/// Makes room in `message` for its next bytes, up to `end`: at most as many
+/// as arrived.
+pub(super) fn grow_towards(message: &mut Zeroizing<Vec<u8>>, end: usize) -> std::ops::Range<usize> {
+    let step = (end - message.len()).min(message.len().max(CHUNK));
+    super::https::grow(message, step)
 }
 
 /// Finds the end of a document as its bytes arrive.

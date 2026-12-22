@@ -20,6 +20,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   take on a connection, however its bytes are spread; 120 s by default. The
   `CentralServer` of the crate takes it from its `ListenerConfig`. Without
   it, whoever sent a byte now and then held a connection for ever.
+- `kmipkit-agility-server --minimum-tls-version`, `--cipher-list` and
+  `--cipher-suites`: the oldest TLS the server accepts and the cipher suites
+  of TLS 1.2 and of TLS 1.3. Without them it behaves as before.
 
 ### Fixed
 

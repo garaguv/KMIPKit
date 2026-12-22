@@ -76,11 +76,12 @@ For each row:
 
 ```go
 func rewrapIBAN(db *sql.DB, client *kmipkit.Client, envelope *kmipkit.Envelope, newKey string, id int64) error {
-	var stored string
-	if err := db.QueryRow("SELECT iban FROM customers WHERE id = $1", id).Scan(&stored); err != nil {
+	var stored sql.NullString
+	err := db.QueryRow("SELECT iban FROM customers WHERE id = $1", id).Scan(&stored)
+	if err != nil || !stored.Valid {
 		return err
 	}
-	sealed, err := base64.StdEncoding.DecodeString(stored)
+	sealed, err := base64.StdEncoding.DecodeString(stored.String)
 	if err != nil {
 		return err
 	}
@@ -93,7 +94,7 @@ func rewrapIBAN(db *sql.DB, client *kmipkit.Client, envelope *kmipkit.Envelope, 
 		return err
 	}
 	_, err = db.Exec("UPDATE customers SET iban = $1 WHERE id = $2 AND iban = $3",
-		base64.StdEncoding.EncodeToString(moved), id, stored)
+		base64.StdEncoding.EncodeToString(moved), id, stored.String)
 	return err
 }
 ```

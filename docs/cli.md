@@ -216,13 +216,20 @@ Makes a key *Active*.
 Revokes a key. `--reason` is required: `compromise`, `superseded`,
 `cessation`, `affiliation-changed`, `privilege-withdrawn` or
 `unspecified` (any *Revocation Reason Code* of KMIP by its name).
-`--message TEXT` adds a message. It asks first (below, [Safety](#safety)).
+`--message TEXT` adds a message. It asks first (below, [Safety](#safety)), and
+its answer says the state the key is left in.
+
+With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes
+*Compromised*, which cannot be undone; with any other reason, *Deactivated*.
+In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so
+there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on;
+1.1.0 sent *Revoke*).
 
 ```text
 $ kmipkit key revoke 3f6c... --reason superseded
 This revokes the key 3f6c...  Symmetric Key  AES 256  Active  payments
 Type yes to go on: yes
-3f6c...: revoked (superseded)
+3f6c...: revoked (superseded), now Deactivated
 ```
 
 ### `kmipkit key destroy ID`
@@ -288,8 +295,9 @@ every time: a file already under `--to` is left alone; any other must be
 under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the
 same command again. The file it was at is still whole, under the old key or
 the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the
-next run leaves out and you can delete. A file keeps its permissions and,
-where the system lets you set them, its owner and group
+next run leaves out and you can delete. A file keeps its permissions, its
+owner and its group; one whose owner or group you may not set fails and is
+left as it was: run the command as root or as the owner of the files
 ([more](envelope.md#files)).
 
 The exit status is 1 if anything may still be under the old key, and the
@@ -423,7 +431,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `key list` | `{"keys": [KEY, ...]}`; a key whose attributes could not be read is `{"id", "error"}` |
 | `key show` | `KEY`: `{"id", "type", "names": [...], "state", "algorithm", "length", "usage": [...], "group"}`, null where the server does not say |
 | `key activate`, `key destroy` | `{"id", "state"}` |
-| `key revoke` | `{"id", "revoked": true}` |
+| `key revoke` | `{"id", "revoked": true, "state"}`; `state` null if it could not be read |
 | `key rotate` | `{"replaced", "id"}`, or for a pair `{"replaced", "private_key", "public_key"}` |
 | `key export` | `{"id", "file", "bytes"}`, and `"key_hex"` with `--show` |
 | `key import` | `{"id", "activated"}` |

@@ -91,21 +91,34 @@ public static class Rotation
 {
     public static void RewrapIbans(DbContext database, Envelope envelope, Client client, string newKey)
     {
-        List<Stored> rows = database.Database
-            .SqlQuery<Stored>($"SELECT Id, Iban FROM Customers WHERE Iban IS NOT NULL").ToList();
-        foreach (Stored row in rows)
+        int last = 0;
+        while (true)
         {
-            byte[] sealedData = Convert.FromBase64String(row.Iban);
-            if (Envelope.Info(sealedData).Key != newKey)
+            List<Stored> rows = database.Database
+                .SqlQuery<Stored>($"SELECT Id, Iban FROM Customers WHERE Id > {last} AND Iban IS NOT NULL")
+                .OrderBy(row => row.Id).Take(500).ToList();
+            if (rows.Count == 0)
             {
-                string moved = Convert.ToBase64String(envelope.Rewrap(client, sealedData, newKey));
-                database.Database.ExecuteSql(
-                    $"UPDATE Customers SET Iban = {moved} WHERE Id = {row.Id} AND Iban = {row.Iban}");
+                return;
             }
+            foreach (Stored row in rows)
+            {
+                byte[] sealedData = Convert.FromBase64String(row.Iban);
+                if (Envelope.Info(sealedData).Key != newKey)
+                {
+                    string moved = Convert.ToBase64String(envelope.Rewrap(client, sealedData, newKey));
+                    database.Database.ExecuteSql(
+                        $"UPDATE Customers SET Iban = {moved} WHERE Id = {row.Id} AND Iban = {row.Iban}");
+                }
+            }
+            last = rows[^1].Id;
         }
     }
 }
 ```
+
+Call it outside a transaction: each value is then one of its own, and none
+waits for the KMS.
 
 ## What can go wrong
 
@@ -119,5 +132,6 @@ fails.
 | `IsEncryptedWithKmip` is not found | The program has no reference to EF Core, or no `using KmipKit.AspNetCore`. |
 | `KmipException` of kind `Integrity` | The value was changed, or belongs to another column. |
 | `ArgumentException`, `the text is not valid Unicode`, when a row is written | The string has half a surrogate pair, which UTF-8 cannot hold. |
+| `FormatException`, `the column does not hold a sealed value: it is not base64`, when a row is read | The text column holds something that is not sealed, such as a value in clear. |
 | `ObjectDisposedException` in a second host of the same process | EF Core kept the model of the first: see above. |
 | A query by the property finds nothing | [Sealed values cannot be compared](../field-encryption.md#no-search-no-order-no-unique). |

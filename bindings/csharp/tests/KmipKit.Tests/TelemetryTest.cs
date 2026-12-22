@@ -69,7 +69,8 @@ public sealed class TelemetryTest
         });
         using (var pool = Pool.Open(options, 2))
         {
-            Telemetry.ObservePool("telemetry-test", pool);
+            Telemetry.ObservePool("before", pool);
+            var observed = Telemetry.ObservePool("telemetry-test", pool);
             using (var client = pool.Get())
             {
                 Assert.Equal(1, pool.InUse);
@@ -78,6 +79,12 @@ public sealed class TelemetryTest
                 meters.RecordObservableInstruments();
             }
             Assert.Equal(0, pool.InUse);
+
+            // Stopped: nothing more is said of the pool.
+            var said = gauges.Count;
+            observed.Dispose();
+            meters.RecordObservableInstruments();
+            Assert.Equal(said, gauges.Count);
         }
 
         Assert.Equal(new[] { "Discover Versions ", "Get SERVER" }, measured.OrderBy(s => s));

@@ -37,6 +37,9 @@ OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`,
   connections of a pool while it is open; closing what they return stops
   them.
 
+The trace of an `AsyncPool` is called in a thread of the library, where no
+span of the program is current: the span of its calls has no parent.
+
 This example keeps the metrics in memory and prints them; a program uses
 the exporter of its backend instead:
 
@@ -85,9 +88,10 @@ public final class TelemetryExample {
                     }
                     Common.retire(client, key);
                 }
-            }
-            for (MetricData metric : reader.collectAllMetrics()) {
-                System.out.println("metric " + metric.getName());
+                // With the pool open: a closed one has no connections to report.
+                for (MetricData metric : reader.collectAllMetrics()) {
+                    System.out.println("metric " + metric.getName());
+                }
             }
         } catch (KmipException error) {
             System.exit(Common.report(error));

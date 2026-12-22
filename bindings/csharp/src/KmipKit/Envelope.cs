@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -22,7 +23,7 @@ public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, 
 
 /// <summary>What <see cref="Envelope.RewrapFiles"/> did (<c>kmip_rewrap_report</c> in C): how many files this run
 /// rewrapped, how many were already under the envelope's key, and each file that failed with its
-/// exception (it was left as it was).</summary>
+/// exception (it was left as it was; one given twice is there once, with its last).</summary>
 public sealed record RewrapReport(ulong Rewrapped, ulong Already, IReadOnlyDictionary<string, KmipException> Failed);
 
 /// <summary>
@@ -386,15 +387,17 @@ public sealed unsafe class Envelope : IDisposable
     {
         ArgumentNullException.ThrowIfNull(files);
         Library.Require("kmip_envelope_rewrap_files", "kmipkit_c 1.2.0");
+        // A copy: another thread may change the list, and its size is told to C.
+        string[] paths = files.ToArray();
         return Call(client, (envelope, handle, arena, error) =>
         {
-            nint* texts = arena.AllocArray<nint>(Math.Max(files.Count, 1));
-            for (int i = 0; i < files.Count; i++)
+            nint* texts = arena.AllocArray<nint>(Math.Max(paths.Length, 1));
+            for (int i = 0; i < paths.Length; i++)
             {
-                texts[i] = arena.WriteText(files[i] ?? throw new ArgumentNullException(nameof(files)), "files");
+                texts[i] = arena.WriteText(paths[i] ?? throw new ArgumentNullException(nameof(files)), "files");
             }
             nint outPtr = arena.AllocPointer();
-            KmipException.Check(Native.kmip_envelope_rewrap_files(envelope, handle, (nint)texts, (nuint)files.Count,
+            KmipException.Check(Native.kmip_envelope_rewrap_files(envelope, handle, (nint)texts, (nuint)paths.Length,
                 outPtr, error), error);
             nint report = *(nint*)outPtr;
             try

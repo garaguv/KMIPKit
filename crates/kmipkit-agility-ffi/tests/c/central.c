@@ -516,6 +516,23 @@ static void tls_of_a_server(kmip_agility_central_options options,
     CHECK(kmip_agility_central_start(&cipher, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(none == NULL && strstr(kmip_agility_error_message(error), "_INIT macro") != NULL);
     kmip_agility_error_free(error);
+    error = NULL;
+
+    /* A later header, with a field more: left at 0 it changes nothing; set,
+     * it is not ignored. */
+    struct {
+        kmip_agility_central_options options;
+        uint64_t later;
+    } newer = {options, 0};
+    newer.options.size = sizeof newer;
+    CHECK(kmip_agility_central_start(&newer.options, &none, NULL) == KMIP_STATUS_OK);
+    kmip_agility_central_free(none);
+    none = NULL;
+    newer.later = 1;
+    CHECK(kmip_agility_central_start(&newer.options, &none, &error)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(none == NULL && strstr(kmip_agility_error_message(error), "does not know") != NULL);
+    kmip_agility_error_free(error);
 }
 
 int main(void)

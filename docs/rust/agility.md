@@ -441,13 +441,13 @@ of `Client`, or an `Error::Refused` with the text.
 `InventoryKey`, and `complete`, `false` if the server did not give every
 key it says it has. Of each key, `made_under` is a `MadeUnder` (`InForce`, `Other`,
 `Unmarked`, `Unknown`), `quantum_safe` is `Some(true)`, `Some(false)` or
-`None` when it is not known (from 1.2.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the
+`None` when it is not known (from 1.1.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the
 policy, the rule and why, `Unknown` with what was missing), `due` is `None`
 when it is not known, or when the recipe is not, and `error` says why the key
 could not be read. The names come from the server: escape them before
 printing them.
 
-From 1.2.0 on, `inventory.csv()` gives the inventory as CSV and
+From 1.1.0 on, `inventory.csv()` gives the inventory as CSV and
 `inventory.cbom()` as a CycloneDX 1.6 CBOM in JSON, both as a `String`
 ([the formats](../agility.md#the-inventory)).
 

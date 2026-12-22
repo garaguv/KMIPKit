@@ -226,13 +226,14 @@ type ListenerOptions struct {
 	// received, and the answer sent. Past it, Serve fails with an error of
 	// kind StatusTimeout and the connection is closed. The wait for the next
 	// message is not in it: that is Timeout, which is also the longest
-	// between two bytes. 0, the default: 120 seconds; negative: no bound
-	// beyond Timeout for each read and write. From 1.2.0 on; an older
-	// kmipkit_c ignores it.
+	// between two bytes. 0, the default: 120 seconds, or Timeout if that is
+	// longer or for ever; negative: no bound beyond Timeout for each read and write. From 1.2.0 on: with an older
+	// kmipkit_c, which would ignore it, Listen fails with an error of kind
+	// StatusConfiguration.
 	MessageTimeout time.Duration
 	// MinimumTLSVersion is the oldest TLS accepted from whoever connects:
 	// one that offers only older versions fails the handshake. 0, the
-	// default: TLS 1.2.
+	// default: TLS 1.2. From 1.2.0 on, as MessageTimeout.
 	MinimumTLSVersion TLSVersion
 	// CipherList are the TLS 1.2 ciphers accepted, in OpenSSL's syntax
 	// ("ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"). Whoever connects and
@@ -240,11 +241,12 @@ type ListenerOptions struct {
 	// error of kind StatusConfiguration from Listen. "", the default: those
 	// of Mozilla's "intermediate" configuration for servers (ECDHE and DHE
 	// with AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are another
-	// setting, CipherSuites.
+	// setting, CipherSuites. From 1.2.0 on, as MessageTimeout.
 	CipherList string
 	// CipherSuites are the TLS 1.3 cipher suites accepted, in OpenSSL's
 	// syntax ("TLS_AES_256_GCM_SHA384"). "", the default:
 	// TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256.
+	// From 1.2.0 on, as MessageTimeout.
 	CipherSuites string
 	// MaxMessageSize is the largest message accepted. 0: the default;
 	// negative is refused.
@@ -293,6 +295,16 @@ type Listener struct {
 func Listen(options *ListenerOptions) (*Listener, error) {
 	if options == nil {
 		return nil, argumentError("no options")
+	}
+	if (options.MessageTimeout != 0 || options.MinimumTLSVersion != 0 ||
+		options.CipherList != "" || options.CipherSuites != "") &&
+		C.kmipkit_go_connection_close_present() == 0 {
+		return nil, &Error{
+			Kind: StatusConfiguration,
+			Message: libraryPrefix + "the C library is older than MessageTimeout, MinimumTLSVersion, " +
+				"CipherList and CipherSuites of a listener, and would ignore them: use kmipkit_c 1.2.0 or later",
+			NothingWasSent: true,
+		}
 	}
 	a := newArena()
 	defer a.free()

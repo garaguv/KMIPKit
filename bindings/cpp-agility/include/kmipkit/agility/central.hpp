@@ -50,22 +50,24 @@ struct CentralOptions {
     /// Connections open at once; 2048 by default.
     std::size_t max_connections{0};
     /// The oldest TLS accepted from whoever connects: one that offers only older versions fails
-    /// the handshake. None: TLS 1.2.
+    /// the handshake. None: TLS 1.2. From 1.2.0 on, as `message_timeout`.
     std::optional<TlsVersion> minimum_tls_version{};
     /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax
     /// (`"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"`). Whoever connects and shares none fails the
     /// handshake; with a list OpenSSL does not accept, `CentralServer::start` throws
     /// `Status::Configuration`. None: those of Mozilla's "intermediate" configuration for servers
     /// (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are another
-    /// setting, `cipher_suites`.
+    /// setting, `cipher_suites`. From 1.2.0 on, as `message_timeout`.
     std::optional<std::string> cipher_list{};
     /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (`"TLS_AES_256_GCM_SHA384"`). None:
-    /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
+    /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. From 1.2.0
+    /// on, as `message_timeout`.
     std::optional<std::string> cipher_suites{};
     /// How long a whole message may take on a connection, from its first byte to its last,
     /// however its bytes are spread; 120 seconds by default. Past it the connection is closed, so
-    /// that whoever sends a byte now and then cannot hold it. From 1.2.0 on; an older
-    /// kmipkit_agility_c ignores it.
+    /// that whoever sends a byte now and then cannot hold it. From 1.2.0 on: with a
+    /// kmipkit_agility_c older than 1.1.0, which would ignore it, `CentralServer::start` throws
+    /// `Status::Configuration`.
     std::chrono::milliseconds message_timeout{0};
 };
 

@@ -155,6 +155,23 @@ final class Native {
         }
     }
 
+    /**
+     * Fails if the library is from before 1.1.0: a central server would
+     * accept the TLS its settings forbid, without a word.
+     */
+    static void requireCentralSettings() {
+        requireCentralSettings(LOOKUP);
+    }
+
+    static void requireCentralSettings(SymbolLookup lookup) {
+        // It came with those settings.
+        if (lookup != null && lookup.find("kmip_agility_inventory_export").isEmpty()) {
+            throw new UnsupportedOperationException("the kmipkit-agility library is older than 1.1.0 and "
+                + "would ignore messageTimeout, minimumTlsVersion, cipherList and cipherSuites of a "
+                + "central server: use kmipkit_agility_c 1.1.0 or later");
+        }
+    }
+
     private static MethodHandle function(String name, FunctionDescriptor descriptor) {
         if (LOOKUP == null) {
             return failing(descriptor, FAILURE);

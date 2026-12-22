@@ -118,8 +118,10 @@ public final class Envelopes {
             } catch (IOException e) {
                 throw Fail.wrong("a rewrapped file: " + e.getMessage());
             }
-            byte[] opened = step(s, "Open with the new key", c -> moving.open(c, sealed, CONTEXT));
-            Session.ensure(Arrays.equals(opened, PLAINTEXT), "a file opened after the rewrap is not the data sealed");
+            try (Envelope onlyNew = new Envelope(newKey)) {
+                byte[] opened = step(s, "Open with the new key", c -> onlyNew.open(c, sealed, CONTEXT));
+                Session.ensure(Arrays.equals(opened, PLAINTEXT), "a file opened after the rewrap is not the data sealed");
+            }
         }
     }
 

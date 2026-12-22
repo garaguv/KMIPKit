@@ -165,8 +165,9 @@ public final class CentralServer extends Owned {
          * How long a whole message may take on a connection, from its first
          * byte to its last, however its bytes are spread; 120 seconds by
          * default. Past it the connection is closed, so that whoever sends a
-         * byte now and then cannot hold it. From 1.2.0 on; an older native
-         * library ignores it.
+         * byte now and then cannot hold it. From 1.2.0 on: with a
+         * kmipkit_agility_c older than 1.1.0, which would ignore it, {@link #start} throws
+         * {@link UnsupportedOperationException}.
          *
          * @param timeout the time
          * @return this builder
@@ -190,7 +191,7 @@ public final class CentralServer extends Owned {
         /**
          * The oldest version of TLS accepted from whoever connects: one that
          * offers only older versions fails the handshake. Null, the default:
-         * TLS 1.2.
+         * TLS 1.2. From 1.2.0 on, as {@link #messageTimeout}.
          *
          * @param version the version, or null
          * @return this builder
@@ -208,7 +209,8 @@ public final class CentralServer extends Owned {
          * {@code CONFIGURATION}. Null, the default: those of Mozilla's
          * "intermediate" configuration for servers (ECDHE and DHE with
          * AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are another
-         * setting, {@link #cipherSuites}.
+         * setting, {@link #cipherSuites}. From 1.2.0 on, as
+         * {@link #messageTimeout}.
          *
          * @param ciphers the list, or null
          * @return this builder
@@ -222,6 +224,7 @@ public final class CentralServer extends Owned {
          * The TLS 1.3 cipher suites accepted, in OpenSSL's syntax
          * ({@code "TLS_AES_256_GCM_SHA384"}). Null, the default:
          * {@code TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256}.
+         * From 1.2.0 on, as {@link #messageTimeout}.
          *
          * @param suites the suites, or null
          * @return this builder
@@ -240,6 +243,9 @@ public final class CentralServer extends Owned {
         public CentralServer start() {
             // Read once: what the library is given is what is held.
             List<TrustedKey> signedBy = this.signedBy;
+            if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {
+                Native.requireCentralSettings();
+            }
             try (Arena arena = Arena.ofConfined()) {
                 MemorySegment options = arena.allocate(Native.CENTRAL_OPTIONS);
                 options.set(JAVA_LONG, 0, Native.CENTRAL_OPTIONS.byteSize());

@@ -55,7 +55,8 @@ public sealed class CentralOptions(string folder, string certificateFile, string
     /// <summary>
     /// How long a whole message may take on a connection, from its first byte to its last, however its bytes are
     /// spread; 120 seconds by default. Past it the connection is closed, so that whoever sends a byte now and then
-    /// cannot hold it. From 1.2.0 on; an older library ignores it.
+    /// cannot hold it. From 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, which would ignore it,
+    /// <see cref="CentralServer.Start"/> throws <see cref="NotSupportedException"/>.
     /// </summary>
     public TimeSpan? MessageTimeout { get; init; }
 
@@ -64,7 +65,7 @@ public sealed class CentralOptions(string folder, string certificateFile, string
 
     /// <summary>
     /// The oldest TLS accepted from whoever connects: one that offers only older versions fails the handshake.
-    /// Null, the default: TLS 1.2.
+    /// Null, the default: TLS 1.2. From 1.2.0 on, as <see cref="MessageTimeout"/>.
     /// </summary>
     public TlsVersion? MinimumTlsVersion { get; init; }
 
@@ -73,13 +74,14 @@ public sealed class CentralOptions(string folder, string certificateFile, string
     /// Whoever connects and shares none fails the handshake; a list OpenSSL does not accept fails
     /// <see cref="CentralServer.Start"/> with <see cref="AgilityStatus.Configuration"/>. Null, the default: those of
     /// Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305). The suites
-    /// of TLS 1.3 are another setting, <see cref="CipherSuites"/>.
+    /// of TLS 1.3 are another setting, <see cref="CipherSuites"/>. From 1.2.0 on, as <see cref="MessageTimeout"/>.
     /// </summary>
     public string? CipherList { get; init; }
 
     /// <summary>
     /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (<c>"TLS_AES_256_GCM_SHA384"</c>). Null, the default:
-    /// <c>TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256</c>.
+    /// <c>TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256</c>. From 1.2.0 on, as
+    /// <see cref="MessageTimeout"/>.
     /// </summary>
     public string? CipherSuites { get; init; }
 }
@@ -111,6 +113,11 @@ public sealed unsafe class CentralServer : NativeObject
     public static CentralServer Start(CentralOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        if (options.MessageTimeout is not null || options.MinimumTlsVersion is not null
+            || options.CipherList is not null || options.CipherSuites is not null)
+        {
+            AgilityNative.RequireCentralSettings();
+        }
         using var arena = new MarshalArena();
         using var holds = new Holds();
         KmipAgilityCentralOptions made = default;

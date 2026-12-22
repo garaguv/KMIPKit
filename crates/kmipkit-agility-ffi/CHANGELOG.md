@@ -28,6 +28,13 @@ A change to the library adds a line under **Unreleased** in the same commit.
   whoever sent a byte now and then held a connection for ever. An older
   library ignores it.
 
+### Changed
+
+- A structure of options larger than this library's (from a program built
+  with a newer header) is refused with `KMIP_STATUS_INVALID_ARGUMENT` if it
+  sets a field this library does not know: it was ignored without a word. One
+  that leaves it at zero works as before.
+
 ### Fixed
 
 - A policy taken away while an earlier push of it was still on its way from

@@ -68,7 +68,7 @@ XFAIL SKLC-M-1-21: step 2: ResponseMessage/BatchItem/ResponsePayload/Attributes/
 |---|---|
 | `PASS` | Every response was the case's. |
 | `FAIL` | One was not. The line says the first: the step (the first request is step 1), the item, what the case expects and what the server sent. When the result of an operation differs, the server's reason and message follow. |
-| `XFAIL` | It failed, and `--expect-fail` has it. The reason of the file is at the end. |
+| `XFAIL` | It failed, and `--expect-fail` has it. The reason of the file is at the end. A case for which no connection could be opened was not played: it is a `FAIL`, whatever the file says. |
 | `XPASS` | It passed, and `--expect-fail` has it. |
 
 A value is written as the library writes a tree: its type, then the value,
@@ -116,7 +116,8 @@ serves runs with different `--only`.
 - **After a difference the rest of the case is still sent.** The last
   requests of a case revoke and destroy what it created; what is left on a
   server would be found by the *Locate* of the next case. The report has
-  the first difference only. If the connection fails, the case ends there.
+  the first difference only, and the identifiers of that response are used as
+  those of any other. If the connection fails, the case ends there.
 
 ## How a response is compared
 

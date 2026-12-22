@@ -172,6 +172,18 @@ static void test_bytes(kmip_client *client, const char *key, const char *other)
     CHECK(STATUS(kmip_envelope_seal(envelope, client, NULL, 1, NULL, 0, &none, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(STATUS(kmip_envelope_new(NULL, &envelope, &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    /* The place for the result is looked at first: what is not sealed data
+     * would fail as such. */
+    kmip_buffer unset = {0};
+    const uint8_t sealed[] = "not sealed data";
+    CHECK(STATUS(kmip_envelope_seal(envelope, client, data, 1, NULL, 0, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_envelope_seal(envelope, client, data, 1, NULL, 0, &unset, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_envelope_open(envelope, client, sealed, sizeof sealed, NULL, 0, NULL,
+                                    &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_envelope_rewrap(envelope, client, sealed, sizeof sealed, "another", NULL,
+                                      &error)) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_envelope_free(envelope);
 }
 
@@ -328,6 +340,9 @@ static void test_rewrap_files(kmip_client *client, const char *key, const char *
     OK(kmip_envelope_accept(envelope, key, &error));
     const char *some[] = {first};
     kmip_rewrap_report *report = NULL;
+    /* Nowhere to receive the report: refused before any file changes. */
+    CHECK(STATUS(kmip_envelope_rewrap_files(envelope, client, some, 1, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
     OK(kmip_envelope_rewrap_files(envelope, client, some, 1, &report, &error));
     CHECK(kmip_rewrap_report_rewrapped(report) == 1);
     kmip_rewrap_report_free(report);

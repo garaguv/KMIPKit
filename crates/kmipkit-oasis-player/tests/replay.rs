@@ -193,7 +193,12 @@ fn item<'a>(tree: &'a mut Ttlv, tags: &[Tag]) -> &'a mut Ttlv {
 /// Plays BL-M-1-21 against a double that changes its response to the
 /// request `step` (from 1).
 fn play_changed(step: usize, change: fn(&mut Ttlv)) -> Result<(), String> {
-    let file = stage_1().into_iter().find(|f| f.ends_with("BL-M-1-21.txt"));
+    play_case_changed("BL-M-1-21.txt", step, change)
+}
+
+/// The same, of another case. Every request must be the case's.
+fn play_case_changed(name: &str, step: usize, change: fn(&mut Ttlv)) -> Result<(), String> {
+    let file = stage_1().into_iter().find(|f| f.ends_with(name));
     let cases = Arc::new(vec![Case::load(&file.unwrap()).unwrap()]);
     let mut count = 0;
     let change: Change = Box::new(move |response| {
@@ -274,6 +279,30 @@ fn a_changed_response_fails_and_says_where() {
         added.unwrap_err(),
         "step 2: ResponseMessage/BatchItem/ResponsePayload/ObjectType: not in the case"
     );
+}
+
+/// The case goes on after a difference to destroy what it created: with the
+/// identifier of the response that had the difference, wherever it was.
+#[test]
+fn what_a_different_response_created_is_still_destroyed() {
+    let in_header = play_case_changed("SKLC-M-1-21.txt", 1, |response| {
+        let header = item(response, &[Tag::ResponseHeader]);
+        let Value::Structure(items) = &mut header.value else {
+            panic!("the header is a structure");
+        };
+        items.push(Ttlv::new(Tag::ObjectType, Value::Enumeration(2)));
+    });
+    let in_header = in_header.unwrap_err();
+    assert!(
+        in_header.contains("step 1: ResponseMessage/ResponseHeader"),
+        "{in_header}"
+    );
+    let in_payload = play_case_changed("SKLC-M-1-21.txt", 1, |response| {
+        let kind = [Tag::BatchItem, Tag::ResponsePayload, Tag::ObjectType];
+        item(response, &kind).value = Value::Enumeration(7);
+    });
+    let in_payload = in_payload.unwrap_err();
+    assert!(in_payload.contains("ObjectType: expected"), "{in_payload}");
 }
 
 /// Runs the program on BL-M-1-21 and BL-M-2-21 against a double, which
@@ -378,6 +407,24 @@ fn a_run_that_plays_nothing_is_not_a_success() {
     let (status, error) = run(&["--host", "localhost", "--cases", cases, "--only", "NONE-*"]);
     assert_eq!(status, Some(2));
     assert!(error.contains("no case of"), "{error}");
+    // Nobody listens: not the failure the file expects of the case.
+    let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = free.local_addr().unwrap().port().to_string();
+    drop(free);
+    let list = Path::new(env!("CARGO_TARGET_TMPDIR")).join("no-server.txt");
+    std::fs::write(&list, "BL-M-1-21 it refuses Register\n").unwrap();
+    let output = std::process::Command::new(program)
+        .args(["--host", "localhost", "--port", &port, "--cases", cases])
+        .args(["--only", "BL-M-1-21", "--expect-fail"])
+        .arg(&list)
+        .output()
+        .unwrap();
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        report.starts_with("FAIL BL-M-1-21: no connection"),
+        "{report}"
+    );
+    assert_eq!(output.status.code(), Some(1));
     let (status, error) = run(&["--cases", cases]);
     assert_eq!(status, Some(2));
     assert!(error.contains("--host is required"), "{error}");

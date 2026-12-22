@@ -404,6 +404,8 @@ def test_the_inventory(server: Server) -> None:
         assert f'"bom-ref": "key:{mine}"' in whole.cbom()
         with pytest.raises(ValueError):
             Inventory([], True).csv()
+        # The JSON it came with is not one more thing to compare.
+        assert Inventory(whole.keys, True) == whole
         paged: Any = Between(client)
         assert guard.inventory(paged, page_size=1) == whole
         assert paged.sent.count(Operation.LOCATE) > len(whole.keys)

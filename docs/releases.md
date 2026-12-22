@@ -137,8 +137,10 @@ misbehave with the newer library:
 
 A program of ABI *N* runs with a library of ABI *N* that is **the release
 its header came from or newer**. An older library of the same ABI may not
-have a function the program calls (the loader says so) and ignores a
-field it does not know.
+have a function the program calls (the loader says so). A field of a request
+or of options that it does not know, and that the program set, it refuses
+with `KMIP_STATUS_INVALID_ARGUMENT` from `kmipkit_c` 1.2.0 and
+`kmipkit_agility_c` 1.1.0 on; **older ones ignore it and say nothing** ([more](c/stability.md#how-the-interface-grows-without-breaking)).
 
 What holds it:
 

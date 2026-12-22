@@ -91,9 +91,21 @@ func TestSqlfieldSealsAnArgumentAndOpensAScan(t *testing.T) {
 	}
 	for _, wrong := range []any{"not base64!", int64(1), nil} {
 		exec(wrong)
-		if err := db.QueryRow("select").Scan(column("c.iban").String(&readIBAN)); err == nil {
-			t.Fatalf("%v opened", wrong)
+		// Nor where it stops being base64: the column may hold a clear value.
+		err := db.QueryRow("select").Scan(column("c.iban").String(&readIBAN))
+		if err == nil || strings.Contains(err.Error(), "byte") {
+			t.Fatalf("%v: %v", wrong, err)
 		}
+	}
+}
+
+func TestSqlfieldAColumnThatIsNotFilledInIsAnError(t *testing.T) {
+	db := memdb.Open()
+	t.Cleanup(func() { _ = db.Close() })
+	text := "ES91 2100"
+	_, err := db.Exec("insert", sqlfield.Column{Context: "c.iban"}.String(&text))
+	if err == nil || !strings.Contains(err.Error(), "c.iban") {
+		t.Fatal(err)
 	}
 }
 

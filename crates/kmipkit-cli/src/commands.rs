@@ -5,12 +5,13 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use kmipkit::envelope::{self, Envelope};
-use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::{Attribute, RevocationReason};
+use kmipkit::protocol::attributes::{Attribute, DeactivationReason, RevocationReason};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+use kmipkit::protocol::operations::DeactivateRequest;
+use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, QueryFunction,
-    RevocationReasonCode, State, Tag,
+    CryptographicAlgorithm, CryptographicUsageMask, DeactivationReasonCode, Enumeration, Mask,
+    QueryFunction, RevocationReasonCode, State, Tag,
 };
 use kmipkit::{Client, Version, profiles};
 use kmipkit_agility::{
@@ -392,10 +393,8 @@ fn revoke(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         "cessation" => "Cessation of Operation",
         other => other,
     };
-    let mut why = RevocationReason::new(named::<RevocationReasonCode>("reason", full)?);
-    if let Some(message) = args.value("message") {
-        why = why.message(message);
-    }
+    let code = named::<RevocationReasonCode>("reason", full)?;
+    let message = args.value("message");
     confirm(
         args,
         &format!(
@@ -403,10 +402,41 @@ fn revoke(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             line(&describe(client, &id)?).trim_end()
         ),
     )?;
-    client.revoke(&id, why).send()?;
+    // The rule of `Client::retire`: in KMIP 3.0 Revoke makes a key Compromised
+    // whatever the reason is, and that cannot be undone (3.0 6.1.51).
+    let compromise = matches!(
+        code,
+        RevocationReasonCode::KeyCompromise
+            | RevocationReasonCode::CaCompromise
+            | RevocationReasonCode::AaCompromise
+    );
+    if client.version() < Version::V3_0 || compromise {
+        let mut why = RevocationReason::new(code);
+        if let Some(message) = message {
+            why = why.message(message);
+        }
+        client.revoke(&id, why).send()?;
+    } else {
+        // KMIP has fewer reasons to deactivate: this one goes in the message.
+        let why = DeactivationReason {
+            code: DeactivationReasonCode::Unspecified.into(),
+            message: Some(message.map_or_else(|| Enumerated::from(code).to_string(), Into::into)),
+        };
+        client.send(&DeactivateRequest {
+            unique_identifier: id.clone(),
+            deactivation_reason: Some(why),
+            deactivation_date: None,
+        })?;
+    }
+    // It is done: that the state cannot be read is not a failure.
+    let state = match describe(client, &id) {
+        Ok(key) => key["state"].clone(),
+        Err(_) => Value::Null,
+    };
+    let left = state.as_str().map(|state| format!(", now {state}"));
     Ok(Done::ok(
-        json!({"id": id.to_string(), "revoked": true}),
-        format!("{id}: revoked ({reason})\n"),
+        json!({"id": id.to_string(), "revoked": true, "state": state}),
+        format!("{id}: revoked ({reason}){}\n", left.unwrap_or_default()),
     ))
 }
 

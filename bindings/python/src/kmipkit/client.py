@@ -868,7 +868,8 @@ def _trace_function(trace: Trace | None) -> Any:
         hint = text(e.hint)
         # A library older than 1.2.0 made a smaller event: what it lacks is
         # not read.
-        call = e.size >= sizeof(_ffi.kmip_event)
+        last = _ffi.kmip_event.result_reason
+        call = e.size >= last.offset + last.size
         error_kind = e.error_kind if call else 0
         try:
             failed = Status(error_kind) if error_kind else None

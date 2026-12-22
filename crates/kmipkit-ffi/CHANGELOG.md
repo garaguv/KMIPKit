@@ -51,10 +51,27 @@ says so, and the heading of the release gives the new number.
 ### Changed
 
 - A message on a connection of a listener that takes longer than 120 s from
-  its first byte to its last ends the connection; a negative
-  `message_timeout_ms` leaves it without that limit, as before.
+  its first byte to its last ends the connection, or longer than the
+  listener's `timeout_ms` if that is more; with a negative `timeout_ms` or
+  `message_timeout_ms` there is no such limit, as before.
+- A structure of options or of a request larger than this library's (from a
+  program built with a newer header) is refused with
+  `KMIP_STATUS_INVALID_ARGUMENT` if it sets a field this library does not
+  know: it was ignored without a word. One that leaves it at zero works as
+  before.
 - The room for a message grows as its bytes arrive, up to the largest
   accepted: its header alone reserved the whole of it.
+
+### Fixed
+
+- `kmip_envelope_rewrap_file` over a file that exists keeps its permissions,
+  its owner and its group (on Unix), or fails and leaves it as it was if the
+  system does not let the program: the file was its owner's alone afterwards,
+  and of whoever ran the program. A target that is a link is followed instead
+  of replaced.
+- `kmip_envelope_seal`, `kmip_envelope_open` and `kmip_envelope_rewrap` look
+  at the place for the result (null, or its `size` not set) before they use
+  the server.
 
 ## [1.1.0] - 2026-12-18
 

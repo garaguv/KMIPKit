@@ -424,7 +424,7 @@ fn marks(s: &mut Session) {
                 )?;
                 let (csv, cbom) = (inventory.csv(), inventory.cbom());
                 ensure(
-                    csv.lines().count() == inventory.keys.len() + 1
+                    csv.matches("\r\n").count() == inventory.keys.len() + 1
                         && csv.contains(&format!("{},Symmetric Key,", key.unique_identifier)),
                     || "the CSV has not a row for each key".into(),
                 )?;

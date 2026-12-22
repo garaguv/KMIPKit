@@ -134,7 +134,8 @@ void files_moved(Session& s, const std::filesystem::path& folder) {
     std::ifstream in(files.front(), std::ios::binary);
     const std::vector<std::uint8_t> sealed{std::istreambuf_iterator<char>(in),
                                            std::istreambuf_iterator<char>()};
-    opens(s, "Open with the new key", moving, sealed,
+    const Envelope only_new(new_key);
+    opens(s, "Open with the new key", only_new, sealed,
           "a file opened after the rewrap is not the data sealed");
 }
 

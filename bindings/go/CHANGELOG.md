@@ -41,12 +41,12 @@ its shared library: the notes of each release say which release of
 - `ListenerOptions.MinimumTLSVersion`, `CipherList` and `CipherSuites`: the
   oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
   TLS 1.3 it accepts, as `Options` has them. Unset, a listener behaves as
-  before. They need the shared library of this release: an older one
-  ignores them.
+  before. They need the shared library of this release: with an older
+  one, giving them is an error of `Listen`.
 - `ListenerOptions.MessageTimeout`: the longest a whole message may take on
   a connection of a listener, from its first byte to its last, received or
-  sent; 120 s by default, negative for no limit. An older native library
-  ignores it.
+  sent; 120 s by default, negative for no limit. With an older native
+  library, giving it is refused in the same way.
 - `CallOptions.ClientCorrelationValue` and `Batch.ClientCorrelationValue`:
   the *Client Correlation Value* of a request header, a text a server may
   write in its logs. An older native library ignores it.
@@ -55,10 +55,18 @@ its shared library: the notes of each release say which release of
 
 - With the native library of this release, a message on a connection of a
   listener that takes longer than 120 s from its first byte to its last ends
-  the connection, unless the new option says otherwise.
+  the connection, unless the new option says otherwise, or its `Timeout` is
+  longer or off.
 - `Connection.Close` in another thread ends a `Serve` under way at once,
   with an error of kind connection, instead of waiting for it. With a native
   library older than 1.2.0 it waits, as before.
+
+### Fixed
+
+- With the native library of this release, `Envelope.RewrapFile` over a file
+  that exists keeps its permissions, its owner and its group (on Unix), or
+  fails and leaves it as it was if the system does not let the program: the
+  file was its owner's alone afterwards, and of whoever ran the program.
 
 ## [1.1.1] - 2026-12-18
 

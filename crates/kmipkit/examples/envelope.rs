@@ -5,7 +5,7 @@
 //! The context (`table=users;column=iban`) is not stored: data opens only
 //! with the context it was sealed with. Then the KMS key is rotated: a
 //! folder of sealed files moves to a new KMS key with `rewrap_files`, which
-//! a journal lets resume. docs/envelope.md says when to use this, and how.
+//! goes on where it was if it is run again. docs/envelope.md says when to use this, and how.
 //!
 //! ```text
 //! cargo run --example envelope

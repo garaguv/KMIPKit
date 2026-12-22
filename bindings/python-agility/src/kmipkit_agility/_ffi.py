@@ -328,6 +328,11 @@ def _file_names() -> list[str]:
     return ["libkmipkit_agility_c.so", f"libkmipkit_agility_c.so.{ABI}"]
 
 
+#: The functions added after 1.0.0, in 1.1.0: an older library lacks them, and
+#: only their calls fail.
+LATER = frozenset({"kmip_agility_inventory_export"})
+
+
 def _check_abi(library: ctypes.CDLL) -> None:
     """Refuses a library of another binary interface than the package's."""
     try:
@@ -383,10 +388,14 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
             )
         _check_abi(library)
         for name, (result, arguments) in FUNCTIONS.items():
-            # An older library lacks the newer functions: only their calls fail.
             function = getattr(library, name, None)
             if function is None:
-                continue
+                if name in LATER:
+                    continue
+                raise OSError(
+                    f"{library._name} has no function {name}: it is not the "
+                    "kmipkit-agility library this package was made for"
+                )
             function.restype = result
             function.argtypes = list(arguments)
         _library = library

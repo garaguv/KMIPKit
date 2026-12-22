@@ -4,6 +4,7 @@
 
 #include "detail/access.hpp"
 #include "detail/call.hpp"
+#include "detail/look_up.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
 
@@ -55,6 +56,13 @@ std::string mark(
 } // namespace detail
 
 CentralServer CentralServer::start(const CentralOptions& options) {
+    if ((options.minimum_tls_version || options.cipher_list || options.cipher_suites ||
+            options.message_timeout.count() != 0) &&
+        detail::older_than_1_2()) {
+        detail::fail(Status::Configuration,
+            "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
+            "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later");
+    }
     const std::string folder = c_text(options.folder);
     const std::string certificate = c_text(options.certificate_file);
     const std::string key = c_text(options.key_file);

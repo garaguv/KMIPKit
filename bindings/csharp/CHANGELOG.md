@@ -18,7 +18,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 ### Added
 
 - Metrics and traces: `EventKind.Call`, once per call when it ends, and
-  `EventKind.PoolWaited`; `Event` gets `Operation`, `DurationUs`,
+  `EventKind.PoolWaited` (a trace receives them: a `switch` over `Kind` needs a
+  `default`); `Event` gets `Operation`, `DurationUs`,
   `ErrorKind` and `ResultReason`; `Pool.InUse` and `AsyncPool.InUse`.
   `Telemetry` makes metrics and activities of them with
   `System.Diagnostics`, named `kmipkit`, which OpenTelemetry for .NET
@@ -33,12 +34,12 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   (`WithMinimumTlsVersion`, `WithCipherList`, `WithCipherSuites`): the
   oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
   TLS 1.3 it accepts, as `ClientOptions` has them. Unset, a listener
-  behaves as before. They need the native library of this release: an
-  older one ignores them.
+  behaves as before. They need the native library of this release: with
+  an older one, giving them throws `NotSupportedException`.
 - `ListenerOptions.MessageTimeout`: the longest a whole message may take on
   a connection of a listener, from its first byte to its last, received or
-  sent; 120 s by default, negative for no limit. An older native library
-  ignores it.
+  sent; 120 s by default, negative for no limit. With an older native
+  library, giving it is refused in the same way.
 - `Call.ClientCorrelationValue` and `Batch.WithClientCorrelationValue`: the
   *Client Correlation Value* of a request header, a text a server may write
   in its logs. An older native library ignores it.
@@ -47,10 +48,18 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 - With the native library of this release, a message on a connection of a
   listener that takes longer than 120 s from its first byte to its last ends
-  the connection, unless the new option says otherwise.
+  the connection, unless the new option says otherwise, or its `Timeout` is
+  longer or off.
 - `Connection.Dispose` in another thread ends a `Serve` under way at once,
   with an error of kind connection, instead of waiting for it. With a native
   library older than 1.2.0 it waits, as before.
+
+### Fixed
+
+- With the native library of this release, `Envelope.RewrapFile` over a file
+  that exists keeps its permissions, its owner and its group (on Unix), or
+  fails and leaves it as it was if the system does not let the program: the
+  file was its owner's alone afterwards, and of whoever ran the program.
 
 ## [1.1.0] - 2026-12-18
 

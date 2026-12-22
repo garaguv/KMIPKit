@@ -15,17 +15,18 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - `InventoryKey.QuantumSafe` says whether a key resists a quantum computer,
   and `Inventory.Csv()` and `Inventory.Cbom()` write the inventory as CSV and
   as a CycloneDX 1.6 CBOM.
-  With a kmipkit_agility_c older than 1.2.0 the package still loads, and
+  With a kmipkit_agility_c older than 1.1.0 the package still loads, and
   those two throw `NotSupportedException`.
 - `CentralOptions.MinimumTlsVersion`, `CipherList` and `CipherSuites`: the
   oldest TLS the central server accepts and the cipher suites of TLS 1.2 and
   of TLS 1.3 it accepts, as `ListenerOptions` has them. Unset, it behaves as
-  before. They need the native library of this release: an older one ignores
-  them.
+  before. They need the native library of this release: with an older one,
+  giving them throws `NotSupportedException`.
 - `CentralOptions.MessageTimeout`: how long a whole message may take on a
   connection of the central server, however its bytes are spread; 120 s by
   default. Without it, whoever sent a byte now and then held a connection
-  for ever. An older native library ignores it.
+  for ever. With an older native
+  library, giving it is refused in the same way.
 
 ## [1.1.0] - 2026-12-18
 

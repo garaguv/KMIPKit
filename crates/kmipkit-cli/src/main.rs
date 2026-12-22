@@ -109,7 +109,7 @@ pub const COMMANDS: &[Command] = &[
         "key revoke",
         "ID",
         &["reason", "message", "yes"],
-        "Revokes a key, saying why: compromise, superseded, cessation, affiliation-changed, privilege-withdrawn or unspecified. Asks first.",
+        "Revokes a key, saying why: compromise, superseded, cessation, affiliation-changed, privilege-withdrawn or unspecified. In KMIP 3.0, any but a compromise deactivates it. Asks first.",
         "kmipkit key revoke 1f0c2a --reason superseded --yes",
     ),
     command(

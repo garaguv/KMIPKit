@@ -192,7 +192,7 @@ fn handler(handler: *const kmip_handler, version: Version) -> Result<Foreign, Fa
     }
     // SAFETY: a `kmip_handler` of the caller (kmipkit.h), which starts with
     // its size.
-    let handler = unsafe { memory::sized(handler) }?;
+    let handler = unsafe { memory::sized_known(handler) }?;
     Ok(Foreign { handler, version })
 }
 
@@ -363,8 +363,11 @@ pub struct kmip_listener_options {
     /// it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the
     /// connection is closed, so that whoever sends a byte now and then
     /// cannot hold it. The wait for the next request is not part of it
-    /// (`timeout_ms`). 0: the default, 120 seconds; negative: no bound
-    /// beyond `timeout_ms` for each read and write.
+    /// (`timeout_ms`). 0: 120 seconds, or `timeout_ms` if that is longer or
+    /// for ever; negative: no bound beyond `timeout_ms` for each read and
+    /// write. A library older than 1.2.0 ignores this field, `cipher_list`,
+    /// `cipher_suites` and `minimum_tls_version`, and says nothing
+    /// (`kmip_library_version`).
     pub message_timeout_ms: i64,
 }
 

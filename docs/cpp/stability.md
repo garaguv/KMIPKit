@@ -28,8 +28,10 @@ result reason.
 `kmipkit::cpp` checks compatibility against `kmipkit_c` via
 `kmipkit::kExpectedAbiVersion` (`1`) and `kmipkit::check_abi()`. It runs with
 the `kmipkit_c` whose headers it was built with, or a newer one of the same ABI.
-An older one of the same ABI may lack functions, or ignore an option it does
-not know ([the rules](../releases.md#the-abi-of-the-c-library)). What was added
+An older one of the same ABI may lack functions, or not know an option ([the
+rules](../releases.md#the-abi-of-the-c-library)): the TLS and the message
+timeout of a listener, of 1.2.0, then throw `LibraryError`, and any other is
+ignored. What was added
 after 1.0.0 (`openssl_version` and the envelope in 1.1.0; `rewrap_files` and
 the `in_use` of the pools in 1.2.0) is looked up when it is called instead of
 linked, so the binding still builds and runs with the older library, and only

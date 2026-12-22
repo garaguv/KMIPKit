@@ -18,10 +18,13 @@ import io.opentelemetry.api.trace.Tracer;
 import java.lang.ref.WeakReference;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
+import java.util.function.IntSupplier;
 
 /**
  * Turns the events of a client's trace into OpenTelemetry metrics and spans
@@ -58,6 +61,8 @@ public final class Telemetry implements Consumer<Event> {
     private final Tracer tracer;
     private final DoubleHistogram calls;
     private final DoubleHistogram waits;
+    private final List<Observed<?>> observed = new ArrayList<>();
+    private boolean observing;
 
     /**
      * The instruments, made with {@code openTelemetry}'s meter and tracer.
@@ -127,14 +132,16 @@ public final class Telemetry implements Consumer<Event> {
      * Reports the connections of {@code pool} while it is open, as
      * {@code kmip.client.connection.count} ({@code used} and {@code idle}) and
      * {@code kmip.client.connection.max}, with {@code kmip.pool.name}. The
-     * gauges do not keep the pool from being collected.
+     * gauges do not keep the pool from being collected. A native library older
+     * than 1.2.0 does not say how many are used: the others are reported. A
+     * pool is reported once: observed again, under its last name.
      *
      * @param name the name of the pool in the metrics
      * @param pool the pool
      * @return what stops the reports when closed
      */
     public AutoCloseable observePool(String name, Pool pool) {
-        return observe(name, pool, p -> new int[] {p.inUse(), p.idle(), p.size()});
+        return observe(name, pool, p -> new int[] {used(p::inUse), p.idle(), p.size()});
     }
 
     /**
@@ -145,13 +152,84 @@ public final class Telemetry implements Consumer<Event> {
      * @return what stops the reports when closed
      */
     public AutoCloseable observeAsyncPool(String name, AsyncPool pool) {
-        return observe(name, pool, p -> new int[] {p.inUse(), p.idle(), p.size()});
+        return observe(name, pool, p -> new int[] {used(p::inUse), p.idle(), p.size()});
+    }
+
+    /** -1 with a native library older than 1.2.0, which does not say it. */
+    private static int used(IntSupplier inUse) {
+        try {
+            return inUse.getAsInt();
+        } catch (UnsupportedOperationException older) {
+            return -1;
+        }
     }
 
     private <P> AutoCloseable observe(String name, P pool, Function<P, int[]> read) {
-        WeakReference<P> weak = new WeakReference<>(pool);
-        Supplier<int[]> usage = () -> {
-            P alive = weak.get();
+        Objects.requireNonNull(pool, "pool");
+        Observed<P> entry = new Observed<>(Attributes.of(POOL, Objects.requireNonNull(name, "name")), new WeakReference<>(pool), read);
+        // Not under the lock their callbacks take.
+        synchronized (this) {
+            if (!observing) {
+                makeGauges();
+                observing = true;
+            }
+        }
+        synchronized (observed) {
+            observed.removeIf(other -> other.pool.get() == pool);
+            observed.add(entry);
+        }
+        return () -> {
+            synchronized (observed) {
+                observed.remove(entry);
+            }
+        };
+    }
+
+    /** Made once, and not for each pool: a program may make and close pools for ever. */
+    private void makeGauges() {
+        meter.upDownCounterBuilder("kmip.client.connection.count")
+            .setUnit("{connection}")
+            .setDescription("Connections of a pool, used or idle.")
+            .buildWithCallback(measure -> each((of, now) -> {
+                if (now[0] >= 0) {
+                    measure.record(now[0], of.toBuilder().put(STATE, "used").build());
+                }
+                measure.record(now[1], of.toBuilder().put(STATE, "idle").build());
+            }));
+        meter.upDownCounterBuilder("kmip.client.connection.max")
+            .setUnit("{connection}")
+            .setDescription("The most connections a pool opens.")
+            .buildWithCallback(measure -> each((of, now) -> measure.record(now[2], of)));
+    }
+
+    /** Reads every pool that is open, and forgets the others. */
+    private void each(BiConsumer<Attributes, int[]> read) {
+        synchronized (observed) {
+            observed.removeIf(entry -> {
+                int[] now = entry.read();
+                if (now != null) {
+                    read.accept(entry.of, now);
+                }
+                return now == null;
+            });
+        }
+    }
+
+    /** A pool observed: not a record, for the identity of each. */
+    private static final class Observed<P> {
+        private final Attributes of;
+        private final WeakReference<P> pool;
+        private final Function<P, int[]> read;
+
+        Observed(Attributes of, WeakReference<P> pool, Function<P, int[]> read) {
+            this.of = of;
+            this.pool = pool;
+            this.read = read;
+        }
+
+        /** Null once it is closed or collected. */
+        int[] read() {
+            P alive = pool.get();
             if (alive == null) {
                 return null;
             }
@@ -160,30 +238,6 @@ public final class Telemetry implements Consumer<Event> {
             } catch (RuntimeException closed) {
                 return null;
             }
-        };
-        Attributes of = Attributes.of(POOL, name);
-        AutoCloseable count = meter.upDownCounterBuilder("kmip.client.connection.count")
-            .setUnit("{connection}")
-            .setDescription("Connections of a pool, used or idle.")
-            .buildWithCallback(measure -> {
-                int[] now = usage.get();
-                if (now != null) {
-                    measure.record(now[0], of.toBuilder().put(STATE, "used").build());
-                    measure.record(now[1], of.toBuilder().put(STATE, "idle").build());
-                }
-            });
-        AutoCloseable max = meter.upDownCounterBuilder("kmip.client.connection.max")
-            .setUnit("{connection}")
-            .setDescription("The most connections a pool opens.")
-            .buildWithCallback(measure -> {
-                int[] now = usage.get();
-                if (now != null) {
-                    measure.record(now[2], of);
-                }
-            });
-        return () -> {
-            count.close();
-            max.close();
-        };
+        }
     }
 }

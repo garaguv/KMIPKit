@@ -178,6 +178,11 @@ install(FILES
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/kmipkit-cpp"
 )
 
+# dlsym is in libdl, not in libc, before glibc 2.34.
+set(_pc_dl "")
+if(CMAKE_DL_LIBS)
+    set(_pc_dl " -l${CMAKE_DL_LIBS}")
+endif()
 file(RELATIVE_PATH _pc_to_prefix
     "${CMAKE_INSTALL_FULL_LIBDIR}/pkgconfig" "${CMAKE_INSTALL_PREFIX}")
 configure_file(

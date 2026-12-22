@@ -106,7 +106,7 @@ pub unsafe extern "C" fn kmip_profile_identify(
             return Err(Failure::argument("answer is required"));
         }
         // SAFETY: a response of the caller, which starts with its size.
-        let answer: kmip_query_response = unsafe { memory::sized(answer) }?;
+        let answer: kmip_query_response = unsafe { memory::sized_known(answer) }?;
         let vendor_identification = get::optional_text(
             &answer.vendor_identification,
             Context {

@@ -710,6 +710,9 @@ func TestWhatCannotCrossIsRefused(t *testing.T) {
 		CAFile: s.file("ca.pem"), Address: "127.0.0.1:0", MaxConnections: -1,
 	})
 	refused("a negative MaxConnections", err)
+	// Nor a negative duration the default.
+	_, err = agility.StartCentral(&agility.CentralOptions{Every: -time.Second})
+	refused("a negative Every", err)
 
 	// Nil is an error, not a panic.
 	_, err = agility.NewGuard(nil, agility.ModeEnforce)

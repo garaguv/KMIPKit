@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CyclicBarrier;
@@ -1123,6 +1124,14 @@ class AgilityTest {
     }
 
     /** What holds bytes is compared by them, and hashed alike. */
+    @Test
+    void aLibraryOlderThanTheTlsOfACentralServerIsRefused() {
+        Native.requireCentralSettings();
+        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
+            () -> Native.requireCentralSettings(name -> Optional.empty()));
+        assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
+    }
+
     @Test
     void whatHoldsBytesIsComparedByThem() {
         KeySignature one = new KeySignature("k", new byte[] {1}, null);

@@ -218,6 +218,8 @@ pub unsafe extern "C" fn kmip_envelope_seal(
                 lent(context, context_len, "context")?,
             )
         };
+        // SAFETY: null or a buffer of the caller.
+        unsafe { kmip_buffer::check(sealed) }.map_err(|failure| failure.at("sealed"))?;
         let made = envelope.0.seal(client, data, context)?;
         // SAFETY: the caller's buffer.
         unsafe { kmip_buffer::give(sealed, made) }
@@ -253,6 +255,8 @@ pub unsafe extern "C" fn kmip_envelope_open(
                 lent(context, context_len, "context")?,
             )
         };
+        // SAFETY: null or a buffer of the caller.
+        unsafe { kmip_buffer::check(opened) }.map_err(|failure| failure.at("opened"))?;
         let made = envelope.0.open(client, sealed, context)?;
         // SAFETY: the caller's buffer.
         unsafe { kmip_buffer::give(opened, made.to_vec()) }
@@ -280,6 +284,8 @@ pub unsafe extern "C" fn kmip_envelope_rewrap(
         let client = unsafe { kmip_client::of(client) }?;
         let sealed = unsafe { lent(sealed, sealed_len, "sealed") }?;
         let new_key = unsafe { required_text(new_key) }.map_err(|failure| failure.at("new_key"))?;
+        // SAFETY: null or a buffer of the caller.
+        unsafe { kmip_buffer::check(rewrapped) }.map_err(|failure| failure.at("rewrapped"))?;
         let made = envelope.0.rewrap(client, sealed, &new_key)?;
         // SAFETY: the caller's buffer.
         unsafe { kmip_buffer::give(rewrapped, made) }
@@ -536,6 +542,9 @@ pub unsafe extern "C" fn kmip_envelope_rewrap_files(
             .map(|text| unsafe { required_text(*text) })
             .collect::<Result<Vec<_>, _>>()
             .map_err(|failure| failure.at("files"))?;
+        // Before any file changes: a program that has nowhere to receive the
+        // report would not know which.
+        place_for(report)?;
         let done = envelope.0.rewrap_files(client, &files);
         hand_over(
             report,

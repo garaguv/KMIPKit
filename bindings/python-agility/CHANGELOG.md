@@ -15,17 +15,25 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - `InventoryKey.quantum_safe` says whether a key resists a quantum computer,
   and `Inventory.csv()` and `Inventory.cbom()` write the inventory as CSV and
   as a CycloneDX 1.6 CBOM.
-  With a kmipkit_agility_c older than 1.2.0 the package still loads, and
+  With a kmipkit_agility_c older than 1.1.0 the package still loads, and
   those two raise `NotImplementedError`.
 - `CentralServer(..., minimum_tls_version, cipher_list, cipher_suites)`: the
   oldest TLS the central server accepts and the cipher suites of TLS 1.2 and
   of TLS 1.3 it accepts, as `ListenerOptions` has them. Unset, it behaves as
-  before. They need the native library of this release: an older one ignores
-  them.
+  before. They need the native library of this release: with an older one,
+  giving them raises `NotImplementedError`.
 - `message_timeout`: how long a whole message may take on a connection of
   the central server, however its bytes are spread; 120 s by default.
   Without it, whoever sent a byte now and then held a connection for ever.
-  An older native library ignores it.
+  With an older native
+  library, giving it is refused in the same way.
+
+### Fixed
+
+- A negative duration given to `CentralServer`, `Store` or `Connection` is a
+  `ValueError`: it was taken as the default, without a word.
+- A native library that lacks a function every release of it has is refused
+  when it is loaded, with the function's name, and not when it is called.
 
 ## [1.1.0] - 2026-12-18
 
