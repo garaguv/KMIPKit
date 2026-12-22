@@ -1044,10 +1044,14 @@ func TestListenerMinimumTLSVersionAndCiphers(t *testing.T) {
 		connecting.Versions = []kmipkit.Version{kmipkit.Version21}
 		client(connecting)
 		server, connectErr := kmipkit.Connect(connecting)
+		// The client stays until the listener has accepted. In TLS 1.3 its
+		// handshake ends first, and a listener whose peer hangs up before it
+		// has written its session tickets says, on Windows, that the
+		// handshake failed.
+		acceptErr := <-accepted
 		if connectErr == nil {
 			server.Close()
 		}
-		acceptErr := <-accepted
 		expect(t, (connectErr == nil) == (acceptErr == nil), fmt.Sprint("the two sides: ", connectErr, "; ", acceptErr))
 		if acceptErr != nil {
 			expect(t, errors.Is(acceptErr, kmipkit.StatusTLS) && errors.Is(connectErr, kmipkit.StatusTLS),

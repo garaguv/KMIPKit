@@ -303,14 +303,17 @@ int main() {
                 // One version of KMIP: connecting is the TLS handshake and no more.
                 client.port = listener.port();
                 client.versions = {Version::V2_1};
-                bool connected = true;
+                // The client stays until the listener has accepted. In TLS 1.3 its handshake
+                // ends first, and a listener whose peer hangs up before it has written its
+                // session tickets says, on Windows, that the handshake failed.
+                std::optional<Client> peer;
                 try {
-                    (void)Client::connect(client);
+                    peer.emplace(Client::connect(client));
                 } catch (const TlsError&) {
-                    connected = false;
                 }
-                KMIP_CHECK_EQ(accepting.get(), connected);
-                return connected;
+                const bool accepted = accepting.get();
+                KMIP_CHECK_EQ(accepted, peer.has_value());
+                return accepted;
             };
             auto at_most_1_2 = server.tls_options(0);
             at_most_1_2.maximum_tls_version = TlsVersion::Tls1_2;

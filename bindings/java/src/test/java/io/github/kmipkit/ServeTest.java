@@ -211,13 +211,25 @@ class ServeTest {
                 }
             });
             KmipException connecting = null;
+            Client server = null;
             // One version of KMIP: connecting is the TLS handshake and no more.
-            try (Client server = Client.connect(client.port(listener.port()).versions(KmipVersion.V2_1))) {
-                assertNotNull(server.version());
+            try {
+                server = Client.connect(client.port(listener.port()).versions(KmipVersion.V2_1));
             } catch (KmipException refused) {
                 connecting = refused;
             }
-            KmipException accepted = accepting.get(30, TimeUnit.SECONDS);
+            // The client stays until the listener has accepted. In TLS 1.3 its
+            // handshake ends first, and a listener whose peer hangs up before
+            // it has written its session tickets says, on Windows, that the
+            // handshake failed.
+            KmipException accepted;
+            try {
+                accepted = accepting.get(30, TimeUnit.SECONDS);
+            } finally {
+                if (server != null) {
+                    server.close();
+                }
+            }
             assertEquals(connecting == null, accepted == null);
             if (accepted != null) {
                 assertEquals(ErrorKind.TLS, accepted.kind());

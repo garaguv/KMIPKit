@@ -56,9 +56,21 @@ public sealed class ServeAndDiagnosticsTest
         using var listener = Listener.Bind(options);
         var accepting = Task.Run(() => Record.Exception(() => listener.Accept().Dispose()));
         // One version of KMIP: connecting is the TLS handshake and no more.
+        Client? server = null;
         Exception? connecting = Record.Exception(
-            () => Client.Connect(client.WithPort(listener.Port).WithVersions(KmipVersion.V2_1)).Dispose());
-        Exception? accepted = await accepting.WaitAsync(TimeSpan.FromSeconds(30));
+            () => server = Client.Connect(client.WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
+        // The client stays until the listener has accepted. In TLS 1.3 its handshake ends first, and a listener
+        // whose peer hangs up before it has written its session tickets says, on Windows, that the handshake
+        // failed.
+        Exception? accepted;
+        try
+        {
+            accepted = await accepting.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+        finally
+        {
+            server?.Dispose();
+        }
         Assert.Equal(connecting is null, accepted is null);
         if (accepted is not null)
         {

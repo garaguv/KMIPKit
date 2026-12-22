@@ -4,6 +4,7 @@ interface: what crates/kmipkit-ffi/tests/c/abi.c does in C, in Python."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import dataclasses
 import gc
 import threading
@@ -530,13 +531,18 @@ def handshake(servers: Servers, listen: ListenerOptions, **client: object) -> bo
 
         thread = threading.Thread(target=accept)
         thread.start()
-        connected = True
-        try:
-            # One version of KMIP: connecting is the TLS handshake and no more.
-            Client(options(servers, port=listener.port, versions=[Version.V2_1], **client)).close()
-        except kmipkit.TlsError:
-            connected = False
+        server = None
+        # One version of KMIP: connecting is the TLS handshake and no more.
+        with contextlib.suppress(kmipkit.TlsError):
+            server = Client(options(servers, port=listener.port, versions=[Version.V2_1], **client))
+        # The client stays until the listener has accepted. In TLS 1.3 its
+        # handshake ends first, and a listener whose peer hangs up before it
+        # has written its session tickets says, on Windows, that the
+        # handshake failed.
         thread.join(30)
+        connected = server is not None
+        if server is not None:
+            server.close()
     assert len(accepted) == 1 and (accepted[0] is None) == connected
     return connected
 
