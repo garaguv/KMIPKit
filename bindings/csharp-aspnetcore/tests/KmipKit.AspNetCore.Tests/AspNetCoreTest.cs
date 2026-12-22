@@ -21,7 +21,7 @@ namespace KmipKit.AspNetCore.Tests;
 public sealed class AspNetCoreTest
 {
     /// <summary>A host of the settings of the test server, changed by <paramref name="changes"/>.</summary>
-    private static IHost Host(
+    internal static IHost Host(
         Dictionary<string, string?>? changes = null, Action<IServiceCollection>? services = null, string? ring = null)
     {
         Dictionary<string, string?> settings = TestServer.Get().Settings();
@@ -312,29 +312,10 @@ public sealed class AspNetCoreTest
     [Fact]
     public async Task TheExampleApplication()
     {
-        TestServer server = TestServer.Get();
         string ring = Directory.CreateTempSubdirectory("kmipkit-aspnetcore-example").FullName;
         try
         {
-            var start = new ProcessStartInfo(
-                Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet" ? Environment.ProcessPath! : "dotnet")
-            {
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                WorkingDirectory = AppContext.BaseDirectory,
-            };
-            start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "KmipKit.AspNetCore.Example.dll"));
-            foreach (KeyValuePair<string, string?> setting in server.Settings())
-            {
-                start.ArgumentList.Add($"--{setting.Key}={setting.Value}");
-            }
-            start.ArgumentList.Add($"--KmipKit:Envelope:Key={AesKey()}");
-            start.ArgumentList.Add($"--KeyRing={ring}");
-            using Process process = Process.Start(start)!;
-            Task<string> errors = process.StandardError.ReadToEndAsync();
-            string output = await process.StandardOutput.ReadToEndAsync();
-            Assert.True(process.WaitForExit(120_000));
-            Assert.True(process.ExitCode == 0, output + await errors);
+            string output = await Run("KmipKit.AspNetCore.Example.dll", $"--KeyRing={ring}");
             Assert.Contains("kmip: Healthy ", output);
             Assert.Contains("characters, unprotected: hello", output);
         }
@@ -342,5 +323,41 @@ public sealed class AspNetCoreTest
         {
             Directory.Delete(ring, recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task TheFieldEncryptionExample()
+    {
+        string output = await Run("KmipKit.AspNetCore.FieldEncryption.dll");
+        Assert.Contains("read: ES91 2100 0418 4502 0005 1332", output);
+        Assert.DoesNotContain("stored: ES91", output);
+    }
+
+    /// <summary>What an example writes, run as a program of its own with the settings of the test server.</summary>
+    private static async Task<string> Run(string example, params string[] arguments)
+    {
+        var start = new ProcessStartInfo(
+            Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet" ? Environment.ProcessPath! : "dotnet")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            WorkingDirectory = AppContext.BaseDirectory,
+        };
+        start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, example));
+        foreach (KeyValuePair<string, string?> setting in TestServer.Get().Settings())
+        {
+            start.ArgumentList.Add($"--{setting.Key}={setting.Value}");
+        }
+        start.ArgumentList.Add($"--KmipKit:Envelope:Key={AesKey()}");
+        foreach (string argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+        using Process process = Process.Start(start)!;
+        Task<string> errors = process.StandardError.ReadToEndAsync();
+        string output = await process.StandardOutput.ReadToEndAsync();
+        Assert.True(process.WaitForExit(120_000));
+        Assert.True(process.ExitCode == 0, output + await errors);
+        return output;
     }
 }

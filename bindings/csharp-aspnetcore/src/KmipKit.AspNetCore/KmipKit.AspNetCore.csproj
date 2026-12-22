@@ -24,6 +24,9 @@
     <!-- Dependency injection, options, hosting, health checks and Data Protection: all in the shared framework. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../csharp/src/KmipKit/KmipKit.csproj" />
+    <!-- Only to compile IsEncryptedWithKmip: not a dependency of the package, so that a program without it does not get
+         it. The program's own EF Core, 8 or later, is the one used. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" PrivateAssets="all" ExcludeAssets="runtime" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../../../LICENSE" Pack="true" PackagePath="/" />
   </ItemGroup>
