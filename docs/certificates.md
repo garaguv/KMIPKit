@@ -53,11 +53,13 @@ not X.509 (PGP) is told as not known.
 
 The exit status is made for it: 0, every certificate in use lasts longer; 3, at
 least one ends soon; 1, none does, but one could not be read, the list is not
-complete, or the server did not answer. Anything but 0 is a warning:
+complete, or the server did not answer. Anything but 0 is a warning, so the
+service of a systemd timer that runs it fails when there is something to do.
+Nagios and those that read its plugins take a 3 for *unknown*; give them a 2,
+*critical*:
 
 ```bash
-# Every day, from cron or a systemd timer: the output goes to whoever is told of failures.
-kmipkit certificate expiring --within 30 || exit 1
+kmipkit certificate expiring --within 30 || exit 2
 ```
 
 ### As a metric
@@ -68,12 +70,17 @@ has no thread that asks the server by itself. The date is what a metric needs,
 and the alert is a rule on it. For Prometheus, through the textfile collector of
 its node exporter:
 
-```bash
-# jq -e fails if it is given nothing, and the last good file stays.
-kmipkit certificate expiring --json | jq -re '.certificates[]
-    | select(.not_after and (.replaced_by | not))
-    | "kms_certificate_not_after_seconds{id=\(.id | @json)} \(.not_after)"' \
-    > kms.prom.new && mv kms.prom.new /var/lib/node_exporter/kms.prom
+```python
+import json, os, subprocess
+
+told = subprocess.run(["kmipkit", "certificate", "expiring", "--json"], stdout=subprocess.PIPE)
+listed = json.loads(told.stdout)  # it stops here if there is no list, and the last file stays
+with open("kms.prom.new", "w") as file:
+    for one in listed["certificates"]:
+        if one["not_after"] is not None and one["replaced_by"] is None:
+            labels = f"id={json.dumps(one['id'])}"
+            file.write(f"kms_certificate_not_after_seconds{{{labels}}} {one['not_after']}\n")
+os.replace("kms.prom.new", "/var/lib/node_exporter/kms.prom")
 ```
 
 A program that has a gauge of its own sets it from `not_after` each time it
