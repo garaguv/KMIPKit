@@ -20,6 +20,10 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `kmipkit.sqlalchemy`, with the extra `kmipkit[sqlalchemy]`:
+  `EncryptedString` and `EncryptedBytes`, types of SQLAlchemy 2 for a column
+  sealed with an envelope on write and opened on read, bound to its column
+  ([docs/python/field-encryption.md](../../docs/python/field-encryption.md)).
 - Metrics and traces: `EventKind.CALL`, once per call when it ends, and
   `EventKind.POOL_WAITED`; `Event` gets `operation`, `duration_us`,
   `error_kind` and `result_reason`; `Pool.in_use` and `AsyncPool.in_use`.
