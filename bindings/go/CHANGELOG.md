@@ -20,6 +20,11 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- The package `sqlfield`: columns sealed with an envelope through
+  `database/sql`, with any driver. `Column.String`, `NullString` and `Bytes`
+  are arguments of a statement that are sealed and destinations of `Scan`
+  that are opened, bound to their column
+  ([docs/go/field-encryption.md](../../docs/go/field-encryption.md)).
 - Metrics and traces: `EventCall`, once per call when it ends, and
   `EventPoolWaited`; `Event` gets `Operation`, `Duration`, `ErrorKind` and
   `ResultReason`; `Pool.InUse` and `AsyncPool.InUse`. The module
