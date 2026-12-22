@@ -24,8 +24,9 @@ namespace kmipkit {
 
 namespace {
 
-/// A function of the C library, looked up, not linked: a kmipkit_c older than 1.1.0 lacks it,
-/// and the binding still builds and runs with that library (as `openssl_version` does).
+/// A function of the C library, looked up, not linked: a kmipkit_c older than 1.1.0 lacks them
+/// all and one older than 1.3.0 some, and the binding still builds and runs with that library
+/// (as `openssl_version` does).
 template <typename Function>
 Function look_up(const char* name) {
 #ifdef _WIN32
@@ -38,8 +39,10 @@ Function look_up(const char* name) {
 #endif
     if (function == nullptr) {
         throw LibraryError(ErrorKind::Internal,
-            std::string("the kmipkit_c library has no ") + name + ": envelope encryption needs 1.1.0 or later",
-            "it is older than kmipkit_c 1.1.0, or linked statically: use a newer shared library");
+            std::string("the kmipkit_c library has no ") + name,
+            "it is older than the release that added it (envelope encryption came with kmipkit_c 1.1.0, "
+            "rewrap_files with 1.2.0, reuse_data_key_bytes and clear_data_keys with 1.3.0), or linked "
+            "statically: use a newer shared library");
     }
     return function;
 }

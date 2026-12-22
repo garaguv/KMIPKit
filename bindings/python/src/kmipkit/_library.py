@@ -190,6 +190,12 @@ def has_openssl_version() -> bool:
     return "1.1.0" not in _missing
 
 
+def has_release(release: str) -> bool:
+    """Whether the library has the functions `release` added (`_ffi.OPTIONAL`)."""
+    lib()
+    return release not in _missing
+
+
 def has_probe() -> bool:
     """Whether the library was built with the probe."""
     lib()

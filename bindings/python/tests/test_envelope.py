@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 
+import kmipkit._library
 from kmipkit import (
     Client,
     ConfigurationError,
@@ -227,6 +228,16 @@ def test_data_keys_are_kept_up_to_their_bytes_and_until_cleared(servers: Servers
             envelope.clear_data_keys()
             with pytest.raises(ServerError):
                 envelope.open(client, second, CONTEXT)
+
+
+def test_an_older_library_says_which_release_it_needs(monkeypatch: pytest.MonkeyPatch) -> None:
+    with Envelope("a key") as envelope:
+        monkeypatch.setattr(kmipkit._library, "_missing", frozenset({"1.3.0"}))
+        envelope.reuse_data_key(100, 60)
+        with pytest.raises(NotImplementedError, match=r"needs kmipkit_c 1\.3\.0"):
+            envelope.reuse_data_key_bytes(100)
+        with pytest.raises(NotImplementedError, match=r"needs kmipkit_c 1\.3\.0"):
+            envelope.clear_data_keys()
 
 
 FORK = """

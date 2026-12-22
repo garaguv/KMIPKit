@@ -49,17 +49,17 @@ class Writer(Protocol):
     def write(self, data: bytes, /) -> object: ...
 
 
-def _lib() -> Any:
-    lib = _library.lib()
-    # The envelope's functions came with kmip_openssl_version, in 1.1.0.
-    if not _library.has_openssl_version():
-        raise _library_too_old()
-    return lib
+def _lib(release: str = "1.1.0") -> Any:
+    """The library, if it has what `release` added to the envelope."""
+    if not _library.has_release(release):
+        raise _library_too_old(release)
+    return _library.lib()
 
 
-def _library_too_old() -> NotImplementedError:
+def _library_too_old(release: str) -> NotImplementedError:
+    what = "envelope encryption" if release == "1.1.0" else "such call of Envelope"
     return NotImplementedError(
-        "the kmipkit_c library has no envelope encryption: it needs kmipkit_c 1.1.0 or later"
+        f"the kmipkit_c library has no {what}: it needs kmipkit_c {release} or later"
     )
 
 
@@ -260,7 +260,7 @@ class Envelope(Uncopied):
         later."""
         _in_range("size", size, 2**64 - 1)
         return self._set(
-            lambda h, e: _lib().kmip_envelope_set_reuse_data_key_bytes(h, size, byref(e))
+            lambda h, e: _lib("1.3.0").kmip_envelope_set_reuse_data_key_bytes(h, size, byref(e))
         )
 
     def cache_data_keys(self, entries: int, seconds: float) -> Envelope:
@@ -280,7 +280,7 @@ class Envelope(Uncopied):
         calls running: the next message of each kind asks the KMS. For when
         the KMS key was revoked or a permission withdrawn. Needs kmipkit_c
         1.3.0 or later."""
-        self._set(lambda h, e: _lib().kmip_envelope_clear_data_keys(h, byref(e)))
+        self._set(lambda h, e: _lib("1.3.0").kmip_envelope_clear_data_keys(h, byref(e)))
 
     def _call(self, client: Client, call: Any) -> None:
         if not isinstance(client, Client):
@@ -500,7 +500,7 @@ class Envelope(Uncopied):
         out = c_void_p()
         self._call(
             client,
-            lambda h, cl_, e: _lib().kmip_envelope_rewrap_files(
+            lambda h, cl_, e: _lib("1.2.0").kmip_envelope_rewrap_files(
                 h, cl_, texts, len(encoded), j, byref(out), byref(e)
             ),
         )
