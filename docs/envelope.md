@@ -297,7 +297,8 @@ against a server.
 
 Sealing, opening and the refusal of another context were tried on Cosmian KMS
 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0
-(3.0).
+(3.0). Rewrapping to another key, one envelope and many files with a journal,
+was tried on Cosmian KMS and PQCToday, not yet on the ESKM.
 
 ## Limits
 

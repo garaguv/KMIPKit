@@ -25,7 +25,8 @@ What this says about the library:
   ([connections](../connections.md#persistent-or-one-connection-per-request)).
   The default works too, since the library looks at whether the connection
   was closed before it writes a request, and opens another: on 2026-12-22 the
-  whole verification gave the same with it, and one check more passed (P35).
+  whole verification, in Rust, gave the same with it, and one check more
+  passed (P35).
   But a request written just before the server closes is lost, and one that
   changes something is then not sent again.
 - Of the post-quantum algorithms, *Encapsulate* and *Decapsulate* with
