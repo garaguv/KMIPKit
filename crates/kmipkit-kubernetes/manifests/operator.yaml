@@ -110,3 +110,5 @@ spec:
               memory: 32Mi
             limits:
               memory: 128Mi
+              # Its logs, which the node rotates: it writes no other file.
+              ephemeral-storage: 256Mi
