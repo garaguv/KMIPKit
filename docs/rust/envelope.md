@@ -59,11 +59,11 @@ struct Column<'a> {
 }
 
 impl Column<'_> {
-    fn seal(&self, value: &[u8]) -> kmipkit::Result<Vec<u8>> {
+    fn seal(&self, value: &[u8]) -> Result<Vec<u8>, kmipkit::Error> {
         self.envelope.seal(&mut *self.pool.get()?, value, self.context.as_bytes())
     }
 
-    fn open(&self, stored: &[u8]) -> kmipkit::Result<Secret> {
+    fn open(&self, stored: &[u8]) -> Result<Secret<Vec<u8>>, kmipkit::Error> {
         self.envelope.open(&mut *self.pool.get()?, stored, self.context.as_bytes())
     }
 }
