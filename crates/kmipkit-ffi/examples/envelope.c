@@ -4,7 +4,8 @@
  * the data, and its key never leaves it.
  *
  * The context ("table=users;column=iban") is not stored: data opens only
- * with the context it was sealed with. Then the KMS key is rotated: a
+ * with the context it was sealed with. Many values then share a data key,
+ * for fewer calls to the KMS. Then the KMS key is rotated: a
  * folder of sealed files moves to a new KMS key with
  * kmip_envelope_rewrap_files, which a journal lets resume. docs/envelope.md
  * says when to use this, and how.
@@ -68,6 +69,61 @@ done:
     kmip_sealed_info_free(info);
     kmip_buffer_free(&opened);
     kmip_buffer_free(&sealed);
+    kmip_envelope_free(envelope);
+    return status;
+}
+
+static void count_calls(void *calls, const kmip_event *event)
+{
+    if (event->kind == KMIP_EVENT_CALL) {
+        ++*(int *)calls;
+    }
+}
+
+/* A program that seals many values: they share a data key for up to 1000
+ * values, 16 MiB or 5 minutes, and the keys it opened are kept as long. What
+ * that costs in safety is in docs/envelope.md. */
+static kmip_status many_values(kmip_client *client, const char *key, kmip_error **error)
+{
+    const uint8_t iban[] = "ES91 2100 0418";
+    const uint64_t minutes = 5 * 60 * 1000;
+    kmip_envelope *envelope = NULL;
+    int calls = 0;
+
+    kmip_status status = kmip_envelope_new(key, &envelope, error);
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_envelope_set_reuse_data_key(envelope, 1000, minutes, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_envelope_set_reuse_data_key_bytes(envelope, 16 * 1024 * 1024, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_envelope_set_cache_data_keys(envelope, 100, minutes, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_client_set_trace(client, count_calls, &calls, error);
+    }
+    for (int row = 0; row < 100 && status == KMIP_STATUS_OK; row++) {
+        /* Each value still has its own context, and a key derived for it. */
+        char context[32];
+        size_t length = (size_t)snprintf(context, sizeof context, "users.iban.%d", row);
+        kmip_buffer sealed = KMIP_BUFFER_INIT, opened = KMIP_BUFFER_INIT;
+        status = kmip_envelope_seal(envelope, client, iban, sizeof iban - 1,
+                                    (const uint8_t *)context, length, &sealed, error);
+        if (status == KMIP_STATUS_OK) {
+            status = kmip_envelope_open(envelope, client, sealed.data, sealed.len,
+                                        (const uint8_t *)context, length, &opened, error);
+        }
+        kmip_buffer_free(&opened);
+        kmip_buffer_free(&sealed);
+    }
+    /* `calls` ends with this function. */
+    kmip_client_set_trace(client, NULL, NULL, NULL);
+    if (status == KMIP_STATUS_OK) {
+        printf("100 values sealed and opened with %d calls to the KMS\n", calls);
+        /* When the KMS key is revoked, do not wait the 5 minutes. */
+        status = kmip_envelope_clear_data_keys(envelope, error);
+    }
     kmip_envelope_free(envelope);
     return status;
 }
@@ -172,6 +228,9 @@ static kmip_status with_key(kmip_client *client, kmip_error **error)
     kmip_status status = kms_key(client, &key, error);
     if (status == KMIP_STATUS_OK) {
         status = example(client, key, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = many_values(client, key, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = kms_key(client, &new_key, error);

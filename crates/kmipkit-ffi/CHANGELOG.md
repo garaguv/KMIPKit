@@ -21,6 +21,16 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_envelope_set_reuse_data_key_bytes`: how many bytes of data a data key reused by
+  `kmip_envelope_set_reuse_data_key` seals, 1 GiB unless told otherwise. It applies to
+  programs that already reuse data keys: at most one more *Encrypt* for each
+  GiB. No setting makes a data key seal more than 2^32 messages or be shared
+  for more than 1 TiB.
+- `kmip_envelope_clear_data_keys`: erases the data keys kept by `kmip_envelope_set_reuse_data_key`
+  and `kmip_envelope_set_cache_data_keys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/c/envelope.md](../../docs/c/envelope.md)).
+
 - Metrics and traces: the trace is told `KMIP_EVENT_CALL` once per call
   when it ends, and `KMIP_EVENT_POOL_WAITED` when a call waited for a
   connection of a pool; `kmip_event` gets `operation`, `duration_us`,

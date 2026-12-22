@@ -988,7 +988,8 @@ fn envelope_encryption_works_from_c() {
         "{example}"
     );
     assert!(
-        example.contains("again: 0 rewrapped, 2 already done"),
+        example.contains("again: 0 rewrapped, 2 already done")
+            && example.contains("100 values sealed and opened with 2 calls to the KMS"),
         "{example}"
     );
 }
