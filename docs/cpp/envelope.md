@@ -36,6 +36,23 @@ sent.
 An envelope is used by many threads at once, each with its own client:
 `Pool::get` gives them ([threads and pools](concurrency.md)).
 
+## A column of a database
+
+Seal the value before it is bound to the statement and open it after it is
+read, with the table and the column in the context, so that a value copied
+to another column does not open there. The sealed bytes go to a binary
+column (`BYTEA`, `BLOB`), a missing value as `NULL`. What to know about a
+sealed column (its size, no search, rotation) is on the
+[page for every language](../field-encryption.md).
+
+```cpp
+const kmipkit::Envelope envelope{key};
+// Write: bind these bytes to the statement.
+const std::vector<std::uint8_t> stored = envelope.seal(client, data, "customers.iban");
+// Read: the bytes of the column, with the same context.
+const kmipkit::Secret opened = envelope.open(client, stored, "customers.iban");
+```
+
 ## Settings
 
 Each returns the envelope, and waits for the calls running.
@@ -101,20 +118,20 @@ const std::vector<std::uint8_t> rewrapped = rotated.rewrap(client, ciphertext, n
 
 ### Many files, and a run that can stop
 
-`rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's
-own key, in place. A file already under it is left alone; the others must
-be under a key the envelope accepts. The journal is a text file of the
-paths done, one per line, written after each file: run it again with the
-same journal after a stop, and it goes on where it was. A file that fails
-is in the report's `failed` with its error, as a `std::exception_ptr` to
-rethrow, and the other files still move. The call itself throws only if
-the journal cannot be read or written.
+`rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own
+key, in place. A file already under it is left alone; the others must be
+under a key the envelope accepts. The header of each file is read, every
+time, so after a stop you run it again and it goes on where it was. A file
+that fails is in the report's `failed` with its error, as a
+`std::exception_ptr` to rethrow, and the other files still move. What the
+file keeps, and what to check before you destroy the old key:
+[envelope.md](../envelope.md#rotating-the-kms-key).
 
 ```cpp
 kmipkit::Envelope rotated{next_key};
 rotated.accept(key);
 const kmipkit::RewrapReport report =
-    rotated.rewrap_files(client, {"invoices/march.sealed", "invoices/april.sealed"}, "rewrap.journal");
+    rotated.rewrap_files(client, {"invoices/march.sealed", "invoices/april.sealed"});
 std::cout << report.rewrapped << " rewrapped, " << report.already << " already done\n";
 for (const auto& [file, error] : report.failed) {
     try {

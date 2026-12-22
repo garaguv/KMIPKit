@@ -55,6 +55,17 @@ struct TraceEvent {
     std::uint32_t attempts{0};
     std::string error{};
     std::string hint{};
+    /// The operation of the call as KMIP names it, `Batch` for a batch (`Call`). From 1.2.0 on.
+    std::string operation{};
+    /// How long the whole call took (`Call`), or how long it waited for a connection
+    /// (`PoolWaited`). From 1.2.0 on.
+    std::chrono::microseconds duration{0};
+    /// The kind of error the call failed with; `ErrorKind::Ok` if it succeeded (`Call`).
+    /// From 1.2.0 on.
+    ErrorKind error_kind{ErrorKind::Ok};
+    /// The server's Result Reason as KMIP names it (`Item Not Found`), or empty (`Call`).
+    /// From 1.2.0 on.
+    std::string result_reason{};
 };
 
 /// Callback receiving client trace events.

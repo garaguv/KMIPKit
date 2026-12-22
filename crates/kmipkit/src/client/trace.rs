@@ -53,6 +53,28 @@ pub enum Event {
         /// What may fix it ([`Error::hint`](super::Error::hint)).
         hint: Option<String>,
     },
+    /// A call ended, well or not: one per call of the program (a batch is
+    /// one call), after its `Failed` if it failed. What metrics are made
+    /// of: see `kmipkit::telemetry` (feature `opentelemetry`). From 1.2.0 on.
+    Call {
+        /// The operation, as KMIP names it (`Create`, `Get`); `Batch` for
+        /// a batch.
+        operation: String,
+        /// How long the whole call took, retries and waits included.
+        duration: Duration,
+        /// The kind of error it failed with; `None` if it succeeded.
+        error: Option<super::ErrorKind>,
+        /// The server's *Result Reason*, as KMIP names it (`Item Not
+        /// Found`), when the server refused and said why.
+        reason: Option<String>,
+    },
+    /// A pool had every connection in use, and the call that asked for one
+    /// waited this long for it (and perhaps got none: then the call fails
+    /// with `PoolTimeout`). From 1.2.0 on.
+    PoolWaited {
+        /// How long it waited.
+        waited: Duration,
+    },
 }
 
 impl fmt::Display for Event {
@@ -80,6 +102,24 @@ impl fmt::Display for Event {
                     write!(f, "\nkmip: hint: {hint}")?;
                 }
                 Ok(())
+            }
+            Event::Call {
+                operation,
+                duration,
+                error,
+                reason,
+            } => {
+                let duration = crate::logging::Time(*duration);
+                write!(f, "kmip: call {operation} took {duration}")?;
+                match (error, reason) {
+                    (None, _) => f.write_str(": ok"),
+                    (Some(error), None) => write!(f, ": {}", error.name()),
+                    (Some(error), Some(reason)) => write!(f, ": {} ({reason})", error.name()),
+                }
+            }
+            Event::PoolWaited { waited } => {
+                let waited = crate::logging::Time(*waited);
+                write!(f, "kmip: waited {waited} for a connection of the pool")
             }
         }
     }

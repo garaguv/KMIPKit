@@ -17,10 +17,18 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- Metrics and traces: `EventKind.Call`, once per call when it ends, and
+  `EventKind.PoolWaited`; `Event` gets `Operation`, `DurationUs`,
+  `ErrorKind` and `ResultReason`; `Pool.InUse` and `AsyncPool.InUse`.
+  `Telemetry` makes metrics and activities of them with
+  `System.Diagnostics`, named `kmipkit`, which OpenTelemetry for .NET
+  exports ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)).
+
 - `Envelope.RewrapFiles`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
+  place; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
-  its exception.
+  its exception. A stopped run
+  goes on when it is run again.
 - `ListenerOptions.MinimumTlsVersion`, `CipherList` and `CipherSuites`
   (`WithMinimumTlsVersion`, `WithCipherList`, `WithCipherSuites`): the
   oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of

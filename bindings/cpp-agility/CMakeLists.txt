@@ -110,6 +110,9 @@ target_include_directories(kmipkit_agility_cpp
         ${KMIPKIT_C_INCLUDE_DIR}
 )
 target_link_libraries(kmipkit_agility_cpp
+    PRIVATE
+        # dlsym: kmip_agility_inventory_export is looked up, not linked (src/guard.cpp).
+        ${CMAKE_DL_LIBS}
     PUBLIC
         kmipkit::cpp
         # As in the core's: the package config finds the installed one.

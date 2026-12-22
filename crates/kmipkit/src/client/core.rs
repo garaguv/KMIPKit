@@ -145,10 +145,15 @@ impl Core {
     /// Tells the trace about the error of a call, if it failed, after
     /// giving a refusal of the server how the call's request was written
     /// (`settings` are those of the call).
+    ///
+    /// `operation` and `started` are for the event of the call
+    /// ([`Event::Call`]): what it was, and when it started.
     pub(crate) fn traced<T>(
         &self,
         result: Result<T, Error>,
         settings: &Settings,
+        operation: &dyn std::fmt::Display,
+        started: Instant,
     ) -> Result<T, Error> {
         let result = result.map_err(|error| error.sent_as(self.sent(settings)));
         let ids = self.calls.end();
@@ -159,6 +164,18 @@ impl Core {
                 hint: error.hint(),
             });
         }
+        self.emit(|| Event::Call {
+            operation: operation.to_string(),
+            duration: started.elapsed(),
+            error: result.as_ref().err().map(Error::kind),
+            reason: match &result {
+                Err(Error::Server {
+                    reason: Some(reason),
+                    ..
+                }) => Some(reason.to_string()),
+                _ => None,
+            },
+        });
         result
     }
 
@@ -784,7 +801,9 @@ mod tests {
         };
         let mut core = Core::new(Version::V2_1);
         // A transport somebody else opened that does not say its encoding.
-        let Err(Error::Server { sent, .. }) = core.traced(refused(), &Settings::new()) else {
+        let Err(Error::Server { sent, .. }) =
+            core.traced(refused(), &Settings::new(), &"Get", Instant::now())
+        else {
             panic!("a refusal stays one");
         };
         assert!(sent.is_none());
@@ -794,7 +813,7 @@ mod tests {
         let call = Settings::new().enumeration_names(super::super::EnumerationNames::Hexadecimal);
         let Err(Error::Server {
             sent: Some(sent), ..
-        }) = core.traced(refused(), &call)
+        }) = core.traced(refused(), &call, &"Get", Instant::now())
         else {
             panic!("the client says how it wrote the request");
         };

@@ -149,5 +149,11 @@ fn example(
             key.due
         );
     }
+    // The same inventory as a CycloneDX CBOM, for tools that read one.
+    let cbom = inventory.cbom();
+    println!(
+        "the CBOM is CycloneDX 1.6: {}",
+        cbom.contains("\"specVersion\": \"1.6\"")
+    );
     Ok(())
 }

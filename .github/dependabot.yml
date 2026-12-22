@@ -88,6 +88,13 @@ updates:
     groups:
       nuget:
         patterns: ['*']
+    ignore:
+      # What IsEncryptedWithKmip is compiled against: the oldest EF Core a
+      # program may bring.
+      - dependency-name: Microsoft.EntityFrameworkCore
+      # EF Core 10 does not run on .NET 8, which the tests use.
+      - dependency-name: Microsoft.EntityFrameworkCore.Sqlite
+        update-types: ['version-update:semver-major']
     labels: [dependencies, 'pkg: csharp']
 
   # The Go module has no dependency today; this is here so that one added

@@ -54,6 +54,10 @@ enum class EventKind : std::uint32_t {
     Reconnecting = 3u,
     Retrying = 4u,
     Failed = 5u,
+    /// A call ended, once per call, after its `Failed`: what metrics are made of. From 1.2.0 on.
+    Call = 6u,
+    /// A call waited for a connection of a pool that had all of them in use. From 1.2.0 on.
+    PoolWaited = 7u,
 };
 
 /// How tags are written in JSON/XML.

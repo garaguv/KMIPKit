@@ -106,6 +106,9 @@ internal static class PolicyRotateExample
             Console.WriteLine($"{(found.Names.Count == 0 ? "the old key" : "the new key")}, {Shown(found.State)}: "
                 + $"made under {found.MadeUnder}, {rules}, due: {(found.Due is { } isDue ? Word(isDue) : "not known")}");
         }
+        // The same inventory as a CycloneDX CBOM, for tools that read one.
+        string cbom = inventory.Cbom();
+        Console.WriteLine($"the CBOM is CycloneDX 1.6: {Word(cbom.Contains("\"specVersion\": \"1.6\"", StringComparison.Ordinal))}");
         // [/inventory]
     }
 

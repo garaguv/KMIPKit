@@ -267,7 +267,9 @@ KMIP_ENUMERATION_NAMES_HEXADECIMAL	EnumerationNames.Hexadecimal
 KMIP_EPHEMERAL_DATA	Ephemeral.Data
 KMIP_EPHEMERAL_EMPTY	Ephemeral.Empty
 KMIP_EPHEMERAL_UNIQUE_IDENTIFIER	Ephemeral.UniqueIdentifier
+KMIP_EVENT_CALL	EventKind.Call
 KMIP_EVENT_FAILED	EventKind.Failed
+KMIP_EVENT_POOL_WAITED	EventKind.PoolWaited
 KMIP_EVENT_RECONNECTING	EventKind.Reconnecting
 KMIP_EVENT_REQUEST	EventKind.Request
 KMIP_EVENT_RESPONSE	EventKind.Response
@@ -1533,6 +1535,7 @@ kmip_async_pool_add_credential	AsyncPool.AddCredential()
 kmip_async_pool_add_vendor	AsyncPool.AddVendor()
 kmip_async_pool_idle	AsyncPool.Idle
 kmip_async_pool_in_flight	AsyncPool.InFlight
+kmip_async_pool_in_use	AsyncPool.InUse
 kmip_async_pool_new	AsyncPool.Open()
 kmip_async_pool_over	AsyncPool.Over()
 kmip_async_pool_remove_credential	AsyncPool.RemoveCredential()
@@ -1881,13 +1884,17 @@ kmip_error_unread_answer	KmipException.UnreadAnswer
 kmip_event	Event
 kmip_event.attempt	Event.Attempt
 kmip_event.attempts	Event.Attempts
+kmip_event.duration_us	Event.DurationUs
 kmip_event.elapsed_us	Event.ElapsedUs
 kmip_event.error	Event.Error
+kmip_event.error_kind	Event.ErrorKind
 kmip_event.hint	Event.Hint
 kmip_event.host	Event.Host
 kmip_event.kind	Event.Kind
 kmip_event.message	Event.Message
+kmip_event.operation	Event.Operation
 kmip_event.port	Event.Port
+kmip_event.result_reason	Event.ResultReason
 kmip_event.text	Event.Text
 kmip_export	Client.Export
 kmip_export_request	ExportRequest
@@ -2090,6 +2097,7 @@ kmip_poll_request	PollRequest
 kmip_poll_response	PollResponse
 kmip_pool_get	Pool.Get()
 kmip_pool_idle	Pool.Idle
+kmip_pool_in_use	Pool.InUse
 kmip_pool_new	Pool.Open()
 kmip_pool_size	Pool.Size
 kmip_pool_try_get	Pool.TryGet()

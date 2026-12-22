@@ -12,6 +12,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `InventoryKey.QuantumSafe` says whether a key resists a quantum computer,
+  and `Inventory.Csv()` and `Inventory.Cbom()` write the inventory as CSV and
+  as a CycloneDX 1.6 CBOM.
+  With a kmipkit_agility_c older than 1.2.0 the package still loads, and
+  those two throw `NotSupportedException`.
 - `CentralOptions.MinimumTlsVersion`, `CipherList` and `CipherSuites`: the
   oldest TLS the central server accepts and the cipher suites of TLS 1.2 and
   of TLS 1.3 it accepts, as `ListenerOptions` has them. Unset, it behaves as

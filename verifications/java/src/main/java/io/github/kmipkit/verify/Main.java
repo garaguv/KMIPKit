@@ -16,6 +16,7 @@ import io.github.kmipkit.verify.checks.Agility;
 import io.github.kmipkit.verify.checks.Algorithms;
 import io.github.kmipkit.verify.checks.Attributes;
 import io.github.kmipkit.verify.checks.Connection;
+import io.github.kmipkit.verify.checks.Envelopes;
 import io.github.kmipkit.verify.checks.Messages;
 import io.github.kmipkit.verify.checks.Objects;
 import io.github.kmipkit.verify.checks.Operations;
@@ -295,6 +296,7 @@ public final class Main {
             Versions.run(s);
             Agility.run(s);
             Policies.run(s);
+            Envelopes.run(s);
             long passed = s.records().stream().filter(x -> x.outcome().isPass()).count();
             long flexible = s.records().stream().filter(x -> x.outcome().isPass() && !x.outcome().isStandardPass())
                 .count();

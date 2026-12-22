@@ -13,6 +13,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `InventoryKey.quantumSafe()` says whether a key resists a quantum computer,
+  and `Inventory.csv()` and `Inventory.cbom()` write the inventory as CSV and
+  as a CycloneDX 1.6 CBOM. With them the records `InventoryKey` and
+  `Inventory` have a component more, the last, `quantumSafe` and `json`. The
+  constructors of 1.1.0 stay; a program that takes one apart with a record
+  pattern adds it.
 - `CentralServer.Builder.minimumTlsVersion`, `cipherList` and
   `cipherSuites`: the oldest TLS the central server accepts and the cipher
   suites of TLS 1.2 and of TLS 1.3 it accepts, as `ListenerOptions` has

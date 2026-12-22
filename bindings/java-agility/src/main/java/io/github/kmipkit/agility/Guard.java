@@ -531,7 +531,7 @@ public final class Guard extends Owned {
     public Inventory inventory(Client client, int pageSize) {
         int size = (int) Native.count(pageSize, "pageSize");
         return Inventory.of(Steps.run(this, client, Steps.INVENTORY, null, null, (arena, task) ->
-            task.set(JAVA_INT, Native.offset(Native.TASK, "page_size"), size)).json());
+            task.set(JAVA_INT, Native.offset(Native.TASK, "page_size"), size)).jsonText());
     }
 
     /**

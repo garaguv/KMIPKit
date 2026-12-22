@@ -63,6 +63,11 @@ inline kmipkit::ClientOptions options_from_env() {
     if (auto sni = env_or("KMIP_SERVER_NAME"); !sni.empty()) opts.server_name = sni;
     if (env_or("KMIP_HTTPS") == "1") opts.https = true;
     if (env_or("KMIP_INSECURE") == "1") opts.insecure_skip_verification = true;
+    if (const auto connection = env_or("KMIP_CONNECTION", "persistent"); connection == "per-request") {
+        opts.connection = kmipkit::ConnectionMode::PerRequest;
+    } else if (connection != "persistent") {
+        throw std::runtime_error("KMIP_CONNECTION is persistent or per-request");
+    }
     const std::string enc = env_or("KMIP_ENCODING", "ttlv");
     if (enc == "json") {
         opts.encoding = kmipkit::Encoding::Json;

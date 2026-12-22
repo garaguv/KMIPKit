@@ -20,6 +20,7 @@ public sealed class ExamplesTest
     [InlineData("PoolExample")]
     [InlineData("AsyncPoolExample")]
     [InlineData("Diagnostics")]
+    [InlineData("TelemetryExample")]
     public void RunsExampleAgainstTestServer(string exampleName) => Run(exampleName);
 
     /// <summary>What the guide shows after the marker <c>output: Name</c> is what the example prints.</summary>
@@ -47,6 +48,29 @@ public sealed class ExamplesTest
         Assert.Contains("under the KMS key created here", output, StringComparison.Ordinal);
         Assert.Contains("opened: ES91 2100 0418 4502 0005 1332", output, StringComparison.Ordinal);
         Assert.Contains("with another context: Integrity", output, StringComparison.Ordinal);
+        Assert.Contains("rewrap_files: 2 rewrapped, 0 failed", output, StringComparison.Ordinal);
+        Assert.Contains("again: 0 rewrapped, 2 already done", output, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Against the server of the test server that does ML-DSA and ML-KEM for real; without an OpenSSL
+    /// that can, there is none, and the test says it was skipped.
+    /// </summary>
+    [Fact]
+    public void PrintsWhatThePageOfPostQuantumKeysShows()
+    {
+        string port = TestServer.Get().Ask("post-quantum").Split(' ')[1];
+        if (port == "0")
+        {
+            Console.Error.WriteLine("SKIPPED PostQuantumExample: the program openssl has no ML-DSA nor ML-KEM (it needs 3.5)");
+            return;
+        }
+        string page = File.ReadAllText(Path.Combine(TestServer.RepositoryRoot(), "docs", "post-quantum.md"));
+        Match shown = Regex.Match(page, @"<!-- output: post_quantum -->\s*```text\r?\n(.*?)```", RegexOptions.Singleline);
+        Assert.True(shown.Success, "the page shows what the example prints");
+        static string Lines(string output) => output.Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Equal(Lines(shown.Groups[1].Value), Lines(Run("PostQuantumExample", ("KMIP_PORT", port))));
+        Assert.Equal($"post-quantum {port} 0", TestServer.Get().Ask("post-quantum"));
     }
 
     /// <summary>The probe example takes KMIP_PORT and KMIP_TRACE, which the connection of a probe cannot.</summary>

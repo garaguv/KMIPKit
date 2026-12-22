@@ -195,6 +195,12 @@ async def fetch(pool: Pool, key: str) -> bytes:
     return await asyncio.to_thread(blocking)
 ```
 
+Measured with 1000 concurrent *Get* against the test server, 8 connections
+([decision 0048](../decisions/0048-no-more-native-async-in-python-and-java.md)):
+the `AsyncPool` made about 3900 requests a second, `asyncio.to_thread` about
+2000, with twice the latency; the blocking `Pool` in the coroutine held
+the loop for the whole run.
+
 [`examples/async_pool.py`](../../bindings/python/examples/async_pool.py) is
 a complete program.
 

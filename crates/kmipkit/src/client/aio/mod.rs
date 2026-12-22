@@ -6,7 +6,7 @@ pub use pool::{Pool, PooledClient};
 
 use std::fmt;
 use std::mem::take;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use zeroize::Zeroizing;
 
@@ -286,8 +286,14 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
+        let started = Instant::now();
         let result = self.exchange_raw(request, options).await;
-        self.core.traced(result, &options.settings)
+        self.core.traced(
+            result,
+            &options.settings,
+            &crate::protocol::Enumerated::from(O::OPERATION),
+            started,
+        )
     }
 
     async fn exchange_raw<O: Operation>(
@@ -333,8 +339,14 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
+        let started = Instant::now();
         let result = self.exchange(request, true, options).await;
-        self.core.traced(result, &options.settings)
+        self.core.traced(
+            result,
+            &options.settings,
+            &crate::protocol::Enumerated::from(O::OPERATION),
+            started,
+        )
     }
 
     async fn exchange<O: Operation>(
@@ -524,6 +536,7 @@ impl Batch<'_, Client> {
     /// answer to each request: what [`Batch::send`](Batch#method.send) of
     /// the synchronous client does.
     pub async fn send(self) -> Result<BatchResults, Error> {
+        let started = Instant::now();
         let (client, mut sealed) = self.seal();
         sealed.message.header.credentials = client.core.credentials.clone();
         let answer = client
@@ -531,7 +544,9 @@ impl Batch<'_, Client> {
             .await;
         let reading = client.core.reading(&sealed.settings);
         let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
-        client.core.traced(results, &sealed.settings)
+        client
+            .core
+            .traced(results, &sealed.settings, &"Batch", started)
     }
 }
 

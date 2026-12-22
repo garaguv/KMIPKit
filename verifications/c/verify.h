@@ -593,6 +593,7 @@ void checks_attributes(session *s);
 void checks_versions(session *s);
 void checks_agility(session *s);
 void checks_policies(session *s); /* called by checks_agility() */
+void checks_envelope(session *s); /* called by checks_agility() */
 
 #ifdef __cplusplus
 }

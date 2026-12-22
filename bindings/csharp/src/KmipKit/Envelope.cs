@@ -21,7 +21,7 @@ namespace KmipKit;
 public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, ulong SealedSize, ulong PlaintextSize);
 
 /// <summary>What <see cref="Envelope.RewrapFiles"/> did (<c>kmip_rewrap_report</c> in C): how many files this run
-/// rewrapped, how many were already under the envelope's key or in the journal, and each file that failed with its
+/// rewrapped, how many were already under the envelope's key, and each file that failed with its
 /// exception (it was left as it was).</summary>
 public sealed record RewrapReport(ulong Rewrapped, ulong Already, IReadOnlyDictionary<string, KmipException> Failed);
 
@@ -378,15 +378,13 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>
     /// Moves sealed files to this envelope's key, in place: what a rotation of the KMS key needs. A file already under
     /// it is left alone; any other is rewrapped, so its key must be one the envelope accepts (<see cref="Accept"/>).
-    /// <paramref name="journal"/> is a text file of the paths done, one per line, written after each file: a second
-    /// run with it skips them, so a run that was stopped goes on where it was. A file that fails is in the report with
-    /// its exception, and the others go on. It throws only if the journal cannot be read or written, and
+    /// The header of each file is read, every time, so a run that was stopped goes on where it was when it is run
+    /// again. A file that fails is in the report with its exception, and the others go on. It throws
     /// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.2.0.
     /// </summary>
-    public RewrapReport RewrapFiles(Client client, IReadOnlyList<string> files, string journal)
+    public RewrapReport RewrapFiles(Client client, IReadOnlyList<string> files)
     {
         ArgumentNullException.ThrowIfNull(files);
-        ArgumentNullException.ThrowIfNull(journal);
         Library.Require("kmip_envelope_rewrap_files", "kmipkit_c 1.2.0");
         return Call(client, (envelope, handle, arena, error) =>
         {
@@ -397,7 +395,7 @@ public sealed unsafe class Envelope : IDisposable
             }
             nint outPtr = arena.AllocPointer();
             KmipException.Check(Native.kmip_envelope_rewrap_files(envelope, handle, (nint)texts, (nuint)files.Count,
-                arena.WriteText(journal, "journal"), outPtr, error), error);
+                outPtr, error), error);
             nint report = *(nint*)outPtr;
             try
             {

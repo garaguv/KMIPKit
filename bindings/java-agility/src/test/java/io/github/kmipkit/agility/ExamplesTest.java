@@ -231,7 +231,8 @@ class ExamplesTest {
         assertEquals(List.of(
             "the new key, Active: made under IN_FORCE, allowed today, due: false",
             "the old key, Active: made under IN_FORCE, allowed today, due: false"),
-            lines.subList(5, lines.size()).stream().sorted().toList());
+            lines.subList(5, lines.size() - 1).stream().sorted().toList());
+        assertEquals("the CBOM is CycloneDX 1.6: true", lines.get(lines.size() - 1));
     }
 
     @Test

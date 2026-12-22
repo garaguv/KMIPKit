@@ -80,6 +80,7 @@ a pool of 4 connections
 | `kmip_client_free` | Gives a client of a pool back to it, still connected. |
 | `kmip_pool_size` | How many connections the pool may have. |
 | `kmip_pool_idle` | How many are open and not in use. |
+| `kmip_pool_in_use` | How many it has lent and not had back. From 1.2.0 on. |
 | `kmip_pool_free` | Closes the pool. Every client it lent must have been freed first. |
 
 - The pool itself can be used by every thread at once. A client taken
@@ -217,7 +218,7 @@ The rules a completion function lives by:
 | `kmip_async_pool_over` | The same over [a transport of yours](#a-transport-of-your-own). |
 | `kmip_async_pool_free` | Waits until every request given has been answered and its function has returned, closes the connections and stops the thread. This is how a program waits for everything it sent. |
 | `kmip_async_pool_version` | The KMIP version the pool speaks. |
-| `kmip_async_pool_size`, `kmip_async_pool_idle`, `kmip_async_pool_in_flight` | How many connections it may have, how many are open and free, and how many requests wait for their answer. |
+| `kmip_async_pool_size`, `kmip_async_pool_idle`, `kmip_async_pool_in_use`, `kmip_async_pool_in_flight` | How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests wait for their answer. |
 | `kmip_async_send`, `kmip_async_send_with` | What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](messages.md#more-than-the-fields-of-a-request)). |
 | `kmip_async_send_raw` | `kmip_send_raw` through the pool: the completion's `response` is the payload as the server sent it, a `const kmip_item *` lent for the call ([diagnostics](diagnostics.md#the-payload-as-the-server-wrote-it)). |
 | `kmip_async_request_validate`, `kmip_async_request_preview` | Check and describe a request as the pool would send it, in the version of KMIP the pool speaks ([diagnostics](diagnostics.md#checking-and-previewing-a-request)). They need no connection: they neither open one nor wait for one, send nothing, and may be called from any thread, a completion function included. |

@@ -1,0 +1,92 @@
+# Post-quantum keys in Rust
+
+What ML-DSA and ML-KEM do, what a server must have, and what to watch for
+are on the [page for every language](../post-quantum.md). **It needs a
+KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends
+nothing.
+
+## A key pair
+
+The algorithm fixes the sizes, so the request has no length and
+`client.create_key_pair(algorithm, length)` is not used:
+
+```rust
+use kmipkit::protocol::attributes::Attribute;
+use kmipkit::protocol::operations::CreateKeyPairRequest;
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+let pair = client.send(&CreateKeyPairRequest {
+    common_attributes: Some(vec![Attribute::CryptographicAlgorithm(
+        CryptographicAlgorithm::MlDsa65.into(),
+    )]),
+    private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+        CryptographicUsageMask::SIGN,
+    )]),
+    public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+        CryptographicUsageMask::VERIFY,
+    )]),
+    ..CreateKeyPairRequest::default()
+})?;
+client.activate(&pair.private_key_unique_identifier).send()?;
+client.activate(&pair.public_key_unique_identifier).send()?;
+```
+
+For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key
+Agreement* to both keys.
+
+## Sign and verify with ML-DSA
+
+An altered document is an answer, not an error: anything but *Valid* is a
+refusal.
+
+```rust
+use kmipkit::spec::ValidityIndicator;
+
+let signature = client.sign(&private_key, &data[..]).send()?.signature_data;
+let verified = client
+    .signature_verify(&public_key, &data[..], signature.unwrap_or_default())
+    .send()?;
+let valid = verified.validity_indicator == Some(ValidityIndicator::Valid.into());
+```
+
+## Share a secret with ML-KEM
+
+```rust
+use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
+use kmipkit::spec::{CryptographicUsageMask, KemAlgorithm};
+
+let kem = CryptographicParameters::new().kem_algorithm(KemAlgorithm::Mlkem);
+let to_derive = vec![Attribute::CryptographicUsageMask(
+    CryptographicUsageMask::DERIVE_KEY,
+)];
+let sent = client
+    .encapsulate(&public_key)
+    .parameters(kem.clone())
+    .with(|request| request.attributes = Some(to_derive.clone()))
+    .send()?;
+
+// `sent.data` goes to the receiver, who has the private key.
+let received = client
+    .decapsulate(&private_key, sent.data)
+    .parameters(kem)
+    .with(|request| request.attributes = Some(to_derive))
+    .send()?;
+
+client.activate(&sent.unique_identifier).send()?;
+client.activate(&received.unique_identifier).send()?;
+```
+
+Then each side derives a key from its secret with
+[Derive Key](operations/derive-key.md), with the same method and the same
+*Derivation Data*. Bytes altered on the way give another secret and no
+error: use the key with AES-GCM or a MAC, which notice.
+
+## The whole of it
+
+[`post_quantum.rs`](../../crates/kmipkit/examples/post_quantum.rs) does all this, up to
+a message that one side encrypts and the other decrypts. How to run it, and
+its variables, are in the [README of the examples](../../crates/kmipkit/examples/README.md).
+
+```sh
+cargo run --example post_quantum
+```

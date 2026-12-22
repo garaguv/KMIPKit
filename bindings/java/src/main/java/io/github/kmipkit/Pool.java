@@ -190,6 +190,15 @@ public final class Pool implements AutoCloseable {
     }
 
     /**
+     * How many connections the pool has lent and not had back. From 1.2.0 on.
+     *
+     * @return how many
+     */
+    public int inUse() {
+        return shared(pool -> (int) Native.kmip_pool_in_use(pool));
+    }
+
+    /**
      * Closes the clients it lent (waiting for a call one of them is making),
      * then the pool. A {@link #get} that waits in another thread throws
      * {@link IllegalStateException}. Closing twice does nothing.

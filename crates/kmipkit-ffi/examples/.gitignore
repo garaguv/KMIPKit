@@ -17,3 +17,5 @@ probe
 kmipkit_probe
 request_hook
 reencrypt
+post_quantum
+telemetry

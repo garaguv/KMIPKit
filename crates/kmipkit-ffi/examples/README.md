@@ -26,6 +26,8 @@ they print.
 | [`profiles.c`](profiles.c) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. |
 | [`diagnostics.c`](diagnostics.c) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `kmip_log_set` with `KMIP_LOG_TO_FUNCTION` set). |
 | [`request_hook.c`](request_hook.c) | One rule for every key the program makes, in one place: a function that sees each request before it leaves refuses a *Create* of keys that are not AES and every *Create Key Pair*, and puts every new key in a group (`kmip_options.request_hook`, [the guide](../../../docs/c/request-hook.md)). |
+| [`telemetry.c`](telemetry.c) | Metrics of every call from the events of the trace: the operation, how long it took, why it failed (`KMIP_EVENT_CALL`), waits for a pool (`KMIP_EVENT_POOL_WAITED`), and the connections a pool has lent (`kmip_pool_in_use`) ([the guide](../../../docs/c/telemetry.md)). From 1.2.0 on. |
+| [`post_quantum.c`](post_quantum.c) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/c/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`listener.c`](listener.c) | The other direction: listen for a server, and answer the *Put* and *Notify* it sends. Uses nothing of the others. |
 | [`probe.c`](probe.c) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/c/probe.md)); stop it with Ctrl-C and leave nothing on the server. |
 | [`kmipkit_probe.c`](kmipkit_probe.c) | The command [`kmipkit-probe`](../../../docs/probe.md) in C: the library has all of it, the program adds the signals. Takes the options of the command, not the variables below. |
@@ -85,6 +87,7 @@ Rust examples:
 | `KMIP_CA` | PEM file with the authority that signed the server's certificate. | the system's authorities |
 | `KMIP_CERT`, `KMIP_KEY` | PEM files with the client certificate and its private key. | no client certificate |
 | `KMIP_TRACE` | Set to anything to print every message exchanged, without its secrets. | off |
+| `KMIP_CONNECTION` | `per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`. | `persistent` |
 | `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/c/connecting.md#a-servers-profile)): every example connects with it, and `certificate.c` then sends the subject in Cosmian's own structure. For `profiles.c`: the profile of the second server; the first has none. | none, standard KMIP (`profiles.c`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.c`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.c`: a profile to load first, from a file in [the format of a profile](../../../docs/profiles/format.md) (`kmip_profile_load_file`), which `KMIP_PROFILE` can then name. | none |

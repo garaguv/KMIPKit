@@ -196,8 +196,24 @@ impl Pool {
     /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
     /// [`Error::PoolTimeout`].
     pub async fn get(&self) -> Result<PooledClient, Error> {
+        // A permit free now is taken without waiting, and without telling
+        // the trace.
+        if let Ok(permit) = Arc::clone(&self.shared.permits).try_acquire_owned() {
+            return self.lend_with(permit).await;
+        }
+        let started = std::time::Instant::now();
         let free = Arc::clone(&self.shared.permits).acquire_owned();
-        let wait = self.shared.state().builder.pool_wait;
+        let (wait, tracer) = {
+            let state = self.shared.state();
+            (state.builder.pool_wait, state.builder.tracer.clone())
+        };
+        let waited = || {
+            if let Some(tracer) = &tracer {
+                tracer.emit(&crate::client::Event::PoolWaited {
+                    waited: started.elapsed(),
+                });
+            }
+        };
         let permit = match wait {
             None => free.await,
             Some(wait) => match tokio::time::timeout(wait, free).await {
@@ -211,11 +227,19 @@ impl Pool {
                         self.shared.id,
                         logging::Time(wait)
                     );
+                    waited();
                     return Err(Error::PoolTimeout { waited: wait });
                 }
             },
         }
         .expect("the pool never closes its semaphore");
+        waited();
+        self.lend_with(permit).await
+    }
+
+    /// A client of the pool for the one who holds `permit`: an idle
+    /// connection, or a new one.
+    async fn lend_with(&self, permit: OwnedSemaphorePermit) -> Result<PooledClient, Error> {
         let idle = self.shared.state().idle.pop();
         let mut client = match idle {
             Some(client) => client,
@@ -272,6 +296,25 @@ impl Pool {
     /// How many connections the pool has opened and nobody is using now.
     pub fn idle(&self) -> usize {
         self.shared.state().idle.len()
+    }
+
+    /// How many connections are lent now: taken with [`get`](Pool::get)
+    /// and not given back yet. From 1.2.0 on.
+    pub fn in_use(&self) -> usize {
+        self.shared.size - self.shared.permits.available_permits()
+    }
+
+    /// What [`Pool::usage`](crate::client::Pool) of the synchronous pool
+    /// gives, for this one.
+    #[cfg(feature = "opentelemetry")]
+    pub(crate) fn usage(&self) -> impl Fn() -> Option<[usize; 3]> + Send + Sync + 'static {
+        let shared = Arc::downgrade(&self.shared);
+        move || {
+            let pool = Pool {
+                shared: shared.upgrade()?,
+            };
+            Some([pool.in_use(), pool.idle(), pool.size()])
+        }
     }
 
     /// Sends `credential` with every request of the clients taken from now

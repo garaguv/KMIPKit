@@ -14,6 +14,9 @@ against any KMIP server without editing them:
                            server, if the library has a
                            profile for it: "Cosmian KMS
                            5.30.0".
+    KMIP_CONNECTION        "per-request" opens a connection    one that
+                           for each request, for a server      stays open
+                           that closes it after each answer.
     KMIP_TRACE             Set to anything to print every      off
                            message exchanged.
 """
@@ -34,7 +37,7 @@ from kmipkit import (
     RevocationReason,
     value_name,
 )
-from kmipkit.constants import RevocationReasonCode, Tag
+from kmipkit.constants import Connection, RevocationReasonCode, Tag
 
 
 def variable(name: str) -> str | None:
@@ -67,6 +70,11 @@ def options() -> Options:
         # from its profile.
         product, _, release = profile.rpartition(" ")
         settings.profile = Profile.find(product, release)
+    connection = variable("KMIP_CONNECTION")
+    if connection == "per-request":
+        settings.connection = Connection.PER_REQUEST
+    elif connection not in (None, "persistent"):
+        sys.exit(f"KMIP_CONNECTION is persistent or per-request, not {connection}")
     if variable("KMIP_TRACE") is not None:
         settings.trace = trace
     return settings

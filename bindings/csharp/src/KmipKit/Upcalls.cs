@@ -106,7 +106,10 @@ internal static unsafe class Upcalls
             {
                 return;
             }
-            var e = *(KmipEvent*)eventPtr;
+            // A library older than 1.2.0 made a smaller event: what it lacks stays 0.
+            KmipEvent e = default;
+            var size = Math.Min((ulong)*(nuint*)eventPtr, (ulong)sizeof(KmipEvent));
+            Buffer.MemoryCopy((void*)eventPtr, &e, sizeof(KmipEvent), (long)size);
             var ev = new Event(
                 (EventKind)e.Kind,
                 NativeRead.Text(e.Text),
@@ -117,7 +120,13 @@ internal static unsafe class Upcalls
                 e.Attempt,
                 e.Attempts,
                 NativeRead.Text(e.Error),
-                CNames.Translate(NativeRead.Text(e.Hint)));
+                CNames.Translate(NativeRead.Text(e.Hint)))
+            {
+                Operation = NativeRead.Text(e.Operation),
+                DurationUs = e.DurationUs,
+                ErrorKind = e.ErrorKind == 0 ? null : (ErrorKind)e.ErrorKind,
+                ResultReason = NativeRead.Text(e.ResultReason),
+            };
             callback(ev);
         }, pool);
     }

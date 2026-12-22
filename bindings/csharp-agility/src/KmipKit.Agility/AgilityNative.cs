@@ -244,6 +244,9 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_signing_key_from_pem(nint pem, nuint len, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_inventory_export(nint inventory, uint format, out nint written, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_signing_key_sign(SafeHandle key, nint text, out nint signedText, out nint error);
 
     [LibraryImport(LibraryName)]

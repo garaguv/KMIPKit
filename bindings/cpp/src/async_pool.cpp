@@ -3,6 +3,7 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <atomic>
@@ -76,6 +77,7 @@ bool AsyncPool::is_open() const noexcept { return false; }
 Version AsyncPool::version() const { throw_no_async(); }
 std::size_t AsyncPool::size() const noexcept { return 0; }
 std::size_t AsyncPool::idle() const noexcept { return 0; }
+std::size_t AsyncPool::in_use() const { return 0; }
 std::size_t AsyncPool::in_flight() const noexcept { return 0; }
 void AsyncPool::submit_c(
     std::uint32_t,
@@ -486,6 +488,11 @@ std::size_t AsyncPool::size() const noexcept {
 std::size_t AsyncPool::idle() const noexcept {
     const detail::Share pool(state_);
     return pool.handle() != nullptr ? kmip_async_pool_idle(pool.handle()) : 0;
+}
+
+std::size_t AsyncPool::in_use() const {
+    const detail::Share pool(state_);
+    return pool.handle() != nullptr ? KMIPKIT_C(kmip_async_pool_in_use)(pool.handle()) : 0;
 }
 
 std::size_t AsyncPool::in_flight() const noexcept {

@@ -92,6 +92,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:ConnectTimeout` | the library's | The time connecting may take. |
 | `KmipKit:Username`, `KmipKit:Password` | none | A user name and password sent with every request, together. |
 | `KmipKit:PoolSize` | 4 | The most connections at once. |
+| `KmipKit:Telemetry` | `false` | `true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](telemetry.md)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on. |
 | `KmipKit:ConnectAtStart` | `false` | Connect when the host starts, and fail the start if that fails. |
 | `KmipKit:Envelope:Key` | none | The KMS key of the `Envelope` and of Data Protection. |
 | `KmipKit:Envelope:Accept` | none | Other KMS keys whose sealed data is opened too: the former keys (`Accept:0`, `Accept:1`). |
@@ -126,7 +127,9 @@ waits for it.
 
 With `KmipKit:Envelope:Key`, inject `Envelope` and use it with a client of
 the pool ([envelope encryption](envelope.md)). Without it, asking for the
-`Envelope` throws `KmipKit:Envelope:Key: not set`.
+`Envelope` throws `KmipKit:Envelope:Key: not set`. With Entity Framework
+Core, a column can be sealed on write and opened on read with it:
+[encrypted columns](field-encryption.md) (from 1.2.0 on).
 
 `AddDataProtection().ProtectKeysWithKmip()` seals each key of the key ring
 with that envelope, whatever store keeps the ring

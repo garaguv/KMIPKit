@@ -74,7 +74,10 @@ record's constructor or takes it apart with a record pattern
 (`if (response instanceof GetResponse(var a, var b, ...))`). Read responses
 with their accessors, `response.uniqueIdentifier()`, and such a change
 passes unseen. A new KMIP version that adds a field is a MINOR release of the
-jar, so this is the one change of a MINOR that such code has to follow.
+jar, so this is the one change of a MINOR that such code has to follow. The
+records written by hand may grow too, at their end and with the constructor
+they had: 1.2.0 adds components to `Event` and, in kmipkit-agility, to
+`InventoryKey` and `Inventory`.
 
 KMIP 3.0 is still a draft at OASIS. What the library has of it follows the
 draft, and will follow the standard if it changes.

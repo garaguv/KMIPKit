@@ -6,6 +6,7 @@ set(KMIPKIT_CPP_EXAMPLES
     key_lifecycle
     encrypt
     sign
+    post_quantum
     wrap_export
     certificate
     pool
@@ -14,6 +15,7 @@ set(KMIPKIT_CPP_EXAMPLES
     reencrypt
     envelope
     request_hook
+    telemetry
     profiles
     diagnostics
     probe

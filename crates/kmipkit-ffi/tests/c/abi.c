@@ -359,6 +359,8 @@ struct trace {
     int failed;
     int asynchronous;
     int vendor_fields;
+    int calls;
+    int refused_calls;
 };
 
 static void on_event(void *user, const kmip_event *event)
@@ -379,6 +381,14 @@ static void on_event(void *user, const kmip_event *event)
     } else if (event->kind == KMIP_EVENT_FAILED) {
         CHECK(event->error != NULL);
         trace->failed++;
+    } else if (event->kind == KMIP_EVENT_CALL) {
+        /* One a call: what metrics are made of. */
+        CHECK(event->operation != NULL);
+        trace->calls++;
+        if (event->error_kind == KMIP_STATUS_SERVER) {
+            CHECK(event->result_reason != NULL);
+            trace->refused_calls++;
+        }
     }
 }
 
@@ -644,6 +654,7 @@ static void test_key_lifecycle(void)
     kmip_response_free(&destroyed);
 
     CHECK(trace.requests >= 5 && trace.responses >= 5 && trace.failed >= 2);
+    CHECK(trace.calls >= 5 && trace.refused_calls >= 1);
     free(id);
     kmip_client_free(client);
 }
@@ -951,12 +962,14 @@ static void test_pool(void)
         pthread_join(workers[i], NULL);
     }
     CHECK(kmip_pool_idle(pool) >= 1 && kmip_pool_idle(pool) <= 2);
+    CHECK(kmip_pool_in_use(pool) == 0 && kmip_pool_in_use(NULL) == 0);
 
     kmip_client *one = NULL, *two = NULL, *three = (kmip_client *)1;
     OK(kmip_pool_try_get(pool, &one, &error));
     OK(kmip_pool_try_get(pool, &two, &error));
     OK(kmip_pool_try_get(pool, &three, &error));
     CHECK(one != NULL && two != NULL && three == NULL);
+    CHECK(kmip_pool_in_use(pool) == 2);
     kmip_client_free(one);
     kmip_client_free(two);
     kmip_pool_free(pool);
@@ -2144,6 +2157,7 @@ static void test_async(void)
     CHECK(kmip_async_pool_size(pool) == 3);
     CHECK(kmip_async_pool_idle(pool) == 1);
     CHECK(kmip_async_pool_size(NULL) == 0 && kmip_async_pool_idle(NULL) == 0);
+    CHECK(kmip_async_pool_in_use(pool) == 0 && kmip_async_pool_in_use(NULL) == 0);
 
     /* A request is checked and read before it goes through the pool, too. */
     kmip_get_request ask = KMIP_GET_REQUEST_INIT;

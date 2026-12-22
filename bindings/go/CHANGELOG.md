@@ -20,11 +20,24 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- The package `sqlfield`: columns sealed with an envelope through
+  `database/sql`, with any driver. `Column.String`, `NullString` and `Bytes`
+  are arguments of a statement that are sealed and destinations of `Scan`
+  that are opened, bound to their column
+  ([docs/go/field-encryption.md](../../docs/go/field-encryption.md)).
+- Metrics and traces: `EventCall`, once per call when it ends, and
+  `EventPoolWaited`; `Event` gets `Operation`, `Duration`, `ErrorKind` and
+  `ResultReason`; `Pool.InUse` and `AsyncPool.InUse` (-1 with a
+  kmipkit_c older than 1.2.0). The module
+  `github.com/garaguv/KMIPKit/bindings/go/otel` makes OpenTelemetry metrics
+  and spans of them ([docs/go/telemetry.md](../../docs/go/telemetry.md)).
+
 - `Envelope.RewrapFiles`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
+  place; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
   its error. Needs kmipkit_c 1.2.0 or later: with an older one it returns
-  an error of kind `Configuration`.
+  an error of kind `Configuration`. A stopped run
+  goes on when it is run again.
 - `ListenerOptions.MinimumTLSVersion`, `CipherList` and `CipherSuites`: the
   oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
   TLS 1.3 it accepts, as `Options` has them. Unset, a listener behaves as

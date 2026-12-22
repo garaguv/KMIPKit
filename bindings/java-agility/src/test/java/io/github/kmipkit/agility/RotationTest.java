@@ -339,6 +339,7 @@ class RotationTest {
             assertEquals(State.ACTIVE, key.state());
             assertEquals(CryptographicAlgorithm.AES, key.algorithm());
             assertEquals(256, key.length());
+            assertEquals(true, key.quantumSafe());
             assertEquals(List.of("java-inventory"), key.names());
             assertEquals("dek", key.recipe());
             assertEquals(false, key.due());
@@ -351,6 +352,11 @@ class RotationTest {
             assertEquals(whole, on.guard.inventory(on.client, 1));
             assertTrue(on.sent.stream().filter(sent -> sent == Operation.LOCATE).count() > whole.keys().size());
             assertThrows(IllegalArgumentException.class, () -> on.guard.inventory(on.client, -1));
+            assertTrue(whole.csv().startsWith("unique_identifier,object_type,names,"));
+            assertTrue(whole.csv().contains("," + "java-inventory,Active,AES,256,yes,"));
+            assertTrue(whole.cbom().contains("\"specVersion\": \"1.6\""));
+            assertTrue(whole.cbom().contains("\"bom-ref\": \"key:" + mine + "\""));
+            assertThrows(IllegalStateException.class, () -> new Inventory(List.of(), true).csv());
 
             try (Policy stricter = Policy.fromYaml("""
                     format: 1
@@ -384,12 +390,13 @@ class RotationTest {
             + ",\"problems\":[{\"kind\":\"new\",\"message\":\"m\"}],\"x\":1}"));
         assertEquals(99, rotated.state());
         assertEquals(RotationProblem.Kind.OTHER, rotated.problems().get(0).kind());
-        InventoryKey key = Inventory.of((Map<?, ?>) Json.read("""
+        InventoryKey key = Inventory.of("""
             {"complete":false,"keys":[{"unique_identifier":"a","object_type":77,"names":[],"state":null,
             "algorithm":2147483649,"length":null,"made_under":"new",
             "policies":[{"name":"n","version":"v","serial":18446744073709551615}],
-            "recipe":null,"today":{"rules":"new"},"due":null,"error":"why"}]}""")).keys().get(0);
+            "recipe":null,"today":{"rules":"new"},"due":null,"error":"why"}]}""").keys().get(0);
         assertEquals(0x80000001, key.algorithm());
+        assertNull(key.quantumSafe());
         assertEquals(InventoryKey.MadeUnder.UNKNOWN, key.madeUnder());
         assertSame(RulesToday.Answer.UNKNOWN, key.today().answer());
         assertNull(key.due());
@@ -407,11 +414,11 @@ class RotationTest {
         }
         for (InventoryKey.MadeUnder mark : InventoryKey.MadeUnder.values()) {
             for (RulesToday.Answer rules : RulesToday.Answer.values()) {
-                Inventory inventory = Inventory.of((Map<?, ?>) Json.read("""
+                Inventory inventory = Inventory.of("""
                     {"complete":true,"keys":[{"unique_identifier":"a","object_type":2,"names":["n"],"state":2,
                     "algorithm":3,"length":256,"made_under":"%s","policies":[{"name":"p","version":"v","serial":4}],
                     "recipe":"r","today":{"rules":"%s","policy":"p","rule":"r","why":"w"},"due":true,"error":null}]}
-                    """.formatted(word(mark), word(rules))));
+                    """.formatted(word(mark), word(rules)));
                 assertTrue(inventory.complete());
                 InventoryKey key = inventory.keys().get(0);
                 assertEquals(mark, key.madeUnder());

@@ -21,7 +21,7 @@ namespace KmipKit.AspNetCore.Tests;
 public sealed class AspNetCoreTest
 {
     /// <summary>A host of the settings of the test server, changed by <paramref name="changes"/>.</summary>
-    private static IHost Host(
+    internal static IHost Host(
         Dictionary<string, string?>? changes = null, Action<IServiceCollection>? services = null, string? ring = null)
     {
         Dictionary<string, string?> settings = TestServer.Get().Settings();
@@ -84,6 +84,20 @@ public sealed class AspNetCoreTest
         using IHost changed = builder.Build();
         Assert.Equal("from-code", changed.Services.GetRequiredService<ClientOptions>().ServerName);
         Assert.Equal(1, changed.Services.GetRequiredService<Pool>().Size);
+    }
+
+    [Fact]
+    public void TheCallsAreMeasuredIfAsked()
+    {
+        using (IHost host = Host())
+        {
+            Assert.Null(host.Services.GetRequiredService<ClientOptions>().Trace);
+        }
+        HostApplicationBuilder builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new());
+        builder.Configuration.AddInMemoryCollection(TestServer.Get().Settings());
+        builder.Services.AddKmipKit(builder.Configuration.GetSection("KmipKit"), settings => settings.Telemetry = true);
+        using IHost with = builder.Build();
+        Assert.NotNull(with.Services.GetRequiredService<ClientOptions>().Trace);
     }
 
     [Fact]
@@ -238,10 +252,12 @@ public sealed class AspNetCoreTest
     private static IDataProtector Protector(IHost host) =>
         host.Services.GetRequiredService<IDataProtectionProvider>().CreateProtector("test");
 
-    [Fact]
-    public async Task TheCSharpOfThePageCompiles()
+    [Theory]
+    [InlineData("docs/csharp/aspnetcore.md")]
+    [InlineData("docs/csharp/field-encryption.md")]
+    public async Task TheCSharpOfThePageCompiles(string name)
     {
-        string page = (await File.ReadAllTextAsync(Path.Combine(TestServer.Repository, "docs/csharp/aspnetcore.md")))
+        string page = (await File.ReadAllTextAsync(Path.Combine(TestServer.Repository, name)))
             .Replace("\r\n", "\n", StringComparison.Ordinal);
         // The block of crypto-agility needs KmipKit.Agility, which this package does not bring.
         string[] blocks = Regex.Matches(page, "```csharp\n(.*?)```", RegexOptions.Singleline)
@@ -255,9 +271,12 @@ public sealed class AspNetCoreTest
                 // The first block makes the builder; the others take it as given.
                 string given = blocks[i].Contains("WebApplicationBuilder builder", StringComparison.Ordinal)
                     ? "string[] args" : "WebApplicationBuilder builder, ILogger logger";
+                // A block that starts with a type is one or more types; any other is statements.
+                string code = blocks[i].StartsWith("public ", StringComparison.Ordinal)
+                    ? blocks[i] : $"class Block{i}\n{{\nstatic void Run({given})\n{{\n{blocks[i]}}}\n}}\n";
                 await File.WriteAllTextAsync(Path.Combine(directory, $"Block{i}.cs"),
-                    $"using KmipKit;\nusing KmipKit.AspNetCore;\nusing Microsoft.AspNetCore.DataProtection;\n"
-                    + $"class Block{i}\n{{\nstatic void Run({given})\n{{\n{blocks[i]}}}\n}}\n");
+                    "#nullable enable\nusing KmipKit;\nusing KmipKit.AspNetCore;\nusing Microsoft.AspNetCore.DataProtection;\n"
+                    + $"using Microsoft.EntityFrameworkCore;\n{code}");
             }
             await File.WriteAllTextAsync(Path.Combine(directory, "Guide.csproj"), $"""
                 <Project Sdk="Microsoft.NET.Sdk">
@@ -267,6 +286,7 @@ public sealed class AspNetCoreTest
                   </PropertyGroup>
                   <ItemGroup>
                     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+                    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
                     <Using Include="Microsoft.AspNetCore.Builder;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Logging" />
                     <Reference Include="KmipKit"><HintPath>{typeof(Client).Assembly.Location}</HintPath></Reference>
                     <Reference Include="KmipKit.AspNetCore"><HintPath>{typeof(KmipHealthCheck).Assembly.Location}</HintPath></Reference>
@@ -298,29 +318,10 @@ public sealed class AspNetCoreTest
     [Fact]
     public async Task TheExampleApplication()
     {
-        TestServer server = TestServer.Get();
         string ring = Directory.CreateTempSubdirectory("kmipkit-aspnetcore-example").FullName;
         try
         {
-            var start = new ProcessStartInfo(
-                Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet" ? Environment.ProcessPath! : "dotnet")
-            {
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                WorkingDirectory = AppContext.BaseDirectory,
-            };
-            start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "KmipKit.AspNetCore.Example.dll"));
-            foreach (KeyValuePair<string, string?> setting in server.Settings())
-            {
-                start.ArgumentList.Add($"--{setting.Key}={setting.Value}");
-            }
-            start.ArgumentList.Add($"--KmipKit:Envelope:Key={AesKey()}");
-            start.ArgumentList.Add($"--KeyRing={ring}");
-            using Process process = Process.Start(start)!;
-            Task<string> errors = process.StandardError.ReadToEndAsync();
-            string output = await process.StandardOutput.ReadToEndAsync();
-            Assert.True(process.WaitForExit(120_000));
-            Assert.True(process.ExitCode == 0, output + await errors);
+            string output = await Run("KmipKit.AspNetCore.Example.dll", $"--KeyRing={ring}");
             Assert.Contains("kmip: Healthy ", output);
             Assert.Contains("characters, unprotected: hello", output);
         }
@@ -328,5 +329,41 @@ public sealed class AspNetCoreTest
         {
             Directory.Delete(ring, recursive: true);
         }
+    }
+
+    [Fact]
+    public async Task TheFieldEncryptionExample()
+    {
+        string output = await Run("KmipKit.AspNetCore.FieldEncryption.dll");
+        Assert.Contains("read: ES91 2100 0418 4502 0005 1332", output);
+        Assert.DoesNotContain("stored: ES91", output);
+    }
+
+    /// <summary>What an example writes, run as a program of its own with the settings of the test server.</summary>
+    private static async Task<string> Run(string example, params string[] arguments)
+    {
+        var start = new ProcessStartInfo(
+            Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet" ? Environment.ProcessPath! : "dotnet")
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            WorkingDirectory = AppContext.BaseDirectory,
+        };
+        start.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, example));
+        foreach (KeyValuePair<string, string?> setting in TestServer.Get().Settings())
+        {
+            start.ArgumentList.Add($"--{setting.Key}={setting.Value}");
+        }
+        start.ArgumentList.Add($"--KmipKit:Envelope:Key={AesKey()}");
+        foreach (string argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+        using Process process = Process.Start(start)!;
+        Task<string> errors = process.StandardError.ReadToEndAsync();
+        string output = await process.StandardOutput.ReadToEndAsync();
+        Assert.True(process.WaitForExit(120_000));
+        Assert.True(process.ExitCode == 0, output + await errors);
+        return output;
     }
 }

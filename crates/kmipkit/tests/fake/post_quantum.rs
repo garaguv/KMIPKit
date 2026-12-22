@@ -1,0 +1,374 @@
+//! What [`FakeServer::post_quantum`] turns on: Create Key Pair of ML-DSA and
+//! ML-KEM, Sign, Signature Verify, Encapsulate, Decapsulate, Derive Key (the
+//! method *HMAC*, with SHA-256), and Encrypt and Decrypt with AES-GCM.
+//!
+//! Every result is a real one, unlike the rest of the fake server's: ML-DSA
+//! and ML-KEM are those of the program `openssl` (3.5 or later: the crate
+//! `openssl` has no safe call for ML-KEM, and the workspace has no unsafe
+//! code), HMAC and AES-GCM those of the crate. [`available`] says whether
+//! this machine has that program; without it there is no such server, and
+//! the tests that need one say so and are skipped.
+
+use std::fs;
+use std::path::PathBuf;
+use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use kmipkit::protocol::objects::SecretData;
+use kmipkit::protocol::operations::{
+    DecapsulateRequest, DecapsulateResponse, DeriveKeyRequest, DeriveKeyResponse,
+    EncapsulateRequest, EncapsulateResponse,
+};
+use kmipkit::spec::{
+    CryptographicUsageMask, DerivationMethod, KeyFormatType, Mask, SecretDataType,
+};
+use openssl::symm::Cipher;
+
+use super::*;
+
+/// Whether the program `openssl` has ML-DSA and ML-KEM.
+pub fn available() -> bool {
+    ["ML-DSA-65", "ML-KEM-768"].iter().all(|algorithm| {
+        Command::new("openssl")
+            .args(["genpkey", "-algorithm", algorithm])
+            .output()
+            .is_ok_and(|made| made.status.success())
+    })
+}
+
+/// A directory for the files of one run of `openssl`, removed when dropped.
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new() -> Folder {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let number = NEXT.fetch_add(1, Ordering::Relaxed);
+        let name = format!("kmipkit-post-quantum-{}-{number}", std::process::id());
+        let folder = std::env::temp_dir().join(name);
+        fs::create_dir_all(&folder).unwrap();
+        Folder(folder)
+    }
+
+    fn write(&self, name: &str, contents: &[u8]) {
+        fs::write(self.0.join(name), contents).unwrap();
+    }
+
+    fn read(&self, name: &str) -> Vec<u8> {
+        fs::read(self.0.join(name)).unwrap()
+    }
+
+    /// Whether `openssl` with `arguments`, split at the spaces, succeeds.
+    fn openssl(&self, arguments: &str) -> bool {
+        let run = Command::new("openssl")
+            .args(arguments.split(' '))
+            .current_dir(&self.0)
+            .output();
+        run.unwrap().status.success()
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn refused(message: &str) -> Failure {
+    (ResultReason::CryptographicFailure, message.to_string())
+}
+
+fn bytes(data: Option<Data>) -> Result<Vec<u8>, Failure> {
+    match data {
+        Some(Data::Bytes(data)) => Ok(data.to_vec()),
+        _ => Err((ResultReason::InvalidField, "the Data is missing".into())),
+    }
+}
+
+impl FakeServer {
+    /// The bytes of the key `id`, if it is Active and has one of `usage`.
+    fn usable(&self, id: &str, usage: CryptographicUsageMask) -> Result<Vec<u8>, Failure> {
+        let stored = self.object(id)?;
+        let allowed = stored.attributes.iter().any(
+            |attribute| matches!(attribute, Attribute::CryptographicUsageMask(mask) if mask.contains(usage)),
+        );
+        if !allowed {
+            let reason = ResultReason::IncompatibleCryptographicUsageMask;
+            return Err((reason, format!("{id} is not for {usage:?}")));
+        }
+        let active = stored.state == State::Active
+            || stored.attributes.iter().any(
+                |attribute| matches!(attribute, Attribute::ActivationDate(date) if *date <= today()),
+            );
+        if !active {
+            let reason = ResultReason::WrongKeyLifecycleState;
+            return Err((reason, format!("{id} is not active")));
+        }
+        Ok(stored.object.key_bytes().unwrap_or_default().to_vec())
+    }
+
+    pub(super) fn pq_create_key_pair(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = CreateKeyPairRequest::decode(fields, version).map_err(invalid)?;
+        let common = request.common_attributes.unwrap_or_default();
+        let algorithm = common.iter().find_map(|attribute| match attribute {
+            Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
+            _ => None,
+        });
+        let name = match algorithm {
+            Some(CryptographicAlgorithm::MlDsa65) => "ML-DSA-65",
+            Some(CryptographicAlgorithm::MlKem768) => "ML-KEM-768",
+            _ => {
+                let reason = ResultReason::InvalidField;
+                return Err((reason, "only ML-DSA-65 and ML-KEM-768".into()));
+            }
+        };
+        let folder = Folder::new();
+        if !folder.openssl(&format!(
+            "genpkey -algorithm {name} -outform DER -out private"
+        )) || !folder.openssl("pkey -inform DER -in private -pubout -outform DER -out public")
+        {
+            return Err(refused("openssl made no key pair"));
+        }
+        let block = |file: &str, format| {
+            let mut block = KeyBlock::opaque(folder.read(file));
+            block.key_format_type = KeyFormatType::into(format);
+            block.cryptographic_algorithm = algorithm.map(Into::into);
+            block
+        };
+        let with = |own: Option<Vec<Attribute>>| [common.clone(), own.unwrap_or_default()].concat();
+        let private = self.store(
+            ManagedObject::PrivateKey(block("private", KeyFormatType::Pkcs8)),
+            with(request.private_key_attributes),
+        );
+        let public = self.store(
+            ManagedObject::PublicKey(block("public", KeyFormatType::X509)),
+            with(request.public_key_attributes),
+        );
+        self.link(&private, LinkType::PublicKeyLink, &public, version);
+        self.link(&public, LinkType::PrivateKeyLink, &private, version);
+        CreateKeyPairResponse {
+            private_key_unique_identifier: private.into(),
+            public_key_unique_identifier: public.into(),
+            raw_ttlv: Default::default(),
+            raw_json: Default::default(),
+            raw_xml: Default::default(),
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+        }
+        .encode(version)
+        .map_err(invalid)
+    }
+
+    pub(super) fn pq_sign(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = SignRequest::decode(fields, version).map_err(invalid)?;
+        let id = self.target(request.unique_identifier)?;
+        let folder = Folder::new();
+        folder.write("key", &self.usable(&id, CryptographicUsageMask::SIGN)?);
+        folder.write("data", &bytes(request.data)?);
+        if !folder.openssl("pkeyutl -sign -rawin -keyform DER -inkey key -in data -out signature") {
+            return Err(refused("openssl does not sign with this key"));
+        }
+        let response = SignResponse {
+            signature_data: Some(folder.read("signature")),
+            unique_identifier: Some(id.into()),
+            ..Default::default()
+        };
+        response.encode(version).map_err(invalid)
+    }
+
+    pub(super) fn pq_signature_verify(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = SignatureVerifyRequest::decode(fields, version).map_err(invalid)?;
+        let id = self.target(request.unique_identifier)?;
+        let folder = Folder::new();
+        folder.write("key", &self.usable(&id, CryptographicUsageMask::VERIFY)?);
+        folder.write("data", &bytes(request.data)?);
+        folder.write("signature", &request.signature_data.unwrap_or_default());
+        let valid = folder.openssl(
+            "pkeyutl -verify -rawin -pubin -keyform DER -inkey key -in data -sigfile signature",
+        );
+        let validity = match valid {
+            true => spec::ValidityIndicator::Valid,
+            false => spec::ValidityIndicator::Invalid,
+        };
+        let response = SignatureVerifyResponse {
+            unique_identifier: Some(id.into()),
+            validity_indicator: Some(validity.into()),
+            ..Default::default()
+        };
+        response.encode(version).map_err(invalid)
+    }
+
+    /// The *Secret Data* of a shared secret: its identifier.
+    fn keep_secret(&mut self, secret: Vec<u8>, attributes: Option<Vec<Attribute>>) -> String {
+        let secret = SecretData::new(SecretDataType::Seed, KeyBlock::opaque(secret));
+        self.store(
+            ManagedObject::SecretData(secret),
+            attributes.unwrap_or_default(),
+        )
+    }
+
+    pub(super) fn pq_encapsulate(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = EncapsulateRequest::decode(fields, version).map_err(invalid)?;
+        let id = self.target(Some(request.unique_identifier))?;
+        let folder = Folder::new();
+        let key = self.usable(&id, CryptographicUsageMask::KEY_AGREEMENT)?;
+        folder.write("key", &key);
+        if !folder.openssl("pkeyutl -encap -pubin -keyform DER -inkey key -out data -secret secret")
+        {
+            return Err(refused("openssl does not encapsulate with this key"));
+        }
+        let secret = self.keep_secret(folder.read("secret"), request.attributes);
+        EncapsulateResponse {
+            unique_identifier: secret.into(),
+            data: folder.read("data").into(),
+            raw_ttlv: Default::default(),
+            raw_json: Default::default(),
+            raw_xml: Default::default(),
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+        }
+        .encode(version)
+        .map_err(invalid)
+    }
+
+    pub(super) fn pq_decapsulate(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = DecapsulateRequest::decode(fields, version).map_err(invalid)?;
+        let id = self.target(Some(request.unique_identifier))?;
+        let folder = Folder::new();
+        let key = self.usable(&id, CryptographicUsageMask::KEY_AGREEMENT)?;
+        folder.write("key", &key);
+        folder.write("data", &request.data);
+        if !folder.openssl("pkeyutl -decap -keyform DER -inkey key -in data -secret secret") {
+            return Err(refused("openssl does not decapsulate this"));
+        }
+        let secret = self.keep_secret(folder.read("secret"), request.attributes);
+        DecapsulateResponse {
+            unique_identifier: secret.into(),
+            raw_ttlv: Default::default(),
+            raw_json: Default::default(),
+            raw_xml: Default::default(),
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+        }
+        .encode(version)
+        .map_err(invalid)
+    }
+
+    /// The method *HMAC*: the HMAC-SHA-256 of the *Derivation Data* with the
+    /// secret as its key.
+    pub(super) fn pq_derive_key(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = DeriveKeyRequest::decode(fields, version).map_err(invalid)?;
+        let [secret] = &request.unique_identifiers[..] else {
+            return Err((ResultReason::InvalidField, "one secret".into()));
+        };
+        let id = self.target(Some(secret.clone()))?;
+        let secret = self.usable(&id, CryptographicUsageMask::DERIVE_KEY)?;
+        if request.derivation_method != DerivationMethod::Hmac
+            || length_of(&request.attributes) != Some(256)
+        {
+            let message = "only the Derivation Method HMAC, for 256 bits";
+            return Err((ResultReason::InvalidField, message.into()));
+        }
+        let data = &request.derivation_parameters.derivation_data;
+        let data: Vec<u8> = data.iter().flat_map(|part| part.to_vec()).collect();
+        let key = hmac(&secret, &data);
+        let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, 256);
+        let id = self.store(ManagedObject::SymmetricKey(key), request.attributes);
+        DeriveKeyResponse {
+            unique_identifier: id.into(),
+            raw_ttlv: Default::default(),
+            raw_json: Default::default(),
+            raw_xml: Default::default(),
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+        }
+        .encode(version)
+        .map_err(invalid)
+    }
+
+    pub(super) fn pq_encrypt(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = EncryptRequest::decode(fields, version).map_err(invalid)?;
+        let id = self.target(request.unique_identifier)?;
+        let key = self.usable(&id, CryptographicUsageMask::ENCRYPT)?;
+        let (mut iv, mut tag) = (vec![0; 12], vec![0; 16]);
+        openssl::rand::rand_bytes(&mut iv).unwrap();
+        let additional = request.authenticated_encryption_additional_data;
+        let data = openssl::symm::encrypt_aead(
+            Cipher::aes_256_gcm(),
+            &key,
+            Some(&iv),
+            &additional.unwrap_or_default(),
+            &bytes(request.data)?,
+            &mut tag,
+        )
+        .map_err(|_| refused("not encrypted"))?;
+        let response = EncryptResponse {
+            unique_identifier: Some(id.into()),
+            data: Some(Secret::new(data)),
+            iv_counter_nonce: Some(iv),
+            authenticated_encryption_tag: Some(tag),
+            ..Default::default()
+        };
+        response.encode(version).map_err(invalid)
+    }
+
+    pub(super) fn pq_decrypt(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = DecryptRequest::decode(fields, version).map_err(invalid)?;
+        let id = self.target(request.unique_identifier)?;
+        let key = self.usable(&id, CryptographicUsageMask::DECRYPT)?;
+        let additional = request.authenticated_encryption_additional_data;
+        let data = openssl::symm::decrypt_aead(
+            Cipher::aes_256_gcm(),
+            &key,
+            request.iv_counter_nonce.as_deref(),
+            &additional.unwrap_or_default(),
+            &bytes(request.data)?,
+            &request.authenticated_encryption_tag.unwrap_or_default(),
+        )
+        .map_err(|_| refused("the tag is not of this data and this key"))?;
+        let response = DecryptResponse {
+            unique_identifier: Some(id.into()),
+            data: Some(Secret::new(data)),
+            ..Default::default()
+        };
+        response.encode(version).map_err(invalid)
+    }
+}
+
+fn hmac(key: &[u8], data: &[u8]) -> Vec<u8> {
+    let key = openssl::pkey::PKey::hmac(key).unwrap();
+    let digest = openssl::hash::MessageDigest::sha256();
+    let mut signer = openssl::sign::Signer::new(digest, &key).unwrap();
+    signer.sign_oneshot_to_vec(data).unwrap()
+}

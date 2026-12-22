@@ -81,9 +81,10 @@ func TestTheExampleOfARollout(t *testing.T) {
 
 func TestTheExampleOfARotation(t *testing.T) {
 	lines := run(t, "policy_rotate")
-	if len(lines) != 7 {
+	if len(lines) != 8 || lines[7] != "the CBOM is CycloneDX 1.6: true" {
 		t.Fatalf("printed %q", lines)
 	}
+	lines = lines[:7]
 	sort.Strings(lines[5:])
 	if want := []string{
 		"rotated because it was due: false",

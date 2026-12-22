@@ -2424,6 +2424,21 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_POOL_IN_USE =
+        Library.function("kmip_pool_in_use", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many connections the pool has lent and not had back. From 1.2.0
+     * on.
+     */
+    static long kmip_pool_in_use(MemorySegment poolPointer) {
+        try {
+            return (long) KMIP_POOL_IN_USE.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_POOL_FREE =
         Library.function("kmip_pool_free", FunctionDescriptor.ofVoid(ADDRESS));
 
@@ -2960,6 +2975,23 @@ final class Native {
     static long kmip_async_pool_idle(MemorySegment poolPointer) {
         try {
             return (long) KMIP_ASYNC_POOL_IDLE.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_POOL_IN_USE =
+        Library.function("kmip_async_pool_in_use", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many connections the pool has lent to requests running now. From
+     * 1.2.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static long kmip_async_pool_in_use(MemorySegment poolPointer) {
+        try {
+            return (long) KMIP_ASYNC_POOL_IN_USE.invokeExact(poolPointer);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4221,21 +4253,20 @@ final class Native {
     }
 
     private static final MethodHandle KMIP_ENVELOPE_REWRAP_FILES =
-        Library.function("kmip_envelope_rewrap_files", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+        Library.function("kmip_envelope_rewrap_files", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
 
     /**
      * Moves the {@code count} sealed files of {@code files} to the envelope's key, in
      * place ({@code Envelope::rewrap_files} in Rust): a file already under it is
      * left alone, any other is rewrapped, so its key must be one the envelope
-     * accepts. {@code journal} is a text file of the paths done, one per line,
-     * written after each file: a second run with it skips them. A file that
-     * fails is in the report with its error and the others go on; the call
-     * fails only if the journal cannot be read or written. {@code report} receives
-     * the report.
+     * accepts. The header of each file is read, every time, so a run that was
+     * stopped goes on where it was when it is run again. A file that fails is
+     * in the report with its error and the others go on; the call itself fails
+     * only for its arguments. {@code report} receives the report.
      */
-    static int kmip_envelope_rewrap_files(MemorySegment envelopePointer, MemorySegment client, MemorySegment files, long count, MemorySegment journal, MemorySegment report, MemorySegment error) {
+    static int kmip_envelope_rewrap_files(MemorySegment envelopePointer, MemorySegment client, MemorySegment files, long count, MemorySegment report, MemorySegment error) {
         try {
-            return (int) KMIP_ENVELOPE_REWRAP_FILES.invokeExact(envelopePointer, client, files, count, journal, report, error);
+            return (int) KMIP_ENVELOPE_REWRAP_FILES.invokeExact(envelopePointer, client, files, count, report, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4259,8 +4290,7 @@ final class Native {
         Library.function("kmip_rewrap_report_already", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
     /**
-     * How many files were already under the envelope's key, or in the
-     * journal; 0 for null.
+     * How many files were already under the envelope's key; 0 for null.
      */
     static long kmip_rewrap_report_already(MemorySegment report) {
         try {
@@ -5201,6 +5231,7 @@ final class Native {
         "kmip_pool_try_get",
         "kmip_pool_size",
         "kmip_pool_idle",
+        "kmip_pool_in_use",
         "kmip_pool_free",
         "kmip_reply_set",
         "kmip_reply_fail",
@@ -5233,6 +5264,7 @@ final class Native {
         "kmip_async_pool_in_flight",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
+        "kmip_async_pool_in_use",
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
         "kmip_async_pool_add_vendor",

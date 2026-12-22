@@ -34,6 +34,9 @@ whole, with what they print, and its tests run them and compare:
 | [`probe.py`](probe.py) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/python/probe.md)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables. |
 | [`diagnostics.py`](diagnostics.py) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_PYTHON` set for `kmipkit.enable_logging`). Written with the request form (`operations.CreateRequest`), the one example that is. |
 | [`request_hook.py`](request_hook.py) | One rule for every key the program has the server create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts every new key in a group (`Options.request_hook`, [the guide](../../../docs/python/request-hook.md)). |
+| [`field_encryption.py`](field_encryption.py) | A column of a database sealed on write and opened on read, through SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [the guide](../../../docs/python/field-encryption.md)). It needs `kmipkit[sqlalchemy]`, and a server as `envelope.py` does. From 1.2.0 on. |
+| [`telemetry.py`](telemetry.py) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`kmipkit.telemetry.Telemetry`, [the guide](../../../docs/python/telemetry.md)). It needs `kmipkit[otel]` and `opentelemetry-sdk`. From 1.2.0 on. |
+| [`post_quantum.py`](post_quantum.py) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/python/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 
 ## Running them
 
@@ -65,6 +68,7 @@ Rust and C examples:
 | `KMIP_CA` | PEM file with the authority that signed the server's certificate. | the system's authorities |
 | `KMIP_CERT`, `KMIP_KEY` | PEM files with the client certificate and its private key. | no client certificate |
 | `KMIP_TRACE` | Set to anything to print every message exchanged, without its secrets. | off |
+| `KMIP_CONNECTION` | `per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`. | `persistent` |
 | `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/python/connecting.md#a-server-that-is-not-strict-its-profile)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none. | none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.py`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.py`: a profile to load first, from its file ([loading a profile](../../../docs/python/connecting.md#loading-a-profile-from-a-file)), which `KMIP_PROFILE` can then name. | none |
@@ -84,7 +88,7 @@ No KMIP server at hand? The test server of the repository answers *Create*,
 not a cipher), *Discover Versions* and *Query* (without saying which
 product it is) ([how](../../../docs/testing.md#the-fake-server)): enough for
 `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`,
-`request_hook.py`, `reencrypt.py` and `profiles.py` (its HTTPS port as the
+`request_hook.py`, `telemetry.py`, `reencrypt.py` and `profiles.py` (its HTTPS port as the
 second server). `sign.py`, `certificate.py`, `encrypt.py` and
 `wrap_export.py` need what it does not have (key pairs, *Sign*, AES-GCM, key
 wrapping, certificates); `connect.py` and `key_lifecycle.py` have not been

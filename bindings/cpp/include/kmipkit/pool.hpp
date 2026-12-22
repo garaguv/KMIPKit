@@ -42,6 +42,9 @@ public:
 
     /// Number of currently idle connections in the pool.
     [[nodiscard]] std::size_t idle() const noexcept;
+    /// Number of connections lent and not given back yet. From 1.2.0 on:
+    /// `LibraryError` with an older kmipkit_c.
+    [[nodiscard]] std::size_t in_use() const;
 
     /// Closes the clients it lent (waiting for a call another thread is making with one),
     /// then the pool. Closing twice does nothing. Throws `LibraryError` if this thread is in

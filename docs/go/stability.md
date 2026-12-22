@@ -99,7 +99,11 @@ func advice(err error) string {
 `OpenSSLVersion` (from 1.1.0 on) looks `kmip_openssl_version` up when it is
 called instead of linking it: the module still builds and runs with a
 `kmipkit_c` older than 1.1.0, and only that call returns an error (as with
-a library linked statically, where it cannot be looked up).
+a library linked statically, where it cannot be looked up). What came later
+is referenced so that it may be missing too: with an older library the
+[envelope](envelope.md) and `RewrapFiles` return an error, and `Pool.InUse`
+and `AsyncPool.InUse`, of 1.2.0, are -1.
+
 ## Go itself
 
 | | |

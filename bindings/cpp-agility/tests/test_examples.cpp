@@ -212,7 +212,9 @@ void the_check() {
 
 void the_rotation() {
     auto lines = run("policy_rotate", server().port);
-    KMIP_CHECK_EQ(lines.size(), 7u);
+    KMIP_CHECK_EQ(lines.size(), 8u);
+    KMIP_CHECK_EQ(lines.back(), "the CBOM is CycloneDX 1.6: true");
+    lines.pop_back();
     std::sort(lines.begin() + 5, lines.end());
     KMIP_CHECK_EQ(
         lines,

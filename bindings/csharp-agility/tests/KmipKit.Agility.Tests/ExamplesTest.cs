@@ -189,7 +189,8 @@ public sealed class ExamplesTest
                 "the new key, Active: made under InForce, allowed today, due: false",
                 "the old key, Active: made under InForce, allowed today, due: false",
             ],
-            lines[5..].Order(StringComparer.Ordinal));
+            lines[5..^1].Order(StringComparer.Ordinal));
+        Assert.Equal("the CBOM is CycloneDX 1.6: true", lines[^1]);
     }
 
     [Fact]

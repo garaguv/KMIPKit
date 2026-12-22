@@ -1135,6 +1135,38 @@ mod docs_rust_envelope_3 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        let pool: kmipkit::client::Pool = todo!();
+        use kmipkit::client::Pool;
+        use kmipkit::envelope::Envelope;
+        use kmipkit::Secret;
+
+        /// A binary column sealed on write and opened on read.
+        struct Column<'a> {
+            envelope: &'a Envelope,
+            pool: &'a Pool,
+            context: &'a str, // "customers.iban"
+        }
+
+        impl Column<'_> {
+            fn seal(&self, value: &[u8]) -> Result<Vec<u8>, kmipkit::Error> {
+                self.envelope.seal(&mut *self.pool.get()?, value, self.context.as_bytes())
+            }
+
+            fn open(&self, stored: &[u8]) -> Result<Secret<Vec<u8>>, kmipkit::Error> {
+                self.envelope.open(&mut *self.pool.get()?, stored, self.context.as_bytes())
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/envelope.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_envelope_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
         let error: kmipkit::Error = todo!();
@@ -1151,9 +1183,9 @@ mod docs_rust_envelope_3 {
     }
 }
 
-/// `docs/rust/envelope.md`, example 4.
+/// `docs/rust/envelope.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_envelope_4 {
+mod docs_rust_envelope_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1170,9 +1202,9 @@ mod docs_rust_envelope_4 {
     }
 }
 
-/// `docs/rust/envelope.md`, example 5.
+/// `docs/rust/envelope.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_envelope_5 {
+mod docs_rust_envelope_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1187,9 +1219,9 @@ mod docs_rust_envelope_5 {
     }
 }
 
-/// `docs/rust/envelope.md`, example 6.
+/// `docs/rust/envelope.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_envelope_6 {
+mod docs_rust_envelope_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1208,9 +1240,9 @@ mod docs_rust_envelope_6 {
     }
 }
 
-/// `docs/rust/envelope.md`, example 7.
+/// `docs/rust/envelope.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_envelope_7 {
+mod docs_rust_envelope_8 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1222,7 +1254,7 @@ mod docs_rust_envelope_7 {
 
         let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
         let files = ["invoices/march.sealed", "invoices/april.sealed"];
-        let report: RewrapReport = envelope.rewrap_files(&mut client, files, "rewrap.journal")?;
+        let report: RewrapReport = envelope.rewrap_files(&mut client, files);
         println!("{} rewrapped, {} already done", report.rewrapped, report.already);
         for (file, error) in &report.failed {
             println!("{}: {error}", file.display());
@@ -6046,6 +6078,95 @@ mod docs_rust_operations_5 {
     }
 }
 
+/// `docs/rust/post-quantum.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::protocol::attributes::Attribute;
+        use kmipkit::protocol::operations::CreateKeyPairRequest;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+        let pair = client.send(&CreateKeyPairRequest {
+            common_attributes: Some(vec![Attribute::CryptographicAlgorithm(
+                CryptographicAlgorithm::MlDsa65.into(),
+            )]),
+            private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+                CryptographicUsageMask::SIGN,
+            )]),
+            public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+                CryptographicUsageMask::VERIFY,
+            )]),
+            ..CreateKeyPairRequest::default()
+        })?;
+        client.activate(&pair.private_key_unique_identifier).send()?;
+        client.activate(&pair.public_key_unique_identifier).send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/post-quantum.md`, example 2.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let signature: Vec<u8> = todo!();
+        use kmipkit::spec::ValidityIndicator;
+
+        let signature = client.sign(&private_key, &data[..]).send()?.signature_data;
+        let verified = client
+            .signature_verify(&public_key, &data[..], signature.unwrap_or_default())
+            .send()?;
+        let valid = verified.validity_indicator == Some(ValidityIndicator::Valid.into());
+        Ok(())
+    }
+}
+
+/// `docs/rust/post-quantum.md`, example 3.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
+        use kmipkit::spec::{CryptographicUsageMask, KemAlgorithm};
+
+        let kem = CryptographicParameters::new().kem_algorithm(KemAlgorithm::Mlkem);
+        let to_derive = vec![Attribute::CryptographicUsageMask(
+            CryptographicUsageMask::DERIVE_KEY,
+        )];
+        let sent = client
+            .encapsulate(&public_key)
+            .parameters(kem.clone())
+            .with(|request| request.attributes = Some(to_derive.clone()))
+            .send()?;
+
+        // `sent.data` goes to the receiver, who has the private key.
+        let received = client
+            .decapsulate(&private_key, sent.data)
+            .parameters(kem)
+            .with(|request| request.attributes = Some(to_derive))
+            .send()?;
+
+        client.activate(&sent.unique_identifier).send()?;
+        client.activate(&received.unique_identifier).send()?;
+        Ok(())
+    }
+}
+
 /// `docs/rust/request-hook.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_request_hook_1 {
@@ -6562,6 +6683,32 @@ mod docs_rust_stability_1 {
             ErrorKind::Server => println!("the server refused"),
             _ => println!("something else: {error}"),
         }
+        Ok(())
+    }
+}
+
+/// `docs/rust/telemetry.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_telemetry_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let error: kmipkit::Error = todo!();
+        let reason: kmipkit::protocol::attributes::RevocationReason = todo!();
+        use kmipkit::client::Event;
+
+        let builder = kmipkit::Client::builder("kms.example.com").trace(|event| {
+            if let Event::Call {
+                operation,
+                duration,
+                error,
+                reason,
+            } = event
+            {
+                println!("{operation} {duration:?} {error:?} {reason:?}");
+            }
+        });
         Ok(())
     }
 }

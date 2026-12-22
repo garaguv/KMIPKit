@@ -1,7 +1,38 @@
 package agility
 
-// #include <stdlib.h>
-// #include "kmipkit_agility.h"
+/*
+#include <stdlib.h>
+#include "kmipkit_agility.h"
+
+// kmip_agility_inventory_export came with 1.2.0. It is not linked as the
+// others are, so that the package still loads an older library: a weak
+// reference on Unix, looked up on Windows.
+#ifdef _WIN32
+#include <windows.h>
+static __typeof__(&kmip_agility_inventory_export) kmipkit_inventory_export(void)
+{
+	HMODULE library = GetModuleHandleA("kmipkit_agility_c.dll");
+	return library ? (void *)GetProcAddress(library, "kmip_agility_inventory_export") : NULL;
+}
+#else
+#pragma weak kmip_agility_inventory_export
+static __typeof__(&kmip_agility_inventory_export) kmipkit_inventory_export(void)
+{
+	return &kmip_agility_inventory_export;
+}
+#endif
+
+static int kmipkit_inventory_export_present(void)
+{
+	return kmipkit_inventory_export() != NULL;
+}
+
+static kmip_status kmipkit_export(const char *inventory, uint32_t format, char **written,
+                                  kmip_agility_error **error)
+{
+	return kmipkit_inventory_export()(inventory, format, written, error);
+}
+*/
 import "C"
 
 import (
@@ -193,6 +224,9 @@ type InventoryKey struct {
 	Due *bool `json:"due"`
 	// Failure is why the key could not be read, or "".
 	Failure string `json:"error"`
+	// QuantumSafe is whether it resists a quantum computer, from its
+	// algorithm and length; nil if it is not known (from 1.2.0 on).
+	QuantumSafe *bool `json:"quantum_safe"`
 }
 
 // Inventory is the keys a client sees (Guard.Inventory).
@@ -200,6 +234,40 @@ type Inventory struct {
 	Keys []InventoryKey `json:"keys"`
 	// Complete is false if the server did not give every key it says it has.
 	Complete bool `json:"complete"`
+	// JSON is the library's JSON of it, which CSV and CBOM write out (from
+	// 1.2.0 on).
+	JSON string `json:"-"`
+}
+
+// CSV is the inventory as CSV: a header, then a row for each key. No
+// request is sent. From 1.2.0 on.
+func (i *Inventory) CSV() (string, error) {
+	return i.export(C.KMIP_AGILITY_EXPORT_CSV)
+}
+
+// CBOM is the inventory as a CycloneDX 1.6 CBOM in JSON. No request is
+// sent. From 1.2.0 on.
+func (i *Inventory) CBOM() (string, error) {
+	return i.export(C.KMIP_AGILITY_EXPORT_CBOM)
+}
+
+func (i *Inventory) export(format C.uint32_t) (string, error) {
+	if C.kmipkit_inventory_export_present() == 0 {
+		return "", errors.New("the kmipkit_agility_c library is older than 1.2.0 and does not export an inventory")
+	}
+	var texts cstrings
+	defer texts.free()
+	c := texts.text(i.JSON)
+	if texts.err != nil {
+		return "", texts.err
+	}
+	var out *C.char
+	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_export(c, format, &out, e)
+	}); err != nil {
+		return "", err
+	}
+	return taken(out), nil
 }
 
 // InventoryOptions are the options of Inventory.
@@ -284,7 +352,11 @@ func (g *Guard) Inventory(ctx context.Context, client *kmipkit.Client, options *
 	if err != nil {
 		return nil, err
 	}
-	return readCheck[*Inventory](done.json)
+	inventory, err := readCheck[*Inventory](done.json)
+	if inventory != nil {
+		inventory.JSON = done.json
+	}
+	return inventory, err
 }
 
 // steps does a task of kind, whose other fields fill writes if there are:

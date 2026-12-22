@@ -302,6 +302,38 @@ pub unsafe extern "C" fn kmip_agility_string_free(text: *mut c_char) {
     })
 }
 
+/// An inventory written as CSV.
+pub const KMIP_AGILITY_EXPORT_CSV: u32 = 1;
+/// An inventory written as a CycloneDX 1.6 CBOM.
+pub const KMIP_AGILITY_EXPORT_CBOM: u32 = 2;
+
+/// The inventory in `inventory`, the JSON of `kmip_agility_inventory`,
+/// written as `format` (`KMIP_AGILITY_EXPORT_*`) in `out`, for the caller to
+/// free with `kmip_agility_string_free`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_inventory_export(
+    inventory: *const c_char,
+    format: u32,
+    out: *mut *mut c_char,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        // SAFETY: the header's contract for `inventory`.
+        let json = unsafe { str_at(inventory, "inventory") }?;
+        let cbom = match format {
+            KMIP_AGILITY_EXPORT_CSV => false,
+            KMIP_AGILITY_EXPORT_CBOM => true,
+            _ => return Err(Failure::argument(format!("unknown format {format}"))),
+        };
+        let written = kmipkit_agility::Inventory::export_json(json, cbom)
+            .ok_or_else(|| Failure::argument("inventory is not JSON"))?;
+        // SAFETY: checked not null.
+        unsafe { *out = text(written).into_raw() };
+        Ok(())
+    })
+}
+
 // ---- policies ----
 
 /// A policy, read and checked (`kmip_agility_policy`).

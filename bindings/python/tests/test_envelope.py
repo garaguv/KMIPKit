@@ -156,12 +156,12 @@ def test_files_move_to_the_new_key_and_a_stopped_run_goes_on(
         with Envelope(old) as first:
             for file in files:
                 file.write_bytes(first.seal(client, data(40), CONTEXT))
-        broken, journal = tmp_path / "broken", tmp_path / "journal"
+        broken = tmp_path / "broken"
         broken.write_text("not sealed data")
         with Envelope(rotated) as envelope:
             envelope.accept(old)
-            assert envelope.rewrap_files(client, files[:1], journal).rewrapped == 1
-            report = envelope.rewrap_files(client, [files[0], broken, *files[1:]], journal)
+            assert envelope.rewrap_files(client, files[:1]).rewrapped == 1
+            report = envelope.rewrap_files(client, [files[0], broken, *files[1:]])
             assert (report.rewrapped, report.already) == (2, 1)
             assert list(report.failed) == [str(broken)]
             assert isinstance(report.failed[str(broken)], Integrity)
@@ -214,3 +214,5 @@ def test_the_example_opens_what_it_sealed(servers: Servers) -> None:
     assert "under the KMS key created here" in printed
     assert "opened: ES91 2100 0418 4502 0005 1332" in printed
     assert "with another context: INTEGRITY" in printed
+    assert "rewrap_files: 2 rewrapped, 0 failed" in printed
+    assert "again: 0 rewrapped, 2 already done" in printed

@@ -146,6 +146,9 @@ InventoryKey key_of(const Json& json) {
         key.due = due.boolean();
     }
     key.error = json["error"].optional_text();
+    if (const Json& safe = json["quantum_safe"]; !safe.is_null()) {
+        key.quantum_safe = safe.boolean();
+    }
     return key;
 }
 

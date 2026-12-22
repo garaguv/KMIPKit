@@ -176,6 +176,8 @@ pub mod protocol;
 pub mod s2c;
 pub mod secret;
 pub mod spec;
+#[cfg(feature = "opentelemetry")]
+pub mod telemetry;
 pub mod transport;
 pub mod ttlv;
 pub mod vendors;

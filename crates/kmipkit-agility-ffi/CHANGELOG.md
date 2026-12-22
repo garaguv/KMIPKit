@@ -12,6 +12,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- The inventory says whether each key resists a quantum computer
+  (`quantum_safe`), and `kmip_agility_inventory_export` writes it as CSV or
+  as a CycloneDX 1.6 CBOM.
 - `kmip_agility_central_options.cipher_list`, `cipher_suites` and
   `minimum_tls_version` (at the end of the structure): the cipher suites of
   TLS 1.2 and of TLS 1.3 the central server accepts and the oldest TLS it

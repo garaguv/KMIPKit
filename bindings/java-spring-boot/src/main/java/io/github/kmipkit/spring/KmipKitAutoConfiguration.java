@@ -9,9 +9,12 @@ import io.github.kmipkit.Profile;
 import io.github.kmipkit.agility.Guard;
 import io.github.kmipkit.agility.Mode;
 import io.github.kmipkit.agility.Policy;
+import io.github.kmipkit.spring.jpa.KmipFieldEncryption;
+import jakarta.persistence.EntityManagerFactory;
 import java.util.Arrays;
 import java.util.Locale;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AbstractDependsOnBeanFactoryPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -25,8 +28,9 @@ import org.springframework.context.annotation.Configuration;
  * The beans of KMIPKit, each only when the program has none of its own: the
  * {@link ClientOptions} of {@code kmipkit.*}, a {@link Pool}, an
  * {@link Envelope} when {@code kmipkit.envelope.key} is set, the guard of
- * {@code kmipkit.agility.policy} with kmipkit-agility, and the health
- * indicator {@code kmipkit} with Actuator.
+ * {@code kmipkit.agility.policy} with kmipkit-agility, the envelope of the
+ * encrypted columns with JPA, and the health indicator {@code kmipkit} with
+ * Actuator.
  */
 @AutoConfiguration
 @EnableConfigurationProperties(KmipKitProperties.class)
@@ -92,6 +96,34 @@ public class KmipKitAutoConfiguration {
         Envelope envelope = new Envelope(properties.getEnvelope().getKey());
         properties.getEnvelope().getAccept().forEach(envelope::accept);
         return envelope;
+    }
+
+    /**
+     * The envelope and the pool of the encrypted columns
+     * ({@link io.github.kmipkit.spring.jpa.KmipFieldEncryption}), when JPA is
+     * on the class path and the context has one envelope, or several and one
+     * of them is {@code @Primary}. The pool is made only then: without
+     * encrypted columns, the entity managers do not wait for it.
+     */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "jakarta.persistence.AttributeConverter")
+    static class FieldEncryptionConfiguration {
+        @Bean
+        AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, ObjectProvider<Pool> pools) {
+            Envelope chosen = envelope.getIfUnique();
+            if (chosen == null) {
+                return () -> { };
+            }
+            Pool pool = pools.getObject();
+            KmipFieldEncryption.use(chosen, pool);
+            return () -> KmipFieldEncryption.forget(chosen, pool);
+        }
+
+        /** The entity managers wait for the envelope: a bean may read an entity while the context starts. */
+        @Bean
+        static AbstractDependsOnBeanFactoryPostProcessor kmipKitFieldEncryptionFirst() {
+            return new AbstractDependsOnBeanFactoryPostProcessor(EntityManagerFactory.class, "kmipKitFieldEncryption") { };
+        }
     }
 
     /** The guard of {@code kmipkit.agility.policy}, when kmipkit-agility is on the class path. */

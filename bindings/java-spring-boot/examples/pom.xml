@@ -38,11 +38,21 @@
     <dependency>
       <groupId>io.github.kmipkit</groupId>
       <artifactId>kmipkit-spring-boot-starter</artifactId>
-      <version>1.1.0</version>
+      <version>1.1.1</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter</artifactId>
+    </dependency>
+    <!-- For FieldEncryptionExample: JPA with Hibernate, on H2 in memory. The
+         converters are in the starter from 1.2.0 on. -->
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
     </dependency>
   </dependencies>
 

@@ -12,6 +12,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- A project of its own. -->
+    <Compile Remove="FieldEncryption/**" />
     <ProjectReference Include="../src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj" />
     <None Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -1928,6 +1928,27 @@ typedef struct kmip_event {
      * What may fix it (`KMIP_EVENT_FAILED`), or null.
      */
     const char *hint;
+    /**
+     * The operation of the call, as KMIP names it, `Batch` for a batch
+     * (`KMIP_EVENT_CALL`). From 1.2.0 on.
+     */
+    const char *operation;
+    /**
+     * How long the whole call took (`KMIP_EVENT_CALL`), or how long it
+     * waited for a connection (`KMIP_EVENT_POOL_WAITED`), in microseconds.
+     * From 1.2.0 on.
+     */
+    uint64_t duration_us;
+    /**
+     * `KMIP_STATUS_*`, the kind of error the call failed with; 0 if it
+     * succeeded (`KMIP_EVENT_CALL`). From 1.2.0 on.
+     */
+    uint32_t error_kind;
+    /**
+     * The server's *Result Reason* as KMIP names it (`Item Not Found`),
+     * or null (`KMIP_EVENT_CALL`). From 1.2.0 on.
+     */
+    const char *result_reason;
 } kmip_event;
 
 /**
@@ -2449,6 +2470,18 @@ typedef struct kmip_options {
  * An operation failed.
  */
 #define KMIP_EVENT_FAILED 5u
+
+/**
+ * A call ended, well or not: one for each call, after its
+ * `KMIP_EVENT_FAILED` if it failed. From 1.2.0 on.
+ */
+#define KMIP_EVENT_CALL 6u
+
+/**
+ * A call waited for a connection of a pool that had them all in use.
+ * From 1.2.0 on.
+ */
+#define KMIP_EVENT_POOL_WAITED 7u
 
 /**
  * Refuses the request a request hook was asked about: the call fails with
@@ -2992,6 +3025,12 @@ size_t kmip_pool_size(const kmip_pool *pool_pointer);
 size_t kmip_pool_idle(const kmip_pool *pool_pointer);
 
 /**
+ * How many connections the pool has lent and not had back. From 1.2.0
+ * on.
+ */
+size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
+
+/**
  * Closes the pool. The clients it lent are to be freed first. Null is
  * accepted.
  */
@@ -3471,6 +3510,12 @@ size_t kmip_async_pool_size(const kmip_async_pool *pool_pointer);
  * How many connections are open and waiting to be used.
  */
 size_t kmip_async_pool_idle(const kmip_async_pool *pool_pointer);
+
+/**
+ * How many connections the pool has lent to requests running now. From
+ * 1.2.0 on.
+ */
+size_t kmip_async_pool_in_use(const kmip_async_pool *pool_pointer);
 
 /**
  * Sends `credential` (`kmip_client_add_credential`) with every request
@@ -4575,18 +4620,16 @@ kmip_status kmip_envelope_rewrap_file(
  * Moves the `count` sealed files of `files` to the envelope's key, in
  * place (`Envelope::rewrap_files` in Rust): a file already under it is
  * left alone, any other is rewrapped, so its key must be one the envelope
- * accepts. `journal` is a text file of the paths done, one per line,
- * written after each file: a second run with it skips them. A file that
- * fails is in the report with its error and the others go on; the call
- * fails only if the journal cannot be read or written. `report` receives
- * the report.
+ * accepts. The header of each file is read, every time, so a run that was
+ * stopped goes on where it was when it is run again. A file that fails is
+ * in the report with its error and the others go on; the call itself fails
+ * only for its arguments. `report` receives the report.
  */
 kmip_status kmip_envelope_rewrap_files(
     kmip_envelope *envelope_pointer,
     kmip_client *client,
     const char *const *files,
     size_t count,
-    const char *journal,
     kmip_rewrap_report **report,
     kmip_error **error);
 
@@ -4596,8 +4639,7 @@ kmip_status kmip_envelope_rewrap_files(
 size_t kmip_rewrap_report_rewrapped(const kmip_rewrap_report *report);
 
 /**
- * How many files were already under the envelope's key, or in the
- * journal; 0 for null.
+ * How many files were already under the envelope's key; 0 for null.
  */
 size_t kmip_rewrap_report_already(const kmip_rewrap_report *report);
 

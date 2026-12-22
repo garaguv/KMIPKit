@@ -21,10 +21,21 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- Metrics and traces: `EventKind.CALL`, once per call when it ends, and
+  `EventKind.POOL_WAITED`; `Event` gets `operation`, `durationMicros`,
+  `errorKind` and `resultReason`, its last components (its constructor of
+  ten values stays; a program that takes it apart with a record pattern adds
+  them);
+  `Pool.inUse` and `AsyncPool.inUse`. `io.github.kmipkit.telemetry.Telemetry`
+  makes OpenTelemetry metrics and spans of them, with
+  `io.opentelemetry:opentelemetry-api` as an optional dependency
+  ([docs/java/telemetry.md](../../docs/java/telemetry.md)).
+
 - `Envelope.rewrapFiles`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
+  place; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
-  its exception.
+  its exception. A stopped run
+  goes on when it is run again.
 - `ListenerOptions.minimumTlsVersion`, `cipherList` and `cipherSuites`: the
   oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
   TLS 1.3 it accepts, as `ClientOptions` has them. Unset, a listener

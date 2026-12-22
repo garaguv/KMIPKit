@@ -33,7 +33,7 @@
 
 use std::fmt;
 use std::marker::PhantomData;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::identifiers::{self, Named};
 use super::{Client, Error, IdentifierCheck, Sent, Settings, UnreadableAttributes, result};
@@ -288,12 +288,15 @@ impl Batch<'_> {
     /// valid KMIP. A request the server refuses is not a failure here: its
     /// error is what [`BatchResults::get`] returns for it.
     pub fn send(self) -> Result<BatchResults, Error> {
+        let started = Instant::now();
         let (client, mut sealed) = self.seal();
         sealed.message.header.credentials = client.core.credentials.clone();
         let answer = client.round_trip(&mut sealed.message, &sealed.settings, sealed.timeout);
         let reading = client.core.reading(&sealed.settings);
         let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
-        client.core.traced(results, &sealed.settings)
+        client
+            .core
+            .traced(results, &sealed.settings, &"Batch", started)
     }
 }
 

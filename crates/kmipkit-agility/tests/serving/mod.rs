@@ -53,14 +53,16 @@ pub fn store_as(certificates: &Certificates, server: &CentralServer, cn: &str) -
     .reconnect_between(Duration::from_millis(50), Duration::from_millis(200))
 }
 
-/// Waits up to 10 seconds for `ready` to give something.
+/// Waits up to 30 seconds for `ready` to give something: on Windows each
+/// connection to `localhost` spends 2 seconds on `::1`, where these servers
+/// do not listen, before it tries `127.0.0.1`.
 pub fn eventually<T>(what: &str, mut ready: impl FnMut() -> Option<T>) -> T {
     let start = Instant::now();
     loop {
         if let Some(found) = ready() {
             return found;
         }
-        assert!(start.elapsed() < Duration::from_secs(10), "never: {what}");
+        assert!(start.elapsed() < Duration::from_secs(30), "never: {what}");
         std::thread::sleep(Duration::from_millis(20));
     }
 }

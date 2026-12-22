@@ -262,6 +262,12 @@ public sealed class RotationTest
         Assert.Equal(whole.Keys.Select(one => one.UniqueIdentifier), paged.Keys.Select(one => one.UniqueIdentifier));
         Assert.True(on.Sent.Count(sent => sent == Operation.Locate) > whole.Keys.Count);
         Assert.Throws<ArgumentOutOfRangeException>(() => on.Guard.Inventory(on.Client, -1));
+        Assert.True(key.QuantumSafe);
+        Assert.StartsWith("unique_identifier,object_type,names,", whole.Csv());
+        Assert.Contains(",csharp-inventory,Active,AES,256,yes,", whole.Csv());
+        Assert.Contains("\"specVersion\": \"1.6\"", whole.Cbom());
+        Assert.Contains($"\"bom-ref\": \"key:{mine}\"", whole.Cbom());
+        Assert.Throws<InvalidOperationException>(() => new Inventory([], true).Csv());
 
         on.Put(Policy.FromYaml("""
             format: 1
@@ -299,6 +305,7 @@ public sealed class RotationTest
             "recipe":null,"today":{"rules":"new"},"due":null,"error":"why"}]}
             """, Inventory.Of).Keys);
         Assert.Equal(0x80000001, key.Algorithm);
+        Assert.Null(key.QuantumSafe);
         Assert.Equal(MadeUnder.Unknown, key.MadeUnder);
         Assert.Equal(RulesAnswer.Unknown, key.Today.Answer);
         Assert.Null(key.Due);

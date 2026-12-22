@@ -316,6 +316,12 @@ void the_inventory() {
     KMIP_CHECK(key.due == false);
     KMIP_CHECK(!key.error);
     KMIP_CHECK(key.made_under == InventoryKey::MadeUnder::InForce);
+    KMIP_CHECK(key.quantum_safe == true);
+    KMIP_CHECK(whole.csv().starts_with("unique_identifier,object_type,names,"));
+    KMIP_CHECK(whole.csv().find(",cpp-inventory,Active,AES,256,yes,") != std::string::npos);
+    KMIP_CHECK(whole.cbom().find("\"specVersion\": \"1.6\"") != std::string::npos);
+    KMIP_CHECK(whole.cbom().find("\"bom-ref\": \"key:" + mine + "\"") != std::string::npos);
+    fails(Status::InvalidArgument, [] { (void)Inventory{}.csv(); });
     KMIP_CHECK(key.today == RulesToday{.answer = RulesToday::Answer::Allowed});
     KMIP_CHECK_EQ(key.policies.at(0).name, "orders");
     KMIP_CHECK_EQ(key.policies.at(0).serial, 1u);

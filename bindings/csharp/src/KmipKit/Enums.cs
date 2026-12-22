@@ -234,6 +234,12 @@ public enum EventKind : uint
     Retrying = Abi.EventRetrying,
     /// <summary>An operation failed.</summary>
     Failed = Abi.EventFailed,
+    /// <summary>A call ended, once per call, after its <see cref="Failed"/>: what metrics are
+    /// made of. From 1.2.0 on.</summary>
+    Call = Abi.EventCall,
+    /// <summary>A call waited for a connection of a pool that had all of them in use. From
+    /// 1.2.0 on.</summary>
+    PoolWaited = Abi.EventPoolWaited,
 }
 
 /// <summary>Log verbosity levels for the native KMIPKit logger.</summary>

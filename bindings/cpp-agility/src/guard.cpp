@@ -1,7 +1,14 @@
 #include "kmipkit/agility/guard.hpp"
 
 #include <cstddef>
+#include <stdexcept>
 #include <utility>
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 #include "detail/access.hpp"
 #include "detail/read.hpp"
@@ -366,7 +373,43 @@ std::optional<Rotated> Guard::rotate_if_due(
 Inventory Guard::inventory(Client& client, std::uint32_t page_size) const {
     detail::Task task(KMIP_AGILITY_TASK_INVENTORY, std::nullopt, std::nullopt);
     task.c.page_size = page_size;
-    return detail::inventory_of(detail::Json::read(detail::run_task(state_, client, task).json));
+    std::string json = detail::run_task(state_, client, task).json;
+    Inventory inventory = detail::inventory_of(detail::Json::read(json));
+    inventory.json = std::move(json);
+    return inventory;
+}
+
+namespace {
+
+std::string exported(const std::string& json, std::uint32_t format) {
+    // Looked up, not linked: the binding still loads a library older than 1.2.0, which lacks it.
+    using Export = decltype(&::kmip_agility_inventory_export);
+#ifdef _WIN32
+    HMODULE library = GetModuleHandleA("kmipkit_agility_c.dll");
+    auto function = library != nullptr
+        ? reinterpret_cast<Export>(GetProcAddress(library, "kmip_agility_inventory_export"))
+        : nullptr;
+#else
+    auto function = reinterpret_cast<Export>(dlsym(RTLD_DEFAULT, "kmip_agility_inventory_export"));
+#endif
+    if (function == nullptr) {
+        throw std::runtime_error(
+            "the kmipkit_agility_c library has no kmip_agility_inventory_export: it is older than "
+            "1.2.0, or linked statically");
+    }
+    char* written = nullptr;
+    call_c([&](auto error) { return function(json.c_str(), format, &written, error); });
+    return detail::owned_text(written);
+}
+
+}  // namespace
+
+std::string Inventory::csv() const {
+    return exported(json, KMIP_AGILITY_EXPORT_CSV);
+}
+
+std::string Inventory::cbom() const {
+    return exported(json, KMIP_AGILITY_EXPORT_CBOM);
 }
 
 std::optional<Rotated> Guard::migrate(

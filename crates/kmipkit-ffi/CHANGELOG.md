@@ -21,10 +21,17 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- Metrics and traces: the trace is told `KMIP_EVENT_CALL` once per call
+  when it ends, and `KMIP_EVENT_POOL_WAITED` when a call waited for a
+  connection of a pool; `kmip_event` gets `operation`, `duration_us`,
+  `error_kind` and `result_reason` at its end. `kmip_pool_in_use` and
+  `kmip_async_pool_in_use` ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
+
 - `kmip_envelope_rewrap_files`: moves sealed files to the envelope's KMS
-  key in place, with a journal so that a stopped run goes on; its report,
+  key in place; its report,
   `kmip_rewrap_report`, says how many were rewrapped or already done, and
-  each file that failed with its error.
+  each file that failed with its error. A stopped run
+  goes on when it is run again.
 - `kmip_listener_options.cipher_list`, `cipher_suites` and
   `minimum_tls_version` (at the end of the structure): the cipher suites
   of TLS 1.2 and of TLS 1.3 a listener accepts and the oldest TLS it

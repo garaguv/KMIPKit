@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unsafe"
 )
 
 // Version is a version of KMIP.
@@ -268,6 +269,12 @@ const (
 	EventRetrying EventKind = C.KMIP_EVENT_RETRYING
 	// EventFailed: an operation failed.
 	EventFailed EventKind = C.KMIP_EVENT_FAILED
+	// EventCall: a call ended, once per call, after its EventFailed: what
+	// metrics are made of. From 1.2.0 on.
+	EventCall EventKind = C.KMIP_EVENT_CALL
+	// EventPoolWaited: a call waited for a connection of a pool that had
+	// all of them in use. From 1.2.0 on.
+	EventPoolWaited EventKind = C.KMIP_EVENT_POOL_WAITED
 )
 
 // Event is what a client does, told to the trace function.
@@ -293,6 +300,18 @@ type Event struct {
 	Error string
 	// Hint says what may fix it (EventFailed).
 	Hint string
+	// Operation is the operation of the call as KMIP names it, "Batch" for
+	// a batch (EventCall). From 1.2.0 on.
+	Operation string
+	// Duration is how long the whole call took (EventCall), or how long it
+	// waited for a connection (EventPoolWaited). From 1.2.0 on.
+	Duration time.Duration
+	// ErrorKind is the kind of error the call failed with, 0 if it
+	// succeeded (EventCall). From 1.2.0 on.
+	ErrorKind Status
+	// ResultReason is the server's Result Reason as KMIP names it ("Item
+	// Not Found"), or empty (EventCall). From 1.2.0 on.
+	ResultReason string
 }
 
 // Options is everything that can be said of a connection. Only Host is
@@ -635,7 +654,7 @@ func getEvent(event *C.kmip_event) Event {
 	if before, ok := strings.CutSuffix(text, hint); ok {
 		text = before + hintInGo
 	}
-	return Event{
+	e := Event{
 		Kind:     EventKind(event.kind),
 		Text:     text,
 		Message:  goText(event.message),
@@ -647,6 +666,15 @@ func getEvent(event *C.kmip_event) Event {
 		Error:    goText(event.error),
 		Hint:     hintInGo,
 	}
+	// A library older than 1.2.0 made a smaller event: what it lacks is not
+	// read.
+	if event.size >= C.size_t(unsafe.Sizeof(*event)) {
+		e.Operation = goText(event.operation)
+		e.Duration = time.Duration(event.duration_us) * time.Microsecond
+		e.ErrorKind = Status(event.error_kind)
+		e.ResultReason = goText(event.result_reason)
+	}
+	return e
 }
 
 // deleteHandle deletes a handle that may be zero (none was made).

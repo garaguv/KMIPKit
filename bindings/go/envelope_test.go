@@ -160,7 +160,7 @@ func TestEnvelopeFilesMoveToTheNewKeyAndAStoppedRunGoesOn(t *testing.T) {
 		}
 		files = append(files, file)
 	}
-	broken, journal := filepath.Join(dir, "broken"), filepath.Join(dir, "journal")
+	broken := filepath.Join(dir, "broken")
 	if err := os.WriteFile(broken, []byte("not sealed data"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -168,11 +168,11 @@ func TestEnvelopeFilesMoveToTheNewKeyAndAStoppedRunGoesOn(t *testing.T) {
 	if err := envelope.Accept(old); err != nil {
 		t.Fatal(err)
 	}
-	if report, err := envelope.RewrapFiles(client, files[:1], journal); err != nil || report.Rewrapped != 1 {
+	if report, err := envelope.RewrapFiles(client, files[:1]); err != nil || report.Rewrapped != 1 {
 		t.Fatal(report, err)
 	}
 	all := []string{files[0], broken, files[1], files[2]}
-	report, err := envelope.RewrapFiles(client, all, journal)
+	report, err := envelope.RewrapFiles(client, all)
 	if err != nil || report.Rewrapped != 2 || report.Already != 1 || len(report.Failed) != 1 {
 		t.Fatal(report, err)
 	}
@@ -361,7 +361,8 @@ func TestEnvelopeTheExampleOpensWhatItSealed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with another context: INTEGRITY"} {
+	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with another context: INTEGRITY",
+		"rewrap_files: 2 rewrapped, 0 failed", "again: 0 rewrapped, 2 already done"} {
 		if !strings.Contains(string(out), line) {
 			t.Errorf("%q is not in:\n%s", line, out)
 		}

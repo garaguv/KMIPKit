@@ -458,6 +458,12 @@ class EventKind(IntEnum):
     RETRYING = 0x4
     #: An operation failed.
     FAILED = 0x5
+    #: A call ended, well or not: one for each call, after its
+    #: `KMIP_EVENT_FAILED` if it failed. From 1.2.0 on.
+    CALL = 0x6
+    #: A call waited for a connection of a pool that had them all in use.
+    #: From 1.2.0 on.
+    POOL_WAITED = 0x7
 
 class ServeEnd(IntEnum):
     """How serving the requests of a server ended."""

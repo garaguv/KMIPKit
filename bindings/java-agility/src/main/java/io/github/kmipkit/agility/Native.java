@@ -534,6 +534,8 @@ final class Native {
         function("kmip_agility_signing_key_from_pem", of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle SIGNING_KEY_SIGN =
         function("kmip_agility_signing_key_sign", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle INVENTORY_EXPORT =
+        function("kmip_agility_inventory_export", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle SIGNING_KEY_FREE = function("kmip_agility_signing_key_free", ofVoid(ADDRESS));
     static final MethodHandle TRUSTED_KEY_FROM_PEM =
         function("kmip_agility_trusted_key_from_pem", of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));

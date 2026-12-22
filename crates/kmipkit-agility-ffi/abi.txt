@@ -15,6 +15,8 @@ number KMIP_AGILITY_CHECK_DENIED 3
 number KMIP_AGILITY_CHECK_INVALID 2
 number KMIP_AGILITY_CHECK_UNKNOWN 4
 number KMIP_AGILITY_CHECK_VALID 1
+number KMIP_AGILITY_EXPORT_CBOM 2
+number KMIP_AGILITY_EXPORT_CSV 1
 number KMIP_AGILITY_FINDING_FILLED 3
 number KMIP_AGILITY_FINDING_NOT_MARKED 5
 number KMIP_AGILITY_FINDING_REFUSED 1
@@ -176,6 +178,7 @@ function kmip_agility_guard_set_policy(const kmip_agility_guard *, const kmip_ag
 function kmip_agility_guard_set_tag(const kmip_agility_guard *, uint32_t, kmip_agility_error **) -> kmip_status
 function kmip_agility_guard_start(const kmip_agility_guard *, const kmip_agility_task *, uint32_t, kmip_agility_steps **, kmip_agility_error **) -> kmip_status
 function kmip_agility_guard_tag(const kmip_agility_guard *) -> uint32_t
+function kmip_agility_inventory_export(const char *, uint32_t, char **, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_key_request
     size_t size
     uint32_t kind

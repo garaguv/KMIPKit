@@ -47,6 +47,35 @@ An envelope is used by many threads at once, each with its own client:
 `kmip_pool_get` gives them ([pools](pools.md)). Set it up before it is
 shared: its settings must not change while another thread uses it.
 
+## A column of a database
+
+Seal the value before it is bound to the statement and open it after it is
+read, with the table and the column in the context, so that a value copied
+to another column does not open there. The sealed bytes go to a binary
+column (`BYTEA`, `BLOB`), a missing value as `NULL`. What to know about a
+sealed column (its size, no search, rotation) is on the
+[page for every language](../field-encryption.md).
+
+```c
+static const char column[] = "customers.iban";
+static const char value[] = "ES91 2100 0418 4502 0005 1332";
+kmip_envelope *envelope = NULL;
+kmip_buffer stored = KMIP_BUFFER_INIT;
+kmip_buffer opened = KMIP_BUFFER_INIT;
+if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+    kmip_envelope_seal(envelope, client, (const uint8_t *)value, sizeof value - 1,
+                       (const uint8_t *)column, sizeof column - 1, &stored,
+                       &error) == KMIP_STATUS_OK) {
+    /* Write: bind stored.data, stored.len (sqlite3_bind_blob, PQexecParams...).
+       Read: the bytes of the column, with the same context. */
+    kmip_envelope_open(envelope, client, stored.data, stored.len, (const uint8_t *)column,
+                       sizeof column - 1, &opened, &error);
+}
+kmip_buffer_free(&opened);
+kmip_buffer_free(&stored);
+kmip_envelope_free(envelope);
+```
+
 ## Settings
 
 | Function | What it does | Default |
@@ -131,14 +160,14 @@ kmip_envelope_free(rotated);
 
 ### Many files, and a run that can stop
 
-`kmip_envelope_rewrap_files` (from 1.2.0 on) moves many sealed files to
-the envelope's own key, in place. A file already under it is left alone;
-the others must be under a key the envelope accepts. `journal` is a text
-file of the paths done, one per line, written after each file: run it
-again with the same journal after a stop, and it goes on where it was. A
-file that fails is in the report with its error (lent with the report:
-never free it), and the other files still move. The call itself fails
-only if the journal cannot be read or written.
+`kmip_envelope_rewrap_files` (from 1.2.0 on) moves many sealed files to the
+envelope's own key, in place. A file already under it is left alone; the
+others must be under a key the envelope accepts. The header of each file is
+read, every time, so after a stop you run it again and it goes on where it
+was. A file that fails is in the report with its error (lent with the
+report: never free it), and the other files still move. What the file keeps,
+and what to check before you destroy the old key:
+[envelope.md](../envelope.md#rotating-the-kms-key).
 
 ```c
 const char *files[] = {"invoices/march.sealed", "invoices/april.sealed"};
@@ -146,8 +175,7 @@ kmip_envelope *rotated = NULL;
 kmip_rewrap_report *report = NULL;
 if (kmip_envelope_new("new-key-id", &rotated, &error) == KMIP_STATUS_OK &&
     kmip_envelope_accept(rotated, "old-key-id", &error) == KMIP_STATUS_OK &&
-    kmip_envelope_rewrap_files(rotated, client, files, 2, "rewrap.journal", &report,
-                               &error) == KMIP_STATUS_OK) {
+    kmip_envelope_rewrap_files(rotated, client, files, 2, &report, &error) == KMIP_STATUS_OK) {
     printf("%zu rewrapped, %zu already done\n", kmip_rewrap_report_rewrapped(report),
            kmip_rewrap_report_already(report));
     for (size_t i = 0; i < kmip_rewrap_report_failed_count(report); i++) {

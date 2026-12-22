@@ -16,6 +16,10 @@ public enum EventKind {
 
     /** An operation failed. */
     FAILED(Abi.EVENT_FAILED),
+    /** A call ended, once per call, after its {@link #FAILED}: what metrics are made of. From 1.2.0 on. */
+    CALL(Abi.EVENT_CALL),
+    /** A call waited for a connection of a pool that had all of them in use. From 1.2.0 on. */
+    POOL_WAITED(Abi.EVENT_POOL_WAITED),
 
     /**
      * An event of a newer library that this binding does not know yet: its

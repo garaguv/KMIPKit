@@ -394,8 +394,17 @@ func TestTheInventory(t *testing.T) {
 		key.Algorithm == nil || *key.Algorithm != kmipkit.CryptographicAlgorithmAES || key.Length == nil || *key.Length != 256 ||
 		!reflect.DeepEqual(key.Names, []string{"go-inventory"}) || key.Recipe != "dek" || key.Due == nil || *key.Due ||
 		key.Failure != "" || key.MadeUnder != agility.MadeUnderInForce || key.Today != (agility.RulesToday{Rules: agility.RulesAllowed}) ||
-		len(key.Policies) != 1 || key.Policies[0].Name != "orders" || key.Policies[0].Serial != 1 {
+		len(key.Policies) != 1 || key.Policies[0].Name != "orders" || key.Policies[0].Serial != 1 ||
+		key.QuantumSafe == nil || !*key.QuantumSafe {
 		t.Fatalf("%+v", key)
+	}
+	csv, cbom := must(whole.CSV()), must(whole.CBOM())
+	if !strings.HasPrefix(csv, "unique_identifier,object_type,names,") || !strings.Contains(csv, ",go-inventory,Active,AES,256,yes,") ||
+		!strings.Contains(cbom, `"specVersion": "1.6"`) || !strings.Contains(cbom, `"bom-ref": "key:`+mine+`"`) {
+		t.Fatalf("%s\n%s", csv, cbom)
+	}
+	if _, err := (&agility.Inventory{}).CSV(); err == nil {
+		t.Fatal("an inventory without its JSON was written out")
 	}
 	on.sent = nil
 	paged := must(on.guard.Inventory(on.ctx, on.client, &agility.InventoryOptions{PageSize: 1}))

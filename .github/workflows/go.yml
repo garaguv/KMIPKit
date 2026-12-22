@@ -56,6 +56,9 @@ jobs:
           make -C bindings/go-agility
           export PKG_CONFIG_PATH="$GITHUB_WORKSPACE/bindings/go/.pkgconfig"
           (cd verifications/go && go vet ./...)
+          # The OpenTelemetry module (its own go.mod, with the Go OpenTelemetry
+          # asks for): its tests need no server.
+          (cd bindings/go/otel && go vet ./... && go test ./...)
       # The library without the asynchronous pool and the probe, and the
       # package with the tags that leave them out.
       - name: go vet without the asynchronous pool and the probe

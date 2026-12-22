@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
+import io.github.kmipkit.ConnectionMode;
 import io.github.kmipkit.Event;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
@@ -26,6 +27,9 @@ import java.util.List;
  *                        signed the server's certificate.
  * KMIP_CERT, KMIP_KEY    PEM files with the client           none
  *                        certificate and its key.
+ * KMIP_CONNECTION        "per-request" opens a connection    one that
+ *                        for each request, for a server      stays open
+ *                        that closes it after each answer.
  * KMIP_TRACE             Set to anything to print every      off
  *                        message exchanged.
  * KMIP_PROFILE           The server's profile: the product,  none
@@ -76,6 +80,13 @@ final class Common {
         String port = variable("KMIP_PORT");
         if (port != null) {
             options.port(port(port));
+        }
+        String connection = variable("KMIP_CONNECTION");
+        if ("per-request".equals(connection)) {
+            options.connection(ConnectionMode.PER_REQUEST);
+        } else if (connection != null && !connection.equals("persistent")) {
+            System.err.println("KMIP_CONNECTION is persistent or per-request, not " + connection);
+            System.exit(2);
         }
         if (variable("KMIP_TRACE") != null) {
             options.trace(Common::trace);

@@ -157,10 +157,20 @@ static Item fetch(Pool pool, Semaphore permits, String key) throws InterruptedEx
 }
 ```
 
-Neither pattern is part of the project's automated tests. Pinning by native
-calls is how the JVM works in every version that has virtual threads so
-far; the JDK's own diagnostics (`jcmd <pid> Thread.dump_to_file`, the
-`jdk.VirtualThreadPinned` event of Flight Recorder) show it.
+Which to choose, measured with 1000 virtual threads against the test
+server, 8 connections ([decision 0048](../decisions/0048-no-more-native-async-in-python-and-java.md)):
+the `Semaphore` and `Pool` gave about twice the requests per second of the
+`AsyncPool`, but each request held a carrier, and with 4 carriers other
+virtual threads waited up to 26 ms for one; with the `AsyncPool`, under 1
+ms. Take the `AsyncPool` when the virtual threads do other work, or the
+server is slow; the `Pool` when they only call the server.
+
+Neither pattern is part of the project's automated tests. Holding the
+carrier in native calls is how the JVM works in every version that has
+virtual threads so far. Flight Recorder does **not** report it: a thread
+that waits in native code never tries to park, so there is no
+`jdk.VirtualThreadPinned` event. `jcmd <pid> Thread.dump_to_file` lists the
+virtual threads and where each one is.
 
 ## Without blocking: the asynchronous pool
 

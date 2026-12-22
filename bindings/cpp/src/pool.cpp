@@ -3,6 +3,7 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <mutex>
@@ -160,6 +161,11 @@ std::size_t Pool::size() const noexcept {
 std::size_t Pool::idle() const noexcept {
     const detail::Share pool(state_);
     return pool.handle() != nullptr ? kmip_pool_idle(pool.handle()) : 0;
+}
+
+std::size_t Pool::in_use() const {
+    const detail::Share pool(state_);
+    return pool.handle() != nullptr ? KMIPKIT_C(kmip_pool_in_use)(pool.handle()) : 0;
 }
 
 } // namespace kmipkit

@@ -219,6 +219,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `kmip_agility_rotate(client, guard, recipe, name, offset, &rotated, &agility_error, &error)` | Gives it new material. `offset` is null, or the seconds until the new key is *Active*. `rotated` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new key and, for a pair, its `public_key`; the `problems`; and the `json`, with the key replaced and the states. |
 | `kmip_agility_rotate_if_due(...)`, with the same arguments | The same if the key is older than the `rotate_every` of its recipe. If not, `KMIP_STATUS_OK` and `rotated.unique_identifier` is null. |
 | `kmip_agility_inventory(client, guard, page_size, &json, &agility_error, &error)` | Every key the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
+| `kmip_agility_inventory_export(json, format, &out, &agility_error)` | That JSON written as CSV (`KMIP_AGILITY_EXPORT_CSV`) or as a CycloneDX 1.6 CBOM (`KMIP_AGILITY_EXPORT_CBOM`), freed with `kmip_agility_string_free` ([the formats](../agility.md#the-inventory)). No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not JSON or `format` is another number. From 1.2.0 on. |
 
 They send with the program's client, so each request goes through its hook
 once. One of the two errors is set when they fail: `error` if sending failed,
@@ -265,6 +266,7 @@ The inventory:
       "state": 2,
       "algorithm": 3,
       "length": 256,
+      "quantum_safe": true,
       "made_under": "in force",
       "policies": [{"name": "orders", "version": "4f0c9a1e22b7d310", "serial": 1}],
       "recipe": "orders-dek",
@@ -280,6 +282,7 @@ The inventory:
 |---|---|
 | `complete` | `false` if the server did not give every key it says it has |
 | `state`, `object_type`, `algorithm` | The numbers of KMIP (`KMIP_STATE_*`, `KMIP_OBJECT_TYPE_*`, `KMIP_CRYPTOGRAPHIC_ALGORITHM_*`); `null` if the server does not say it |
+| `quantum_safe` | Whether it resists a quantum computer, from its algorithm and length; `null` if it is not known (from 1.2.0 on) |
 | `made_under` | `in force`, `other`, `unmarked` or `unknown` |
 | `policies`, `recipe` | What its mark says |
 | `today.rules` | `allowed`, `refused` (with `policy`, `rule` and `why`) or `unknown` (with `why`) |
@@ -336,6 +339,15 @@ if (status == KMIP_STATUS_OK) {
            strstr(inventory, "\"complete\":true") != NULL ? "yes" : "no");
     printf("both keys are in the inventory: %s\n",
            listed(inventory, key) && listed(inventory, in_use) ? "yes" : "no");
+    /* The same inventory as a CycloneDX CBOM, for tools that read one. */
+    char *cbom = NULL;
+    status = kmip_agility_inventory_export(inventory, KMIP_AGILITY_EXPORT_CBOM, &cbom,
+                                           refused);
+    if (status == KMIP_STATUS_OK) {
+        printf("the CBOM is CycloneDX 1.6: %s\n",
+               strstr(cbom, "\"specVersion\": \"1.6\"") != NULL ? "yes" : "no");
+    }
+    kmip_agility_string_free(cbom);
 }
 kmip_agility_string_free(inventory);
 ```
@@ -351,6 +363,7 @@ the name leads to the new key: yes
 the old order is read: yes
 every page was read: yes
 both keys are in the inventory: yes
+the CBOM is CycloneDX 1.6: yes
 ```
 
 These functions, and those of the next section, use one client, and wait.

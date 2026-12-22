@@ -19,10 +19,35 @@ import java.util.Map;
  * @param today whether the rules would allow it today
  * @param due whether it is older than its recipe's {@code rotate_every}; null if it is not known
  * @param error why the key could not be read, or null
+ * @param quantumSafe whether it resists a quantum computer, from its algorithm and length; null if it is not
+ *     known (from 1.2.0 on)
  */
 public record InventoryKey(String uniqueIdentifier, int objectType, List<String> names, Integer state,
         Integer algorithm, Integer length, MadeUnder madeUnder, List<MarkedPolicy> policies, String recipe,
-        RulesToday today, Boolean due, String error) {
+        RulesToday today, Boolean due, String error, Boolean quantumSafe) {
+
+    /**
+     * A key without {@code quantumSafe}, as before 1.2.0.
+     *
+     * @param uniqueIdentifier its <em>Unique Identifier</em>
+     * @param objectType its type
+     * @param names its names
+     * @param state its state, or null
+     * @param algorithm its algorithm, or null
+     * @param length its length, or null
+     * @param madeUnder which policies it was made under
+     * @param policies the policies its mark names
+     * @param recipe the recipe its mark names, or null
+     * @param today whether the rules would allow it today
+     * @param due whether it is due to rotate, or null
+     * @param error why the key could not be read, or null
+     */
+    public InventoryKey(String uniqueIdentifier, int objectType, List<String> names, Integer state,
+            Integer algorithm, Integer length, MadeUnder madeUnder, List<MarkedPolicy> policies, String recipe,
+            RulesToday today, Boolean due, String error) {
+        this(uniqueIdentifier, objectType, names, state, algorithm, length, madeUnder, policies, recipe, today,
+            due, error, null);
+    }
 
     /** Which policies a key was made under, as its mark says. */
     public enum MadeUnder {
@@ -65,6 +90,7 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
             (String) json.get("recipe"),
             RulesToday.of((Map<?, ?>) json.get("today")),
             (Boolean) json.get("due"),
-            (String) json.get("error"));
+            (String) json.get("error"),
+            (Boolean) json.get("quantum_safe"));
     }
 }
