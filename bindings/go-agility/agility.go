@@ -231,6 +231,15 @@ func count(name string, n int) (C.size_t, error) {
 	return C.size_t(n), nil
 }
 
+// milliseconds of a duration of the options; a negative one is the caller's
+// mistake, and not the library's default, which is 0.
+func (t *cstrings) milliseconds(name string, d time.Duration) C.uint64_t {
+	if d < 0 && t.err == nil {
+		t.err = argument("%s is negative (%v)", name, d)
+	}
+	return milliseconds(d)
+}
+
 func milliseconds(d time.Duration) C.uint64_t {
 	if d <= 0 {
 		return 0

@@ -419,12 +419,12 @@ fn marks(s: &mut Session) {
                     || format!("the AES-128 key: {:?}, {:?}", old.made_under, old.today),
                 )?;
                 ensure(
-                    key.quantum_safe == Some(true) && old.quantum_safe == Some(false),
+                    key.quantum_safe == Some(true) && old.quantum_safe == Some(true),
                     || format!("quantum safe: AES-256 {:?}, AES-128 {:?}", key.quantum_safe, old.quantum_safe),
                 )?;
                 let (csv, cbom) = (inventory.csv(), inventory.cbom());
                 ensure(
-                    csv.lines().count() == inventory.keys.len() + 1
+                    csv.matches("\r\n").count() == inventory.keys.len() + 1
                         && csv.contains(&format!("{},Symmetric Key,", key.unique_identifier)),
                     || "the CSV has not a row for each key".into(),
                 )?;

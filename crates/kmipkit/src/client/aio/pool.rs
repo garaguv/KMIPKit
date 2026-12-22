@@ -304,6 +304,12 @@ impl Pool {
         self.shared.size - self.shared.permits.available_permits()
     }
 
+    /// Where the pool is: what tells it from any other alive.
+    #[cfg(feature = "opentelemetry")]
+    pub(crate) fn address(&self) -> usize {
+        Arc::as_ptr(&self.shared) as usize
+    }
+
     /// What [`Pool::usage`](crate::client::Pool) of the synchronous pool
     /// gives, for this one.
     #[cfg(feature = "opentelemetry")]

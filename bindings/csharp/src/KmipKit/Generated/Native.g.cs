@@ -675,6 +675,9 @@ internal static unsafe partial class Native
     internal static partial void kmip_listener_free(nint listener);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_connection_close(nint connection);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_connection_peer(nint connectionPointer);
 
     [LibraryImport(LibraryName)]
@@ -786,7 +789,7 @@ internal static unsafe partial class Native
     internal static partial uint kmip_envelope_rewrap_file(nint envelopePointer, nint client, nint source, nint target, nint newKey, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_envelope_rewrap_files(nint envelopePointer, nint client, nint files, nuint count, nint journal, nint report, nint error);
+    internal static partial uint kmip_envelope_rewrap_files(nint envelopePointer, nint client, nint files, nuint count, nint report, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_rewrap_report_rewrapped(nint report);
@@ -1113,6 +1116,7 @@ internal static unsafe partial class Native
         "kmip_listener_accept",
         "kmip_listener_close",
         "kmip_listener_free",
+        "kmip_connection_close",
         "kmip_connection_peer",
         "kmip_connection_peer_certificate",
         "kmip_connection_serve",

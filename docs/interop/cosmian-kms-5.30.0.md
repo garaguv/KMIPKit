@@ -654,7 +654,7 @@ Claims from: README, "Attributes".
 | Envelope: seal and open |  |  | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 3/3 (1 🔧) | 3/3 (1 🔧) |  | Passes with the server's profile ([checks](#check-18-envelope-seal-and-open)) |
 | Envelope: a changed byte or another context is refused |  |  | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 3/3 (1 🔧) | 3/3 (1 🔧) |  | Passes with the server's profile ([checks](#check-18-envelope-a-changed-byte-or-another-context-is-refused)) |
 | Envelope: rewrap to another key |  |  | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 3/3 (1 🔧) | 3/3 (1 🔧) |  | Passes with the server's profile ([checks](#check-18-envelope-rewrap-to-another-key)) |
-| Envelope: rewrap of files, resumable with its journal |  |  | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 3/3 (1 🔧) | 3/3 (1 🔧) |  | Passes with the server's profile ([checks](#check-18-envelope-rewrap-of-files-resumable-with-its-journal)) |
+| Envelope: rewrap of files, resumable |  |  | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 🔧 (TTLV/TLS ✅, TTLV/HTTPS ✅, JSON/HTTPS 🔧) | 3/3 (1 🔧) | 3/3 (1 🔧) |  | Passes with the server's profile ([checks](#check-18-envelope-rewrap-of-files-resumable)) |
 
 <!-- End of the tables of the report. -->
 
@@ -4696,7 +4696,7 @@ One line per check: what was sent and, when the check noted something, what the 
     - *two Active AES-256 keys*. Sent: Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt.
         - KMIP 2.0 over TTLV/TLS and TTLV/HTTPS; KMIP 2.1 over TTLV/TLS and TTLV/HTTPS: pass
         - KMIP 2.0 over JSON/HTTPS; KMIP 2.1 over JSON/HTTPS: pass only the flexible way; the standard way: server refuses Create: Invalid Message: Invalid value for integer hex String: Encrypt\|Decrypt (should start with 0x) at line 1 column 871
-- <a id="check-18-envelope-rewrap-of-files-resumable-with-its-journal"></a>**Envelope: rewrap of files, resumable with its journal**
+- <a id="check-18-envelope-rewrap-of-files-resumable"></a>**Envelope: rewrap of files, resumable**
     - *three files sealed with one Active AES-256 key, moved to another*. Sent: Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt.
         - KMIP 2.0 over TTLV/TLS and TTLV/HTTPS; KMIP 2.1 over TTLV/TLS and TTLV/HTTPS: pass
         - KMIP 2.0 over JSON/HTTPS; KMIP 2.1 over JSON/HTTPS: pass only the flexible way; the standard way: server refuses Create: Invalid Message: Invalid value for integer hex String: Encrypt\|Decrypt (should start with 0x) at line 1 column 871

@@ -107,8 +107,7 @@ uint8_t *read_file(const char *path, size_t *length)
 {
     FILE *file = fopen(path, "rb");
     if (file == NULL) {
-        fprintf(stderr, VERIFY_PROGRAM ": %s cannot be read\n", path);
-        exit(1);
+        return NULL;
     }
     uint8_t *data = NULL;
     size_t size = 0;

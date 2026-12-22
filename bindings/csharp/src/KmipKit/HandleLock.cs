@@ -113,6 +113,21 @@ internal sealed class HandleLock
         });
     }
 
+    /// <summary>
+    /// Runs <paramref name="action"/>, which must be quick, with the handle while other calls use it. Nothing if it is
+    /// freed, or this thread is in one of those calls.
+    /// </summary>
+    internal void IfOpen(Action<nint> action)
+    {
+        lock (_sync)
+        {
+            if (_handle != 0 && _freer == 0 && !_threads.Contains(Environment.CurrentManagedThreadId))
+            {
+                action(_handle);
+            }
+        }
+    }
+
     internal void Hold()
     {
         lock (_sync)

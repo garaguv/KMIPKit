@@ -12,12 +12,32 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
-- The inventory says whether each key resists a quantum computer
-  (`InventoryKey::quantum_safe`), and `Inventory::csv` and `Inventory::cbom`
-  write it as CSV and as a CycloneDX 1.6 CBOM.
 - Policies for standards, to copy and start from: PCI DSS v4.0.1, NIST SP
   800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS. They are files of the
   repository (docs/agility/packs.md), not a call of the crate.
+
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- The inventory says whether each key resists a quantum computer
+  (`InventoryKey::quantum_safe`), and `Inventory::csv` and `Inventory::cbom`
+  write it as CSV and as a CycloneDX 1.6 CBOM. A key of a cipher of 128 bits
+  or more does, as NIST reads it ([docs/agility.md](../../docs/agility.md)).
+- `kmipkit-agility-server --message-timeout`: how long a whole message may
+  take on a connection, however its bytes are spread; 120 s by default. The
+  `CentralServer` of the crate takes it from its `ListenerConfig`. Without
+  it, whoever sent a byte now and then held a connection for ever.
+- `kmipkit-agility-server --minimum-tls-version`, `--cipher-list` and
+  `--cipher-suites`: the oldest TLS the server accepts and the cipher suites
+  of TLS 1.2 and of TLS 1.3. Without them it behaves as before.
+
+### Fixed
+
+- A policy taken away while an earlier push of it was still on its way from
+  the central server was applied again until the program was told of the
+  withdrawal. A push of a policy the server did not give at the last read is
+  now checked against what it gives.
 
 ## [1.0.2] - 2026-12-18
 
@@ -77,7 +97,8 @@ is](https://github.com/garaguv/KMIPKit/blob/rust-agility-v1.0.0/docs/agility.md)
   `Guard::steps` gives them a request at a time, for a client of another
   language.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.0.2...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.1.0...HEAD
+[1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.1.0
 [1.0.2]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.0.2
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.0.1
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.0.0

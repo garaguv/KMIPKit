@@ -95,9 +95,9 @@ jars and the NuGet packages (from 1.1.0 on) that carry it, for Linux x86-64 and 
 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or
 newer) and Windows x86-64. [releases.md](releases.md#what-a-release-contains)
 has the table and which OpenSSL each uses. Every release publishes them
-(the latest, 1.1.0): the archives `kmipkit_c-1.1.0-<platform>.tar.gz`
+(the latest, 1.2.0): the archives `kmipkit_c-1.2.0-<platform>.tar.gz`
 (`.zip` on Windows) on the GitHub release
-[`c-v1.1.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.1.0),
+[`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0),
 and the wheels on [PyPI](https://pypi.org/project/kmipkit/). The program
 [`kmipkit-probe`](probe.md) has archives for the same five platforms on
 its own releases. A program finds out which OpenSSL it runs with by

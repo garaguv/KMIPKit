@@ -258,6 +258,7 @@ struct-sized kmip_call
     int64_t keep_unread_answer
     uint32_t identifier_check
     int64_t exchange_timeout_ms
+    const char * client_correlation_value
 struct-sized kmip_cancel_request
     size_t size
     kmip_bytes asynchronous_correlation_value
@@ -322,6 +323,7 @@ function kmip_client_version(kmip_client *) -> uint32_t
 function-type kmip_completion(void *, kmip_status, const void *, const kmip_error *) -> void
 function kmip_connect(const kmip_options *, kmip_client **, kmip_error **) -> kmip_status
 opaque kmip_connection
+function kmip_connection_close(const kmip_connection *) -> void
 function kmip_connection_free(kmip_connection *) -> void
 function kmip_connection_peer(kmip_connection *) -> char *
 function kmip_connection_peer_certificate(kmip_connection *, kmip_buffer *) -> void
@@ -660,7 +662,7 @@ function kmip_envelope_open_file(kmip_envelope *, kmip_client *, const char *, c
 function kmip_envelope_open_stream(kmip_envelope *, kmip_client *, kmip_read_function, void *, kmip_write_function, void *, const uint8_t *, size_t, kmip_error **) -> kmip_status
 function kmip_envelope_rewrap(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const char *, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_envelope_rewrap_file(kmip_envelope *, kmip_client *, const char *, const char *, const char *, kmip_error **) -> kmip_status
-function kmip_envelope_rewrap_files(kmip_envelope *, kmip_client *, const char *const *, size_t, const char *, kmip_rewrap_report **, kmip_error **) -> kmip_status
+function kmip_envelope_rewrap_files(kmip_envelope *, kmip_client *, const char *const *, size_t, kmip_rewrap_report **, kmip_error **) -> kmip_status
 function kmip_envelope_seal(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_envelope_seal_file(kmip_envelope *, kmip_client *, const char *, const char *, const uint8_t *, size_t, kmip_error **) -> kmip_status
 function kmip_envelope_seal_stream(kmip_envelope *, kmip_client *, kmip_read_function, void *, kmip_write_function, void *, const uint8_t *, size_t, kmip_error **) -> kmip_status
@@ -957,6 +959,10 @@ struct-sized kmip_listener_options
     int64_t accept_timeout_ms
     const kmip_naming * naming
     int64_t handshake_timeout_ms
+    const char * cipher_list
+    const char * cipher_suites
+    uint32_t minimum_tls_version
+    int64_t message_timeout_ms
 function kmip_listener_port(const kmip_listener *) -> uint16_t
 struct-sized kmip_locate_request
     size_t size

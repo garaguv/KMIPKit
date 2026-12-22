@@ -47,6 +47,7 @@ compiled `.cpp` translation units, preventing macro leakage into user code.
 | `AsyncPool` | Thread-safe: concurrent calls returning `std::future<T>` from any thread, and changes (`set_trace`, `add_credential`...) meanwhile. |
 | `AsyncReply` | Thread-safe: the answer may be given from any thread, and the first one counts. |
 | `Listener` | `close()` may be called from another thread while `accept()` is blocked. |
+| `Connection` | `close()` may be called from another thread while `serve()` runs: it ends it. Other calls are serialized. |
 | `ProbeStop` | Thread-safe: `stop()` may be called from any thread. |
 | `set_logger` / `ScopedLogger` | Process-wide; synchronized internally, also from inside a callback. From outside, it waits for the calls of the previous logger: hold no lock that it takes. |
 

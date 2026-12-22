@@ -24,8 +24,8 @@ the archive's directory, and unpacks it under the build directory
 rpath to it. With the C++ source archive of `cpp-vX.Y.Z`:
 
 ```bash
-tar -xzf kmipkit-cpp-1.1.0.tar.gz
-cmake -S kmipkit-cpp-1.1.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
+tar -xzf kmipkit-cpp-1.2.0.tar.gz
+cmake -S kmipkit-cpp-1.2.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
 cmake --build build --parallel
 ```
 
@@ -43,18 +43,18 @@ library: for an installed binding, install the C library too (below).
 ## From a release archive
 
 Download the C library archive for your platform from the GitHub release
-`c-v1.1.0` and the C++ source archive `kmipkit-cpp-1.1.0.tar.gz` from
-`cpp-v1.1.0`. For another version, the notes of the C++ release name the C
+`c-v1.2.0` and the C++ source archive `kmipkit-cpp-1.2.0.tar.gz` from
+`cpp-v1.2.0`. For another version, the notes of the C++ release name the C
 release it needs:
 
 ```bash
-tar -xzf kmipkit_c-1.1.0-linux-x86_64.tar.gz
-tar -xzf kmipkit-cpp-1.1.0.tar.gz
+tar -xzf kmipkit_c-1.2.0-linux-x86_64.tar.gz
+tar -xzf kmipkit-cpp-1.2.0.tar.gz
 
-cmake -S kmipkit-cpp-1.1.0 -B build \
+cmake -S kmipkit-cpp-1.2.0 -B build \
     -DCMAKE_BUILD_TYPE=Release \
-    -DKMIPKIT_C_INCLUDE_DIR="$PWD/kmipkit_c-1.1.0-linux-x86_64/include" \
-    -DKMIPKIT_C_LIBRARY="$PWD/kmipkit_c-1.1.0-linux-x86_64/lib/libkmipkit_c.so"
+    -DKMIPKIT_C_INCLUDE_DIR="$PWD/kmipkit_c-1.2.0-linux-x86_64/include" \
+    -DKMIPKIT_C_LIBRARY="$PWD/kmipkit_c-1.2.0-linux-x86_64/lib/libkmipkit_c.so"
 cmake --build build --parallel
 cmake --install build --prefix /usr/local
 ```

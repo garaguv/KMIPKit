@@ -208,7 +208,7 @@ const GO_NEEDS: &str = "github.com/garaguv/KMIPKit/bindings/go v";
 /// own, and what the packages written against it ask for. With an older
 /// number, what is published would accept a core that lacks what the
 /// package uses. (C# and the C library take it from the core's own file.)
-const ALSO: [(&str, &str, &str); 15] = [
+const ALSO: [(&str, &str, &str); 16] = [
     ("rust", "crates/kmipkit-probe/Cargo.toml", CRATE_NEEDS),
     ("rust", "crates/kmipkit-agility/Cargo.toml", CRATE_NEEDS),
     (
@@ -222,6 +222,8 @@ const ALSO: [(&str, &str, &str); 15] = [
         "set(KMIPKIT_CPP_NEEDED ",
     ),
     ("go", "bindings/go-agility/go.mod", GO_NEEDS),
+    // Released with `go`, at its version (its tag: release.yml).
+    ("go", "bindings/go/otel/go.mod", GO_NEEDS),
     ("go", "verifications/go/go.mod", GO_NEEDS),
     (
         "python",
@@ -997,13 +999,14 @@ fn tagged(root: &Path, package: &Package) -> Result<Vec<String>, String> {
 /// The copies of the repository's LICENSE that go in what is published: a
 /// package is only what is under its own directory. (The jar takes the
 /// repository's, and the archive of the C library too.)
-const LICENSES: [&str; 12] = [
+const LICENSES: [&str; 13] = [
     "crates/kmipkit/LICENSE",
     "crates/kmipkit-probe/LICENSE",
     "crates/kmipkit-cli/LICENSE",
     "bindings/cpp/LICENSE",
     "bindings/python/LICENSE",
     "bindings/go/LICENSE",
+    "bindings/go/otel/LICENSE",
     "crates/kmipkit-agility/LICENSE",
     "bindings/cpp-agility/LICENSE",
     "bindings/python-agility/LICENSE",

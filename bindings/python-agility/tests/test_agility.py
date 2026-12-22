@@ -10,6 +10,7 @@ import os
 import pickle
 import queue
 import shutil
+import socket
 import subprocess
 import threading
 import time
@@ -20,8 +21,25 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from kmipkit import Attributes, Client, Fill, Item, Options, Refused
-from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, Tag, Version
+from kmipkit import (
+    Attributes,
+    Client,
+    ConnectionFailure,
+    Fill,
+    Item,
+    Options,
+    Refused,
+    Retry,
+    TlsError,
+)
+from kmipkit.constants import (
+    CryptographicAlgorithm,
+    ObjectType,
+    Operation,
+    Tag,
+    TlsVersion,
+    Version,
+)
 from kmipkit.operations import (
     CreateKeyPairRequest,
     CreateRequest,
@@ -468,6 +486,145 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
     ) as central:
         assert central.status()
     assert (elsewhere / "state" / "status.json").is_file()
+
+
+def test_a_negative_duration_is_not_the_default() -> None:
+    before = timedelta(seconds=-1)
+    for name in ("every", "ping_every", "handshake_timeout", "message_timeout"):
+        given: dict[str, Any] = {name: before}
+        with pytest.raises(ValueError, match="negative"):
+            CentralServer("policies", "cert.pem", "key.pem", "ca.pem", **given)
+    reaches = Connection("kms", certificate_file="c", key_file="k", timeout=before)
+    with pytest.raises(ValueError, match="negative"):
+        agility.Source.central(reaches)
+
+
+def test_a_library_that_lacks_a_function_of_1_0_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    functions = _ffi.FUNCTIONS | {"kmip_agility_of_nobody": (None, ())}
+    monkeypatch.setattr(_ffi, "FUNCTIONS", functions)
+    monkeypatch.setattr(_ffi, "_library", None)
+    with pytest.raises(OSError, match="no function kmip_agility_of_nobody"):
+        _ffi.load_library()
+    # One that came later is missed when it is called.
+    monkeypatch.setattr(_ffi, "LATER", _ffi.LATER | {"kmip_agility_of_nobody"})
+    _ffi.load_library()
+
+
+def test_a_library_older_than_the_tls_of_a_central_server_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("kmipkit_agility.central.lib", object)
+    for given in (
+        {"message_timeout": timedelta(seconds=1)},
+        {"minimum_tls_version": TlsVersion.TLS_1_3},
+        {"cipher_list": "AES256-SHA256"},
+        {"cipher_suites": "TLS_AES_256_GCM_SHA384"},
+    ):
+        with pytest.raises(NotImplementedError, match="would ignore them"):
+            CentralServer("policies", "cert.pem", "key.pem", "ca.pem", **given)
+
+
+def test_a_central_server_chooses_its_minimum_tls_version_and_its_ciphers(
+    tmp_path: Path, server: Server
+) -> None:
+    """The certificates of the tests have elliptic curve keys."""
+    write(tmp_path, version(1, "DES"))
+    (tmp_path / "clients.yaml").write_text(
+        "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"
+    )
+
+    def central(**tls: Any) -> CentralServer:
+        files = [server.file(name) for name in ("server.pem", "server.key", "ca.pem")]
+        return CentralServer(tmp_path, *files, address="127.0.0.1:0", **tls)
+
+    def agrees(listening: CentralServer, **tls: Any) -> bool:
+        """Whether a client and the server agree on TLS. The client agrees on
+        a version of KMIP too, which the server answers once it has accepted
+        the connection."""
+        with listening:
+            try:
+                Client(options(server, port=listening.port, **tls)).close()
+            except TlsError:
+                return False
+            return True
+
+    at_most_1_2 = {"maximum_tls_version": TlsVersion.TLS_1_2}
+    only_1_3 = {"minimum_tls_version": TlsVersion.TLS_1_3}
+    assert agrees(central(), **at_most_1_2)
+    assert not agrees(central(minimum_tls_version=TlsVersion.TLS_1_3), **at_most_1_2)
+    assert agrees(central(minimum_tls_version=TlsVersion.TLS_1_3))
+
+    cipher, other = "ECDHE-ECDSA-AES256-GCM-SHA384", "ECDHE-ECDSA-AES128-GCM-SHA256"
+    assert not agrees(central(cipher_list=cipher), cipher_list=other, **at_most_1_2)
+    assert agrees(central(cipher_list=cipher), cipher_list=cipher, **at_most_1_2)
+
+    suite, other = "TLS_AES_256_GCM_SHA384", "TLS_AES_128_GCM_SHA256"
+    assert not agrees(central(cipher_suites=suite), cipher_suites=other, **only_1_3)
+    assert agrees(central(cipher_suites=suite), cipher_suites=suite, **only_1_3)
+
+    # A list OpenSSL does not have is said when the server starts.
+    with pytest.raises(AgilityError) as unknown:
+        central(cipher_list="NO-SUCH-CIPHER")
+    assert unknown.value.status == agility.CONFIGURATION
+
+
+def trickling(port: int, pause: list[float]) -> socket.socket:
+    """Listens for one connection and relays it to `port`; after each byte
+    the client sends it waits `pause[0]` seconds, unless that is 0."""
+    listening = socket.create_server(("127.0.0.1", 0))
+
+    def relay(source: socket.socket, target: socket.socket, slowed: bool) -> None:
+        with contextlib.suppress(OSError):
+            while data := source.recv(65536):
+                while data:
+                    length = 1 if slowed and pause[0] else len(data)
+                    target.sendall(data[:length])
+                    data = data[length:]
+                    time.sleep(pause[0] if slowed else 0)
+        for end in (source, target):
+            with contextlib.suppress(OSError):
+                end.shutdown(socket.SHUT_RDWR)
+
+    def accept() -> None:
+        client, _ = listening.accept()
+        with client, socket.create_connection(("127.0.0.1", port)) as server:
+            back = threading.Thread(target=relay, args=(server, client, False), daemon=True)
+            back.start()
+            relay(client, server, True)
+            back.join()
+
+    threading.Thread(target=accept, daemon=True).start()
+    return listening
+
+
+@pytest.mark.parametrize("honest", [False, True])
+def test_a_central_server_gives_a_whole_message_a_deadline(
+    tmp_path: Path, server: Server, honest: bool
+) -> None:
+    """A client whose bytes trickle is cut at the message timeout, however
+    soon after each other they come; one that is only slow is answered."""
+    write(tmp_path, version(1, "DES"))
+    (tmp_path / "clients.yaml").write_text(
+        "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"
+    )
+    files = [server.file(name) for name in ("server.pem", "server.key", "ca.pem")]
+    limit = None if honest else timedelta(seconds=1)
+    pause = [0.0]
+    with (
+        CentralServer(tmp_path, *files, address="127.0.0.1:0", message_timeout=limit) as central,
+        trickling(central.port, pause) as relay,
+        Client(options(server, port=relay.getsockname()[1], retry=Retry())) as client,
+    ):
+        pause[0] = 0.001 if honest else 0.2
+        if honest:
+            client.discover_versions()
+            return
+        started = time.monotonic()
+        with pytest.raises(ConnectionFailure):
+            client.discover_versions()
+        assert time.monotonic() - started < 15
 
 
 def test_what_cannot_cross_is_refused(tmp_path: Path, server: Server) -> None:

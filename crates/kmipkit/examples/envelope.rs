@@ -5,7 +5,7 @@
 //! The context (`table=users;column=iban`) is not stored: data opens only
 //! with the context it was sealed with. Then the KMS key is rotated: a
 //! folder of sealed files moves to a new KMS key with `rewrap_files`, which
-//! a journal lets resume. docs/envelope.md says when to use this, and how.
+//! goes on where it was if it is run again. docs/envelope.md says when to use this, and how.
 //!
 //! ```text
 //! cargo run --example envelope
@@ -23,10 +23,10 @@ use kmipkit::{Client, Error, ErrorKind};
 
 fn main() -> ExitCode {
     common::run(|client| {
-        let key = kms_key(client)?;
+        let key = kms_key(client, "envelope")?;
         let result = example(client, &key.to_string());
         let result = result.and_then(|()| {
-            let new = kms_key(client)?;
+            let new = kms_key(client, "envelope-new")?;
             let rotated = rotate_files(client, &key.to_string(), &new.to_string());
             common::retire(client, &new);
             rotated
@@ -37,10 +37,10 @@ fn main() -> ExitCode {
 }
 
 /// An Active AES key that may Encrypt and Decrypt: a KMS key.
-fn kms_key(client: &mut Client) -> Result<Identifier, Error> {
+fn kms_key(client: &mut Client, what: &str) -> Result<Identifier, Error> {
     let created = client
         .create_aes_key(256)
-        .name(common::unique_name("envelope"))
+        .name(common::unique_name(what))
         .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()?;
     client.activate(&created.unique_identifier).send()?;
@@ -62,15 +62,14 @@ fn rotate_files(client: &mut Client, old: &str, new: &str) -> Result<(), Error> 
 
     // The new key seals; the old one is still accepted, to open what it sealed.
     let envelope = Envelope::new(new).accept(old);
-    let journal = folder.join("journal.txt");
-    let report = envelope.rewrap_files(client, &files, &journal)?;
+    let report = envelope.rewrap_files(client, &files);
     println!(
         "rewrap_files: {} rewrapped, {} failed",
         report.rewrapped,
         report.failed.len()
     );
-    // A second run (as after a stop) skips what the journal lists.
-    let again = envelope.rewrap_files(client, &files, &journal)?;
+    // A second run (as after a stop) finds by their header that they are done.
+    let again = envelope.rewrap_files(client, &files);
     println!(
         "again: {} rewrapped, {} already done",
         again.rewrapped, again.already

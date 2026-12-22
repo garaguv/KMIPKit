@@ -6,6 +6,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * The keys a client sees ({@link Guard#inventory(io.github.kmipkit.Client)}).
@@ -24,6 +25,23 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
      */
     public Inventory(List<InventoryKey> keys, boolean complete) {
         this(keys, complete, null);
+    }
+
+    /**
+     * Whether the other has the same keys and is as complete, as before 1.2.0: {@link #json()} says the same
+     * again, and is not looked at.
+     *
+     * @param other another inventory
+     * @return whether they are equal
+     */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Inventory that && complete == that.complete && keys.equals(that.keys);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(keys, complete);
     }
 
     /** The inventory the library's JSON says. */

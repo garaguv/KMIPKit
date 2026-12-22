@@ -47,7 +47,7 @@ The C library and the binding, from the root of the repository (Rust, Java
 
 ```bash
 cargo build -p kmipkit-ffi                                   # leaves target/debug/libkmipkit_c.so
-mvn -q -f bindings/java/pom.xml install -DskipTests          # leaves bindings/java/target/kmipkit-1.1.1.jar
+mvn -q -f bindings/java/pom.xml install -DskipTests          # leaves bindings/java/target/kmipkit-1.2.0.jar
 cd bindings/java
 ```
 
@@ -57,7 +57,7 @@ memory, and `Common.java` next to it when it uses it.
 ```bash
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/Connect.java
+     -cp target/kmipkit-1.2.0.jar examples/Connect.java
 ```
 
 `-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on
@@ -85,7 +85,7 @@ Rust and C examples:
 ```bash
 export KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=client.pem KMIP_KEY=client.key
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/KeyLifecycle.java
+     -cp target/kmipkit-1.2.0.jar examples/KeyLifecycle.java
 ```
 
 Every example removes what it creates. When one fails it prints the kind of
@@ -122,7 +122,7 @@ export KMIP_PORT=38797
 export KMIP_CA=/tmp/kmipkit-certs/ca.pem
 export KMIP_CERT=/tmp/kmipkit-certs/client.pem KMIP_KEY=/tmp/kmipkit-certs/client.key
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/Quickstart.java
+     -cp target/kmipkit-1.2.0.jar examples/Quickstart.java
 ```
 
 What `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`
@@ -137,7 +137,7 @@ For `Profiles`, the second server is the HTTPS port of the same test server:
 ```bash
 KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1 \
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/Profiles.java
+     -cp target/kmipkit-1.2.0.jar examples/Profiles.java
 ```
 
 ### The listener
@@ -154,7 +154,7 @@ send to a client, so it reads other variables:
 ```bash
 export KMIP_LISTEN=0.0.0.0:5696 KMIP_CERT=listener.pem KMIP_KEY=listener.key KMIP_CA=ca.pem
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/ListenerExample.java
+     -cp target/kmipkit-1.2.0.jar examples/ListenerExample.java
 ```
 
 It runs until it is stopped: five minutes with no server is an accept

@@ -44,6 +44,12 @@ final class Handle {
         synchronized MemorySegment pointer() {
             return pointer;
         }
+
+        synchronized void with(Consumer<MemorySegment> body) {
+            if (pointer != null) {
+                body.accept(pointer);
+            }
+        }
     }
 
     private final State state;
@@ -65,6 +71,14 @@ final class Handle {
             throw new IllegalStateException("the " + what + " is closed");
         }
         return pointer;
+    }
+
+    /**
+     * Runs {@code body}, which must be quick, with the pointer, which is not
+     * freed meanwhile; does nothing if it was freed.
+     */
+    void ifOpen(Consumer<MemorySegment> body) {
+        state.with(body);
     }
 
     boolean isClosed() {

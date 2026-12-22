@@ -156,13 +156,12 @@ int main() {
             }
             const auto broken = (directory / "broken").string();
             std::ofstream(broken) << "not sealed data";
-            const auto journal = (directory / "journal").string();
             Envelope envelope(rotated);
             envelope.accept(old);
-            KMIP_CHECK_EQ(envelope.rewrap_files(client, {files[0]}, journal).rewrapped, 1u);
+            KMIP_CHECK_EQ(envelope.rewrap_files(client, {files[0]}).rewrapped, 1u);
             std::vector<std::string> all = files;
             all.insert(all.begin() + 1, broken);
-            const RewrapReport report = envelope.rewrap_files(client, all, journal);
+            const RewrapReport report = envelope.rewrap_files(client, all);
             KMIP_CHECK_EQ(report.rewrapped, 2u);
             KMIP_CHECK_EQ(report.already, 1u);
             KMIP_CHECK_EQ(report.failed.size(), std::size_t{1});

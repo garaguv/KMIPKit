@@ -96,6 +96,8 @@ struct ConnectionState {
     static constexpr const char* kName = "Connection";
     std::mutex mutex;
     std::atomic<kmip_connection*> handle{nullptr};
+    /// Had by whoever frees the handle, or ends a call that has `mutex`.
+    std::mutex freeing;
 
     ~ConnectionState() noexcept { kmip_connection_free(handle); }
 };
