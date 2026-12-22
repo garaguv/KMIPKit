@@ -47,7 +47,9 @@ class TelemetryTest {
             telemetry.accept(event);
         });
         try (Pool pool = Pool.open(options, 2)) {
-            telemetry.observePool("kms", pool);
+            // Observed again: under its last name only.
+            telemetry.observePool("before", pool);
+            AutoCloseable observed = telemetry.observePool("kms", pool);
             try (Client client = pool.get()) {
                 assertEquals(1, pool.inUse());
                 client.discoverVersions(new DiscoverVersionsRequest());
@@ -77,6 +79,10 @@ class TelemetryTest {
                 assertEquals(List.of("Discover Versions null 1", "Get SERVER 1"), measured);
             }
             assertEquals(0, pool.inUse());
+            // Stopped: nothing more is said of the pool.
+            observed.close();
+            assertTrue(reader.collectAllMetrics().stream()
+                .noneMatch(metric -> metric.getName().startsWith("kmip.client.connection.")));
         }
 
         // The events say the same.

@@ -39,10 +39,12 @@ public static class Telemetry
 
     static Telemetry()
     {
-        Meter.CreateObservableUpDownCounter("kmip.client.connection.count", () => Measure(usage => new[]
+        Meter.CreateObservableUpDownCounter("kmip.client.connection.count", () => Measure(usage =>
         {
-            Measurement(usage.Values[0], usage.Name, "used"),
-            Measurement(usage.Values[1], usage.Name, "idle"),
+            var idle = Measurement(usage.Values[1], usage.Name, "idle");
+            return usage.Values[0] < 0
+                ? new[] { idle }
+                : new[] { Measurement(usage.Values[0], usage.Name, "used"), idle };
         }), "{connection}", "Connections of a pool, used or idle.");
         Meter.CreateObservableUpDownCounter("kmip.client.connection.max", () => Measure(usage => new[]
         {
@@ -99,21 +101,56 @@ public static class Telemetry
     /// <summary>
     /// Reports the connections of <paramref name="pool"/> while it is alive and open, as
     /// <c>kmip.client.connection.count</c> (<c>used</c> and <c>idle</c>) and
-    /// <c>kmip.client.connection.max</c>, with <c>kmip.pool.name</c>.
+    /// <c>kmip.client.connection.max</c>, with <c>kmip.pool.name</c>. A kmipkit_c older than 1.2.0 does not say how
+    /// many are used: the others are reported. A pool is reported once: observed again, under its last name.
     /// </summary>
-    public static void ObservePool(string name, Pool pool) =>
-        Observe(name, pool, () => new[] { pool.InUse, pool.Idle, pool.Size });
+    /// <returns>What stops the reports when disposed.</returns>
+    public static IDisposable ObservePool(string name, Pool pool) =>
+        Observe(name, pool, () => new[] { Used(() => pool.InUse), pool.Idle, pool.Size });
 
     /// <summary><see cref="ObservePool(string, Pool)"/> for an asynchronous pool.</summary>
-    public static void ObservePool(string name, AsyncPool pool) =>
-        Observe(name, pool, () => new[] { pool.InUse, pool.Idle, pool.Size });
+    /// <returns>What stops the reports when disposed.</returns>
+    public static IDisposable ObservePool(string name, AsyncPool pool) =>
+        Observe(name, pool, () => new[] { Used(() => pool.InUse), pool.Idle, pool.Size });
 
-    private static void Observe(string name, object pool, Func<int[]> usage)
+    // -1 with a kmipkit_c older than 1.2.0, which does not say it.
+    private static int Used(Func<int> read)
     {
+        try
+        {
+            return read();
+        }
+        catch (NotSupportedException)
+        {
+            return -1;
+        }
+    }
+
+    private static Observed Observe(string name, object pool, Func<int[]> usage)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(pool);
+        var entry = new WeakReference<Func<int[]>>(usage);
         lock (Pools)
         {
+            if (Keep.TryGetValue(pool, out Func<int[]>? before))
+            {
+                Pools.RemoveAll(one => one.Usage.TryGetTarget(out Func<int[]>? usage) && usage == before);
+            }
             Keep.AddOrUpdate(pool, usage);
-            Pools.Add((name, new WeakReference<Func<int[]>>(usage)));
+            Pools.Add((name, entry));
+        }
+        return new Observed(entry);
+    }
+
+    private sealed class Observed(WeakReference<Func<int[]>> entry) : IDisposable
+    {
+        public void Dispose()
+        {
+            lock (Pools)
+            {
+                Pools.RemoveAll(one => ReferenceEquals(one.Usage, entry));
+            }
         }
     }
 
@@ -134,9 +171,9 @@ public static class Telemetry
                 {
                     measured.AddRange(measure((name, usage())));
                 }
-                catch (Exception failure) when (failure is ObjectDisposedException or NotSupportedException)
+                catch (ObjectDisposedException)
                 {
-                    // A pool closed and not collected yet, or a kmipkit_c older than 1.2.0: nothing to say.
+                    // Closed and not collected yet: nothing to say.
                 }
             }
         }

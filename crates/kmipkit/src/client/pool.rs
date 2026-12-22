@@ -190,6 +190,12 @@ impl Pool {
         state.open - state.idle.len()
     }
 
+    /// Where the pool is: what tells it from any other alive.
+    #[cfg(feature = "opentelemetry")]
+    pub(crate) fn address(&self) -> usize {
+        Arc::as_ptr(&self.shared) as usize
+    }
+
     /// A function that reads, while the pool lives, its connections in use,
     /// idle, and its size; `None` once it is dropped. It does not keep the
     /// pool alive: for gauges that outlive it.

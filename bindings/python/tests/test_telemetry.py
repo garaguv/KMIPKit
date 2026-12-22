@@ -106,6 +106,47 @@ def test_a_pool_that_is_gone_is_not_kept(servers: Servers) -> None:
     assert telemetry._pools == []
 
 
+class OldPool:
+    """A pool of a kmipkit_c older than 1.2.0."""
+
+    idle, size = 1, 4
+
+    @property
+    def in_use(self) -> int:
+        raise NotImplementedError
+
+
+def test_an_older_library_reports_what_it_knows_until_it_is_stopped() -> None:
+    reader = InMemoryMetricReader()
+    telemetry = Telemetry(MeterProvider(metric_readers=[reader]))
+    first, second = OldPool(), OldPool()
+    stop = telemetry.observe_pool("kms", first)
+    count = "kmip.client.connection.count"
+    idle = {"kmip.pool.name": "kms", "kmip.client.connection.state": "idle"}
+    assert points(reader, count) == [(idle, 1)]
+    assert points(reader, "kmip.client.connection.max") == [({"kmip.pool.name": "kms"}, 4)]
+    stop()
+    stop()
+    # Another pool under the name: it is not added to the first.
+    telemetry.observe_pool("kms", second)
+    assert points(reader, count) == [(idle, 1)]
+    # Observed again: under its last name only.
+    telemetry.observe_pool("other", second)
+    assert points(reader, "kmip.client.connection.max") == [({"kmip.pool.name": "other"}, 4)]
+
+
+def test_gauges_that_cannot_be_made_are_tried_again() -> None:
+    reader = InMemoryMetricReader()
+    telemetry = Telemetry(MeterProvider(metric_readers=[reader]))
+    pool, meter = OldPool(), telemetry._meter
+    telemetry._meter = None  # type: ignore[assignment]
+    with pytest.raises(AttributeError):
+        telemetry.observe_pool("kms", pool)
+    telemetry._meter = meter
+    telemetry.observe_pool("kms", pool)
+    assert points(reader, "kmip.client.connection.max") == [({"kmip.pool.name": "kms"}, 4)]
+
+
 def test_a_kind_of_error_of_a_newer_library_is_internal() -> None:
     told: list[Event] = []
     called = _trace_function(told.append)

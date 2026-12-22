@@ -104,6 +104,11 @@ Each callback receives an immutable `Event` record:
 | `EventKind.Reconnecting` | When reopening a dropped connection. | `Text`, `Host`, `Port`. |
 | `EventKind.Retrying` | Before retrying a request or initial connect. | `Text`, `Attempt`, `Attempts`, `Error`. |
 | `EventKind.Failed` | When an exchange fails. | `Text`, `Error`, `Hint`. |
+| `EventKind.Call` | When a call ends, once, retries included ([metrics and traces](telemetry.md)). From 1.2.0 on. | `Operation`, `DurationUs`, `ErrorKind`, `ResultReason`. |
+| `EventKind.PoolWaited` | When a call had to wait for a connection of a full pool. From 1.2.0 on. | `DurationUs`. |
+
+Later versions add kinds: a `switch` over `ev.Kind` needs a `default` that
+ignores what it does not know.
 
 - **Zero logging dependencies.** Forward `ev.Text` to `ILogger`, `Serilog`,
   `NLog`, `Trace`, or `Console.Error` as you prefer.

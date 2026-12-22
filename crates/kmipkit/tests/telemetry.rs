@@ -133,6 +133,18 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
         ]
     );
 
+    // Observed again: under its last name only.
+    telemetry.observe_pool("other", &pool);
+    metrics.reset();
+    meters.force_flush().unwrap();
+    assert_eq!(
+        gauge_values(
+            &metrics.get_finished_metrics().unwrap(),
+            "kmip.client.connection.max"
+        ),
+        ["kmip.pool.name=other 2"]
+    );
+
     // The gauges do not keep the pool: once it is gone they say nothing.
     drop((client, pool));
     metrics.reset();

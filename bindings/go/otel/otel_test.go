@@ -98,3 +98,51 @@ func TestEventsBecomeMetricsAndSpans(t *testing.T) {
 var attributeEncoder = attribute.DefaultEncoder()
 
 func itoa(n uint64) string { return strconv.FormatUint(n, 10) }
+
+// maxima are the pools the gauge of their size says, with it.
+func maxima(t *testing.T, reader sdkmetric.Reader) string {
+	t.Helper()
+	var data metricdata.ResourceMetrics
+	if err := reader.Collect(context.Background(), &data); err != nil {
+		t.Fatal(err)
+	}
+	var found []string
+	for _, scope := range data.ScopeMetrics {
+		for _, m := range scope.Metrics {
+			if m.Name != "kmip.client.connection.max" {
+				continue
+			}
+			for _, p := range m.Data.(metricdata.Sum[int64]).DataPoints {
+				found = append(found, p.Attributes.Encoded(attributeEncoder)+" "+itoa(uint64(p.Value)))
+			}
+		}
+	}
+	sort.Strings(found)
+	return strings.Join(found, ", ")
+}
+
+func TestAPoolIsReportedOnceWhileItIsOpen(t *testing.T) {
+	reader := sdkmetric.NewManualReader()
+	telemetry := kmipotel.New(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)), nil)
+	first, second := &fakePool{size: 1}, &fakePool{size: 2}
+	telemetry.ObservePool("a", first)
+	telemetry.ObservePool("b", second)
+	telemetry.ObservePool("c", first)
+	if got := maxima(t, reader); got != "kmip.pool.name=b 2, kmip.pool.name=c 1" {
+		t.Fatalf("observed twice, under its last name: %s", got)
+	}
+	// A closed pool has size 0, and is let go.
+	first.size = 0
+	_ = maxima(t, reader)
+	first.size = 1
+	if got := maxima(t, reader); got != "kmip.pool.name=b 2" {
+		t.Fatalf("closed: %s", got)
+	}
+
+	defer func() {
+		if recover() == nil {
+			t.Fatal("a nil pool is seen when it is given")
+		}
+	}()
+	telemetry.ObservePool("nil", nil)
+}

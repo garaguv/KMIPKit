@@ -29,7 +29,11 @@ Telemetry.ObservePool("kms", pooled);
 - `Telemetry.Record` is the trace, or is called from a trace of your own
   that also logs.
 - `Telemetry.ObservePool(name, pool)` reports the connections of a `Pool`
-  or an `AsyncPool` while it is alive and open.
+  or an `AsyncPool` while it is alive and open; disposing what it returns
+  stops them.
+
+The trace of an `AsyncPool` is called in a thread of the library, where no
+activity of the program is current: that of its calls has no parent.
 
 OpenTelemetry for .NET exports them when told their names. The views give
 the two histograms buckets in seconds: without them the SDK uses its own,
