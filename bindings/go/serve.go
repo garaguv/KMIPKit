@@ -221,6 +221,22 @@ type ListenerOptions struct {
 	// default: Timeout; negative: no bound beyond Timeout for each read and
 	// write.
 	HandshakeTimeout time.Duration
+	// MinimumTLSVersion is the oldest TLS accepted from whoever connects:
+	// one that offers only older versions fails the handshake. 0, the
+	// default: TLS 1.2.
+	MinimumTLSVersion TLSVersion
+	// CipherList are the TLS 1.2 ciphers accepted, in OpenSSL's syntax
+	// ("ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"). Whoever connects and
+	// shares none fails the handshake; a list OpenSSL does not accept is an
+	// error of kind StatusConfiguration from Listen. "", the default: those
+	// of Mozilla's "intermediate" configuration for servers (ECDHE and DHE
+	// with AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are another
+	// setting, CipherSuites.
+	CipherList string
+	// CipherSuites are the TLS 1.3 cipher suites accepted, in OpenSSL's
+	// syntax ("TLS_AES_256_GCM_SHA384"). "", the default:
+	// TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256.
+	CipherSuites string
 	// MaxMessageSize is the largest message accepted. 0: the default;
 	// negative is refused.
 	MaxMessageSize int
@@ -290,6 +306,9 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.timeout_ms = milliseconds(options.Timeout)
 	c.accept_timeout_ms = milliseconds(options.AcceptTimeout)
 	c.handshake_timeout_ms = milliseconds(options.HandshakeTimeout)
+	c.minimum_tls_version = C.uint32_t(options.MinimumTLSVersion)
+	c.cipher_list = a.cTextOrNil(options.CipherList)
+	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.max_message_size = a.count("ListenerOptions.MaxMessageSize", options.MaxMessageSize)
 	c.max_depth = a.count("ListenerOptions.MaxDepth", options.MaxDepth)
 	c.naming = a.naming(options.Naming)

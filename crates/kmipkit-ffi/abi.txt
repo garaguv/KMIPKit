@@ -957,6 +957,9 @@ struct-sized kmip_listener_options
     int64_t accept_timeout_ms
     const kmip_naming * naming
     int64_t handshake_timeout_ms
+    const char * cipher_list
+    const char * cipher_suites
+    uint32_t minimum_tls_version
 function kmip_listener_port(const kmip_listener *) -> uint16_t
 struct-sized kmip_locate_request
     size_t size

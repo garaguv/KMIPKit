@@ -148,6 +148,18 @@ struct ListenerOptions {
     /// and writes are spread: past it, the handshake fails and the connection is closed. None:
     /// `timeout`; negative: no bound beyond `timeout` for each read and write.
     std::optional<std::chrono::milliseconds> handshake_timeout{};
+    /// The oldest TLS accepted from whoever connects: one that offers only older versions fails
+    /// the handshake. None: TLS 1.2.
+    std::optional<TlsVersion> minimum_tls_version{};
+    /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax
+    /// (`"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"`). Whoever connects and shares none fails the
+    /// handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`.
+    /// None: those of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with
+    /// AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are another setting, `cipher_suites`.
+    std::optional<std::string> cipher_list{};
+    /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (`"TLS_AES_256_GCM_SHA384"`). None:
+    /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
+    std::optional<std::string> cipher_suites{};
     std::size_t max_message_size{0};
     std::size_t max_depth{0};
     std::optional<Naming> naming{};

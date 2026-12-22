@@ -28,6 +28,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   place, after a rotation of that key. The header of each file says whether
   it is done, so a stopped run goes on when it is run again; a file that
   fails is reported (`RewrapReport`) and the others go on.
+- `ListenerConfig::minimum_version`, `cipher_list` and `cipher_suites`: the
+  oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
+  TLS 1.3 it accepts, as `TlsConfig` has them for a client. Unset, a
+  listener behaves as before: TLS 1.2 or later with the cipher suites of
+  Mozilla's "intermediate" configuration.
 
 ### Fixed
 

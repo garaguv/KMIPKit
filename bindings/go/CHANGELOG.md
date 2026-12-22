@@ -38,6 +38,11 @@ its shared library: the notes of each release say which release of
   its error. Needs kmipkit_c 1.2.0 or later: with an older one it returns
   an error of kind `Configuration`. A stopped run
   goes on when it is run again.
+- `ListenerOptions.MinimumTLSVersion`, `CipherList` and `CipherSuites`: the
+  oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
+  TLS 1.3 it accepts, as `Options` has them. Unset, a listener behaves as
+  before. They need the shared library of this release: an older one
+  ignores them.
 
 ## [1.1.1] - 2026-12-18
 
