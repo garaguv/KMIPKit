@@ -216,6 +216,8 @@ class Inventory:
     def _export(self, format: int) -> str:
         if self.json is None:
             raise ValueError("an inventory made without its JSON cannot be written out")
+        if not hasattr(lib(), "kmip_agility_inventory_export"):
+            raise NotImplementedError("the kmipkit_agility_c library is older than 1.2.0")
         out, given = c_void_p(), c_text(self.json)
         check(lambda error: lib().kmip_agility_inventory_export(given, format, byref(out), error))
         return owned_text(out)

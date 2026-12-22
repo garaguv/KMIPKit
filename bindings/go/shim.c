@@ -274,7 +274,8 @@ void kmipkit_go_probe_progress(void *user, uint64_t number, const char *what)
 }
 #endif
 
-/* Envelope encryption: shim.h says why its functions are not linked. */
+/* Envelope encryption, and what came after it: shim.h says why these
+ * functions are not linked. */
 #ifdef _WIN32
 #include <windows.h>
 static void *kmipkit_go_symbol(const char *name)
@@ -309,6 +310,8 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_rewrap_report_failed_path
 #pragma weak kmip_rewrap_report_failed_error
 #pragma weak kmip_rewrap_report_free
+#pragma weak kmip_pool_in_use
+#pragma weak kmip_async_pool_in_use
 #define KMIPKIT_GO_C(name) (&name)
 #endif
 
@@ -444,7 +447,19 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info)
     KMIPKIT_GO_C(kmip_sealed_info_free)(info);
 }
 
-/* kmip_envelope_rewrap_files and its report came with 1.2.0. */
+/* These came with 1.2.0. */
+int64_t kmipkit_go_pool_in_use(const kmip_pool *pool)
+{
+    __typeof__(&kmip_pool_in_use) in_use = KMIPKIT_GO_C(kmip_pool_in_use);
+    return in_use != NULL ? (int64_t)in_use(pool) : -1;
+}
+
+int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool)
+{
+    __typeof__(&kmip_async_pool_in_use) in_use = KMIPKIT_GO_C(kmip_async_pool_in_use);
+    return in_use != NULL ? (int64_t)in_use(pool) : -1;
+}
+
 int kmipkit_go_rewrap_files_present(void)
 {
     return KMIPKIT_GO_C(kmip_envelope_rewrap_files) != NULL &&

@@ -458,8 +458,8 @@ class Envelope(Uncopied):
         any other is rewrapped, so its key must be one the envelope accepts.
         The header of each file is read, every time, so a run that was
         stopped goes on where it was when it is run again. A file that fails
-        is in the report with its exception, and the others go on. Needs
-        kmipkit_c 1.2.0 or later."""
+        is in the report with its exception, and the others go on.
+        `NotImplementedError` with a kmipkit_c older than 1.2.0."""
         encoded = [c_text(os.fspath(file), "files") for file in files]
         texts = cast(
             (c_char_p * max(len(encoded), 1))(*encoded),
@@ -468,7 +468,7 @@ class Envelope(Uncopied):
         out = c_void_p()
         self._call(
             client,
-            lambda h, cl_, e: _lib().kmip_envelope_rewrap_files(
+            lambda h, cl_, e: _library.lib_1_2_0().kmip_envelope_rewrap_files(
                 h, cl_, texts, len(encoded), byref(out), byref(e)
             ),
         )

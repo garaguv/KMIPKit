@@ -173,6 +173,10 @@ kmip_status kmipkit_go_envelope_info(const uint8_t *sealed, size_t sealed_len,
 kmip_status kmipkit_go_envelope_info_file(const char *path, kmip_sealed_info **info,
                                           kmip_error **error);
 void kmipkit_go_sealed_info_free(kmip_sealed_info *info);
+/* How many connections a pool has lent; -1 if the library is older than
+ * 1.2.0 and cannot say. */
+int64_t kmipkit_go_pool_in_use(const kmip_pool *pool);
+int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool);
 int kmipkit_go_rewrap_files_present(void);
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,
                                              const char *const *files, size_t count,

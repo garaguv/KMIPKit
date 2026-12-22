@@ -914,7 +914,9 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
                     types.ctypes(&function.returns, Role::Return)?,
                     parameters.join(", ")
                 );
-                if let Some(feature) = function.feature.or_else(|| added_after_1_0(&function.name))
+                // The release first: a library before it lacks the function
+                // whatever features it was built with.
+                if let Some(feature) = added_after_1_0(&function.name).or(function.feature)
                 {
                     let _ = writeln!(optional, "    \"{}\": \"{feature}\",", function.name);
                 }
@@ -942,7 +944,9 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
 fn added_after_1_0(name: &str) -> Option<&'static str> {
     match name {
         "kmip_openssl_version" | "kmip_sealed_info_free" => Some("1.1.0"),
-        "kmip_envelope_rewrap_files" => Some("1.2.0"),
+        "kmip_envelope_rewrap_files" | "kmip_pool_in_use" | "kmip_async_pool_in_use" => {
+            Some("1.2.0")
+        }
         _ if name.starts_with("kmip_rewrap_report_") => Some("1.2.0"),
         _ if name.starts_with("kmip_envelope_") => Some("1.1.0"),
         _ => None,

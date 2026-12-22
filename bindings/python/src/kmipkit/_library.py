@@ -190,6 +190,14 @@ def has_openssl_version() -> bool:
     return "1.1.0" not in _missing
 
 
+def lib_1_2_0() -> Any:
+    """The library, for a function that came with kmipkit_c 1.2.0."""
+    library = lib()
+    if "1.2.0" in _missing:
+        raise NotImplementedError("the kmipkit_c library is older than this: it needs 1.2.0 or later")
+    return library
+
+
 def has_probe() -> bool:
     """Whether the library was built with the probe."""
     lib()

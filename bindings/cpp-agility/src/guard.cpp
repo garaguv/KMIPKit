@@ -1,7 +1,14 @@
 #include "kmipkit/agility/guard.hpp"
 
 #include <cstddef>
+#include <stdexcept>
 #include <utility>
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 #include "detail/access.hpp"
 #include "detail/read.hpp"
@@ -375,10 +382,23 @@ Inventory Guard::inventory(Client& client, std::uint32_t page_size) const {
 namespace {
 
 std::string exported(const std::string& json, std::uint32_t format) {
+    // Looked up, not linked: the binding still loads a library older than 1.2.0, which lacks it.
+    using Export = decltype(&::kmip_agility_inventory_export);
+#ifdef _WIN32
+    HMODULE library = GetModuleHandleA("kmipkit_agility_c.dll");
+    auto function = library != nullptr
+        ? reinterpret_cast<Export>(GetProcAddress(library, "kmip_agility_inventory_export"))
+        : nullptr;
+#else
+    auto function = reinterpret_cast<Export>(dlsym(RTLD_DEFAULT, "kmip_agility_inventory_export"));
+#endif
+    if (function == nullptr) {
+        throw std::runtime_error(
+            "the kmipkit_agility_c library has no kmip_agility_inventory_export: it is older than "
+            "1.2.0, or linked statically");
+    }
     char* written = nullptr;
-    call_c([&](auto error) {
-        return kmip_agility_inventory_export(json.c_str(), format, &written, error);
-    });
+    call_c([&](auto error) { return function(json.c_str(), format, &written, error); });
     return detail::owned_text(written);
 }
 

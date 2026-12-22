@@ -2,6 +2,7 @@ package kmipkit
 
 /*
 #include "kmipkit.h"
+#include "shim.h"
 */
 import "C"
 
@@ -149,9 +150,9 @@ func (p *Pool) Idle() int {
 }
 
 // InUse is how many connections the pool has lent and not had back. From
-// 1.2.0 on.
+// 1.2.0 on: -1 with an older kmipkit_c, which does not say it.
 func (p *Pool) InUse() int {
-	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_in_use(pool) })
+	return p.count(func(pool *C.kmip_pool) C.size_t { return C.size_t(C.kmipkit_go_pool_in_use(pool)) })
 }
 
 func (p *Pool) count(f func(*C.kmip_pool) C.size_t) int {

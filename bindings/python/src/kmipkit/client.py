@@ -1660,9 +1660,9 @@ class Pool(Uncopied):
     @property
     def in_use(self) -> int:
         """How many connections the pool has lent and not had back. From
-        1.2.0 on."""
+        1.2.0 on: `NotImplementedError` with an older kmipkit_c."""
         with self._life.call() as pool:
-            in_use: int = _lib().kmip_pool_in_use(pool)
+            in_use: int = _library.lib_1_2_0().kmip_pool_in_use(pool)
         return in_use
 
     def close(self) -> None:

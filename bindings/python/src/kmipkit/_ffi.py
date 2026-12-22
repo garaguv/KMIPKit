@@ -2348,12 +2348,13 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # feature.
 OPTIONAL: dict[str, str] = {
     "kmip_openssl_version": "1.1.0",
+    "kmip_pool_in_use": "1.2.0",
     "kmip_async_pool_new": "async",
     "kmip_async_pool_version": "async",
     "kmip_async_pool_in_flight": "async",
     "kmip_async_pool_size": "async",
     "kmip_async_pool_idle": "async",
-    "kmip_async_pool_in_use": "async",
+    "kmip_async_pool_in_use": "1.2.0",
     "kmip_async_pool_add_credential": "async",
     "kmip_async_pool_remove_credential": "async",
     "kmip_async_pool_add_vendor": "async",

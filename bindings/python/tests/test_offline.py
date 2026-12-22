@@ -81,6 +81,19 @@ def test_a_library_older_than_openssl_version(monkeypatch: pytest.MonkeyPatch) -
         kmipkit.openssl_version()
 
 
+def test_a_library_older_than_1_2_0(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("kmip_pool_in_use", "kmip_async_pool_in_use", "kmip_envelope_rewrap_files"):
+        assert _ffi.OPTIONAL[name] == "1.2.0"
+    kmipkit.library_version()
+    monkeypatch.setattr(_library, "_missing", frozenset({"1.2.0"}))
+    with (
+        kmipkit.Pool(kmipkit.Options(host="localhost"), 1) as pool,
+        pytest.raises(NotImplementedError, match=r"1\.2\.0"),
+    ):
+        _ = pool.in_use
+    assert _library.has_async()
+
+
 def test_the_library_is_loaded_with_every_function() -> None:
     assert _library.has_async()
     assert re.fullmatch(r"\d+\.\d+\.\d+", kmipkit.library_version())
