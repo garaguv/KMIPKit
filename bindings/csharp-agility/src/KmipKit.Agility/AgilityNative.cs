@@ -591,4 +591,7 @@ internal struct KmipAgilityCentralOptions
     public nuint HandshakesPerAddress;
     public ulong HandshakeTimeoutMs;
     public nuint MaxConnections;
+    public nint CipherList;
+    public nint CipherSuites;
+    public uint MinimumTlsVersion;
 }

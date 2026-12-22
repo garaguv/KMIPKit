@@ -390,6 +390,61 @@ public sealed class AgilityTest
         Assert.True(File.Exists(Path.Combine(folder.At("state"), "status.json")));
     }
 
+    /// <summary>
+    /// Whether a client with <paramref name="client"/> and a central server with <paramref name="options"/> agree on TLS.
+    /// The client agrees on a version of KMIP too, which the server answers once it has accepted the connection.
+    /// </summary>
+    private static bool Agrees(CentralOptions options, ClientOptions client)
+    {
+        using CentralServer central = CentralServer.Start(options);
+        try
+        {
+            using Client connected = Client.Connect(client.WithPort(central.Port));
+            return true;
+        }
+        catch (KmipException refused)
+        {
+            Assert.Equal(ErrorKind.Tls, refused.Kind);
+            return false;
+        }
+    }
+
+    /// <summary>The certificates of the tests have elliptic curve keys.</summary>
+    [Fact]
+    public void ACentralServerChoosesItsMinimumTlsVersionAndItsCiphers()
+    {
+        TestServer server = TestServer.Get();
+        using var folder = new Folder();
+        Write(folder.Path, Version(1, "DES"));
+        File.WriteAllText(folder.At("clients.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        CentralOptions Central(TlsVersion? minimum = null, string? ciphers = null, string? suites = null) =>
+            new(folder.Path, server.File("server.pem"), server.File("server.key"), server.File("ca.pem"))
+            {
+                Address = "127.0.0.1:0",
+                MinimumTlsVersion = minimum,
+                CipherList = ciphers,
+                CipherSuites = suites,
+            };
+        ClientOptions AtMost12() => server.Options().WithMaximumTlsVersion(TlsVersion.Tls1_2);
+        ClientOptions Only13() => server.Options().WithMinimumTlsVersion(TlsVersion.Tls1_3);
+
+        Assert.True(Agrees(Central(), AtMost12()));
+        CentralOptions minimum = Central(minimum: TlsVersion.Tls1_3);
+        Assert.False(Agrees(minimum, AtMost12()));
+        Assert.True(Agrees(minimum, server.Options()));
+
+        CentralOptions oneCipher = Central(ciphers: "ECDHE-ECDSA-AES256-GCM-SHA384");
+        Assert.False(Agrees(oneCipher, AtMost12().WithCipherList("ECDHE-ECDSA-AES128-GCM-SHA256")));
+        Assert.True(Agrees(oneCipher, AtMost12().WithCipherList("ECDHE-ECDSA-AES256-GCM-SHA384")));
+
+        CentralOptions oneSuite = Central(suites: "TLS_AES_256_GCM_SHA384");
+        Assert.False(Agrees(oneSuite, Only13().WithCipherSuites("TLS_AES_128_GCM_SHA256")));
+        Assert.True(Agrees(oneSuite, Only13().WithCipherSuites("TLS_AES_256_GCM_SHA384")));
+
+        // A list OpenSSL does not have is said when the server starts.
+        Fails(AgilityStatus.Configuration, () => CentralServer.Start(Central(ciphers: "NO-SUCH-CIPHER")));
+    }
+
     [Fact]
     public void WhatCannotCrossIsRefused()
     {

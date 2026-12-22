@@ -211,6 +211,9 @@ class CentralOptions(Structure):
         ("handshakes_per_address", c_size_t),
         ("handshake_timeout_ms", c_uint64),
         ("max_connections", c_size_t),
+        ("cipher_list", c_char_p),
+        ("cipher_suites", c_char_p),
+        ("minimum_tls_version", c_uint32),
     ]
 
 

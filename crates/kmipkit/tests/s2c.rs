@@ -29,7 +29,7 @@ use kmipkit::spec::{
     CryptographicAlgorithm, EndpointRole, Operation, PutFunction, QueryFunction, ResultReason, Tag,
 };
 use kmipkit::transport::listener::{self, Listener, ListenerConfig};
-use kmipkit::transport::tls::TlsConfig;
+use kmipkit::transport::tls::{TlsConfig, TlsDetails, TlsTransport, TlsVersion};
 use kmipkit::transport::{self, Encoding, Responder, Transport};
 use kmipkit::vendors::cosmian;
 use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
@@ -689,4 +689,160 @@ fn a_serving_loop_goes_on_after_accept_timeouts_and_stops_when_closed() {
     listener.close();
     assert_eq!(serving.join().unwrap().unwrap(), 1);
     assert_eq!(handler.seen(), SEEN[..1]);
+}
+
+/// One connection from a client with the settings `tls` to a listener with
+/// `config`: what TLS agreed on, as the client sees it, and whether the
+/// listener accepted it.
+fn handshake(
+    config: &ListenerConfig,
+    tls: &TlsConfig,
+) -> (
+    Result<TlsDetails, transport::Error>,
+    Result<(), transport::Error>,
+) {
+    let listener = Listener::bind("127.0.0.1:0", config).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let accepting = thread::spawn(move || listener.accept().map(drop));
+    let client = TlsTransport::connect("localhost", port, tls);
+    let accepted = accepting.join().unwrap();
+    (client.map(|client| client.details()), accepted)
+}
+
+/// Both sides say the handshake failed: the listener as `Error::Handshake`.
+fn refused(config: &ListenerConfig, tls: &TlsConfig) {
+    let (client, accepted) = handshake(config, tls);
+    assert!(
+        matches!(client, Err(transport::Error::Handshake(_))),
+        "{client:?}"
+    );
+    assert!(
+        matches!(accepted, Err(transport::Error::Handshake(_))),
+        "{accepted:?}"
+    );
+}
+
+/// The listener accepts, and the client sees this version and cipher suite.
+fn agreed(config: &ListenerConfig, tls: &TlsConfig, version: &str, cipher_suite: &str) {
+    let (client, accepted) = handshake(config, tls);
+    accepted.unwrap();
+    let details = client.unwrap();
+    assert_eq!(
+        (details.version.as_str(), details.cipher_suite.as_deref()),
+        (version, Some(cipher_suite))
+    );
+}
+
+#[test]
+fn a_listener_with_a_minimum_tls_version_refuses_older_clients() {
+    let certificates = Certificates::new();
+    let only_1_2 = certificates.config().maximum_version(TlsVersion::Tls12);
+
+    // The default takes TLS 1.2; a minimum of TLS 1.3 does not.
+    let (client, accepted) = handshake(&listener_config(&certificates), &only_1_2);
+    accepted.unwrap();
+    assert_eq!(client.unwrap().version, "TLSv1.2");
+
+    let config = listener_config(&certificates).minimum_version(TlsVersion::Tls13);
+    refused(&config, &only_1_2);
+    let (client, accepted) = handshake(&config, &certificates.config());
+    accepted.unwrap();
+    assert_eq!(client.unwrap().version, "TLSv1.3");
+}
+
+#[test]
+fn a_listener_with_a_cipher_list_refuses_a_client_that_shares_none() {
+    let certificates = Certificates::new();
+    let client = |list: &str| {
+        certificates
+            .config()
+            .maximum_version(TlsVersion::Tls12)
+            .cipher_list(list)
+    };
+    let config = listener_config(&certificates).cipher_list("ECDHE-ECDSA-AES256-GCM-SHA384");
+    // One of the default list of the listener, which it no longer has.
+    refused(&config, &client("ECDHE-ECDSA-AES128-GCM-SHA256"));
+    agreed(
+        &config,
+        &client("ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384"),
+        "TLSv1.2",
+        "ECDHE-ECDSA-AES256-GCM-SHA384",
+    );
+    // The list is of TLS 1.2 only: TLS 1.3 has its suites, the default ones.
+    agreed(
+        &config,
+        &certificates
+            .config()
+            .cipher_suites("TLS_AES_128_GCM_SHA256"),
+        "TLSv1.3",
+        "TLS_AES_128_GCM_SHA256",
+    );
+
+    // A list OpenSSL does not have is said when binding.
+    let error = Listener::bind(
+        "127.0.0.1:0",
+        &listener_config(&certificates).cipher_list("NO-SUCH-CIPHER"),
+    )
+    .unwrap_err();
+    assert!(
+        matches!(&error, transport::Error::Configuration(why) if why.contains("cipher list")),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn a_listener_with_tls_1_3_cipher_suites_refuses_a_client_that_shares_none() {
+    let certificates = Certificates::new();
+    let client = |suites: &str| {
+        certificates
+            .config()
+            .minimum_version(TlsVersion::Tls13)
+            .cipher_suites(suites)
+    };
+    let config = listener_config(&certificates)
+        .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
+    refused(&config, &client("TLS_AES_128_GCM_SHA256"));
+    agreed(
+        &config,
+        &client("TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384"),
+        "TLSv1.3",
+        "TLS_AES_256_GCM_SHA384",
+    );
+}
+
+/// The two suites KMIP Profiles 2.1 (3.1.2) requires of TLS 1.2 are RSA key
+/// transport with AES-CBC, which the default list does not have: a program
+/// that must offer them sets the list.
+#[test]
+fn a_listener_can_offer_the_cipher_suites_kmip_profiles_require() {
+    let certificates = Certificates::rsa_chain();
+    let client = |list: &str| {
+        certificates
+            .config()
+            .maximum_version(TlsVersion::Tls12)
+            .cipher_list(list)
+    };
+    // The listener sends the authority in between after its certificate.
+    let mut chain = certificates.server.certificate_pem();
+    chain.extend(
+        certificates
+            .intermediate
+            .as_ref()
+            .unwrap()
+            .certificate_pem(),
+    );
+    let default = listener_config(&certificates).identity_pem(chain, certificates.server.key_pem());
+    agreed(
+        &default,
+        &client("ECDHE-RSA-AES256-GCM-SHA384"),
+        "TLSv1.2",
+        "ECDHE-RSA-AES256-GCM-SHA384",
+    );
+    refused(&default, &client("AES256-SHA256"));
+    let config = default
+        .cipher_list("AES256-SHA256:AES128-SHA256")
+        .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
+    for suite in ["AES256-SHA256", "AES128-SHA256"] {
+        agreed(&config, &client(suite), "TLSv1.2", suite);
+    }
 }

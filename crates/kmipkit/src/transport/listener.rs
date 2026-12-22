@@ -56,7 +56,8 @@ use zeroize::Zeroizing;
 use super::encoding::Ahead;
 use super::https::{DEFAULT_PATH, Rest, read_line};
 use super::tls::{
-    HANDSHAKE_IN_TIME, Identity, Pem, handshake_failure, handshake_timed_out, trust_store,
+    HANDSHAKE_IN_TIME, Identity, Pem, TlsVersion, handshake_failure, handshake_timed_out,
+    minimum_version_and_ciphers, trust_store,
 };
 use super::{Encoding, Error, Responder};
 use crate::codec::Naming;
@@ -74,7 +75,8 @@ enum Framing {
 
 /// How to accept connections from servers: who we are, whom to accept.
 ///
-/// The defaults are: messages in TTLV straight over TLS (1.2 or later), a
+/// The defaults are: messages in TTLV straight over TLS (1.2 or later,
+/// with the cipher suites Mozilla recommends for servers), a
 /// 30 second wait for each read and write on a connection and for its
 /// whole TLS handshake, and
 /// [`Listener::accept`] waiting at most 5 minutes
@@ -92,6 +94,10 @@ pub struct ListenerConfig {
     accept_timeout: Option<Duration>,
     limits: Limits,
     names: Naming,
+    minimum_version: TlsVersion,
+    /// `None`: those of Mozilla's "intermediate" configuration.
+    cipher_list: Option<String>,
+    cipher_suites: Option<String>,
 }
 
 impl Default for ListenerConfig {
@@ -114,6 +120,9 @@ impl ListenerConfig {
             accept_timeout: Some(DEFAULT_ACCEPT_TIMEOUT),
             limits: Limits::default(),
             names: Naming::default(),
+            minimum_version: TlsVersion::Tls12,
+            cipher_list: None,
+            cipher_suites: None,
         }
     }
 
@@ -264,12 +273,65 @@ impl ListenerConfig {
         self
     }
 
+    /// The oldest version of TLS accepted from whoever connects: one that
+    /// offers only older versions fails the handshake
+    /// ([`Error::Handshake`]). The default, TLS 1.2, is the oldest KMIP
+    /// allows.
+    ///
+    /// ```
+    /// use kmipkit::transport::listener::ListenerConfig;
+    /// use kmipkit::transport::tls::TlsVersion;
+    ///
+    /// // What KMIP Profiles 2.1 (3.1.2) asks of a server that takes only
+    /// // TLS 1.3.
+    /// let config = ListenerConfig::new()
+    ///     .minimum_version(TlsVersion::Tls13)
+    ///     .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
+    /// # let _ = config;
+    /// ```
+    pub fn minimum_version(mut self, version: TlsVersion) -> ListenerConfig {
+        self.minimum_version = version;
+        self
+    }
+
+    /// The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format
+    /// (for example `"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"`), as
+    /// [`TlsConfig::cipher_list`](super::tls::TlsConfig::cipher_list) says
+    /// for a client. Whoever connects and shares none of them fails the
+    /// handshake ([`Error::Handshake`]); a list OpenSSL does not accept is
+    /// an error of [`Listener::bind`]. The default is the list of Mozilla's
+    /// "intermediate" configuration for servers (version 5): ECDHE and DHE
+    /// with AES-GCM or ChaCha20-Poly1305. The suites of TLS 1.3 are another
+    /// setting ([`cipher_suites`](ListenerConfig::cipher_suites)).
+    pub fn cipher_list(mut self, list: impl Into<String>) -> ListenerConfig {
+        self.cipher_list = Some(list.into());
+        self
+    }
+
+    /// The TLS 1.3 cipher suites accepted, separated by colons (for example
+    /// `"TLS_AES_256_GCM_SHA384"`), as
+    /// [`TlsConfig::cipher_suites`](super::tls::TlsConfig::cipher_suites)
+    /// says for a client. The default is
+    /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
+    /// The suites of TLS 1.2 are another setting
+    /// ([`cipher_list`](ListenerConfig::cipher_list)).
+    pub fn cipher_suites(mut self, suites: impl Into<String>) -> ListenerConfig {
+        self.cipher_suites = Some(suites.into());
+        self
+    }
+
     fn acceptor(&self) -> Result<SslAcceptor, Error> {
         let invalid = |e: openssl::error::ErrorStack| super::tls::refused_settings(&e);
         // TLS 1.2 or later, with the cipher suites Mozilla recommends for
-        // servers.
+        // servers, unless the settings say otherwise.
         let mut builder =
             SslAcceptor::mozilla_intermediate_v5(SslMethod::tls_server()).map_err(invalid)?;
+        minimum_version_and_ciphers(
+            &mut builder,
+            self.minimum_version,
+            self.cipher_list.as_deref(),
+            self.cipher_suites.as_deref(),
+        )?;
         let Some(identity) = &self.identity else {
             return Err(Error::Configuration(
                 "a listener needs a certificate".into(),
@@ -305,6 +367,9 @@ impl fmt::Debug for ListenerConfig {
             .field("accept_timeout", &self.accept_timeout)
             .field("limits", &self.limits)
             .field("names", &self.names)
+            .field("minimum_version", &self.minimum_version)
+            .field("cipher_list", &self.cipher_list)
+            .field("cipher_suites", &self.cipher_suites)
             .finish_non_exhaustive()
     }
 }

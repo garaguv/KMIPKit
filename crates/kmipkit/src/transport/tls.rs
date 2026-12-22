@@ -510,13 +510,6 @@ impl TlsConfig {
     fn new_connector(&self) -> Result<SslConnector, Error> {
         let mut builder = SslConnector::builder(SslMethod::tls_client())
             .map_err(invalid("cannot initialise OpenSSL"))?;
-        let openssl = |version| match version {
-            TlsVersion::Tls12 => SslVersion::TLS1_2,
-            TlsVersion::Tls13 => SslVersion::TLS1_3,
-        };
-        builder
-            .set_min_proto_version(Some(openssl(self.minimum_version)))
-            .map_err(invalid("OpenSSL refused the minimum TLS version"))?;
         if let Some(maximum) = self.maximum_version {
             if maximum < self.minimum_version {
                 return Err(Error::Configuration(format!(
@@ -525,19 +518,15 @@ impl TlsConfig {
                 )));
             }
             builder
-                .set_max_proto_version(Some(openssl(maximum)))
+                .set_max_proto_version(Some(maximum.openssl()))
                 .map_err(invalid("OpenSSL refused the maximum TLS version"))?;
         }
-        if let Some(list) = &self.cipher_list {
-            builder
-                .set_cipher_list(list)
-                .map_err(invalid("the cipher list is not one OpenSSL accepts"))?;
-        }
-        if let Some(suites) = &self.cipher_suites {
-            builder.set_ciphersuites(suites).map_err(invalid(
-                "the TLS 1.3 cipher suites are not ones OpenSSL accepts",
-            ))?;
-        }
+        minimum_version_and_ciphers(
+            &mut builder,
+            self.minimum_version,
+            self.cipher_list.as_deref(),
+            self.cipher_suites.as_deref(),
+        )?;
         if let Some(groups) = &self.groups {
             builder.set_groups_list(groups).map_err(invalid(
                 "the key exchange groups are not ones this OpenSSL has",
@@ -558,6 +547,40 @@ impl TlsConfig {
         }
         Ok(builder.build())
     }
+}
+
+impl TlsVersion {
+    fn openssl(self) -> SslVersion {
+        match self {
+            TlsVersion::Tls12 => SslVersion::TLS1_2,
+            TlsVersion::Tls13 => SslVersion::TLS1_3,
+        }
+    }
+}
+
+/// Sets the oldest TLS version and, if given, the cipher suites of TLS 1.2
+/// (`cipher_list`) and of TLS 1.3 (`cipher_suites`) of a context: the same
+/// settings, refused in the same words, for a client and for a listener.
+pub(super) fn minimum_version_and_ciphers(
+    builder: &mut SslContextBuilder,
+    minimum: TlsVersion,
+    cipher_list: Option<&str>,
+    cipher_suites: Option<&str>,
+) -> Result<(), Error> {
+    builder
+        .set_min_proto_version(Some(minimum.openssl()))
+        .map_err(invalid("OpenSSL refused the minimum TLS version"))?;
+    if let Some(list) = cipher_list {
+        builder
+            .set_cipher_list(list)
+            .map_err(invalid("the cipher list is not one OpenSSL accepts"))?;
+    }
+    if let Some(suites) = cipher_suites {
+        builder.set_ciphersuites(suites).map_err(invalid(
+            "the TLS 1.3 cipher suites are not ones OpenSSL accepts",
+        ))?;
+    }
+    Ok(())
 }
 
 /// Maps an OpenSSL error to a configuration error that says what was being
