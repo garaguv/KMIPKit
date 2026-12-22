@@ -35,6 +35,12 @@ the store tries the refused version again, and the server sends it again to
 know whether it is in force now. A *Notify* from a server makes the store
 read its set again.
 
+A version of a policy the store was not given at its last read may be new,
+or a late one of a policy taken away: the store reads its set again to know.
+If it cannot, it answers *General Failure* and does not apply it; it reads
+its set again with the server's next message, at most one `--ping` later,
+and applies then what it is given.
+
 The server also answers batches as KMIP says: a *Get* or *Get Attributes*
 without an identifier reads what the *Locate* before it found (the *ID
 Placeholder*), and a failure stops the batch unless the client asked to go

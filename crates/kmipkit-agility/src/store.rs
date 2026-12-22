@@ -611,6 +611,9 @@ pub(crate) enum Pushed {
     /// It is invalid, or below the floor, or at odds with the other
     /// policies: why.
     Invalid(String),
+    /// Nobody can say whether it is new or was taken away: the source cannot
+    /// be read, for the reason given. Nothing is remembered of it.
+    Unread(String),
 }
 
 pub(crate) struct Shared {
@@ -1349,7 +1352,9 @@ impl Shared {
     /// A version of the policy `name` the server pushed: applied as a
     /// refresh would. `Ok` if it is in force now, or was already, or came
     /// after a newer one or after the policy was taken away; the refusal
-    /// says why not.
+    /// says why not. A policy not given is not applied while the source
+    /// cannot be read: it may have been taken away, and the store reads its
+    /// source again with the server's next message.
     pub(crate) fn pushed(
         &self,
         name: &str,
@@ -1362,7 +1367,6 @@ impl Shared {
         // was on its way. The source says which.
         let not_given = |set: &Set| {
             set.read
-                && set.unavailable.is_none()
                 && set.member(name).is_none()
                 && !set.given.iter().any(|given| given == name)
         };
@@ -1373,7 +1377,10 @@ impl Shared {
             reading = lock(&self.reading);
             set = lock(&self.set);
             if not_given(&set) {
-                return Ok(());
+                return match &set.unavailable {
+                    Some(why) => Err(Pushed::Unread(why.clone())),
+                    None => Ok(()),
+                };
             }
         }
         if set
@@ -1393,7 +1400,8 @@ impl Shared {
         // says what is in force. Signed, `version` refuses it.
         if self.trusted.is_empty()
             && let Some(member) = set.member(name)
-            && Policy::from_yaml(&text).is_ok_and(|late| late.serial() < member.policy.serial())
+            && Policy::from_yaml(&text)
+                .is_ok_and(|late| late.name() == name && late.serial() < member.policy.serial())
         {
             drop(set);
             drop(reading);
@@ -1824,6 +1832,47 @@ mod tests {
         let other = "format: 1\nname: other\nserial: 1\n".to_string();
         assert!(store.shared.pushed("other", "1".into(), other).is_ok());
         assert_eq!(guard.policies().len(), 1);
+        // One of another policy is no late version of this one.
+        let other = "format: 1\nname: other\nserial: 1\n".to_string();
+        assert!(matches!(
+            store.shared.pushed("payments", "5".into(), other),
+            Err(Pushed::Invalid(why)) if why.contains("other")
+        ));
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_policy_not_given_waits_for_the_source_to_be_read() {
+        let folder = std::env::temp_dir().join(format!("kmipkit-unread-{}", std::process::id()));
+        let away = folder.with_extension("away");
+        let _ = std::fs::remove_dir_all(&folder);
+        let _ = std::fs::remove_dir_all(&away);
+        std::fs::create_dir_all(&folder).unwrap();
+        let text = |name| format!("format: 1\nname: {name}\nserial: 1\n");
+        std::fs::write(folder.join("base.yaml"), text("base")).unwrap();
+        let store = Store::builder(Source::folder(&folder)).build();
+        let guard = store.guard(Mode::Enforce).unwrap();
+        assert_eq!(guard.policies().len(), 1);
+
+        // The read that would say whether it is new or was taken away fails,
+        // and so does the next.
+        std::fs::rename(&folder, &away).unwrap();
+        let push = || {
+            store
+                .shared
+                .pushed("payments", "1".into(), text("payments"))
+        };
+        for _ in 0..2 {
+            assert!(matches!(push(), Err(Pushed::Unread(_))));
+            assert_eq!(guard.policies().len(), 1);
+        }
+        // Read again, it says so; and given again, the same push is taken.
+        std::fs::rename(&away, &folder).unwrap();
+        assert!(push().is_ok());
+        assert_eq!(guard.policies().len(), 1);
+        std::fs::write(folder.join("pay.yaml"), text("payments")).unwrap();
+        assert!(push().is_ok());
+        assert_eq!(guard.policies().len(), 2);
         std::fs::remove_dir_all(&folder).unwrap();
     }
 
