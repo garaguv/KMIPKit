@@ -40,8 +40,8 @@ def _hints() -> list[str]:
 
 def _public() -> dict[str, object]:
     """Every name a Python program imports from the package."""
-    names: dict[str, object] = {name: getattr(kmipkit, name) for name in kmipkit.__all__}
-    names.update({name: getattr(constants, name) for name in constants.__all__})
+    names: dict[str, object] = {name: getattr(constants, name) for name in constants.__all__}
+    names.update({name: getattr(kmipkit, name) for name in kmipkit.__all__})  # `Connection`
     names["kmipkit"] = kmipkit
     return names
 

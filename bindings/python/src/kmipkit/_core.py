@@ -154,6 +154,11 @@ class Call:
             0, what the connection says; negative, no limit. When it passes
             the call raises `TimeoutFailure` and the connection is closed;
             the server may still do what was asked.
+        client_correlation_value: The *Client Correlation Value* of the
+            request header: a text of the program's own, which a server may
+            write in its logs, to find there what this call did. Not the
+            correlation value of an asynchronous operation. None: none is
+            sent. From 1.2.0 on; an older kmipkit_c ignores it.
     """
 
     asynchronous: int = 0
@@ -172,6 +177,7 @@ class Call:
     keep_unread_answer: int = 0
     identifier_check: int = 0
     exchange_timeout_ms: int = 0
+    client_correlation_value: str | None = None
 
     def with_settings(self, settings: Settings) -> Call:
         """A copy of this call with what `settings` says over its own
