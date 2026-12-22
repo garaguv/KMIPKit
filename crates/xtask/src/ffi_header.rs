@@ -31,7 +31,7 @@ const MODULES: [&str; 11] = [
     "batch",
     "aio",
 ];
-const AFTER_OPERATIONS: [&str; 8] = [
+const AFTER_OPERATIONS: [&str; 9] = [
     "serve",
     "shortcuts",
     "detect",
@@ -39,6 +39,7 @@ const AFTER_OPERATIONS: [&str; 8] = [
     "blind_index",
     "jws",
     "signing",
+    "byok",
     "probe",
 ];
 

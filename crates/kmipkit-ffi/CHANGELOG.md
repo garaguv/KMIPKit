@@ -21,6 +21,9 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_byok_wrap` and `KMIP_CLOUD_AWS`, `KMIP_CLOUD_AZURE`, `KMIP_CLOUD_GOOGLE`:
+  takes a key of the KMS to a cloud, wrapped by the KMS in the file that the cloud
+  imports ([docs/c/byok.md](../../docs/c/byok.md)).
 - `kmip_signing_key_read`, `kmip_signing_key_public_key`,
   `kmip_signing_key_sign` and `kmip_signing_key_free`: a private key that stays in
   the KMS, for the TLS libraries that sign with a callback

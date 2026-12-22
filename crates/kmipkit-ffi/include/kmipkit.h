@@ -4940,6 +4940,55 @@ kmip_status kmip_signing_key_sign(
  */
 void kmip_signing_key_free(kmip_signing_key *key);
 
+/* ---- byok ---- */
+
+/**
+ * AWS KMS: the encrypted key material of `aws kms import-key-material`.
+ */
+#define KMIP_CLOUD_AWS 1u
+
+/**
+ * Azure Key Vault and Managed HSM: the key transfer blob of
+ * `az keyvault key import --byok-file`.
+ */
+#define KMIP_CLOUD_AZURE 2u
+
+/**
+ * Google Cloud KMS: the wrapped key of `gcloud kms keys versions import`.
+ */
+#define KMIP_CLOUD_GOOGLE 3u
+
+/**
+ * Has the KMS wrap `key` (its *Unique Identifier*) for `cloud`, one of
+ * `KMIP_CLOUD_*`, with the public key the cloud gave. `wrapped` receives the
+ * bytes of the file the cloud imports. The key is never in clear here.
+ *
+ * `wrapping_key` is that public key, in PEM or DER (SubjectPublicKeyInfo).
+ * `kek_id` is its key identifier in Azure (`kid`), with its version:
+ * `https://VAULT.vault.azure.net/keys/NAME/VERSION`; null for the others.
+ *
+ * AWS and Google get a symmetric key wrapped with RSA-OAEP and SHA-256, and a
+ * private key with RSA AES key wrap and SHA-256; Azure, both with RSA AES key
+ * wrap and SHA-1. The cloud has to be told the same.
+ *
+ * A key that the cloud does not import, and a wrapping key that is not one of
+ * it, fail with `KMIP_STATUS_CONFIGURATION`, and nothing was made in the KMS.
+ * After that it registers the public key and may create an AES key, and
+ * destroys both at the end, also after an error; if it cannot, the message of
+ * the error names them. What the KMS refuses is `KMIP_STATUS_SERVER`, and the
+ * hint says what it lacks. A key that comes without being wrapped is
+ * `KMIP_STATUS_INVALID_RESPONSE`, and is not given.
+ */
+kmip_status kmip_byok_wrap(
+    kmip_client *client,
+    const char *key,
+    uint32_t cloud,
+    const uint8_t *wrapping_key,
+    size_t wrapping_key_len,
+    const char *kek_id,
+    kmip_buffer *wrapped,
+    kmip_error **error);
+
 /* ---- probe ---- */
 
 /* Not in a library built without its feature `probe`. */
