@@ -357,6 +357,12 @@ typedef struct kmip_rewrap_report kmip_rewrap_report;
  */
 typedef struct kmip_blind_index kmip_blind_index;
 
+/**
+ * The public key of a pair of the KMS that signs tokens. Freed with
+ * `kmip_jws_key_free`.
+ */
+typedef struct kmip_jws_key kmip_jws_key;
+
 #ifndef KMIP_NO_PROBE
 
 /**
@@ -4786,6 +4792,87 @@ kmip_status kmip_blind_index_fingerprint(
  * Frees an index, erasing its key. Null is accepted.
  */
 void kmip_blind_index_free(kmip_blind_index *index);
+
+/* ---- jws ---- */
+
+/**
+ * Reads the public key `public_key` (its *Unique Identifier*) with one *Get*
+ * of `client`. `key` receives it.
+ *
+ * The key says the algorithm: ES256, ES384 or ES512 for P-256, P-384 or
+ * P-521; EdDSA for Ed25519 and Ed448; ML-DSA-44, ML-DSA-65 or ML-DSA-87; and
+ * RS256 for RSA. `algorithm` is null, or the one wanted of the keys that have
+ * several: RS256, RS384, RS512, PS256, PS384 or PS512 for RSA, and the name of
+ * the key for Ed25519 and Ed448. It is the program's choice, never what a
+ * token says.
+ *
+ * What is not a public key (a private or a symmetric key never gets here), a
+ * key JOSE has no algorithm for, one that is not of `algorithm` and an RSA key
+ * of less than 2048 bits fail with `KMIP_STATUS_CONFIGURATION`.
+ */
+kmip_status kmip_jws_key_read(
+    kmip_client *client,
+    const char *public_key,
+    const char *algorithm,
+    kmip_jws_key **key,
+    kmip_error **error);
+
+/**
+ * The `alg` of the header of its tokens: `ES256`. Of the key: valid until it
+ * is freed.
+ */
+const char *kmip_jws_key_algorithm(const kmip_jws_key *key);
+
+/**
+ * The `kid` of the header of its tokens and of its JWK: the thumbprint of the
+ * public key (RFC 7638, SHA-256), which does not say how the KMS names it. Of
+ * the key: valid until it is freed.
+ */
+const char *kmip_jws_key_kid(const kmip_jws_key *key);
+
+/**
+ * The public key as a JSON Web Key, with `kid`, `alg` and `"use":"sig"`. Of
+ * the key: valid until it is freed.
+ */
+const char *kmip_jws_key_jwk(const kmip_jws_key *key);
+
+/**
+ * Signs the `signing_input_len` bytes of `signing_input` with one *Sign* of
+ * the private key `private_key` (its *Unique Identifier*). They are the *JWS
+ * Signing Input*: the header and the claims, each in base64url, with a `.`
+ * between them. `signature` receives the signature as JWS writes it, before
+ * base64url: for ECDSA, R and S, each of the size of the curve, whatever the
+ * server answers with.
+ *
+ * The signature is checked here with the public key before it is given. One
+ * that is not right fails with `KMIP_STATUS_INVALID_RESPONSE`: the private key
+ * is of another pair, or the server signs in another way.
+ */
+kmip_status kmip_jws_key_sign(
+    const kmip_jws_key *key,
+    kmip_client *client,
+    const char *private_key,
+    const uint8_t *signing_input,
+    size_t signing_input_len,
+    kmip_buffer *signature,
+    kmip_error **error);
+
+/**
+ * The JWK Set of the `count` keys of `keys` (RFC 7517), `{"keys":[...]}`:
+ * what a program answers at the address its verifiers read. `jwk_set` receives
+ * it, to free with `kmip_string_free`. The same key twice is there once. It
+ * has public keys only.
+ */
+kmip_status kmip_jws_jwk_set(
+    const kmip_jws_key *const *keys,
+    size_t count,
+    char **jwk_set,
+    kmip_error **error);
+
+/**
+ * Frees a key. Null is accepted.
+ */
+void kmip_jws_key_free(kmip_jws_key *key);
 
 /* ---- probe ---- */
 

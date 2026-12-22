@@ -78,6 +78,16 @@
 //! The port is 0, and there is no server, if the program `openssl` of this
 //! machine is older than 3.5: those tests are then skipped.
 //!
+//! The line `signing` starts, the first time, a server like the first but of
+//! KMIP 3.0 and 2.1, whose key pairs (RSA, P-256, P-384, P-521, Ed25519,
+//! Ed448, and ML-DSA-65 where `post-quantum` works) and signatures are real
+//! (`fake/jose.rs`), and is answered with `signing <port> <n>`, `n` being how
+//! many objects it holds: what the tests of signing tokens send to.
+//! `receive <jwks> <token>` is answered with `receive <sub>`, whose the token
+//! is, or `receive refused` if no key of the JWK Set signed it: josekit says
+//! it (`receiver/mod.rs`), for the languages with no JOSE library of their
+//! own, C and C++. Neither the set nor the token has a space.
+//!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
 //! (`crates/kmipkit-probe/tests/scenarios/README.md`). `probe <server>`
@@ -101,6 +111,8 @@ mod certificates;
 mod deviant;
 #[path = "../../kmipkit/tests/fake/mod.rs"]
 mod fake;
+#[path = "../../kmipkit/tests/receiver/mod.rs"]
+mod receiver;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
@@ -189,6 +201,7 @@ fn main() {
         writeln!(out, "forgets-output {}", server.port).unwrap();
     }
     let mut post_quantum = None;
+    let mut signing = None;
     let mut scenarios: Vec<deviant::Scenario> = Vec::new();
     out.flush().unwrap();
     for line in io::stdin().lock().lines() {
@@ -229,6 +242,17 @@ fn main() {
                     (server.port, server.state.lock().unwrap().stored())
                 });
                 format!("post-quantum {port} {stored}")
+            }
+            _ if line == "signing" => {
+                let server =
+                    signing.get_or_insert_with(|| servers::serve_signing_tokens(&certificates));
+                let stored = server.state.lock().unwrap().stored();
+                format!("signing {} {stored}", server.port)
+            }
+            Some(("receive", given)) => {
+                let (jwks, token) = given.split_once(' ').expect("receive <jwks> <token>");
+                let subject = receiver::subject(jwks, token);
+                format!("receive {}", subject.as_deref().unwrap_or("refused"))
             }
             _ => format!("stored {}", server.state.lock().unwrap().stored()),
         };

@@ -945,6 +945,7 @@ fn added_after_1_0(name: &str) -> Option<&'static str> {
         "kmip_envelope_rewrap_files" => Some("1.2.0"),
         "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
         _ if name.starts_with("kmip_blind_index_") => Some("1.3.0"),
+        _ if name.starts_with("kmip_jws_") => Some("1.3.0"),
         _ if name.starts_with("kmip_rewrap_report_") => Some("1.2.0"),
         _ if name.starts_with("kmip_envelope_") => Some("1.1.0"),
         _ => None,

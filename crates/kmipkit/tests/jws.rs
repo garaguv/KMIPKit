@@ -4,11 +4,11 @@
 
 mod certificates;
 mod fake;
+mod receiver;
 mod servers;
 
 use fake::Shared;
-use josekit::jwk::{Jwk, JwkSet};
-use josekit::jws::{self as jose, JwsVerifier};
+use josekit::jwk::JwkSet;
 use kmipkit::jws::{self, JwsKey};
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
@@ -85,33 +85,8 @@ fn token(client: &mut Client, key: &JwsKey, private: &str) -> String {
     format!("{input}.{}", base64url(&signature))
 }
 
-fn verifier(jwk: &Jwk) -> Box<dyn JwsVerifier> {
-    match jwk.algorithm().unwrap() {
-        "ES256" => Box::new(jose::ES256.verifier_from_jwk(jwk).unwrap()),
-        "ES384" => Box::new(jose::ES384.verifier_from_jwk(jwk).unwrap()),
-        "ES512" => Box::new(jose::ES512.verifier_from_jwk(jwk).unwrap()),
-        "RS256" => Box::new(jose::RS256.verifier_from_jwk(jwk).unwrap()),
-        "RS384" => Box::new(jose::RS384.verifier_from_jwk(jwk).unwrap()),
-        "RS512" => Box::new(jose::RS512.verifier_from_jwk(jwk).unwrap()),
-        "PS256" => Box::new(jose::PS256.verifier_from_jwk(jwk).unwrap()),
-        "PS384" => Box::new(jose::PS384.verifier_from_jwk(jwk).unwrap()),
-        "PS512" => Box::new(jose::PS512.verifier_from_jwk(jwk).unwrap()),
-        "EdDSA" => Box::new(jose::EdDSA.verifier_from_jwk(jwk).unwrap()),
-        other => panic!("{other}"),
-    }
-}
-
-/// What a receiver does with a token: the key of its `kid` in the set.
 fn accepted(jwks: &str, token: &str) -> bool {
-    let header = josekit::jwt::decode_header(token).unwrap();
-    let kid = header.claim("kid").unwrap().as_str().unwrap();
-    let set = JwkSet::from_bytes(jwks).unwrap();
-    let Some(jwk) = set.get(kid).first().copied() else {
-        return false;
-    };
-    assert_eq!(jwk.key_use(), Some("sig"));
-    let verified = josekit::jwt::decode_with_verifier(token, &*verifier(jwk));
-    verified.is_ok_and(|(claims, _)| claims.subject() == Some("ana"))
+    receiver::subject(jwks, token).as_deref() == Some("ana")
 }
 
 fn altered(token: &str) -> String {

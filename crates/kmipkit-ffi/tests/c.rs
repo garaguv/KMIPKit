@@ -35,6 +35,8 @@ mod build;
 mod certificates;
 #[path = "../../kmipkit/tests/fake/mod.rs"]
 mod fake;
+#[path = "../../kmipkit/tests/receiver/mod.rs"]
+mod receiver;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
@@ -758,7 +760,6 @@ impl Ground {
         let output = Command::new(&program)
             .env_remove("KMIPKIT_LOG")
             .env_remove("KMIPKIT_LOG_FILE")
-            .envs(more.iter().map(|(name, value)| (*name, value)))
             .env("KMIP_TEST_PORT", self.server.port.to_string())
             .env("KMIP_TEST_HTTPS_PORT", self.https_port.to_string())
             .env("KMIP_TEST_ECHO_PORT", self.echo_port.to_string())
@@ -799,6 +800,7 @@ impl Ground {
                 self.file("server-encrypted.key"),
             )
             .env("KMIP_TEST_KEY_PASSPHRASE", certificates::KEY_PASSPHRASE)
+            .envs(more.iter().map(|(name, value)| (*name, value)))
             .env("ASAN_OPTIONS", leak_detection())
             .output()
             .unwrap();
@@ -992,6 +994,49 @@ fn envelope_encryption_works_from_c() {
             && example.contains("100 values sealed and opened with 2 calls to the KMS"),
         "{example}"
     );
+}
+
+/// Tokens signed from C (`tests/c/jws.c`) and by its example, which josekit
+/// verifies with the JWK Set alone.
+#[test]
+fn tokens_signed_from_c_are_verified_by_another_library() {
+    let ground = Ground::new("c-jws");
+    let server = servers::serve_signing_tokens(&ground.certificates);
+    let port = server.port.to_string();
+    let printed = ground.run_test_program_with("jws", &[("KMIP_TEST_PORT", port.clone())]);
+    let mut algorithms = Vec::new();
+    for line in printed.lines() {
+        let [algorithm, jwks, token] = line.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("{line}");
+        };
+        algorithms.push(algorithm);
+        assert_eq!(
+            receiver::subject(jwks, token).as_deref(),
+            Some("ana"),
+            "{line}"
+        );
+    }
+    algorithms.dedup();
+    let all = "ES256 ES384 ES512 EdDSA RS256 RS384 RS512 PS256 PS384 PS512";
+    assert_eq!(algorithms.join(" "), all);
+
+    let before = server.state.lock().unwrap().stored();
+    let printed = ground.run_example_with("jwt", &[("KMIP_PORT", port)]);
+    let value = |line: &str| line.split_once(": ").unwrap().1.to_string();
+    let lines: Vec<&str> = printed.lines().collect();
+    assert_eq!(lines[0], "signs with ES256");
+    let [first, ana, both, luis, last] = [1, 2, 3, 4, 5].map(|at| value(lines[at]));
+    for (jwks, token, subject) in [
+        (&first, &ana, Some("ana")),
+        (&first, &luis, None),
+        (&both, &ana, Some("ana")),
+        (&both, &luis, Some("luis")),
+        (&last, &luis, Some("luis")),
+        (&last, &ana, None),
+    ] {
+        assert_eq!(receiver::subject(jwks, token).as_deref(), subject);
+    }
+    assert_eq!(server.state.lock().unwrap().stored(), before);
 }
 
 /// The library's logs from C: what the environment turns on, where it

@@ -52,6 +52,8 @@ unsafe_op_in_unsafe_fn = "deny"
 all = { level = "warn", priority = -1 }
 
 [dev-dependencies]
+# What verifies the tokens the C programs sign (tests/c.rs).
+josekit = "0.11"
 # The tests start the fake server of kmipkit's own tests (tests/c.rs).
 openssl = "0.10"
 # The server that departs from KMIP, of the tests of the probe (tests/probe.rs).
