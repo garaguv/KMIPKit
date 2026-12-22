@@ -41,13 +41,15 @@
 //! [`Listener::close`] stops a listener from any thread: an
 //! [`accept`](Listener::accept) that waits returns
 //! [`Error::ListenerClosed`] within a few milliseconds, and so does every
-//! `accept` after it.
+//! `accept` after it. A connection already accepted is ended from any
+//! thread too, with its [`Closer`].
 
 use std::fmt;
 use std::io::{BufRead, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
 use openssl::ssl::{SslAcceptor, SslMethod, SslStream, SslVerifyMode};
@@ -56,8 +58,8 @@ use zeroize::Zeroizing;
 use super::encoding::Ahead;
 use super::https::{DEFAULT_PATH, Rest, read_line};
 use super::tls::{
-    HANDSHAKE_IN_TIME, Identity, Pem, TlsVersion, handshake_failure, handshake_timed_out,
-    minimum_version_and_ciphers, trust_store,
+    HANDSHAKE_IN_TIME, Identity, Pem, TlsVersion, closed_without_notice, deadline,
+    handshake_failure, handshake_timed_out, minimum_version_and_ciphers, trust_store,
 };
 use super::{Encoding, Error, Responder};
 use crate::codec::Naming;
@@ -78,7 +80,8 @@ enum Framing {
 /// The defaults are: messages in TTLV straight over TLS (1.2 or later,
 /// with the cipher suites Mozilla recommends for servers), a
 /// 30 second wait for each read and write on a connection and for its
-/// whole TLS handshake, and
+/// whole TLS handshake, 120 seconds for each whole message
+/// ([`DEFAULT_MESSAGE_TIMEOUT`]), and
 /// [`Listener::accept`] waiting at most 5 minutes
 /// ([`DEFAULT_ACCEPT_TIMEOUT`]) for a server to connect.
 #[derive(Clone)]
@@ -91,6 +94,7 @@ pub struct ListenerConfig {
     timeout: Option<Duration>,
     /// `None`: the same as `timeout`.
     handshake_timeout: Option<Option<Duration>>,
+    message_timeout: Option<Duration>,
     accept_timeout: Option<Duration>,
     limits: Limits,
     names: Naming,
@@ -117,6 +121,7 @@ impl ListenerConfig {
             framing: Framing::Tls(Encoding::Ttlv),
             timeout: Some(Duration::from_secs(30)),
             handshake_timeout: None,
+            message_timeout: Some(DEFAULT_MESSAGE_TIMEOUT),
             accept_timeout: Some(DEFAULT_ACCEPT_TIMEOUT),
             limits: Limits::default(),
             names: Naming::default(),
@@ -222,7 +227,9 @@ impl ListenerConfig {
     }
 
     /// How long to wait for each read and write on a connection (so, also,
-    /// for a server's next request); `None` waits for ever.
+    /// for a server's next request); `None` waits for ever. A whole message
+    /// has a limit of its own
+    /// ([`message_timeout`](ListenerConfig::message_timeout)).
     pub fn timeout(mut self, timeout: Option<Duration>) -> ListenerConfig {
         self.timeout = timeout;
         self
@@ -236,6 +243,25 @@ impl ListenerConfig {
     /// for as long as each read and write is within that timeout.
     pub fn handshake_timeout(mut self, timeout: Option<Duration>) -> ListenerConfig {
         self.handshake_timeout = Some(timeout);
+        self
+    }
+
+    /// How long a whole message may take on a connection, however its bytes
+    /// are spread: a request, from its first byte to its last, and the
+    /// response to it, until the other end has taken it. Past it,
+    /// [`receive`](Responder::receive) or [`reply`](Responder::reply) fails
+    /// with a timeout ([`Error::Io`] of kind `TimedOut`) and the connection
+    /// is closed, so that whoever sends or takes a byte now and then cannot
+    /// hold it. In HTTPS the message is the whole HTTP request, with its
+    /// head.
+    ///
+    /// The wait for the next request is not part of it: that is the
+    /// [`timeout`](ListenerConfig::timeout), and the time a request takes to
+    /// be performed is in neither. The default is
+    /// [`DEFAULT_MESSAGE_TIMEOUT`], 120 seconds; `None` sets no bound beyond
+    /// `timeout` for each read and write.
+    pub fn message_timeout(mut self, timeout: Option<Duration>) -> ListenerConfig {
+        self.message_timeout = timeout;
         self
     }
 
@@ -364,6 +390,7 @@ impl fmt::Debug for ListenerConfig {
             .field("verify", &self.verify)
             .field("timeout", &self.timeout)
             .field("handshake_timeout", &self.handshake_timeout)
+            .field("message_timeout", &self.message_timeout)
             .field("accept_timeout", &self.accept_timeout)
             .field("limits", &self.limits)
             .field("names", &self.names)
@@ -377,6 +404,12 @@ impl fmt::Debug for ListenerConfig {
 /// How long [`Listener::accept`] waits for a server to connect unless told
 /// otherwise ([`ListenerConfig::accept_timeout`]): 5 minutes.
 pub const DEFAULT_ACCEPT_TIMEOUT: Duration = Duration::from_secs(5 * 60);
+
+/// How long a whole message may take on a listener's connection unless told
+/// otherwise ([`ListenerConfig::message_timeout`]): 120 seconds, as an
+/// exchange of a client
+/// ([`DEFAULT_EXCHANGE_TIMEOUT`](super::tls::DEFAULT_EXCHANGE_TIMEOUT)).
+pub const DEFAULT_MESSAGE_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// A port on which servers may open connections.
 ///
@@ -423,7 +456,7 @@ impl Listener {
     /// finished first (it has its
     /// [`handshake_timeout`](ListenerConfig::handshake_timeout)), and the
     /// connections already accepted are not
-    /// touched. The port is released when the listener is dropped.
+    /// touched ([`Connection::closer`] ends one). The port is released when the listener is dropped.
     ///
     /// ```no_run
     /// use std::sync::Arc;
@@ -492,6 +525,7 @@ impl Listener {
             tcp,
             acceptor: self.acceptor.clone(),
             handshake_timeout: self.config.handshake_timeout.unwrap_or(self.config.timeout),
+            message_timeout: self.config.message_timeout,
             framing: self.config.framing.clone(),
             limits: self.config.limits,
             names: self.config.names.clone(),
@@ -554,6 +588,95 @@ impl fmt::Display for NoServerConnected {
 
 impl std::error::Error for NoServerConnected {}
 
+/// What reading or writing a message fails with when it takes longer than
+/// the [`message_timeout`](ListenerConfig::message_timeout): the inner error
+/// of its [`Error::Io`].
+#[derive(Debug)]
+struct MessageTooSlow(Option<Duration>);
+
+impl fmt::Display for MessageTooSlow {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("a message took longer than ")?;
+        match self.0 {
+            Some(limit) => write!(f, "{}", crate::logging::Time(limit)),
+            None => f.write_str("allowed"),
+        }
+    }
+}
+
+impl std::error::Error for MessageTooSlow {}
+
+/// Whether an I/O error is a message that took longer than the
+/// `message_timeout` of a listener.
+pub(crate) fn is_message_too_slow(error: &std::io::Error) -> bool {
+    error
+        .get_ref()
+        .is_some_and(|inner| inner.is::<MessageTooSlow>())
+}
+
+/// What a [`Connection`] fails with once its [`Closer`] closed it: the inner
+/// error of its [`Error::Io`].
+#[derive(Debug)]
+struct ClosedHere;
+
+impl fmt::Display for ClosedHere {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("the connection was closed by this program")
+    }
+}
+
+impl std::error::Error for ClosedHere {}
+
+/// The error of a connection its [`Closer`] closed.
+fn closed_here() -> Error {
+    Error::Io(std::io::Error::new(
+        std::io::ErrorKind::ConnectionAborted,
+        ClosedHere,
+    ))
+}
+
+/// The error of a message that took longer than `limit`.
+fn message_too_slow(limit: Option<Duration>) -> Error {
+    Error::Io(std::io::Error::new(
+        std::io::ErrorKind::TimedOut,
+        MessageTooSlow(limit),
+    ))
+}
+
+/// The errors only a [`Connection`] gives, for the tests of `kmipkit-ffi`,
+/// which list every hint. Not part of the API.
+#[doc(hidden)]
+pub fn errors_of_a_connection() -> [Error; 2] {
+    [
+        closed_here(),
+        message_too_slow(Some(DEFAULT_MESSAGE_TIMEOUT)),
+    ]
+}
+
+/// Whether `error` is of a [`Connection`] that this program closed
+/// ([`Closer::close`]): not a failure, the end that was asked for.
+///
+/// ```
+/// use kmipkit::transport::listener::is_closed_here;
+/// use kmipkit::transport::Error;
+///
+/// let lost = Error::Io(std::io::ErrorKind::ConnectionReset.into());
+/// assert!(!is_closed_here(&lost)); // the other end closed it
+/// ```
+pub fn is_closed_here(error: &Error) -> bool {
+    match error {
+        Error::Io(error) => is_closed_here_io(error),
+        _ => false,
+    }
+}
+
+/// Whether an I/O error is of a connection its [`Closer`] closed.
+pub(crate) fn is_closed_here_io(error: &std::io::Error) -> bool {
+    error
+        .get_ref()
+        .is_some_and(|inner| inner.is::<ClosedHere>())
+}
+
 /// Whether `error` is [`Listener::accept`] giving up because no server
 /// connected within the [`accept_timeout`](ListenerConfig::accept_timeout):
 /// nothing went wrong, and the listener can accept again. A loop that
@@ -596,6 +719,7 @@ pub struct Incoming {
     tcp: TcpStream,
     acceptor: SslAcceptor,
     handshake_timeout: Option<Duration>,
+    message_timeout: Option<Duration>,
     framing: Framing,
     limits: Limits,
     names: Naming,
@@ -613,7 +737,7 @@ impl Incoming {
     /// [`Error::Handshake`].
     pub fn handshake(self) -> Result<Connection, Error> {
         let mut socket = super::tls::Socket::new(self.tcp);
-        socket.set_deadline(super::tls::deadline(self.handshake_timeout))?;
+        socket.set_deadline(deadline(self.handshake_timeout))?;
         let mut stream = self.acceptor.accept(socket).map_err(|e| {
             // Not the timeout of `accept`: a server did connect.
             Error::Handshake(match handshake_timed_out(&e) {
@@ -636,11 +760,13 @@ impl Incoming {
         Ok(Connection {
             stream,
             ahead: Ahead::default(),
+            message_timeout: self.message_timeout,
             framing: self.framing,
             limits: self.limits,
             names: self.names,
             pending: None,
             open: true,
+            closed: Arc::default(),
         })
     }
 }
@@ -658,6 +784,7 @@ pub struct Connection {
     stream: SslStream<super::tls::Socket>,
     /// What was read of the stream beyond the last request.
     ahead: Ahead,
+    message_timeout: Option<Duration>,
     framing: Framing,
     limits: Limits,
     names: Naming,
@@ -665,6 +792,45 @@ pub struct Connection {
     /// keeps the connection open after the response.
     pending: Option<(Encoding, bool)>,
     open: bool,
+    /// Whether a [`Closer`] closed it.
+    closed: Arc<AtomicBool>,
+}
+
+/// Ends a [`Connection`] from another thread ([`Connection::closer`]): what
+/// a server needs to stop within a limit while its connections wait for
+/// requests. It does not keep the connection open, and is of no effect once
+/// the connection is dropped.
+#[derive(Clone)]
+pub struct Closer {
+    tcp: Weak<TcpStream>,
+    closed: Arc<AtomicBool>,
+}
+
+impl Closer {
+    /// Closes the connection at once (on Windows, what waits in it finds out
+    /// within a second), whatever it is doing: a
+    /// [`receive`](Responder::receive), a [`reply`](Responder::reply) or a
+    /// [`serve`](crate::s2c::serve) under way in another thread returns an
+    /// error that [`is_closed_here`] recognizes, and so does every one after
+    /// it. A handler that is performing a request is not interrupted: its
+    /// answer is what is no longer sent. Closing twice does nothing.
+    ///
+    /// The other end sees the connection cut, without the notice of TLS that
+    /// dropping the [`Connection`] gives.
+    pub fn close(&self) {
+        self.closed.store(true, Ordering::SeqCst);
+        if let Some(tcp) = self.tcp.upgrade() {
+            let _ = tcp.shutdown(Shutdown::Both);
+        }
+    }
+}
+
+impl fmt::Debug for Closer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Closer")
+            .field("closed", &self.closed.load(Ordering::SeqCst))
+            .finish_non_exhaustive()
+    }
 }
 
 impl Drop for Connection {
@@ -685,16 +851,97 @@ impl Connection {
         certificate.to_der().ok()
     }
 
+    /// What ends this connection from another thread.
+    ///
+    /// ```no_run
+    /// # use kmipkit::s2c;
+    /// # use kmipkit::transport::Error;
+    /// # use kmipkit::transport::listener::{self, Listener};
+    /// # fn example(listener: &Listener, mut handler: impl s2c::Handler + Send + 'static) -> Result<(), Error> {
+    /// let mut connection = listener.accept()?;
+    /// let closer = connection.closer();
+    /// let serving = std::thread::spawn(move || s2c::serve(&mut connection, &mut handler));
+    /// // To stop:
+    /// closer.close();
+    /// match serving.join().unwrap() {
+    ///     Err(error) if listener::is_closed_here(&error) => {} // by `close`
+    ///     ended => println!("{ended:?}"),
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn closer(&self) -> Closer {
+        Closer {
+            tcp: self.stream.get_ref().shared(),
+            closed: Arc::clone(&self.closed),
+        }
+    }
+
+    /// Starts the time of the next message: at its first byte, which may
+    /// have arrived with the message before.
+    fn expect_message(&mut self) -> Result<(), Error> {
+        let started = !self.ahead.bytes().is_empty() || self.stream.ssl().pending() > 0;
+        let socket = self.stream.get_mut();
+        if started {
+            socket.set_deadline(deadline(self.message_timeout))?;
+        } else {
+            socket.set_deadline_from_next_byte(self.message_timeout)?;
+        }
+        Ok(())
+    }
+
+    /// The end of reading or writing a message: its time is over, and a
+    /// failure that comes from this program, or from that time, says so.
+    fn ended<T>(&mut self, result: Result<T, Error>) -> Result<T, Error> {
+        let late = self.stream.get_ref().is_late();
+        self.stream.get_mut().set_deadline(None)?;
+        match result {
+            Err(_) if self.closed.load(Ordering::SeqCst) => Err(closed_here()),
+            // Of any kind: OpenSSL gives a write that has no time left as a
+            // failure of its own.
+            Err(Error::Io(_)) if late => {
+                // Closed now: the goodbye of a connection whose other end
+                // reads nothing would wait for it once more.
+                let _ = self.stream.get_ref().shutdown(Shutdown::Both);
+                Err(message_too_slow(self.message_timeout))
+            }
+            result => result,
+        }
+    }
+
+    /// Reads a message straight over TLS, in `encoding`.
+    fn receive_tls(&mut self, encoding: Encoding) -> Result<Option<Vec<u8>>, Error> {
+        self.expect_message()?;
+        let mut reader = self.ahead.over(&mut self.stream);
+        // The line break that may end a text belongs to the message before:
+        // it does not start the time of the next one.
+        let blank = match reader.fill_buf() {
+            Ok(read) if encoding.may_follow(read) => read.len(),
+            Ok(_) => 0,
+            Err(error) if closed_without_notice(&error) => return Ok(None),
+            Err(error) => return Err(error.into()),
+        };
+        if blank > 0 {
+            reader.consume(blank);
+            self.expect_message()?;
+        }
+        encoding
+            .read_from_or_end(&mut self.ahead.over(&mut self.stream), &self.limits)?
+            .map(|request| encoding.read(request, &self.limits, &self.names))
+            .transpose()
+    }
+
     /// Reads HTTP requests until one carries a KMIP message, refusing the
     /// others with an HTTP status.
     fn receive_http(&mut self, path: &str) -> Result<Option<Vec<u8>>, Error> {
         while self.open {
+            self.expect_message()?;
             let mut reader = self.ahead.over(&mut self.stream);
             match reader.fill_buf() {
                 Ok([]) => break,
                 Ok(_) => {}
                 // The server closed the connection without saying so.
-                Err(error) if super::tls::closed_without_notice(&error) => break,
+                Err(error) if closed_without_notice(&error) => break,
                 Err(error) => return Err(error.into()),
             }
             let request_line = read_line(&mut reader)?;
@@ -723,6 +970,22 @@ impl Connection {
             self.write_http(refusal, "text/plain", &[], rest.keep_alive)?;
         }
         Ok(None)
+    }
+
+    /// Writes the answer to the request just received, as it arrived.
+    fn write_reply(&mut self, response: &[u8]) -> Result<(), Error> {
+        match (&self.framing, self.pending.take()) {
+            (Framing::Tls(encoding), _) => {
+                let response = encoding.write(response, &self.names)?;
+                self.stream.write_all(&response)?;
+                Ok(self.stream.flush()?)
+            }
+            (Framing::Https(_), Some((encoding, keep_alive))) => {
+                let body = encoding.write(response, &self.names)?;
+                self.write_http("200 OK", encoding.content_type(), &body, keep_alive)
+            }
+            (Framing::Https(_), None) => Err(Error::Http("there is no request to answer".into())),
+        }
     }
 
     fn write_http(
@@ -761,31 +1024,28 @@ fn encoding_of(content_type: &str) -> Option<Encoding> {
 
 impl Responder for Connection {
     fn receive(&mut self) -> Result<Option<Vec<u8>>, Error> {
-        match self.framing.clone() {
-            Framing::Tls(encoding) => {
-                let request = encoding
-                    .read_from_or_end(&mut self.ahead.over(&mut self.stream), &self.limits)?;
-                request
-                    .map(|request| encoding.read(request, &self.limits, &self.names))
-                    .transpose()
-            }
+        if self.closed.load(Ordering::SeqCst) {
+            return Err(closed_here());
+        }
+        let received = match self.framing.clone() {
+            Framing::Tls(encoding) => self.receive_tls(encoding),
             Framing::Https(path) => self.receive_http(&path),
+        };
+        match self.ended(received)? {
+            // The end this program made, not one of the other side.
+            None if self.closed.load(Ordering::SeqCst) => Err(closed_here()),
+            received => Ok(received),
         }
     }
 
     fn reply(&mut self, response: &[u8]) -> Result<(), Error> {
-        match (&self.framing, self.pending.take()) {
-            (Framing::Tls(encoding), _) => {
-                let response = encoding.write(response, &self.names)?;
-                self.stream.write_all(&response)?;
-                Ok(self.stream.flush()?)
-            }
-            (Framing::Https(_), Some((encoding, keep_alive))) => {
-                let body = encoding.write(response, &self.names)?;
-                self.write_http("200 OK", encoding.content_type(), &body, keep_alive)
-            }
-            (Framing::Https(_), None) => Err(Error::Http("there is no request to answer".into())),
+        if self.closed.load(Ordering::SeqCst) {
+            return Err(closed_here());
         }
+        let limit = deadline(self.message_timeout);
+        self.stream.get_mut().set_deadline(limit)?;
+        let replied = self.write_reply(response);
+        self.ended(replied)
     }
 
     fn limits(&self) -> Limits {

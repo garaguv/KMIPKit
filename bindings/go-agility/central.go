@@ -59,6 +59,12 @@ type CentralOptions struct {
 	// syntax ("TLS_AES_256_GCM_SHA384"). "", the default:
 	// TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256.
 	CipherSuites string
+	// MessageTimeout is how long a whole message may take on a connection,
+	// from its first byte to its last, however its bytes are spread; 0: 120
+	// seconds. Past it the connection is closed, so that whoever sends a
+	// byte now and then cannot hold it. From 1.2.0 on; an older library
+	// ignores it.
+	MessageTimeout time.Duration
 }
 
 // CentralServer is a central server of policies
@@ -117,6 +123,7 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		cipher_list:            texts.of(options.CipherList),
 		cipher_suites:          texts.of(options.CipherSuites),
 		minimum_tls_version:    C.uint32_t(options.MinimumTLSVersion),
+		message_timeout_ms:     milliseconds(options.MessageTimeout),
 	}
 	if texts.err != nil {
 		return nil, texts.err

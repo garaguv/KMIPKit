@@ -15,10 +15,11 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use certificates::Certificates;
+use kmipkit::client::CallOptions;
 use kmipkit::codec::Naming;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::message::{
-    RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
+    RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::protocol::operations::{
@@ -28,12 +29,14 @@ use kmipkit::s2c::{self, End, Handler, Refusal};
 use kmipkit::spec::{
     CryptographicAlgorithm, EndpointRole, Operation, PutFunction, QueryFunction, ResultReason, Tag,
 };
-use kmipkit::transport::listener::{self, Listener, ListenerConfig};
+use kmipkit::transport::listener::{self, Connection, Listener, ListenerConfig};
 use kmipkit::transport::tls::{TlsConfig, TlsDetails, TlsTransport, TlsVersion};
 use kmipkit::transport::{self, Encoding, Responder, Transport};
 use kmipkit::vendors::cosmian;
 use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
+use openssl::pkey::PKey;
 use openssl::ssl::{SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
+use openssl::x509::X509;
 
 /// Records what the server sent, in order; refuses the object `"refused"`.
 #[derive(Clone, Default)]
@@ -845,4 +848,313 @@ fn a_listener_can_offer_the_cipher_suites_kmip_profiles_require() {
     for suite in ["AES256-SHA256", "AES128-SHA256"] {
         agreed(&config, &client(suite), "TLSv1.2", suite);
     }
+}
+
+/// A socket that, once `pause` is set, writes a byte at a time and waits
+/// after each: the bytes of the connection, whatever TLS puts in them.
+#[derive(Debug)]
+struct Trickling {
+    tcp: TcpStream,
+    pause: Option<Duration>,
+}
+
+impl Read for Trickling {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        self.tcp.read(buffer)
+    }
+}
+
+impl Write for Trickling {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        let Some(pause) = self.pause else {
+            return self.tcp.write(bytes);
+        };
+        let written = self.tcp.write(&bytes[..1])?;
+        thread::sleep(pause);
+        Ok(written)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.tcp.flush()
+    }
+}
+
+/// A connection to a listener with `config`, from both ends.
+fn connected(
+    certificates: &Certificates,
+    config: &ListenerConfig,
+) -> (Connection, SslStream<Trickling>) {
+    let listener = Listener::bind("127.0.0.1:0", config).unwrap();
+    let tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    tcp.set_nodelay(true).unwrap();
+    let accepting = thread::spawn(move || listener.accept().unwrap());
+    let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+    tls.set_verify(SslVerifyMode::NONE);
+    let certificate = X509::from_pem(&certificates.client.certificate_pem()).unwrap();
+    tls.set_certificate(&certificate).unwrap();
+    let key = PKey::private_key_from_pem(&certificates.client.key_pem()).unwrap();
+    tls.set_private_key(&key).unwrap();
+    let socket = Trickling { tcp, pause: None };
+    let peer = tls.build().connect("localhost", socket).unwrap();
+    (accepting.join().unwrap(), peer)
+}
+
+/// A *Notify* as a server sends it: in TTLV, or as an HTTP request.
+fn notify_message(https: bool) -> Vec<u8> {
+    let item = RequestBatchItem::new(
+        Operation::Notify,
+        notify("key-1").encode(Version::V2_1).unwrap(),
+    );
+    let message = RequestMessage::new(Version::V2_1, vec![item]);
+    let message = ttlv::encode(&message.encode().unwrap()).unwrap();
+    if !https {
+        return message;
+    }
+    let mut request = format!(
+        "POST /kmip HTTP/1.1\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\n\r\n",
+        message.len()
+    )
+    .into_bytes();
+    request.extend_from_slice(&message);
+    request
+}
+
+fn is_too_slow(error: &transport::Error) -> bool {
+    error.to_string().ends_with("a message took longer than 1s")
+}
+
+/// Whoever sends a byte now and then, each well within the timeout of a
+/// read, holds the connection no longer than a message may take: by TLS
+/// records of a byte, and by a record whose bytes trickle, of which TLS
+/// gives nothing.
+#[test]
+fn a_message_has_a_deadline_however_its_bytes_are_spread() {
+    let certificates = Certificates::new();
+    let base = || {
+        listener_config(&certificates)
+            .timeout(Some(Duration::from_secs(60)))
+            .message_timeout(Some(Duration::from_secs(1)))
+    };
+    for (config, https) in [(base(), false), (base().https(), true)] {
+        for trickling_record in [false, true] {
+            let (mut connection, mut peer) = connected(&certificates, &config);
+            let sending = thread::spawn(move || {
+                let pause = Duration::from_millis(100);
+                let message = notify_message(https);
+                if trickling_record {
+                    peer.get_mut().pause = Some(pause);
+                    let _ = peer.write_all(&message);
+                } else {
+                    for byte in message {
+                        if peer.write_all(&[byte]).is_err() {
+                            break;
+                        }
+                        thread::sleep(pause);
+                    }
+                }
+            });
+            let started = Instant::now();
+            let error = connection.receive().unwrap_err();
+            let took = started.elapsed();
+            assert!(is_too_slow(&error), "{error:?}");
+            assert!(took >= Duration::from_millis(900), "{took:?}");
+            assert!(took < Duration::from_secs(15), "{took:?}");
+            // The connection is cut, not only the call: the sender sees it.
+            sending.join().unwrap();
+
+            let error = Error::Transport(error);
+            assert_eq!(error.kind(), ErrorKind::Timeout);
+            assert_eq!(
+                error.to_string(),
+                "KMIPKit: a message did not pass whole in time"
+            );
+            assert!(error.hint().unwrap().contains("message_timeout"));
+        }
+    }
+}
+
+/// The time of a message is of its own: neither what the connection waits
+/// for it, nor the line break after the one before, counts.
+#[test]
+fn a_slow_but_honest_sender_is_served() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates)
+        .timeout(Some(Duration::from_secs(60)))
+        .message_timeout(Some(Duration::from_secs(4)));
+
+    let (mut connection, mut peer) = connected(&certificates, &config);
+    let message = notify_message(false);
+    let sent = message.clone();
+    let sending = thread::spawn(move || {
+        for part in sent.chunks(sent.len().div_ceil(4)) {
+            peer.write_all(part).unwrap();
+            thread::sleep(Duration::from_millis(200));
+        }
+        // Idle for longer than a message may take.
+        thread::sleep(Duration::from_secs(5));
+        peer.write_all(&sent).unwrap();
+        peer
+    });
+    assert_eq!(connection.receive().unwrap().unwrap(), message);
+    assert_eq!(connection.receive().unwrap().unwrap(), message);
+    drop(sending.join().unwrap());
+
+    let (mut connection, mut peer) = connected(&certificates, &config.encoding(Encoding::Json));
+    let text = {
+        let tree = ttlv::decode(&message).unwrap();
+        kmipkit::codec::json::encode(&tree).unwrap()
+    };
+    let sending = thread::spawn(move || {
+        peer.write_all(text.as_bytes()).unwrap();
+        thread::sleep(Duration::from_millis(300));
+        peer.write_all(b"\r\n").unwrap();
+        thread::sleep(Duration::from_secs(5));
+        peer.write_all(text.as_bytes()).unwrap();
+        peer
+    });
+    assert_eq!(connection.receive().unwrap().unwrap(), message);
+    assert_eq!(connection.receive().unwrap().unwrap(), message);
+    drop(sending.join().unwrap());
+}
+
+/// Whoever takes nothing of its answer holds the connection no longer
+/// either, nor does letting go of it wait for the other end.
+#[test]
+fn an_answer_nobody_takes_has_the_same_deadline() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates)
+        .timeout(None)
+        .message_timeout(Some(Duration::from_secs(1)));
+    let (mut connection, mut peer) = connected(&certificates, &config);
+    peer.write_all(&notify_message(false)).unwrap();
+    connection.receive().unwrap().unwrap();
+    let started = Instant::now();
+    let error = connection.reply(&vec![0; 64 << 20]).unwrap_err();
+    drop(connection);
+    let took = started.elapsed();
+    assert!(is_too_slow(&error), "{error:?}");
+    assert!(took < Duration::from_secs(15), "{took:?}");
+    drop(peer);
+}
+
+#[test]
+fn a_connection_is_closed_from_another_thread() {
+    let certificates = Certificates::new();
+    // Waiting for a request, and in the middle of one, with no limit at all.
+    for (https, half) in [(false, false), (false, true), (true, false), (true, true)] {
+        let mut config = listener_config(&certificates)
+            .timeout(None)
+            .message_timeout(None);
+        if https {
+            config = config.https();
+        }
+        let (mut connection, mut peer) = connected(&certificates, &config);
+        if half {
+            peer.write_all(&notify_message(https)[..20]).unwrap();
+        }
+        let closer = connection.closer();
+        let serving = thread::spawn(move || {
+            let ended = s2c::serve(&mut connection, &mut Recorder::default());
+            (ended, Instant::now(), connection)
+        });
+        thread::sleep(Duration::from_millis(200));
+        assert!(!serving.is_finished(), "nothing was sent yet");
+        let closed = Instant::now();
+        closer.close();
+        let (ended, returned, mut connection) = serving.join().unwrap();
+        let took = returned.saturating_duration_since(closed);
+        assert!(took < Duration::from_secs(15), "{took:?}");
+        let error = ended.unwrap_err();
+        assert!(listener::is_closed_here(&error), "{error:?}");
+
+        // So does everything after it, and closing again does nothing.
+        closer.close();
+        for error in [
+            connection.receive().unwrap_err(),
+            connection.reply(&[]).unwrap_err(),
+        ] {
+            assert!(listener::is_closed_here(&error), "{error:?}");
+        }
+        drop(connection);
+        closer.close();
+
+        let error = Error::Transport(error);
+        assert_eq!(error.kind(), ErrorKind::Connection);
+        assert_eq!(
+            error.to_string(),
+            "KMIPKit: the connection was closed by this program"
+        );
+        assert!(error.detail().is_none());
+        assert!(error.hint().unwrap().contains("nothing is wrong"));
+        // The other end sees it too.
+        assert!(!matches!(peer.read(&mut [0; 16]), Ok(read) if read > 0));
+    }
+}
+
+/// Nor does an answer that nobody takes keep it from being closed.
+#[test]
+fn a_connection_that_is_answering_is_closed_from_another_thread() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates)
+        .timeout(None)
+        .message_timeout(None);
+    let (mut connection, mut peer) = connected(&certificates, &config);
+    peer.write_all(&notify_message(false)).unwrap();
+    connection.receive().unwrap().unwrap();
+    let closer = connection.closer();
+    let replying = thread::spawn(move || connection.reply(&vec![0; 64 << 20]));
+    thread::sleep(Duration::from_millis(500));
+    assert!(!replying.is_finished(), "nobody read it yet");
+    let closed = Instant::now();
+    closer.close();
+    let error = replying.join().unwrap().unwrap_err();
+    let took = closed.elapsed();
+    assert!(took < Duration::from_secs(15), "{took:?}");
+    assert!(listener::is_closed_here(&error), "{error:?}");
+    drop(peer);
+}
+
+/// What a client says of a request, for the logs of both sides, arrives in
+/// the header: of a call, and of a batch.
+#[test]
+fn the_client_correlation_value_arrives() {
+    let certificates = Certificates::new();
+    let listener = Listener::bind("127.0.0.1:0", &listener_config(&certificates)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let serving = thread::spawn(move || {
+        let mut connection = listener.accept().unwrap();
+        let mut seen = Vec::new();
+        while let Some(request) = connection.receive().unwrap() {
+            let message = RequestMessage::decode(&ttlv::decode(&request).unwrap()).unwrap();
+            seen.push(message.header.client_correlation_value);
+            let reply = s2c::respond(&mut Recorder::default(), &request, 0);
+            connection.reply(&reply.message).unwrap();
+        }
+        seen
+    });
+    let mut client = Client::builder("localhost")
+        .port(port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .connect()
+        .unwrap();
+    let call = client
+        .query([QueryFunction::QueryOperations])
+        .client_correlation_value("order-1");
+    assert!(call.preview().unwrap().contains("order-1"));
+    call.send().unwrap();
+    client.discover_versions().send().unwrap();
+    let options = CallOptions::new().client_correlation_value("order-2");
+    client.send_with(&notify("key-1"), &options).unwrap();
+    let mut batch = client.batch().client_correlation_value("order-3");
+    batch.add(&notify("key-1")).unwrap();
+    batch.add(&notify("key-2")).unwrap();
+    batch.send().unwrap();
+    drop(client);
+    let seen = serving.join().unwrap();
+    let seen: Vec<_> = seen.iter().map(Option::as_deref).collect();
+    assert_eq!(
+        seen,
+        [Some("order-1"), None, Some("order-2"), Some("order-3")]
+    );
 }

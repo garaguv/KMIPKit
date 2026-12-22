@@ -214,6 +214,7 @@ class CentralOptions(Structure):
         ("cipher_list", c_char_p),
         ("cipher_suites", c_char_p),
         ("minimum_tls_version", c_uint32),
+        ("message_timeout_ms", c_uint64),
     ]
 
 

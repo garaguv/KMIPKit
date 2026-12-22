@@ -10,6 +10,7 @@ import os
 import pickle
 import queue
 import shutil
+import socket
 import subprocess
 import threading
 import time
@@ -20,7 +21,17 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from kmipkit import Attributes, Client, Fill, Item, Options, Refused, TlsError
+from kmipkit import (
+    Attributes,
+    Client,
+    ConnectionFailure,
+    Fill,
+    Item,
+    Options,
+    Refused,
+    Retry,
+    TlsError,
+)
 from kmipkit.constants import (
     CryptographicAlgorithm,
     ObjectType,
@@ -519,6 +530,63 @@ def test_a_central_server_chooses_its_minimum_tls_version_and_its_ciphers(
     with pytest.raises(AgilityError) as unknown:
         central(cipher_list="NO-SUCH-CIPHER")
     assert unknown.value.status == agility.CONFIGURATION
+
+
+def trickling(port: int, pause: list[float]) -> socket.socket:
+    """Listens for one connection and relays it to `port`; after each byte
+    the client sends it waits `pause[0]` seconds, unless that is 0."""
+    listening = socket.create_server(("127.0.0.1", 0))
+
+    def relay(source: socket.socket, target: socket.socket, slowed: bool) -> None:
+        with contextlib.suppress(OSError):
+            while data := source.recv(65536):
+                while data:
+                    length = 1 if slowed and pause[0] else len(data)
+                    target.sendall(data[:length])
+                    data = data[length:]
+                    time.sleep(pause[0] if slowed else 0)
+        for end in (source, target):
+            with contextlib.suppress(OSError):
+                end.shutdown(socket.SHUT_RDWR)
+
+    def accept() -> None:
+        client, _ = listening.accept()
+        with client, socket.create_connection(("127.0.0.1", port)) as server:
+            back = threading.Thread(target=relay, args=(server, client, False), daemon=True)
+            back.start()
+            relay(client, server, True)
+            back.join()
+
+    threading.Thread(target=accept, daemon=True).start()
+    return listening
+
+
+@pytest.mark.parametrize("honest", [False, True])
+def test_a_central_server_gives_a_whole_message_a_deadline(
+    tmp_path: Path, server: Server, honest: bool
+) -> None:
+    """A client whose bytes trickle is cut at the message timeout, however
+    soon after each other they come; one that is only slow is answered."""
+    write(tmp_path, version(1, "DES"))
+    (tmp_path / "clients.yaml").write_text(
+        "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"
+    )
+    files = [server.file(name) for name in ("server.pem", "server.key", "ca.pem")]
+    limit = None if honest else timedelta(seconds=1)
+    pause = [0.0]
+    with (
+        CentralServer(tmp_path, *files, address="127.0.0.1:0", message_timeout=limit) as central,
+        trickling(central.port, pause) as relay,
+        Client(options(server, port=relay.getsockname()[1], retry=Retry())) as client,
+    ):
+        pause[0] = 0.001 if honest else 0.2
+        if honest:
+            client.discover_versions()
+            return
+        started = time.monotonic()
+        with pytest.raises(ConnectionFailure):
+            client.discover_versions()
+        assert time.monotonic() - started < 15
 
 
 def test_what_cannot_cross_is_refused(tmp_path: Path, server: Server) -> None:

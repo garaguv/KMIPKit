@@ -675,6 +675,9 @@ internal static unsafe partial class Native
     internal static partial void kmip_listener_free(nint listener);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_connection_close(nint connection);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_connection_peer(nint connectionPointer);
 
     [LibraryImport(LibraryName)]
@@ -1113,6 +1116,7 @@ internal static unsafe partial class Native
         "kmip_listener_accept",
         "kmip_listener_close",
         "kmip_listener_free",
+        "kmip_connection_close",
         "kmip_connection_peer",
         "kmip_connection_peer_certificate",
         "kmip_connection_serve",

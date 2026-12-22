@@ -39,6 +39,22 @@ says so, and the heading of the release gives the new number.
   listener behaves as before: TLS 1.2 or later with the cipher suites of
   Mozilla's "intermediate" configuration. The ABI is still 1; an older
   library ignores the three fields.
+- `kmip_listener_options.message_timeout_ms` (at the end of the structure):
+  the longest a whole message may take on a connection of a listener, from
+  its first byte to its last, received or sent. An older library ignores it.
+- `kmip_connection_close`: ends a connection from another thread; what it was
+  doing returns at once with `KMIP_STATUS_CONNECTION`.
+- `kmip_call.client_correlation_value` (at the end of the structure): the
+  *Client Correlation Value* of a request header, of a call and, with
+  `kmip_batch_set_call`, of a batch. An older library ignores it.
+
+### Changed
+
+- A message on a connection of a listener that takes longer than 120 s from
+  its first byte to its last ends the connection; a negative
+  `message_timeout_ms` leaves it without that limit, as before.
+- The room for a message grows as its bytes arrive, up to the largest
+  accepted: its header alone reserved the whole of it.
 
 ## [1.1.0] - 2026-12-18
 

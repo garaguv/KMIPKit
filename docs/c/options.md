@@ -387,6 +387,7 @@ Given to `kmip_send_with` and the functions like it; null is the same as
 | `values_as_given` | `false` | Enumeration values sent as given, unchecked ([vendors](vendors.md#what-a-server-accepts-and-kmip-does-not-say)). |
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | 0: what the connection says | The settings of `kmip_options` of the same names, with the same constants, for this request only: they come before the connection's and its profile's. |
 | `exchange_timeout_ms` | 0: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) cannot limit one exchange: the call fails before anything is sent. |
+| `client_correlation_value` | null: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older library ignores it. |
 
 ```c
 kmip_call numbers = KMIP_CALL_INIT;
@@ -397,7 +398,8 @@ numbers.exchange_timeout_ms = 2000;           /* an answer in two seconds */
 A batch has its settings as functions:
 `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, and
 `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a
-`kmip_call` (and its `exchange_timeout_ms`) for the message of the batch (its `extensions` and
+`kmip_call` (and its `exchange_timeout_ms` and
+`client_correlation_value`) for the message of the batch (its `extensions` and
 `values_as_given` must be empty: they belong to each request)
 ([batches](batches.md)).
 
@@ -436,6 +438,7 @@ Given to `kmip_listener_bind`
 | `timeout_ms` | 30 seconds |
 | `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
 | `handshake_timeout_ms` | 0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write |
+| `message_timeout_ms` | 0: a whole message may take 120 seconds on a connection, from its first byte to its last; negative: no bound beyond `timeout_ms` for each read and write |
 | `minimum_tls_version` | 0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake |
 | `cipher_list`, `cipher_suites` | null: the TLS 1.2 list of Mozilla's "intermediate" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3 |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels; the depth is at most 128 |

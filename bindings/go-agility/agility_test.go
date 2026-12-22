@@ -8,9 +8,14 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/tls"
 	"crypto/x509"
+	"encoding/binary"
 	"encoding/pem"
 	"errors"
+	"fmt"
+	"io"
+	"net"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -611,6 +616,65 @@ func TestACentralServerChoosesItsMinimumTLSVersionAndItsCiphers(t *testing.T) {
 	_, err := agility.StartCentral(central(func(o *agility.CentralOptions) { o.CipherList = "NO-SUCH-CIPHER" }))
 	if kindOf(err) != agility.StatusConfiguration {
 		t.Fatalf("an unknown cipher: %v", err)
+	}
+}
+
+// trickling is a transport that sends its requests a byte at a time, with a
+// pause after each.
+type trickling struct {
+	net.Conn
+	pause time.Duration
+}
+
+func (c trickling) Exchange(request []byte) ([]byte, error) {
+	for i := range request {
+		if _, err := c.Write(request[i : i+1]); err != nil {
+			return nil, err
+		}
+		time.Sleep(c.pause)
+	}
+	answer := make([]byte, 8)
+	if _, err := io.ReadFull(c, answer); err != nil {
+		return nil, err
+	}
+	answer = append(answer, make([]byte, binary.BigEndian.Uint32(answer[4:]))...)
+	_, err := io.ReadFull(c, answer[8:])
+	return answer, err
+}
+
+// A client whose bytes trickle is cut at the message timeout, however soon
+// after each other they come; one that is only slow is answered.
+func TestACentralServerGivesAWholeMessageADeadline(t *testing.T) {
+	s := needServer(t)
+	folder := t.TempDir()
+	write(t, folder, version(1, "DES"))
+	check(t, os.WriteFile(filepath.Join(folder, "clients.yaml"),
+		[]byte("format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"), 0o600))
+	authority := x509.NewCertPool()
+	authority.AppendCertsFromPEM(must(os.ReadFile(s.file("ca.pem"))))
+	certificate := must(tls.LoadX509KeyPair(s.file("client.pem"), s.file("client.key")))
+	for _, honest := range []bool{false, true} {
+		limit, wait := time.Second, 200*time.Millisecond
+		if honest {
+			limit, wait = 0, time.Millisecond
+		}
+		central := must(agility.StartCentral(&agility.CentralOptions{
+			Folder: folder, CertificateFile: s.file("server.pem"), KeyFile: s.file("server.key"),
+			CAFile: s.file("ca.pem"), Address: "127.0.0.1:0", MessageTimeout: limit,
+		}))
+		defer central.Close()
+		connection := must(tls.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", central.Port()), &tls.Config{
+			ServerName: "localhost", RootCAs: authority, Certificates: []tls.Certificate{certificate}}))
+		client := must(kmipkit.ClientOver(trickling{connection, wait}, kmipkit.Version21))
+		defer client.Close()
+		started := time.Now()
+		_, err := client.DiscoverVersions(context.Background(), &kmipkit.DiscoverVersionsRequest{})
+		if honest && err != nil {
+			t.Fatalf("slow but honest: %v", err)
+		}
+		if !honest && (err == nil || time.Since(started) > 15*time.Second) {
+			t.Fatalf("trickling, after %v: %v", time.Since(started), err)
+		}
 	}
 }
 

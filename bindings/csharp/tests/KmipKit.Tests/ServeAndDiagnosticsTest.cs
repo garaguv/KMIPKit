@@ -117,6 +117,90 @@ public sealed class ServeAndDiagnosticsTest
         Assert.Equal(ErrorKind.Configuration, unknown.Kind);
     }
 
+    private static ListenerOptions Listening(TestServer server, double timeout, double messageTimeout) =>
+        new ListenerOptions("127.0.0.1:0")
+            .WithCertificateFile(server.FilePath("server.pem"))
+            .WithKeyFile(server.FilePath("server.key"))
+            .WithCaFile(server.FilePath("ca.pem"))
+            .WithTimeout(TimeSpan.FromSeconds(timeout))
+            .WithMessageTimeout(TimeSpan.FromSeconds(messageTimeout));
+
+    /// <summary>A connection to <paramref name="listener"/> and the client that made it, at <paramref name="port"/>.</summary>
+    private static async Task<(Client Client, Connection Connection)> Connected(TestServer server, Listener listener, int port)
+    {
+        var accepting = Task.Run(listener.Accept);
+        Client client = Client.Connect(server.Options().WithPort(port).WithVersions(KmipVersion.V2_1)
+            .WithRetry(Retry.Of(0, TimeSpan.FromMilliseconds(1))));
+        return (client, await accepting.WaitAsync(TimeSpan.FromSeconds(30)));
+    }
+
+    /// <summary>
+    /// A client whose bytes trickle, each well within the timeout, is cut at the message timeout; one that is only
+    /// slow is served.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AMessageHasADeadlineHoweverItsBytesAreSpread(bool honest)
+    {
+        var server = TestServer.Get();
+        int notified = 0;
+        var handler = new Handler().OnNotify(_ => Interlocked.Increment(ref notified));
+        var options = Listening(server, 60, honest ? 60 : 1);
+        Assert.Contains("MessageTimeout", options.ToString());
+        using var listener = Listener.Bind(options);
+        using var relay = new TricklingRelay(listener.Port);
+        var (client, connection) = await Connected(server, listener, relay.Port);
+        using (client)
+        using (connection)
+        {
+            relay.Trickle(honest ? 1 : 100);
+            var serving = Task.Run(() => connection.Serve(handler));
+            var sending = Task.Run(() => client.Notify(new NotifyRequest()
+                .WithUniqueIdentifier("changed-key")
+                .WithAttributes(new Attributes().AddEnumeration(Tag.State, State.Active))));
+            if (honest)
+            {
+                await sending.WaitAsync(TimeSpan.FromSeconds(60));
+                client.Dispose();
+                Assert.Equal(ServeEnd.Closed, await serving.WaitAsync(TimeSpan.FromSeconds(30)));
+                Assert.Equal(1, notified);
+            }
+            else
+            {
+                var slow = await Assert.ThrowsAsync<KmipLibraryException>(
+                    () => serving.WaitAsync(TimeSpan.FromSeconds(15)));
+                Assert.Equal(ErrorKind.Timeout, slow.Kind);
+                Assert.Contains("ListenerOptions.MessageTimeout", slow.Hint);
+                await Assert.ThrowsAsync<KmipLibraryException>(() => sending.WaitAsync(TimeSpan.FromSeconds(30)));
+                Assert.Equal(0, notified);
+            }
+        }
+    }
+
+    /// <summary>Closing a connection ends a Serve in another thread that has no limit of its own.</summary>
+    [Fact]
+    public async Task ClosingAConnectionEndsAServeThatWaits()
+    {
+        var server = TestServer.Get();
+        using var listener = Listener.Bind(Listening(server, -1, -1));
+        var (client, connection) = await Connected(server, listener, listener.Port);
+        using (client)
+        {
+            var serving = Task.Run(() => connection.Serve(new Handler()));
+            await Task.Delay(200);
+            var disposing = Task.Run(connection.Dispose);
+            var closed = await Assert.ThrowsAsync<KmipLibraryException>(
+                () => serving.WaitAsync(TimeSpan.FromSeconds(15)));
+            Assert.Equal(ErrorKind.Connection, closed.Kind);
+            Assert.Contains("closed by this program", closed.Message);
+            Assert.Contains("Connection.Dispose()", closed.Hint);
+            await disposing.WaitAsync(TimeSpan.FromSeconds(15));
+            connection.Dispose();
+            Assert.True(connection.IsClosed);
+        }
+    }
+
     /// <summary>
     /// Who connects and sends a byte of a TLS record now and then is closed in time: no read of it times out.
     /// </summary>
@@ -261,9 +345,39 @@ public sealed class ServeAndDiagnosticsTest
             Assert.Throws<KmipServerException>(() => loopback.Put(put)).ResultReason);
     }
 
+    /// <summary>The correlation value of a call and of a batch arrive in the header.</summary>
+    [Fact]
+    public void TheClientCorrelationValueArrives()
+    {
+        var transport = new RespondTransport(new Handler().OnNotify(_ => { }));
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        NotifyRequest notify = new NotifyRequest()
+            .WithUniqueIdentifier("k")
+            .WithAttributes(new Attributes().AddEnumeration(Tag.State, State.Active));
+        client.Send(notify, new Call().WithClientCorrelationValue("order-1234"));
+        Assert.Equal("order-1234", Told());
+        using (var batch = client.Batch().WithClientCorrelationValue("order-5678"))
+        {
+            batch.Add(notify);
+            batch.Send();
+        }
+        Assert.Equal("order-5678", Told());
+        client.Send(notify);
+        Assert.Null(Told());
+
+        string? Told() => Item.Decode(Encoding.Ttlv, transport.Last!)
+            .Child(Tag.RequestHeader)!.Child(Tag.ClientCorrelationValue)?.TextValue;
+    }
+
     private sealed class RespondTransport(Handler handler) : ITransport
     {
-        public byte[] Exchange(byte[] request) => Kmip.Respond(handler, request).Bytes;
+        public byte[]? Last { get; private set; }
+
+        public byte[] Exchange(byte[] request)
+        {
+            Last = [.. request]; // the library wipes its own
+            return Kmip.Respond(handler, request).Bytes;
+        }
     }
 
     [Fact]

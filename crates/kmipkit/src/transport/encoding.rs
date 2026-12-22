@@ -183,9 +183,9 @@ impl Encoding {
                 let mut header = [0; ttlv::HEADER_LEN];
                 stream.read_exact(&mut header)?;
                 let length = ttlv::message_length(&header, limits).map_err(Error::Framing)?;
-                let mut message = Zeroizing::new(vec![0; length]);
-                message[..ttlv::HEADER_LEN].copy_from_slice(&header);
-                stream.read_exact(&mut message[ttlv::HEADER_LEN..])?;
+                let mut message = Zeroizing::new(Vec::with_capacity(length.min(CHUNK)));
+                message.extend_from_slice(&header);
+                read_growing(stream, &mut message, length - ttlv::HEADER_LEN)?;
                 Ok(message)
             }
             Encoding::Json => read_document(stream, limits, JsonEnd::default()),
@@ -330,6 +330,23 @@ impl<S: Read> Read for Buffered<'_, S> {
         self.consume(read);
         Ok(read)
     }
+}
+
+/// Reads `length` more bytes to the end of `message`, which grows as they
+/// arrive, without leaving copies behind: a length somebody announced and
+/// did not send costs no memory. Each step at most doubles what arrived.
+pub(super) fn read_growing(
+    stream: &mut impl Read,
+    message: &mut Zeroizing<Vec<u8>>,
+    length: usize,
+) -> io::Result<()> {
+    let end = message.len() + length;
+    while message.len() < end {
+        let step = (end - message.len()).min(message.len().max(CHUNK));
+        let range = super::https::grow(message, step);
+        stream.read_exact(&mut message[range])?;
+    }
+    Ok(())
 }
 
 /// Finds the end of a document as its bytes arrive.
@@ -732,6 +749,54 @@ mod tests {
             let read = Encoding::Json.read_from(&mut over.as_bytes(), &small);
             assert!(matches!(read, Err(Error::Framing(_))), "{over:?}");
         }
+    }
+
+    /// Gives what it has, then nothing, and keeps the most it was asked for.
+    struct Announced<'a> {
+        sent: &'a [u8],
+        most: usize,
+    }
+
+    impl Read for Announced<'_> {
+        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+            self.most = self.most.max(out.len());
+            self.sent.read(out)
+        }
+    }
+
+    /// The room for a message is made as it arrives: a header that says 16
+    /// MiB, and nothing after it, is not given them.
+    #[test]
+    fn an_announced_length_reserves_nothing_before_it_arrives() {
+        let limits = Limits::default();
+        let length = limits.max_message_size - ttlv::HEADER_LEN;
+        let mut message = vec![0x42, 0x00, 0x78, 0x01];
+        message.extend_from_slice(&u32::try_from(length).unwrap().to_be_bytes());
+        for arrived in [0, 100_000] {
+            message.resize(ttlv::HEADER_LEN + arrived, 7);
+            let mut stream = Announced {
+                sent: &message,
+                most: 0,
+            };
+            let mut ahead = Ahead::default();
+            let read = Encoding::Ttlv.read_from(&mut ahead.over(&mut stream), &limits);
+            assert!(
+                matches!(&read, Err(Error::Io(e)) if e.kind() == io::ErrorKind::UnexpectedEof),
+                "{:?}",
+                read.err()
+            );
+            assert!(
+                stream.most <= arrived.max(CHUNK) * 2,
+                "asked for {} bytes when {arrived} had arrived",
+                stream.most
+            );
+        }
+        // One that does arrive is read whole.
+        message.resize(limits.max_message_size, 7);
+        let read = Encoding::Ttlv
+            .read_from(&mut &message[..], &limits)
+            .unwrap();
+        assert!(*read == message);
     }
 
     /// Two messages the other end sent together are two, whatever it takes

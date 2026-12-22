@@ -54,6 +54,7 @@ from kmipkit.constants import (
 from kmipkit.operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
 
 from .conftest import Servers
+from .test_exchange import TRICKLE, Relay
 
 
 def options(servers: Servers, **changes: object) -> Options:
@@ -603,6 +604,114 @@ def test_closing_interrupts_an_accept_that_waits(servers: Servers, accept_timeou
     assert after.value.kind == Status.LISTENER_CLOSED
     assert "stop accepting" in (after.value.hint or "")
     listener.close()
+
+
+@contextlib.contextmanager
+def connected(
+    servers: Servers, listener: Listener, port: int
+) -> Iterator[tuple[Client, kmipkit.Connection]]:
+    """A connection to `listener`, and the client that made it at `port`."""
+    accepted: list[kmipkit.Connection] = []
+    thread = threading.Thread(target=lambda: accepted.append(listener.accept()))
+    thread.start()
+    client = options(servers, port=port, versions=[Version.V2_1], retry=kmipkit.Retry())
+    with Client(client) as server:
+        thread.join(30)
+        with accepted[0] as connection:
+            yield server, connection
+
+
+@pytest.mark.parametrize("honest", [False, True])
+def test_a_message_has_a_deadline_however_its_bytes_are_spread(
+    servers: Servers, honest: bool
+) -> None:
+    """A client whose bytes trickle, each well within the timeout, is cut at
+    the message timeout; one that is only slow is served."""
+    received = Received()
+    ended: list[object] = []
+    changed = Attributes()
+    changed.add_enumeration(Tag.STATE, State.ACTIVE)
+    notify = NotifyRequest(unique_identifier="changed-key", attributes=changed)
+    listen = listening(servers, timeout_ms=60_000, message_timeout_ms=60_000 if honest else 1_000)
+    with Listener(listen) as listener:
+        relay = Relay(listener.port, 0.001 if honest else 0.1, of_client=True)
+        try:
+            with connected(servers, listener, relay.port) as (client, connection):
+                relay.mode = TRICKLE
+
+                def serve() -> None:
+                    try:
+                        ended.append(connection.serve(received))
+                    except kmipkit.KmipError as error:
+                        ended.append(error)
+
+                thread = threading.Thread(target=serve)
+                started = time.monotonic()
+                thread.start()
+                if honest:
+                    client.send(notify)
+                    client.close()
+                    thread.join(30)
+                    assert ended == [ServeEnd.CLOSED]
+                    assert received.notifications == 1
+                else:
+                    with pytest.raises(kmipkit.ConnectionFailure):
+                        client.send(notify)
+                    thread.join(30)
+                    assert time.monotonic() - started < 15
+                    assert len(ended) == 1 and isinstance(ended[0], kmipkit.TimeoutFailure)
+                    assert "ListenerOptions.message_timeout_ms" in (ended[0].hint or "")
+                    assert not received.notifications
+        finally:
+            relay.close()
+
+
+def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
+    raised: list[BaseException] = []
+    with (
+        Listener(listening(servers, timeout_ms=-1, message_timeout_ms=-1)) as listener,
+        connected(servers, listener, listener.port) as (_client, connection),
+    ):
+
+        def serve() -> None:
+            try:
+                connection.serve(Received())
+            except BaseException as error:  # noqa: BLE001
+                raised.append(error)
+
+        thread = threading.Thread(target=serve)
+        thread.start()
+        time.sleep(0.2)
+        closing = time.monotonic()
+        connection.close()
+        thread.join(15)
+        assert not thread.is_alive() and time.monotonic() - closing < 15
+        assert len(raised) == 1 and isinstance(raised[0], kmipkit.ConnectionFailure)
+        assert "closed by this program" in str(raised[0])
+        assert "Connection.close" in (raised[0].hint or "")
+        connection.close()
+        with pytest.raises(ValueError, match="closed"):
+            _ = connection.peer
+
+
+def test_the_client_correlation_value_arrives() -> None:
+    sent: list[bytes] = []
+
+    class Keeping(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            sent.append(request)
+            return super().exchange(request)
+
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    with Client.over(Keeping(Handler()), Version.V2_1) as client:
+        client.send(query)
+        client.send(query, call=Call(client_correlation_value="order-1234"))
+        batch = Batch(client_correlation_value="order-5678")
+        batch.add(query)
+        client.send_batch(batch)
+    assert b"order-" not in sent[0]
+    assert b"order-1234" in sent[1]
+    assert b"order-5678" in sent[2]
 
 
 def test_a_serving_loop_survives_timeouts_and_ends_when_closed(servers: Servers) -> None:

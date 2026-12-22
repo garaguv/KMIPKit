@@ -62,6 +62,11 @@ struct CentralOptions {
     /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (`"TLS_AES_256_GCM_SHA384"`). None:
     /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
     std::optional<std::string> cipher_suites{};
+    /// How long a whole message may take on a connection, from its first byte to its last,
+    /// however its bytes are spread; 120 seconds by default. Past it the connection is closed, so
+    /// that whoever sends a byte now and then cannot hold it. From 1.2.0 on; an older
+    /// kmipkit_agility_c ignores it.
+    std::chrono::milliseconds message_timeout{0};
 };
 
 /// A central server of policies (docs/agility/central-server.md): it serves the policies of its

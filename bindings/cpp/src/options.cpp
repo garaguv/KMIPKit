@@ -57,6 +57,7 @@ const kmip_call* Arena::call_options(const CallOptions& call) {
         c->identifier_check = static_cast<std::uint32_t>(*call.identifier_check);
     }
     c->exchange_timeout_ms = timeout(call.exchange_timeout, "exchange_timeout");
+    c->client_correlation_value = optional_text(call.client_correlation_value);
     return c;
 }
 
@@ -234,6 +235,7 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.timeout_ms = timeout(opts.timeout, "timeout");
     c.accept_timeout_ms = timeout(opts.accept_timeout, "accept_timeout");
     c.handshake_timeout_ms = timeout(opts.handshake_timeout, "handshake_timeout");
+    c.message_timeout_ms = timeout(opts.message_timeout, "message_timeout");
     if (opts.minimum_tls_version) {
         c.minimum_tls_version = static_cast<std::uint32_t>(*opts.minimum_tls_version);
     }

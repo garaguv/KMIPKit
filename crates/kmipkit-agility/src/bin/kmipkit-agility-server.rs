@@ -6,7 +6,7 @@ use std::io::Read as _;
 use std::process::ExitCode;
 use std::time::Duration;
 
-use kmipkit::transport::listener::ListenerConfig;
+use kmipkit::transport::listener::{DEFAULT_MESSAGE_TIMEOUT, ListenerConfig};
 use kmipkit_agility::{
     CentralServer, DEFAULT_EVERY, DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES,
     DEFAULT_HANDSHAKES_PER_ADDRESS, DEFAULT_MAX_CONNECTIONS, DEFAULT_PING, TrustedKey,
@@ -53,6 +53,7 @@ Options:
   --state <folder>          the server's own folder: history, journal.jsonl, status.json
                             (default <folder>/.state); it must be writable
   --timeout <seconds>       how long each read and write may wait (default 10)
+  --message-timeout <s>     how long a whole message may take, however its bytes are spread (default 120)
   --handshake-timeout <s>   how long a whole TLS handshake may take (default 5)
   --handshakes <number>     how many TLS handshakes are made at once (default 64)
   --handshakes-per-address <number>
@@ -94,6 +95,7 @@ struct Settings {
     every: Duration,
     ping: Duration,
     timeout: Duration,
+    message_timeout: Duration,
     clients: Option<String>,
     state: Option<String>,
     handshake_timeout: Duration,
@@ -125,6 +127,7 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
     let mut address = "0.0.0.0:5696".to_string();
     let (mut every, mut ping) = (DEFAULT_EVERY, DEFAULT_PING);
     let mut timeout = Duration::from_secs(10);
+    let mut message_timeout = DEFAULT_MESSAGE_TIMEOUT;
     let (mut handshakes, mut max_connections) = (DEFAULT_HANDSHAKES, DEFAULT_MAX_CONNECTIONS);
     let (mut handshake_timeout, mut handshakes_per_address) =
         (DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES_PER_ADDRESS);
@@ -148,6 +151,7 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
             "--every" => every = seconds(flag, &value)?,
             "--ping" => ping = seconds(flag, &value)?,
             "--timeout" => timeout = seconds(flag, &value)?,
+            "--message-timeout" => message_timeout = seconds(flag, &value)?,
             "--clients" => clients = Some(value),
             "--state" => state = Some(value),
             "--handshake-timeout" => handshake_timeout = seconds(flag, &value)?,
@@ -168,6 +172,7 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
         every,
         ping,
         timeout,
+        message_timeout,
         clients,
         state,
         handshake_timeout,
@@ -182,7 +187,8 @@ fn run(settings: Settings) -> Result<CentralServer, String> {
     let listener = ListenerConfig::new()
         .identity_files(&settings.certificate, &settings.key)
         .ca_file(&settings.ca)
-        .timeout(Some(settings.timeout));
+        .timeout(Some(settings.timeout))
+        .message_timeout(Some(settings.message_timeout));
     let mut builder = CentralServer::builder(&settings.folder, listener)
         .address(settings.address)
         .every(settings.every)

@@ -22,6 +22,10 @@ A change to the module adds a line under **Unreleased** in the same commit.
   of TLS 1.3 it accepts, as `ListenerOptions` has them. Unset, it behaves as
   before. They need the shared library of this release: an older one ignores
   them.
+- `CentralOptions.MessageTimeout`: how long a whole message may take on a
+  connection of the central server, however its bytes are spread; 120 s by
+  default. Without it, whoever sent a byte now and then held a connection
+  for ever. An older native library ignores it.
 
 ## [1.0.1] - 2026-12-18
 

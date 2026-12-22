@@ -245,8 +245,11 @@ virtual thread to its carrier
 looks every 10 ms), whatever the accept timeout, and throws a
 `KmipException` of kind `LISTENER_CLOSED`; so does every `accept()` after
 it. `close()` waits for that `accept()` to return, then releases the port.
-The connections already accepted are not touched: `connection.close()`
-waits for its `serve` to end.
+The connections already accepted are not touched: `connection.close()`,
+from another thread, ends its `serve`, which throws a `KmipException` of the
+kind `CONNECTION` at once (or when the handler's function it is in returns),
+and waits for that. With a native library older than 1.2.0 it waits for the
+server to close the connection, or for the `timeout`.
 
 ```java
 static Thread acceptInTheBackground(Listener listener, Handler handler) {
@@ -284,7 +287,8 @@ has `ListenerOptions.timeout` for the whole handshake. `Thread.interrupt()` does
 `accept()` or `serve`, which wait in native code: `close()` is the way.
 `ListenerOptions.timeout` bounds how long `serve` waits for a server's next
 request (30 seconds unless said otherwise): past it, `serve` throws a
-`KmipException` of the kind `TIMEOUT`.
+`KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout`
+(120 seconds) bounds a whole message, however its bytes are spread.
 
 ## Answering on the client's connection
 

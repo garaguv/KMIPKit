@@ -82,6 +82,7 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.handshake_timeout_ms =
         detail::c_millis(options.handshake_timeout, "the handshake timeout");
     given.max_connections = options.max_connections;
+    given.message_timeout_ms = detail::c_millis(options.message_timeout, "the message timeout");
     given.cipher_list = detail::c_str(ciphers);
     given.cipher_suites = detail::c_str(suites);
     if (options.minimum_tls_version) {

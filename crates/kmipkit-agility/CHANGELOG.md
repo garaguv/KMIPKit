@@ -16,6 +16,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   (`InventoryKey::quantum_safe`), and `Inventory::csv` and `Inventory::cbom`
   write it as CSV and as a CycloneDX 1.6 CBOM. A key of a cipher of 128 bits
   or more does, as NIST reads it ([docs/agility.md](../../docs/agility.md)).
+- `kmipkit-agility-server --message-timeout`: how long a whole message may
+  take on a connection, however its bytes are spread; 120 s by default. The
+  `CentralServer` of the crate takes it from its `ListenerConfig`. Without
+  it, whoever sent a byte now and then held a connection for ever.
 
 ### Fixed
 

@@ -41,6 +41,22 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   TLS 1.3 it accepts, as `ClientOptions` has them. Unset, a listener
   behaves as before. They need the native library of this release: an
   older one ignores them.
+- `ListenerOptions.messageTimeout`: the longest a whole message may take on
+  a connection of a listener, from its first byte to its last, received or
+  sent; 120 s by default, negative for no limit. An older native library
+  ignores it.
+- `Call.clientCorrelationValue` and `Batch.clientCorrelationValue`: the
+  *Client Correlation Value* of a request header, a text a server may write
+  in its logs. An older native library ignores it.
+
+### Changed
+
+- With the native library of this release, a message on a connection of a
+  listener that takes longer than 120 s from its first byte to its last ends
+  the connection, unless the new option says otherwise.
+- `Connection.close` in another thread ends a `serve` under way at once,
+  with an error of kind connection, instead of waiting for it. With a native
+  library older than 1.2.0 it waits, as before.
 
 ## [1.1.1] - 2026-12-18
 

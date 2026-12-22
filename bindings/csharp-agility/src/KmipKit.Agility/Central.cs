@@ -52,6 +52,13 @@ public sealed class CentralOptions(string folder, string certificateFile, string
     /// <summary>How long a handshake may take; 5 seconds by default.</summary>
     public TimeSpan? HandshakeTimeout { get; init; }
 
+    /// <summary>
+    /// How long a whole message may take on a connection, from its first byte to its last, however its bytes are
+    /// spread; 120 seconds by default. Past it the connection is closed, so that whoever sends a byte now and then
+    /// cannot hold it. From 1.2.0 on; an older library ignores it.
+    /// </summary>
+    public TimeSpan? MessageTimeout { get; init; }
+
     /// <summary>Connections open at once; 2048 by default (or 0).</summary>
     public int MaxConnections { get; init; }
 
@@ -125,6 +132,7 @@ public sealed unsafe class CentralServer : NativeObject
         made.CipherList = arena.WriteText(options.CipherList, nameof(options.CipherList));
         made.CipherSuites = arena.WriteText(options.CipherSuites, nameof(options.CipherSuites));
         made.MinimumTlsVersion = (uint)(options.MinimumTlsVersion ?? 0);
+        made.MessageTimeoutMs = Given.Millis(options.MessageTimeout);
         AgilityException.Check(
             AgilityNative.kmip_agility_central_start((nint)(&made), out nint server, out nint error), error);
         return new CentralServer(server);

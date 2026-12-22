@@ -404,6 +404,7 @@ class kmip_call(Structure):
         ("keep_unread_answer", c_int64),
         ("identifier_check", c_uint32),
         ("exchange_timeout_ms", c_int64),
+        ("client_correlation_value", c_char_p),
     ]
 
 kmip_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
@@ -1970,6 +1971,7 @@ class kmip_listener_options(Structure):
         ("cipher_list", c_char_p),
         ("cipher_suites", c_char_p),
         ("minimum_tls_version", c_uint32),
+        ("message_timeout_ms", c_int64),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)
@@ -2270,6 +2272,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_listener_accept": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_listener_close": (None, (c_void_p,)),
     "kmip_listener_free": (None, (c_void_p,)),
+    "kmip_connection_close": (None, (c_void_p,)),
     "kmip_connection_peer": (c_void_p, (c_void_p,)),
     "kmip_connection_peer_certificate": (None, (c_void_p, POINTER(kmip_buffer))),
     "kmip_connection_serve": (c_uint32, (c_void_p, POINTER(kmip_handler), c_void_p, POINTER(c_void_p))),
@@ -2379,6 +2382,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_detect_profile": "async",
     "kmip_async_batch_new": "async",
     "kmip_async_batch_send": "async",
+    "kmip_connection_close": "1.2.0",
     "kmip_envelope_new": "1.1.0",
     "kmip_envelope_free": "1.1.0",
     "kmip_envelope_accept": "1.1.0",

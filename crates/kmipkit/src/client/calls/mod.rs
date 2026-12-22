@@ -228,6 +228,24 @@ impl<O: Operation, C> Call<'_, O, C> {
         self
     }
 
+    /// Sends `value` as the *Client Correlation Value* of the request's
+    /// header: a text of the program's own, such as the number of the order
+    /// or of the trace the request is made for, that a server may write in
+    /// its logs and return, so that both sides find the same request. Not a
+    /// place for a secret: it is meant for logs, and the trace shows it.
+    /// Unless set, the header has none.
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// client.get("key-1").client_correlation_value("order-1234").send()?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn client_correlation_value(mut self, value: impl Into<String>) -> Self {
+        self.options.client_correlation_value = Some(value.into());
+        self
+    }
+
     /// Changes any field of the request, for what no method of the call
     /// covers:
     ///

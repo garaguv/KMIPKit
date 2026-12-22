@@ -341,7 +341,9 @@ Versions*, *Query* and *Set Endpoint Role* are answered by the library.
   same transport (`Transport::responder()`; the TLS transport has one, HTTPS
   does not, as the profile makes the client an HTTPS server instead). **On a
   connection the server opens**: `transport::listener::Listener` accepts it,
-  over TLS or as HTTPS `POST` requests, in any encoding.
+  over TLS or as HTTPS `POST` requests, in any encoding. Each whole message
+  has a deadline there (`ListenerConfig::message_timeout`), and a `Closer`
+  ends the connection from another thread.
 - A listener must be given a certificate and the authority of the servers it
   accepts: what arrives is key material. Accepting anyone is a separate,
   explicitly named setting for tests.

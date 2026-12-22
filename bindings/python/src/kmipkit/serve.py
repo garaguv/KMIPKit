@@ -25,6 +25,7 @@ and *Notify*) or answered by the library (*Query*).
 
 from __future__ import annotations
 
+import contextlib
 import inspect
 import logging
 import os
@@ -293,6 +294,15 @@ class ListenerOptions:
             reads and writes are spread: past it, the handshake fails and
             the connection is closed. 0: the default, `timeout_ms`;
             negative: no bound beyond `timeout_ms` for each read and write.
+        message_timeout_ms: How long a whole message may take on a
+            connection, from its first byte to its last, in milliseconds,
+            however its bytes are spread: what is received, and the answer
+            sent. Past it, `Connection.serve` raises `TimeoutFailure` and
+            the connection is closed. The wait for the next message is not
+            in it: that is `timeout_ms`, which is also the longest between
+            two bytes. 0: the default, 120 seconds; negative: no bound
+            beyond `timeout_ms` for each read and write. From 1.2.0 on; an
+            older kmipkit_c ignores it.
         minimum_tls_version: The oldest TLS accepted from whoever connects,
             `TlsVersion.TLS_1_2` or `TLS_1_3`: one that offers only older
             versions fails the handshake. 0, the default: TLS 1.2.
@@ -339,6 +349,7 @@ class ListenerOptions:
     max_message_size: int = 0
     max_depth: int = 0
     naming: Naming | None = None
+    message_timeout_ms: int = 0
 
 
 def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
@@ -377,6 +388,7 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "timeout_ms",
         "accept_timeout_ms",
         "handshake_timeout_ms",
+        "message_timeout_ms",
         "minimum_tls_version",
         "max_message_size",
         "max_depth",
@@ -431,14 +443,24 @@ class Connection(Uncopied):
 
     def serve(self, handler: Handler) -> ServeEnd:
         """Answers what the server sends until it closes the connection or
-        gives the roles back: which, is returned."""
+        gives the roles back: which, is returned.
+
+        Raises `ConnectionFailure` if another thread closes the connection
+        (`close`), and `TimeoutFailure` if a message takes longer than
+        `ListenerOptions.message_timeout_ms`."""
         with self._life.call() as handle:
             return _serve_with(
                 handler, lambda c, how, error: _lib().kmip_connection_serve(handle, c, how, error)
             )
 
     def close(self) -> None:
-        """Closes the connection, after the call in progress."""
+        """Closes the connection. A `serve` in another thread, whatever it
+        waits for, raises `ConnectionFailure` at once, or as soon as the
+        handler's method it is in returns, and this waits for that. With a
+        kmipkit_c older than 1.2.0 it waits until the server closes the
+        connection or `ListenerOptions.timeout_ms` passes."""
+        with contextlib.suppress(NotImplementedError):  # an older library
+            self._life.while_open(lambda handle: _library.lib_1_2_0().kmip_connection_close(handle))
         self._life.close()
         self._finalizer.detach()
 

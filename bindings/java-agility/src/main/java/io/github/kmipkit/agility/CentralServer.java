@@ -58,6 +58,7 @@ public final class CentralServer extends Owned {
         private long handshakes;
         private long handshakesPerAddress;
         private Duration handshakeTimeout;
+        private Duration messageTimeout;
         private long maxConnections;
         private TlsVersion minimumTlsVersion;
         private String cipherList;
@@ -161,6 +162,21 @@ public final class CentralServer extends Owned {
         }
 
         /**
+         * How long a whole message may take on a connection, from its first
+         * byte to its last, however its bytes are spread; 120 seconds by
+         * default. Past it the connection is closed, so that whoever sends a
+         * byte now and then cannot hold it. From 1.2.0 on; an older native
+         * library ignores it.
+         *
+         * @param timeout the time
+         * @return this builder
+         */
+        public Builder messageTimeout(Duration timeout) {
+            this.messageTimeout = timeout;
+            return this;
+        }
+
+        /**
          * Connections open at once; 2048 by default.
          *
          * @param max how many
@@ -246,6 +262,7 @@ public final class CentralServer extends Owned {
                 set(options, "cipher_suites", Native.c(arena, cipherSuites));
                 options.set(JAVA_INT, Native.offset(Native.CENTRAL_OPTIONS, "minimum_tls_version"),
                     minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
+                set(options, "message_timeout_ms", Native.millis(messageTimeout, "the message timeout"));
                 MemorySegment out = arena.allocate(ADDRESS);
                 Native.check(arena, error -> (int) Native.CENTRAL_START.invokeExact(options, out, error),
                     signedBy.toArray(Owned[]::new));

@@ -10,6 +10,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"net"
 	"regexp"
 	"runtime"
 	"strings"
@@ -1127,6 +1129,187 @@ func TestListenerCloseInterruptsAccept(t *testing.T) {
 			strings.Contains(failure.Hint, "stop accepting"), fmt.Sprint("after close: ", err))
 		expect(t, listener.Close() == nil, "close twice")
 	}
+}
+
+// tricklingRelay listens for one connection and relays it to port; after
+// each byte the client sends it waits for pause, once that is not 0.
+func tricklingRelay(t *testing.T, port uint16, pause *atomic.Int64) uint16 {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { listener.Close() })
+	go func() {
+		client, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer client.Close()
+		server, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+		if err != nil {
+			return
+		}
+		defer server.Close()
+		go func() {
+			_, _ = io.Copy(client, server)
+			client.Close()
+		}()
+		buffer := make([]byte, 4096)
+		for {
+			n, err := client.Read(buffer)
+			if err != nil {
+				return
+			}
+			for rest := buffer[:n]; len(rest) > 0; {
+				length, wait := len(rest), time.Duration(pause.Load())
+				if wait > 0 {
+					length = 1
+				}
+				if _, err := server.Write(rest[:length]); err != nil {
+					return
+				}
+				rest = rest[length:]
+				time.Sleep(wait)
+			}
+		}
+	}()
+	return uint16(listener.Addr().(*net.TCPAddr).Port)
+}
+
+// connected is a connection to the listener, and the client that made it at
+// port.
+func connected(t *testing.T, s *testServer, listener *kmipkit.Listener, port uint16) (*kmipkit.Client, *kmipkit.Connection) {
+	t.Helper()
+	accepted := make(chan *kmipkit.Connection, 1)
+	go func() {
+		connection, err := listener.Accept()
+		if err != nil {
+			t.Errorf("accept: %v", err)
+		}
+		accepted <- connection
+	}()
+	options := s.options()
+	options.Port = port
+	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Retry = &kmipkit.Retry{}
+	client, err := kmipkit.Connect(options)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	connection := <-accepted
+	if connection == nil {
+		t.FailNow()
+	}
+	t.Cleanup(func() { connection.Close(); client.Close() })
+	return client, connection
+}
+
+// A client whose bytes trickle, each well within the timeout, is cut at the
+// message timeout; one that is only slow is served.
+func TestAMessageHasADeadlineHoweverItsBytesAreSpread(t *testing.T) {
+	s := needServer(t)
+	for _, honest := range []bool{false, true} {
+		options := listening(s, 0)
+		options.Timeout, options.MessageTimeout = time.Minute, time.Second
+		wait := 100 * time.Millisecond
+		if honest {
+			options.MessageTimeout, wait = time.Minute, time.Millisecond
+		}
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatalf("listen: %v", err)
+		}
+		defer listener.Close()
+		var pause atomic.Int64
+		client, connection := connected(t, s, listener, tricklingRelay(t, listener.Port(), &pause))
+		pause.Store(int64(wait))
+		var asked atomic.Int32
+		type served struct {
+			end  kmipkit.ServeEnd
+			err  error
+			took time.Duration
+		}
+		result := make(chan served, 1)
+		go func() {
+			started := time.Now()
+			end, err := connection.Serve(&kmipkit.Handler{OnMessage: func(kmipkit.Version) { asked.Add(1) }})
+			result <- served{end, err, time.Since(started)}
+		}()
+		_, err = client.Query(ctx, &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}})
+		client.Close()
+		end := <-result
+		if honest {
+			expect(t, err == nil && end.err == nil && end.end == kmipkit.ServeEndClosed && asked.Load() == 1,
+				fmt.Sprint("slow but honest: ", err, "; ", end.err))
+			continue
+		}
+		var failure *kmipkit.Error
+		expect(t, errors.Is(err, kmipkit.StatusConnection), fmt.Sprint("the client: ", err))
+		expect(t, errors.Is(end.err, kmipkit.StatusTimeout) && errors.As(end.err, &failure) &&
+			strings.Contains(failure.Hint, "ListenerOptions.MessageTimeout"), fmt.Sprint("trickling: ", end.err))
+		expect(t, end.took < 15*time.Second && asked.Load() == 0, fmt.Sprint("cut after ", end.took))
+	}
+}
+
+// Close ends a Serve in another goroutine that has no limit of its own.
+func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
+	s := needServer(t)
+	options := listening(s, 0)
+	options.Timeout, options.MessageTimeout = -1, -1
+	listener, err := kmipkit.Listen(options)
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	defer listener.Close()
+	_, connection := connected(t, s, listener, listener.Port())
+	served := make(chan error, 1)
+	go func() {
+		_, err := connection.Serve(&kmipkit.Handler{})
+		served <- err
+	}()
+	time.Sleep(200 * time.Millisecond)
+	closed := make(chan error, 1)
+	go func() { closed <- connection.Close() }()
+	select {
+	case err = <-served:
+	case <-time.After(15 * time.Second):
+		t.Fatal("Close did not end Serve")
+	}
+	var failure *kmipkit.Error
+	expect(t, errors.Is(err, kmipkit.StatusConnection) && errors.As(err, &failure) &&
+		strings.Contains(failure.Message, "closed by this program") &&
+		strings.Contains(failure.Hint, "Connection.Close"), fmt.Sprint("closed: ", err))
+	expect(t, <-closed == nil, "close")
+	expect(t, connection.Close() == nil, "close twice")
+	expect(t, connection.Peer() == "", "closed")
+}
+
+// The Client Correlation Value of a call, and of a batch, is in what is
+// sent.
+func TestTheClientCorrelationValueArrives(t *testing.T) {
+	transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+	client, err := kmipkit.ClientOver(transport, kmipkit.Version21)
+	if err != nil {
+		t.Fatalf("client over: %v", err)
+	}
+	defer client.Close()
+	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
+	send := func(options *kmipkit.CallOptions) string {
+		t.Helper()
+		if err := client.SendWith(ctx, query, nil, options); err != nil {
+			t.Fatal(err)
+		}
+		return string(transport.last)
+	}
+	expect(t, !strings.Contains(send(nil), "order-1234"), "none")
+	expect(t, strings.Contains(send(&kmipkit.CallOptions{ClientCorrelationValue: "order-1234"}), "order-1234"), "of a call")
+	batch := &kmipkit.Batch{ClientCorrelationValue: "order-5678"}
+	batch.Add(query, nil)
+	if _, err := client.SendBatch(ctx, batch); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, strings.Contains(string(transport.last), "order-5678"), "of a batch")
 }
 
 // A loop that serves goes on after accept timeouts and ends when the
