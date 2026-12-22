@@ -11,9 +11,10 @@ use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, Que
 use kmipkit::s2c::{self, End, Handler, Refusal};
 use kmipkit::spec::{Enumeration, ResultReason};
 use kmipkit::transport::listener::{Connection, Listener, ListenerConfig};
+use kmipkit::transport::tls::TlsVersion;
 use kmipkit::ttlv::Limits;
 
-use crate::client::{self, kmip_client};
+use crate::client::{self, KMIP_TLS_1_2, KMIP_TLS_1_3, kmip_client};
 use crate::convert::Context;
 use crate::generated::notify::kmip_notify_request;
 use crate::generated::put::kmip_put_request;
@@ -344,6 +345,18 @@ pub struct kmip_listener_options {
     /// default, `timeout_ms`; negative: no bound beyond `timeout_ms` for
     /// each read and write.
     pub handshake_timeout_ms: i64,
+    /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax. Null: the
+    /// default, those of Mozilla's "intermediate" configuration for servers
+    /// (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305). Whoever connects
+    /// and shares none fails the handshake; a list OpenSSL does not accept
+    /// fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`.
+    pub cipher_list: *const c_char,
+    /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax. Null: the
+    /// default, `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
+    pub cipher_suites: *const c_char,
+    /// The oldest TLS accepted: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. 0: TLS
+    /// 1.2.
+    pub minimum_tls_version: u32,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -474,6 +487,22 @@ pub unsafe extern "C" fn kmip_listener_bind(
             negative if negative < 0 => config.accept_timeout(None),
             positive => {
                 config.accept_timeout(Some(std::time::Duration::from_millis(positive as u64)))
+            }
+        };
+        if let Some(list) = text(options.cipher_list)? {
+            config = config.cipher_list(list);
+        }
+        if let Some(suites) = text(options.cipher_suites)? {
+            config = config.cipher_suites(suites);
+        }
+        config = match options.minimum_tls_version {
+            0 => config,
+            KMIP_TLS_1_2 => config.minimum_version(TlsVersion::Tls12),
+            KMIP_TLS_1_3 => config.minimum_version(TlsVersion::Tls13),
+            _ => {
+                return Err(Failure::argument(
+                    "minimum_tls_version is not one of KMIP_TLS_*",
+                ));
             }
         };
         if options.max_message_size != 0 || options.max_depth != 0 {

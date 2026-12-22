@@ -890,6 +890,15 @@ has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new
 version) and `Status()` (the JSON of its `status.json`). `Admin.Validate`,
 `Admin.Deprecate` and `Admin.Restore` are its commands.
 
+Three more options say which TLS it accepts, as those of
+[a listener](server-requests.md) do; unset, TLS 1.2 or later with the
+default cipher suites:
+
+| Property | Default | What it does |
+|---|---|---|
+| `MinimumTlsVersion` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake. |
+| `CipherList`, `CipherSuites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `AgilityStatus.Configuration` from `CentralServer.Start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
+
 A central server and a program of the same process that listens to it
 ([`CentralExample.cs`](../../bindings/csharp-agility/examples/CentralExample.cs)):
 

@@ -4087,6 +4087,24 @@ typedef struct kmip_listener_options {
      * each read and write.
      */
     int64_t handshake_timeout_ms;
+    /**
+     * The TLS 1.2 ciphers accepted, in OpenSSL's syntax. Null: the
+     * default, those of Mozilla's "intermediate" configuration for servers
+     * (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305). Whoever connects
+     * and shares none fails the handshake; a list OpenSSL does not accept
+     * fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`.
+     */
+    const char *cipher_list;
+    /**
+     * The TLS 1.3 cipher suites accepted, in OpenSSL's syntax. Null: the
+     * default, `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
+     */
+    const char *cipher_suites;
+    /**
+     * The oldest TLS accepted: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. 0: TLS
+     * 1.2.
+     */
+    uint32_t minimum_tls_version;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */

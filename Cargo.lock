@@ -359,6 +359,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kmipkit-oasis-player"
+version = "0.1.0"
+dependencies = [
+ "kmipkit",
+ "openssl",
+ "roxmltree",
+]
+
+[[package]]
 name = "kmipkit-probe"
 version = "1.0.0"
 dependencies = [
