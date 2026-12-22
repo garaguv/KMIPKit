@@ -58,6 +58,15 @@ void rotate_files(kmipkit::Client& client, const std::string& old, const std::st
     fs::remove_all(folder);
 }
 
+/// Revokes and destroys the key; a refusal is told, and does not end the example.
+void retire(kmipkit::Client& client, const std::string& key) {
+    try {
+        client.retire(key);
+    } catch (const kmipkit::Error& error) {
+        std::cerr << "could not destroy " << key << ": " << error.what() << "\n";
+    }
+}
+
 } // namespace
 
 int main() {
@@ -96,14 +105,14 @@ int main() {
         try {
             rotate_files(client, key, new_key);
         } catch (const Error&) {
-            client.retire(new_key);
+            retire(client, new_key);
             throw;
         }
-        client.retire(new_key);
+        retire(client, new_key);
     } catch (const Error& error) {
         std::cerr << "error: " << error.what() << "\n";
         status = 1;
     }
-    client.retire(key);
+    retire(client, key);
     return status;
 }

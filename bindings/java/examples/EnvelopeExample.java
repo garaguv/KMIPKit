@@ -92,8 +92,8 @@ public final class EnvelopeExample {
     }
 
     /** An Active AES key that may Encrypt and Decrypt: a KMS key. */
-    static String kmsKey(Client client) {
-        String key = Common.createAesKey(client, Common.uniqueName("envelope"),
+    static String kmsKey(Client client, String what) {
+        String key = Common.createAesKey(client, Common.uniqueName(what),
             CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT);
         try {
             client.activate(key).send();
@@ -105,10 +105,10 @@ public final class EnvelopeExample {
     }
 
     static void withKey(Client client) {
-        String key = kmsKey(client);
+        String key = kmsKey(client, "envelope");
         try {
             example(client, key);
-            String newKey = kmsKey(client);
+            String newKey = kmsKey(client, "envelope-new");
             try {
                 rotateFiles(client, key, newKey);
             } catch (IOException e) {

@@ -20,7 +20,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   rotation of the KMS key, moves every sealed file of the paths (folders
   walked) to the new key in place. The journal lets a stopped run go on; a
   file that fails is reported, the others still move, and the exit status
-  is then 1.
+  is then 1. The unfinished file a stopped run may leave
+  (`.NAME.kmipkit-....tmp`) is not taken for one of the folder.
 
 ## [1.1.0] - 2026-12-18
 

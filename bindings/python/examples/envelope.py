@@ -66,11 +66,11 @@ def rotate_files(client: Client, old: str, new: str) -> None:
             print(f"again: {again.rewrapped} rewrapped, {again.already} already done")
 
 
-def kms_key(client: Client) -> str:
+def kms_key(client: Client, what: str) -> str:
     """An Active AES key that may Encrypt and Decrypt: a KMS key."""
     key = create_aes_key(
         client,
-        unique_name("envelope"),
+        unique_name(what),
         CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     )
     try:
@@ -82,10 +82,10 @@ def kms_key(client: Client) -> str:
 
 
 def with_key(client: Client) -> None:
-    key = kms_key(client)
+    key = kms_key(client, "envelope")
     try:
         example(client, key)
-        new = kms_key(client)
+        new = kms_key(client, "envelope-new")
         try:
             rotate_files(client, key, new)
         finally:

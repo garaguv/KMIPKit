@@ -152,10 +152,10 @@ static kmip_status rotate_files(kmip_client *client, const char *old, const char
 }
 
 /* An Active AES key that may Encrypt and Decrypt: a KMS key. */
-static kmip_status kms_key(kmip_client *client, char **key, kmip_error **error)
+static kmip_status kms_key(kmip_client *client, const char *what, char **key, kmip_error **error)
 {
     char name[64];
-    common_unique_name(name, sizeof name, "envelope");
+    common_unique_name(name, sizeof name, what);
     kmip_status status = common_create_aes_key(
         client, name, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT | KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT,
         key, error);
@@ -169,12 +169,12 @@ static kmip_status with_key(kmip_client *client, kmip_error **error)
 {
     char *key = NULL;
     char *new_key = NULL;
-    kmip_status status = kms_key(client, &key, error);
+    kmip_status status = kms_key(client, "envelope", &key, error);
     if (status == KMIP_STATUS_OK) {
         status = example(client, key, error);
     }
     if (status == KMIP_STATUS_OK) {
-        status = kms_key(client, &new_key, error);
+        status = kms_key(client, "envelope-new", &new_key, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = rotate_files(client, key, new_key, error);

@@ -69,9 +69,10 @@ and sends nothing. The error says why:
   Agreement* to both keys.
 - **Both keys start Pre-Active** and each is activated on its own.
 
-> INTEROP: Utimaco ESKM 8.54.9 refuses these pairs without a *Cryptographic
-> Length* (E11 of [its report](interop/utimaco-eskm-8.54.9.md)), which
-> KMIP 3.0 does not ask for. Whether it takes them with one was not tried.
+> INTEROP: Utimaco ESKM 8.54.9 does not have these algorithms. Without a
+> *Cryptographic Length*, which KMIP 3.0 does not ask for, it says that the
+> length is missing; with one, tried on 2026-12-22, it says *Feature Not
+> Supported* (E11 of [its report](interop/utimaco-eskm-8.54.9.md)).
 
 ## Signing
 

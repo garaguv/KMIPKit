@@ -115,8 +115,8 @@ func rotateFiles(client *kmipkit.Client, old, newKey string) error {
 
 // kmsKey is an Active AES key that may Encrypt and Decrypt: a KMS key. The
 // caller retires it.
-func kmsKey(ctx context.Context, client *kmipkit.Client) (string, error) {
-	key, err := common.CreateAESKey(ctx, client, common.UniqueName("envelope"),
+func kmsKey(ctx context.Context, client *kmipkit.Client, what string) (string, error) {
+	key, err := common.CreateAESKey(ctx, client, common.UniqueName(what),
 		kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)
 	if err != nil {
 		return "", err
@@ -129,7 +129,7 @@ func kmsKey(ctx context.Context, client *kmipkit.Client) (string, error) {
 }
 
 func withKey(ctx context.Context, client *kmipkit.Client) error {
-	key, err := kmsKey(ctx, client)
+	key, err := kmsKey(ctx, client, "envelope")
 	if err != nil {
 		return err
 	}
@@ -137,7 +137,7 @@ func withKey(ctx context.Context, client *kmipkit.Client) error {
 	if err := example(client, key); err != nil {
 		return err
 	}
-	newKey, err := kmsKey(ctx, client)
+	newKey, err := kmsKey(ctx, client, "envelope-new")
 	if err != nil {
 		return err
 	}
