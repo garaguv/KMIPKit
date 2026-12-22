@@ -197,6 +197,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
 	"encoding/pem"
@@ -221,6 +222,7 @@ var (
 	_ = bytes.Equal
 	_ = context.Background
 	_ = sha256.New
+	_ tls.Certificate
 	_ = x509.ParseCertificate
 	_ = json.Marshal
 	_ = pem.Encode
