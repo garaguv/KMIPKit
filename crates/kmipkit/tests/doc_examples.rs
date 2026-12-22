@@ -443,6 +443,55 @@ mod docs_rust_batches_4 {
     }
 }
 
+/// `docs/rust/byok.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_byok_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let wrapping_key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::byok::{self, Cloud};
+
+        let wrapping_key = std::fs::read("WrappingPublicKey.bin")?;
+        let wrapped = byok::wrap(&mut client, "the-key-id", Cloud::Aws, &wrapping_key)?;
+        std::fs::write("EncryptedKeyMaterial.bin", wrapped)?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/byok.md`, example 2.
+#[rustfmt::skip]
+mod docs_rust_byok_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let wrapping_key: kmipkit::protocol::Identifier = todo!();
+        let error: kmipkit::Error = todo!();
+        let reason: kmipkit::protocol::attributes::RevocationReason = todo!();
+        use kmipkit::byok::{self, Cloud};
+        use kmipkit::spec::ResultReason;
+        use kmipkit::{Client, Error};
+
+        fn may_leave(client: &mut Client, key: &str, wrapping_key: &[u8]) -> Result<bool, Error> {
+            match byok::wrap(client, key, Cloud::Google, wrapping_key) {
+                Ok(_) => Ok(true),
+                Err(error) => match error.cause() {
+                    Error::Server { reason: Some(reason), .. } if *reason == ResultReason::NotExtractable => {
+                        Ok(false)
+                    }
+                    _ => Err(error),
+                },
+            }
+        }
+        Ok(())
+    }
+}
+
 /// `docs/rust/concurrency.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_concurrency_1 {

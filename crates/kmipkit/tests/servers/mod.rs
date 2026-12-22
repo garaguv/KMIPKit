@@ -108,6 +108,12 @@ pub fn run_example(name: &str, certificates: &Certificates, port: u16) -> String
     let ca = write("ca.pem", certificates.authority.certificate_pem());
     let certificate = write("client.pem", certificates.client.certificate_pem());
     let key = write("client.key", certificates.client.key_pem());
+    let wrapping_key = write(
+        "wrapping-key.pem",
+        crate::fake::wrapping::CLOUD_KEY
+            .public_key_to_pem()
+            .unwrap(),
+    );
     let output = std::process::Command::new(env!("CARGO"))
         .args(["run", "-q", "-p", "kmipkit", "--example", name])
         .env("KMIP_HOST", "localhost")
@@ -115,6 +121,7 @@ pub fn run_example(name: &str, certificates: &Certificates, port: u16) -> String
         .env("KMIP_CA", ca)
         .env("KMIP_CERT", certificate)
         .env("KMIP_KEY", key)
+        .env("WRAPPING_KEY", wrapping_key)
         .env_remove("KMIP_PROFILE")
         .env_remove("KMIP_CONNECTION")
         .output()

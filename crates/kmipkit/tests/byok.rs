@@ -1,0 +1,347 @@
+//! Bring your own key (`kmipkit::byok`) against the fake server, which wraps
+//! for real (`fake/wrapping.rs`): what comes out is opened as each cloud
+//! opens it, with OpenSSL, and compared with the key.
+
+mod certificates;
+mod fake;
+mod servers;
+
+use fake::Shared;
+use fake::wrapping::{CLOUD_KEY, Wraps, unwrap_as_cloud};
+use kmipkit::byok::{self, Cloud};
+use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
+use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+use kmipkit::spec::{
+    CryptographicAlgorithm as Algorithm, CryptographicUsageMask, KeyFormatType, Operation,
+    RecommendedCurve, ResultReason, Tag,
+};
+use kmipkit::{Client, Error, ErrorKind, Version};
+use openssl::ec::{EcGroup, EcKey};
+use openssl::nid::Nid;
+use openssl::pkey::{PKey, Private};
+use openssl::rsa::Rsa;
+
+const KEK_ID: &str = "https://contoso.vault.azure.net/keys/KEKforBYOK/0123456789abcdef";
+const AZURE: Cloud<'static> = Cloud::Azure { kek_id: KEK_ID };
+
+fn rsa(bits: u32) -> PKey<Private> {
+    PKey::from_rsa(Rsa::generate(bits).unwrap()).unwrap()
+}
+
+fn ec(curve: Nid) -> PKey<Private> {
+    let group = EcGroup::from_curve_name(curve).unwrap();
+    PKey::from_ec_key(EcKey::generate(&group).unwrap()).unwrap()
+}
+
+fn wrapping_key() -> Vec<u8> {
+    CLOUD_KEY.public_key_to_pem().unwrap()
+}
+
+fn connected(version: Version) -> (Client, Shared) {
+    let shared = Shared::new(&[version]);
+    (Client::over(shared.clone(), version), shared)
+}
+
+/// Registers a key and gives its identifier and its bytes.
+fn registered(
+    client: &mut Client,
+    algorithm: Algorithm,
+    bits: i32,
+    key: Option<&PKey<Private>>,
+    curve: Option<RecommendedCurve>,
+) -> (String, Vec<u8>) {
+    let (format, bytes) = match key {
+        Some(key) => (KeyFormatType::Pkcs8, key.private_key_to_pkcs8().unwrap()),
+        None => {
+            let mut bytes = vec![0; bits as usize / 8];
+            openssl::rand::rand_bytes(&mut bytes).unwrap();
+            (KeyFormatType::Raw, bytes)
+        }
+    };
+    let block = KeyBlock::new(format, bytes.clone())
+        .cryptographic_algorithm(algorithm)
+        .cryptographic_length(bits);
+    let object = match key {
+        Some(_) => ManagedObject::PrivateKey(block),
+        None => ManagedObject::SymmetricKey(block),
+    };
+    let mut call = client
+        .register(object)
+        .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
+        .attribute(Attribute::CryptographicLength(bits))
+        .usage(CryptographicUsageMask::SIGN);
+    if let Some(curve) = curve {
+        call = call.attribute(Attribute::CryptographicDomainParameters(
+            CryptographicDomainParameters {
+                recommended_curve: Some(curve.into()),
+                ..Default::default()
+            },
+        ));
+    }
+    let id = call.send().unwrap().unique_identifier.to_string();
+    (id, bytes)
+}
+
+fn aes(client: &mut Client) -> (String, Vec<u8>) {
+    registered(client, Algorithm::Aes, 256, None, None)
+}
+
+/// The ciphertext of a key transfer blob, of which it checks the rest.
+fn ciphertext(blob: &[u8]) -> Vec<u8> {
+    let blob: serde_json::Value = serde_json::from_slice(blob).unwrap();
+    let text = blob["ciphertext"].as_str().unwrap();
+    let standard = text.replace('-', "+").replace('_', "/");
+    let padded = format!("{standard}{}", "=".repeat((4 - text.len() % 4) % 4));
+    openssl::base64::decode_block(&padded).unwrap()
+}
+
+#[test]
+fn each_cloud_opens_each_key_it_takes() {
+    let p256 = ec(Nid::X9_62_PRIME256V1);
+    let p384 = ec(Nid::SECP384R1);
+    let p521 = ec(Nid::SECP521R1);
+    let k256 = ec(Nid::SECP256K1);
+    let ed25519 = PKey::generate_ed25519().unwrap();
+    let (rsa2048, rsa4096) = (rsa(2048), rsa(4096));
+    use RecommendedCurve as C;
+    let (aws, azure, google) = (true, true, true);
+    let no = false;
+    #[rustfmt::skip]
+    let keys = [
+        (Algorithm::Aes, 128, None, None, [no, azure, google]),
+        (Algorithm::Aes, 192, None, None, [no, azure, no]),
+        (Algorithm::Aes, 256, None, None, [aws, azure, google]),
+        (Algorithm::TripleDes, 192, None, None, [no, no, no]),
+        (Algorithm::HmacSha1, 160, None, None, [no, no, google]),
+        (Algorithm::HmacSha224, 224, None, None, [aws, no, google]),
+        (Algorithm::HmacSha256, 128, None, None, [no, no, no]),
+        (Algorithm::HmacSha256, 256, None, None, [aws, no, google]),
+        (Algorithm::HmacSha384, 512, None, None, [aws, no, no]),
+        (Algorithm::HmacSha512, 1024, None, None, [aws, no, no]),
+        (Algorithm::HmacSha512, 2048, None, None, [no, no, no]),
+        (Algorithm::Rsa, 2048, Some(&rsa2048), None, [aws, azure, google]),
+        (Algorithm::Rsa, 4096, Some(&rsa4096), None, [aws, azure, google]),
+        (Algorithm::Rsa, 1024, Some(&rsa2048), None, [no, no, no]),
+        (Algorithm::Ec, 256, Some(&p256), None, [aws, azure, google]),
+        (Algorithm::Ecdsa, 256, Some(&p256), Some(C::P256), [aws, azure, google]),
+        (Algorithm::Ecdsa, 384, Some(&p384), Some(C::P384), [aws, azure, google]),
+        (Algorithm::Ecdsa, 521, Some(&p521), Some(C::P521), [aws, azure, no]),
+        (Algorithm::Ec, 256, Some(&k256), Some(C::Secp256k1), [aws, azure, google]),
+        (Algorithm::Ec, 256, Some(&p256), Some(C::Brainpoolp256r1), [no, no, no]),
+        (Algorithm::Ed25519, 256, Some(&ed25519), None, [aws, no, google]),
+    ];
+    for version in Version::ALL {
+        let (mut client, shared) = connected(version);
+        for (algorithm, bits, key, curve, takes) in &keys {
+            let (id, bytes) = registered(&mut client, *algorithm, *bits, *key, *curve);
+            let before = shared.0.lock().unwrap().live();
+            for (cloud, takes) in [Cloud::Aws, AZURE, Cloud::Google].into_iter().zip(takes) {
+                let case = format!("{algorithm:?} {bits} {curve:?} for {cloud:?}");
+                let wrapped = byok::wrap(&mut client, &id, cloud, &wrapping_key());
+                if *takes {
+                    let wrapped = wrapped.unwrap_or_else(|error| panic!("{case}: {error}"));
+                    let of_azure = cloud == AZURE;
+                    let wrapped = match of_azure {
+                        true => ciphertext(&wrapped),
+                        false => wrapped,
+                    };
+                    let direct = key.is_none() && !of_azure;
+                    let opened = unwrap_as_cloud(of_azure, direct, &wrapped);
+                    assert_eq!(opened, bytes, "{case}");
+                } else {
+                    let error = wrapped.expect_err(&case);
+                    assert!(matches!(error, Error::Key(_)), "{case}: {error}");
+                    assert!(error.to_string().contains("does not import"), "{error}");
+                }
+                // Nothing is left, and the key is as it was.
+                assert_eq!(shared.0.lock().unwrap().live(), before, "{case}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_blob_of_azure_is_the_one_it_publishes() {
+    let (mut client, _shared) = connected(Version::V2_1);
+    let (id, _) = aes(&mut client);
+    let blob = byok::wrap(&mut client, &id, AZURE, &wrapping_key()).unwrap();
+    let mut blob: serde_json::Value = serde_json::from_slice(&blob).unwrap();
+    assert_eq!(blob["header"]["kid"], KEK_ID);
+    let generator = blob["generator"].as_str().unwrap();
+    assert!(generator.starts_with("KMIPKit "), "{generator}");
+    // The three values its example has as a description.
+    blob["header"]["kid"] = "<kek-key-id>".into();
+    blob["ciphertext"] = "BASE64URL(<ciphertext>)".into();
+    blob["generator"] = "BYOK tool name and version; source HSM name and firmware version".into();
+    let published = include_str!("data/azure-key-transfer-blob.json");
+    let published: serde_json::Value = serde_json::from_str(published).unwrap();
+    assert_eq!(blob, published);
+}
+
+#[test]
+fn a_wrapping_key_that_is_not_of_the_cloud_is_refused_before_anything_is_sent() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let p256 = ec(Nid::X9_62_PRIME256V1).public_key_to_pem().unwrap();
+    let short = rsa(2048).public_key_to_der().unwrap();
+    let private = CLOUD_KEY.private_key_to_pem_pkcs8().unwrap();
+    let base64 = openssl::base64::encode_block(&CLOUD_KEY.public_key_to_der().unwrap());
+    let good = wrapping_key();
+    let id = |kek_id| Cloud::Azure { kek_id };
+    let v = "https://v.vault.azure.net";
+    let (no_version, quoted, http) = (
+        format!("{v}/keys/k"),
+        format!("{v}/keys/k/1\",\"x\":\"2"),
+        "http://v.vault.azure.net/keys/k/1",
+    );
+    #[rustfmt::skip]
+    let cases: [(Cloud<'_>, &[u8], &str); 9] = [
+        (Cloud::Aws, &p256, "RSA keys of 2048, 3072 or 4096"),
+        (Cloud::Google, &short, "RSA keys of 3072 or 4096"),
+        (Cloud::Aws, &private, "not a public key"),
+        (Cloud::Aws, base64.as_bytes(), "base64"),
+        (Cloud::Aws, b"", "not a public key"),
+        (id(""), &good, "key exchange key"),
+        (id(&no_version), &good, "key exchange key"),
+        (id(&quoted), &good, "key exchange key"),
+        (id(http), &good, "key exchange key"),
+    ];
+    for (cloud, key, says) in cases {
+        let error = byok::wrap(&mut client, "any", cloud, key).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Configuration, "{error}");
+        assert!(error.to_string().contains(says), "{error}");
+        assert!(error.nothing_was_sent());
+    }
+    assert_eq!(shared.0.lock().unwrap().received.len(), 0);
+}
+
+/// A server that does not wrap as it is asked is an error that says so, and
+/// never the key.
+#[test]
+fn what_the_kms_does_not_wrap_is_never_given() {
+    let cases = [
+        (Wraps::InClear, "without wrapping it"),
+        (Wraps::WithoutEncodingOption, "No Encoding"),
+        (Wraps::InStructure, "bytes are not a key of this length"),
+        (Wraps::OnlyWithAes, "RSA public key"),
+    ];
+    for (wraps, says) in cases {
+        for cloud in [Cloud::Aws, AZURE] {
+            // RSA hides how long what it wrapped was: a server that says that
+            // it wrapped the key alone, and did not, is seen only with AES.
+            if wraps == Wraps::InStructure && cloud == Cloud::Aws {
+                continue;
+            }
+            let (mut client, shared) = connected(Version::V2_1);
+            let (id, bytes) = aes(&mut client);
+            shared.0.lock().unwrap().wraps = wraps;
+            let error = byok::wrap(&mut client, &id, cloud, &wrapping_key()).unwrap_err();
+            assert!(matches!(error, Error::Byok { .. }), "{error:?}");
+            let text = format!("{error} {} {error:?}", error.hint().unwrap());
+            assert!(text.contains(says), "{text}");
+            assert!(
+                !text.contains(&format!("{:?}", &bytes[..8])[1..20]),
+                "{text}"
+            );
+            assert_eq!(shared.0.lock().unwrap().stored(), 1, "{wraps:?}");
+            let kind = match wraps {
+                Wraps::OnlyWithAes => ErrorKind::Server,
+                _ => ErrorKind::InvalidResponse,
+            };
+            assert_eq!(error.kind(), kind, "{error}");
+        }
+    }
+}
+
+#[test]
+fn a_key_that_may_not_leave_is_an_error_that_says_why() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let id = client
+        .create_aes_key(256)
+        .usage(CryptographicUsageMask::ENCRYPT)
+        .attribute(Attribute::CryptographicAlgorithm(Algorithm::Aes.into()))
+        .attribute(Attribute::Extractable(false))
+        .send()
+        .unwrap()
+        .unique_identifier
+        .to_string();
+    let error = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap_err();
+    let Error::Server { reason, .. } = error.cause() else {
+        panic!("{error:?}");
+    };
+    assert_eq!(*reason, Some(ResultReason::NotExtractable.into()));
+    assert!(error.hint().unwrap().contains("Extractable"), "{error}");
+    assert_eq!(shared.0.lock().unwrap().stored(), 1);
+
+    let error = byok::wrap(&mut client, "none", Cloud::Aws, &wrapping_key()).unwrap_err();
+    assert!(error.is_server(), "{error}");
+}
+
+/// Whatever operation fails, what was made is destroyed, unless destroying it
+/// is what fails: then the error says what is left.
+#[test]
+fn an_error_in_the_middle_leaves_nothing_behind() {
+    for (refused, left) in [
+        (Operation::GetAttributes, 0),
+        (Operation::Register, 0),
+        (Operation::Create, 0),
+        (Operation::Get, 0),
+        (Operation::Destroy, 2),
+        (Operation::Revoke, 2),
+    ] {
+        let (mut client, shared) = connected(Version::V2_1);
+        let (id, _) = aes(&mut client);
+        shared.0.lock().unwrap().refuses = vec![refused];
+        let error = byok::wrap(&mut client, &id, AZURE, &wrapping_key()).unwrap_err();
+        assert!(error.is_server(), "{refused:?}: {error}");
+        let state = shared.0.lock().unwrap();
+        assert_eq!(state.stored(), 1 + left, "{refused:?}");
+        if left > 0 {
+            let text = error.to_string();
+            assert!(text.contains("still in the KMS"), "{text}");
+            assert!(
+                text.contains("`fake-2`") && text.contains("`fake-3`"),
+                "{text}"
+            );
+        }
+    }
+}
+
+/// An error of the wrapping keeps its reason when the destruction fails too.
+#[test]
+fn both_failures_are_said() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let (id, _) = aes(&mut client);
+    shared.0.lock().unwrap().refuses = vec![Operation::Get, Operation::Destroy];
+    let error = byok::wrap(&mut client, &id, Cloud::Google, &wrapping_key()).unwrap_err();
+    let text = error.to_string();
+    assert!(text.contains("Get is not for you"), "{text}");
+    assert!(text.contains("`fake-2` could not be destroyed"), "{text}");
+}
+
+/// A server that makes its keys Active refuses to activate them, and one that
+/// does not say the curve of a key leaves its length to decide.
+#[test]
+fn servers_that_differ_are_no_obstacle() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let key = ec(Nid::X9_62_PRIME256V1);
+    let curve = Some(RecommendedCurve::P256);
+    let (id, bytes) = registered(&mut client, Algorithm::Ec, 256, Some(&key), curve);
+    {
+        let mut state = shared.0.lock().unwrap();
+        state.active_keys = true;
+        state.refuses_active = true;
+        state.hides = vec![Tag::CryptographicDomainParameters];
+    }
+    let wrapped = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap();
+    assert_eq!(unwrap_as_cloud(false, false, &wrapped), bytes);
+    assert_eq!(shared.0.lock().unwrap().stored(), 1);
+}
+
+#[test]
+fn the_example_runs() {
+    let certificates = certificates::Certificates::new();
+    let server = servers::serve(&certificates, 0);
+    let printed = servers::run_example("byok", &certificates, server.port);
+    assert!(printed.contains("384 bytes"), "{printed}");
+    assert_eq!(server.state.lock().unwrap().stored(), 0);
+}

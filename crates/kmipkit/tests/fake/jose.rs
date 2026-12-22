@@ -26,7 +26,7 @@ use openssl::sign::{RsaPssSaltlen, Signer};
 
 use super::*;
 
-fn refused(message: impl ToString) -> Failure {
+pub(super) fn refused(message: impl ToString) -> Failure {
     (ResultReason::CryptographicFailure, message.to_string())
 }
 
@@ -40,7 +40,7 @@ fn digest(hash: HashingAlgorithm) -> MessageDigest {
     }
 }
 
-fn md(hash: HashingAlgorithm) -> &'static MdRef {
+pub(super) fn md(hash: HashingAlgorithm) -> &'static MdRef {
     Md::from_nid(digest(hash).type_()).expect("a hash of OpenSSL")
 }
 

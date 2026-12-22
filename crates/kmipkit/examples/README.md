@@ -26,6 +26,7 @@ any knowledge of the protocol. The guide that explains them is
 | [`post_quantum.rs`](post_quantum.rs) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/rust/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`jwt.rs`](jwt.rs) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own, verified by josekit ([the guide](../../../docs/rust/jwt.md)). From 1.3.0 on |
 | [`tls_key.rs`](tls_key.rs) | A TLS server whose private key never leaves the KMS: the two traits of rustls over a `SigningKey`, to copy, and a client with OpenSSL that connects ([the guide](../../../docs/rust/platform-keys.md)). From 1.3.0 on |
+| [`byok.rs`](byok.rs) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/rust/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
 | [`listener.rs`](listener.rs) | The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](#the-listener). |
 
 ## Running them

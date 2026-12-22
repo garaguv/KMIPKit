@@ -307,6 +307,7 @@ impl Error {
             Error::Refused(_) => ErrorKind::Refused,
             Error::Integrity(_) => ErrorKind::Integrity,
             Error::Envelope(_) | Error::Key(_) => ErrorKind::Configuration,
+            Error::Byok { error, .. } => error.kind(),
         }
     }
 

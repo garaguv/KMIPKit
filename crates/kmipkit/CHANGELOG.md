@@ -16,6 +16,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `byok::wrap`: takes a key of the KMS to AWS KMS, Azure Key Vault or Google
+  Cloud KMS. The KMS wraps it with the public key the cloud gives, and the
+  result is the file its command line imports; the key is never in clear outside
+  the KMS ([docs/byok.md](../../docs/byok.md)). `Error::Byok` says at which step
+  it stopped, and `Error::cause` gives the error inside it.
 - `signing::SigningKey`: a private key that stays in the KMS, for the libraries
   that sign with a key they are given. `sign` and `sign_digest` give the
   signature as TLS and certificates want it (RSA PKCS#1 v1.5 and PSS, ECDSA in
