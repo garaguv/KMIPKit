@@ -3,6 +3,8 @@ package kmipkit_test
 import (
 	"database/sql"
 	"encoding/base64"
+	"errors"
+	"fmt"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -91,6 +93,32 @@ func TestSqlfieldSealsAnArgumentAndOpensAScan(t *testing.T) {
 		exec(wrong)
 		if err := db.QueryRow("select").Scan(column("c.iban").String(&readIBAN)); err == nil {
 			t.Fatalf("%v opened", wrong)
+		}
+	}
+}
+
+func TestSqlfieldAFailureToSealDoesNotShowTheValue(t *testing.T) {
+	s := needServer(t)
+	nowhere := acmeOptions(s)
+	nowhere.Port = 1 // nothing listens there
+	down, err := kmipkit.NewPool(nowhere, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = down.Close() })
+	db := memdb.Open()
+	t.Cleanup(func() { _ = db.Close() })
+	column := sqlfield.Column{Envelope: newEnvelope(t, "a-key"), Pool: down, Context: "c.iban"}
+	text, data, notUTF8 := "ES91 2100", []byte("ES91 2100"), "ES91 \xff"
+	for _, value := range []*sqlfield.Field{column.String(&text), column.Bytes(&data), column.String(&notUTF8)} {
+		_, err := db.Exec("insert", value)
+		if err == nil {
+			t.Fatal("it was sealed")
+		}
+		for ; err != nil; err = errors.Unwrap(err) {
+			if shown := fmt.Sprintf("%v %+v %#v", err, err, err); strings.Contains(shown, "ES91") {
+				t.Fatal(shown)
+			}
 		}
 	}
 }

@@ -103,3 +103,8 @@ func rewrapIBAN(db *sql.DB, client *kmipkit.Client, envelope *kmipkit.Envelope, 
 An error says which column it is about (`encrypted column customers.iban:
 ...`) and wraps the `*kmipkit.Error`, which `errors.As` finds: its `Kind` is
 `StatusIntegrity` when the value was changed or belongs to another column.
+It never has the clear value, also when the KMS or the pool fails.
+
+A `String` or `NullString` that is not valid UTF-8 is refused, when it is
+written and when it is read: `the text is not valid UTF-8`. For any bytes, use
+`Bytes` and a binary column.

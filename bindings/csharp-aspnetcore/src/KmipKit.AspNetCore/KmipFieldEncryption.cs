@@ -23,13 +23,15 @@ public static class KmipFieldEncryption
     /// Where the value lives, such as <c>customers.iban</c>: a value copied to a column of another context does not open.
     /// </param>
     /// <returns><paramref name="property"/>.</returns>
+    /// <remarks>Text that is not valid Unicode (half a surrogate pair) is refused with an
+    /// <see cref="ArgumentException"/>.</remarks>
     public static PropertyBuilder<string> IsEncryptedWithKmip(
         this PropertyBuilder<string> property, Envelope envelope, Pool pool, string context)
     {
         byte[] bound = Bound(envelope, pool, context);
         return property.HasConversion(new ValueConverter<string, string>(
-            value => Convert.ToBase64String(Seal(envelope, pool, System.Text.Encoding.UTF8.GetBytes(value), bound)),
-            column => System.Text.Encoding.UTF8.GetString(Open(envelope, pool, Convert.FromBase64String(column), bound))));
+            value => Convert.ToBase64String(Seal(envelope, pool, Encoded(value, context), bound)),
+            column => Decoded(Open(envelope, pool, Convert.FromBase64String(column), bound), context)));
     }
 
     /// <summary>Seals bytes: the column holds the sealed bytes.</summary>
@@ -56,6 +58,36 @@ public static class KmipFieldEncryption
         ArgumentNullException.ThrowIfNull(context);
         return System.Text.Encoding.UTF8.GetBytes(context);
     }
+
+    // Not Encoding.UTF8, which puts U+FFFD where it cannot convert.
+    private static readonly System.Text.UTF8Encoding Utf8 = new(false, throwOnInvalidBytes: true);
+
+    private static byte[] Encoded(string value, string context)
+    {
+        try
+        {
+            return Utf8.GetBytes(value);
+        }
+        catch (ArgumentException failure)
+        {
+            throw NotUnicode(context, failure);
+        }
+    }
+
+    private static string Decoded(byte[] opened, string context)
+    {
+        try
+        {
+            return Utf8.GetString(opened);
+        }
+        catch (ArgumentException failure)
+        {
+            throw NotUnicode(context, failure);
+        }
+    }
+
+    private static ArgumentException NotUnicode(string context, ArgumentException failure) =>
+        new($"{context}: the text is not valid Unicode", failure);
 
     private static byte[] Seal(Envelope envelope, Pool pool, byte[] value, byte[] context)
     {

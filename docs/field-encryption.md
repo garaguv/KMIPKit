@@ -48,6 +48,10 @@ context does not open there: the read fails with the kind `Integrity`.
 - The length of a sealed value tells the length of the value.
 - The four languages store the same: what a Java service wrote, a Go one
   reads, with the same context and KMS key.
+- **A text is Unicode, sealed as UTF-8.** What UTF-8 cannot hold (half a
+  surrogate pair in Java, C# and Python, a Go string of other bytes) is refused
+  with an error in the four languages, before the KMS is called. Nothing is
+  replaced in silence. Seal other bytes as bytes.
 
 ## No search, no order, no unique
 
@@ -101,6 +105,9 @@ code in their page.
 | The value was changed or comes from another column, or it is not sealed data | `Integrity` |
 | It is under a KMS key the envelope does not accept | `Configuration` |
 | The KMS refused, or cannot be reached | Its own, as for [any call](envelope.md#errors) |
+
+When the KMS or the pool fails, no error of the adapters has the clear value,
+in the four languages: it says the column and what failed.
 
 A text column whose content is not base64 fails with the error of the
 language's decoder. An ORM may wrap any of these in an exception of its
