@@ -962,3 +962,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0048. No more native async in Python and Java: the asynchronous pool already is it](../decisions/0048-no-more-native-async-in-python-and-java.md)
   - [0049. Encrypted columns: an adapter over the envelope where each ecosystem converts values](../decisions/0049-field-encryption.md)
   - [0052. Policies for standards are files to copy, not names in the library](../decisions/0052-policies-for-standards-are-files.md)
+  - [0054. The limits of a data key that is kept](../decisions/0054-limits-of-a-reused-data-key.md)

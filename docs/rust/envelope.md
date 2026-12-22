@@ -103,6 +103,7 @@ Each is a method that takes and returns the envelope:
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(bytes)` | The size of the segments it seals, `MIN_SEGMENT_SIZE` (16) to `MAX_SEGMENT_SIZE` (16 MiB). Out of those, sealing fails. | `SEGMENT_SIZE`, 64 KiB. |
 | `reuse_data_key(messages, time)` | One data key for up to `messages` messages within `time`. | Off. |
+| `reuse_data_key_bytes(bytes)` | How many bytes a reused data key seals, up to `MAX_REUSE_BYTES`, 1 TiB (from 1.3.0 on). | `REUSE_BYTES`, 1 GiB. |
 | `cache_data_keys(entries, time)` | Keeps up to `entries` opened data keys, each for `time`. | Off. |
 
 ```rust
@@ -112,10 +113,14 @@ use kmipkit::envelope::Envelope;
 let envelope = Envelope::new(new_key.to_string())
     .accept(old_key.to_string())
     .reuse_data_key(500, Duration::from_secs(300))
+    .reuse_data_key_bytes(64 * 1024 * 1024)
     .cache_data_keys(100, Duration::from_secs(300));
 ```
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS; any thread may call it. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ## Streams and files

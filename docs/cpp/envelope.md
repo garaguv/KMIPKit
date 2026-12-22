@@ -63,14 +63,20 @@ Each returns the envelope, and waits for the calls running.
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
 | `reuse_data_key(messages, time)` | One data key for up to `messages` messages and a `std::chrono::milliseconds`. | Off. |
+| `reuse_data_key_bytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
 | `cache_data_keys(entries, time)` | Keeps up to `entries` opened data keys, each for a `std::chrono::milliseconds`. | Off. |
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```cpp
 kmipkit::Envelope envelope{key};
-envelope.reuse_data_key(1000, std::chrono::minutes(5)).cache_data_keys(100, std::chrono::minutes(5));
+envelope.reuse_data_key(1000, std::chrono::minutes(5))
+    .reuse_data_key_bytes(64 * 1024 * 1024)
+    .cache_data_keys(100, std::chrono::minutes(5));
 ```
 
 ## Streams
