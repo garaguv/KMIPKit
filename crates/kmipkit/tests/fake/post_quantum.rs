@@ -86,7 +86,11 @@ fn bytes(data: Option<Data>) -> Result<Vec<u8>, Failure> {
 
 impl FakeServer {
     /// The bytes of the key `id`, if it is Active and has one of `usage`.
-    fn usable(&self, id: &str, usage: CryptographicUsageMask) -> Result<Vec<u8>, Failure> {
+    pub(super) fn usable(
+        &self,
+        id: &str,
+        usage: CryptographicUsageMask,
+    ) -> Result<Vec<u8>, Failure> {
         let stored = self.object(id)?;
         let allowed = stored.attributes.iter().any(
             |attribute| matches!(attribute, Attribute::CryptographicUsageMask(mask) if mask.contains(usage)),

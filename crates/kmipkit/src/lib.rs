@@ -171,6 +171,7 @@ pub mod blind_index;
 pub mod client;
 pub mod codec;
 pub mod envelope;
+pub mod jws;
 pub mod logging;
 pub mod profiles;
 pub mod protocol;

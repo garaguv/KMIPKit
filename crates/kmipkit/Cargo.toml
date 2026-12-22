@@ -46,6 +46,8 @@ profile-files = ["dep:saphyr-parser"]
 opentelemetry = ["dep:opentelemetry"]
 
 [dev-dependencies]
+# The JOSE library the example plugs the signer in, and that verifies its tokens.
+josekit = "0.11"
 opentelemetry_sdk = { version = "0.33", default-features = false, features = ["metrics", "trace", "testing"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "io-util", "sync"] }
 
