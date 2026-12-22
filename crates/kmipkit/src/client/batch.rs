@@ -66,6 +66,8 @@ pub struct Batch<'c, C = Client> {
     settings: Settings,
     /// [`Batch::timeout`].
     timeout: Option<Option<Duration>>,
+    /// [`Batch::client_correlation_value`].
+    client_correlation_value: Option<String>,
 }
 
 // How the message of the batch is written and read where servers differ,
@@ -175,6 +177,7 @@ impl<'c, C> Batch<'c, C> {
             asynchronous: None,
             settings: Settings::new(),
             timeout: None,
+            client_correlation_value: None,
         }
     }
 
@@ -252,6 +255,15 @@ impl<'c, C> Batch<'c, C> {
         self
     }
 
+    /// The *Client Correlation Value* of the message's header, one for the
+    /// whole batch: what
+    /// [`Call::client_correlation_value`](super::Call::client_correlation_value)
+    /// is for one request.
+    pub fn client_correlation_value(mut self, value: impl Into<String>) -> Self {
+        self.client_correlation_value = Some(value.into());
+        self
+    }
+
     /// The message of the batch, to which the client adds its credentials,
     /// and the client that sends it.
     pub(crate) fn seal(self) -> (&'c mut C, Sealed) {
@@ -268,6 +280,7 @@ impl<'c, C> Batch<'c, C> {
         let mut message = RequestMessage::new(self.version, items);
         message.header.batch_error_continuation_option = self.on_error.map(Into::into);
         message.header.asynchronous_indicator = self.asynchronous.map(Into::into);
+        message.header.client_correlation_value = self.client_correlation_value;
         let sealed = Sealed {
             batch: self.id,
             message,

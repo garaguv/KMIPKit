@@ -33,6 +33,26 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   TLS 1.3 it accepts, as `TlsConfig` has them for a client. Unset, a
   listener behaves as before: TLS 1.2 or later with the cipher suites of
   Mozilla's "intermediate" configuration.
+- `ListenerConfig::message_timeout`: the longest a whole message may take on
+  a connection of a listener, from its first byte to its last, received or
+  sent, over TLS and over HTTPS. `timeout` is between bytes, so a peer that
+  sent one now and then held a connection for ever.
+- `Connection::closer`: a `Closer` ends the connection from another thread;
+  what it was doing returns at once with an error that
+  `listener::is_closed_here` tells.
+- `protocol::message::request_version`: the version of KMIP of a request
+  that cannot be read otherwise, to answer in it.
+- The *Client Correlation Value* of a request header:
+  `Call::client_correlation_value`, `CallOptions::client_correlation_value`
+  and `Batch::client_correlation_value`.
+
+### Changed
+
+- A message on a connection of a listener that takes longer than 120 s from
+  its first byte to its last ends the connection; `None` in
+  `ListenerConfig::message_timeout` leaves it without that limit, as before.
+- The room for a message grows as its bytes arrive, up to the largest
+  accepted: its header alone reserved the whole of it.
 
 ### Fixed
 

@@ -28,7 +28,7 @@ use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::ops::Deref;
 use std::path::PathBuf;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
 use openssl::error::ErrorStack;
@@ -1235,15 +1235,20 @@ fn group_name(group: u16) -> String {
 /// only while that time has not passed since the first attempt.
 ///
 /// It also keeps the deadline of an exchange
-/// ([`TlsConfig::exchange_timeout`]), if one is under way: each read and
+/// ([`TlsConfig::exchange_timeout`]) or of a message of a listener's
+/// connection, if one is under way: each read and
 /// write then waits at most what is left of it, and none starts after it.
 #[derive(Debug)]
 pub(super) struct Socket {
-    tcp: TcpStream,
+    /// Shared only with what ends a listener's connection from another
+    /// thread, which does not keep it open.
+    tcp: Arc<TcpStream>,
     /// The timeouts of the connection, given back after each exchange.
     read: Option<Duration>,
     write: Option<Duration>,
     deadline: Option<Deadline>,
+    /// How long after the next byte that arrives the deadline is.
+    from_next_byte: Option<Duration>,
 }
 
 /// When the exchange under way must end, and the timeouts of each read and
@@ -1267,11 +1272,17 @@ impl Socket {
         let read = tcp.read_timeout().unwrap_or(None);
         let write = tcp.write_timeout().unwrap_or(None);
         Socket {
-            tcp,
+            tcp: Arc::new(tcp),
             read,
             write,
             deadline: None,
+            from_next_byte: None,
         }
+    }
+
+    /// The connection, for whoever may shut it down from another thread.
+    pub(super) fn shared(&self) -> Weak<TcpStream> {
+        Arc::downgrade(&self.tcp)
     }
 
     /// Bounds every read and write from now on by `at` as well as by the
@@ -1288,12 +1299,35 @@ impl Socket {
             let _ = self.tcp.set_read_timeout(self.read);
             let _ = self.tcp.set_write_timeout(self.write);
         }
+        self.from_next_byte = None;
         self.deadline = at.map(|at| Deadline {
             at,
             read: self.read,
             write: self.write,
         });
         Ok(())
+    }
+
+    /// Bounds every read and write by `limit` from the next byte that
+    /// arrives, and until it does by the socket's timeouts alone. It counts
+    /// from the bytes of the connection, not from those TLS gives: a TLS
+    /// record is given only once it is whole, so that one sent a byte at a
+    /// time would never start the time of its message.
+    pub(super) fn set_deadline_from_next_byte(
+        &mut self,
+        limit: Option<Duration>,
+    ) -> io::Result<()> {
+        self.set_deadline(None)?;
+        self.from_next_byte = limit;
+        Ok(())
+    }
+
+    /// Whether the deadline, if there is one, has passed: a wait it bounds
+    /// may end a moment before it.
+    pub(super) fn is_late(&self) -> bool {
+        self.deadline.as_ref().is_some_and(|deadline| {
+            deadline.at.saturating_duration_since(Instant::now()) < Duration::from_millis(20)
+        })
     }
 
     /// Before a read (`reading`) or a write: gives the socket what is left
@@ -1354,7 +1388,13 @@ impl Deref for Socket {
 impl Read for Socket {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         self.within_deadline(true)?;
-        self.uninterrupted(TcpStream::read_timeout, |mut tcp| tcp.read(buffer))
+        let read = self.uninterrupted(TcpStream::read_timeout, |mut tcp| tcp.read(buffer))?;
+        if read > 0
+            && let Some(limit) = self.from_next_byte
+        {
+            self.set_deadline(deadline(Some(limit)))?;
+        }
+        Ok(read)
     }
 }
 
