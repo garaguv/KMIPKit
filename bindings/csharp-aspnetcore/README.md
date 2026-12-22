@@ -2,7 +2,8 @@
 
 KMIPKit in ASP.NET Core 8.0 and later: the section `KmipKit` of the
 configuration, a `Pool` of connections ready to inject, the
-[envelope](../../docs/envelope.md), a health check, and the key ring of
+[envelope](../../docs/envelope.md),
+[encrypted columns](../../docs/csharp/field-encryption.md) with Entity Framework Core (from 1.2.0 on), a health check, and the key ring of
 Data Protection sealed with a KMS key. It is thin: everything goes through
 the public API of the package `KmipKit` ([`bindings/csharp`](../csharp/README.md)),
 and the rest is in the shared framework `Microsoft.AspNetCore.App`.

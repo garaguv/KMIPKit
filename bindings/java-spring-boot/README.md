@@ -2,7 +2,8 @@
 
 KMIPKit in [Spring Boot](https://spring.io/projects/spring-boot) 4.0 and
 later: `kmipkit.*` in `application.yml`, a `Pool` of connections ready to
-inject, the [envelope](../../docs/envelope.md), the policies of
+inject, the [envelope](../../docs/envelope.md),
+[encrypted columns](../../docs/java/field-encryption.md) with JPA (from 1.2.0 on), the policies of
 [crypto-agility](../../docs/agility.md) and a health indicator for Actuator.
 Maven coordinates `io.github.kmipkit:kmipkit-spring-boot-starter`, package
 `io.github.kmipkit.spring`. It is thin: everything goes through the public
