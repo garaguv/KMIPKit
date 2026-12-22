@@ -763,8 +763,7 @@ fn integer(magnitude: &[u8]) -> Vec<u8> {
 /// Whether the server says that it does not know who asks.
 fn refused_to_know(why: &Error) -> bool {
     matches!(why, Error::Server { reason: Some(reason), .. }
-        if *reason == ResultReason::AuthenticationNotSuccessful
-            || *reason == ResultReason::PermissionDenied)
+        if *reason == ResultReason::AuthenticationNotSuccessful)
 }
 
 /// The number of PKCS#11 for an error of the library or of the server, which
