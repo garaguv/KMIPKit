@@ -18,6 +18,20 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With the native library of this release, a message on a connection of a
+  listener that takes longer than 120 s from its first byte to its last ends
+  the connection, unless `ListenerOptions.message_timeout_ms` says otherwise,
+  or its `timeout_ms` is longer or off.
+- `Connection.close` in another thread ends a `serve` under way at once, with
+  an error of kind connection, instead of waiting for it. With a native library
+  older than 1.2.0 it waits, as before.
+- A trace that prints every event prints one more line per call, the new
+  `CALL`.
+
 ### Added
 
 - `kmipkit.sqlalchemy`, with the extra `kmipkit[sqlalchemy]`:
@@ -30,12 +44,10 @@ of the package (docs/releases.md).
   `kmipkit.telemetry.Telemetry` makes OpenTelemetry metrics and spans of
   them, with the extra `kmipkit[otel]`
   ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
-
 - `Envelope.rewrap_files`: moves sealed files to the envelope's KMS key in
-  place; `RewrapReport` says
-  how many were rewrapped or already done, and each file that failed with
-  its exception. Needs kmipkit_c 1.2.0 or later. A stopped run
-  goes on when it is run again.
+  place; `RewrapReport` says how many were rewrapped or already done, and each
+  file that failed with its exception. Needs kmipkit_c 1.2.0 or later. A
+  stopped run goes on when it is run again.
 - `ListenerOptions.minimum_tls_version`, `cipher_list` and
   `cipher_suites`: the oldest TLS a listener accepts and the cipher suites
   of TLS 1.2 and of TLS 1.3 it accepts, as `Options` has them. Unset, a
@@ -49,16 +61,6 @@ of the package (docs/releases.md).
   Correlation Value* of a request header, a text a server may write in its
   logs. An older native library ignores it.
 
-### Changed
-
-- With the native library of this release, a message on a connection of a
-  listener that takes longer than 120 s from its first byte to its last ends
-  the connection, unless the new option says otherwise, or its `timeout_ms` is
-  longer or off.
-- `Connection.close` in another thread ends a `serve` under way at once,
-  with an error of kind connection, instead of waiting for it. With a native
-  library older than 1.2.0 it waits, as before.
-
 ### Fixed
 
 - `Envelope(key)` interrupted while it was made (Ctrl+C) frees the envelope of
@@ -66,7 +68,11 @@ of the package (docs/releases.md).
 - With the native library of this release, `Envelope.rewrap_file` over a file
   that exists keeps its permissions, its owner and its group (on Unix), or
   fails and leaves it as it was if the system does not let the program: the
-  file was its owner's alone afterwards, and of whoever ran the program.
+  file was its owner's alone afterwards, and of whoever ran the program. A
+  target that is a link is followed instead of replaced.
+- Sealing, opening and rewrapping a file write its directory to the disk after
+  the rename (on Unix), so a power cut does not undo it. With the native
+  library of this release.
 
 ## [1.1.0] - 2026-12-18
 

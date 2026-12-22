@@ -19,6 +19,20 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With the native library of this release, a message on a connection of a
+  listener that takes longer than 120 s from its first byte to its last ends
+  the connection, unless `ListenerOptions.messageTimeout` says otherwise, or
+  its `timeout` is longer or off.
+- `Connection.close` in another thread ends a `serve` under way at once, with
+  an error of kind connection, instead of waiting for it. With a native library
+  older than 1.2.0 it waits, as before.
+- A trace that prints every event prints one more line per call, the new
+  `CALL`.
+
 ### Added
 
 - Metrics and traces: `EventKind.CALL`, once per call when it ends, and
@@ -31,12 +45,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   makes OpenTelemetry metrics and spans of them, with
   `io.opentelemetry:opentelemetry-api` as an optional dependency
   ([docs/java/telemetry.md](../../docs/java/telemetry.md)).
-
 - `Envelope.rewrapFiles`: moves sealed files to the envelope's KMS key in
-  place; `RewrapReport` says
-  how many were rewrapped or already done, and each file that failed with
-  its exception. A stopped run
-  goes on when it is run again.
+  place; `RewrapReport` says how many were rewrapped or already done, and each
+  file that failed with its exception. A stopped run goes on when it is run
+  again.
 - `ListenerOptions.minimumTlsVersion`, `cipherList` and `cipherSuites`: the
   oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
   TLS 1.3 it accepts, as `ClientOptions` has them. Unset, a listener
@@ -50,22 +62,16 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   *Client Correlation Value* of a request header, a text a server may write
   in its logs. An older native library ignores it.
 
-### Changed
-
-- With the native library of this release, a message on a connection of a
-  listener that takes longer than 120 s from its first byte to its last ends
-  the connection, unless the new option says otherwise, or its `timeout` is
-  longer or off.
-- `Connection.close` in another thread ends a `serve` under way at once,
-  with an error of kind connection, instead of waiting for it. With a native
-  library older than 1.2.0 it waits, as before.
-
 ### Fixed
 
 - With the native library of this release, `Envelope.rewrapFile` over a file
   that exists keeps its permissions, its owner and its group (on Unix), or
   fails and leaves it as it was if the system does not let the program: the
-  file was its owner's alone afterwards, and of whoever ran the program.
+  file was its owner's alone afterwards, and of whoever ran the program. A
+  target that is a link is followed instead of replaced.
+- Sealing, opening and rewrapping a file write its directory to the disk after
+  the rename (on Unix), so a power cut does not undo it. With the native
+  library of this release.
 
 ## [1.1.1] - 2026-12-18
 
