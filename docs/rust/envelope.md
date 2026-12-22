@@ -158,21 +158,20 @@ if envelope::info(&sealed)?.key == old_key.to_string() {
 
 ### Many files, and a run that can stop
 
-`rewrap_files(client, files, journal)` (from 1.2.0 on) moves many sealed
-files to the envelope's own key, in place. A file already under it is left
-alone; the others must be under a key the envelope accepts. The journal is
-a text file of the paths done, one per line, written after each file: run
-it again with the same journal after a stop, and it goes on where it was.
-A file that fails is in the report's `failed` with its error, and the
-other files still move. The call itself fails only if the journal cannot
-be read or written.
+`rewrap_files(client, files)` (from 1.2.0 on) moves many sealed files to the
+envelope's own key, in place. A file already under it is left alone; the
+others must be under a key the envelope accepts. The header of each file is
+read, every time, so after a stop you run it again and it goes on where it
+was. A file that fails is in the report's `failed` with its error, and the
+other files still move. What the file keeps, and what to check before you
+destroy the old key: [envelope.md](../envelope.md#rotating-the-kms-key).
 
 ```rust
 use kmipkit::envelope::{Envelope, RewrapReport};
 
 let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
 let files = ["invoices/march.sealed", "invoices/april.sealed"];
-let report: RewrapReport = envelope.rewrap_files(&mut client, files, "rewrap.journal")?;
+let report: RewrapReport = envelope.rewrap_files(&mut client, files);
 println!("{} rewrapped, {} already done", report.rewrapped, report.already);
 for (file, error) in &report.failed {
     println!("{}: {error}", file.display());

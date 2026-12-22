@@ -4620,18 +4620,16 @@ kmip_status kmip_envelope_rewrap_file(
  * Moves the `count` sealed files of `files` to the envelope's key, in
  * place (`Envelope::rewrap_files` in Rust): a file already under it is
  * left alone, any other is rewrapped, so its key must be one the envelope
- * accepts. `journal` is a text file of the paths done, one per line,
- * written after each file: a second run with it skips them. A file that
- * fails is in the report with its error and the others go on; the call
- * fails only if the journal cannot be read or written. `report` receives
- * the report.
+ * accepts. The header of each file is read, every time, so a run that was
+ * stopped goes on where it was when it is run again. A file that fails is
+ * in the report with its error and the others go on; the call itself fails
+ * only for its arguments. `report` receives the report.
  */
 kmip_status kmip_envelope_rewrap_files(
     kmip_envelope *envelope_pointer,
     kmip_client *client,
     const char *const *files,
     size_t count,
-    const char *journal,
     kmip_rewrap_report **report,
     kmip_error **error);
 
@@ -4641,8 +4639,7 @@ kmip_status kmip_envelope_rewrap_files(
 size_t kmip_rewrap_report_rewrapped(const kmip_rewrap_report *report);
 
 /**
- * How many files were already under the envelope's key, or in the
- * journal; 0 for null.
+ * How many files were already under the envelope's key; 0 for null.
  */
 size_t kmip_rewrap_report_already(const kmip_rewrap_report *report);
 

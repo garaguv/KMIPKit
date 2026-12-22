@@ -49,6 +49,9 @@ func TestEventsBecomeMetricsAndSpans(t *testing.T) {
 			switch d := m.Data.(type) {
 			case metricdata.Histogram[float64]:
 				for _, p := range d.DataPoints {
+					if len(p.Bounds) != 18 || p.Bounds[0] != 0.0001 || p.Bounds[17] != 60 {
+						t.Fatalf("%s: the buckets are %v, not in seconds", m.Name, p.Bounds)
+					}
 					found = append(found, m.Name+" "+p.Attributes.Encoded(attributeEncoder)+" "+itoa(p.Count))
 				}
 			case metricdata.Sum[int64]:
@@ -64,8 +67,8 @@ func TestEventsBecomeMetricsAndSpans(t *testing.T) {
 		"kmip.client.connection.count kmip.client.connection.state=used,kmip.pool.name=kms 1",
 		"kmip.client.connection.max kmip.pool.name=kms 4",
 		"kmip.client.connection.wait_time  1",
-		"rpc.client.call.duration error.type=SERVER,kmip.result_reason=Item Not Found,rpc.method=Get,rpc.system=kmip 1",
-		"rpc.client.call.duration rpc.method=Create,rpc.system=kmip 1",
+		"rpc.client.call.duration error.type=SERVER,kmip.result_reason=Item Not Found,rpc.method=Get,rpc.system.name=kmip 1",
+		"rpc.client.call.duration rpc.method=Create,rpc.system.name=kmip 1",
 	}
 	if strings.Join(found, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("metrics:\n%s", strings.Join(found, "\n"))

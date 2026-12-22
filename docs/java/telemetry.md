@@ -18,7 +18,7 @@ and `AsyncPool.inUse()` say how many connections are lent, next to
 
 `io.github.kmipkit.telemetry.Telemetry` turns those events into
 OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`,
-an optional dependency of the jar: a program that uses the class adds it
+1.32 or later, an optional dependency of the jar: a program that uses the class adds it
 (the Java agent and the SDK bring it), one that does not gets nothing.
 
 ```xml

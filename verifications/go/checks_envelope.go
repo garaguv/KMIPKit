@@ -34,7 +34,7 @@ func checksEnvelope(s *session) {
 	s.check(areaAgility, "Envelope: rewrap to another key", "two Active AES-256 keys",
 		"Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt",
 		envelopeRewrap)
-	s.check(areaAgility, "Envelope: rewrap of files, resumable with its journal",
+	s.check(areaAgility, "Envelope: rewrap of files, resumable",
 		"three files sealed with one Active AES-256 key, moved to another",
 		"Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt",
 		envelopeRewrapFiles)
@@ -144,7 +144,7 @@ func envelopeRewrap(s *session) bool {
 }
 
 // envelopeRewrapFiles seals three files with one key, rewraps them to
-// another, and runs the rewrap again with the same journal.
+// another, and runs the rewrap again.
 func envelopeRewrapFiles(s *session) bool {
 	folder, err := os.MkdirTemp("", "kmipkit-interop-")
 	if err != nil {
@@ -179,11 +179,10 @@ func envelopeRewrapFiles(s *session) bool {
 		}
 		files = append(files, file)
 	}
-	journal := filepath.Join(folder, "journal.txt")
 	if s.connection() == nil {
 		return false
 	}
-	report, err := moving.RewrapFiles(s.client, files, journal)
+	report, err := moving.RewrapFiles(s.client, files)
 	if !s.settle("Rewrap the files", err) {
 		return false
 	}
@@ -195,7 +194,7 @@ func envelopeRewrapFiles(s *session) bool {
 		report.Rewrapped, len(files)) || s.connection() == nil {
 		return false
 	}
-	again, err := moving.RewrapFiles(s.client, files, journal)
+	again, err := moving.RewrapFiles(s.client, files)
 	if !s.settle("Rewrap the files again", err) ||
 		!s.ensure(again.Rewrapped == 0 && len(again.Failed) == 0,
 			"the second run rewrapped %d files and failed %d", again.Rewrapped, len(again.Failed)) {

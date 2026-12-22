@@ -13,9 +13,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `AsyncPool::in_use` ([docs/cpp/telemetry.md](../../docs/cpp/telemetry.md)).
 
 - `Envelope::rewrap_files`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
+  place; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
-  its error. Needs a kmipkit_c of 1.2.0 or later.
+  its error. Needs a kmipkit_c of 1.2.0 or later. A stopped run
+  goes on when it is run again.
 - `ListenerOptions::minimum_tls_version`, `cipher_list` and
   `cipher_suites`: the oldest TLS a listener accepts and the cipher suites
   of TLS 1.2 and of TLS 1.3 it accepts, as `ClientOptions` has them.

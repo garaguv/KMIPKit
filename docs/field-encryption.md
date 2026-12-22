@@ -48,6 +48,10 @@ context does not open there: the read fails with the kind `Integrity`.
 - The length of a sealed value tells the length of the value.
 - The four languages store the same: what a Java service wrote, a Go one
   reads, with the same context and KMS key.
+- **A text is Unicode, sealed as UTF-8.** What UTF-8 cannot hold (half a
+  surrogate pair in Java, C# and Python, a Go string of other bytes) is refused
+  with an error in the four languages, before the KMS is called. Nothing is
+  replaced in silence. Seal other bytes as bytes.
 
 ## No search, no order, no unique
 
@@ -84,8 +88,7 @@ not decrypted nor their context needed. For each row:
 1. Read the column as it is stored, without the converter (decode the
    base64 of a text column).
 2. Skip it if `info` says it is already under the new key. This is why the
-   walk can stop and start again without a journal (the one of
-   `rewrap_files` is for files).
+   walk can stop and start again.
 3. `rewrap` it, and write it back **only if the column still holds what was
    read**: `UPDATE customers SET iban = :new WHERE id = :id AND iban = :old`.
    A value the program wrote meanwhile is then not overwritten; if an older
@@ -102,6 +105,9 @@ code in their page.
 | The value was changed or comes from another column, or it is not sealed data | `Integrity` |
 | It is under a KMS key the envelope does not accept | `Configuration` |
 | The KMS refused, or cannot be reached | Its own, as for [any call](envelope.md#errors) |
+
+When the KMS or the pool fails, no error of the adapters has the clear value,
+in the four languages: it says the column and what failed.
 
 A text column whose content is not base64 fails with the error of the
 language's decoder. An ORM may wrap any of these in an exception of its

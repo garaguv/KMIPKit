@@ -164,9 +164,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "rewrap-all",
         "PATH...",
-        &["to", "from", "journal"],
-        "After a rotation of the KMS key: moves every sealed file of the PATHs (folders walked) from --from to --to, in place. --journal FILE keeps the files done, so a stopped run goes on.",
-        "kmipkit rewrap-all invoices/ --from 1f0c2a --to 7d41be --journal rewrap.journal",
+        &["to", "from"],
+        "After a rotation of the KMS key: moves every sealed file of the PATHs (folders walked) from --from to --to, in place. It reads the header of every file, every time: run it again after a stop, and once more before the old key is destroyed.",
+        "kmipkit rewrap-all invoices/ --from 1f0c2a --to 7d41be",
     ),
     command(
         "inspect",
@@ -358,11 +358,6 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "from",
         "ID",
         "The KMS key the files are sealed with now (rewrap-all).",
-    ),
-    (
-        "journal",
-        "FILE",
-        "The file of the files done, one per line: run again with it after a stop (rewrap-all).",
     ),
     ("dry-run", "", "Say what is due, change nothing."),
     (
@@ -641,6 +636,22 @@ pub fn plain(text: &str) -> String {
         .collect()
 }
 
+/// A document as JSON for a terminal: as [`plain`], written so that it is
+/// still JSON. Only a string can hold such a character, and serde escapes
+/// those below U+0020 but not DEL nor U+0080 to U+009F.
+fn plain_json(document: &Value) -> String {
+    format!("{document:#}")
+        .chars()
+        .map(|c| {
+            if c.is_control() && c != '\n' {
+                format!("\\u{:04x}", u32::from(c))
+            } else {
+                c.to_string()
+            }
+        })
+        .collect()
+}
+
 /// Asks before something that cannot be undone, saying what it touches. On
 /// a terminal it asks; otherwise it needs `--yes`.
 pub fn confirm(args: &Args, what: &str) -> Result<(), Failure> {
@@ -756,20 +767,23 @@ fn completions(shell: &str) -> Result<String, Failure> {
 
 /// Runs a command line and says how it ended.
 fn run(arguments: Vec<String>) -> u8 {
-    let json = arguments.iter().any(|argument| argument == "--json");
+    let mut json = arguments.iter().any(|argument| argument == "--json");
     let result = parse(arguments).and_then(|args| match args {
         None => Ok(None),
         Some(args) if args.command.path == "completions" => {
             completions(args.operand()?).map(|script| Some(Done::ok(Value::Null, script)))
         }
-        Some(args) => commands::run(&args).map(Some),
+        Some(args) => {
+            json |= matches!(args.value("format"), Some("json" | "cbom"));
+            commands::run(&args).map(Some)
+        }
     });
     match result {
         Ok(None) => OK,
         Ok(Some(done)) => {
             let mut out = std::io::stdout().lock();
             let written = if json && done.json != Value::Null {
-                writeln!(out, "{:#}", done.json)
+                writeln!(out, "{}", plain_json(&done.json))
             } else {
                 write!(out, "{}", plain(&done.text))
             };
@@ -790,8 +804,8 @@ fn run(arguments: Vec<String>) -> u8 {
             };
             if json {
                 eprintln!(
-                    "{:#}",
-                    json!({"error": {"kind": kind, "message": message, "hint": hint}})
+                    "{}",
+                    plain_json(&json!({"error": {"kind": kind, "message": message, "hint": hint}}))
                 );
             } else {
                 eprintln!("kmipkit: error ({kind}): {}", plain(&message));

@@ -62,7 +62,7 @@ public final class KmipFieldEncryption {
         Setting now = setting;
         if (now == null) {
             throw new IllegalStateException("no envelope for the encrypted columns: set kmipkit.envelope.key, "
-                + "or call KmipFieldEncryption.use(envelope, pool)");
+                + "mark one of several Envelope beans @Primary, or call KmipFieldEncryption.use(envelope, pool)");
         }
         return now;
     }

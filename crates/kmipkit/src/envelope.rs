@@ -32,7 +32,6 @@
 //! [`docs/envelope/format.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/envelope/format.md
 //! [`docs/envelope.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/envelope.md
 
-use std::collections::HashSet;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -154,11 +153,12 @@ pub struct Info {
 
 /// What [`Envelope::rewrap_files`] did.
 #[derive(Debug, Default)]
+#[must_use = "it says which files failed"]
 #[non_exhaustive]
 pub struct RewrapReport {
     /// The files rewrapped by this run.
     pub rewrapped: usize,
-    /// The files already under the envelope's key, or in the journal.
+    /// The files already under the envelope's key, as their header says.
     pub already: usize,
     /// The files that failed, each with its error. They were left as they
     /// were.
@@ -397,7 +397,10 @@ impl Envelope {
     }
 
     /// [`Envelope::rewrap`] of the file `source` into the file `target`
-    /// (which may be `source`), written whole or not at all.
+    /// (which may be `source`), written whole or not at all. A `target` that
+    /// exists keeps its permissions (on Unix) and, where the system lets the
+    /// program set them, its owner and group; if it is a link, the file it
+    /// points to is the one replaced.
     pub fn rewrap_file(
         &self,
         client: &mut Client,
@@ -406,58 +409,33 @@ impl Envelope {
         new_key: &str,
     ) -> Result<(), Error> {
         let input = open_input(source.as_ref())?;
-        let mut output = Partial::beside(target.as_ref())?;
+        let target = target.as_ref();
+        let followed = fs::canonicalize(target);
+        let mut output = Partial::beside(followed.as_deref().unwrap_or(target))?;
         self.rewrap_stream(client, input, &mut output.file, new_key)?;
+        #[cfg(unix)]
+        output.keep_owner_and_mode()?;
         output.finish()
     }
 
     /// Moves sealed files to this envelope's key, in place: what a rotation
-    /// of the KMS key needs (docs/envelope.md, "Rotating the KMS key"). A
-    /// file whose header already names this envelope's key is left alone;
-    /// any other is rewrapped with [`Envelope::rewrap_file`], so its key
-    /// must be one the envelope accepts ([`Envelope::accept`]).
+    /// of the KMS key needs (docs/envelope.md, "Rotating the KMS key"). The
+    /// header of each file is read, every time: a file that names this
+    /// envelope's key is left alone, and any other is rewrapped with
+    /// [`Envelope::rewrap_file`], so its key must be one the envelope
+    /// accepts ([`Envelope::accept`]).
     ///
-    /// `journal` is a text file of the paths already rewrapped, one per
-    /// line, written after each file: a second run with the same journal
-    /// skips them, so a run that was stopped goes on where it was. A file
-    /// that fails is put in the report with its error and the others go on;
-    /// the call itself fails only if the journal cannot be read or written.
+    /// A run that was stopped goes on where it was when it is run again. A
+    /// file that fails is put in the report with its error and the others go
+    /// on.
     pub fn rewrap_files<P: AsRef<Path>>(
         &self,
         client: &mut Client,
         files: impl IntoIterator<Item = P>,
-        journal: impl AsRef<Path>,
-    ) -> Result<RewrapReport, Error> {
-        let journal = journal.as_ref();
-        let journal_error = |error: io::Error| {
-            io_error(
-                &format!("the journal `{}` failed", journal.display()),
-                &error,
-            )
-        };
-        let written = match fs::read_to_string(journal) {
-            Ok(text) => text,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
-            Err(error) => return Err(journal_error(error)),
-        };
-        let done: HashSet<&str> = written.lines().collect();
-        let mut log = OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(journal)
-            .map_err(journal_error)?;
-        // A line cut by a stop in the middle of a write is ended first.
-        if !written.is_empty() && !written.ends_with('\n') {
-            log.write_all(b"\n").map_err(journal_error)?;
-        }
+    ) -> RewrapReport {
         let mut report = RewrapReport::default();
         for file in files {
             let path = file.as_ref();
-            let line = path.to_string_lossy();
-            if done.contains(line.as_ref()) {
-                report.already += 1;
-                continue;
-            }
             let moved = info_file(path).and_then(|info| {
                 if info.key == self.key {
                     return Ok(false);
@@ -467,19 +445,11 @@ impl Envelope {
             });
             match moved {
                 Ok(false) => report.already += 1,
-                Ok(true) => {
-                    report.rewrapped += 1;
-                    // A path with a line break cannot be a line: the next
-                    // run finds it by its header instead.
-                    if !line.contains('\n') {
-                        log.write_all(format!("{line}\n").as_bytes())
-                            .map_err(journal_error)?;
-                    }
-                }
+                Ok(true) => report.rewrapped += 1,
                 Err(error) => report.failed.push((path.to_path_buf(), error)),
             }
         }
-        Ok(report)
+        report
     }
 
     fn rewrap_stream(
@@ -1110,6 +1080,28 @@ impl Partial {
         })
     }
 
+    /// Gives the new file the mode of the target it replaces, if there is
+    /// one, and its group and owner where the system lets this program.
+    #[cfg(unix)]
+    fn keep_owner_and_mode(&self) -> Result<(), Error> {
+        use std::os::unix::fs::{MetadataExt, fchown};
+        let Ok(old) = fs::metadata(&self.target) else {
+            return Ok(());
+        };
+        // Apart: a program that is not root may set a group it is in. Both
+        // before the mode, some bits of which a change of owner clears.
+        drop(fchown(&self.file, None, Some(old.gid())));
+        drop(fchown(&self.file, Some(old.uid()), None));
+        self.file
+            .set_permissions(old.permissions())
+            .map_err(|error| {
+                io_error(
+                    &format!("`{}` cannot be written", self.path.display()),
+                    &error,
+                )
+            })
+    }
+
     fn finish(mut self) -> Result<(), Error> {
         let failed = |error: io::Error, path: &Path| {
             io_error(&format!("`{}` cannot be written", path.display()), &error)
@@ -1119,6 +1111,24 @@ impl Partial {
             .map_err(|error| failed(error, &self.path))?;
         fs::rename(&self.path, &self.target).map_err(|error| failed(error, &self.target))?;
         self.done = true;
+        // The rename is durable once the directory is written. A system that
+        // cannot open or sync one (Windows, some network disks) is let be.
+        #[cfg(unix)]
+        {
+            let parent = self
+                .target
+                .parent()
+                .filter(|parent| !parent.as_os_str().is_empty());
+            let parent = parent.unwrap_or(Path::new("."));
+            if let Err(error) = File::open(parent).map_or(Ok(()), |folder| folder.sync_all())
+                && !matches!(
+                    error.kind(),
+                    io::ErrorKind::InvalidInput | io::ErrorKind::Unsupported
+                )
+            {
+                return Err(failed(error, parent));
+            }
+        }
         Ok(())
     }
 }

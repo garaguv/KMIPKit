@@ -136,10 +136,12 @@ pub struct InventoryKey {
     /// Its length in bits; `None` if the server does not say.
     pub length: Option<i32>,
     /// Whether it resists a quantum computer, from its algorithm and length
-    /// (from 1.2.0 on): a symmetric key of 256 bits or more does, AES-128
-    /// does not; RSA, DSA, DH and elliptic curves never do; ML-KEM, ML-DSA
-    /// and SLH-DSA do. `None`: not known, never guessed (another
-    /// algorithm, or one the server did not say).
+    /// (from 1.2.0 on): a key of a symmetric cipher of 128 bits or more
+    /// does, DES does not; RSA, DSA, DH and elliptic curves never do;
+    /// ML-KEM, ML-DSA, SLH-DSA and XMSS do. This is NIST's reading; for
+    /// CNSA 2.0, which asks for 256 bits, write a policy. `None`: not
+    /// known, never guessed (another algorithm, or one the server did not
+    /// say).
     pub quantum_safe: Option<bool>,
     /// What its mark says of the policies in force.
     pub made_under: MadeUnder,
@@ -888,8 +890,9 @@ impl Against {
 }
 
 /// Whether a key of `algorithm` and `length` bits resists a quantum
-/// computer: Grover halves a symmetric key, Shor breaks the rest but the
-/// post-quantum schemes of NIST.
+/// computer, as NIST reads it: AES-128 defines its security category 1, so
+/// a cipher of 128 bits does; Shor breaks the rest but the post-quantum
+/// schemes, and a hybrid is as strong as its post-quantum half.
 fn quantum_safe(
     algorithm: Option<Enumerated<CryptographicAlgorithm>>,
     length: Option<i32>,
@@ -897,16 +900,18 @@ fn quantum_safe(
     use CryptographicAlgorithm as A;
     let algorithm = algorithm?.known()?;
     match algorithm {
-        A::Des
-        | A::TripleDes
-        | A::Aes
+        A::Aes
         | A::Camellia
         | A::Aria
         | A::ChaCha20
+        | A::ChaCha20Poly1305
         | A::Twofish
         | A::Seed
-        | A::Sm4 => length.map(|length| length >= 256),
-        A::Rsa
+        | A::Sm4 => length.map(|length| length >= 128),
+        A::Xmss | A::X25519mlkem768 | A::Secp256r1mlkem768 => Some(true),
+        A::Des
+        | A::TripleDes
+        | A::Rsa
         | A::Dsa
         | A::Ecdsa
         | A::Dh
@@ -915,6 +920,9 @@ fn quantum_safe(
         | A::Ec
         | A::Ed25519
         | A::Ed448
+        | A::X25519
+        | A::X448
+        | A::GostR34_10_2012
         | A::Sm2 => Some(false),
         _ => {
             let name = algorithm.name();
@@ -935,7 +943,8 @@ fn cell(text: &str) -> String {
     } else {
         text.to_string()
     };
-    if text.contains([',', '"', '\n', '\r']) {
+    // `;` too: it is the separator where the comma is the decimal point.
+    if text.contains([',', ';', '"', '\n', '\r']) {
         format!("\"{}\"", text.replace('"', "\"\""))
     } else {
         text
@@ -983,7 +992,7 @@ fn csv_of(inventory: &serde_json::Value) -> String {
             name_of::<CryptographicAlgorithm>(&key["algorithm"]),
             text(&key["length"]),
             yes_no(&key["quantum_safe"]).to_string(),
-            text(&key["made_under"]),
+            text(&key["made_under"]).replace(' ', "-"),
             text(&key["recipe"]),
             text(&key["today"]["rules"]),
             text(&key["today"]["why"]),
@@ -1041,7 +1050,13 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
             |name: &str, value: &str| json!({ "name": format!("kmipkit:{name}"), "value": value });
         let mut properties = vec![
             property("quantum-safe", yes_no(&key["quantum_safe"])),
-            property("made-under", key["made_under"].as_str().unwrap_or_default()),
+            property(
+                "made-under",
+                &key["made_under"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .replace(' ', "-"),
+            ),
             property(
                 "rules-today",
                 key["today"]["rules"].as_str().unwrap_or_default(),
@@ -1211,7 +1226,16 @@ mod tests {
         use CryptographicAlgorithm as A;
         let of = |algorithm: A, length| quantum_safe(Some(algorithm.into()), length);
         assert_eq!(of(A::Aes, Some(256)), Some(true));
-        assert_eq!(of(A::Aes, Some(128)), Some(false));
+        assert_eq!(of(A::Aes, Some(128)), Some(true));
+        assert_eq!(of(A::ChaCha20Poly1305, Some(256)), Some(true));
+        assert_eq!(of(A::Des, Some(56)), Some(false));
+        assert_eq!(of(A::TripleDes, Some(168)), Some(false));
+        assert_eq!(of(A::X25519, None), Some(false));
+        assert_eq!(of(A::X448, None), Some(false));
+        assert_eq!(of(A::GostR34_10_2012, None), Some(false));
+        assert_eq!(of(A::Xmss, None), Some(true));
+        assert_eq!(of(A::X25519mlkem768, None), Some(true));
+        assert_eq!(of(A::Secp256r1mlkem768, None), Some(true));
         assert_eq!(of(A::Aes, None), None);
         assert_eq!(of(A::Rsa, Some(4096)), Some(false));
         assert_eq!(of(A::Ecdsa, None), Some(false));
@@ -1231,6 +1255,7 @@ mod tests {
     fn a_csv_cell_is_never_a_formula() {
         assert_eq!(cell("plain"), "plain");
         assert_eq!(cell("a,b"), "\"a,b\"");
+        assert_eq!(cell("ok;=1+1"), "\"ok;=1+1\"");
         assert_eq!(cell("say \"x\""), "\"say \"\"x\"\"\"");
         assert_eq!(cell("=1+1"), "'=1+1");
         assert_eq!(cell("@x\n"), "\"'@x\n\"");
@@ -1241,5 +1266,10 @@ mod tests {
         assert_eq!(Inventory::export_json("nope", true), None);
         let csv = Inventory::export_json(r#"{"complete": true, "keys": []}"#, false).unwrap();
         assert_eq!(csv.lines().count(), 1);
+        let key = r#"{"complete": true, "keys": [{"made_under": "in force"}]}"#;
+        for cbom in [true, false] {
+            let written = Inventory::export_json(key, cbom).unwrap();
+            assert!(written.contains("in-force"), "{written}");
+        }
     }
 }

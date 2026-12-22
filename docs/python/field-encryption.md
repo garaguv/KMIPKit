@@ -137,9 +137,16 @@ def rewrap_ibans(engine: Engine, envelope: Envelope, client: Client, new_key: st
 
 ## What can go wrong
 
+No error of these types carries a clear value, in its text or in the errors
+behind it. What SQLAlchemy writes itself is as always: an error of the
+database, and the log of `echo=True`, show the parameters as they were sent,
+which are the sealed values, while a parameter of a column that is not
+encrypted, or a query compiled with `literal_binds`, is in clear.
+
 | What you see | Why |
 |---|---|
 | `Integrity` when a row is read | The value was changed, or belongs to another column. |
 | `binascii.Error` when a row is read | The text column holds something that is not sealed, such as a value in clear. |
-| `StatementError` when a row is written | Its cause (`error.orig`) is the error of the KMS or of the pool. |
+| `ConnectionFailure`, `ServerError`, `PoolTimeout`... when a row is written or a query is made | The KMS or the pool failed. The error is KMIPKit's own, not in a `StatementError`: SQLAlchemy would write the parameters, which are the clear values, in the text of that one. |
+| `ValueError` when a row is written | The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value. |
 | A query by the column finds nothing | [Sealed values cannot be compared](../field-encryption.md#no-search-no-order-no-unique). |

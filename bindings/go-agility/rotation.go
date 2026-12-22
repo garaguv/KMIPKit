@@ -1,7 +1,38 @@
 package agility
 
-// #include <stdlib.h>
-// #include "kmipkit_agility.h"
+/*
+#include <stdlib.h>
+#include "kmipkit_agility.h"
+
+// kmip_agility_inventory_export came with 1.2.0. It is not linked as the
+// others are, so that the package still loads an older library: a weak
+// reference on Unix, looked up on Windows.
+#ifdef _WIN32
+#include <windows.h>
+static __typeof__(&kmip_agility_inventory_export) kmipkit_inventory_export(void)
+{
+	HMODULE library = GetModuleHandleA("kmipkit_agility_c.dll");
+	return library ? (void *)GetProcAddress(library, "kmip_agility_inventory_export") : NULL;
+}
+#else
+#pragma weak kmip_agility_inventory_export
+static __typeof__(&kmip_agility_inventory_export) kmipkit_inventory_export(void)
+{
+	return &kmip_agility_inventory_export;
+}
+#endif
+
+static int kmipkit_inventory_export_present(void)
+{
+	return kmipkit_inventory_export() != NULL;
+}
+
+static kmip_status kmipkit_export(const char *inventory, uint32_t format, char **written,
+                                  kmip_agility_error **error)
+{
+	return kmipkit_inventory_export()(inventory, format, written, error);
+}
+*/
 import "C"
 
 import (
@@ -221,6 +252,9 @@ func (i *Inventory) CBOM() (string, error) {
 }
 
 func (i *Inventory) export(format C.uint32_t) (string, error) {
+	if C.kmipkit_inventory_export_present() == 0 {
+		return "", errors.New("the kmipkit_agility_c library is older than 1.2.0 and does not export an inventory")
+	}
 	var texts cstrings
 	defer texts.free()
 	c := texts.text(i.JSON)
@@ -229,7 +263,7 @@ func (i *Inventory) export(format C.uint32_t) (string, error) {
 	}
 	var out *C.char
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_inventory_export(c, format, &out, e)
+		return C.kmipkit_export(c, format, &out, e)
 	}); err != nil {
 		return "", err
 	}

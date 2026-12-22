@@ -786,7 +786,7 @@ internal static unsafe partial class Native
     internal static partial uint kmip_envelope_rewrap_file(nint envelopePointer, nint client, nint source, nint target, nint newKey, nint error);
 
     [LibraryImport(LibraryName)]
-    internal static partial uint kmip_envelope_rewrap_files(nint envelopePointer, nint client, nint files, nuint count, nint journal, nint report, nint error);
+    internal static partial uint kmip_envelope_rewrap_files(nint envelopePointer, nint client, nint files, nuint count, nint report, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_rewrap_report_rewrapped(nint report);

@@ -387,20 +387,16 @@ public final class Envelope implements AutoCloseable {
      * Moves sealed files to this envelope's key, in place: what a rotation of
      * the KMS key needs. A file already under it is left alone; any other is
      * rewrapped, so its key must be one the envelope accepts ({@link #accept}).
-     * {@code journal} is a text file of the paths done, one per line, written
-     * after each file: a second run with it skips them, so a run that was
-     * stopped goes on where it was. A file that fails is in the report with
-     * its error, and the others go on.
+     * The header of each file is read, every time, so a run that was stopped
+     * goes on where it was when it is run again. A file that fails is in the
+     * report with its error, and the others go on.
      *
      * @param client the client
      * @param files the sealed files
-     * @param journal the journal file, made if missing
      * @return how many were rewrapped or already done, and each that failed
-     * @throws KmipException if the journal cannot be read or written
      */
-    public RewrapReport rewrapFiles(Client client, List<Path> files, Path journal) {
+    public RewrapReport rewrapFiles(Client client, List<Path> files) {
         Objects.requireNonNull(files, "files");
-        Objects.requireNonNull(journal, "journal");
         return call(client, (envelope, pointer, marshal, error) -> {
             MemorySegment texts = marshal.arena().allocate(ADDRESS, Math.max(files.size(), 1));
             for (int index = 0; index < files.size(); index++) {
@@ -408,7 +404,7 @@ public final class Envelope implements AutoCloseable {
             }
             MemorySegment out = marshal.pointer();
             KmipException.check(Native.kmip_envelope_rewrap_files(envelope, pointer, texts, files.size(),
-                marshal.cText(journal.toString(), "journal"), out, error), error);
+                out, error), error);
             MemorySegment report = out.get(ADDRESS, 0);
             try {
                 Map<Path, KmipException> failed = new LinkedHashMap<>();

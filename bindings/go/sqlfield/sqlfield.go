@@ -15,6 +15,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"unicode/utf8"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -49,6 +50,9 @@ var (
 	_ driver.Valuer = (*Field)(nil)
 	_ sql.Scanner   = (*Field)(nil)
 )
+
+// The other languages read a text column as UTF-8, and refuse what is not.
+var errNotUTF8 = errors.New("the text is not valid UTF-8: use Bytes, and a binary column")
 
 // String is a text, sealed in base64 in a text column. A NULL does not scan
 // into it: NullString takes one.
@@ -100,6 +104,9 @@ func (f *Field) Value() (driver.Value, error) {
 	if !valid {
 		return nil, nil
 	}
+	if f.text && !utf8.Valid(data) {
+		return nil, f.failed(errNotUTF8)
+	}
 	client, err := f.column.Pool.Acquire(context.Background())
 	if err != nil {
 		return nil, f.failed(err)
@@ -146,6 +153,9 @@ func (f *Field) Scan(src any) error {
 	opened, err := f.column.Envelope.Open(client, sealed, []byte(f.column.Context))
 	if err != nil {
 		return f.failed(err)
+	}
+	if f.text && !utf8.Valid(opened) {
+		return f.failed(errNotUTF8)
 	}
 	return f.set(opened, true)
 }

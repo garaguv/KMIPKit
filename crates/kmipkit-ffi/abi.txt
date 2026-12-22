@@ -660,7 +660,7 @@ function kmip_envelope_open_file(kmip_envelope *, kmip_client *, const char *, c
 function kmip_envelope_open_stream(kmip_envelope *, kmip_client *, kmip_read_function, void *, kmip_write_function, void *, const uint8_t *, size_t, kmip_error **) -> kmip_status
 function kmip_envelope_rewrap(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const char *, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_envelope_rewrap_file(kmip_envelope *, kmip_client *, const char *, const char *, const char *, kmip_error **) -> kmip_status
-function kmip_envelope_rewrap_files(kmip_envelope *, kmip_client *, const char *const *, size_t, const char *, kmip_rewrap_report **, kmip_error **) -> kmip_status
+function kmip_envelope_rewrap_files(kmip_envelope *, kmip_client *, const char *const *, size_t, kmip_rewrap_report **, kmip_error **) -> kmip_status
 function kmip_envelope_seal(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_envelope_seal_file(kmip_envelope *, kmip_client *, const char *, const char *, const uint8_t *, size_t, kmip_error **) -> kmip_status
 function kmip_envelope_seal_stream(kmip_envelope *, kmip_client *, kmip_read_function, void *, kmip_write_function, void *, const uint8_t *, size_t, kmip_error **) -> kmip_status

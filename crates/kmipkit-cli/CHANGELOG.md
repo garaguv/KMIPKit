@@ -16,12 +16,22 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `policy inventory --format text|json|csv|cbom` writes the inventory as CSV or
   as a CycloneDX 1.6 CBOM; each key says whether it resists a quantum computer
   (`quantum_safe` in the JSON).
-- `kmipkit rewrap-all PATH... --from OLD --to NEW --journal FILE`: after a
-  rotation of the KMS key, moves every sealed file of the paths (folders
-  walked) to the new key in place. The journal lets a stopped run go on; a
-  file that fails is reported, the others still move, and the exit status
-  is then 1. The unfinished file a stopped run may leave
-  (`.NAME.kmipkit-....tmp`) is not taken for one of the folder.
+- `kmipkit rewrap-all PATH... --from OLD --to NEW`: after a rotation of the
+  KMS key, moves every sealed file of the paths (folders walked) to the new
+  key in place. It reads the header of every file, every time: a stopped run
+  goes on when it is run again, and one more run proves that nothing is left
+  before the old key is destroyed. A file that fails and a link that is not
+  followed are reported, and the exit status is then 1. The unfinished file
+  a stopped run may leave (`.NAME.kmipkit-....tmp`) is not taken for one of
+  the folder.
+
+### Fixed
+
+- `--json` writes the control characters U+007F to U+009F of a name as
+  `\u007f`: they reached the terminal as they were.
+- `kmipkit rewrap FILE` keeps the permissions of the file (on Unix) and,
+  where the system allows it, its owner and group. If FILE is a link, the
+  file it points to is rewrapped; the link was replaced by a file before.
 
 ## [1.1.0] - 2026-12-18
 

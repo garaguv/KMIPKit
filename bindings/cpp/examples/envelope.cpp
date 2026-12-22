@@ -1,8 +1,8 @@
 // Envelope encryption: seal data here with a key of its own, used once, that a key of the KMS
 // protects. The KMS sees 32 bytes per message, never the data, and its key never leaves it.
 // The context is not stored: data opens only with the context it was sealed with. Then the KMS
-// key is rotated: a folder of sealed files moves to a new KMS key with rewrap_files, which a
-// journal lets resume. docs/envelope.md says when to use this, and how.
+// key is rotated: a folder of sealed files moves to a new KMS key with rewrap_files.
+// docs/envelope.md says when to use this, and how.
 #include "common.hpp"
 
 #include <filesystem>
@@ -33,8 +33,6 @@ void rotate_files(kmipkit::Client& client, const std::string& old, const std::st
     fs::create_directories(folder);
     const std::vector<std::string> files = {
         (folder / "a.sealed").string(), (folder / "b.sealed").string()};
-    const std::string journal = (folder / "journal.txt").string();
-    fs::remove(journal);
     const std::string backup = "a backup";
     const kmipkit::Envelope sealing{old};
     for (const std::string& file : files) {
@@ -48,11 +46,11 @@ void rotate_files(kmipkit::Client& client, const std::string& old, const std::st
     // The new key seals; the old one is still accepted, to open what it sealed.
     kmipkit::Envelope envelope{new_key};
     envelope.accept(old);
-    const kmipkit::RewrapReport report = envelope.rewrap_files(client, files, journal);
+    const kmipkit::RewrapReport report = envelope.rewrap_files(client, files);
     std::cout << "rewrap_files: " << report.rewrapped << " rewrapped, " << report.failed.size()
               << " failed\n";
-    // A second run (as after a stop) skips what the journal lists.
-    const kmipkit::RewrapReport again = envelope.rewrap_files(client, files, journal);
+    // A second run (as after a stop) finds by their header that they are done.
+    const kmipkit::RewrapReport again = envelope.rewrap_files(client, files);
     std::cout << "again: " << again.rewrapped << " rewrapped, " << again.already
               << " already done\n";
     fs::remove_all(folder);

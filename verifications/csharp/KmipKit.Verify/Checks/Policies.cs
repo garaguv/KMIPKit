@@ -384,7 +384,7 @@ public static class Policies
             Session.Ensure(unmarked.MadeUnder == MadeUnder.Unmarked
                     && unmarked.Today is { Answer: RulesAnswer.Refused, Rule: "length" },
                 $"the AES-128 key: {unmarked.MadeUnder}, {unmarked.Today}");
-            Session.Ensure(key.QuantumSafe == true && unmarked.QuantumSafe == false,
+            Session.Ensure(key.QuantumSafe == true && unmarked.QuantumSafe == true,
                 $"quantum safe: AES-256 {key.QuantumSafe}, AES-128 {unmarked.QuantumSafe}");
             string csv = inventory.Csv();
             Session.Ensure(csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length == inventory.Keys.Count + 1

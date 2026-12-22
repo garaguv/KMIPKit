@@ -67,7 +67,7 @@ public static class Telemetry
         {
             return;
         }
-        var tags = new TagList { { "rpc.system", "kmip" }, { "rpc.method", e.Operation } };
+        var tags = new TagList { { "rpc.system.name", "kmip" }, { "rpc.method", e.Operation } };
         if (e.ErrorKind is { } kind)
         {
             tags.Add("error.type", KindName(kind));
@@ -134,9 +134,9 @@ public static class Telemetry
                 {
                     measured.AddRange(measure((name, usage())));
                 }
-                catch (ObjectDisposedException)
+                catch (Exception failure) when (failure is ObjectDisposedException or NotSupportedException)
                 {
-                    // A pool closed and not collected yet: nothing to say.
+                    // A pool closed and not collected yet, or a kmipkit_c older than 1.2.0: nothing to say.
                 }
             }
         }

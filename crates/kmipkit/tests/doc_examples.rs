@@ -1254,7 +1254,7 @@ mod docs_rust_envelope_8 {
 
         let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
         let files = ["invoices/march.sealed", "invoices/april.sealed"];
-        let report: RewrapReport = envelope.rewrap_files(&mut client, files, "rewrap.journal")?;
+        let report: RewrapReport = envelope.rewrap_files(&mut client, files);
         println!("{} rewrapped, {} already done", report.rewrapped, report.already);
         for (file, error) in &report.failed {
             println!("{}: {error}", file.display());

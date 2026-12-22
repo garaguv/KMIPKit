@@ -31,11 +31,22 @@ Telemetry.ObservePool("kms", pooled);
 - `Telemetry.ObservePool(name, pool)` reports the connections of a `Pool`
   or an `AsyncPool` while it is alive and open.
 
-OpenTelemetry for .NET exports them when told their names:
+OpenTelemetry for .NET exports them when told their names. The views give
+the two histograms buckets in seconds: without them the SDK uses its own,
+which are for milliseconds (0, 5, 10, 25...), and nearly every call falls in
+the first one. .NET 8 has no way for the library to ask for them itself.
 
 ```text
+var seconds = new ExplicitBucketHistogramConfiguration
+{
+    Boundaries = [0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05,
+        0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60],
+};
 builder.Services.AddOpenTelemetry()
-    .WithMetrics(metrics => metrics.AddMeter("kmipkit"))
+    .WithMetrics(metrics => metrics
+        .AddMeter("kmipkit")
+        .AddView("rpc.client.call.duration", seconds)
+        .AddView("kmip.client.connection.wait_time", seconds))
     .WithTracing(tracing => tracing.AddSource("kmipkit"));
 ```
 
@@ -43,8 +54,8 @@ builder.Services.AddOpenTelemetry()
 program with no change to it. An activity is made only when something
 listens to the source.
 
-With ASP.NET Core, `AddKmipKit` does this for the pool it registers
-([ASP.NET Core](aspnetcore.md)).
+With ASP.NET Core, `AddKmipKit` sets the trace and observes the pool it
+registers if `KmipKit:Telemetry` is `true` ([ASP.NET Core](aspnetcore.md)).
 
 [`TelemetryExample.cs`](../../bindings/csharp/examples/TelemetryExample.cs)
 listens to the meter itself and prints every measure.

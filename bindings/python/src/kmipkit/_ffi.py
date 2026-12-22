@@ -2307,7 +2307,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_envelope_seal_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_open_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_rewrap_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_char_p, POINTER(c_void_p))),
-    "kmip_envelope_rewrap_files": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p), c_size_t, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_envelope_rewrap_files": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_rewrap_report_rewrapped": (c_size_t, (c_void_p,)),
     "kmip_rewrap_report_already": (c_size_t, (c_void_p,)),
     "kmip_rewrap_report_failed_count": (c_size_t, (c_void_p,)),
@@ -2351,12 +2351,13 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # feature.
 OPTIONAL: dict[str, str] = {
     "kmip_openssl_version": "1.1.0",
+    "kmip_pool_in_use": "1.2.0",
     "kmip_async_pool_new": "async",
     "kmip_async_pool_version": "async",
     "kmip_async_pool_in_flight": "async",
     "kmip_async_pool_size": "async",
     "kmip_async_pool_idle": "async",
-    "kmip_async_pool_in_use": "async",
+    "kmip_async_pool_in_use": "1.2.0",
     "kmip_async_pool_add_credential": "async",
     "kmip_async_pool_remove_credential": "async",
     "kmip_async_pool_add_vendor": "async",

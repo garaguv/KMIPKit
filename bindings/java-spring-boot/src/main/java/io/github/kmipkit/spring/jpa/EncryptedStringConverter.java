@@ -2,6 +2,9 @@ package io.github.kmipkit.spring.jpa;
 
 import io.github.kmipkit.Envelope;
 import jakarta.persistence.AttributeConverter;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
@@ -39,11 +42,23 @@ public abstract class EncryptedStringConverter implements AttributeConverter<Str
      *
      * @param value the value, or {@code null}
      * @return the sealed bytes in base64, or {@code null}
+     * @throws IllegalArgumentException if the value is not valid Unicode (half a surrogate pair)
      */
     @Override
     public String convertToDatabaseColumn(String value) {
-        return value == null ? null
-            : Base64.getEncoder().encodeToString(KmipFieldEncryption.seal(value.getBytes(StandardCharsets.UTF_8), context));
+        if (value == null) {
+            return null;
+        }
+        byte[] text;
+        try {
+            // Not getBytes, which writes ? for what it cannot encode.
+            ByteBuffer encoded = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(value));
+            text = new byte[encoded.remaining()];
+            encoded.get(text);
+        } catch (CharacterCodingException failure) {
+            throw notUnicode(failure);
+        }
+        return Base64.getEncoder().encodeToString(KmipFieldEncryption.seal(text, context));
     }
 
     /**
@@ -51,11 +66,24 @@ public abstract class EncryptedStringConverter implements AttributeConverter<Str
      *
      * @param column the sealed bytes in base64, or {@code null}
      * @return the value, or {@code null}
+     * @throws IllegalArgumentException if what was sealed is not UTF-8
      * @throws io.github.kmipkit.KmipException kind {@code INTEGRITY} when it does not open (see {@link Envelope#open})
      */
     @Override
     public String convertToEntityAttribute(String column) {
-        return column == null ? null
-            : new String(KmipFieldEncryption.open(Base64.getDecoder().decode(column), context), StandardCharsets.UTF_8);
+        if (column == null) {
+            return null;
+        }
+        byte[] opened = KmipFieldEncryption.open(Base64.getDecoder().decode(column), context);
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(opened)).toString();
+        } catch (CharacterCodingException failure) {
+            throw notUnicode(failure);
+        }
+    }
+
+    private IllegalArgumentException notUnicode(CharacterCodingException failure) {
+        return new IllegalArgumentException(
+            new String(context, StandardCharsets.UTF_8) + ": the text is not valid Unicode", failure);
     }
 }

@@ -38,7 +38,7 @@ struct SealedInfo {
 struct RewrapReport {
     /// How many files this run rewrapped.
     std::uint64_t rewrapped = 0;
-    /// How many were already under the envelope's key, or in the journal.
+    /// How many were already under the envelope's key.
     std::uint64_t already = 0;
     /// Each file that failed, in order, with its error (an `Error`, to rethrow); it was left as
     /// it was.
@@ -118,13 +118,11 @@ public:
         std::string_view target, std::string_view new_key) const;
     /// Moves the sealed `files` to this envelope's key, in place: what a rotation of the KMS key
     /// needs. A file already under it is left alone; any other is rewrapped, so its key must be
-    /// one the envelope accepts. `journal` is a text file of the paths done, one per line,
-    /// written after each file: a second run with it skips them, so a run that was stopped goes
-    /// on where it was. A file that fails is in the report with its error, and the others go
-    /// on. It throws only if the journal cannot be read or written. Needs a kmipkit_c of 1.2.0
-    /// or later.
-    [[nodiscard]] RewrapReport rewrap_files(Client& client,
-        const std::vector<std::string>& files, std::string_view journal) const;
+    /// one the envelope accepts. The header of each file is read, every time, so a run that was
+    /// stopped goes on where it was when it is run again. A file that fails is in the report
+    /// with its error, and the others go on. Needs a kmipkit_c of 1.2.0 or later.
+    [[nodiscard]] RewrapReport rewrap_files(
+        Client& client, const std::vector<std::string>& files) const;
 
     /// What `sealed` says of itself, without the KMS.
     [[nodiscard]] static SealedInfo info(std::span<const std::uint8_t> sealed);

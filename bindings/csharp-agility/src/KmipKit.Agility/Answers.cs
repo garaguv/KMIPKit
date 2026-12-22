@@ -471,9 +471,16 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
         }
 
         using var arena = new MarshalArena();
-        AgilityException.Check(
-            AgilityNative.kmip_agility_inventory_export(arena.Required(Json), format, out nint written, out nint error),
-            error);
-        return AgilityNative.Owned(written);
+        try
+        {
+            AgilityException.Check(
+                AgilityNative.kmip_agility_inventory_export(arena.Required(Json), format, out nint written, out nint error),
+                error);
+            return AgilityNative.Owned(written);
+        }
+        catch (EntryPointNotFoundException missing)
+        {
+            throw new NotSupportedException("the kmipkit_agility_c library is older than 1.2.0", missing);
+        }
     }
 }

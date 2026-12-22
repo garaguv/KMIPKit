@@ -14,7 +14,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 - The inventory says whether each key resists a quantum computer
   (`InventoryKey::quantum_safe`), and `Inventory::csv` and `Inventory::cbom`
-  write it as CSV and as a CycloneDX 1.6 CBOM.
+  write it as CSV and as a CycloneDX 1.6 CBOM. A key of a cipher of 128 bits
+  or more does, as NIST reads it ([docs/agility.md](../../docs/agility.md)).
 
 ## [1.0.2] - 2026-12-18
 
