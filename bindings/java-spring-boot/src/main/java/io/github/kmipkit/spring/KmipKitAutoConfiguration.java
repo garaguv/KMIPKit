@@ -101,8 +101,8 @@ public class KmipKitAutoConfiguration {
     /**
      * The envelope and the pool of the encrypted columns
      * ({@link io.github.kmipkit.spring.jpa.KmipFieldEncryption}), when JPA is
-     * on the class path and the context has one envelope, or several and one
-     * of them is {@code @Primary}. The pool is made only then: without
+     * on the class path and the context has one envelope and one pool, or
+     * several and one of them is {@code @Primary}. The pool is made only then: without
      * encrypted columns, the entity managers do not wait for it.
      */
     @Configuration(proxyBeanMethods = false)
@@ -110,11 +110,12 @@ public class KmipKitAutoConfiguration {
     static class FieldEncryptionConfiguration {
         @Bean
         AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, ObjectProvider<Pool> pools) {
+            // Neither is required: a program may have them for something else, and no encrypted column.
             Envelope chosen = envelope.getIfUnique();
-            if (chosen == null) {
+            Pool pool = chosen == null ? null : pools.getIfUnique();
+            if (pool == null) {
                 return () -> { };
             }
-            Pool pool = pools.getObject();
             KmipFieldEncryption.use(chosen, pool);
             return () -> KmipFieldEncryption.forget(chosen, pool);
         }

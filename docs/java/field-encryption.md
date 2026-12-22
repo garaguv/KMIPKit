@@ -89,7 +89,8 @@ void start(Envelope envelope, Pool pool) {
 ```
 
 There is one envelope for all the converters of the program. In a program
-with several Spring contexts, the last one started sets it.
+with several Spring contexts, it is that of the last one started, and when that
+one closes, that of the one before it.
 
 ## After a rotation of the KMS key
 
@@ -98,23 +99,42 @@ values with plain JDBC
 ([why it is safe while the program runs](../field-encryption.md#rotating-the-kms-key)):
 
 ```java
+record Stored(long id, String iban) {}
+
 void rewrapIbans(Connection database, Envelope envelope, Client client, String newKey) throws SQLException {
-    try (PreparedStatement select = database.prepareStatement("SELECT id, iban FROM customers WHERE iban IS NOT NULL");
-            PreparedStatement update = database.prepareStatement("UPDATE customers SET iban = ? WHERE id = ? AND iban = ?");
-            ResultSet rows = select.executeQuery()) {
-        while (rows.next()) {
-            String old = rows.getString("iban");
-            byte[] sealed = Base64.getDecoder().decode(old);
-            if (!Envelope.info(sealed).key().equals(newKey)) {
-                update.setString(1, Base64.getEncoder().encodeToString(envelope.rewrap(client, sealed, newKey)));
-                update.setLong(2, rows.getLong("id"));
-                update.setString(3, old);
-                update.executeUpdate();
+    try (PreparedStatement select = database.prepareStatement(
+                "SELECT id, iban FROM customers WHERE id > ? AND iban IS NOT NULL ORDER BY id");
+            PreparedStatement update = database.prepareStatement("UPDATE customers SET iban = ? WHERE id = ? AND iban = ?")) {
+        select.setMaxRows(500);
+        long last = 0;
+        while (true) {
+            select.setLong(1, last);
+            List<Stored> batch = new ArrayList<>();
+            try (ResultSet rows = select.executeQuery()) {
+                while (rows.next()) {
+                    batch.add(new Stored(rows.getLong("id"), rows.getString("iban")));
+                }
+            }
+            if (batch.isEmpty()) {
+                return;
+            }
+            for (Stored row : batch) {
+                byte[] sealed = Base64.getDecoder().decode(row.iban());
+                if (!Envelope.info(sealed).key().equals(newKey)) {
+                    update.setString(1, Base64.getEncoder().encodeToString(envelope.rewrap(client, sealed, newKey)));
+                    update.setLong(2, row.id());
+                    update.setString(3, row.iban());
+                    update.executeUpdate();
+                }
+                last = row.id();
             }
         }
     }
 }
 ```
+
+Call it with a connection in auto-commit, as JDBC opens them: each value is
+then a transaction of its own, and none waits for the KMS.
 
 ## What can go wrong
 
@@ -123,8 +143,9 @@ the clear value when the KMS or the pool fails.
 
 | What you see | Why |
 |---|---|
-| `no envelope for the encrypted columns` | No `kmipkit.envelope.key` and no `Envelope` bean, several and none `@Primary`, or `KmipFieldEncryption.use` was not called. |
+| `no envelope for the encrypted columns` | No `kmipkit.envelope.key` and no `Envelope` bean, several and none `@Primary`, several `Pool` beans and none `@Primary`, or `KmipFieldEncryption.use` was not called. |
 | `the text is not valid Unicode` when a row is written | The string has half a surrogate pair, which UTF-8 cannot hold. |
+| `the column does not hold a sealed value: it is not base64` when a row is read | The text column holds something that is not sealed, such as a value in clear. |
 | `KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException` | The value was changed, or belongs to another column. |
 | `value too long for column` | `@Column(length = ...)` is too short for the [sealed size](../field-encryption.md#what-is-stored). |
 | A query by the column finds nothing | [Sealed values cannot be compared](../field-encryption.md#no-search-no-order-no-unique). |

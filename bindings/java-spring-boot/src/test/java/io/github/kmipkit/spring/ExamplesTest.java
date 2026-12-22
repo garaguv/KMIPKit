@@ -75,7 +75,9 @@ class ExamplesTest {
             import java.sql.*;
             import java.sql.Connection;
             import java.time.Duration;
+            import java.util.ArrayList;
             import java.util.Base64;
+            import java.util.List;
             import org.hibernate.annotations.Immutable;
             import org.springframework.context.annotation.Bean;
             class Guide {

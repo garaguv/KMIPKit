@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import base64
 from collections.abc import Callable
-from typing import TypeVar
+from typing import NoReturn, TypeVar
 
 from sqlalchemy import LargeBinary, Text
 from sqlalchemy.engine import Dialect
@@ -28,7 +28,8 @@ __all__ = ["EncryptedBytes", "EncryptedString"]
 # StatementError, whose text has them as the program gave them: the clear
 # values. With this mixin, which is its way to say so, it raises the error as
 # it is.
-KmipError.__bases__ = (*KmipError.__bases__, DontWrapMixin)
+if not issubclass(KmipError, DontWrapMixin):  # the module may be loaded again
+    KmipError.__bases__ = (*KmipError.__bases__, DontWrapMixin)
 
 _T = TypeVar("_T")
 
@@ -44,11 +45,23 @@ def _without_values(context: str, convert: Callable[[], _T]) -> _T:
         return convert()
     except KmipError:
         raise
+    except UnicodeError:
+        # Its text has a character of the value and where it is.
+        why = f"{context}: the value is not valid Unicode text"
     except Exception as error:  # noqa: BLE001
         why = f"{context}: {type(error).__name__}: {error}"
     # Out of the `except`, so that the error is not kept as the context: one
     # of Unicode carries the whole value.
     raise _ValueRefused(why)
+
+
+def _no_literal(context: str) -> NoReturn:
+    """SQLAlchemy would write the clear value in the text of the statement: a
+    literal does not go through `process_bind_param`."""
+    raise _ValueRefused(
+        f"{context}: a value of an encrypted column is not written in the text of a "
+        "statement: send it as a parameter, without literal_binds"
+    )
 
 
 class EncryptedBytes(TypeDecorator[bytes]):
@@ -80,12 +93,20 @@ class EncryptedBytes(TypeDecorator[bytes]):
         with self.pool.get() as client:
             return self.envelope.seal(client, value, self.context.encode())
 
+    def literal_processor(self, dialect: Dialect) -> NoReturn:
+        """Refuses a statement compiled with `literal_binds`."""
+        _no_literal(self.context)
+
     def process_result_value(self, value: bytes | None, dialect: Dialect) -> bytes | None:
         """Opens the column."""
         if value is None:
             return None
         with self.pool.get() as client:
-            return bytes(self.envelope.open(client, value, self.context.encode()))
+            opened = self.envelope.open(client, value, self.context.encode())
+        try:
+            return bytes(opened)
+        finally:
+            opened[:] = bytes(len(opened))
 
 
 class EncryptedString(TypeDecorator[str]):
@@ -116,6 +137,10 @@ class EncryptedString(TypeDecorator[str]):
             sealed = self.envelope.seal(client, data, self.context.encode())
         return base64.b64encode(sealed).decode()
 
+    def literal_processor(self, dialect: Dialect) -> NoReturn:
+        """Refuses a statement compiled with `literal_binds`."""
+        _no_literal(self.context)
+
     def process_result_value(self, value: str | None, dialect: Dialect) -> str | None:
         """Opens the column."""
         if value is None:
@@ -124,4 +149,7 @@ class EncryptedString(TypeDecorator[str]):
             opened = self.envelope.open(
                 client, base64.b64decode(value, validate=True), self.context.encode()
             )
-        return _without_values(self.context, opened.decode)
+        try:
+            return _without_values(self.context, opened.decode)
+        finally:
+            opened[:] = bytes(len(opened))

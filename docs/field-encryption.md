@@ -94,7 +94,8 @@ not decrypted nor their context needed. For each row:
    A value the program wrote meanwhile is then not overwritten; if an older
    copy of the program sealed it with the old key, the next walk finds it.
 
-Walk the table in batches by its primary key, and stop accepting the old
+Walk the table in batches by its primary key, with no transaction open while
+the KMS answers (it would keep the rows locked), and stop accepting the old
 key when a walk finds nothing to move. Java, C#, Python and Go show the
 code in their page.
 
@@ -106,9 +107,12 @@ code in their page.
 | It is under a KMS key the envelope does not accept | `Configuration` |
 | The KMS refused, or cannot be reached | Its own, as for [any call](envelope.md#errors) |
 
-When the KMS or the pool fails, no error of the adapters has the clear value,
-in the four languages: it says the column and what failed.
+No error of the adapters has the clear value, or a part of it, in the four
+languages. One of the KMS or of the pool is KMIPKit's own, and in Go it also
+says the column. A text that is not valid Unicode, when it is written or when
+what was sealed is read, is an error with the column and nothing of the text.
 
-A text column whose content is not base64 fails with the error of the
-language's decoder. An ORM may wrap any of these in an exception of its
+A text column whose content is not base64 fails without a request to the KMS:
+`IllegalArgumentException` in Java, `FormatException` in C#, `binascii.Error`
+in Python and an error in Go. An ORM may wrap any of these in an exception of its
 own: look at its cause.

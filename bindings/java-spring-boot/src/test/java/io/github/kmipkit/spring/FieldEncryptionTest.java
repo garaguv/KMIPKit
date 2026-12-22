@@ -3,6 +3,7 @@ package io.github.kmipkit.spring;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Envelope;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Pool;
@@ -17,13 +18,17 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Id;
 import jakarta.persistence.PersistenceConfiguration;
 import jakarta.persistence.Table;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.function.Consumer;
 import org.hibernate.annotations.Immutable;
+import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -203,7 +208,7 @@ class FieldEncryptionTest {
         runner().withUserConfiguration(TwoEnvelopes.class).run(context -> {
             assertThat(context).hasNotFailed();
             assertThatThrownBy(() -> new IbanConverter().convertToDatabaseColumn("x"))
-                .hasMessageContaining("mark one of several Envelope beans @Primary");
+                .hasMessageContaining("mark one of several Envelope or Pool beans @Primary");
         });
         String[] key = new String[1];
         runner().run(context -> key[0] = KmipKitAutoConfigurationTest.aesKey(context.getBean(Pool.class)));
@@ -255,11 +260,78 @@ class FieldEncryptionTest {
         assertThat(output.getAll()).doesNotContain("ES91");
     }
 
+    /** A literal of a query goes in the text of the SQL, sealed. */
+    @Test
+    void aLiteralOfAQueryIsSealed() {
+        List<String> sent = new ArrayList<>();
+        StatementInspector inspector = sql -> {
+            sent.add(sql);
+            return sql;
+        };
+        EntityManagerFactory factory = new PersistenceConfiguration("literals").managedClass(Customer.class)
+            .property(PersistenceConfiguration.JDBC_URL, "jdbc:h2:mem:literals;DB_CLOSE_DELAY=-1")
+            .property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "create")
+            .property("hibernate.session_factory.statement_inspector", inspector)
+            .property("hibernate.criteria.value_handling_mode", "inline")
+            .createEntityManagerFactory();
+        try (factory) {
+            String[] key = new String[1];
+            runner().run(context -> key[0] = KmipKitAutoConfigurationTest.aesKey(context.getBean(Pool.class)));
+            runner().withPropertyValues("kmipkit.envelope.key=" + key[0]).run(spring -> factory.runInTransaction(em -> {
+                em.createQuery("select c from FieldEncryptionTest$Customer c where c.iban = 'ES91 2100'", Customer.class)
+                    .getResultList();
+                em.createQuery("update FieldEncryptionTest$Customer c set c.iban = 'ES91 2100'").executeUpdate();
+                CriteriaBuilder criteria = em.getCriteriaBuilder();
+                CriteriaQuery<Customer> query = criteria.createQuery(Customer.class);
+                query.where(criteria.equal(query.from(Customer.class).get("iban"), "ES91 2100"));
+                em.createQuery(query).getResultList();
+            }));
+        }
+        assertThat(sent.stream().filter(sql -> sql.contains("iban=")).toList()).hasSize(3)
+            .noneMatch(sql -> sql.contains("ES91"));
+    }
+
     @Test
     void textThatIsNotUnicodeIsRefused() {
         assertThatThrownBy(() -> new IbanConverter().convertToDatabaseColumn("ES91 \ud800"))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("customers.iban: the text is not valid Unicode");
+            .hasMessage("customers.iban: the text is not valid Unicode").hasNoCause();
+        assertThatThrownBy(() -> new EncryptedStringConverter("customers.\ud800") { })
+            .hasMessageContaining("not valid Unicode");
+    }
+
+    /** The decoder's own error has the first character that is not base64. */
+    @Test
+    void aColumnInClearIsRefusedWithoutShowingIt() {
+        assertThatThrownBy(() -> new IbanConverter().convertToEntityAttribute("ES91-2100"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("customers.iban: the column does not hold a sealed value: it is not base64").hasNoCause();
+    }
+
+    @Test
+    void aContextThatClosesLeavesTheOneBefore() {
+        String[] key = new String[1];
+        runner().run(context -> key[0] = KmipKitAutoConfigurationTest.aesKey(context.getBean(Pool.class)));
+        runner().withPropertyValues("kmipkit.envelope.key=" + key[0]).run(first -> {
+            runner().withPropertyValues("kmipkit.envelope.key=another").run(second ->
+                assertThat(second).hasNotFailed());
+            byte[] sealed = Base64.getDecoder().decode(new IbanConverter().convertToDatabaseColumn("x"));
+            assertThat(Envelope.info(sealed).key()).isEqualTo(key[0]);
+        });
+    }
+
+    /** Pools and envelopes for something else: a program of 1.1 goes on starting. */
+    @Test
+    void severalPoolsStart() {
+        for (String[] names : List.of(new String[] {"primary", "secondary"}, new String[0])) {
+            ApplicationContextRunner several = new ApplicationContextRunner()
+                .withUserConfiguration(KmipKitAutoConfiguration.FieldEncryptionConfiguration.class)
+                .withBean("files", Envelope.class, () -> new Envelope("files-key"));
+            for (String name : names) {
+                several = several.withBean(name, Pool.class, () -> Pool.open(new ClientOptions().host("localhost"), 1));
+            }
+            several.run(context -> assertThat(context).hasNotFailed());
+        }
     }
 
     @Test

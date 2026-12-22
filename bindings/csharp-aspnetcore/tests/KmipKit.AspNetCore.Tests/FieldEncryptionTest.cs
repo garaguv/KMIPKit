@@ -81,6 +81,14 @@ public sealed class FieldEncryptionTest
         // No row is found by a sealed value: each sealing is different.
         Assert.Empty(In(shop => shop.Customers.Where(each => each.Iban == Iban).ToList()));
 
+        // Nor is a value in the text of a statement in clear: a constant is sealed as a parameter is.
+        string[] texts = In(shop => new[]
+        {
+            shop.Customers.Where(each => each.Iban == Iban).ToQueryString(),
+            shop.Customers.Where(each => each.Iban == EF.Constant(Iban)).ToQueryString(),
+        });
+        Assert.DoesNotContain(texts, text => text.Contains("ES91", StringComparison.Ordinal));
+
         // A value copied to another column does not open there.
         In(shop => shop.Database.ExecuteSqlRaw("UPDATE Customers SET Note = Iban"));
         KmipException failure = Assert.ThrowsAny<KmipException>(() => In(shop => shop.Customers.Single()));
@@ -93,6 +101,24 @@ public sealed class FieldEncryptionTest
             return shop.SaveChanges();
         }));
         Assert.Contains("customers.iban: the text is not valid Unicode", refused.ToString());
+        Assert.DoesNotContain("ES91", refused.ToString());
+        Assert.DoesNotContain("D800", refused.ToString(), StringComparison.OrdinalIgnoreCase);
+
+        // Nor what is read: bytes of another writer, and a value in clear.
+        using (IServiceScope scope = host.Services.CreateScope())
+        {
+            var envelope = scope.ServiceProvider.GetRequiredService<Envelope>();
+            using Client client = scope.ServiceProvider.GetRequiredService<Pool>().Get();
+            string bytes = Convert.ToBase64String(
+                envelope.Seal(client, new byte[] { 0x4B, 0xDE, 0x4B }, "customers.iban"u8.ToArray()));
+            In(shop => shop.Database.ExecuteSqlRaw("UPDATE Customers SET Note = NULL, Iban = {0}", bytes));
+        }
+        refused = Assert.ThrowsAny<Exception>(() => In(shop => shop.Customers.Single()));
+        Assert.Contains("customers.iban: the text is not valid Unicode", refused.ToString());
+        Assert.DoesNotContain("[DE]", refused.ToString());
+        In(shop => shop.Database.ExecuteSqlRaw("UPDATE Customers SET Iban = {0}", Iban + "-"));
+        refused = Assert.ThrowsAny<Exception>(() => In(shop => shop.Customers.Single()));
+        Assert.Contains("customers.iban: the column does not hold a sealed value", refused.ToString());
         Assert.DoesNotContain("ES91", refused.ToString());
     }
 
