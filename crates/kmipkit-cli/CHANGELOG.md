@@ -22,6 +22,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   file that fails is reported, the others still move, and the exit status
   is then 1. The unfinished file a stopped run may leave
   (`.NAME.kmipkit-....tmp`) is not taken for one of the folder.
+- The archives of the release carry the policies for standards in `policies/`:
+  PCI DSS v4.0.1, NIST SP 800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS, to
+  copy and start from (docs/agility/packs.md). They are not a certification.
 
 ## [1.1.0] - 2026-12-18
 
