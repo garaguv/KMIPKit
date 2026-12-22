@@ -1,0 +1,339 @@
+package provider
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+)
+
+// server is the KMS: what the resources ask of it, over the binding.
+type server struct{ *kmipkit.Pool }
+
+// facts are the attributes of an object the provider looks at. What the
+// server does not say is zero.
+type facts struct {
+	objectType kmipkit.ObjectType
+	state      kmipkit.State
+	names      []string
+	algorithm  uint32
+	length     int32
+	curve      uint32
+	usage      *kmipkit.CryptographicUsageMask
+	publicKey  string
+	custom     map[string]string
+}
+
+// customVendor is the Vendor Identification of an attribute a client made
+// up (Vendor Attribute: KMIP 2.1 section 4.60, KMIP 3.0 section 4.70).
+const customVendor = "x"
+
+// customName is the vendor and the name of a custom attribute, from the
+// key a configuration writes: "name", or "vendor:name".
+func customName(key string) (vendor, name string) {
+	if vendor, name, ok := strings.Cut(key, ":"); ok {
+		return vendor, name
+	}
+	return customVendor, key
+}
+
+// customAttribute is a custom attribute as KMIP writes it.
+func customAttribute(key, value string) *kmipkit.Item {
+	vendor, name := customName(key)
+	return kmipkit.Structure(kmipkit.TagAttribute,
+		kmipkit.Text(kmipkit.TagVendorIdentification, vendor),
+		kmipkit.Text(kmipkit.TagAttributeName, name),
+		kmipkit.Text(kmipkit.TagAttributeValue, value))
+}
+
+// customReference asks for a custom attribute, or deletes it.
+func customReference(key string) *kmipkit.Item {
+	vendor, name := customName(key)
+	return kmipkit.Structure(kmipkit.TagAttributeReference,
+		kmipkit.Text(kmipkit.TagVendorIdentification, vendor),
+		kmipkit.Text(kmipkit.TagAttributeName, name))
+}
+
+// read asks for the attributes of the object id, and for the custom ones
+// named; nil if the server no longer has the object, or only its record.
+func (s *server) read(ctx context.Context, id string, custom ...string) (*facts, error) {
+	client, err := s.Acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer client.Close()
+	options := []kmipkit.GetAttributesOption{}
+	for _, tag := range []kmipkit.Tag{
+		kmipkit.TagObjectType, kmipkit.TagState, kmipkit.TagName, kmipkit.TagCryptographicAlgorithm,
+		kmipkit.TagCryptographicLength, kmipkit.TagCryptographicDomainParameters,
+		kmipkit.TagCryptographicUsageMask, kmipkit.LinkTag(kmipkit.LinkTypePublicKeyLink, client.Version()),
+	} {
+		options = append(options, kmipkit.WithAttributeReference(tag))
+	}
+	for _, key := range custom {
+		options = append(options, kmipkit.WithAttributeReference(customReference(key)))
+	}
+	answer, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(kmipkit.TextID(id), options...))
+	if gone(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return factsOf(answer.Attributes), nil
+}
+
+// factsOf reads the attributes; nil for the record of a destroyed object.
+func factsOf(all *kmipkit.Attributes) *facts {
+	number := func(tag kmipkit.Tag) uint32 {
+		value, _ := all.Get(tag).AsEnumeration()
+		return value
+	}
+	f := &facts{
+		objectType: kmipkit.ObjectType(number(kmipkit.TagObjectType)),
+		state:      kmipkit.State(number(kmipkit.TagState)),
+		algorithm:  number(kmipkit.TagCryptographicAlgorithm),
+		custom:     map[string]string{},
+	}
+	if f.state == kmipkit.StateDestroyed || f.state == kmipkit.StateDestroyedCompromised {
+		return nil
+	}
+	f.length, _ = all.Get(kmipkit.TagCryptographicLength).AsInteger()
+	f.curve, _ = all.Get(kmipkit.TagCryptographicDomainParameters).Child(kmipkit.TagRecommendedCurve).AsEnumeration()
+	if mask, ok := all.Get(kmipkit.TagCryptographicUsageMask).AsInteger(); ok {
+		usage := kmipkit.CryptographicUsageMask(uint32(mask))
+		f.usage = &usage
+	}
+	for _, item := range all.All(0) {
+		if kind, to, ok := item.Link(); ok && kind == kmipkit.LinkTypePublicKeyLink {
+			f.publicKey = to
+		}
+	}
+	for _, item := range all.All(kmipkit.TagName) {
+		// A structure in KMIP 2.x, a text in 3.0.
+		name, ok := item.AsText()
+		if !ok {
+			name, _ = item.Child(kmipkit.TagNameValue).AsText()
+		}
+		if name != "" {
+			f.names = append(f.names, name)
+		}
+	}
+	for _, item := range all.All(kmipkit.TagAttribute) {
+		vendor, _ := item.Child(kmipkit.TagVendorIdentification).AsText()
+		name, _ := item.Child(kmipkit.TagAttributeName).AsText()
+		if value, ok := item.Child(kmipkit.TagAttributeValue).AsText(); ok {
+			f.custom[vendor+":"+name] = value
+		}
+	}
+	return f
+}
+
+// customValue is the value of a custom attribute by the key a
+// configuration writes.
+func (f *facts) customValue(key string) (string, bool) {
+	vendor, name := customName(key)
+	value, ok := f.custom[vendor+":"+name]
+	return value, ok
+}
+
+// find gives the objects with the name, of the type if it is not 0: only
+// those that have that very name and are not destroyed, whatever the
+// server makes of a Locate.
+func (s *server) find(ctx context.Context, name string, objectType kmipkit.ObjectType) ([]string, error) {
+	options := []kmipkit.LocateOption{kmipkit.WithName(name)}
+	if objectType != 0 {
+		options = append(options, kmipkit.WithAttribute(kmipkit.Enumeration(kmipkit.TagObjectType, objectType)))
+	}
+	located, err := s.Locate(ctx, kmipkit.NewLocateRequest(options...))
+	if err != nil {
+		return nil, err
+	}
+	var found []string
+	for _, id := range located.UniqueIdentifiers {
+		if slices.Contains(found, id.Text) {
+			continue
+		}
+		f, err := s.read(ctx, id.Text)
+		if err != nil {
+			return nil, err
+		}
+		if f != nil && slices.Contains(f.names, name) && (objectType == 0 || f.objectType == objectType) {
+			found = append(found, id.Text)
+		}
+	}
+	return found, nil
+}
+
+// one is the only object with the name; an error if there is none or more.
+func (s *server) one(ctx context.Context, name string, objectType kmipkit.ObjectType) (string, error) {
+	found, err := s.find(ctx, name, objectType)
+	if err != nil {
+		return "", err
+	}
+	what := "object"
+	if objectType != 0 {
+		what = objectType.String()
+	}
+	switch len(found) {
+	case 0:
+		return "", fmt.Errorf("the server has no %s named %q", what, name)
+	case 1:
+		return found[0], nil
+	}
+	return "", fmt.Errorf("the server has %d of %s named %q: %s. Give the identifier of the one wanted",
+		len(found), what, name, strings.Join(found, ", "))
+}
+
+// settle activates the object if it must be Active and is not, and gives
+// the attributes the server says it has then.
+func (s *server) settle(ctx context.Context, id string, activate bool, custom ...string) (*facts, error) {
+	f, err := s.read(ctx, id, custom...)
+	if err != nil {
+		return nil, err
+	}
+	if f == nil {
+		return nil, fmt.Errorf("the server says it has no object %s", id)
+	}
+	if !activate || f.state == kmipkit.StateActive {
+		return f, nil
+	}
+	if f.state != 0 && f.state != kmipkit.StatePreActive {
+		return nil, fmt.Errorf("the object %s is %s, and KMIP has no way back to Active", id, f.state)
+	}
+	if _, err := s.Activate(ctx, kmipkit.NewActivateRequest(kmipkit.TextID(id))); err != nil {
+		return nil, err
+	}
+	if f, err = s.read(ctx, id, custom...); err == nil && f == nil {
+		err = fmt.Errorf("the server says it has no object %s", id)
+	}
+	return f, err
+}
+
+// rename gives the object the name wanted in place of the one before, and
+// leaves any other name it has.
+func (s *server) rename(ctx context.Context, id, before, wanted string) error {
+	f, err := s.read(ctx, id)
+	if err != nil {
+		return err
+	}
+	if f != nil && slices.Contains(f.names, wanted) {
+		return nil
+	}
+	if f != nil && slices.Contains(f.names, before) {
+		_, err = s.ModifyAttribute(ctx, kmipkit.NewModifyAttributeRequest(kmipkit.TextID(id), kmipkit.Name(wanted),
+			kmipkit.WithReplacing(kmipkit.Name(before))))
+		return err
+	}
+	_, err = s.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(kmipkit.TextID(id), kmipkit.Name(wanted)))
+	return err
+}
+
+// recustom makes the custom attributes of the object the ones wanted: what
+// was in before and is not wanted is deleted; one the provider never
+// managed stays.
+func (s *server) recustom(ctx context.Context, id string, before, wanted map[string]string) error {
+	keys := make([]string, 0, len(before)+len(wanted))
+	for key := range before {
+		keys = append(keys, key)
+	}
+	for key := range wanted {
+		if _, both := before[key]; !both {
+			keys = append(keys, key)
+		}
+	}
+	if len(keys) == 0 {
+		return nil
+	}
+	slices.Sort(keys)
+	f, err := s.read(ctx, id, keys...)
+	if err != nil {
+		return err
+	}
+	if f == nil {
+		return fmt.Errorf("the server says it has no object %s", id)
+	}
+	object := kmipkit.TextID(id)
+	for _, key := range keys {
+		value, want := wanted[key]
+		has, present := f.customValue(key)
+		switch {
+		case want && !present:
+			_, err = s.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(object, customAttribute(key, value)))
+		case want && has != value:
+			_, err = s.ModifyAttribute(ctx, kmipkit.NewModifyAttributeRequest(object, customAttribute(key, value),
+				kmipkit.WithReplacing(customAttribute(key, has))))
+		case !want && present:
+			_, err = s.DeleteAttribute(ctx, kmipkit.NewDeleteAttributeRequest(object, customReference(key)))
+		}
+		if err != nil {
+			return fmt.Errorf("the custom attribute %q: %w", key, err)
+		}
+	}
+	return nil
+}
+
+// destroy revokes the object if it is Active and destroys it: nothing
+// brings it back. An object already gone is no error.
+func (s *server) destroy(ctx context.Context, id string) error {
+	reason := kmipkit.RevocationReason{
+		Code:    kmipkit.RevocationReasonCodeCessationOfOperation,
+		Message: "destroyed by Terraform",
+	}
+	_, err := s.Retire(ctx, kmipkit.TextID(id), reason.Item())
+	if gone(err) {
+		return nil
+	}
+	return err
+}
+
+// gone says whether err is the server's answer that it has no such object.
+func gone(err error) bool {
+	var failure *kmipkit.Error
+	if !errors.As(err, &failure) {
+		return false
+	}
+	switch failure.ResultReason {
+	case kmipkit.ResultReasonItemNotFound, kmipkit.ResultReasonObjectNotFound, kmipkit.ResultReasonObjectDestroyed:
+		return true
+	}
+	return false
+}
+
+// arguments puts in a hint of the library the arguments of the provider in
+// place of the fields of Options.
+var arguments = strings.NewReplacer(
+	"`Options.CAFile`", "`ca`", "`Options.CAPEM`", "`ca`",
+	"`Options.CertificateFile`", "`cert`", "`Options.CertificatePEM`", "`cert`",
+	"`Options.KeyFile`", "`key`", "`Options.KeyPEM`", "`key`", "`Options.KeyPassphrase`", "`key_passphrase`",
+	"`Options.Host`", "`host`", "`Options.Port`", "`port`", "`Options.ServerName`", "`server_name`",
+	"`Options.HTTPS`", "`transport`", "`Options.Encoding`", "`transport`",
+	"`Options.Versions`", "`kmip_version`", "`Options.Vendors`", "`vendors`", "`Options.Profile`", "`profile`",
+	"`Options.Username`", "`username`", "`Options.Password`", "`password`",
+	"`Options.Timeout`", "`timeout`", "`Options.InsecureSkipVerification`", "`insecure`",
+)
+
+// explain is what an error says, with what may fix it.
+func explain(err error) string {
+	text := err.Error()
+	var failure *kmipkit.Error
+	if errors.As(err, &failure) {
+		if detail := failure.Detail(); detail != "" {
+			text += "\n" + detail
+		}
+		if failure.Hint != "" {
+			text += "\n\n" + arguments.Replace(failure.Hint)
+		}
+	}
+	return text
+}
+
+// fail adds an error of the library or of the server.
+func fail(diagnostics *diag.Diagnostics, summary string, err error) {
+	diagnostics.AddError(summary, explain(err))
+}
