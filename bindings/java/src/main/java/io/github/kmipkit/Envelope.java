@@ -179,12 +179,12 @@ public final class Envelope implements AutoCloseable {
     }
 
     @FunctionalInterface
-    private interface Body<T> {
+    interface Body<T> {
         T run(MemorySegment envelope, MemorySegment client, Marshal marshal, MemorySegment error);
     }
 
     /** A call with the envelope shared and the client held. */
-    private <T> T call(Client client, Body<T> body) {
+    <T> T call(Client client, Body<T> body) {
         Objects.requireNonNull(client, "client");
         lock.readLock().lock();
         try {

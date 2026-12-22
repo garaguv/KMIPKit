@@ -21,6 +21,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `BlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
 - `Envelope.reuseDataKeyBytes`: how many bytes of data a data key reused by
   `reuseDataKey` seals, 1 GiB unless told otherwise. It applies to
   programs that already reuse data keys: at most one more *Encrypt* for each
