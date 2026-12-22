@@ -515,6 +515,56 @@ def listening(servers: Servers, **changes: object) -> ListenerOptions:
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
 
+def handshake(servers: Servers, listen: ListenerOptions, **client: object) -> bool:
+    """One connection from a client to a listener: whether TLS agreed. If
+    not, both sides say so with a `TlsError`."""
+    accepted: list[BaseException | None] = []
+    with Listener(listen) as listener:
+
+        def accept() -> None:
+            try:
+                listener.accept().close()
+                accepted.append(None)
+            except kmipkit.TlsError as error:
+                accepted.append(error)
+
+        thread = threading.Thread(target=accept)
+        thread.start()
+        connected = True
+        try:
+            # One version of KMIP: connecting is the TLS handshake and no more.
+            Client(options(servers, port=listener.port, versions=[Version.V2_1], **client)).close()
+        except kmipkit.TlsError:
+            connected = False
+        thread.join(30)
+    assert len(accepted) == 1 and (accepted[0] is None) == connected
+    return connected
+
+
+def test_a_listener_chooses_its_minimum_tls_version_and_its_ciphers(servers: Servers) -> None:
+    """The certificates of the tests have elliptic curve keys."""
+    at_most_1_2 = {"maximum_tls_version": TlsVersion.TLS_1_2}
+    only_1_3 = {"minimum_tls_version": TlsVersion.TLS_1_3}
+    assert handshake(servers, listening(servers), **at_most_1_2)
+    listen = listening(servers, minimum_tls_version=TlsVersion.TLS_1_3)
+    assert not handshake(servers, listen, **at_most_1_2)
+    assert handshake(servers, listen)
+
+    listen = listening(servers, cipher_list="ECDHE-ECDSA-AES256-GCM-SHA384")
+    assert not handshake(
+        servers, listen, cipher_list="ECDHE-ECDSA-AES128-GCM-SHA256", **at_most_1_2
+    )
+    assert handshake(servers, listen, cipher_list="ECDHE-ECDSA-AES256-GCM-SHA384", **at_most_1_2)
+
+    listen = listening(servers, cipher_suites="TLS_AES_256_GCM_SHA384")
+    assert not handshake(servers, listen, cipher_suites="TLS_AES_128_GCM_SHA256", **only_1_3)
+    assert handshake(servers, listen, cipher_suites="TLS_AES_256_GCM_SHA384", **only_1_3)
+
+    # A list OpenSSL does not have is said when the listener is made.
+    with pytest.raises(kmipkit.ConfigurationError):
+        Listener(listening(servers, cipher_list="NO-SUCH-CIPHER"))
+
+
 @pytest.mark.parametrize("accept_timeout_ms", [0, -1])
 def test_closing_interrupts_an_accept_that_waits(servers: Servers, accept_timeout_ms: int) -> None:
     """With the default accept timeout (5 minutes) and with none."""
