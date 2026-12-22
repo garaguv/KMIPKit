@@ -39,6 +39,7 @@ whole, with what they print, and its tests run them and compare:
 | [`telemetry.py`](telemetry.py) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`kmipkit.telemetry.Telemetry`, [the guide](../../../docs/python/telemetry.md)). It needs `kmipkit[otel]` and `opentelemetry-sdk`. From 1.2.0 on. |
 | [`post_quantum.py`](post_quantum.py) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/python/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`jwt_tokens.py`](jwt_tokens.py) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with PyJWT, which it needs (`pip install 'pyjwt[crypto]'`) ([the guide](../../../docs/python/jwt.md)). From 1.3.0 on |
+| [`signing_key.py`](signing_key.py) | A certificate request and a certificate, each signed with a key that never leaves the KMS, with the package `cryptography`, which it needs (`pip install 'kmipkit[cryptography]'`) ([the guide](../../../docs/python/platform-keys.md)). From 1.3.0 on |
 
 ## Running them
 

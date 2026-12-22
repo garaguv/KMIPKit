@@ -20,6 +20,12 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `kmipkit.cryptography.private_key`, with the extra `kmipkit[cryptography]`: a
+  private key that stays in the KMS as one of the package `cryptography`, for
+  certificates, requests and PKCS#7. The module `ssl` does not take it: the page
+  says what to use ([docs/python/platform-keys.md](../../docs/python/platform-keys.md)).
+  It needs a kmipkit_c of 1.3.0 or
+  later.
 - `JwsKey` and `jwk_set`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
   writes it and checked before it is given; the example has the signer for PyJWT
