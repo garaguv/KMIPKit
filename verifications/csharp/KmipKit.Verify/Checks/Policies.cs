@@ -214,6 +214,7 @@ public static class Policies
         Migration(s);
         EncryptingAgain(s);
         Signatures(s);
+        CertificateChecks(s);
     }
 
     // ---- Recipes
@@ -619,5 +620,89 @@ public static class Policies
             "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same "
                 + "with one altered",
             UnderPolicy(TwoSignatures));
+    }
+
+    // ---- Certificates (docs/certificates.md): they need no policy
+
+    private static void CertificateEndsSoon(Session s)
+    {
+        string id = Kit.Register(s, Objects.CertificateObject(Local.Certificate(Local.Rsa(), s.Name())), null);
+        CertificateInventory list = Step(s, "the certificates", c => Certificates.List(c, TimeSpan.FromDays(60)));
+        Session.Ensure(list.Complete, "the list is not complete");
+        InventoryCertificate one = list.Certificates.FirstOrDefault(found => found.UniqueIdentifier == id)
+            ?? throw Fail.Wrong($"{id} is not in the list");
+        Session.Ensure(one.Expiring == true && one.NotAfter is not null,
+            () => $"whether it ends soon: {one.Expiring}, its date: {one.NotAfter}, {one.Error}");
+    }
+
+    /// <summary>The renewal, and if the server refuses it, again with a PKCS#10 request made here.</summary>
+    private static Renewed Renew(Session s, string old, string commonName)
+    {
+        try
+        {
+            return Step(s, "the renewal", c => Certificates.Renew(c, old));
+        }
+        catch (Fail refusal)
+        {
+            if (!refusal.WasRefused)
+            {
+                throw;
+            }
+            var options = new RenewOptions
+            {
+                CertificateRequest = Local.CertificateRequest(Local.Rsa(), commonName),
+            };
+            Renewed renewed;
+            try
+            {
+                renewed = Step(s, "the renewal with a certificate request",
+                    c => Certificates.Renew(c, old, options));
+            }
+            catch (Fail)
+            {
+                throw refusal;
+            }
+            s.Note("the server renews the certificate with its request sent again");
+            return renewed;
+        }
+    }
+
+    private static void CertificateIssuedAgain(Session s)
+    {
+        string commonName = s.Name();
+        string old = Operations.Issued(s, commonName);
+        // Whether the server activates certificates or not does not matter.
+        try
+        {
+            Kit.Activate(s, old);
+        }
+        catch (Fail)
+        {
+            // Forgiven.
+        }
+        Renewed renewed = Renew(s, old, commonName);
+        string made = renewed.Created.UniqueIdentifier;
+        s.Track(made);
+        foreach (RotationProblem problem in renewed.Problems)
+        {
+            s.Note($"{problem.Kind}: {problem.Message}");
+        }
+        // Issued one after the other, the two can end at the same time.
+        string kinds = string.Join(", ", renewed.Problems.Select(problem => problem.Kind)
+            .Where(kind => kind != RotationProblemKind.Dates));
+        Session.Ensure(kinds.Length == 0, $"the new certificate was made, with problems: {kinds}");
+        string? by = renewed.Replaced.ReplacedBy;
+        Session.Ensure(made != old && by == made, $"{old} is replaced by {by}, and the new one is {made}");
+    }
+
+    private static void CertificateChecks(Session s)
+    {
+        s.Check(TableArea, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
+            "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
+            CertificateEndsSoon);
+        s.Check(TableArea, "Certificates: one issued again", "a certificate the server issued",
+            "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses "
+                + "without one; Get and Get Attributes of both; their links",
+            CertificateIssuedAgain);
     }
 }

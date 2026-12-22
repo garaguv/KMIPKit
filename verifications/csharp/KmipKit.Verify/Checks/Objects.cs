@@ -284,7 +284,7 @@ public static class Objects
         SameKey(PublicOf(s, Kit.KeyBlock(obj)!), Local.Rsa().Private);
     }
 
-    private static Item CertificateObject(byte[] der) =>
+    internal static Item CertificateObject(byte[] der) =>
         Item.Structure(Tag.Certificate, Item.Enumeration(Tag.CertificateType, CertificateType.X509),
             Item.Bytes(Tag.CertificateValue, der));
 

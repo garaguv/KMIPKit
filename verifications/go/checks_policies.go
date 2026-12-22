@@ -21,6 +21,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	agility "github.com/garaguv/KMIPKit/bindings/go-agility"
@@ -74,6 +75,7 @@ func checksPolicies(s *session) {
 	policyMigration(s)
 	policyEncryptingAgain(s)
 	policySignatures(s)
+	policyCertificates(s)
 }
 
 // ---- What the checks of this file share ------------------------------------
@@ -673,4 +675,96 @@ func policySignatures(s *session) {
 		"Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same with "+
 			"one altered",
 		underPolicy(policyTwoSignatures))
+}
+
+// ---- Certificates (docs/certificates.md): they need no policy ------------------------
+
+func certificateEndsSoon(s *session) bool {
+	der, ok := localCertificate(localRSA(), s.newName())
+	if !s.localOK(ok) {
+		return false
+	}
+	id, ok := s.register(objCertificateObject(der), nil)
+	if !ok || s.connection() == nil {
+		return false
+	}
+	list, err := agility.Certificates(ctx, s.client, 60*24*time.Hour, nil)
+	if !s.settlePolicy("the certificates", err) || !s.ensure(list.Complete, "the list is not complete") {
+		return false
+	}
+	at := slices.IndexFunc(list.Certificates, func(one agility.InventoryCertificate) bool {
+		return one.UniqueIdentifier == id
+	})
+	if !s.ensure(at >= 0, "%s is not in the list", id) {
+		return false
+	}
+	one := list.Certificates[at]
+	return s.ensure(one.Expiring != nil && *one.Expiring && one.NotAfter != nil,
+		"whether it ends soon: %v, its date: %v, %s", one.Expiring, one.NotAfter, one.Failure)
+}
+
+// renew renews a certificate, and if the server refuses it, again with a
+// PKCS#10 request made here.
+func (s *session) renew(old, commonName string) (*agility.Renewed, bool) {
+	if s.connection() == nil {
+		return nil, false
+	}
+	renewed, err := agility.RenewCertificate(ctx, s.client, old, nil)
+	if s.settlePolicy("the renewal", err) {
+		return renewed, true
+	}
+	if !s.wasRefused() {
+		return nil, false
+	}
+	refusal := s.failure
+	s.forgive()
+	request, ok := localCertificateRequest(localRSA(), commonName)
+	if !s.localOK(ok) || s.connection() == nil {
+		return nil, false
+	}
+	renewed, err = agility.RenewCertificate(ctx, s.client, old, &agility.RenewOptions{CertificateRequest: request})
+	if !s.settlePolicy("the renewal with a certificate request", err) {
+		s.failed, s.failure = true, refusal
+		return nil, false
+	}
+	s.note("the server renews the certificate with its request sent again")
+	return renewed, true
+}
+
+func certificateIssuedAgain(s *session) bool {
+	commonName := s.newName()
+	old, ok := s.issued(commonName)
+	if !ok {
+		return false
+	}
+	// Whether the server activates certificates or not does not matter.
+	if !s.activate(old) {
+		s.forgive()
+	}
+	renewed, ok := s.renew(old, commonName)
+	if !ok {
+		return false
+	}
+	made, by := renewed.Created.UniqueIdentifier, renewed.Replaced.ReplacedBy
+	s.track(made)
+	var kinds []string
+	for _, problem := range renewed.Problems {
+		s.note("%s: %s", problem.Kind, problem.Message)
+		// Issued one after the other, the two can end at the same time.
+		if problem.Kind != agility.ProblemDates {
+			kinds = append(kinds, string(problem.Kind))
+		}
+	}
+	return s.ensure(len(kinds) == 0, "the new certificate was made, with problems: %s", strings.Join(kinds, ", ")) &&
+		s.ensure(made != old && by == made, "%s is replaced by %s, and the new one is %s", old, by, made)
+}
+
+func policyCertificates(s *session) {
+	s.check(areaAgility, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
+		"Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
+		certificateEndsSoon)
+	s.check(areaAgility, "Certificates: one issued again", "a certificate the server issued",
+		"Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses "+
+			"without one; Get and Get Attributes of both; their links",
+		certificateIssuedAgain)
 }

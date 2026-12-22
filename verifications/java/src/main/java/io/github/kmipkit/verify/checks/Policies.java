@@ -11,12 +11,15 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.agility.AgilityException;
 import io.github.kmipkit.agility.Capability;
+import io.github.kmipkit.agility.CertificateInventory;
+import io.github.kmipkit.agility.Certificates;
 import io.github.kmipkit.agility.Change;
 import io.github.kmipkit.agility.Created;
 import io.github.kmipkit.agility.Encrypted;
 import io.github.kmipkit.agility.Finding;
 import io.github.kmipkit.agility.Guard;
 import io.github.kmipkit.agility.Inventory;
+import io.github.kmipkit.agility.InventoryCertificate;
 import io.github.kmipkit.agility.InventoryKey;
 import io.github.kmipkit.agility.KeySignature;
 import io.github.kmipkit.agility.KmsReport;
@@ -24,6 +27,8 @@ import io.github.kmipkit.agility.Mode;
 import io.github.kmipkit.agility.Policy;
 import io.github.kmipkit.agility.RecipeCheck;
 import io.github.kmipkit.agility.ReencryptOptions;
+import io.github.kmipkit.agility.RenewOptions;
+import io.github.kmipkit.agility.Renewed;
 import io.github.kmipkit.agility.Rotated;
 import io.github.kmipkit.agility.RotationProblem;
 import io.github.kmipkit.agility.RulesToday;
@@ -40,10 +45,12 @@ import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.verify.Area;
 import io.github.kmipkit.verify.Fail;
 import io.github.kmipkit.verify.Kit;
+import io.github.kmipkit.verify.Local;
 import io.github.kmipkit.verify.Session;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -245,6 +252,7 @@ public final class Policies {
         migration(s);
         encryptingAgain(s);
         signatures(s);
+        certificates(s);
     }
 
     // ---- Recipes
@@ -612,5 +620,73 @@ public final class Policies {
             "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same "
                 + "with one altered",
             underPolicy(Policies::twoSignatures));
+    }
+
+    // ---- Certificates (docs/certificates.md): they need no policy
+
+    private static void certificateEndsSoon(Session s) throws Fail {
+        String id = Kit.register(s, Objects.certificateObject(Local.certificate(Local.rsa(), s.name())), null);
+        CertificateInventory list = step(s, "the certificates", c -> Certificates.list(c, Duration.ofDays(60)));
+        Session.ensure(list.complete(), "the list is not complete");
+        InventoryCertificate one = list.certificates().stream()
+            .filter(found -> found.uniqueIdentifier().equals(id)).findFirst()
+            .orElseThrow(() -> Fail.wrong(id + " is not in the list"));
+        Session.ensure(Boolean.TRUE.equals(one.expiring()) && one.notAfter() != null,
+            () -> "whether it ends soon: " + one.expiring() + ", its date: " + one.notAfter() + ", " + one.error());
+    }
+
+    /** The renewal, and if the server refuses it, again with a PKCS#10 request made here. */
+    private static Renewed renew(Session s, String old, String commonName) throws Fail {
+        try {
+            return step(s, "the renewal", c -> Certificates.renew(c, old));
+        } catch (Fail refusal) {
+            if (!refusal.wasRefused()) {
+                throw refusal;
+            }
+            RenewOptions options =
+                new RenewOptions().certificateRequest(Local.certificateRequest(Local.rsa(), commonName));
+            Renewed renewed;
+            try {
+                renewed = step(s, "the renewal with a certificate request", c -> Certificates.renew(c, old, options));
+            } catch (Fail again) {
+                throw refusal;
+            }
+            s.note("the server renews the certificate with its request sent again");
+            return renewed;
+        }
+    }
+
+    private static void certificateIssuedAgain(Session s) throws Fail {
+        String commonName = s.name();
+        String old = Operations.issued(s, commonName);
+        // Whether the server activates certificates or not does not matter.
+        try {
+            Kit.activate(s, old);
+        } catch (Fail f) {
+            // Forgiven.
+        }
+        Renewed renewed = renew(s, old, commonName);
+        String made = renewed.created().uniqueIdentifier();
+        s.track(made);
+        for (RotationProblem problem : renewed.problems()) {
+            s.note(problem.kind() + ": " + problem.message());
+        }
+        // Issued one after the other, the two can end at the same time.
+        List<RotationProblem.Kind> kinds = renewed.problems().stream().map(RotationProblem::kind)
+            .filter(kind -> kind != RotationProblem.Kind.DATES).toList();
+        Session.ensure(kinds.isEmpty(), () -> "the new certificate was made, with problems: " + kinds);
+        String by = renewed.replaced().replacedBy();
+        Session.ensure(!made.equals(old) && made.equals(by),
+            () -> old + " is replaced by " + by + ", and the new one is " + made);
+    }
+
+    private static void certificates(Session s) {
+        s.check(AREA, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
+            "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
+            Policies::certificateEndsSoon);
+        s.check(AREA, "Certificates: one issued again", "a certificate the server issued",
+            "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses "
+                + "without one; Get and Get Attributes of both; their links",
+            Policies::certificateIssuedAgain);
     }
 }

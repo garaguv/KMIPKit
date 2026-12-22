@@ -17,6 +17,7 @@ from __future__ import annotations
 import tempfile
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -45,19 +46,32 @@ from kmipkit_agility import (
     MadeUnder,
     Mode,
     Policy,
+    Renewed,
     Rotated,
+    RotationProblemKind,
     Rules,
     SignatureState,
     SignWith,
     Source,
     Store,
+    certificates,
+    renew_certificate,
 )
 
-from .. import kit
+from .. import kit, local
 from ..catalogue import Area
 from ..harness import Session, is_transport_failure
 from ..kit import CIPHER_USAGE
-from .operations import create_aes, gcm_random_iv, ids_line, locate, named, only_id
+from .operations import (
+    create_aes,
+    gcm_random_iv,
+    ids_line,
+    issued,
+    locate,
+    named,
+    only_id,
+    x509_object,
+)
 
 AREA = Area.AGILITY
 
@@ -561,6 +575,76 @@ def _two_signatures(s: Session, guard: Guard) -> None:
     )
 
 
+def _certificate_ends_soon(s: Session, argument: Any) -> bool:
+    """The certificates that end soon (docs/certificates.md): no policy is needed."""
+    der = local.ok(s, local.certificate(local.rsa_key(), s.new_name()))
+    if der is None:
+        return False
+    identifier = kit.register(s, x509_object(der))
+    if identifier is None:
+        return False
+    try:
+        listed = _step(s, "the certificates", lambda c: certificates(c, timedelta(days=60)))
+    except _Stop:
+        return False
+    if not s.ensure(listed.complete, "the list is not complete"):
+        return False
+    one = next((one for one in listed.certificates if one.unique_identifier == identifier), None)
+    if one is None:
+        return s.fail_wrong(f"{identifier} is not in the list")
+    return s.ensure(
+        one.expiring is True and one.not_after is not None,
+        f"whether it ends soon: {one.expiring}, its date: {one.not_after}, {one.error}",
+    )
+
+
+def _renew(s: Session, old: str, common_name: str) -> Renewed:
+    """The renewal, and if the server refuses it, again with a PKCS#10 request made here."""
+    try:
+        return _step(s, "the renewal", lambda c: renew_certificate(c, old))
+    except _Stop:
+        if not s.was_refused():
+            raise
+    refusal = s.set_aside()
+    request = _need(local.ok(s, local.certificate_request(local.rsa_key(), common_name)))
+    try:
+        renewed = _step(
+            s,
+            "the renewal with a certificate request",
+            lambda c: renew_certificate(c, old, certificate_request=request),
+        )
+    except _Stop:
+        s.forgive()
+        s.put_back(refusal)
+        raise
+    s.note("the server renews the certificate with its request sent again")
+    return renewed
+
+
+def _certificate_issued_again(s: Session, argument: Any) -> bool:
+    common_name = s.new_name()
+    old = issued(s, common_name)
+    if old is None:
+        return False
+    # Whether the server activates certificates or not does not matter.
+    if not kit.activate(s, old):
+        s.forgive()
+    try:
+        renewed = _renew(s, old, common_name)
+    except _Stop:
+        return False
+    new = renewed.created.unique_identifier
+    s.track(new)
+    for problem in renewed.problems:
+        s.note(f"{problem.kind.value}: {problem.message}")
+    # Issued one after the other, the two can end at the same time.
+    kinds = [p.kind.value for p in renewed.problems if p.kind is not RotationProblemKind.DATES]
+    by = renewed.replaced.replaced_by
+    return s.ensure(
+        not kinds, f"the new certificate was made, with problems: {', '.join(kinds)}"
+    ) and s.ensure(new != old and by == new, f"{old} is replaced by {by}, and the new one is {new}")
+
+
 def run(s: Session) -> None:
     def check(
         row: str,
@@ -687,4 +771,20 @@ def run(s: Session) -> None:
         "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of "
         "both; the same with one altered",
         _two_signatures,
+    )
+    s.check(
+        AREA,
+        "Certificates: the one that ends soon",
+        "of 30 days, asked for those that end within 60",
+        "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of "
+        "every certificate",
+        _certificate_ends_soon,
+    )
+    s.check(
+        AREA,
+        "Certificates: one issued again",
+        "a certificate the server issued",
+        "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the "
+        "server refuses without one; Get and Get Attributes of both; their links",
+        _certificate_issued_again,
     )
