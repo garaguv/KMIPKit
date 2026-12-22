@@ -84,8 +84,7 @@ not decrypted nor their context needed. For each row:
 1. Read the column as it is stored, without the converter (decode the
    base64 of a text column).
 2. Skip it if `info` says it is already under the new key. This is why the
-   walk can stop and start again without a journal (the one of
-   `rewrap_files` is for files).
+   walk can stop and start again.
 3. `rewrap` it, and write it back **only if the column still holds what was
    read**: `UPDATE customers SET iban = :new WHERE id = :id AND iban = :old`.
    A value the program wrote meanwhile is then not overwritten; if an older

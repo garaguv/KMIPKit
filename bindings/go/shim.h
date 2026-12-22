@@ -176,8 +176,7 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info);
 int kmipkit_go_rewrap_files_present(void);
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,
                                              const char *const *files, size_t count,
-                                             const char *journal, kmip_rewrap_report **report,
-                                             kmip_error **error);
+                                             kmip_rewrap_report **report, kmip_error **error);
 size_t kmipkit_go_rewrap_report_rewrapped(const kmip_rewrap_report *report);
 size_t kmipkit_go_rewrap_report_already(const kmip_rewrap_report *report);
 size_t kmipkit_go_rewrap_report_failed_count(const kmip_rewrap_report *report);

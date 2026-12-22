@@ -28,9 +28,10 @@ says so, and the heading of the release gives the new number.
   `kmip_async_pool_in_use` ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
 
 - `kmip_envelope_rewrap_files`: moves sealed files to the envelope's KMS
-  key in place, with a journal so that a stopped run goes on; its report,
+  key in place; its report,
   `kmip_rewrap_report`, says how many were rewrapped or already done, and
-  each file that failed with its error.
+  each file that failed with its error. A stopped run
+  goes on when it is run again.
 
 ## [1.1.0] - 2026-12-18
 

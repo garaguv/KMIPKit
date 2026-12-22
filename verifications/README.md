@@ -214,9 +214,9 @@ check makes its own AES keys and destroys them when it ends.
   *Integrity*, and not with another error.
 - *rewrap to another key*: the data moves to a second KMS key and opens
   with it.
-- *rewrap of files, resumable with its journal*: three sealed files move to
-  a new key with `rewrap_files`; a second run with the same journal
-  rewraps nothing more, and a file opens with the new key.
+- *rewrap of files, resumable*: three sealed files move to
+  a new key with `rewrap_files`; a second run rewraps nothing more, and a
+  file opens with the new key.
 
 One that does not pass says what a program that seals data cannot do on
 that server. `--only "Envelope:"` runs these rows alone.

@@ -418,10 +418,8 @@ fn a_folder_moves_to_a_new_key() {
     for file in &files {
         lab.ok(&["encrypt", &plain, "--key-id", &old, "--out", file, "--json"]);
     }
-    let journal = lab.path("rewrap.journal");
     assert_eq!(
-        lab.run(&["rewrap-all", &folder, "--to", &new, "--journal", &journal])
-            .code,
+        lab.run(&["rewrap-all", &folder, "--to", &new]).code,
         2,
         "no --from"
     );
@@ -434,8 +432,6 @@ fn a_folder_moves_to_a_new_key() {
         &old,
         "--to",
         &new,
-        "--journal",
-        &journal,
         "--json",
     ]);
     assert_eq!(done["rewrapped"], 1);
@@ -450,8 +446,6 @@ fn a_folder_moves_to_a_new_key() {
         &old,
         "--to",
         &new,
-        "--journal",
-        &journal,
         "--json",
     ]);
     assert_eq!(ran.code, 1, "a file failed: {}{}", ran.out, ran.err);
@@ -471,18 +465,57 @@ fn a_folder_moves_to_a_new_key() {
         );
     }
     std::fs::remove_file(format!("{folder}/broken")).unwrap();
-    let ran = lab.run(&[
-        "rewrap-all",
-        &folder,
-        "--from",
-        &old,
-        "--to",
-        &new,
-        "--journal",
-        &journal,
-    ]);
+    let ran = lab.run(&["rewrap-all", &folder, "--from", &old, "--to", &new]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert!(ran.out.contains("0 rewrapped, 3 already"), "{}", ran.out);
+}
+
+/// What a link of the folder points to is not moved, so it is said and the
+/// exit status is not that of a rotation that is done.
+#[cfg(unix)]
+#[test]
+fn rewrap_all_says_which_links_it_left_out() {
+    let lab = Lab::new("rewrap-links");
+    let id = || {
+        lab.ok(&["key", "create", "--activate", "--json"])["id"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+    let (old, new) = (id(), id());
+    let (folder, elsewhere) = (lab.path("sealed"), lab.path("elsewhere"));
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    let plain = lab.path("plain.txt");
+    std::fs::write(&plain, "the secret plaintext").unwrap();
+    let (here, there) = (format!("{folder}/a"), format!("{elsewhere}/b"));
+    for file in [&here, &there] {
+        lab.ok(&["encrypt", &plain, "--key-id", &old, "--out", file, "--json"]);
+    }
+    let (link, inside) = (format!("{folder}/2025"), format!("{folder}/current"));
+    std::os::unix::fs::symlink(&elsewhere, &link).unwrap();
+    std::os::unix::fs::symlink("a", &inside).unwrap();
+    let rewrap = |paths: &[&str]| {
+        let mut arguments = vec!["rewrap-all"];
+        arguments.extend(paths);
+        arguments.extend(["--from", &old, "--to", &new, "--json"]);
+        lab.run(&arguments)
+    };
+    let ran = rewrap(&[&folder]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    let report = ran.json();
+    assert_eq!(report["rewrapped"], 1);
+    assert_eq!(report["links_left_out"], serde_json::json!([link]));
+    assert_eq!(report["failed"], serde_json::json!([]));
+
+    // Given too, nothing is left out; a link given is followed.
+    let ran = rewrap(&[&folder, &link]);
+    assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(ran.json()["rewrapped"], 1);
+    for file in [&here, &there] {
+        let inspected = lab.bare(&["inspect", file, "--json"], &[]).json();
+        assert_eq!(inspected["key"], new.as_str());
+    }
 }
 
 const POLICY: &str = "format: 1

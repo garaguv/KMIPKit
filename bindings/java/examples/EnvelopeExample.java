@@ -20,9 +20,8 @@ import java.util.List;
  *
  * <p>The context ("table=users;column=iban") is not stored: data opens only
  * with the context it was sealed with. Then the KMS key is rotated: a
- * folder of sealed files moves to a new KMS key with {@code rewrapFiles},
- * which a journal lets resume. docs/envelope.md says when to use this, and
- * how.
+ * folder of sealed files moves to a new KMS key with {@code rewrapFiles}.
+ * docs/envelope.md says when to use this, and how.
  */
 public final class EnvelopeExample {
     private EnvelopeExample() {}
@@ -64,7 +63,6 @@ public final class EnvelopeExample {
     static void rotateFiles(Client client, String old, String newKey) throws IOException {
         Path folder = Files.createTempDirectory("kmipkit-envelope-files");
         List<Path> files = List.of(folder.resolve("a.sealed"), folder.resolve("b.sealed"));
-        Path journal = folder.resolve("journal.txt");
         try {
             try (Envelope sealing = new Envelope(old)) {
                 for (Path file : files) {
@@ -74,11 +72,11 @@ public final class EnvelopeExample {
             }
             // The new key seals; the old one is still accepted, to open what it sealed.
             try (Envelope envelope = new Envelope(newKey).accept(old)) {
-                RewrapReport report = envelope.rewrapFiles(client, files, journal);
+                RewrapReport report = envelope.rewrapFiles(client, files);
                 System.out.println("rewrap_files: " + report.rewrapped() + " rewrapped, "
                     + report.failed().size() + " failed");
-                // A second run (as after a stop) skips what the journal lists.
-                RewrapReport again = envelope.rewrapFiles(client, files, journal);
+                // A second run (as after a stop) finds by their header that they are done.
+                RewrapReport again = envelope.rewrapFiles(client, files);
                 System.out.println("again: " + again.rewrapped() + " rewrapped, " + again.already()
                     + " already done");
             }
@@ -86,7 +84,6 @@ public final class EnvelopeExample {
             for (Path file : files) {
                 Files.deleteIfExists(file);
             }
-            Files.deleteIfExists(journal);
             Files.deleteIfExists(folder);
         }
     }

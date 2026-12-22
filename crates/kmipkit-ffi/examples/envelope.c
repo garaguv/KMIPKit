@@ -6,8 +6,8 @@
  * The context ("table=users;column=iban") is not stored: data opens only
  * with the context it was sealed with. Then the KMS key is rotated: a
  * folder of sealed files moves to a new KMS key with
- * kmip_envelope_rewrap_files, which a journal lets resume. docs/envelope.md
- * says when to use this, and how.
+ * kmip_envelope_rewrap_files. docs/envelope.md says when to use this, and
+ * how.
  *
  *   ./envelope
  */
@@ -111,10 +111,8 @@ static kmip_status rotate_files(kmip_client *client, const char *old, const char
         exit(EXIT_FAILURE);
     }
     char files[2][160];
-    char journal[160];
     snprintf(files[0], sizeof files[0], "%s/a.sealed", folder);
     snprintf(files[1], sizeof files[1], "%s/b.sealed", folder);
-    snprintf(journal, sizeof journal, "%s/journal.txt", folder);
     const char *paths[2] = {files[0], files[1]};
 
     kmip_envelope *envelope = NULL;
@@ -128,15 +126,15 @@ static kmip_status rotate_files(kmip_client *client, const char *old, const char
         status = kmip_envelope_accept(envelope, old, error);
     }
     if (status == KMIP_STATUS_OK) {
-        status = kmip_envelope_rewrap_files(envelope, client, paths, 2, journal, &report, error);
+        status = kmip_envelope_rewrap_files(envelope, client, paths, 2, &report, error);
     }
     if (status == KMIP_STATUS_OK) {
         printf("rewrap_files: %zu rewrapped, %zu failed\n", kmip_rewrap_report_rewrapped(report),
                kmip_rewrap_report_failed_count(report));
         kmip_rewrap_report_free(report);
         report = NULL;
-        /* A second run (as after a stop) skips what the journal lists. */
-        status = kmip_envelope_rewrap_files(envelope, client, paths, 2, journal, &report, error);
+        /* A second run (as after a stop) finds by their header that they are done. */
+        status = kmip_envelope_rewrap_files(envelope, client, paths, 2, &report, error);
     }
     if (status == KMIP_STATUS_OK) {
         printf("again: %zu rewrapped, %zu already done\n", kmip_rewrap_report_rewrapped(report),
@@ -146,7 +144,6 @@ static kmip_status rotate_files(kmip_client *client, const char *old, const char
     kmip_envelope_free(envelope);
     remove(files[0]);
     remove(files[1]);
-    remove(journal);
     portable_rmdir(folder);
     return status;
 }

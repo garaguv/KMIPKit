@@ -180,13 +180,13 @@ static bool write_file(session *s, const char *path, kmip_bytes data)
 /* kmip_envelope_rewrap_files, settled: the report, or NULL with the failure
  * recorded. */
 static kmip_rewrap_report *rewrap_all(session *s, const char *step, kmip_envelope *envelope,
-                                      const char *const *files, const char *journal)
+                                      const char *const *files)
 {
     kmip_rewrap_report *report = NULL;
     if (session_client(s) == NULL ||
         !session_settle(s, step,
-                        kmip_envelope_rewrap_files(envelope, s->client, files, FILES, journal,
-                                                   &report, &s->error),
+                        kmip_envelope_rewrap_files(envelope, s->client, files, FILES, &report,
+                                                   &s->error),
                         NULL)) {
         return NULL;
     }
@@ -194,8 +194,8 @@ static kmip_rewrap_report *rewrap_all(session *s, const char *step, kmip_envelop
 }
 
 /* Seals three files with one key, rewraps them to another, and runs the
- * rewrap again with the same journal. */
-static bool files_moved(session *s, const char *const *files, const char *journal)
+ * rewrap again. */
+static bool files_moved(session *s, const char *const *files)
 {
     const char *old_key = NULL;
     const char *new_key = NULL;
@@ -212,7 +212,7 @@ static bool files_moved(session *s, const char *const *files, const char *journa
         passed = seal(s, first, &sealed) && write_file(s, files[index], sealed);
     }
     kmip_rewrap_report *report =
-        passed ? rewrap_all(s, "Rewrap the files", moving, files, journal) : NULL;
+        passed ? rewrap_all(s, "Rewrap the files", moving, files) : NULL;
     if (report != NULL) {
         const size_t failed = kmip_rewrap_report_failed_count(report);
         if (failed > 0) {
@@ -230,7 +230,7 @@ static bool files_moved(session *s, const char *const *files, const char *journa
         passed = false;
     }
     if (passed) {
-        kmip_rewrap_report *again = rewrap_all(s, "Rewrap the files again", moving, files, journal);
+        kmip_rewrap_report *again = rewrap_all(s, "Rewrap the files again", moving, files);
         passed = again != NULL &&
                  ensure(s,
                         kmip_rewrap_report_rewrapped(again) == 0 &&
@@ -269,12 +269,10 @@ static bool rewrap_files(session *s, const void *argument)
     for (size_t index = 0; index < FILES; index++) {
         files[index] = keep_format(s, "%s/%zu.sealed", folder, index);
     }
-    const char *journal = keep_format(s, "%s/journal.txt", folder);
-    const bool passed = files_moved(s, files, journal);
+    const bool passed = files_moved(s, files);
     for (size_t index = 0; index < FILES; index++) {
         unlink(files[index]);
     }
-    unlink(journal);
     rmdir(folder);
     return passed;
 }
@@ -288,7 +286,7 @@ void checks_envelope(session *s)
     check(s, AREA, "Envelope: rewrap to another key", "two Active AES-256 keys",
           "Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt",
           rewrap, NULL);
-    check(s, AREA, "Envelope: rewrap of files, resumable with its journal",
+    check(s, AREA, "Envelope: rewrap of files, resumable",
           "three files sealed with one Active AES-256 key, moved to another",
           "Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); "
           "Decrypt",

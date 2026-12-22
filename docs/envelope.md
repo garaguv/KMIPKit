@@ -142,9 +142,15 @@ paths, and stream: memory stays at two segments whatever the size.
   Unix; on Windows it gets those of its directory) and renames it only
   once the last segment is verified. A failure removes it and leaves the
   target as it was: no plaintext is left behind.
-- Sealing and rewrapping write their new file for its owner only too: a
-  target that others could read is the owner's alone afterwards (`chmod` it
-  again if a group must read the sealed file).
+- Sealing writes its new file for its owner only too: a target that others
+  could read is the owner's alone afterwards (`chmod` it again if a group
+  must read the sealed file).
+- Rewrapping keeps, from 1.2.0 on, what the target had: its permissions (on
+  Unix), and its owner and group where the system lets the program set them
+  (root may set any; another user, a group it is in). Access lists and
+  extended attributes are not kept. If the target is a link, the file it
+  points to is the one replaced. A target that did not exist is its owner's
+  alone.
 
 The streams (`seal_stream`, `open_stream`) are for data that is not a
 file: a socket, an upload. **Opening a stream writes data before its end
@@ -168,14 +174,23 @@ that use it and without decrypting any data:
    new_key)` asks the KMS to decrypt the data key with the old key and
    encrypt it with the new one. Only the key part changes: the data is
    copied, not decrypted, and the context is not needed. `rewrap_file`
-   does it for one file, in place if asked. `rewrap_files(client, files,
-   journal)` (from 1.2.0 on) does it for many files, as the next part
-   says.
-4. When nothing is sealed with the old key any more, stop accepting it and
-   revoke it in the KMS (`kmipkit key revoke OLD --reason superseded`). A
-   key revoked as superseded becomes *Deactivated*: KMIP lets it decrypt
-   but never encrypt. Destroy it only when no copy or backup sealed under
-   it is needed: what it sealed then never opens again.
+   does it for one file, in place if asked. `rewrap_files(client, files)`
+   (from 1.2.0 on) does it for many files, as the next part says.
+4. Prove that nothing is left: rewrap everything again. It must find
+   nothing to move. It reads the header of every file, every time, so its
+   answer is about the files as they are now. If it moved one, a program
+   still seals with the old key: find it, and repeat.
+5. Revoke the old key in the KMS (`kmipkit key revoke OLD --reason
+   superseded`) and stop accepting it. It becomes *Deactivated*: KMIP lets
+   it decrypt but never encrypt, so nothing new is sealed with it.
+6. **Before you destroy the old key, repeat step 4**, over every place that
+   holds sealed data: what was put back from a backup since then is under
+   the old key again. Backups themselves are not rewrapped: keep the key
+   while you may need one. What it sealed never opens again once it is
+   destroyed.
+
+The command line does steps 3 and 4 for files:
+[the whole rotation](cli.md#kmipkit-rewrap-all-path), command by command.
 
 `info(sealed)` and `info_file(path)` say which KMS key a piece of sealed
 data names, and its sizes, without the KMS: to find what is left to
@@ -183,28 +198,33 @@ rewrap.
 
 ### Many files, and a run that can stop
 
-`rewrap_files` takes a list of sealed files and a *journal*, a text file
-of the paths done, one per line:
+`rewrap_files` takes a list of sealed files:
 
-- A file whose header already names the envelope's key is left alone and
-  counted as already done; any other is rewrapped in place (to a new file
-  beside it, renamed over it at the end), so its key must be one the
-  envelope accepts.
-- After each file, its path is added to the journal. If the run stops
-  (the program killed, the machine restarted, the KMS down), run it again
-  with the same journal: the files listed are skipped without reading
-  them. A file rewrapped but not yet listed is found by its header, so
-  nothing is rewrapped twice.
+- The header of each file is read. A file that names the envelope's key is
+  left alone and counted as already done; any other is rewrapped in place
+  (to a new file beside it, renamed over it at the end), so its key must be
+  one the envelope accepts. Nothing but the file itself says that it is
+  done: files put back from a backup, a second rotation and paths relative
+  to another folder are all seen as they are.
+- If the run stops (the program killed, the machine restarted), run it
+  again: each file is whole, under the old key or the new one, and those
+  already moved cost one small read. On Unix the rename is written to the
+  disk before the file is counted.
 - A program killed while it writes leaves the new file, hidden and maybe
   half written: `.NAME.kmipkit-....tmp`. A program that walks a folder to
   make its list leaves those out, as `kmipkit rewrap-all` does; delete them
   when no run is going on.
 - A file that fails (not sealed data, under a key the envelope does not
   accept, refused by the KMS) is put in the report with its error and left
-  as it was; the other files still move. The call itself fails only if the
-  journal cannot be read or written.
+  as it was; the other files still move.
 - The report says how many files were rewrapped and how many were already
-  done, and lists each failure. Run again until it lists none.
+  done, and lists each failure. Run again until it lists none and rewraps
+  none.
+- A link in the list is followed: the file it points to moves. A file with
+  several hard links stops being shared: give every name of it, and each
+  gets a copy of its own under the new key.
+- Do not rewrap a file while a program seals it again: the one that ends
+  last wins, and that can be the old content.
 
 The same in every language: [Rust](rust/envelope.md#many-files-and-a-run-that-can-stop),
 [C](c/envelope.md#many-files-and-a-run-that-can-stop),
@@ -225,7 +245,7 @@ and inspects files in the same format:
 kmipkit encrypt q4.pdf --key-id OLD --out q4.pdf.sealed --context q4
 kmipkit inspect q4.pdf.sealed                    # which KMS key, without the KMS
 kmipkit rewrap q4.pdf.sealed --to NEW            # after rotating the KMS key
-kmipkit rewrap-all archive/ --from OLD --to NEW --journal rewrap.journal
+kmipkit rewrap-all archive/ --from OLD --to NEW
 kmipkit decrypt q4.pdf.sealed --out q4.pdf --context q4
 ```
 
@@ -297,7 +317,7 @@ against a server.
 
 Sealing, opening and the refusal of another context were tried on Cosmian KMS
 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0
-(3.0). Rewrapping to another key, one envelope and many files with a journal,
+(3.0). Rewrapping to another key, one envelope and many files,
 was tried on the three.
 
 ## Limits

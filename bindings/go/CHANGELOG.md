@@ -32,10 +32,11 @@ its shared library: the notes of each release say which release of
   and spans of them ([docs/go/telemetry.md](../../docs/go/telemetry.md)).
 
 - `Envelope.RewrapFiles`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
+  place; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
   its error. Needs kmipkit_c 1.2.0 or later: with an older one it returns
-  an error of kind `Configuration`.
+  an error of kind `Configuration`. A stopped run
+  goes on when it is run again.
 
 ## [1.1.1] - 2026-12-18
 

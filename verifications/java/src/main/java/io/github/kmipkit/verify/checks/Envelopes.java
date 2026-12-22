@@ -70,7 +70,7 @@ public final class Envelopes {
                         "the data opened after the rewrap is not the data sealed");
                 }
             });
-        s.check(AREA, "Envelope: rewrap of files, resumable with its journal",
+        s.check(AREA, "Envelope: rewrap of files, resumable",
             "three files sealed with one Active AES-256 key, moved to another",
             "Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt", s1 -> {
                 Path folder = Path.of(System.getProperty("java.io.tmpdir")).resolve(s1.name());
@@ -84,7 +84,7 @@ public final class Envelopes {
 
     /**
      * Seals three files with one key, rewraps them to another, and runs the
-     * rewrap again with the same journal.
+     * rewrap again.
      */
     private static void rewrapFiles(Session s, Path folder) throws Fail {
         String oldKey = kmsKey(s);
@@ -101,8 +101,7 @@ public final class Envelopes {
             } catch (IOException e) {
                 throw Fail.wrong("a sealed file: " + e.getMessage());
             }
-            Path journal = folder.resolve("journal.txt");
-            RewrapReport report = step(s, "Rewrap the files", c -> moving.rewrapFiles(c, files, journal));
+            RewrapReport report = step(s, "Rewrap the files", c -> moving.rewrapFiles(c, files));
             if (!report.failed().isEmpty()) {
                 Map.Entry<Path, KmipException> one = report.failed().entrySet().iterator().next();
                 throw Fail.wrong(report.failed().size() + " of the files failed, " + one.getKey() + ": "
@@ -110,7 +109,7 @@ public final class Envelopes {
             }
             Session.ensure(report.rewrapped() == files.size(),
                 () -> report.rewrapped() + " files rewrapped of " + files.size());
-            RewrapReport again = step(s, "Rewrap the files again", c -> moving.rewrapFiles(c, files, journal));
+            RewrapReport again = step(s, "Rewrap the files again", c -> moving.rewrapFiles(c, files));
             Session.ensure(again.rewrapped() == 0 && again.failed().isEmpty(),
                 () -> "the second run rewrapped " + again.rewrapped() + " files and failed " + again.failed().size());
             byte[] sealed;

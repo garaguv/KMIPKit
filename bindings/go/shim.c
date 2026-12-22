@@ -453,11 +453,10 @@ int kmipkit_go_rewrap_files_present(void)
 
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,
                                              const char *const *files, size_t count,
-                                             const char *journal, kmip_rewrap_report **report,
-                                             kmip_error **error)
+                                             kmip_rewrap_report **report, kmip_error **error)
 {
-    return KMIPKIT_GO_C(kmip_envelope_rewrap_files)(envelope, client, files, count, journal,
-                                                    report, error);
+    return KMIPKIT_GO_C(kmip_envelope_rewrap_files)(envelope, client, files, count, report,
+                                                    error);
 }
 
 size_t kmipkit_go_rewrap_report_rewrapped(const kmip_rewrap_report *report)

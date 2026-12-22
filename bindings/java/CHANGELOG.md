@@ -30,9 +30,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   ([docs/java/telemetry.md](../../docs/java/telemetry.md)).
 
 - `Envelope.rewrapFiles`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
+  place; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
-  its exception.
+  its exception. A stopped run
+  goes on when it is run again.
 
 ## [1.1.1] - 2026-12-18
 

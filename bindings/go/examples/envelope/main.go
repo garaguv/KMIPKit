@@ -4,9 +4,8 @@
 // The KMS sees 32 bytes per message, never the data, and its key never
 // leaves it. The context ("table=users;column=iban") is not stored: data
 // opens only with the context it was sealed with. Then the KMS key is
-// rotated: a folder of sealed files moves to a new KMS key with RewrapFiles,
-// which a journal lets resume. docs/envelope.md says when to use this, and
-// how.
+// rotated: a folder of sealed files moves to a new KMS key with RewrapFiles.
+// docs/envelope.md says when to use this, and how.
 //
 //	go run ./examples/envelope
 package main
@@ -98,14 +97,13 @@ func rotateFiles(client *kmipkit.Client, old, newKey string) error {
 	if err := envelope.Accept(old); err != nil {
 		return err
 	}
-	journal := filepath.Join(folder, "journal.txt")
-	report, err := envelope.RewrapFiles(client, files, journal)
+	report, err := envelope.RewrapFiles(client, files)
 	if err != nil {
 		return err
 	}
 	fmt.Printf("rewrap_files: %d rewrapped, %d failed\n", report.Rewrapped, len(report.Failed))
-	// A second run (as after a stop) skips what the journal lists.
-	again, err := envelope.RewrapFiles(client, files, journal)
+	// A second run (as after a stop) finds by their header that they are done.
+	again, err := envelope.RewrapFiles(client, files)
 	if err != nil {
 		return err
 	}

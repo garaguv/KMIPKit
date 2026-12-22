@@ -164,9 +164,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "rewrap-all",
         "PATH...",
-        &["to", "from", "journal"],
-        "After a rotation of the KMS key: moves every sealed file of the PATHs (folders walked) from --from to --to, in place. --journal FILE keeps the files done, so a stopped run goes on.",
-        "kmipkit rewrap-all invoices/ --from 1f0c2a --to 7d41be --journal rewrap.journal",
+        &["to", "from"],
+        "After a rotation of the KMS key: moves every sealed file of the PATHs (folders walked) from --from to --to, in place. It reads the header of every file, every time: run it again after a stop, and once more before the old key is destroyed.",
+        "kmipkit rewrap-all invoices/ --from 1f0c2a --to 7d41be",
     ),
     command(
         "inspect",
@@ -358,11 +358,6 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "from",
         "ID",
         "The KMS key the files are sealed with now (rewrap-all).",
-    ),
-    (
-        "journal",
-        "FILE",
-        "The file of the files done, one per line: run again with it after a stop (rewrap-all).",
     ),
     ("dry-run", "", "Say what is due, change nothing."),
     (

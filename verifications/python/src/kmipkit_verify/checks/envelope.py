@@ -127,7 +127,7 @@ def _rewrap(s: Session) -> None:
 
 def _rewrap_files(s: Session) -> None:
     """Seals three files with one key, rewraps them to another, and runs the
-    rewrap again with the same journal."""
+    rewrap again."""
     old_key, new_key = _kms_key(s), _kms_key(s)
     with (
         tempfile.TemporaryDirectory() as folder,
@@ -137,8 +137,7 @@ def _rewrap_files(s: Session) -> None:
         files = [Path(folder, f"{index}.sealed") for index in range(3)]
         for file in files:
             file.write_bytes(_seal(s, first))
-        journal = Path(folder, "journal.txt")
-        report = _step(s, "Rewrap the files", lambda c: moving.rewrap_files(c, files, journal))
+        report = _step(s, "Rewrap the files", lambda c: moving.rewrap_files(c, files))
         if report.failed:
             path, error = next(iter(report.failed.items()))
             s.fail_wrong(f"{len(report.failed)} of the files failed, {path}: {error}")
@@ -148,7 +147,7 @@ def _rewrap_files(s: Session) -> None:
             report.rewrapped == len(files),
             f"{report.rewrapped} files rewrapped of {len(files)}",
         )
-        again = _step(s, "Rewrap the files again", lambda c: moving.rewrap_files(c, files, journal))
+        again = _step(s, "Rewrap the files again", lambda c: moving.rewrap_files(c, files))
         _ensure(
             s,
             again.rewrapped == 0 and not again.failed,
@@ -185,7 +184,7 @@ def run(s: Session) -> None:
     )
     s.check(
         AREA,
-        "Envelope: rewrap of files, resumable with its journal",
+        "Envelope: rewrap of files, resumable",
         "three files sealed with one Active AES-256 key, moved to another",
         "Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); "
         "Decrypt",

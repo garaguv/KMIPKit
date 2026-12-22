@@ -2304,7 +2304,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_envelope_seal_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_open_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_rewrap_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_char_p, POINTER(c_void_p))),
-    "kmip_envelope_rewrap_files": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p), c_size_t, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_envelope_rewrap_files": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_rewrap_report_rewrapped": (c_size_t, (c_void_p,)),
     "kmip_rewrap_report_already": (c_size_t, (c_void_p,)),
     "kmip_rewrap_report_failed_count": (c_size_t, (c_void_p,)),

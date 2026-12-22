@@ -62,15 +62,14 @@ fn rotate_files(client: &mut Client, old: &str, new: &str) -> Result<(), Error> 
 
     // The new key seals; the old one is still accepted, to open what it sealed.
     let envelope = Envelope::new(new).accept(old);
-    let journal = folder.join("journal.txt");
-    let report = envelope.rewrap_files(client, &files, &journal)?;
+    let report = envelope.rewrap_files(client, &files);
     println!(
         "rewrap_files: {} rewrapped, {} failed",
         report.rewrapped,
         report.failed.len()
     );
-    // A second run (as after a stop) skips what the journal lists.
-    let again = envelope.rewrap_files(client, &files, &journal)?;
+    // A second run (as after a stop) finds by their header that they are done.
+    let again = envelope.rewrap_files(client, &files);
     println!(
         "again: {} rewrapped, {} already done",
         again.rewrapped, again.already

@@ -118,20 +118,20 @@ const std::vector<std::uint8_t> rewrapped = rotated.rewrap(client, ciphertext, n
 
 ### Many files, and a run that can stop
 
-`rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's
-own key, in place. A file already under it is left alone; the others must
-be under a key the envelope accepts. The journal is a text file of the
-paths done, one per line, written after each file: run it again with the
-same journal after a stop, and it goes on where it was. A file that fails
-is in the report's `failed` with its error, as a `std::exception_ptr` to
-rethrow, and the other files still move. The call itself throws only if
-the journal cannot be read or written.
+`rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own
+key, in place. A file already under it is left alone; the others must be
+under a key the envelope accepts. The header of each file is read, every
+time, so after a stop you run it again and it goes on where it was. A file
+that fails is in the report's `failed` with its error, as a
+`std::exception_ptr` to rethrow, and the other files still move. What the
+file keeps, and what to check before you destroy the old key:
+[envelope.md](../envelope.md#rotating-the-kms-key).
 
 ```cpp
 kmipkit::Envelope rotated{next_key};
 rotated.accept(key);
 const kmipkit::RewrapReport report =
-    rotated.rewrap_files(client, {"invoices/march.sealed", "invoices/april.sealed"}, "rewrap.journal");
+    rotated.rewrap_files(client, {"invoices/march.sealed", "invoices/april.sealed"});
 std::cout << report.rewrapped << " rewrapped, " << report.already << " already done\n";
 for (const auto& [file, error] : report.failed) {
     try {

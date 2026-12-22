@@ -25,9 +25,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   exports ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)).
 
 - `Envelope.RewrapFiles`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
+  place; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
-  its exception.
+  its exception. A stopped run
+  goes on when it is run again.
 
 ## [1.1.0] - 2026-12-18
 

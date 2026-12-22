@@ -314,8 +314,8 @@ void Envelope::rewrap_file(Client& client, std::string_view source,
         &error);
 }
 
-RewrapReport Envelope::rewrap_files(Client& client, const std::vector<std::string>& files,
-    std::string_view journal) const {
+RewrapReport Envelope::rewrap_files(
+    Client& client, const std::vector<std::string>& files) const {
     auto function = KMIPKIT_C(kmip_envelope_rewrap_files);
     auto free = KMIPKIT_C(kmip_rewrap_report_free);
     const std::shared_lock lock(live(state_).mutex);
@@ -329,7 +329,7 @@ RewrapReport Envelope::rewrap_files(Client& client, const std::vector<std::strin
     kmip_rewrap_report* report = nullptr;
     kmip_error* error = nullptr;
     check(function(open_handle(state_), use.handle(), texts.data(), texts.size(),
-              arena.c_str(journal), &report, &error),
+              &report, &error),
         &error);
     const std::unique_ptr<kmip_rewrap_report, decltype(free)> owned(report, free);
     RewrapReport out;

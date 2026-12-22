@@ -2,7 +2,7 @@
 //! may be added to them, none changed.
 
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
@@ -610,24 +610,34 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             ))
         })
     };
-    let (to, from, journal) = (required("to")?, required("from")?, required("journal")?);
+    let (to, from) = (required("to")?, required("from")?);
     if args.operands.is_empty() {
         return Err(Failure::Usage(
             "rewrap-all takes PATH...: the sealed files, or folders of them".into(),
         ));
     }
-    let mut files = Vec::new();
+    let (mut files, mut links) = (Vec::new(), Vec::new());
     for operand in &args.operands {
-        walk(Path::new(operand), Path::new(journal), &mut files)?;
+        walk(Path::new(operand), &mut files, &mut links)?;
     }
-    let report = Envelope::new(to)
-        .accept(from)
-        .rewrap_files(client, &files, journal)?;
+    // A link to what another PATH covers leaves nothing behind.
+    let covered: Vec<_> = args
+        .operands
+        .iter()
+        .filter_map(|operand| Path::new(operand).canonicalize().ok())
+        .collect();
+    links.retain(|link| {
+        !link
+            .canonicalize()
+            .is_ok_and(|file| covered.iter().any(|path| file.starts_with(path)))
+    });
+    let report = Envelope::new(to).accept(from).rewrap_files(client, &files);
     let mut text = format!(
-        "{} rewrapped, {} already under {to}, {} failed\n",
+        "{} rewrapped, {} already under {to}, {} failed, {} links left out\n",
         report.rewrapped,
         report.already,
-        report.failed.len()
+        report.failed.len(),
+        links.len()
     );
     let mut failed = Vec::new();
     for (file, error) in &report.failed {
@@ -637,11 +647,20 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             json!({"file": file.display().to_string(), "kind": kind, "message": error.to_string()}),
         );
     }
+    let links: Vec<_> = links
+        .iter()
+        .map(|link| link.display().to_string())
+        .collect();
+    for link in &links {
+        text.push_str(&format!(
+            "{link}: a link, left out: give what it points to as a PATH too\n"
+        ));
+    }
     Ok(Done {
-        json: json!({"to": to, "from": from, "journal": journal, "rewrapped": report.rewrapped,
-            "already": report.already, "failed": failed}),
+        json: json!({"to": to, "from": from, "rewrapped": report.rewrapped,
+            "already": report.already, "failed": failed, "links_left_out": links}),
         text,
-        code: if failed.is_empty() {
+        code: if failed.is_empty() && links.is_empty() {
             crate::OK
         } else {
             crate::FAILED
@@ -650,10 +669,9 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
 }
 
 /// The files of `path`: itself, or those of the folder, walked, sorted,
-/// without the journal nor what a stopped run left half written. Links inside
-/// a folder are left out: rewrapping in place would replace the link with a
-/// file.
-fn walk(path: &Path, journal: &Path, files: &mut Vec<std::path::PathBuf>) -> Result<(), Failure> {
+/// without what a stopped run left half written. The links inside a folder
+/// are not followed (they may lead anywhere, even back): they go to `links`.
+fn walk(path: &Path, files: &mut Vec<PathBuf>, links: &mut Vec<PathBuf>) -> Result<(), Failure> {
     if !path.is_dir() {
         files.push(path.to_path_buf());
         return Ok(());
@@ -669,8 +687,10 @@ fn walk(path: &Path, journal: &Path, files: &mut Vec<std::path::PathBuf>) -> Res
         let kind = entry.file_type().map_err(failed)?;
         let file = entry.path();
         if kind.is_dir() {
-            walk(&file, journal, files)?;
-        } else if kind.is_file() && !same_file(&file, journal) && !unfinished(&file) {
+            walk(&file, files, links)?;
+        } else if kind.is_symlink() {
+            links.push(file);
+        } else if kind.is_file() && !unfinished(&file) {
             files.push(file);
         }
     }
@@ -688,10 +708,6 @@ fn unfinished(file: &Path) -> bool {
         .is_some_and(|(_, random)| {
             random.len() == 16 && random.bytes().all(|byte| byte.is_ascii_hexdigit())
         })
-}
-
-fn same_file(a: &Path, b: &Path) -> bool {
-    matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
 }
 
 fn inspect(path: &str) -> Result<Done, Failure> {
