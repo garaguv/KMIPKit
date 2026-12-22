@@ -43,13 +43,14 @@ token, before base64url:
 static string Base64Url(byte[] bytes) =>
     Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
-JwsKey signer = JwsKey.Read(client, "the-public-key-id");
-string header = $"{{\"alg\":\"{signer.Algorithm}\",\"typ\":\"JWT\",\"kid\":\"{signer.Kid}\"}}";
-string claims = "{\"sub\":\"ana\",\"exp\":1798761600}";
-string input = Base64Url(System.Text.Encoding.UTF8.GetBytes(header)) + "."
-    + Base64Url(System.Text.Encoding.UTF8.GetBytes(claims));
-byte[] signed = signer.Sign(client, "the-private-key-id", System.Text.Encoding.ASCII.GetBytes(input));
-string token = input + "." + Base64Url(signed);
+static string Token(Client client, JwsKey signer, string privateKey, string claims)
+{
+    string header = $"{{\"alg\":\"{signer.Algorithm}\",\"typ\":\"JWT\",\"kid\":\"{signer.Kid}\"}}";
+    string input = Base64Url(System.Text.Encoding.UTF8.GetBytes(header)) + "."
+        + Base64Url(System.Text.Encoding.UTF8.GetBytes(claims));
+    byte[] signature = signer.Sign(client, privateKey, System.Text.Encoding.ASCII.GetBytes(input));
+    return input + "." + Base64Url(signature);
+}
 ```
 
 ## The JWK Set

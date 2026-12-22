@@ -287,7 +287,7 @@ public sealed class AspNetCoreTest
                   <ItemGroup>
                     <FrameworkReference Include="Microsoft.AspNetCore.App" />
                     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
-                    <Using Include="Microsoft.AspNetCore.Builder;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Logging" />
+                    <Using Include="Microsoft.AspNetCore.Builder;Microsoft.AspNetCore.Http;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Logging" />
                     <Reference Include="KmipKit"><HintPath>{typeof(Client).Assembly.Location}</HintPath></Reference>
                     <Reference Include="KmipKit.AspNetCore"><HintPath>{typeof(KmipHealthCheck).Assembly.Location}</HintPath></Reference>
                   </ItemGroup>

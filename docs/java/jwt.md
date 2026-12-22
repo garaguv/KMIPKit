@@ -40,8 +40,8 @@ String header = "{\"alg\":\"" + signer.algorithm() + "\",\"typ\":\"JWT\",\"kid\"
 String claims = "{\"sub\":\"ana\",\"exp\":1798761600}";
 String input = base64url.encodeToString(header.getBytes(StandardCharsets.UTF_8)) + "."
     + base64url.encodeToString(claims.getBytes(StandardCharsets.UTF_8));
-byte[] signature = signer.sign(client, "the-private-key-id", input.getBytes(StandardCharsets.US_ASCII));
-String token = input + "." + base64url.encodeToString(signature);
+byte[] signed = signer.sign(client, "the-private-key-id", input.getBytes(StandardCharsets.US_ASCII));
+String token = input + "." + base64url.encodeToString(signed);
 ```
 
 ## The JWK Set
