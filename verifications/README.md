@@ -188,6 +188,11 @@ library sends, which says the algorithm in the two ways that servers read. *Wron
 result* means a server signs in another way than it was asked, and no token can
 be signed there with that algorithm.
 
+The three rows `Digested Data` say whether the server signs a digest as it is and does
+not hash it again. It is what a [key of the KMS as a private key of the
+platform](../docs/platform-keys.md) needs with the libraries that give it a digest;
+with those that give the message, the rows `JWS:` have the same request.
+
 ## The package of crypto-agility
 
 The rows of the table *Crypto-agility* that start with `Policy:` use the

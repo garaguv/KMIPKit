@@ -11,7 +11,7 @@ order, with the same rows, variants and texts.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import Any
 
@@ -1534,6 +1534,18 @@ def digested_rsa(s: Session, argument: None) -> bool:
     )
 
 
+def digested_rsa_pkcs1(s: Session, argument: None) -> bool:
+    pair = objects.register_rsa(s)
+    if pair is None:
+        return False
+    private, public = pair
+    parameters = replace(
+        rsa_padded(_P.PKCS1_V1_5, _H.SHA_256),
+        digital_signature_algorithm=_D.SHA_256_WITH_RSA_ENCRYPTION,
+    )
+    return digested(s, private, public, local.rsa_key(), kit.make_parameters(parameters), _PKCS1)
+
+
 def digested_ec(s: Session, argument: None) -> bool:
     curve = local.Curve.P256
     pair = objects.register_ec(s, curve)
@@ -1639,6 +1651,15 @@ def signatures(s: Session) -> None:
         "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, "
         "SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
         digested_rsa,
+    )
+    s.check(
+        Area.SIGNATURE,
+        "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
+        "the digest computed here",
+        "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
+        "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
+        "over the message; Signature Verify (Digested Data)",
+        digested_rsa_pkcs1,
     )
     s.check(
         Area.SIGNATURE,

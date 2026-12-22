@@ -1171,6 +1171,22 @@ static bool digested_rsa(session *s, const void *argument)
                     LOCAL_RSA_PSS);
 }
 
+static bool digested_rsa_pkcs1(session *s, const void *argument)
+{
+    (void)argument;
+    const char *private = NULL, *public = NULL;
+    if (!register_rsa(s, &private, &public)) {
+        return false;
+    }
+    const crypto_parameters parameters = {
+        .padding_method = KMIP_PADDING_METHOD_PKCS1_V1_5,
+        .hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256,
+        .digital_signature_algorithm = KMIP_DIGITAL_SIGNATURE_ALGORITHM_SHA_256_WITH_RSA_ENCRYPTION,
+        .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA};
+    return digested(s, private, public, local_rsa(), kit_parameters(s, &parameters),
+                    LOCAL_RSA_PKCS1);
+}
+
 static bool digested_ec(session *s, const void *argument)
 {
     (void)argument;
@@ -1217,6 +1233,11 @@ static void signatures(session *s)
           "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, "
           "SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
           digested_rsa, NULL);
+    check(s, AREA_SIGNATURE, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
+          "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
+          "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
+          "over the message; Signature Verify (Digested Data)",
+          digested_rsa_pkcs1, NULL);
     check(s, AREA_SIGNATURE, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
           "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
           "ECDSA, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested "

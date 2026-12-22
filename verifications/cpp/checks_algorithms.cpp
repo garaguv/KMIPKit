@@ -1246,6 +1246,14 @@ void digested_rsa(Session& s) {
         LOCAL_RSA_PSS);
 }
 
+void digested_rsa_pkcs1(Session& s) {
+    const kit::Pair pair = register_rsa(s);
+    CryptographicParameters parameters =
+        rsa_padded(PaddingMethod::PKCS1V1_5, HashingAlgorithm::SHA256);
+    parameters.digital_signature_algorithm = DigitalSignatureAlgorithm::SHA256WithRSAEncryption;
+    digested(s, pair, local_rsa(), parameters.to_item(), LOCAL_RSA_PKCS1);
+}
+
 void digested_ec(Session& s) {
     const kit::Pair pair = register_ec(s, NID_X9_62_prime256v1);
     digested(
@@ -1286,6 +1294,12 @@ void signatures(Session& s) {
         "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, "
         "SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
         digested_rsa);
+    s.check(
+        AREA_SIGNATURE, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
+        "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
+        "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
+        "over the message; Signature Verify (Digested Data)",
+        digested_rsa_pkcs1);
     s.check(
         AREA_SIGNATURE, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
         "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; ECDSA, "

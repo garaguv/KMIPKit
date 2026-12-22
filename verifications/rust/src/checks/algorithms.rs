@@ -1396,6 +1396,20 @@ fn signatures(s: &mut Session) {
     );
     s.check(
         Area::Signature,
+        "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
+        "the digest computed here",
+        "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL over the message; Signature Verify (Digested Data)",
+        |s| {
+            let (private, public) = register_rsa(s)?;
+            let parameters = CryptographicParameters {
+                digital_signature_algorithm: Some(D::Sha256WithRsaEncryption.into()),
+                ..rsa(PaddingMethod::Pkcs1V1_5, H::Sha256)
+            };
+            digested(s, &private, &public, local::rsa(), &parameters, Some(RsaScheme::Pkcs1))
+        },
+    );
+    s.check(
+        Area::Signature,
         "Digested Data (ECDSA P-256, SHA-256)",
         "the digest computed here",
         "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; ECDSA, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
