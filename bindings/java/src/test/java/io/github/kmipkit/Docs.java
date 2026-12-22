@@ -56,7 +56,8 @@ final class Docs {
             files.map(path -> repository.relativize(path).toString().replace('\\', '/'))
                 .filter(name -> name.endsWith(".md"))
                 // The pages of other packages, kmipkit-agility and the starter: their own tests read them.
-                .filter(name -> !name.equals("docs/java/agility.md") && !name.equals("docs/java/spring-boot.md"))
+                .filter(name -> !List.of("docs/java/agility.md", "docs/java/field-encryption.md", "docs/java/spring-boot.md")
+                    .contains(name))
                 .sorted()
                 .forEach(pages::add);
         }

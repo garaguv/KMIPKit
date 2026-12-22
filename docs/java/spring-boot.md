@@ -144,6 +144,10 @@ the pool ([envelope encryption](envelope.md)); a change of the KMS key keeps
 the former one in `kmipkit.envelope.accept` until everything is
 [rewrapped](envelope.md).
 
+With JPA on the class path, a column can be sealed on write and opened on
+read with that envelope: [encrypted columns](field-encryption.md) (from
+1.2.0 on).
+
 With `kmipkit-agility` on the class path and `kmipkit.agility.policy` set,
 the starter makes a `Guard` of that file and puts its request hook in the
 options, so every request of the pool goes through the policy

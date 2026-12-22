@@ -127,7 +127,9 @@ waits for it.
 
 With `KmipKit:Envelope:Key`, inject `Envelope` and use it with a client of
 the pool ([envelope encryption](envelope.md)). Without it, asking for the
-`Envelope` throws `KmipKit:Envelope:Key: not set`.
+`Envelope` throws `KmipKit:Envelope:Key: not set`. With Entity Framework
+Core, a column can be sealed on write and opened on read with it:
+[encrypted columns](field-encryption.md) (from 1.2.0 on).
 
 `AddDataProtection().ProtectKeysWithKmip()` seals each key of the key ring
 with that envelope, whatever store keeps the ring

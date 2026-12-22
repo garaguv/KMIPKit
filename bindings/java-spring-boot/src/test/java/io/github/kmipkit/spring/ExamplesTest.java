@@ -54,6 +54,44 @@ class ExamplesTest {
 
     @Test
     void theExampleApplication() throws Exception {
+        assertThat(run("KmipKitExample.java", "example.KmipKitExample"))
+            .contains("the server speaks KMIP [").contains("bytes, opened: hello");
+    }
+
+    @Test
+    void theJavaOfTheFieldEncryptionPageCompiles() throws Exception {
+        String page = Files.readString(TestServer.repository().resolve("docs/java/field-encryption.md")).replace("\r\n", "\n");
+        List<String> blocks = Pattern.compile("(?s)```java\n(.*?)```").matcher(page).results()
+            .map(block -> block.group(1)).toList();
+        assertThat(blocks).hasSizeGreaterThanOrEqualTo(5);
+        Path sources = Files.createTempDirectory("kmipkit-fields-guide");
+        // Each block is members of the class of the guide.
+        Path file = sources.resolve("Guide.java");
+        Files.writeString(file, """
+            import io.github.kmipkit.*;
+            import io.github.kmipkit.spring.jpa.*;
+            import jakarta.persistence.*;
+            import jakarta.persistence.Id;
+            import java.sql.*;
+            import java.sql.Connection;
+            import java.time.Duration;
+            import java.util.Base64;
+            import org.hibernate.annotations.Immutable;
+            import org.springframework.context.annotation.Bean;
+            class Guide {
+            """ + String.join("\n", blocks) + "}\n");
+        assertThat(ToolProvider.getSystemJavaCompiler().run(null, null, null,
+            "-cp", System.getProperty("java.class.path"), "-d", sources.resolve("classes").toString(), file.toString())).isZero();
+    }
+
+    @Test
+    void theFieldEncryptionExample() throws Exception {
+        assertThat(run("fields/FieldEncryptionExample.java", "example.fields.FieldEncryptionExample"))
+            .contains("read: ES91 2100 0418 4502 0005 1332").doesNotContain("stored: ES91");
+    }
+
+    /** Compiles an example of bindings/java-spring-boot/examples and runs it against the fake server. */
+    private static String run(String source, String main) throws Exception {
         Path examples = TestServer.repository().resolve("bindings/java-spring-boot/examples/src/main");
         // The example's own pom, which this test does not run, can be read.
         javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
@@ -61,7 +99,7 @@ class ExamplesTest {
         Path classes = Files.createTempDirectory("kmipkit-spring-example");
         int compiled = ToolProvider.getSystemJavaCompiler().run(null, null, null, "-Xlint:all,-processing", "-Werror",
             "-cp", System.getProperty("java.class.path"), "-d", classes.toString(),
-            examples.resolve("java/example/KmipKitExample.java").toString());
+            examples.resolve("java/example").resolve(source).toString());
         assertThat(compiled).isZero();
         Files.copy(examples.resolve("resources/application.yml"), classes.resolve("application.yml"));
 
@@ -75,12 +113,12 @@ class ExamplesTest {
             "--enable-native-access=ALL-UNNAMED",
             "-Dkmipkit.library.path=" + System.getProperty("kmipkit.library.path"),
             "-cp", classes + File.pathSeparator + System.getProperty("java.class.path"),
-            "example.KmipKitExample", "--kmipkit.envelope.key=" + key[0]));
+            main, "--kmipkit.envelope.key=" + key[0]));
         server.properties().forEach(property -> command.add("--" + property));
         Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(process.waitFor(60, TimeUnit.SECONDS)).isTrue();
         assertThat(process.exitValue()).as(output).isZero();
-        assertThat(output).contains("the server speaks KMIP [").contains("bytes, opened: hello");
+        return output;
     }
 }

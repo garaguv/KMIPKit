@@ -56,6 +56,7 @@ under the table says so.
 | [0046](0046-help-in-the-editor.md) | Help in the editor: schemas, and two thin plugins | Accepted |
 | [0047](0047-metrics-and-traces.md) | Metrics and traces: one more event of the trace, and an optional adapter per language | Accepted |
 | [0048](0048-no-more-native-async-in-python-and-java.md) | No more native async in Python and Java: the asynchronous pool already is it | Accepted |
+| [0049](0049-field-encryption.md) | Encrypted columns: an adapter over the envelope where each ecosystem converts values | Accepted |
 | [0051](0051-the-oasis-case-player.md) | The OASIS case player: a crate of its own, in Rust only, over raw trees | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
@@ -138,6 +139,8 @@ deleted.
 [0019](0019-the-c-abi.md) and [0032](0032-where-an-error-comes-from-and-the-librarys-logs.md).
 [0048](0048-no-more-native-async-in-python-and-java.md) adds to
 [0015](0015-async-is-a-second-client.md) and [0041](0041-the-asynchronous-pool-changes-and-takes-a-transport.md).
+[0049](0049-field-encryption.md) adds to
+[0043](0043-envelope-encryption.md) and [0045](0045-integrations-with-frameworks.md).
 [0051](0051-the-oasis-case-player.md) adds to
 [0016](0016-verification-is-its-own-project.md); the numbers 0047 to 0050
 are those of decisions of 1.2.0 that are not merged yet.

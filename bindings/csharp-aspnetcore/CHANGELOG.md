@@ -12,6 +12,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- Encrypted columns with Entity Framework Core 8 or later:
+  `IsEncryptedWithKmip(envelope, pool, context)` on a `string` or `byte[]`
+  property seals it on write, opens it on read, and binds the value to its
+  column ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md)).
+  The package does not depend on EF Core: the program brings its own.
 - `KmipKit:Telemetry`, true by default: the options' trace is
   `Telemetry.Record` and the pool is observed as `kmipkit`, so that
   `AddMeter("kmipkit")` and `AddSource("kmipkit")` export the calls and the

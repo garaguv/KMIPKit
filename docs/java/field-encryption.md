@@ -1,0 +1,120 @@
+# Encrypted columns with JPA
+
+From 1.2.0 on. A column that JPA seals on write and opens on read, with the
+envelope of the application. What is stored, what cannot be done with a
+sealed column and how the context works are on the
+[page for every language](../field-encryption.md): read it first.
+
+The converters are in the package `io.github.kmipkit.spring.jpa` of the
+[Spring Boot starter](spring-boot.md). They are standard JPA (3.0 or
+later), tested with Hibernate 7.
+
+## Marking a column
+
+Extend `EncryptedStringConverter` (a text column, in base64) or
+`EncryptedBytesConverter` (a binary column) once per column, with the
+context of the column, and name it in `@Convert`:
+
+```java
+@Converter
+public class IbanConverter extends EncryptedStringConverter {
+    public IbanConverter() {
+        super("customers.iban");
+    }
+}
+
+@Entity
+@Table(name = "customers")
+public class Customer {
+    @Id
+    private Long id;
+
+    @Convert(converter = IbanConverter.class)
+    @Column(length = 512)
+    private String iban;
+}
+```
+
+Set `kmipkit.envelope.key`, and that is all: the starter gives the
+converters its `Envelope` and `Pool` before any entity manager factory is
+made.
+
+With Hibernate, put `@Immutable` (`org.hibernate.annotations`) on the
+converter of a `byte[]`, and replace the array instead of changing it in
+place. Without it Hibernate copies the array through the converter, which
+seals and opens it again: more calls to the KMS for the same result.
+
+```java
+@Converter
+@Immutable
+public class PhotoConverter extends EncryptedBytesConverter {
+    public PhotoConverter() {
+        super("customers.photo");
+    }
+}
+```
+
+The example is
+[`FieldEncryptionExample.java`](../../bindings/java-spring-boot/examples/src/main/java/example/fields/FieldEncryptionExample.java).
+
+## Fewer calls to the KMS
+
+Make the `Envelope` bean yourself, and the starter uses it
+([what each setting costs](../envelope.md#reusing-a-data-key-and-caching-opened-ones)):
+
+```java
+@Bean
+Envelope envelope() {
+    return new Envelope("KMS-KEY-ID")
+        .reuseDataKey(500, Duration.ofMinutes(5))
+        .cacheDataKeys(1000, Duration.ofMinutes(5));
+}
+```
+
+## Without Spring
+
+JPA makes the converters itself, so the envelope and the pool are set for
+the whole program, before the entity manager factory is used:
+
+```java
+void start(Envelope envelope, Pool pool) {
+    KmipFieldEncryption.use(envelope, pool);
+}
+```
+
+There is one envelope for all the converters of the program. In a program
+with several Spring contexts, the last one started sets it.
+
+## After a rotation of the KMS key
+
+Put the former key in `kmipkit.envelope.accept`, then move the stored
+values with plain JDBC
+([why it is safe while the program runs](../field-encryption.md#rotating-the-kms-key)):
+
+```java
+void rewrapIbans(Connection database, Envelope envelope, Client client, String newKey) throws SQLException {
+    try (PreparedStatement select = database.prepareStatement("SELECT id, iban FROM customers WHERE iban IS NOT NULL");
+            PreparedStatement update = database.prepareStatement("UPDATE customers SET iban = ? WHERE id = ? AND iban = ?");
+            ResultSet rows = select.executeQuery()) {
+        while (rows.next()) {
+            String old = rows.getString("iban");
+            byte[] sealed = Base64.getDecoder().decode(old);
+            if (!Envelope.info(sealed).key().equals(newKey)) {
+                update.setString(1, Base64.getEncoder().encodeToString(envelope.rewrap(client, sealed, newKey)));
+                update.setLong(2, rows.getLong("id"));
+                update.setString(3, old);
+                update.executeUpdate();
+            }
+        }
+    }
+}
+```
+
+## What can go wrong
+
+| What you see | Why |
+|---|---|
+| `no envelope for the encrypted columns` | No `kmipkit.envelope.key` and no `Envelope` bean, or `KmipFieldEncryption.use` was not called. |
+| `KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException` | The value was changed, or belongs to another column. |
+| `value too long for column` | `@Column(length = ...)` is too short for the [sealed size](../field-encryption.md#what-is-stored). |
+| A query by the column finds nothing | [Sealed values cannot be compared](../field-encryption.md#no-search-no-order-no-unique). |

@@ -192,6 +192,8 @@ func goCommand(t *testing.T, dir string, extraFlags string, arguments ...string)
 // them all.
 const docHeader = `
 import (
+	"database/sql"
+	"encoding/base64"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -212,6 +214,7 @@ import (
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/sqlfield"
 )
 
 var (
@@ -234,6 +237,9 @@ var (
 	_ = syscall.SIGTERM
 	_ = time.Now
 	_ = kmipkit.Connect
+	_ sql.DB
+	_ = base64.StdEncoding
+	_ sqlfield.Column
 )
 `
 

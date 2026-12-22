@@ -127,6 +127,10 @@ identifier, IV, tag and data key encrypted by the KMS).
   at once, [reuse and cache](#reusing-a-data-key-and-caching-opened-ones)
   cut that, at a cost.
 
+To mark a column once and have it sealed and opened by JPA, Entity
+Framework Core, SQLAlchemy or `database/sql`:
+[encrypted columns](field-encryption.md) (from 1.2.0 on).
+
 ## Files
 
 `seal_file` and `open_file` (with each language's spelling) take two
