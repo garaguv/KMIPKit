@@ -44,9 +44,11 @@ while the program runs),
 [`examples/policy_check`](examples/policy_check/main.go) (whether the KMSs
 can make the keys of a policy),
 [`examples/policy_rotate`](examples/policy_rotate/main.go) (a key by its
-name, its rotation and the inventory) and
+name, its rotation and the inventory),
 [`examples/policy_migrate`](examples/policy_migrate/main.go) (a key of
-another length, its data encrypted again, and two signatures). The tests run the
+another length, its data encrypted again, and two signatures) and
+[`examples/certificate_expiry`](examples/certificate_expiry/main.go) (the
+certificates that expire soon, and their renewal). The tests run the
 package and the examples against the fake server of the core's tests, and
 check that the guide shows what the package has. Changes:
 [CHANGELOG.md](CHANGELOG.md).

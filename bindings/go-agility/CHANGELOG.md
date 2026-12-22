@@ -12,6 +12,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `Certificates` gives the certificates of a server and says which end within
+  a time (`InventoryCertificate.Expiring`), and `RenewCertificate` renews one,
+  for the same key pair or for another (docs/certificates.md). Neither needs a
+  `Guard`. A renewal may have a new problem, `ProblemNotAsReplaced`. They need
+  kmipkit_agility_c 1.3.0; with an older one only they fail.
 - `InventoryKey.QuantumSafe` says whether a key resists a quantum computer,
   and `Inventory.CSV()` and `Inventory.CBOM()` write the inventory as CSV and
   as a CycloneDX 1.6 CBOM.
