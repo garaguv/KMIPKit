@@ -16,6 +16,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `signing::SigningKey`: a private key that stays in the KMS, for the libraries
+  that sign with a key they are given. `sign` and `sign_digest` give the
+  signature as TLS and certificates want it (RSA PKCS#1 v1.5 and PSS, ECDSA in
+  DER, Ed25519), checked here before it is given. The example `tls_key` is a rustls
+  server with it ([docs/rust/platform-keys.md](../../docs/rust/platform-keys.md)).
 - `jws::JwsKey` and `jws::jwk_set`: signing JSON Web Tokens with a private key
   that never leaves the KMS, and publishing its public key as a JWK Set.
   `sign` gives the signature as JWS writes it and checked here (ES256, ES384,

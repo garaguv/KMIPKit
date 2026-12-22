@@ -268,10 +268,10 @@ pub enum Error {
     /// cannot read or write. Its kind is [`ErrorKind::Configuration`]. From
     /// 1.1.0 on.
     Envelope(String),
-    /// A key of the KMS is not one that signs tokens ([`crate::jws`]), and
-    /// why: it is not a public key, it is too short, or it is not of the
-    /// algorithm asked for. Its kind is [`ErrorKind::Configuration`]. From
-    /// 1.3.0 on.
+    /// A key of the KMS is not one that signs tokens ([`crate::jws`]) or for
+    /// other libraries ([`crate::signing`]), and why: it is not a public key,
+    /// it is too short, or it does not sign in the way asked for. Its kind is
+    /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Key(String),
 }
 

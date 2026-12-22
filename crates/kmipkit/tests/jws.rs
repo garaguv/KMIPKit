@@ -336,7 +336,7 @@ fn what_does_not_sign_tokens_is_refused() {
         None,
         "JWS has no algorithm for this key",
     );
-    refused(&mut client, &garbage, None, "not a key that signs tokens");
+    refused(&mut client, &garbage, None, "not a key that signs");
     refused(&mut client, &odd, None, "in the format Raw");
 }
 
@@ -376,37 +376,9 @@ fn the_set_has_each_key_once() {
 fn the_example() {
     let certificates = certificates::Certificates::new();
     let server = servers::serve_signing_tokens(&certificates);
-    let folder = std::env::temp_dir().join(format!("kmipkit-jwt-{}", std::process::id()));
-    std::fs::create_dir_all(&folder).unwrap();
-    let write = |name: &str, contents: Vec<u8>| {
-        std::fs::write(folder.join(name), contents).unwrap();
-        folder.join(name)
-    };
-    let output = std::process::Command::new(env!("CARGO"))
-        .args(["run", "-q", "-p", "kmipkit", "--example", "jwt"])
-        .env("KMIP_HOST", "localhost")
-        .env("KMIP_PORT", server.port.to_string())
-        .env(
-            "KMIP_CA",
-            write("ca.pem", certificates.authority.certificate_pem()),
-        )
-        .env(
-            "KMIP_CERT",
-            write("client.pem", certificates.client.certificate_pem()),
-        )
-        .env(
-            "KMIP_KEY",
-            write("client.key", certificates.client.key_pem()),
-        )
-        .env_remove("KMIP_PROFILE")
-        .env_remove("KMIP_CONNECTION")
-        .output()
-        .unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
-    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).replace("\r\n", "\n");
-    assert!(output.status.success(), "{}", text(&output.stderr));
-    let page = text(include_bytes!("../../../docs/jwt.md"));
+    let output = servers::run_example("jwt", &certificates, server.port);
+    let page = include_str!("../../../docs/jwt.md").replace("\r\n", "\n");
     let (_, shown) = page.split_once("<!-- output: jwt -->\n```text\n").unwrap();
-    assert_eq!(text(&output.stdout), shown.split_once("```").unwrap().0);
+    assert_eq!(output, shown.split_once("```").unwrap().0);
     assert_eq!(server.state.lock().unwrap().stored(), 0);
 }
