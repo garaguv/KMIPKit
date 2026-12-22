@@ -54,6 +54,7 @@ under the table says so.
 | [0044](0044-the-command-line.md) | The command line `kmipkit`: a crate over the library, for administrators and scripts | Accepted |
 | [0045](0045-integrations-with-frameworks.md) | Integrations with Spring Boot and ASP.NET Core: thin packages of their own | Accepted |
 | [0046](0046-help-in-the-editor.md) | Help in the editor: schemas, and two thin plugins | Accepted |
+| [0047](0047-metrics-and-traces.md) | Metrics and traces: one more event of the trace, and an optional adapter per language | Accepted |
 | [0051](0051-the-oasis-case-player.md) | The OASIS case player: a crate of its own, in Rust only, over raw trees | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
@@ -132,6 +133,8 @@ deleted.
 [0025](0025-publishing-to-registries.md), [0036](0036-crypto-agility-a-package-of-its-own.md) and [0043](0043-envelope-encryption.md).
 [0046](0046-help-in-the-editor.md) adds to
 [0025](0025-publishing-to-registries.md), [0031](0031-discovering-and-loading-server-profiles.md) and [0044](0044-the-command-line.md).
+[0047](0047-metrics-and-traces.md) adds to
+[0019](0019-the-c-abi.md) and [0032](0032-where-an-error-comes-from-and-the-librarys-logs.md).
 [0051](0051-the-oasis-case-player.md) adds to
 [0016](0016-verification-is-its-own-project.md); the numbers 0047 to 0050
 are those of decisions of 1.2.0 that are not merged yet.

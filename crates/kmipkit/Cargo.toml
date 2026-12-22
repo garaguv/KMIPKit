@@ -15,6 +15,9 @@ repository.workspace = true
 # The facade of the library's logs (`kmipkit::logging`): the program
 # installs the logger, if any.
 log = "0.4"
+# Metrics and spans of each call (`kmipkit::telemetry`), with the feature
+# `opentelemetry`.
+opentelemetry = { version = "0.33", default-features = false, features = ["metrics", "trace"], optional = true }
 openssl = "0.10"
 roxmltree = "0.21"
 # `unbounded_depth`: the JSON decoder checks the depth itself, on the text,
@@ -37,9 +40,18 @@ tokio = ["dep:tokio", "dep:tokio-openssl"]
 # docs/profiles/format.md). Off by default: without it the crate reads no
 # YAML and has no YAML parser. The built-in profiles need nothing.
 profile-files = ["dep:saphyr-parser"]
+# Metrics and spans of each call through the OpenTelemetry API
+# (`kmipkit::telemetry`, docs/telemetry.md). Off by default: without it the
+# crate has no OpenTelemetry dependency.
+opentelemetry = ["dep:opentelemetry"]
 
 [dev-dependencies]
+opentelemetry_sdk = { version = "0.33", default-features = false, features = ["metrics", "trace", "testing"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "io-util", "sync"] }
+
+[[test]]
+name = "telemetry"
+required-features = ["opentelemetry"]
 
 [[test]]
 name = "profile_files"
@@ -52,6 +64,10 @@ required-features = ["profile-files"]
 [[test]]
 name = "profile_identify"
 required-features = ["profile-files"]
+
+[[example]]
+name = "telemetry"
+required-features = ["opentelemetry"]
 
 [[example]]
 name = "async_pool"

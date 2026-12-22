@@ -606,9 +606,9 @@ def _logging() -> None:
     log.setLevel(logging.DEBUG)
 
     def trace(event: Event) -> None:
-        # Messages at DEBUG; reconnections, retries and failures at WARNING.
-        # The text has no key material in it.
-        if event.kind in (EventKind.REQUEST, EventKind.RESPONSE):
+        # Messages and calls at DEBUG; reconnections, retries and failures
+        # at WARNING. The text has no key material in it.
+        if event.kind in (EventKind.REQUEST, EventKind.RESPONSE, EventKind.CALL):
             log.debug("%s", event.text)
         else:
             log.warning("%s", event.text)

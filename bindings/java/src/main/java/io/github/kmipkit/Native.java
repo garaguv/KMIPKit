@@ -2424,6 +2424,21 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_POOL_IN_USE =
+        Library.function("kmip_pool_in_use", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many connections the pool has lent and not had back. From 1.2.0
+     * on.
+     */
+    static long kmip_pool_in_use(MemorySegment poolPointer) {
+        try {
+            return (long) KMIP_POOL_IN_USE.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_POOL_FREE =
         Library.function("kmip_pool_free", FunctionDescriptor.ofVoid(ADDRESS));
 
@@ -2960,6 +2975,23 @@ final class Native {
     static long kmip_async_pool_idle(MemorySegment poolPointer) {
         try {
             return (long) KMIP_ASYNC_POOL_IDLE.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_POOL_IN_USE =
+        Library.function("kmip_async_pool_in_use", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many connections the pool has lent to requests running now. From
+     * 1.2.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static long kmip_async_pool_in_use(MemorySegment poolPointer) {
+        try {
+            return (long) KMIP_ASYNC_POOL_IN_USE.invokeExact(poolPointer);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5201,6 +5233,7 @@ final class Native {
         "kmip_pool_try_get",
         "kmip_pool_size",
         "kmip_pool_idle",
+        "kmip_pool_in_use",
         "kmip_pool_free",
         "kmip_reply_set",
         "kmip_reply_fail",
@@ -5233,6 +5266,7 @@ final class Native {
         "kmip_async_pool_in_flight",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
+        "kmip_async_pool_in_use",
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
         "kmip_async_pool_add_vendor",

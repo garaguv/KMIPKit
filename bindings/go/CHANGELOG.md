@@ -20,6 +20,12 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- Metrics and traces: `EventCall`, once per call when it ends, and
+  `EventPoolWaited`; `Event` gets `Operation`, `Duration`, `ErrorKind` and
+  `ResultReason`; `Pool.InUse` and `AsyncPool.InUse`. The module
+  `github.com/garaguv/KMIPKit/bindings/go/otel` makes OpenTelemetry metrics
+  and spans of them ([docs/go/telemetry.md](../../docs/go/telemetry.md)).
+
 - `Envelope.RewrapFiles`: moves sealed files to the envelope's KMS key in
   place, with a journal so that a stopped run goes on; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with

@@ -141,6 +141,21 @@ Of the 5, two only run in the compiler (`thiserror-impl` and `syn` 3);
 profiles are generated into the library from the same files by
 `cargo xtask codegen`, with the same module, and need none of them.
 
+### With OpenTelemetry
+
+The feature `opentelemetry` is off by default. Turned on, it adds the
+OpenTelemetry API for Rust, for the metrics and spans of
+[`kmipkit::telemetry`](../telemetry.md), and what it brings: 7 crates, of
+which `thiserror` and its macro are those of profile files.
+
+```bash
+cargo tree -p kmipkit -e normal --locked --features opentelemetry
+```
+
+| Crate | What KMIPKit uses it for | Why this one | What it pulls in |
+|---|---|---|---|
+| [`opentelemetry`](https://crates.io/crates/opentelemetry) | Making a measure and a span of each call, through the providers the program installed. | The project's own API for Rust, the one every OpenTelemetry exporter for Rust works with; only its `metrics` and `trace` parts. The program chooses the SDK and the exporter. | `futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl` and `syn` 3. |
+
 ### The native library of the other languages
 
 `kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the
@@ -173,7 +188,7 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 88 packages: the 11 of this workspace and 77 from
+`Cargo.lock` lists 110 packages: the 11 of this workspace and 99 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
@@ -188,7 +203,9 @@ crates.io. More than the trees above, because it also holds:
   uses `nix`, already there for the probe, with its feature `term` (to ask
   for a password without echo);
 - **what only tests and the benchmark (`crates/kmipkit-bench`) use**:
-  `tokio`'s runtime and macros;
+  `tokio`'s runtime and macros, and the OpenTelemetry SDK
+  (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose
+  exporters in memory the tests and the example of the telemetry read;
 - **nothing new for the player of the OASIS test cases**
   (`crates/kmipkit-oasis-player`): it uses `roxmltree`, which the library
   already lists, to find the messages of a case;

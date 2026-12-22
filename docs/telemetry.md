@@ -1,0 +1,76 @@
+# Metrics and traces
+
+A program that runs KMIPKit in production can see, in Prometheus, Grafana
+or any OpenTelemetry backend: how many calls it makes of each operation,
+how long they take, which fail and why, and how busy its pools are. From
+1.2.0 on.
+
+It is in two parts:
+
+- **The events of the trace.** Every client tells the function given as
+  its trace one `Call` event when a call ends, and a pool tells it a
+  `PoolWaited` event when a call had to wait for a connection. They are
+  there in every language, C and C++ included, with no other dependency.
+  A pool also says how many of its connections are in use.
+- **An adapter for OpenTelemetry**, optional, in each language but C and
+  C++: it turns those events into metrics and spans with the language's
+  standard OpenTelemetry API, and reads the pools' connections. A program
+  that does not use OpenTelemetry does not get its dependency.
+
+How each language does it: [Rust](rust/telemetry.md), [C](c/telemetry.md),
+[Java](java/telemetry.md), [C#](csharp/telemetry.md),
+[C++](cpp/telemetry.md), [Python](python/telemetry.md),
+[Go](go/telemetry.md). Why it is made so:
+[decision 0047](decisions/0047-metrics-and-traces.md).
+
+## The events
+
+| Event | When | What it says |
+|---|---|---|
+| `Call` | Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call. | The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](diagnostics.md#error-kinds)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why. |
+| `PoolWaited` | When a pool had every connection in use and a call waited for one, whether it got one or failed with `PoolTimeout`. | How long it waited. |
+
+The *Discover Versions* a client sends while it connects is not a call of
+the program, and has no `Call` event. A call that is only checked or
+previewed (`validate`, `preview`) sends nothing and has none either.
+
+The trace is one function: a program that sets the adapter and also wants
+to log the trace calls the adapter from its own function.
+
+## Names
+
+The names follow OpenTelemetry's conventions for RPC and for connection
+pools, and say `kmip` where there is no convention. They are the same in
+every language.
+
+| Metric | Instrument | Unit | Attributes |
+|---|---|---|---|
+| `rpc.client.call.duration` | Histogram, one measure per call | `s` | `rpc.system` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one |
+| `kmip.client.connection.wait_time` | Histogram, one measure per wait | `s` | none |
+| `kmip.client.connection.count` | Gauge (an up-down counter read when exported) | `{connection}` | `kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle` |
+| `kmip.client.connection.max` | Gauge | `{connection}` | `kmip.pool.name` |
+
+The number of calls, and of failures, is the count of the histogram: a
+backend counts its measures (in Prometheus,
+`rpc_client_call_duration_seconds_count`, by `rpc_method` and
+`error_type`).
+
+**Spans.** Each call is a span of kind *client* named `KMIP` and the
+operation (`KMIP Create`), with the attributes of the measure, and the
+status *error* with the kind of error when it failed. It is made when the
+call ends, with its start time set back, so its parent is the span current
+where the call ends (in most languages, the thread or task that made the
+call). The meter and the tracer are named `kmipkit`.
+
+The pool's gauges are given the name the program gives the pool, so that
+several pools can be told apart. They do not keep the pool open.
+
+## What it costs
+
+- **Without a trace**: nothing that can be measured. A call reads the clock
+  once more; no event is made.
+- **With the adapter**: the events of the trace are made, the request and
+  the response as text too (a few microseconds a call), and passed to the
+  adapter (across the C ABI, in the bindings). A histogram measure and a
+  span are cheap next to a round trip to the server; with no OpenTelemetry
+  provider installed they are thrown away.

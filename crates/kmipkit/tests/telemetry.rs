@@ -1,0 +1,139 @@
+//! The OpenTelemetry metrics and spans of `kmipkit::telemetry`, read back
+//! from the SDK's in-memory exporters.
+
+mod certificates;
+mod fake;
+mod servers;
+
+use std::sync::Arc;
+
+use certificates::Certificates;
+use kmipkit::telemetry::Telemetry;
+use kmipkit::{Client, Version};
+use opentelemetry::global;
+use opentelemetry_sdk::metrics::data::{AggregatedMetrics, MetricData, ResourceMetrics};
+use opentelemetry_sdk::metrics::{InMemoryMetricExporter, PeriodicReader, SdkMeterProvider};
+use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
+use servers::serve;
+
+/// The attributes of each data point of the histogram `name`, as text.
+fn histogram_points(metrics: &[ResourceMetrics], name: &str) -> Vec<String> {
+    let mut points = Vec::new();
+    for resource in metrics {
+        for scope in resource.scope_metrics() {
+            for metric in scope.metrics().filter(|metric| metric.name() == name) {
+                if let AggregatedMetrics::F64(MetricData::Histogram(histogram)) = metric.data() {
+                    for point in histogram.data_points() {
+                        let mut attributes: Vec<String> = point
+                            .attributes()
+                            .map(|kv| format!("{}={}", kv.key, kv.value))
+                            .collect();
+                        attributes.sort();
+                        points.push(format!("{} x{}", attributes.join(","), point.count()));
+                    }
+                }
+            }
+        }
+    }
+    points.sort();
+    points
+}
+
+/// The values of the gauge `name`, with their attributes, as text.
+fn gauge_values(metrics: &[ResourceMetrics], name: &str) -> Vec<String> {
+    let mut values = Vec::new();
+    for resource in metrics {
+        for scope in resource.scope_metrics() {
+            for metric in scope.metrics().filter(|metric| metric.name() == name) {
+                if let AggregatedMetrics::I64(MetricData::Sum(sum)) = metric.data() {
+                    for point in sum.data_points() {
+                        let mut attributes: Vec<String> = point
+                            .attributes()
+                            .map(|kv| format!("{}={}", kv.key, kv.value))
+                            .collect();
+                        attributes.sort();
+                        values.push(format!("{} {}", attributes.join(","), point.value()));
+                    }
+                }
+            }
+        }
+    }
+    values.sort();
+    values
+}
+
+#[test]
+fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
+    let metrics = InMemoryMetricExporter::default();
+    let meters = SdkMeterProvider::builder()
+        .with_reader(PeriodicReader::builder(metrics.clone()).build())
+        .build();
+    global::set_meter_provider(meters.clone());
+    let spans = InMemorySpanExporter::default();
+    let tracers = SdkTracerProvider::builder()
+        .with_simple_exporter(spans.clone())
+        .build();
+    global::set_tracer_provider(tracers.clone());
+
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let telemetry = Arc::new(Telemetry::new());
+    let recorder = Arc::clone(&telemetry);
+    let pool = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .trace(move |event| recorder.record(event))
+        .pool(2);
+    telemetry.observe_pool("kms", &pool);
+
+    let mut client = pool.get().unwrap();
+    let created = client.create_aes_key(256).send().unwrap();
+    client.get(&created.unique_identifier).send().unwrap();
+    client.get("no such object").send().unwrap_err();
+
+    meters.force_flush().unwrap();
+    let finished = metrics.get_finished_metrics().unwrap();
+    assert_eq!(
+        histogram_points(&finished, "rpc.client.call.duration"),
+        [
+            "error.type=SERVER,kmip.result_reason=Item Not Found,rpc.method=Get,rpc.system=kmip x1",
+            "rpc.method=Create,rpc.system=kmip x1",
+            "rpc.method=Get,rpc.system=kmip x1",
+        ]
+    );
+    assert_eq!(
+        gauge_values(&finished, "kmip.client.connection.count"),
+        [
+            "kmip.client.connection.state=idle,kmip.pool.name=kms 0",
+            "kmip.client.connection.state=used,kmip.pool.name=kms 1",
+        ]
+    );
+    assert_eq!(
+        gauge_values(&finished, "kmip.client.connection.max"),
+        ["kmip.pool.name=kms 2"]
+    );
+
+    let mut names: Vec<String> = spans
+        .get_finished_spans()
+        .unwrap()
+        .iter()
+        .map(|span| format!("{} {:?}", span.name, span.status))
+        .collect();
+    names.sort();
+    assert_eq!(
+        names,
+        [
+            "KMIP Create Unset",
+            "KMIP Get Error { description: \"SERVER\" }",
+            "KMIP Get Unset",
+        ]
+    );
+
+    // The gauges do not keep the pool: once it is gone they say nothing.
+    drop((client, pool));
+    metrics.reset();
+    meters.force_flush().unwrap();
+    let finished = metrics.get_finished_metrics().unwrap();
+    assert!(gauge_values(&finished, "kmip.client.connection.max").is_empty());
+}

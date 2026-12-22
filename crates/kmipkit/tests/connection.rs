@@ -424,6 +424,7 @@ fn a_trace_shows_every_exchange_without_its_secrets() {
             Event::Reconnecting { .. } => "reconnecting",
             Event::Retrying { .. } => "retrying",
             Event::Failed { .. } => "failed",
+            Event::Call { .. } => "call",
             _ => "other",
         })
         .collect();
@@ -432,15 +433,41 @@ fn a_trace_shows_every_exchange_without_its_secrets() {
         [
             "request",
             "response", // Create
+            "call",
             "request",
             "response", // Get
+            "call",
             "request",
             "retrying",
             "reconnecting",
             "response", // Get, on a lost connection
+            "call",
             "request",
             "response",
             "failed", // Get of nothing
+            "call",
+        ]
+    );
+    // One event a call, what metrics are made of.
+    let calls: Vec<_> = events
+        .iter()
+        .filter_map(|event| match event {
+            Event::Call {
+                operation,
+                error,
+                reason,
+                ..
+            } => Some((operation.as_str(), *error, reason.as_deref())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        calls,
+        [
+            ("Create", None, None),
+            ("Get", None, None),
+            ("Get", None, None),
+            ("Get", Some(ErrorKind::Server), Some("Item Not Found")),
         ]
     );
 
@@ -468,6 +495,42 @@ fn a_trace_shows_every_exchange_without_its_secrets() {
         .map(|byte| format!("{byte:02X}"))
         .collect();
     assert!(!text.to_uppercase().contains(&key_hex));
+}
+
+/// A call that waits for a connection of a full pool tells the trace how
+/// long, even when it gets none.
+#[test]
+fn a_wait_for_a_connection_of_the_pool_is_traced() {
+    use std::time::Duration;
+
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&events);
+    let pool = kmipkit::client::Pool::new(
+        builder(&certificates, &server)
+            .pool_wait(Some(Duration::from_millis(20)))
+            .trace(move |event| log.lock().unwrap().push(event.clone())),
+        1,
+    );
+    assert_eq!(pool.in_use(), 0);
+    let lent = pool.get().unwrap();
+    assert_eq!(pool.in_use(), 1);
+    assert!(events.lock().unwrap().is_empty());
+    assert_eq!(pool.get().unwrap_err().kind(), ErrorKind::PoolTimeout);
+    let waits: Vec<Duration> = events
+        .lock()
+        .unwrap()
+        .iter()
+        .filter_map(|event| match event {
+            Event::PoolWaited { waited } => Some(*waited),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(waits.len(), 1);
+    assert!(waits[0] >= Duration::from_millis(20));
+    drop(lent);
+    assert_eq!((pool.in_use(), pool.idle()), (0, 1));
 }
 
 /// A trace function that panics while a pool opens a connection does not

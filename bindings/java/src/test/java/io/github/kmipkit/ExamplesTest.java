@@ -84,7 +84,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(18, sources.size(), sources::toString);
+        assertEquals(19, sources.size(), sources::toString);
     }
 
     @Test

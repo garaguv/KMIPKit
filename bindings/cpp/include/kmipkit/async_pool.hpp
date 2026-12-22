@@ -59,6 +59,8 @@ public:
     [[nodiscard]] Version version() const;
     [[nodiscard]] std::size_t size() const noexcept;
     [[nodiscard]] std::size_t idle() const noexcept;
+    /// Number of connections lent to requests running now. From 1.2.0 on.
+    [[nodiscard]] std::size_t in_use() const noexcept;
     [[nodiscard]] std::size_t in_flight() const noexcept;
 
     // ---- What can be changed while the pool is used ----

@@ -221,7 +221,11 @@ final class Structs {
         JAVA_INT.withName("attempt"),
         JAVA_INT.withName("attempts"),
         ADDRESS.withName("error"),
-        ADDRESS.withName("hint"));
+        ADDRESS.withName("hint"),
+        ADDRESS.withName("operation"),
+        JAVA_LONG.withName("duration_us"),
+        JAVA_INT.withName("error_kind"),
+        ADDRESS.withName("result_reason"));
 
     /**
      * Everything that can be said of a connection. Only {@code host} is required:

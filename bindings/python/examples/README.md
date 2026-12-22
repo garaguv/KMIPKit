@@ -34,6 +34,7 @@ whole, with what they print, and its tests run them and compare:
 | [`probe.py`](probe.py) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/python/probe.md)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables. |
 | [`diagnostics.py`](diagnostics.py) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_PYTHON` set for `kmipkit.enable_logging`). Written with the request form (`operations.CreateRequest`), the one example that is. |
 | [`request_hook.py`](request_hook.py) | One rule for every key the program has the server create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts every new key in a group (`Options.request_hook`, [the guide](../../../docs/python/request-hook.md)). |
+| [`telemetry.py`](telemetry.py) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`kmipkit.telemetry.Telemetry`, [the guide](../../../docs/python/telemetry.md)). It needs `kmipkit[otel]` and `opentelemetry-sdk`. From 1.2.0 on. |
 
 ## Running them
 
@@ -84,7 +85,7 @@ No KMIP server at hand? The test server of the repository answers *Create*,
 not a cipher), *Discover Versions* and *Query* (without saying which
 product it is) ([how](../../../docs/testing.md#the-fake-server)): enough for
 `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`,
-`request_hook.py`, `reencrypt.py` and `profiles.py` (its HTTPS port as the
+`request_hook.py`, `telemetry.py`, `reencrypt.py` and `profiles.py` (its HTTPS port as the
 second server). `sign.py`, `certificate.py`, `encrypt.py` and
 `wrap_export.py` need what it does not have (key pairs, *Sign*, AES-GCM, key
 wrapping, certificates); `connect.py` and `key_lifecycle.py` have not been

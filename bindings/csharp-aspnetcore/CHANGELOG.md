@@ -10,6 +10,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `KmipKit:Telemetry`, true by default: the options' trace is
+  `Telemetry.Record` and the pool is observed as `kmipkit`, so that
+  `AddMeter("kmipkit")` and `AddSource("kmipkit")` export the calls and the
+  pool ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)). Needs
+  KmipKit 1.2.0.
+
 ## [1.1.1] - 2026-12-18
 
 ### Fixed

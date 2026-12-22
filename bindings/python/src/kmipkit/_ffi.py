@@ -262,6 +262,10 @@ class kmip_event(Structure):
         ("attempts", c_uint32),
         ("error", c_char_p),
         ("hint", c_char_p),
+        ("operation", c_char_p),
+        ("duration_us", c_uint64),
+        ("error_kind", c_uint32),
+        ("result_reason", c_char_p),
     ]
 
 kmip_trace_function = CFUNCTYPE(None, c_void_p, POINTER(kmip_event))
@@ -2203,6 +2207,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_pool_try_get": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_pool_size": (c_size_t, (c_void_p,)),
     "kmip_pool_idle": (c_size_t, (c_void_p,)),
+    "kmip_pool_in_use": (c_size_t, (c_void_p,)),
     "kmip_pool_free": (None, (c_void_p,)),
     "kmip_reply_set": (None, (c_void_p, c_void_p, c_size_t)),
     "kmip_reply_fail": (None, (c_void_p, c_char_p)),
@@ -2235,6 +2240,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_pool_in_flight": (c_size_t, (c_void_p,)),
     "kmip_async_pool_size": (c_size_t, (c_void_p,)),
     "kmip_async_pool_idle": (c_size_t, (c_void_p,)),
+    "kmip_async_pool_in_use": (c_size_t, (c_void_p,)),
     "kmip_async_pool_add_credential": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_async_pool_remove_credential": (c_uint32, (c_void_p, c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_async_pool_add_vendor": (c_uint32, (c_void_p, POINTER(kmip_vendor), POINTER(c_void_p))),
@@ -2350,6 +2356,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_pool_in_flight": "async",
     "kmip_async_pool_size": "async",
     "kmip_async_pool_idle": "async",
+    "kmip_async_pool_in_use": "async",
     "kmip_async_pool_add_credential": "async",
     "kmip_async_pool_remove_credential": "async",
     "kmip_async_pool_add_vendor": "async",
@@ -2502,6 +2509,8 @@ KMIP_EVENT_RESPONSE = 0x2
 KMIP_EVENT_RECONNECTING = 0x3
 KMIP_EVENT_RETRYING = 0x4
 KMIP_EVENT_FAILED = 0x5
+KMIP_EVENT_CALL = 0x6
+KMIP_EVENT_POOL_WAITED = 0x7
 KMIP_VERSION_FROM_SERVER_VERSION = 0x1
 KMIP_TLS_DETAIL_VERSION = 0x1
 KMIP_TLS_DETAIL_CIPHER_SUITE = 0x2

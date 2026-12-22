@@ -210,6 +210,13 @@ TraceEvent event_from_c(const kmip_event& ev) {
     if (ev.hint != nullptr) {
         out.hint = translate_c_names(ev.hint);
     }
+    // A library older than 1.2.0 made a smaller event: what it lacks is not read.
+    if (ev.size >= sizeof(kmip_event)) {
+        out.operation = get_text(ev.operation);
+        out.duration = std::chrono::microseconds(ev.duration_us);
+        out.error_kind = static_cast<ErrorKind>(ev.error_kind);
+        out.result_reason = get_text(ev.result_reason);
+    }
     return out;
 }
 

@@ -20,6 +20,13 @@ of the package (docs/releases.md).
 
 ### Added
 
+- Metrics and traces: `EventKind.CALL`, once per call when it ends, and
+  `EventKind.POOL_WAITED`; `Event` gets `operation`, `duration_us`,
+  `error_kind` and `result_reason`; `Pool.in_use` and `AsyncPool.in_use`.
+  `kmipkit.telemetry.Telemetry` makes OpenTelemetry metrics and spans of
+  them, with the extra `kmipkit[otel]`
+  ([docs/python/telemetry.md](../../docs/python/telemetry.md)).
+
 - `Envelope.rewrap_files`: moves sealed files to the envelope's KMS key in
   place, with a journal so that a stopped run goes on; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with

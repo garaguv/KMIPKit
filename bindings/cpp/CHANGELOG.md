@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Metrics and traces: `EventKind::Call`, once per call when it ends, and
+  `EventKind::PoolWaited`; `TraceEvent` gets `operation`, `duration`,
+  `error_kind` and `result_reason`; `Pool::in_use` and
+  `AsyncPool::in_use` ([docs/cpp/telemetry.md](../../docs/cpp/telemetry.md)).
+
 - `Envelope::rewrap_files`: moves sealed files to the envelope's KMS key in
   place, with a journal so that a stopped run goes on; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with

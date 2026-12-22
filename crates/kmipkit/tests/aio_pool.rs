@@ -162,15 +162,16 @@ async fn the_trace_of_the_pool_is_replaced_and_the_old_one_dropped() {
 
     let mut lent = pool.get().await.unwrap();
     pool.set_trace(counted(&new));
+    // A request, a response and the call.
     lent.send(&discover()).await.unwrap();
     assert_eq!(
         (old.load(Ordering::SeqCst), new.load(Ordering::SeqCst)),
-        (2, 0)
+        (3, 0)
     );
     pool.get().await.unwrap().send(&discover()).await.unwrap();
     assert_eq!(
         (old.load(Ordering::SeqCst), new.load(Ordering::SeqCst)),
-        (2, 2)
+        (3, 3)
     );
     // With its last client back, nothing of the pool has the old function.
     assert_eq!(Arc::strong_count(&old), 2);
@@ -179,7 +180,7 @@ async fn the_trace_of_the_pool_is_replaced_and_the_old_one_dropped() {
     pool.get().await.unwrap().send(&discover()).await.unwrap();
     assert_eq!(
         (old.load(Ordering::SeqCst), new.load(Ordering::SeqCst)),
-        (2, 4)
+        (3, 6)
     );
 }
 
@@ -415,4 +416,31 @@ async fn a_client_put_in_the_place_of_the_one_lent_does_not_enter_the_pool() {
     client.create_aes_key(128).send().await.unwrap();
     assert_eq!(server.state.lock().unwrap().stored(), 1);
     assert_eq!(another.state.lock().unwrap().stored(), 0);
+}
+
+#[tokio::test]
+async fn a_wait_for_a_connection_of_the_pool_is_traced() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let waits = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&waits);
+    let pool = builder(&certificates, &server)
+        .pool_wait(Some(Duration::from_millis(20)))
+        .trace(move |event| {
+            if let kmipkit::client::Event::PoolWaited { waited } = event {
+                log.lock().unwrap().push(*waited);
+            }
+        })
+        .pool_async(1);
+    assert_eq!(pool.in_use(), 0);
+    let lent = pool.get().await.unwrap();
+    assert_eq!(pool.in_use(), 1);
+    assert!(waits.lock().unwrap().is_empty());
+    let refused = pool.get().await.err().unwrap();
+    assert_eq!(refused.kind(), ErrorKind::PoolTimeout);
+    let waited = waits.lock().unwrap().clone();
+    assert_eq!(waited.len(), 1);
+    assert!(waited[0] >= Duration::from_millis(20));
+    drop(lent);
+    assert_eq!((pool.in_use(), pool.idle()), (0, 1));
 }

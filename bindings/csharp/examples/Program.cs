@@ -23,6 +23,7 @@ internal static class Program
         ["ReencryptExample"] = () => Task.FromResult(ReencryptExample.Run()),
         ["EnvelopeExample"] = () => Task.FromResult(EnvelopeExample.Run()),
         ["RequestHookExample"] = () => Task.FromResult(RequestHookExample.Run()),
+        ["TelemetryExample"] = () => Task.FromResult(TelemetryExample.Run()),
         ["Profiles"] = () => Task.FromResult(Profiles.Run()),
         ["Diagnostics"] = () => Task.FromResult(Diagnostics.Run()),
         ["ProbeExample"] = () => Task.FromResult(ProbeExample.Run()),

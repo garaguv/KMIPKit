@@ -219,9 +219,29 @@ int main() {
             KMIP_CHECK(!dv1.protocol_versions.empty());
             KMIP_CHECK(!dv2.protocol_versions.empty());
 
+            KMIP_CHECK_EQ(pool.in_use(), std::size_t{2});
             c2.reset();
+            KMIP_CHECK_EQ(pool.in_use(), std::size_t{1});
             auto c4 = pool.try_get();
             KMIP_CHECK(c4.has_value());
+        }},
+        {"a_call_is_one_event_with_its_operation_and_outcome", [&] {
+            std::vector<TraceEvent> calls;
+            auto opts = server.tls_options();
+            opts.trace = [&](const TraceEvent& ev) {
+                if (ev.kind == EventKind::Call) calls.push_back(ev);
+            };
+            auto client = Client::connect(opts);
+            (void)client.discover_versions({});
+            (void)error_of<ServerError>([&] { (void)client.get("no-such-object").send(); },
+                                        ErrorKind::Server);
+            KMIP_CHECK_EQ(calls.size(), std::size_t{2});
+            KMIP_CHECK_EQ(calls[0].operation, std::string("Discover Versions"));
+            KMIP_CHECK(calls[0].error_kind == ErrorKind::Ok);
+            KMIP_CHECK_EQ(calls[1].operation, std::string("Get"));
+            KMIP_CHECK(calls[1].error_kind == ErrorKind::Server);
+            KMIP_CHECK(!calls[1].result_reason.empty());
+            KMIP_CHECK(calls[1].duration.count() > 0);
         }},
         {"send_raw_validate_preview_settings_and_trace", [&] {
             std::atomic<int> req_events{0};

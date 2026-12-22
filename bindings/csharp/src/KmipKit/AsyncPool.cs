@@ -169,6 +169,9 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// <summary>Number of open idle connections.</summary>
     public int Idle => _lock.Use(h => checked((int)Native.kmip_async_pool_idle(h)));
 
+    /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
+    public int InUse => _lock.Use(h => checked((int)Native.kmip_async_pool_in_use(h)));
+
     /// <summary>Number of requests and batches currently in flight.</summary>
     public int InFlight => _lock.Use(h => checked((int)Native.kmip_async_pool_in_flight(h)));
 

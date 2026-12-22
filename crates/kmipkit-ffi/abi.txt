@@ -14,7 +14,9 @@ number KMIP_ENCODING_TTLV 0
 number KMIP_ENCODING_XML 2
 number KMIP_ENUMERATION_NAMES_BY_NAME 1
 number KMIP_ENUMERATION_NAMES_HEXADECIMAL 2
+number KMIP_EVENT_CALL 6
 number KMIP_EVENT_FAILED 5
+number KMIP_EVENT_POOL_WAITED 7
 number KMIP_EVENT_RECONNECTING 3
 number KMIP_EVENT_REQUEST 1
 number KMIP_EVENT_RESPONSE 2
@@ -167,6 +169,7 @@ function kmip_async_pool_add_vendor(const kmip_async_pool *, const kmip_vendor *
 function kmip_async_pool_free(kmip_async_pool *) -> void
 function kmip_async_pool_idle(const kmip_async_pool *) -> size_t
 function kmip_async_pool_in_flight(const kmip_async_pool *) -> size_t
+function kmip_async_pool_in_use(const kmip_async_pool *) -> size_t
 function kmip_async_pool_new(const kmip_options *, size_t, kmip_async_pool **, kmip_error **) -> kmip_status
 function kmip_async_pool_over(const kmip_async_transport *, uint32_t, kmip_async_pool **, kmip_error **) -> kmip_status
 function kmip_async_pool_remove_credential(const kmip_async_pool *, const kmip_item *, bool *, kmip_error **) -> kmip_status
@@ -695,6 +698,10 @@ struct-sized kmip_event
     uint32_t attempts
     const char * error
     const char * hint
+    const char * operation
+    uint64_t duration_us
+    uint32_t error_kind
+    const char * result_reason
 struct-sized kmip_export_request
     size_t size
     kmip_id unique_identifier
@@ -1218,6 +1225,7 @@ opaque kmip_pool
 function kmip_pool_free(kmip_pool *) -> void
 function kmip_pool_get(const kmip_pool *, kmip_client **, kmip_error **) -> kmip_status
 function kmip_pool_idle(const kmip_pool *) -> size_t
+function kmip_pool_in_use(const kmip_pool *) -> size_t
 function kmip_pool_new(const kmip_options *, size_t, kmip_pool **, kmip_error **) -> kmip_status
 function kmip_pool_size(const kmip_pool *) -> size_t
 function kmip_pool_try_get(const kmip_pool *, kmip_client **, kmip_error **) -> kmip_status

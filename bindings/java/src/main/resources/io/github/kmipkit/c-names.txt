@@ -267,7 +267,9 @@ KMIP_ENUMERATION_NAMES_HEXADECIMAL	EnumerationNames.HEXADECIMAL
 KMIP_EPHEMERAL_DATA	Ephemeral.DATA
 KMIP_EPHEMERAL_EMPTY	Ephemeral.EMPTY
 KMIP_EPHEMERAL_UNIQUE_IDENTIFIER	Ephemeral.UNIQUE_IDENTIFIER
+KMIP_EVENT_CALL	EventKind.CALL
 KMIP_EVENT_FAILED	EventKind.FAILED
+KMIP_EVENT_POOL_WAITED	EventKind.POOL_WAITED
 KMIP_EVENT_RECONNECTING	EventKind.RECONNECTING
 KMIP_EVENT_REQUEST	EventKind.REQUEST
 KMIP_EVENT_RESPONSE	EventKind.RESPONSE
@@ -1501,6 +1503,7 @@ kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()
+kmip_async_pool_in_use	AsyncPool.inUse()
 kmip_async_pool_new	AsyncPool.open
 kmip_async_pool_over	AsyncPool.over
 kmip_async_pool_remove_credential	AsyncPool.removeCredential
@@ -1820,11 +1823,14 @@ kmip_event	Event
 kmip_event.attempt	Event.attempt()
 kmip_event.attempts	Event.attempts()
 kmip_event.error	Event.error()
+kmip_event.error_kind	Event.errorKind()
 kmip_event.hint	Event.hint()
 kmip_event.host	Event.host()
 kmip_event.kind	Event.kind()
 kmip_event.message	Event.message()
+kmip_event.operation	Event.operation()
 kmip_event.port	Event.port()
+kmip_event.result_reason	Event.resultReason()
 kmip_event.text	Event.text()
 kmip_export	Client.export
 kmip_export_request	ExportRequest
@@ -2020,6 +2026,7 @@ kmip_poll_request	PollRequest
 kmip_poll_response	PollResponse
 kmip_pool_get	Pool.get()
 kmip_pool_idle	Pool.idle()
+kmip_pool_in_use	Pool.inUse()
 kmip_pool_new	Pool.open
 kmip_pool_size	Pool.size()
 kmip_pool_try_get	Pool.tryGet()

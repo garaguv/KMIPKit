@@ -25,6 +25,15 @@ import java.lang.foreign.MemorySegment;
  * @param attempts how many attempts there may be
  * @param error the error ({@link EventKind#RETRYING}, {@link EventKind#FAILED}), or null
  * @param hint what may fix it ({@link EventKind#FAILED}), or null
+ * @param operation the operation of the call as KMIP names it, {@code Batch}
+ *     for a batch ({@link EventKind#CALL}), or null; from 1.2.0 on
+ * @param durationMicros how long the whole call took ({@link EventKind#CALL}),
+ *     or how long it waited for a connection ({@link EventKind#POOL_WAITED});
+ *     from 1.2.0 on
+ * @param errorKind the kind of error the call failed with, or null if it
+ *     succeeded ({@link EventKind#CALL}); from 1.2.0 on
+ * @param resultReason the server's Result Reason as KMIP names it
+ *     ({@code Item Not Found}), or null ({@link EventKind#CALL}); from 1.2.0 on
  */
 @SuppressWarnings("restricted")
 public record Event(
@@ -37,7 +46,11 @@ public record Event(
         int attempt,
         int attempts,
         String error,
-        String hint) {
+        String hint,
+        String operation,
+        long durationMicros,
+        ErrorKind errorKind,
+        String resultReason) {
 
     private static final long KIND = Layouts.offset(Structs.KMIP_EVENT, "kind");
     private static final long TEXT = Layouts.offset(Structs.KMIP_EVENT, "text");
@@ -49,6 +62,31 @@ public record Event(
     private static final long ATTEMPTS = Layouts.offset(Structs.KMIP_EVENT, "attempts");
     private static final long ERROR = Layouts.offset(Structs.KMIP_EVENT, "error");
     private static final long HINT = Layouts.offset(Structs.KMIP_EVENT, "hint");
+    private static final long SIZE = Layouts.offset(Structs.KMIP_EVENT, "size");
+    private static final long OPERATION = Layouts.offset(Structs.KMIP_EVENT, "operation");
+    private static final long DURATION = Layouts.offset(Structs.KMIP_EVENT, "duration_us");
+    private static final long ERROR_KIND = Layouts.offset(Structs.KMIP_EVENT, "error_kind");
+    private static final long RESULT_REASON = Layouts.offset(Structs.KMIP_EVENT, "result_reason");
+
+    /**
+     * An event with the fields it had before 1.2.0: those of a call are null or 0.
+     *
+     * @param kind what happened
+     * @param text the event as text
+     * @param message the message sent or received
+     * @param elapsedMicros how long the server took
+     * @param host where it connects again
+     * @param port where it connects again
+     * @param attempt which attempt this is
+     * @param attempts how many attempts there may be
+     * @param error the error
+     * @param hint what may fix it
+     */
+    public Event(EventKind kind, String text, String message, long elapsedMicros, String host,
+            int port, int attempt, int attempts, String error, String hint) {
+        this(kind, text, message, elapsedMicros, host, port, attempt, attempts, error, hint,
+            null, 0, null, null);
+    }
 
     /** The kind; one this binding does not know is {@link EventKind#OTHER}, not lost. */
     static EventKind kind(int number) {
@@ -62,6 +100,9 @@ public record Event(
 
     static Event read(MemorySegment pointer) {
         MemorySegment event = pointer.reinterpret(Structs.KMIP_EVENT.byteSize());
+        // A library older than 1.2.0 made a smaller event: what it lacks is not read.
+        boolean call = event.get(JAVA_LONG, SIZE) >= Structs.KMIP_EVENT.byteSize();
+        int errorKind = call ? event.get(JAVA_INT, ERROR_KIND) : 0;
         return new Event(
             kind(event.get(JAVA_INT, KIND)),
             CNames.translate(Read.cText(event.get(ADDRESS, TEXT))),
@@ -72,7 +113,11 @@ public record Event(
             event.get(JAVA_INT, ATTEMPT),
             event.get(JAVA_INT, ATTEMPTS),
             CNames.translate(Read.cText(event.get(ADDRESS, ERROR))),
-            CNames.translate(Read.cText(event.get(ADDRESS, HINT))));
+            CNames.translate(Read.cText(event.get(ADDRESS, HINT))),
+            call ? Read.cText(event.get(ADDRESS, OPERATION)) : null,
+            call ? event.get(JAVA_LONG, DURATION) : 0,
+            errorKind == 0 ? null : ErrorKind.of(errorKind),
+            call ? Read.cText(event.get(ADDRESS, RESULT_REASON)) : null);
     }
 
     /** The event as text for a log: {@link #text()}. */

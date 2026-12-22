@@ -125,6 +125,9 @@ public sealed class Pool : IDisposable
     /// <summary>Number of currently open idle connections.</summary>
     public int Idle => _lock.Use(h => checked((int)Native.kmip_pool_idle(h)));
 
+    /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
+    public int InUse => _lock.Use(h => checked((int)Native.kmip_pool_in_use(h)));
+
     /// <summary>
     /// Borrows a <see cref="Client"/> from the pool, waiting up to <see cref="ClientOptions.PoolWait"/>.
     /// Throws <see cref="InvalidOperationException"/> from a callback of a call on this thread with the pool or a

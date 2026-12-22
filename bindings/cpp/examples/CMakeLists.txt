@@ -14,6 +14,7 @@ set(KMIPKIT_CPP_EXAMPLES
     reencrypt
     envelope
     request_hook
+    telemetry
     profiles
     diagnostics
     probe

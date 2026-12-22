@@ -92,9 +92,9 @@ log = logging.getLogger("kms")
 log.setLevel(logging.DEBUG)
 
 def trace(event: Event) -> None:
-    # Messages at DEBUG; reconnections, retries and failures at WARNING.
-    # The text has no key material in it.
-    if event.kind in (EventKind.REQUEST, EventKind.RESPONSE):
+    # Messages and calls at DEBUG; reconnections, retries and failures
+    # at WARNING. The text has no key material in it.
+    if event.kind in (EventKind.REQUEST, EventKind.RESPONSE, EventKind.CALL):
         log.debug("%s", event.text)
     else:
         log.warning("%s", event.text)
@@ -118,7 +118,7 @@ RequestMessage
     RequestPayload
       UniqueIdentifier: no-such-key
 
-DEBUG kms kmip: response after 236.726us
+DEBUG kms kmip: response after 548.289us
 ResponseMessage
   ResponseHeader
     ProtocolVersion
@@ -134,6 +134,7 @@ ResponseMessage
 
 WARNING kms kmip: failed: KMIP server: Get refused (Item Not Found): "no object no-such-key"
 kmip: hint: no object has that identifier for this client: `Client.locate` finds objects by name or other attributes.
+DEBUG kms kmip: call Get took 1.608295ms: SERVER (Item Not Found)
 ```
 
 | `event.kind` | When | Also in the event |
@@ -143,6 +144,8 @@ kmip: hint: no object has that identifier for this client: `Client.locate` finds
 | `EventKind.RECONNECTING` | The connection is opened again. | `host`, `port` |
 | `EventKind.RETRYING` | A request is sent again after the connection failed, or connecting is tried again (`connect_retry`). | `attempt`, `attempts`, `error` |
 | `EventKind.FAILED` | A call failed. | `error`, `hint` |
+| `EventKind.CALL` | A call ended, after its `FAILED` if it failed: what metrics are made of ([metrics and traces](telemetry.md)). From 1.2.0 on. | `operation`, `duration_us`, `error_kind`, `result_reason` |
+| `EventKind.POOL_WAITED` | A call waited for a connection of a pool that had every one in use. From 1.2.0 on. | `duration_us` |
 
 `event.text` is the event in one line, then the message if there is one:
 what the examples above write.

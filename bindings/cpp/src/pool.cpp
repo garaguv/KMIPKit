@@ -162,4 +162,9 @@ std::size_t Pool::idle() const noexcept {
     return pool.handle() != nullptr ? kmip_pool_idle(pool.handle()) : 0;
 }
 
+std::size_t Pool::in_use() const noexcept {
+    const detail::Share pool(state_);
+    return pool.handle() != nullptr ? kmip_pool_in_use(pool.handle()) : 0;
+}
+
 } // namespace kmipkit

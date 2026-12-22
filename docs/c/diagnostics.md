@@ -166,6 +166,10 @@ shown as its size only.
 | `attempt`, `attempts` | Which attempt this is, and how many there may be. | `KMIP_EVENT_RETRYING` |
 | `error` | The error, as text. | `KMIP_EVENT_RETRYING`, `KMIP_EVENT_FAILED` |
 | `hint` | What may fix it, or null. | `KMIP_EVENT_FAILED` |
+| `operation` | The operation of the call, as KMIP names it; `Batch` for a batch. From 1.2.0 on. | `KMIP_EVENT_CALL` |
+| `duration_us` | How long the whole call took, or how long it waited for a connection, in microseconds. From 1.2.0 on. | `KMIP_EVENT_CALL`, `KMIP_EVENT_POOL_WAITED` |
+| `error_kind` | The kind of error (`KMIP_STATUS_*`) the call failed with; 0 if it succeeded. From 1.2.0 on. | `KMIP_EVENT_CALL` |
+| `result_reason` | The server's *Result Reason* as KMIP names it (`Item Not Found`), or null. From 1.2.0 on. | `KMIP_EVENT_CALL` |
 
 A field that is not set for an event is null or 0.
 
@@ -176,6 +180,10 @@ A field that is not set for an event is null or 0.
 | `KMIP_EVENT_RECONNECTING` | The connection was lost and is being opened again. |
 | `KMIP_EVENT_RETRYING` | A request is being sent again, or connecting is being tried again (`connect_retry`). |
 | `KMIP_EVENT_FAILED` | A request failed. |
+| `KMIP_EVENT_CALL` | A call ended, once per call, after its `KMIP_EVENT_FAILED` if it failed: what metrics are made of ([metrics and traces](telemetry.md)). From 1.2.0 on. |
+| `KMIP_EVENT_POOL_WAITED` | A call waited for a connection of a pool that had every one in use. From 1.2.0 on. |
+
+A program built for an older library ignores a `kind` it does not know.
 
 ### The rules of a trace function
 

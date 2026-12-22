@@ -213,7 +213,24 @@ public sealed record Event(
     uint Attempt,
     uint Attempts,
     string? Error,
-    string? Hint);
+    string? Hint)
+{
+    /// <summary>The operation of the call as KMIP names it, <c>Batch</c> for a batch
+    /// (<see cref="EventKind.Call"/>), or null. From 1.2.0 on.</summary>
+    public string? Operation { get; init; }
+
+    /// <summary>How long the whole call took (<see cref="EventKind.Call"/>), or how long it
+    /// waited for a connection (<see cref="EventKind.PoolWaited"/>), in microseconds. From 1.2.0 on.</summary>
+    public ulong DurationUs { get; init; }
+
+    /// <summary>The kind of error the call failed with, or null if it succeeded
+    /// (<see cref="EventKind.Call"/>). From 1.2.0 on.</summary>
+    public ErrorKind? ErrorKind { get; init; }
+
+    /// <summary>The server's Result Reason as KMIP names it (<c>Item Not Found</c>), or null
+    /// (<see cref="EventKind.Call"/>). From 1.2.0 on.</summary>
+    public string? ResultReason { get; init; }
+}
 
 /// <summary>Retry policy for lost connections or initial connection attempts.</summary>
 public sealed class Retry

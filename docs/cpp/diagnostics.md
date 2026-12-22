@@ -73,7 +73,7 @@ opts.trace = [](const kmipkit::TraceEvent& event) {
 
 | Field of `TraceEvent` | What it has | In which `EventKind` |
 |---|---|---|
-| `kind` | `Request`, `Response`, `Reconnecting`, `Retrying` or `Failed`. | All |
+| `kind` | `Request`, `Response`, `Reconnecting`, `Retrying`, `Failed`, and from 1.2.0 on `Call` and `PoolWaited` ([metrics and traces](telemetry.md)). | All |
 | `text` | The whole event as text, secrets hidden. | All |
 | `message` | The message sent or received, as text, secrets hidden. | `Request`, `Response` |
 | `elapsed` | How long the server took. | `Response` |
@@ -81,6 +81,10 @@ opts.trace = [](const kmipkit::TraceEvent& event) {
 | `attempt`, `attempts` | Which attempt this is, and how many there may be. | `Retrying` |
 | `error` | The error, as text. | `Retrying`, `Failed` |
 | `hint` | What may fix it, or empty. | `Failed` |
+| `operation` | The operation of the call, as KMIP names it; `Batch` for a batch. From 1.2.0 on. | `Call` |
+| `duration` | How long the whole call took, or how long it waited for a connection. From 1.2.0 on. | `Call`, `PoolWaited` |
+| `error_kind` | The kind of error the call failed with; `ErrorKind::Ok` if it succeeded. From 1.2.0 on. | `Call` |
+| `result_reason` | The server's *Result Reason* as KMIP names it, or empty. From 1.2.0 on. | `Call` |
 
 A probe has no trace: `Probe::run` refuses one.
 

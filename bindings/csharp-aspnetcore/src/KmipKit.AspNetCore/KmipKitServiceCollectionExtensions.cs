@@ -42,17 +42,27 @@ public static class KmipKitServiceCollectionExtensions
         {
             KmipKitOptions settings = provider.GetRequiredService<IOptions<KmipKitOptions>>().Value;
             ClientOptions options = Build(settings);
+            if (settings.Telemetry)
+            {
+                options.Trace = KmipKit.Telemetry.Record;
+            }
             settings.Client?.Invoke(options);
             return options;
         });
         services.TryAddSingleton(provider =>
         {
-            int size = provider.GetRequiredService<IOptions<KmipKitOptions>>().Value.PoolSize;
+            KmipKitOptions settings = provider.GetRequiredService<IOptions<KmipKitOptions>>().Value;
+            int size = settings.PoolSize;
             if (size < 1)
             {
                 throw Wrong("PoolSize", $"{size} is not a size: at least 1");
             }
-            return Pool.Open(provider.GetRequiredService<ClientOptions>(), size);
+            Pool pool = Pool.Open(provider.GetRequiredService<ClientOptions>(), size);
+            if (settings.Telemetry)
+            {
+                KmipKit.Telemetry.ObservePool("kmipkit", pool);
+            }
+            return pool;
         });
         services.TryAddSingleton(provider =>
         {

@@ -36,6 +36,7 @@ Every example reads connection settings from environment variables (`KMIP_HOST`,
 | `envelope.cpp` | Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](../../../docs/cpp/envelope.md)) |
 | `reencrypt.cpp` | Change the key under encrypted data without the plaintext reaching the program (`Batch::ephemeral`) |
 | `request_hook.cpp` | A rule every request passes before it leaves: refuse it, or add fields to it |
+| `telemetry.cpp` | Metrics of every call from the events of the trace, and the connections a pool has lent ([the guide](../../../docs/cpp/telemetry.md)); from 1.2.0 on |
 | `profiles.cpp` | Built-in server compatibility profiles, detection, and per-call overrides |
 | `diagnostics.cpp` | Native logging (`ScopedLogger`), trace callbacks, previews, `UnreadAnswer` |
 | `probe.cpp` | Running `Probe::run` against a server |

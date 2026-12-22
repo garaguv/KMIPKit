@@ -148,6 +148,12 @@ func (p *Pool) Idle() int {
 	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_idle(pool) })
 }
 
+// InUse is how many connections the pool has lent and not had back. From
+// 1.2.0 on.
+func (p *Pool) InUse() int {
+	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_in_use(pool) })
+}
+
 func (p *Pool) count(f func(*C.kmip_pool) C.size_t) int {
 	defer runtime.KeepAlive(p)
 	h := p.held

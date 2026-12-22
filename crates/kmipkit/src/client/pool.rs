@@ -6,7 +6,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::Instant;
 
 use super::core::{self as client_core, Core};
-use super::{CallOptions, Client, ClientBuilder, Error};
+use super::{CallOptions, Client, ClientBuilder, Error, Event};
 use crate::Version;
 use crate::logging::{self, Ids, log_line_of};
 use crate::protocol::operations::Operation;
@@ -105,15 +105,18 @@ impl Pool {
     /// [`Error::PoolTimeout`].
     pub fn get(&self) -> Result<PooledClient, Error> {
         let started = Instant::now();
+        let mut waited = false;
         let mut state = self.lock();
         let builder = loop {
             match self.next(&mut state) {
                 Next::Idle(client) => {
                     drop(state);
+                    self.waited(waited, started);
                     return Ok(self.lend(*client));
                 }
                 Next::Open(builder) => break *builder,
                 Next::Full => {
+                    waited = true;
                     let returned = &self.shared.returned;
                     state = match self.shared.builder.pool_wait {
                         None => returned.wait(state),
@@ -128,6 +131,7 @@ impl Pool {
                                     self.shared.id,
                                     logging::Time(wait)
                                 );
+                                self.waited(true, started);
                                 return Err(Error::PoolTimeout { waited: wait });
                             };
                             returned
@@ -143,7 +147,17 @@ impl Pool {
             }
         };
         drop(state);
+        self.waited(waited, started);
         self.open(builder)
+    }
+
+    /// Tells the trace how long a call waited for a connection, if it did.
+    fn waited(&self, waited: bool, started: Instant) {
+        if let (true, Some(tracer)) = (waited, &self.shared.builder.tracer) {
+            tracer.emit(&Event::PoolWaited {
+                waited: started.elapsed(),
+            });
+        }
     }
 
     /// Like [`get`](Pool::get), without waiting: `None` if every connection
@@ -166,6 +180,27 @@ impl Pool {
     /// How many connections the pool has opened and nobody is using now.
     pub fn idle(&self) -> usize {
         self.lock().idle.len()
+    }
+
+    /// How many connections are lent now: taken with [`get`](Pool::get)
+    /// and not given back yet. From 1.2.0 on.
+    pub fn in_use(&self) -> usize {
+        let state = self.lock();
+        state.open - state.idle.len()
+    }
+
+    /// A function that reads, while the pool lives, its connections in use,
+    /// idle, and its size; `None` once it is dropped. It does not keep the
+    /// pool alive: for gauges that outlive it.
+    #[cfg(feature = "opentelemetry")]
+    pub(crate) fn usage(&self) -> impl Fn() -> Option<[usize; 3]> + Send + Sync + 'static {
+        let shared = Arc::downgrade(&self.shared);
+        move || {
+            let pool = Pool {
+                shared: shared.upgrade()?,
+            };
+            Some([pool.in_use(), pool.idle(), pool.size()])
+        }
     }
 
     /// Checks a request built by hand without sending it, as

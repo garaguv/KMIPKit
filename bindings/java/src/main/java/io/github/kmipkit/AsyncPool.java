@@ -782,6 +782,15 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     }
 
     /**
+     * How many connections the pool has lent and not had back. From 1.2.0 on.
+     *
+     * @return how many
+     */
+    public int inUse() {
+        return shared(pool -> (int) Native.kmip_async_pool_in_use(pool));
+    }
+
+    /**
      * Waits until every request given has been answered, closes the
      * connections and stops the library's thread. From the moment it starts,
      * a request sent (also from what is chained to a future of the pool)

@@ -486,6 +486,9 @@ internal static unsafe partial class Native
     internal static partial nuint kmip_pool_idle(nint poolPointer);
 
     [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_pool_in_use(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_pool_free(nint pool);
 
     [LibraryImport(LibraryName)]
@@ -580,6 +583,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_idle(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_async_pool_in_use(nint poolPointer);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_pool_add_credential(nint poolPointer, nint credential, nint error);
@@ -1044,6 +1050,7 @@ internal static unsafe partial class Native
         "kmip_pool_try_get",
         "kmip_pool_size",
         "kmip_pool_idle",
+        "kmip_pool_in_use",
         "kmip_pool_free",
         "kmip_reply_set",
         "kmip_reply_fail",
@@ -1076,6 +1083,7 @@ internal static unsafe partial class Native
         "kmip_async_pool_in_flight",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
+        "kmip_async_pool_in_use",
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
         "kmip_async_pool_add_vendor",
@@ -1189,6 +1197,7 @@ internal static unsafe partial class Native
         ("kmip_async_pool_in_flight", "async"),
         ("kmip_async_pool_size", "async"),
         ("kmip_async_pool_idle", "async"),
+        ("kmip_async_pool_in_use", "async"),
         ("kmip_async_pool_add_credential", "async"),
         ("kmip_async_pool_remove_credential", "async"),
         ("kmip_async_pool_add_vendor", "async"),

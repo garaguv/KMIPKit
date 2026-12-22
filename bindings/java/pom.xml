@@ -56,9 +56,24 @@
     <kmipkit.library>${project.basedir}/../../target/debug/${kmipkit.library.name}</kmipkit.library>
     <kmipkit.library.name>libkmipkit_c.so</kmipkit.library.name>
     <junit.version>6.1.3</junit.version>
+    <opentelemetry.version>1.68.0</opentelemetry.version>
   </properties>
 
   <dependencies>
+    <!-- Only for io.github.kmipkit.telemetry: a program that uses it adds
+         the API itself; one that does not gets nothing. -->
+    <dependency>
+      <groupId>io.opentelemetry</groupId>
+      <artifactId>opentelemetry-api</artifactId>
+      <version>${opentelemetry.version}</version>
+      <optional>true</optional>
+    </dependency>
+    <dependency>
+      <groupId>io.opentelemetry</groupId>
+      <artifactId>opentelemetry-sdk-testing</artifactId>
+      <version>${opentelemetry.version}</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>

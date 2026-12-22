@@ -81,7 +81,7 @@ pub use crate::transport::UnreadAnswer;
 
 use std::fmt;
 use std::io;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use self::core::Core;
 use crate::logging::{self, Calls};
@@ -1722,8 +1722,14 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
+        let started = Instant::now();
         let result = self.exchange_raw(request, options);
-        self.core.traced(result, &options.settings)
+        self.core.traced(
+            result,
+            &options.settings,
+            &Enumerated::from(O::OPERATION),
+            started,
+        )
     }
 
     fn exchange_raw<O: Operation>(
@@ -1768,8 +1774,14 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
+        let started = Instant::now();
         let result = self.exchange(request, true, options);
-        self.core.traced(result, &options.settings)
+        self.core.traced(
+            result,
+            &options.settings,
+            &Enumerated::from(O::OPERATION),
+            started,
+        )
     }
 
     fn exchange<O: Operation>(

@@ -20,6 +20,7 @@ public sealed class ExamplesTest
     [InlineData("PoolExample")]
     [InlineData("AsyncPoolExample")]
     [InlineData("Diagnostics")]
+    [InlineData("TelemetryExample")]
     public void RunsExampleAgainstTestServer(string exampleName) => Run(exampleName);
 
     /// <summary>What the guide shows after the marker <c>output: Name</c> is what the example prints.</summary>

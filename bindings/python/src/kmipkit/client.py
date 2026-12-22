@@ -29,7 +29,7 @@ from ._core import _given as _given_settings
 from ._life import Life, Uncopied, received, taken
 from ._values import buffer, number, set_field, wipe
 from ._values import text as c_text
-from .constants import EventKind, Negotiation, ServeEnd, TlsDetail, Version, VersionFrom
+from .constants import EventKind, Negotiation, ServeEnd, Status, TlsDetail, Version, VersionFrom
 from .errors import check, in_python, stopped
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
@@ -98,6 +98,15 @@ class Event:
         attempts: How many attempts there may be.
         error: The error (`RETRYING`, `FAILED`).
         hint: What may fix it (`FAILED`), or None.
+        operation: The operation of the call as KMIP names it, `Batch` for a
+            batch (`CALL`), or None. From 1.2.0 on.
+        duration_us: How long the whole call took (`CALL`), or how long it
+            waited for a connection (`POOL_WAITED`), in microseconds. From
+            1.2.0 on.
+        error_kind: The kind of error the call failed with (`Status`), or
+            None if it succeeded (`CALL`). From 1.2.0 on.
+        result_reason: The server's Result Reason as KMIP names it
+            (`Item Not Found`), or None (`CALL`). From 1.2.0 on.
     """
 
     kind: EventKind
@@ -110,6 +119,10 @@ class Event:
     attempts: int = 0
     error: str | None = None
     hint: str | None = None
+    operation: str | None = None
+    duration_us: int = 0
+    error_kind: Status | None = None
+    result_reason: str | None = None
 
 
 Trace = Callable[[Event], None]
@@ -853,6 +866,10 @@ def _trace_function(trace: Trace | None) -> Any:
         except ValueError:
             kind = e.kind
         hint = text(e.hint)
+        # A library older than 1.2.0 made a smaller event: what it lacks is
+        # not read.
+        call = e.size >= sizeof(_ffi.kmip_event)
+        error_kind = e.error_kind if call else 0
         # An exception is reported by ctypes (sys.unraisablehook) and goes
         # no further: the client carries on.
         trace(
@@ -869,6 +886,10 @@ def _trace_function(trace: Trace | None) -> Any:
                 # The hint is the library's own words, written for C: with
                 # the Python names.
                 hint=None if hint is None else in_python(hint),
+                operation=text(e.operation) if call else None,
+                duration_us=e.duration_us if call else 0,
+                error_kind=Status(error_kind) if error_kind else None,
+                result_reason=text(e.result_reason) if call else None,
             )
         )
 
@@ -1635,6 +1656,14 @@ class Pool(Uncopied):
         with self._life.call() as pool:
             idle: int = _lib().kmip_pool_idle(pool)
         return idle
+
+    @property
+    def in_use(self) -> int:
+        """How many connections the pool has lent and not had back. From
+        1.2.0 on."""
+        with self._life.call() as pool:
+            in_use: int = _lib().kmip_pool_in_use(pool)
+        return in_use
 
     def close(self) -> None:
         """Closes the pool. Calls that start from now on raise `ValueError`;

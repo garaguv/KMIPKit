@@ -330,6 +330,18 @@ public static class Abi
     public const uint EventFailed = 5u;
 
     /// <summary>
+    /// A call ended, well or not: one for each call, after its
+    /// <c>KMIP_EVENT_FAILED</c> if it failed. From 1.2.0 on.
+    /// </summary>
+    public const uint EventCall = 6u;
+
+    /// <summary>
+    /// A call waited for a connection of a pool that had them all in use.
+    /// From 1.2.0 on.
+    /// </summary>
+    public const uint EventPoolWaited = 7u;
+
+    /// <summary>
     /// The version of the product is the *Server Version* the server gives,
     /// <c>major.minor.patch</c>.
     /// </summary>

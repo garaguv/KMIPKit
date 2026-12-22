@@ -126,6 +126,19 @@ pub struct kmip_event {
     pub error: *const c_char,
     /// What may fix it (`KMIP_EVENT_FAILED`), or null.
     pub hint: *const c_char,
+    /// The operation of the call, as KMIP names it, `Batch` for a batch
+    /// (`KMIP_EVENT_CALL`). From 1.2.0 on.
+    pub operation: *const c_char,
+    /// How long the whole call took (`KMIP_EVENT_CALL`), or how long it
+    /// waited for a connection (`KMIP_EVENT_POOL_WAITED`), in microseconds.
+    /// From 1.2.0 on.
+    pub duration_us: u64,
+    /// `KMIP_STATUS_*`, the kind of error the call failed with; 0 if it
+    /// succeeded (`KMIP_EVENT_CALL`). From 1.2.0 on.
+    pub error_kind: u32,
+    /// The server's *Result Reason* as KMIP names it (`Item Not Found`),
+    /// or null (`KMIP_EVENT_CALL`). From 1.2.0 on.
+    pub result_reason: *const c_char,
 }
 
 /// The trace function: called with the `trace_user` given with it and an
@@ -441,6 +454,12 @@ pub const KMIP_EVENT_RECONNECTING: u32 = 3;
 pub const KMIP_EVENT_RETRYING: u32 = 4;
 /// An operation failed.
 pub const KMIP_EVENT_FAILED: u32 = 5;
+/// A call ended, well or not: one for each call, after its
+/// `KMIP_EVENT_FAILED` if it failed. From 1.2.0 on.
+pub const KMIP_EVENT_CALL: u32 = 6;
+/// A call waited for a connection of a pool that had them all in use.
+/// From 1.2.0 on.
+pub const KMIP_EVENT_POOL_WAITED: u32 = 7;
 
 /// The version a number of the header (`KMIP_VERSION_*`) names.
 pub(crate) fn version(number: u32) -> Result<Version, Failure> {
@@ -565,6 +584,7 @@ impl Tracer {
         let optional = |text: Option<&str>| text.map(memory::c_string);
         let pointer = |text: &Option<CString>| text.as_ref().map_or(ptr::null(), |t| t.as_ptr());
         let (mut message, mut host, mut error, mut hint) = (None, None, None, None);
+        let (mut operation, mut reason) = (None, None);
         let mut told = kmip_event {
             size: size_of::<kmip_event>(),
             kind: 0,
@@ -577,6 +597,10 @@ impl Tracer {
             attempts: 0,
             error: ptr::null(),
             hint: ptr::null(),
+            operation: ptr::null(),
+            duration_us: 0,
+            error_kind: 0,
+            result_reason: ptr::null(),
         };
         match event {
             Event::Request { message: sent } => {
@@ -614,6 +638,22 @@ impl Tracer {
                 error = optional(Some(why));
                 hint = optional(advice.as_deref());
             }
+            Event::Call {
+                operation: called,
+                duration,
+                error: kind,
+                reason: why,
+            } => {
+                told.kind = KMIP_EVENT_CALL;
+                operation = optional(Some(called));
+                told.duration_us = duration.as_micros() as u64;
+                told.error_kind = kind.map_or(0, kmipkit::ErrorKind::code);
+                reason = optional(why.as_deref());
+            }
+            Event::PoolWaited { waited } => {
+                told.kind = KMIP_EVENT_POOL_WAITED;
+                told.duration_us = waited.as_micros() as u64;
+            }
             // An event newer than this code: its text is all it can say.
             _ => {}
         }
@@ -621,6 +661,8 @@ impl Tracer {
         told.host = pointer(&host);
         told.error = pointer(&error);
         told.hint = pointer(&hint);
+        told.operation = pointer(&operation);
+        told.result_reason = pointer(&reason);
         // SAFETY: the function the caller gave, with the user it gave.
         unsafe { (self.function)(self.user, &told) };
     }
@@ -2146,6 +2188,13 @@ pub unsafe extern "C" fn kmip_pool_size(pool_pointer: *const kmip_pool) -> usize
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_idle(pool_pointer: *const kmip_pool) -> usize {
     guard_value(0, || pool(pool_pointer).map_or(0, Pool::idle))
+}
+
+/// How many connections the pool has lent and not had back. From 1.2.0
+/// on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_in_use(pool_pointer: *const kmip_pool) -> usize {
+    guard_value(0, || pool(pool_pointer).map_or(0, Pool::in_use))
 }
 
 /// Closes the pool. The clients it lent are to be freed first. Null is

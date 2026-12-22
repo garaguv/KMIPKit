@@ -16,6 +16,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- Metrics and traces: the trace gets `Event::Call`, once per call when it
+  ends (operation, duration, kind of error, the server's *Result Reason*),
+  and `Event::PoolWaited` when a call waited for a connection of a pool;
+  `Pool::in_use` and `aio::Pool::in_use`. The feature `opentelemetry` adds
+  `kmipkit::telemetry::Telemetry`, which makes OpenTelemetry metrics and
+  spans of them ([docs/telemetry.md](../../docs/telemetry.md)). A trace
+  that prints every event now prints one more line per call.
+
 - `Envelope::rewrap_files`: moves sealed files to the envelope's KMS key in
   place, after a rotation of that key. A journal file of the paths done
   lets a stopped run go on where it was; a file that fails is reported

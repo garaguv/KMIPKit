@@ -331,6 +331,18 @@ public final class Abi {
     public static final int EVENT_FAILED = 5;
 
     /**
+     * A call ended, well or not: one for each call, after its
+     * {@code KMIP_EVENT_FAILED} if it failed. From 1.2.0 on.
+     */
+    public static final int EVENT_CALL = 6;
+
+    /**
+     * A call waited for a connection of a pool that had them all in use.
+     * From 1.2.0 on.
+     */
+    public static final int EVENT_POOL_WAITED = 7;
+
+    /**
      * The version of the product is the <em>Server Version</em> the server gives,
      * {@code major.minor.patch}.
      */

@@ -22,6 +22,7 @@ examples. The full guide is [`docs/csharp.md`](../../../docs/csharp.md).
 | [`Diagnostics.cs`](Diagnostics.cs) | Tracing, `ValidateRequest`, `PreviewRequest`, server vs library exceptions, hints, details, and native logs. |
 | [`ProbeExample.cs`](ProbeExample.cs) | Measure a server with `Probe.Run` and clean up automatically on cancellation or exit. |
 | [`RequestHookExample.cs`](RequestHookExample.cs) | One rule for every key the program has the server create: a function that sees each request before it leaves refuses those that are not AES and puts every new one in a group (`ClientOptions.RequestHook`, [the guide](../../../docs/csharp/request-hook.md)). |
+| [`TelemetryExample.cs`](TelemetryExample.cs) | Metrics and activities of every call: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry.Record`, [the guide](../../../docs/csharp/telemetry.md)). From 1.2.0 on. |
 | [`ListenerExample.cs`](ListenerExample.cs) | Listen for inbound server-to-client connections (*Put*, *Notify*, *Query*). |
 
 ## Running them

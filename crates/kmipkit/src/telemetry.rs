@@ -1,0 +1,165 @@
+//! Metrics and spans of every call through the OpenTelemetry API, with the
+//! feature `opentelemetry`. From 1.2.0 on.
+//!
+//! [`Telemetry`] turns the events of a client's trace
+//! ([`ClientBuilder::trace`](crate::client::ClientBuilder::trace)) into
+//! OpenTelemetry metrics and spans, made with the global providers the
+//! program installed (`opentelemetry::global`). Without a provider they go
+//! nowhere and cost almost nothing. The names are in docs/telemetry.md.
+//!
+//! ```no_run
+//! # fn example() -> Result<(), kmipkit::Error> {
+//! use kmipkit::telemetry::Telemetry;
+//!
+//! let telemetry = std::sync::Arc::new(Telemetry::new());
+//! let recorder = std::sync::Arc::clone(&telemetry);
+//! let pool = kmipkit::Client::builder("kms.example.com")
+//!     .trace(move |event| recorder.record(event))
+//!     .pool(4);
+//! telemetry.observe_pool("kms", &pool);
+//! # Ok(())
+//! # }
+//! ```
+
+use std::time::SystemTime;
+
+use opentelemetry::global::{self, BoxedTracer};
+use opentelemetry::metrics::{Histogram, Meter};
+use opentelemetry::trace::{Span, SpanKind, Status, Tracer, TracerProvider};
+use opentelemetry::{InstrumentationScope, KeyValue};
+
+use crate::client::Event;
+
+/// The name the library's meter and tracer have.
+const SCOPE: &str = "kmipkit";
+
+/// Makes OpenTelemetry metrics and spans of a client's events; see the
+/// [module](self).
+pub struct Telemetry {
+    meter: Meter,
+    tracer: BoxedTracer,
+    calls: Histogram<f64>,
+    waits: Histogram<f64>,
+}
+
+impl Telemetry {
+    /// The instruments, made with the global meter and tracer providers.
+    pub fn new() -> Telemetry {
+        let scope = InstrumentationScope::builder(SCOPE)
+            .with_version(env!("CARGO_PKG_VERSION"))
+            .build();
+        let meter = global::meter_with_scope(scope.clone());
+        let calls = meter
+            .f64_histogram("rpc.client.call.duration")
+            .with_unit("s")
+            .with_description("How long each KMIP call took, retries included.")
+            .build();
+        let waits = meter
+            .f64_histogram("kmip.client.connection.wait_time")
+            .with_unit("s")
+            .with_description("How long a call waited for a connection of a full pool.")
+            .build();
+        Telemetry {
+            tracer: global::tracer_provider().tracer_with_scope(scope),
+            meter,
+            calls,
+            waits,
+        }
+    }
+
+    /// Records one event: a call is a measure of `rpc.client.call.duration`
+    /// and a span; a wait for a pool, a measure of
+    /// `kmip.client.connection.wait_time`. Other events are not used.
+    pub fn record(&self, event: &Event) {
+        match event {
+            Event::Call {
+                operation,
+                duration,
+                error,
+                reason,
+            } => {
+                let mut attributes = vec![
+                    KeyValue::new("rpc.system", "kmip"),
+                    KeyValue::new("rpc.method", operation.clone()),
+                ];
+                if let Some(error) = error {
+                    attributes.push(KeyValue::new("error.type", error.name()));
+                }
+                if let Some(reason) = reason {
+                    attributes.push(KeyValue::new("kmip.result_reason", reason.clone()));
+                }
+                self.calls.record(duration.as_secs_f64(), &attributes);
+                let end = SystemTime::now();
+                let mut span = self
+                    .tracer
+                    .span_builder(format!("KMIP {operation}"))
+                    .with_kind(SpanKind::Client)
+                    .with_start_time(end.checked_sub(*duration).unwrap_or(end))
+                    .with_attributes(attributes)
+                    .start(&self.tracer);
+                if let Some(error) = error {
+                    span.set_status(Status::error(error.name()));
+                }
+                span.end_with_timestamp(end);
+            }
+            Event::PoolWaited { waited } => self.waits.record(waited.as_secs_f64(), &[]),
+            _ => {}
+        }
+    }
+
+    /// Reports the connections of `pool` while it lives, as
+    /// `kmip.client.connection.count` (with
+    /// `kmip.client.connection.state` `used` or `idle`) and
+    /// `kmip.client.connection.max`, each with `kmip.pool.name` `name`.
+    /// The gauges do not keep the pool open.
+    pub fn observe_pool(&self, name: &str, pool: &crate::client::Pool) {
+        self.observe(name, pool.usage());
+    }
+
+    /// [`observe_pool`](Telemetry::observe_pool) for an asynchronous pool.
+    #[cfg(feature = "tokio")]
+    pub fn observe_async_pool(&self, name: &str, pool: &crate::aio::Pool) {
+        self.observe(name, pool.usage());
+    }
+
+    fn observe(&self, name: &str, usage: impl Fn() -> Option<[usize; 3]> + Send + Sync + 'static) {
+        let usage = std::sync::Arc::new(usage);
+        let pool = KeyValue::new("kmip.pool.name", name.to_owned());
+        let (counted, of) = (std::sync::Arc::clone(&usage), pool.clone());
+        self.meter
+            .i64_observable_up_down_counter("kmip.client.connection.count")
+            .with_unit("{connection}")
+            .with_description("Connections of a pool, used or idle.")
+            .with_callback(move |observer| {
+                if let Some([used, idle, _]) = counted() {
+                    for (state, count) in [("used", used), ("idle", idle)] {
+                        let state = KeyValue::new("kmip.client.connection.state", state);
+                        observer.observe(count as i64, &[of.clone(), state]);
+                    }
+                }
+            })
+            .build();
+        self.meter
+            .i64_observable_up_down_counter("kmip.client.connection.max")
+            .with_unit("{connection}")
+            .with_description("The most connections a pool opens.")
+            .with_callback(move |observer| {
+                if let Some([_, _, size]) = usage() {
+                    observer.observe(size as i64, std::slice::from_ref(&pool));
+                }
+            })
+            .build();
+    }
+}
+
+impl Default for Telemetry {
+    fn default() -> Telemetry {
+        Telemetry::new()
+    }
+}
+
+impl std::fmt::Debug for Telemetry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Telemetry")
+    }
+}

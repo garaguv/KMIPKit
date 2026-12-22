@@ -16,6 +16,7 @@ that uses them.
 | The exact bytes the server sent | [The raw message](#the-raw-message) |
 | What the server sent, when it cannot be read at all | [An answer that cannot be read](#an-answer-that-cannot-be-read) |
 | What the library itself did, for every client, without changing the program | [The library's logs](#the-librarys-logs) |
+| How many calls, how long, which fail, how busy the pools are, in a metrics backend | [Metrics and traces](telemetry.md) |
 
 The errors met first when starting, with what each looks like and its cure,
 are in each language's troubleshooting page

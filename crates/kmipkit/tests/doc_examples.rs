@@ -6566,6 +6566,32 @@ mod docs_rust_stability_1 {
     }
 }
 
+/// `docs/rust/telemetry.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_telemetry_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let error: kmipkit::Error = todo!();
+        let reason: kmipkit::protocol::attributes::RevocationReason = todo!();
+        use kmipkit::client::Event;
+
+        let builder = kmipkit::Client::builder("kms.example.com").trace(|event| {
+            if let Event::Call {
+                operation,
+                duration,
+                error,
+                reason,
+            } = event
+            {
+                println!("{operation} {duration:?} {error:?} {reason:?}");
+            }
+        });
+        Ok(())
+    }
+}
+
 /// `docs/rust/troubleshooting.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_troubleshooting_1 {

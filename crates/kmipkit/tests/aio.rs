@@ -541,6 +541,7 @@ async fn a_trace_shows_every_exchange_without_its_secrets() {
             Event::Reconnecting { .. } => "reconnecting",
             Event::Retrying { .. } => "retrying",
             Event::Failed { .. } => "failed",
+            Event::Call { .. } => "call",
             _ => "other",
         })
         .collect();
@@ -550,15 +551,19 @@ async fn a_trace_shows_every_exchange_without_its_secrets() {
         [
             "request",
             "response", // Create
+            "call",
             "request",
             "response", // Get
+            "call",
             "request",
             "retrying",
             "reconnecting",
             "response", // Get, on a lost connection
+            "call",
             "request",
             "response",
             "failed", // Get of nothing
+            "call",
         ]
     );
     let text: String = events.iter().map(|event| format!("{event}\n")).collect();

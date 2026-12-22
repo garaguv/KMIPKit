@@ -650,6 +650,14 @@ class AsyncPool(_Changeable, AsyncOperations):
             idle: int = _lib().kmip_async_pool_idle(handle)
         return idle
 
+    @property
+    def in_use(self) -> int:
+        """How many connections are lent to requests running now. From 1.2.0
+        on."""
+        with self._life.call() as handle:
+            in_use: int = _lib().kmip_async_pool_in_use(handle)
+        return in_use
+
     # ---- Changing it -----------------------------------------------------
 
     def set_trace(self, trace: Trace | None) -> None:
