@@ -11,6 +11,9 @@ import (
 	"crypto/x509"
 	"encoding/pem"
 	"errors"
+	"fmt"
+	"io"
+	"net"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -18,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -611,6 +615,88 @@ func TestACentralServerChoosesItsMinimumTLSVersionAndItsCiphers(t *testing.T) {
 	_, err := agility.StartCentral(central(func(o *agility.CentralOptions) { o.CipherList = "NO-SUCH-CIPHER" }))
 	if kindOf(err) != agility.StatusConfiguration {
 		t.Fatalf("an unknown cipher: %v", err)
+	}
+}
+
+// tricklingRelay listens for one connection and relays it to port; after
+// each byte the client sends it waits for pause, once that is not 0.
+func tricklingRelay(t *testing.T, port uint16, pause *atomic.Int64) uint16 {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { listener.Close() })
+	go func() {
+		client, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer client.Close()
+		server, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+		if err != nil {
+			return
+		}
+		defer server.Close()
+		go func() {
+			_, _ = io.Copy(client, server)
+			client.Close()
+		}()
+		buffer := make([]byte, 4096)
+		for {
+			n, err := client.Read(buffer)
+			if err != nil {
+				return
+			}
+			for rest := buffer[:n]; len(rest) > 0; {
+				length, wait := len(rest), time.Duration(pause.Load())
+				if wait > 0 {
+					length = 1
+				}
+				if _, err := server.Write(rest[:length]); err != nil {
+					return
+				}
+				rest = rest[length:]
+				time.Sleep(wait)
+			}
+		}
+	}()
+	return uint16(listener.Addr().(*net.TCPAddr).Port)
+}
+
+// A client whose bytes trickle is cut at the message timeout, however soon
+// after each other they come; one that is only slow is answered.
+func TestACentralServerGivesAWholeMessageADeadline(t *testing.T) {
+	s := needServer(t)
+	folder := t.TempDir()
+	write(t, folder, version(1, "DES"))
+	check(t, os.WriteFile(filepath.Join(folder, "clients.yaml"),
+		[]byte("format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"), 0o600))
+	for _, honest := range []bool{false, true} {
+		limit, wait := time.Second, 200*time.Millisecond
+		if honest {
+			limit, wait = 0, time.Millisecond
+		}
+		central := must(agility.StartCentral(&agility.CentralOptions{
+			Folder: folder, CertificateFile: s.file("server.pem"), KeyFile: s.file("server.key"),
+			CAFile: s.file("ca.pem"), Address: "127.0.0.1:0", MessageTimeout: limit,
+		}))
+		defer central.Close()
+		var pause atomic.Int64
+		options := s.options(nil)
+		options.Port = tricklingRelay(t, central.Port(), &pause)
+		options.Retry = &kmipkit.Retry{}
+		client := must(kmipkit.Connect(options))
+		defer client.Close()
+		pause.Store(int64(wait))
+		started := time.Now()
+		_, err := client.DiscoverVersions(context.Background(), &kmipkit.DiscoverVersionsRequest{})
+		if honest && err != nil {
+			t.Fatalf("slow but honest: %v", err)
+		}
+		if !honest && (!errors.Is(err, kmipkit.StatusConnection) || time.Since(started) > 15*time.Second) {
+			t.Fatalf("trickling, after %v: %v", time.Since(started), err)
+		}
 	}
 }
 

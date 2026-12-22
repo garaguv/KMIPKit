@@ -311,6 +311,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_rewrap_report_failed_error
 #pragma weak kmip_rewrap_report_free
 #pragma weak kmip_pool_in_use
+#pragma weak kmip_connection_close
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_pool_in_use
 #endif
@@ -450,6 +451,14 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info)
 }
 
 /* These came with 1.2.0. */
+void kmipkit_go_connection_close(const kmip_connection *connection)
+{
+    __typeof__(&kmip_connection_close) close = KMIPKIT_GO_C(kmip_connection_close);
+    if (close != NULL) {
+        close(connection);
+    }
+}
+
 int64_t kmipkit_go_pool_in_use(const kmip_pool *pool)
 {
     __typeof__(&kmip_pool_in_use) in_use = KMIPKIT_GO_C(kmip_pool_in_use);

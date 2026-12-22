@@ -176,6 +176,8 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info);
 /* How many connections a pool has lent; -1 if the library is older than
  * 1.2.0 and cannot say. */
 int64_t kmipkit_go_pool_in_use(const kmip_pool *pool);
+/* Nothing, if the library is older than 1.2.0. */
+void kmipkit_go_connection_close(const kmip_connection *connection);
 #ifndef KMIP_NO_ASYNC
 int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool);
 #endif
