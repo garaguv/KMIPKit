@@ -1014,6 +1014,75 @@ func listening(s *testServer, acceptTimeout time.Duration) *kmipkit.ListenerOpti
 	}
 }
 
+// The TLS a listener accepts: a client that offers an older version than
+// its minimum, or shares no cipher suite with it, fails the handshake on
+// both sides; one that offers enough connects. The certificates of the
+// tests have elliptic curve keys.
+func TestListenerMinimumTLSVersionAndCiphers(t *testing.T) {
+	s := needServer(t)
+	// One connection from a client to a listener: whether TLS agreed.
+	handshake := func(listen func(*kmipkit.ListenerOptions), client func(*kmipkit.Options)) bool {
+		t.Helper()
+		options := listening(s, 0)
+		listen(options)
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatalf("listen: %v", err)
+		}
+		defer listener.Close()
+		accepted := make(chan error, 1)
+		go func() {
+			connection, err := listener.Accept()
+			if err == nil {
+				connection.Close()
+			}
+			accepted <- err
+		}()
+		// One version of KMIP: connecting is the TLS handshake and no more.
+		connecting := s.options()
+		connecting.Port = listener.Port()
+		connecting.Versions = []kmipkit.Version{kmipkit.Version21}
+		client(connecting)
+		server, connectErr := kmipkit.Connect(connecting)
+		if connectErr == nil {
+			server.Close()
+		}
+		acceptErr := <-accepted
+		expect(t, (connectErr == nil) == (acceptErr == nil), fmt.Sprint("the two sides: ", connectErr, "; ", acceptErr))
+		if acceptErr != nil {
+			expect(t, errors.Is(acceptErr, kmipkit.StatusTLS) && errors.Is(connectErr, kmipkit.StatusTLS),
+				fmt.Sprint("not TLS failures: ", connectErr, "; ", acceptErr))
+		}
+		return acceptErr == nil
+	}
+	asItIs := func(*kmipkit.ListenerOptions) {}
+	atMost12 := func(list string) func(*kmipkit.Options) {
+		return func(o *kmipkit.Options) { o.MaximumTLSVersion, o.CipherList = kmipkit.TLS12, list }
+	}
+	only13 := func(suites string) func(*kmipkit.Options) {
+		return func(o *kmipkit.Options) { o.MinimumTLSVersion, o.CipherSuites = kmipkit.TLS13, suites }
+	}
+
+	minimum13 := func(o *kmipkit.ListenerOptions) { o.MinimumTLSVersion = kmipkit.TLS13 }
+	expect(t, handshake(asItIs, atMost12("")), "TLS 1.2 by default")
+	expect(t, !handshake(minimum13, atMost12("")), "TLS 1.2 under a minimum of 1.3")
+	expect(t, handshake(minimum13, only13("")), "TLS 1.3 under a minimum of 1.3")
+
+	oneCipher := func(o *kmipkit.ListenerOptions) { o.CipherList = "ECDHE-ECDSA-AES256-GCM-SHA384" }
+	expect(t, !handshake(oneCipher, atMost12("ECDHE-ECDSA-AES128-GCM-SHA256")), "no cipher in common")
+	expect(t, handshake(oneCipher, atMost12("ECDHE-ECDSA-AES256-GCM-SHA384")), "the cipher of the list")
+
+	oneSuite := func(o *kmipkit.ListenerOptions) { o.CipherSuites = "TLS_AES_256_GCM_SHA384" }
+	expect(t, !handshake(oneSuite, only13("TLS_AES_128_GCM_SHA256")), "no suite in common")
+	expect(t, handshake(oneSuite, only13("TLS_AES_256_GCM_SHA384")), "the suite of the list")
+
+	// A list OpenSSL does not have is said when the listener is made.
+	unknown := listening(s, 0)
+	unknown.CipherList = "NO-SUCH-CIPHER"
+	_, err := kmipkit.Listen(unknown)
+	expect(t, errors.Is(err, kmipkit.StatusConfiguration), fmt.Sprint("an unknown cipher: ", err))
+}
+
 // Close interrupts an Accept that waits, quickly, with the default accept
 // timeout (5 minutes) and with none; every Accept after it says the same.
 func TestListenerCloseInterruptsAccept(t *testing.T) {
