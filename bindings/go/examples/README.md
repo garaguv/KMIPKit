@@ -23,6 +23,7 @@ the package is [`docs/go.md`](../../../docs/go.md).
 | [`batch`](batch/main.go) | Several requests in one message: create a key and read it back in one round trip (the ID Placeholder); each request's own outcome. |
 | [`envelope`](envelope/main.go) | Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](../../../docs/go/envelope.md)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do. |
 | [`field_encryption`](field_encryption/main.go) | A column of a database sealed on write and opened on read, through `database/sql` and the package `sqlfield` ([the guide](../../../docs/go/field-encryption.md)). It needs a server as `envelope` does. From 1.2.0 on. |
+| [`config_secret`](config_secret/main.go) | A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](../../../docs/go/keys.md#a-secret-for-the-programs-settings)). From 1.3.0 on. |
 | [`reencrypt`](reencrypt/main.go) | Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one (`batch.Ephemeral`). |
 | [`pool`](pool/main.go) | Share a pool of connections between goroutines; retries. |
 | [`async_pool`](async_pool/main.go) | The asynchronous pool: many requests in flight, collected from a channel. |

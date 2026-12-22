@@ -455,6 +455,12 @@ def test_the_programs_run_and_print_what_the_guide_shows(tmp_path: Path) -> None
     for name in ("quickstart", "batch", "reencrypt"):
         with own_servers(tmp_path / name) as (certificates, tls, _https, _unreadable):
             printed[name] = run([f"examples/{name}.py"], environment(certificates, tls))
+    # The test server answers Get Attributes as Cosmian KMS does.
+    with own_servers(tmp_path / "secret") as (certificates, tls, _https, _unreadable):
+        cosmian = {**environment(certificates, tls), "KMIP_PROFILE": "Cosmian KMS 5.30.0"}
+        said = run(["examples/config_secret.py"], cosmian)
+        assert "a password of 13 characters" in said and "correct horse" not in said, said
+        assert "the program would not start: the KMS has 0 objects" in said, said
     # Two servers, the second (HTTPS, JSON) with the profile of Cosmian KMS.
     with own_servers(tmp_path / "profiles") as (certificates, tls, https, _unreadable):
         two = {**environment(certificates, tls), "KMIP_PROFILE_PORT": str(https)}
