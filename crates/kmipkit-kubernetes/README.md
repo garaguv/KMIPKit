@@ -25,7 +25,7 @@ spec:
 The guide, with how to install it and what it may read:
 [docs/kubernetes.md](../../docs/kubernetes.md). Examples to copy:
 [`examples/`](examples). Why it is as it is:
-[decision 0051](../../docs/decisions/0051-kubernetes.md). The changes:
+[decision 0053](../../docs/decisions/0053-kubernetes.md). The changes:
 [CHANGELOG.md](CHANGELOG.md). Licence: Apache-2.0.
 
 It is a project of its own, with its own `Cargo.lock`: from a clone,

@@ -1,4 +1,4 @@
-# 0051. Kubernetes: an operator and a CSI provider in one Rust program
+# 0053. Kubernetes: an operator and a CSI provider in one Rust program
 
 **Status:** Accepted · 2026-12-22. Adds to
 [0025](0025-publishing-to-registries.md) (a twenty-second package, and a

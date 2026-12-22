@@ -12,7 +12,7 @@ uses. Install one or both:
 
 A program that uses a key without taking it out of the KMS (to encrypt, to
 sign) needs neither: it needs [the library](README.md). Why this is as
-it is: [decision 0051](decisions/0051-kubernetes.md).
+it is: [decision 0053](decisions/0053-kubernetes.md).
 
 The resources are `v1alpha1`: until they are `v1`, a MINOR may change them, and
 its [changelog](../crates/kmipkit-kubernetes/CHANGELOG.md) says how to go on.
