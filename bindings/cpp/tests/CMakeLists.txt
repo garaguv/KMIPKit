@@ -10,7 +10,7 @@ function(add_kmipkit_cpp_test name source)
     else()
         target_compile_options(${name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
-    add_test(NAME ${name} COMMAND ${name})
+    add_test(NAME ${name} COMMAND ${name} ${ARGN})
     set_tests_properties(${name} PROPERTIES
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../.."
         TIMEOUT 300
@@ -32,6 +32,13 @@ target_include_directories(test_hints PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../src" "${KMIPKIT_C_INCLUDE_DIR}")
 add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
+
+if(TARGET example_post_quantum)
+    add_kmipkit_cpp_test(test_post_quantum test_post_quantum.cpp "$<TARGET_FILE:example_post_quantum>")
+    add_dependencies(test_post_quantum example_post_quantum)
+    # No OpenSSL with ML-DSA and ML-KEM.
+    set_tests_properties(test_post_quantum PROPERTIES SKIP_RETURN_CODE 77)
+endif()
 
 # The blocks of C++ of the guide compile. The test builds them, so that one that does not is a test
 # that fails, not a build that does.

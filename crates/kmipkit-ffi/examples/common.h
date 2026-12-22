@@ -11,6 +11,9 @@
  *                          signed the server's certificate.
  *   KMIP_CERT, KMIP_KEY    PEM files with the client           none
  *                          certificate and its key.
+ *   KMIP_CONNECTION        "per-request" opens a connection    one that
+ *                          for each request, for a server      stays open
+ *                          that closes it after each answer.
  *   KMIP_TRACE             Set to anything to print every      off
  *                          message exchanged.
  *   KMIP_PROFILE           The server's profile, product and   none
@@ -70,6 +73,13 @@ static inline kmip_options common_options(void)
             exit(EXIT_FAILURE);
         }
         options.port = (uint16_t)number;
+    }
+    const char *connection = common_variable("KMIP_CONNECTION");
+    if (connection != NULL && strcmp(connection, "per-request") == 0) {
+        options.connection = KMIP_CONNECTION_PER_REQUEST;
+    } else if (connection != NULL && strcmp(connection, "persistent") != 0) {
+        fprintf(stderr, "KMIP_CONNECTION is persistent or per-request, not %s\n", connection);
+        exit(EXIT_FAILURE);
     }
     if (common_variable("KMIP_TRACE") != NULL) {
         options.trace = common_trace;

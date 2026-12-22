@@ -6,6 +6,7 @@ set(KMIPKIT_CPP_EXAMPLES
     key_lifecycle
     encrypt
     sign
+    post_quantum
     wrap_export
     certificate
     pool
