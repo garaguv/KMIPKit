@@ -10,6 +10,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - `InventoryKey::quantum_safe` says whether a key resists a quantum computer,
@@ -76,6 +78,7 @@ source package for CMake (`find_package(kmipkit-agility-cpp)`), and needs
   `Policy::check`, `Store::check_with` and `CentralServer::check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-agility-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-agility-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-agility-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-agility-v1.0.0

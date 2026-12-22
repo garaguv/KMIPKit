@@ -18,6 +18,8 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Changed
 
 A program that changes nothing sees this:
@@ -668,7 +670,8 @@ Cosmian KMS 5.30.0.
 - `examples/profiles.py`: two servers, one with its profile, and one call
   with a setting of its own.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.0.0
 [0.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v0.4.0

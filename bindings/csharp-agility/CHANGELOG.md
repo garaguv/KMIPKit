@@ -10,6 +10,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - `InventoryKey.QuantumSafe` says whether a key resists a quantum computer,
@@ -81,6 +83,7 @@ package carries.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.0.0

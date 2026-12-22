@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Changed
 
 A program that changes nothing sees this:
@@ -107,6 +109,7 @@ have. It is a source package for CMake, and needs the library `kmipkit_c` 1.0.0
 - `find_package(kmipkit-cpp)`, the target `kmipkit::cpp` and a `pkg-config`
   file.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.0.0

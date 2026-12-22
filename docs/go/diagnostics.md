@@ -363,7 +363,7 @@ These need no connection at all:
 
 ```go
 func withoutAServer() {
-	fmt.Println(kmipkit.LibraryVersion())          // the native library linked: 1.1.0
+	fmt.Println(kmipkit.LibraryVersion())          // the native library linked: 1.2.0
 	fmt.Println(kmipkit.TagCryptographicLength)     // Cryptographic Length
 	fmt.Println(kmipkit.StatePreActive)             // Pre-Active
 	name, _ := kmipkit.ValueName(kmipkit.TagState, 2) // the same from numbers: Active

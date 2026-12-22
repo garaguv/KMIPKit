@@ -19,6 +19,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Changed
 
 A program that changes nothing sees this:
@@ -669,7 +671,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   one, and otherwise build it with cargo; they delete the directories they
   make in the system's temporary directory.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.1.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.1.1
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.0.0

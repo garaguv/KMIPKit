@@ -99,7 +99,7 @@ jar that does and a platform it covers, see
 ```bash
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so \
-     -cp kmipkit-1.1.0.jar:app.jar app.Main
+     -cp kmipkit-1.2.0.jar:app.jar app.Main
 ```
 
 ```text
@@ -206,7 +206,7 @@ this the first time the library is loaded:
 
 ```text
 WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
-WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by io.github.kmipkit.Library in an unnamed module (file:/app/lib/kmipkit-1.1.0.jar)
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by io.github.kmipkit.Library in an unnamed module (file:/app/lib/kmipkit-1.2.0.jar)
 WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
 ```
@@ -218,7 +218,7 @@ Java by default, it is an error instead, at every use of the binding:
 Exception in thread "main" java.lang.UnsatisfiedLinkError: native access is denied to KMIPKit: start Java with --enable-native-access=ALL-UNNAMED, or =io.github.kmipkit for a jar on the module path (docs/java/install.md#native-access)
 	at io.github.kmipkit.Library.failure(Library.java:214)
 	...
-Caused by: java.lang.IllegalCallerException: Illegal native access from an unnamed module (file:/app/lib/kmipkit-1.1.0.jar)
+Caused by: java.lang.IllegalCallerException: Illegal native access from an unnamed module (file:/app/lib/kmipkit-1.2.0.jar)
 ```
 
 Give the flag wherever the JVM is started: `--enable-native-access=ALL-UNNAMED`
