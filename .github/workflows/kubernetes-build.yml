@@ -184,6 +184,7 @@ jobs:
       - name: Try it
         run: |
           set -euo pipefail
-          KMIPKIT_E2E_HOST="$(docker network inspect kind --format '{{range .IPAM.Config}}{{println .Gateway}}{{end}}' | grep -m 1 '^[0-9.]*$')"
+          # This machine, as the node sees it.
+          KMIPKIT_E2E_HOST="$(docker exec kind-control-plane ip -4 route show default | cut -d ' ' -f 3)"
           export KMIPKIT_E2E_HOST
           cargo test --locked --manifest-path crates/kmipkit-kubernetes/Cargo.toml --test e2e -- --ignored --nocapture
