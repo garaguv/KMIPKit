@@ -162,6 +162,27 @@ public sealed class ListenerOptions
     /// </summary>
     public TimeSpan? HandshakeTimeout { get; set; }
 
+    /// <summary>
+    /// The oldest TLS accepted from whoever connects: one that offers only older versions fails the handshake.
+    /// Null, the default: TLS 1.2.
+    /// </summary>
+    public TlsVersion? MinimumTlsVersion { get; set; }
+
+    /// <summary>
+    /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax (<c>"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"</c>).
+    /// Whoever connects and shares none fails the handshake; a list OpenSSL does not accept fails
+    /// <see cref="Listener.Bind"/> with <see cref="ErrorKind.Configuration"/>. Null, the default: those of Mozilla's
+    /// "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305). The suites of
+    /// TLS 1.3 are another setting, <see cref="CipherSuites"/>.
+    /// </summary>
+    public string? CipherList { get; set; }
+
+    /// <summary>
+    /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (<c>"TLS_AES_256_GCM_SHA384"</c>). Null, the default:
+    /// <c>TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256</c>.
+    /// </summary>
+    public string? CipherSuites { get; set; }
+
     /// <summary>Timeout for <see cref="Listener.Accept"/> (default: 5 minutes; zero is refused).</summary>
     public TimeSpan? AcceptTimeout { get; set; }
 
@@ -187,6 +208,9 @@ public sealed class ListenerOptions
     public ListenerOptions WithHttps(string? path = null) { Https = true; HttpsPath = path; return this; }
     public ListenerOptions WithTimeout(TimeSpan? timeout) { Timeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
     public ListenerOptions WithHandshakeTimeout(TimeSpan? timeout) { HandshakeTimeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
+    public ListenerOptions WithMinimumTlsVersion(TlsVersion? version) { MinimumTlsVersion = version; return this; }
+    public ListenerOptions WithCipherList(string? ciphers) { CipherList = ciphers; return this; }
+    public ListenerOptions WithCipherSuites(string? suites) { CipherSuites = suites; return this; }
     public ListenerOptions WithAcceptTimeout(TimeSpan? timeout) { AcceptTimeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
     public ListenerOptions WithMaxMessageSize(nuint bytes) { MaxMessageSize = bytes; return this; }
     public ListenerOptions WithMaxDepth(nuint depth) { MaxDepth = depth; return this; }
@@ -219,6 +243,9 @@ public sealed class ListenerOptions
         o->AcceptTimeoutMs = ClientOptions.ToMillis(AcceptTimeout);
         o->Naming = arena.WriteNaming(Naming);
         o->HandshakeTimeoutMs = ClientOptions.ToMillis(HandshakeTimeout);
+        o->CipherList = arena.WriteText(CipherList, "ListenerOptions.CipherList");
+        o->CipherSuites = arena.WriteText(CipherSuites, "ListenerOptions.CipherSuites");
+        o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         return (nint)o;
     }
 
@@ -241,6 +268,9 @@ public sealed class ListenerOptions
         "Timeout", Timeout,
         "AcceptTimeout", AcceptTimeout,
         "HandshakeTimeout", HandshakeTimeout,
+        "MinimumTlsVersion", MinimumTlsVersion,
+        "CipherList", CipherList,
+        "CipherSuites", CipherSuites,
         "MaxMessageSize", MaxMessageSize == 0 ? null : MaxMessageSize,
         "MaxDepth", MaxDepth == 0 ? null : MaxDepth,
         "Naming", Naming);

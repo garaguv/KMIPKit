@@ -15,6 +15,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `InventoryKey.QuantumSafe` says whether a key resists a quantum computer,
   and `Inventory.CSV()` and `Inventory.CBOM()` write the inventory as CSV and
   as a CycloneDX 1.6 CBOM.
+- `CentralOptions.MinimumTLSVersion`, `CipherList` and `CipherSuites`: the
+  oldest TLS the central server accepts and the cipher suites of TLS 1.2 and
+  of TLS 1.3 it accepts, as `ListenerOptions` has them. Unset, it behaves as
+  before. They need the shared library of this release: an older one ignores
+  them.
 
 ## [1.0.1] - 2026-12-18
 

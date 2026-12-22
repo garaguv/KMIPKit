@@ -33,6 +33,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   place, with a journal so that a stopped run goes on; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
   its exception.
+- `ListenerOptions.minimumTlsVersion`, `cipherList` and `cipherSuites`: the
+  oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
+  TLS 1.3 it accepts, as `ClientOptions` has them. Unset, a listener
+  behaves as before. They need the native library of this release: an
+  older one ignores them.
 
 ## [1.1.1] - 2026-12-18
 
