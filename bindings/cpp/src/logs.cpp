@@ -211,7 +211,7 @@ TraceEvent event_from_c(const kmip_event& ev) {
         out.hint = translate_c_names(ev.hint);
     }
     // A library older than 1.2.0 made a smaller event: what it lacks is not read.
-    if (ev.size >= sizeof(kmip_event)) {
+    if (ev.size >= offsetof(kmip_event, result_reason) + sizeof(ev.result_reason)) {
         out.operation = get_text(ev.operation);
         out.duration = std::chrono::microseconds(ev.duration_us);
         out.error_kind = static_cast<ErrorKind>(ev.error_kind);

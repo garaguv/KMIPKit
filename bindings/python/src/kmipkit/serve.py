@@ -300,12 +300,14 @@ class ListenerOptions:
             sent. Past it, `Connection.serve` raises `TimeoutFailure` and
             the connection is closed. The wait for the next message is not
             in it: that is `timeout_ms`, which is also the longest between
-            two bytes. 0: the default, 120 seconds; negative: no bound
-            beyond `timeout_ms` for each read and write. From 1.2.0 on; an
-            older kmipkit_c ignores it.
+            two bytes. 0: the default, 120 seconds, or `timeout_ms` if that
+            is longer or for ever; negative: no bound beyond `timeout_ms` for
+            each read and write. From 1.2.0 on: with an older kmipkit_c, which
+            would ignore it, `Listener(options)` raises `NotImplementedError`.
         minimum_tls_version: The oldest TLS accepted from whoever connects,
             `TlsVersion.TLS_1_2` or `TLS_1_3`: one that offers only older
-            versions fails the handshake. 0, the default: TLS 1.2.
+            versions fails the handshake. 0, the default: TLS 1.2. From
+            1.2.0 on, as `message_timeout_ms`.
         cipher_list: The TLS 1.2 ciphers accepted, in OpenSSL's syntax
             (`"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"`). Whoever
             connects and shares none fails the handshake; a list OpenSSL
@@ -313,10 +315,12 @@ class ListenerOptions:
             `Listener(options)`. None, the default: those of Mozilla's
             "intermediate" configuration for servers (ECDHE and DHE with
             AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are
-            another setting, `cipher_suites`.
+            another setting, `cipher_suites`. From 1.2.0 on, as
+            `message_timeout_ms`.
         cipher_suites: The TLS 1.3 cipher suites accepted, in OpenSSL's
             syntax (`"TLS_AES_256_GCM_SHA384"`). None, the default:
             `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
+            From 1.2.0 on, as `message_timeout_ms`.
         max_message_size: The largest message accepted, in bytes. 0: the
             default, 16 MiB.
         max_depth: The deepest nesting accepted. 0: the default, 64 levels.
@@ -394,6 +398,9 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "max_depth",
     ):
         set_field(c, name, getattr(options, name), f"ListenerOptions.{name}")
+    if c.message_timeout_ms or c.minimum_tls_version or c.cipher_list or c.cipher_suites:
+        # An older library would accept the TLS they forbid, without a word.
+        _library.lib_1_2_0()
     if options.naming is not None:
         if not isinstance(options.naming, Naming):
             kind = type(options.naming).__name__

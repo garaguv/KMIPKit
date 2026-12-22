@@ -34,7 +34,7 @@ from .client import Client
 from .errors import KmipError, check, error_from
 from .item import _new_buffer
 
-__all__ = ["Envelope", "Reader", "SealedInfo", "Writer"]
+__all__ = ["Envelope", "Reader", "RewrapReport", "SealedInfo", "Writer"]
 
 
 class Reader(Protocol):
@@ -91,7 +91,8 @@ class RewrapReport:
     Attributes:
         rewrapped: How many files this run rewrapped.
         already: How many were already under the envelope's key.
-        failed: Each file that failed, in order, with its exception; it was
+        failed: Each file that failed, in order, with its exception (one
+            given twice is here once, with its last); it was
             left as it was.
     """
 
@@ -465,15 +466,15 @@ class Envelope(Uncopied):
             (c_char_p * max(len(encoded), 1))(*encoded),
             _ffi.FUNCTIONS["kmip_envelope_rewrap_files"][1][2],
         )
+        lib = _library.lib_1_2_0()
         out = c_void_p()
-        self._call(
-            client,
-            lambda h, cl_, e: _library.lib_1_2_0().kmip_envelope_rewrap_files(
-                h, cl_, texts, len(encoded), byref(out), byref(e)
-            ),
-        )
-        lib = _lib()
         try:
+            self._call(
+                client,
+                lambda h, cl_, e: lib.kmip_envelope_rewrap_files(
+                    h, cl_, texts, len(encoded), byref(out), byref(e)
+                ),
+            )
             failed = {}
             for index in range(lib.kmip_rewrap_report_failed_count(out)):
                 lent = lib.kmip_rewrap_report_failed_error(out, index)

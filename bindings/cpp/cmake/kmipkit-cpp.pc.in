@@ -7,5 +7,5 @@ Name: kmipkit-cpp
 Description: KMIP 2.0, 2.1 and 3.0 C++20 client library over the KMIPKit C ABI
 Version: @PROJECT_VERSION@
 Requires: kmipkit
-Libs: -L${libdir} -lkmipkit_cpp -lpthread
+Libs: -L${libdir} -lkmipkit_cpp -lpthread@_pc_dl@
 Cflags: -I${includedir}

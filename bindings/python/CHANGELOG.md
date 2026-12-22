@@ -40,11 +40,11 @@ of the package (docs/releases.md).
   `cipher_suites`: the oldest TLS a listener accepts and the cipher suites
   of TLS 1.2 and of TLS 1.3 it accepts, as `Options` has them. Unset, a
   listener behaves as before. They need the native library of this
-  release: an older one ignores them.
+  release: with an older one, giving them raises `NotImplementedError`.
 - `ListenerOptions.message_timeout_ms`: the longest a whole message may take on
   a connection of a listener, from its first byte to its last, received or
-  sent; 120 s by default, negative for no limit. An older native library
-  ignores it.
+  sent; 120 s by default, negative for no limit. With an older native
+  library, giving it is refused in the same way.
 - `client_correlation_value` of a call and of a batch: the *Client
   Correlation Value* of a request header, a text a server may write in its
   logs. An older native library ignores it.
@@ -53,7 +53,8 @@ of the package (docs/releases.md).
 
 - With the native library of this release, a message on a connection of a
   listener that takes longer than 120 s from its first byte to its last ends
-  the connection, unless the new option says otherwise.
+  the connection, unless the new option says otherwise, or its `timeout_ms` is
+  longer or off.
 - `Connection.close` in another thread ends a `serve` under way at once,
   with an error of kind connection, instead of waiting for it. With a native
   library older than 1.2.0 it waits, as before.
@@ -62,6 +63,10 @@ of the package (docs/releases.md).
 
 - `Envelope(key)` interrupted while it was made (Ctrl+C) frees the envelope of
   the C library. It passed it to the function that makes one instead.
+- With the native library of this release, `Envelope.rewrap_file` over a file
+  that exists keeps its permissions, its owner and its group (on Unix), or
+  fails and leaves it as it was if the system does not let the program: the
+  file was its owner's alone afterwards, and of whoever ran the program.
 
 ## [1.1.0] - 2026-12-18
 

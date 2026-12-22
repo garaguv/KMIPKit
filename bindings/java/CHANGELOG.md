@@ -25,7 +25,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   `EventKind.POOL_WAITED`; `Event` gets `operation`, `durationMicros`,
   `errorKind` and `resultReason`, its last components (its constructor of
   ten values stays; a program that takes it apart with a record pattern adds
-  them);
+  them); a trace receives the two new kinds, so a `switch` over `kind()` without
+  a `default` needs one;
   `Pool.inUse` and `AsyncPool.inUse`. `io.github.kmipkit.telemetry.Telemetry`
   makes OpenTelemetry metrics and spans of them, with
   `io.opentelemetry:opentelemetry-api` as an optional dependency
@@ -39,12 +40,12 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `ListenerOptions.minimumTlsVersion`, `cipherList` and `cipherSuites`: the
   oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
   TLS 1.3 it accepts, as `ClientOptions` has them. Unset, a listener
-  behaves as before. They need the native library of this release: an
-  older one ignores them.
+  behaves as before. They need the native library of this release: with
+  an older one, giving them throws `UnsupportedOperationException`.
 - `ListenerOptions.messageTimeout`: the longest a whole message may take on
   a connection of a listener, from its first byte to its last, received or
-  sent; 120 s by default, negative for no limit. An older native library
-  ignores it.
+  sent; 120 s by default, negative for no limit. With an older native
+  library, giving it is refused in the same way.
 - `Call.clientCorrelationValue` and `Batch.clientCorrelationValue`: the
   *Client Correlation Value* of a request header, a text a server may write
   in its logs. An older native library ignores it.
@@ -53,10 +54,18 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 - With the native library of this release, a message on a connection of a
   listener that takes longer than 120 s from its first byte to its last ends
-  the connection, unless the new option says otherwise.
+  the connection, unless the new option says otherwise, or its `timeout` is
+  longer or off.
 - `Connection.close` in another thread ends a `serve` under way at once,
   with an error of kind connection, instead of waiting for it. With a native
   library older than 1.2.0 it waits, as before.
+
+### Fixed
+
+- With the native library of this release, `Envelope.rewrapFile` over a file
+  that exists keeps its permissions, its owner and its group (on Unix), or
+  fails and leaves it as it was if the system does not let the program: the
+  file was its owner's alone afterwards, and of whoever ran the program.
 
 ## [1.1.1] - 2026-12-18
 

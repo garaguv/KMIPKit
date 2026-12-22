@@ -178,6 +178,8 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info);
 int64_t kmipkit_go_pool_in_use(const kmip_pool *pool);
 /* Nothing, if the library is older than 1.2.0. */
 void kmipkit_go_connection_close(const kmip_connection *connection);
+/* Whether the library has it, and so the options of a listener of 1.2.0. */
+int kmipkit_go_connection_close_present(void);
 #ifndef KMIP_NO_ASYNC
 int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool);
 #endif

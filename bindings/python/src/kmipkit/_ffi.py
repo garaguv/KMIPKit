@@ -2360,7 +2360,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_pool_in_flight": "async",
     "kmip_async_pool_size": "async",
     "kmip_async_pool_idle": "async",
-    "kmip_async_pool_in_use": "1.2.0",
+    "kmip_async_pool_in_use": "async 1.2.0",
     "kmip_async_pool_add_credential": "async",
     "kmip_async_pool_remove_credential": "async",
     "kmip_async_pool_add_vendor": "async",

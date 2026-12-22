@@ -914,10 +914,14 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
                     types.ctypes(&function.returns, Role::Return)?,
                     parameters.join(", ")
                 );
-                // The release first: a library before it lacks the function
-                // whatever features it was built with.
-                if let Some(feature) = added_after_1_0(&function.name).or(function.feature) {
-                    let _ = writeln!(optional, "    \"{}\": \"{feature}\",", function.name);
+                // One of a feature that came later is missing for either
+                // reason, and says neither that the library is older nor
+                // that it lacks the feature.
+                let needs = [function.feature, added_after_1_0(&function.name)];
+                let needs: Vec<&str> = needs.into_iter().flatten().collect();
+                if !needs.is_empty() {
+                    let needs = needs.join(" ");
+                    let _ = writeln!(optional, "    \"{}\": \"{needs}\",", function.name);
                 }
             }
             Declaration::Number { name, value, .. } => {

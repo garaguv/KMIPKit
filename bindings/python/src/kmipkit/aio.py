@@ -655,7 +655,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         """How many connections are lent to requests running now. From 1.2.0
         on: `NotImplementedError` with an older kmipkit_c."""
         with self._life.call() as handle:
-            in_use: int = _library.lib_1_2_0().kmip_async_pool_in_use(handle)
+            in_use: int = _library.lib_1_2_0("async 1.2.0").kmip_async_pool_in_use(handle)
         return in_use
 
     # ---- Changing it -----------------------------------------------------

@@ -396,14 +396,15 @@ public final class Envelope implements AutoCloseable {
      * @return how many were rewrapped or already done, and each that failed
      */
     public RewrapReport rewrapFiles(Client client, List<Path> files) {
-        Objects.requireNonNull(files, "files");
+        // A copy: another thread may change the list, and its size is told to C.
+        List<Path> paths = List.copyOf(files);
         return call(client, (envelope, pointer, marshal, error) -> {
-            MemorySegment texts = marshal.arena().allocate(ADDRESS, Math.max(files.size(), 1));
-            for (int index = 0; index < files.size(); index++) {
-                texts.setAtIndex(ADDRESS, index, marshal.cText(files.get(index).toString(), "files"));
+            MemorySegment texts = marshal.arena().allocate(ADDRESS, Math.max(paths.size(), 1));
+            for (int index = 0; index < paths.size(); index++) {
+                texts.setAtIndex(ADDRESS, index, marshal.cText(paths.get(index).toString(), "files"));
             }
             MemorySegment out = marshal.pointer();
-            KmipException.check(Native.kmip_envelope_rewrap_files(envelope, pointer, texts, files.size(),
+            KmipException.check(Native.kmip_envelope_rewrap_files(envelope, pointer, texts, paths.size(),
                 out, error), error);
             MemorySegment report = out.get(ADDRESS, 0);
             try {

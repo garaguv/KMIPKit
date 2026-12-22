@@ -3,10 +3,13 @@ modules, and that every function of the C library is used."""
 
 from __future__ import annotations
 
+import ctypes
 import dataclasses
 import gc
 import re
 from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
@@ -82,7 +85,7 @@ def test_a_library_older_than_openssl_version(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_a_library_older_than_1_2_0(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("kmip_pool_in_use", "kmip_async_pool_in_use", "kmip_envelope_rewrap_files"):
+    for name in ("kmip_pool_in_use", "kmip_connection_close", "kmip_envelope_rewrap_files"):
         assert _ffi.OPTIONAL[name] == "1.2.0"
     kmipkit.library_version()
     monkeypatch.setattr(_library, "_missing", frozenset({"1.2.0"}))
@@ -91,7 +94,37 @@ def test_a_library_older_than_1_2_0(monkeypatch: pytest.MonkeyPatch) -> None:
         pytest.raises(NotImplementedError, match=r"1\.2\.0"),
     ):
         _ = pool.in_use
+    # Nor does it ignore the TLS a listener is asked for.
+    for given in (
+        {"message_timeout_ms": 1000},
+        {"minimum_tls_version": constants.TlsVersion.TLS_1_3},
+        {"cipher_list": "AES256-SHA256"},
+        {"cipher_suites": "TLS_AES_256_GCM_SHA384"},
+    ):
+        with pytest.raises(NotImplementedError, match=r"1\.2\.0"):
+            kmipkit.Listener(kmipkit.ListenerOptions(address="127.0.0.1:0", **given))
     assert _library.has_async()
+
+
+def test_a_library_without_the_asynchronous_pool_is_not_an_older_one() -> None:
+    class Library:
+        """A kmipkit_c of today that lacks some functions."""
+
+        _name = "kmipkit_c"
+
+        def __init__(self, lacks: str) -> None:
+            for name in _ffi.FUNCTIONS:
+                if not re.fullmatch(lacks, name):
+                    setattr(self, name, SimpleNamespace())
+
+    def missing(lacks: str) -> set[str]:
+        return set(_library._declare(cast(ctypes.CDLL, Library(lacks))))
+
+    # Built without the pool: what came with 1.2.0 is there.
+    assert missing("kmip_async_.*") == {"async", "async 1.2.0"}
+    # 1.1: it has the pool, whose requests work.
+    later = [name for name, needs in _ffi.OPTIONAL.items() if "1.2.0" in needs]
+    assert missing("|".join(later)) == {"1.2.0", "async 1.2.0"}
 
 
 def test_what_an_interruption_leaves_is_given_to_a_function_that_frees() -> None:

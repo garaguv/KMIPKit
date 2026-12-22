@@ -451,6 +451,11 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info)
 }
 
 /* These came with 1.2.0. */
+int kmipkit_go_connection_close_present(void)
+{
+    return KMIPKIT_GO_C(kmip_connection_close) != NULL;
+}
+
 void kmipkit_go_connection_close(const kmip_connection *connection)
 {
     __typeof__(&kmip_connection_close) close = KMIPKIT_GO_C(kmip_connection_close);
