@@ -145,12 +145,12 @@ public final class Envelopes {
     }
 
     @FunctionalInterface
-    private interface Step<T> {
+    interface Step<T> {
         T run(Client client);
     }
 
     /** A step of the envelope on the session's client. */
-    private static <T> T step(Session s, String step, Step<T> call) throws Fail {
+    static <T> T step(Session s, String step, Step<T> call) throws Fail {
         Client client = s.client();
         try {
             return call.run(client);

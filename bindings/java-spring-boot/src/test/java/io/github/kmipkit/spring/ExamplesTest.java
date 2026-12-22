@@ -2,7 +2,11 @@ package io.github.kmipkit.spring;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.kmipkit.Client;
+import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.Pool;
+import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.CryptographicUsageMask;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -93,8 +97,31 @@ class ExamplesTest {
             .contains("found: ES91 2100 0418 4502 0005 1332").doesNotContain("stored: ES91");
     }
 
+    @Test
+    void theTokensExample() throws Exception {
+        TestServer server = TestServer.get();
+        String port = "kmipkit.port=" + server.signingPort();
+        List<String> keys = new ArrayList<>();
+        new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(KmipKitAutoConfiguration.class))
+            .withPropertyValues(server.properties().toArray(String[]::new)).withPropertyValues(port)
+            .run(context -> {
+                try (Client client = context.getBean(Pool.class).get()) {
+                    for (int i = 0; i < 2; i++) {
+                        CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+                            .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
+                        client.activate(pair.privateKeyUniqueIdentifier()).send();
+                        keys.add(pair.privateKeyUniqueIdentifier().text());
+                        keys.add(pair.publicKeyUniqueIdentifier().text());
+                    }
+                }
+            });
+        assertThat(run("tokens/TokensExample.java", "example.tokens.TokensExample", "--" + port, "--server.port=0",
+            "--tokens.private-key=" + keys.get(0), "--tokens.public-keys=" + keys.get(1) + "," + keys.get(3)))
+            .contains("the receiver reads: ana");
+    }
+
     /** Compiles an example of bindings/java-spring-boot/examples and runs it against the fake server. */
-    private static String run(String source, String main) throws Exception {
+    private static String run(String source, String main, String... arguments) throws Exception {
         Path examples = TestServer.repository().resolve("bindings/java-spring-boot/examples/src/main");
         // The example's own pom, which this test does not run, can be read.
         javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
@@ -117,11 +144,20 @@ class ExamplesTest {
             "-Dkmipkit.library.path=" + System.getProperty("kmipkit.library.path"),
             "-cp", classes + File.pathSeparator + System.getProperty("java.class.path"),
             main, "--kmipkit.envelope.key=" + key[0]));
-        server.properties().forEach(property -> command.add("--" + property));
+        // The last one given of the same name would be added to the first, not replace it.
+        List<String> given = List.of(arguments);
+        server.properties().stream().map(property -> "--" + property)
+            .filter(property -> given.stream().noneMatch(other -> name(other).equals(name(property))))
+            .forEach(command::add);
+        command.addAll(given);
         Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(process.waitFor(60, TimeUnit.SECONDS)).isTrue();
         assertThat(process.exitValue()).as(output).isZero();
         return output;
+    }
+
+    private static String name(String argument) {
+        return argument.substring(0, argument.indexOf('='));
     }
 }

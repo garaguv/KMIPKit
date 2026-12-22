@@ -4,6 +4,7 @@
 //! Wherever OpenSSL has the algorithm, the server's result is compared with
 //! what OpenSSL computes, in both directions.
 
+use kmipkit::jws::JwsKey;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::{
     KeyBlock, KeyInformation, KeyValue, KeyWrappingData, ManagedObject,
@@ -1185,6 +1186,9 @@ fn what_it_is(key: &PKey<Private>, data: &[u8], signature: &[u8]) -> String {
         .into()
 }
 
+/// The header and the claims of a token, as JWS signs them.
+const JWS_SIGNING_INPUT: &[u8] = b"eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ";
+
 fn signatures(s: &mut Session) {
     use DigitalSignatureAlgorithm as D;
     use HashingAlgorithm as H;
@@ -1417,6 +1421,31 @@ fn signatures(s: &mut Session) {
             |s| {
                 let (private, public) = kit::key_pair(s, algorithm, None, None, SIGN, VERIFY)?;
                 server_signature(s, &private, &public, None, false)
+            },
+        );
+    }
+
+    let curve = Some(RecommendedCurve::P256);
+    for (row, name, algorithm, bits, curve) in [
+        ("JWS: RS256", "RS256", CryptographicAlgorithm::Rsa, 2048, None),
+        ("JWS: PS256", "PS256", CryptographicAlgorithm::Rsa, 2048, None),
+        ("JWS: ES256", "ES256", CryptographicAlgorithm::Ec, 256, curve),
+        ("JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm::Ed25519, 256, None),
+    ] {
+        s.check(
+            Area::Signature,
+            row,
+            "a pair the server generates",
+            "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); verify with OpenSSL the signature as JWS writes it",
+            |s| {
+                let (private, public) =
+                    kit::key_pair(s, algorithm, Some(bits), curve.map(Into::into), SIGN, VERIFY)?;
+                let read = JwsKey::read(s.client()?, &public.to_string(), Some(name));
+                let key = s.keep(read).map_err(|e| Session::fail("Read the public key", e))?;
+                // The library verifies the signature before it gives it.
+                let signed = key.sign(s.client()?, &private.to_string(), JWS_SIGNING_INPUT);
+                s.keep(signed).map_err(|e| Session::fail("Sign", e))?;
+                Ok(())
             },
         );
     }

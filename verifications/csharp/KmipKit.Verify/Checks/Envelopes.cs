@@ -132,7 +132,7 @@ public static class Envelopes
         Step(s, "Seal", c => envelope.Seal(c, Plaintext, Context));
 
     /// <summary>A step of the envelope on the session's client.</summary>
-    private static T Step<T>(Session s, string step, Func<Client, T> call)
+    internal static T Step<T>(Session s, string step, Func<Client, T> call)
     {
         Client client = s.Client();
         try

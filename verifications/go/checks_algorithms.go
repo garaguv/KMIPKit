@@ -1137,6 +1137,31 @@ func signWithServerKey(signer serverSigner) checkBody {
 	}
 }
 
+type jwsSigner struct {
+	row       string
+	name      string
+	algorithm kmipkit.CryptographicAlgorithm
+	bits      int32
+	curve     kmipkit.RecommendedCurve
+}
+
+// signToken is the signature of a token through the library, which verifies it
+// before it gives it.
+func signToken(signer jwsSigner) checkBody {
+	return func(s *session) bool {
+		private, public, made := s.keyPair(signer.algorithm, signer.bits, signer.curve, signUsage, verifyUsage)
+		if !made || s.connection() == nil {
+			return false
+		}
+		key, err := kmipkit.ReadJWSKey(s.client, public, signer.name)
+		if !s.settle("Read the public key", err) || s.connection() == nil {
+			return false
+		}
+		_, err = key.Sign(s.client, private, []byte("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ"))
+		return s.settle("Sign", err)
+	}
+}
+
 func digestedRSA(s *session) bool {
 	private, public, ok := s.registerRSA()
 	if !ok {
@@ -1202,6 +1227,18 @@ func signatures(s *session) {
 			"Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "+
 				"Signature Verify (valid, then other data)",
 			signWithServerKey(signer))
+	}
+
+	for _, signer := range []jwsSigner{
+		{"JWS: RS256", "RS256", kmipkit.CryptographicAlgorithmRSA, 2048, 0},
+		{"JWS: PS256", "PS256", kmipkit.CryptographicAlgorithmRSA, 2048, 0},
+		{"JWS: ES256", "ES256", kmipkit.CryptographicAlgorithmEC, 256, kmipkit.RecommendedCurveP256},
+		{"JWS: EdDSA (Ed25519)", "EdDSA", kmipkit.CryptographicAlgorithmEd25519, 256, 0},
+	} {
+		s.check(areaSignature, signer.row, "a pair the server generates",
+			"Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "+
+				"gives); verify with OpenSSL the signature as JWS writes it",
+			signToken(signer))
 	}
 }
 

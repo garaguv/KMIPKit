@@ -1213,6 +1213,32 @@ void sign_with_server_key(Session& s, const ServerSigner& signer) {
     server_signature(s, pair, {}, signer.here);
 }
 
+struct JwsSigner {
+    std::string row;
+    std::string name;
+    CryptographicAlgorithm algorithm;
+    std::int32_t bits;
+    RecommendedCurve curve;
+};
+
+/// The signature of a token through the library, which verifies it before it gives it.
+void sign_token(Session& s, const JwsSigner& signer) {
+    const kit::Pair pair = kit::key_pair(s, {.algorithm = signer.algorithm,
+                                             .bits = signer.bits,
+                                             .curve = signer.curve,
+                                             .private_usage = SIGN,
+                                             .public_usage = VERIFY});
+    Client& reader = s.client();
+    const JwsKey key = s.settle("Read the public key", [&] {
+        return JwsKey(reader, pair.public_id, signer.name);
+    });
+    Client& client = s.client();
+    s.settle("Sign", [&] {
+        return key.sign(client, pair.private_id,
+                        std::string_view("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ"));
+    });
+}
+
 void digested_rsa(Session& s) {
     const kit::Pair pair = register_rsa(s);
     digested(
@@ -1275,6 +1301,19 @@ void signatures(Session& s) {
             "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "
             "Signature Verify (valid, then other data)",
             [&](Session& x) { sign_with_server_key(x, signer); });
+    }
+
+    const std::vector<JwsSigner> jws = {
+        {"JWS: RS256", "RS256", CryptographicAlgorithm::RSA, 2048, {}},
+        {"JWS: PS256", "PS256", CryptographicAlgorithm::RSA, 2048, {}},
+        {"JWS: ES256", "ES256", CryptographicAlgorithm::EC, 256, RecommendedCurve::P256},
+        {"JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm::Ed25519, 256, {}}};
+    for (const JwsSigner& signer : jws) {
+        s.check(
+            AREA_SIGNATURE, signer.row, "a pair the server generates",
+            "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
+            "gives); verify with OpenSSL the signature as JWS writes it",
+            [&](Session& x) { sign_token(x, signer); });
     }
 }
 
