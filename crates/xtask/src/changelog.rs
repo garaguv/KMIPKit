@@ -116,6 +116,10 @@ const PACKAGES: &[Package] = &[
         },
     },
     Package {
+        changelog: "crates/kmipkit-pkcs11/CHANGELOG.md",
+        ships: |path| path.starts_with("crates/kmipkit-pkcs11/src/"),
+    },
+    Package {
         changelog: "bindings/csharp-aspnetcore/CHANGELOG.md",
         ships: |path| path.starts_with("bindings/csharp-aspnetcore/src/"),
     },

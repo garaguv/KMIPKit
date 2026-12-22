@@ -1,0 +1,36 @@
+name: PKCS#11
+
+# The PKCS#11 module (crates/kmipkit-pkcs11, docs/pkcs11.md): its file for each
+# platform, tried, and real programs with the one for Linux (pkcs11-build.yml).
+# Its tests against the source are in ci.yml, with those of the workspace.
+
+on:
+  push:
+    branches: [main, 'release/**', 'hotfix/**']
+    paths:
+      - 'crates/kmipkit-pkcs11/**'
+      - 'crates/kmipkit/**'
+      - 'crates/kmipkit-cli/src/server.rs'
+      - 'Cargo.lock'
+      - '.github/workflows/pkcs11*.yml'
+  pull_request:
+    paths:
+      - 'crates/kmipkit-pkcs11/**'
+      - 'crates/kmipkit/**'
+      - 'crates/kmipkit-cli/src/server.rs'
+      - 'Cargo.lock'
+      - '.github/workflows/pkcs11*.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  files:
+    name: files
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pkcs11-build.yml
