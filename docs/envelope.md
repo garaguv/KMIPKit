@@ -145,12 +145,15 @@ paths, and stream: memory stays at two segments whatever the size.
 - Sealing writes its new file for its owner only too: a target that others
   could read is the owner's alone afterwards (`chmod` it again if a group
   must read the sealed file).
-- Rewrapping keeps, from 1.2.0 on, what the target had: its permissions (on
-  Unix), and its owner and group where the system lets the program set them
-  (root may set any; another user, a group it is in). Access lists and
-  extended attributes are not kept. If the target is a link, the file it
-  points to is the one replaced. A target that did not exist is its owner's
-  alone.
+- Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its
+  owner and its group (on Unix). Only root may give a file to another user,
+  and another user only a group it is in: a file whose owner, or whose group
+  if it has any permission on it, cannot be kept is **left as it was**, and
+  the call fails (in `rewrap_files`, that file is among the failed) and says
+  as whom to run it. Otherwise whoever used the file could not open it any
+  more. Access lists and extended attributes are not kept. If the target is a
+  link, the file it points to is the one replaced; a link to nothing is an
+  error. A target that did not exist is its owner's alone.
 
 The streams (`seal_stream`, `open_stream`) are for data that is not a
 file: a socket, an upload. **Opening a stream writes data before its end
@@ -182,7 +185,10 @@ that use it and without decrypting any data:
    still seals with the old key: find it, and repeat.
 5. Revoke the old key in the KMS (`kmipkit key revoke OLD --reason
    superseded`) and stop accepting it. It becomes *Deactivated*: KMIP lets
-   it decrypt but never encrypt, so nothing new is sealed with it.
+   it decrypt but never encrypt, so nothing new is sealed with it. From a
+   program, in KMIP 3.0 send *Deactivate* and not *Revoke*, which there makes
+   the key *Compromised* whatever the reason is (`kmipkit key revoke` does it
+   for you).
 6. **Before you destroy the old key, repeat step 4**, over every place that
    holds sealed data: what was put back from a backup since then is under
    the old key again. Backups themselves are not rewrapped: keep the key

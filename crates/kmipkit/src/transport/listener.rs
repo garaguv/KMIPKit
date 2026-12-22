@@ -94,7 +94,8 @@ pub struct ListenerConfig {
     timeout: Option<Duration>,
     /// `None`: the same as `timeout`.
     handshake_timeout: Option<Option<Duration>>,
-    message_timeout: Option<Duration>,
+    /// `None`: [`DEFAULT_MESSAGE_TIMEOUT`], or the `timeout` if it is longer.
+    message_timeout: Option<Option<Duration>>,
     accept_timeout: Option<Duration>,
     limits: Limits,
     names: Naming,
@@ -121,7 +122,7 @@ impl ListenerConfig {
             framing: Framing::Tls(Encoding::Ttlv),
             timeout: Some(Duration::from_secs(30)),
             handshake_timeout: None,
-            message_timeout: Some(DEFAULT_MESSAGE_TIMEOUT),
+            message_timeout: None,
             accept_timeout: Some(DEFAULT_ACCEPT_TIMEOUT),
             limits: Limits::default(),
             names: Naming::default(),
@@ -257,12 +258,20 @@ impl ListenerConfig {
     ///
     /// The wait for the next request is not part of it: that is the
     /// [`timeout`](ListenerConfig::timeout), and the time a request takes to
-    /// be performed is in neither. The default is
-    /// [`DEFAULT_MESSAGE_TIMEOUT`], 120 seconds; `None` sets no bound beyond
-    /// `timeout` for each read and write.
+    /// be performed is in neither. Unless set, it is
+    /// [`DEFAULT_MESSAGE_TIMEOUT`], 120 seconds, or the `timeout` if that is
+    /// longer: with none, there is no limit here either. `None` sets no
+    /// bound beyond `timeout` for each read and write.
     pub fn message_timeout(mut self, timeout: Option<Duration>) -> ListenerConfig {
-        self.message_timeout = timeout;
+        self.message_timeout = Some(timeout);
         self
+    }
+
+    /// The time a whole message has: a program that lets the other end be
+    /// silent for longer than the default is not cut before.
+    fn message_limit(&self) -> Option<Duration> {
+        self.message_timeout
+            .unwrap_or_else(|| self.timeout.map(|each| each.max(DEFAULT_MESSAGE_TIMEOUT)))
     }
 
     /// How long [`Listener::accept`] waits for a server to connect before
@@ -525,7 +534,7 @@ impl Listener {
             tcp,
             acceptor: self.acceptor.clone(),
             handshake_timeout: self.config.handshake_timeout.unwrap_or(self.config.timeout),
-            message_timeout: self.config.message_timeout,
+            message_timeout: self.config.message_limit(),
             framing: self.config.framing.clone(),
             limits: self.config.limits,
             names: self.config.names.clone(),
@@ -1082,5 +1091,19 @@ mod tests {
         assert_eq!(encoding_of("application/json-patch"), None);
         assert_eq!(encoding_of("application/jsonx"), None);
         assert_eq!(encoding_of(""), None);
+    }
+
+    #[test]
+    fn a_message_has_as_long_as_the_timeout_if_that_is_longer() {
+        let hour = Duration::from_secs(3600);
+        let limit = |config: ListenerConfig| config.message_limit();
+        let new = ListenerConfig::new;
+        assert_eq!(limit(new()), Some(DEFAULT_MESSAGE_TIMEOUT));
+        assert_eq!(limit(new().timeout(Some(hour))), Some(hour));
+        assert_eq!(limit(new().timeout(None)), None);
+        // One that is set is what it says.
+        let second = Some(Duration::from_secs(1));
+        assert_eq!(limit(new().timeout(None).message_timeout(second)), second);
+        assert_eq!(limit(new().message_timeout(None)), None);
     }
 }

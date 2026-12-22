@@ -398,9 +398,10 @@ impl Envelope {
 
     /// [`Envelope::rewrap`] of the file `source` into the file `target`
     /// (which may be `source`), written whole or not at all. A `target` that
-    /// exists keeps its permissions (on Unix) and, where the system lets the
-    /// program set them, its owner and group; if it is a link, the file it
-    /// points to is the one replaced.
+    /// exists keeps its permissions, its owner and its group (on Unix); one
+    /// whose owner, or a group with permissions on it, the system does not
+    /// let this program set is left as it was, and the call fails. If it is
+    /// a link, the file it points to is the one replaced.
     pub fn rewrap_file(
         &self,
         client: &mut Client,
@@ -410,11 +411,21 @@ impl Envelope {
     ) -> Result<(), Error> {
         let input = open_input(source.as_ref())?;
         let target = target.as_ref();
-        let followed = fs::canonicalize(target);
-        let mut output = Partial::beside(followed.as_deref().unwrap_or(target))?;
+        let followed = match fs::canonicalize(target) {
+            Ok(followed) => followed,
+            // A link to nothing: it would be the one replaced.
+            Err(error) if target.is_symlink() => {
+                let what = format!("the link `{}` cannot be followed", target.display());
+                return Err(io_error(&what, &error));
+            }
+            Err(_) => target.to_path_buf(),
+        };
+        let mut output = Partial::beside(&followed)?;
         self.rewrap_stream(client, input, &mut output.file, new_key)?;
         #[cfg(unix)]
-        output.keep_owner_and_mode()?;
+        if let Ok(old) = fs::metadata(&followed) {
+            output.keep_owner_and_mode(&old)?;
+        }
         output.finish()
     }
 
@@ -1080,26 +1091,45 @@ impl Partial {
         })
     }
 
-    /// Gives the new file the mode of the target it replaces, if there is
-    /// one, and its group and owner where the system lets this program.
+    /// Gives the new file the owner, the group and the mode of `old`, the
+    /// file it replaces. It fails if it cannot: with that mode and another
+    /// owner or group, whoever used the file could not open it any more.
     #[cfg(unix)]
-    fn keep_owner_and_mode(&self) -> Result<(), Error> {
+    fn keep_owner_and_mode(&self, old: &fs::Metadata) -> Result<(), Error> {
         use std::os::unix::fs::{MetadataExt, fchown};
-        let Ok(old) = fs::metadata(&self.target) else {
-            return Ok(());
+        let failed = |error: io::Error| {
+            io_error(
+                &format!("`{}` cannot be written", self.path.display()),
+                &error,
+            )
         };
-        // Apart: a program that is not root may set a group it is in. Both
-        // before the mode, some bits of which a change of owner clears.
-        drop(fchown(&self.file, None, Some(old.gid())));
-        drop(fchown(&self.file, Some(old.uid()), None));
-        self.file
-            .set_permissions(old.permissions())
-            .map_err(|error| {
-                io_error(
-                    &format!("`{}` cannot be written", self.path.display()),
-                    &error,
-                )
-            })
+        let new = self.file.metadata().map_err(failed)?;
+        let target = self.target.display();
+        // Before the mode, some bits of which a change of owner clears; the
+        // group before the owner, who may set one it is in.
+        if new.gid() != old.gid()
+            && let Err(error) = fchown(&self.file, None, Some(old.gid()))
+            // A group that may do nothing with the file loses nothing.
+            && old.mode() & 0o070 != 0
+        {
+            let what = format!(
+                "`{target}` was left as it was: this program may not give its new file the \
+                 group it has ({}); run it as root or as a member of that group",
+                old.gid()
+            );
+            return Err(io_error(&what, &error));
+        }
+        if new.uid() != old.uid() {
+            fchown(&self.file, Some(old.uid()), None).map_err(|error| {
+                let what = format!(
+                    "`{target}` was left as it was: this program may not give its new file \
+                     the owner it has (user {}); run it as root or as that user",
+                    old.uid()
+                );
+                io_error(&what, &error)
+            })?;
+        }
+        self.file.set_permissions(old.permissions()).map_err(failed)
     }
 
     fn finish(mut self) -> Result<(), Error> {
@@ -1144,6 +1174,28 @@ impl Drop for Partial {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_whose_owner_or_group_cannot_be_kept_is_not_replaced() {
+        use std::os::unix::fs::MetadataExt;
+        let target = std::env::temp_dir().join(format!("kmipkit-owner-{}", std::process::id()));
+        fs::write(&target, b"sealed").unwrap();
+        let mine = fs::metadata(&target).unwrap();
+        // A file of root's: only root may give it back to root.
+        let roots = fs::metadata("/").unwrap();
+        if mine.uid() != 0 && roots.uid() == 0 {
+            let new = Partial::beside(&target).unwrap();
+            let why = new.keep_owner_and_mode(&roots).unwrap_err().to_string();
+            assert!(why.contains("left as it was"), "{why}");
+            assert!(why.contains("run it as root"), "{why}");
+        }
+        let new = Partial::beside(&target).unwrap();
+        new.keep_owner_and_mode(&mine).unwrap();
+        assert_eq!(new.file.metadata().unwrap().mode(), mine.mode());
+        drop(new);
+        fs::remove_file(&target).unwrap();
+    }
 
     /// The test vectors of docs/envelope/vectors, as `vectors.txt` lists
     /// them: `valid <file> <segment> <data key> <salt> <context> <plaintext>`

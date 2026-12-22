@@ -516,5 +516,17 @@ fn a_rewrap_in_place_keeps_the_mode_and_follows_a_link() {
         .rewrap_file(&mut client, &real, &copy, &new)
         .unwrap();
     assert_eq!(mode(&copy), 0o600);
+
+    // A link to nothing is neither followed nor replaced.
+    let nowhere = directory.join("nowhere");
+    symlink("missing", &nowhere).unwrap();
+    let refused = envelope
+        .rewrap_file(&mut client, &real, &nowhere, &new)
+        .unwrap_err();
+    assert!(
+        refused.to_string().contains("cannot be followed"),
+        "{refused}"
+    );
+    assert!(fs::symlink_metadata(&nowhere).unwrap().is_symlink());
     fs::remove_dir_all(&directory).unwrap();
 }
