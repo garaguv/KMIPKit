@@ -218,10 +218,15 @@ metadata:
   name: web
   namespace: team
 spec:
+  # The files need no token of Kubernetes in the pod.
+  automountServiceAccountToken: false
   containers:
     - name: web
       image: busybox:1.37
       command: [sleep, infinity]
+      resources:
+        limits:
+          memory: 32Mi
       volumeMounts:
         - name: secrets
           mountPath: /secrets
