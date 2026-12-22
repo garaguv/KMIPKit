@@ -300,6 +300,109 @@ class ServeTest {
         }
     }
 
+    /** A connection to {@code listener}, and the client that made it, at {@code port}. */
+    private static Client connected(TestServer test, Listener listener, int port, AtomicReference<Connection> accepted)
+        throws Exception {
+        CompletableFuture<Connection> accepting = CompletableFuture.supplyAsync(listener::accept);
+        Client client = Client.connect(test.options().port(port).versions(KmipVersion.V2_1).retry(Retry.of(0,
+            java.time.Duration.ofMillis(1))));
+        accepted.set(accepting.get(30, TimeUnit.SECONDS));
+        return client;
+    }
+
+    /**
+     * A client whose bytes trickle, each well within the timeout, is cut at
+     * the message timeout; one that is only slow is served.
+     */
+    @Test
+    void aMessageHasADeadlineHoweverItsBytesAreSpread() throws Exception {
+        TestServer test = TestServer.get();
+        NotifyRequest notify = new NotifyRequest().uniqueIdentifier("changed-key")
+            .attributes(new Attributes().addEnumeration(Tag.STATE, State.ACTIVE));
+        for (boolean honest : new boolean[] {false, true}) {
+            Received received = new Received();
+            ListenerOptions options = listening(test).timeout(java.time.Duration.ofSeconds(60))
+                .messageTimeout(java.time.Duration.ofSeconds(honest ? 60 : 1));
+            assertTrue(options.toString().contains("messageTimeout"), options.toString());
+            AtomicReference<Connection> accepted = new AtomicReference<>();
+            try (Listener listener = Listener.bind(options);
+                 TricklingRelay relay = new TricklingRelay(listener.port())) {
+                Client client = connected(test, listener, relay.port(), accepted);
+                try (Connection connection = accepted.get()) {
+                    relay.trickle(honest ? 1 : 100);
+                    CompletableFuture<Void> sending = CompletableFuture.runAsync(() -> client.notify(notify));
+                    if (honest) {
+                        CompletableFuture<ServeEnd> serving = CompletableFuture.supplyAsync(
+                            () -> connection.serve(received.handler()));
+                        sending.get(60, TimeUnit.SECONDS);
+                        client.close();
+                        assertEquals(ServeEnd.CLOSED, serving.get(30, TimeUnit.SECONDS));
+                        assertEquals(1, received.notifications.get());
+                    } else {
+                        long started = System.nanoTime();
+                        KmipException slow = assertThrows(KmipException.class,
+                            () -> connection.serve(received.handler()));
+                        assertTrue(System.nanoTime() - started < 15_000_000_000L);
+                        assertEquals(ErrorKind.TIMEOUT, slow.kind());
+                        assertTrue(slow.hint().contains("ListenerOptions.messageTimeout"), slow.hint());
+                        assertThrows(java.util.concurrent.ExecutionException.class,
+                            () -> sending.get(30, TimeUnit.SECONDS));
+                    }
+                } finally {
+                    client.close();
+                }
+            }
+        }
+    }
+
+    /** Closing a connection ends a serve in another thread that has no limit of its own. */
+    @Test
+    void closingAConnectionEndsAServeThatWaits() throws Exception {
+        TestServer test = TestServer.get();
+        ListenerOptions options = listening(test).timeout(java.time.Duration.ofSeconds(-1))
+            .messageTimeout(java.time.Duration.ofSeconds(-1));
+        AtomicReference<Connection> accepted = new AtomicReference<>();
+        try (Listener listener = Listener.bind(options);
+             Client client = connected(test, listener, listener.port(), accepted)) {
+            assertNotNull(client);
+            Connection connection = accepted.get();
+            CompletableFuture<KmipException> serving = CompletableFuture.supplyAsync(
+                () -> assertThrows(KmipException.class, () -> connection.serve(new Received().handler())));
+            Thread.sleep(200);
+            long closing = System.nanoTime();
+            connection.close();
+            KmipException closed = serving.get(15, TimeUnit.SECONDS);
+            assertTrue(System.nanoTime() - closing < 15_000_000_000L);
+            assertEquals(ErrorKind.CONNECTION, closed.kind());
+            assertTrue(closed.getMessage().contains("closed by this program"), closed.getMessage());
+            assertTrue(closed.hint().contains("Connection.close()"), closed.hint());
+            connection.close();
+            assertThrows(IllegalStateException.class, connection::peer);
+        }
+    }
+
+    /** The Client Correlation Value of a call, and of a batch, is in what is sent. */
+    @Test
+    void theClientCorrelationValueArrives() {
+        AtomicReference<String> sent = new AtomicReference<>();
+        Transport keeping = request -> {
+            sent.set(new String(request, java.nio.charset.StandardCharsets.ISO_8859_1));
+            return Kmip.respond(new Received().handler(), request).reply();
+        };
+        QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION));
+        try (Client client = Client.over(keeping, KmipVersion.V2_1)) {
+            client.query(query);
+            assertTrue(!sent.get().contains("order-1234"));
+            client.send(query, new Call().clientCorrelationValue("order-1234"));
+            assertTrue(sent.get().contains("order-1234"));
+            try (Batch batch = client.batch()) {
+                batch.clientCorrelationValue("order-5678").add(query);
+                batch.send();
+            }
+            assertTrue(sent.get().contains("order-5678"));
+        }
+    }
+
     /** A loop that serves goes on after accept timeouts and ends when the listener is closed. */
     @Test
     void aServingLoopSurvivesTimeoutsAndEndsWhenClosed() throws Exception {

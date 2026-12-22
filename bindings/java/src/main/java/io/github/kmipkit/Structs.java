@@ -375,7 +375,8 @@ final class Structs {
         JAVA_INT.withName("unreadable_attributes"),
         JAVA_LONG.withName("keep_unread_answer"),
         JAVA_INT.withName("identifier_check"),
-        JAVA_LONG.withName("exchange_timeout_ms"));
+        JAVA_LONG.withName("exchange_timeout_ms"),
+        ADDRESS.withName("client_correlation_value"));
 
     /**
      * A way of the caller's own to carry the messages of an asynchronous pool
@@ -427,7 +428,8 @@ final class Structs {
         JAVA_LONG.withName("handshake_timeout_ms"),
         ADDRESS.withName("cipher_list"),
         ADDRESS.withName("cipher_suites"),
-        JAVA_INT.withName("minimum_tls_version"));
+        JAVA_INT.withName("minimum_tls_version"),
+        JAVA_LONG.withName("message_timeout_ms"));
 
     /**
      * What sealed data says of itself, read without the KMS

@@ -36,6 +36,7 @@ public final class ListenerOptions {
     private static final long ACCEPT_TIMEOUT = offset("accept_timeout_ms");
     private static final long NAMING = offset("naming");
     private static final long HANDSHAKE_TIMEOUT = offset("handshake_timeout_ms");
+    private static final long MESSAGE_TIMEOUT = offset("message_timeout_ms");
     private static final long CIPHER_LIST = offset("cipher_list");
     private static final long CIPHER_SUITES = offset("cipher_suites");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
@@ -61,6 +62,7 @@ public final class ListenerOptions {
     private Duration timeout;
     private Duration acceptTimeout;
     private Duration handshakeTimeout;
+    private Duration messageTimeout;
     private TlsVersion minimumTlsVersion;
     private String cipherList;
     private String cipherSuites;
@@ -255,6 +257,26 @@ public final class ListenerOptions {
     }
 
     /**
+     * How long a whole message may take on a connection, from its first byte
+     * to its last, however its bytes are spread: what is received, and the
+     * answer sent. Past it, {@link Connection#serve} throws a
+     * {@link KmipException} of kind {@link ErrorKind#TIMEOUT} and the
+     * connection is closed. The wait for the next message is not in it: that
+     * is the {@link #timeout}, which is also the longest between two bytes.
+     * Null, the default: 120 seconds. Negative: no bound beyond the timeout
+     * of each read and write. Zero is refused. From 1.2.0 on; an older native
+     * library ignores it.
+     *
+     * @param timeout the time
+     * @return these options
+     * @throws IllegalArgumentException if it is zero
+     */
+    public ListenerOptions messageTimeout(Duration timeout) {
+        this.messageTimeout = ClientOptions.notZero(timeout, "messageTimeout");
+        return this;
+    }
+
+    /**
      * The oldest version of TLS accepted from whoever connects: one that
      * offers only older versions fails the handshake. Null, the default:
      * TLS 1.2.
@@ -370,6 +392,7 @@ public final class ListenerOptions {
         o.set(JAVA_LONG, ACCEPT_TIMEOUT, millis(acceptTimeout));
         o.set(ADDRESS, NAMING, naming == null ? MemorySegment.NULL : naming.write(marshal));
         o.set(JAVA_LONG, HANDSHAKE_TIMEOUT, millis(handshakeTimeout));
+        o.set(JAVA_LONG, MESSAGE_TIMEOUT, millis(messageTimeout));
         o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ListenerOptions.cipherList"));
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ListenerOptions.cipherSuites"));
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
@@ -395,6 +418,7 @@ public final class ListenerOptions {
             "timeout", timeout,
             "acceptTimeout", acceptTimeout,
             "handshakeTimeout", handshakeTimeout,
+            "messageTimeout", messageTimeout,
             "minimumTlsVersion", minimumTlsVersion,
             "cipherList", cipherList,
             "cipherSuites", cipherSuites,

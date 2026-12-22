@@ -7,10 +7,8 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * A server connected to a {@link Listener} ({@code kmip_connection} in C).
  * One thread at a time uses it; the others wait. {@link #close()} from another
- * thread waits until {@link #serve} returns, that is until the server closes
- * the connection or gives the roles back (or the read times out): the C ABI
- * has no way to interrupt it. A handler's function cannot use or close the
- * connection it is called for ({@link IllegalStateException}).
+ * thread ends a {@link #serve} under way. A handler's function cannot use or
+ * close the connection it is called for ({@link IllegalStateException}).
  */
 public final class Connection implements AutoCloseable {
     private final Handle handle;
@@ -68,7 +66,10 @@ public final class Connection implements AutoCloseable {
      *
      * @param handler what to answer
      * @return how it ended
-     * @throws KmipException if it could not serve
+     * @throws KmipException if it could not serve; of kind
+     *     {@link ErrorKind#CONNECTION} if another thread closed the connection
+     *     ({@link #close()}), of kind {@link ErrorKind#TIMEOUT} if a message
+     *     took longer than the {@link ListenerOptions#messageTimeout}
      */
     public ServeEnd serve(Handler handler) {
         return with(connection -> handler.serve((structure, how, error) ->
@@ -83,8 +84,13 @@ public final class Connection implements AutoCloseable {
     }
 
     /**
-     * Closes the connection, waiting for {@link #serve} in another thread to
-     * return. Closing twice does nothing.
+     * Closes the connection. A {@link #serve} in another thread, whatever it
+     * waits for, throws a {@link KmipException} of kind
+     * {@link ErrorKind#CONNECTION} at once, or as soon as the handler's
+     * function it is in returns, and this waits for that. With a native
+     * library older than 1.2.0 it waits until the server closes the
+     * connection or the {@link ListenerOptions#timeout} passes. Closing twice
+     * does nothing.
      *
      * @throws IllegalStateException if called from a handler's function while
      *     this connection serves
@@ -92,6 +98,12 @@ public final class Connection implements AutoCloseable {
     @Override
     public void close() {
         refuseReentry();
+        try {
+            // Ends the serve in progress, which holds the lock.
+            handle.ifOpen(Native::kmip_connection_close);
+        } catch (UnsupportedOperationException olderLibrary) {
+            // It cannot be ended: wait for it.
+        }
         lock.lock();
         try {
             handle.close();

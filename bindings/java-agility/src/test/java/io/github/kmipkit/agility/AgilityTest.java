@@ -15,6 +15,7 @@ import io.github.kmipkit.Call;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CreateRequest;
+import io.github.kmipkit.DiscoverVersionsRequest;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.EncryptResponse;
 import io.github.kmipkit.ErrorKind;
@@ -24,6 +25,7 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RegisterRequest;
+import io.github.kmipkit.Retry;
 import io.github.kmipkit.TlsVersion;
 import io.github.kmipkit.UnreadableAttributes;
 import io.github.kmipkit.Verdict;
@@ -565,6 +567,36 @@ class AgilityTest {
         // A list OpenSSL does not have is said when the server starts.
         assertEquals(AgilityException.CONFIGURATION, assertThrows(AgilityException.class,
             () -> central.get().cipherList("NO-SUCH-CIPHER").start()).status());
+    }
+
+    /**
+     * A client whose bytes trickle is cut at the message timeout, however
+     * soon after each other they come; one that is only slow is answered.
+     */
+    @Test
+    void aCentralServerGivesAWholeMessageADeadline(@TempDir Path folder) throws Exception {
+        TestServer server = TestServer.get();
+        write(folder, version(1, "DES"));
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        for (boolean honest : new boolean[] {false, true}) {
+            try (CentralServer central = CentralServer.builder(folder, server.file("server.pem"),
+                     server.file("server.key"), server.file("ca.pem")).address("127.0.0.1:0")
+                     .messageTimeout(honest ? null : Duration.ofSeconds(1)).start();
+                 TricklingRelay relay = new TricklingRelay(central.port());
+                 Client client = Client.connect(server.options().port(relay.port())
+                     .retry(Retry.of(0, Duration.ofMillis(1))))) {
+                relay.trickle(honest ? 1 : 200);
+                if (honest) {
+                    assertNotNull(client.discoverVersions(new DiscoverVersionsRequest()));
+                } else {
+                    long started = System.nanoTime();
+                    assertEquals(ErrorKind.CONNECTION, assertThrows(KmipException.class,
+                        () -> client.discoverVersions(new DiscoverVersionsRequest())).kind());
+                    assertTrue(System.nanoTime() - started < 15_000_000_000L);
+                }
+            }
+        }
     }
 
     @Test

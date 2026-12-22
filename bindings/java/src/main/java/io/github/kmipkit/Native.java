@@ -3568,7 +3568,8 @@ final class Native {
      * Closes the listener without freeing it: a {@code kmip_listener_accept} that
      * waits, in any thread, returns {@code KMIP_STATUS_LISTENER_CLOSED} within a few
      * milliseconds, and every call after it returns that at once. The
-     * connections already accepted are not touched. Closing twice does
+     * connections already accepted are not touched
+     * ({@code kmip_connection_close} ends one). Closing twice does
      * nothing; null is accepted. The port is released by {@code kmip_listener_free}.
      */
     static void kmip_listener_close(MemorySegment listenerPointer) {
@@ -3593,6 +3594,28 @@ final class Native {
     static void kmip_listener_free(MemorySegment listener) {
         try {
             KMIP_LISTENER_FREE.invokeExact(listener);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CONNECTION_CLOSE =
+        Library.function("kmip_connection_close", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Ends the connection from any thread, without freeing it: a
+     * {@code kmip_connection_serve} under way in another thread returns
+     * {@code KMIP_STATUS_CONNECTION} at once ("the connection was closed by this
+     * program"), and so does every one after it. A function of the handler
+     * that is running is not interrupted: its answer is what is no longer
+     * sent. It is how a server stops within a limit: close the listener, close
+     * each connection, wait for the threads that serve them, and free. The
+     * connection must not be freed while this runs. Closing twice does
+     * nothing; null is accepted.
+     */
+    static void kmip_connection_close(MemorySegment connection) {
+        try {
+            KMIP_CONNECTION_CLOSE.invokeExact(connection);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5294,6 +5317,7 @@ final class Native {
         "kmip_listener_accept",
         "kmip_listener_close",
         "kmip_listener_free",
+        "kmip_connection_close",
         "kmip_connection_peer",
         "kmip_connection_peer_certificate",
         "kmip_connection_serve",
