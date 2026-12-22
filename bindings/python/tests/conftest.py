@@ -126,6 +126,16 @@ class Servers:
         assert started == "signing"
         return int(port), int(stored)
 
+    def wraps(self, how: str) -> int:
+        """The port of a new server that wraps keys as `how` says, and writes
+        `wrapping-key.pem`, the public key of a cloud, beside the certificates."""
+        return int(self._ask(f"wraps {how}").removeprefix("wraps "))
+
+    def opens(self, port: int, cloud: str, key: str, wrapped: bytes) -> str:
+        """Whether `cloud` finds the key `key` of that server in `wrapped`, and
+        how many objects it holds: `opens yes 1`."""
+        return self._ask(f"opens {port} {cloud} {key} {wrapped.hex()}")
+
     def replay(self, directory: Path) -> None:
         """Writes in `directory` the `profile.yaml` and the `report.md` the
         Rust library gives for the transcript of Cosmian KMS."""

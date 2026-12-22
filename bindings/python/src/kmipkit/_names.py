@@ -729,6 +729,7 @@ CONSTANT_PREFIXES: dict[str, str] = {
     "KMIP_CERTIFICATE_REQUEST_TYPE_": "CertificateRequestType",
     "KMIP_CERTIFICATE_TYPE_": "CertificateType",
     "KMIP_CLIENT_REGISTRATION_METHOD_": "ClientRegistrationMethod",
+    "KMIP_CLOUD_": "Cloud",
     "KMIP_CONNECTION_": "Connection",
     "KMIP_CREDENTIAL_TYPE_": "CredentialType",
     "KMIP_CRYPTOGRAPHIC_ALGORITHM_": "CryptographicAlgorithm",

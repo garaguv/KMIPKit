@@ -20,6 +20,10 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `kmipkit.byok.wrap` and `kmipkit.constants.Cloud`: takes a key of the KMS to AWS
+  KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS in the file that the
+  cloud imports ([docs/python/byok.md](../../docs/python/byok.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
 - `kmipkit.cryptography.private_key`, with the extra `kmipkit[cryptography]`: a
   private key that stays in the KMS as one of the package `cryptography`, for
   certificates, requests and PKCS#7. The module `ssl` does not take it: the page
