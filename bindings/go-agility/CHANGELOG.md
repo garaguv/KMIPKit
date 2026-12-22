@@ -35,9 +35,6 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - A negative duration in `CentralOptions`, `StoreOptions` or `Connection` is
   an error of `StatusInvalidArgument`: it was taken as the default, without
   a word.
-
-### Fixed
-
 - A policy taken away while an earlier push of it was still on its way from
   the central server was applied again until the program was told of the
   withdrawal. A push of a policy the server did not give at the last read is

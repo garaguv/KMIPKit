@@ -60,8 +60,8 @@ latest release of each is 1.2.0 ([registries](../docs/releases.md#registries)):
 
 | Binding | Published as | The native library |
 |---|---|---|
-| Java | `io.github.kmipkit:kmipkit:1.2.0` on Maven Central | Not in the jar: an archive of the C release [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), or built from source |
-| C# | `KmipKit` 1.2.0 on NuGet | Not in the `.nupkg`: an archive of the C release [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), or built from source |
+| Java | `io.github.kmipkit:kmipkit:1.2.0` on Maven Central | Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), or built from source |
+| C# | `KmipKit` 1.2.0 on NuGet | Inside the package, for the same five platforms; elsewhere, an archive of the C release [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), or built from source |
 | C++ | `kmipkit-cpp-1.2.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`cpp-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0) | An archive of the C release [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), or built from source |
 | Python | `kmipkit` 1.2.0 on PyPI | Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source |
 | Go | `github.com/garaguv/KMIPKit/bindings/go@v1.2.0` | An archive of the C release, or built from source, found with pkg-config |
