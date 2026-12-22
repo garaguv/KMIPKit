@@ -17,9 +17,10 @@ from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric import dh, dsa, ec, ed448, ed25519, rsa, x448, x25519
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
-from kmipkit import Attributes, Item, JwsKey, KmipError
+from kmipkit import Attributes, Item, JwsKey, KmipError, byok
 from kmipkit.constants import (
     BlockCipherMode,
+    Cloud,
     CryptographicAlgorithm,
     CryptographicUsageMask,
     DerivationMethod,
@@ -2672,6 +2673,34 @@ def rsa_get_wrapped(s: Session, wanted: RsaWrapping) -> bool:
     return s.ensure(unwrapped == key_material, "what OpenSSL unwraps is not the key")
 
 
+def wrapped_for_a_cloud(s: Session, argument: None) -> bool:
+    """A private key wrapped through the library, which asks for the two
+    wrappings and reads nothing: OpenSSL opens them."""
+    pair = objects.register_rsa(s)
+    cloud = local.ok(s, local.public_key_to_der(local.rsa_key()))
+    client = s.client()
+    if pair is None or cloud is None or client is None:
+        return False
+    try:
+        wrapped = byok.wrap(client, pair[0], Cloud.AWS, cloud)
+    except KmipError as error:
+        if is_transport_failure(error.kind):
+            s.reconnect()
+        return s.fail_step("Wrap for a cloud", error)
+    if not s.ensure(len(wrapped) > 256, f"the wrapped key has only {len(wrapped)} bytes"):
+        return False
+    aes = local.rsa_decrypt(local.rsa_key(), _H.SHA_256, wrapped[:256])
+    if aes is None:
+        return s.fail_wrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP")
+    unwrapped = local.aes_unwrap(aes, wrapped[256:], True)
+    if unwrapped is None:
+        return s.fail_wrong("OpenSSL cannot unwrap the rest with RFC 5649")
+    return s.ensure(
+        unwrapped == local.private_key_to_pkcs8(local.rsa_key()),
+        "what OpenSSL unwraps is not the key",
+    )
+
+
 def rsa_register_wrapped(s: Session, argument: None) -> bool:
     pair = objects.register_rsa(s)
     if pair is None:
@@ -2888,6 +2917,15 @@ def wrapping(s: Session) -> None:
             rsa_get_wrapped,
             rsa_wrapping,
         )
+    s.check(
+        Area.WRAPPING,
+        "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+        "a private key, PKCS#8; unwrap with OpenSSL",
+        "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
+        "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
+        "Key Wrap with Padding); unwrap both with OpenSSL",
+        wrapped_for_a_cloud,
+    )
     s.check(
         Area.WRAPPING,
         "RSA-OAEP",
