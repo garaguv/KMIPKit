@@ -23,10 +23,10 @@ use kmipkit::{Client, Error, ErrorKind};
 
 fn main() -> ExitCode {
     common::run(|client| {
-        let key = kms_key(client)?;
+        let key = kms_key(client, "envelope")?;
         let result = example(client, &key.to_string());
         let result = result.and_then(|()| {
-            let new = kms_key(client)?;
+            let new = kms_key(client, "envelope-new")?;
             let rotated = rotate_files(client, &key.to_string(), &new.to_string());
             common::retire(client, &new);
             rotated
@@ -37,10 +37,10 @@ fn main() -> ExitCode {
 }
 
 /// An Active AES key that may Encrypt and Decrypt: a KMS key.
-fn kms_key(client: &mut Client) -> Result<Identifier, Error> {
+fn kms_key(client: &mut Client, what: &str) -> Result<Identifier, Error> {
     let created = client
         .create_aes_key(256)
-        .name(common::unique_name("envelope"))
+        .name(common::unique_name(what))
         .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()?;
     client.activate(&created.unique_identifier).send()?;
