@@ -4,8 +4,10 @@
  * the data, and its key never leaves it.
  *
  * The context ("table=users;column=iban") is not stored: data opens only
- * with the context it was sealed with. docs/envelope.md says when to use
- * this, and how.
+ * with the context it was sealed with. Then the KMS key is rotated: a
+ * folder of sealed files moves to a new KMS key with
+ * kmip_envelope_rewrap_files, which a journal lets resume. docs/envelope.md
+ * says when to use this, and how.
  *
  *   ./envelope
  */
@@ -70,22 +72,120 @@ done:
     return status;
 }
 
-static kmip_status with_key(kmip_client *client, kmip_error **error)
+/* Writes `files`, each sealed with the KMS key `old`. */
+static kmip_status seal_files(kmip_client *client, const char *old, char files[2][160],
+                              kmip_error **error)
+{
+    const char backup[] = "a backup";
+    const char context[] = "backups";
+    kmip_envelope *envelope = NULL;
+    kmip_status status = kmip_envelope_new(old, &envelope, error);
+    for (int index = 0; status == KMIP_STATUS_OK && index < 2; index++) {
+        kmip_buffer sealed = KMIP_BUFFER_INIT;
+        status = kmip_envelope_seal(envelope, client, (const uint8_t *)backup, sizeof backup - 1,
+                                    (const uint8_t *)context, sizeof context - 1, &sealed, error);
+        if (status == KMIP_STATUS_OK) {
+            FILE *file = fopen(files[index], "wb");
+            if (file == NULL || fwrite(sealed.data, 1, sealed.len, file) != sealed.len) {
+                fprintf(stderr, "error: %s cannot be written\n", files[index]);
+                exit(EXIT_FAILURE);
+            }
+            fclose(file);
+        }
+        kmip_buffer_free(&sealed);
+    }
+    kmip_envelope_free(envelope);
+    return status;
+}
+
+/* After a rotation of the KMS key: sealed files move from the `old` key to
+ * the `new_key`, in place. Only the data keys are encrypted again. */
+static kmip_status rotate_files(kmip_client *client, const char *old, const char *new_key,
+                                kmip_error **error)
+{
+    /* The folder of the files; a real program has its own. */
+    char folder[96];
+    common_unique_name(folder, sizeof folder, "envelope-files");
+    if (portable_mkdir(folder) != 0) {
+        fprintf(stderr, "error: the folder %s cannot be made\n", folder);
+        exit(EXIT_FAILURE);
+    }
+    char files[2][160];
+    char journal[160];
+    snprintf(files[0], sizeof files[0], "%s/a.sealed", folder);
+    snprintf(files[1], sizeof files[1], "%s/b.sealed", folder);
+    snprintf(journal, sizeof journal, "%s/journal.txt", folder);
+    const char *paths[2] = {files[0], files[1]};
+
+    kmip_envelope *envelope = NULL;
+    kmip_rewrap_report *report = NULL;
+    kmip_status status = seal_files(client, old, files, error);
+    /* The new key seals; the old one is still accepted, to open what it sealed. */
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_envelope_new(new_key, &envelope, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_envelope_accept(envelope, old, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_envelope_rewrap_files(envelope, client, paths, 2, journal, &report, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        printf("rewrap_files: %zu rewrapped, %zu failed\n", kmip_rewrap_report_rewrapped(report),
+               kmip_rewrap_report_failed_count(report));
+        kmip_rewrap_report_free(report);
+        report = NULL;
+        /* A second run (as after a stop) skips what the journal lists. */
+        status = kmip_envelope_rewrap_files(envelope, client, paths, 2, journal, &report, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        printf("again: %zu rewrapped, %zu already done\n", kmip_rewrap_report_rewrapped(report),
+               kmip_rewrap_report_already(report));
+    }
+    kmip_rewrap_report_free(report);
+    kmip_envelope_free(envelope);
+    remove(files[0]);
+    remove(files[1]);
+    remove(journal);
+    portable_rmdir(folder);
+    return status;
+}
+
+/* An Active AES key that may Encrypt and Decrypt: a KMS key. */
+static kmip_status kms_key(kmip_client *client, char **key, kmip_error **error)
 {
     char name[64];
     common_unique_name(name, sizeof name, "envelope");
-    char *key = NULL;
     kmip_status status = common_create_aes_key(
         client, name, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT | KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT,
-        &key, error);
-    if (status != KMIP_STATUS_OK) {
-        return status;
+        key, error);
+    if (status == KMIP_STATUS_OK) {
+        status = common_activate(client, *key, error);
     }
-    status = common_activate(client, key, error);
+    return status;
+}
+
+static kmip_status with_key(kmip_client *client, kmip_error **error)
+{
+    char *key = NULL;
+    char *new_key = NULL;
+    kmip_status status = kms_key(client, &key, error);
     if (status == KMIP_STATUS_OK) {
         status = example(client, key, error);
     }
-    common_retire(client, key);
+    if (status == KMIP_STATUS_OK) {
+        status = kms_key(client, &new_key, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = rotate_files(client, key, new_key, error);
+    }
+    if (new_key != NULL) {
+        common_retire(client, new_key);
+    }
+    if (key != NULL) {
+        common_retire(client, key);
+    }
+    free(new_key);
     free(key);
     return status;
 }

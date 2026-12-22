@@ -1065,4 +1065,5 @@ void checks_agility(session *s)
     marks(s);
     /* From here and not from main.c, which the C++ program compiles too. */
     checks_policies(s);
+    checks_envelope(s);
 }

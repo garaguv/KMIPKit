@@ -3,8 +3,9 @@ that a key of the KMS protects.
 
 The KMS sees 32 bytes per message, never the data, and its key never leaves
 it. The context ("table=users;column=iban") is not stored: data opens only
-with the context it was sealed with. docs/envelope.md says when to use this,
-and how.
+with the context it was sealed with. Then the KMS key is rotated: a folder
+of sealed files moves to a new KMS key with `rewrap_files`, which a journal
+lets resume. docs/envelope.md says when to use this, and how.
 
     python envelope.py
 """
@@ -12,6 +13,8 @@ and how.
 from __future__ import annotations
 
 import sys
+import tempfile
+from pathlib import Path
 
 from _common import create_aes_key, retire, run, unique_name
 
@@ -44,7 +47,27 @@ def example(client: Client, key: str) -> None:
             sys.exit("sealed data opened with another context")
 
 
-def with_key(client: Client) -> None:
+def rotate_files(client: Client, old: str, new: str) -> None:
+    """After a rotation of the KMS key: sealed files move from the `old` key
+    to the `new` one, in place. Only the data keys are encrypted again."""
+    with tempfile.TemporaryDirectory() as folder:
+        files = [Path(folder, "a.sealed"), Path(folder, "b.sealed")]
+        with Envelope(old) as sealing:
+            for file in files:
+                file.write_bytes(sealing.seal(client, b"a backup", b"backups"))
+
+        # The new key seals; the old one is still accepted, to open what it sealed.
+        with Envelope(new).accept(old) as envelope:
+            journal = Path(folder, "journal.txt")
+            report = envelope.rewrap_files(client, files, journal)
+            print(f"rewrap_files: {report.rewrapped} rewrapped, {len(report.failed)} failed")
+            # A second run (as after a stop) skips what the journal lists.
+            again = envelope.rewrap_files(client, files, journal)
+            print(f"again: {again.rewrapped} rewrapped, {again.already} already done")
+
+
+def kms_key(client: Client) -> str:
+    """An Active AES key that may Encrypt and Decrypt: a KMS key."""
     key = create_aes_key(
         client,
         unique_name("envelope"),
@@ -52,7 +75,21 @@ def with_key(client: Client) -> None:
     )
     try:
         client.activate(key)
+    except BaseException:
+        retire(client, key)
+        raise
+    return key
+
+
+def with_key(client: Client) -> None:
+    key = kms_key(client)
+    try:
         example(client, key)
+        new = kms_key(client)
+        try:
+            rotate_files(client, key, new)
+        finally:
+            retire(client, new)
     finally:
         retire(client, key)
 

@@ -214,3 +214,5 @@ def test_the_example_opens_what_it_sealed(servers: Servers) -> None:
     assert "under the KMS key created here" in printed
     assert "opened: ES91 2100 0418 4502 0005 1332" in printed
     assert "with another context: INTEGRITY" in printed
+    assert "rewrap_files: 2 rewrapped, 0 failed" in printed
+    assert "again: 0 rewrapped, 2 already done" in printed

@@ -982,6 +982,14 @@ fn envelope_encryption_works_from_c() {
         example.contains("with another context: INTEGRITY"),
         "{example}"
     );
+    assert!(
+        example.contains("rewrap_files: 2 rewrapped, 0 failed"),
+        "{example}"
+    );
+    assert!(
+        example.contains("again: 0 rewrapped, 2 already done"),
+        "{example}"
+    );
 }
 
 /// The library's logs from C: what the environment turns on, where it

@@ -47,6 +47,8 @@ public sealed class ExamplesTest
         Assert.Contains("under the KMS key created here", output, StringComparison.Ordinal);
         Assert.Contains("opened: ES91 2100 0418 4502 0005 1332", output, StringComparison.Ordinal);
         Assert.Contains("with another context: Integrity", output, StringComparison.Ordinal);
+        Assert.Contains("rewrap_files: 2 rewrapped, 0 failed", output, StringComparison.Ordinal);
+        Assert.Contains("again: 0 rewrapped, 2 already done", output, StringComparison.Ordinal);
     }
 
     /// <summary>The probe example takes KMIP_PORT and KMIP_TRACE, which the connection of a probe cannot.</summary>

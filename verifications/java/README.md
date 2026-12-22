@@ -93,6 +93,7 @@ In `src/main/java/io/github/kmipkit/verify`:
 | `checks/Versions.java` | What each KMIP version defines of its own: KMIP 3.0's operations, users, groups, credentials and attributes | `checks/versions.rs` |
 | `checks/Agility.java` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept | `checks/agility.rs` |
 | `checks/Policies.java` | The package of crypto-agility, `bindings/java-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks/policies.rs` |
+| `checks/Envelopes.java` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `rewrap_files` of a folder with its journal ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
 
 A check is a `Session.Body` given to `session.check(area, row, variant,
 sent, body)`; the first `Fail` it throws is its outcome. The objects it

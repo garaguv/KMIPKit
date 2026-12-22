@@ -79,6 +79,7 @@ interface, and nothing in it names a server
 | `checks/versions.rs` | What each KMIP version defines of its own. |
 | `checks/agility.rs` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*). |
 | `checks/policies.rs` | The package of crypto-agility, `kmipkit-agility`, against the server ([what these rows are](../README.md#the-package-of-crypto-agility)). |
+| `checks/envelope.rs` | Envelope encryption, `kmipkit::envelope`, against the server ([what these rows are](../README.md#envelope-encryption)). |
 | `harness.rs` | Connecting, running one check without letting it stop the run, the standard way and then the flexible way, recording, cleaning up. |
 | `kit.rs` | Steps most checks share: making keys on the server, reading attributes, building parameters. |
 | `local.rs` | Cryptography done on this side with OpenSSL, to compare with what the server computes: a round trip through the server alone does not show that both ends mean the same algorithm. |

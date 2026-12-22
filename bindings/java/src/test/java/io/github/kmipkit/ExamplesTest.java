@@ -193,6 +193,8 @@ class ExamplesTest {
         assertTrue(output.contains("under the KMS key created here"), output);
         assertTrue(output.contains("opened: ES91 2100 0418 4502 0005 1332"), output);
         assertTrue(output.contains("with another context: INTEGRITY"), output);
+        assertTrue(output.contains("rewrap_files: 2 rewrapped, 0 failed"), output);
+        assertTrue(output.contains("again: 0 rewrapped, 2 already done"), output);
     }
 
     /** Two servers: the TLS port of the test server, and its HTTPS port with the profile of Cosmian KMS. */

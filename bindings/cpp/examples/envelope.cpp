@@ -1,23 +1,70 @@
 // Envelope encryption: seal data here with a key of its own, used once, that a key of the KMS
 // protects. The KMS sees 32 bytes per message, never the data, and its key never leaves it.
-// The context is not stored: data opens only with the context it was sealed with.
-// docs/envelope.md says when to use this, and how.
+// The context is not stored: data opens only with the context it was sealed with. Then the KMS
+// key is rotated: a folder of sealed files moves to a new KMS key with rewrap_files, which a
+// journal lets resume. docs/envelope.md says when to use this, and how.
 #include "common.hpp"
 
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
+
+namespace {
+
+/// An Active AES key that may Encrypt and Decrypt: a KMS key.
+std::string kms_key(kmipkit::Client& client, const std::string& name) {
+    const std::string key = client.create_aes_key(256)
+        .name(name)
+        .usage(kmipkit::spec::CryptographicUsageMask::Encrypt |
+               kmipkit::spec::CryptographicUsageMask::Decrypt)
+        .send()
+        .unique_identifier.text;
+    client.activate(key).send();
+    return key;
+}
+
+/// After a rotation of the KMS key: sealed files move from the `old` key to the `new_key`, in
+/// place. Only the data keys are encrypted again.
+void rotate_files(kmipkit::Client& client, const std::string& old, const std::string& new_key) {
+    namespace fs = std::filesystem;
+    const fs::path folder = fs::temp_directory_path() / "kmipkit-envelope-files";
+    fs::create_directories(folder);
+    const std::vector<std::string> files = {
+        (folder / "a.sealed").string(), (folder / "b.sealed").string()};
+    const std::string journal = (folder / "journal.txt").string();
+    fs::remove(journal);
+    const std::string backup = "a backup";
+    const kmipkit::Envelope sealing{old};
+    for (const std::string& file : files) {
+        const auto sealed = sealing.seal(
+            client, std::vector<std::uint8_t>(backup.begin(), backup.end()), "backups");
+        std::ofstream(file, std::ios::binary)
+            .write(reinterpret_cast<const char*>(sealed.data()),
+                   static_cast<std::streamsize>(sealed.size()));
+    }
+
+    // The new key seals; the old one is still accepted, to open what it sealed.
+    kmipkit::Envelope envelope{new_key};
+    envelope.accept(old);
+    const kmipkit::RewrapReport report = envelope.rewrap_files(client, files, journal);
+    std::cout << "rewrap_files: " << report.rewrapped << " rewrapped, " << report.failed.size()
+              << " failed\n";
+    // A second run (as after a stop) skips what the journal lists.
+    const kmipkit::RewrapReport again = envelope.rewrap_files(client, files, journal);
+    std::cout << "again: " << again.rewrapped << " rewrapped, " << again.already
+              << " already done\n";
+    fs::remove_all(folder);
+}
+
+} // namespace
 
 int main() {
     using namespace kmipkit;
     auto client = Client::connect(examples::options_from_env());
 
-    const std::string key = client.create_aes_key(256)
-        .name("envelope-demo")
-        .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
-        .send()
-        .unique_identifier.text;
-    client.activate(key).send();
+    const std::string key = kms_key(client, "envelope-demo");
 
     int status = 0;
     try {
@@ -44,6 +91,15 @@ int main() {
         } catch (const IntegrityError& moved) {
             std::cout << "with another context: " << to_string(moved.kind()) << "\n";
         }
+
+        const std::string new_key = kms_key(client, "envelope-demo-new");
+        try {
+            rotate_files(client, key, new_key);
+        } catch (const Error&) {
+            client.retire(new_key);
+            throw;
+        }
+        client.retire(new_key);
     } catch (const Error& error) {
         std::cerr << "error: " << error.what() << "\n";
         status = 1;

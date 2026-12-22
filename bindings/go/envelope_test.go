@@ -361,7 +361,8 @@ func TestEnvelopeTheExampleOpensWhatItSealed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with another context: INTEGRITY"} {
+	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with another context: INTEGRITY",
+		"rewrap_files: 2 rewrapped, 0 failed", "again: 0 rewrapped, 2 already done"} {
 		if !strings.Contains(string(out), line) {
 			t.Errorf("%q is not in:\n%s", line, out)
 		}

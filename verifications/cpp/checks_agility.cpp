@@ -665,4 +665,5 @@ void checks_agility(session* raw) {
     enforcing(s);
     marks(s);
     checks_policies(raw);
+    checks_envelope(raw);
 }

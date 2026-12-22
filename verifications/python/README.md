@@ -89,6 +89,7 @@ The report says which profile it was.
 | `checks/versions.py` | What each KMIP version defines of its own, and what KMIP 3.0 adds | `checks_versions.c` | `checks/versions.rs` |
 | `checks/agility.py` | Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*) | `checks_agility.c` | `checks/agility.rs` |
 | `checks/policies.py` | The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks_policies.c` | `checks/policies.rs` |
+| `checks/envelope.py` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `rewrap_files` of a folder with its journal ([what these rows are](../README.md#envelope-encryption)) | `checks_envelope.c` | `checks/envelope.rs` |
 
 A check is a function `body(s: Session, argument) -> bool` given to
 `Session.check()`. Every step that can fail returns a false value (`False`,

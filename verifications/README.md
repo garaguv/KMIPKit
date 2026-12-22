@@ -181,9 +181,9 @@ as servers that let *Query* through without authentication allow.
 
 ## The package of crypto-agility
 
-The last rows of the table *Crypto-agility*, those that start with
-`Policy:`, use the package of crypto-agility of each language
-([agility.md](../docs/agility.md)). The other rows of that table measure
+The rows of the table *Crypto-agility* that start with `Policy:` use the
+package of crypto-agility of each language
+([agility.md](../docs/agility.md)). Its rows with no prefix measure
 what the server does by itself; in these the package does the work, with a
 policy of their own: keys made by recipe, requests that rules refuse, fill
 in or report, the mark in a key, the inventory, a policy that changes while
@@ -200,6 +200,26 @@ of a server, which a verification is not given. It is in the examples that
 [`cosmian/agility-examples.sh`](cosmian/README.md) runs.
 
 `--only "Policy:"` runs these rows alone.
+
+## Envelope encryption
+
+The four rows of the table *Crypto-agility* that start with `Envelope:` use
+the envelope encryption of each language ([envelope.md](../docs/envelope.md)):
+data sealed by the program with a data key that a KMS key protects with
+*Encrypt* and *Decrypt* in AES-GCM. They need only that of the server. Each
+check makes its own AES keys and destroys them when it ends.
+
+- *seal and open*: the data comes back as it was sealed.
+- *a changed byte or another context is refused*: both fail with the kind
+  *Integrity*, and not with another error.
+- *rewrap to another key*: the data moves to a second KMS key and opens
+  with it.
+- *rewrap of files, resumable with its journal*: three sealed files move to
+  a new key with `rewrap_files`; a second run with the same journal
+  rewraps nothing more, and a file opens with the new key.
+
+One that does not pass says what a program that seals data cannot do on
+that server. `--only "Envelope:"` runs these rows alone.
 
 ## What is tested in each version
 

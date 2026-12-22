@@ -268,6 +268,7 @@ func runVerification() (int, error) {
 		checksVersions(s)
 		checksAgility(s)
 		checksPolicies(s)
+		checksEnvelope(s)
 		passed, flexible := 0, 0
 		for _, r := range s.records {
 			if r.outcome.isPass() {

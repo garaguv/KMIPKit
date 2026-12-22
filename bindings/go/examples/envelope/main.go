@@ -3,8 +3,10 @@
 //
 // The KMS sees 32 bytes per message, never the data, and its key never
 // leaves it. The context ("table=users;column=iban") is not stored: data
-// opens only with the context it was sealed with. docs/envelope.md says
-// when to use this, and how.
+// opens only with the context it was sealed with. Then the KMS key is
+// rotated: a folder of sealed files moves to a new KMS key with RewrapFiles,
+// which a journal lets resume. docs/envelope.md says when to use this, and
+// how.
 //
 //	go run ./examples/envelope
 package main
@@ -13,6 +15,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
@@ -61,17 +65,84 @@ func example(client *kmipkit.Client, key string) error {
 	return nil
 }
 
-func withKey(ctx context.Context, client *kmipkit.Client) error {
+// rotateFiles moves sealed files from the old KMS key to the new one, in
+// place, after a rotation. Only the data keys are encrypted again.
+func rotateFiles(client *kmipkit.Client, old, newKey string) error {
+	folder, err := os.MkdirTemp("", "kmipkit-envelope-files-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(folder)
+	sealing, err := kmipkit.NewEnvelope(old)
+	if err != nil {
+		return err
+	}
+	defer sealing.Close()
+	files := []string{filepath.Join(folder, "a.sealed"), filepath.Join(folder, "b.sealed")}
+	for _, file := range files {
+		sealed, err := sealing.Seal(client, []byte("a backup"), []byte("backups"))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(file, sealed, 0o600); err != nil {
+			return err
+		}
+	}
+
+	// The new key seals; the old one is still accepted, to open what it sealed.
+	envelope, err := kmipkit.NewEnvelope(newKey)
+	if err != nil {
+		return err
+	}
+	defer envelope.Close()
+	if err := envelope.Accept(old); err != nil {
+		return err
+	}
+	journal := filepath.Join(folder, "journal.txt")
+	report, err := envelope.RewrapFiles(client, files, journal)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("rewrap_files: %d rewrapped, %d failed\n", report.Rewrapped, len(report.Failed))
+	// A second run (as after a stop) skips what the journal lists.
+	again, err := envelope.RewrapFiles(client, files, journal)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("again: %d rewrapped, %d already done\n", again.Rewrapped, again.Already)
+	return nil
+}
+
+// kmsKey is an Active AES key that may Encrypt and Decrypt: a KMS key. The
+// caller retires it.
+func kmsKey(ctx context.Context, client *kmipkit.Client) (string, error) {
 	key, err := common.CreateAESKey(ctx, client, common.UniqueName("envelope"),
 		kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)
+	if err != nil {
+		return "", err
+	}
+	if err := common.Activate(ctx, client, key); err != nil {
+		common.Retire(ctx, client, key)
+		return "", err
+	}
+	return key, nil
+}
+
+func withKey(ctx context.Context, client *kmipkit.Client) error {
+	key, err := kmsKey(ctx, client)
 	if err != nil {
 		return err
 	}
 	defer common.Retire(ctx, client, key)
-	if err := common.Activate(ctx, client, key); err != nil {
+	if err := example(client, key); err != nil {
 		return err
 	}
-	return example(client, key)
+	newKey, err := kmsKey(ctx, client)
+	if err != nil {
+		return err
+	}
+	defer common.Retire(ctx, client, newKey)
+	return rotateFiles(client, key, newKey)
 }
 
 func main() {

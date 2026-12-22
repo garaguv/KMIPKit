@@ -459,6 +459,10 @@ public static class Catalogue
         "Policy: data encrypted again inside the server",
         "Policy: data encrypted again through the program",
         "Policy: two signatures of a document",
+        "Envelope: seal and open",
+        "Envelope: a changed byte or another context is refused",
+        "Envelope: rewrap to another key",
+        "Envelope: rewrap of files, resumable with its journal",
     ];
 
     /// <summary>Every table, in the order of the report.</summary>
