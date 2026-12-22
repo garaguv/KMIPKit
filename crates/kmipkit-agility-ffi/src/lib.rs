@@ -1047,31 +1047,51 @@ unsafe fn free_bytes(data: *mut u8, len: usize) {
     }
 }
 
-/// The caller's structure at `pointer`, null or one whose `size` (its first
-/// field, in every structure of the header) says it is whole. The size is
-/// read before a reference to the whole is made: one of an older, smaller
-/// layout is refused without reading past it.
-pub(crate) unsafe fn sized<'a, T>(pointer: *const T, what: &str) -> Result<Option<&'a T>, Failure> {
-    if pointer.is_null() {
-        return Ok(None);
-    }
+/// The size the caller's structure at `pointer` says it has (its first
+/// field, in every structure of the header), if it is at least `least`.
+unsafe fn size_at<T>(pointer: *const T, least: usize, what: &str) -> Result<usize, Failure> {
     // SAFETY: not null, and the header's structures begin with a size_t.
     let size = unsafe { pointer.cast::<usize>().read() };
-    if size < std::mem::size_of::<T>() {
+    if size < least {
         return Err(Failure::argument(format!(
             "{what}.size is not set: use its _INIT macro"
         )));
     }
-    // SAFETY: the caller's structure, as large as `T`.
-    Ok(unsafe { pointer.as_ref() })
+    Ok(size)
+}
+
+/// The caller's structure at `pointer`, or `None` if it is null, as the
+/// core's `sized` reads one: only `size` bytes of it, so that a program of
+/// an older header, whose structure is smaller, works. What it does not
+/// have is zero, "not given". `T` is a structure of the header that may be
+/// all zeros.
+pub(crate) unsafe fn sized<T>(pointer: *const T, what: &str) -> Result<Option<T>, Failure> {
+    if pointer.is_null() {
+        return Ok(None);
+    }
+    // SAFETY: not null; the caller's structure.
+    let size = unsafe { size_at(pointer, size_of::<usize>(), what) }?;
+    let mut value = std::mem::MaybeUninit::<T>::zeroed();
+    // SAFETY: both have at least this many bytes and do not overlap, and
+    // all zeros is a `T`.
+    unsafe {
+        ptr::copy_nonoverlapping(
+            pointer.cast::<u8>(),
+            value.as_mut_ptr().cast::<u8>(),
+            size.min(size_of::<T>()),
+        );
+        Ok(Some(value.assume_init()))
+    }
 }
 
 /// The caller's structure at `pointer`, to be filled: not null, and whole
-/// (`sized`) before it is borrowed.
+/// before it is borrowed.
 unsafe fn sized_mut<'a, T>(pointer: *mut T, what: &str) -> Result<&'a mut T, Failure> {
-    // SAFETY: the caller's contract, passed on.
-    unsafe { sized(pointer.cast_const(), what) }?
-        .ok_or_else(|| Failure::argument(format!("{what} is null")))?;
+    if pointer.is_null() {
+        return Err(Failure::argument(format!("{what} is null")));
+    }
+    // SAFETY: not null; the caller's structure.
+    unsafe { size_at(pointer.cast_const(), size_of::<T>(), what) }?;
     // SAFETY: not null, and as large as `T`.
     Ok(unsafe { &mut *pointer })
 }

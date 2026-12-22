@@ -869,6 +869,15 @@ the folder or `clients.yaml` cannot be published. It has `address()`,
 `status()` (the JSON of its `status.json`). `Admin.validate`,
 `Admin.deprecate` and `Admin.restore` are its commands.
 
+Three more options say which TLS it accepts, as those of
+[a listener](server-requests.md) do; unset, TLS 1.2 or later with the
+default cipher suites:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. |
+| `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `start()`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
+
 A central server and a program of the same process that listens to it
 ([`CentralExample.java`](../../bindings/java-agility/examples/CentralExample.java)):
 

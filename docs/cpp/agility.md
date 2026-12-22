@@ -924,6 +924,15 @@ version) and `status()` (the JSON of its `status.json`). The functions
 `agility::validate`, `agility::deprecate` and `agility::restore` are its
 commands.
 
+Three more options say which TLS it accepts, as those of
+[a listener](server-requests.md) do; unset, TLS 1.2 or later with the
+default cipher suites:
+
+| Field | Default | What it does |
+|---|---|---|
+| `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. |
+| `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
+
 A central server and a program of the same process that listens to it
 ([`central.cpp`](../../bindings/cpp-agility/examples/central.cpp)):
 
