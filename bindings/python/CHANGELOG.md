@@ -37,6 +37,11 @@ of the package (docs/releases.md).
   its exception. Needs kmipkit_c 1.2.0 or later. A stopped run
   goes on when it is run again.
 
+### Fixed
+
+- `Envelope(key)` interrupted while it was made (Ctrl+C) frees the envelope of
+  the C library. It passed it to the function that makes one instead.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added
