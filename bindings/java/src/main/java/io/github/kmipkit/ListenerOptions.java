@@ -36,6 +36,9 @@ public final class ListenerOptions {
     private static final long ACCEPT_TIMEOUT = offset("accept_timeout_ms");
     private static final long NAMING = offset("naming");
     private static final long HANDSHAKE_TIMEOUT = offset("handshake_timeout_ms");
+    private static final long CIPHER_LIST = offset("cipher_list");
+    private static final long CIPHER_SUITES = offset("cipher_suites");
+    private static final long MINIMUM_TLS = offset("minimum_tls_version");
 
     private static long offset(String field) {
         return Layouts.offset(Structs.KMIP_LISTENER_OPTIONS, field);
@@ -58,6 +61,9 @@ public final class ListenerOptions {
     private Duration timeout;
     private Duration acceptTimeout;
     private Duration handshakeTimeout;
+    private TlsVersion minimumTlsVersion;
+    private String cipherList;
+    private String cipherSuites;
     private long maxMessageSize;
     private long maxDepth;
     private Naming naming;
@@ -249,6 +255,50 @@ public final class ListenerOptions {
     }
 
     /**
+     * The oldest version of TLS accepted from whoever connects: one that
+     * offers only older versions fails the handshake. Null, the default:
+     * TLS 1.2.
+     *
+     * @param version the version, or null
+     * @return these options
+     */
+    public ListenerOptions minimumTlsVersion(TlsVersion version) {
+        this.minimumTlsVersion = version;
+        return this;
+    }
+
+    /**
+     * The TLS 1.2 ciphers accepted, in OpenSSL's syntax
+     * ({@code "ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"}). Whoever
+     * connects and shares none fails the handshake; a list OpenSSL does not
+     * accept is an error of kind {@link ErrorKind#CONFIGURATION} when the
+     * listener is made. Null, the default: those of Mozilla's
+     * "intermediate" configuration for servers (ECDHE and DHE with AES-GCM
+     * or ChaCha20-Poly1305). The suites of TLS 1.3 are another setting,
+     * {@link #cipherSuites}.
+     *
+     * @param ciphers the list, or null
+     * @return these options
+     */
+    public ListenerOptions cipherList(String ciphers) {
+        this.cipherList = ciphers;
+        return this;
+    }
+
+    /**
+     * The TLS 1.3 cipher suites accepted, in OpenSSL's syntax
+     * ({@code "TLS_AES_256_GCM_SHA384"}). Null, the default:
+     * {@code TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256}.
+     *
+     * @param suites the suites, or null
+     * @return these options
+     */
+    public ListenerOptions cipherSuites(String suites) {
+        this.cipherSuites = suites;
+        return this;
+    }
+
+    /**
      * The largest message accepted, in bytes. 0: the default, 16 MiB.
      *
      * @param bytes the size
@@ -320,6 +370,9 @@ public final class ListenerOptions {
         o.set(JAVA_LONG, ACCEPT_TIMEOUT, millis(acceptTimeout));
         o.set(ADDRESS, NAMING, naming == null ? MemorySegment.NULL : naming.write(marshal));
         o.set(JAVA_LONG, HANDSHAKE_TIMEOUT, millis(handshakeTimeout));
+        o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ListenerOptions.cipherList"));
+        o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ListenerOptions.cipherSuites"));
+        o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         return o;
     }
 
@@ -342,6 +395,9 @@ public final class ListenerOptions {
             "timeout", timeout,
             "acceptTimeout", acceptTimeout,
             "handshakeTimeout", handshakeTimeout,
+            "minimumTlsVersion", minimumTlsVersion,
+            "cipherList", cipherList,
+            "cipherSuites", cipherSuites,
             "maxMessageSize", maxMessageSize == 0 ? null : maxMessageSize,
             "maxDepth", maxDepth == 0 ? null : maxDepth,
             "naming", naming);

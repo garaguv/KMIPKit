@@ -196,6 +196,71 @@ class ServeTest {
     }
 
     /**
+     * One connection from a client with {@code client} to a listener with
+     * {@code options}: whether TLS agreed. If not, both sides say so with
+     * the kind {@link ErrorKind#TLS}.
+     */
+    private static boolean handshake(ListenerOptions options, ClientOptions client) throws Exception {
+        try (Listener listener = Listener.bind(options)) {
+            CompletableFuture<KmipException> accepting = CompletableFuture.supplyAsync(() -> {
+                try (Connection connection = listener.accept()) {
+                    assertNotNull(connection.peerCertificate());
+                    return null;
+                } catch (KmipException refused) {
+                    return refused;
+                }
+            });
+            KmipException connecting = null;
+            // One version of KMIP: connecting is the TLS handshake and no more.
+            try (Client server = Client.connect(client.port(listener.port()).versions(KmipVersion.V2_1))) {
+                assertNotNull(server.version());
+            } catch (KmipException refused) {
+                connecting = refused;
+            }
+            KmipException accepted = accepting.get(30, TimeUnit.SECONDS);
+            assertEquals(connecting == null, accepted == null);
+            if (accepted != null) {
+                assertEquals(ErrorKind.TLS, accepted.kind());
+                assertEquals(ErrorKind.TLS, connecting.kind());
+            }
+            return accepted == null;
+        }
+    }
+
+    /**
+     * The TLS a listener accepts: a client that offers an older version than
+     * its minimum, or shares no cipher suite with it, fails the handshake;
+     * one that offers enough connects. The certificates of the tests have
+     * elliptic curve keys.
+     */
+    @Test
+    void minimumTlsVersionAndCiphers() throws Exception {
+        TestServer test = TestServer.get();
+        assertTrue(handshake(listening(test), test.options().maximumTlsVersion(TlsVersion.TLS_1_2)));
+        ListenerOptions only13 = listening(test).minimumTlsVersion(TlsVersion.TLS_1_3);
+        assertTrue(only13.toString().contains("minimumTlsVersion"), only13.toString());
+        assertTrue(!handshake(only13, test.options().maximumTlsVersion(TlsVersion.TLS_1_2)));
+        assertTrue(handshake(only13, test.options()));
+
+        ListenerOptions oneCipher = listening(test).cipherList("ECDHE-ECDSA-AES256-GCM-SHA384");
+        assertTrue(!handshake(oneCipher, test.options().maximumTlsVersion(TlsVersion.TLS_1_2)
+            .cipherList("ECDHE-ECDSA-AES128-GCM-SHA256")));
+        assertTrue(handshake(oneCipher, test.options().maximumTlsVersion(TlsVersion.TLS_1_2)
+            .cipherList("ECDHE-ECDSA-AES256-GCM-SHA384")));
+
+        ListenerOptions oneSuite = listening(test).cipherSuites("TLS_AES_256_GCM_SHA384");
+        assertTrue(!handshake(oneSuite, test.options().minimumTlsVersion(TlsVersion.TLS_1_3)
+            .cipherSuites("TLS_AES_128_GCM_SHA256")));
+        assertTrue(handshake(oneSuite, test.options().minimumTlsVersion(TlsVersion.TLS_1_3)
+            .cipherSuites("TLS_AES_256_GCM_SHA384")));
+
+        // A list OpenSSL does not have is said when the listener is made.
+        KmipException unknown = assertThrows(KmipException.class,
+            () -> Listener.bind(listening(test).cipherList("NO-SUCH-CIPHER")));
+        assertEquals(ErrorKind.CONFIGURATION, unknown.kind());
+    }
+
+    /**
      * Closing the listener interrupts an accept that waits, quickly, with the
      * default accept timeout (5 minutes) and with none; every accept after it
      * says the same.
