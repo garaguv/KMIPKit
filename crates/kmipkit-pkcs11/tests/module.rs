@@ -5,6 +5,7 @@
 
 mod common;
 
+use std::ffi::c_ulong;
 use std::sync::OnceLock;
 use std::sync::atomic::Ordering;
 use std::thread;
@@ -104,11 +105,11 @@ fn code<T: std::fmt::Debug>(result: Result<T, Error>) -> RvError {
     }
 }
 
-fn pss(hash: MechanismType, mgf: PkcsMgfType, salt: u64) -> PkcsPssParams {
+fn pss(hash: MechanismType, mgf: PkcsMgfType, salt: c_ulong) -> PkcsPssParams {
     PkcsPssParams {
         hash_alg: hash,
         mgf,
-        s_len: salt.try_into().unwrap(),
+        s_len: salt.into(),
     }
 }
 
@@ -290,7 +291,7 @@ fn aes_encrypts_and_decrypts() {
             session
                 .get_attributes(key, &[AttributeType::ValueLen])
                 .unwrap(),
-            [Attribute::ValueLen((bits as u64 / 8).try_into().unwrap())]
+            [Attribute::ValueLen((bits as c_ulong / 8).into())]
         );
         let iv = [7; 16];
         for length in [0, 1, 15, 16, 100] {
@@ -406,6 +407,22 @@ fn a_certificate_is_tied_to_its_key() {
     assert_eq!(
         read,
         session.get_attributes(key, &[AttributeType::Id]).unwrap()
+    );
+}
+
+#[test]
+fn a_hash_is_made_here() {
+    let session = world().session("default");
+    let sha384 = hash(MessageDigest::sha384(), b"a message").unwrap();
+    let whole = session.digest(&Mechanism::Sha384, b"a message").unwrap();
+    assert_eq!(whole, *sha384);
+    session.digest_init(&Mechanism::Sha384).unwrap();
+    session.digest_update(b"a ").unwrap();
+    session.digest_update(b"message").unwrap();
+    assert_eq!(session.digest_final().unwrap(), *sha384);
+    assert_eq!(
+        code(session.digest(&Mechanism::Sha1, b"a message")),
+        RvError::MechanismInvalid
     );
 }
 

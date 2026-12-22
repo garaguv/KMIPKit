@@ -156,11 +156,11 @@ static FUNCTIONS: CK_FUNCTION_LIST = CK_FUNCTION_LIST {
     C_Decrypt: Some(decrypt),
     C_DecryptUpdate: Some(decrypt_update),
     C_DecryptFinal: Some(decrypt_final),
-    C_DigestInit: Missing::MISSING,
-    C_Digest: Missing::MISSING,
-    C_DigestUpdate: Missing::MISSING,
+    C_DigestInit: Some(digest_init),
+    C_Digest: Some(digest),
+    C_DigestUpdate: Some(digest_update),
     C_DigestKey: Missing::MISSING,
-    C_DigestFinal: Missing::MISSING,
+    C_DigestFinal: Some(digest_final),
     C_SignInit: Some(sign_init),
     C_Sign: Some(sign),
     C_SignUpdate: Some(sign_update),
@@ -650,6 +650,51 @@ unsafe extern "C" fn sign_update(
 ) -> CK_RV {
     // SAFETY: the caller's.
     unsafe { add(Job::Sign, session, data, length) }
+}
+
+unsafe extern "C" fn digest_init(
+    session: CK_SESSION_HANDLE,
+    mechanism: *mut CK_MECHANISM,
+) -> CK_RV {
+    within(session, |session, _| {
+        // SAFETY: the caller's.
+        session.digest_begins(&unsafe { memory::mechanism(mechanism) }?)
+    })
+}
+
+unsafe extern "C" fn digest(
+    session: CK_SESSION_HANDLE,
+    data: *mut CK_BYTE,
+    length: CK_ULONG,
+    to: *mut CK_BYTE,
+    size: *mut CK_ULONG,
+) -> CK_RV {
+    within(session, |session, _| {
+        // SAFETY: the caller's.
+        let data = unsafe { memory::bytes(data, length) }?;
+        // SAFETY: the caller's.
+        unsafe { memory::output(to, size, |room| session.digest_ends(data, room)) }
+    })
+}
+
+unsafe extern "C" fn digest_update(
+    session: CK_SESSION_HANDLE,
+    data: *mut CK_BYTE,
+    length: CK_ULONG,
+) -> CK_RV {
+    within(session, |session, _| {
+        // SAFETY: the caller's.
+        session.digest(unsafe { memory::bytes(data, length) }?)
+    })
+}
+
+unsafe extern "C" fn digest_final(
+    session: CK_SESSION_HANDLE,
+    to: *mut CK_BYTE,
+    size: *mut CK_ULONG,
+) -> CK_RV {
+    // SAFETY: the caller's.
+    unsafe { digest(session, std::ptr::null_mut(), 0, to, size) }
 }
 
 unsafe extern "C" fn verify_init(

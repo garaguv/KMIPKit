@@ -9,7 +9,7 @@ use zeroize::Zeroizing;
 
 use crate::config::Server;
 use crate::memory::{Mechanism, Output, Rv, ulong};
-use crate::operation::{Job, Operation};
+use crate::operation::{Digest, Job, Operation};
 use crate::token::Token;
 
 /// What is locked, whatever happened to who had it.
@@ -45,6 +45,7 @@ struct State {
     found: Option<VecDeque<CK_OBJECT_HANDLE>>,
     /// The operations that are on, one of each at most.
     operations: HashMap<Job, Operation>,
+    digest: Option<Digest>,
 }
 
 impl Module {
@@ -207,6 +208,34 @@ impl Session {
         operation
             .ok_or(CKR_OPERATION_NOT_INITIALIZED)?
             .verify(last, signature)
+    }
+
+    pub fn digest_begins(&self, mechanism: &Mechanism) -> Rv {
+        let mut state = lock(&self.state);
+        if state.digest.is_some() {
+            return Err(CKR_OPERATION_ACTIVE);
+        }
+        state.digest = Some(Digest::new(mechanism)?);
+        Ok(())
+    }
+
+    pub fn digest(&self, data: &[u8]) -> Rv {
+        let mut state = lock(&self.state);
+        let digest = state.digest.as_mut();
+        digest.ok_or(CKR_OPERATION_NOT_INITIALIZED)?.add(data)
+    }
+
+    pub fn digest_ends(&self, last: &[u8], room: Option<usize>) -> Rv<Output> {
+        let mut state = lock(&self.state);
+        let digest = state.digest.as_ref();
+        let size = digest.ok_or(CKR_OPERATION_NOT_INITIALIZED)?.size;
+        match state
+            .digest
+            .take_if(|_| room.is_some_and(|room| room >= size))
+        {
+            Some(digest) => digest.end(last),
+            None => Ok(Output::Size(size)),
+        }
     }
 }
 

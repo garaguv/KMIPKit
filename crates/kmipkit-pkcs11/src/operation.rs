@@ -15,7 +15,7 @@ use openssl::asn1::Asn1Object;
 use openssl::bn::BigNum;
 use openssl::ecdsa::EcdsaSig;
 use openssl::error::ErrorStack;
-use openssl::hash::MessageDigest;
+use openssl::hash::{Hasher, MessageDigest};
 use openssl::md::Md;
 use openssl::nid::Nid;
 use openssl::pkey::{PKey, Public};
@@ -68,6 +68,9 @@ enum Way {
         pads: bool,
     },
     Gcm,
+    /// The hash alone, made here: Java signs with RSASSA-PSS only on a token
+    /// that has it.
+    Digest(Hash),
 }
 
 /// A hash, with the names KMIP has for it and for the signatures with it.
@@ -144,6 +147,16 @@ const fn aes(kind: CK_MECHANISM_TYPE, way: Way) -> Known {
     }
 }
 
+const fn digest(hash: Hash) -> Known {
+    Known {
+        kind: hash.mechanism,
+        flags: CKF_DIGEST,
+        least: 0,
+        most: 0,
+        way: Way::Digest(hash),
+    }
+}
+
 /// Every mechanism of the module.
 pub const MECHANISMS: &[Known] = &[
     rsa(CKM_RSA_PKCS, Way::Pkcs1(None)),
@@ -161,7 +174,45 @@ pub const MECHANISMS: &[Known] = &[
     aes(CKM_AES_CBC, Way::Cbc { pads: false }),
     aes(CKM_AES_CBC_PAD, Way::Cbc { pads: true }),
     aes(CKM_AES_GCM, Way::Gcm),
+    digest(SHA256),
+    digest(SHA384),
+    digest(SHA512),
 ];
+
+/// A hash that is being made, and how long it is.
+pub struct Digest {
+    hasher: Hasher,
+    pub size: usize,
+}
+
+impl Digest {
+    pub fn new(mechanism: &Mechanism) -> Rv<Digest> {
+        let mut all = MECHANISMS.iter();
+        let known = all.find(|known| known.kind == mechanism.kind);
+        match (known.map(|known| known.way), &mechanism.parameter) {
+            (Some(Way::Digest(hash)), Parameter::None) => Ok(Digest {
+                hasher: Hasher::new(digest_of(hash)?).map_err(broken)?,
+                size: hash.size,
+            }),
+            (Some(Way::Digest(_)), _) => Err(CKR_MECHANISM_PARAM_INVALID),
+            _ => Err(CKR_MECHANISM_INVALID),
+        }
+    }
+
+    pub fn add(&mut self, data: &[u8]) -> Rv {
+        self.hasher.update(data).map_err(broken)
+    }
+
+    pub fn end(mut self, last: &[u8]) -> Rv<Output> {
+        self.add(last)?;
+        let hashed = self.hasher.finish().map_err(broken)?;
+        Ok(Output::Bytes(Zeroizing::new(hashed.to_vec())))
+    }
+}
+
+fn digest_of(hash: Hash) -> Rv<MessageDigest> {
+    MessageDigest::from_nid(hash.nid).ok_or(CKR_FUNCTION_FAILED)
+}
 
 /// An operation that began.
 pub struct Operation {
@@ -390,8 +441,7 @@ impl Operation {
     /// `data` says.
     fn hashed(&self, data: &[u8]) -> Rv<(Hash, Vec<u8>)> {
         let of = |hash: Hash| {
-            let digest = MessageDigest::from_nid(hash.nid).ok_or(CKR_FUNCTION_FAILED)?;
-            let hashed = openssl::hash::hash(digest, data).map_err(broken)?;
+            let hashed = openssl::hash::hash(digest_of(hash)?, data).map_err(broken)?;
             Ok((hash, hashed.to_vec()))
         };
         match (self.way, &self.parameter) {
