@@ -266,6 +266,8 @@ pub struct kmip_agility_central_options {
     pub cipher_suites: *const c_char,
     /// The oldest TLS accepted: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`; 0: TLS 1.2.
     pub minimum_tls_version: u32,
+    /// How long a whole message may take, in milliseconds; 0: 120 seconds.
+    pub message_timeout_ms: u64,
 }
 
 /// A central server, running (`kmip_agility_central`).
@@ -333,6 +335,10 @@ pub unsafe extern "C" fn kmip_agility_central_start(
                 ));
             }
         };
+        if options.message_timeout_ms != 0 {
+            listener =
+                listener.message_timeout(Some(Duration::from_millis(options.message_timeout_ms)));
+        }
         let mut builder = CentralServer::builder(folder, listener);
         if let Some(address) = address {
             builder = builder.address(address);

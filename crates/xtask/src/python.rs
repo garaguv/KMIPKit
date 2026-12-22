@@ -943,9 +943,10 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
 fn added_after_1_0(name: &str) -> Option<&'static str> {
     match name {
         "kmip_openssl_version" | "kmip_sealed_info_free" => Some("1.1.0"),
-        "kmip_envelope_rewrap_files" | "kmip_pool_in_use" | "kmip_async_pool_in_use" => {
-            Some("1.2.0")
-        }
+        "kmip_envelope_rewrap_files"
+        | "kmip_pool_in_use"
+        | "kmip_async_pool_in_use"
+        | "kmip_connection_close" => Some("1.2.0"),
         _ if name.starts_with("kmip_rewrap_report_") => Some("1.2.0"),
         _ if name.starts_with("kmip_envelope_") => Some("1.1.0"),
         _ => None,

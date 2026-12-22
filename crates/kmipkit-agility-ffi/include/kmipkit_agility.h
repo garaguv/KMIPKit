@@ -2317,6 +2317,13 @@ typedef struct kmip_agility_central_options {
     const char *cipher_suites;
     /** The oldest TLS accepted: KMIP_TLS_1_2 or KMIP_TLS_1_3; 0: TLS 1.2. */
     uint32_t minimum_tls_version;
+    /**
+     * How long a whole message may take on a connection, in milliseconds,
+     * however its bytes are spread, a client's or the server's to it: past
+     * it, the connection is closed, so that whoever sends a byte now and
+     * then cannot hold it. 0: 120 seconds.
+     */
+    uint64_t message_timeout_ms;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */

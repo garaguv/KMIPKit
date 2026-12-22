@@ -43,6 +43,11 @@
 #include <unistd.h>
 
 #include "kmipkit.h"
+#include "relay.h"
+
+/* Below, for the tests before it. */
+static kmip_client *echo_client(kmip_options opts, uint32_t encoding);
+static char *echoed_create(kmip_client *client, const kmip_call *call);
 
 /* The threads of a test count in it too. */
 static _Atomic int failures = 0;
@@ -1846,6 +1851,179 @@ static void test_listener_tls_settings(void)
     CHECK(kmip_listener_bind(&only_1_3, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(none == NULL && strstr(kmip_error_message(error), "minimum_tls_version") != NULL);
     kmip_error_free(error);
+}
+
+/* What a listener of this program needs, from the environment. */
+static kmip_listener_options listener_options(void)
+{
+    kmip_listener_options listen = KMIP_LISTENER_OPTIONS_INIT;
+    listen.address = "127.0.0.1:0";
+    listen.certificate_file = env("KMIP_TEST_SERVER_CERT");
+    listen.key_file = env("KMIP_TEST_SERVER_KEY");
+    listen.ca_file = env("KMIP_TEST_CA");
+    return listen;
+}
+
+/* One connection served on a thread of its own, which another ends. */
+struct served {
+    kmip_connection *connection;
+    kmip_listener *listener;
+    kmip_status status;
+    double returned;
+    char message[128];
+    char hint[256];
+    struct received received;
+};
+
+static void *serve_connection(void *argument)
+{
+    struct served *served = argument;
+    kmip_handler handler = handler_for(&served->received);
+    kmip_error *error = NULL;
+    served->status = kmip_connection_serve(served->connection, &handler, NULL, &error);
+    served->returned = seconds_now();
+    if (error != NULL) {
+        snprintf(served->message, sizeof served->message, "%s", kmip_error_message(error));
+        snprintf(served->hint, sizeof served->hint, "%s",
+                 kmip_error_hint(error) != NULL ? kmip_error_hint(error) : "");
+    }
+    kmip_error_free(error);
+    return NULL;
+}
+
+static void *accept_connection(void *argument)
+{
+    struct served *served = argument;
+    OK(kmip_listener_accept(served->listener, &served->connection, &error));
+    return NULL;
+}
+
+/* A client and the connection of a listener with `listen` it made, through
+ * `relay`. */
+static kmip_client *connect_through(kmip_listener_options listen, struct relay *relay,
+                                    struct served *served)
+{
+    memset(served, 0, sizeof *served);
+    OK(kmip_listener_bind(&listen, &served->listener, &error));
+    CHECK(relay_start(relay, kmip_listener_port(served->listener)));
+    pthread_t accepting;
+    pthread_create(&accepting, NULL, accept_connection, served);
+    kmip_options opts = options();
+    opts.port = relay->port;
+    static const uint32_t versions[] = {KMIP_VERSION_2_1};
+    opts.versions.items = versions;
+    opts.versions.count = 1;
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    pthread_join(accepting, NULL);
+    return client;
+}
+
+/* message_timeout_ms: a client whose bytes trickle, each well within
+ * timeout_ms, is cut then; one that is only slow is served. */
+static void test_listener_message_timeout(void)
+{
+    for (int slow_only = 0; slow_only < 2; slow_only++) {
+        kmip_listener_options listen = listener_options();
+        listen.timeout_ms = 60000;
+        listen.message_timeout_ms = slow_only ? 60000 : 1000;
+        struct relay relay;
+        struct served served;
+        kmip_client *client = connect_through(listen, &relay, &served);
+        relay_trickle(&relay, slow_only ? 1 : 100);
+        double started = seconds_now();
+        pthread_t serving;
+        pthread_create(&serving, NULL, serve_connection, &served);
+        kmip_notify_request notify = KMIP_NOTIFY_REQUEST_INIT;
+        notify.unique_identifier.text = "changed-key";
+        kmip_attributes *changed = kmip_attributes_new();
+        kmip_attributes_add_enumeration(changed, KMIP_TAG_STATE, KMIP_STATE_ACTIVE);
+        notify.attributes = changed;
+        kmip_notify_response notified = KMIP_NOTIFY_RESPONSE_INIT;
+        kmip_status status = kmip_notify(client, &notify, &notified, NULL);
+        kmip_attributes_free(changed);
+        kmip_response_free(&notified);
+        kmip_client_free(client);
+        pthread_join(serving, NULL);
+        relay_end(&relay);
+        if (slow_only) {
+            CHECK(status == KMIP_STATUS_OK);
+            CHECK(served.status == KMIP_STATUS_OK);
+            CHECK(served.received.notifications == 1);
+        } else {
+            CHECK(status != KMIP_STATUS_OK);
+            CHECK(served.status == KMIP_STATUS_TIMEOUT);
+            CHECK(strstr(served.message, "a message did not pass whole in time") != NULL);
+            CHECK(strstr(served.hint, "`kmip_listener_options.message_timeout_ms`") != NULL);
+            CHECK(served.returned - started < 15);
+            CHECK(served.received.notifications == 0);
+        }
+        kmip_connection_free(served.connection);
+        kmip_listener_free(served.listener);
+    }
+}
+
+/* kmip_connection_close ends, from another thread, a serve with no limit of
+ * its own. */
+static void test_connection_close(void)
+{
+    kmip_listener_options listen = listener_options();
+    listen.timeout_ms = -1;
+    listen.message_timeout_ms = -1;
+    struct relay relay;
+    struct served served;
+    kmip_client *client = connect_through(listen, &relay, &served);
+    pthread_t serving;
+    pthread_create(&serving, NULL, serve_connection, &served);
+    pause_ms(200);
+    double closed_at = seconds_now();
+    kmip_connection_close(served.connection);
+    pthread_join(serving, NULL);
+    CHECK(served.returned - closed_at < 5);
+    CHECK(served.status == KMIP_STATUS_CONNECTION);
+    CHECK(strstr(served.message, "the connection was closed by this program") != NULL);
+    CHECK(strstr(served.hint, "`kmip_connection_close`") != NULL);
+
+    /* So does every one after it; closing twice, or nothing, does nothing. */
+    kmip_connection_close(served.connection);
+    kmip_connection_close(NULL);
+    serve_connection(&served);
+    CHECK(served.status == KMIP_STATUS_CONNECTION);
+    kmip_connection_free(served.connection);
+    kmip_listener_free(served.listener);
+    kmip_client_free(client);
+    relay_end(&relay);
+}
+
+/* The client_correlation_value of a kmip_call is in the header that
+ * arrives, of a request and of a batch; without it there is none. */
+static void test_client_correlation_value(void)
+{
+    kmip_client *client = echo_client(options(), KMIP_ENCODING_XML);
+    kmip_call call = KMIP_CALL_INIT;
+    char *sent = echoed_create(client, &call);
+    CHECK(strstr(sent, "ClientCorrelationValue") == NULL);
+    free(sent);
+    call.client_correlation_value = "order-1234";
+    sent = echoed_create(client, &call);
+    CHECK(strstr(sent, "ClientCorrelationValue") != NULL && strstr(sent, "order-1234") != NULL);
+    free(sent);
+
+    kmip_batch *batch = kmip_batch_new(client);
+    OK(kmip_batch_set_call(batch, &call, &error));
+    kmip_ping_request ping = KMIP_PING_REQUEST_INIT;
+    size_t receipt = 0;
+    OK(kmip_batch_add_ping(batch, &ping, &receipt, &error));
+    kmip_batch_results *results = NULL;
+    OK(kmip_batch_send(batch, &results, &error));
+    kmip_ping_response pong = KMIP_PING_RESPONSE_INIT;
+    kmip_error *error = NULL;
+    CHECK(kmip_batch_get_ping(results, receipt, &pong, &error) == KMIP_STATUS_SERVER);
+    CHECK(strstr(kmip_error_result_message(error), "order-1234") != NULL);
+    kmip_error_free(error);
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    kmip_client_free(client);
 }
 
 static void test_listener_close(void)
@@ -4087,6 +4265,9 @@ int main(void)
     test_listener_close();
     test_listener_handshake_timeout();
     test_listener_tls_settings();
+    test_listener_message_timeout();
+    test_connection_close();
+    test_client_correlation_value();
     test_sizes();
     test_sizes_of_what_the_library_reads();
     test_async();

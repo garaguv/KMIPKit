@@ -635,6 +635,24 @@ fn closed_here() -> Error {
     ))
 }
 
+/// The error of a message that took longer than `limit`.
+fn message_too_slow(limit: Option<Duration>) -> Error {
+    Error::Io(std::io::Error::new(
+        std::io::ErrorKind::TimedOut,
+        MessageTooSlow(limit),
+    ))
+}
+
+/// The errors only a [`Connection`] gives, for the tests of `kmipkit-ffi`,
+/// which list every hint. Not part of the API.
+#[doc(hidden)]
+pub fn errors_of_a_connection() -> [Error; 2] {
+    [
+        closed_here(),
+        message_too_slow(Some(DEFAULT_MESSAGE_TIMEOUT)),
+    ]
+}
+
 /// Whether `error` is of a [`Connection`] that this program closed
 /// ([`Closer::close`]): not a failure, the end that was asked for.
 ///
@@ -884,10 +902,7 @@ impl Connection {
                 // Closed now: the goodbye of a connection whose other end
                 // reads nothing would wait for it once more.
                 let _ = self.stream.get_ref().shutdown(Shutdown::Both);
-                Err(Error::Io(std::io::Error::new(
-                    std::io::ErrorKind::TimedOut,
-                    MessageTooSlow(self.message_timeout),
-                )))
+                Err(message_too_slow(self.message_timeout))
             }
             result => result,
         }

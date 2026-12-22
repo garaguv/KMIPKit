@@ -328,7 +328,8 @@ typedef struct kmip_refusal kmip_refusal;
 typedef struct kmip_listener kmip_listener;
 
 /**
- * A server that connected. Used by one thread at a time.
+ * A server that connected. Used by one thread at a time, but for
+ * `kmip_connection_close`, which any thread may call.
  */
 typedef struct kmip_connection kmip_connection;
 
@@ -3235,6 +3236,14 @@ typedef struct kmip_call {
      * may still do what was asked.
      */
     int64_t exchange_timeout_ms;
+    /**
+     * The *Client Correlation Value* of the request's header: a text of
+     * the program's own, such as the number of the order or of the trace
+     * the request is made for, that a server may write in its logs and
+     * return, so that both sides find the same request. Not a place for a
+     * secret. Null: the header has none.
+     */
+    const char *client_correlation_value;
 } kmip_call;
 
 /** A `kmip_call` with nothing set. */
@@ -4105,6 +4114,17 @@ typedef struct kmip_listener_options {
      * 1.2.
      */
     uint32_t minimum_tls_version;
+    /**
+     * How long a whole message may take on a connection, in milliseconds,
+     * however its bytes are spread: a request, from its first byte to its
+     * last, and the response to it, until the other end has taken it. Past
+     * it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the
+     * connection is closed, so that whoever sends a byte now and then
+     * cannot hold it. The wait for the next request is not part of it
+     * (`timeout_ms`). 0: the default, 120 seconds; negative: no bound
+     * beyond `timeout_ms` for each read and write.
+     */
+    int64_t message_timeout_ms;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */
@@ -4153,7 +4173,8 @@ kmip_status kmip_listener_accept(
  * Closes the listener without freeing it: a `kmip_listener_accept` that
  * waits, in any thread, returns `KMIP_STATUS_LISTENER_CLOSED` within a few
  * milliseconds, and every call after it returns that at once. The
- * connections already accepted are not touched. Closing twice does
+ * connections already accepted are not touched
+ * (`kmip_connection_close` ends one). Closing twice does
  * nothing; null is accepted. The port is released by `kmip_listener_free`.
  */
 void kmip_listener_close(const kmip_listener *listener_pointer);
@@ -4167,6 +4188,19 @@ void kmip_listener_close(const kmip_listener *listener_pointer);
  * then wait for the thread, then free. Null is accepted.
  */
 void kmip_listener_free(kmip_listener *listener);
+
+/**
+ * Ends the connection from any thread, without freeing it: a
+ * `kmip_connection_serve` under way in another thread returns
+ * `KMIP_STATUS_CONNECTION` at once ("the connection was closed by this
+ * program"), and so does every one after it. A function of the handler
+ * that is running is not interrupted: its answer is what is no longer
+ * sent. It is how a server stops within a limit: close the listener, close
+ * each connection, wait for the threads that serve them, and free. The
+ * connection must not be freed while this runs. Closing twice does
+ * nothing; null is accepted.
+ */
+void kmip_connection_close(const kmip_connection *connection);
 
 /**
  * The address of the server (`"192.0.2.1:40312"`), for the caller to free

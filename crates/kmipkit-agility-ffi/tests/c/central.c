@@ -21,6 +21,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "../../../kmipkit-ffi/tests/c/relay.h"
 #include "kmipkit_agility.h"
 
 static int failures = 0;
@@ -413,6 +414,49 @@ static int agrees(kmip_agility_central_options options, kmip_options opts)
     return status == KMIP_STATUS_OK;
 }
 
+static double seconds_now(void)
+{
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (double)now.tv_sec + (double)now.tv_nsec / 1e9;
+}
+
+/* message_timeout_ms: a client whose bytes trickle is cut then, however
+ * soon after each other they come; one that is only slow is answered. */
+static void message_timeout_of_a_server(kmip_agility_central_options options,
+                                        kmip_agility_connection connection)
+{
+    for (int slow_only = 0; slow_only < 2; slow_only++) {
+        options.message_timeout_ms = slow_only ? 0 : 1000;
+        kmip_agility_central *central = NULL;
+        CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
+        struct relay relay;
+        CHECK(relay_start(&relay, kmip_agility_central_port(central)));
+        kmip_options opts = KMIP_OPTIONS_INIT;
+        opts.host = connection.host;
+        opts.port = relay.port;
+        opts.ca_file = connection.ca_file;
+        opts.certificate_file = connection.certificate_file;
+        opts.key_file = connection.key_file;
+        kmip_retry never = KMIP_RETRY_INIT;
+        never.attempts = 0;
+        opts.retry = &never;
+        kmip_client *client = NULL;
+        CHECK(kmip_connect(&opts, &client, NULL) == KMIP_STATUS_OK);
+        relay_trickle(&relay, slow_only ? 1 : 200);
+        double started = seconds_now();
+        kmip_discover_versions_request request = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+        kmip_discover_versions_response response = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+        kmip_status status = kmip_discover_versions(client, &request, &response, NULL);
+        kmip_response_free(&response);
+        CHECK(status == (slow_only ? KMIP_STATUS_OK : KMIP_STATUS_CONNECTION));
+        CHECK(seconds_now() - started < 15);
+        kmip_client_free(client);
+        relay_end(&relay);
+        kmip_agility_central_free(central);
+    }
+}
+
 /* minimum_tls_version, cipher_list and cipher_suites; and a program built
  * with the header that did not have them. */
 static void tls_of_a_server(kmip_agility_central_options options,
@@ -555,6 +599,7 @@ int main(void)
     pause_ms(300);
     kmip_agility_central_free(central);
     tls_of_a_server(options, connection);
+    message_timeout_of_a_server(options, connection);
     options_of_a_server(options, connection);
     pause_ms(300);
     if (failures != 0) {

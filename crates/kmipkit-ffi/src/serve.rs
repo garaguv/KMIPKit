@@ -10,7 +10,7 @@ use kmipkit::Version;
 use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
 use kmipkit::s2c::{self, End, Handler, Refusal};
 use kmipkit::spec::{Enumeration, ResultReason};
-use kmipkit::transport::listener::{Connection, Listener, ListenerConfig};
+use kmipkit::transport::listener::{Closer, Connection, Listener, ListenerConfig};
 use kmipkit::transport::tls::TlsVersion;
 use kmipkit::ttlv::Limits;
 
@@ -357,6 +357,15 @@ pub struct kmip_listener_options {
     /// The oldest TLS accepted: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. 0: TLS
     /// 1.2.
     pub minimum_tls_version: u32,
+    /// How long a whole message may take on a connection, in milliseconds,
+    /// however its bytes are spread: a request, from its first byte to its
+    /// last, and the response to it, until the other end has taken it. Past
+    /// it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the
+    /// connection is closed, so that whoever sends a byte now and then
+    /// cannot hold it. The wait for the next request is not part of it
+    /// (`timeout_ms`). 0: the default, 120 seconds; negative: no bound
+    /// beyond `timeout_ms` for each read and write.
+    pub message_timeout_ms: i64,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -399,8 +408,13 @@ impl Drop for Accepting<'_> {
     }
 }
 
-/// A server that connected. Used by one thread at a time.
-pub struct kmip_connection(Connection);
+/// A server that connected. Used by one thread at a time, but for
+/// `kmip_connection_close`, which any thread may call.
+pub struct kmip_connection {
+    connection: Connection,
+    /// Apart, for another thread to use while one uses the connection.
+    closer: Closer,
+}
 
 /// Starts listening.
 #[unsafe(no_mangle)]
@@ -480,6 +494,13 @@ pub unsafe extern "C" fn kmip_listener_bind(
             negative if negative < 0 => config.handshake_timeout(None),
             positive => {
                 config.handshake_timeout(Some(std::time::Duration::from_millis(positive as u64)))
+            }
+        };
+        config = match options.message_timeout_ms {
+            0 => config,
+            negative if negative < 0 => config.message_timeout(None),
+            positive => {
+                config.message_timeout(Some(std::time::Duration::from_millis(positive as u64)))
             }
         };
         config = match options.accept_timeout_ms {
@@ -578,8 +599,12 @@ pub unsafe extern "C" fn kmip_listener_accept(
             listening.listener.accept()
         };
         let accepted = accepted?;
+        let accepted = kmip_connection {
+            closer: accepted.closer(),
+            connection: accepted,
+        };
         // SAFETY: the caller gave a place for one pointer.
-        unsafe { connection.write(Box::into_raw(Box::new(kmip_connection(accepted)))) };
+        unsafe { connection.write(Box::into_raw(Box::new(accepted))) };
         Ok(())
     })
 }
@@ -587,7 +612,8 @@ pub unsafe extern "C" fn kmip_listener_accept(
 /// Closes the listener without freeing it: a `kmip_listener_accept` that
 /// waits, in any thread, returns `KMIP_STATUS_LISTENER_CLOSED` within a few
 /// milliseconds, and every call after it returns that at once. The
-/// connections already accepted are not touched. Closing twice does
+/// connections already accepted are not touched
+/// (`kmip_connection_close` ends one). Closing twice does
 /// nothing; null is accepted. The port is released by `kmip_listener_free`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_listener_close(listener_pointer: *const kmip_listener) {
@@ -632,11 +658,33 @@ pub unsafe extern "C" fn kmip_listener_free(listener: *mut kmip_listener) {
 }
 
 fn connection<'a>(connection: *mut kmip_connection) -> Result<&'a mut Connection, Failure> {
-    // SAFETY: null or a connection this library returned (kmipkit.h).
-    match unsafe { connection.as_mut() } {
-        Some(connection) => Ok(&mut connection.0),
-        None => Err(Failure::argument("connection is required")),
+    if connection.is_null() {
+        return Err(Failure::argument("connection is required"));
     }
+    // SAFETY: a connection this library returned (kmipkit.h). Only this field
+    // is borrowed: `kmip_connection_close` reads the other at the same time.
+    Ok(unsafe { &mut (*connection).connection })
+}
+
+/// Ends the connection from any thread, without freeing it: a
+/// `kmip_connection_serve` under way in another thread returns
+/// `KMIP_STATUS_CONNECTION` at once ("the connection was closed by this
+/// program"), and so does every one after it. A function of the handler
+/// that is running is not interrupted: its answer is what is no longer
+/// sent. It is how a server stops within a limit: close the listener, close
+/// each connection, wait for the threads that serve them, and free. The
+/// connection must not be freed while this runs. Closing twice does
+/// nothing; null is accepted.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_connection_close(connection: *const kmip_connection) {
+    guard_void(|| {
+        if !connection.is_null() {
+            // SAFETY: a connection this library returned (kmipkit.h). Only
+            // this field is borrowed, never by `&mut`: another thread may be
+            // using the connection itself.
+            unsafe { &(*connection).closer }.close();
+        }
+    })
 }
 
 /// The address of the server (`"192.0.2.1:40312"`), for the caller to free

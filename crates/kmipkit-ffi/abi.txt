@@ -258,6 +258,7 @@ struct-sized kmip_call
     int64_t keep_unread_answer
     uint32_t identifier_check
     int64_t exchange_timeout_ms
+    const char * client_correlation_value
 struct-sized kmip_cancel_request
     size_t size
     kmip_bytes asynchronous_correlation_value
@@ -322,6 +323,7 @@ function kmip_client_version(kmip_client *) -> uint32_t
 function-type kmip_completion(void *, kmip_status, const void *, const kmip_error *) -> void
 function kmip_connect(const kmip_options *, kmip_client **, kmip_error **) -> kmip_status
 opaque kmip_connection
+function kmip_connection_close(const kmip_connection *) -> void
 function kmip_connection_free(kmip_connection *) -> void
 function kmip_connection_peer(kmip_connection *) -> char *
 function kmip_connection_peer_certificate(kmip_connection *, kmip_buffer *) -> void
@@ -960,6 +962,7 @@ struct-sized kmip_listener_options
     const char * cipher_list
     const char * cipher_suites
     uint32_t minimum_tls_version
+    int64_t message_timeout_ms
 function kmip_listener_port(const kmip_listener *) -> uint16_t
 struct-sized kmip_locate_request
     size_t size

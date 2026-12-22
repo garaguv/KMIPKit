@@ -22,6 +22,11 @@ A change to the library adds a line under **Unreleased** in the same commit.
   behaves as before: TLS 1.2 or later with the cipher suites of Mozilla's
   "intermediate" configuration. The ABI is still 1; an older library
   ignores the three fields.
+- `kmip_agility_central_options.message_timeout_ms` (at the end of the
+  structure): how long a whole message may take on a connection of the
+  central server, however its bytes are spread; 0 is 120 s. Without it,
+  whoever sent a byte now and then held a connection for ever. An older
+  library ignores it.
 
 ### Fixed
 

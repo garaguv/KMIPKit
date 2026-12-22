@@ -129,6 +129,8 @@ pub struct kmip_batch {
     pub(crate) settings: Settings,
     /// `kmip_call.exchange_timeout_ms`, read.
     pub(crate) timeout: Option<Option<std::time::Duration>>,
+    /// `kmip_call.client_correlation_value`, read.
+    pub(crate) client_correlation_value: Option<String>,
 }
 
 impl kmip_batch {
@@ -142,6 +144,7 @@ impl kmip_batch {
             asynchronous: None,
             settings: Settings::new(),
             timeout: None,
+            client_correlation_value: None,
         }
     }
 }
@@ -259,6 +262,10 @@ pub unsafe extern "C" fn kmip_batch_set_call(
         if let Some(timeout) = crate::client::wait(call.exchange_timeout_ms) {
             batch.timeout = Some(timeout);
         }
+        // SAFETY: null or C text of the caller (kmipkit.h).
+        if let Some(value) = unsafe { crate::memory::text(call.client_correlation_value) }? {
+            batch.client_correlation_value = Some(value);
+        }
         Ok(())
     })
 }
@@ -372,6 +379,9 @@ pub unsafe extern "C" fn kmip_batch_send(
         real = real.settings(batch.settings);
         if let Some(timeout) = batch.timeout {
             real = real.timeout(timeout);
+        }
+        if let Some(value) = &batch.client_correlation_value {
+            real = real.client_correlation_value(value);
         }
         let mut outcomes = Vec::with_capacity(batch.waiting.len());
         let ephemeral = std::mem::take(&mut batch.ephemeral);
