@@ -95,6 +95,7 @@ core's ([where](install.md#runtime-library-path)).
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `create_key` made; the request it sends, to send another way. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `Stored` | Policies kept outside the program, kept up to date. |
 | `load_profile(path)`, `load_profile_text(text)` | A [server profile](../profiles/format.md) loaded into the agility library, for `Connection::profile_product`. Each library has its own: one loaded with the core's `Profile::load` is not seen here, so a program that needs one in both loads it in both. |
 | `CentralServer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server and its commands. |
@@ -317,6 +318,70 @@ the CBOM is CycloneDX 1.6: true
 These methods, like `create_key`, take a `Client`, and wait. A client lent by
 a `Pool` is one; an `AsyncPool` is not: call them on a thread of the
 program's, with a client of its own.
+
+## Certificates that expire, and their renewal
+
+From 1.3.0 on. What each does, what the server is asked and what to do with each
+problem, in every language: [Certificates](../certificates.md). Neither needs a
+policy nor a guard: a client is enough.
+
+| Item | What it is |
+|---|---|
+| `agility::certificates(client, within, page_size)` | The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it. |
+| `agility::renew_certificate(client, id, options)` | Has the server issue it again: a `Renewed`. `options` may be left out. |
+| `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring` (none if it is not known) and `error`. |
+| `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal. |
+
+The list fails only if the certificates cannot be listed. One whose dates are not
+known is not one that lasts: tell somebody of it too.
+
+What a renewal fails with, before there is a new certificate, is
+an `AgilityError` whose `status()` is `NotKnown` (the certificate cannot be read),
+`Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done);
+or what the request threw, as it is.
+Once there is one it does not fail: look at the problems before you install it.
+
+The texts come from the server: escape them before they go to a terminal, as the
+example does with `examples::escaped` ([`certificate_expiry.cpp`](../../bindings/cpp-agility/examples/certificate_expiry.cpp)). Without an argument it lists, and
+with an identifier it renews that certificate:
+
+<!-- cpp-example: bindings/cpp-agility/examples/certificate_expiry.cpp#expiring -->
+```cpp
+void expiring(Client& client) {
+    const auto found = agility::certificates(client, std::chrono::days(30));
+    if (!found.complete) {
+        std::cout << "the server did not give every certificate it says it has\n";
+    }
+    for (const auto& one : found.certificates) {
+        const std::string id = examples::escaped(one.unique_identifier);
+        if (!one.expiring) {
+            // Not a no: somebody has to look at it.
+            std::cout << "not known: " << id << ": " << examples::escaped(one.error.value_or(""))
+                      << '\n';
+        } else if (*one.expiring) {
+            std::cout << "expires: " << id << ", " << examples::escaped(one.subject.value_or(""))
+                      << ", at " << day(one.not_after.value()) << '\n';
+        }
+    }
+}
+```
+
+<!-- cpp-example: bindings/cpp-agility/examples/certificate_expiry.cpp#renew -->
+```cpp
+void renew(Client& client, const std::string& id) {
+    // Of a new key: the `public_key` or the `certificate_request` of its options.
+    const auto renewed = agility::renew_certificate(client, id);
+    std::cout << "renewed: " << examples::escaped(renewed.created.unique_identifier)
+              << " replaces " << id << '\n';
+    for (const auto& problem : renewed.problems) {
+        std::cout << "look at it before you install it: " << to_string(problem.kind) << ": "
+                  << examples::escaped(problem.message) << '\n';
+    }
+    // The old one is still in the server, and Active: revoke it once the new
+    // one is installed everywhere.
+}
+```
 
 ## Migration, re-encryption and two signatures
 

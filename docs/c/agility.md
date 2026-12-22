@@ -377,6 +377,72 @@ its answer. The `fields` of a request may have a plaintext: do not log them.
 Give it every failure: once the server made a key it does not end the
 procedure, and the identifier of the new key is not lost.
 
+## Certificates that expire, and their renewal
+
+From 1.3.0 on. What each does, what the server is asked and what to do with each
+problem, in every language: [Certificates](../certificates.md). Neither needs a
+policy nor a guard: a client is enough.
+
+| Item | What it is |
+|---|---|
+| `kmip_agility_certificates(client, within_seconds, page_size, &json, &agility_error, &error)` | The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
+| `kmip_agility_renew_certificate(client, &renewal, &renewed, &agility_error, &error)` | Has the server issue one again. `renewed` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new certificate, the `problems` (a bit for each kind, `KMIP_AGILITY_PROBLEM_*`; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` is only of a renewal) and the `json`. |
+| `kmip_agility_renewal` | From `KMIP_AGILITY_RENEWAL_INIT`: the `certificate`, and if you want them the `offset`, in seconds; the `public_key`, that of a new pair of the server; the `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes`, an *Attributes* structure in TTLV. |
+| `kmip_agility_certificates_start`, `kmip_agility_renewal_start` | The same a request at a time, for another client: go on with `kmip_agility_steps_next`. |
+
+The list fails only if the certificates cannot be listed. One whose dates are not
+known is not one that lasts: tell somebody of it too.
+
+What a renewal fails with, before there is a new certificate, is
+`KMIP_AGILITY_STATUS_NOT_KNOWN` if the certificate cannot be read,
+`KMIP_AGILITY_STATUS_SEVERAL` if it is not known which one renews it and
+`KMIP_STATUS_REFUSED` if what is asked cannot be done; or `error`, with that of the request.
+The header has the format of the JSON.
+Once there is one it does not fail: look at the problems before you install it.
+
+The texts come from the server: escape them before they go to a terminal, as the
+example does with `print_escaped` ([`certificate_expiry.c`](../../crates/kmipkit-agility-ffi/examples/certificate_expiry.c)). Without an argument it lists, and
+with an identifier it renews that certificate:
+
+<!-- c-example: crates/kmipkit-agility-ffi/examples/certificate_expiry.c#expiring -->
+```c
+/* Prints the certificates, those that expire marked in the JSON. */
+static kmip_status expiring(kmip_client *client, kmip_agility_error **refused, kmip_error **error)
+{
+    const uint64_t within = 30 * 86400;
+    char *json = NULL;
+    kmip_status status = kmip_agility_certificates(client, within, 0, &json, refused, error);
+    if (status == KMIP_STATUS_OK) {
+        /* "expiring":true, or null: not known, which is not a no. */
+        puts(json);
+    }
+    kmip_agility_string_free(json);
+    return status;
+}
+```
+
+<!-- c-example: crates/kmipkit-agility-ffi/examples/certificate_expiry.c#renew -->
+```c
+static kmip_status renew(kmip_client *client, const char *id, kmip_agility_error **refused,
+                         kmip_error **error)
+{
+    kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate = id;
+    /* Of a new key: renewal.public_key, or renewal.certificate_request. */
+    kmip_agility_step renewed = KMIP_AGILITY_STEP_INIT;
+    kmip_status status =
+        kmip_agility_renew_certificate(client, &renewal, &renewed, refused, error);
+    if (status == KMIP_STATUS_OK) {
+        printf("renewed, with problems: %s\n", renewed.problems != 0 ? "yes" : "no");
+        /* The new one, the old one and the problems: look at them before
+         * you install it. The old one is still Active in the server. */
+        puts(renewed.json);
+    }
+    kmip_agility_step_free(&renewed);
+    return status;
+}
+```
+
 ## Migration, re-encryption and two signatures
 
 What each does, and what to be careful with, in every language:

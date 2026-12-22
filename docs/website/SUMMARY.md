@@ -810,6 +810,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [Metrics and traces](../telemetry.md)
 - [Post-quantum keys](../post-quantum.md)
 - [Signing JSON Web Tokens](../jwt.md)
+- [Certificates: which end soon, and their renewal](../certificates.md)
 - [Checking requests before they leave](../request-hook.md)
 - [Envelope encryption](../envelope.md)
   - [The format of sealed data](../envelope/format.md)
@@ -976,3 +977,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0056. A blind index: an equality fingerprint with a key of its own, sealed by the envelope](../decisions/0056-blind-index.md)
   - [0057. Secrets in a program's configuration: named in it, read at the start, never by default without them](../decisions/0057-secrets-in-configuration.md)
   - [0058. Signing tokens: the signature and the JWK of a key of the KMS, not a JWT library](../decisions/0058-signing-tokens.md)
+  - [0059. Certificates: read to know when they end, renewed in steps that can be repeated](../decisions/0059-certificates-expiry-and-renewal.md)

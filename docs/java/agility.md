@@ -86,6 +86,7 @@ name where the system's loader looks, then in `java.library.path`, then
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `OTHER`, a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `createKey` made; the request it sends, to send another way. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its kind; `OTHER` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
 | `Profiles` | `load(path)` and `loadText(text)`: a [server profile](../profiles/format.md) loaded into the agility library, for `Connection.profile`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both. |
 | `CentralServer`, `Admin` | The central server, and the commands validate, deprecate, restore and check. |
@@ -293,6 +294,68 @@ the CBOM is CycloneDX 1.6: true
 These methods, like `createKey`, take a `Client`, and wait. A client lent by
 a `Pool` is one; an `AsyncPool` is not: call them on a thread of the
 program's, with a client of its own.
+
+## Certificates that expire, and their renewal
+
+From 1.3.0 on. What each does, what the server is asked and what to do with each
+problem, in every language: [Certificates](../certificates.md). Neither needs a
+policy nor a guard: a client is enough.
+
+| Item | What it is |
+|---|---|
+| `Certificates.list(client, within)`, `list(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
+| `Certificates.renew(client, id)`, `renew(client, id, options)` | Has the server issue it again: a `Renewed`. |
+| `RenewOptions` | `offset`, a `Duration`; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates()`, and whether they are `complete()`. Of each: `uniqueIdentifier()`, `names()`, `state()`, `subject()`, `alternativeNames()`, `issuer()`, `serialNumber()`, `notBefore()`, `notAfter()`, `publicKey()`, `replacedBy()`, `expiring()` (null if it is not known) and `error()`. |
+| `Renewed` | `created()` and `replaced()`, an `InventoryCertificate` each, read afterwards; and the `problems()`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
+
+The list fails only if the certificates cannot be listed. One whose dates are not
+known is not one that lasts: tell somebody of it too.
+
+What a renewal fails with, before there is a new certificate, is
+an `AgilityException` whose `status()` is `NOT_KNOWN` (the certificate cannot be read),
+`SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
+or what the request threw, as it is.
+Once there is one it does not fail: look at the problems before you install it.
+
+The texts come from the server: escape them before they go to a terminal, as the
+example does with `Common.escaped` ([`CertificateExpiryExample.java`](../../bindings/java-agility/examples/CertificateExpiryExample.java)). Without an argument it lists, and
+with an identifier it renews that certificate:
+
+<!-- java-example: bindings/java-agility/examples/CertificateExpiryExample.java#expiring -->
+```java
+private static void expiring(Client client) {
+    CertificateInventory found = Certificates.list(client, Duration.ofDays(30));
+    if (!found.complete()) {
+        System.out.println("the server did not give every certificate it says it has");
+    }
+    for (InventoryCertificate one : found.certificates()) {
+        String id = Common.escaped(one.uniqueIdentifier());
+        if (one.expiring() == null) {
+            // Not a no: somebody has to look at it.
+            System.out.println("not known: " + id + ": " + Common.escaped(String.valueOf(one.error())));
+        } else if (one.expiring()) {
+            System.out.println("expires: " + id + ", " + Common.escaped(String.valueOf(one.subject()))
+                + ", at " + one.notAfter());
+        }
+    }
+}
+```
+
+<!-- java-example: bindings/java-agility/examples/CertificateExpiryExample.java#renew -->
+```java
+private static void renew(Client client, String id) {
+    // Of a new key: new RenewOptions().publicKey(...), or .certificateRequest(...).
+    Renewed renewed = Certificates.renew(client, id);
+    System.out.println("renewed: " + Common.escaped(renewed.created().uniqueIdentifier()) + " replaces " + id);
+    for (RotationProblem problem : renewed.problems()) {
+        System.out.println("look at it before you install it: " + problem.kind() + ": "
+            + Common.escaped(problem.message()));
+    }
+    // The old one is still in the server, and Active: revoke it once the
+    // new one is installed everywhere.
+}
+```
 
 ## Migration, re-encryption and two signatures
 

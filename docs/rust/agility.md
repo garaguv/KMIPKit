@@ -39,6 +39,7 @@ for the asynchronous client.
 | `guard.rotate(&mut client, recipe, name, options)` | Gives the key in use new material, and returns `Rotated` ([below](#keys-by-name-rotation-and-the-inventory)). `RotateOptions::default()`, or `.offset(seconds)` for an overlap. |
 | `guard.rotate_if_due(&mut client, recipe, name, options)` | The same if the key is older than the recipe's `rotate_every` (`recipe.rotate_every()`); `None` if it is not due. |
 | `guard.inventory(&mut client, options)` | Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`. |
+| `certificates(&mut client, within, options)`, `renew_certificate(&mut client, id, &options)` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). They need no guard (from 1.3.0 on). |
 | `guard.key_request(recipe, name, version)` | The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything. |
 | `guard.on_finding(function)` | Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. |
 | `guard.set_policy(policy)`, `guard.set_mode(mode)` | Change the policy (one, alone) or the mode for the requests sent from now on. |
@@ -627,6 +628,101 @@ fn example(
         "the CBOM is CycloneDX 1.6: {}",
         cbom.contains("\"specVersion\": \"1.6\"")
     );
+    Ok(())
+}
+```
+
+## Certificates that expire, and their renewal
+
+From 1.3.0 on. What each does, what the server is asked and what to do with each
+problem, in every language: [Certificates](../certificates.md). Neither needs a
+policy nor a guard: a client is enough.
+
+| Item | What it is |
+|---|---|
+| `certificates(client, within, options)`, `certificates_async` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*. |
+| `renew_certificate(client, id, &options)`, `renew_certificate_async` | Has the server issue it again: a `Renewed`, or a `KeyError`. |
+| `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. Each has a method: `RenewOptions::default().public_key(id)`. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (seconds since 1970), `public_key`, `replaced_by`, `expiring` (`None` if it is not known) and `error`. |
+| `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `RotationProblemKind::NotAsReplaced` is only of a renewal. |
+
+The list fails only if the certificates cannot be listed. One whose dates are not
+known is not one that lasts: tell somebody of it too.
+
+What a renewal fails with, before there is a new certificate, is
+`KeyError::NotKnown` if the certificate cannot be read, `Several` if it is not known
+which one renews it, and `Client` with an `Error::Refused` if what is asked cannot be done
+or with the error of the request.
+Once there is one it does not fail: look at the problems before you install it.
+
+The texts come from the server: escape them before they go to a terminal, as the
+example does with `{:?}` ([`certificate_expiry.rs`](../../crates/kmipkit-agility/examples/certificate_expiry.rs)). Without an argument it lists, and
+with an identifier it renews that certificate:
+
+```bash
+cargo run -p kmipkit-agility --example certificate_expiry
+cargo run -p kmipkit-agility --example certificate_expiry -- 5b2e90
+```
+
+<!-- example: crates/kmipkit-agility/examples/certificate_expiry.rs -->
+```rust
+//! The certificates of the server that end within 30 days and, if one is
+//! named, its renewal for the same key pair. Without an argument it changes
+//! nothing. No policy is needed.
+//!
+//! ```text
+//! cargo run -p kmipkit-agility --example certificate_expiry -- [IDENTIFIER]
+//! ```
+
+#[path = "../../kmipkit/examples/common/mod.rs"]
+mod common;
+
+use std::process::ExitCode;
+use std::time::Duration;
+
+use kmipkit::{Client, Error};
+use kmipkit_agility::{InventoryOptions, RenewOptions, certificates, renew_certificate};
+
+const DAY: u64 = 86_400;
+
+fn main() -> ExitCode {
+    common::run(|client| match std::env::args().nth(1) {
+        Some(id) => renew(client, &id),
+        None => expiring(client),
+    })
+}
+
+fn expiring(client: &mut Client) -> Result<(), Error> {
+    let within = Duration::from_secs(30 * DAY);
+    let found = certificates(client, within, InventoryOptions::default())?;
+    if !found.complete {
+        println!("the server did not give every certificate it says it has");
+    }
+    for one in &found.certificates {
+        // What a server wrote goes to a terminal escaped (`{:?}`).
+        let (id, subject) = (one.unique_identifier.to_string(), &one.subject);
+        match one.expiring {
+            Some(true) => println!("expires: {id:?}, {subject:?}, at {:?}", one.not_after),
+            Some(false) => {}
+            // Not a no: somebody has to look at it.
+            None => println!("not known: {id:?}: {:?}", one.error),
+        }
+    }
+    Ok(())
+}
+
+fn renew(client: &mut Client, id: &str) -> Result<(), Error> {
+    // Of a new key: RenewOptions::public_key, or certificate_request.
+    let renewed = renew_certificate(client, id, &RenewOptions::default())?;
+    println!(
+        "renewed: {:?} replaces {id:?}",
+        renewed.created.unique_identifier.to_string()
+    );
+    for problem in &renewed.problems {
+        println!("look at it before you install it: {:?}", problem.message);
+    }
+    // The old one is still in the server, and Active: revoke it once the new
+    // one is installed everywhere.
     Ok(())
 }
 ```

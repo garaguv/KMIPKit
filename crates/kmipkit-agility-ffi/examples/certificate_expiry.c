@@ -26,7 +26,7 @@ static kmip_status expiring(kmip_client *client, kmip_agility_error **refused, k
     kmip_agility_string_free(json);
     return status;
 }
-/* [expiring] */
+/* [/expiring] */
 
 /* [renew] */
 static kmip_status renew(kmip_client *client, const char *id, kmip_agility_error **refused,
@@ -47,7 +47,7 @@ static kmip_status renew(kmip_client *client, const char *id, kmip_agility_error
     kmip_agility_step_free(&renewed);
     return status;
 }
-/* [renew] */
+/* [/renew] */
 
 int main(int argc, char **argv)
 {
