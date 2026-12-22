@@ -165,6 +165,16 @@ fn pkcs11_tool() {
         assert!(listed.contains(kind), "{kind}: {listed}");
     }
 
+    // The tool chooses the key of an operation by its ID only, not by its label.
+    let id = |kind: &str| {
+        let listed = tool(&["--list-objects", "--type", kind]);
+        let line = listed
+            .lines()
+            .find_map(|line| line.trim().strip_prefix("ID:"));
+        line.unwrap_or_else(|| panic!("{listed}")).trim().to_owned()
+    };
+    let (web, sealing) = (id("privkey"), id("secrkey"));
+
     let file = |name: &str| kms.directory.join(name).display().to_string();
     fs::write(file("data"), "what is signed").unwrap();
     let key = certificates_key(&kms);
@@ -173,8 +183,8 @@ fn pkcs11_tool() {
             "--sign",
             "--mechanism",
             mechanism,
-            "--label",
-            "web",
+            "--id",
+            &web,
             "--input-file",
             &file("data"),
             "--output-file",
@@ -200,8 +210,8 @@ fn pkcs11_tool() {
             "AES-CBC-PAD",
             "--iv",
             iv,
-            "--label",
-            "box",
+            "--id",
+            &sealing,
             "--input-file",
             &file(from),
             "--output-file",
@@ -308,7 +318,7 @@ fn openssl_provider() {
 fn pem_of_uri(kms: &Kms, uri: &str, name: &str) {
     let file = |name: &str| kms.directory.join(name);
     let text = format!(
-        "asn1 = SEQUENCE:key\n[key]\nkind = VISIBLESTRING:PKCS#11 Provider URI v1.0\nuri = UTF8String:{uri}\n"
+        "asn1 = SEQUENCE:key\n[key]\nkind = VISIBLESTRING:PKCS\\#11 Provider URI v1.0\nuri = UTF8String:{uri}\n"
     );
     fs::write(file("uri.cnf"), text).unwrap();
     let mut openssl = Command::new(program("openssl").unwrap());

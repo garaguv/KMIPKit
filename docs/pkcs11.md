@@ -118,13 +118,14 @@ Each program must see `KMIP_CONFIG` if the file is not in its home folder.
 export KMIP_CONFIG=/etc/kmipkit/config.yaml
 alias tool='pkcs11-tool --module /usr/local/lib/libkmipkit_pkcs11.so'
 tool --list-objects
-tool --sign --mechanism SHA256-RSA-PKCS --label web --input-file data --output-file signature
+tool --sign --mechanism SHA256-RSA-PKCS --id 6b65792d31 --input-file data --output-file signature
 tool --encrypt --mechanism AES-CBC-PAD --iv 000102030405060708090a0b0c0d0e0f \
-  --label box --input-file data --output-file sealed
+  --id 6b65792d32 --input-file data --output-file sealed
 ```
 
-It is part of OpenSC, and the way to see whether the module works before you give it
-to another program.
+The `ID` of each key is in the list. Give that one: the tool takes the first key it
+finds if it has only a `--label`. It is part of OpenSC, and the way to see whether the
+module works before you give it to another program.
 
 ### OpenSSL
 
@@ -173,7 +174,7 @@ address instead of a key. Make it once, with the configuration of
 cat > uri.cnf <<'END'
 asn1 = SEQUENCE:key
 [key]
-kind = VISIBLESTRING:PKCS#11 Provider URI v1.0
+kind = VISIBLESTRING:PKCS\#11 Provider URI v1.0
 uri = UTF8String:pkcs11:token=default;object=web;type=private
 END
 openssl asn1parse -noout -genconf uri.cnf -out uri.der
