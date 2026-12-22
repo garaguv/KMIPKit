@@ -31,7 +31,7 @@ public sealed class LayoutTest
         Assert.Equal(8, IntPtr.Size);
         var types = typeof(Guard).Assembly.GetTypes().Where(type => type.Name.StartsWith("KmipAgility", StringComparison.Ordinal))
             .ToDictionary(type => type.Name);
-        Assert.Equal(12, types.Count);
+        Assert.Equal(13, types.Count);
         foreach (Type type in types.Values)
         {
             Match found = Assert.Single(
