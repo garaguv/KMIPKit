@@ -21,6 +21,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `SigningKey` and `KmipProvider`: a private key that stays in the KMS as a
+  `java.security.PrivateKey`, with the provider of the JCA that signs with it and
+  a key manager for `SSLContext`
+  ([docs/java/platform-keys.md](../../docs/java/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
 - `JwsKey`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
   writes it and checked before it is given; the example has the signer for Nimbus JOSE + JWT
