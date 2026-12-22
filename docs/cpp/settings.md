@@ -120,6 +120,8 @@ Given to `Listener::bind` ([answering the server](server-requests.md)).
 | `timeout` | 30 seconds | How long to wait for a server to speak. Negative: for ever. |
 | `accept_timeout` | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. Negative: for ever. |
 | `handshake_timeout` | `timeout` | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |
+| `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). |
+| `cipher_list` / `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
 | `max_message_size` / `max_depth` | 16 MiB / 64 levels | The largest and the most deeply nested request read. |
 | `naming` | none: the forms of the standard | In JSON and XML, a `Naming`: how the answers are written and the requests read. |
 

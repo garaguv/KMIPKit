@@ -1745,6 +1745,96 @@ static void test_listener_handshake_timeout(void)
     kmip_listener_free(waiting.listener);
 }
 
+/* One connection from a client with `opts` to a listener with `listen`:
+ * the status of the accept, and in `connected` that of the client. */
+static kmip_status accept_from(kmip_listener_options listen, kmip_options opts,
+                               kmip_status *connected)
+{
+    struct waiting_accept waiting = {0};
+    pthread_mutex_init(&waiting.lock, NULL);
+    *connected = KMIP_STATUS_INTERNAL;
+    OK(kmip_listener_bind(&listen, &waiting.listener, &error));
+    if (waiting.listener == NULL) {
+        return KMIP_STATUS_INTERNAL;
+    }
+    pthread_t thread;
+    pthread_create(&thread, NULL, accept_once, &waiting);
+    opts.port = kmip_listener_port(waiting.listener);
+    kmip_client *client = NULL;
+    kmip_error *refused = NULL;
+    *connected = kmip_connect(&opts, &client, &refused);
+    pthread_join(thread, NULL);
+    kmip_error_free(refused);
+    kmip_client_free(client);
+    kmip_listener_free(waiting.listener);
+    return waiting.status;
+}
+
+/* minimum_tls_version, cipher_list and cipher_suites of a listener: a
+ * client that offers less, or shares no cipher suite, fails the handshake
+ * on both sides; one that offers enough connects. */
+static void test_listener_tls_settings(void)
+{
+    kmip_listener_options listen = KMIP_LISTENER_OPTIONS_INIT;
+    listen.address = "127.0.0.1:0";
+    listen.certificate_file = env("KMIP_TEST_SERVER_CERT");
+    listen.key_file = env("KMIP_TEST_SERVER_KEY");
+    listen.ca_file = env("KMIP_TEST_CA");
+    listen.timeout_ms = 10000;
+    /* One version of KMIP: connecting is the TLS handshake and no more. */
+    kmip_options opts = options();
+    const uint32_t versions[] = {KMIP_VERSION_2_1};
+    opts.versions.items = versions;
+    opts.versions.count = 1;
+    kmip_status connected;
+
+    kmip_listener_options only_1_3 = listen;
+    only_1_3.minimum_tls_version = KMIP_TLS_1_3;
+    kmip_options at_most_1_2 = opts;
+    at_most_1_2.maximum_tls_version = KMIP_TLS_1_2;
+    CHECK(accept_from(listen, at_most_1_2, &connected) == KMIP_STATUS_OK);
+    CHECK(connected == KMIP_STATUS_OK);
+    CHECK(accept_from(only_1_3, at_most_1_2, &connected) == KMIP_STATUS_TLS);
+    CHECK(connected == KMIP_STATUS_TLS);
+    CHECK(accept_from(only_1_3, opts, &connected) == KMIP_STATUS_OK);
+    CHECK(connected == KMIP_STATUS_OK);
+
+    /* The certificates of the tests have elliptic curve keys. */
+    kmip_listener_options one_cipher = listen;
+    one_cipher.cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384";
+    at_most_1_2.cipher_list = "ECDHE-ECDSA-AES128-GCM-SHA256";
+    CHECK(accept_from(one_cipher, at_most_1_2, &connected) == KMIP_STATUS_TLS);
+    CHECK(connected == KMIP_STATUS_TLS);
+    at_most_1_2.cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384";
+    CHECK(accept_from(one_cipher, at_most_1_2, &connected) == KMIP_STATUS_OK);
+    CHECK(connected == KMIP_STATUS_OK);
+
+    kmip_listener_options one_suite = listen;
+    one_suite.cipher_suites = "TLS_AES_256_GCM_SHA384";
+    kmip_options only_1_3_client = opts;
+    only_1_3_client.minimum_tls_version = KMIP_TLS_1_3;
+    only_1_3_client.cipher_suites = "TLS_AES_128_GCM_SHA256";
+    CHECK(accept_from(one_suite, only_1_3_client, &connected) == KMIP_STATUS_TLS);
+    CHECK(connected == KMIP_STATUS_TLS);
+    only_1_3_client.cipher_suites = "TLS_AES_256_GCM_SHA384";
+    CHECK(accept_from(one_suite, only_1_3_client, &connected) == KMIP_STATUS_OK);
+    CHECK(connected == KMIP_STATUS_OK);
+
+    /* What OpenSSL does not have, and a version that is none, are said
+     * when binding. */
+    kmip_listener *none = NULL;
+    kmip_error *error = NULL;
+    one_cipher.cipher_list = "NO-SUCH-CIPHER";
+    CHECK(kmip_listener_bind(&one_cipher, &none, &error) == KMIP_STATUS_CONFIGURATION);
+    CHECK(none == NULL && strstr(kmip_error_message(error), "cipher list") != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    only_1_3.minimum_tls_version = 99;
+    CHECK(kmip_listener_bind(&only_1_3, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(none == NULL && strstr(kmip_error_message(error), "minimum_tls_version") != NULL);
+    kmip_error_free(error);
+}
+
 static void test_listener_close(void)
 {
     kmip_listener_options listen = KMIP_LISTENER_OPTIONS_INIT;
@@ -3982,6 +4072,7 @@ int main(void)
     test_listener();
     test_listener_close();
     test_listener_handshake_timeout();
+    test_listener_tls_settings();
     test_sizes();
     test_sizes_of_what_the_library_reads();
     test_async();

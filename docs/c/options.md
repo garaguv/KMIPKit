@@ -436,6 +436,8 @@ Given to `kmip_listener_bind`
 | `timeout_ms` | 30 seconds |
 | `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
 | `handshake_timeout_ms` | 0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write |
+| `minimum_tls_version` | 0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake |
+| `cipher_list`, `cipher_suites` | null: the TLS 1.2 list of Mozilla's "intermediate" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3 |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels; the depth is at most 128 |
 | `naming` | null: the forms of the standard, KMIP's names only. A `kmip_naming`: how the answers are written, how the requests are read |
 

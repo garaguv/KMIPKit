@@ -373,6 +373,9 @@ internal unsafe struct KmipListenerOptions
     public long AcceptTimeoutMs;
     public nint Naming;
     public long HandshakeTimeoutMs;
+    public nint CipherList;
+    public nint CipherSuites;
+    public uint MinimumTlsVersion;
 }
 
 [StructLayout(LayoutKind.Sequential)]

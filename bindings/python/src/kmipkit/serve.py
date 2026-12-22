@@ -293,6 +293,20 @@ class ListenerOptions:
             reads and writes are spread: past it, the handshake fails and
             the connection is closed. 0: the default, `timeout_ms`;
             negative: no bound beyond `timeout_ms` for each read and write.
+        minimum_tls_version: The oldest TLS accepted from whoever connects,
+            `TlsVersion.TLS_1_2` or `TLS_1_3`: one that offers only older
+            versions fails the handshake. 0, the default: TLS 1.2.
+        cipher_list: The TLS 1.2 ciphers accepted, in OpenSSL's syntax
+            (`"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"`). Whoever
+            connects and shares none fails the handshake; a list OpenSSL
+            does not accept is a `ConfigurationError` of
+            `Listener(options)`. None, the default: those of Mozilla's
+            "intermediate" configuration for servers (ECDHE and DHE with
+            AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are
+            another setting, `cipher_suites`.
+        cipher_suites: The TLS 1.3 cipher suites accepted, in OpenSSL's
+            syntax (`"TLS_AES_256_GCM_SHA384"`). None, the default:
+            `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
         max_message_size: The largest message accepted, in bytes. 0: the
             default, 16 MiB.
         max_depth: The deepest nesting accepted. 0: the default, 64 levels.
@@ -319,6 +333,9 @@ class ListenerOptions:
     timeout_ms: int = 0
     accept_timeout_ms: int = 0
     handshake_timeout_ms: int = 0
+    minimum_tls_version: int = 0
+    cipher_list: str | None = None
+    cipher_suites: str | None = None
     max_message_size: int = 0
     max_depth: int = 0
     naming: Naming | None = None
@@ -343,7 +360,13 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.data(value, secret, f"ListenerOptions.{name}"))
-    for name in ("pkcs12_password", "key_passphrase", "https_path"):
+    for name in (
+        "pkcs12_password",
+        "key_passphrase",
+        "https_path",
+        "cipher_list",
+        "cipher_suites",
+    ):
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.text(value, f"ListenerOptions.{name}"))
@@ -354,6 +377,7 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "timeout_ms",
         "accept_timeout_ms",
         "handshake_timeout_ms",
+        "minimum_tls_version",
         "max_message_size",
         "max_depth",
     ):

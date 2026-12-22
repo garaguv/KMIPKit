@@ -25,6 +25,13 @@ says so, and the heading of the release gives the new number.
   key in place, with a journal so that a stopped run goes on; its report,
   `kmip_rewrap_report`, says how many were rewrapped or already done, and
   each file that failed with its error.
+- `kmip_listener_options.cipher_list`, `cipher_suites` and
+  `minimum_tls_version` (at the end of the structure): the cipher suites
+  of TLS 1.2 and of TLS 1.3 a listener accepts and the oldest TLS it
+  accepts, as `kmip_options` has them for a client. Left at 0 or null, a
+  listener behaves as before: TLS 1.2 or later with the cipher suites of
+  Mozilla's "intermediate" configuration. The ABI is still 1; an older
+  library ignores the three fields.
 
 ## [1.1.0] - 2026-12-18
 

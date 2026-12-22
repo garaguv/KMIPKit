@@ -420,7 +420,10 @@ final class Structs {
         ADDRESS.withName("key_passphrase"),
         JAVA_LONG.withName("accept_timeout_ms"),
         ADDRESS.withName("naming"),
-        JAVA_LONG.withName("handshake_timeout_ms"));
+        JAVA_LONG.withName("handshake_timeout_ms"),
+        ADDRESS.withName("cipher_list"),
+        ADDRESS.withName("cipher_suites"),
+        JAVA_INT.withName("minimum_tls_version"));
 
     /**
      * What sealed data says of itself, read without the KMS
