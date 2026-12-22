@@ -10,6 +10,24 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `kmip_agility_central_options.cipher_list`, `cipher_suites` and
+  `minimum_tls_version` (at the end of the structure): the cipher suites of
+  TLS 1.2 and of TLS 1.3 the central server accepts and the oldest TLS it
+  accepts, as `kmip_listener_options` has them. Left at 0 or null, it
+  behaves as before: TLS 1.2 or later with the cipher suites of Mozilla's
+  "intermediate" configuration. The ABI is still 1; an older library
+  ignores the three fields.
+
+### Fixed
+
+- A structure the library reads (options, a connection, a task) from a
+  program built with an older header, smaller than the library's own, is read
+  as far as its `size` says and the rest taken as not given, as `kmipkit_c`
+  does. It would have been refused ("size is not set"), and this is the first
+  release in which one of them grows.
+
 ## [1.0.1] - 2026-12-18
 
 ### Fixed

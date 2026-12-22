@@ -24,6 +24,11 @@ of the package (docs/releases.md).
   place, with a journal so that a stopped run goes on; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
   its exception. Needs kmipkit_c 1.2.0 or later.
+- `ListenerOptions.minimum_tls_version`, `cipher_list` and
+  `cipher_suites`: the oldest TLS a listener accepts and the cipher suites
+  of TLS 1.2 and of TLS 1.3 it accepts, as `Options` has them. Unset, a
+  listener behaves as before. They need the native library of this
+  release: an older one ignores them.
 
 ## [1.1.0] - 2026-12-18
 

@@ -7,6 +7,8 @@ import "C"
 import (
 	"time"
 	"unsafe"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
 // CentralOptions is how a central server starts; the zero value of each
@@ -41,6 +43,22 @@ type CentralOptions struct {
 	HandshakeTimeout time.Duration
 	// MaxConnections is the connections open at once; 0: 2048.
 	MaxConnections int
+	// MinimumTLSVersion is the oldest TLS accepted from whoever connects:
+	// one that offers only older versions fails the handshake. 0, the
+	// default: TLS 1.2.
+	MinimumTLSVersion kmipkit.TLSVersion
+	// CipherList are the TLS 1.2 ciphers accepted, in OpenSSL's syntax
+	// ("ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"). Whoever connects and
+	// shares none fails the handshake; a list OpenSSL does not accept is an
+	// error of kind StatusConfiguration from StartCentral. "", the default:
+	// those of Mozilla's "intermediate" configuration for servers (ECDHE and
+	// DHE with AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are
+	// another setting, CipherSuites.
+	CipherList string
+	// CipherSuites are the TLS 1.3 cipher suites accepted, in OpenSSL's
+	// syntax ("TLS_AES_256_GCM_SHA384"). "", the default:
+	// TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256.
+	CipherSuites string
 }
 
 // CentralServer is a central server of policies
@@ -96,6 +114,9 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		handshakes_per_address: perAddress,
 		handshake_timeout_ms:   milliseconds(options.HandshakeTimeout),
 		max_connections:        connections,
+		cipher_list:            texts.of(options.CipherList),
+		cipher_suites:          texts.of(options.CipherSuites),
+		minimum_tls_version:    C.uint32_t(options.MinimumTLSVersion),
 	}
 	if texts.err != nil {
 		return nil, texts.err

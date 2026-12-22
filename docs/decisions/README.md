@@ -54,6 +54,7 @@ under the table says so.
 | [0044](0044-the-command-line.md) | The command line `kmipkit`: a crate over the library, for administrators and scripts | Accepted |
 | [0045](0045-integrations-with-frameworks.md) | Integrations with Spring Boot and ASP.NET Core: thin packages of their own | Accepted |
 | [0046](0046-help-in-the-editor.md) | Help in the editor: schemas, and two thin plugins | Accepted |
+| [0051](0051-the-oasis-case-player.md) | The OASIS case player: a crate of its own, in Rust only, over raw trees | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -131,6 +132,9 @@ deleted.
 [0025](0025-publishing-to-registries.md), [0036](0036-crypto-agility-a-package-of-its-own.md) and [0043](0043-envelope-encryption.md).
 [0046](0046-help-in-the-editor.md) adds to
 [0025](0025-publishing-to-registries.md), [0031](0031-discovering-and-loading-server-profiles.md) and [0044](0044-the-command-line.md).
+[0051](0051-the-oasis-case-player.md) adds to
+[0016](0016-verification-is-its-own-project.md); the numbers 0047 to 0050
+are those of decisions of 1.2.0 that are not merged yet.
 
 ## By question
 
@@ -144,6 +148,7 @@ deleted.
 | How does a program find out which profile its server needs, or use one the library does not have? | [0031](0031-discovering-and-loading-server-profiles.md) |
 | What happens to a request when the connection drops? | [0014](0014-connections-reconnect-retry-pool.md) |
 | How does the client know a response is the one to its request? | [0029](0029-a-response-names-the-object-of-its-request.md) |
+| Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
 | How does an administrator or a script manage keys and policies without writing a program? | [0044](0044-the-command-line.md) |
 | How does a Spring Boot or ASP.NET Core application get its client, its health check and its key ring sealed? | [0045](0045-integrations-with-frameworks.md) |

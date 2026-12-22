@@ -47,6 +47,77 @@ public sealed class ServeAndDiagnosticsTest
     }
 
     /// <summary>
+    /// One connection from a client with <paramref name="client"/> to a listener with
+    /// <paramref name="options"/>: whether TLS agreed. If not, both sides say so with the kind
+    /// <see cref="ErrorKind.Tls"/>.
+    /// </summary>
+    private static async Task<bool> Handshake(ListenerOptions options, ClientOptions client)
+    {
+        using var listener = Listener.Bind(options);
+        var accepting = Task.Run(() => Record.Exception(() => listener.Accept().Dispose()));
+        // One version of KMIP: connecting is the TLS handshake and no more.
+        Client? server = null;
+        Exception? connecting = Record.Exception(
+            () => server = Client.Connect(client.WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
+        // The client stays until the listener has accepted. In TLS 1.3 its handshake ends first, and a listener
+        // whose peer hangs up before it has written its session tickets says, on Windows, that the handshake
+        // failed.
+        Exception? accepted;
+        try
+        {
+            accepted = await accepting.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+        finally
+        {
+            server?.Dispose();
+        }
+        Assert.Equal(connecting is null, accepted is null);
+        if (accepted is not null)
+        {
+            Assert.Equal(ErrorKind.Tls, Assert.IsType<KmipLibraryException>(accepted).Kind);
+            Assert.Equal(ErrorKind.Tls, Assert.IsType<KmipLibraryException>(connecting).Kind);
+        }
+        return accepted is null;
+    }
+
+    /// <summary>
+    /// The TLS a listener accepts: a client that offers an older version than its minimum, or shares no cipher
+    /// suite with it, fails the handshake; one that offers enough connects. The certificates of the tests have
+    /// elliptic curve keys.
+    /// </summary>
+    [Fact]
+    public async Task AListenerChoosesItsMinimumTlsVersionAndItsCiphers()
+    {
+        var server = TestServer.Get();
+        ListenerOptions Listening() => new ListenerOptions("127.0.0.1:0")
+            .WithCertificateFile(server.FilePath("server.pem"))
+            .WithKeyFile(server.FilePath("server.key"))
+            .WithCaFile(server.FilePath("ca.pem"))
+            .WithTimeout(TimeSpan.FromSeconds(10));
+        ClientOptions AtMost12() => server.Options().WithMaximumTlsVersion(TlsVersion.Tls1_2);
+        ClientOptions Only13() => server.Options().WithMinimumTlsVersion(TlsVersion.Tls1_3);
+
+        Assert.True(await Handshake(Listening(), AtMost12()));
+        ListenerOptions only13 = Listening().WithMinimumTlsVersion(TlsVersion.Tls1_3);
+        Assert.Contains("MinimumTlsVersion", only13.ToString());
+        Assert.False(await Handshake(only13, AtMost12()));
+        Assert.True(await Handshake(only13, server.Options()));
+
+        ListenerOptions oneCipher = Listening().WithCipherList("ECDHE-ECDSA-AES256-GCM-SHA384");
+        Assert.False(await Handshake(oneCipher, AtMost12().WithCipherList("ECDHE-ECDSA-AES128-GCM-SHA256")));
+        Assert.True(await Handshake(oneCipher, AtMost12().WithCipherList("ECDHE-ECDSA-AES256-GCM-SHA384")));
+
+        ListenerOptions oneSuite = Listening().WithCipherSuites("TLS_AES_256_GCM_SHA384");
+        Assert.False(await Handshake(oneSuite, Only13().WithCipherSuites("TLS_AES_128_GCM_SHA256")));
+        Assert.True(await Handshake(oneSuite, Only13().WithCipherSuites("TLS_AES_256_GCM_SHA384")));
+
+        // A list OpenSSL does not have is said when the listener is made.
+        var unknown = Assert.Throws<KmipLibraryException>(
+            () => Listener.Bind(Listening().WithCipherList("NO-SUCH-CIPHER")));
+        Assert.Equal(ErrorKind.Configuration, unknown.Kind);
+    }
+
+    /// <summary>
     /// Who connects and sends a byte of a TLS record now and then is closed in time: no read of it times out.
     /// </summary>
     [Theory]

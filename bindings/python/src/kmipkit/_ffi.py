@@ -1963,6 +1963,9 @@ class kmip_listener_options(Structure):
         ("accept_timeout_ms", c_int64),
         ("naming", POINTER(kmip_naming)),
         ("handshake_timeout_ms", c_int64),
+        ("cipher_list", c_char_p),
+        ("cipher_suites", c_char_p),
+        ("minimum_tls_version", c_uint32),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)
