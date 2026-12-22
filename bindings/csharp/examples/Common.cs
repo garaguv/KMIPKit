@@ -34,6 +34,18 @@ internal static class Common
         if (cert is not null && key is not null) opts.WithCertificateFile(cert).WithKeyFile(key);
         string? port = Variable("KMIP_PORT");
         if (port is not null) opts.WithPort(ParsePort(port));
+        switch (Variable("KMIP_CONNECTION"))
+        {
+            case null or "persistent":
+                break;
+            case "per-request":
+                opts.WithConnection(ConnectionMode.PerRequest);
+                break;
+            case var other:
+                Console.Error.WriteLine($"KMIP_CONNECTION is persistent or per-request, not {other}");
+                Environment.Exit(2);
+                break;
+        }
         if (Variable("KMIP_TRACE") is not null) opts.WithTrace(Trace);
         return opts.WithProfile(SelectedProfile());
     }

@@ -11,13 +11,14 @@
 //! | `KMIP_CA` | PEM file with the authority that signed the server's certificate. | the system's |
 //! | `KMIP_CERT`, `KMIP_KEY` | PEM files with the client certificate and its key. | none |
 //! | `KMIP_PROFILE` | The server's profile, its product and version (`Cosmian KMS 5.30.0`). | none: standard KMIP |
+//! | `KMIP_CONNECTION` | `per-request` opens a connection for each request, for a server that closes it after each answer. | one that stays open |
 //! | `KMIP_TRACE` | Set to anything to print every message exchanged. | off |
 #![allow(dead_code)]
 
 use std::env;
 use std::process::ExitCode;
 
-use kmipkit::client::ClientBuilder;
+use kmipkit::client::{ClientBuilder, Connection};
 use kmipkit::profiles::Profile;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::RevocationReason;
@@ -63,6 +64,11 @@ pub fn standard_builder() -> ClientBuilder {
     let mut builder = Client::builder(host).tls(tls);
     if let Some(port) = variable("KMIP_PORT") {
         builder = builder.port(port.parse().expect("KMIP_PORT is a number"));
+    }
+    match variable("KMIP_CONNECTION").as_deref() {
+        None | Some("persistent") => {}
+        Some("per-request") => builder = builder.connection(Connection::PerRequest),
+        Some(other) => panic!("KMIP_CONNECTION is persistent or per-request, not {other}"),
     }
     if variable("KMIP_TRACE").is_some() {
         builder = builder.trace(|event| eprintln!("{event}"));

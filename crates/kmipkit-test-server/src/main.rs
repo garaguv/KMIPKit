@@ -69,6 +69,15 @@
 //! encoding of the request (`servers::serve_deep`), and is answered with
 //! `deep <port>`: what the tests of the stack of the caller's thread ask.
 //!
+//! The line `post-quantum` starts, the first time, a server like the first
+//! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
+//! verifies, encapsulates, decapsulates, derives a key with *HMAC* and
+//! encrypts with AES-GCM, all of it for real (`fake/post_quantum.rs`), and is
+//! answered with `post-quantum <port> <n>`, `n` being how many objects it
+//! holds: what the tests of the example of post-quantum keys run it against.
+//! The port is 0, and there is no server, if the program `openssl` of this
+//! machine is older than 3.5: those tests are then skipped.
+//!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
 //! (`crates/kmipkit-probe/tests/scenarios/README.md`). `probe <server>`
@@ -179,6 +188,7 @@ fn main() {
         server.state.lock().unwrap().encrypts_names = true;
         writeln!(out, "forgets-output {}", server.port).unwrap();
     }
+    let mut post_quantum = None;
     let mut scenarios: Vec<deviant::Scenario> = Vec::new();
     out.flush().unwrap();
     for line in io::stdin().lock().lines() {
@@ -210,6 +220,15 @@ fn main() {
                     .parse()
                     .unwrap_or_else(|_| panic!("not a number: {levels}"));
                 format!("deep {}", servers::serve_deep(&certificates, levels))
+            }
+            _ if line == "post-quantum" => {
+                let server = post_quantum
+                    .get_or_insert_with(|| servers::serve_post_quantum(&certificates))
+                    .as_ref();
+                let (port, stored) = server.map_or((0, 0), |server| {
+                    (server.port, server.state.lock().unwrap().stored())
+                });
+                format!("post-quantum {port} {stored}")
             }
             _ => format!("stored {}", server.state.lock().unwrap().stored()),
         };

@@ -69,6 +69,21 @@ pub fn serve_other_identifier(certificates: &Certificates) -> Server {
     serve_rewriting(certificates, 0, crate::fake::about_another_object)
 }
 
+/// A server as [`serve`] makes, of KMIP 3.0 and with post-quantum keys
+/// ([`crate::fake::post_quantum`]), or `None` if this machine has no
+/// `openssl` that can do them.
+pub fn serve_post_quantum(certificates: &Certificates) -> Option<Server> {
+    if !crate::fake::post_quantum::available() {
+        return None;
+    }
+    let server = serve(certificates, 0);
+    let mut state = server.state.lock().unwrap();
+    state.versions = vec![Version::V3_0];
+    state.post_quantum = true;
+    drop(state);
+    Some(server)
+}
+
 /// A server as [`serve`] makes, that sends eight bytes nobody asked for
 /// after each answer.
 pub fn serve_talkative(certificates: &Certificates) -> Server {

@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
@@ -84,7 +85,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(19, sources.size(), sources::toString);
+        assertEquals(20, sources.size(), sources::toString);
     }
 
     @Test
@@ -181,6 +182,20 @@ class ExamplesTest {
     @Test
     void theRequestHookPrintsWhatTheGuideShows() throws Exception {
         runsAsShown("RequestHookExample", "docs/java/request-hook.md");
+    }
+
+    /** Against the server of the test server that does ML-DSA and ML-KEM for real, if its OpenSSL can. */
+    @Test
+    void thePostQuantumKeysPrintWhatThePageShows() throws Exception {
+        TestServer test = TestServer.get();
+        String port = test.ask("post-quantum").split(" ")[1];
+        assumeTrue(!port.equals("0"), "the program openssl has no ML-DSA nor ML-KEM (it needs 3.5)");
+        Map<String, String> variables = new java.util.HashMap<>(server(test));
+        variables.put("KMIP_PORT", port);
+        String page = Docs.read("docs/post-quantum.md").replace("\r\n", "\n");
+        String shown = page.split("<!-- output: post_quantum -->\n```text\n")[1].split("```")[0];
+        assertEquals(shown, output("PostQuantumExample", java("PostQuantumExample", variables)));
+        assertEquals("post-quantum " + port + " 0", test.ask("post-quantum"), "it leaves nothing");
     }
 
     /** Against a server of the test server that authenticates its Encrypt (it says it is Acme KMS). */

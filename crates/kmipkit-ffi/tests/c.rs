@@ -40,7 +40,7 @@ mod servers;
 
 use std::env;
 use std::fs;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -840,6 +840,7 @@ impl Ground {
             .env("KMIP_KEY", self.file("client.key"))
             .env_remove("KMIP_TRACE")
             .env_remove("KMIP_PROFILE")
+            .env_remove("KMIP_CONNECTION")
             .envs(more.iter().map(|(name, value)| (*name, value)))
             .env("ASAN_OPTIONS", leak_detection())
             .output()
@@ -1129,6 +1130,31 @@ fn the_programs_run_and_print_what_the_guide_shows() {
         &|said, real| without_numbers(said) == without_numbers(real),
     );
     assert!(count >= 5, "the guide shows what the examples print");
+}
+
+/// `post_quantum.c`, under the sanitizers, against the server that does
+/// ML-DSA and ML-KEM for real: what `docs/post-quantum.md` shows, which the
+/// examples of every language print.
+#[test]
+fn the_example_of_post_quantum_keys_prints_what_the_page_shows() {
+    let ground = Ground::new("c-example-post-quantum");
+    let Some(server) = servers::serve_post_quantum(&ground.certificates) else {
+        let why = "SKIPPED: the program openssl has no ML-DSA nor ML-KEM (it needs 3.5)";
+        writeln!(std::io::stderr(), "{why}").unwrap();
+        return;
+    };
+    let printed =
+        ground.run_example_with("post_quantum", &[("KMIP_PORT", server.port.to_string())]);
+    let page = fs::read_to_string(root().join("docs/post-quantum.md")).unwrap();
+    let page = page.replace("\r\n", "\n");
+    let (_, shown) = page
+        .split_once("<!-- output: post_quantum -->\n```text\n")
+        .expect("the page shows what the example prints");
+    assert_eq!(
+        printed.replace("\r\n", "\n"),
+        shown.split_once("```").unwrap().0
+    );
+    assert_eq!(server.state.lock().unwrap().stored(), 0);
 }
 
 #[test]
