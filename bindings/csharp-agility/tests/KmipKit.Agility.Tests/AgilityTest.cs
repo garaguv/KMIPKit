@@ -445,6 +445,40 @@ public sealed class AgilityTest
         Fails(AgilityStatus.Configuration, () => CentralServer.Start(Central(ciphers: "NO-SUCH-CIPHER")));
     }
 
+    /// <summary>
+    /// A client whose bytes trickle is cut at the message timeout, however soon after each other they come; one that
+    /// is only slow is answered.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ACentralServerGivesAWholeMessageADeadline(bool honest)
+    {
+        TestServer server = TestServer.Get();
+        using var folder = new Folder();
+        Write(folder.Path, Version(1, "DES"));
+        File.WriteAllText(folder.At("clients.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        using CentralServer central = CentralServer.Start(
+            new(folder.Path, server.File("server.pem"), server.File("server.key"), server.File("ca.pem"))
+            {
+                Address = "127.0.0.1:0",
+                MessageTimeout = honest ? null : TimeSpan.FromSeconds(1),
+            });
+        using var relay = new TricklingRelay(central.Port);
+        using Client client = Client.Connect(server.Options().WithPort(relay.Port)
+            .WithRetry(Retry.Of(0, TimeSpan.FromMilliseconds(1))));
+        relay.Trickle(honest ? 1 : 200);
+        if (honest)
+        {
+            Assert.NotNull(client.DiscoverVersions(new DiscoverVersionsRequest()));
+            return;
+        }
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var cut = Assert.ThrowsAny<KmipException>(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
+        Assert.Equal(ErrorKind.Connection, cut.Kind);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15));
+    }
+
     [Fact]
     public void WhatCannotCrossIsRefused()
     {

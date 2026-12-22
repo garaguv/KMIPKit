@@ -163,6 +163,16 @@ public sealed class ListenerOptions
     public TimeSpan? HandshakeTimeout { get; set; }
 
     /// <summary>
+    /// How long a whole message may take on a connection, from its first byte to its last, however its bytes are
+    /// spread: what is received, and the answer sent. Past it, <see cref="Connection.Serve"/> fails with
+    /// <see cref="ErrorKind.Timeout"/> and the connection is closed. The wait for the next message is not in it: that
+    /// is <see cref="Timeout"/>, which is also the longest between two bytes. Null uses the default (120 s); negative:
+    /// no bound beyond <see cref="Timeout"/> for each read and write; zero is refused. From 1.2.0 on; an older
+    /// kmipkit_c ignores it.
+    /// </summary>
+    public TimeSpan? MessageTimeout { get; set; }
+
+    /// <summary>
     /// The oldest TLS accepted from whoever connects: one that offers only older versions fails the handshake.
     /// Null, the default: TLS 1.2.
     /// </summary>
@@ -208,6 +218,7 @@ public sealed class ListenerOptions
     public ListenerOptions WithHttps(string? path = null) { Https = true; HttpsPath = path; return this; }
     public ListenerOptions WithTimeout(TimeSpan? timeout) { Timeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
     public ListenerOptions WithHandshakeTimeout(TimeSpan? timeout) { HandshakeTimeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
+    public ListenerOptions WithMessageTimeout(TimeSpan? timeout) { MessageTimeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
     public ListenerOptions WithMinimumTlsVersion(TlsVersion? version) { MinimumTlsVersion = version; return this; }
     public ListenerOptions WithCipherList(string? ciphers) { CipherList = ciphers; return this; }
     public ListenerOptions WithCipherSuites(string? suites) { CipherSuites = suites; return this; }
@@ -221,6 +232,7 @@ public sealed class ListenerOptions
         ClientOptions.NotZero(Timeout, nameof(Timeout));
         ClientOptions.NotZero(AcceptTimeout, nameof(AcceptTimeout));
         ClientOptions.NotZero(HandshakeTimeout, nameof(HandshakeTimeout));
+        ClientOptions.NotZero(MessageTimeout, nameof(MessageTimeout));
         var o = (KmipListenerOptions*)arena.Alloc((nuint)sizeof(KmipListenerOptions));
         o->Size = (nuint)sizeof(KmipListenerOptions);
         o->Address = arena.WriteText(Address, "ListenerOptions.Address");
@@ -243,6 +255,7 @@ public sealed class ListenerOptions
         o->AcceptTimeoutMs = ClientOptions.ToMillis(AcceptTimeout);
         o->Naming = arena.WriteNaming(Naming);
         o->HandshakeTimeoutMs = ClientOptions.ToMillis(HandshakeTimeout);
+        o->MessageTimeoutMs = ClientOptions.ToMillis(MessageTimeout);
         o->CipherList = arena.WriteText(CipherList, "ListenerOptions.CipherList");
         o->CipherSuites = arena.WriteText(CipherSuites, "ListenerOptions.CipherSuites");
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
@@ -268,6 +281,7 @@ public sealed class ListenerOptions
         "Timeout", Timeout,
         "AcceptTimeout", AcceptTimeout,
         "HandshakeTimeout", HandshakeTimeout,
+        "MessageTimeout", MessageTimeout,
         "MinimumTlsVersion", MinimumTlsVersion,
         "CipherList", CipherList,
         "CipherSuites", CipherSuites,
@@ -421,7 +435,11 @@ public sealed class Connection : IDisposable
         });
     }
 
-    /// <summary>Serves requests sent by the peer server using <paramref name="handler"/>.</summary>
+    /// <summary>
+    /// Serves requests sent by the peer server using <paramref name="handler"/>. Fails with
+    /// <see cref="ErrorKind.Connection"/> if another thread closes the connection (<see cref="Dispose"/>), and with
+    /// <see cref="ErrorKind.Timeout"/> if a message takes longer than <see cref="ListenerOptions.MessageTimeout"/>.
+    /// </summary>
     public ServeEnd Serve(Handler handler)
     {
         ArgumentNullException.ThrowIfNull(handler);
@@ -429,9 +447,22 @@ public sealed class Connection : IDisposable
             Native.kmip_connection_serve(h, handlerPtr, howPtr, errPtr)));
     }
 
-    /// <summary>Closes the connection.</summary>
+    /// <summary>
+    /// Closes the connection. A <see cref="Serve"/> in another thread, whatever it waits for, fails with
+    /// <see cref="ErrorKind.Connection"/> at once, or as soon as the handler's function it is in returns, and this
+    /// waits for that. With a kmipkit_c older than 1.2.0 it waits until the server closes the connection or
+    /// <see cref="ListenerOptions.Timeout"/> passes.
+    /// </summary>
     public void Dispose()
     {
+        try
+        {
+            _lock.IfOpen(Native.kmip_connection_close);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // An older library, which cannot end a call in progress: wait for it.
+        }
         _lock.Close();
         GC.SuppressFinalize(this);
     }

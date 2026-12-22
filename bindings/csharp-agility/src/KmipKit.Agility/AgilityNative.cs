@@ -594,4 +594,5 @@ internal struct KmipAgilityCentralOptions
     public nint CipherList;
     public nint CipherSuites;
     public uint MinimumTlsVersion;
+    public ulong MessageTimeoutMs;
 }
