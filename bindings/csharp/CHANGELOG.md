@@ -17,6 +17,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `BlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
 - `Envelope.WithReuseDataKeyBytes`: how many bytes of data a data key reused by
   `WithReuseDataKey` seals, 1 GiB unless told otherwise. It applies to
   programs that already reuse data keys: at most one more *Encrypt* for each

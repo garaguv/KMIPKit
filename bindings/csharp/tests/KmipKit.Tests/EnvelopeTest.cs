@@ -19,13 +19,13 @@ public sealed class EnvelopeTest
 {
     private static readonly byte[] Context = System.Text.Encoding.UTF8.GetBytes("table=users;column=iban");
 
-    private static ClientOptions Options()
+    internal static ClientOptions Options()
     {
         var server = TestServer.Get();
         return server.Options().WithPort(server.IdentityPorts[TestServer.Identities.ToList().IndexOf("acme|Acme KMS|1.0.0")]);
     }
 
-    private static string KmsKey(Client client)
+    internal static string KmsKey(Client client)
     {
         Id id = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
             .Send().UniqueIdentifier!;

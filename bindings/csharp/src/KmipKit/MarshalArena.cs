@@ -15,7 +15,7 @@ namespace KmipKit;
 internal sealed unsafe class MarshalArena : IDisposable
 {
     /// <summary>UTF-8 that replaces nothing: another text could name another object.</summary>
-    private static readonly System.Text.UTF8Encoding Strict = new(false, throwOnInvalidBytes: true);
+    internal static readonly System.Text.UTF8Encoding Strict = new(false, throwOnInvalidBytes: true);
 
     private readonly List<(nint Ptr, nuint Size)> _blocks = new();
     private readonly List<nint> _items = new();

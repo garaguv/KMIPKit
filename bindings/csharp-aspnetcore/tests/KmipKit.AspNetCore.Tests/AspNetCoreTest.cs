@@ -335,7 +335,7 @@ public sealed class AspNetCoreTest
     public async Task TheFieldEncryptionExample()
     {
         string output = await Run("KmipKit.AspNetCore.FieldEncryption.dll");
-        Assert.Contains("read: ES91 2100 0418 4502 0005 1332", output);
+        Assert.Contains("found: ES9121000418450200051332", output);
         Assert.DoesNotContain("stored: ES91", output);
     }
 
