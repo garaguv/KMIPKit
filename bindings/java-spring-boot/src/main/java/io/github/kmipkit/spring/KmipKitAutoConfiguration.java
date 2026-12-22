@@ -12,6 +12,7 @@ import io.github.kmipkit.agility.Policy;
 import io.github.kmipkit.spring.jpa.KmipFieldEncryption;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Locale;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AbstractDependsOnBeanFactoryPostProcessor;
@@ -107,12 +108,13 @@ public class KmipKitAutoConfiguration {
     @ConditionalOnClass(name = "jakarta.persistence.AttributeConverter")
     static class FieldEncryptionConfiguration {
         @Bean
-        AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, Pool pool) {
+        AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, Pool pool, KmipKitProperties properties) {
             Envelope chosen = envelope.getIfAvailable();
             if (chosen == null) {
                 return () -> { };
             }
-            KmipFieldEncryption.use(chosen, pool);
+            KmipFieldEncryption.use(chosen, pool,
+                properties.getEnvelope().getIndexKeys().stream().map(Base64.getDecoder()::decode).toList());
             return () -> KmipFieldEncryption.forget(chosen, pool);
         }
 

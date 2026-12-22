@@ -97,6 +97,11 @@ public class KmipKitProperties {
         private String key;
         /** Other KMS keys whose sealed data is opened too: the former keys. */
         private List<String> accept = new ArrayList<>();
+        /**
+         * The sealed keys of the fingerprints of encrypted columns, in base64
+         * (docs/blind-index.md): one, or two while it is being changed.
+         */
+        private List<String> indexKeys = new ArrayList<>();
 
         /**
          * Gives {@code kmipkit.envelope.key}.
@@ -125,6 +130,20 @@ public class KmipKitProperties {
          * @param accept its value
          */
         public void setAccept(List<String> accept) { this.accept = accept; }
+
+        /**
+         * Gives {@code kmipkit.envelope.index-keys}.
+         *
+         * @return its value
+         */
+        public List<String> getIndexKeys() { return indexKeys; }
+
+        /**
+         * Sets {@code kmipkit.envelope.index-keys}.
+         *
+         * @param indexKeys its value
+         */
+        public void setIndexKeys(List<String> indexKeys) { this.indexKeys = indexKeys; }
     }
 
     /** Crypto-agility (docs/java/agility.md), when kmipkit-agility is on the class path. */

@@ -13,6 +13,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `KmipFieldEncryption.index`: the fingerprints of an encrypted column, to find a
+  row by its exact value with JPA, with the keys of `kmipkit.envelope.index-keys`
+  ([docs/java/field-encryption.md](../../docs/java/field-encryption.md#finding-a-row-by-its-value)).
 - Encrypted columns with JPA (tested with Hibernate):
   `EncryptedStringConverter` and `EncryptedBytesConverter`, of the package
   `io.github.kmipkit.spring.jpa`, seal a column on write and open it on read
