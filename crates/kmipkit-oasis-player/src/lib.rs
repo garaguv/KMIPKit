@@ -14,7 +14,7 @@
 
 mod compare;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::{BuildHasher, Hasher};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -215,6 +215,9 @@ struct Symbols {
     values: HashMap<String, Vec<u8>>,
     /// The symbols of time a request carried, with the second each was.
     dates: HashMap<String, i64>,
+    /// The identifiers of the objects the server generated: their keys are
+    /// its own, and so is what is made with them (`compare::generated`).
+    generated: HashSet<Vec<u8>>,
 }
 
 impl Symbols {
@@ -224,6 +227,7 @@ impl Symbols {
             now: now.map_or(0, |now| now.as_secs() as i64),
             values: HashMap::new(),
             dates: HashMap::new(),
+            generated: HashSet::new(),
         }
     }
 
@@ -287,9 +291,13 @@ pub fn play(case: &Case, server: &mut dyn Transport) -> Result<(), String> {
             Err(error) => return Err(first.unwrap_or_else(|| step(error.to_string()))),
         };
         let difference = match ttlv::decode(&answer) {
-            Ok(answer) => {
-                compare::message(response, &answer, &case.name, &mut known, Sender::Server)
-            }
+            Ok(answer) => compare::message(
+                response,
+                &answer,
+                &case.name,
+                &mut known,
+                Sender::Server(&sent),
+            ),
             Err(error) => Err(error.to_string()),
         };
         if let (None, Err(difference)) = (&first, difference) {

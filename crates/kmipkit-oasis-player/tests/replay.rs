@@ -275,3 +275,113 @@ fn a_changed_response_fails_and_says_where() {
         "step 2: ResponseMessage/BatchItem/ResponsePayload/ObjectType: not in the case"
     );
 }
+
+/// Runs the program on BL-M-1-21 and BL-M-2-21 against a double, which
+/// changes the response to the second request it gets if `refuse` (the
+/// Register of BL-M-1-21 fails), with a file for `--expect-fail` if
+/// `expected` has its text. Returns the status and the report.
+fn program(name: &str, refuse: bool, expected: Option<&str>) -> (Option<i32>, String) {
+    let mandatory = stage_1()[0].parent().unwrap().to_path_buf();
+    let load = |case: &str| Case::load(&mandatory.join(case).with_extension("txt")).unwrap();
+    let cases = Arc::new(vec![load("BL-M-1-21"), load("BL-M-2-21")]);
+    let mut count = 0;
+    let double = Double::start(
+        cases,
+        Box::new(move |response| {
+            count += 1;
+            if refuse && count == 2 {
+                item(response, &[Tag::BatchItem, Tag::ResultStatus]).value = Value::Enumeration(1);
+            }
+        }),
+    );
+    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = |name: &str, contents: &[u8]| {
+        std::fs::write(folder.join(name), contents).unwrap();
+        folder.join(name)
+    };
+    let certificates = &double.certificates;
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_kmipkit-oasis-player"));
+    command
+        .args(["--host", "localhost", "--port", &double.port.to_string()])
+        .arg("--ca")
+        .arg(file("ca.pem", &certificates.authority.certificate_pem()))
+        .arg("--cert")
+        .arg(file("client.pem", &certificates.client.certificate_pem()))
+        .arg("--key")
+        .arg(file("client.key", &certificates.client.key_pem()))
+        .arg("--cases")
+        .arg(&mandatory)
+        .args(["--only", "BL-M-1-21", "--only", "BL-M-2-*"])
+        .arg("--report")
+        .arg(folder.join("report.txt"));
+    if let Some(expected) = expected {
+        command
+            .arg("--expect-fail")
+            .arg(file("expected.txt", expected.as_bytes()));
+    }
+    let output = command.output().unwrap();
+    assert_eq!(double.serving.join().unwrap(), Vec::<String>::new());
+    let report = std::fs::read_to_string(folder.join("report.txt")).unwrap();
+    assert_eq!(String::from_utf8(output.stdout).unwrap(), report);
+    (output.status.code(), report)
+}
+
+#[test]
+fn the_program_reports_each_case_and_its_status_is_the_verdict() {
+    const REFUSED: &str = "step 2: ResponseMessage/BatchItem/ResultStatus: \
+                           expected Enumeration(Success), got Enumeration(OperationFailed)";
+    const EXPECTED: &str = "# The double of this test.\nBL-M-1-21 it refuses Register\n";
+    let counts = |counts: &str| format!("PASS BL-M-2-21\n2 cases: {counts}\n");
+
+    let (status, report) = program("passes", false, None);
+    let all = "2 passed, 0 failed, 0 failed as expected, 0 passed against --expect-fail";
+    assert_eq!(report, format!("PASS BL-M-1-21\n{}", counts(all)));
+    assert_eq!(status, Some(0));
+
+    let (status, report) = program("fails", true, None);
+    let one = "1 passed, 1 failed, 0 failed as expected, 0 passed against --expect-fail";
+    assert_eq!(
+        report,
+        format!("FAIL BL-M-1-21: {REFUSED}\n{}", counts(one))
+    );
+    assert_eq!(status, Some(1));
+
+    // A failure the list has, with its reason, is not one of the run.
+    let (status, report) = program("fails-as-expected", true, Some(EXPECTED));
+    let one = "1 passed, 0 failed, 1 failed as expected, 0 passed against --expect-fail";
+    let line = format!("XFAIL BL-M-1-21: {REFUSED} (expected: it refuses Register)\n");
+    assert_eq!(report, format!("{line}{}", counts(one)));
+    assert_eq!(status, Some(0));
+
+    // And a case of the list that passes is: the list cannot go stale.
+    let (status, report) = program("passes-against-the-list", false, Some(EXPECTED));
+    let one = "1 passed, 0 failed, 0 failed as expected, 1 passed against --expect-fail";
+    let line = "XPASS BL-M-1-21: it passes, and --expect-fail has it (it refuses Register)\n";
+    assert_eq!(report, format!("{line}{}", counts(one)));
+    assert_eq!(status, Some(1));
+}
+
+#[test]
+fn a_run_that_plays_nothing_is_not_a_success() {
+    let program = env!("CARGO_BIN_EXE_kmipkit-oasis-player");
+    let run = |arguments: &[&str]| {
+        let output = std::process::Command::new(program).args(arguments).output();
+        let output = output.unwrap();
+        (
+            output.status.code(),
+            String::from_utf8(output.stderr).unwrap(),
+        )
+    };
+    let cases = vectors();
+    let cases = cases.to_str().unwrap();
+    let (status, error) = run(&["--host", "localhost", "--cases", cases, "--only", "NONE-*"]);
+    assert_eq!(status, Some(2));
+    assert!(error.contains("no case of"), "{error}");
+    let (status, error) = run(&["--cases", cases]);
+    assert_eq!(status, Some(2));
+    assert!(error.contains("--host is required"), "{error}");
+    let (status, error) = run(&["--host", "localhost", "--cases", cases, "--loud", "yes"]);
+    assert_eq!(status, Some(2));
+    assert!(error.contains("unknown option --loud"), "{error}");
+}
