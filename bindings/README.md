@@ -19,7 +19,9 @@ Over the Java and C# bindings, two integrations with frameworks:
 [`java-spring-boot/`](java-spring-boot/README.md), the Spring Boot starter
 ([docs/java/spring-boot.md](../docs/java/spring-boot.md)), and
 [`csharp-aspnetcore/`](csharp-aspnetcore/README.md), `KmipKit.AspNetCore`
-([docs/csharp/aspnetcore.md](../docs/csharp/aspnetcore.md)).
+([docs/csharp/aspnetcore.md](../docs/csharp/aspnetcore.md)). Over the Go
+binding, [`go-terraform/`](go-terraform/README.md), the Terraform provider
+([docs/terraform.md](../docs/terraform.md)).
 
 ## What they share
 

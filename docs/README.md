@@ -88,6 +88,7 @@ guide says how its language spells it.
 | [field-encryption.md](field-encryption.md) | Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key. |
 | [agility.md](agility.md) | Crypto-agility: policies outside the program that say how keys are made and what is refused, in every language. |
 | [java/spring-boot.md](java/spring-boot.md), [csharp/aspnetcore.md](csharp/aspnetcore.md) | KMIPKit in Spring Boot (settings in `application.yml`, a pool, health, the envelope, policies) and in ASP.NET Core (`AddKmipKit`, health, the key ring of Data Protection sealed with a KMS key). |
+| [terraform.md](terraform.md) | The Terraform provider `kmipkit/kmip`: symmetric keys, key pairs and secrets as resources; what `destroy` does and how to avoid it, drift, import, and what is in the state. |
 | [editors.md](editors.md) | Help in the editor: JSON Schemas of policies, profiles and the tool's configuration for any editor; the plugins for VS Code and the JetBrains IDEs (snippets, validation of a policy as you save). |
 | [cli.md](cli.md) | The command line `kmipkit`: keys, files sealed with envelope encryption and crypto-agility policies from a terminal or a script; its configuration file, `--json`, exit status and safety. |
 | [probe.md](probe.md) | `kmipkit-probe`: measuring what a server needs, setting by setting, and writing its profile; what it leaves on the server; where it is in each language. |

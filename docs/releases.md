@@ -42,6 +42,7 @@ library handles the versions *of KMIP* is another page:
 | `csharp-aspnetcore` | The [package for ASP.NET Core](csharp/aspnetcore.md), `KmipKit.AspNetCore` (from 1.1.0 on) | [`bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj`](../bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj) | `csharp-aspnetcore-vX.Y.Z` | [CHANGELOG](../bindings/csharp-aspnetcore/CHANGELOG.md) |
 | `vscode` | The [extension for VS Code](editors.md#vs-code), `kmipkit.kmipkit` (from 1.1.0 on) | [`ides/vscode/package.json`](../ides/vscode/package.json) (`"version"`, and the two of its `package-lock.json`: `npm version X.Y.Z --no-git-tag-version` writes the three) | `vscode-vX.Y.Z` | [CHANGELOG](../ides/vscode/CHANGELOG.md) |
 | `jetbrains` | The [plugin for JetBrains IDEs](editors.md#jetbrains-ides), `io.github.kmipkit` (from 1.1.0 on) | [`ides/jetbrains/build.gradle.kts`](../ides/jetbrains/build.gradle.kts) (`version = `) | `jetbrains-vX.Y.Z` | [CHANGELOG](../ides/jetbrains/CHANGELOG.md) |
+| `terraform` | The [Terraform provider](terraform.md), `kmipkit/kmip` (from 1.3.0 on) | [`bindings/go-terraform/main.go`](../bindings/go-terraform/main.go) (`version`) | `terraform-vX.Y.Z` | [CHANGELOG](../bindings/go-terraform/CHANGELOG.md) |
 
 The Go tag has the module's directory in front because Go requires it of a
 module that is not at the root of its repository:
@@ -75,6 +76,7 @@ ask for the version next to it.
 | `cpp-agility` | `kmipkit-cpp`, that version or a newer compatible one | `KMIPKIT_CPP_NEEDED` in its `CMakeLists.txt` |
 | `python-agility` | `kmipkit>=X.Y.Z` | `dependencies` in its `pyproject.toml` |
 | `go-agility` | `.../bindings/go vX.Y.Z` | Its `go.mod` (and `verifications/go/go.mod`). The `replace` next to it is for this repository: Go ignores it in a module that a program depends on |
+| `terraform` | `.../bindings/go vX.Y.Z` | Its `go.mod`, as `go-agility`. It is built from this repository, with the Go package and the C library of its commit, and waits for the release of neither |
 | `c-agility` | `kmipkit_c`, that version or a newer one of its ABI | Nothing to write: `make dist` puts it in `kmipkit_agility.pc`, from the `Cargo.toml` of `kmipkit-ffi` |
 
 `cargo xtask check` holds each of them to the version in this repository, and
@@ -224,6 +226,9 @@ binding is a PATCH of Java alone. Three cases need a second package:
   And its C library and its Python wheels have the code of the Rust crates
   `kmipkit` and `kmipkit-agility` inside: a fix of either that their users need
   is a release of `c-agility` and `python-agility` too.
+- **The Terraform provider** has the Go package, the C library and OpenSSL
+  inside: a fix of any of them that its users need is a PATCH of `terraform`
+  too.
 
 The jars, the NuGet packages, the C++ sources and the Go modules do not carry the library: a fix of
 the library alone reaches their users through the C release.
@@ -265,6 +270,7 @@ SHA-256, as are `wheel` and `auditwheel`
 | `csharp-aspnetcore` | `KmipKit.AspNetCore.X.Y.Z.nupkg`, without a C library: the package `KmipKit` it brings has it. |
 | `vscode` | `kmipkit-X.Y.Z.vsix`, tested (`node --test`) and packed with `vsce`. |
 | `jetbrains` | `kmipkit-jetbrains-X.Y.Z.zip`, built and tested with its Gradle wrapper. |
+| `terraform` | One zip per platform, `terraform-provider-kmip_X.Y.Z_<os>_<arch>.zip`, named as the Terraform Registry wants: the program, one file with `kmipkit_c` and OpenSSL inside, `LICENSE`, `LICENSE-OpenSSL.txt` and `CHANGELOG.md`; two SBOMs, `terraform-provider-kmip-X.Y.Z.cdx.json` (its Go modules) and `-kmipkit_c.cdx.json` (the library inside). |
 | `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample, `completions bash`. |
 
 From 1.2.0 on, every package published to a registry also has an SBOM of
@@ -297,6 +303,20 @@ The platforms of the C libraries, of the wheels and of the programs
 | `macos-arm64` | macOS 15 | macOS 11 or newer | `macosx_11_0_arm64` |
 | `macos-x86_64` | macOS 15, cross-compiled | macOS 11 or newer | `macosx_11_0_x86_64` |
 | `windows-x86_64` | Windows Server 2025, MSVC | Windows 10 or newer | `win_amd64` |
+
+The Terraform provider has platforms of its own
+([`terraform-build.yml`](../.github/workflows/terraform-build.yml)), because a
+provider must be one file:
+
+| Platform | Built on | Runs on |
+|---|---|---|
+| `linux_amd64`, `linux_arm64` | Ubuntu 24.04 of each processor, linked to musl, whole | Any Linux, Alpine too |
+| `darwin_arm64`, `darwin_amd64` | macOS 15 | macOS 13 or newer |
+| `windows_amd64` | Ubuntu 24.04, with MinGW-w64 | Windows 10 or newer |
+
+Each is checked to need no library but the system's, and all but `darwin_amd64`
+run the examples of the provider with Terraform, against the fake server of the
+tests, before anything is tagged.
 
 Each C build is tried before it is kept: a C program is compiled against
 the archive with its `kmipkit.pc` and run (Windows: the DLL is loaded and
@@ -333,6 +353,7 @@ a prebuilt library has to take it from somewhere:
 |---|---|---|---|
 | Linux archives, of `c`, `c-agility` and `probe` | The system's, `libssl.so.3`, linked dynamically | What every library of a Linux system does: the distribution's security updates apply at once, and its FIPS provider and configuration are used. | The system must have OpenSSL 3 (all those in the table above do). |
 | macOS and Windows archives, of `c`, `c-agility` and `probe` | Built into the library or the program (feature `vendored-openssl`, the OpenSSL that `Cargo.lock` pins in `openssl-src`) | Neither system has an OpenSSL a library can link. A library that depends on Homebrew's or on an installer's would not load elsewhere. | A vulnerability of OpenSSL is fixed only by a new release of `kmipkit_c`, `kmipkit_agility_c` and `kmipkit-probe` (a PATCH, built with the fixed `openssl-src`). No FIPS provider. |
+| Terraform provider, from 1.3.0 on, every platform | Built in | A provider is one file, and Terraform's own image has no OpenSSL. | As above, for the provider. It does not find the system's authorities by itself: `ca` says which. |
 | Python wheels, every platform | Built in | What Python's packaging expects of a wheel (the `manylinux` rules do not allow linking `libssl`), and what other wheels that use OpenSSL do. | The same as above, for the Python packages too. |
 | Jars and NuGet packages, from 1.1.0 on, Linux | Both: `system`, the archive's library, linked to `libssl.so.3`, tried first; `bundled`, OpenSSL built in, when the first does not load | The system's where there is one, for its updates and FIPS; a program still runs where there is none. `KMIPKIT_OPENSSL=system` or `bundled` forces one ([configuration](configuration.md#the-library-inside-the-packages)). | Two libraries per Linux platform in the package. When the `bundled` one is used, as above. |
 | Jars and NuGet packages, from 1.1.0 on, macOS and Windows | Built in (`bundled`), the archive's library | As the archives. | As above, for the jars and NuGet packages too. |
@@ -644,6 +665,51 @@ their language that has the envelope, 1.1.0 of `java` and of `csharp`:
    publishing policy must cover the new package `KmipKit.AspNetCore` (its
    owner is the one of `KmipKit`).
 
+### The first release of the Terraform provider
+
+`terraform` needs no other package: it is built with the Go package and the C
+library of its commit, and is released alone, or with the rest, once its
+changelog has `## [1.3.0] - YYYY-MM-DD`:
+`gh workflow run release.yml --ref main -f package=terraform -f publish=true`.
+The GitHub release is enough to use it from a directory
+([install](terraform.md#install)). For `terraform init` to find it, the
+maintainer does this once, before that release or after it:
+
+1. **The repository.** The Terraform Registry reads a public repository named
+   `terraform-provider-kmip`, and its owner is the first part of the
+   provider's name: create `terraform-provider-kmip`, empty and public, in the
+   GitHub organisation `KMIPKit`. It is only for the registries: the job writes
+   its branch `main` and its releases `vX.Y.Z`. Turn its issues off, or say in
+   its description that they go here.
+2. **A signing key** for this and nothing else. The registry takes RSA and DSA
+   keys, not the default of GnuPG (elliptic curves):
+   `gpg --quick-generate-key "KMIPKit Terraform provider" rsa4096 sign 5y`.
+   Keep a copy of the private one outside GitHub: with a lost key, the next
+   versions need another in the registry.
+3. **A token**: a fine-grained personal access token of GitHub, for that
+   repository only, with *Contents: Read and write* (the organisation must
+   allow such tokens). It expires: a year at most.
+4. **The environment `terraform-registry`** of this repository, protected as the
+   others ([environments](#environments-and-secrets)), with the secrets
+   `TERRAFORM_REPOSITORY_TOKEN`, `TERRAFORM_GPG_PRIVATE_KEY`
+   (`gpg --armor --export-secret-keys "KMIPKit Terraform provider"`) and
+   `TERRAFORM_GPG_PASSPHRASE`.
+5. **The release**, as above. If it was made before the secrets were there, the
+   job `terraform-registry` ended well and published nothing: open it in that run
+   and choose *Re-run job*.
+6. **The Terraform Registry**, <https://registry.terraform.io>, signed in with
+   the GitHub account that owns the organisation: *User Settings > Signing
+   Keys*, the public key (`gpg --armor --export "KMIPKit Terraform provider"`)
+   for the namespace `kmipkit`; then *Publish > Provider*, the organisation and
+   the repository. It adds a webhook, and reads later releases by itself.
+7. **The OpenTofu registry**, which does not copy the other: two issues in
+   <https://github.com/opentofu/registry/issues/new/choose>, *Submit new
+   Provider* (`KMIPKit/terraform-provider-kmip`) and *Submit new Provider
+   Signing Key*.
+
+A version published in a registry cannot be replaced: a wrong one is followed by
+a PATCH.
+
 ## Registries
 
 When a package is released, the release workflow publishes it to its
@@ -667,6 +733,7 @@ described below ([what is set up](#what-is-set-up)). The reasons are in [decisio
 | `csharp-aspnetcore` | NuGet | `KmipKit.AspNetCore` | `nuget` | `nuget` | As `csharp`; the trusted publishing policy must allow the new package name |
 | `vscode` | VS Code Marketplace, Open VSX | `kmipkit.kmipkit` | `marketplaces` | `marketplaces` | Tokens as secrets, `VSCE_PAT` and `OVSX_PAT`; without them, nothing is published ([how](#the-first-release-of-the-plugins-of-the-editors)) |
 | `jetbrains` | JetBrains Marketplace | `io.github.kmipkit` | `marketplaces` | `marketplaces` | A token as a secret, `JETBRAINS_MARKETPLACE_TOKEN`; the first upload by hand ([how](#the-first-release-of-the-plugins-of-the-editors)) |
+| `terraform` | Terraform Registry, OpenTofu registry | `kmipkit/kmip` | `terraform-registry` | `terraform-registry` | A signing key and a token of the repository the registries read, as secrets; without them, nothing is published ([how](#the-first-release-of-the-terraform-provider)) |
 | `go`, `go-agility` | none: proxy.golang.org reads the tag | `github.com/garaguv/KMIPKit/bindings/go`, `.../bindings/go-agility` | `go-proxy` | none | None ([Go](#go)) |
 | `cpp`, `cpp-agility` | none | | | | The GitHub release is the publication |
 | `c`, `c-agility` | none | | | | The GitHub release is the publication ([C](#c)) |
@@ -681,12 +748,13 @@ anywhere (cargo takes no `.crate` file from a URL).
 
 ```mermaid
 flowchart LR
-  build["build: rust, c, java, csharp, cpp, python, each with its -agility, probe and cli"] --> publish["publish: tags, GitHub releases"]
+  build["build: rust, c, java, csharp, cpp, python, each with its -agility, probe, cli and terraform"] --> publish["publish: tags, GitHub releases"]
   publish -->|rust, probe, rust-agility or cli released| crates["crates-io"]
   publish -->|python released| pypi["pypi"]
   publish -->|java released| maven["maven-central"]
   publish -->|csharp released| nuget["nuget"]
   publish -->|go released| proxy["go-proxy"]
+  publish -->|terraform released| terraform["terraform-registry"]
 ```
 
 (Each registry job but the first runs for the package named or for its
@@ -732,6 +800,7 @@ of that environment, after its approval.
 | `maven-central` | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` ([Maven Central](#maven-central)) |
 | `nuget` | None; one variable, `NUGET_USER` ([NuGet](#nuget)) |
 | `marketplaces` | `VSCE_PAT`, `OVSX_PAT`, `JETBRAINS_MARKETPLACE_TOKEN`, each optional ([the plugins](#the-first-release-of-the-plugins-of-the-editors)) |
+| `terraform-registry` | `TERRAFORM_REPOSITORY_TOKEN`, `TERRAFORM_GPG_PRIVATE_KEY`, `TERRAFORM_GPG_PASSPHRASE`; without the first two, nothing is published ([the provider](#the-first-release-of-the-terraform-provider)) |
 
 Each has the same protection: *Settings > Environments > (the
 environment)*, *Required reviewers*: the maintainer; *Deployment branches
@@ -757,6 +826,7 @@ As last checked, on 2026-12-17, before the release of 1.0.0:
 | NuGet | The environment `nuget` (approval; `main`, `release/*`, `hotfix/*`), with no secret; the account on nuget.org and its trusted publishing policy (`garaguv/KMIPKit`, `release.yml`, environment `nuget`; of 2026-12-17); the variable `NUGET_USER`; `KmipKit` and `KmipKit.Agility` 1.0.0 pushed. | Nothing. |
 | Go | Nothing is needed; proxy.golang.org serves `v0.1.0` to `v0.4.0` at the old path, and 1.0.0 of both modules at the new one. | |
 | The editors' marketplaces | Nothing. | Everything, if they are wanted: [the plugins](#the-first-release-of-the-plugins-of-the-editors). |
+| The registries of Terraform and OpenTofu (2026-12-22) | Nothing. | Everything: [the provider](#the-first-release-of-the-terraform-provider). |
 
 The release tags of the packages are protected: none can be moved or
 deleted ([what GitHub enforces](branching.md#what-github-enforces)).
@@ -1023,7 +1093,7 @@ C package manager (Conan, vcpkg) has it.
   ([branching](branching.md#a-fix-of-an-older-minor)), for the maintainer to
   use when a fix warrants it.
 - **A security fix** (of KMIPKit, or of the OpenSSL built into the macOS,
-  Windows and Python files) is released as soon as it is ready, as a PATCH
+  Windows, Python and Terraform files) is released as soon as it is ready, as a PATCH
   of every package that carries it.
 - **Compatibility**: a PATCH and a MINOR never break; a MAJOR may, and its
   changelog says how. What is deprecated is said one MINOR before it is

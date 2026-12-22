@@ -57,6 +57,7 @@ under the table says so.
 | [0047](0047-metrics-and-traces.md) | Metrics and traces: one more event of the trace, and an optional adapter per language | Accepted |
 | [0048](0048-no-more-native-async-in-python-and-java.md) | No more native async in Python and Java: the asynchronous pool already is it | Accepted |
 | [0049](0049-field-encryption.md) | Encrypted columns: an adapter over the envelope where each ecosystem converts values | Accepted |
+| [0050](0050-terraform-provider.md) | A Terraform provider over the Go binding: one file per platform, and `destroy` destroys | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is

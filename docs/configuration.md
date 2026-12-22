@@ -349,6 +349,16 @@ be observed, and that each setting changes what it says, for both clients;
 setting of [server compatibility](#server-compatibility),
 for the connection and for a call, and which level wins.
 
+## In Terraform
+
+From 1.3.0 on, the [Terraform provider](terraform.md) has the settings a
+connection needs, with the names and the environment variables of the
+[command line](cli.md) ([its arguments](../bindings/go-terraform/docs/index.md#arguments)).
+It decides four itself: a pool of 10 connections, Terraform's own parallelism; an
+attribute it cannot read is left out rather than an error; nothing connects until
+an object needs it; and its OpenSSL is its own, so without `ca` it trusts what
+`SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities.
+
 ## In Spring Boot and ASP.NET Core
 
 From 1.1.0 on, the [Spring Boot starter](java/spring-boot.md#every-setting)
