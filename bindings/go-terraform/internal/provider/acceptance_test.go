@@ -76,7 +76,8 @@ func TestAcceptance(t *testing.T) {
 		if code := command.ProcessState.ExitCode(); code != wanted {
 			t.Fatalf("%s %s: exit code %d, not %d\n%s", program, strings.Join(arguments, " "), code, wanted, out)
 		}
-		return string(out)
+		// Without the frames and the line breaks of its messages.
+		return strings.Join(strings.Fields(strings.ReplaceAll(string(out), "│", " ")), " ")
 	}
 	const unchanged, changes = 0, 2 // of plan -detailed-exitcode
 
@@ -109,7 +110,8 @@ func TestAcceptance(t *testing.T) {
 	write(filepath.Join(work, "data.tf"),
 		string(must(os.ReadFile(filepath.Join(examples, "data-sources", "kmip_object", "data-source.tf")))(t)))
 	run(0, "apply", "-auto-approve")
-	id := strings.TrimSpace(run(0, "output", "-raw", "payments_key"))
+	printed := strings.Fields(run(0, "output", "-raw", "payments_key"))
+	id := printed[len(printed)-1]
 	other := kms.client(t, kms.pairs)
 	if f := factsAt(t, other, id, "team"); f.custom["x:team"] != "payments" || f.state != kmipkit.StateActive {
 		t.Fatalf("%+v", f)

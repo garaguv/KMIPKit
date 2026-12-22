@@ -59,7 +59,7 @@ enum Source {
 }
 
 /// The published packages, in the order they are released.
-pub const PACKAGES: [Package; 20] = [
+pub const PACKAGES: [Package; 21] = [
     Package {
         name: "rust",
         tag_prefix: "rust-v",
@@ -195,6 +195,14 @@ pub const PACKAGES: [Package; 20] = [
         changelog: "ides/jetbrains/CHANGELOG.md",
         source: Source::Line("ides/jetbrains/build.gradle.kts", "version = "),
     },
+    // The Terraform provider: its programs have the C library inside, built
+    // from the same commit.
+    Package {
+        name: "terraform",
+        tag_prefix: "terraform-v",
+        changelog: "bindings/go-terraform/CHANGELOG.md",
+        source: Source::Line("bindings/go-terraform/main.go", "const version = "),
+    },
 ];
 
 /// What the manifest of a crate says before the version of `kmipkit` it
@@ -208,7 +216,7 @@ const GO_NEEDS: &str = "github.com/garaguv/KMIPKit/bindings/go v";
 /// own, and what the packages written against it ask for. With an older
 /// number, what is published would accept a core that lacks what the
 /// package uses. (C# and the C library take it from the core's own file.)
-const ALSO: [(&str, &str, &str); 15] = [
+const ALSO: [(&str, &str, &str); 16] = [
     ("rust", "crates/kmipkit-probe/Cargo.toml", CRATE_NEEDS),
     ("rust", "crates/kmipkit-agility/Cargo.toml", CRATE_NEEDS),
     (
@@ -223,6 +231,7 @@ const ALSO: [(&str, &str, &str); 15] = [
     ),
     ("go", "bindings/go-agility/go.mod", GO_NEEDS),
     ("go", "verifications/go/go.mod", GO_NEEDS),
+    ("go", "bindings/go-terraform/go.mod", GO_NEEDS),
     (
         "python",
         "bindings/python/src/kmipkit/__init__.py",
@@ -630,6 +639,14 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             )),
             guide: "docs/editors.md#jetbrains-ides",
         },
+        "terraform" => Install {
+            language: "Terraform",
+            registry: Some((
+                "the Terraform Registry",
+                format!("https://registry.terraform.io/providers/kmipkit/kmip/{version}"),
+            )),
+            guide: "docs/terraform.md",
+        },
         "cli" => Install {
             language: "The command line",
             registry: Some((
@@ -867,6 +884,15 @@ fn head(
              Install Plugin from Disk...*. For IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and \
              RustRover 2025.3 and later. Also on the JetBrains Marketplace, when published there.\n"
         )),
+        "terraform" => out.push_str(&format!(
+            "```terraform\nterraform {{\n  required_providers {{\n    kmip = {{\n      \
+             source  = \"kmipkit/kmip\"\n      version = \"{version}\"\n    }}\n  }}\n}}\n```\n\n\
+             For Terraform and OpenTofu 1.11 and later. `terraform init` downloads it from the \
+             registry, when published there; without it, put the zip of your platform below, \
+             `terraform-provider-kmip_{version}_<platform>.zip` (`linux_amd64`, `linux_arm64`, \
+             `darwin_arm64`, `darwin_amd64`, `windows_amd64`), in a filesystem mirror. The \
+             program carries the C library and OpenSSL: nothing else to install.\n"
+        )),
         "cli" => out.push_str(&format!(
             "Download the program `kmipkit` of your platform below, \
              `kmipkit-cli-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
@@ -992,7 +1018,7 @@ fn tagged(root: &Path, package: &Package) -> Result<Vec<String>, String> {
 /// The copies of the repository's LICENSE that go in what is published: a
 /// package is only what is under its own directory. (The jar takes the
 /// repository's, and the archive of the C library too.)
-const LICENSES: [&str; 12] = [
+const LICENSES: [&str; 13] = [
     "crates/kmipkit/LICENSE",
     "crates/kmipkit-probe/LICENSE",
     "crates/kmipkit-cli/LICENSE",
@@ -1005,6 +1031,7 @@ const LICENSES: [&str; 12] = [
     "bindings/go-agility/LICENSE",
     "ides/vscode/LICENSE",
     "ides/jetbrains/LICENSE",
+    "bindings/go-terraform/LICENSE",
 ];
 
 /// What is wrong with the copies of the licence, one line each.

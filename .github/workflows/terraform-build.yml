@@ -1,0 +1,228 @@
+name: Terraform provider, programs
+
+# The programs of the Terraform provider (bindings/go-terraform), one
+# self-contained file per platform, each tried with Terraform before it is
+# kept. Called by terraform.yml, for a pull request, and by release.yml, so
+# that what is released is built as what was tested. docs/terraform.md.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to build
+        type: string
+        required: true
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+  # A version, not "stable": what is released does not change with a
+  # compiler nobody chose. Raised by hand, as RUST_TOOLCHAIN of release.yml,
+  # which is the Rust used here too.
+  GO_VERSION: '1.27.5'
+
+jobs:
+  build:
+    name: build / ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux_amd64
+            runs-on: ubuntu-24.04
+            rust-target: x86_64-unknown-linux-musl
+            packages: musl-tools
+          - platform: linux_arm64
+            runs-on: ubuntu-24.04-arm
+            rust-target: aarch64-unknown-linux-musl
+            packages: musl-tools
+          - platform: darwin_arm64
+            runs-on: macos-15
+            rust-target: aarch64-apple-darwin
+          - platform: darwin_amd64
+            runs-on: macos-15
+            rust-target: x86_64-apple-darwin
+          # From Linux: cgo's compiler for Windows is MinGW's, and OpenSSL
+          # builds with it here without MSYS.
+          - platform: windows_amd64
+            runs-on: ubuntu-24.04
+            rust-target: x86_64-pc-windows-gnu
+            packages: gcc-mingw-w64-x86-64
+    runs-on: ${{ matrix.runs-on }}
+    permissions:
+      contents: read
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      RUST_TARGET: ${{ matrix.rust-target }}
+      PACKAGES: ${{ matrix.packages }}
+      # The oldest macOS the program runs on: Go 1.27's.
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Install Rust and the compiler of the platform
+        run: |
+          set -euo pipefail
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" .github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal --target "$RUST_TARGET"
+          rustup default "$toolchain"
+          if [ -n "$PACKAGES" ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "$PACKAGES"
+          fi
+      - name: Build
+        run: make -C bindings/go-terraform dist PLATFORM="$PLATFORM"
+      # Nothing but the libraries every system of the platform has.
+      - name: It needs no other file
+        run: |
+          set -euo pipefail
+          program="$(find bindings/go-terraform/dist -name 'terraform-provider-kmip_v*' -type f)"
+          case "$PLATFORM" in
+            linux_*)
+              file "$program" | tee "$RUNNER_TEMP/needs"
+              grep -q 'statically linked\|static-pie linked' "$RUNNER_TEMP/needs"
+              "$program" -version ;;
+            darwin_*)
+              otool -L "$program" | tail -n +2 | tee "$RUNNER_TEMP/needs"
+              if grep -v '^\s*\(/usr/lib/\|/System/Library/\)' "$RUNNER_TEMP/needs"; then exit 1; fi
+              if [ "$PLATFORM" = darwin_arm64 ] || arch -x86_64 /usr/bin/true 2> /dev/null; then "$program" -version; fi ;;
+            windows_*)
+              x86_64-w64-mingw32-objdump -p "$program" | sed -n 's/.*DLL Name: //p' | sort -fu | tee "$RUNNER_TEMP/needs"
+              if grep -i 'libgcc\|libwinpthread\|libstdc\|libssl\|libcrypto\|kmipkit' "$RUNNER_TEMP/needs"; then exit 1; fi ;;
+          esac
+          mkdir -p out/terraform
+          cp bindings/go-terraform/dist/*.zip out/terraform/
+          ls -l out/terraform
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-terraform-${{ matrix.platform }}
+          path: out/
+          if-no-files-found: error
+
+  # The file as it is released, with Terraform and the examples, against the
+  # fake server of the tests. (macOS x86-64 has no runner of its own.)
+  try:
+    name: try / ${{ matrix.platform }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux_amd64
+            runs-on: ubuntu-24.04
+          - platform: linux_arm64
+            runs-on: ubuntu-24.04-arm
+          - platform: darwin_arm64
+            runs-on: macos-15
+          - platform: windows_amd64
+            runs-on: windows-2025
+    runs-on: ${{ matrix.runs-on }}
+    permissions:
+      contents: read
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      KMIPKIT_TERRAFORM: terraform
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_wrapper: false
+      - name: Install Rust
+        run: |
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" .github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup default "$toolchain"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-terraform-${{ matrix.platform }}
+          path: built
+      - name: Unpack
+        run: |
+          set -euo pipefail
+          mkdir unpacked
+          python3 -m zipfile -e built/terraform/*.zip unpacked
+          program="$(find "$PWD/unpacked" -name 'terraform-provider-kmip_v*')"
+          chmod +x "$program"
+          if [ "$RUNNER_OS" = Windows ]; then program="$(cygpath -m "$program")"; fi
+          "$program" -version
+          echo "KMIPKIT_TERRAFORM_PROVIDER=$program" >> "$GITHUB_ENV"
+      - name: Install pkg-config
+        if: runner.os == 'macOS'
+        run: command -v pkg-config || brew install pkgconf
+      - name: Try it
+        if: runner.os != 'Windows'
+        run: |
+          make -C bindings/go-terraform library
+          export PKG_CONFIG_PATH="$GITHUB_WORKSPACE/bindings/go/.pkgconfig"
+          cd bindings/go-terraform
+          go test ./internal/provider -run TestAcceptance -v
+      # The program of the test is another client of the server, and is
+      # linked as go.yml links the binding's tests.
+      - name: "Windows: try it"
+        if: runner.os == 'Windows'
+        env:
+          CGO_ENABLED: '1'
+          OPENSSL_LIB_DIR: C:\Program Files\OpenSSL\lib\VC\x64\MD
+          OPENSSL_INCLUDE_DIR: C:\Program Files\OpenSSL\include
+        run: |
+          cargo build -p kmipkit-ffi -p kmipkit-test-server --locked
+          root="$(cygpath -m "$GITHUB_WORKSPACE")"
+          export CGO_CFLAGS="-I$root/crates/kmipkit-ffi/include"
+          export CGO_LDFLAGS="$root/target/debug/kmipkit_c.dll"
+          export PATH="$GITHUB_WORKSPACE/target/debug:/c/Program Files/OpenSSL/bin:$PATH"
+          cd bindings/go-terraform
+          go test -tags kmipkit_manual ./internal/provider -run TestAcceptance -v
+
+  # Two SBOMs (CycloneDX): of the C library inside, as cargo resolves it, with
+  # OpenSSL; and of the program, its Go modules and that library.
+  sbom:
+    name: SBOM
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: SBOM
+        run: |
+          set -euo pipefail
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" .github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup default "$toolchain"
+          version="$(sed -n 's/^const version = "\(.*\)"/\1/p' bindings/go-terraform/main.go)"
+          mkdir -p out/terraform
+          cargo install cargo-cyclonedx --version 0.5.10 --locked
+          cargo cyclonedx --manifest-path crates/kmipkit-ffi/Cargo.toml --format json --spec-version 1.5 \
+            --no-default-features --features vendored-openssl --target all \
+            --override-filename "terraform-provider-kmip-$version-kmipkit_c.cdx"
+          cp "crates/kmipkit-ffi/terraform-provider-kmip-$version-kmipkit_c.cdx.json" out/terraform/
+          python3 bindings/go-terraform/sbom.py > "out/terraform/terraform-provider-kmip-$version.cdx.json"
+          ls -l out/terraform
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-terraform-sbom
+          path: out/
+          if-no-files-found: error

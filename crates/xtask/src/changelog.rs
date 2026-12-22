@@ -100,6 +100,14 @@ const PACKAGES: &[Package] = &[
         ships: |path| path.starts_with("ides/jetbrains/src/main/"),
     },
     Package {
+        changelog: "bindings/go-terraform/CHANGELOG.md",
+        ships: |path| {
+            path.starts_with("bindings/go-terraform/")
+                && !path.ends_with("_test.go")
+                && path.ends_with(".go")
+        },
+    },
+    Package {
         changelog: "bindings/csharp-aspnetcore/CHANGELOG.md",
         ships: |path| path.starts_with("bindings/csharp-aspnetcore/src/"),
     },
