@@ -25,6 +25,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A policy taken away while an earlier push of it was still on its way from
+  the central server was applied again until the program was told of the
+  withdrawal. A push of a policy the server did not give at the last read is
+  now checked against what it gives.
 - A structure the library reads (options, a connection, a task) from a
   program built with an older header, smaller than the library's own, is read
   as far as its `size` says and the rest taken as not given, as `kmipkit_c`

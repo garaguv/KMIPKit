@@ -17,6 +17,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   write it as CSV and as a CycloneDX 1.6 CBOM. A key of a cipher of 128 bits
   or more does, as NIST reads it ([docs/agility.md](../../docs/agility.md)).
 
+### Fixed
+
+- A policy taken away while an earlier push of it was still on its way from
+  the central server was applied again until the program was told of the
+  withdrawal. A push of a policy the server did not give at the last read is
+  now checked against what it gives.
+
 ## [1.0.2] - 2026-12-18
 
 ### Fixed

@@ -1348,15 +1348,34 @@ impl Shared {
 
     /// A version of the policy `name` the server pushed: applied as a
     /// refresh would. `Ok` if it is in force now, or was already, or came
-    /// after a newer one; the refusal says why not.
+    /// after a newer one or after the policy was taken away; the refusal
+    /// says why not.
     pub(crate) fn pushed(
         &self,
         name: &str,
         fingerprint: String,
         text: String,
     ) -> Result<(), Pushed> {
-        let reading = lock(&self.reading);
+        let mut reading = lock(&self.reading);
         let mut set = lock(&self.set);
+        // Not given at the last read: new, or taken away while this push
+        // was on its way. The source says which.
+        let not_given = |set: &Set| {
+            set.read
+                && set.unavailable.is_none()
+                && set.member(name).is_none()
+                && !set.given.iter().any(|given| given == name)
+        };
+        if self.trusted.is_empty() && not_given(&set) {
+            drop(set);
+            drop(reading);
+            self.refresh();
+            reading = lock(&self.reading);
+            set = lock(&self.set);
+            if not_given(&set) {
+                return Ok(());
+            }
+        }
         if set
             .member(name)
             .is_some_and(|member| member.fingerprint == fingerprint)
@@ -1801,6 +1820,10 @@ mod tests {
         assert_eq!(guard.policies()[0].serial(), 3);
         assert!(store.shared.pushed("payments", "4".into(), text(4)).is_ok());
         assert_eq!(guard.policies()[0].serial(), 4);
+        // Nor a policy the source no longer gives.
+        let other = "format: 1\nname: other\nserial: 1\n".to_string();
+        assert!(store.shared.pushed("other", "1".into(), other).is_ok());
+        assert_eq!(guard.policies().len(), 1);
         std::fs::remove_dir_all(&folder).unwrap();
     }
 
