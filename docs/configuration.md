@@ -359,6 +359,14 @@ attribute it cannot read is left out rather than an error; nothing connects unti
 an object needs it; and its OpenSSL is its own, so without `ca` it trusts what
 `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities.
 
+## In Kubernetes
+
+From 1.3.0 on, a [`KmipConnection`](kubernetes.md#connect) has the settings of a
+connection, with the names of the command line in the form of Kubernetes
+(`serverName`, `kmipVersion`). It decides four itself: one connection per look,
+without a pool; the timeouts of the library; no way to skip the verification of
+the server; and no authority but the one given.
+
 ## In Spring Boot and ASP.NET Core
 
 From 1.1.0 on, the [Spring Boot starter](java/spring-boot.md#every-setting)

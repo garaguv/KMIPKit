@@ -404,6 +404,7 @@ The tests build it with cargo and are skipped where there is none.
 | Go | `make -C bindings/go test` | [go.md](go.md) |
 | Go, crypto-agility | `make -C bindings/go-agility test` | [go/agility.md](go/agility.md) |
 | The Terraform provider | `make -C bindings/go-terraform test`; with `terraform` or `tofu` in `PATH`, the examples with it too | [terraform.md](terraform.md#build-and-test-it) |
+| What runs in Kubernetes | `cargo test` in `crates/kmipkit-kubernetes`; one more test with a cluster | [kubernetes.md](kubernetes.md#build-and-test-it) |
 
 `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check` and `go --check`
 fail if the generated part of a binding is not what the C headers and `spec/`
@@ -443,13 +444,17 @@ Outside the workflows, SonarCloud's automatic analysis reads `main` and
 every pull request: how its findings are handled is in
 [security](evaluating/security.md#sonarcloud).
 
-Two run only when what they check changed: `ides.yml`, the plugins of the
-[editors](editors.md), and
+Three run only when what they check changed: `ides.yml`, the plugins of the
+[editors](editors.md);
 [`terraform.yml`](../.github/workflows/terraform.yml), the
 [Terraform provider](terraform.md#build-and-test-it): its tests, with the oldest
 and the newest Terraform and OpenTofu, and its program for each platform, built
 as it is released (`terraform-build.yml`, which the release workflow calls too)
-and tried with Terraform on Linux, macOS and Windows.
+and tried with Terraform on Linux, macOS and Windows; and
+[`kubernetes.yml`](../.github/workflows/kubernetes.yml), what runs in
+[Kubernetes](kubernetes.md#build-and-test-it): its tests, and its image, built as it
+is released (`kubernetes-build.yml`, the same way) and tried in a cluster made with
+kind.
 
 Two more check nothing of their own.
 [`branches-comment.yml`](../.github/workflows/branches-comment.yml)

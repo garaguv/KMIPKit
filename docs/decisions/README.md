@@ -58,6 +58,7 @@ under the table says so.
 | [0048](0048-no-more-native-async-in-python-and-java.md) | No more native async in Python and Java: the asynchronous pool already is it | Accepted |
 | [0049](0049-field-encryption.md) | Encrypted columns: an adapter over the envelope where each ecosystem converts values | Accepted |
 | [0050](0050-terraform-provider.md) | A Terraform provider over the Go binding: one file per platform, and `destroy` destroys | Accepted |
+| [0051](0051-kubernetes.md) | Kubernetes: an operator and a CSI provider in one Rust program, without a Secret until it is let in | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
