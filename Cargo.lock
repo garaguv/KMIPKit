@@ -408,6 +408,7 @@ dependencies = [
 name = "kmipkit-ffi"
 version = "1.1.0"
 dependencies = [
+ "josekit",
  "kmipkit",
  "kmipkit-probe",
  "log",
@@ -433,6 +434,7 @@ dependencies = [
 name = "kmipkit-test-server"
 version = "0.1.0"
 dependencies = [
+ "josekit",
  "kmipkit",
  "kmipkit-probe",
  "openssl",

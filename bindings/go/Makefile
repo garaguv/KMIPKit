@@ -49,5 +49,6 @@ test: library testserver pkgconfig
 
 examples: library pkgconfig
 	$(GO) build -o bin/ ./examples/...
+	cd examples/jwt && $(GO) build -o ../../bin/ .
 
 .PHONY: all library testserver pkgconfig test examples

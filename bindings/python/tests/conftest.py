@@ -119,6 +119,13 @@ class Servers:
         assert started == "post-quantum"
         return int(port), int(stored)
 
+    def signing(self) -> tuple[int, int]:
+        """The port of the server whose key pairs and signatures are real,
+        started if it was not, and how many objects it holds."""
+        started, port, stored = self._ask("signing").split()
+        assert started == "signing"
+        return int(port), int(stored)
+
     def replay(self, directory: Path) -> None:
         """Writes in `directory` the `profile.yaml` and the `report.md` the
         Rust library gives for the transcript of Cosmian KMS."""

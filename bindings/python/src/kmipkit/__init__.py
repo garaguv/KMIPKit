@@ -138,6 +138,7 @@ from .item import (
     vendor_tag,
     vendor_value,
 )
+from .jws import JwsKey, jwk_set
 from .probe import (
     ProbeFinding,
     ProbeInterrupted,
@@ -197,6 +198,7 @@ __all__ = [
     "InvalidRequest",
     "InvalidResponse",
     "Item",
+    "JwsKey",
     "KeyBlock",
     "KmipError",
     "KmipLibraryError",
@@ -254,6 +256,7 @@ __all__ = [
     "abi_version",
     "disable_logging",
     "enable_logging",
+    "jwk_set",
     "library_version",
     "load_library",
     "logging_level",
