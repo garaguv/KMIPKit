@@ -357,8 +357,8 @@ repository, and is in no package.
 ### What is in the PKCS#11 module
 
 The [module](../pkcs11.md) has the library, OpenSSL and one crate more, `cryptoki-sys`:
-the types and numbers of PKCS#11, generated from its headers, with `libloading`, which it
-does not use. Its tests use `cryptoki`, a client of PKCS#11 modules by the same authors
+the types and numbers of PKCS#11, generated from its headers, with `libloading` (ISC, an exception of the
+policy), which the module does not use and the linker leaves out. Its tests use `cryptoki`, a client of PKCS#11 modules by the same authors
 (the project Parallaxsecond). They are in the workspace's `Cargo.lock` and in no other
 package. The workflow that tries it takes `pkcs11-tool`, nginx, SSH, Java and the
 provider of OpenSSL from the packages of Debian, in an image named by its digest.
