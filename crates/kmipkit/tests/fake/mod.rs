@@ -323,6 +323,15 @@ impl Stored {
             Attribute::State(self.state.into()),
         ];
         all.extend(self.attributes.iter().cloned());
+        // As KMIP says, that of the Key Block when Register did not say it. Not
+        // of a pair: the tests that sign with two say themselves what is known.
+        if let ManagedObject::SymmetricKey(block) = &self.object
+            && let Some(algorithm) = block.cryptographic_algorithm
+            && !(self.attributes.iter())
+                .any(|attribute| matches!(attribute, Attribute::CryptographicAlgorithm(_)))
+        {
+            all.push(Attribute::CryptographicAlgorithm(algorithm));
+        }
         all
     }
 }
@@ -913,7 +922,7 @@ impl FakeServer {
         let length = i32::try_from(length).unwrap_or(i32::MAX);
         // The bytes of a private key are not only the key.
         let length = match &stored.object {
-            ManagedObject::PrivateKey(block) => block.cryptographic_length.unwrap_or(length),
+            ManagedObject::PrivateKey(_) => length_of(&stored.attributes).unwrap_or(length),
             _ => length,
         };
         let mut attributes = vec![Attribute::CryptographicLength(length)];

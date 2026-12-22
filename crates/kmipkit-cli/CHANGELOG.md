@@ -13,6 +13,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `kmipkit key byok ID --cloud aws|azure|google --wrapping-key FILE --out FILE`:
+  the file that AWS KMS, Azure Key Vault or Google Cloud KMS imports, with the key
+  wrapped by the server (docs/byok.md).
 - `kmipkit certificate expiring --within DAYS`: the certificates of the server
   that end soon, by the date in each one; exit status 3 if one does, 1 if none
   does but one could not be read. `kmipkit certificate renew ID` has one issued

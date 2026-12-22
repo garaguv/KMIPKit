@@ -125,6 +125,30 @@ impl FakeServer {
         });
         Ok(object)
     }
+
+    /// Whether `cloud` (`aws`, `azure` or `google`) opens what it imports,
+    /// `wrapped`, and finds the key `id` in it.
+    pub fn cloud_opens(&self, cloud: &str, id: &str, wrapped: &[u8]) -> bool {
+        let object = &self.objects[id].object;
+        let azure = cloud == "azure";
+        let direct = !azure && matches!(object, ManagedObject::SymmetricKey(_));
+        let opened = if azure {
+            unwrap_as_cloud(true, false, &ciphertext(wrapped))
+        } else {
+            unwrap_as_cloud(false, direct, wrapped)
+        };
+        Some(opened.as_slice()) == object.key_bytes()
+    }
+}
+
+/// The ciphertext of a key transfer blob of Azure.
+pub fn ciphertext(blob: &[u8]) -> Vec<u8> {
+    let blob = std::str::from_utf8(blob).unwrap();
+    let (_, rest) = blob.split_once(r#""ciphertext": ""#).unwrap();
+    let (text, _) = rest.split_once('"').unwrap();
+    let standard = text.replace('-', "+").replace('_', "/");
+    let padding = "=".repeat((4 - text.len() % 4) % 4);
+    openssl::base64::decode_block(&format!("{standard}{padding}")).unwrap()
 }
 
 fn with_rsa(

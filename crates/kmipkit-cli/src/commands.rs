@@ -4,6 +4,7 @@
 use std::io::Write;
 use std::path::Path;
 
+use kmipkit::byok::{self, Cloud};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::attributes::{Attribute, RevocationReason};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
@@ -76,6 +77,7 @@ pub fn run(args: &Args) -> Result<Done, Failure> {
         }
         "key rotate" => rotate(args, client),
         "key export" => export(args, client),
+        "key byok" => byok(args, client),
         "key import" => import(args, client),
         "certificate expiring" => expiring(args, client),
         "certificate renew" => renew(args, client),
@@ -627,6 +629,16 @@ fn owner_file(path: &str) -> Result<std::fs::File, Failure> {
     })
 }
 
+/// Writes the new `file`, of `path`, whole; or removes it.
+fn fill(mut file: std::fs::File, path: &str, bytes: &[u8]) -> Result<(), Failure> {
+    file.write_all(bytes)
+        .and_then(|()| file.sync_all())
+        .map_err(|error| {
+            let _ = std::fs::remove_file(path);
+            Failure::Other(format!("{path}: {error}"), None)
+        })
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
@@ -650,13 +662,8 @@ fn export(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     let file = out.map(owner_file).transpose()?;
     let mut json = json!({"id": id, "file": out, "bytes": bytes.len()});
     let mut text = String::new();
-    if let (Some(mut file), Some(path)) = (file, out) {
-        file.write_all(bytes)
-            .and_then(|()| file.sync_all())
-            .map_err(|error| {
-                let _ = std::fs::remove_file(path);
-                Failure::Other(format!("{path}: {error}"), None)
-            })?;
+    if let (Some(file), Some(path)) = (file, out) {
+        fill(file, path, bytes)?;
         text.push_str(&format!(
             "{id}: {} bytes written to {path}{OWNER_ONLY}\n",
             bytes.len()
@@ -667,6 +674,45 @@ fn export(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         text.push_str(&format!("{}\n", hex(bytes)));
     }
     Ok(Done::ok(json, text))
+}
+
+fn byok(args: &Args, client: &mut Client) -> Result<Done, Failure> {
+    let id = args.operand()?;
+    let needed = |name: &str| {
+        args.value(name)
+            .ok_or_else(|| Failure::Usage(format!("key byok needs --{name}")))
+    };
+    let (name, wrapping_key, out) = (needed("cloud")?, needed("wrapping-key")?, needed("out")?);
+    let cloud = match name {
+        "aws" => Cloud::Aws,
+        "azure" => Cloud::Azure {
+            kek_id: needed("kek-id")?,
+        },
+        "google" => Cloud::Google,
+        other => {
+            return Err(Failure::Usage(format!(
+                "--cloud is aws, azure or google, not {other}"
+            )));
+        }
+    };
+    if name != "azure" && args.value("kek-id").is_some() {
+        return Err(Failure::Usage("--kek-id is only for azure".into()));
+    }
+    let public = std::fs::read(wrapping_key)
+        .map_err(|error| Failure::Other(format!("{wrapping_key}: {error}"), None))?;
+    // Before the server does anything.
+    if Path::new(out).exists() {
+        return Err(Failure::Other(
+            format!("{out}: it exists already"),
+            Some("--out names a file that does not exist yet".into()),
+        ));
+    }
+    let wrapped = byok::wrap(client, id, cloud, &public)?;
+    fill(owner_file(out)?, out, &wrapped)?;
+    Ok(Done::ok(
+        json!({"id": id, "cloud": name, "file": out, "bytes": wrapped.len()}),
+        format!("{id}: wrapped for {name} in {out}\n"),
+    ))
 }
 
 fn import(args: &Args, client: &mut Client) -> Result<Done, Failure> {

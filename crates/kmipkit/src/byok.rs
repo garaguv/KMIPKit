@@ -513,7 +513,7 @@ impl Run<'_> {
                 stopped(doing, hint, error)
             })?;
         let wrong = |what: String| {
-            let hint = format!("nothing was written: {needs} (docs/byok.md)");
+            let hint = format!("the key is not given: {needs} (docs/byok.md)");
             stopped(doing, Some(hint), Error::UnexpectedResponse(what))
         };
         let Some(block) = answer.object.key_block() else {
@@ -582,7 +582,7 @@ impl Run<'_> {
             Ok(_) => stopped(
                 &format!(
                     "destroying what was made to wrap the key; {left} is still in the KMS, and \
-                     nothing was written"
+                     the wrapped key is not given"
                 ),
                 Some(
                     "the key was not touched. Destroy what was left, or have the KMS let this \
@@ -627,7 +627,7 @@ fn refusal(error: &Error, needs: &str) -> Option<String> {
         ) => return None,
         _ => format!(
             "{needs}, and this one refused. There is no other way that does not put the key in \
-             clear in this program, so nothing was written (docs/byok.md)"
+             clear in this program, so the key is not given (docs/byok.md)"
         ),
     })
 }

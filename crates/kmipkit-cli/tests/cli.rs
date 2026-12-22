@@ -311,6 +311,68 @@ fn the_life_of_a_key() {
 }
 
 #[test]
+fn a_key_wrapped_for_a_cloud() {
+    use fake::wrapping::{CLOUD_KEY, unwrap_as_cloud};
+    let lab = Lab::new("byok");
+    let (material, public) = (lab.path("raw.key"), lab.path("cloud.pem"));
+    std::fs::write(&material, [7; 32]).unwrap();
+    std::fs::write(&public, CLOUD_KEY.public_key_to_pem().unwrap()).unwrap();
+    let id = lab.ok(&["key", "import", &material, "--json"])["id"].clone();
+    let id = id.as_str().unwrap();
+    let kek = "https://v.vault.azure.net/keys/kek/1";
+    let byok = |cloud: &str, out: &str, more: &[&str]| {
+        let mut all = vec![
+            "key",
+            "byok",
+            id,
+            "--cloud",
+            cloud,
+            "--wrapping-key",
+            &public,
+        ];
+        all.extend_from_slice(&["--out", out]);
+        all.extend_from_slice(more);
+        lab.run(&all)
+    };
+
+    let aws = lab.path("aws.bin");
+    let ran = byok("aws", &aws, &["--json"]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert_eq!(ran.json()["bytes"], 384);
+    let wrapped = std::fs::read(&aws).unwrap();
+    assert_eq!(unwrap_as_cloud(false, true, &wrapped), [7; 32]);
+    let azure = lab.path("key.byok");
+    assert_eq!(byok("azure", &azure, &["--kek-id", kek]).code, 0);
+    let blob: Value = serde_json::from_slice(&std::fs::read(&azure).unwrap()).unwrap();
+    assert_eq!(blob["header"]["kid"], kek);
+    assert_eq!(byok("google", &lab.path("google.bin"), &[]).code, 0);
+
+    // What is wrong in the command line is told before the key is asked for:
+    // each of the four runs sends what connecting sends, and nothing more.
+    let asked = lab.server.state.lock().unwrap().received.len();
+    let new = lab.path("new");
+    assert_eq!(byok("azure", &new, &[]).code, 2);
+    assert_eq!(byok("aws", &new, &["--kek-id", kek]).code, 2);
+    assert_eq!(byok("oracle", &new, &[]).code, 2);
+    let again = byok("aws", &aws, &[]);
+    assert!(
+        again.code == 1 && again.err.contains("exists"),
+        "{}",
+        again.err
+    );
+    assert_eq!(lab.server.state.lock().unwrap().received.len(), asked + 4);
+    assert_eq!(std::fs::read(&aws).unwrap(), wrapped);
+
+    // A server that cannot do it: the hint says what it lacks, and no file.
+    lab.server.state.lock().unwrap().wraps = fake::wrapping::Wraps::OnlyWithAes;
+    let refused = byok("aws", &new, &[]);
+    assert_eq!(refused.code, 1);
+    assert!(refused.err.contains("RSA public key"), "{}", refused.err);
+    assert!(!std::path::Path::new(&new).exists());
+    assert_eq!(lab.server.state.lock().unwrap().stored(), 1);
+}
+
+#[test]
 fn envelope_of_files() {
     let lab = Lab::new("envelope");
     let key = lab.ok(&["key", "create", "--activate", "--json"])["id"]

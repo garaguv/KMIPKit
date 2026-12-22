@@ -256,6 +256,25 @@ $ kmipkit key export 3f6c... --out payments.key
 3f6c...: 32 bytes written to payments.key (only you can read it)
 ```
 
+### `kmipkit key byok ID`
+
+From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the
+public key the cloud gave, and the program writes the file that the cloud's own command line
+imports. The key is never in clear here. [Its page](byok.md) has the commands of AWS, Azure
+and Google before and after, and what the server has to support.
+
+| Option | |
+|---|---|
+| `--cloud` | `aws`, `azure` or `google` |
+| `--wrapping-key FILE` | The public key the cloud gave, PEM or DER |
+| `--kek-id URL` | Only for `azure`, and needed there: the identifier (`kid`) of that key, with its version |
+| `--out FILE` | The new file. One that exists is not overwritten |
+
+```text
+$ kmipkit key byok 3f6c... --cloud aws --wrapping-key WrappingPublicKey.bin --out EncryptedKeyMaterial.bin
+3f6c...: wrapped for aws in EncryptedKeyMaterial.bin
+```
+
 ### `kmipkit key import FILE`
 
 Registers a symmetric key from a file of its raw bytes: `--algorithm`
@@ -478,6 +497,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `key revoke` | `{"id", "revoked": true}` |
 | `key rotate` | `{"replaced", "id"}`, or for a pair `{"replaced", "private_key", "public_key"}` |
 | `key export` | `{"id", "file", "bytes"}`, and `"key_hex"` with `--show` |
+| `key byok` | `{"id", "cloud", "file", "bytes"}` |
 | `key import` | `{"id", "activated"}` |
 | `certificate expiring` | `{"certificates": [CERTIFICATE, ...] (all of them), "complete", "within_days", "expiring": how many end within that time or have ended, "unknown": how many could not be read}` |
 | `certificate renew` | `{"replaced", "id", "certificate": CERTIFICATE, "problems": ["...", ...]}`; exit status 3 if `problems` is not empty |

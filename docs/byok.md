@@ -154,7 +154,7 @@ been run on none of them:
 
 | | What to do |
 |---|---|
-| **The KMS does not wrap with an RSA public key.** The error says so, and nothing is written. There is no fallback, because every other way has the key, or one that opens it, in clear in this program. | Ask the maker of the KMS for its own tool for that cloud. Or use the cloud's service for external keys (AWS XKS, Google EKM), where the key does not leave the KMS. |
+| **The KMS does not wrap with an RSA public key.** The error says so. There is no fallback, because every other way has the key, or one that opens it, in clear in this program. | Ask the maker of the KMS for its own tool for that cloud. Or use the cloud's service for external keys (AWS XKS, Google EKM), where the key does not leave the KMS. |
 | **The key is not *Extractable*.** | Make a new key that is, and use it for the cloud. |
 | ML-DSA and ML-KEM keys. AWS and Azure import none; Google does it in another way (HPKE). | Google's own procedure. |
 | Google and P-521; Azure and HMAC or Ed25519; AWS and AES of 128 bits. | The cloud does not import them, whoever wraps them. |

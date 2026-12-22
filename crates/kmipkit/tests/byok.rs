@@ -7,7 +7,7 @@ mod fake;
 mod servers;
 
 use fake::Shared;
-use fake::wrapping::{CLOUD_KEY, Wraps, unwrap_as_cloud};
+use fake::wrapping::{CLOUD_KEY, Wraps, ciphertext, unwrap_as_cloud};
 use kmipkit::byok::{self, Cloud};
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
@@ -84,15 +84,6 @@ fn registered(
 
 fn aes(client: &mut Client) -> (String, Vec<u8>) {
     registered(client, Algorithm::Aes, 256, None, None)
-}
-
-/// The ciphertext of a key transfer blob, of which it checks the rest.
-fn ciphertext(blob: &[u8]) -> Vec<u8> {
-    let blob: serde_json::Value = serde_json::from_slice(blob).unwrap();
-    let text = blob["ciphertext"].as_str().unwrap();
-    let standard = text.replace('-', "+").replace('_', "/");
-    let padded = format!("{standard}{}", "=".repeat((4 - text.len() % 4) % 4));
-    openssl::base64::decode_block(&padded).unwrap()
 }
 
 #[test]
