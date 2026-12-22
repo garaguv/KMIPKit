@@ -13,6 +13,8 @@
 #ifndef _WIN32
 #include <netinet/in.h>
 #include <sys/socket.h>
+
+#include "../../../crates/kmipkit-ffi/tests/c/relay.h"
 #endif
 
 using namespace kmipkit;
@@ -345,6 +347,111 @@ int main() {
             one_cipher.cipher_list = "NO-SUCH-CIPHER";
             (void)error_of<ConfigurationError>(
                 [&] { (void)Listener::bind(one_cipher); }, ErrorKind::Configuration);
+        }},
+#ifndef _WIN32 // the relay
+        {"a_message_has_a_deadline_however_its_bytes_are_spread", [&] {
+            // A client whose bytes trickle, each well within the timeout, is cut at the message
+            // timeout; one that is only slow is served.
+            for (const bool honest : {false, true}) {
+                ListenerOptions opts{};
+                opts.certificate_file = (server.dir / "server.pem").string();
+                opts.key_file = (server.dir / "server.key").string();
+                opts.ca_file = (server.dir / "ca.pem").string();
+                opts.timeout = std::chrono::seconds(60);
+                opts.message_timeout = std::chrono::seconds(honest ? 60 : 1);
+                auto listener = Listener::bind(opts);
+                relay between;
+                KMIP_CHECK(relay_start(&between, listener.port()));
+                int asked = 0;
+                Handler handler{};
+                handler.on_query = [&](const QueryRequest&, Version, QueryResponse&) { ++asked; };
+                auto accepting = std::async(std::launch::async, [&] { return listener.accept(); });
+                auto options = server.tls_options(between.port);
+                options.versions = {Version::V2_1};
+                options.retry = RetryPolicy{.attempts = 0};
+                {
+                    auto peer = Client::connect(options);
+                    auto connection = accepting.get();
+                    relay_trickle(&between, honest ? 1 : 100);
+                    auto serving = std::async(std::launch::async, [&] {
+                        if (honest) {
+                            KMIP_CHECK(connection.serve(handler) == ServeEnd::Closed);
+                            return;
+                        }
+                        const auto started = std::chrono::steady_clock::now();
+                        const auto slow = error_of<TimeoutError>(
+                            [&] { (void)connection.serve(handler); }, ErrorKind::Timeout);
+                        KMIP_CHECK(std::chrono::steady_clock::now() - started
+                                   < std::chrono::seconds(15));
+                        KMIP_CHECK(slow.hint().find("ListenerOptions.message_timeout")
+                                   != std::string::npos);
+                    });
+                    if (honest) {
+                        (void)peer.query(query_operations());
+                    } else {
+                        (void)error_of<ConnectionError>(
+                            [&] { (void)peer.query(query_operations()); }, ErrorKind::Connection);
+                    }
+                    peer.close();
+                    serving.get();
+                }
+                relay_end(&between);
+                KMIP_CHECK_EQ(asked, honest ? 1 : 0);
+            }
+        }},
+#endif
+        {"closing_a_connection_ends_a_serve_that_waits", [&] {
+            ListenerOptions opts{};
+            opts.certificate_file = (server.dir / "server.pem").string();
+            opts.key_file = (server.dir / "server.key").string();
+            opts.ca_file = (server.dir / "ca.pem").string();
+            opts.timeout = std::chrono::milliseconds(-1);
+            opts.message_timeout = std::chrono::milliseconds(-1);
+            auto listener = Listener::bind(opts);
+            auto accepting = std::async(std::launch::async, [&] { return listener.accept(); });
+            auto options = server.tls_options(listener.port());
+            options.versions = {Version::V2_1};
+            auto peer = Client::connect(options);
+            auto connection = accepting.get();
+            auto serving = std::async(std::launch::async, [&] {
+                const auto closed = error_of<ConnectionError>(
+                    [&] { (void)connection.serve(Handler{}); }, ErrorKind::Connection);
+                KMIP_CHECK(std::string(closed.what()).find("closed by this program")
+                           != std::string::npos);
+                KMIP_CHECK(closed.hint().find("Connection::close") != std::string::npos);
+            });
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            const auto closing = std::chrono::steady_clock::now();
+            connection.close();
+            serving.get();
+            KMIP_CHECK(std::chrono::steady_clock::now() - closing < std::chrono::seconds(15));
+            connection.close();
+            (void)error_of([&] { (void)connection.peer(); });
+        }},
+        {"the_client_correlation_value_arrives", [&] {
+            struct Keeping : CustomTransport {
+                explicit Keeping(std::string& last) : sent(last) {}
+                std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+                    sent.assign(request.begin(), request.end());
+                    return respond(Handler{}, request).response;
+                }
+                std::string& sent;
+            };
+            std::string sent;
+            const auto has = [&](const char* text) { return sent.find(text) != std::string::npos; };
+            auto client = Client::over(std::make_unique<Keeping>(sent), Version::V2_1);
+            (void)client.query(query_operations());
+            KMIP_CHECK(!has("order-1234"));
+            CallOptions call{};
+            call.client_correlation_value = "order-1234";
+            (void)client.send(query_operations(), call);
+            KMIP_CHECK(has("order-1234"));
+            auto batch = client.batch();
+            call.client_correlation_value = "order-5678";
+            batch.call_options(call);
+            (void)batch.add(query_operations());
+            (void)batch.send();
+            KMIP_CHECK(has("order-5678"));
         }},
         {"a_handler_cannot_use_or_close_the_connection_it_serves", [&] {
             ListenerOptions opts{};

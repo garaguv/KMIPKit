@@ -148,6 +148,12 @@ struct ListenerOptions {
     /// and writes are spread: past it, the handshake fails and the connection is closed. None:
     /// `timeout`; negative: no bound beyond `timeout` for each read and write.
     std::optional<std::chrono::milliseconds> handshake_timeout{};
+    /// How long a whole message may take on a connection, from its first byte to its last,
+    /// however its bytes are spread: what is received, and the answer sent. Past it,
+    /// `Connection::serve` throws a `TimeoutError` and the connection is closed. The wait for the
+    /// next message is not in it: that is `timeout`. None: 120 seconds; negative: no bound beyond
+    /// `timeout` for each read and write. From 1.2.0 on; an older kmipkit_c ignores it.
+    std::optional<std::chrono::milliseconds> message_timeout{};
     /// The oldest TLS accepted from whoever connects: one that offers only older versions fails
     /// the handshake. None: TLS 1.2.
     std::optional<TlsVersion> minimum_tls_version{};
