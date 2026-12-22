@@ -5,6 +5,7 @@
  * library: verifications/cpp has its own, on the C++ binding.
  */
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "verify.h"
@@ -35,6 +36,10 @@ bool connection_open(transport t, uint32_t version, way w, const reach *r, void 
     if (option("pkcs12") != NULL) {
         size_t length = 0;
         archive = read_file(option("pkcs12"), &length);
+        if (archive == NULL) {
+            fprintf(stderr, VERIFY_PROGRAM ": %s cannot be read\n", option("pkcs12"));
+            exit(1);
+        }
         options.pkcs12.data = archive;
         options.pkcs12.len = length;
         const char *password = option("pkcs12-password");

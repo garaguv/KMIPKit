@@ -204,6 +204,7 @@ func envelopeRewrapFiles(s *session) bool {
 	if err != nil {
 		return s.failWrong("a rewrapped file: %v", err)
 	}
-	return s.opens("Open with the new key", moving, sealed,
+	onlyNew, ok := s.envelopeOf(newKey)
+	return ok && s.opens("Open with the new key", onlyNew, sealed,
 		"a file opened after the rewrap is not the data sealed")
 }

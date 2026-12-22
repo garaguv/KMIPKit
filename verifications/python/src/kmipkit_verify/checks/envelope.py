@@ -154,7 +154,8 @@ def _rewrap_files(s: Session) -> None:
             f"the second run rewrapped {again.rewrapped} files and failed {len(again.failed)}",
         )
         sealed = files[0].read_bytes()
-        opened = _step(s, "Open with the new key", lambda c: moving.open(c, sealed, CONTEXT))
+        with Envelope(new_key) as only_new:
+            opened = _step(s, "Open with the new key", lambda c: only_new.open(c, sealed, CONTEXT))
         _ensure(
             s, bytes(opened) == PLAINTEXT, "a file opened after the rewrap is not the data sealed"
         )
