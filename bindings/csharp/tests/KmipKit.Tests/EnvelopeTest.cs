@@ -197,6 +197,29 @@ public sealed class EnvelopeTest
         Assert.True(checkedLines >= 17);
     }
 
+    /// <summary>The same bytes in two sealed values when they share a data key.</summary>
+    private static byte[] KeyPart(byte[] sealedData) => sealedData[76..(int)Envelope.Info(sealedData).HeaderSize];
+
+    [Fact]
+    public void DataKeysAreKeptUpToTheirBytesAndUntilCleared()
+    {
+        using var client = Client.Connect(Options());
+        string key = KmsKey(client);
+        using var envelope = new Envelope(key).WithReuseDataKey(100, TimeSpan.FromHours(1)).WithReuseDataKeyBytes(20)
+            .WithCacheDataKeys(100, TimeSpan.FromHours(1));
+        byte[] first = envelope.Seal(client, Bytes(10), Context), second = envelope.Seal(client, Bytes(10), Context);
+        byte[] third = envelope.Seal(client, Bytes(10), Context);
+        Assert.Equal(KeyPart(first), KeyPart(second));
+        Assert.NotEqual(KeyPart(first), KeyPart(third));
+        envelope.Open(client, first, Context);
+        client.Destroy(key).Send();
+        // The window docs/envelope.md warns of: until it is cleared.
+        Assert.Equal(Bytes(10), envelope.Open(client, second, Context));
+        envelope.ClearDataKeys();
+        var refused = Assert.ThrowsAny<KmipException>(() => envelope.Open(client, second, Context));
+        Assert.Equal(ErrorKind.Server, refused.Kind);
+    }
+
     [Fact]
     public void ThreadsShareAnEnvelopeAndAPool()
     {

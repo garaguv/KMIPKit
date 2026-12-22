@@ -759,7 +759,13 @@ internal static unsafe partial class Native
     internal static partial uint kmip_envelope_set_reuse_data_key(nint envelope, ulong messages, ulong timeMs, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_envelope_set_reuse_data_key_bytes(nint envelope, ulong bytes, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_envelope_set_cache_data_keys(nint envelope, nuint entries, ulong timeMs, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_envelope_clear_data_keys(nint envelopePointer, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_envelope_seal(nint envelopePointer, nint client, nint data, nuint dataLen, nint context, nuint contextLen, nint @sealed, nint error);
@@ -1141,7 +1147,9 @@ internal static unsafe partial class Native
         "kmip_envelope_accept_any_key",
         "kmip_envelope_set_segment_size",
         "kmip_envelope_set_reuse_data_key",
+        "kmip_envelope_set_reuse_data_key_bytes",
         "kmip_envelope_set_cache_data_keys",
+        "kmip_envelope_clear_data_keys",
         "kmip_envelope_seal",
         "kmip_envelope_open",
         "kmip_envelope_rewrap",

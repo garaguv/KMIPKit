@@ -9,11 +9,11 @@ import pytest
 
 pytest.importorskip("sqlalchemy")
 
-from sqlalchemy import create_engine, select, text
+from sqlalchemy import Column, MetaData, Table, create_engine, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import StaticPool
 
-from kmipkit import Envelope, Integrity, Pool
+from kmipkit import Envelope, Integrity, Pool, ServerError
 from kmipkit.sqlalchemy import EncryptedBytes, EncryptedString
 
 from .conftest import Servers
@@ -64,6 +64,30 @@ def test_sealed_on_write_opened_on_read(servers: Servers) -> None:
                 session.execute(text("update customers set note = iban"))
                 with pytest.raises(Integrity):
                     session.scalars(select(Customer)).one()
+            engine.dispose()
+
+
+def test_a_column_uses_the_data_keys_its_envelope_keeps(servers: Servers) -> None:
+    with Pool(options(servers), 1) as pool:
+        with pool.get() as client:
+            key = kms_key(client)
+        with Envelope(key) as envelope:
+            envelope.reuse_data_key(100, 3600).cache_data_keys(100, 3600)
+            engine = create_engine("sqlite://", poolclass=StaticPool)
+            table = Table(
+                "customers", MetaData(), Column("iban", EncryptedString(envelope, pool, "c.iban"))
+            )
+            table.create(engine)
+            with engine.begin() as connection:
+                connection.execute(table.insert(), [{"iban": IBAN}, {"iban": "another"}])
+                assert connection.scalars(select(table.c.iban)).all() == [IBAN, "another"]
+                # The rows share a data key, which is still here when the KMS key is not.
+                with pool.get() as client:
+                    client.destroy(key)
+                assert connection.scalars(select(table.c.iban)).all() == [IBAN, "another"]
+                envelope.clear_data_keys()
+                with pytest.raises(ServerError):
+                    connection.scalars(select(table.c.iban)).all()
             engine.dispose()
 
 

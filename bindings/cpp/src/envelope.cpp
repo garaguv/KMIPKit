@@ -197,6 +197,14 @@ Envelope& Envelope::reuse_data_key(std::uint64_t messages, std::chrono::millisec
     return *this;
 }
 
+Envelope& Envelope::reuse_data_key_bytes(std::uint64_t bytes) {
+    auto function = KMIPKIT_C(kmip_envelope_set_reuse_data_key_bytes);
+    const std::unique_lock lock(live(state_).mutex);
+    kmip_error* error = nullptr;
+    check(function(open_handle(state_), bytes, &error), &error);
+    return *this;
+}
+
 Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::milliseconds time) {
     auto function = KMIPKIT_C(kmip_envelope_set_cache_data_keys);
     const std::unique_lock lock(live(state_).mutex);
@@ -204,6 +212,13 @@ Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::millisecon
     const auto ms = static_cast<std::uint64_t>(std::max<std::int64_t>(time.count(), 0));
     check(function(open_handle(state_), entries, ms, &error), &error);
     return *this;
+}
+
+void Envelope::clear_data_keys() {
+    auto function = KMIPKIT_C(kmip_envelope_clear_data_keys);
+    const std::unique_lock lock(live(state_).mutex);
+    kmip_error* error = nullptr;
+    check(function(open_handle(state_), &error), &error);
 }
 
 std::vector<std::uint8_t> Envelope::seal(

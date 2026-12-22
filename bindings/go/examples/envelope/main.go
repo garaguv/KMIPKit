@@ -3,8 +3,8 @@
 //
 // The KMS sees 32 bytes per message, never the data, and its key never
 // leaves it. The context ("table=users;column=iban") is not stored: data
-// opens only with the context it was sealed with. Then the KMS key is
-// rotated: a folder of sealed files moves to a new KMS key with RewrapFiles,
+// opens only with the context it was sealed with. Many values then share a
+// data key, for fewer calls to the KMS. Then the KMS key is rotated: a folder of sealed files moves to a new KMS key with RewrapFiles,
 // which a journal lets resume. docs/envelope.md says when to use this, and
 // how.
 //
@@ -17,6 +17,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync/atomic"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
@@ -63,6 +65,46 @@ func example(client *kmipkit.Client, key string) error {
 	}
 	fmt.Printf("with another context: %v\n", failed.Kind)
 	return nil
+}
+
+// manyValues is a program that seals many values: they share a data key for
+// up to 1000 values, 16 MiB or 5 minutes, and the keys it opened are kept as
+// long. What that costs in safety is in docs/envelope.md.
+func manyValues(client *kmipkit.Client, key string) error {
+	envelope, err := kmipkit.NewEnvelope(key)
+	if err != nil {
+		return err
+	}
+	defer envelope.Close()
+	var calls atomic.Int32
+	err = errors.Join(
+		envelope.ReuseDataKey(1000, 5*time.Minute),
+		envelope.ReuseDataKeyBytes(16<<20),
+		envelope.CacheDataKeys(100, 5*time.Minute),
+		client.SetTrace(func(event kmipkit.Event) {
+			if event.Kind == kmipkit.EventCall {
+				calls.Add(1)
+			}
+		}))
+	if err != nil {
+		return err
+	}
+	for row := range 100 {
+		// Each value still has its own context, and a key derived for it.
+		context := fmt.Appendf(nil, "users.iban.%d", row)
+		sealed, err := envelope.Seal(client, []byte("ES91 2100 0418"), context)
+		if err != nil {
+			return err
+		}
+		opened, err := envelope.Open(client, sealed, context)
+		if err != nil {
+			return err
+		}
+		opened.Wipe()
+	}
+	fmt.Printf("100 values sealed and opened with %d calls to the KMS\n", calls.Load())
+	// When the KMS key is revoked, do not wait the 5 minutes.
+	return envelope.ClearDataKeys()
 }
 
 // rotateFiles moves sealed files from the old KMS key to the new one, in
@@ -135,6 +177,9 @@ func withKey(ctx context.Context, client *kmipkit.Client) error {
 	}
 	defer common.Retire(ctx, client, key)
 	if err := example(client, key); err != nil {
+		return err
+	}
+	if err := manyValues(client, key); err != nil {
 		return err
 	}
 	newKey, err := kmsKey(ctx, client)

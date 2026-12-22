@@ -5,6 +5,7 @@ KMS)."""
 from __future__ import annotations
 
 import io
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ from kmipkit import (
     Integrity,
     Options,
     Pool,
+    ServerError,
 )
 from kmipkit.constants import CryptographicUsageMask
 
@@ -206,6 +208,64 @@ def test_threads_share_an_envelope_and_a_pool(servers: Servers) -> None:
             list(threads.map(work, range(6)))
 
 
+def key_part(sealed: bytes) -> bytes:
+    """The same bytes in two sealed values when they share a data key."""
+    return sealed[76 : Envelope.info(sealed).header_size]
+
+
+def test_data_keys_are_kept_up_to_their_bytes_and_until_cleared(servers: Servers) -> None:
+    with Client(options(servers)) as client:
+        key = kms_key(client)
+        with Envelope(key) as envelope:
+            envelope.reuse_data_key(100, 3600).reuse_data_key_bytes(20).cache_data_keys(100, 3600)
+            first, second, third = (envelope.seal(client, data(10), CONTEXT) for _ in range(3))
+            assert key_part(first) == key_part(second) != key_part(third)
+            envelope.open(client, first, CONTEXT)
+            client.destroy(key)
+            # The window docs/envelope.md warns of: until it is cleared.
+            assert envelope.open(client, second, CONTEXT) == data(10)
+            envelope.clear_data_keys()
+            with pytest.raises(ServerError):
+                envelope.open(client, second, CONTEXT)
+
+
+FORK = """
+import os
+from kmipkit import Client, Envelope, Options
+from kmipkit.constants import CryptographicUsageMask as Usage
+
+def connect():
+    return Client(Options(host=os.environ["KMIP_HOST"], port=int(os.environ["KMIP_PORT"]),
+        ca_file=os.environ["KMIP_CA"], certificate_file=os.environ["KMIP_CERT"],
+        key_file=os.environ["KMIP_KEY"]))
+
+client = connect()
+key = client.create_aes_key(256, usage=Usage.ENCRYPT | Usage.DECRYPT).unique_identifier
+client.activate(key)
+envelope = Envelope(str(key)).reuse_data_key(100, 3600)
+
+def key_part(client):
+    sealed = envelope.seal(client, b"value", b"")
+    return sealed[76 : Envelope.info(sealed).header_size]
+
+before = key_part(client)
+reader, writer = os.pipe()
+if os.fork() == 0:
+    os.write(writer, key_part(connect()))
+    os._exit(0)
+os.close(writer)
+child = os.read(reader, 4096)
+os.wait()
+print(len(child) > 0, child == before, key_part(client) == before)
+"""
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="fork")
+def test_a_forked_process_does_not_seal_with_the_data_key_of_its_parent(servers: Servers) -> None:
+    env = environment(servers.ca.parent, servers.identity_ports[ACME])
+    assert run(["-c", FORK], env) == "True False True\n"
+
+
 def test_the_example_opens_what_it_sealed(servers: Servers) -> None:
     printed = run(
         ["examples/envelope.py"],
@@ -216,3 +276,4 @@ def test_the_example_opens_what_it_sealed(servers: Servers) -> None:
     assert "with another context: INTEGRITY" in printed
     assert "rewrap_files: 2 rewrapped, 0 failed" in printed
     assert "again: 0 rewrapped, 2 already done" in printed
+    assert "100 values sealed and opened with 2 calls to the KMS" in printed

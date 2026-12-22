@@ -4096,7 +4096,10 @@ final class Native {
 
     /**
      * Seals up to {@code messages} messages with one data key, for at most
-     * {@code time_ms} milliseconds. Off by default; zero for either turns it off.
+     * {@code time_ms} milliseconds and up to the bytes of
+     * {@code kmip_envelope_set_reuse_data_key_bytes}. Off by default; zero for either
+     * turns it off, and more than 2^32 messages count as 2^32. A KMS key revoked
+     * still seals until the time passes, or {@code kmip_envelope_clear_data_keys}.
      * docs/envelope.md says what it costs in safety.
      */
     static int kmip_envelope_set_reuse_data_key(MemorySegment envelope, long messages, long timeMs, MemorySegment error) {
@@ -4107,17 +4110,54 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ENVELOPE_SET_REUSE_DATA_KEY_BYTES =
+        Library.function("kmip_envelope_set_reuse_data_key_bytes", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * How many bytes of data a data key reused by
+     * {@code kmip_envelope_set_reuse_data_key} seals: 1 GiB by default, and more than
+     * 1 TiB (2^40) counts as 1 TiB. A message that would pass it gets a new data
+     * key; the size of a stream counts at its end. Zero turns the reuse off.
+     */
+    static int kmip_envelope_set_reuse_data_key_bytes(MemorySegment envelope, long bytes, MemorySegment error) {
+        try {
+            return (int) KMIP_ENVELOPE_SET_REUSE_DATA_KEY_BYTES.invokeExact(envelope, bytes, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ENVELOPE_SET_CACHE_DATA_KEYS =
         Library.function("kmip_envelope_set_cache_data_keys", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_LONG, ADDRESS));
 
     /**
      * Keeps up to {@code entries} data keys the KMS opened, each for at most
-     * {@code time_ms} milliseconds. Off by default; zero for either turns it off.
-     * docs/envelope.md says what it costs in safety.
+     * {@code time_ms} milliseconds. Off by default; zero for either turns it off. A
+     * KMS key revoked, or a permission withdrawn, still opens until the time
+     * passes, or {@code kmip_envelope_clear_data_keys}; and the keys kept open for
+     * every client the envelope is used with. docs/envelope.md says what it
+     * costs in safety.
      */
     static int kmip_envelope_set_cache_data_keys(MemorySegment envelope, long entries, long timeMs, MemorySegment error) {
         try {
             return (int) KMIP_ENVELOPE_SET_CACHE_DATA_KEYS.invokeExact(envelope, entries, timeMs, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ENVELOPE_CLEAR_DATA_KEYS =
+        Library.function("kmip_envelope_clear_data_keys", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Erases the data keys the envelope kept to seal and to open with, those
+     * of calls in course too: the next message of each kind asks the KMS. For
+     * when the KMS key was revoked or a permission withdrawn. Unlike a setting,
+     * it may be called while other threads use the envelope.
+     */
+    static int kmip_envelope_clear_data_keys(MemorySegment envelopePointer, MemorySegment error) {
+        try {
+            return (int) KMIP_ENVELOPE_CLEAR_DATA_KEYS.invokeExact(envelopePointer, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5324,7 +5364,9 @@ final class Native {
         "kmip_envelope_accept_any_key",
         "kmip_envelope_set_segment_size",
         "kmip_envelope_set_reuse_data_key",
+        "kmip_envelope_set_reuse_data_key_bytes",
         "kmip_envelope_set_cache_data_keys",
+        "kmip_envelope_clear_data_keys",
         "kmip_envelope_seal",
         "kmip_envelope_open",
         "kmip_envelope_rewrap",

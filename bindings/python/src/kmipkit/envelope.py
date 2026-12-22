@@ -242,21 +242,45 @@ class Envelope(Uncopied):
 
     def reuse_data_key(self, messages: int, seconds: float) -> Envelope:
         """Seals up to `messages` messages with one data key, within
-        `seconds`. Off by default; zero for either turns it off."""
+        `seconds` and up to the bytes of `reuse_data_key_bytes`. Off by
+        default; zero for either turns it off, and more than 2**32 messages
+        count as 2**32. A KMS key revoked still seals until the time passes,
+        or `clear_data_keys`."""
         _in_range("messages", messages, 2**64 - 1)
         ms = _milliseconds(seconds)
         return self._set(
             lambda h, e: _lib().kmip_envelope_set_reuse_data_key(h, messages, ms, byref(e))
         )
 
+    def reuse_data_key_bytes(self, size: int) -> Envelope:
+        """How many bytes of data a data key reused by `reuse_data_key`
+        seals: 1 GiB by default, and more than 1 TiB counts as 1 TiB. A
+        message that would pass it gets a new data key; the size of a stream
+        counts at its end. Zero turns the reuse off. Needs kmipkit_c 1.3.0 or
+        later."""
+        _in_range("size", size, 2**64 - 1)
+        return self._set(
+            lambda h, e: _lib().kmip_envelope_set_reuse_data_key_bytes(h, size, byref(e))
+        )
+
     def cache_data_keys(self, entries: int, seconds: float) -> Envelope:
         """Keeps up to `entries` data keys the KMS opened, each for at most
-        `seconds`. Off by default; zero for either turns it off."""
+        `seconds`. Off by default; zero for either turns it off. A KMS key
+        revoked, or a permission withdrawn, still opens until the time
+        passes, or `clear_data_keys`; and the keys kept open for every client
+        the envelope is used with."""
         _in_range("entries", entries, 2 ** (8 * sizeof(c_size_t)) - 1)
         ms = _milliseconds(seconds)
         return self._set(
             lambda h, e: _lib().kmip_envelope_set_cache_data_keys(h, entries, ms, byref(e))
         )
+
+    def clear_data_keys(self) -> None:
+        """Erases the data keys kept to seal and to open with, after the
+        calls running: the next message of each kind asks the KMS. For when
+        the KMS key was revoked or a permission withdrawn. Needs kmipkit_c
+        1.3.0 or later."""
+        self._set(lambda h, e: _lib().kmip_envelope_clear_data_keys(h, byref(e)))
 
     def _call(self, client: Client, call: Any) -> None:
         if not isinstance(client, Client):

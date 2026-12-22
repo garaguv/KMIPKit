@@ -50,6 +50,7 @@ public sealed class ExamplesTest
         Assert.Contains("with another context: Integrity", output, StringComparison.Ordinal);
         Assert.Contains("rewrap_files: 2 rewrapped, 0 failed", output, StringComparison.Ordinal);
         Assert.Contains("again: 0 rewrapped, 2 already done", output, StringComparison.Ordinal);
+        Assert.Contains("100 values sealed and opened with 2 calls to the KMS", output, StringComparison.Ordinal);
     }
 
     /// <summary>

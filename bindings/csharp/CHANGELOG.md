@@ -17,6 +17,17 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `Envelope.WithReuseDataKeyBytes`: how many bytes of data a data key reused by
+  `WithReuseDataKey` seals, 1 GiB unless told otherwise. It applies to
+  programs that already reuse data keys: at most one more *Encrypt* for each
+  GiB. No setting makes a data key seal more than 2^32 messages or be shared
+  for more than 1 TiB.
+- `Envelope.ClearDataKeys`: erases the data keys kept by `WithReuseDataKey`
+  and `WithCacheDataKeys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/csharp/envelope.md](../../docs/csharp/envelope.md)).
+  Both need a kmipkit_c of 1.3.0 or later.
+
 - Metrics and traces: `EventKind.Call`, once per call when it ends, and
   `EventKind.PoolWaited`; `Event` gets `Operation`, `DurationUs`,
   `ErrorKind` and `ResultReason`; `Pool.InUse` and `AsyncPool.InUse`.

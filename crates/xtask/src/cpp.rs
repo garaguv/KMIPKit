@@ -1318,9 +1318,14 @@ fn generate_c_names_cpp(
             "Envelope::reuse_data_key",
         ),
         (
+            "kmip_envelope_set_reuse_data_key_bytes",
+            "Envelope::reuse_data_key_bytes",
+        ),
+        (
             "kmip_envelope_set_cache_data_keys",
             "Envelope::cache_data_keys",
         ),
+        ("kmip_envelope_clear_data_keys", "Envelope::clear_data_keys"),
         ("kmip_envelope_seal", "Envelope::seal"),
         ("kmip_envelope_open", "Envelope::open"),
         ("kmip_envelope_rewrap", "Envelope::rewrap"),

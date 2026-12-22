@@ -39,6 +39,9 @@ var noWrapper = map[string]string{
 	"kmip_envelope_info":                "called by shim.c through a reference that may be null",
 	"kmip_envelope_info_file":           "called by shim.c through a reference that may be null",
 	"kmip_sealed_info_free":             "called by shim.c through a reference that may be null",
+	// The bytes of a reused data key and clearing them with 1.3.0.
+	"kmip_envelope_set_reuse_data_key_bytes": "called by shim.c through a reference that may be null",
+	"kmip_envelope_clear_data_keys":          "called by shim.c through a reference that may be null",
 	// And the batch rewrap of files with 1.2.0.
 	"kmip_envelope_rewrap_files":      "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_rewrapped":    "called by shim.c through a reference that may be null",
