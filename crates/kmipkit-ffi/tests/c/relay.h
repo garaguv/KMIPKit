@@ -11,12 +11,20 @@
 #include <netinet/in.h>
 #include <poll.h>
 #include <pthread.h>
-#include <signal.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <time.h>
 #include <unistd.h>
+
+/* An end that is gone is an error of send, not a signal. macOS has an option
+ * of the socket for it, which _POSIX_C_SOURCE hides, and no flag. */
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
+#if defined(__APPLE__) && !defined(SO_NOSIGPIPE)
+#define SO_NOSIGPIPE 0x1022
+#endif
 
 struct relay {
     int listening;
@@ -42,7 +50,7 @@ static int relay_pass(struct relay *relay, int to, const char *bytes, ssize_t le
 {
     while (len > 0) {
         int pause = trickles ? __atomic_load_n(&relay->pause_ms, __ATOMIC_SEQ_CST) : 0;
-        ssize_t sent = send(to, bytes, pause > 0 ? 1 : (size_t)len, 0);
+        ssize_t sent = send(to, bytes, pause > 0 ? 1 : (size_t)len, MSG_NOSIGNAL);
         if (sent <= 0) {
             return 0;
         }
@@ -64,11 +72,11 @@ static void *relay_run(void *argument)
     int client = accept(relay->listening, NULL, NULL);
     int server = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in address = relay_address(relay->to);
-    /* An end that is gone is an error of send, not a signal. */
-    sigset_t gone;
-    sigemptyset(&gone);
-    sigaddset(&gone, SIGPIPE);
-    pthread_sigmask(SIG_BLOCK, &gone, NULL);
+#ifdef SO_NOSIGPIPE
+    int on = 1;
+    setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof on);
+    setsockopt(server, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof on);
+#endif
     int open = client >= 0
         && connect(server, (struct sockaddr *)&address, sizeof address) == 0;
     while (open) {
