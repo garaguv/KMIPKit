@@ -1062,14 +1062,15 @@ if the folder or `clients.yaml` cannot be published. The server has
 version) and `Status()` (the JSON of its `status.json`). `Validate`,
 `Deprecate` and `Restore` are its commands.
 
-Three more options say which TLS it accepts, as those of
-[a listener](server-requests.md) do; unset, TLS 1.2 or later with the
-default cipher suites:
+Four more options are those of [a listener](server-requests.md): which
+TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
+and how long a whole message may take:
 
 | Field | Default | What it does |
 |---|---|---|
 | `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake. |
 | `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `StartCentral`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
+| `MessageTimeout` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on; an older library ignores it. |
 
 A central server and a program of the same process that listens to it
 ([`examples/central`](../../bindings/go-agility/examples/central/main.go)):

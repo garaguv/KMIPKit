@@ -243,6 +243,7 @@ methods:
 | `ValuesAsGiven` / `WithValuesAsGiven(bool)` | `false` | Sends enumeration values without version-table validation. |
 | `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithIdentifierCheck`, `WithKeepUnreadAnswer` | `null` (inherit) | Same meaning as on `ClientOptions`, scoped to this call. |
 | `WithExchangeTimeout(TimeSpan?)` | `null` (inherit) | Per-call exchange deadline (`TimeSpan.Zero` refused; negative disables bound). Over a transport of the program's own, `Client.Over` refuses it before anything is sent, because such a transport cannot limit one exchange; `AsyncPool.Over` applies it. |
+| `ClientCorrelationValue` / `WithClientCorrelationValue(string?)` | `null`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 | `WithSettings(Settings)` | | Applies all non-null fields from `Settings`. |
 
 ## A batch
@@ -252,7 +253,7 @@ methods:
 `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`,
 `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`,
 `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`,
-`WithSettings`), applied to the entire batch message and preserved if the batch
+`WithClientCorrelationValue`, `WithSettings`), applied to the entire batch message and preserved if the batch
 is reused ([batches](batches.md#the-settings-of-a-batch)).
 
 ## A listener
@@ -272,6 +273,7 @@ is reused ([batches](batches.md#the-settings-of-a-batch)).
 | `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). |
 | `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | Read/write timeout on accepted connections (`TimeSpan.Zero` refused). |
 | `HandshakeTimeout` / `WithHandshakeTimeout(TimeSpan?)` | `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. |
+| `MessageTimeout` / `WithMessageTimeout(TimeSpan?)` | 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 | `MinimumTlsVersion` / `WithMinimumTlsVersion(TlsVersion?)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). |
 | `CipherList`, `CipherSuites` / `WithCipherList(string?)`, `WithCipherSuites(string?)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
 | `AcceptTimeout` / `WithAcceptTimeout(TimeSpan?)` | 5 minutes | Timeout for `Listener.Accept()` (`TimeSpan.Zero` refused). |

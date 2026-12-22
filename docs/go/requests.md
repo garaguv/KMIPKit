@@ -434,6 +434,7 @@ name. A response of another operation than the request's is refused with
 | `KeepUnreadAnswer` | How many bytes of an answer to this request that cannot be read the error keeps, for `failure.UnreadAnswer()`; 0 leaves it to the connection, negative keeps nothing. It can hold secrets: for diagnosing only ([settings](settings.md#an-answer-that-cannot-be-read)). |
 | `IdentifierCheck` | Whether the response must name the object the request named (`IdentifierCheckMatch`, the default) or is read whatever object it names (`IdentifierCheckOff`); 0 leaves it to the connection ([settings](settings.md#a-response-about-another-object)). |
 | `ExchangeTimeout` | The longest the exchange of this request may take, instead of `Options.ExchangeTimeout`; 0 leaves it to the connection, negative is no limit ([settings](settings.md#a-call)). |
+| `ClientCorrelationValue` | The *Client Correlation Value* of the request header, a text a server may write in its logs; "" sends none ([settings](settings.md#a-call)). |
 
 `nil` options is `Send`. A setting of a call is for that request only: the
 next one is written as the connection says again.

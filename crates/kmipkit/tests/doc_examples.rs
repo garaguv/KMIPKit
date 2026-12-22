@@ -779,6 +779,18 @@ mod docs_rust_connecting_14 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        client.ping().client_correlation_value("order-1234").send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 15.
+#[rustfmt::skip]
+mod docs_rust_connecting_15 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         use std::time::Duration;
@@ -792,9 +804,9 @@ mod docs_rust_connecting_14 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 15.
+/// `docs/rust/connecting.md`, example 16.
 #[rustfmt::skip]
-mod docs_rust_connecting_15 {
+mod docs_rust_connecting_16 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -810,9 +822,9 @@ mod docs_rust_connecting_15 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 16.
+/// `docs/rust/connecting.md`, example 17.
 #[rustfmt::skip]
-mod docs_rust_connecting_16 {
+mod docs_rust_connecting_17 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -823,9 +835,9 @@ mod docs_rust_connecting_16 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 17.
+/// `docs/rust/connecting.md`, example 18.
 #[rustfmt::skip]
-mod docs_rust_connecting_17 {
+mod docs_rust_connecting_18 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -843,9 +855,9 @@ mod docs_rust_connecting_17 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 18.
+/// `docs/rust/connecting.md`, example 19.
 #[rustfmt::skip]
-mod docs_rust_connecting_18 {
+mod docs_rust_connecting_19 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6561,6 +6573,34 @@ mod docs_rust_server_requests_5 {
 /// `docs/rust/server-requests.md`, example 6.
 #[rustfmt::skip]
 mod docs_rust_server_requests_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let error: kmipkit::Error = todo!();
+        let mut handler = AnyHandler;
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::s2c;
+        use kmipkit::transport::listener::is_closed_here;
+
+        let mut connection = listener.accept()?;
+        let closer = connection.closer();
+        let serving = std::thread::spawn(move || {
+            match s2c::serve(&mut connection, &mut handler) {
+                Err(error) if is_closed_here(&error) => {} // closed below: the end
+                Err(error) => eprintln!("the connection failed: {error}"),
+                Ok(_) => {}
+            }
+        });
+        // ... later, from this thread:
+        closer.close();
+        serving.join().unwrap();
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 7.
+#[rustfmt::skip]
+mod docs_rust_server_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {

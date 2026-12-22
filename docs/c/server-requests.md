@@ -281,6 +281,7 @@ authority gets in**: what arrives here is key material to trust.
 | `timeout_ms` | 30 seconds | How long to wait for a server to speak, and so for its next request. Negative: forever. |
 | `accept_timeout_ms` | 0: 5 minutes | How long `kmip_listener_accept` waits for a server to connect before it returns `KMIP_STATUS_TIMEOUT`, after which the listener is still usable: accept again. Negative: for as long as it takes. Either way `kmip_listener_close` interrupts the wait. |
 | `handshake_timeout_ms` | 0: `timeout_ms` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write. |
+| `message_timeout_ms` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on; an older library ignores it. |
 | `minimum_tls_version` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`KMIP_STATUS_TLS` from `kmip_listener_accept`). |
 | `cipher_list`, `cipher_suites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `kmip_options`. Whoever shares none fails the handshake; a list OpenSSL does not accept fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels | The largest and most deeply nested request read. The depth is at most 128. |
@@ -296,6 +297,7 @@ authority gets in**: what arrives here is key material to trust.
 | `kmip_connection_peer_certificate` | The certificate it presented, in DER, in a `kmip_buffer`: to tell servers apart. |
 | `kmip_connection_serve` | Answers what the server sends until it closes the connection or gives the roles back. `how` receives which: `KMIP_SERVE_END_CLOSED` or `KMIP_SERVE_END_ROLES_RESTORED`. |
 | `kmip_listener_close` | Interrupts a `kmip_listener_accept` that waits, in any thread, within a few milliseconds: it returns `KMIP_STATUS_LISTENER_CLOSED`, and so does every call after it. The connections already accepted are not touched. |
+| `kmip_connection_close` | Ends a connection from another thread, from 1.2.0 on: what it is doing, a `kmip_connection_serve` that waits included, returns `KMIP_STATUS_CONNECTION` at once, or when the handler's function it is in returns, and so does everything after it. It frees nothing. |
 | `kmip_connection_free`, `kmip_listener_free` | Close the connection; stop listening and free the listener (interrupting an accept that waits, as `kmip_listener_close` does, and waiting for it to return). |
 
 A server that is not accepted makes `kmip_listener_accept` fail with
@@ -347,6 +349,22 @@ another call with a listener already freed. That is why the thread is
 joined between the two. A handshake already under way when the listener is
 closed is finished first; it has the `timeout_ms` of the options, for the
 whole handshake.
+
+The connections already accepted go on. To end one that another thread
+serves, call `kmip_connection_close` with it: its `kmip_connection_serve`
+returns `KMIP_STATUS_CONNECTION` at once. The connection is freed after
+that, when no thread uses it:
+
+```c
+#include <pthread.h>
+
+static void stop_serving(kmip_connection *connection, pthread_t serving)
+{
+    kmip_connection_close(connection);
+    pthread_join(serving, NULL);
+    kmip_connection_free(connection);
+}
+```
 
 ### More than one server at a time
 

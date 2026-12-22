@@ -873,14 +873,15 @@ the folder or `clients.yaml` cannot be published. It has `address()`,
 `status()` (the JSON of its `status.json`). `Admin.validate`,
 `Admin.deprecate` and `Admin.restore` are its commands.
 
-Three more options say which TLS it accepts, as those of
-[a listener](server-requests.md) do; unset, TLS 1.2 or later with the
-default cipher suites:
+Four more options are those of [a listener](server-requests.md): which
+TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
+and how long a whole message may take:
 
 | Setting | Default | What it does |
 |---|---|---|
 | `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. |
 | `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `start()`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
+| `messageTimeout(Duration)` | null: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on; an older library ignores it. |
 
 A central server and a program of the same process that listens to it
 ([`CentralExample.java`](../../bindings/java-agility/examples/CentralExample.java)):

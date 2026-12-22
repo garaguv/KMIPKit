@@ -102,6 +102,7 @@ Per-request overrides passed to `client.send(req, call)`,
 - `extensions` (`std::vector<Item>`): vendor extension items appended to the payload.
 - `values_as_given` (`bool`): send enumeration values and masks as given, without checking that the KMIP version of the connection has them.
 - `exchange_timeout` (`std::optional<std::chrono::milliseconds>`): the longest the exchange of this call may take, instead of the connection's; negative: no limit; zero is refused. `Client::over` refuses it, since its transport cannot limit one exchange; `AsyncPool::over` does limit it.
+- `client_correlation_value` (`std::optional<std::string>`): the *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it.
 - All 12 `Settings` fields (or apply a bundle via `call.with_settings(s)`).
 
 ## `ListenerOptions`
@@ -120,6 +121,7 @@ Given to `Listener::bind` ([answering the server](server-requests.md)).
 | `timeout` | 30 seconds | How long to wait for a server to speak. Negative: for ever. |
 | `accept_timeout` | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. Negative: for ever. |
 | `handshake_timeout` | `timeout` | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |
+| `message_timeout` | 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 | `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). |
 | `cipher_list` / `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. |
 | `max_message_size` / `max_depth` | 16 MiB / 64 levels | The largest and the most deeply nested request read. |

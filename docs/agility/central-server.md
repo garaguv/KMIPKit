@@ -78,6 +78,7 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--ping <seconds>` | How often each store that listens is asked whether it is there | 10 |
 | `--timeout <seconds>` | How long each read and write may wait, and so a program's next request | 10 |
 | `--handshake-timeout <seconds>` | How long a whole TLS handshake may take, however its bytes are spread | 5 |
+| `--message-timeout <seconds>` | How long a whole message may take, a program's or the answer to it, from its first byte to its last, however its bytes are spread | 120 |
 | `--handshakes <number>` | How many TLS handshakes are made at once, each on a thread of its own; a connection past it is closed | 64 |
 | `--handshakes-per-address <number>` | How many of them from one address | 8 |
 | `--max-connections <number>` | How many connections are kept open at once; past it, new ones wait | 2048 |
@@ -333,7 +334,8 @@ opened by the program, so that firewalls and NAT are no obstacle.
 - **A connection that says nothing is closed**: within 5 seconds if its
   TLS handshake has not ended (`--handshake-timeout`, all told, however
   its bytes are spread), within 10 if it has and sends no request
-  (`--timeout`), and when it does not answer the server's question if it
+  (`--timeout`), within 120 if it has begun one and its bytes trickle
+  (`--message-timeout`), and when it does not answer the server's question if it
   listens. At most 64 handshakes are made at once, 8 from one address; a
   connection past those is closed at once. Many addresses can still take
   them all for 5 seconds at a time: keep the port behind a firewall where
