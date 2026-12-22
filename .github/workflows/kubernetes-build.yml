@@ -1,0 +1,189 @@
+name: Kubernetes, image
+
+# The image for Kubernetes (crates/kmipkit-kubernetes), for two processors in
+# one file, tried in a cluster made with kind; its manifests, which name it by
+# its digest; and its SBOM. Called by kubernetes.yml, for a pull request, and
+# by release.yml, so that what is released is built as what was tested. It
+# publishes nothing. docs/kubernetes.md.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+  IMAGE: ghcr.io/garaguv/kmipkit-kubernetes
+
+jobs:
+  # The commit of the run, as release.yml works it out: no caller names one.
+  commit:
+    name: the commit
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - id: commit
+        env:
+          EVENT: ${{ github.event_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = workflow_run ]; then SHA="$RUN_SHA"; fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+  program:
+    name: program / ${{ matrix.architecture }}
+    needs: commit
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: amd64
+            runs-on: ubuntu-24.04
+            rust-target: x86_64-unknown-linux-musl
+          - architecture: arm64
+            runs-on: ubuntu-24.04-arm
+            rust-target: aarch64-unknown-linux-musl
+    runs-on: ${{ matrix.runs-on }}
+    permissions:
+      contents: read
+    env:
+      ARCHITECTURE: ${{ matrix.architecture }}
+      RUST_TARGET: ${{ matrix.rust-target }}
+    defaults:
+      run:
+        working-directory: crates/kmipkit-kubernetes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - name: Install Rust and musl
+        run: |
+          set -euo pipefail
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" ../../.github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal --target "$RUST_TARGET"
+          rustup default "$toolchain"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools
+      - name: Build
+        run: cargo build --release --locked --features vendored-openssl --target "$RUST_TARGET"
+      - name: It needs no other file, and the CRDs are its own
+        run: |
+          set -euo pipefail
+          out="dist/$ARCHITECTURE"
+          mkdir -p "$out"
+          cp "target/$RUST_TARGET/release/kmipkit-kubernetes" "$out/"
+          file "$out/kmipkit-kubernetes" | tee "$RUNNER_TEMP/needs"
+          grep -q 'statically linked\|static-pie linked' "$RUNNER_TEMP/needs"
+          "$out/kmipkit-kubernetes" --version
+          "$out/kmipkit-kubernetes" crds | diff - manifests/crds.yaml
+          python3 licenses.py "$out"
+          ls -l "$out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kubernetes-program-${{ matrix.architecture }}
+          path: crates/kmipkit-kubernetes/dist/
+          if-no-files-found: error
+
+  image:
+    name: image
+    needs: [commit, program]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: crates/kmipkit-kubernetes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: kubernetes-program-*
+          merge-multiple: true
+          path: crates/kmipkit-kubernetes/dist
+      # Two processors in one image need BuildKit in a container: that of
+      # Docker itself writes one. Nothing runs in the build, so neither
+      # processor is emulated.
+      - name: Image
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+          out="$GITHUB_WORKSPACE/out/kubernetes"
+          mkdir -p "$out"
+          chmod 755 dist/*/kmipkit-kubernetes
+          docker buildx create --use --driver docker-container \
+            --driver-opt image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+          docker buildx build . --platform linux/amd64,linux/arm64 --provenance=false \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            --label org.opencontainers.image.version="$version" \
+            --label org.opencontainers.image.licenses=Apache-2.0 \
+            --output "type=oci,name=$IMAGE:$version,dest=$out/kmipkit-kubernetes-$version-image.tar" \
+            --metadata-file "$RUNNER_TEMP/metadata.json"
+          digest="$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/metadata.json")"
+          [ "$(skopeo inspect --raw "oci-archive:$out/kmipkit-kubernetes-$version-image.tar" | sha256sum)" = "${digest#sha256:}  -" ]
+          # The manifests of a release name the image by its digest.
+          for file in crds operator csi-provider; do
+            sed "s|\(image: $IMAGE:$version\)$|\1@$digest|" "manifests/$file.yaml" > "$out/$file.yaml"
+          done
+          [ "$(grep -c "image: .*@$digest$" "$out/operator.yaml" "$out/csi-provider.yaml" | tr '\n' ' ')" \
+            = "$out/operator.yaml:1 $out/csi-provider.yaml:1 " ]
+      - name: SBOM
+        run: |
+          set -euo pipefail
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" ../../.github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup default "$toolchain"
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+          cargo install cargo-cyclonedx --version 0.5.10 --locked
+          cargo cyclonedx --format json --spec-version 1.5 --features vendored-openssl \
+            --target x86_64-unknown-linux-musl --override-filename "kmipkit-kubernetes-$version.cdx"
+          cp "kmipkit-kubernetes-$version.cdx.json" "$GITHUB_WORKSPACE/out/kubernetes/"
+          ls -l "$GITHUB_WORKSPACE/out/kubernetes"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-kubernetes
+          path: out/
+          if-no-files-found: error
+
+  # The file as it is released, with the manifests and the examples, in a
+  # cluster with the Secrets Store CSI Driver. kind, kubectl and Helm are
+  # those of the runner's image; the driver is of a fixed version.
+  try:
+    name: try in a cluster
+    needs: [commit, image]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-kubernetes
+          path: built
+      - name: Install Rust
+        run: |
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" .github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup default "$toolchain"
+      - name: A cluster with the image and the driver
+        run: |
+          set -euo pipefail
+          kind create cluster --wait 120s
+          kind load image-archive built/kubernetes/kmipkit-kubernetes-*-image.tar
+          helm install csi secrets-store-csi-driver --version 1.6.2 --namespace kube-system --wait \
+            --repo https://kubernetes-sigs.github.io/secrets-store-csi-driver/charts \
+            --set syncSecret.enabled=true --set enableSecretRotation=true --set rotationPollInterval=10s
+      - name: Try it
+        run: |
+          set -euo pipefail
+          KMIPKIT_E2E_HOST="$(docker network inspect kind --format '{{range .IPAM.Config}}{{println .Gateway}}{{end}}' | grep -m 1 '^[0-9.]*$')"
+          export KMIPKIT_E2E_HOST
+          cargo test --locked --manifest-path crates/kmipkit-kubernetes/Cargo.toml --test e2e -- --ignored --nocapture

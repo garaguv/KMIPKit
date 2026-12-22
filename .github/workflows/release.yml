@@ -1,9 +1,10 @@
 name: Release
 
-# The tags and GitHub releases of the twenty-one packages: the Rust crate, the C
+# The tags and GitHub releases of the twenty-two packages: the Rust crate, the C
 # library, Java, C#, C++, Python, Go, the profile probe and the command line
 # `kmipkit` (package cli), the plugins of the editors (vscode, jetbrains),
-# the Terraform provider, the integrations with frameworks, and crypto-agility
+# the Terraform provider, the image for Kubernetes, the integrations with
+# frameworks, and crypto-agility
 # in each of the seven languages (`<package>-agility`), each with its own
 # version (docs/releases.md; decisions 0021, 0033 and 0036). A package of
 # crypto-agility is built by the job of the package of the core it runs on,
@@ -47,6 +48,8 @@ name: Release
 #   terraform-registry   the Terraform provider, signed, to the repository
 #                  the registry reads, only with the key and the token of
 #                  its environment                            environment terraform-registry
+#   ghcr           the image for Kubernetes, the one of the GitHub release, to
+#                  GitHub's registry of containers            environment ghcr
 #
 # The C libraries and the C++ sources are published only as their GitHub
 # releases. Each registry job
@@ -73,7 +76,7 @@ on:
       package:
         description: "The package to build (and release, with publish). crates: kmipkit, kmipkit-probe, kmipkit-agility and kmipkit-cli to crates.io again, once tagged"
         type: choice
-        options: [all, rust, c, java, csharp, cpp, python, go, probe, rust-agility, c-agility, java-agility, csharp-agility, cpp-agility, python-agility, go-agility, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, crates]
+        options: [all, rust, c, java, csharp, cpp, python, go, probe, rust-agility, c-agility, java-agility, csharp-agility, cpp-agility, python-agility, go-agility, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes, crates]
         default: all
       publish:
         description: Make the tags and the GitHub releases (off, a dry run that only builds)
@@ -421,7 +424,7 @@ jobs:
           agility_release="$(release_of c-agility docs/c/agility.md)"
           # The packages released in this run, as `rust,c,...`.
           releasing="$(printf '%s' "$RELEASE" | tr -d '[]" ')"
-          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform; do
+          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes; do
             printf '%s' "$BUILD" | grep -q "\"$package\"" || continue
             # First how to install it and where the other languages are,
             # then its changelog section.
@@ -449,6 +452,7 @@ jobs:
                 vscode|jetbrains) echo "Its commands run the command line \`kmipkit\` (docs/cli.md#install); its schemas and snippets work without it." ;;
                 java-spring-boot|csharp-aspnetcore) echo "No C library of its own: it runs on the core's package, which carries \`kmipkit_c\`." ;;
                 terraform) echo "One file per platform, with \`kmipkit_c\` built from this commit and OpenSSL inside (docs/releases.md#openssl-in-the-prebuilt-libraries); terraform-provider-kmip-*.cdx.json say which versions." ;;
+                kubernetes) echo "OpenSSL is inside the image (docs/releases.md#openssl-in-the-prebuilt-libraries); kmipkit-kubernetes-*.cdx.json says which. How to check the image: docs/kubernetes.md#check-the-image." ;;
                 probe|cli) echo "OpenSSL: the system's on Linux; built in (vendored) on macOS and Windows. How to check a download: docs/releases.md." ;;
               esac
             } >> "notes/$package.md"
@@ -1706,9 +1710,19 @@ jobs:
       contents: read
     uses: ./.github/workflows/terraform-build.yml
 
+  # The image for Kubernetes, tried in a cluster, its manifests and its SBOM:
+  # as kubernetes.yml builds them for a pull request.
+  kubernetes:
+    name: Kubernetes
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.build), 'kubernetes')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/kubernetes-build.yml
+
   publish:
     name: tag and release
-    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, try-packages, cpp, python, probe, cli, editors, terraform]
+    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, try-packages, cpp, python, probe, cli, editors, terraform, kubernetes]
     if: >-
       !cancelled() && needs.plan.outputs.publish == 'true' &&
       !contains(needs.*.result, 'failure')
@@ -1739,7 +1753,7 @@ jobs:
           RELEASE: ${{ needs.plan.outputs.release }}
         run: |
           set -euo pipefail
-          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform; do
+          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes; do
             printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
             mkdir -p "files/$package"
             cp artifacts/release-*/"$package"/* "files/$package/"
@@ -1776,13 +1790,13 @@ jobs:
           declare -A prefix=([rust]=rust-v [c]=c-v [java]=java-v [csharp]=csharp-v [cpp]=cpp-v [python]=python-v [go]=bindings/go/v [probe]=probe-v
             [rust-agility]=rust-agility-v [c-agility]=c-agility-v [java-agility]=java-agility-v [csharp-agility]=csharp-agility-v [cpp-agility]=cpp-agility-v [python-agility]=python-agility-v [go-agility]=bindings/go-agility/v [cli]=cli-v
             [java-spring-boot]=java-spring-boot-v [csharp-aspnetcore]=csharp-aspnetcore-v
-            [vscode]=vscode-v [jetbrains]=jetbrains-v [terraform]=terraform-v)
+            [vscode]=vscode-v [jetbrains]=jetbrains-v [terraform]=terraform-v [kubernetes]=kubernetes-v)
           declare -A title=([rust]="Rust crate kmipkit" [c]="C library kmipkit_c" [java]="Java" [csharp]="C#" [cpp]="C++20 binding kmipkit-cpp" [python]="Python" [go]="Go module" [probe]="Profile probe kmipkit-probe"
             [rust-agility]="Rust crate kmipkit-agility" [c-agility]="C library kmipkit_agility_c" [java-agility]="Java, crypto-agility" [csharp-agility]="C#, crypto-agility" [cpp-agility]="C++20 binding kmipkit-agility-cpp" [python-agility]="Python, crypto-agility" [go-agility]="Go module, crypto-agility" [cli]="Command line kmipkit"
             [java-spring-boot]="Java, Spring Boot starter" [csharp-aspnetcore]="C#, ASP.NET Core"
-            [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider")
+            [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider" [kubernetes]="Kubernetes operator and CSI provider")
           released=() failed=()
-          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform; do
+          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes; do
             printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
             version="$(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
             tag="${prefix[$package]}$version"
@@ -2454,3 +2468,58 @@ jobs:
           gh release create "v$VERSION" --repo "$TO" --target "$commit" --title "v$VERSION" \
             --notes "The changes: https://github.com/$GITHUB_REPOSITORY/releases/tag/terraform-v$VERSION" assets/*
           summary "Terraform Registry: released [v$VERSION](https://github.com/$TO/releases/tag/v$VERSION); the registry reads it by itself."
+
+  # The image for Kubernetes to GitHub's registry of containers: the file of
+  # the GitHub release as it is, so that the digest written in the manifests
+  # of that release is the one the registry serves. No secret: the token of
+  # the job. The first time, the maintainer makes the package public
+  # (docs/releases.md, "The first release of the image for Kubernetes").
+  ghcr:
+    name: GitHub container registry
+    needs: [plan, publish]
+    if: >-
+      !cancelled() && needs.plan.outputs.publish == 'true' &&
+      contains(fromJSON(needs.publish.outputs.released || '[]'), 'kubernetes')
+    runs-on: ubuntu-24.04
+    environment:
+      name: ghcr
+      url: https://github.com/garaguv/KMIPKit/pkgs/container/kmipkit-kubernetes
+    permissions:
+      contents: read
+      packages: write
+      # The attestation of the image, for who has the image and not the file.
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ fromJSON(needs.plan.outputs.versions).kubernetes }}
+      IMAGE: ghcr.io/garaguv/kmipkit-kubernetes
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Publish
+        id: push
+        env:
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          gh release download "kubernetes-v$VERSION" --repo "$GITHUB_REPOSITORY" \
+            --pattern "kmipkit-kubernetes-$VERSION-image.tar" --pattern operator.yaml
+          digest="$(sed -n "s|^ *image: $IMAGE:$VERSION@||p" operator.yaml)"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          from="oci-archive:kmipkit-kubernetes-$VERSION-image.tar"
+          digest_of() { skopeo inspect --raw "$1" | sha256sum | sed 's/^\([0-9a-f]*\).*/sha256:\1/'; }
+          [ "$(digest_of "$from")" = "$digest" ]
+          printf '%s' "$GH_TOKEN" | skopeo login ghcr.io --username "$ACTOR" --password-stdin
+          # A version that is there is not replaced.
+          if skopeo inspect --raw "docker://$IMAGE:$VERSION" > /dev/null 2>&1; then
+            [ "$(digest_of "docker://$IMAGE:$VERSION")" = "$digest" ]
+            echo "$IMAGE:$VERSION was there already" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            skopeo copy --all --preserve-digests "$from" "docker://$IMAGE:$VERSION"
+            [ "$(digest_of "docker://$IMAGE:$VERSION")" = "$digest" ]
+            echo "Published \`$IMAGE:$VERSION@$digest\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}

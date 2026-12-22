@@ -108,6 +108,14 @@ const PACKAGES: &[Package] = &[
         },
     },
     Package {
+        changelog: "crates/kmipkit-kubernetes/CHANGELOG.md",
+        ships: |path| {
+            ["src/", "manifests/", "Dockerfile"]
+                .iter()
+                .any(|part| path.starts_with(&format!("crates/kmipkit-kubernetes/{part}")))
+        },
+    },
+    Package {
         changelog: "bindings/csharp-aspnetcore/CHANGELOG.md",
         ships: |path| path.starts_with("bindings/csharp-aspnetcore/src/"),
     },

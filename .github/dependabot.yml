@@ -17,9 +17,9 @@ version: 2
 
 updates:
   # The Rust workspace (the library, the C ABI, the test server, xtask) and
-  # the fuzzers, which are a project of their own.
+  # the fuzzers and what runs in Kubernetes, each a project of its own.
   - package-ecosystem: cargo
-    directories: [/, /fuzz]
+    directories: [/, /fuzz, /crates/kmipkit-kubernetes]
     schedule:
       interval: weekly
       day: monday
