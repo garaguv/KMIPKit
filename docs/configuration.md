@@ -367,6 +367,15 @@ connection, with the names of the command line in the form of Kubernetes
 without a pool; the timeouts of the library; no way to skip the verification of
 the server; and no authority but the one given.
 
+## In the PKCS#11 module
+
+From 1.3.0 on, the [PKCS#11 module](pkcs11.md#configure) reads the configuration
+file of the command line, and two settings of its own in it, `pool` and `timeout`. It
+decides three itself: a request that was lost is sent once more, also to sign, to
+encrypt and to decrypt; an attribute it cannot read is left out; and, in the released
+files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and
+`SSL_CERT_DIR` name and not the system's authorities.
+
 ## In Spring Boot and ASP.NET Core
 
 From 1.1.0 on, the [Spring Boot starter](java/spring-boot.md#every-setting)

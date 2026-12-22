@@ -453,8 +453,8 @@ text, made to be read and searched.
 `crates/kmipkit-ffi` adds no behaviour: each function converts what C gives
 into the types of the Rust library, calls it and converts the answer back
 ([decision 0019](decisions/0019-the-c-abi.md)). It and
-`crates/kmipkit-agility-ffi`, the same for crypto-agility, are the only crates
-of the workspace that allow `unsafe`.
+`crates/kmipkit-agility-ffi`, the same for crypto-agility, are with the
+[PKCS#11 module](pkcs11.md) the only crates of the workspace that allow `unsafe`.
 
 | File | What it has |
 |---|---|

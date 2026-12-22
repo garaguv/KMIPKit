@@ -10,6 +10,11 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The schema of the configuration file of `kmipkit` knows `pool` and `timeout`, which
+  are for the PKCS#11 module.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

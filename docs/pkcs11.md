@@ -1,0 +1,339 @@
+# PKCS#11
+
+From 1.3.0 on. PKCS#11 is the interface through which programs use keys that are
+in a device. The module of KMIPKit is such a device for them: a library that turns
+its calls into KMIP. OpenSSL, nginx, SSH or Java use a key of the KMS by changing
+their configuration and not their code. The private and the secret keys never leave
+the KMS: each signature is a request.
+
+A program of yours that can call a library does not need this: it needs
+[the library](README.md), which has all of KMIP. Why the module is as it is:
+[decision 0055](decisions/0055-pkcs11-module.md).
+
+## Install
+
+Take the file of your platform from the
+[release](https://github.com/garaguv/KMIPKit/releases) `pkcs11-v1.3.0`,
+`kmipkit-pkcs11-1.3.0-<platform>.tar.gz` (`.zip` on Windows):
+
+| Platform | The module |
+|---|---|
+| `linux-x86_64`, `linux-aarch64` | `libkmipkit_pkcs11.so`, for glibc 2.34 or later (RHEL 9, Debian 12, Ubuntu 22.04) |
+| `macos-arm64`, `macos-x86_64` | `libkmipkit_pkcs11.dylib`, for macOS 11 or later |
+| `windows-x86_64` | `kmipkit_pkcs11.dll` |
+
+It is one file, with OpenSSL inside. Put it anywhere: `/usr/local/lib` in what
+follows. From a clone, `cargo build --release -p kmipkit-pkcs11` makes the same with
+the OpenSSL of the system, and `--features vendored-openssl` with it inside.
+
+## Configure
+
+The module reads the [configuration file of the command line](cli.md#the-configuration-file):
+`~/.config/kmipkit/config.yaml`, or the one that `KMIP_CONFIG` names.
+
+```yaml
+# /etc/kmipkit/config.yaml
+servers:
+  default:
+    host: kms.example.com
+    ca: /etc/kmipkit/ca.pem
+    cert: /etc/kmipkit/client.pem
+    key: /etc/kmipkit/client.key
+```
+
+Each server of the file is a token, whose label is its name. The one that
+`default:` names (without that line, the one called `default`) is the first slot,
+and the others follow by name. Every setting of the command line works here, `profile`,
+`profile-file`, `transport` and `kmip-version` too. Two more are only for the module:
+
+| | Default | |
+|---|---|---|
+| `pool` | 8 | The most connections to that server at once. Another thread waits for one |
+| `timeout` | [That of the library](configuration.md) | Seconds that a read, a write or a connection may take |
+
+The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing
+here: only `KMIP_CONFIG` does. Without `ca`, the released files trust only what
+`SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know
+where the system has its authorities.
+
+### The PIN
+
+A KMS usually knows a client by its certificate. Then the token asks for no PIN, and
+takes any from a program that always sends one.
+
+If the server has `username` and no `password-file`, the token needs a PIN: it is the
+password of that user, and it is checked with the KMS. Until then the token looks
+empty.
+
+## The keys
+
+| In the KMS | In PKCS#11 | It must |
+|---|---|---|
+| *Private Key*, RSA or EC (P-256, P-384, P-521) | `CKO_PRIVATE_KEY` | have a *Public Key Link*, as the pairs that a KMS makes have |
+| *Public Key* of those | `CKO_PUBLIC_KEY` | |
+| *Certificate*, X.509 | `CKO_CERTIFICATE` | |
+| *Symmetric Key*, AES | `CKO_SECRET_KEY` | |
+
+- **`CKA_LABEL`** is the *Name* of the object. It is what `object=` is in a
+  `pkcs11:` address. An object with several is found by any of them.
+- **`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public
+  key and its certificate, so that a program finds the three with one. For an AES
+  key it is its own. In a `pkcs11:` address, `id=` followed by it.
+- A key must be *Active* to sign or encrypt. One that is *Deactivated* or
+  *Compromised* only opens what it closed. Others are not shown.
+- What a key may do is its *Cryptographic Usage Mask*.
+
+Make a pair with the [command line](cli.md):
+
+```sh
+kmipkit key create --name web --algorithm RSA --length 2048 --activate
+```
+
+With curves, some servers want to be told which one, and the command line does not
+say it: Cosmian KMS 5.30.0 makes a key of X25519, which the module does not show.
+Make that pair with [the library](README.md) or with [Terraform](terraform.md).
+
+A program that wants a certificate next to its key, as Java does, needs it in the KMS
+too. The example
+[`register.rs`](../crates/kmipkit-pkcs11/examples/register.rs) registers a key that
+you have and its certificate, linked. For a certificate that is registered without
+links, the module looks for the private key with the same public key.
+
+The module makes, changes and destroys nothing: a program that asks for it gets
+`CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the
+program ends. A key made later is found. One that was revoked is refused by the KMS
+when it is used.
+
+## Programs
+
+These are the ones that are [tried](#how-it-is-tested), as they are written here,
+with the versions of Debian 13. The module speaks to any other that uses the
+[functions](#functions-and-mechanisms) below, but nobody has checked it.
+
+Each program must see `KMIP_CONFIG` if the file is not in its home folder.
+
+### pkcs11-tool
+
+```sh
+export KMIP_CONFIG=/etc/kmipkit/config.yaml
+alias tool='pkcs11-tool --module /usr/local/lib/libkmipkit_pkcs11.so'
+tool --list-objects
+tool --sign --mechanism SHA256-RSA-PKCS --label web --input-file data --output-file signature
+tool --encrypt --mechanism AES-CBC-PAD --iv 000102030405060708090a0b0c0d0e0f \
+  --label box --input-file data --output-file sealed
+```
+
+It is part of OpenSC, and the way to see whether the module works before you give it
+to another program.
+
+### OpenSSL
+
+With OpenSSL 3 and its [provider for PKCS#11](https://github.com/latchset/pkcs11-provider)
+(`pkcs11-provider` in Debian, Ubuntu and Fedora), this file says where both are:
+
+```ini
+# /etc/kmipkit/openssl.cnf
+openssl_conf = openssl_init
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+pkcs11 = pkcs11_sect
+
+[default_sect]
+activate = 1
+
+[pkcs11_sect]
+module = /usr/lib/x86_64-linux-gnu/ossl-modules/pkcs11.so
+pkcs11-module-path = /usr/local/lib/libkmipkit_pkcs11.so
+activate = 1
+```
+
+`openssl version -m` says the directory of `pkcs11.so`. A key is then an address:
+
+```sh
+export KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf
+openssl dgst -sha256 -sign 'pkcs11:token=default;object=web;type=private' -out signature data
+openssl s_server -accept 8443 -cert web.pem -key 'pkcs11:token=default;object=web;type=private'
+```
+
+The module does not read `OPENSSL_CONF`: its own OpenSSL would look for the key of
+its connection in itself. A module built with the OpenSSL of the system does read
+it, and so is not for this use.
+
+### nginx
+
+nginx takes the key of a file. The provider of OpenSSL reads one that has an
+address instead of a key. Make it once, with the configuration of
+[OpenSSL](#openssl):
+
+```sh
+cat > uri.cnf <<'END'
+asn1 = SEQUENCE:key
+[key]
+kind = VISIBLESTRING:PKCS#11 Provider URI v1.0
+uri = UTF8String:pkcs11:token=default;object=web;type=private
+END
+openssl asn1parse -noout -genconf uri.cnf -out uri.der
+{ echo '-----BEGIN PKCS#11 PROVIDER URI-----'
+  openssl base64 -in uri.der
+  echo '-----END PKCS#11 PROVIDER URI-----'; } > /etc/nginx/web.key
+```
+
+```nginx
+# /etc/nginx/nginx.conf, at the top
+env KMIP_CONFIG;
+env OPENSSL_CONF;
+
+# and in the server
+ssl_certificate     /etc/nginx/web.pem;
+ssl_certificate_key /etc/nginx/web.key;
+```
+
+nginx must start with the two variables: with systemd, in
+`systemctl edit nginx`, `[Service]` and
+`Environment=KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf`.
+The configuration and its certificates are read when nginx starts, as root, and the
+workers go on with what was read: they do not need to be able to read them. After a
+change, restart nginx.
+
+Each handshake that is not resumed is a signature of the KMS. While the KMS does not
+answer, there are no new ones.
+
+### SSH
+
+```sh
+export KMIP_CONFIG=$HOME/.config/kmipkit/config.yaml
+ssh-keygen -D /usr/local/lib/libkmipkit_pkcs11.so      # the public keys, for authorized_keys
+ssh -o PKCS11Provider=/usr/local/lib/libkmipkit_pkcs11.so user@host
+```
+
+Or in `~/.ssh/config`, `PKCS11Provider /usr/local/lib/libkmipkit_pkcs11.so`. SSH takes
+the RSA and EC keys and offers all of them, so a server that allows few attempts
+may refuse before the right one: give the client a certificate of the KMS that sees
+only its keys.
+
+With the agent, which also signs files:
+
+```sh
+eval "$(ssh-agent -P '/usr/local/lib/*')"
+ssh-add -s /usr/local/lib/libkmipkit_pkcs11.so         # any PIN, or none
+ssh-keygen -Y sign -n file -f key.pub document         # key.pub: a line of ssh-keygen -D
+```
+
+SSH makes the hash itself and has it signed. A server that hashes it again cannot
+serve it: Utimaco ESKM 8.54.9
+([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)). The module notices, and fails instead of
+giving a wrong signature. The programs that send the whole message, such as Java,
+work with such a server.
+
+### Java
+
+The JDK has a provider for PKCS#11. With this file:
+
+```ini
+# /etc/kmipkit/java.cfg
+name = KMS
+library = /usr/local/lib/libkmipkit_pkcs11.so
+slotListIndex = 0
+```
+
+```java
+Provider kms = Security.getProvider("SunPKCS11").configure("/etc/kmipkit/java.cfg");
+KeyStore keys = KeyStore.getInstance("PKCS11", kms);
+keys.load(null, null);
+PrivateKey key = (PrivateKey) keys.getKey("web", null);
+Signature signer = Signature.getInstance("SHA256withRSA", kms);
+```
+
+An RSA or EC key is in the `KeyStore` only if its certificate is in the KMS.
+[`Token.java`](../crates/kmipkit-pkcs11/tests/Token.java) is a whole program: it signs
+with RSA (PKCS#1 v1.5 and PSS) and encrypts with AES (CBC and GCM). And
+`jarsigner` signs code:
+
+```sh
+jarsigner -keystore NONE -storetype PKCS11 -storepass none \
+  -addprovider SunPKCS11 -providerArg /etc/kmipkit/java.cfg application.jar web
+```
+
+## Functions and mechanisms
+
+PKCS#11 2.40, which programs of version 3 use too. The module exports
+`C_GetFunctionList`, and the list has:
+
+| | |
+|---|---|
+| General | `C_Initialize`, `C_Finalize`, `C_GetInfo`, `C_GetFunctionList` |
+| Slots and tokens | `C_GetSlotList`, `C_GetSlotInfo`, `C_GetTokenInfo`, `C_GetMechanismList`, `C_GetMechanismInfo` |
+| Sessions | `C_OpenSession`, `C_CloseSession`, `C_CloseAllSessions`, `C_GetSessionInfo`, `C_Login`, `C_Logout` |
+| Objects | `C_FindObjectsInit`, `C_FindObjects`, `C_FindObjectsFinal`, `C_GetAttributeValue` |
+| Operations | `C_Sign*`, `C_Verify*`, `C_Encrypt*`, `C_Decrypt*`, `C_Digest*`, whole or in parts |
+
+Any other, `C_DigestKey` and the ones with `Recover` among them, answers
+`CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` and `C_CancelFunction`,
+`CKR_FUNCTION_NOT_PARALLEL`, as the standard says.)
+
+| Mechanism | For | Where |
+|---|---|---|
+| `CKM_RSA_PKCS`, `CKM_SHA256_RSA_PKCS`, `CKM_SHA384_RSA_PKCS`, `CKM_SHA512_RSA_PKCS` | Sign, verify | Signed in the KMS; verified in the module |
+| `CKM_RSA_PKCS_PSS`, `CKM_SHA256_RSA_PKCS_PSS`, `CKM_SHA384_RSA_PKCS_PSS`, `CKM_SHA512_RSA_PKCS_PSS` | Sign, verify | The same |
+| `CKM_ECDSA`, `CKM_ECDSA_SHA256`, `CKM_ECDSA_SHA384`, `CKM_ECDSA_SHA512` | Sign, verify | The same |
+| `CKM_AES_CBC`, `CKM_AES_CBC_PAD`, `CKM_AES_GCM` | Encrypt, decrypt | In the KMS |
+| `CKM_SHA256`, `CKM_SHA384`, `CKM_SHA512` | Digest | In the module |
+
+Any other is `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` signs the *DigestInfo* of
+SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512 and nothing else, since KMIP signs a
+hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it.
+
+An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is
+kept until the last one, and comes out then.
+
+## Safety
+
+- **Each signature is verified** with the public key before a program gets it. One
+  that is not right, from a server that understood something else, is
+  `CKR_FUNCTION_FAILED`.
+- **No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard
+  error or in the file of `KMIPKIT_LOG_FILE` ([logs](diagnostics.md#the-librarys-logs)).
+  PKCS#11 has only numbers for errors, so look there first.
+- **In a program with more rights than who runs it** (setuid) the module does not
+  start: that person wrote `KMIP_CONFIG`.
+- **A child of a process** starts again, with connections of its own, as PKCS#11 says.
+- **A request that was lost** with its connection is sent once more. A signature may
+  then count twice for a key with a *Usage Limits*.
+- **Who can read the client's key** of the configuration can use the keys the KMS
+  gives that client. Protect it as you would the key itself, and give each program a
+  client of its own.
+
+## When something fails
+
+| It says | Look at |
+|---|---|
+| `CKR_GENERAL_ERROR` when it starts | The configuration: `KMIPKIT_LOG=error` says the file and the line |
+| `CKR_DEVICE_ERROR` | The connection: [`kmipkit config check`](cli.md#kmipkit-config-check) with the same file |
+| No objects | `KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given |
+| `CKR_KEY_FUNCTION_NOT_PERMITTED` | The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do |
+| `CKR_FUNCTION_FAILED` | The answer of the KMS, in the log. A server with habits of its own may need its [profile](profiles.md) |
+
+## What it does not have
+
+Decryption with RSA, Ed25519, post-quantum signatures, other modes of AES, HMAC,
+random numbers, wrapping and deriving keys, making and destroying objects, the
+interfaces of PKCS#11 3, and authentication for each use of a key. If a program needs
+one, open an [issue](https://github.com/garaguv/KMIPKit/issues).
+
+## How it is tested
+
+```sh
+cargo test -p kmipkit-pkcs11
+```
+
+Against the fake KMIP server of the repository, which signs and encrypts: every
+mechanism, wrong and hostile arguments, threads and `fork`, through the functions
+that a program in C calls. `tests/programs.rs` runs the programs of this page with
+these configurations; one that is not installed is skipped, and says so.
+[`pkcs11-build.yml`](../.github/workflows/pkcs11-build.yml) builds the files as they
+are released and tries them, on Linux with every program of this page, from the
+packages of Debian 13. It has not been tried against a real KMS yet.

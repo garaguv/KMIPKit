@@ -83,7 +83,7 @@ reading; nothing is a plan.
   package apart, are not fuzzed.
 - **`unsafe`.** Forbidden by the compiler in the library; confined to the
   two crates of the C ABI (the library's and that of crypto-agility), where no panic crosses into C and the test program runs
-  under sanitizers ([the boundary](security.md#unsafe-and-the-boundary-with-other-languages)).
+  under sanitizers, and to the PKCS#11 module ([the boundary](security.md#unsafe-and-the-boundary-with-other-languages)).
 - **Secrets.** Erased from memory when freed, where the library controls
   it; never in traces or `Debug` output; the limits are listed
   ([secrets.md](../secrets.md)).
