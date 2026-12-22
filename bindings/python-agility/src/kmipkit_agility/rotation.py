@@ -9,7 +9,7 @@ import signal
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from ctypes import byref, c_uint32, c_void_p, pointer, sizeof, string_at
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
@@ -190,7 +190,8 @@ class InventoryKey:
     today: RulesToday
     due: bool | None
     error: str | None
-    quantum_safe: bool | None = None
+    #: Not compared: it follows from the algorithm and the length.
+    quantum_safe: bool | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -201,7 +202,8 @@ class Inventory:
 
     keys: list[InventoryKey]
     complete: bool
-    json: str | None = None
+    #: Not compared nor shown: it says the same as the other two again.
+    json: str | None = field(default=None, compare=False, repr=False)
 
     def csv(self) -> str:
         """The inventory as CSV: a header, then a row for each key. No

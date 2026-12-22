@@ -251,9 +251,14 @@ func (i *Inventory) CBOM() (string, error) {
 	return i.export(C.KMIP_AGILITY_EXPORT_CBOM)
 }
 
+// from110 says whether the library is 1.1.0 or later: that function came with
+// it.
+func from110() bool { return C.kmipkit_inventory_export_present() != 0 }
+
 func (i *Inventory) export(format C.uint32_t) (string, error) {
-	if C.kmipkit_inventory_export_present() == 0 {
-		return "", errors.New("the kmipkit_agility_c library is older than 1.1.0 and does not export an inventory")
+	if !from110() {
+		return "", &Error{Kind: StatusConfiguration,
+			Message: "the kmipkit_agility_c library is older than 1.1.0 and does not export an inventory"}
 	}
 	var texts cstrings
 	defer texts.free()

@@ -23,11 +23,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `cipherSuites`: the oldest TLS the central server accepts and the cipher
   suites of TLS 1.2 and of TLS 1.3 it accepts, as `ListenerOptions` has
   them. Unset, it behaves as before. They need the native library of this
-  release: an older one ignores them.
+  release: with an older one, giving them throws
+  `UnsupportedOperationException`.
 - `CentralServer.Builder.messageTimeout`: how long a whole message may take
   on a connection of the central server, however its bytes are spread; 120 s
   by default. Without it, whoever sent a byte now and then held a connection
-  for ever. An older native library ignores it.
+  for ever. With an older native
+  library, giving it is refused in the same way.
 
 ## [1.1.0] - 2026-12-18
 

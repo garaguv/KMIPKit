@@ -33,6 +33,21 @@ internal static unsafe partial class AgilityNative
             (name, _, _) => name == LibraryName ? Loaded.Value : 0);
     }
 
+    /// <summary>
+    /// Fails if the library is from before 1.1.0: a central server would accept the TLS its options forbid, without a
+    /// word.
+    /// </summary>
+    internal static void RequireCentralSettings()
+    {
+        // It came with those options.
+        if (!NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_inventory_export", out _))
+        {
+            throw new NotSupportedException(
+                "the kmipkit_agility_c library is older than the options MessageTimeout, MinimumTlsVersion, CipherList "
+                + "and CipherSuites of a central server, and would ignore them: use kmipkit_agility_c 1.1.0 or later");
+        }
+    }
+
     private static nint Load()
     {
         string? forced = Library.ForcedOpenSsl();

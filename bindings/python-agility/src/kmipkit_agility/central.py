@@ -72,8 +72,9 @@ class CentralServer(Owned):
         `message_timeout`: how long a whole message may take on a
         connection, from its first byte to its last, however its bytes are
         spread (None: 120 seconds): past it the connection is closed, so
-        that whoever sends a byte now and then cannot hold it (from 1.2.0
-        on; an older library ignores it)."""
+        that whoever sends a byte now and then cannot hold it. The last four
+        are from 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, it
+        raises `NotImplementedError`."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
         options = _ffi.CentralOptions(
@@ -96,6 +97,13 @@ class CentralServer(Owned):
             minimum_tls_version=whole(minimum_tls_version, "minimum_tls_version", 32),
             message_timeout_ms=_ms(message_timeout),
         )
+        given = (minimum_tls_version, cipher_list, cipher_suites, message_timeout)
+        if any(given) and not hasattr(lib(), "kmip_agility_inventory_export"):
+            # An older library would accept the TLS they forbid, without a word.
+            raise NotImplementedError(
+                "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
+                "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later"
+            )
         with keys_array(signed_by) as (options.signed_by, options.signed_by_count):
             super().__init__(
                 made(lib().kmip_agility_central_start, byref(options)), "kmip_agility_central_free"

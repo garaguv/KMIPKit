@@ -488,6 +488,44 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
     assert (elsewhere / "state" / "status.json").is_file()
 
 
+def test_a_negative_duration_is_not_the_default() -> None:
+    before = timedelta(seconds=-1)
+    for name in ("every", "ping_every", "handshake_timeout", "message_timeout"):
+        given: dict[str, Any] = {name: before}
+        with pytest.raises(ValueError, match="negative"):
+            CentralServer("policies", "cert.pem", "key.pem", "ca.pem", **given)
+    reaches = Connection("kms", certificate_file="c", key_file="k", timeout=before)
+    with pytest.raises(ValueError, match="negative"):
+        agility.Source.central(reaches)
+
+
+def test_a_library_that_lacks_a_function_of_1_0_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    functions = _ffi.FUNCTIONS | {"kmip_agility_of_nobody": (None, ())}
+    monkeypatch.setattr(_ffi, "FUNCTIONS", functions)
+    monkeypatch.setattr(_ffi, "_library", None)
+    with pytest.raises(OSError, match="no function kmip_agility_of_nobody"):
+        _ffi.load_library()
+    # One that came later is missed when it is called.
+    monkeypatch.setattr(_ffi, "LATER", _ffi.LATER | {"kmip_agility_of_nobody"})
+    _ffi.load_library()
+
+
+def test_a_library_older_than_the_tls_of_a_central_server_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("kmipkit_agility.central.lib", object)
+    for given in (
+        {"message_timeout": timedelta(seconds=1)},
+        {"minimum_tls_version": TlsVersion.TLS_1_3},
+        {"cipher_list": "AES256-SHA256"},
+        {"cipher_suites": "TLS_AES_256_GCM_SHA384"},
+    ):
+        with pytest.raises(NotImplementedError, match="would ignore them"):
+            CentralServer("policies", "cert.pem", "key.pem", "ca.pem", **given)
+
+
 def test_a_central_server_chooses_its_minimum_tls_version_and_its_ciphers(
     tmp_path: Path, server: Server
 ) -> None:
