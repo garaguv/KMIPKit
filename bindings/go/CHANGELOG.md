@@ -20,6 +20,13 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `BlindIndex`, `NewBlindIndexKey` and `OpenBlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+  `Fingerprint` of a `sqlfield.Field` gives that column to a statement
+  ([docs/go/field-encryption.md](../../docs/go/field-encryption.md#finding-a-row-by-its-value)).
 - `Envelope.ReuseDataKeyBytes`: how many bytes of data a data key reused by
   `ReuseDataKey` seals, 1 GiB unless told otherwise. It applies to
   programs that already reuse data keys: at most one more *Encrypt* for each

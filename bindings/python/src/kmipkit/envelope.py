@@ -204,7 +204,7 @@ class Envelope(Uncopied):
         and opens only what it sealed."""
         lib = _lib()
         error = c_void_p()
-        with received(lib.kmip_envelope_new) as out:
+        with received(lib.kmip_envelope_free) as out:
             check(lib.kmip_envelope_new(c_text(key, "key"), byref(out), byref(error)), error)
             self._life = Life(taken(out), lib.kmip_envelope_free, "envelope")
         self._finalizer = weakref.finalize(self, self._life.finalize)

@@ -311,6 +311,10 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_rewrap_report_failed_path
 #pragma weak kmip_rewrap_report_failed_error
 #pragma weak kmip_rewrap_report_free
+#pragma weak kmip_blind_index_new_key
+#pragma weak kmip_blind_index_open
+#pragma weak kmip_blind_index_fingerprint
+#pragma weak kmip_blind_index_free
 #define KMIPKIT_GO_C(name) (&name)
 #endif
 
@@ -367,6 +371,39 @@ kmip_status kmipkit_go_envelope_set_reuse_data_key_bytes(kmip_envelope *envelope
 kmip_status kmipkit_go_envelope_clear_data_keys(kmip_envelope *envelope, kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_envelope_clear_data_keys)(envelope, error);
+}
+
+/* The blind index came with 1.3.0 too. */
+int kmipkit_go_blind_index_present(void)
+{
+    return KMIPKIT_GO_C(kmip_blind_index_open) != NULL;
+}
+
+kmip_status kmipkit_go_blind_index_new_key(kmip_envelope *envelope, kmip_client *client,
+                                           kmip_buffer *sealed_key, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_blind_index_new_key)(envelope, client, sealed_key, error);
+}
+
+kmip_status kmipkit_go_blind_index_open(kmip_envelope *envelope, kmip_client *client,
+                                        const uint8_t *sealed_key, size_t sealed_key_len,
+                                        const uint8_t *context, size_t context_len,
+                                        kmip_blind_index **index, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_blind_index_open)(envelope, client, sealed_key, sealed_key_len,
+                                               context, context_len, index, error);
+}
+
+kmip_status kmipkit_go_blind_index_fingerprint(const kmip_blind_index *index, const uint8_t *value,
+                                               size_t value_len, char **fingerprint,
+                                               kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_blind_index_fingerprint)(index, value, value_len, fingerprint, error);
+}
+
+void kmipkit_go_blind_index_free(kmip_blind_index *index)
+{
+    KMIPKIT_GO_C(kmip_blind_index_free)(index);
 }
 
 kmip_status kmipkit_go_envelope_set_cache_data_keys(kmip_envelope *envelope, size_t entries,

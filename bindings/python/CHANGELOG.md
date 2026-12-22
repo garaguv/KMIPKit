@@ -20,6 +20,13 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `BlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+  `kmipkit.sqlalchemy.fingerprint_of` fills that column of a SQLAlchemy class
+  ([docs/python/field-encryption.md](../../docs/python/field-encryption.md#finding-a-row-by-its-value)).
 - `Envelope.reuse_data_key_bytes`: how many bytes of data a data key reused by
   `reuse_data_key` seals, 1 GiB unless told otherwise. It applies to
   programs that already reuse data keys: at most one more *Encrypt* for each
@@ -45,6 +52,11 @@ of the package (docs/releases.md).
   place, with a journal so that a stopped run goes on; `RewrapReport` says
   how many were rewrapped or already done, and each file that failed with
   its exception. Needs kmipkit_c 1.2.0 or later.
+
+### Fixed
+
+- `Envelope(key)` interrupted while it was made (Ctrl+C) frees the envelope of
+  the C library. It passed it to the function that makes one instead.
 
 ## [1.1.0] - 2026-12-18
 

@@ -115,6 +115,35 @@ func (f *Field) Value() (driver.Value, error) {
 	return sealed, nil
 }
 
+// Fingerprint is the fingerprint of the variable (docs/blind-index.md), for
+// the column beside the encrypted one and for the queries that look for the
+// value: 64 hexadecimal digits in a text column, or NULL for NULL. index is
+// that of the column. From 1.3.0 on.
+//
+//	db.Exec("INSERT INTO customers (iban, iban_fingerprint) VALUES ($1, $2)", column.String(&iban), column.String(&iban).Fingerprint(ibans))
+//	db.QueryRow("SELECT id FROM customers WHERE iban_fingerprint = $1", column.String(&iban).Fingerprint(ibans))
+func (f *Field) Fingerprint(index *kmipkit.BlindIndex) driver.Valuer {
+	return fingerprint{field: f, index: index}
+}
+
+type fingerprint struct {
+	field *Field
+	index *kmipkit.BlindIndex
+}
+
+// Value is the fingerprint, for database/sql.
+func (f fingerprint) Value() (driver.Value, error) {
+	data, valid := f.field.get()
+	if !valid {
+		return nil, nil
+	}
+	made, err := f.index.Fingerprint(data)
+	if err != nil {
+		return nil, f.field.failed(err)
+	}
+	return made, nil
+}
+
 // Scan opens the column into the variable, for database/sql.
 func (f *Field) Scan(src any) error {
 	var sealed []byte

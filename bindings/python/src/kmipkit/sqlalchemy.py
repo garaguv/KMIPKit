@@ -5,20 +5,26 @@ A column of these types is sealed with an `Envelope` when it is written and
 opened when it is read; `None` is stored as NULL::
 
     iban: Mapped[str] = mapped_column(EncryptedString(envelope, pool, "customers.iban"))
+
+`fingerprint_of` fills the column a value is looked for by
+(docs/blind-index.md). From 1.3.0 on.
 """
 
 from __future__ import annotations
 
 import base64
+from typing import Any
 
-from sqlalchemy import LargeBinary, Text
+from sqlalchemy import LargeBinary, Text, event
 from sqlalchemy.engine import Dialect
+from sqlalchemy.orm import QueryableAttribute
 from sqlalchemy.types import TypeDecorator
 
+from .blind_index import BlindIndex
 from .client import Pool
 from .envelope import Envelope
 
-__all__ = ["EncryptedBytes", "EncryptedString"]
+__all__ = ["EncryptedBytes", "EncryptedString", "fingerprint_of"]
 
 
 class EncryptedBytes(TypeDecorator[bytes]):
@@ -86,3 +92,24 @@ class EncryptedString(TypeDecorator[str]):
                 client, base64.b64decode(value, validate=True), self.context.encode()
             )
         return opened.decode()
+
+
+def fingerprint_of(
+    column: QueryableAttribute[Any], fingerprint: QueryableAttribute[Any], index: BlindIndex
+) -> None:
+    """Each time `column` of an object is set, sets `fingerprint` to the
+    fingerprint of its value, or to `None` for `None`. `fingerprint` is a
+    column of `String(64)`, and `index` the index of `column`. Call it once,
+    after the class is declared::
+
+        fingerprint_of(Customer.iban, Customer.iban_fingerprint, ibans)
+        select(Customer).where(Customer.iban_fingerprint == ibans.fingerprint(iban))
+
+    What does not set the attribute of an object, as a `Table` of SQLAlchemy
+    Core or an `insert` or `update` of many rows, gives both columns itself.
+    """
+
+    def fill(target: Any, value: Any, _old: Any, _initiator: Any) -> None:
+        setattr(target, fingerprint.key, index.fingerprint(value))
+
+    event.listen(column, "set", fill, propagate=True)

@@ -107,7 +107,7 @@ func TestSqlfieldTheExample(t *testing.T) {
 		"KMIP_CA="+s.file("ca.pem"),
 		"KMIP_CERT="+s.file("client.pem"),
 		"KMIP_KEY="+s.file("client.key")).Output()
-	if err != nil || !strings.Contains(string(out), "read: ES91 2100 0418 4502 0005 1332") || strings.Contains(string(out), "stored: ES91") {
+	if err != nil || !strings.Contains(string(out), "found: ES9121000418450200051332") || strings.Contains(string(out), "stored: ES91") {
 		t.Fatalf("%v\n%s", err, out)
 	}
 }

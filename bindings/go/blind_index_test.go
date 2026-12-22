@@ -1,0 +1,168 @@
+package kmipkit_test
+
+import (
+	"database/sql"
+	"encoding/hex"
+	"os"
+	"strings"
+	"testing"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/internal/memdb"
+	"github.com/garaguv/KMIPKit/bindings/go/sqlfield"
+)
+
+// The blind index (docs/blind-index.md).
+
+func openIndex(t *testing.T, envelope *kmipkit.Envelope, client *kmipkit.Client, key []byte, column string) *kmipkit.BlindIndex {
+	t.Helper()
+	index, err := kmipkit.OpenBlindIndex(envelope, client, key, []byte(column))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = index.Close() })
+	return index
+}
+
+func newIndexKey(t *testing.T, envelope *kmipkit.Envelope, client *kmipkit.Client) []byte {
+	t.Helper()
+	key, err := kmipkit.NewBlindIndexKey(envelope, client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return key
+}
+
+func TestBlindIndexTheVectors(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	envelope := newEnvelope(t, kmsKey(t, client))
+	list, err := os.ReadFile("../../docs/blind-index/vectors.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	decode := func(digits string) []byte {
+		data, err := hex.DecodeString(strings.TrimPrefix(digits, "-"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return data
+	}
+	var key []byte
+	checked := 0
+	for _, line := range strings.Split(strings.TrimSpace(string(list)), "\n") {
+		words := strings.Fields(line)
+		switch words[0] {
+		case "#":
+		case "key":
+			if key, err = envelope.Seal(client, decode(words[1]), []byte("kmipkit blind index key 1")); err != nil {
+				t.Fatal(err)
+			}
+		default:
+			index := openIndex(t, envelope, client, key, string(decode(words[1])))
+			if made, err := index.Fingerprint(decode(words[2])); err != nil || made != words[3] {
+				t.Errorf("%s: %s %v", line, made, err)
+			}
+			checked++
+		}
+	}
+	if checked != 15 {
+		t.Fatalf("%d vectors", checked)
+	}
+}
+
+func TestBlindIndexWhatIsNotAKeyDoesNotOpenAndAClosedOneSaysSo(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	envelope := newEnvelope(t, kmsKey(t, client))
+	value, err := envelope.Seal(client, make([]byte, 32), []byte("customers.iban"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := kmipkit.OpenBlindIndex(envelope, client, value, []byte("customers.iban")); kindOf(err) != kmipkit.StatusIntegrity {
+		t.Fatal(err)
+	}
+	index := openIndex(t, envelope, client, newIndexKey(t, envelope, client), "t.c")
+	if err := index.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := index.Fingerprint(nil); err == nil {
+		t.Fatal("a closed index answered")
+	}
+}
+
+func TestSqlfieldARowIsFoundByItsFingerprint(t *testing.T) {
+	s := needServer(t)
+	pool, err := kmipkit.NewPool(acmeOptions(s), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = pool.Close() })
+	client := s.connect(t, acmeOptions(s))
+	envelope := newEnvelope(t, kmsKey(t, client))
+	key := newIndexKey(t, envelope, client)
+	ibans, payers := openIndex(t, envelope, client, key, "c.iban"), openIndex(t, envelope, client, key, "c.payer")
+	column := sqlfield.Column{Envelope: envelope, Pool: pool, Context: "c.iban"}
+	payer := sqlfield.Column{Envelope: envelope, Pool: pool, Context: "c.payer"}
+	db := memdb.Open()
+	t.Cleanup(func() { _ = db.Close() })
+
+	text := func(value string) *sql.NullString { return &sql.NullString{String: value, Valid: true} }
+	insert := func(id string, iban, paidBy *sql.NullString) {
+		t.Helper()
+		if _, err := db.Exec("insert", id, column.NullString(iban), column.NullString(iban).Fingerprint(ibans),
+			payer.NullString(paidBy), payer.NullString(paidBy).Fingerprint(payers)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	insert("1", text("ES91"), text("ES91"))
+	insert("2", text("ES92"), &sql.NullString{})
+
+	// find gives the id of the only row with the fingerprint, after opening its value.
+	find := func(value string, index *kmipkit.BlindIndex) string {
+		t.Helper()
+		var id, opened string
+		err := db.QueryRow("select", column.String(&value).Fingerprint(index)).
+			Scan(&id, column.String(&opened), new(any), new(any), new(any))
+		if err == sql.ErrNoRows {
+			return ""
+		}
+		if err != nil || opened != value {
+			t.Fatalf("%q: %q %v", value, opened, err)
+		}
+		return id
+	}
+	if one, two, none := find("ES91", ibans), find("ES92", ibans), find("es91", ibans); one != "1" || two != "2" || none != "" {
+		t.Fatalf("%q %q %q", one, two, none)
+	}
+
+	// NULL has no fingerprint; equal values of two columns have different ones; no column holds the value.
+	var fingerprint, sealed, paidBy string
+	if err := db.QueryRow("select", text("1")).Scan(new(any), &sealed, &fingerprint, new(any), &paidBy); err != nil {
+		t.Fatal(err)
+	}
+	if fingerprint == paidBy || len(fingerprint) != 64 || strings.Contains(sealed+fingerprint+paidBy, "ES91") {
+		t.Fatalf("%q %q %q", sealed, fingerprint, paidBy)
+	}
+	var null any = "x"
+	if err := db.QueryRow("select").Scan(new(any), new(any), new(any), new(any), &null); err != nil || null != nil {
+		t.Fatalf("%v %v", null, err)
+	}
+
+	// Another key: from the stored value, opened, to a second fingerprint.
+	next := openIndex(t, envelope, client, newIndexKey(t, envelope, client), "c.iban")
+	var opened string
+	if err := db.QueryRow("select", text("1")).Scan(new(any), column.String(&opened), new(any), new(any), new(any)); err != nil {
+		t.Fatal(err)
+	}
+	if find("ES91", next) != "" {
+		t.Fatal("found with another key")
+	}
+	if _, err := db.Exec("update", "1", column.String(&opened), column.String(&opened).Fingerprint(ibans),
+		nil, column.String(&opened).Fingerprint(next)); err != nil {
+		t.Fatal(err)
+	}
+	if find("ES91", next) != "1" {
+		t.Fatal("not found with the new key")
+	}
+}
