@@ -3,7 +3,8 @@
 //! the data, and its key never leaves it.
 //!
 //! The context (`table=users;column=iban`) is not stored: data opens only
-//! with the context it was sealed with. Then the KMS key is rotated: a
+//! with the context it was sealed with. Many values then share a data key,
+//! for fewer calls to the KMS. Then the KMS key is rotated: a
 //! folder of sealed files moves to a new KMS key with `rewrap_files`, which
 //! a journal lets resume. docs/envelope.md says when to use this, and how.
 //!
@@ -15,7 +16,11 @@ mod common;
 
 use std::fs;
 use std::process::ExitCode;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::time::Duration;
 
+use kmipkit::client::Event;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
 use kmipkit::spec::CryptographicUsageMask;
@@ -24,7 +29,8 @@ use kmipkit::{Client, Error, ErrorKind};
 fn main() -> ExitCode {
     common::run(|client| {
         let key = kms_key(client)?;
-        let result = example(client, &key.to_string());
+        let result =
+            example(client, &key.to_string()).and_then(|()| many_values(client, &key.to_string()));
         let result = result.and_then(|()| {
             let new = kms_key(client)?;
             let rotated = rotate_files(client, &key.to_string(), &new.to_string());
@@ -45,6 +51,37 @@ fn kms_key(client: &mut Client) -> Result<Identifier, Error> {
         .send()?;
     client.activate(&created.unique_identifier).send()?;
     Ok(created.unique_identifier)
+}
+
+/// A program that seals many values: they share a data key for up to 1000
+/// values, 16 MiB or 5 minutes, and the keys it opened are kept as long. What
+/// that costs in safety is in docs/envelope.md.
+fn many_values(client: &mut Client, key: &str) -> Result<(), Error> {
+    let minutes = Duration::from_secs(300);
+    let envelope = Envelope::new(key)
+        .reuse_data_key(1000, minutes)
+        .reuse_data_key_bytes(16 * 1024 * 1024)
+        .cache_data_keys(100, minutes);
+    let calls = Arc::new(AtomicU32::new(0));
+    let counted = calls.clone();
+    client.set_trace(move |event| {
+        if let Event::Call { .. } = event {
+            counted.fetch_add(1, Ordering::Relaxed);
+        }
+    });
+    for row in 0..100 {
+        // Each value still has its own context, and a key derived for it.
+        let context = format!("users.iban.{row}");
+        let sealed = envelope.seal(client, b"ES91 2100 0418", context.as_bytes())?;
+        envelope.open(client, &sealed, context.as_bytes())?;
+    }
+    println!(
+        "100 values sealed and opened with {} calls to the KMS",
+        calls.load(Ordering::Relaxed)
+    );
+    // When the KMS key is revoked, do not wait the 5 minutes.
+    envelope.clear_data_keys();
+    Ok(())
 }
 
 /// After a rotation of the KMS key: sealed files move from the `old` key to

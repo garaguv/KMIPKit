@@ -16,6 +16,17 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `Envelope::reuse_data_key_bytes`: how many bytes of data a data key reused by
+  `reuse_data_key` seals, 1 GiB unless told otherwise. It applies to
+  programs that already reuse data keys: at most one more *Encrypt* for each
+  GiB. No setting makes a data key seal more than 2^32 messages or be shared
+  for more than 1 TiB.
+- `Envelope::clear_data_keys`: erases the data keys kept by `reuse_data_key`
+  and `cache_data_keys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/rust/envelope.md](../../docs/rust/envelope.md)).
+  The constants `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
+
 - Metrics and traces: the trace gets `Event::Call`, once per call when it
   ends (operation, duration, kind of error, the server's *Result Reason*),
   and `Event::PoolWaited` when a call waited for a connection of a pool;
