@@ -42,7 +42,7 @@ func (p *kmipProvider) Schema(_ context.Context, _ provider.SchemaRequest, respo
 			"port": schema.Int32Attribute{Optional: true,
 				Description: "Its port. `KMIP_PORT`. Default: 5696, or 9998 over HTTPS."},
 			"ca": schema.StringAttribute{Optional: true,
-				Description: "The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Default: the system's."},
+				Description: "The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."},
 			"cert": schema.StringAttribute{Optional: true,
 				Description: "The client certificate, with `key`: a PEM file, or the PEM text itself. `KMIP_CERT`."},
 			"key": schema.StringAttribute{Optional: true, Sensitive: true,
@@ -68,7 +68,7 @@ func (p *kmipProvider) Schema(_ context.Context, _ provider.SchemaRequest, respo
 			"password": schema.StringAttribute{Optional: true, Sensitive: true,
 				Description: "Its password. `KMIP_PASSWORD`."},
 			"insecure": schema.BoolAttribute{Optional: true,
-				Description: "Do not verify the server's certificate. For tests only."},
+				Description: "Do not verify the server's certificate: whoever answers gets your credentials and your secrets. For tests only. Default: `false`."},
 		},
 	}
 }

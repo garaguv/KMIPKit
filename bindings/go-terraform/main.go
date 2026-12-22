@@ -21,14 +21,10 @@ const version = "1.3.0"
 
 func main() {
 	debug := flag.Bool("debug", false, "run for a debugger, and print how Terraform reaches this process")
-	versions := flag.Bool("version", false, "print the version of the provider and of the libraries inside it")
+	versions := flag.Bool("version", false, "print the version of the provider and of the C library of KMIPKit in it")
 	flag.Parse()
 	if *versions {
-		openssl, err := kmipkit.OpenSSLVersion()
-		if err != nil {
-			openssl = err.Error()
-		}
-		fmt.Printf("terraform-provider-kmip %s, kmipkit_c %s, %s\n", version, kmipkit.LibraryVersion(), openssl)
+		fmt.Printf("terraform-provider-kmip %s, kmipkit_c %s\n", version, kmipkit.LibraryVersion())
 		os.Exit(0)
 	}
 	err := providerserver.Serve(context.Background(), provider.New(version), providerserver.ServeOpts{

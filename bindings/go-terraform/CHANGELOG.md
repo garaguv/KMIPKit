@@ -1,0 +1,26 @@
+# Changelog: `terraform-provider-kmip`
+
+All notable changes to the Terraform provider, `kmipkit/kmip`
+(`bindings/go-terraform`), are written here. The format is
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
+compatibility: of its resources, their arguments and what a plan does with
+them.
+
+A change to the package adds a line under **Unreleased** in the same commit.
+
+## [Unreleased]
+
+### Added
+
+- The provider (docs/terraform.md), for Terraform and OpenTofu 1.11 and
+  later and servers of KMIP 2.0, 2.1 and 3.0: the resources
+  `kmip_symmetric_key`, `kmip_key_pair` and `kmip_secret_data`, with
+  custom attributes, import by identifier and by name, and drift read from
+  the server; the data source `kmip_object`. No key and no secret is in the
+  state. `terraform destroy` revokes and destroys the object, for ever, with
+  a warning in the plan; `skip_destroy = true` leaves it on the server. One
+  file per platform with the C library and OpenSSL inside: Linux (x86-64
+  and arm64, Alpine too), macOS (both) and Windows (x86-64).
+
+[Unreleased]: https://github.com/garaguv/KMIPKit/tree/main/bindings/go-terraform

@@ -3,7 +3,7 @@ package provider
 // What Terraform does with a provider, without Terraform: the calls of its
 // protocol in the order it makes them (plan, apply, refresh, import), with
 // the checks it makes on the answers. The tests with the program itself are
-// in acceptance_test.go, at the root of the module.
+// in acceptance_test.go.
 
 import (
 	"fmt"
