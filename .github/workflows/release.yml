@@ -1706,7 +1706,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/terraform-build.yml
     with:
-      ref: ${{ needs.plan.outputs.sha }}
+      sha: ${{ needs.plan.outputs.sha }}
 
   publish:
     name: tag and release

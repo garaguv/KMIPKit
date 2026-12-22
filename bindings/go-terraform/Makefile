@@ -43,6 +43,8 @@ docs: library
 # image hashicorp/terraform, which is Alpine. musl gives a thread the stack
 # the program asks for in its header, 128 KB if it asks for none, and the
 # library needs 320 (docs/evaluating/stack.md): it asks for 8 MB, glibc's.
+# The unwinder is the one Rust ships for musl: that of the system's GCC wants
+# glibc's _dl_find_object.
 # Windows is MinGW's, as cgo's compiler is.
 rust_linux_amd64   := x86_64-unknown-linux-musl
 rust_linux_arm64   := aarch64-unknown-linux-musl
@@ -52,9 +54,9 @@ rust_windows_amd64 := x86_64-pc-windows-gnu
 cc_linux   := musl-gcc
 cc_darwin  := clang
 cc_windows := x86_64-w64-mingw32-gcc
-libs_linux   := -lpthread -ldl -lm
+libs_linux   = $(UNWIND) -lpthread -ldl -lm
 libs_darwin  := -framework Security -framework CoreFoundation
-libs_windows := -lws2_32 -lcrypt32 -lbcrypt -lntdll -luserenv -ladvapi32 -luser32 -lgdi32 -ldbghelp
+libs_windows := -lws2_32 -lcrypt32 -lbcrypt -lntdll -luserenv -ladvapi32 -luser32 -lgdi32 -ldbghelp -lsynchronization
 link_linux   := -static -Wl,-z,stack-size=8388608
 link_windows := -static
 
@@ -64,7 +66,7 @@ RUST_TARGET := $(rust_$(PLATFORM))
 DIST_CC     := $(cc_$(SYSTEM))$(if $(filter darwin_amd64,$(PLATFORM)), -arch x86_64)
 NAME        := terraform-provider-kmip_$(VERSION)_$(PLATFORM)
 PROGRAM     := terraform-provider-kmip_v$(VERSION)$(if $(filter windows,$(SYSTEM)),.exe)
-OPENSSL     = $(lastword $(sort $(wildcard $(or $(CARGO_HOME),$(HOME)/.cargo)/registry/src/*/openssl-src-*/openssl/LICENSE.txt)))
+UNWIND      = $(shell rustc --print sysroot)/lib/rustlib/$(RUST_TARGET)/lib/self-contained/libunwind.a
 
 dist:
 	@test -n "$(RUST_TARGET)" || { echo "make dist needs PLATFORM: linux_amd64, linux_arm64, darwin_amd64, darwin_arm64 or windows_amd64" >&2; exit 1; }
@@ -78,7 +80,9 @@ dist:
 	    -ldflags '-s -w -linkmode external -extldflags "$(link_$(SYSTEM))"' \
 	    -o dist/$(NAME)/$(PROGRAM) .
 	cp LICENSE CHANGELOG.md dist/$(NAME)/
-	cp "$(OPENSSL)" dist/$(NAME)/LICENSE-OpenSSL.txt
+	source="$$(sed -n 's/^version = "\(300\.[0-9.]*+.*\)"$$/\1/p' $(ROOT)/Cargo.lock | head -n 1)"; \
+	    cp "$$(find "$${CARGO_HOME:-$$HOME/.cargo}/registry/src" -path "*/openssl-src-$$source/openssl/LICENSE.txt" | head -n 1)" \
+	    dist/$(NAME)/LICENSE-OpenSSL.txt
 	cd dist/$(NAME) && $(PYTHON) -m zipfile -c ../$(NAME).zip $(PROGRAM) LICENSE LICENSE-OpenSSL.txt CHANGELOG.md
 
 .PHONY: all library test docs dist

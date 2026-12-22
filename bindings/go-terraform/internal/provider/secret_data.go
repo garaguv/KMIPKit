@@ -33,7 +33,7 @@ func (r *secretData) Metadata(_ context.Context, request resource.MetadataReques
 
 func (r *secretData) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
-		Description: "A secret of yours kept on the server, such as a password: *Secret Data*. Its value is sent to the server and is neither in the plan nor in the state. Needs Terraform 1.11 or OpenTofu 1.11, the first with write-only arguments.",
+		Description: "A secret of yours kept on the server, such as a password: *Secret Data*. Its value is sent to the server and is neither in the plan nor in the state. Needs Terraform or OpenTofu 1.11.1, for its write-only argument.",
 		Attributes: attributes(map[string]schema.Attribute{
 			"name": schema.StringAttribute{Required: true,
 				Description: "Its *Name*. Changed in place."},

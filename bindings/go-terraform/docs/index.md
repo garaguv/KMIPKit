@@ -11,7 +11,7 @@ speaks KMIP 2.0, 2.1 or 3.0, of any vendor: `terraform apply` creates them,
 `plan` shows what changed outside Terraform, `import` adopts those that exist,
 and `destroy` retires them. It is built on
 [KMIPKit](https://github.com/garaguv/KMIPKit), and needs Terraform or OpenTofu
-1.11 or later.
+1.11.1 or later.
 
 ~> **`terraform destroy` destroys the keys on the server, for ever.** What they
 encrypted can never be opened again, and KMIP has no undo. So does a change
@@ -23,7 +23,7 @@ Read [Destroying](#destroying) before using this provider with keys that matter.
 <!-- begin: examples/provider/provider.tf -->
 ```terraform
 terraform {
-  required_version = ">= 1.11"
+  required_version = ">= 1.11.1"
 
   required_providers {
     kmip = {

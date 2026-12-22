@@ -44,14 +44,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest the provider accepts (write-only arguments) and the newest.
+        # The oldest the provider accepts and the newest. Write-only arguments
+        # came with 1.11.0, where Terraform could not plan one given by a
+        # variable that is ephemeral and sensitive (its issue 36619).
         include:
           - program: terraform
-            version: 1.11.0
+            version: 1.11.1
           - program: terraform
             version: latest
           - program: tofu
-            version: 1.11.0
+            version: 1.11.1
           - program: tofu
             version: latest
     env:
@@ -100,4 +102,4 @@ jobs:
       contents: read
     uses: ./.github/workflows/terraform-build.yml
     with:
-      ref: ${{ github.sha }}
+      sha: ${{ github.sha }}

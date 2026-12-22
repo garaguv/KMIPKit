@@ -13,7 +13,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
-- The provider (docs/terraform.md), for Terraform and OpenTofu 1.11 and
+- The provider (docs/terraform.md), for Terraform and OpenTofu 1.11.1 and
   later and servers of KMIP 2.0, 2.1 and 3.0: the resources
   `kmip_symmetric_key`, `kmip_key_pair` and `kmip_secret_data`, with
   custom attributes, import by identifier and by name, and drift read from

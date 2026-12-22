@@ -887,7 +887,7 @@ fn head(
         "terraform" => out.push_str(&format!(
             "```terraform\nterraform {{\n  required_providers {{\n    kmip = {{\n      \
              source  = \"kmipkit/kmip\"\n      version = \"{version}\"\n    }}\n  }}\n}}\n```\n\n\
-             For Terraform and OpenTofu 1.11 and later. `terraform init` downloads it from the \
+             For Terraform and OpenTofu 1.11.1 and later. `terraform init` downloads it from the \
              registry, when published there; without it, put the zip of your platform below, \
              `terraform-provider-kmip_{version}_<platform>.zip` (`linux_amd64`, `linux_arm64`, \
              `darwin_arm64`, `darwin_amd64`, `windows_amd64`), in a filesystem mirror. The \

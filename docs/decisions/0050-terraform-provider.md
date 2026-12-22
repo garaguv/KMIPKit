@@ -55,7 +55,7 @@ a repository named `terraform-provider-<name>` with signed releases.
 9. **No secret in the state.** The provider never asks for a key. The value of
    secret data is a write-only argument with a version next to it, and there is
    no other way to give it: an ordinary sensitive argument is in the state in
-   the clear. The price is Terraform or OpenTofu 1.11.
+   the clear. The price is Terraform or OpenTofu 1.11.1.
 10. **Drift**: Get Attributes of the attributes the resource has. An object that
     is destroyed or not found leaves the state. One that was revoked stays, with
     a warning: replacing it by itself would destroy what may still be needed.

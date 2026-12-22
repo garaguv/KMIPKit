@@ -2,7 +2,7 @@
 
 From 1.3.0 on. The provider `kmipkit/kmip` manages the keys of a KMS as
 infrastructure, on any server of KMIP 2.0, 2.1 or 3.0, with Terraform or
-OpenTofu 1.11 or later. It is a program of its own
+OpenTofu, 1.11.1 or later. It is a program of its own
 ([`bindings/go-terraform`](../bindings/go-terraform/README.md)) written over
 the [Go package](go.md), with the C library and OpenSSL inside. Why it is as it
 is: [decision 0050](decisions/0050-terraform-provider.md).
@@ -31,7 +31,7 @@ Once it is on the registry, `terraform init` downloads it:
 
 ```terraform
 terraform {
-  required_version = ">= 1.11"
+  required_version = ">= 1.11.1"
 
   required_providers {
     kmip = {
