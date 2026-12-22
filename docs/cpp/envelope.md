@@ -36,6 +36,23 @@ sent.
 An envelope is used by many threads at once, each with its own client:
 `Pool::get` gives them ([threads and pools](concurrency.md)).
 
+## A column of a database
+
+Seal the value before it is bound to the statement and open it after it is
+read, with the table and the column in the context, so that a value copied
+to another column does not open there. The sealed bytes go to a binary
+column (`BYTEA`, `BLOB`), a missing value as `NULL`. What to know about a
+sealed column (its size, no search, rotation) is on the
+[page for every language](../field-encryption.md).
+
+```cpp
+const kmipkit::Envelope envelope{key};
+// Write: bind these bytes to the statement.
+const std::vector<std::uint8_t> stored = envelope.seal(client, data, "customers.iban");
+// Read: the bytes of the column, with the same context.
+const kmipkit::Secret opened = envelope.open(client, stored, "customers.iban");
+```
+
 ## Settings
 
 Each returns the envelope, and waits for the calls running.

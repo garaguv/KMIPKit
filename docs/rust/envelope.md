@@ -39,6 +39,40 @@ let mut lent = pool.get()?;
 let sealed = envelope.seal(&mut lent, b"row 7", b"orders.note.7")?;
 ```
 
+## A column of a database
+
+There is no adapter for sqlx or Diesel ([why](../decisions/0049-field-encryption.md)):
+seal before `bind` and open after the fetch, with the column in the context.
+What to know about a sealed column (size, `NULL`, no search, rotation) is on
+the [page for every language](../field-encryption.md).
+
+```rust
+use kmipkit::client::Pool;
+use kmipkit::envelope::Envelope;
+use kmipkit::Secret;
+
+/// A binary column sealed on write and opened on read.
+struct Column<'a> {
+    envelope: &'a Envelope,
+    pool: &'a Pool,
+    context: &'a str, // "customers.iban"
+}
+
+impl Column<'_> {
+    fn seal(&self, value: &[u8]) -> kmipkit::Result<Vec<u8>> {
+        self.envelope.seal(&mut *self.pool.get()?, value, self.context.as_bytes())
+    }
+
+    fn open(&self, stored: &[u8]) -> kmipkit::Result<Secret> {
+        self.envelope.open(&mut *self.pool.get()?, stored, self.context.as_bytes())
+    }
+}
+```
+
+With sqlx, `.bind(column.seal(iban.as_bytes())?)` to write, and
+`column.open(row.get("iban"))?` to read. Both wait for the KMS: in an async
+program call them in `spawn_blocking`.
+
 ## Errors
 
 ```rust

@@ -16,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PersistenceConfiguration;
 import jakarta.persistence.Table;
 import java.nio.charset.StandardCharsets;
+import org.hibernate.annotations.Immutable;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -51,6 +52,22 @@ class FieldEncryptionTest {
         public IbanConverter() {
             super("customers.iban");
         }
+
+        /** The calls of JPA. */
+        static int seals;
+        static int opens;
+
+        @Override
+        public String convertToDatabaseColumn(String value) {
+            seals++;
+            return super.convertToDatabaseColumn(value);
+        }
+
+        @Override
+        public String convertToEntityAttribute(String column) {
+            opens++;
+            return super.convertToEntityAttribute(column);
+        }
     }
 
     /** customers.note. */
@@ -62,12 +79,29 @@ class FieldEncryptionTest {
         }
     }
 
-    /** customers.photo. */
+    /** customers.photo: without Immutable, Hibernate seals and opens it again to copy the array. */
+    @Immutable
     @Converter
     public static class PhotoConverter extends EncryptedBytesConverter {
         /** For JPA. */
         public PhotoConverter() {
             super("customers.photo");
+        }
+
+        /** The calls of JPA. */
+        static int seals;
+        static int opens;
+
+        @Override
+        public byte[] convertToDatabaseColumn(byte[] value) {
+            seals++;
+            return super.convertToDatabaseColumn(value);
+        }
+
+        @Override
+        public byte[] convertToEntityAttribute(byte[] column) {
+            opens++;
+            return super.convertToEntityAttribute(column);
         }
     }
 
@@ -115,6 +149,7 @@ class FieldEncryptionTest {
         String[] key = new String[1];
         runner().run(context -> key[0] = KmipKitAutoConfigurationTest.aesKey(context.getBean(Pool.class)));
         EntityManagerFactory factory = factory("fields");
+        IbanConverter.seals = IbanConverter.opens = PhotoConverter.seals = PhotoConverter.opens = 0;
         try (factory) {
             runner().withPropertyValues("kmipkit.envelope.key=" + key[0]).run(spring -> {
                 factory.runInTransaction(em -> {
@@ -133,6 +168,9 @@ class FieldEncryptionTest {
                     assertThat(read.note).isNull();
                     assertThat(em.createNativeQuery("select note from customers where id = 1").getSingleResult()).isNull();
                 });
+                // One seal to write and one open to read, of each.
+                assertThat(new int[] {IbanConverter.seals, IbanConverter.opens, PhotoConverter.seals, PhotoConverter.opens})
+                    .containsExactly(1, 1, 1, 1);
                 // The IBAN copied to another column does not open there.
                 factory.runInTransaction(em -> em.createNativeQuery("update customers set note = iban").executeUpdate());
                 assertThatThrownBy(() -> factory.runInTransaction((EntityManager em) -> em.find(Customer.class, 1L)))

@@ -85,6 +85,7 @@ guide says how its language spells it.
 | [profiles.md](profiles.md) | Every point where servers differ, its default and its setting; the profile of each known server, and which setting wins; asking a server which profile it needs, and loading a profile from a file at run time. |
 | [profiles/format.md](profiles/format.md) | The format of a profile file (YAML), what a reader refuses, and its JSON Schema. |
 | [envelope.md](envelope.md) | Envelope encryption: data sealed in the program with a key of its own that a KMS key protects; when to use it, rotating the KMS key, and [its format](envelope/format.md). |
+| [field-encryption.md](field-encryption.md) | Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key. |
 | [agility.md](agility.md) | Crypto-agility: policies outside the program that say how keys are made and what is refused, in every language. |
 | [java/spring-boot.md](java/spring-boot.md), [csharp/aspnetcore.md](csharp/aspnetcore.md) | KMIPKit in Spring Boot (settings in `application.yml`, a pool, health, the envelope, policies) and in ASP.NET Core (`AddKmipKit`, health, the key ring of Data Protection sealed with a KMS key). |
 | [editors.md](editors.md) | Help in the editor: JSON Schemas of policies, profiles and the tool's configuration for any editor; the plugins for VS Code and the JetBrains IDEs (snippets, validation of a policy as you save). |

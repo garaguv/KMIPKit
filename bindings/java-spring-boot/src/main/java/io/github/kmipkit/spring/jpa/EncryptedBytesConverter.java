@@ -6,7 +6,10 @@ import java.nio.charset.StandardCharsets;
 /**
  * A binary column sealed with the envelope of {@link KmipFieldEncryption}:
  * the column holds the sealed bytes, and {@code null} stays {@code null}.
- * Extend it once per column, as {@link EncryptedStringConverter} shows.
+ * Extend it once per column, as {@link EncryptedStringConverter} shows. With
+ * Hibernate, annotate that class with {@code org.hibernate.annotations.Immutable}
+ * and replace the array instead of changing it: otherwise Hibernate copies it by
+ * sealing and opening it once more.
  */
 public abstract class EncryptedBytesConverter implements AttributeConverter<byte[], byte[]> {
     private final byte[] context;

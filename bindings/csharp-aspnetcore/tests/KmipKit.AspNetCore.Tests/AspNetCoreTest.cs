@@ -252,10 +252,12 @@ public sealed class AspNetCoreTest
     private static IDataProtector Protector(IHost host) =>
         host.Services.GetRequiredService<IDataProtectionProvider>().CreateProtector("test");
 
-    [Fact]
-    public async Task TheCSharpOfThePageCompiles()
+    [Theory]
+    [InlineData("docs/csharp/aspnetcore.md")]
+    [InlineData("docs/csharp/field-encryption.md")]
+    public async Task TheCSharpOfThePageCompiles(string name)
     {
-        string page = (await File.ReadAllTextAsync(Path.Combine(TestServer.Repository, "docs/csharp/aspnetcore.md")))
+        string page = (await File.ReadAllTextAsync(Path.Combine(TestServer.Repository, name)))
             .Replace("\r\n", "\n", StringComparison.Ordinal);
         // The block of crypto-agility needs KmipKit.Agility, which this package does not bring.
         string[] blocks = Regex.Matches(page, "```csharp\n(.*?)```", RegexOptions.Singleline)
@@ -269,9 +271,12 @@ public sealed class AspNetCoreTest
                 // The first block makes the builder; the others take it as given.
                 string given = blocks[i].Contains("WebApplicationBuilder builder", StringComparison.Ordinal)
                     ? "string[] args" : "WebApplicationBuilder builder, ILogger logger";
+                // A block that starts with a type is one or more types; any other is statements.
+                string code = blocks[i].StartsWith("public ", StringComparison.Ordinal)
+                    ? blocks[i] : $"class Block{i}\n{{\nstatic void Run({given})\n{{\n{blocks[i]}}}\n}}\n";
                 await File.WriteAllTextAsync(Path.Combine(directory, $"Block{i}.cs"),
-                    $"using KmipKit;\nusing KmipKit.AspNetCore;\nusing Microsoft.AspNetCore.DataProtection;\n"
-                    + $"class Block{i}\n{{\nstatic void Run({given})\n{{\n{blocks[i]}}}\n}}\n");
+                    "#nullable enable\nusing KmipKit;\nusing KmipKit.AspNetCore;\nusing Microsoft.AspNetCore.DataProtection;\n"
+                    + $"using Microsoft.EntityFrameworkCore;\n{code}");
             }
             await File.WriteAllTextAsync(Path.Combine(directory, "Guide.csproj"), $"""
                 <Project Sdk="Microsoft.NET.Sdk">
@@ -281,6 +286,7 @@ public sealed class AspNetCoreTest
                   </PropertyGroup>
                   <ItemGroup>
                     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+                    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
                     <Using Include="Microsoft.AspNetCore.Builder;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Logging" />
                     <Reference Include="KmipKit"><HintPath>{typeof(Client).Assembly.Location}</HintPath></Reference>
                     <Reference Include="KmipKit.AspNetCore"><HintPath>{typeof(KmipHealthCheck).Assembly.Location}</HintPath></Reference>

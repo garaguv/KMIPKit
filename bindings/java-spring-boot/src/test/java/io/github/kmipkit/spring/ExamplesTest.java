@@ -59,6 +59,32 @@ class ExamplesTest {
     }
 
     @Test
+    void theJavaOfTheFieldEncryptionPageCompiles() throws Exception {
+        String page = Files.readString(TestServer.repository().resolve("docs/java/field-encryption.md")).replace("\r\n", "\n");
+        List<String> blocks = Pattern.compile("(?s)```java\n(.*?)```").matcher(page).results()
+            .map(block -> block.group(1)).toList();
+        assertThat(blocks).hasSizeGreaterThanOrEqualTo(5);
+        Path sources = Files.createTempDirectory("kmipkit-fields-guide");
+        // Each block is members of the class of the guide.
+        Path file = sources.resolve("Guide.java");
+        Files.writeString(file, """
+            import io.github.kmipkit.*;
+            import io.github.kmipkit.spring.jpa.*;
+            import jakarta.persistence.*;
+            import jakarta.persistence.Id;
+            import java.sql.*;
+            import java.sql.Connection;
+            import java.time.Duration;
+            import java.util.Base64;
+            import org.hibernate.annotations.Immutable;
+            import org.springframework.context.annotation.Bean;
+            class Guide {
+            """ + String.join("\n", blocks) + "}\n");
+        assertThat(ToolProvider.getSystemJavaCompiler().run(null, null, null,
+            "-cp", System.getProperty("java.class.path"), "-d", sources.resolve("classes").toString(), file.toString())).isZero();
+    }
+
+    @Test
     void theFieldEncryptionExample() throws Exception {
         assertThat(run("fields/FieldEncryptionExample.java", "example.fields.FieldEncryptionExample"))
             .contains("read: ES91 2100 0418 4502 0005 1332").doesNotContain("stored: ES91");

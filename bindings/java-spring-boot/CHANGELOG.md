@@ -13,7 +13,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
-- Encrypted columns with JPA (Hibernate, EclipseLink):
+- Encrypted columns with JPA (tested with Hibernate):
   `EncryptedStringConverter` and `EncryptedBytesConverter`, of the package
   `io.github.kmipkit.spring.jpa`, seal a column on write and open it on read
   with the application's envelope and pool, and bind the value to its column

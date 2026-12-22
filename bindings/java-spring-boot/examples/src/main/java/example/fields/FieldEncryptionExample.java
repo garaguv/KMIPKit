@@ -27,7 +27,7 @@ public class FieldEncryptionExample {
     public static class Customer {
         @Id
         Long id;
-        // The sealed IBAN in base64: about 270 characters for 29.
+        // The sealed IBAN in base64: about 300 characters for 29.
         @Convert(converter = IbanConverter.class)
         @Column(length = 512)
         String iban;
