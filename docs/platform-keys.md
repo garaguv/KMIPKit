@@ -11,7 +11,7 @@ KMIP is there, and **each signature is one *Sign***.
 | [C](c/platform-keys.md) | `kmip_signing_key`, for the libraries that sign with a callback | With GnuTLS, Mbed TLS, BoringSSL, AWS-LC or s2n; OpenSSL, with [PKCS#11](#openssl-and-what-uses-it) |
 | [Java](java/platform-keys.md) | A `PrivateKey`, a JCA provider and a `KeyManager` | Yes: `SSLContext` |
 | [C#](csharp/platform-keys.md) | `KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa` | **No**: `SslStream` does not take it on any system |
-| [C++](cpp/platform-keys.md) | `SigningKey`, as in C | As in C |
+| [C++](cpp/platform-keys.md) | `KmipKey`, as in C | As in C |
 | [Python](python/platform-keys.md) | The private keys of `cryptography`, with `kmipkit[cryptography]` | **No**: `ssl` does not take it |
 | [Go](go/platform-keys.md) | A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter` | Yes: `crypto/tls` |
 

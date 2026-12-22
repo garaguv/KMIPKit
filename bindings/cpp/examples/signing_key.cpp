@@ -26,7 +26,7 @@ using Mask = spec::CryptographicUsageMask;
 /// at once.
 struct KmsKey {
     Pool& pool;
-    SigningKey key;
+    KmipKey key;
 
     /// The signature of `message` with ECDSA and SHA-256, in DER. Any thread calls it. A library that
     /// gives the digest and not the message needs `sign_digest`.
@@ -66,7 +66,7 @@ void example(Client& client, Pool& pool) {
     const std::string public_key = pair.public_key_unique_identifier.text;
     try {
         client.activate(private_key).send();
-        const KmsKey kms{pool, SigningKey(client, private_key, public_key)};
+        const KmsKey kms{pool, KmipKey(client, private_key, public_key)};
         const std::string_view message = "hello";
         const auto signature =
             kms.sign({reinterpret_cast<const std::uint8_t*>(message.data()), message.size()});

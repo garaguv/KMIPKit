@@ -34,7 +34,7 @@ Function look_up(const char* name) {
         throw LibraryError(ErrorKind::Internal,
             std::string("the kmipkit_c library has no ") + name,
             "it is older than the release that added it (envelope encryption came with kmipkit_c 1.1.0, "
-            "rewrap_files with 1.2.0, reuse_data_key_bytes, clear_data_keys, BlindIndex, JwsKey and SigningKey with 1.3.0), or "
+            "rewrap_files with 1.2.0, reuse_data_key_bytes, clear_data_keys, BlindIndex, JwsKey and KmipKey with 1.3.0), or "
             "linked statically: use a newer shared library");
     }
     return function;

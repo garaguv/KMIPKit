@@ -2,7 +2,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.KmipProvider;
 import io.github.kmipkit.Pool;
-import io.github.kmipkit.SigningKey;
+import io.github.kmipkit.KmipKey;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import java.io.IOException;
@@ -42,7 +42,7 @@ public final class TlsKeyExample {
     private TlsKeyExample() {}
 
     /** A certificate of {@code key} for localhost, signed by itself. A real program asks its authority for one. */
-    private static X509Certificate certificate(SigningKey key) throws Exception {
+    private static X509Certificate certificate(KmipKey key) throws Exception {
         X500Name name = new X500Name("CN=localhost");
         Instant now = Instant.now();
         JcaX509v3CertificateBuilder builder = new JcaX509v3CertificateBuilder(name, BigInteger.ONE,
@@ -82,7 +82,7 @@ public final class TlsKeyExample {
 
     private static void example(Pool pool, String privateKey, String publicKey) throws Exception {
         Security.addProvider(new KmipProvider()); // once, when the program starts
-        SigningKey key = SigningKey.read(pool, privateKey, publicKey);
+        KmipKey key = KmipKey.read(pool, privateKey, publicKey);
         X509Certificate certificate = certificate(key);
         SSLContext context = SSLContext.getInstance("TLS");
         context.init(new KeyManager[] {key.keyManager(certificate)}, null, null);

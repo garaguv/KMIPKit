@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `SigningKey`: a private key that stays in the KMS, for the TLS libraries that
+- `KmipKey`: a private key that stays in the KMS, for the TLS libraries that
   sign with a callback
   ([docs/cpp/platform-keys.md](../../docs/cpp/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
   later.

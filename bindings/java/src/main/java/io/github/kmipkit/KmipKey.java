@@ -36,7 +36,7 @@ import javax.net.ssl.X509ExtendedKeyManager;
  * <pre>{@code
  * Security.addProvider(new KmipProvider()); // once, when the program starts
  *
- * SigningKey key = SigningKey.read(pool, privateKey, publicKey);
+ * KmipKey key = KmipKey.read(pool, privateKey, publicKey);
  * SSLContext context = SSLContext.getInstance("TLS");
  * context.init(new KeyManager[] {key.keyManager(certificate, authority)}, null, null);
  * }</pre>
@@ -51,13 +51,13 @@ import javax.net.ssl.X509ExtendedKeyManager;
  * to close but the pool. Since kmipkit_c 1.3.0.
  */
 @SuppressWarnings("restricted")
-public final class SigningKey {
+public final class KmipKey {
     private final Handle handle;
     private final Pool pool;
     private final PublicKey publicKey;
     private final PrivateKey privateKey;
 
-    private SigningKey(Pool pool, MemorySegment key) {
+    private KmipKey(Pool pool, MemorySegment key) {
         this.handle = new Handle(this, key, Native::kmip_signing_key_free, null);
         this.pool = pool;
         this.publicKey = publicKey(key);
@@ -81,7 +81,7 @@ public final class SigningKey {
      *     is not a public key, or is not RSA of 2048 bits or more, P-256, P-384,
      *     P-521 or Ed25519
      */
-    public static SigningKey read(Pool pool, String privateKey, String publicKey) {
+    public static KmipKey read(Pool pool, String privateKey, String publicKey) {
         Objects.requireNonNull(pool, "pool");
         Objects.requireNonNull(privateKey, "privateKey");
         Objects.requireNonNull(publicKey, "publicKey");
@@ -93,7 +93,7 @@ public final class SigningKey {
                     KmipException.check(Native.kmip_signing_key_read(client.pointer(),
                         marshal.cText(privateKey, "privateKey"), marshal.cText(publicKey, "publicKey"), out, error),
                         error);
-                    return new SigningKey(pool, out.get(ADDRESS, 0));
+                    return new KmipKey(pool, out.get(ADDRESS, 0));
                 }
             });
         }
@@ -176,9 +176,9 @@ public final class SigningKey {
 
         /** Not serializable, and so neither is this. */
         @SuppressWarnings("serial")
-        final SigningKey key;
+        final KmipKey key;
 
-        Remote(SigningKey key) {
+        Remote(KmipKey key) {
             this.key = key;
         }
 
@@ -206,7 +206,7 @@ public final class SigningKey {
         @SuppressWarnings("serial")
         private final AlgorithmParameterSpec params;
 
-        Rsa(SigningKey key, BigInteger modulus, AlgorithmParameterSpec params) {
+        Rsa(KmipKey key, BigInteger modulus, AlgorithmParameterSpec params) {
             super(key);
             this.modulus = modulus;
             this.params = params;
@@ -235,7 +235,7 @@ public final class SigningKey {
         @SuppressWarnings("serial")
         private final ECParameterSpec params;
 
-        Ec(SigningKey key, ECParameterSpec params) {
+        Ec(KmipKey key, ECParameterSpec params) {
             super(key);
             this.params = params;
         }
@@ -255,7 +255,7 @@ public final class SigningKey {
         @Serial
         private static final long serialVersionUID = 1L;
 
-        Ed25519(SigningKey key) {
+        Ed25519(KmipKey key) {
             super(key);
         }
 

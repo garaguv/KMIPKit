@@ -11,10 +11,10 @@ PKCS#11 module of KMIPKit,
 
 Botan (a `Private_Key` of the program), GnuTLS, Mbed TLS, BoringSSL, AWS-LC and s2n-tls ask
 the program for the signature. [The page of C](../c/platform-keys.md) says where the
-callback of each goes. A `SigningKey` is what it calls:
+callback of each goes. A `KmipKey` is what it calls:
 
 ```cpp
-const kmipkit::SigningKey key(client, "the-private-key-id", "the-public-key-id");
+const kmipkit::KmipKey key(client, "the-private-key-id", "the-public-key-id");
 const std::vector<std::uint8_t>& public_key = key.public_key(); // a SubjectPublicKeyInfo
 ```
 
@@ -22,13 +22,13 @@ const std::vector<std::uint8_t>& public_key = key.public_key(); // a SubjectPubl
 Of an RSA key:
 
 ```cpp
-const kmipkit::SigningKey key(client, "the-private-key-id", "the-public-key-id");
+const kmipkit::KmipKey key(client, "the-private-key-id", "the-public-key-id");
 const std::vector<std::uint8_t> message{1, 2, 3};
 const std::vector<std::uint8_t> signature = key.sign(client,
     kmipkit::spec::HashingAlgorithm::SHA256, kmipkit::spec::PaddingMethod::PSS, message);
 ```
 
-An EC key has `std::nullopt` for the padding, and Ed25519 also for the hash. A `SigningKey`
+An EC key has `std::nullopt` for the padding, and Ed25519 also for the hash. A `KmipKey`
 does not change, its copies are the same key, and many threads use one at once, each
 with a client of the [pool](concurrency.md).
 

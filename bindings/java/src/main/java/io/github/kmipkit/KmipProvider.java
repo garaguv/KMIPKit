@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * The provider of the Java Cryptography Architecture that signs with the
- * {@linkplain SigningKey#privateKey() keys of a KMS}, by the name {@code KMIPKit}.
+ * {@linkplain KmipKey#privateKey() keys of a KMS}, by the name {@code KMIPKit}.
  *
  * <p>{@code Security.addProvider(new KmipProvider())}, once, puts it after those of
  * Java, which is where it goes: it takes only its own keys, and they do not take
@@ -49,16 +49,16 @@ public final class KmipProvider extends Provider {
     public KmipProvider() {
         super("KMIPKit", "1.0", "Signatures with private keys that stay in a KMS (KMIP)");
         HASHES.forEach((name, hash) -> {
-            put(name + "withRSA", SigningKey.Rsa.class, hash, PaddingMethod.PKCS1_V1_5);
-            put(name + "withRSAandMGF1", SigningKey.Rsa.class, hash, PaddingMethod.PSS);
-            put(name + "withECDSA", SigningKey.Ec.class, hash, 0);
+            put(name + "withRSA", KmipKey.Rsa.class, hash, PaddingMethod.PKCS1_V1_5);
+            put(name + "withRSAandMGF1", KmipKey.Rsa.class, hash, PaddingMethod.PSS);
+            put(name + "withECDSA", KmipKey.Ec.class, hash, 0);
         });
-        put("RSASSA-PSS", SigningKey.Rsa.class, 0, PaddingMethod.PSS);
-        put("EdDSA", SigningKey.Ed25519.class, 0, 0);
-        put("Ed25519", SigningKey.Ed25519.class, 0, 0);
+        put("RSASSA-PSS", KmipKey.Rsa.class, 0, PaddingMethod.PSS);
+        put("EdDSA", KmipKey.Ed25519.class, 0, 0);
+        put("Ed25519", KmipKey.Ed25519.class, 0, 0);
     }
 
-    private void put(String algorithm, Class<? extends SigningKey.Remote> keys, int hash, int padding) {
+    private void put(String algorithm, Class<? extends KmipKey.Remote> keys, int hash, int padding) {
         putService(new Service(this, "Signature", algorithm, Signer.class.getName(), List.of(), Map.of()) {
             @Override
             public Object newInstance(Object parameter) {
@@ -74,16 +74,16 @@ public final class KmipProvider extends Provider {
 
     /** One signature. It keeps the message, which the KMS hashes. */
     private static final class Signer extends SignatureSpi {
-        private final Class<? extends SigningKey.Remote> keys;
+        private final Class<? extends KmipKey.Remote> keys;
         private final int padding;
         /** 0 while the name of the algorithm does not say it, nor its parameters. */
         private int hash;
         private final boolean named;
         private PSSParameterSpec pss;
-        private SigningKey key;
+        private KmipKey key;
         private final ByteArrayOutputStream message = new ByteArrayOutputStream();
 
-        Signer(Class<? extends SigningKey.Remote> keys, int hash, int padding) {
+        Signer(Class<? extends KmipKey.Remote> keys, int hash, int padding) {
             this.keys = keys;
             this.hash = hash;
             this.named = hash != 0;
@@ -110,9 +110,9 @@ public final class KmipProvider extends Provider {
         @Override
         protected void engineInitSign(PrivateKey privateKey) throws InvalidKeyException {
             if (!keys.isInstance(privateKey)) {
-                throw new InvalidKeyException("not a private key of a SigningKey of this algorithm");
+                throw new InvalidKeyException("not a private key of a KmipKey of this algorithm");
             }
-            key = ((SigningKey.Remote) privateKey).key;
+            key = ((KmipKey.Remote) privateKey).key;
             message.reset();
         }
 

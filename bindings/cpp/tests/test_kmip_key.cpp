@@ -75,7 +75,7 @@ int main(int argc, char** argv) {
         0xf9, 0xb7, 0xe3, 0xfb, 0xa9, 0x94, 0xcf, 0xd1, 0xf3, 0xfb, 0x22, 0xf7, 0x1c, 0xea, 0x1a, 0xfb,
         0xf0, 0x2b, 0x46, 0x0c, 0x6d, 0x1d};
 
-    return run_suite("signing_key", {
+    return run_suite("kmip_key", {
         {"openssl_verifies_every_scheme", [&] {
             auto client = connected();
             const std::vector<std::tuple<Algorithm, std::int32_t, std::optional<Padding>>> cases{
@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
             };
             for (const auto& [algorithm, length, padding] : cases) {
                 const auto [private_key, public_key] = pair_of(client, algorithm, length);
-                const SigningKey key(client, private_key, public_key);
+                const KmipKey key(client, private_key, public_key);
                 const bool pss = padding == Padding::PSS;
                 for (const auto& [hash, name] : {std::pair{Hash::SHA256, "SHA-256"},
                          std::pair{Hash::SHA384, "SHA-384"}, std::pair{Hash::SHA512, "SHA-512"}}) {
@@ -100,7 +100,7 @@ int main(int argc, char** argv) {
             }
             KMIP_CHECK_EQ(server.ask_server("digests"), std::string("digests 5"));
             const auto [private_key, public_key] = pair_of(client, Algorithm::Ed25519, 0);
-            const SigningKey key(client, private_key, public_key);
+            const KmipKey key(client, private_key, public_key);
             const auto signature = key.sign(client, std::nullopt, std::nullopt, message);
             KMIP_CHECK(verified("none", false, key.public_key(), text, signature));
         }},
@@ -108,11 +108,11 @@ int main(int argc, char** argv) {
             auto client = connected();
             const auto pair = pair_of(client, Algorithm::EC, 256);
             const auto other = pair_of(client, Algorithm::EC, 256);
-            (void)error_of<Error>([&] { SigningKey(client, pair.first, pair.first); }, ErrorKind::Configuration);
-            const SigningKey mixed(client, other.first, pair.second);
+            (void)error_of<Error>([&] { KmipKey(client, pair.first, pair.first); }, ErrorKind::Configuration);
+            const KmipKey mixed(client, other.first, pair.second);
             (void)error_of<Error>([&] { (void)mixed.sign(client, Hash::SHA256, std::nullopt, message); },
                 ErrorKind::InvalidResponse);
-            const SigningKey key(client, pair.first, pair.second);
+            const KmipKey key(client, pair.first, pair.second);
             (void)error_of<Error>([&] { (void)key.sign(client, Hash::SHA256, Padding::PSS, message); },
                 ErrorKind::Configuration);
             (void)error_of<Error>([&] { (void)key.sign_digest(client, Hash::SHA384, std::nullopt, digest); },

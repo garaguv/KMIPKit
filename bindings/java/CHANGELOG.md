@@ -21,7 +21,7 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
-- `SigningKey` and `KmipProvider`: a private key that stays in the KMS as a
+- `KmipKey` and `KmipProvider`: a private key that stays in the KMS as a
   `java.security.PrivateKey`, with the provider of the JCA that signs with it and
   a key manager for `SSLContext`
   ([docs/java/platform-keys.md](../../docs/java/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or

@@ -237,7 +237,7 @@ private:
     friend class Envelope;
     friend class BlindIndex;
     friend class JwsKey;
-    friend class SigningKey;
+    friend class KmipKey;
     friend class detail::Bound<Client>;
 
     explicit Client(std::shared_ptr<detail::ClientState> state) noexcept;

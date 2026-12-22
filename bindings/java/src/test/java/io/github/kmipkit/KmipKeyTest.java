@@ -47,7 +47,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** The keys of the KMS as Java wants one (docs/platform-keys.md), verified by the providers of Java. */
-class SigningKeyTest {
+class KmipKeyTest {
     private static Pool pool;
 
     @BeforeAll
@@ -63,10 +63,10 @@ class SigningKeyTest {
         Security.removeProvider("KMIPKit");
     }
 
-    private static SigningKey key(int algorithm, int length) {
+    private static KmipKey key(int algorithm, int length) {
         try (Client client = pool.get()) {
             String[] pair = JwsKeyTest.pair(client, algorithm, length);
-            return SigningKey.read(pool, pair[0], pair[1]);
+            return KmipKey.read(pool, pair[0], pair[1]);
         }
     }
 
@@ -75,7 +75,7 @@ class SigningKeyTest {
     }
 
     /** What the KMS signs is right for the provider of Java, and of nothing else. */
-    private static void signs(SigningKey key, String algorithm, PSSParameterSpec pss) throws Exception {
+    private static void signs(KmipKey key, String algorithm, PSSParameterSpec pss) throws Exception {
         for (byte[] message : List.of(new byte[0], "a message".getBytes(), new byte[(1 << 20) + 1])) {
             if (algorithm.startsWith("Ed") && message.length > 1 << 20) {
                 continue; // No hash of it can be sent.
@@ -100,24 +100,24 @@ class SigningKeyTest {
 
     @Test
     void javaVerifiesEveryAlgorithm() throws Exception {
-        SigningKey rsa = key(CryptographicAlgorithm.RSA, 2048);
-        List<SigningKey> curves = List.of(key(CryptographicAlgorithm.EC, 256), key(CryptographicAlgorithm.EC, 384),
+        KmipKey rsa = key(CryptographicAlgorithm.RSA, 2048);
+        List<KmipKey> curves = List.of(key(CryptographicAlgorithm.EC, 256), key(CryptographicAlgorithm.EC, 384),
             key(CryptographicAlgorithm.EC, 521));
         for (int bits : new int[] {256, 384, 512}) {
             signs(rsa, "SHA" + bits + "withRSA", null);
             signs(rsa, "RSASSA-PSS", pss(bits));
-            for (SigningKey curve : curves) {
+            for (KmipKey curve : curves) {
                 signs(curve, "SHA" + bits + "withECDSA", null);
             }
         }
-        SigningKey ed25519 = key(CryptographicAlgorithm.ED25519, 0);
+        KmipKey ed25519 = key(CryptographicAlgorithm.ED25519, 0);
         signs(ed25519, "Ed25519", null);
         signs(ed25519, "EdDSA", null);
     }
 
     @Test
     void theKeyHasNoMaterialAndTheOthersGoOnAsBefore() throws Exception {
-        SigningKey key = key(CryptographicAlgorithm.RSA, 2048);
+        KmipKey key = key(CryptographicAlgorithm.RSA, 2048);
         PrivateKey remote = key.privateKey();
         assertNull(remote.getEncoded());
         assertNull(remote.getFormat());
@@ -134,7 +134,7 @@ class SigningKeyTest {
 
     @Test
     void whatWouldNotVerifyIsRefused() throws Exception {
-        SigningKey rsa = key(CryptographicAlgorithm.RSA, 2048);
+        KmipKey rsa = key(CryptographicAlgorithm.RSA, 2048);
         Signature signer = Signature.getInstance("RSASSA-PSS", "KMIPKit");
         signer.initSign(rsa.privateKey());
         assertThrows(SignatureException.class, signer::sign, "without parameters");
@@ -154,18 +154,18 @@ class SigningKeyTest {
         try (Client client = pool.get()) {
             String[] pair = JwsKeyTest.pair(client, CryptographicAlgorithm.EC, 256);
             String[] other = JwsKeyTest.pair(client, CryptographicAlgorithm.EC, 256);
-            KmipException error = assertThrows(KmipException.class, () -> SigningKey.read(pool, pair[0], pair[0]));
+            KmipException error = assertThrows(KmipException.class, () -> KmipKey.read(pool, pair[0], pair[0]));
             assertEquals(ErrorKind.CONFIGURATION, error.kind());
             // The key of another pair: the KMS signs, and it is not right.
             Signature wrong = Signature.getInstance("SHA256withECDSA");
-            wrong.initSign(SigningKey.read(pool, other[0], pair[1]).privateKey());
+            wrong.initSign(KmipKey.read(pool, other[0], pair[1]).privateKey());
             wrong.update(new byte[] {1});
             SignatureException failed = assertThrows(SignatureException.class, wrong::sign);
             assertEquals(ErrorKind.INVALID_RESPONSE, assertInstanceOf(KmipException.class, failed.getCause()).kind());
         }
     }
 
-    private static X509Certificate certificate(SigningKey key, String algorithm) throws Exception {
+    private static X509Certificate certificate(KmipKey key, String algorithm) throws Exception {
         X500Name name = new X500Name("CN=localhost");
         Date now = Date.from(Instant.now());
         return new JcaX509CertificateConverter().getCertificate(
@@ -174,7 +174,7 @@ class SigningKeyTest {
                 .build(new JcaContentSignerBuilder(algorithm).build(key.privateKey())));
     }
 
-    private static SSLContext context(SigningKey own, X509Certificate certificate, X509Certificate trusted)
+    private static SSLContext context(KmipKey own, X509Certificate certificate, X509Certificate trusted)
         throws Exception {
         KeyStore store = KeyStore.getInstance("PKCS12");
         store.load(null, null);
@@ -187,7 +187,7 @@ class SigningKeyTest {
     }
 
     /** A handshake in which both sides sign with a key of the KMS. */
-    private static void handshake(SigningKey server, String serverSigns, SigningKey client, String clientSigns,
+    private static void handshake(KmipKey server, String serverSigns, KmipKey client, String clientSigns,
         String version) throws Exception {
         X509Certificate serverCertificate = certificate(server, serverSigns);
         X509Certificate clientCertificate = certificate(client, clientSigns);
@@ -215,9 +215,9 @@ class SigningKeyTest {
 
     @Test
     void tlsSignsWithTheKmsOnBothSides() throws Exception {
-        SigningKey ec = key(CryptographicAlgorithm.EC, 256);
-        SigningKey rsa = key(CryptographicAlgorithm.RSA, 2048);
-        SigningKey ed25519 = key(CryptographicAlgorithm.ED25519, 0);
+        KmipKey ec = key(CryptographicAlgorithm.EC, 256);
+        KmipKey rsa = key(CryptographicAlgorithm.RSA, 2048);
+        KmipKey ed25519 = key(CryptographicAlgorithm.ED25519, 0);
         for (String version : List.of("TLSv1.3", "TLSv1.2")) {
             handshake(ec, "SHA256withECDSA", rsa, "SHA256withRSA", version);
             handshake(rsa, "SHA256withRSA", ec, "SHA256withECDSA", version);
@@ -228,7 +228,7 @@ class SigningKeyTest {
 
     @Test
     void aCertificateRequestIsSignedByTheKms() throws Exception {
-        SigningKey key = key(CryptographicAlgorithm.RSA, 2048);
+        KmipKey key = key(CryptographicAlgorithm.RSA, 2048);
         for (String algorithm : List.of("SHA256withRSA", "SHA256withRSAandMGF1")) {
             PKCS10CertificationRequest request = new JcaPKCS10CertificationRequestBuilder(
                 new X500Name("CN=web.example.com"), key.publicKey())
@@ -240,7 +240,7 @@ class SigningKeyTest {
 
     @Test
     void manyThreadsSignWithOneKey() {
-        SigningKey key = key(CryptographicAlgorithm.EC, 256);
+        KmipKey key = key(CryptographicAlgorithm.EC, 256);
         IntStream.range(0, 40).parallel().forEach(number -> {
             try {
                 signs(key, "SHA256withECDSA", null);

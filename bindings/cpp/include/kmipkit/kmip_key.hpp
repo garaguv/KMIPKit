@@ -12,7 +12,7 @@
 namespace kmipkit {
 
 namespace detail {
-struct SigningKeyState;
+struct KmipKeyState;
 } // namespace detail
 
 /// A private key that stays in the KMS, for the libraries that sign with a callback of the program
@@ -22,18 +22,18 @@ struct SigningKeyState;
 /// change, its copies are the same key, and it is used by many threads at once, each with a client
 /// of its own (a `Pool` gives them). From 1.3.0 on (of the library too); with an older one, making
 /// one throws.
-class SigningKey {
+class KmipKey {
 public:
     /// The pair of `private_key` and `public_key` (their *Unique Identifiers*). The public key is
     /// read with one *Get* of `client`; nothing is asked of the private one.
     ///
     /// Throws an error of `ErrorKind::Configuration` if it is not a public key, or is not RSA of
     /// 2048 bits or more, P-256, P-384, P-521 or Ed25519.
-    SigningKey(Client& client, std::string_view private_key, std::string_view public_key);
+    KmipKey(Client& client, std::string_view private_key, std::string_view public_key);
     // No move: a key that was moved from would be none.
-    SigningKey(const SigningKey&) = default;
-    SigningKey& operator=(const SigningKey&) = default;
-    ~SigningKey() = default;
+    KmipKey(const KmipKey&) = default;
+    KmipKey& operator=(const KmipKey&) = default;
+    ~KmipKey() = default;
 
     /// The public key as a DER SubjectPublicKeyInfo.
     [[nodiscard]] const std::vector<std::uint8_t>& public_key() const noexcept;
@@ -64,7 +64,7 @@ private:
         std::optional<spec::HashingAlgorithm> hash, std::optional<spec::PaddingMethod> padding,
         bool digested, std::span<const std::uint8_t> data) const;
 
-    std::shared_ptr<const detail::SigningKeyState> state_;
+    std::shared_ptr<const detail::KmipKeyState> state_;
 };
 
 } // namespace kmipkit

@@ -21,12 +21,15 @@ What each platform allows was looked at before deciding. It is not the same.
    | | Its interface | What is shipped |
    |---|---|---|
    | Go | `crypto.Signer`, `MessageSigner`, `Decrypter` | `SigningKey` |
-   | Java | JCA `Provider`, `PrivateKey`, `X509ExtendedKeyManager` | `KmipProvider`, `SigningKey` |
+   | Java | JCA `Provider`, `PrivateKey`, `X509ExtendedKeyManager` | `KmipProvider`, `KmipKey` |
    | C# | `RSA`, `ECDsa` | `KmipRsa`, `KmipECDsa` |
    | Python | None in the standard library; everybody uses `cryptography` | `kmipkit.cryptography`, behind the extra `kmipkit[cryptography]` |
    | Rust | None in the standard library; rustls has its own | `SigningKey` without traits, and an example with rustls |
-   | C, C++ | None; each TLS library has a callback, and OpenSSL a provider | `kmip_signing_key`, `SigningKey` |
+   | C, C++ | None; each TLS library has a callback, and OpenSSL a provider | `kmip_signing_key`, `KmipKey` |
 
+   In Java and C++ it is `KmipKey`, because the package of crypto-agility already has a
+   `SigningKey` there, which signs policies: with `import` of both packages, or `using
+   namespace` of both, a program that compiled would not any more.
 2. **The optional dependencies.** `cryptography` in Python, as SQLAlchemy is already: a
    private key there is a subclass of its classes, and twenty lines to copy would not do.
    rustls only for the example of Rust: a feature of the crate would bind the

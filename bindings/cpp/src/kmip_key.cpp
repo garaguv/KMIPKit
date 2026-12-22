@@ -1,4 +1,4 @@
-#include "kmipkit/signing_key.hpp"
+#include "kmipkit/kmip_key.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
 #include "detail/state.hpp"
@@ -10,13 +10,13 @@
 namespace kmipkit {
 
 namespace detail {
-struct SigningKeyState {
+struct KmipKeyState {
     kmip_signing_key* handle = nullptr;
     std::vector<std::uint8_t> public_key{};
-    SigningKeyState() = default;
-    SigningKeyState(const SigningKeyState&) = delete;
-    SigningKeyState& operator=(const SigningKeyState&) = delete;
-    ~SigningKeyState() noexcept {
+    KmipKeyState() = default;
+    KmipKeyState(const KmipKeyState&) = delete;
+    KmipKeyState& operator=(const KmipKeyState&) = delete;
+    ~KmipKeyState() noexcept {
         if (handle != nullptr) {
             KMIPKIT_C(kmip_signing_key_free)(handle);
         }
@@ -24,9 +24,9 @@ struct SigningKeyState {
 };
 } // namespace detail
 
-SigningKey::SigningKey(Client& client, std::string_view private_key, std::string_view public_key) {
+KmipKey::KmipKey(Client& client, std::string_view private_key, std::string_view public_key) {
     auto function = KMIPKIT_C(kmip_signing_key_read);
-    auto state = std::make_shared<detail::SigningKeyState>();
+    auto state = std::make_shared<detail::KmipKeyState>();
     detail::Arena arena;
     const detail::Use use(client.state_);
     kmip_error* error = nullptr;
@@ -39,21 +39,21 @@ SigningKey::SigningKey(Client& client, std::string_view private_key, std::string
     state_ = std::move(state);
 }
 
-const std::vector<std::uint8_t>& SigningKey::public_key() const noexcept {
+const std::vector<std::uint8_t>& KmipKey::public_key() const noexcept {
     return state_->public_key;
 }
 
-std::vector<std::uint8_t> SigningKey::sign(Client& client, std::optional<spec::HashingAlgorithm> hash,
+std::vector<std::uint8_t> KmipKey::sign(Client& client, std::optional<spec::HashingAlgorithm> hash,
     std::optional<spec::PaddingMethod> padding, std::span<const std::uint8_t> message) const {
     return signature(client, hash, padding, false, message);
 }
 
-std::vector<std::uint8_t> SigningKey::sign_digest(Client& client, spec::HashingAlgorithm hash,
+std::vector<std::uint8_t> KmipKey::sign_digest(Client& client, spec::HashingAlgorithm hash,
     std::optional<spec::PaddingMethod> padding, std::span<const std::uint8_t> digest) const {
     return signature(client, hash, padding, true, digest);
 }
 
-std::vector<std::uint8_t> SigningKey::signature(Client& client,
+std::vector<std::uint8_t> KmipKey::signature(Client& client,
     std::optional<spec::HashingAlgorithm> hash, std::optional<spec::PaddingMethod> padding,
     bool digested, std::span<const std::uint8_t> data) const {
     const detail::Use use(client.state_);

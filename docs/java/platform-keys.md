@@ -5,21 +5,21 @@ From 1.3.0 on. What it signs with, who hashes and what does not work are on the
 
 ## The key and the provider
 
-A `SigningKey` is a pair of the KMS. Its `privateKey()` is a `java.security.PrivateKey`
+A `KmipKey` is a pair of the KMS. Its `privateKey()` is a `java.security.PrivateKey`
 without material (`getEncoded()` is `null`), and `KmipProvider` is the provider of
 the JCA that signs with it. Register it once:
 
 ```java
 import io.github.kmipkit.KmipProvider;
 import io.github.kmipkit.Pool;
-import io.github.kmipkit.SigningKey;
+import io.github.kmipkit.KmipKey;
 import java.security.Security;
 import java.security.Signature;
 
 class Signs {
     static byte[] sign(Pool pool, byte[] message) throws java.security.GeneralSecurityException {
         Security.addProvider(new KmipProvider()); // once, when the program starts
-        SigningKey key = SigningKey.read(pool, "the-private-key-id", "the-public-key-id");
+        KmipKey key = KmipKey.read(pool, "the-private-key-id", "the-public-key-id");
 
         Signature signer = Signature.getInstance("SHA256withRSA"); // without naming a provider
         signer.initSign(key.privateKey());
@@ -51,13 +51,13 @@ certificate. Give it the certificate of the key, and those of its authorities up
 root:
 
 ```java
-import io.github.kmipkit.SigningKey;
+import io.github.kmipkit.KmipKey;
 import java.security.cert.X509Certificate;
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
 
 class Serves {
-    static SSLContext context(SigningKey key, X509Certificate... chain)
+    static SSLContext context(KmipKey key, X509Certificate... chain)
         throws java.security.GeneralSecurityException {
         SSLContext context = SSLContext.getInstance("TLS");
         context.init(new KeyManager[] {key.keyManager(chain)}, null, null);
