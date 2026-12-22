@@ -11,15 +11,12 @@
 #include <netinet/in.h>
 #include <poll.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <time.h>
 #include <unistd.h>
-
-#ifndef MSG_NOSIGNAL /* macOS: SO_NOSIGPIPE, below */
-#define MSG_NOSIGNAL 0
-#endif
 
 struct relay {
     int listening;
@@ -35,7 +32,7 @@ static struct sockaddr_in relay_address(uint16_t port)
     memset(&address, 0, sizeof address);
     address.sin_family = AF_INET;
     address.sin_port = htons(port);
-    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    address.sin_addr.s_addr = inet_addr("127.0.0.1");
     return address;
 }
 
@@ -45,7 +42,7 @@ static int relay_pass(struct relay *relay, int to, const char *bytes, ssize_t le
 {
     while (len > 0) {
         int pause = trickles ? __atomic_load_n(&relay->pause_ms, __ATOMIC_SEQ_CST) : 0;
-        ssize_t sent = send(to, bytes, pause > 0 ? 1 : (size_t)len, MSG_NOSIGNAL);
+        ssize_t sent = send(to, bytes, pause > 0 ? 1 : (size_t)len, 0);
         if (sent <= 0) {
             return 0;
         }
@@ -67,11 +64,11 @@ static void *relay_run(void *argument)
     int client = accept(relay->listening, NULL, NULL);
     int server = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in address = relay_address(relay->to);
-#ifdef SO_NOSIGPIPE
-    int on = 1;
-    setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof on);
-    setsockopt(server, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof on);
-#endif
+    /* An end that is gone is an error of send, not a signal. */
+    sigset_t gone;
+    sigemptyset(&gone);
+    sigaddset(&gone, SIGPIPE);
+    pthread_sigmask(SIG_BLOCK, &gone, NULL);
     int open = client >= 0
         && connect(server, (struct sockaddr *)&address, sizeof address) == 0;
     while (open) {
