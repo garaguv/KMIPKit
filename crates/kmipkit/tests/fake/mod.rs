@@ -37,6 +37,11 @@
 //! an IV and a tag; and told to ([`FakeServer::signs`]), it answers Sign and
 //! Signature Verify, with a signature that anybody could make.
 //!
+//! [`FakeServer::computes`] makes its cryptography real (`real.rs`): random
+//! keys, RSA and EC pairs, Create Key Pair, Sign, and Encrypt and Decrypt with
+//! AES, which programs that check what they get can use.
+//! [`FakeServer::password`] makes it ask for a user name and a password.
+//!
 //! Its answer to Get Attributes does not follow KMIP on purpose: beside the
 //! *Cryptographic Length* of the key, it has a *Short Unique Identifier*
 //! written as a Text String (KMIP says Byte String), as Cosmian KMS 5.30.0
@@ -62,12 +67,15 @@
 //! `--other-identifier`) need.
 #![allow(dead_code)] // each test binary uses a different part
 
+mod real;
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use kmipkit::Secret;
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{Attribute, Link, RngParameters};
+use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{
     EphemeralSetting, RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader,
     ResponseMessage,
@@ -203,6 +211,13 @@ pub struct FakeServer {
     pub furthest: usize,
     /// Whether it says the *State* of an object. True by default.
     pub says_states: bool,
+    /// Whether its cryptography is real (see the module). False by default.
+    pub computes: bool,
+    /// Whether *Sign* hashes the *Digested Data* again, as Utimaco ESKM
+    /// 8.54.9 does, with [`FakeServer::computes`].
+    pub hashes_again: bool,
+    /// The user name and the password every request must bring, if any.
+    pub password: Option<(String, String)>,
     objects: HashMap<String, Stored>,
     /// How many objects were made (created or registered): each one's
     /// identifier, and the byte the key of a created one repeats.
@@ -329,6 +344,9 @@ impl FakeServer {
             ignores_offset_items: false,
             furthest: usize::MAX,
             says_states: true,
+            computes: false,
+            hashes_again: false,
+            password: None,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
@@ -399,8 +417,18 @@ impl FakeServer {
                 self.placeholder = None;
                 self.outputs.clear();
                 let mut results = Vec::new();
+                let known = self.knows(&request.header.credentials);
                 for item in &request.batch_items {
-                    let mut result = self.result(item, version);
+                    let mut result = match known {
+                        true => self.result(item, version),
+                        false => failure(
+                            item.operation.known(),
+                            (
+                                ResultReason::AuthenticationNotSuccessful,
+                                "who are you?".into(),
+                            ),
+                        ),
+                    };
                     if let (Some(ephemeral), Some(payload)) = (item.ephemeral, &mut result.payload)
                         && !self.ignores_ephemeral
                     {
@@ -439,6 +467,16 @@ impl FakeServer {
         ttlv::encode(&response.encode().expect("valid response")).expect("encodable response")
     }
 
+    /// Whether `credentials` are those it asks for, if it asks for any.
+    fn knows(&self, credentials: &[Credential]) -> bool {
+        self.password.as_ref().is_none_or(|(user, wanted)| {
+            credentials.iter().any(|credential| {
+                matches!(credential, Credential::UsernameAndPassword { username, password: Some(given) }
+                    if username == user && given.as_str() == wanted)
+            })
+        })
+    }
+
     fn result(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
         let fields = &item.payload;
         let payload = match item.operation.known() {
@@ -451,12 +489,12 @@ impl FakeServer {
                 .filter(|field| field.tag == Tag::UniqueIdentifier)
                 .cloned()
                 .collect()),
-            Some(Operation::Sign) if self.signs => self.sign(fields, version),
+            Some(Operation::Sign) if self.signs || self.computes => self.sign(fields, version),
             Some(Operation::SignatureVerify) if self.signs => {
                 self.signature_verify(fields, version)
             }
             Some(Operation::Create) => self.create(fields, version),
-            Some(Operation::CreateKeyPair) if self.certifies => {
+            Some(Operation::CreateKeyPair) if self.certifies || self.computes => {
                 self.create_key_pair(fields, version)
             }
             Some(Operation::Certify) if self.certifies => self.certify(fields, version),
@@ -501,7 +539,10 @@ impl FakeServer {
         };
         self.free(&request.attributes)?;
         let length = self.makes_length.unwrap_or(length);
-        let key = vec![(self.created + 1).to_le_bytes()[0]; length as usize / 8];
+        let key = match self.computes {
+            true => real::random_key(length),
+            false => vec![(self.created + 1).to_le_bytes()[0]; length as usize / 8],
+        };
         let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, length);
         let id = self.store(ManagedObject::SymmetricKey(key), request.attributes);
         let id = self.named_for(Operation::Create, id);
@@ -556,6 +597,12 @@ impl FakeServer {
         ] {
             self.free(own.as_deref().unwrap_or_default())?;
         }
+        let pair = match self.computes {
+            true => Some(real::key_pair(
+                request.common_attributes.as_deref().unwrap_or_default(),
+            )?),
+            false => None,
+        };
         let mut ids = Vec::new();
         for (own, private) in [
             (request.private_key_attributes, true),
@@ -566,10 +613,11 @@ impl FakeServer {
             let length = length_of(&attributes).unwrap_or(256);
             let key = vec![9; length as usize / 8];
             let key = KeyBlock::raw(key, CryptographicAlgorithm::Rsa, 2048);
-            let object = if private {
-                ManagedObject::PrivateKey(key)
-            } else {
-                ManagedObject::PublicKey(key)
+            let object = match (&pair, private) {
+                (Some((own, _)), true) => ManagedObject::PrivateKey(own.clone()),
+                (Some((_, public)), false) => ManagedObject::PublicKey(public.clone()),
+                (None, true) => ManagedObject::PrivateKey(key),
+                (None, false) => ManagedObject::PublicKey(key),
             };
             ids.push(self.store(object, attributes));
         }
@@ -1132,7 +1180,17 @@ impl FakeServer {
 
     fn encrypt(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = EncryptRequest::decode(fields, version).map_err(invalid)?;
-        let id = self.target(request.unique_identifier)?;
+        let id = self.target(request.unique_identifier.clone())?;
+        if self.computes {
+            let (data, tag) = real::encrypt(self.active(&id)?, &request)?;
+            let response = EncryptResponse {
+                unique_identifier: Some(id.into()),
+                data: Some(Secret::new(data)),
+                authenticated_encryption_tag: tag,
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
+        }
         let data = match request.data {
             _ if self.spoils => Some(vec![1].into()),
             Some(Data::OutputOf(name)) if self.encrypts_names => {
@@ -1167,7 +1225,15 @@ impl FakeServer {
 
     fn decrypt(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = DecryptRequest::decode(fields, version).map_err(invalid)?;
-        let id = self.target(request.unique_identifier)?;
+        let id = self.target(request.unique_identifier.clone())?;
+        if self.computes {
+            let response = DecryptResponse {
+                unique_identifier: Some(id.clone().into()),
+                data: Some(Secret::new(real::decrypt(self.active(&id)?, &request)?)),
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
+        }
         if let (true, Some(Data::Bytes(data))) = (self.authenticates, &request.data) {
             let additional = request
                 .authenticated_encryption_additional_data
@@ -1194,15 +1260,19 @@ impl FakeServer {
 
     fn sign(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = SignRequest::decode(fields, version).map_err(invalid)?;
-        let id = self.target(request.unique_identifier)?;
+        let id = self.target(request.unique_identifier.clone())?;
         if !matches!(self.object(&id)?.object, ManagedObject::PrivateKey(_)) {
             return Err((
                 ResultReason::InvalidObjectType,
                 format!("{id} does not sign"),
             ));
         }
+        let signature = match self.computes {
+            true => real::sign(self.active(&id)?, &request, self.hashes_again)?,
+            false => signature_of(&id, request.data),
+        };
         let response = SignResponse {
-            signature_data: Some(signature_of(&id, request.data)),
+            signature_data: Some(signature),
             unique_identifier: Some(id.into()),
             ..Default::default()
         };
@@ -1238,19 +1308,25 @@ impl FakeServer {
         response.encode(version).map_err(invalid)
     }
 
-    /// What Encrypt and Decrypt both answer (see the module): each byte of
-    /// `data` XOR the byte of the key of `id` at the same position.
-    fn transform(&self, id: &str, data: Option<Data>) -> Result<Vec<u8>, Failure> {
-        if self.object(id)?.state != State::Active {
+    /// The bytes of the key `id`, if it is *Active*.
+    fn active(&self, id: &str) -> Result<&[u8], Failure> {
+        let stored = self.object(id)?;
+        if stored.state != State::Active {
             return Err((
                 ResultReason::WrongKeyLifecycleState,
                 format!("{id} is not active"),
             ));
         }
-        let key = self.object(id)?.object.key_bytes().unwrap_or_default();
-        if key.is_empty() {
-            return Err((ResultReason::InvalidField, format!("{id} has no key")));
+        match stored.object.key_bytes() {
+            Some(key) if !key.is_empty() => Ok(key),
+            _ => Err((ResultReason::InvalidField, format!("{id} has no key"))),
         }
+    }
+
+    /// What Encrypt and Decrypt both answer (see the module): each byte of
+    /// `data` XOR the byte of the key of `id` at the same position.
+    fn transform(&self, id: &str, data: Option<Data>) -> Result<Vec<u8>, Failure> {
+        let key = self.active(id)?;
         let data = match data {
             Some(Data::Bytes(data)) => data.to_vec(),
             Some(Data::OutputOf(operation)) => operation
