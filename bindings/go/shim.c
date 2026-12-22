@@ -322,6 +322,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_jws_key_sign
 #pragma weak kmip_jws_jwk_set
 #pragma weak kmip_jws_key_free
+#pragma weak kmip_byok_wrap
 #pragma weak kmip_signing_key_read
 #pragma weak kmip_signing_key_public_key
 #pragma weak kmip_signing_key_sign
@@ -462,6 +463,20 @@ kmip_status kmipkit_go_jws_jwk_set(const kmip_jws_key *const *keys, size_t count
 void kmipkit_go_jws_key_free(kmip_jws_key *key)
 {
     KMIPKIT_GO_C(kmip_jws_key_free)(key);
+}
+
+/* And a key wrapped for a cloud. */
+int kmipkit_go_byok_present(void)
+{
+    return KMIPKIT_GO_C(kmip_byok_wrap) != NULL;
+}
+
+kmip_status kmipkit_go_byok_wrap(kmip_client *client, const char *key, uint32_t cloud,
+                                 const uint8_t *wrapping_key, size_t wrapping_key_len,
+                                 const char *kek_id, kmip_buffer *wrapped, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_byok_wrap)(client, key, cloud, wrapping_key, wrapping_key_len, kek_id,
+                                        wrapped, error);
 }
 
 /* And the keys that sign for other packages. */

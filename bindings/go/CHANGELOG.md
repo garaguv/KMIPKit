@@ -20,6 +20,9 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `BYOKWrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
+  Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
+  ([docs/go/byok.md](../../docs/go/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
 - `SigningKey` and `ReadSigningKey`: a private key that stays in the KMS as a
   `crypto.Signer` and a `crypto.MessageSigner`, for `crypto/tls` and `crypto/x509`,
   and a `crypto.Decrypter` of RSA

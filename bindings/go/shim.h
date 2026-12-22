@@ -170,6 +170,10 @@ kmip_status kmipkit_go_jws_key_sign(const kmip_jws_key *key, kmip_client *client
 kmip_status kmipkit_go_jws_jwk_set(const kmip_jws_key *const *keys, size_t count, char **jwk_set,
                                    kmip_error **error);
 void kmipkit_go_jws_key_free(kmip_jws_key *key);
+int kmipkit_go_byok_present(void);
+kmip_status kmipkit_go_byok_wrap(kmip_client *client, const char *key, uint32_t cloud,
+                                 const uint8_t *wrapping_key, size_t wrapping_key_len,
+                                 const char *kek_id, kmip_buffer *wrapped, kmip_error **error);
 int kmipkit_go_signing_key_present(void);
 kmip_status kmipkit_go_signing_key_read(kmip_client *client, const char *private_key,
                                         const char *public_key, kmip_signing_key **key,
