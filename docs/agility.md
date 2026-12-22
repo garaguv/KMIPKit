@@ -661,8 +661,7 @@ policy, or a KMS's every *Opaque Object* would be read.
   follows KMIP. If the server says the name is still taken (*Non Unique Name
   Attribute*; KMIP lets it keep the attributes of what is destroyed), remove
   the *Name* with *Delete Attribute* before *Destroy*.
-  A refresh in between finds no policy: it keeps the version
-  in force, or refuses until the next refresh if told to. On a server that
+  A refresh in between finds no policy: it keeps the version in force, or refuses until the next refresh if told to. On a server that
   lets two objects have one name, the store reads neither, and reports it.
 - **A guard is asked for once, then cloned.** Each request for one makes a
   guard of its own, kept up to date while the program holds it. The first

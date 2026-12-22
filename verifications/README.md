@@ -288,17 +288,15 @@ a run against a server shows a check that one program lacks.
 
 Three servers have been verified
 ([the record](../docs/interop.md#servers-tested)). Every check had the
-same outcome in every program: the seven, against Cosmian KMS and the
-PQCToday server on 2026-12-22, and Utimaco ESKM on 2026-12-16, before the
-checks of envelope encryption.
+same outcome in every program: the seven, against the three, on 2026-12-22.
 
 - **Cosmian KMS 5.30.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3738
   checks, 1844 pass the standard way and 815 more only the flexible way, 443
   are refused, 4 are library errors, 326 wrong results and 306 not in the
   version (most of them, of KMIP 3.0). Over JSON almost every check passes
   only the flexible way, because the server refuses masks by name.
-- **Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1845
-  checks, 1225 pass, all the standard way; 436 are refused, 6 are library
+- **Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1857
+  checks, 1237 pass, all the standard way; 436 are refused, 6 are library
   errors, 61 wrong results, 111 not in the version and 6 transport errors
   (TLS 1.3, which the server refuses)
   ([the analysis](../docs/interop/utimaco-eskm-8.54.9.md#the-differences)).
