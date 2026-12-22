@@ -267,7 +267,7 @@ const ALSO: [(&str, &str, &str); 15] = [
 /// The poms that need a jar of this repository, the package and the
 /// artifact: with another version, Maven would take a released jar instead
 /// of the one just built.
-const NEED_JAR: [(&str, &str, &str); 4] = [
+const NEED_JAR: [(&str, &str, &str); 5] = [
     ("java", "bindings/java-agility/pom.xml", "kmipkit"),
     ("java", "verifications/java/pom.xml", "kmipkit"),
     ("java", "bindings/java-spring-boot/pom.xml", "kmipkit"),
@@ -275,6 +275,11 @@ const NEED_JAR: [(&str, &str, &str); 4] = [
         "java-agility",
         "bindings/java-spring-boot/pom.xml",
         "kmipkit-agility",
+    ),
+    (
+        "java-spring-boot",
+        "bindings/java-spring-boot/examples/pom.xml",
+        "kmipkit-spring-boot-starter",
     ),
 ];
 
