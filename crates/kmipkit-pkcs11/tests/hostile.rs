@@ -419,7 +419,12 @@ fn wrong_arguments_are_errors() {
     );
     assert_eq!(
         call!(world, C_SignUpdate(session, room.as_mut_ptr(), huge)),
-        bad
+        // With the 32 bits of Windows it is a length there can be, and too long.
+        if cfg!(windows) {
+            CKR_DATA_LEN_RANGE
+        } else {
+            bad
+        }
     );
     // What the module does not have.
     let missing = CKR_FUNCTION_NOT_SUPPORTED;
