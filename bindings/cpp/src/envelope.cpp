@@ -41,7 +41,7 @@ Function look_up(const char* name) {
         throw LibraryError(ErrorKind::Internal,
             std::string("the kmipkit_c library has no ") + name,
             "it is older than the release that added it (envelope encryption came with kmipkit_c 1.1.0, "
-            "rewrap_files with 1.2.0, reuse_data_key_bytes and clear_data_keys with 1.3.0), or linked "
+            "rewrap_files with 1.2.0, reuse_data_key_bytes, clear_data_keys and BlindIndex with 1.3.0), or linked "
             "statically: use a newer shared library");
     }
     return function;
@@ -377,6 +377,59 @@ SealedInfo Envelope::info_file(std::string_view path) {
     kmip_error* error = nullptr;
     check(function(arena.c_str(path), &info, &error), &error);
     return take(info);
+}
+
+namespace detail {
+struct BlindIndexState {
+    kmip_blind_index* handle = nullptr;
+    ~BlindIndexState() noexcept {
+        if (handle != nullptr) {
+            KMIPKIT_C(kmip_blind_index_free)(handle);
+        }
+    }
+};
+} // namespace detail
+
+BlindIndex::BlindIndex(const Envelope& envelope, Client& client,
+    std::span<const std::uint8_t> sealed_key, std::string_view context)
+    : state_(std::make_unique<detail::BlindIndexState>()) {
+    auto function = KMIPKIT_C(kmip_blind_index_open);
+    const std::shared_lock lock(live(envelope.state_).mutex);
+    const detail::Use use(client.state_);
+    kmip_error* error = nullptr;
+    check(function(open_handle(envelope.state_), use.handle(), sealed_key.data(), sealed_key.size(),
+              bytes(context), context.size(), &state_->handle, &error),
+        &error);
+}
+
+BlindIndex::BlindIndex(BlindIndex&& other) noexcept = default;
+BlindIndex& BlindIndex::operator=(BlindIndex&& other) noexcept = default;
+BlindIndex::~BlindIndex() noexcept = default;
+
+std::vector<std::uint8_t> BlindIndex::new_key(const Envelope& envelope, Client& client) {
+    auto function = KMIPKIT_C(kmip_blind_index_new_key);
+    const std::shared_lock lock(live(envelope.state_).mutex);
+    const detail::Use use(client.state_);
+    Buffer out(false);
+    kmip_error* error = nullptr;
+    check(function(open_handle(envelope.state_), use.handle(), &out.buffer, &error), &error);
+    return {out.buffer.data, out.buffer.data + out.buffer.len};
+}
+
+std::string BlindIndex::fingerprint(std::span<const std::uint8_t> value) const {
+    auto function = KMIPKIT_C(kmip_blind_index_fingerprint);
+    if (!state_) {
+        throw LibraryError(ErrorKind::InvalidArgument, "the blind index was moved from");
+    }
+    char* text = nullptr;
+    kmip_error* error = nullptr;
+    check(function(state_->handle, value.data(), value.size(), &text, &error), &error);
+    const detail::Owned<char, kmip_string_free> owned(text);
+    return text;
+}
+
+std::string BlindIndex::fingerprint(std::string_view value) const {
+    return fingerprint(std::span(bytes(value), value.size()));
 }
 
 } // namespace kmipkit

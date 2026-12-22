@@ -41,6 +41,17 @@ std::vector<std::uint8_t> key_part(const std::vector<std::uint8_t>& sealed) {
 
 constexpr std::string_view kContext = "table=users;column=iban";
 
+/// `-` or hexadecimal digits, as bytes.
+std::string from_hex(const std::string& digits) {
+    std::string out;
+    for (std::size_t i = 0; digits != "-" && i + 1 < digits.size(); i += 2) {
+        out.push_back(static_cast<char>(std::stoi(digits.substr(i, 2), nullptr, 16)));
+    }
+    return out;
+}
+
+std::vector<std::uint8_t> as_bytes(const std::string& text) { return {text.begin(), text.end()}; }
+
 /// A stream whose writes fail.
 struct Broken : std::streambuf {
     int overflow(int) override { return traits_type::eof(); }
@@ -205,6 +216,47 @@ int main() {
                 ++checked;
             }
             KMIP_CHECK(checked >= 17);
+        }},
+        {"the_vectors_of_the_blind_index", [&] {
+            auto client = Client::connect(options);
+            const Envelope envelope(kms_key(client));
+            std::ifstream list("docs/blind-index/vectors.txt");
+            std::string line;
+            std::vector<std::uint8_t> key;
+            int checked = 0;
+            while (std::getline(list, line)) {
+                std::istringstream fields(line);
+                std::string what, first, value, expected;
+                fields >> what >> first >> value >> expected;
+                if (what == "#") {
+                    continue;
+                }
+                if (what == "key") {
+                    key = envelope.seal(client, as_bytes(from_hex(first)), "kmipkit blind index key 1");
+                    continue;
+                }
+                const BlindIndex index(envelope, client, key, from_hex(first));
+                KMIP_CHECK_EQ(index.fingerprint(from_hex(value)), expected);
+                KMIP_CHECK_EQ(index.fingerprint(as_bytes(from_hex(value))), expected);
+                ++checked;
+            }
+            KMIP_CHECK_EQ(checked, 15);
+        }},
+        {"a_new_key_of_a_blind_index_outlives_its_kms_key_and_what_is_no_key_does_not_open", [&] {
+            auto client = Client::connect(options);
+            const std::string rotated = kms_key(client);
+            const Envelope first(kms_key(client));
+            const Envelope second(rotated);
+            const auto key = BlindIndex::new_key(first, client);
+            BlindIndex index(first, client, key, "t.c");
+            const BlindIndex moved(second, client, first.rewrap(client, key, rotated), "t.c");
+            KMIP_CHECK_EQ(moved.fingerprint("a value"), index.fingerprint("a value"));
+            const BlindIndex taken = std::move(index);
+            KMIP_CHECK_EQ(taken.fingerprint("a value"), moved.fingerprint("a value"));
+            (void)error_of<Error>([&] { (void)index.fingerprint("a value"); }, ErrorKind::InvalidArgument);
+            const auto value = first.seal(client, bytes(32), "t.c");
+            (void)error_of<IntegrityError>(
+                [&] { const BlindIndex none(first, client, value, "t.c"); }, ErrorKind::Integrity);
         }},
         {"data_keys_are_kept_up_to_their_bytes_and_until_cleared", [&] {
             auto client = Client::connect(options);
