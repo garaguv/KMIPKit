@@ -311,7 +311,9 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_rewrap_report_failed_error
 #pragma weak kmip_rewrap_report_free
 #pragma weak kmip_pool_in_use
+#ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_pool_in_use
+#endif
 #define KMIPKIT_GO_C(name) (&name)
 #endif
 
@@ -454,11 +456,13 @@ int64_t kmipkit_go_pool_in_use(const kmip_pool *pool)
     return in_use != NULL ? (int64_t)in_use(pool) : -1;
 }
 
+#ifndef KMIP_NO_ASYNC
 int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool)
 {
     __typeof__(&kmip_async_pool_in_use) in_use = KMIPKIT_GO_C(kmip_async_pool_in_use);
     return in_use != NULL ? (int64_t)in_use(pool) : -1;
 }
+#endif
 
 int kmipkit_go_rewrap_files_present(void)
 {

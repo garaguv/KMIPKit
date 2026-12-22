@@ -27,6 +27,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `--json` writes the control characters U+007F to U+009F of a name as
+  `\u007f`: they reached the terminal as they were.
 - `kmipkit rewrap FILE` keeps the permissions of the file (on Unix) and,
   where the system allows it, its owner and group. If FILE is a link, the
   file it points to is rewrapped; the link was replaced by a file before.
