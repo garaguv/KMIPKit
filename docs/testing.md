@@ -476,11 +476,7 @@ Outside the workflows, SonarCloud's automatic analysis reads `main` and
 every pull request: how its findings are handled is in
 [security](evaluating/security.md#sonarcloud).
 
-Two more check nothing of their own.
-[`branches-comment.yml`](../.github/workflows/branches-comment.yml)
-comments on a pull request between branches the branch model does not
-allow, once, with the rules and how to go on, and keeps that comment up to
-date; it closes nothing ([branching](branching.md#what-checks-the-names)).
+One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the seven above
 that a release waits for (CI, Java, C#, C++, Python, Go, Dependencies) have all
 succeeded on a commit of `main`, `release/*` or `hotfix/*`, or by hand. It compares the C headers
@@ -505,12 +501,8 @@ The rules the workflows keep, so that a new one keeps them too:
   a tag that can be moved.
 - `permissions` are the least the job needs, and a checkout does not keep
   the token (`persist-credentials: false`).
-- Pull requests run with `pull_request`: from a fork, with a read-only
-  token and no secret. The one exception is `branches-comment.yml`, on
-  `pull_request_target` because only that event's token can comment on a
-  fork's pull request: it checks nothing out, runs no code of the pull
-  request, may only write to pull requests, and has its zizmor
-  suppression with the reason.
+- Pull requests run with `pull_request`, never `pull_request_target`: from
+  a fork, with a read-only token and no secret.
 - Cargo runs with `--locked`: CI tests the dependencies in `Cargo.lock`,
   not whatever is newest that day.
 - No workflow that checks a change has secrets; only the registry jobs of

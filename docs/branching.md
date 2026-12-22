@@ -269,24 +269,11 @@ cargo xtask branches check --head "$(git branch --show-current)" --base main
 | From or into `hotfix/<package>-X.Y.Z` | Z is above 0, and a tag of the package for X.Y.W, W below Z, exists (`c-v0.1.0` for `hotfix/c-0.1.1`; for Go, `bindings/go/v0.1.0`). |
 | Into any other branch | Always: not checked. |
 
-**The workflow that explains a refused pull request**,
-[`branches-comment.yml`](../.github/workflows/branches-comment.yml): when a
-pull request is opened, reopened or edited (its base changed) and goes
-from a name its target does not take, it writes one comment with the
-rules and how to go on: change the base if that is what is wrong, or, for
-a wrong name, push the commits to a branch with an allowed name and open a
-new pull request from it, since GitHub cannot move an open pull request
-to another branch. Later events edit that comment instead of adding
-another, and when the branches become allowed (a new base) it says so. It
-closes nothing: the required check `branch names` is what blocks the
-merge. It looks at the two prefixes only (the form of a `release/` or
-`hotfix/` name and the hotfix's tag are left to the check). It runs on
-`pull_request_target`, which has the token that can comment on a fork's
-pull request, and so it checks nothing out and runs no code of the pull
-request: it reads the two names from the event and calls `gh`. It cannot
-run `cargo xtask` either, so it holds the table as three lines of data,
-which a test of `crates/xtask` compares with the Rust table on every CI
-run.
+A pull request that is refused stays open. The log of the check gives the
+rules; to go on, change the base if that is what is wrong, or, for a wrong
+name, push the commits to a branch with an allowed name and open a new pull
+request from it, since GitHub cannot move an open pull request to another
+branch.
 
 **`cargo xtask release branch <name>`** checks what a `release/` or
 `hotfix/` branch releases against the versions and changelogs of the
