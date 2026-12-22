@@ -20,8 +20,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from kmipkit import Attributes, Client, Fill, Item, Options, Refused
-from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, Tag, Version
+from kmipkit import Attributes, Client, Fill, Item, Options, Refused, TlsError
+from kmipkit.constants import (
+    CryptographicAlgorithm,
+    ObjectType,
+    Operation,
+    Tag,
+    TlsVersion,
+    Version,
+)
 from kmipkit.operations import (
     CreateKeyPairRequest,
     CreateRequest,
@@ -468,6 +475,50 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
     ) as central:
         assert central.status()
     assert (elsewhere / "state" / "status.json").is_file()
+
+
+def test_a_central_server_chooses_its_minimum_tls_version_and_its_ciphers(
+    tmp_path: Path, server: Server
+) -> None:
+    """The certificates of the tests have elliptic curve keys."""
+    write(tmp_path, version(1, "DES"))
+    (tmp_path / "clients.yaml").write_text(
+        "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"
+    )
+
+    def central(**tls: Any) -> CentralServer:
+        files = [server.file(name) for name in ("server.pem", "server.key", "ca.pem")]
+        return CentralServer(tmp_path, *files, address="127.0.0.1:0", **tls)
+
+    def agrees(listening: CentralServer, **tls: Any) -> bool:
+        """Whether a client and the server agree on TLS. The client agrees on
+        a version of KMIP too, which the server answers once it has accepted
+        the connection."""
+        with listening:
+            try:
+                Client(options(server, port=listening.port, **tls)).close()
+            except TlsError:
+                return False
+            return True
+
+    at_most_1_2 = {"maximum_tls_version": TlsVersion.TLS_1_2}
+    only_1_3 = {"minimum_tls_version": TlsVersion.TLS_1_3}
+    assert agrees(central(), **at_most_1_2)
+    assert not agrees(central(minimum_tls_version=TlsVersion.TLS_1_3), **at_most_1_2)
+    assert agrees(central(minimum_tls_version=TlsVersion.TLS_1_3))
+
+    cipher, other = "ECDHE-ECDSA-AES256-GCM-SHA384", "ECDHE-ECDSA-AES128-GCM-SHA256"
+    assert not agrees(central(cipher_list=cipher), cipher_list=other, **at_most_1_2)
+    assert agrees(central(cipher_list=cipher), cipher_list=cipher, **at_most_1_2)
+
+    suite, other = "TLS_AES_256_GCM_SHA384", "TLS_AES_128_GCM_SHA256"
+    assert not agrees(central(cipher_suites=suite), cipher_suites=other, **only_1_3)
+    assert agrees(central(cipher_suites=suite), cipher_suites=suite, **only_1_3)
+
+    # A list OpenSSL does not have is said when the server starts.
+    with pytest.raises(AgilityError) as unknown:
+        central(cipher_list="NO-SUCH-CIPHER")
+    assert unknown.value.status == agility.CONFIGURATION
 
 
 def test_what_cannot_cross_is_refused(tmp_path: Path, server: Server) -> None:
