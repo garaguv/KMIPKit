@@ -13,6 +13,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `kmipkit certificate expiring --within DAYS`: the certificates of the server
+  that end soon, by the date in each one; exit status 3 if one does, 1 if none
+  does but one could not be read. `kmipkit certificate renew ID` has one issued
+  again, for the same key pair or for another (docs/certificates.md).
 - `kmipkit run -- PROGRAM [ARGUMENT...]`: runs a program with the secrets its
   environment names. A variable whose value is `kmip@name=NAME`, or `kmip@ID`,
   gets the value of that object of the KMS; if one cannot be read the program does

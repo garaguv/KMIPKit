@@ -38,6 +38,16 @@ impl Ran {
 
 impl Lab {
     fn new(name: &str) -> Lab {
+        Lab::with(name, |certificates| {
+            let server = servers::serve(certificates, 0);
+            let mut state = server.state.lock().unwrap();
+            (state.certifies, state.signs, state.authenticates) = (true, true, true);
+            drop(state);
+            server
+        })
+    }
+
+    fn with(name: &str, serve: fn(&certificates::Certificates) -> servers::Server) -> Lab {
         let certificates = certificates::Certificates::new();
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("cli-{name}"));
         let _ = std::fs::remove_dir_all(&dir);
@@ -49,10 +59,7 @@ impl Lab {
         )
         .unwrap();
         std::fs::write(dir.join("client.key"), certificates.client.key_pem()).unwrap();
-        let server = servers::serve(&certificates, 0);
-        let mut state = server.state.lock().unwrap();
-        (state.certifies, state.signs, state.authenticates) = (true, true, true);
-        drop(state);
+        let server = serve(&certificates);
         Lab { server, dir }
     }
 
@@ -808,4 +815,77 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
     let none = lab.bare(&["run", "--", "no-such-program"], &[]);
     assert_eq!(none.code, 1);
     assert!(none.err.contains("no-such-program: "), "{}", none.err);
+}
+
+#[test]
+fn certificates_that_expire_and_their_renewal() {
+    let lab = Lab::with("certificates", servers::serve_certificates);
+    // One ends in 10 days, one in 200, and one cannot be read.
+    let found = lab.run(&["certificate", "expiring"]);
+    assert_eq!(found.code, 3, "{}{}", found.out, found.err);
+    let lines: Vec<&str> = found.out.lines().collect();
+    assert_eq!(lines.len(), 3, "{}", found.out);
+    assert!(
+        lines[0].starts_with("ends soon: fake-3  web  CN=web.example.com, O=Example  until ")
+            && lines[0].ends_with(" GMT"),
+        "{}",
+        lines[0]
+    );
+    assert!(lines[1].starts_with("not known: fake-5  broken  "));
+    assert_eq!(
+        lines[2],
+        "certificates: 3; that end within 30 days or have ended: 1; not known: 1"
+    );
+    let all = lab.run(&["certificate", "expiring", "--within", "300", "--json"]);
+    assert_eq!(all.code, 3);
+    let all = all.json();
+    assert_eq!((&all["expiring"], &all["unknown"]), (&2.into(), &1.into()));
+    assert_eq!(all["within_days"], 300);
+    assert_eq!(all["complete"], true);
+    let shop = &all["certificates"][1];
+    assert_eq!(shop["alternative_names"][0], "DNS:shop.example.com");
+    assert!(shop["not_after"].is_i64() && shop["expiring"] == true);
+    // None ends, but one could be about to: it is not a 0.
+    let unknown = lab.run(&["certificate", "expiring", "--within=5"]);
+    assert_eq!(unknown.code, 1, "{}", unknown.out);
+    let wrong = lab.run(&["certificate", "expiring", "--within", "soon"]);
+    assert_eq!(wrong.code, 2);
+
+    let renewed = lab.ok(&["certificate", "renew", "fake-3", "--json"]);
+    assert_eq!(renewed["replaced"], "fake-3");
+    assert_eq!(renewed["problems"], serde_json::json!([]));
+    assert_eq!(renewed["certificate"]["names"][0], "web");
+    let id = renewed["id"].as_str().unwrap();
+    assert_eq!(lab.run(&["certificate", "expiring"]).code, 1);
+
+    // A request of another subject: it is told, and is not a 0.
+    let key = openssl::pkey::PKey::from_ec_key(
+        openssl::ec::EcKey::generate(
+            &openssl::ec::EcGroup::from_curve_name(openssl::nid::Nid::X9_62_PRIME256V1).unwrap(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let mut request = openssl::x509::X509Req::builder().unwrap();
+    let mut subject = openssl::x509::X509Name::builder().unwrap();
+    subject
+        .append_entry_by_text("CN", "other.example.com")
+        .unwrap();
+    request.set_subject_name(&subject.build()).unwrap();
+    request.set_pubkey(&key).unwrap();
+    request
+        .sign(&key, openssl::hash::MessageDigest::sha256())
+        .unwrap();
+    let path = lab.path("other.csr");
+    std::fs::write(&path, request.build().to_pem().unwrap()).unwrap();
+    let other = lab.run(&["certificate", "renew", id, "--request", &path]);
+    assert_eq!(other.code, 3, "{}{}", other.out, other.err);
+    assert!(other.out.contains("  problem: "), "{}", other.out);
+
+    let broken = lab.run(&["certificate", "renew", "fake-5"]);
+    assert_eq!(broken.code, 1);
+    let both = lab.run(&["certificate", "renew", id, "--request", "no-such-file"]);
+    assert_eq!(both.code, 1);
+    assert!(both.err.contains("no-such-file"), "{}", both.err);
+    assert_eq!(lab.run(&["certificate", "renew"]).code, 2);
 }
