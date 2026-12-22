@@ -21,6 +21,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `Byok.wrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
+  Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
+  ([docs/java/byok.md](../../docs/java/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
 - `KmipKey` and `KmipProvider`: a private key that stays in the KMS as a
   `java.security.PrivateKey`, with the provider of the JCA that signs with it and
   a key manager for `SSLContext`

@@ -4720,6 +4720,38 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_BYOK_WRAP =
+        Library.function("kmip_byok_wrap", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Has the KMS wrap {@code key} (its <em>Unique Identifier</em>) for {@code cloud}, one of
+     * {@code KMIP_CLOUD_*}, with the public key the cloud gave. {@code wrapped} receives the
+     * bytes of the file the cloud imports. The key is never in clear here.
+     *
+     * {@code wrapping_key} is that public key, in PEM or DER (SubjectPublicKeyInfo).
+     * {@code kek_id} is its key identifier in Azure ({@code kid}), with its version:
+     * {@code https://VAULT.vault.azure.net/keys/NAME/VERSION}; null for the others.
+     *
+     * AWS and Google get a symmetric key wrapped with RSA-OAEP and SHA-256, and a
+     * private key with RSA AES key wrap and SHA-256; Azure, both with RSA AES key
+     * wrap and SHA-1. The cloud has to be told the same.
+     *
+     * A key that the cloud does not import, and a wrapping key that is not one of
+     * it, fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing was made in the KMS.
+     * After that it registers the public key and may create an AES key, and
+     * destroys both at the end, also after an error; if it cannot, the message of
+     * the error names them. What the KMS refuses is {@code KMIP_STATUS_SERVER}, and the
+     * hint says what it lacks. A key that comes without being wrapped is
+     * {@code KMIP_STATUS_INVALID_RESPONSE}, and is not given.
+     */
+    static int kmip_byok_wrap(MemorySegment client, MemorySegment key, int cloud, MemorySegment wrappingKey, long wrappingKeyLen, MemorySegment kekId, MemorySegment wrapped, MemorySegment error) {
+        try {
+            return (int) KMIP_BYOK_WRAP.invokeExact(client, key, cloud, wrappingKey, wrappingKeyLen, kekId, wrapped, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_PROBE_STOP_NEW =
         Library.function("kmip_probe_stop_new", FunctionDescriptor.of(ADDRESS));
 
@@ -5675,6 +5707,7 @@ final class Native {
         "kmip_signing_key_public_key",
         "kmip_signing_key_sign",
         "kmip_signing_key_free",
+        "kmip_byok_wrap",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",
