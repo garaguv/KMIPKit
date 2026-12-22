@@ -199,6 +199,7 @@ whole documentation, with a sidebar and search, is also a website:
 | `tests/vectors/oasis/` | The 609 test cases OASIS publishes with KMIP, unchanged. |
 | `crates/xtask`, `crates/kmipkit-test-server` | The repository's tooling (code generation, checks) and the server of the tests. |
 | `crates/kmipkit-bench` | How fast the library is: the program behind [docs/performance.md](docs/performance.md). |
+| `crates/kmipkit-oasis-player` | Plays the OASIS test cases against a server and says which pass ([docs/oasis-player.md](docs/oasis-player.md)). |
 | `docs/` | The guides, the pages for evaluators, the developer documentation and the decision records; `docs/website/`, how they become [the website](https://garaguv.github.io/KMIPKit/). |
 
 To build and test everything Rust in it (Rust 1.94 or later, OpenSSL):

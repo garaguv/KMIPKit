@@ -54,6 +54,27 @@ public sealed class CentralOptions(string folder, string certificateFile, string
 
     /// <summary>Connections open at once; 2048 by default (or 0).</summary>
     public int MaxConnections { get; init; }
+
+    /// <summary>
+    /// The oldest TLS accepted from whoever connects: one that offers only older versions fails the handshake.
+    /// Null, the default: TLS 1.2.
+    /// </summary>
+    public TlsVersion? MinimumTlsVersion { get; init; }
+
+    /// <summary>
+    /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax (<c>"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"</c>).
+    /// Whoever connects and shares none fails the handshake; a list OpenSSL does not accept fails
+    /// <see cref="CentralServer.Start"/> with <see cref="AgilityStatus.Configuration"/>. Null, the default: those of
+    /// Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305). The suites
+    /// of TLS 1.3 are another setting, <see cref="CipherSuites"/>.
+    /// </summary>
+    public string? CipherList { get; init; }
+
+    /// <summary>
+    /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (<c>"TLS_AES_256_GCM_SHA384"</c>). Null, the default:
+    /// <c>TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256</c>.
+    /// </summary>
+    public string? CipherSuites { get; init; }
 }
 
 /// <summary>
@@ -101,6 +122,9 @@ public sealed unsafe class CentralServer : NativeObject
         made.HandshakesPerAddress = Count(options.HandshakesPerAddress);
         made.HandshakeTimeoutMs = Given.Millis(options.HandshakeTimeout);
         made.MaxConnections = Count(options.MaxConnections);
+        made.CipherList = arena.WriteText(options.CipherList, nameof(options.CipherList));
+        made.CipherSuites = arena.WriteText(options.CipherSuites, nameof(options.CipherSuites));
+        made.MinimumTlsVersion = (uint)(options.MinimumTlsVersion ?? 0);
         AgilityException.Check(
             AgilityNative.kmip_agility_central_start((nint)(&made), out nint server, out nint error), error);
         return new CentralServer(server);

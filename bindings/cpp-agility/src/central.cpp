@@ -62,6 +62,8 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     const auto address = c_text(options.address);
     const auto clients = c_text(options.clients_file);
     const auto state = c_text(options.state_folder);
+    const auto ciphers = c_text(options.cipher_list);
+    const auto suites = c_text(options.cipher_suites);
     const auto keys = detail::c_keys(options.signed_by);
     kmip_agility_central_options given = KMIP_AGILITY_CENTRAL_OPTIONS_INIT;
     given.folder = folder.c_str();
@@ -80,6 +82,11 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.handshake_timeout_ms =
         detail::c_millis(options.handshake_timeout, "the handshake timeout");
     given.max_connections = options.max_connections;
+    given.cipher_list = detail::c_str(ciphers);
+    given.cipher_suites = detail::c_str(suites);
+    if (options.minimum_tls_version) {
+        given.minimum_tls_version = static_cast<std::uint32_t>(*options.minimum_tls_version);
+    }
     kmip_agility_central* central = nullptr;
     call_c([&](auto error) { return kmip_agility_central_start(&given, &central, error); });
     return CentralServer(std::make_shared<detail::CentralState>(

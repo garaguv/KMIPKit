@@ -552,6 +552,68 @@ func TestTheOptionsOfACentralServerArrive(t *testing.T) {
 	}
 }
 
+// The certificates of the tests have elliptic curve keys.
+func TestACentralServerChoosesItsMinimumTLSVersionAndItsCiphers(t *testing.T) {
+	s := needServer(t)
+	folder := t.TempDir()
+	write(t, folder, version(1, "DES"))
+	check(t, os.WriteFile(filepath.Join(folder, "clients.yaml"),
+		[]byte("format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"), 0o600))
+	central := func(change func(*agility.CentralOptions)) *agility.CentralOptions {
+		options := &agility.CentralOptions{
+			Folder: folder, CertificateFile: s.file("server.pem"), KeyFile: s.file("server.key"),
+			CAFile: s.file("ca.pem"), Address: "127.0.0.1:0",
+		}
+		change(options)
+		return options
+	}
+	// Whether a client and a central server agree on TLS. The client agrees
+	// on a version of KMIP too, which the server answers once it has
+	// accepted the connection.
+	expect := func(what string, agree bool, options *agility.CentralOptions, client func(*kmipkit.Options)) {
+		t.Helper()
+		listening := must(agility.StartCentral(options))
+		defer listening.Close()
+		connecting := s.options(nil)
+		connecting.Port = listening.Port()
+		client(connecting)
+		connected, err := kmipkit.Connect(connecting)
+		if err == nil {
+			connected.Close()
+		} else if !errors.Is(err, kmipkit.StatusTLS) {
+			t.Fatalf("%s: not a TLS failure: %v", what, err)
+		}
+		if (err == nil) != agree {
+			t.Fatalf("%s: %v", what, err)
+		}
+	}
+	atMost12 := func(list string) func(*kmipkit.Options) {
+		return func(o *kmipkit.Options) { o.MaximumTLSVersion, o.CipherList = kmipkit.TLS12, list }
+	}
+	only13 := func(suites string) func(*kmipkit.Options) {
+		return func(o *kmipkit.Options) { o.MinimumTLSVersion, o.CipherSuites = kmipkit.TLS13, suites }
+	}
+
+	minimum13 := central(func(o *agility.CentralOptions) { o.MinimumTLSVersion = kmipkit.TLS13 })
+	expect("TLS 1.2 by default", true, central(func(*agility.CentralOptions) {}), atMost12(""))
+	expect("TLS 1.2 under a minimum of 1.3", false, minimum13, atMost12(""))
+	expect("TLS 1.3 under a minimum of 1.3", true, minimum13, only13(""))
+
+	oneCipher := central(func(o *agility.CentralOptions) { o.CipherList = "ECDHE-ECDSA-AES256-GCM-SHA384" })
+	expect("no cipher in common", false, oneCipher, atMost12("ECDHE-ECDSA-AES128-GCM-SHA256"))
+	expect("the cipher of the list", true, oneCipher, atMost12("ECDHE-ECDSA-AES256-GCM-SHA384"))
+
+	oneSuite := central(func(o *agility.CentralOptions) { o.CipherSuites = "TLS_AES_256_GCM_SHA384" })
+	expect("no suite in common", false, oneSuite, only13("TLS_AES_128_GCM_SHA256"))
+	expect("the suite of the list", true, oneSuite, only13("TLS_AES_256_GCM_SHA384"))
+
+	// A list OpenSSL does not have is said when the server starts.
+	_, err := agility.StartCentral(central(func(o *agility.CentralOptions) { o.CipherList = "NO-SUCH-CIPHER" }))
+	if kindOf(err) != agility.StatusConfiguration {
+		t.Fatalf("an unknown cipher: %v", err)
+	}
+}
+
 func TestWhatCannotCrossIsRefused(t *testing.T) {
 	s := needServer(t)
 	refused := func(what string, err error) {

@@ -831,6 +831,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [The probe's README](../../crates/kmipkit-probe/README.md)
   - [A server KMIPKit does not know yet](../adding-a-server.md)
 - [Servers that are not strict](../interop.md)
+- [The OASIS case player](../oasis-player.md)
 - [Verifying a server](../../verifications/README.md)
   - [Rust](../../verifications/rust/README.md)
   - [C](../../verifications/c/README.md)
@@ -956,3 +957,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0047. Metrics and traces: one more event of the trace, and an optional adapter per language](../decisions/0047-metrics-and-traces.md)
   - [0048. No more native async in Python and Java: the asynchronous pool already is it](../decisions/0048-no-more-native-async-in-python-and-java.md)
   - [0049. Encrypted columns: an adapter over the envelope where each ecosystem converts values](../decisions/0049-field-encryption.md)
+  - [0051. The OASIS case player: a crate of its own, in Rust only, over raw trees](../decisions/0051-the-oasis-case-player.md)

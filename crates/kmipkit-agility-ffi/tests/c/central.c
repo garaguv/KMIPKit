@@ -396,6 +396,84 @@ static void options_of_a_server(kmip_agility_central_options options,
     kmip_agility_trusted_key_free(trusted);
 }
 
+/* Whether a client with `opts` and a central server with `options` agree
+ * on TLS. The client agrees on a version of KMIP too, which the server
+ * answers once it has accepted the connection. */
+static int agrees(kmip_agility_central_options options, kmip_options opts)
+{
+    kmip_agility_central *central = NULL;
+    CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
+    opts.port = kmip_agility_central_port(central);
+    kmip_client *client = NULL;
+    kmip_status status = kmip_connect(&opts, &client, NULL);
+    CHECK(status == KMIP_STATUS_OK || status == KMIP_STATUS_TLS);
+    kmip_client_free(client);
+    pause_ms(300);
+    kmip_agility_central_free(central);
+    return status == KMIP_STATUS_OK;
+}
+
+/* minimum_tls_version, cipher_list and cipher_suites; and a program built
+ * with the header that did not have them. */
+static void tls_of_a_server(kmip_agility_central_options options,
+                            kmip_agility_connection connection)
+{
+    kmip_options client = KMIP_OPTIONS_INIT;
+    client.host = connection.host;
+    client.ca_file = connection.ca_file;
+    client.certificate_file = connection.certificate_file;
+    client.key_file = connection.key_file;
+    kmip_options at_most_1_2 = client;
+    at_most_1_2.maximum_tls_version = KMIP_TLS_1_2;
+    kmip_options only_1_3 = client;
+    only_1_3.minimum_tls_version = KMIP_TLS_1_3;
+
+    CHECK(agrees(options, at_most_1_2));
+    kmip_agility_central_options minimum = options;
+    minimum.minimum_tls_version = KMIP_TLS_1_3;
+    CHECK(!agrees(minimum, at_most_1_2));
+    CHECK(agrees(minimum, client));
+
+    /* The certificates of the tests have elliptic curve keys. */
+    kmip_agility_central_options cipher = options;
+    cipher.cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384";
+    at_most_1_2.cipher_list = "ECDHE-ECDSA-AES128-GCM-SHA256";
+    CHECK(!agrees(cipher, at_most_1_2));
+    at_most_1_2.cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384";
+    CHECK(agrees(cipher, at_most_1_2));
+
+    kmip_agility_central_options suite = options;
+    suite.cipher_suites = "TLS_AES_256_GCM_SHA384";
+    only_1_3.cipher_suites = "TLS_AES_128_GCM_SHA256";
+    CHECK(!agrees(suite, only_1_3));
+    only_1_3.cipher_suites = "TLS_AES_256_GCM_SHA384";
+    CHECK(agrees(suite, only_1_3));
+
+    kmip_agility_central *none = NULL;
+    kmip_agility_error *error = NULL;
+    cipher.cipher_list = "NO-SUCH-CIPHER";
+    CHECK(kmip_agility_central_start(&cipher, &none, &error) == KMIP_STATUS_CONFIGURATION);
+    CHECK(none == NULL && strstr(kmip_agility_error_message(error), "cipher list") != NULL);
+    kmip_agility_error_free(error);
+    error = NULL;
+    suite.cipher_suites = "NO-SUCH-SUITE";
+    CHECK(kmip_agility_central_start(&suite, &none, NULL) == KMIP_STATUS_CONFIGURATION);
+    minimum.minimum_tls_version = 99;
+    CHECK(kmip_agility_central_start(&minimum, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(none == NULL
+          && strstr(kmip_agility_error_message(error), "minimum_tls_version") != NULL);
+    kmip_agility_error_free(error);
+    error = NULL;
+
+    /* The structure of 1.0: what is past its size is not read. */
+    cipher.size = offsetof(kmip_agility_central_options, cipher_list);
+    CHECK(agrees(cipher, client));
+    cipher.size = 0;
+    CHECK(kmip_agility_central_start(&cipher, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(none == NULL && strstr(kmip_agility_error_message(error), "_INIT macro") != NULL);
+    kmip_agility_error_free(error);
+}
+
 int main(void)
 {
     const char *folder = getenv("KMIP_TEST_FOLDER");
@@ -476,6 +554,7 @@ int main(void)
     kmip_agility_store_free(store);
     pause_ms(300);
     kmip_agility_central_free(central);
+    tls_of_a_server(options, connection);
     options_of_a_server(options, connection);
     pause_ms(300);
     if (failures != 0) {
