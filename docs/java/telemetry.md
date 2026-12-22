@@ -40,6 +40,20 @@ OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`,
 The trace of an `AsyncPool` is called in a thread of the library, where no
 span of the program is current: the span of its calls has no parent.
 
+### Spring Boot
+
+With the [Spring Boot starter](spring-boot.md) and `kmipkit.telemetry: true`,
+nothing is written in code: when `opentelemetry-api` is on the class path, the
+starter makes a `Telemetry` with the application's `OpenTelemetry` bean, or
+with the global one if there is none, sets it as the trace of the options, and
+observes the pool as `kmipkit`. The metrics need a meter provider in that
+`OpenTelemetry`, and the spans a tracer provider. It is off by default,
+because each call then also makes the events of the trace. A
+`KmipKitOptionsCustomizer` that sets a trace of its own replaces it: call the
+bean's `telemetry.accept(event)` from it to keep both.
+
+### An example
+
 This example keeps the metrics in memory and prints them; a program uses
 the exporter of its backend instead:
 

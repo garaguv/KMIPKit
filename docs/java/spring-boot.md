@@ -12,6 +12,8 @@ sets KMIPKit up in a Spring Boot application from `application.yml`:
 - an [`Envelope`](envelope.md) when `kmipkit.envelope.key` is set;
 - the guard of a [crypto-agility](agility.md) policy when `kmipkit-agility`
   is on the class path;
+- [metrics and spans](telemetry.md#spring-boot) of the calls and of the pool,
+  with OpenTelemetry, when `kmipkit.telemetry` is `true` (from 1.2.0 on);
 - a health indicator for Actuator.
 
 Each bean is made only when the application has none of its own of that
@@ -112,6 +114,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.envelope.accept` | none | Other KMS keys whose sealed data is opened too: the former keys. |
 | `kmipkit.agility.policy` | none | A policy file applied to every request (with `kmipkit-agility`). |
 | `kmipkit.agility.mode` | `enforce` | `enforce`, `warn` or `off`. |
+| `kmipkit.telemetry` | `false` | `true`: [metrics and spans](telemetry.md#spring-boot) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on. |
 | `kmipkit.health.timeout` | `5s` | The time the health check may take. |
 | `management.health.kmipkit.enabled` | `true` | Spring's switch of the health indicator. |
 
@@ -172,4 +175,5 @@ tests use `ApplicationContextRunner` against the repository's test server
 | `UnsatisfiedLinkError` at the first use | No C library: a jar before 1.1.0, or `-Dkmipkit.library.path` pointing nowhere ([install](install.md)). |
 | No `Envelope` bean | `kmipkit.envelope.key` is not set. |
 | No `Guard` bean | `kmipkit-agility` is not on the class path, or `kmipkit.agility.policy` is not set. |
+| `kmipkit.telemetry: true` measures nothing | `io.opentelemetry:opentelemetry-api` is not on the class path; the application has no `OpenTelemetry` bean and no global one; the application's own `ClientOptions` bean, or a customizer that sets a trace, replaced it. |
 | Health down: `no answer in PT5S` | The server is slow or does not answer; the pool may also be busy (`kmipkit.pool.size`). |
