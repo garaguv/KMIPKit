@@ -20,7 +20,7 @@ use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_st
 
 /// An envelope: the KMS key it seals with and its settings. Freed with
 /// `kmip_envelope_free`.
-pub struct kmip_envelope(Envelope);
+pub struct kmip_envelope(pub(crate) Envelope);
 
 /// The function a stream of the caller is read with: it fills `buffer`
 /// with up to `capacity` bytes, says how many in `*read` (0 at the end) and
@@ -69,7 +69,7 @@ pub unsafe extern "C" fn kmip_envelope_free(envelope: *mut kmip_envelope) {
 }
 
 /// Shared: many threads seal and open with one envelope at once.
-fn envelope<'a>(envelope: *mut kmip_envelope) -> Result<&'a kmip_envelope, Failure> {
+pub(crate) fn envelope<'a>(envelope: *mut kmip_envelope) -> Result<&'a kmip_envelope, Failure> {
     // SAFETY: null or an envelope this library returned (kmipkit.h).
     unsafe { envelope.as_ref() }.ok_or_else(|| Failure::argument("envelope is required"))
 }
@@ -222,7 +222,11 @@ pub unsafe extern "C" fn kmip_envelope_clear_data_keys(
 ///
 /// # Safety
 /// `data` is null or points to `len` bytes.
-unsafe fn lent<'a>(data: *const u8, len: usize, name: &str) -> Result<&'a [u8], Failure> {
+pub(crate) unsafe fn lent<'a>(
+    data: *const u8,
+    len: usize,
+    name: &str,
+) -> Result<&'a [u8], Failure> {
     if len == 0 {
         return Ok(&[]);
     }

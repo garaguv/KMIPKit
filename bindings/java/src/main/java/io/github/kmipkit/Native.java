@@ -4445,6 +4445,75 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_BLIND_INDEX_NEW_KEY =
+        Library.function("kmip_blind_index_new_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * A new random key for the fingerprints, sealed by {@code envelope}, with one
+     * <em>Encrypt</em> of {@code client}: {@code sealed_key} receives it. The program keeps it, and
+     * every program that uses the column needs the same: if it is lost, every
+     * fingerprint must be computed again. {@code kmip_envelope_rewrap} moves it to
+     * another KMS key, and the fingerprints do not change.
+     */
+    static int kmip_blind_index_new_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_NEW_KEY.invokeExact(envelopePointer, client, sealedKey, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_OPEN =
+        Library.function("kmip_blind_index_open", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The index of one column, with the key that {@code kmip_blind_index_new_key}
+     * gave, with one <em>Decrypt</em> of {@code client}. {@code context} names the column, as
+     * {@code customers.iban}: equal values of columns with different contexts have
+     * different fingerprints. {@code index} receives it. The envelope and the client
+     * are not needed after this. What is not such a key fails with
+     * {@code KMIP_STATUS_INTEGRITY}.
+     */
+    static int kmip_blind_index_open(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment index, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_OPEN.invokeExact(envelopePointer, client, sealedKey, sealedKeyLen, context, contextLen, index, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_FINGERPRINT =
+        Library.function("kmip_blind_index_fingerprint", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The fingerprint of the {@code value_len} bytes of {@code value}: 64 hexadecimal digits
+     * in lower case, always the same for the same bytes. {@code fingerprint} receives
+     * it, to free with {@code kmip_string_free}. The KMS is not asked. Upper case,
+     * accents and spaces are other bytes: the program writes a value in one way
+     * before this, when it stores it and when it looks for it.
+     */
+    static int kmip_blind_index_fingerprint(MemorySegment index, MemorySegment value, long valueLen, MemorySegment fingerprint, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_FINGERPRINT.invokeExact(index, value, valueLen, fingerprint, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_FREE =
+        Library.function("kmip_blind_index_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees an index, erasing its key. Null is accepted.
+     */
+    static void kmip_blind_index_free(MemorySegment index) {
+        try {
+            KMIP_BLIND_INDEX_FREE.invokeExact(index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_PROBE_STOP_NEW =
         Library.function("kmip_probe_stop_new", FunctionDescriptor.of(ADDRESS));
 
@@ -5385,6 +5454,10 @@ final class Native {
         "kmip_envelope_info",
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
+        "kmip_blind_index_new_key",
+        "kmip_blind_index_open",
+        "kmip_blind_index_fingerprint",
+        "kmip_blind_index_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

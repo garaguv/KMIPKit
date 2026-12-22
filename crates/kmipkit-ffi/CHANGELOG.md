@@ -21,6 +21,11 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_blind_index_new_key`, `kmip_blind_index_open`,
+  `kmip_blind_index_fingerprint` and `kmip_blind_index_free`: finding a row by
+  the exact value of an encrypted column, through a second column with a keyed
+  fingerprint of the value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
 - `kmip_envelope_set_reuse_data_key_bytes`: how many bytes of data a data key reused by
   `kmip_envelope_set_reuse_data_key` seals, 1 GiB unless told otherwise. It applies to
   programs that already reuse data keys: at most one more *Encrypt* for each

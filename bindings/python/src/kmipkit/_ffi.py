@@ -67,6 +67,8 @@ from typing import Any
 
 # kmip_rewrap_report: an opaque handle, a c_void_p.
 
+# kmip_blind_index: an opaque handle, a c_void_p.
+
 # kmip_probe_stop: an opaque handle, a c_void_p.
 
 # kmip_probe_result: an opaque handle, a c_void_p.
@@ -2316,6 +2318,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_envelope_info": (c_uint32, (c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_envelope_info_file": (c_uint32, (c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_sealed_info_free": (None, (POINTER(kmip_sealed_info),)),
+    "kmip_blind_index_new_key": (c_uint32, (c_void_p, c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_blind_index_open": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_blind_index_fingerprint": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_blind_index_free": (None, (c_void_p,)),
     "kmip_probe_stop_new": (c_void_p, ()),
     "kmip_probe_stop_now": (None, (c_void_p,)),
     "kmip_probe_stop_free": (None, (c_void_p,)),
@@ -2404,6 +2410,10 @@ OPTIONAL: dict[str, str] = {
     "kmip_envelope_info": "1.1.0",
     "kmip_envelope_info_file": "1.1.0",
     "kmip_sealed_info_free": "1.1.0",
+    "kmip_blind_index_new_key": "1.3.0",
+    "kmip_blind_index_open": "1.3.0",
+    "kmip_blind_index_fingerprint": "1.3.0",
+    "kmip_blind_index_free": "1.3.0",
     "kmip_probe_stop_new": "probe",
     "kmip_probe_stop_now": "probe",
     "kmip_probe_stop_free": "probe",
