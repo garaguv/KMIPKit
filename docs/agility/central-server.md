@@ -84,7 +84,9 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--ping <seconds>` | How often each store that listens is asked whether it is there | 10 |
 | `--timeout <seconds>` | How long each read and write may wait, and so a program's next request | 10 |
 | `--handshake-timeout <seconds>` | How long a whole TLS handshake may take, however its bytes are spread | 5 |
-| `--message-timeout <seconds>` | How long a whole message may take, a program's or the answer to it, from its first byte to its last, however its bytes are spread | 120 |
+| `--message-timeout <seconds>` | How long a whole message may take, a program's or the answer to it, from its first byte to its last, however its bytes are spread | 120, or `--timeout` if it is longer |
+| `--minimum-tls-version <1.2 or 1.3>` | The oldest TLS accepted. A program that offers only an older one fails the handshake. From 1.1.0 on | 1.2 |
+| `--cipher-list <list>`, `--cipher-suites <list>` | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. A list OpenSSL does not accept is an error, and the server does not start. From 1.1.0 on | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 |
 | `--handshakes <number>` | How many TLS handshakes are made at once, each on a thread of its own; a connection past it is closed | 64 |
 | `--handshakes-per-address <number>` | How many of them from one address | 8 |
 | `--max-connections <number>` | How many connections are kept open at once; past it, new ones wait | 2048 |

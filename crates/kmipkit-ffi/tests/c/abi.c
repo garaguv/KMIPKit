@@ -2010,6 +2010,11 @@ static void test_client_correlation_value(void)
     free(sent);
 
     kmip_batch *batch = kmip_batch_new(client);
+    /* A call that is refused leaves the batch as it was. */
+    kmip_call wrong = KMIP_CALL_INIT;
+    wrong.asynchronous = KMIP_ASYNCHRONOUS_INDICATOR_MANDATORY;
+    wrong.client_correlation_value = "\xff";
+    CHECK(kmip_batch_set_call(batch, &wrong, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     OK(kmip_batch_set_call(batch, &call, &error));
     kmip_ping_request ping = KMIP_PING_REQUEST_INIT;
     size_t receipt = 0;
@@ -2020,6 +2025,7 @@ static void test_client_correlation_value(void)
     kmip_error *error = NULL;
     CHECK(kmip_batch_get_ping(results, receipt, &pong, &error) == KMIP_STATUS_SERVER);
     CHECK(strstr(kmip_error_result_message(error), "order-1234") != NULL);
+    CHECK(strstr(kmip_error_result_message(error), "AsynchronousIndicator") == NULL);
     kmip_error_free(error);
     kmip_batch_results_free(results);
     kmip_batch_free(batch);

@@ -327,7 +327,7 @@ pub unsafe extern "C" fn kmip_agility_inventory_export(
             _ => return Err(Failure::argument(format!("unknown format {format}"))),
         };
         let written = kmipkit_agility::Inventory::export_json(json, cbom)
-            .ok_or_else(|| Failure::argument("inventory is not JSON"))?;
+            .ok_or_else(|| Failure::argument("inventory is not the JSON of an inventory"))?;
         // SAFETY: checked not null.
         unsafe { *out = text(written).into_raw() };
         Ok(())
@@ -1092,17 +1092,36 @@ unsafe fn size_at<T>(pointer: *const T, least: usize, what: &str) -> Result<usiz
     Ok(size)
 }
 
+/// More than any structure of the header has: a size above it was never set.
+const MAX_STRUCTURE: usize = 1 << 16;
+
 /// The caller's structure at `pointer`, or `None` if it is null, as the
 /// core's `sized` reads one: only `size` bytes of it, so that a program of
 /// an older header, whose structure is smaller, works. What it does not
-/// have is zero, "not given". `T` is a structure of the header that may be
-/// all zeros.
+/// have is zero, "not given". What this library does not know must be zero
+/// too: a setting the program gave is never ignored. `T` is a structure of
+/// the header that may be all zeros.
 pub(crate) unsafe fn sized<T>(pointer: *const T, what: &str) -> Result<Option<T>, Failure> {
     if pointer.is_null() {
         return Ok(None);
     }
     // SAFETY: not null; the caller's structure.
     let size = unsafe { size_at(pointer, size_of::<usize>(), what) }?;
+    if size > MAX_STRUCTURE {
+        return Err(Failure::argument(format!(
+            "{what}.size is not a size: use its _INIT macro"
+        )));
+    }
+    let known = size_of::<T>();
+    // SAFETY: the caller's structure has `size` bytes.
+    if (known..size).any(|at| unsafe { pointer.cast::<u8>().add(at).read() } != 0) {
+        return Err(Failure::argument(format!(
+            "{what} sets a field this library does not know (it has {size} bytes, and the \
+             library knows {known}): the program is made for a kmipkit_agility_c newer than \
+             this one, {}",
+            env!("CARGO_PKG_VERSION")
+        )));
+    }
     let mut value = std::mem::MaybeUninit::<T>::zeroed();
     // SAFETY: both have at least this many bytes and do not overlap, and
     // all zeros is a `T`.

@@ -946,7 +946,10 @@ fn the_program_serves_with_each_of_its_options() {
                 "3",
             ])
             .args(["--handshakes", "4", "--handshakes-per-address", "2"])
-            .args(["--max-connections", "8"])
+            .args(["--max-connections", "8", "--message-timeout", "7"])
+            .args(["--minimum-tls-version", "1.3"])
+            .args(["--cipher-list", "ECDHE+AESGCM"])
+            .args(["--cipher-suites", "TLS_AES_256_GCM_SHA384"])
             .env("KMIPKIT_LOG", "info")
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())
@@ -964,6 +967,12 @@ fn the_program_serves_with_each_of_its_options() {
         .parse()
         .unwrap();
     let config = certificates.config();
+    // The TLS the options ask for, and no other.
+    use kmipkit::transport::tls::{TlsTransport, TlsVersion};
+    let accepted = TlsTransport::connect("localhost", port, &config).unwrap();
+    assert_eq!(accepted.cipher_suite(), Some("TLS_AES_256_GCM_SHA384"));
+    let older = config.clone().maximum_version(TlsVersion::Tls12);
+    assert!(TlsTransport::connect("localhost", port, &older).is_err());
     let store = kmipkit_agility::Store::builder(kmipkit_agility::Source::central(move || {
         kmipkit::Client::builder("localhost")
             .port(port)
@@ -1050,6 +1059,7 @@ fn the_program_says_what_is_wrong_with_its_options() {
         (&["--every", "0"], "not a number of seconds above 0"),
         (&["--ping", "soon"], "not a number of seconds above 0"),
         (&["--handshakes", "0"], "not a whole number above 0"),
+        (&["--minimum-tls-version", "1.1"], "is not 1.2 or 1.3"),
         (&["--max-connections", "1.5"], "not a whole number above 0"),
         (&["status"], "--state or --folder is required"),
         (&["validate"], "--folder is required"),

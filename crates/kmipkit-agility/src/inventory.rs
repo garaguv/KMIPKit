@@ -938,7 +938,7 @@ fn quantum_safe(
 /// A cell of a CSV row: quoted if it must be, and a text that a spreadsheet
 /// would run as a formula (`=`, `+`, `-`, `@`) begins with `'`.
 fn cell(text: &str) -> String {
-    let text = if text.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+    let text = if text.starts_with(['=', '+', '-', '@', '\t', '\r', '\n']) {
         format!("'{text}")
     } else {
         text.to_string()
@@ -1021,19 +1021,19 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
             _ => "other",
         };
         let mut material = json!({ "type": kind, "id": id });
-        let state = name_of::<State>(&key["state"])
-            .to_lowercase()
-            .replace(' ', "-");
-        if [
-            "pre-active",
-            "active",
-            "deactivated",
-            "compromised",
-            "destroyed",
-        ]
-        .contains(&state.as_str())
-        {
-            material["state"] = json!(state.replace("pre-active", "pre-activation"));
+        let state = name_of::<State>(&key["state"]);
+        // The states CycloneDX has. What a key that was compromised protected
+        // is exposed, destroyed or not; the property has KMIP's state.
+        let in_cyclonedx = match state.as_str() {
+            "Pre-Active" => Some("pre-activation"),
+            "Active" => Some("active"),
+            "Deactivated" => Some("deactivated"),
+            "Compromised" | "Destroyed Compromised" => Some("compromised"),
+            "Destroyed" => Some("destroyed"),
+            _ => None,
+        };
+        if let Some(state) = in_cyclonedx {
+            material["state"] = json!(state);
         }
         if let Some(length) = key["length"].as_u64() {
             material["size"] = json!(length);
@@ -1063,12 +1063,16 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
             ),
             property("due", yes_no(&key["due"])),
         ];
+        if !state.is_empty() {
+            properties.push(property("state", &state));
+        }
         for (name, value) in [("recipe", &key["recipe"]), ("error", &key["error"])] {
             if let Some(value) = value.as_str() {
                 properties.push(property(name, value));
             }
         }
-        let name = key["names"][0].as_str().unwrap_or(id);
+        let name = key["names"][0].as_str();
+        let name = name.filter(|name| !name.is_empty()).unwrap_or(id);
         components.push(json!({
             "type": "cryptographic-asset",
             "bom-ref": format!("key:{id}"),
@@ -1120,16 +1124,19 @@ impl Inventory {
     /// `cryptographic-asset` component for each key (its type, state, size
     /// and algorithm), one for each algorithm, and the rest of what the
     /// inventory says in `kmipkit:` properties (`quantum-safe`,
-    /// `made-under`, `rules-today`, `due`, `recipe`, `error`).
+    /// `made-under`, `rules-today`, `due`, `state`, `recipe`, `error`).
     pub fn cbom(&self) -> String {
         cbom_of(&crate::steps::inventory_json(self))
     }
 
     /// For the C ABI: the CSV (`cbom` false) or the CBOM of an inventory in
-    /// its JSON; `None` if `json` is not JSON.
+    /// its JSON; `None` if `json` is not one.
     #[doc(hidden)]
     pub fn export_json(json: &str, cbom: bool) -> Option<String> {
-        let inventory = serde_json::from_str(json).ok()?;
+        let inventory: serde_json::Value = serde_json::from_str(json).ok()?;
+        if !(inventory["keys"].is_array() && inventory["complete"].is_boolean()) {
+            return None;
+        }
         Some(if cbom {
             cbom_of(&inventory)
         } else {
@@ -1259,17 +1266,48 @@ mod tests {
         assert_eq!(cell("say \"x\""), "\"say \"\"x\"\"\"");
         assert_eq!(cell("=1+1"), "'=1+1");
         assert_eq!(cell("@x\n"), "\"'@x\n\"");
+        assert_eq!(cell("\n=1+1"), "\"'\n=1+1\"");
     }
 
     #[test]
-    fn what_is_not_json_is_not_exported() {
-        assert_eq!(Inventory::export_json("nope", true), None);
+    fn what_is_not_an_inventory_is_not_exported() {
+        for other in ["nope", "{}", "[]", "42", r#"{"keys": []}"#] {
+            assert_eq!(Inventory::export_json(other, true), None, "{other}");
+        }
         let csv = Inventory::export_json(r#"{"complete": true, "keys": []}"#, false).unwrap();
         assert_eq!(csv.lines().count(), 1);
         let key = r#"{"complete": true, "keys": [{"made_under": "in force"}]}"#;
         for cbom in [true, false] {
             let written = Inventory::export_json(key, cbom).unwrap();
             assert!(written.contains("in-force"), "{written}");
+        }
+    }
+
+    #[test]
+    fn the_cbom_says_the_state_and_a_name_of_every_key() {
+        for (state, name, expected) in [
+            (1, "Pre-Active", "pre-activation"),
+            (2, "Active", "active"),
+            (3, "Deactivated", "deactivated"),
+            (4, "Compromised", "compromised"),
+            (5, "Destroyed", "destroyed"),
+            (6, "Destroyed Compromised", "compromised"),
+        ] {
+            let json = format!(
+                r#"{{"complete": true, "keys":
+                    [{{"unique_identifier": "k1", "names": [""], "state": {state}}}]}}"#
+            );
+            let written = Inventory::export_json(&json, true).unwrap();
+            let bom: serde_json::Value = serde_json::from_str(&written).unwrap();
+            let key = &bom["components"][0];
+            let material = &key["cryptoProperties"]["relatedCryptoMaterialProperties"];
+            assert_eq!(material["state"], expected);
+            let said = serde_json::json!({ "name": "kmipkit:state", "value": name });
+            assert!(
+                key["properties"].as_array().unwrap().contains(&said),
+                "{key}"
+            );
+            assert_eq!(key["name"], "k1");
         }
     }
 }

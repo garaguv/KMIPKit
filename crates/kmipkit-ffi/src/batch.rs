@@ -250,7 +250,11 @@ pub unsafe extern "C" fn kmip_batch_set_call(
                  own, with kmip_send_with or kmip_async_send_with",
             ));
         }
+        // Everything is read before the batch changes.
         let settings = operations::settings_of(&call)?;
+        // SAFETY: null or C text of the caller (kmipkit.h).
+        let correlation = unsafe { crate::memory::text(call.client_correlation_value) }
+            .map_err(|failure| failure.at("client_correlation_value"))?;
         if call.asynchronous != 0 {
             let indicator =
                 AsynchronousIndicator::from_value(call.asynchronous).ok_or_else(|| {
@@ -262,9 +266,8 @@ pub unsafe extern "C" fn kmip_batch_set_call(
         if let Some(timeout) = crate::client::wait(call.exchange_timeout_ms) {
             batch.timeout = Some(timeout);
         }
-        // SAFETY: null or C text of the caller (kmipkit.h).
-        if let Some(value) = unsafe { crate::memory::text(call.client_correlation_value) }? {
-            batch.client_correlation_value = Some(value);
+        if correlation.is_some() {
+            batch.client_correlation_value = correlation;
         }
         Ok(())
     })

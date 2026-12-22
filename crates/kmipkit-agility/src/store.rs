@@ -1366,9 +1366,7 @@ impl Shared {
         // Not given at the last read: new, or taken away while this push
         // was on its way. The source says which.
         let not_given = |set: &Set| {
-            set.read
-                && set.member(name).is_none()
-                && !set.given.iter().any(|given| given == name)
+            set.read && set.member(name).is_none() && !set.given.iter().any(|given| given == name)
         };
         if self.trusted.is_empty() && not_given(&set) {
             drop(set);

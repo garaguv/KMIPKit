@@ -367,8 +367,10 @@ two formats, for a spreadsheet or for tools that read a bill of materials:
   its algorithm. Each algorithm is also a component. The rest of what the
   inventory says is kept in properties named `kmipkit:quantum-safe`,
   `kmipkit:made-under`, `kmipkit:rules-today`, `kmipkit:due`,
-  `kmipkit:recipe` and `kmipkit:error`. `kmipkit:complete` in the metadata
-  says whether every key was listed.
+  `kmipkit:state` (KMIP's state: CycloneDX has none for *Destroyed
+  Compromised*, whose component says `compromised`), `kmipkit:recipe` and
+  `kmipkit:error`. `kmipkit:complete` in the metadata says whether every key
+  was listed.
 
 Both are written by the library from the inventory already read: no new
 request is sent.

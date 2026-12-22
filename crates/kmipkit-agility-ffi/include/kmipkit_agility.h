@@ -1699,8 +1699,8 @@ static inline kmip_status kmip_agility_inventory(
  * as `format`, KMIP_AGILITY_EXPORT_CSV or KMIP_AGILITY_EXPORT_CBOM
  * (docs/agility.md, "The inventory"), in `out`, to be freed with
  * kmip_agility_string_free. No request is sent. From 1.1.0 on.
- * KMIP_STATUS_INVALID_ARGUMENT if `inventory` is not JSON or `format` is
- * another number.
+ * KMIP_STATUS_INVALID_ARGUMENT if `inventory` is not that JSON or `format`
+ * is another number.
  */
 kmip_status kmip_agility_inventory_export(
     const char *inventory,
