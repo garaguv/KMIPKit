@@ -62,6 +62,11 @@ fn apply(manifest: &str) {
     kubectl("apply -f -", manifest).unwrap_or_else(|error| panic!("{error}\n{manifest}"));
 }
 
+/// Applies a manifest that says its namespaces, as `kubectl apply` alone does.
+fn install(manifest: &str) {
+    kubectl("apply -f - --namespace=", manifest).unwrap_or_else(|error| panic!("{error}"));
+}
+
 /// Waits until `look` gives what is wanted; at most five minutes.
 fn until(what: &str, look: impl Fn() -> Result<String, String>, wanted: impl Fn(&str) -> bool) {
     let start = Instant::now();
@@ -156,12 +161,12 @@ fn in_a_cluster() {
 
     // The manifests as they are.
     kubectl("create namespace team", "").unwrap();
-    apply(include_str!("../manifests/crds.yaml"));
+    install(include_str!("../manifests/crds.yaml"));
     run(
         "wait --for=condition=Established crd/kmipconnections.kmipkit.github.io crd/kmipobjects.kmipkit.github.io crd/kmipsyncedsecrets.kmipkit.github.io",
     );
-    apply(include_str!("../manifests/operator.yaml"));
-    apply(include_str!("../manifests/csi-provider.yaml"));
+    install(include_str!("../manifests/operator.yaml"));
+    install(include_str!("../manifests/csi-provider.yaml"));
     run("rollout status -n kmipkit-system deployment/kmipkit-operator --timeout=120s");
     run("rollout status -n kmipkit-csi daemonset/kmipkit-csi-provider --timeout=120s");
 
