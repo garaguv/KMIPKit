@@ -1,0 +1,298 @@
+# ENS (Esquema Nacional de Seguridad, Spain), as a policy: the algorithms and
+# parameters the CCN authorises.
+#
+# Written against:
+#   Real Decreto 311/2022, of 3 May, annex II (BOE-A-2022-7191). Read at the
+#     BOE. It names no algorithm: it asks for "algoritmos y parametros
+#     autorizados por el CCN" (op.exp.10 R1, mp.com.2 R1, mp.com.3 R2,
+#     mp.si.2, mp.info.3 R2), and a guide of the CCN says which.
+#   Guide CCN-STIC 807, "Criptologia de empleo en el Esquema Nacional de
+#     Seguridad", edition of November 2026 (announced on 14 December 2026). It
+#     is still the guide that applies. It marks each mechanism Recommended (R)
+#     or Legacy (L, "heredado").
+# HOW IT WAS CHECKED: THE GUIDE WAS NOT READ WHOLE. The CCN's site refused to
+# be read by the tool this pack was written with. What is taken from it comes
+# from passages of its text that a search engine shows, and each rule says
+# whether such a passage was seen ("seen in a passage") or not ("not
+# checked"). READ THE GUIDE BEFORE RELYING ON THIS FILE.
+# Pack written on 2026-12-22. Rule by rule: docs/agility/packs/ens.md.
+#
+# The November 2026 edition calls Recommended only what resists a quantum
+# computer: RSA and elliptic curves, Recommended in May 2022, are now Legacy.
+# Legacy is authorised, and Recommended is advised. In systems of category
+# ALTA, Legacy public-key mechanisms are authorised only until 31 December
+# 2027. So this pack reports them. For ALTA, make legacy-public-key and
+# legacy-signatures refuse (`deny`) from 1 January 2028. Nothing in KMIPKit
+# reads a date.
+#
+# The decree asks for authorised algorithms in op.exp.10 from category MEDIA
+# up; in BASICA this pack asks for more than the decree does.
+#
+# A STARTING POINT, NOT AN AUDIT. A program that passes this policy does not
+# comply with the ENS by that. Not covered, because a KMS client cannot see it:
+# the life of the keys, with generation and archive apart from operation
+# (op.exp.10.1 to 10.3); products of the CPSTIC catalogue (op.pl.5); VPN and
+# TLS (mp.com); media and backups (mp.si); certificates and time stamps
+# (mp.info.3, mp.info.4; trust service providers have annex 1 of the guide);
+# people and procedures. Nor the age of a key that was not made by a recipe.
+#
+# Refuses: a key that names no algorithm (say-the-algorithm) or no length
+#   (say-the-length, say-the-modulus); a symmetric key that is not AES,
+#   ChaCha20-Poly1305 or HMAC with SHA-2 (symmetric-algorithms); a pair of an
+#   algorithm that is not in the guide, ML-KEM-512 and ML-DSA-44 among them
+#   (key-pair-algorithms); RSA or DH under 3072 bits (modulus-3072); an
+#   elliptic curve under 256 (ec-256, curves-256); a Sign, a Hash or a MAC
+#   with a hash that is not SHA-2 or SHA-3 (hashes, signature-algorithms); an
+#   Encrypt in ECB (no-ecb).
+# Reports, and sends: a new classical pair (legacy-public-key); a hash of
+#   under 128 bits of strength (legacy-hashes); RSA with PKCS #1 v1.5
+#   (legacy-padding); a classical signature (legacy-signatures); an Encrypt
+#   whose mode does not authenticate (unauthenticated-modes).
+# Lets pass: the keys of the recipes; decrypting and verifying old data; a
+#   Locate for old keys.
+format: 1
+name: ens
+serial: 1
+
+recipes:
+  # The cryptoperiods are in rotate_every. The decree gives none, and none was
+  # seen in the guide: 365 DAYS IS THIS PACK'S CHOICE, YOURS TO SET.
+
+  # A key that encrypts data. AES is authorised with 128, 192 and 256 bits; the
+  # pack takes 256.
+  ens-data-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [Encrypt, Decrypt]
+
+  # A key that wraps keys.
+  ens-wrapping-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [Wrap Key, Unwrap Key]
+
+  # A pair that signs, with a Recommended mechanism. ML-DSA is of KMIP 3.0:
+  # over 2.0 or 2.1, ens-signing-pair-legacy.
+  ens-signing-pair:
+    object_type: Key Pair
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: ML-DSA-65
+    private_key_attributes:
+      Cryptographic Usage Mask: Sign
+    public_key_attributes:
+      Cryptographic Usage Mask: Verify
+
+  # A pair that signs, with a Legacy mechanism: made, and reported.
+  ens-signing-pair-legacy:
+    object_type: Key Pair
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: RSA
+      Cryptographic Length: 3072
+    private_key_attributes:
+      Cryptographic Usage Mask: Sign
+    public_key_attributes:
+      Cryptographic Usage Mask: Verify
+
+rules:
+  # --- What has to be said for the other rules to see it.
+
+  # Source: none. It is not a rule of the ENS: a rule cannot check what the
+  # request leaves to the server.
+  - rule: say-the-algorithm
+    operations: [Create, Create Key Pair]
+    object_types: [Symmetric Key, Private Key, Public Key]
+    field: Cryptographic Algorithm
+    require: true
+    reason: a key made with no algorithm named cannot be checked
+
+  # Source: none, as the rule above.
+  - rule: say-the-length
+    operations: [Create]
+    object_types: [Symmetric Key]
+    field: Cryptographic Length
+    require: true
+    reason: a key made with no length named cannot be checked
+
+  # Source: none, as the rule above. An elliptic curve pair may name its
+  # curve in place of its length, so it is not asked for one.
+  - rule: say-the-modulus
+    operations: [Create Key Pair]
+    when:
+      Cryptographic Algorithm: [RSA, DH]
+    field: Cryptographic Length
+    require: true
+    reason: a pair made with no length named cannot be checked
+
+  # --- Algorithms.
+
+  # Source: RD 311/2022 annex II, op.exp.10 R1, read. CCN-STIC 807 sections 3.2
+  # (encryption is based on AES), 3.8 (ChaCha20-Poly1305 is R) and the MAC
+  # (HMAC-SHA2 is R): each seen in a passage. That nothing else is authorised,
+  # 3DES among it, was not seen said: it follows from the list. HMAC with SHA-1
+  # was Legacy in May 2022, by a public summary: refusing it is this pack's
+  # choice.
+  - rule: symmetric-algorithms
+    operations: [Create, Register, Derive Key, Import]
+    object_types: [Symmetric Key]
+    field: Cryptographic Algorithm
+    allow: [AES, ChaCha20Poly1305, HMAC-SHA224, HMAC-SHA256, HMAC-SHA384,
+            HMAC-SHA512]
+    reason: not among the algorithms of CCN-STIC 807
+
+  # Source: RD 311/2022 annex II, op.exp.10 R1, read. CCN-STIC 807: RSA, ECDSA,
+  # EdDSA, ECDH and DH; ML-KEM-768 and ML-KEM-1024; ML-DSA and SLH-DSA of
+  # categories 3 and 5: each seen in a passage. X25519 and X448 are there as
+  # curves (Curve25519, Curve448). That ML-KEM-512, ML-DSA-44 and SLH-DSA of
+  # 128 bits are out was not seen said: they are not in the passages. DSA is
+  # not here: whether the edition of 2026 keeps it was not checked.
+  - rule: key-pair-algorithms
+    operations: [Create Key Pair, Register, Import]
+    object_types: [Private Key, Public Key]
+    field: Cryptographic Algorithm
+    allow: [RSA, DH, EC, ECDSA, ECDH, Ed25519, Ed448, X25519, X448,
+            ML-KEM-768, ML-KEM-1024, ML-DSA-65, ML-DSA-87,
+            SLH-DSA-SHA2-192s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-256s,
+            SLH-DSA-SHA2-256f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-192f,
+            SLH-DSA-SHAKE-256s, SLH-DSA-SHAKE-256f]
+    reason: not among the algorithms of CCN-STIC 807
+
+  # Source: CCN-STIC 807, edition of November 2026: "Recomendado (R): [...]
+  # actualmente todos son resistentes a la computacion cuantica"; and section 6:
+  # "Hasta el 31 de diciembre de 2027, se autoriza en los sistemas de
+  # categoria ALTA el empleo de los mecanismos de criptografia asimetrica
+  # clasificados como Heredados (L)". Both seen in a passage.
+  - rule: legacy-public-key
+    operations: [Create Key Pair, Register, Import]
+    field: Cryptographic Algorithm
+    warn: [RSA, DH, EC, ECDSA, ECDH, Ed25519, Ed448, X25519, X448]
+    reason: Legacy in CCN-STIC 807; in category ALTA, only until 2027-12-31
+
+  # --- Sizes.
+
+  # Source: CCN-STIC 807: RSA encryption with keys of at least 3072 bits (L),
+  # and a Diffie-Hellman group of at least 3072: seen in a passage. The edition
+  # of May 2022 had RSA 2048 as Legacy, by default until 31 December 2025, and
+  # annex 1 lets trust service providers sign with 1900 to 3000 bits until 31
+  # December 2026: if you are one, read it.
+  - rule: modulus-3072
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [RSA, DH]
+    field: Cryptographic Length
+    allow: {at_least: 3072}
+    reason: under the 3072 bits of CCN-STIC 807
+
+  # Source: not checked in the edition of November 2026. In that of May 2022, as
+  # a public article quotes it, high level asks for curves of 256 bits or more,
+  # and 224 to 255 was Legacy.
+  - rule: ec-256
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [EC, ECDSA, ECDH]
+    field: Cryptographic Length
+    allow: {at_least: 256}
+    reason: under the 256 bits this policy takes from CCN-STIC 807
+
+  # Source: as ec-256, for a pair that names its curve: the curves of KMIP
+  # whose order is under 256 bits. Not checked; the list of names is this
+  # pack's. A curve that passes is not by that one the guide authorises: its
+  # table 3-4 has families (Curve25519, Curve448, Brainpool, FRP256v1, NIST),
+  # not seen whole.
+  - rule: curves-256
+    operations: [Create Key Pair, Register, Import]
+    field: Recommended Curve
+    deny:
+      [P-192, K-163, B-163, BRAINPOOLP160R1, BRAINPOOLP160T1,
+       BRAINPOOLP192R1, BRAINPOOLP192T1, SECP112R1, SECP112R2, SECP128R1,
+       SECP128R2, SECP160K1, SECP160R1, SECP160R2, SECP192K1, SECT113R1,
+       SECT113R2, SECT131R1, SECT131R2, SECT163R1, SECT193R1, SECT193R2,
+       ANSIX9P192V2, ANSIX9P192V3, ANSIX9C2PNB163V1, ANSIX9C2PNB163V2,
+       ANSIX9C2PNB163V3, ANSIX9C2PNB176V1, ANSIX9C2PNB176W1,
+       ANSIX9C2PNB208W1, ANSIX9C2TNB191V1, ANSIX9C2TNB191V2,
+       ANSIX9C2TNB191V3, ANSIX9C2TNB191V4, ANSIX9C2TNB191V5, P-224, K-233,
+       B-233, BRAINPOOLP224R1, BRAINPOOLP224T1, SECP224K1, SECT239K1,
+       ANSIX9P239V1, ANSIX9P239V2, ANSIX9P239V3, ANSIX9C2TNB239V1,
+       ANSIX9C2TNB239V2, ANSIX9C2TNB239V3, ANSIX9C2TNB239V4,
+       ANSIX9C2TNB239V5]
+    reason: under the 256 bits this policy takes from CCN-STIC 807
+
+  # --- Hashes, paddings and modes, in the requests that name them.
+
+  # Source: CCN-STIC 807: "Las funciones resumen [...] autorizadas, son las
+  # funciones SHA-2 y SHA-3". Seen in a passage. Verifying is left out, so that
+  # what was signed before can be read.
+  - rule: hashes
+    operations: [Sign, Hash, MAC]
+    field: Hashing Algorithm
+    allow: [SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/224, SHA-512/256,
+            SHA3-224, SHA3-256, SHA3-384, SHA3-512]
+    reason: CCN-STIC 807 authorises SHA-2 and SHA-3 only
+
+  # Source: as hashes, for a Sign that names both at once. Seen in a passage.
+  - rule: signature-algorithms
+    operations: [Sign]
+    field: Digital Signature Algorithm
+    deny: [MD2 with RSA Encryption, MD5 with RSA Encryption,
+           SHA-1 with RSA Encryption, DSA with SHA-1, ECDSA with SHA-1]
+    reason: CCN-STIC 807 authorises SHA-2 and SHA-3 only
+
+  # Source: CCN-STIC 807: Recommended are the hashes of 128 bits of strength or
+  # more, and Legacy those under it. Seen in a passage; which those are is SP
+  # 800-57 table 3 of NIST, for signatures.
+  - rule: legacy-hashes
+    operations: [Sign, Hash]
+    field: Hashing Algorithm
+    warn: [SHA-224, SHA-512/224, SHA3-224]
+    reason: under 128 bits of strength, Legacy in CCN-STIC 807
+
+  # Source: CCN-STIC 807: RSAES-OAEP is the scheme to encrypt with RSA, and
+  # RSAES-PKCS1-v1_5 is authorised "unicamente para uso Legacy". Seen in a
+  # passage. For signatures a passage says that RSA-PSS is the only one
+  # authorised and another lists PKCS #1 v1.5 too: reported, not refused.
+  - rule: legacy-padding
+    operations: [Sign, Encrypt]
+    field: Padding Method
+    warn: PKCS1 v1.5
+    reason: Legacy in CCN-STIC 807; use PSS to sign and OAEP to encrypt
+
+  # Source: as legacy-public-key, for a Sign that names the signature. Seen in a
+  # passage.
+  - rule: legacy-signatures
+    operations: [Sign]
+    field: Digital Signature Algorithm
+    warn:
+      [DSA with SHA224, DSA with SHA256, ECDSA with SHA224,
+       ECDSA with SHA256, ECDSA with SHA384, ECDSA with SHA512, RSASSA-PSS,
+       SHA-224 with RSA Encryption, SHA-256 with RSA Encryption,
+       SHA-384 with RSA Encryption, SHA-512 with RSA Encryption,
+       SHA3-256 with RSA Encryption, SHA3-384 with RSA Encryption,
+       SHA3-512 with RSA Encryption]
+    reason: Legacy in CCN-STIC 807; in category ALTA, only until 2027-12-31
+
+  # Source: CCN-STIC 807: only the schemes of sections 3.2 and 3.8 are
+  # authorised to encrypt: seen in a passage. That ECB is not among them is of a
+  # public summary of the edition of May 2022 (CBC, CTR, CFB, OFB, XTS): not
+  # checked in the guide.
+  - rule: no-ecb
+    operations: [Encrypt]
+    field: Block Cipher Mode
+    deny: ECB
+    reason: not among the modes of CCN-STIC 807
+
+  # Source: CCN-STIC 807: the schemes that authenticate (3.8) are those to use
+  # "en la medida de lo posible", and one of 3.2 has to go with a mechanism
+  # that authenticates (3.7.1): seen in a passage. XTS is not here: it is
+  # accepted for disks. A rule cannot see whether the program adds a MAC.
+  - rule: unauthenticated-modes
+    operations: [Encrypt]
+    field: Block Cipher Mode
+    warn: [CBC, CTR, CFB, OFB]
+    reason: CCN-STIC 807 asks for a MAC with this mode, or GCM or CCM instead

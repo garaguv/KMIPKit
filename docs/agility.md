@@ -44,6 +44,9 @@ rules:
 
 [Sample policies](agility/samples.md) go from this one to a company's
 baseline, each with what it refuses and what it lets pass.
+[Policies for standards](agility/packs.md) (PCI DSS, NIST SP 800-57, CNSA 2.0
+and Spain's ENS, from 1.3.0 on) are to start from, each rule with the clause
+it comes from.
 
 ## The whole path
 
@@ -81,7 +84,8 @@ flowchart LR
 ```
 
 1. **Somebody writes a policy**: a YAML file with recipes and rules
-   ([the format](agility/policy-format.md), [samples](agility/samples.md)).
+   ([the format](agility/policy-format.md), [samples](agility/samples.md),
+   [for standards](agility/packs.md)).
    It may be signed: one last line, made with a key the programs trust.
 2. **It is kept outside the program**: in a folder, on the KMS itself as
    an *Opaque Object*, or in the folder of a central server, which gives

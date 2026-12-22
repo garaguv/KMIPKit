@@ -1,0 +1,261 @@
+# PCI DSS v4.0.1, as a policy: strong cryptography and what a KMS client can
+# see of key management.
+#
+# Written against:
+#   PCI DSS v4.0.1, "Requirements and Testing Procedures", June 2024. It is
+#     v4.0 (March 2022, retired on 31 December 2024) with corrections, and
+#     the version in force on 2026-12-22. Read in a copy a university
+#     publishes, not at the PCI SSC's own site.
+#   NIST SP 800-57 Part 1 Revision 5, May 2020, and NIST SP 800-131A Revision
+#     2, March 2019. PCI DSS names no algorithm: its definition of strong
+#     cryptography gives SP 800-57 as one example of an industry reference,
+#     and requirement 12.3.3 refers to SP 800-131A. TAKING NIST IS THIS
+#     PACK'S CHOICE: another reference of the definition is as good.
+# Pack written on 2026-12-22. Rule by rule: docs/agility/packs/pci-dss.md.
+#
+# A STARTING POINT, NOT AN ASSESSMENT. A program that passes this policy does
+# not comply with PCI DSS by that. Not covered, because a KMS client cannot
+# see it: who has access to keys and how many custodians there are (3.6.1,
+# 3.6.1.3); where keys are kept, apart from the keys that encrypt them (3.6.1,
+# 3.6.1.2, 3.6.1.4); distribution and storage (3.7.2, 3.7.3); retiring
+# compromised keys (3.7.5); split knowledge, substitution, custodians'
+# acknowledgements (3.7.6 to 3.7.8); documents and reviews (12.3.3); keyed
+# hashes of PAN (3.5.1.1); TLS (4.2.1); and every requirement that is not
+# about cryptography. Nor the age of a key that was not made by a recipe.
+#
+# It applies to every key the program makes. PCI DSS asks for this only of
+# keys that protect account data: if yours have a name of their own, limit
+# the rules with `names`.
+#
+# Refuses: a key that names no algorithm (say-the-algorithm) or no length
+#   (say-the-length, say-the-modulus); an algorithm outside the reference,
+#   3DES among them (symmetric-algorithms, key-pair-algorithms); any strength
+#   under 112 bits: a symmetric key under 112 (symmetric-112), RSA, DSA or DH
+#   under 2048 (modulus-2048), an elliptic curve under 224 (ec-224,
+#   curves-224), a new signature with SHA-1 or MD5 (signature-hashes,
+#   signature-algorithms); a key that wraps keys of under 256 bits
+#   (wrapping-keys-256).
+# Reports, and sends: 112 bits of strength, since 128 is only recommended
+#   (symmetric-128-recommended, modulus-3072-recommended, ec-256-recommended,
+#   curves-256-recommended).
+# Lets pass: the keys of the recipes; a Decrypt with any key; a Locate for old
+#   keys.
+format: 1
+name: pci-dss
+serial: 1
+
+recipes:
+  # The cryptoperiods are in rotate_every. Requirement 3.7.4 asks for "a
+  # defined cryptoperiod for each key type in use" and for changing the keys
+  # at its end; it gives no number, and sends to SP 800-57 table 1 for
+  # suggestions (up to 2 years for both kinds of key). 365 DAYS IS THIS
+  # PACK'S CHOICE. THE CRYPTOPERIOD IS YOURS TO DEFINE, and to write down.
+
+  # The key that encrypts account data. Requirement 3.7.1, strong keys: 256
+  # bits, over the minimum of 112 and the 128 recommended.
+  pci-data-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [Encrypt, Decrypt]
+
+  # The key that encrypts data keys. Requirements 3.6.1 and 3.6.1.2: at least
+  # as strong as the keys it protects.
+  pci-wrapping-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [Wrap Key, Unwrap Key]
+
+rules:
+  # --- What has to be said for the other rules to see it.
+
+  # Source: none. It is not a requirement of PCI DSS: a rule cannot check what
+  # the request leaves to the server.
+  - rule: say-the-algorithm
+    operations: [Create, Create Key Pair]
+    object_types: [Symmetric Key, Private Key, Public Key]
+    field: Cryptographic Algorithm
+    require: true
+    reason: a key made with no algorithm named cannot be checked
+
+  # Source: none, as the rule above.
+  - rule: say-the-length
+    operations: [Create]
+    object_types: [Symmetric Key]
+    field: Cryptographic Length
+    require: true
+    reason: a key made with no length named cannot be checked
+
+  # Source: none, as the rule above. An elliptic curve pair may name its
+  # curve in place of its length, so it is not asked for one.
+  - rule: say-the-modulus
+    operations: [Create Key Pair]
+    when:
+      Cryptographic Algorithm: [RSA, DSA, DH]
+    field: Cryptographic Length
+    require: true
+    reason: a pair made with no length named cannot be checked
+
+  # --- Strong cryptography. PCI DSS appendix G: "based on industry-tested and
+  # accepted algorithms along with key lengths that provide a minimum of
+  # 112-bits of effective key strength". Requirement 3.7.1 asks for strong keys.
+
+  # Source: PCI DSS appendix G, "Strong Cryptography"; requirement 3.7.1. The
+  # list is of SP 800-57 section 4.2 and SP 800-131A tables 1 and 9, this
+  # pack's reference: PCI DSS does not give one. 3DES with three keys reaches
+  # 112 bits, so PCI DSS alone would not refuse it; NIST disallows it to
+  # encrypt after 2023. Checked in the texts.
+  - rule: symmetric-algorithms
+    operations: [Create, Register, Derive Key, Import]
+    object_types: [Symmetric Key]
+    field: Cryptographic Algorithm
+    allow: [AES, HMAC-SHA1, HMAC-SHA224, HMAC-SHA256, HMAC-SHA384, HMAC-SHA512,
+            HMAC-SHA3-224, HMAC-SHA3-256, HMAC-SHA3-384, HMAC-SHA3-512]
+    reason: not in the industry reference this policy takes (NIST)
+
+  # Source: as symmetric-algorithms; the list is of SP 800-57 table 2 and of
+  # FIPS 203, 204 and 205. Checked in the texts.
+  - rule: key-pair-algorithms
+    operations: [Create Key Pair, Register, Import]
+    object_types: [Private Key, Public Key]
+    field: Cryptographic Algorithm
+    allow: [RSA, DSA, DH, EC, ECDSA, ECDH, ECMQV, Ed25519, Ed448,
+            ML-KEM-512, ML-KEM-768, ML-KEM-1024,
+            ML-DSA-44, ML-DSA-65, ML-DSA-87,
+            SLH-DSA-SHA2-128s, SLH-DSA-SHA2-128f, SLH-DSA-SHA2-192s,
+            SLH-DSA-SHA2-192f, SLH-DSA-SHA2-256s, SLH-DSA-SHA2-256f,
+            SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-192s,
+            SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-256s, SLH-DSA-SHAKE-256f]
+    reason: not in the industry reference this policy takes (NIST)
+
+  # Source: PCI DSS appendix G, the minimum of 112 bits; requirement 3.7.1.
+  # Checked in the text.
+  - rule: symmetric-112
+    operations: [Create, Register, Derive Key, Import]
+    object_types: [Symmetric Key]
+    field: Cryptographic Length
+    allow: {at_least: 112}
+    reason: strong cryptography is at least 112 bits of effective strength
+
+  # Source: PCI DSS appendix G, the minimum of 112 bits; that it is RSA, DSA
+  # or DH of 2048, SP 800-57 table 2. Checked in the texts.
+  - rule: modulus-2048
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [RSA, DSA, DH]
+    field: Cryptographic Length
+    allow: {at_least: 2048}
+    reason: strong cryptography is at least 112 bits of effective strength
+
+  # Source: PCI DSS appendix G, the minimum of 112 bits; that it is a curve of
+  # 224, SP 800-57 table 2. Checked in the texts.
+  - rule: ec-224
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [EC, ECDSA, ECDH, ECMQV]
+    field: Cryptographic Length
+    allow: {at_least: 224}
+    reason: strong cryptography is at least 112 bits of effective strength
+
+  # Source: as ec-224, for a pair that names its curve: the curves of KMIP
+  # whose order is under 224 bits. Sizes checked in the texts; the list of
+  # names is this pack's.
+  - rule: curves-224
+    operations: [Create Key Pair, Register, Import]
+    field: Recommended Curve
+    deny:
+      [P-192, K-163, B-163, BRAINPOOLP160R1, BRAINPOOLP160T1,
+       BRAINPOOLP192R1, BRAINPOOLP192T1, SECP112R1, SECP112R2, SECP128R1,
+       SECP128R2, SECP160K1, SECP160R1, SECP160R2, SECP192K1, SECT113R1,
+       SECT113R2, SECT131R1, SECT131R2, SECT163R1, SECT193R1, SECT193R2,
+       ANSIX9P192V2, ANSIX9P192V3, ANSIX9C2PNB163V1, ANSIX9C2PNB163V2,
+       ANSIX9C2PNB163V3, ANSIX9C2PNB176V1, ANSIX9C2PNB176W1,
+       ANSIX9C2PNB208W1, ANSIX9C2TNB191V1, ANSIX9C2TNB191V2,
+       ANSIX9C2TNB191V3, ANSIX9C2TNB191V4, ANSIX9C2TNB191V5]
+    reason: strong cryptography is at least 112 bits of effective strength
+
+  # Source: PCI DSS appendix G, the minimum of 112 bits; that SHA-1 gives 80 or
+  # less in a signature, SP 800-57 table 3. MD5 is not in that table. Only
+  # Sign: verifying an old signature passes. Checked in the texts.
+  - rule: signature-hashes
+    operations: [Sign]
+    field: Hashing Algorithm
+    allow: [SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/224, SHA-512/256,
+            SHA3-224, SHA3-256, SHA3-384, SHA3-512]
+    reason: strong cryptography is at least 112 bits of effective strength
+
+  # Source: as signature-hashes, for a Sign that names both at once. Checked
+  # in the texts.
+  - rule: signature-algorithms
+    operations: [Sign]
+    field: Digital Signature Algorithm
+    deny: [MD2 with RSA Encryption, MD5 with RSA Encryption,
+           SHA-1 with RSA Encryption, DSA with SHA-1, ECDSA with SHA-1]
+    reason: strong cryptography is at least 112 bits of effective strength
+
+  # --- 128 bits: A RECOMMENDATION, not a requirement. Appendix G: "It is
+  # recommended that all new implementations use a minimum of 128-bits of
+  # effective key strength". So these report, and refuse nothing.
+
+  # Source: PCI DSS appendix G, the recommendation. Checked in the text.
+  - rule: symmetric-128-recommended
+    operations: [Create, Register, Derive Key, Import]
+    object_types: [Symmetric Key]
+    field: Cryptographic Length
+    warn: {at_least: 112, at_most: 127}
+    reason: PCI DSS recommends 128 bits of strength in what is new
+
+  # Source: PCI DSS appendix G, the recommendation; that it is RSA, DSA or DH
+  # of 3072, SP 800-57 table 2. Checked in the texts.
+  - rule: modulus-3072-recommended
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [RSA, DSA, DH]
+    field: Cryptographic Length
+    warn: {at_least: 2048, at_most: 3071}
+    reason: PCI DSS recommends 128 bits of strength in what is new
+
+  # Source: PCI DSS appendix G, the recommendation; that it is a curve of 256,
+  # SP 800-57 table 2. Checked in the texts.
+  - rule: ec-256-recommended
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [EC, ECDSA, ECDH, ECMQV]
+    field: Cryptographic Length
+    warn: {at_least: 224, at_most: 255}
+    reason: PCI DSS recommends 128 bits of strength in what is new
+
+  # Source: as ec-256-recommended, by the curve's name. Sizes checked in the
+  # texts; the list of names is this pack's.
+  - rule: curves-256-recommended
+    operations: [Create Key Pair, Register, Import]
+    field: Recommended Curve
+    warn:
+      [P-224, K-233, B-233, BRAINPOOLP224R1, BRAINPOOLP224T1, SECP224K1,
+       SECT239K1, ANSIX9P239V1, ANSIX9P239V2, ANSIX9P239V3,
+       ANSIX9C2TNB239V1, ANSIX9C2TNB239V2, ANSIX9C2TNB239V3,
+       ANSIX9C2TNB239V4, ANSIX9C2TNB239V5]
+    reason: PCI DSS recommends 128 bits of strength in what is new
+
+  # --- Keys that encrypt keys.
+
+  # Source: PCI DSS requirements 3.6.1 and 3.6.1.2: key-encrypting keys are "at
+  # least as strong as the data-encrypting keys they protect". Checked in the
+  # text. A rule sees one key at a time and cannot compare two, so THIS PACK
+  # ASKS FOR 256 BITS, which no symmetric key it wraps can pass. If all your
+  # data keys have 128 bits, 128 is enough for PCI DSS. An RSA or elliptic
+  # curve pair that wraps keys is not looked at: RSA 3072 has 128 bits of
+  # strength, less than an AES-256 key.
+  - rule: wrapping-keys-256
+    operations: [Create, Register, Import]
+    object_types: [Symmetric Key]
+    when:
+      Cryptographic Usage Mask: [Wrap Key, Unwrap Key]
+    field: Cryptographic Length
+    allow: {at_least: 256}
+    reason: a key that wraps keys is at least as strong as any of them

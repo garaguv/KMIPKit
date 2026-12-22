@@ -80,6 +80,8 @@ today. It is a guard rail for the program, not a security boundary.
   with an example of every kind of rule, and
   [sample policies](https://github.com/garaguv/KMIPKit/blob/main/docs/agility/samples.md),
   from one of five lines to a company's baseline.
+- [Policies for standards](https://github.com/garaguv/KMIPKit/blob/main/docs/agility/packs.md):
+  PCI DSS, NIST SP 800-57, CNSA 2.0 and Spain's ENS, to start from.
 - [The central server of policies](https://github.com/garaguv/KMIPKit/blob/main/docs/agility/central-server.md):
   how to run it, and what it does.
 - [Crypto-agility in Rust](https://github.com/garaguv/KMIPKit/blob/main/docs/rust/agility.md):

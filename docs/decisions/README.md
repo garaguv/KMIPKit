@@ -57,6 +57,7 @@ under the table says so.
 | [0047](0047-metrics-and-traces.md) | Metrics and traces: one more event of the trace, and an optional adapter per language | Accepted |
 | [0048](0048-no-more-native-async-in-python-and-java.md) | No more native async in Python and Java: the asynchronous pool already is it | Accepted |
 | [0049](0049-field-encryption.md) | Encrypted columns: an adapter over the envelope where each ecosystem converts values | Accepted |
+| [0052](0052-policies-for-standards-are-files.md) | Policies for standards (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS) are files to copy, not names in the library | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -140,6 +141,8 @@ deleted.
 [0015](0015-async-is-a-second-client.md) and [0041](0041-the-asynchronous-pool-changes-and-takes-a-transport.md).
 [0049](0049-field-encryption.md) adds to
 [0043](0043-envelope-encryption.md) and [0045](0045-integrations-with-frameworks.md).
+[0052](0052-policies-for-standards-are-files.md) adds to
+[0036](0036-crypto-agility-a-package-of-its-own.md) and [0044](0044-the-command-line.md).
 
 ## By question
 
