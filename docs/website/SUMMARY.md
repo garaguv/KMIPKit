@@ -824,6 +824,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [The C++ package's README](../../bindings/cpp-agility/README.md)
   - [The Python package's README](../../bindings/python-agility/README.md)
   - [The Go module's README](../../bindings/go-agility/README.md)
+- [Secrets in a program's configuration](../config-secrets.md)
 - [The command line: kmipkit](../cli.md)
   - [Its README](../../crates/kmipkit-cli/README.md)
 - [Editors](../editors.md)
@@ -965,3 +966,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0052. Policies for standards are files to copy, not names in the library](../decisions/0052-policies-for-standards-are-files.md)
   - [0054. The limits of a data key that is kept](../decisions/0054-limits-of-a-reused-data-key.md)
   - [0056. A blind index: an equality fingerprint with a key of its own, sealed by the envelope](../decisions/0056-blind-index.md)
+  - [0057. Secrets in a program's configuration: named in it, read at the start, never by default without them](../decisions/0057-secrets-in-configuration.md)
