@@ -152,7 +152,7 @@ fn ml_dsa_signs_if_this_machine_can() {
     assert_eq!(key.algorithm(), "ML-DSA-65");
     let start = r#"{"alg":"ML-DSA-65","kty":"AKP","pub":""#;
     assert!(key.jwk().starts_with(start), "{}", key.jwk());
-    assert_eq!(key.jwk().matches("alg").count(), 1);
+    assert_eq!(key.jwk().matches(r#""alg":"#).count(), 1);
     let signature = key.sign(&mut client, &private, b"a.b").unwrap();
     assert_eq!(signature.len(), 3309);
 }
