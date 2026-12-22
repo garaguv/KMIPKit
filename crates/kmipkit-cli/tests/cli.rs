@@ -440,6 +440,9 @@ fn a_folder_moves_to_a_new_key() {
     ]);
     assert_eq!(done["rewrapped"], 1);
     std::fs::write(format!("{folder}/broken"), "not sealed data").unwrap();
+    // What a run stopped while it wrote leaves: not a file of the folder.
+    let unfinished = format!("{folder}/.c.kmipkit-0123456789abcdef.tmp");
+    std::fs::write(&unfinished, "KMIP").unwrap();
     let ran = lab.run(&[
         "rewrap-all",
         &folder,
@@ -460,6 +463,7 @@ fn a_folder_moves_to_a_new_key() {
     let broken = std::path::Path::new(&folder).join("broken");
     assert_eq!(report["failed"][0]["file"], broken.display().to_string());
     assert_eq!(report["failed"][0]["kind"], "INTEGRITY");
+    assert_eq!(report["failed"].as_array().unwrap().len(), 1);
     for file in &files {
         assert_eq!(
             lab.bare(&["inspect", file, "--json"], &[]).json()["key"],

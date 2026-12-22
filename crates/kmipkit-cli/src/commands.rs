@@ -650,8 +650,9 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
 }
 
 /// The files of `path`: itself, or those of the folder, walked, sorted,
-/// without the journal. Links inside a folder are left out: rewrapping in
-/// place would replace the link with a file.
+/// without the journal nor what a stopped run left half written. Links inside
+/// a folder are left out: rewrapping in place would replace the link with a
+/// file.
 fn walk(path: &Path, journal: &Path, files: &mut Vec<std::path::PathBuf>) -> Result<(), Failure> {
     if !path.is_dir() {
         files.push(path.to_path_buf());
@@ -669,11 +670,24 @@ fn walk(path: &Path, journal: &Path, files: &mut Vec<std::path::PathBuf>) -> Res
         let file = entry.path();
         if kind.is_dir() {
             walk(&file, journal, files)?;
-        } else if kind.is_file() && !same_file(&file, journal) {
+        } else if kind.is_file() && !same_file(&file, journal) && !unfinished(&file) {
             files.push(file);
         }
     }
     Ok(())
+}
+
+/// Whether it is the hidden file the envelope writes beside its target and
+/// renames at the end (`.NAME.kmipkit-<16 hexadecimal digits>.tmp`): there is
+/// one if the program was stopped before.
+fn unfinished(file: &Path) -> bool {
+    file.file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .and_then(|name| name.strip_prefix('.')?.strip_suffix(".tmp"))
+        .and_then(|name| name.rsplit_once(".kmipkit-"))
+        .is_some_and(|(_, random)| {
+            random.len() == 16 && random.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
 }
 
 fn same_file(a: &Path, b: &Path) -> bool {

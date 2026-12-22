@@ -288,8 +288,10 @@ file already under `--to` is left alone; any other must be under `--from
 ID`. `--journal FILE` is required: it is a text file of the files done, one
 per line, written after each one. If the run stops (Ctrl-C, a reboot, the
 KMS down), run the same command again: it skips what the journal lists and
-goes on. A file that fails (not sealed data, sealed with another key) is
-reported, the others still move, and the exit status is 1.
+goes on. The file it was at is still whole, under the old key or the new one;
+a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves
+out and you can delete. A file that fails (not sealed data, sealed with
+another key) is reported, the others still move, and the exit status is 1.
 
 ```text
 $ kmipkit rewrap-all invoices/ --from 3f6c... --to 8b02... --journal rewrap.journal

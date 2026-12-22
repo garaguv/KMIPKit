@@ -195,6 +195,10 @@ of the paths done, one per line:
   with the same journal: the files listed are skipped without reading
   them. A file rewrapped but not yet listed is found by its header, so
   nothing is rewrapped twice.
+- A program killed while it writes leaves the new file, hidden and maybe
+  half written: `.NAME.kmipkit-....tmp`. A program that walks a folder to
+  make its list leaves those out, as `kmipkit rewrap-all` does; delete them
+  when no run is going on.
 - A file that fails (not sealed data, under a key the envelope does not
   accept, refused by the KMS) is put in the report with its error and left
   as it was; the other files still move. The call itself fails only if the
