@@ -60,6 +60,9 @@ public sealed class KmipECDsa : ECDsa
         return new KmipECDsa(key, read);
     }
 
+    /// <summary>The <em>Unique Identifier</em> of the private key, as <see cref="Read"/> was given it.</summary>
+    public string PrivateKeyId => _key.PrivateKey;
+
     /// <summary>The signature of the message whose digest is <paramref name="hash"/>; its length says which of the three
     /// hashes it is of. The KMS is sent the digest, which some servers hash again: that fails with
     /// <see cref="ErrorKind.InvalidResponse"/>, and SignData does not.</summary>

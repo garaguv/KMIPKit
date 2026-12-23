@@ -71,6 +71,9 @@ func signingKey(t *testing.T, pool *kmipkit.Pool, algorithm kmipkit.Cryptographi
 	if err != nil {
 		t.Fatal(err)
 	}
+	if key.PrivateKeyID() != private {
+		t.Fatalf("got %q, want %q", key.PrivateKeyID(), private)
+	}
 	return key
 }
 

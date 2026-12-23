@@ -49,11 +49,11 @@ _SIGNS = {
 _DECRYPTS = {"sha1": HashingAlgorithm.SHA_1, **_SIGNS}
 
 
-def private_key(
-    pool: Pool, private_key: str, public_key: str
-) -> rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey | ed25519.Ed25519PrivateKey:
+def private_key(pool: Pool, private_key: str, public_key: str) -> _RSA | _EC | _Ed25519:
     """The pair of `private_key` and `public_key` (their *Unique Identifiers*),
-    as the class of `cryptography` for keys of its kind.
+    as the class of `cryptography` for keys of its kind: an `RSAPrivateKey`, an
+    `EllipticCurvePrivateKey` or an `Ed25519PrivateKey`. Its `private_key_id` is the
+    identifier of the private one.
 
     It signs with RSA (PKCS#1 v1.5, and PSS with a salt as long as the hash) and
     with ECDSA (P-256, P-384 and P-521), both with SHA-256, SHA-384 or SHA-512, and
@@ -163,6 +163,13 @@ def _checked(pss: padding.PSS, algorithm: Any) -> None:
 
 class _Remote:
     """What the three kinds of key have in common: there is no material."""
+
+    _held: _Held
+
+    @property
+    def private_key_id(self) -> str:
+        """The *Unique Identifier* of the private key, as `private_key` was given it."""
+        return self._held.private_key
 
     def private_bytes(self, *arguments: object, **named: object) -> NoReturn:
         """There is none."""

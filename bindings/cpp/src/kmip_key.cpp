@@ -12,6 +12,7 @@ namespace kmipkit {
 namespace detail {
 struct KmipKeyState {
     kmip_signing_key* handle = nullptr;
+    std::string private_key{};
     std::vector<std::uint8_t> public_key{};
     KmipKeyState() = default;
     KmipKeyState(const KmipKeyState&) = delete;
@@ -36,7 +37,12 @@ KmipKey::KmipKey(Client& client, std::string_view private_key, std::string_view 
     std::size_t size = 0;
     const std::uint8_t* bytes = KMIPKIT_C(kmip_signing_key_public_key)(state->handle, &size);
     state->public_key.assign(bytes, bytes + size);
+    state->private_key = private_key;
     state_ = std::move(state);
+}
+
+const std::string& KmipKey::private_key() const noexcept {
+    return state_->private_key;
 }
 
 const std::vector<std::uint8_t>& KmipKey::public_key() const noexcept {

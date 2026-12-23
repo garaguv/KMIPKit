@@ -969,6 +969,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_join_split_key_response", "JoinSplitKeyResponse"},
     {"kmip_re_key_key_pair_request", "ReKeyKeyPairRequest"},
     {"kmip_set_constraints_request", "SetConstraintsRequest"},
+    {"kmip_signing_key_private_key", "KmipKey::private_key"},
     {"KMIP_ADJUSTMENT_TYPE_NEGATE", "spec::AdjustmentType::Negate"},
     {"KMIP_BLOCK_CIPHER_MODE_AEAD", "spec::BlockCipherMode::AEAD"},
     {"KMIP_BLOCK_CIPHER_MODE_CMAC", "spec::BlockCipherMode::CMAC"},

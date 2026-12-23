@@ -91,6 +91,10 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 	return k, nil
 }
 
+// PrivateKeyID is the Unique Identifier of the private key, as ReadSigningKey
+// was given it.
+func (k *SigningKey) PrivateKeyID() string { return k.privateKey }
+
 // Public is the public key: an *rsa.PublicKey, an *ecdsa.PublicKey or an
 // ed25519.PublicKey.
 func (k *SigningKey) Public() crypto.PublicKey { return k.public }

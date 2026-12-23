@@ -45,13 +45,17 @@ public sealed class SigningKeyTest : IDisposable
     private KmipRsa Rsa()
     {
         var pair = Pair(CryptographicAlgorithm.Rsa, 2048);
-        return KmipRsa.Read(_pool, pair.Private, pair.Public);
+        KmipRsa key = KmipRsa.Read(_pool, pair.Private, pair.Public);
+        Assert.Equal(pair.Private, key.PrivateKeyId);
+        return key;
     }
 
     private KmipECDsa EC(int size)
     {
         var pair = Pair(CryptographicAlgorithm.Ec, size);
-        return KmipECDsa.Read(_pool, pair.Private, pair.Public);
+        KmipECDsa key = KmipECDsa.Read(_pool, pair.Private, pair.Public);
+        Assert.Equal(pair.Private, key.PrivateKeyId);
+        return key;
     }
 
     private static byte[] Digest(HashAlgorithmName name, byte[] message)

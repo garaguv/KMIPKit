@@ -59,6 +59,9 @@ public sealed class KmipRsa : RSA
         return new KmipRsa(key, read);
     }
 
+    /// <summary>The <em>Unique Identifier</em> of the private key, as <see cref="Read"/> was given it.</summary>
+    public string PrivateKeyId => _key.PrivateKey;
+
     private static uint Padding(RSASignaturePadding padding)
     {
         ArgumentNullException.ThrowIfNull(padding);

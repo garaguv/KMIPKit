@@ -1322,6 +1322,7 @@ fn generate_c_names_cpp(
         ("kmip_jws_key_free", "~JwsKey"),
         ("kmip_signing_key", "KmipKey"),
         ("kmip_signing_key_read", "KmipKey::KmipKey"),
+        ("kmip_signing_key_private_key", "KmipKey::private_key"),
         ("kmip_signing_key_public_key", "KmipKey::public_key"),
         ("kmip_signing_key_sign", "KmipKey::sign"),
         ("kmip_signing_key_free", "~KmipKey"),

@@ -29,6 +29,7 @@ if (kmip_signing_key_read(client, private_key, public_key, &key, &error) == KMIP
     /* A SubjectPublicKeyInfo, that lives as long as the key. */
     const uint8_t *der = kmip_signing_key_public_key(key, &length);
     printf("a public key of %zu bytes, from %p\n", length, (const void *)der);
+    printf("the private key is %s\n", kmip_signing_key_private_key(key)); /* its identifier */
 }
 kmip_signing_key_free(key);
 ```

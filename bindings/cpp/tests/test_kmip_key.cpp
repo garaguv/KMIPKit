@@ -101,6 +101,7 @@ int main(int argc, char** argv) {
             KMIP_CHECK_EQ(server.ask_server("digests"), std::string("digests 5"));
             const auto [private_key, public_key] = pair_of(client, Algorithm::Ed25519, 0);
             const KmipKey key(client, private_key, public_key);
+            KMIP_CHECK_EQ(key.private_key(), private_key);
             const auto signature = key.sign(client, std::nullopt, std::nullopt, message);
             KMIP_CHECK(verified("none", false, key.public_key(), text, signature));
         }},

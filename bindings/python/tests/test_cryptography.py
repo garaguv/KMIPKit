@@ -99,6 +99,16 @@ def test_ecdsa_signs_messages_and_digests(pool: Pool, length: int) -> None:
         key.public_key().verify(signature, b"a message", ec.ECDSA(algorithm))
 
 
+def test_a_key_says_the_identifier_of_the_private_one(pool: Pool) -> None:
+    for algorithm, length in (
+        (CryptographicAlgorithm.RSA, 2048),
+        (CryptographicAlgorithm.EC, 256),
+        (CryptographicAlgorithm.ED25519, 256),
+    ):
+        private, public = pair(pool, algorithm, length)
+        assert private_key(pool, private, public).private_key_id == private
+
+
 def test_ed25519_signs(pool: Pool) -> None:
     key = ed25519_key(pool)
     key.public_key().verify(key.sign(b"a message"), b"a message")

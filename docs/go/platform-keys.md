@@ -17,7 +17,8 @@ func certificate(pool *kmipkit.Pool, chain [][]byte) (tls.Certificate, error) {
 }
 ```
 
-`key.Public()` is the public key, read once. That is all that `crypto/tls` needs, in a server and in a client with a certificate, and
+`key.Public()` is the public key, read once, and `key.PrivateKeyID()` the identifier of the
+private one. That is all that `crypto/tls` needs, in a server and in a client with a certificate, and
 so `net/http`. `x509.CreateCertificate`, `CreateCertificateRequest` and
 `CreateRevocationList` take the key in their last argument.
 [The example](../../bindings/go/examples/tls_key/main.go) makes a certificate and serves TLS
