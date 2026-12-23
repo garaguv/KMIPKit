@@ -147,3 +147,11 @@ test(
     }
   },
 );
+
+test('the package can be loaded twice in a process', async () => {
+  // Another copy of its modules, as Jest makes for each file of tests.
+  const again = `${pathToFileURL(join(import.meta.dirname, '../src/native.ts')).href}?again`;
+  const other = (await import(again)) as { addon: typeof addon };
+  assert.notEqual(other.addon(), addon());
+  assert.deepEqual(other.addon().functions(), addon().functions());
+});

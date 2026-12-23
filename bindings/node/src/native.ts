@@ -8,7 +8,6 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { existsSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import * as ffi from './ffi.ts';
@@ -89,7 +88,11 @@ export function addon(): Addon {
     }
     let loaded: Addon;
     try {
-      loaded = createRequire(import.meta.url)(file) as Addon;
+      // Not with `require`, which gives the same addon again if this module is loaded twice in a
+      // thread (as Jest does for each file of tests), and an addon is of one module.
+      const module = { exports: {} };
+      process.dlopen(module, file);
+      loaded = module.exports as Addon;
     } catch (error) {
       throw new LibraryError(`the addon of kmipkit cannot be loaded: ${(error as Error).message}`);
     }
