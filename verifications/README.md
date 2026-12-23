@@ -327,16 +327,16 @@ a run against a server shows a check that one program lacks.
 Three servers have been verified
 ([the record](../docs/interop.md#servers-tested)). Every check had the
 same outcome in every program: the seven, against the three, on 2026-12-22. The ten checks of 1.3.0 have been
-run since on Cosmian KMS only, in Rust and Python (2026-12-23).
+run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23).
 
 - **Cosmian KMS 5.30.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3798
   checks, 1880 pass the standard way and 833 more only the flexible way, 443
   are refused, 4 are library errors, 332 wrong results and 306 not in the
   version (most of them, of KMIP 3.0). Over JSON almost every check passes
   only the flexible way, because the server refuses masks by name.
-- **Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1857
-  checks, 1237 pass, all the standard way; 436 are refused, 6 are library
-  errors, 61 wrong results, 111 not in the version and 6 transport errors
+- **Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1887
+  checks, 1252 pass, all the standard way; 445 are refused, 9 are library
+  errors, 64 wrong results, 111 not in the version and 6 transport errors
   (TLS 1.3, which the server refuses)
   ([the analysis](../docs/interop/utimaco-eskm-8.54.9.md#the-differences)).
 - **PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 619 checks,

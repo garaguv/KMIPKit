@@ -19,8 +19,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `transfer.run`: moves the keys and other objects of a KMIP server to
   another, wrapped on the way, with a rehearsal, a run that can be stopped, a report
   and the table of old and new identifiers
-  ([docs/node/transfer.md](../../docs/node/transfer.md)). Of the real servers,
-  the transfer has run on Cosmian KMS only.
+  ([docs/node/transfer.md](../../docs/node/transfer.md)). It has not run on a
+  real server from Node.js; the library that does it has, on Cosmian KMS and Utimaco ESKM.
 - `byok.wrap` and `Cloud`: takes a key of the KMS to AWS
   KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS in the file that the
   cloud imports ([docs/node/byok.md](../../docs/node/byok.md)).

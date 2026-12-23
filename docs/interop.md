@@ -190,6 +190,7 @@ accommodates it is decided afterwards.
 | 2026-12-22 | PQCToday KMIP server 0.17.0, the same | 3.0 | TTLV over TLS 1.3, port 5696, a connection for each request | 300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](interop/pqctoday-kmip-0.17.0.md#p36-register-refuses-the-name-of-a-destroyed-object)). |
 | 2026-12-22 | Utimaco ESKM 8.54.9, the complete verification in the seven languages, with the checks of envelope encryption, and what is new in 1.2.0 | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 400, 422 and 415 of 619 checks pass, the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, the envelope, metrics and traces, the encrypted columns, and 84 of the 91 runs of examples of crypto-agility work; the server has neither the post-quantum algorithms ([E11](interop/utimaco-eskm-8.54.9.md#e11-create-key-pair-of-a-post-quantum-algorithm-asks-for-a-cryptographic-length)) nor the Ed25519 that the second signature of the other seven needs. |
 | 2026-12-23 | Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](interop/cosmian-kms-5.30.0.md#d32-re-certify-deactivates-the-old-certificate)). [Moving keys](transfer.md#what-each-server-does), [keys for a cloud](byok.md), [JWT](jwt.md), [platform keys](platform-keys.md), secrets as settings, the envelope, the blind index and the [PKCS#11 module](pkcs11.md#how-it-is-tested) work; Ed448 keys do not leave the server. |
+| 2026-12-23 | Utimaco ESKM 8.54.9, the complete verification in Rust and Python, with the same ten checks, and what is new in 1.3.0 | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 405, 427 and 420 of 629 checks pass, the same in both; nothing that was there before changed. Of the new ones five pass and five do not: a signature with RSASSA-PSS ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)), one of a digest with PKCS#1 v1.5 ([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)), an EC pair made there (E6), Ed25519, and a key wrapped for a cloud (E4). [Moving keys](transfer.md#what-each-server-does), [JWT](jwt.md) and [platform keys](platform-keys.md) with RSA PKCS#1 v1.5 and registered EC keys, [certificates](certificates.md) and their renewal, secrets as settings, the envelope, the blind index and the [PKCS#11 module](pkcs11.md) work. |
 
 No other server has been tested.
 
@@ -298,6 +299,16 @@ Node.js, which `interop.yml` compares with the rest every night. Against Cosmian
 KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six
 configurations, and the text of the C report, notes included, but for the
 values the server makes anew in each run (dates, random bytes).
+
+### Utimaco ESKM 8.54.9
+
+What it does differently is in [its page](interop/utimaco-eskm-8.54.9.md#the-differences), and
+what the library does about it is one setting, in [its profile](interop/utimaco-eskm-8.54.9.md#its-profile),
+and this:
+
+| What the server does | What KMIPKit does | How to turn it on |
+|---|---|---|
+| *Sign* with the *Digital Signature Algorithm* RSASSA-PSS is refused, `NOT_SUPPORTED` ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)). | PSS is asked for by its parts only (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), which is as KMIP has it: [JWS](jwt.md), [platform keys](platform-keys.md) and the [PKCS#11 module](pkcs11.md). | none needed |
 
 ## Marking code written for a server
 
