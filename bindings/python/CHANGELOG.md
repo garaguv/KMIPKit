@@ -70,6 +70,10 @@ A program that changes nothing sees this:
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves
   the file as it was. With the native library of this release.
+- On Windows, a library asked for by its bare name (`kmipkit_c.dll`: the last thing
+  tried when the package carries none that loads, or `KMIPKIT_LIBRARY` without a
+  directory) is no longer looked for in the working directory, where another user
+  may have put one. Give a path to load one from there: `.\kmipkit_c.dll`.
 
 ## [1.2.0] - 2026-12-23
 

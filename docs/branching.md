@@ -332,20 +332,18 @@ maintainer applies them with GitHub's API.
 | `release/**`, `hotfix/**` | Never force-pushed, never deleted. | No one |
 | `release/**`, `hotfix/**` | Changed by pull request: one approval, the code owners' review, approval after the last push, conversations resolved, the checks below passed with the branch up to date. | The administrators (the maintainer), who may push directly |
 | `fix/**`, `feature/**`, `chore/**`, `doc/**` and every other branch | None | |
-| Tags `rust-v*`, `c-v*`, `java-v*`, `csharp-v*`, `cpp-v*`, `python-v*`, `bindings/go/v*`, `probe-v*`, `rust-agility-v*`, `c-agility-v*`, `java-agility-v*`, `csharp-agility-v*`, `cpp-agility-v*`, `python-agility-v*`, `bindings/go-agility/v*` | Never moved, never deleted. | No one |
+| Tags `rust-v*`, `c-v*`, `java-v*`, `python-v*`, `bindings/go/v*`, `probe-v*`, `csharp-v*`, `cpp-v*`, `rust-agility-v*`, `c-agility-v*`, `java-agility-v*`, `csharp-agility-v*`, `cpp-agility-v*`, `python-agility-v*`, `bindings/go-agility/v*`, `bindings/go/otel/v*`, `cli-v*`, `java-spring-boot-v*`, `csharp-aspnetcore-v*`, `vscode-v*`, `jetbrains-v*`, `node-v*`, `node-agility-v*`, `pkcs11-v*`, `kubernetes-v*`, `terraform-v*` | Never moved, never deleted. | No one |
 | The same tags | Not restricted on creation: in a repository of a personal account GitHub does not let GitHub Actions go around a ruleset, so a rule on who creates them would stop the release workflow too. Anyone with write access could create one; the release workflow and the maintainer are the only ones who should. | |
 | Branch names | Not restricted on creation: GitHub refuses a rule on branch names on this plan. Enforced on pull requests by the check `branch names` ([what checks the names](#what-checks-the-names)). | |
 
 **The checks** a pull request into `release/` or `hotfix/` needs (and
 that the planned rules of `main` will need): `CI passed`, `Java passed`,
-`C# passed`, `C++ passed`, `Python passed`, `Go passed` (each the last job of its workflow, which
-passes only when every other job of the workflow did), `cargo-deny`
+`C# passed`, `C++ passed`, `Python passed`, `Go passed`, `Node passed` (each
+the last job of its workflow, which passes only when every other job of the
+workflow did), `cargo-deny`
 (Dependencies), `audit the workflows` (zizmor) and `branch names`. The
-first seven are the workflows a release waits for; then the audit of the
-workflows themselves, and the branch model. The release waits for `Node` too,
-whose check, `Node passed`, is to be added to them, and its tags (`node-v*`,
-`node-agility-v*`) to the rule above, before the first release of Node.js
-([releases](releases.md#the-first-release-of-the-nodejs-packages)).
+first eight are the workflows a release waits for; then the audit of the
+workflows themselves, and the branch model.
 
 **Repository settings**: squash and merge commits allowed, rebase merges
 not; branches deleted after their pull request is merged (not the

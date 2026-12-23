@@ -95,8 +95,8 @@ export interface RenewalOptions {
   /** A PKCS#10 request, DER or PEM; not together with `publicKey`. If its key is that of the
    * certificate it is a *Re-certify*, otherwise a *Certify*. */
   certificateRequest?: Uint8Array | null | undefined;
-  /** The attributes of the request, without a *Name*. If there are none, a *Certify* of a `publicKey`
-   * has the subject of the old certificate. */
+  /** The attributes of the request, without a *Name* and, with an `offset`, without an *Activation
+   * Date*. If there are none, a *Certify* of a `publicKey` has the subject of the old certificate. */
   attributes?: readonly Item[] | null | undefined;
 }
 const RENEWAL: ReadonlySet<string> = new Set([
