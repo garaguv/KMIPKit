@@ -46,7 +46,7 @@ kmipkit v1.2.0
 │   │       └── unicode-ident v1.0.27
 │   └── openssl-sys v0.9.118
 │       └── libc v0.2.191
-├── roxmltree v0.21.2
+├── roxmltree v0.21.3
 │   └── memchr v2.8.4
 ├── serde_json v1.0.157
 │   ├── itoa v1.0.19
