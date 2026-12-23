@@ -320,9 +320,7 @@ fn locate(
     name: &str,
     kind: Option<ObjectType>,
 ) -> Result<BTreeSet<String>, Failure> {
-    let mut all = BTreeSet::new();
-    let mut received = 0;
-    loop {
+    let located = every_page(|received| {
         let mut call = client.locate().name(name);
         if let Some(kind) = kind {
             call = call.attribute(Attribute::ObjectType(kind.into()));
@@ -331,20 +329,54 @@ fn locate(
             call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
         }
         let page = call.send()?;
+        let ids = page.unique_identifiers.iter().map(ToString::to_string);
+        Ok((ids.collect(), page.located_items))
+    });
+    located.map_err(|why| {
+        Failure::new(
+            &why.reason,
+            format!("the search for {name:?}: {}", why.message),
+        )
+    })
+}
+
+/// The identifiers of every page. `page` is given how many came in the pages
+/// before, and gives the next one and, if the server says it, how many there are
+/// in all. Not all of them is an error: a second object would be made in place of
+/// the one that is missing.
+fn every_page(
+    mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), Failure>,
+) -> Result<BTreeSet<String>, Failure> {
+    let mut all = BTreeSet::new();
+    let mut received = 0;
+    // The most the server has said there are.
+    let mut total = None;
+    loop {
+        let (ids, located) = page(received)?;
         let before = all.len();
-        received += page.unique_identifiers.len();
-        all.extend(page.unique_identifiers.iter().map(ToString::to_string));
-        // Without the count of all, which a server need not give, the last
-        // page is the one that brings nothing new.
-        let located = page.located_items.and_then(|of| usize::try_from(of).ok());
-        if all.len() == before || located.is_some_and(|located| received >= located) {
+        let is_empty = ids.is_empty();
+        received += ids.len();
+        all.extend(ids);
+        if all.len() > MOST {
+            let message = format!("the KMS gives more than {MOST} objects");
+            return Err(Failure::new("TooMany", message));
+        }
+        // A server need not say how many there are, and below 0 says nothing.
+        total = total.max(located.and_then(|of| usize::try_from(of).ok()));
+        if total.is_some_and(|total| all.len() >= total) {
             return Ok(all);
         }
-        if all.len() > MOST {
-            return Err(Failure::new(
-                "TooMany",
-                format!("the KMS says that more than {MOST} objects are named {name:?}"),
-            ));
+        // The last page is the one that brings nothing new: an empty one, or the
+        // first one again, of a server that does not look at Offset Items. Such a
+        // server gave them all at once, unless it says that it has more.
+        if all.len() == before {
+            return match total {
+                Some(total) if !is_empty || received < total => Err(Failure::new(
+                    "Incomplete",
+                    format!("the KMS says it has {total} objects, and gives {before}"),
+                )),
+                _ => Ok(all),
+            };
         }
     }
 }
@@ -791,4 +823,58 @@ pub fn fetch(
         bytes: bytes.into(),
         id,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What is made of the pages of `size` of a server that says it has `located`,
+    /// and that looks at *Offset Items* or not; or the reason it failed.
+    fn paged(
+        ids: &[&str],
+        size: usize,
+        located: Option<i32>,
+        looks: bool,
+    ) -> Result<Vec<String>, String> {
+        let page = |received| {
+            let skipped = if looks { received } else { 0 };
+            let page = ids.iter().skip(skipped).take(size);
+            Ok((page.map(ToString::to_string).collect(), located))
+        };
+        match every_page(page) {
+            Ok(all) => Ok(all.into_iter().collect()),
+            Err(failure) => Err(failure.reason),
+        }
+    }
+
+    #[test]
+    fn every_page_is_all_or_an_error() {
+        let ids = ["a", "b", "c", "d"];
+        let all = Ok(ids.map(String::from).to_vec());
+        // Below 0 is as nothing said.
+        for located in [Some(4), None, Some(-1)] {
+            assert_eq!(paged(&ids, 2, located, true), all, "{located:?}");
+        }
+        // One that does not look at Offset Items may give them all at once.
+        assert_eq!(paged(&ids, 9, None, false), all);
+        let incomplete = Err("Incomplete".to_string());
+        assert_eq!(paged(&ids, 2, Some(4), false), incomplete);
+        assert_eq!(paged(&ids, 2, Some(5), true), incomplete);
+        // Said only with the first page.
+        let first = |received| Ok((vec!["a".to_string()], (received == 0).then_some(2)));
+        assert_eq!(every_page(first).unwrap_err().reason, "Incomplete");
+        // Each one twice, and counted so.
+        let twice = ["a", "a", "b", "b"];
+        let both = Ok(vec!["a".to_string(), "b".to_string()]);
+        assert_eq!(paged(&twice, 9, Some(4), true), both);
+    }
+
+    #[test]
+    fn too_many_are_an_error_also_in_the_last_page() {
+        let ids = (0..=MOST).map(|number| number.to_string()).collect();
+        let located = i32::try_from(MOST + 1).unwrap();
+        let failed = every_page(|_| Ok((Vec::clone(&ids), Some(located))));
+        assert_eq!(failed.unwrap_err().reason, "TooMany");
+    }
 }

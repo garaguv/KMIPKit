@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 
@@ -146,13 +147,13 @@ func (f *facts) customValue(key string) (string, bool) {
 // those that have that very name and are not destroyed, whatever the
 // server makes of a Locate.
 func (s *server) find(ctx context.Context, name string, objectType kmipkit.ObjectType) ([]string, error) {
-	ids, err := everyPage(func(received int32) (*kmipkit.LocateResponse, error) {
+	ids, err := everyPage(func(received int) (*kmipkit.LocateResponse, error) {
 		options := []kmipkit.LocateOption{kmipkit.WithName(name)}
 		if objectType != 0 {
 			options = append(options, kmipkit.WithAttribute(kmipkit.Enumeration(kmipkit.TagObjectType, objectType)))
 		}
 		if received > 0 {
-			options = append(options, kmipkit.WithOffsetItems(received))
+			options = append(options, kmipkit.WithOffsetItems(int32(min(received, math.MaxInt32))))
 		}
 		return s.Locate(ctx, kmipkit.NewLocateRequest(options...))
 	})
@@ -177,31 +178,44 @@ func (s *server) find(ctx context.Context, name string, objectType kmipkit.Objec
 const most = 100_000
 
 // everyPage gives the identifiers of every page, each once. page is given
-// how many came in the pages before.
-func everyPage(page func(received int32) (*kmipkit.LocateResponse, error)) ([]string, error) {
+// how many came in the pages before. Not all of them is an error: the object
+// wanted may be one that is missing.
+func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]string, error) {
 	var ids []string
 	known := map[string]bool{}
-	received := int32(0)
+	received := 0
+	count := -1 // the most the server has said there are
 	for {
 		located, err := page(received)
 		if err != nil {
 			return nil, err
 		}
 		before := len(ids)
-		received += int32(len(located.UniqueIdentifiers))
+		received += len(located.UniqueIdentifiers)
 		for _, id := range located.UniqueIdentifiers {
 			if !known[id.Text] {
 				known[id.Text] = true
 				ids = append(ids, id.Text)
 			}
 		}
-		// Without the count of all, which a server need not give, the last
-		// page is the one that brings nothing new.
-		if len(ids) == before || located.LocatedItems != nil && received >= *located.LocatedItems {
-			return ids, nil
-		}
 		if len(ids) > most {
 			return nil, fmt.Errorf("the server says that more than %d objects have the name", most)
+		}
+		// A server need not say how many there are, and below 0 says nothing.
+		if located.LocatedItems != nil {
+			count = max(count, int(*located.LocatedItems))
+		}
+		if count >= 0 && len(ids) >= count {
+			return ids, nil
+		}
+		// The last page is the one that brings nothing new: an empty one, or the
+		// first one again, of a server that does not look at Offset Items. Such a
+		// server gave them all at once, unless it says that it has more.
+		if len(ids) == before {
+			if count >= 0 && (len(located.UniqueIdentifiers) > 0 || received < count) {
+				return nil, fmt.Errorf("the server says that %d objects have the name, and gives %d", count, len(ids))
+			}
+			return ids, nil
 		}
 	}
 }

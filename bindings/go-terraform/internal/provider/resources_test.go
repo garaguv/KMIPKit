@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"fmt"
 	"maps"
 	"strings"
 	"testing"
@@ -62,6 +63,21 @@ func TestSymmetricKey(t *testing.T) {
 				f := factsAt(t, other, id, "team", "cost", "example:tier")
 				if len(f.names) != 1 || len(f.custom) != 2 || f.custom["x:team"] != "billing" || f.custom["x:cost"] != "42" {
 					t.Fatalf("names %v, custom attributes %v", f.names, f.custom)
+				}
+			}
+			// The same attribute written the other way, and back with another value.
+			for _, custom := range []map[string]string{
+				{"x:team": "billing", "cost": "42"}, {"team": "billing", "cost": "42"},
+				{"x:team": "sales", "x:cost": "42"}, {"team": "billing", "cost": "42"},
+			} {
+				state = c.change(symmetric, state, with(config, values{"custom_attributes": custom}))
+				equal(t, "custom_attributes", state.text(t, "custom_attributes"), fmt.Sprint(custom))
+				if other == nil {
+					continue
+				}
+				f := factsAt(t, other, id, "team", "cost")
+				if want := custom["team"] + custom["x:team"]; f.custom["x:team"] != want || f.custom["x:cost"] != "42" {
+					t.Fatalf("custom attributes %v, not those of %v", f.custom, custom)
 				}
 			}
 			// Without any.
@@ -225,6 +241,9 @@ func TestKeyPair(t *testing.T) {
 			equal(t, "public_key_state", state.text(t, "public_key_state"), "Active")
 			private, public := state.text(t, "id"), state.text(t, "public_key_id")
 			config = with(config, values{"public_key_name": "signer-verify", "custom_attributes": map[string]string{"team": "billing"}})
+			state = c.change(pair, state, config)
+			// The same one, written in the other way.
+			config = with(config, values{"custom_attributes": map[string]string{"x:team": "billing"}})
 			state = c.change(pair, state, config)
 			for _, id := range []string{private, public} {
 				if f := factsAt(t, other, id, "team"); f.custom["x:team"] != "billing" {

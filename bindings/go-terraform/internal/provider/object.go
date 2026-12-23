@@ -89,11 +89,18 @@ func (b *base) Configure(_ context.Context, request resource.ConfigureRequest, _
 	}
 }
 
-// custom are the custom attributes of the state or of the plan.
+// custom are the custom attributes of the state or of the plan, each by its
+// vendor:name: "team" and "x:team" are the same one, and a configuration may
+// go from one to the other.
 func (o *object) custom(ctx context.Context, diagnostics *diag.Diagnostics) map[string]string {
 	custom := map[string]string{}
 	if !o.CustomAttributes.IsNull() {
-		diagnostics.Append(o.CustomAttributes.ElementsAs(ctx, &custom, false)...)
+		written := map[string]string{}
+		diagnostics.Append(o.CustomAttributes.ElementsAs(ctx, &written, false)...)
+		for key, value := range written {
+			vendor, name := customName(key)
+			custom[vendor+":"+name] = value
+		}
 	}
 	return custom
 }
@@ -111,7 +118,8 @@ func (o *object) refresh(ctx context.Context, f *facts, diagnostics *diag.Diagno
 	o.State = stateName(f.state)
 	if !o.CustomAttributes.IsNull() {
 		values := map[string]attr.Value{}
-		for key := range o.custom(ctx, diagnostics) {
+		// By the keys as they are written, or the next plan would change them.
+		for key := range o.CustomAttributes.Elements() {
 			if value, ok := f.customValue(key); ok {
 				values[key] = types.StringValue(value)
 			}

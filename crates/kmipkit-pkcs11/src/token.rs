@@ -123,9 +123,10 @@ impl Token {
     }
 
     /// Erases what makes the connections, in a child of the process whose token
-    /// this was. The connections are the parent's, and are not closed.
+    /// this was. If the parent had connected or logged in, its pool stays in the
+    /// memory of the child, with the key, the password or PIN and the connections:
+    /// to drop it would tell the KMS that the parent closes them.
     pub fn forget(&self) {
-        // Who had the lock when the process was copied is not here to leave it.
         if let Ok(mut access) = self.access.try_lock() {
             access.builder = None;
         }
