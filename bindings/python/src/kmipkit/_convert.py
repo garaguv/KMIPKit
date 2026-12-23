@@ -256,6 +256,10 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
     for name in CALL_SETTINGS:
         set_field(c, name, getattr(call, name), f"Call.{name}")
     set_field(c, "exchange_timeout_ms", call.exchange_timeout_ms, "Call.exchange_timeout_ms")
+    if call.client_correlation_value is not None:
+        c.client_correlation_value = keep.text(
+            call.client_correlation_value, "Call.client_correlation_value"
+        )
     _extensions_to_c(call, c, keep)
     keep.alive.append(c)
     return byref(c)

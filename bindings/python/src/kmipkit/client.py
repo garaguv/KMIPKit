@@ -868,8 +868,13 @@ def _trace_function(trace: Trace | None) -> Any:
         hint = text(e.hint)
         # A library older than 1.2.0 made a smaller event: what it lacks is
         # not read.
-        call = e.size >= sizeof(_ffi.kmip_event)
+        last = _ffi.kmip_event.result_reason
+        call = e.size >= last.offset + last.size
         error_kind = e.error_kind if call else 0
+        try:
+            failed = Status(error_kind) if error_kind else None
+        except ValueError:  # a kind of a newer library
+            failed = Status.INTERNAL
         # An exception is reported by ctypes (sys.unraisablehook) and goes
         # no further: the client carries on.
         trace(
@@ -888,7 +893,7 @@ def _trace_function(trace: Trace | None) -> Any:
                 hint=None if hint is None else in_python(hint),
                 operation=text(e.operation) if call else None,
                 duration_us=e.duration_us if call else 0,
-                error_kind=Status(error_kind) if error_kind else None,
+                error_kind=failed,
                 result_reason=text(e.result_reason) if call else None,
             )
         )
@@ -1660,9 +1665,9 @@ class Pool(Uncopied):
     @property
     def in_use(self) -> int:
         """How many connections the pool has lent and not had back. From
-        1.2.0 on."""
+        1.2.0 on: `NotImplementedError` with an older kmipkit_c."""
         with self._life.call() as pool:
-            in_use: int = _lib().kmip_pool_in_use(pool)
+            in_use: int = _library.lib_1_2_0().kmip_pool_in_use(pool)
         return in_use
 
     def close(self) -> None:

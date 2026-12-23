@@ -18,7 +18,7 @@ and `AsyncPool.inUse()` say how many connections are lent, next to
 
 `io.github.kmipkit.telemetry.Telemetry` turns those events into
 OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`,
-an optional dependency of the jar: a program that uses the class adds it
+1.32 or later, an optional dependency of the jar: a program that uses the class adds it
 (the Java agent and the SDK bring it), one that does not gets nothing.
 
 ```xml
@@ -36,6 +36,23 @@ an optional dependency of the jar: a program that uses the class adds it
 - `observePool(name, pool)` and `observeAsyncPool(name, pool)` report the
   connections of a pool while it is open; closing what they return stops
   them.
+
+The trace of an `AsyncPool` is called in a thread of the library, where no
+span of the program is current: the span of its calls has no parent.
+
+### Spring Boot
+
+With the [Spring Boot starter](spring-boot.md) and `kmipkit.telemetry: true`,
+nothing is written in code: when `opentelemetry-api` is on the class path, the
+starter makes a `Telemetry` with the application's `OpenTelemetry` bean, or
+with the global one if there is none, sets it as the trace of the options, and
+observes the pool as `kmipkit`. The metrics need a meter provider in that
+`OpenTelemetry`, and the spans a tracer provider. It is off by default,
+because each call then also makes the events of the trace. A
+`KmipKitOptionsCustomizer` that sets a trace of its own replaces it: call the
+bean's `telemetry.accept(event)` from it to keep both.
+
+### An example
 
 This example keeps the metrics in memory and prints them; a program uses
 the exporter of its backend instead:
@@ -85,9 +102,10 @@ public final class TelemetryExample {
                     }
                     Common.retire(client, key);
                 }
-            }
-            for (MetricData metric : reader.collectAllMetrics()) {
-                System.out.println("metric " + metric.getName());
+                // With the pool open: a closed one has no connections to report.
+                for (MetricData metric : reader.collectAllMetrics()) {
+                    System.out.println("metric " + metric.getName());
+                }
             }
         } catch (KmipException error) {
             System.exit(Common.report(error));

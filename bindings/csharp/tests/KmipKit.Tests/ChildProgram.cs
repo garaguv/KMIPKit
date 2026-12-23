@@ -53,6 +53,27 @@ internal static class ChildProgram
                     }
                 }
                 return 0;
+            case "older-listener":
+                Kmip.LoadLibrary(arguments[1]);
+                foreach (var options in new[]
+                {
+                    new ListenerOptions("127.0.0.1").WithMessageTimeout(TimeSpan.FromSeconds(1)),
+                    new ListenerOptions("127.0.0.1").WithMinimumTlsVersion(TlsVersion.Tls1_3),
+                    new ListenerOptions("127.0.0.1").WithCipherList("AES256-SHA256"),
+                    new ListenerOptions("127.0.0.1").WithCipherSuites("TLS_AES_256_GCM_SHA384"),
+                })
+                {
+                    try
+                    {
+                        using var listener = Listener.Bind(options);
+                        Console.WriteLine("accepted");
+                    }
+                    catch (NotSupportedException refused)
+                    {
+                        Console.WriteLine(refused.Message);
+                    }
+                }
+                return 0;
             case "busy-sink":
                 BusySink();
                 return 7;

@@ -350,6 +350,8 @@ class RotationTest {
             assertEquals(1, key.policies().get(0).serial());
             on.sent.clear();
             assertEquals(whole, on.guard.inventory(on.client, 1));
+            assertEquals(new Inventory(whole.keys(), true), whole);
+            assertEquals(new Inventory(whole.keys(), true).hashCode(), whole.hashCode());
             assertTrue(on.sent.stream().filter(sent -> sent == Operation.LOCATE).count() > whole.keys().size());
             assertThrows(IllegalArgumentException.class, () -> on.guard.inventory(on.client, -1));
             assertTrue(whole.csv().startsWith("unique_identifier,object_type,names,"));

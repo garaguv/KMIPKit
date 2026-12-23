@@ -221,6 +221,33 @@ type ListenerOptions struct {
 	// default: Timeout; negative: no bound beyond Timeout for each read and
 	// write.
 	HandshakeTimeout time.Duration
+	// MessageTimeout is how long a whole message may take on a connection,
+	// from its first byte to its last, however its bytes are spread: what is
+	// received, and the answer sent. Past it, Serve fails with an error of
+	// kind StatusTimeout and the connection is closed. The wait for the next
+	// message is not in it: that is Timeout, which is also the longest
+	// between two bytes. 0, the default: 120 seconds, or Timeout if that is
+	// longer or for ever; negative: no bound beyond Timeout for each read and write. From 1.2.0 on: with an older
+	// kmipkit_c, which would ignore it, Listen fails with an error of kind
+	// StatusConfiguration.
+	MessageTimeout time.Duration
+	// MinimumTLSVersion is the oldest TLS accepted from whoever connects:
+	// one that offers only older versions fails the handshake. 0, the
+	// default: TLS 1.2. From 1.2.0 on, as MessageTimeout.
+	MinimumTLSVersion TLSVersion
+	// CipherList are the TLS 1.2 ciphers accepted, in OpenSSL's syntax
+	// ("ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"). Whoever connects and
+	// shares none fails the handshake; a list OpenSSL does not accept is an
+	// error of kind StatusConfiguration from Listen. "", the default: those
+	// of Mozilla's "intermediate" configuration for servers (ECDHE and DHE
+	// with AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are another
+	// setting, CipherSuites. From 1.2.0 on, as MessageTimeout.
+	CipherList string
+	// CipherSuites are the TLS 1.3 cipher suites accepted, in OpenSSL's
+	// syntax ("TLS_AES_256_GCM_SHA384"). "", the default:
+	// TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256.
+	// From 1.2.0 on, as MessageTimeout.
+	CipherSuites string
 	// MaxMessageSize is the largest message accepted. 0: the default;
 	// negative is refused.
 	MaxMessageSize int
@@ -269,6 +296,16 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	if options == nil {
 		return nil, argumentError("no options")
 	}
+	if (options.MessageTimeout != 0 || options.MinimumTLSVersion != 0 ||
+		options.CipherList != "" || options.CipherSuites != "") &&
+		C.kmipkit_go_connection_close_present() == 0 {
+		return nil, &Error{
+			Kind: StatusConfiguration,
+			Message: libraryPrefix + "the C library is older than MessageTimeout, MinimumTLSVersion, " +
+				"CipherList and CipherSuites of a listener, and would ignore them: use kmipkit_c 1.2.0 or later",
+			NothingWasSent: true,
+		}
+	}
 	a := newArena()
 	defer a.free()
 	c := (*C.kmip_listener_options)(a.alloc(C.sizeof_kmip_listener_options))
@@ -290,6 +327,10 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.timeout_ms = milliseconds(options.Timeout)
 	c.accept_timeout_ms = milliseconds(options.AcceptTimeout)
 	c.handshake_timeout_ms = milliseconds(options.HandshakeTimeout)
+	c.message_timeout_ms = milliseconds(options.MessageTimeout)
+	c.minimum_tls_version = C.uint32_t(options.MinimumTLSVersion)
+	c.cipher_list = a.cTextOrNil(options.CipherList)
+	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.max_message_size = a.count("ListenerOptions.MaxMessageSize", options.MaxMessageSize)
 	c.max_depth = a.count("ListenerOptions.MaxDepth", options.MaxDepth)
 	c.naming = a.naming(options.Naming)
@@ -379,10 +420,14 @@ func errListenerClosed() *Error {
 	}
 }
 
-// Connection is a server that connected. Its methods take turns.
+// Connection is a server that connected. Its methods take turns, but for
+// Close, which ends a Serve in another goroutine.
 type Connection struct {
-	self       *Connection
-	turn       turn
+	self *Connection
+	turn turn
+	// Had to free the connection, with the turn, or to end a call that has
+	// the turn.
+	freeing    sync.Mutex
 	connection *C.kmip_connection
 	cleanup    runtime.Cleanup
 }
@@ -427,10 +472,10 @@ func (c *Connection) PeerCertificate() []byte {
 
 // Serve answers what the server sends until it closes the connection or
 // gives the roles back, or until the server says nothing for
-// ListenerOptions.Timeout (30 s by default; negative: for ever), which
-// ends it with an error. Close waits for it to return: the library has no
-// way to interrupt it, so a server that says nothing makes a Close wait for
-// the Timeout, and one that goes on sending, for as long as it does.
+// ListenerOptions.Timeout (30 s by default; negative: for ever) or takes
+// longer than ListenerOptions.MessageTimeout for a message, which end it
+// with an error of kind StatusTimeout. Close, from another goroutine, ends
+// it with an error of kind StatusConnection.
 func (c *Connection) Serve(h *Handler) (ServeEnd, error) {
 	var how C.uint32_t
 	err := c.with(func(connection *C.kmip_connection) error {
@@ -445,15 +490,27 @@ func (c *Connection) Serve(h *Handler) (ServeEnd, error) {
 	return ServeEnd(how), err
 }
 
-// Close closes the connection. Closing twice does nothing. It waits for a
-// Serve in progress to return (see Serve); in a function of its handler it
-// fails, and closes nothing.
+// Close closes the connection. Closing twice does nothing. A Serve in
+// another goroutine, whatever it waits for, fails with an error of kind
+// StatusConnection at once, or as soon as the function of the handler it is
+// in returns, and Close waits for that. With a kmipkit_c older than 1.2.0 it
+// waits until the server closes the connection or ListenerOptions.Timeout
+// passes. In a function of its handler Close fails, and closes nothing.
 func (c *Connection) Close() error {
 	c = original(c.self, c)
+	if !c.turn.here() {
+		c.freeing.Lock()
+		if c.connection != nil {
+			C.kmipkit_go_connection_close(c.connection)
+		}
+		c.freeing.Unlock()
+	}
 	if err := c.turn.take("connection"); err != nil {
 		return err
 	}
 	defer c.turn.leave()
+	c.freeing.Lock()
+	defer c.freeing.Unlock()
 	if c.connection != nil {
 		c.cleanup.Stop()
 		C.kmip_connection_free(c.connection)

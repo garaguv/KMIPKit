@@ -9,7 +9,7 @@ server.
 | Server | KMIP versions | Transports and encodings | Checks that pass | Profile |
 |---|---|---|---|---|
 | [Cosmian KMS 5.30.0](cosmian-kms-5.30.0.md) | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2659 of 3738 (1844 with the library as it is by default) | Built in: `profiles::cosmian_kms` |
-| [Utimaco ESKM 8.54.9](utimaco-eskm-8.54.9.md) | 2.0, 2.1, 3.0 | TTLV over TLS | 1225 of 1845, all with the library as it is by default (the run of 2026-12-16, before the checks of envelope encryption) | Built in: `profiles::utimaco_eskm` |
+| [Utimaco ESKM 8.54.9](utimaco-eskm-8.54.9.md) | 2.0, 2.1, 3.0 | TTLV over TLS | 1237 of 1857, all with the library as it is by default | Built in: `profiles::utimaco_eskm` |
 | [PQCToday KMIP server 0.17.0](pqctoday-kmip-0.17.0.md) | 3.0 | TTLV over TLS 1.3, a connection for each request | 300 of 619, all with the library as it is by default | None needed |
 
 A check that does not pass is most often something the server does not

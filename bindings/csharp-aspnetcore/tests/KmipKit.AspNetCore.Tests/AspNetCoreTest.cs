@@ -87,17 +87,17 @@ public sealed class AspNetCoreTest
     }
 
     [Fact]
-    public void TheCallsAreMeasuredUnlessToldNot()
+    public void TheCallsAreMeasuredIfAsked()
     {
         using (IHost host = Host())
         {
-            Assert.NotNull(host.Services.GetRequiredService<ClientOptions>().Trace);
+            Assert.Null(host.Services.GetRequiredService<ClientOptions>().Trace);
         }
         HostApplicationBuilder builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new());
         builder.Configuration.AddInMemoryCollection(TestServer.Get().Settings());
-        builder.Services.AddKmipKit(builder.Configuration.GetSection("KmipKit"), settings => settings.Telemetry = false);
-        using IHost without = builder.Build();
-        Assert.Null(without.Services.GetRequiredService<ClientOptions>().Trace);
+        builder.Services.AddKmipKit(builder.Configuration.GetSection("KmipKit"), settings => settings.Telemetry = true);
+        using IHost with = builder.Build();
+        Assert.NotNull(with.Services.GetRequiredService<ClientOptions>().Trace);
     }
 
     [Fact]

@@ -70,6 +70,9 @@ type Batch struct {
 	// ExchangeTimeout is the longest the exchange of the batch may take:
 	// that of CallOptions.
 	ExchangeTimeout time.Duration
+	// ClientCorrelationValue is the Client Correlation Value of the header
+	// of the batch: that of CallOptions.
+	ClientCorrelationValue string
 
 	entries []batchEntry
 }
@@ -220,11 +223,15 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 	}
 	settings := callSettings{b.TagNames, b.EnumerationNames, b.MaskNames, b.ExtensionNames,
 		b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace, b.TextReading,
-		b.UnreadableAttributes, b.KeepUnreadAnswer, b.IdentifierCheck, b.ExchangeTimeout}
+		b.UnreadableAttributes, b.KeepUnreadAnswer, b.IdentifierCheck, b.ExchangeTimeout,
+		b.ClientCorrelationValue}
 	if settings != (callSettings{}) {
 		call := (*C.kmip_call)(a.alloc(C.sizeof_kmip_call))
 		call.size = C.sizeof_kmip_call
-		settings.write(call)
+		settings.write(a, call)
+		if a.err != nil {
+			return nil, a.err
+		}
 		if status := C.kmip_batch_set_call(batch, call, &failure); status != C.KMIP_STATUS_OK {
 			return nil, newError(status, failure)
 		}

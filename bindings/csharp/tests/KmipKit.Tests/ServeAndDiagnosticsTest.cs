@@ -47,6 +47,161 @@ public sealed class ServeAndDiagnosticsTest
     }
 
     /// <summary>
+    /// One connection from a client with <paramref name="client"/> to a listener with
+    /// <paramref name="options"/>: whether TLS agreed. If not, both sides say so with the kind
+    /// <see cref="ErrorKind.Tls"/>.
+    /// </summary>
+    private static async Task<bool> Handshake(ListenerOptions options, ClientOptions client)
+    {
+        using var listener = Listener.Bind(options);
+        var accepting = Task.Run(() => Record.Exception(() => listener.Accept().Dispose()));
+        // One version of KMIP: connecting is the TLS handshake and no more.
+        Client? server = null;
+        Exception? connecting = Record.Exception(
+            () => server = Client.Connect(client.WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
+        // The client stays until the listener has accepted. In TLS 1.3 its handshake ends first, and a listener
+        // whose peer hangs up before it has written its session tickets says, on Windows, that the handshake
+        // failed.
+        Exception? accepted;
+        try
+        {
+            accepted = await accepting.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+        finally
+        {
+            server?.Dispose();
+        }
+        Assert.Equal(connecting is null, accepted is null);
+        if (accepted is not null)
+        {
+            Assert.Equal(ErrorKind.Tls, Assert.IsType<KmipLibraryException>(accepted).Kind);
+            Assert.Equal(ErrorKind.Tls, Assert.IsType<KmipLibraryException>(connecting).Kind);
+        }
+        return accepted is null;
+    }
+
+    /// <summary>
+    /// The TLS a listener accepts: a client that offers an older version than its minimum, or shares no cipher
+    /// suite with it, fails the handshake; one that offers enough connects. The certificates of the tests have
+    /// elliptic curve keys.
+    /// </summary>
+    [Fact]
+    public async Task AListenerChoosesItsMinimumTlsVersionAndItsCiphers()
+    {
+        var server = TestServer.Get();
+        ListenerOptions Listening() => new ListenerOptions("127.0.0.1:0")
+            .WithCertificateFile(server.FilePath("server.pem"))
+            .WithKeyFile(server.FilePath("server.key"))
+            .WithCaFile(server.FilePath("ca.pem"))
+            .WithTimeout(TimeSpan.FromSeconds(10));
+        ClientOptions AtMost12() => server.Options().WithMaximumTlsVersion(TlsVersion.Tls1_2);
+        ClientOptions Only13() => server.Options().WithMinimumTlsVersion(TlsVersion.Tls1_3);
+
+        Assert.True(await Handshake(Listening(), AtMost12()));
+        ListenerOptions only13 = Listening().WithMinimumTlsVersion(TlsVersion.Tls1_3);
+        Assert.Contains("MinimumTlsVersion", only13.ToString());
+        Assert.False(await Handshake(only13, AtMost12()));
+        Assert.True(await Handshake(only13, server.Options()));
+
+        ListenerOptions oneCipher = Listening().WithCipherList("ECDHE-ECDSA-AES256-GCM-SHA384");
+        Assert.False(await Handshake(oneCipher, AtMost12().WithCipherList("ECDHE-ECDSA-AES128-GCM-SHA256")));
+        Assert.True(await Handshake(oneCipher, AtMost12().WithCipherList("ECDHE-ECDSA-AES256-GCM-SHA384")));
+
+        ListenerOptions oneSuite = Listening().WithCipherSuites("TLS_AES_256_GCM_SHA384");
+        Assert.False(await Handshake(oneSuite, Only13().WithCipherSuites("TLS_AES_128_GCM_SHA256")));
+        Assert.True(await Handshake(oneSuite, Only13().WithCipherSuites("TLS_AES_256_GCM_SHA384")));
+
+        // A list OpenSSL does not have is said when the listener is made.
+        var unknown = Assert.Throws<KmipLibraryException>(
+            () => Listener.Bind(Listening().WithCipherList("NO-SUCH-CIPHER")));
+        Assert.Equal(ErrorKind.Configuration, unknown.Kind);
+    }
+
+    private static ListenerOptions Listening(TestServer server, double timeout, double messageTimeout) =>
+        new ListenerOptions("127.0.0.1:0")
+            .WithCertificateFile(server.FilePath("server.pem"))
+            .WithKeyFile(server.FilePath("server.key"))
+            .WithCaFile(server.FilePath("ca.pem"))
+            .WithTimeout(TimeSpan.FromSeconds(timeout))
+            .WithMessageTimeout(TimeSpan.FromSeconds(messageTimeout));
+
+    /// <summary>A connection to <paramref name="listener"/> and the client that made it, at <paramref name="port"/>.</summary>
+    private static async Task<(Client Client, Connection Connection)> Connected(TestServer server, Listener listener, int port)
+    {
+        var accepting = Task.Run(listener.Accept);
+        Client client = Client.Connect(server.Options().WithPort(port).WithVersions(KmipVersion.V2_1)
+            .WithRetry(Retry.Of(0, TimeSpan.FromMilliseconds(1))));
+        return (client, await accepting.WaitAsync(TimeSpan.FromSeconds(30)));
+    }
+
+    /// <summary>
+    /// A client whose bytes trickle, each well within the timeout, is cut at the message timeout; one that is only
+    /// slow is served.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AMessageHasADeadlineHoweverItsBytesAreSpread(bool honest)
+    {
+        var server = TestServer.Get();
+        int notified = 0;
+        var handler = new Handler().OnNotify(_ => Interlocked.Increment(ref notified));
+        var options = Listening(server, 60, honest ? 60 : 1);
+        Assert.Contains("MessageTimeout", options.ToString());
+        using var listener = Listener.Bind(options);
+        using var relay = new TricklingRelay(listener.Port);
+        var (client, connection) = await Connected(server, listener, relay.Port);
+        using (client)
+        using (connection)
+        {
+            relay.Trickle(honest ? 1 : 100);
+            var serving = Task.Run(() => connection.Serve(handler));
+            var sending = Task.Run(() => client.Notify(new NotifyRequest()
+                .WithUniqueIdentifier("changed-key")
+                .WithAttributes(new Attributes().AddEnumeration(Tag.State, State.Active))));
+            if (honest)
+            {
+                await sending.WaitAsync(TimeSpan.FromSeconds(60));
+                client.Dispose();
+                Assert.Equal(ServeEnd.Closed, await serving.WaitAsync(TimeSpan.FromSeconds(30)));
+                Assert.Equal(1, notified);
+            }
+            else
+            {
+                var slow = await Assert.ThrowsAsync<KmipLibraryException>(
+                    () => serving.WaitAsync(TimeSpan.FromSeconds(15)));
+                Assert.Equal(ErrorKind.Timeout, slow.Kind);
+                Assert.Contains("ListenerOptions.MessageTimeout", slow.Hint);
+                await Assert.ThrowsAsync<KmipLibraryException>(() => sending.WaitAsync(TimeSpan.FromSeconds(30)));
+                Assert.Equal(0, notified);
+            }
+        }
+    }
+
+    /// <summary>Closing a connection ends a Serve in another thread that has no limit of its own.</summary>
+    [Fact]
+    public async Task ClosingAConnectionEndsAServeThatWaits()
+    {
+        var server = TestServer.Get();
+        using var listener = Listener.Bind(Listening(server, -1, -1));
+        var (client, connection) = await Connected(server, listener, listener.Port);
+        using (client)
+        {
+            var serving = Task.Run(() => connection.Serve(new Handler()));
+            await Task.Delay(200);
+            var disposing = Task.Run(connection.Dispose);
+            var closed = await Assert.ThrowsAsync<KmipLibraryException>(
+                () => serving.WaitAsync(TimeSpan.FromSeconds(15)));
+            Assert.Equal(ErrorKind.Connection, closed.Kind);
+            Assert.Contains("closed by this program", closed.Message);
+            Assert.Contains("Connection.Dispose()", closed.Hint);
+            await disposing.WaitAsync(TimeSpan.FromSeconds(15));
+            connection.Dispose();
+            Assert.True(connection.IsClosed);
+        }
+    }
+
+    /// <summary>
     /// Who connects and sends a byte of a TLS record now and then is closed in time: no read of it times out.
     /// </summary>
     [Theory]
@@ -190,9 +345,39 @@ public sealed class ServeAndDiagnosticsTest
             Assert.Throws<KmipServerException>(() => loopback.Put(put)).ResultReason);
     }
 
+    /// <summary>The correlation value of a call and of a batch arrive in the header.</summary>
+    [Fact]
+    public void TheClientCorrelationValueArrives()
+    {
+        var transport = new RespondTransport(new Handler().OnNotify(_ => { }));
+        using var client = Client.Over(transport, KmipVersion.V2_1);
+        NotifyRequest notify = new NotifyRequest()
+            .WithUniqueIdentifier("k")
+            .WithAttributes(new Attributes().AddEnumeration(Tag.State, State.Active));
+        client.Send(notify, new Call().WithClientCorrelationValue("order-1234"));
+        Assert.Equal("order-1234", Told());
+        using (var batch = client.Batch().WithClientCorrelationValue("order-5678"))
+        {
+            batch.Add(notify);
+            batch.Send();
+        }
+        Assert.Equal("order-5678", Told());
+        client.Send(notify);
+        Assert.Null(Told());
+
+        string? Told() => Item.Decode(Encoding.Ttlv, transport.Last!)
+            .Child(Tag.RequestHeader)!.Child(Tag.ClientCorrelationValue)?.TextValue;
+    }
+
     private sealed class RespondTransport(Handler handler) : ITransport
     {
-        public byte[] Exchange(byte[] request) => Kmip.Respond(handler, request).Bytes;
+        public byte[]? Last { get; private set; }
+
+        public byte[] Exchange(byte[] request)
+        {
+            Last = [.. request]; // the library wipes its own
+            return Kmip.Respond(handler, request).Bytes;
+        }
     }
 
     [Fact]

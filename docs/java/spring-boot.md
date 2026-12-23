@@ -12,6 +12,8 @@ sets KMIPKit up in a Spring Boot application from `application.yml`:
 - an [`Envelope`](envelope.md) when `kmipkit.envelope.key` is set;
 - the guard of a [crypto-agility](agility.md) policy when `kmipkit-agility`
   is on the class path;
+- [metrics and spans](telemetry.md#spring-boot) of the calls and of the pool,
+  with OpenTelemetry, when `kmipkit.telemetry` is `true` (from 1.2.0 on);
 - a health indicator for Actuator;
 - [secrets of the KMS](#secrets-from-the-kms) in any setting of the
   application (from 1.3.0 on).
@@ -30,7 +32,7 @@ supported: its health classes are elsewhere.
 <dependency>
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit-spring-boot-starter</artifactId>
-  <version>1.1.1</version>
+  <version>1.2.0</version>
 </dependency>
 ```
 
@@ -115,6 +117,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.envelope.index-keys` | none | The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](field-encryption.md#finding-a-row-by-its-value) (from 1.3.0 on): one, or two while it is being changed. |
 | `kmipkit.agility.policy` | none | A policy file applied to every request (with `kmipkit-agility`). |
 | `kmipkit.agility.mode` | `enforce` | `enforce`, `warn` or `off`. |
+| `kmipkit.telemetry` | `false` | `true`: [metrics and spans](telemetry.md#spring-boot) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on. |
 | `kmipkit.health.timeout` | `5s` | The time the health check may take. |
 | `management.health.kmipkit.enabled` | `true` | Spring's switch of the health indicator. |
 
@@ -229,4 +232,5 @@ tests use `ApplicationContextRunner` against the repository's test server
 | `kmip-optional@...: it could not be read, and has no default` | An optional secret that is not there, in a setting without a default: end it with `:`. |
 | No `Envelope` bean | `kmipkit.envelope.key` is not set. |
 | No `Guard` bean | `kmipkit-agility` is not on the class path, or `kmipkit.agility.policy` is not set. |
+| `kmipkit.telemetry: true` measures nothing | `io.opentelemetry:opentelemetry-api` is not on the class path; the application has no `OpenTelemetry` bean and no global one; the application's own `ClientOptions` bean, or a customizer that sets a trace, replaced it. |
 | Health down: `no answer in PT5S` | The server is slow or does not answer; the pool may also be busy (`kmipkit.pool.size`). |

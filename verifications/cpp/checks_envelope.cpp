@@ -91,8 +91,7 @@ void rewrap(Session& s) {
           "the data opened after the rewrap is not the data sealed");
 }
 
-/// Seals three files with one key, rewraps them to another, and runs the rewrap again with the
-/// same journal.
+/// Seals three files with one key, rewraps them to another, and runs the rewrap again.
 void files_moved(Session& s, const std::filesystem::path& folder) {
     const std::string old_key = kms_key(s);
     const std::string new_key = kms_key(s);
@@ -110,10 +109,9 @@ void files_moved(Session& s, const std::filesystem::path& folder) {
         ensure(static_cast<bool>(out), "a sealed file cannot be written");
         files.push_back(file);
     }
-    const std::string journal = (folder / "journal.txt").string();
     Client& client = s.client();
     const RewrapReport report =
-        s.settle("Rewrap the files", [&] { return moving.rewrap_files(client, files, journal); });
+        s.settle("Rewrap the files", [&] { return moving.rewrap_files(client, files); });
     if (!report.failed.empty()) {
         std::string why;
         try {
@@ -128,7 +126,7 @@ void files_moved(Session& s, const std::filesystem::path& folder) {
         return std::format("{} files rewrapped of {}", report.rewrapped, files.size());
     });
     const RewrapReport again = s.settle(
-        "Rewrap the files again", [&] { return moving.rewrap_files(client, files, journal); });
+        "Rewrap the files again", [&] { return moving.rewrap_files(client, files); });
     ensure(again.rewrapped == 0 && again.failed.empty(), [&] {
         return std::format("the second run rewrapped {} files and failed {}", again.rewrapped,
                            again.failed.size());
@@ -136,7 +134,8 @@ void files_moved(Session& s, const std::filesystem::path& folder) {
     std::ifstream in(files.front(), std::ios::binary);
     const std::vector<std::uint8_t> sealed{std::istreambuf_iterator<char>(in),
                                            std::istreambuf_iterator<char>()};
-    opens(s, "Open with the new key", moving, sealed,
+    const Envelope only_new(new_key);
+    opens(s, "Open with the new key", only_new, sealed,
           "a file opened after the rewrap is not the data sealed");
 }
 
@@ -168,7 +167,7 @@ void checks_envelope(session* raw) {
             "Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); "
             "Decrypt",
             rewrap);
-    s.check(AREA, "Envelope: rewrap of files, resumable with its journal",
+    s.check(AREA, "Envelope: rewrap of files, resumable",
             "three files sealed with one Active AES-256 key, moved to another",
             "Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); "
             "Decrypt",

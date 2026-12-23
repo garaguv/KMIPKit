@@ -26,7 +26,7 @@ targets **.NET 8** (ASP.NET Core 8.0 and later).
 ## Install
 
 ```sh
-dotnet add package KmipKit.AspNetCore --version 1.1.1
+dotnet add package KmipKit.AspNetCore --version 1.2.0
 ```
 
 It brings `KmipKit`, which carries the C library ([install](install.md)).
@@ -95,7 +95,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:ConnectTimeout` | the library's | The time connecting may take. |
 | `KmipKit:Username`, `KmipKit:Password` | none | A user name and password sent with every request, together. |
 | `KmipKit:PoolSize` | 4 | The most connections at once. |
-| `KmipKit:Telemetry` | `true` | Metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](telemetry.md)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on. |
+| `KmipKit:Telemetry` | `false` | `true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](telemetry.md)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on. |
 | `KmipKit:ConnectAtStart` | `false` | Connect when the host starts, and fail the start if that fails. |
 | `KmipKit:Secrets:...` | none | The settings of the program that take their value [from the KMS](#secrets-from-the-kms), with `AddKmipSecrets`. From 1.3.0 on. |
 | `KmipKit:Envelope:Key` | none | The KMS key of the `Envelope` and of Data Protection. |

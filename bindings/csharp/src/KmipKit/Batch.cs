@@ -162,6 +162,13 @@ public sealed class Batch : IDisposable
     /// <summary>Overrides the total exchange timeout for this batch message.</summary>
     public Batch WithExchangeTimeout(TimeSpan? timeout) => ApplyCall(new Call().WithExchangeTimeout(timeout));
 
+    /// <summary>The <em>Client Correlation Value</em> of the header of the batch (<see cref="Call.ClientCorrelationValue"/>).</summary>
+    public Batch WithClientCorrelationValue(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return ApplyCall(new Call().WithClientCorrelationValue(value));
+    }
+
     /// <summary>Applies all non-null settings from <paramref name="settings"/> to this batch message.</summary>
     public Batch WithSettings(Settings settings) => ApplyCall(new Call().WithSettings(settings));
 

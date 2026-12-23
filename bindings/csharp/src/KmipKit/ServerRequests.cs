@@ -162,6 +162,39 @@ public sealed class ListenerOptions
     /// </summary>
     public TimeSpan? HandshakeTimeout { get; set; }
 
+    /// <summary>
+    /// How long a whole message may take on a connection, from its first byte to its last, however its bytes are
+    /// spread: what is received, and the answer sent. Past it, <see cref="Connection.Serve"/> fails with
+    /// <see cref="ErrorKind.Timeout"/> and the connection is closed. The wait for the next message is not in it: that
+    /// is <see cref="Timeout"/>, which is also the longest between two bytes. Null uses the default (120 s,
+    /// or <see cref="Timeout"/> if that is longer or for ever); negative: no bound beyond <see cref="Timeout"/> for each read and write; zero is refused. From 1.2.0 on:
+    /// with an older kmipkit_c, which would ignore it, <see cref="Listener.Bind"/> throws
+    /// <see cref="NotSupportedException"/>.
+    /// </summary>
+    public TimeSpan? MessageTimeout { get; set; }
+
+    /// <summary>
+    /// The oldest TLS accepted from whoever connects: one that offers only older versions fails the handshake.
+    /// Null, the default: TLS 1.2. From 1.2.0 on, as <see cref="MessageTimeout"/>.
+    /// </summary>
+    public TlsVersion? MinimumTlsVersion { get; set; }
+
+    /// <summary>
+    /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax (<c>"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"</c>).
+    /// Whoever connects and shares none fails the handshake; a list OpenSSL does not accept fails
+    /// <see cref="Listener.Bind"/> with <see cref="ErrorKind.Configuration"/>. Null, the default: those of Mozilla's
+    /// "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305). The suites of
+    /// TLS 1.3 are another setting, <see cref="CipherSuites"/>. From 1.2.0 on, as <see cref="MessageTimeout"/>.
+    /// </summary>
+    public string? CipherList { get; set; }
+
+    /// <summary>
+    /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (<c>"TLS_AES_256_GCM_SHA384"</c>). Null, the default:
+    /// <c>TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256</c>. From 1.2.0 on, as
+    /// <see cref="MessageTimeout"/>.
+    /// </summary>
+    public string? CipherSuites { get; set; }
+
     /// <summary>Timeout for <see cref="Listener.Accept"/> (default: 5 minutes; zero is refused).</summary>
     public TimeSpan? AcceptTimeout { get; set; }
 
@@ -187,6 +220,10 @@ public sealed class ListenerOptions
     public ListenerOptions WithHttps(string? path = null) { Https = true; HttpsPath = path; return this; }
     public ListenerOptions WithTimeout(TimeSpan? timeout) { Timeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
     public ListenerOptions WithHandshakeTimeout(TimeSpan? timeout) { HandshakeTimeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
+    public ListenerOptions WithMessageTimeout(TimeSpan? timeout) { MessageTimeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
+    public ListenerOptions WithMinimumTlsVersion(TlsVersion? version) { MinimumTlsVersion = version; return this; }
+    public ListenerOptions WithCipherList(string? ciphers) { CipherList = ciphers; return this; }
+    public ListenerOptions WithCipherSuites(string? suites) { CipherSuites = suites; return this; }
     public ListenerOptions WithAcceptTimeout(TimeSpan? timeout) { AcceptTimeout = ClientOptions.NotZero(timeout, nameof(timeout)); return this; }
     public ListenerOptions WithMaxMessageSize(nuint bytes) { MaxMessageSize = bytes; return this; }
     public ListenerOptions WithMaxDepth(nuint depth) { MaxDepth = depth; return this; }
@@ -197,6 +234,7 @@ public sealed class ListenerOptions
         ClientOptions.NotZero(Timeout, nameof(Timeout));
         ClientOptions.NotZero(AcceptTimeout, nameof(AcceptTimeout));
         ClientOptions.NotZero(HandshakeTimeout, nameof(HandshakeTimeout));
+        ClientOptions.NotZero(MessageTimeout, nameof(MessageTimeout));
         var o = (KmipListenerOptions*)arena.Alloc((nuint)sizeof(KmipListenerOptions));
         o->Size = (nuint)sizeof(KmipListenerOptions);
         o->Address = arena.WriteText(Address, "ListenerOptions.Address");
@@ -219,6 +257,14 @@ public sealed class ListenerOptions
         o->AcceptTimeoutMs = ClientOptions.ToMillis(AcceptTimeout);
         o->Naming = arena.WriteNaming(Naming);
         o->HandshakeTimeoutMs = ClientOptions.ToMillis(HandshakeTimeout);
+        if (MessageTimeout is not null || MinimumTlsVersion is not null || CipherList is not null || CipherSuites is not null)
+        {
+            Library.RequireListenerSettings();
+        }
+        o->MessageTimeoutMs = ClientOptions.ToMillis(MessageTimeout);
+        o->CipherList = arena.WriteText(CipherList, "ListenerOptions.CipherList");
+        o->CipherSuites = arena.WriteText(CipherSuites, "ListenerOptions.CipherSuites");
+        o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         return (nint)o;
     }
 
@@ -241,6 +287,10 @@ public sealed class ListenerOptions
         "Timeout", Timeout,
         "AcceptTimeout", AcceptTimeout,
         "HandshakeTimeout", HandshakeTimeout,
+        "MessageTimeout", MessageTimeout,
+        "MinimumTlsVersion", MinimumTlsVersion,
+        "CipherList", CipherList,
+        "CipherSuites", CipherSuites,
         "MaxMessageSize", MaxMessageSize == 0 ? null : MaxMessageSize,
         "MaxDepth", MaxDepth == 0 ? null : MaxDepth,
         "Naming", Naming);
@@ -391,7 +441,11 @@ public sealed class Connection : IDisposable
         });
     }
 
-    /// <summary>Serves requests sent by the peer server using <paramref name="handler"/>.</summary>
+    /// <summary>
+    /// Serves requests sent by the peer server using <paramref name="handler"/>. Fails with
+    /// <see cref="ErrorKind.Connection"/> if another thread closes the connection (<see cref="Dispose"/>), and with
+    /// <see cref="ErrorKind.Timeout"/> if a message takes longer than <see cref="ListenerOptions.MessageTimeout"/>.
+    /// </summary>
     public ServeEnd Serve(Handler handler)
     {
         ArgumentNullException.ThrowIfNull(handler);
@@ -399,9 +453,22 @@ public sealed class Connection : IDisposable
             Native.kmip_connection_serve(h, handlerPtr, howPtr, errPtr)));
     }
 
-    /// <summary>Closes the connection.</summary>
+    /// <summary>
+    /// Closes the connection. A <see cref="Serve"/> in another thread, whatever it waits for, fails with
+    /// <see cref="ErrorKind.Connection"/> at once, or as soon as the handler's function it is in returns, and this
+    /// waits for that. With a kmipkit_c older than 1.2.0 it waits until the server closes the connection or
+    /// <see cref="ListenerOptions.Timeout"/> passes.
+    /// </summary>
     public void Dispose()
     {
+        try
+        {
+            _lock.IfOpen(Native.kmip_connection_close);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // An older library, which cannot end a call in progress: wait for it.
+        }
         _lock.Close();
         GC.SuppressFinalize(this);
     }

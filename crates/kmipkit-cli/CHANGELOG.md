@@ -17,18 +17,39 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   environment names. A variable whose value is `kmip@name=NAME`, or `kmip@ID`,
   gets the value of that object of the KMS; if one cannot be read the program does
   not run (docs/cli.md).
-- `policy inventory --format text|json|csv|cbom` writes the inventory as CSV or
-  as a CycloneDX 1.6 CBOM; each key says whether it resists a quantum computer
-  (`quantum_safe` in the JSON).
-- `kmipkit rewrap-all PATH... --from OLD --to NEW --journal FILE`: after a
-  rotation of the KMS key, moves every sealed file of the paths (folders
-  walked) to the new key in place. The journal lets a stopped run go on; a
-  file that fails is reported, the others still move, and the exit status
-  is then 1. The unfinished file a stopped run may leave
-  (`.NAME.kmipkit-....tmp`) is not taken for one of the folder.
 - The archives of the release carry the policies for standards in `policies/`:
   PCI DSS v4.0.1, NIST SP 800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS, to
   copy and start from (docs/agility/packs.md). They are not a certification.
+
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- `policy inventory --format text|json|csv|cbom` writes the inventory as CSV or
+  as a CycloneDX 1.6 CBOM; each key says whether it resists a quantum computer
+  (`quantum_safe` in the JSON).
+- `kmipkit rewrap-all PATH... --from OLD --to NEW`: after a rotation of the
+  KMS key, moves every sealed file of the paths (folders walked) to the new
+  key in place. It reads the header of every file, every time: a stopped run
+  goes on when it is run again, and one more run proves that nothing is left
+  before the old key is destroyed. A file that fails and a link that is not
+  followed are reported, and the exit status is then 1. The unfinished file
+  a stopped run may leave (`.NAME.kmipkit-....tmp`) is not taken for one of
+  the folder.
+
+### Fixed
+
+- `kmipkit key revoke` with a reason that is not a compromise (`superseded`,
+  `cessation`...) sends *Deactivate* to a server of KMIP 3.0, and the key is
+  left *Deactivated*. It sent *Revoke*, which in 3.0 makes a key *Compromised*
+  whatever the reason is, and that cannot be undone. The answer says the state
+  the key is left in, and `--json` has it as `state`.
+- `--json` writes the control characters U+007F to U+009F of a name as
+  `\u007f`: they reached the terminal as they were.
+- `kmipkit rewrap FILE` keeps the permissions, the owner and the group of the
+  file (on Unix), or fails and leaves it as it was if the system does not let
+  whoever runs it: run it as root or as the owner. If FILE is a link, the
+  file it points to is rewrapped; the link was replaced by a file before.
 
 ## [1.1.0] - 2026-12-18
 
@@ -43,5 +64,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/cli-v1.1.0

@@ -40,9 +40,11 @@ public sealed class ProcessTest
         Assert.StartsWith("OpenSSL ", Kmip.OpenSslVersion);
     }
 
-    /// <summary>The library of before the request hook: a copy of this one that has the function by another name.</summary>
-    [Fact]
-    public void AnOlderLibraryDoesNotIgnoreTheRequestHook()
+    /// <summary>An older library: a copy of this one that has the function that came with the options by another name.</summary>
+    [Theory]
+    [InlineData("kmip_client_set_request_hook", "older-library", 2)]
+    [InlineData("kmip_connection_close", "older-listener", 4)]
+    public void AnOlderLibraryDoesNotIgnoreAnOption(string function, string program, int options)
     {
         if (!OperatingSystem.IsLinux())
         {
@@ -51,7 +53,7 @@ public sealed class ProcessTest
         TestServer.EnsureLibraryLoaded();
         string loaded = File.ReadLines("/proc/self/maps").First(line => line.Contains("libkmipkit_c", StringComparison.Ordinal));
         byte[] bytes = File.ReadAllBytes(loaded[loaded.IndexOf('/', StringComparison.Ordinal)..]);
-        byte[] name = "\0kmip_client_set_request_hook\0"u8.ToArray();
+        byte[] name = System.Text.Encoding.ASCII.GetBytes($"\0{function}\0");
         int found = 0;
         for (int at = bytes.AsSpan().IndexOf(name); at >= 0; at = bytes.AsSpan().IndexOf(name))
         {
@@ -63,10 +65,10 @@ public sealed class ProcessTest
         File.WriteAllBytes(older, bytes);
         try
         {
-            var (code, output) = ChildProgram.Run("older-library", older);
+            var (code, output) = ChildProgram.Run(program, older);
             Assert.True(code == 0, output);
             string[] lines = output.ReplaceLineEndings("\n").Trim().Split('\n');
-            Assert.Equal(2, lines.Length);
+            Assert.Equal(options, lines.Length);
             Assert.All(lines, line => Assert.Contains("older than the options", line));
         }
         finally

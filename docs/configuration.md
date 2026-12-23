@@ -205,12 +205,15 @@ authorities.
 The settings of a listener (`ListenerConfig`), for a program that receives
 what a server sends, are in
 [Answering the server](rust/server-requests.md#what-the-listener-accepts).
-Four of them are decisions with a default like those above:
+Seven of them are decisions with a default like those above:
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
 | `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` 0, Go `AcceptTimeout` 0 | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python and Go, a negative duration in Java, C# and C++) waits for as long as it takes. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
 | `ListenerConfig::handshake_timeout(Some(d))` / `None` | the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout` (0 or unset: the timeout) | How long the whole TLS handshake with a server may take, however its bytes are spread. | Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then. |
+| `ListenerConfig::message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` 0, Go `MessageTimeout` 0 | How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python and Go, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, but only in Rust can it be off: in Java, C#, C++, Python and Go a negative duration of a central server is refused, and C and its command take none. | Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer. |
+| `ListenerConfig::minimum_version(TlsVersion::...)` | TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0 | The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered. | Only TLS 1.3 is allowed. |
+| `ListenerConfig::cipher_list` / `cipher_suites` | the list of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default) | The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake. | A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out. |
 | `ListenerConfig::key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the listener's encrypted PEM key. | As for the client. |
 | `ListenerConfig::naming(Naming)` | the forms of the standard, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood ([profiles.md](profiles.md)). `Settings::naming` makes one from a client's settings. | The server reads only some forms, as for the client. |
 
@@ -220,6 +223,11 @@ waits, in any thread, within about 10 ms (the listener looks that often),
 and that `accept` and every later one fail with the kind `ListenerClosed`
 (13). A loop that serves ends there ([decision
 0023](decisions/0023-listener-close-sized-outputs-non-exhaustive.md)).
+Neither is ending a connection that another thread serves, from 1.2.0 on:
+`Connection::closer` in Rust, `kmip_connection_close` in C, and the
+`close()` / `Close()` / `Dispose()` of the connection in the bindings. What
+the connection was doing fails with the kind `Connection`, at once or, on
+Windows, within a second.
 
 ## Loading the library (bindings)
 
@@ -308,9 +316,14 @@ installs it; without it, nothing here exists. The Rust names, as in
 | `StoreBuilder::reconnect_between(shortest, longest)` | 1 second to 5 minutes | The waits before a lost connection to a central server is opened again. | Many programs share one central server. |
 
 The settings of the central server, the program `kmipkit-agility-server`,
-are on [its page](agility/central-server.md#running-it). In C++ the settings are
-the fields of `StoreOptions`, `ReencryptOptions`, `VerifyOptions` and
-`CentralOptions` ([the page](cpp/agility.md)).
+are on [its page](agility/central-server.md#running-it). A central server
+inside a program also chooses its minimum TLS version, its cipher list and
+its cipher suites, with the names and the defaults of
+[a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
+the other languages, in its own options.
+
+In C++ the settings are the fields of `StoreOptions`, `ReencryptOptions`,
+`VerifyOptions` and `CentralOptions` ([the page](cpp/agility.md)).
 
 ## What is not a setting
 
