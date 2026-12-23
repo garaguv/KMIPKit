@@ -172,6 +172,9 @@ async function withBoth<T>(
 ): Promise<T> {
   // The same one twice is for the library to refuse.
   if (source === target) return await Client.within(source, (one) => body(one, one));
+  // `Client.within` says it of the source at once; of the target, only once the source is free,
+  // which could be waiting for a transfer that waits for the call this one is in.
+  target.life.outside();
   // Both turns are asked for now, and not one inside the other: two transfers
   // in opposite ways would wait for each other for ever.
   const ready = Promise.withResolvers<Pointer>();
