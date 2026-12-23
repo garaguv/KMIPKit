@@ -92,6 +92,7 @@ without giving it is *Digest* (2.1 §4.21, 3.0 §4.24), of the same hash and *Ke
   specification says of these operations, and some of it badly, as the reports of `docs/interop` say of real
   ones. What a pair of servers does is known with a rehearsal and a few objects.
 - The mark stays in the objects of the target. It can be deleted, once no other run is needed.
-- The verifications say of a server whether *Import* keeps the state, the dates and the identifier, and
-  whether it unwraps; and whether *Register* takes the identifier in 3.0.
+- The verifications say of a server whether *Import* keeps the state, the dates, the identifier and the
+  mark, and whether it unwraps; and whether *Register* keeps the dates and the mark, and *Locate* finds the
+  object by it. Whether *Register* takes the identifier in 3.0 is told by a rehearsal and one object.
 - `serde_json`, which the crate had, writes the report and the journal. There is no new dependency.

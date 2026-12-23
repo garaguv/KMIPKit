@@ -420,7 +420,7 @@ transfer from old-kms: 2 objects, 1 moved, 1 not moved
 
 9a1d... -> 9a1d...: moved (Symmetric Key, payments)
   way: import, material wrapped
-  the same in both: object type; algorithm; length; usage; state; digest
+  the same in both: Object Type; Cryptographic Algorithm; Cryptographic Length; ...
 ...
 ```
 

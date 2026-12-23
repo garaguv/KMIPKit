@@ -161,6 +161,9 @@ Read from what each one answered in [its report](interop/README.md). A transfer 
 | Utimaco ESKM 8.54.9 | *Export* works, and wrapping with AES. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way | **Use `--register-only`**: its *Import* gives another identifier, and what it makes can never be revoked nor destroyed. It unwraps a key that is registered wrapped. It refuses *Object Group*; and *Deactivate*, so speak KMIP 2.1 to it, where a key is deactivated with *Revoke* |
 | PQCToday KMIP 0.17.0 (KMIP 3.0) | *Export* works. What it wraps with AES is not the key: only in clear. Its own private keys do not leave it | *Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear |
 
+For another server, or another version, run [the verifications](../verifications/README.md#moving-keys-from-another-server)
+against a test one: they say what it does of what a transfer needs.
+
 Only a real pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same
 format, whether a wrapped private key of one opens in the other, whether old dates are taken, and how long
 some thousands of objects take.
