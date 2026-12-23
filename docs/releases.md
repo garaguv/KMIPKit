@@ -267,7 +267,7 @@ SHA-256, as are `wheel` and `auditwheel`
 | `csharp-aspnetcore` | `KmipKit.AspNetCore.X.Y.Z.nupkg`, without a C library: the package `KmipKit` it brings has it. |
 | `vscode` | `kmipkit-X.Y.Z.vsix`, tested (`node --test`) and packed with `vsce`. |
 | `jetbrains` | `kmipkit-jetbrains-X.Y.Z.zip`, built and tested with its Gradle wrapper. |
-| `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample, `completions bash`. |
+| `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`, and, from 1.3.0 on, the [policies for standards](agility/packs.md) in `policies/`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample and of each of those policies, `completions bash`. |
 
 From 1.2.0 on, every package published to a registry also has an SBOM of
 its own (CycloneDX, JSON), next to the SBOMs of the C library it carries or

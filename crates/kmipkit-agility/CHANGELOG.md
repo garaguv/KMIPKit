@@ -10,6 +10,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- Policies for standards, to copy and start from: PCI DSS v4.0.1, NIST SP
+  800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS. They are files of the
+  repository (docs/agility/packs.md), not a call of the crate.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added

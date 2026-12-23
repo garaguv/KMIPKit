@@ -19,6 +19,9 @@ tool is for the work an administrator or a CI job does by hand.
   Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3
   (RHEL 9, Debian 12, Ubuntu 22.04 and newer have it); on macOS and Windows
   OpenSSL is built in. How to check a download: [releases.md](releases.md).
+  From 1.3.0 on, its folder `policies/` has the
+  [policies for standards](agility/packs.md) (PCI DSS, NIST SP 800-57,
+  CNSA 2.0, ENS), to copy and use one at a time.
 - **With Rust** 1.94 or later and OpenSSL 3 with its headers:
   `cargo install --locked kmipkit-cli`.
 - **From this repository**: `cargo build --release -p kmipkit-cli`, then
@@ -358,6 +361,8 @@ would publish it. Exit status 3 when there is a problem.
 $ kmipkit policy validate policies/
 policies/payments.yaml:14:17: line 14, column 17: rules[0].deny: ...
 ```
+
+With no policy yet, start from [one for a standard](agility/packs.md).
 
 ### `kmipkit policy check PATH`
 

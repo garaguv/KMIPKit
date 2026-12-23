@@ -5,7 +5,8 @@ two sections: **recipes**, how each kind of key is made, and **rules**,
 what is refused, warned of, required or filled in. This page is the whole
 format, `format: 1`, with an example of every kind of rule. Whole policies,
 from one of five lines to a company's baseline, each tested, are the
-[sample policies](samples.md).
+[sample policies](samples.md); those for PCI DSS, NIST SP 800-57, CNSA 2.0 and
+the ENS are the [policies for standards](packs.md).
 
 ```yaml
 format: 1
