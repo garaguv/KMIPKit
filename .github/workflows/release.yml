@@ -1770,7 +1770,7 @@ jobs:
     if: contains(fromJSON(needs.plan.outputs.build), 'pkcs11')
     permissions:
       contents: read
-    uses: ./.github/workflows/pkcs11-build.yml
+    uses: $/.github/workflows/pkcs11-build.yml
 
   publish:
     name: tag and release

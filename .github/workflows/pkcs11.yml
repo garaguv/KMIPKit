@@ -37,4 +37,4 @@ jobs:
     name: files
     permissions:
       contents: read
-    uses: ./.github/workflows/pkcs11-build.yml
+    uses: $/.github/workflows/pkcs11-build.yml
