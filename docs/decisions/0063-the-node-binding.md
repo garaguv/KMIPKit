@@ -155,10 +155,10 @@ order, with the same version, and an install that breaks when a lock file
 was made on another system or when optional dependencies are left out. It
 can be changed later without changing the interface.
 
-The 35 MB are an estimate. Measured, with the libraries of 1.0.0 for Linux
-x86-64 alone (its two libraries): `kmipkit` is 8.9 MB to download and 33 MB
-installed, `kmipkit-agility` 6.9 and 22. The other platforms add one library
-each, but Linux arm64, which adds two.
+Measured, as the release workflow builds them: `kmipkit` is 34.5 MB to
+download and 111 MB installed, `kmipkit-agility` 27 and 77. With the
+libraries of one platform, Linux x86-64, they would be 8.9 and 33, and 6.9
+and 22.
 
 Runtime dependencies: none. `@opentelemetry/api` is an optional peer, used
 only by `kmipkit/telemetry`.
