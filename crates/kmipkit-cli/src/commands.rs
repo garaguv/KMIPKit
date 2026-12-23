@@ -199,11 +199,12 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
             }) => continue,
             answer => answer?,
         };
+        let needed = [Tag::ObjectType, Tag::State, Tag::Name];
         if (answer.unread_attributes.iter())
-            .any(|unread| unread.tag == Tag::State || unread.tag == Tag::Name)
+            .any(|unread| needed.iter().any(|tag| unread.tag == *tag))
         {
             return Err(refused(format!(
-                "the KMS does not write the State or the Name of {id} as KMIP says"
+                "the KMS does not write the Object Type, the State or the Name of {id} as KMIP says"
             )));
         }
         let attributes = answer.attributes;

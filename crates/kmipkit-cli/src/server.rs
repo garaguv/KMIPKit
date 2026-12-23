@@ -147,21 +147,21 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
 }
 
 /// What is written after `key:`, without its quotes or the comment that
-/// follows it. A `#` inside quotes is no comment.
+/// follows it: from the first ` #` that is not inside quotes. The quotes at the
+/// ends all go, as they did in 1.2.0.
 fn value_of(text: &str) -> Result<String, String> {
-    let text = text.trim();
-    let quote = text.chars().next().filter(|c| matches!(c, '"' | '\''));
-    let Some(quote) = quote else {
-        let comment = if text.starts_with('#') { 0 } else { text.len() };
-        let end = text.find(" #").unwrap_or(comment);
-        return Ok(text[..end].trim_end().to_string());
+    let bare = |text: &str| text.trim_matches(['"', '\'']).to_string();
+    let value = text.trim();
+    let Some(quote) = value.chars().next().filter(|c| matches!(c, '"' | '\'')) else {
+        // Not of `value`: the space may be the one after the colon.
+        return Ok(bare(text.split(" #").next().unwrap_or_default().trim()));
     };
-    match text[1..].split_once(quote) {
+    match value[1..].split_once(quote) {
         None => Err(format!(
             "a value that begins with {quote} has to end with it"
         )),
-        Some((value, rest)) if rest.is_empty() || rest.trim_start().starts_with('#') => {
-            Ok(value.to_string())
+        Some((value, rest)) if (rest.split(" #").next().unwrap_or_default().trim()).is_empty() => {
+            Ok(bare(value))
         }
         Some(_) => Err("there is text after the closing quote of a value".into()),
     }
@@ -176,6 +176,8 @@ pub fn every_page<E>(
     mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), E>,
 ) -> Result<(Vec<String>, Option<bool>), E> {
     let (mut all, mut known, mut received) = (Vec::new(), HashSet::new(), 0);
+    // The most the server has said there are.
+    let mut total = None;
     loop {
         let (uids, located) = page(received)?;
         let (before, is_empty) = (all.len(), uids.is_empty());
@@ -189,15 +191,16 @@ pub fn every_page<E>(
             all.truncate(most);
             return Ok((all, Some(true)));
         }
-        let located = located.and_then(|of| usize::try_from(of).ok());
-        if located.is_some_and(|located| received >= located) {
+        // Not of what was received: a page may repeat others.
+        total = total.max(located.and_then(|of| usize::try_from(of).ok()));
+        if total.is_some_and(|total| all.len() >= total) {
             return Ok((all, Some(false)));
         }
         // Without the count of all, which a server need not give, the last page
         // is the one that brings nothing new. The same page again is of a server
         // that does not look at Offset Items, and nothing says if it has more.
         if all.len() == before {
-            let more = match located {
+            let more = match total {
                 Some(_) => Some(true),
                 None if is_empty => Some(false),
                 None => None,
@@ -345,7 +348,38 @@ pub fn builder(
 
 #[cfg(test)]
 mod tests {
-    use super::read_config;
+    use super::{every_page, read_config};
+
+    /// A server with `has` objects that gives five at a time, says how many
+    /// there are if `says`, and looks at *Offset Items* if `heeds`.
+    #[test]
+    fn every_page_and_whether_there_are_more() {
+        for (has, says, heeds, most, given, more) in [
+            (8, true, true, 100, 8, Some(false)),
+            (8, false, true, 100, 8, Some(false)),
+            (8, true, true, 6, 6, Some(true)),
+            (8, true, false, 100, 5, Some(true)),
+            (8, false, false, 100, 5, None),
+            (5, true, false, 100, 5, Some(false)),
+            (0, true, true, 100, 0, Some(false)),
+        ] {
+            let page = |received| {
+                let from = if heeds { received } else { 0 };
+                let ids = (from..has).take(5).map(|id| id.to_string()).collect();
+                Ok::<_, ()>((ids, says.then_some(has as i32)))
+            };
+            let (ids, said) = every_page(most, page).unwrap();
+            assert_eq!((ids.len(), said), (given, more), "{has} {says} {heeds}");
+        }
+        // Pages that overlap: one is missing, though eight were received.
+        let mut pages = [vec!["1", "2", "3", "4", "5"], vec!["5", "6", "7"], vec![]].into_iter();
+        let page = |_| {
+            let ids = pages.next().unwrap().into_iter().map(String::from);
+            Ok::<_, ()>((ids.collect(), Some(8)))
+        };
+        let (ids, more) = every_page(100, page).unwrap();
+        assert_eq!((ids.len(), more), (7, Some(true)));
+    }
 
     #[test]
     fn the_configuration_file() {
@@ -379,11 +413,26 @@ mod tests {
             ("ops#1", "ops#1"),
             ("\"it's\"", "it's"),
             ("# none", ""),
+            ("# a # b", ""),
+            (" # a: 'b' # \"c", ""),
+            ("ops # the first # of two", "ops"),
+            ("ops # it's \"one\"", "ops"),
+            ("'ops' # a # b", "ops"),
+            ("'' # a # b", ""),
+            ("ops\"", "ops"),
+            ("o\"ps", "o\"ps"),
+            ("'\"ops\"'", "ops"),
+            ("a:b # c:d", "a:b"),
         ] {
             assert_eq!(user(text).as_deref(), Ok(value), "{text}");
         }
         assert!(user("\"ops").unwrap_err().starts_with("line 3: a value"));
-        assert!(user("\"ops\" 1").unwrap_err().contains("closing quote"));
+        for text in ["\"ops\" 1", "\"ops\"# a", "'it''s'"] {
+            assert!(user(text).unwrap_err().contains("closing quote"), "{text}");
+        }
+        let odd = "default: b # x # y\nservers: # primary # eu\n  b: # hsm #1\n  a: # it's \"one\" # two\n    port: 1\n";
+        let (named, servers) = read_config(odd).unwrap();
+        assert_eq!((named.as_deref(), servers.len()), (Some("b"), 2));
         let default = |text| read_config(text).unwrap().0;
         let named = default("servers:\n  a:\n  default:\n    host: kms\n");
         assert_eq!(named.as_deref(), Some("default"));
