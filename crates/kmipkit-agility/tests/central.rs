@@ -80,6 +80,15 @@ fn answered(server: &CentralServer, object: &str) -> Option<(ClientReport, Answe
     })
 }
 
+/// The changes of `store` from now on, one with each call. What `refresh`
+/// returns is not all: the thread of a store that listens reads its policies
+/// too, and the change is of whichever reads it first.
+fn changes_of(store: &Store) -> impl Fn() -> (String, ChangeKind) {
+    let (told, changes) = mpsc::channel();
+    store.on_change(move |change| told.send((change.policy.clone(), change.kind)).unwrap());
+    move || changes.recv_timeout(Duration::from_secs(10)).unwrap()
+}
+
 fn version_of(server: &CentralServer, name: &str) -> String {
     server
         .policies()
@@ -298,14 +307,11 @@ fn a_policy_no_longer_assigned_is_withdrawn_or_with_signatures_kept() {
         .signed_by(trusted)
         .build();
     let guard = store.guard(kmipkit_agility::Mode::Enforce).unwrap();
+    let next = changes_of(&store);
     everyone(&folder, &["payments"]);
     server.refresh();
-    let kinds: Vec<ChangeKind> = store
-        .refresh()
-        .into_iter()
-        .map(|change| change.kind)
-        .collect();
-    assert_eq!(kinds, [ChangeKind::Kept]);
+    store.refresh();
+    assert_eq!(next(), ("billing".to_string(), ChangeKind::Kept));
     assert!(store.refresh().is_empty(), "reported once");
     assert!(guard_refuses_rc4(&guard));
 }
@@ -1018,23 +1024,23 @@ fn a_policy_the_others_need_is_kept_until_they_go_too() {
     let server = server(&certificates, &folder);
     let store = store(&certificates, &server).build();
     let guard = store.guard(kmipkit_agility::Mode::Enforce).unwrap();
-    let refresh = || -> Vec<(String, ChangeKind)> {
-        let changes = store.refresh().into_iter();
-        changes.map(|change| (change.policy, change.kind)).collect()
-    };
+    let next = changes_of(&store);
     let in_force = || -> Vec<String> {
         let policies = guard.policies();
         policies.iter().map(|it| it.name().to_string()).collect()
     };
     everyone(&folder, &["b", "c"]);
     server.refresh();
-    assert_eq!(refresh(), [("a".to_string(), ChangeKind::Kept)]);
-    assert_eq!(refresh(), [], "reported once");
+    store.refresh();
+    assert_eq!(next(), ("a".to_string(), ChangeKind::Kept));
+    assert!(store.refresh().is_empty(), "reported once");
     assert_eq!(in_force(), ["a", "b", "c"]);
     everyone(&folder, &["c"]);
     server.refresh();
-    let withdrawn = ["a", "b"].map(|name| (name.to_string(), ChangeKind::Withdrawn));
-    assert_eq!(refresh(), withdrawn);
+    store.refresh();
+    for name in ["a", "b"] {
+        assert_eq!(next(), (name.to_string(), ChangeKind::Withdrawn));
+    }
     assert_eq!(in_force(), ["c"]);
 }
 
