@@ -82,6 +82,12 @@ func TestBlindIndexWhatIsNotAKeyDoesNotOpenAndAClosedOneSaysSo(t *testing.T) {
 	if _, err := kmipkit.OpenBlindIndex(envelope, client, value, []byte("customers.iban")); kindOf(err) != kmipkit.StatusIntegrity {
 		t.Fatal(err)
 	}
+	if _, err := kmipkit.NewBlindIndexKey(nil, client); kindOf(err) != kmipkit.StatusInvalidArgument {
+		t.Errorf("no envelope: %v", err)
+	}
+	if _, err := kmipkit.OpenBlindIndex(nil, client, value, nil); kindOf(err) != kmipkit.StatusInvalidArgument {
+		t.Errorf("no envelope: %v", err)
+	}
 	index := openIndex(t, envelope, client, newIndexKey(t, envelope, client), "t.c")
 	if err := index.Close(); err != nil {
 		t.Fatal(err)
@@ -134,6 +140,12 @@ func TestSqlfieldARowIsFoundByItsFingerprint(t *testing.T) {
 	}
 	if one, two, none := find("ES91", ibans), find("ES92", ibans), find("es91", ibans); one != "1" || two != "2" || none != "" {
 		t.Fatalf("%q %q %q", one, two, none)
+	}
+
+	// What is not text is not looked for, as it is not sealed.
+	notUTF8 := "ES91 \xff"
+	if _, err := column.String(&notUTF8).Fingerprint(ibans).Value(); err == nil || !strings.Contains(err.Error(), "UTF-8") {
+		t.Errorf("not UTF-8: %v", err)
 	}
 
 	// NULL has no fingerprint; equal values of two columns have different ones; no column holds the value.

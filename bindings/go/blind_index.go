@@ -45,6 +45,9 @@ func NewBlindIndexKey(envelope *Envelope, client *Client) ([]byte, error) {
 	if C.kmipkit_go_blind_index_present() == 0 {
 		return nil, blindIndexMissing()
 	}
+	if envelope == nil {
+		return nil, argumentError("no envelope")
+	}
 	var sealed []byte
 	err := envelope.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, _ *arena, failure **C.kmip_error) C.kmip_status {
 		out := newBuffer()
@@ -65,6 +68,9 @@ func NewBlindIndexKey(envelope *Envelope, client *Client) ([]byte, error) {
 func OpenBlindIndex(envelope *Envelope, client *Client, sealedKey, context []byte) (*BlindIndex, error) {
 	if C.kmipkit_go_blind_index_present() == 0 {
 		return nil, blindIndexMissing()
+	}
+	if envelope == nil {
+		return nil, argumentError("no envelope")
 	}
 	var opened *C.kmip_blind_index
 	err := envelope.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {

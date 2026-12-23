@@ -10,7 +10,10 @@ package kmipkit
 */
 import "C"
 
-import "fmt"
+import (
+	"fmt"
+	"unsafe"
+)
 
 // TransferOutcome is what happened to an object of a [Transfer].
 type TransferOutcome uint32
@@ -230,19 +233,32 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 		return nil, a.err
 	}
 	var out *TransferReport
-	err := source.with(func(from *C.kmip_client) error {
-		return target.with(func(to *C.kmip_client) error {
-			var report *C.kmip_transfer_report
-			var failure *C.kmip_error
-			if status := C.kmipkit_go_transfer(from, to, name, file, &given, &report, &failure); status != C.KMIP_STATUS_OK {
-				return newError(status, failure)
-			}
-			defer C.kmipkit_go_transfer_report_free(report)
-			out = readTransferReport(report)
-			return nil
-		})
+	err := withBoth(source, target, func(from, to *C.kmip_client) error {
+		var report *C.kmip_transfer_report
+		var failure *C.kmip_error
+		if status := C.kmipkit_go_transfer(from, to, name, file, &given, &report, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		defer C.kmipkit_go_transfer_report_free(report)
+		out = readTransferReport(report)
+		return nil
 	})
 	return out, err
+}
+
+// withBoth runs f with two clients that are not the same one. It takes them
+// always in the same order, that of their addresses: two transfers in opposite
+// directions would wait for each other.
+func withBoth(source, target *Client, f func(from, to *C.kmip_client) error) error {
+	source, target = original(source.self, source), original(target.self, target)
+	if uintptr(unsafe.Pointer(source)) < uintptr(unsafe.Pointer(target)) {
+		return source.with(func(from *C.kmip_client) error {
+			return target.with(func(to *C.kmip_client) error { return f(from, to) })
+		})
+	}
+	return target.with(func(to *C.kmip_client) error {
+		return source.with(func(from *C.kmip_client) error { return f(from, to) })
+	})
 }
 
 func readTransferReport(report *C.kmip_transfer_report) *TransferReport {

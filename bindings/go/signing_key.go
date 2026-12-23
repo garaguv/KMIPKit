@@ -112,7 +112,7 @@ func (k *SigningKey) Public() crypto.PublicKey { return k.public }
 // rsa.PSSSaltLengthEqualsHash, or that number, fail with StatusConfiguration, and
 // nothing is sent.
 func (k *SigningKey) Sign(random io.Reader, digest []byte, opts crypto.SignerOpts) ([]byte, error) {
-	return k.sign(digest, opts, opts != nil && opts.HashFunc() != 0)
+	return k.sign(digest, opts, true)
 }
 
 // SignMessage is the signature of message, which the KMS hashes with
@@ -122,7 +122,9 @@ func (k *SigningKey) SignMessage(random io.Reader, message []byte, opts crypto.S
 }
 
 func (k *SigningKey) sign(data []byte, opts crypto.SignerOpts, digested bool) ([]byte, error) {
-	if opts == nil {
+	pss, isPSS := opts.(*rsa.PSSOptions)
+	ed, isEd := opts.(*ed25519.Options)
+	if opts == nil || isPSS && pss == nil || isEd && ed == nil {
 		return nil, signingRefused("no crypto.SignerOpts: it says the hash")
 	}
 	hash, known := kmipHash(opts.HashFunc())
@@ -133,16 +135,17 @@ func (k *SigningKey) sign(data []byte, opts crypto.SignerOpts, digested bool) ([
 	if _, isRSA := k.public.(*rsa.PublicKey); isRSA {
 		padding = PaddingMethodPKCS1V1_5
 	}
-	switch o := opts.(type) {
-	case *rsa.PSSOptions:
+	if isPSS {
 		padding = PaddingMethodPSS
-		if o.SaltLength != rsa.PSSSaltLengthEqualsHash && o.SaltLength != o.Hash.Size() {
+		if !known {
+			return nil, signingRefused("a signature with PSS without a hash: set Hash")
+		}
+		if pss.SaltLength != rsa.PSSSaltLengthEqualsHash && pss.SaltLength != pss.Hash.Size() {
 			return nil, signingRefused("a salt of PSS that is not as long as the hash: set SaltLength to rsa.PSSSaltLengthEqualsHash")
 		}
-	case *ed25519.Options:
-		if o.Hash != 0 || o.Context != "" {
-			return nil, signingRefused("Ed25519ph and Ed25519ctx: only Ed25519 itself")
-		}
+	}
+	if isEd && (ed.Hash != 0 || ed.Context != "") {
+		return nil, signingRefused("Ed25519ph and Ed25519ctx: only Ed25519 itself")
 	}
 	var signature []byte
 	err := k.with(func(client *Client) error {
@@ -156,7 +159,7 @@ func (k *SigningKey) sign(data []byte, opts crypto.SignerOpts, digested bool) ([
 			out := newBuffer()
 			var failure *C.kmip_error
 			if status := C.kmipkit_go_signing_key_sign(k.handle, c, C.uint32_t(hash), C.uint32_t(padding),
-				C.bool(digested), input, length, &out, &failure); status != C.KMIP_STATUS_OK {
+				C.bool(digested && known), input, length, &out, &failure); status != C.KMIP_STATUS_OK {
 				return newError(status, failure)
 			}
 			signature = takeBuffer(&out)
@@ -190,7 +193,7 @@ func (d remoteDecrypter) Public() crypto.PublicKey { return d.key.public }
 
 func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.DecrypterOpts) ([]byte, error) {
 	oaep, isOAEP := opts.(*rsa.OAEPOptions)
-	if !isOAEP {
+	if !isOAEP || oaep == nil {
 		return nil, signingRefused("only RSA-OAEP decrypts: give *rsa.OAEPOptions")
 	}
 	if len(oaep.Label) > 0 {
@@ -221,13 +224,20 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 		if err != nil {
 			return err
 		}
-		if answer.Data == nil {
-			return &Error{Kind: StatusInvalidResponse, Message: libraryPrefix + "the answer to Decrypt has no Data"}
-		}
-		plain = answer.Data
-		return nil
+		plain, err = plaintextOf(answer)
+		return err
 	})
 	return plain, err
+}
+
+// plaintextOf is the plaintext of an answer, whose message as it arrived has it
+// too and is erased.
+func plaintextOf(answer *DecryptResponse) ([]byte, error) {
+	defer answer.ResponseInfo.Wipe()
+	if answer.Data == nil {
+		return nil, &Error{Kind: StatusInvalidResponse, Message: libraryPrefix + "the answer to Decrypt has no Data"}
+	}
+	return answer.Data, nil
 }
 
 // with lends call a client of the pool.

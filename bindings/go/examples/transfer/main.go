@@ -43,7 +43,7 @@ func targetOptions() (*kmipkit.Options, error) {
 }
 
 func example(ctx context.Context, source, target *kmipkit.Client, key string) error {
-	journal := filepath.Join(os.TempDir(), "kmipkit-example-"+key+".journal") // Yours: a place that stays.
+	journal := filepath.Join(os.TempDir(), common.UniqueName("transfer")+".journal") // Yours: a place that stays.
 	defer os.Remove(journal)
 	options := &kmipkit.TransferOptions{
 		WrappingKeyInSource: common.Variable("KMIP_WRAPPING_KEY"),
