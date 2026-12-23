@@ -293,8 +293,13 @@ const SIGNATURE_ROWS = [
   "Ed25519",
   "Ed448",
   "Digested Data (RSASSA-PSS, SHA-256)",
+  "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
   "Digested Data (ECDSA P-256, SHA-256)",
   "ML-DSA-65",
+  "JWS: RS256",
+  "JWS: PS256",
+  "JWS: ES256",
+  "JWS: EdDSA (Ed25519)",
 ];
 
 const MAC_ROWS = [
@@ -351,6 +356,7 @@ const WRAPPING_ROWS = [
   "RSA-OAEP",
   "RSA PKCS#1 v1.5",
   "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
+  "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
   "ECIES (NIST curves)",
   "Salsa sealed box (X25519)",
   "Encoding Option: TTLV Encoding",
@@ -480,6 +486,8 @@ const AGILITY_ROWS = [
   "Envelope: a changed byte or another context is refused",
   "Envelope: rewrap to another key",
   "Envelope: rewrap of files, resumable",
+  "Certificates: the one that ends soon",
+  "Certificates: one issued again",
 ];
 
 // Every table, in the order of the report.

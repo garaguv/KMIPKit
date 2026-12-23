@@ -177,6 +177,17 @@ test('policy-migrate', async () => {
   printed(await run('policy-migrate', [], server.forgetsOutput), ...first, needs, ...last);
 });
 
+test('certificate-expiry', async () => {
+  const port = await server.certificates();
+  printed(
+    await run('certificate-expiry', [], port),
+    /^expires: 'fake-3', 'CN=web\.example\.com, O=Example', at 20/,
+    /^not known: 'fake-5': /,
+  );
+  printed(await run('certificate-expiry', ['fake-3'], port), "renewed: 'fake-6' replaces 'fake-3'");
+  printed(await run('certificate-expiry', [], port), /^not known: /);
+});
+
 test('central', async () => {
   const lines = await run('central');
   printed(

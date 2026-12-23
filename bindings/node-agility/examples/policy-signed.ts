@@ -33,7 +33,7 @@ async function example(folder: string, signing: SigningKey, trusted: TrustedKey)
   const first = readFileSync(SAMPLE, 'utf8');
   // [signed]
   // 1. The policy, signed: its last line is the signature.
-  write(folder, signing.sign(first));
+  await write(folder, signing.sign(first));
 
   // 2. A store that takes only what the trusted key signed.
   const store = new Store(Source.folder(folder), { signedBy: [trusted] });
@@ -48,7 +48,7 @@ async function example(folder: string, signing: SigningKey, trusted: TrustedKey)
     // 3. Someone changes the file without the private key, to let 128-bit AES
     //    keys in: refused, and the signed version stays.
     const signed = readFileSync(join(folder, 'payments.yaml'), 'utf8');
-    write(folder, signed.replace('at_least: 256', 'at_least: 128'));
+    await write(folder, signed.replace('at_least: 256', 'at_least: 128'));
     const [change] = await store.refresh();
     if (change?.kind !== ChangeKind.INVALID) throw new Error('an unsigned change is in force');
     console.log(`the store says: ${change.message}`);
@@ -66,14 +66,14 @@ async function example(folder: string, signing: SigningKey, trusted: TrustedKey)
     const following = first
       .replace('serial: 1', 'serial: 2')
       .replace('[DES, 3DES, RC4]', '[DES, 3DES, RC4, ChaCha20]');
-    write(folder, signing.sign(following));
+    await write(folder, signing.sign(following));
     for (const { kind } of await store.refresh()) {
       console.log(`the store says of the new signed version: ${kindName(kind)}`);
     }
 
     // 5. The first version again, as whoever took the folder over would put it
     //    back: its signature is good, its serial is not higher. Refused.
-    write(folder, signing.sign(first));
+    await write(folder, signing.sign(first));
     for (const { message } of await store.refresh()) {
       console.log(`the store says of the older signed version: ${message}`);
     }

@@ -1,0 +1,69 @@
+// A setting of a program that comes from the KMS: the configuration has the
+// name of the secret (`name=database-password`) and the program reads its value
+// once, when it starts. If it cannot be read, the program does not start.
+//
+// Copy `secret`. The rest registers a secret to read, and destroys it at the
+// end. docs/config-secrets.md says what to look after. From 1.3.0 on.
+//
+//     node config-secret.ts
+
+import { isUtf8 } from 'node:buffer';
+
+import type { Client } from 'kmipkit';
+import { KeyFormatType, secretData, SecretDataType, State, Tag } from 'kmipkit';
+
+import { retire, run, uniqueName } from './_common.ts';
+
+// [secret]
+/** The text of the secret `reference` names: `name=NAME`, or a Unique Identifier. It fails if there is
+ * not exactly one, if it was revoked, if it is empty or if it is not text; no message has the
+ * value. */
+export async function secret(client: Client, reference: string): Promise<string> {
+  let ids = [reference];
+  if (reference.startsWith('name=')) {
+    const found = await client.locate({ name: reference.slice('name='.length) });
+    ids = (found.uniqueIdentifiers ?? []).map(String);
+  }
+  if (ids.length !== 1) {
+    throw new Error(`${reference}: the KMS has ${String(ids.length)} objects with that name`);
+  }
+  const { attributes } = await client.getAttributes(ids[0]!, { attributeReferences: [Tag.STATE] });
+  const state = attributes?.get(Tag.STATE)?.getEnumeration();
+  if (state !== undefined && state !== State.PRE_ACTIVE && state !== State.ACTIVE) {
+    throw new Error(`${reference}: it was revoked or destroyed`);
+  }
+  const { object } = await client.get(ids[0]!);
+  if (object.tag !== Tag.SECRET_DATA) throw new Error(`${reference}: it is not a Secret Data`);
+  const value = object.keyBytes(client.version);
+  try {
+    if (value.length === 0) throw new Error(`${reference}: it is empty`);
+    if (!isUtf8(value)) throw new Error(`${reference}: it is not text in UTF-8`);
+    return value.toString();
+  } finally {
+    value.fill(0);
+  }
+}
+// [/secret]
+
+await run(async (client) => {
+  const name = uniqueName('database-password');
+  const password = secretData(SecretDataType.PASSWORD, {
+    keyFormatType: KeyFormatType.OPAQUE,
+    keyMaterial: Buffer.from('correct horse'),
+  });
+  const { uniqueIdentifier } = await client.register(password, { name });
+  try {
+    const value = await secret(client, `name=${name}`);
+    console.log(`a password of ${String(value.length)} characters`);
+    try {
+      await secret(client, `name=${name}-of-another-program`);
+    } catch (missing) {
+      const why = (missing as Error).message.split(': ').at(-1)!;
+      console.log(`the program would not start: ${why}`);
+      return;
+    }
+    throw new Error('a secret that is not there was read');
+  } finally {
+    await retire(client, uniqueIdentifier);
+  }
+});

@@ -84,11 +84,20 @@ export function centralFolder(folder: string): void {
   );
 }
 
-/** Puts a new version in the folder as a whole: written apart, then renamed over the old one. */
-export function write(folder: string, text: string, name = 'payments.yaml'): void {
+/** Puts a new version in the folder as a whole: written apart, then renamed over the old one. Windows
+ * does not replace a file while somebody reads it: it is tried for a second. */
+export async function write(folder: string, text: string, name = 'payments.yaml'): Promise<void> {
   const temporary = join(folder, `.${name}.new`);
   writeFileSync(temporary, text);
-  renameSync(temporary, join(folder, name));
+  for (let left = 99; ; left -= 1) {
+    try {
+      renameSync(temporary, join(folder, name));
+      return;
+    } catch (inUse) {
+      if (left === 0 || (inUse as NodeJS.ErrnoException).code !== 'EPERM') throw inUse;
+      await setTimeout(10);
+    }
+  }
 }
 
 /** A central server of `folder` on a free port, which reads it five times a second. It asks the

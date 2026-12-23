@@ -69,7 +69,7 @@ await inFolder('central', async (folder) => {
     const following = readFileSync(join(folder, 'payments.yaml'), 'utf8')
       .replace('serial: 1', 'serial: 2')
       .replace('[DES, 3DES, RC4]', '[DES, 3DES, RC4, ChaCha20]');
-    write(folder, following);
+    await write(folder, following);
     console.log(`the server pushed ${String((await central.refresh()).length)} new version(s)`);
     // The program takes it as it arrives; a refresh makes sure it has.
     await store.refresh();

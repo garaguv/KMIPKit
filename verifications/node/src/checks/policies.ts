@@ -35,11 +35,13 @@ import type {
   Finding,
   InventoryKey,
   KeySignature,
+  Renewed,
   Rotated,
 } from 'kmipkit-agility';
 import {
   AgilityError,
   AgilityStatus,
+  certificates,
   ChangeKind,
   encryptedOf,
   FindingKind,
@@ -47,6 +49,7 @@ import {
   Mode,
   Policy,
   PUBLIC_SUFFIX,
+  renewCertificate,
   SignatureState,
   Source,
   Store,
@@ -57,7 +60,17 @@ import type { Session } from '../harness.ts';
 import { isTransportFailure } from '../harness.ts';
 import * as kit from '../kit.ts';
 import { CIPHER_USAGE } from '../kit.ts';
-import { createAes, gcmRandomIv, idsLine, locate, named, onlyId } from './operations.ts';
+import * as local from '../local.ts';
+import {
+  createAes,
+  gcmRandomIv,
+  idsLine,
+  issued,
+  locate,
+  named,
+  onlyId,
+  x509Object,
+} from './operations.ts';
 
 const AREA = Area.AGILITY;
 
@@ -604,6 +617,84 @@ async function twoSignatures(s: Session, guard: Guard): Promise<void> {
   );
 }
 
+/** A check that needs no policy, and may stop. */
+function unlessStopped(check: (s: Session) => Promise<boolean>): (s: Session) => Promise<boolean> {
+  return async (s) => {
+    try {
+      return await check(s);
+    } catch (error) {
+      if (error instanceof Stop) return false;
+      throw error;
+    }
+  };
+}
+
+/** The certificates that end soon (docs/certificates.md): no policy is needed. */
+async function certificateEndsSoon(s: Session): Promise<boolean> {
+  const der = need(local.ok(s, local.certificate(local.rsaKey(), s.newName())));
+  const identifier = need(await kit.register(s, x509Object(der)));
+  const days = 60 * 24 * 60 * 60 * 1000;
+  const listed = await step(s, 'the certificates', (c) => certificates(c, days));
+  ensure(s, listed.complete, 'the list is not complete');
+  const one = listed.certificates.find((each) => each.uniqueIdentifier === identifier);
+  if (one === undefined) return s.failWrong(`${identifier} is not in the list`);
+  return s.ensure(
+    one.expiring === true && one.notAfter !== null,
+    `whether it ends soon: ${one.expiring}, its date: ${one.notAfter?.toISOString()}, ${one.error}`,
+  );
+}
+
+/** The renewal, and if the server refuses it, again with a PKCS#10 request made here. */
+async function renew(s: Session, old: string, commonName: string): Promise<Renewed> {
+  try {
+    return await step(s, 'the renewal', (c) => renewCertificate(c, old));
+  } catch (error) {
+    if (!(error instanceof Stop) || !s.wasRefused()) throw error;
+  }
+  const refusal = s.setAside();
+  const certificateRequest = need(
+    local.ok(s, local.certificateRequest(local.rsaKey(), commonName)),
+  );
+  let renewed: Renewed;
+  try {
+    renewed = await step(s, 'the renewal with a certificate request', (c) =>
+      renewCertificate(c, old, { certificateRequest }),
+    );
+  } catch (error) {
+    if (error instanceof Stop) {
+      s.forgive();
+      s.putBack(refusal);
+    }
+    throw error;
+  }
+  s.note('the server renews the certificate with its request sent again');
+  return renewed;
+}
+
+async function certificateIssuedAgain(s: Session): Promise<boolean> {
+  const commonName = s.newName();
+  const old = need(await issued(s, commonName));
+  // Whether the server activates certificates or not does not matter.
+  if (!(await kit.activate(s, old))) s.forgive();
+  const { created, replaced, problems } = await renew(s, old, commonName);
+  const fresh = created.uniqueIdentifier;
+  s.track(fresh);
+  for (const { kind, message } of problems) s.note(`${kind}: ${message}`);
+  // Issued one after the other, the two can end at the same time.
+  const kinds = problems.map(({ kind }) => kind).filter((kind) => kind !== 'dates');
+  const by = replaced.replacedBy;
+  return (
+    s.ensure(
+      kinds.length === 0,
+      `the new certificate was made, with problems: ${kinds.join(', ')}`,
+    ) &&
+    s.ensure(
+      fresh !== old && by === fresh,
+      `${old} is replaced by ${by}, and the new one is ${fresh}`,
+    )
+  );
+}
+
 export async function run(s: Session): Promise<void> {
   async function check(
     row: string,
@@ -728,5 +819,21 @@ export async function run(s: Session): Promise<void> {
     'Create Key Pair (as two recipes say); Activate; Sign with both; Signature ' +
       'Verify of both; the same with one altered',
     twoSignatures,
+  );
+  await s.check(
+    AREA,
+    'Certificates: the one that ends soon',
+    'of 30 days, asked for those that end within 60',
+    'Register (a self-signed certificate made here); Locate, and Get Attributes and Get of ' +
+      'every certificate',
+    unlessStopped(certificateEndsSoon),
+  );
+  await s.check(
+    AREA,
+    'Certificates: one issued again',
+    'a certificate the server issued',
+    'Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the ' +
+      'server refuses without one; Get and Get Attributes of both; their links',
+    unlessStopped(certificateIssuedAgain),
   );
 }

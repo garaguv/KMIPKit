@@ -13,6 +13,9 @@ import {
   type CryptographicParametersFields,
   Attributes,
   BlockCipherMode,
+  byok,
+  type Client,
+  Cloud,
   Cosmian,
   CreateRequest,
   CryptographicAlgorithm,
@@ -30,6 +33,7 @@ import {
   ImportRequest,
   Item,
   ItemType,
+  JwsKey,
   KeyFormatType,
   KeyWrapType,
   KmipError,
@@ -48,7 +52,7 @@ import {
 } from 'kmipkit';
 import type { KeyObject } from 'node:crypto';
 import { integer, sequence } from '../der.ts';
-import { hexadecimal } from '../harness.ts';
+import { hexadecimal, isTransportFailure } from '../harness.ts';
 import * as kit from '../kit.ts';
 import * as local from '../local.ts';
 import * as objects from './objects.ts';
@@ -1991,6 +1995,18 @@ async function digestedRsa(s: Session): Promise<boolean> {
   );
 }
 
+async function digestedRsaPkcs1(s: Session): Promise<boolean> {
+  const pair = await objects.registerRsa(s);
+  if (pair === null) {
+    return false;
+  }
+  const parameters = cryptographicParameters({
+    ...rsaPadded(P.PKCS1_V1_5, H.SHA_256),
+    digitalSignatureAlgorithm: D.SHA_256_WITH_RSA_ENCRYPTION,
+  });
+  return await digested(s, ...pair, local.rsaKey(), parameters, PKCS1);
+}
+
 async function digestedEc(s: Session): Promise<boolean> {
   const curve = local.Curve.P256;
   const pair = await objects.registerEc(s, curve);
@@ -2046,6 +2062,58 @@ const ML_DSA = [
   },
 ];
 
+interface JwsSigner {
+  row: string;
+  name: string;
+  algorithm: number;
+  bits: number;
+  curve: number;
+}
+
+const JWS: JwsSigner[] = [
+  { row: 'RS256', name: 'RS256', algorithm: A.RSA, bits: 2048, curve: 0 },
+  { row: 'PS256', name: 'PS256', algorithm: A.RSA, bits: 2048, curve: 0 },
+  { row: 'ES256', name: 'ES256', algorithm: A.EC, bits: 256, curve: RecommendedCurve.P_256 },
+  { row: 'EdDSA (Ed25519)', name: 'EdDSA', algorithm: A.ED25519, bits: 256, curve: 0 },
+];
+
+/** What the library itself gave, or null if it failed at `step`. */
+async function ofTheLibrary<T>(
+  s: Session,
+  step: string,
+  call: (client: Client) => Promise<T>,
+): Promise<T | null> {
+  const client = await s.client();
+  if (client === null) return null;
+  try {
+    return await call(client);
+  } catch (error) {
+    if (!(error instanceof KmipError)) throw error;
+    if (isTransportFailure(error.kind)) await s.reconnect();
+    s.failStep(step, error);
+    return null;
+  }
+}
+
+/** The signature of a token through the library, which verifies it before it gives it. */
+async function signToken(s: Session, signer: JwsSigner): Promise<boolean> {
+  const { algorithm, bits, curve, name } = signer;
+  const pair = await kit.keyPair(s, algorithm, bits, curve, SIGN, VERIFY);
+  if (pair === null) {
+    return false;
+  }
+  const [private_, public_] = pair;
+  const key = await ofTheLibrary(s, 'Read the public key', (client) =>
+    JwsKey.read(client, public_, name),
+  );
+  if (key === null) {
+    return false;
+  }
+  const token = Buffer.from('eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ');
+  const signed = await ofTheLibrary(s, 'Sign', (client) => key.sign(client, private_, token));
+  return signed !== null;
+}
+
 async function signatures(s: Session): Promise<void> {
   for (const kase of RSA_SIGNATURES) {
     await s.check(
@@ -2094,6 +2162,15 @@ async function signatures(s: Session): Promise<void> {
   );
   await s.check(
     Area.SIGNATURE,
+    'Digested Data (RSA PKCS#1 v1.5, SHA-256)',
+    'the digest computed here',
+    'Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; ' +
+      'PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL ' +
+      'over the message; Signature Verify (Digested Data)',
+    digestedRsaPkcs1,
+  );
+  await s.check(
+    Area.SIGNATURE,
     'Digested Data (ECDSA P-256, SHA-256)',
     'the digest computed here',
     'Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the ' +
@@ -2110,6 +2187,18 @@ async function signatures(s: Session): Promise<void> {
       'Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; ' +
         'Signature Verify (valid, then other data)',
       signWithServerKey,
+      signer,
+    );
+  }
+
+  for (const signer of JWS) {
+    await s.check(
+      Area.SIGNATURE,
+      `JWS: ${signer.row}`,
+      'a pair the server generates',
+      'Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md ' +
+        'gives); verify with OpenSSL the signature as JWS writes it',
+      signToken,
       signer,
     );
   }
@@ -3342,6 +3431,37 @@ async function rsaGetWrapped(s: Session, wanted: RsaWrapping): Promise<boolean> 
   return s.ensure(local.same(unwrapped, keyMaterial), 'what OpenSSL unwraps is not the key');
 }
 
+/** A private key wrapped through the library, which asks for the two wrappings and reads nothing:
+ * OpenSSL opens them. */
+async function wrappedForACloud(s: Session): Promise<boolean> {
+  const pair = await objects.registerRsa(s);
+  const cloud = local.ok(s, local.publicKeyToDer(local.rsaKey()));
+  if (pair === null || cloud === null) {
+    return false;
+  }
+  const wrapped = await ofTheLibrary(s, 'Wrap for a cloud', (client) =>
+    byok.wrap(client, pair[0], Cloud.AWS, cloud),
+  );
+  if (
+    wrapped === null ||
+    !s.ensure(wrapped.length > 256, `the wrapped key has only ${wrapped.length} bytes`)
+  ) {
+    return false;
+  }
+  const aes = local.rsaDecrypt(local.rsaKey(), H.SHA_256, wrapped.subarray(0, 256));
+  if (aes === null) {
+    return s.failWrong('OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP');
+  }
+  const unwrapped = local.aesUnwrap(aes, wrapped.subarray(256), true);
+  if (unwrapped === null) {
+    return s.failWrong('OpenSSL cannot unwrap the rest with RFC 5649');
+  }
+  return s.ensure(
+    local.same(unwrapped, local.privateKeyToPkcs8(local.rsaKey())),
+    'what OpenSSL unwraps is not the key',
+  );
+}
+
 async function rsaRegisterWrapped(s: Session): Promise<boolean> {
   const pair = await objects.registerRsa(s);
   if (pair === null) {
@@ -3594,6 +3714,15 @@ async function wrapping(s: Session): Promise<void> {
       rsaWrapping,
     );
   }
+  await s.check(
+    Area.WRAPPING,
+    'Wrapped for a cloud (RSA-OAEP, then RFC 5649)',
+    'a private key, PKCS#8; unwrap with OpenSSL',
+    'Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 ' +
+      'key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES ' +
+      'Key Wrap with Padding); unwrap both with OpenSSL',
+    wrappedForACloud,
+  );
   await s.check(
     Area.WRAPPING,
     'RSA-OAEP',

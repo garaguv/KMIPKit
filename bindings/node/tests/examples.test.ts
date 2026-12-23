@@ -22,6 +22,11 @@ const PRINTED: [string, (server: Server) => number, string[]][] = [
   ['key-lifecycle', (s) => s.tls, ['found by name: ', 'state: Active', 'rotated: ']],
   ['encrypt', (s) => s.identity[ACME]!, ['decrypted: the invoice of March', 'refused (']],
   ['batch', (s) => s.tls, ['returned its 32 bytes', 'destroy: done', 'after destroy: refused (']],
+  [
+    'config-secret',
+    (s) => s.tls,
+    ['a password of 13 characters', 'the program would not start: the KMS has 0 objects'],
+  ],
   ['pool', (s) => s.tls, ['80 messages encrypted by 8 workers over 3 connections in ']],
   ['async-pool', (s) => s.tls, ['80 messages encrypted by 8 tasks over 3 connections in ']],
   [
@@ -55,22 +60,26 @@ const PRINTED: [string, (server: Server) => number, string[]][] = [
       'under the KMS key created here',
       'opened: ES91 2100 0418 4502 0005 1332',
       'with another context: INTEGRITY',
+      '100 values sealed and opened with 2 calls to the KMS',
       'rewrapFiles: 2 rewrapped, 0 failed',
       'again: 0 rewrapped, 2 already done',
     ],
   ],
-  [
-    'field-encryption',
-    (s) => s.identity[ACME]!,
-    ['stored: ', 'read: ES91 2100 0418 4502 0005 1332'],
-  ],
+  ['field-encryption', (s) => s.identity[ACME]!, ['stored: ', 'found: ES9121000418450200051332']],
 ];
+
+/** What `page` of docs/ says that the example `name` prints, in every language. */
+function output(page: string, name: string): string {
+  const text = readFileSync(join(ROOT, 'docs', page), 'utf8').replaceAll('\r\n', '\n');
+  return text.split(`<!-- output: ${name} -->\n\`\`\`text\n`)[1]!.split('```')[0]!;
+}
 
 for (const [name, port, wanted] of PRINTED) {
   test(`the example ${name}`, async () => {
     const env = environment(server, port(server));
     // The test server adds an attribute that is not as KMIP defines it, as Cosmian KMS does.
-    if (name === 'key-lifecycle') env['KMIP_PROFILE'] = 'Cosmian KMS 5.30.0';
+    if (name === 'key-lifecycle' || name === 'config-secret')
+      env['KMIP_PROFILE'] = 'Cosmian KMS 5.30.0';
     const printed = await run(`examples/${name}.ts`, env);
     for (const each of wanted) assert.ok(printed.includes(each), `${each} is not in: ${printed}`);
     assert.deepEqual(await server.tell('stored', 'stored'), [0], 'it leaves objects behind');
@@ -108,14 +117,46 @@ test('the example probe measures a server', async () => {
   }
 });
 
+test('the example jwt prints what docs/jwt.md shows', async () => {
+  const [port, before] = await server.signing();
+  assert.equal(await run('examples/jwt.ts', environment(server, port)), output('jwt.md', 'jwt'));
+  assert.deepEqual(await server.signing(), [port, before], 'it leaves objects behind');
+});
+
+test('the example signing-key', async () => {
+  const [port, before] = await server.signing();
+  const printed = await run('examples/signing-key.ts', environment(server, port));
+  assert.match(printed, /^-----BEGIN PUBLIC KEY-----\n/);
+  assert.match(printed, /\nnode:crypto verifies it: true\n$/);
+  assert.deepEqual(await server.signing(), [port, before], 'it leaves objects behind');
+});
+
+test('the example byok', async () => {
+  const env = environment(server, await server.wraps('well'));
+  env['WRAPPING_KEY'] = server.file('wrapping-key.pem');
+  assert.equal(await run('examples/byok.ts', env), 'wrote 384 bytes for AWS KMS\n');
+  assert.equal(readFileSync(server.file('EncryptedKeyMaterial.bin')).length, 384);
+});
+
+test('the example transfer', async () => {
+  const [from, to] = await server.transfer('import');
+  const printed = await run('examples/transfer.ts', {
+    ...environment(server, from),
+    KMIP_TARGET_PORT: String(to),
+    KMIP_WRAPPING_KEY: 'kek-source',
+    KMIP_TARGET_WRAPPING_KEY: 'kek-target',
+  });
+  assert.ok(printed.includes('1 would move') && printed.includes('1 moved'), printed);
+  assert.equal(await server.holds(to), 1);
+});
+
 test('the example post-quantum', async (t) => {
   const [port] = await server.tell('post-quantum', 'post-quantum');
   if (port === 0) {
     t.skip('the program openssl has no ML-DSA nor ML-KEM (it needs 3.5)');
     return;
   }
-  const page = readFileSync(join(ROOT, 'docs/post-quantum.md'), 'utf8').replaceAll('\r\n', '\n');
-  const shown = page.split('<!-- output: post_quantum -->\n```text\n')[1]!.split('```')[0];
+  const shown = output('post-quantum.md', 'post_quantum');
   assert.equal(await run('examples/post-quantum.ts', environment(server, port!)), shown);
   assert.deepEqual(await server.tell('post-quantum', 'post-quantum'), [port, 0]);
 });

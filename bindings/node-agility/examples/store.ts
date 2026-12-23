@@ -34,7 +34,7 @@ async function make(client: Client, guard: Guard): Promise<void> {
 // The folder the policies are kept in; a real program is given one.
 await inFolder('policies', async (folder) => {
   const first = readFileSync(SAMPLE, 'utf8');
-  write(folder, first);
+  await write(folder, first);
   // [store]
   // 1. A store of the folder, and a guard that applies every policy in it.
   //    Without `everyMs` it reads when the program calls refresh. The first
@@ -49,7 +49,7 @@ await inFolder('policies', async (folder) => {
 
     // 2. A new version, which also refuses ChaCha20: in force at the next
     //    refresh, and the program has not changed.
-    write(folder, first.replace('[DES, 3DES, RC4]', '[DES, 3DES, RC4, ChaCha20]'));
+    await write(folder, first.replace('[DES, 3DES, RC4]', '[DES, 3DES, RC4, ChaCha20]'));
     await store.refresh();
     try {
       const made = await client.send(symmetricKey(CryptographicAlgorithm.CHACHA20, 256));
@@ -61,7 +61,7 @@ await inFolder('policies', async (folder) => {
     }
 
     // 3. A version with a mistake: reported, and the previous one stays.
-    write(folder, first.replace('[DES, 3DES, RC4]', '[DES, 3DES, Rc4]'));
+    await write(folder, first.replace('[DES, 3DES, RC4]', '[DES, 3DES, Rc4]'));
     await store.refresh();
     await make(client, guard);
   } finally {

@@ -37,7 +37,7 @@ rules:
 // [assign]
 /** The assignments: the programs whose Common Name starts with `pay-` are given `pay`; every other
  * program, `others`. The first line that matches decides. */
-function assign(folder: string, pay: string, others: string): void {
+async function assign(folder: string, pay: string, others: string): Promise<void> {
   const text = `format: 1
 clients:
   - cn: pay-*
@@ -45,7 +45,7 @@ clients:
   - cn: "*"
     policies: [${others}]
 `;
-  write(folder, text, 'clients.yaml');
+  await write(folder, text, 'clients.yaml');
 }
 // [/assign]
 
@@ -59,9 +59,9 @@ function told(change: Change): void {
 }
 
 await inFolder('targeting', async (folder) => {
-  write(folder, readFileSync(SAMPLE, 'utf8'));
-  write(folder, ORDERS, 'orders.yaml');
-  assign(folder, 'payments, orders', 'payments');
+  await write(folder, readFileSync(SAMPLE, 'utf8'));
+  await write(folder, ORDERS, 'orders.yaml');
+  await assign(folder, 'payments, orders', 'payments');
   // [targeting]
   // The program: its certificate is that of KMIP_CERT, whose Common Name does
   // not start with pay-: it is given payments only.
@@ -75,13 +75,13 @@ await inFolder('targeting', async (folder) => {
     await waitListening(central);
 
     // Every program is given orders too: the server sends it.
-    assign(folder, 'payments, orders', 'payments, orders');
+    await assign(folder, 'payments, orders', 'payments, orders');
     told(await expect(changes, ChangeKind.APPLIED));
     given(guard);
 
     // And then no longer: the server tells the program, which reads its set
     // again, and stops applying it.
-    assign(folder, 'payments, orders', 'payments');
+    await assign(folder, 'payments, orders', 'payments');
     told(await expect(changes, ChangeKind.WITHDRAWN));
     given(guard);
   } finally {

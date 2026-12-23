@@ -11,6 +11,7 @@ import {
   AddAttributeRequest,
   AdjustAttributeRequest,
   AdjustmentType,
+  AlternativeNameType,
   ArchiveRequest,
   Attributes,
   BlockCipherMode,
@@ -1143,6 +1144,77 @@ function aes256Attributes(): Attributes {
   return kit.keyAttributes(CryptographicAlgorithm.AES, 256, CIPHER_USAGE);
 }
 
+/** What marks an object as that of another server (docs/transfer.md). */
+function alternativeName(value: string): Item {
+  return Item.structure(
+    Tag.ALTERNATIVE_NAME,
+    Item.text(Tag.ALTERNATIVE_NAME_VALUE, value),
+    Item.enumeration(Tag.ALTERNATIVE_NAME_TYPE, AlternativeNameType.UNINTERPRETED_TEXT_STRING),
+  );
+}
+
+function aes256With(given: readonly Item[]): Attributes {
+  const attributes = aes256Attributes();
+  for (const item of given) attributes.addItem(item);
+  return attributes;
+}
+
+/** Whether the object has these attributes as they were given. */
+async function kept(
+  s: Session,
+  step: string,
+  identifier: string,
+  given: readonly Item[],
+): Promise<boolean> {
+  const tags = given.map(({ tag }) => tag);
+  const found = await kit.attributes(s, identifier, tags);
+  if (found === null) {
+    return false;
+  }
+  const lost = given.filter((item) => !kit.itemsContain(found, item));
+  const names = lost.map(({ tag }) => s.tagLabel(tag)).join(', ');
+  return s.ensure(lost.length === 0, `${step} did not keep ${names}`);
+}
+
+async function importOfAnotherServer(s: Session): Promise<boolean> {
+  const newId = s.newName();
+  const given = [
+    Item.enumeration(Tag.STATE, State.DEACTIVATED),
+    Item.dateTime(Tag.INITIAL_DATE, 1_500_000_000),
+    Item.dateTime(Tag.ACTIVATION_DATE, 1_500_000_100),
+    Item.dateTime(Tag.DEACTIVATION_DATE, 1_600_000_000),
+    alternativeName(s.newName()),
+  ];
+  const imported = await importObject(s, 'Import', newId, seededKey(6), aes256With(given), null);
+  if (imported === null) {
+    return false;
+  }
+  const stored = text(imported.uniqueIdentifier);
+  s.track(stored);
+  return await kept(s, 'Import', stored ?? '', given);
+}
+
+async function registerOfAnotherServer(s: Session): Promise<boolean> {
+  const mark = alternativeName(s.newName());
+  const given = [
+    Item.dateTime(Tag.ACTIVATION_DATE, 1_500_000_100),
+    Item.dateTime(Tag.ORIGINAL_CREATION_DATE, 1_500_000_000),
+    mark,
+  ];
+  const identifier = await kit.register(s, seededKey(7), aes256With(given));
+  if (identifier === null || !(await kept(s, 'Register', identifier, given))) {
+    return false;
+  }
+  const found = await locate(s, new Attributes().addItem(mark));
+  if (found === null) {
+    return false;
+  }
+  return s.ensure(
+    onlyId(found.uniqueIdentifiers, identifier),
+    `Locate found ${idsLine(found.uniqueIdentifiers)}, expected [${identifier}]`,
+  );
+}
+
 async function importReplaceExisting(s: Session): Promise<boolean> {
   const newId = s.newName();
   const first = await importObject(s, 'Import', newId, seededKey(4), aes256Attributes(), null);
@@ -1235,6 +1307,23 @@ async function storing(s: Session): Promise<void> {
     'Replace Existing',
     'Import (new identifier); Import again with Replace Existing and other ' + 'material; Get',
     importReplaceExisting,
+  );
+  // What moving the keys of a server to another needs (docs/transfer.md).
+  await s.check(
+    OP,
+    'Import',
+    'a Deactivated key of another server, with its dates',
+    'Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation ' +
+      'Date; Alternative Name); Get Attributes',
+    importOfAnotherServer,
+  );
+  await s.check(
+    OP,
+    'Register',
+    'a key of another server, with its dates and an Alternative Name',
+    'Register (AES-256; Activation Date in the past, Original Creation Date, Alternative ' +
+      'Name); Get Attributes; Locate (Alternative Name)',
+    registerOfAnotherServer,
   );
 }
 
@@ -2824,7 +2913,7 @@ async function validate(
 }
 
 /** The Certificate object with this X.509 certificate. */
-function x509Object(der: Buffer): Item {
+export function x509Object(der: Buffer): Item {
   return Item.structure(
     Tag.CERTIFICATE,
     Item.enumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509),

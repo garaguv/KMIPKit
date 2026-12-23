@@ -3,9 +3,10 @@
 //
 // The KMS sees 32 bytes per message, never the data, and its key never leaves
 // it. The context ("table=users;column=iban") is not stored: data opens only
-// with the context it was sealed with. Then the KMS key is rotated: a folder of
-// sealed files moves to a new KMS key with `rewrapFiles`. docs/envelope.md says
-// when to use this, and how.
+// with the context it was sealed with. Many values then share a data key, for
+// fewer calls to the KMS. Then the KMS key is rotated: a folder of sealed files
+// moves to a new KMS key with `rewrapFiles`. docs/envelope.md says when to use
+// this, and how.
 //
 //     node envelope.ts
 
@@ -14,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { Client } from 'kmipkit';
-import { CryptographicUsageMask, Envelope, Integrity, statusName } from 'kmipkit';
+import { CryptographicUsageMask, Envelope, EventKind, Integrity, statusName } from 'kmipkit';
 
 import { createAesKey, retire, run, uniqueName } from './_common.ts';
 
@@ -46,6 +47,35 @@ async function example(client: Client, key: string): Promise<void> {
       console.log(`with another context: ${statusName(moved.kind) ?? '?'}`);
     }
   } finally {
+    await envelope.close();
+  }
+}
+
+/** A program that seals many values: they share a data key for up to 1000 values, 16 MiB or 5 minutes,
+ * and the keys it opened are kept as long. What that costs in safety is in docs/envelope.md. */
+async function manyValues(client: Client, key: string): Promise<void> {
+  const minutes = 5 * 60_000;
+  const envelope = new Envelope(key, {
+    reuseDataKey: { messages: 1000, ms: minutes },
+    reuseDataKeyBytes: 16 * 1024 * 1024,
+    cacheDataKeys: { entries: 100, ms: minutes },
+  });
+  let calls = 0;
+  await client.setTrace(({ kind }) => {
+    if (kind === EventKind.CALL) calls += 1;
+  });
+  try {
+    for (let row = 0; row < 100; row += 1) {
+      // Each value still has its own context, and a key derived for it.
+      const context = Buffer.from(`users.iban.${String(row)}`);
+      const sealed = await envelope.seal(client, Buffer.from('ES91 2100 0418'), context);
+      await envelope.open(client, sealed, context);
+    }
+    console.log(`100 values sealed and opened with ${String(calls)} calls to the KMS`);
+    // When the KMS key is revoked, do not wait the 5 minutes.
+    envelope.clearDataKeys();
+  } finally {
+    await client.setTrace(null);
     await envelope.close();
   }
 }
@@ -91,6 +121,7 @@ await run(async (client) => {
       await client.activate(key);
     }
     await example(client, keys[0]!);
+    await manyValues(client, keys[0]!);
     await rotateFiles(client, keys[0]!, keys[1]!);
   } finally {
     for (const key of keys) await retire(client, key);
