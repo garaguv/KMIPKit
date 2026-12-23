@@ -20,6 +20,13 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `BlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+  `kmipkit.sqlalchemy.fingerprint_of` fills that column of a SQLAlchemy class
+  ([docs/python/field-encryption.md](../../docs/python/field-encryption.md#finding-a-row-by-its-value)).
 - `Envelope.reuse_data_key_bytes`: how many bytes of data a data key reused by
   `reuse_data_key` seals, 1 GiB unless told otherwise. It applies to
   programs that already reuse data keys: at most one more *Encrypt* for each

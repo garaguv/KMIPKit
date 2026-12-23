@@ -36,6 +36,29 @@ sealed with a KMS key the envelope does not accept fails with
 An envelope is used by many threads at once, each with its own client:
 `pool.get()` gives them ([threads and pools](concurrency.md)).
 
+## A blind index
+
+From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for
+the same value, for a second column that finds the rows of an encrypted one.
+**It shows which rows have equal values**: [what it reveals, and when not to use
+it](../blind-index.md). [Encrypted columns](field-encryption.md#finding-a-row-by-its-value)
+use it with a database library.
+
+```java
+byte[] column = "customers.iban".getBytes(StandardCharsets.UTF_8);
+try (Envelope envelope = new Envelope(key)) {
+    // Once, and kept with the settings of every program that uses the column.
+    byte[] sealedKey = BlindIndex.newKey(envelope, client);
+    // When the program starts, for each column: one Decrypt.
+    try (BlindIndex ibans = new BlindIndex(envelope, client, sealedKey, column)) {
+        String fingerprint = ibans.fingerprint("ES9121000418450200051332"); // 64 hexadecimal digits
+    }
+}
+```
+
+It is of one column, serves many threads at once, and asks the KMS only when it is
+opened.
+
 ## Settings
 
 Each returns the envelope, and waits for the calls running.

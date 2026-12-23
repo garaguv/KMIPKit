@@ -276,7 +276,7 @@ public sealed class AspNetCoreTest
                     ? blocks[i] : $"class Block{i}\n{{\nstatic void Run({given})\n{{\n{blocks[i]}}}\n}}\n";
                 await File.WriteAllTextAsync(Path.Combine(directory, $"Block{i}.cs"),
                     "#nullable enable\nusing KmipKit;\nusing KmipKit.AspNetCore;\nusing Microsoft.AspNetCore.DataProtection;\n"
-                    + $"using Microsoft.EntityFrameworkCore;\n{code}");
+                    + $"using Microsoft.EntityFrameworkCore;\nusing Microsoft.Extensions.Configuration;\n{code}");
             }
             await File.WriteAllTextAsync(Path.Combine(directory, "Guide.csproj"), $"""
                 <Project Sdk="Microsoft.NET.Sdk">
@@ -335,7 +335,7 @@ public sealed class AspNetCoreTest
     public async Task TheFieldEncryptionExample()
     {
         string output = await Run("KmipKit.AspNetCore.FieldEncryption.dll");
-        Assert.Contains("read: ES91 2100 0418 4502 0005 1332", output);
+        Assert.Contains("found: ES9121000418450200051332", output);
         Assert.DoesNotContain("stored: ES91", output);
     }
 

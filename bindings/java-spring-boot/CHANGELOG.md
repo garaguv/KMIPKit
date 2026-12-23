@@ -11,6 +11,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `KmipFieldEncryption.index`: the fingerprints of an encrypted column, to find a
+  row by its exact value with JPA, with the keys of `kmipkit.envelope.index-keys`
+  ([docs/java/field-encryption.md](../../docs/java/field-encryption.md#finding-a-row-by-its-value)).
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

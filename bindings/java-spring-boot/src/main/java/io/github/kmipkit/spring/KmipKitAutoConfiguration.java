@@ -15,6 +15,7 @@ import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.OpenTelemetry;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Locale;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AbstractDependsOnBeanFactoryPostProcessor;
@@ -113,16 +114,20 @@ public class KmipKitAutoConfiguration {
      */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "jakarta.persistence.AttributeConverter")
+    // Its own, for the index keys: this class is also used without the one around it.
+    @EnableConfigurationProperties(KmipKitProperties.class)
     static class FieldEncryptionConfiguration {
         @Bean
-        AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, ObjectProvider<Pool> pools) {
+        AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, ObjectProvider<Pool> pools,
+                KmipKitProperties properties) {
             // Neither is required: a program may have them for something else, and no encrypted column.
             Envelope chosen = envelope.getIfUnique();
             Pool pool = chosen == null ? null : pools.getIfUnique();
             if (pool == null) {
                 return () -> { };
             }
-            KmipFieldEncryption.use(chosen, pool);
+            KmipFieldEncryption.use(chosen, pool,
+                properties.getEnvelope().getIndexKeys().stream().map(Base64.getDecoder()::decode).toList());
             return () -> KmipFieldEncryption.forget(chosen, pool);
         }
 

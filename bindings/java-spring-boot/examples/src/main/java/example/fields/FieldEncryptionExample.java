@@ -1,6 +1,11 @@
 package example.fields;
 
+import io.github.kmipkit.BlindIndex;
+import io.github.kmipkit.Client;
+import io.github.kmipkit.Envelope;
+import io.github.kmipkit.Pool;
 import io.github.kmipkit.spring.jpa.EncryptedStringConverter;
+import io.github.kmipkit.spring.jpa.KmipFieldEncryption;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Converter;
@@ -8,7 +13,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Id;
 import jakarta.persistence.PersistenceConfiguration;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import java.util.List;
+import java.util.Locale;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -22,7 +31,7 @@ import org.springframework.context.annotation.Bean;
 @SpringBootApplication
 public class FieldEncryptionExample {
     /** A customer, whose IBAN is sealed. */
-    @Entity
+    @Entity(name = "Customer")
     @Table(name = "customer")
     public static class Customer {
         @Id
@@ -31,6 +40,21 @@ public class FieldEncryptionExample {
         @Convert(converter = IbanConverter.class)
         @Column(length = 512)
         String iban;
+        // Finds the row: docs/blind-index.md says what it reveals.
+        @Column(length = 64)
+        String ibanFingerprint;
+
+        @PrePersist
+        @PreUpdate
+        void fingerprints() {
+            ibanFingerprint = fingerprintOf(iban);
+        }
+
+        /** The fingerprint of an IBAN, written in one way to store it and to look for it. */
+        static String fingerprintOf(String iban) {
+            return iban == null ? null
+                : KmipFieldEncryption.index("customer.iban").fingerprint(iban.replace(" ", "").toUpperCase(Locale.ROOT));
+        }
     }
 
     /** The column customer.iban, named in the context of what it seals. */
@@ -52,8 +76,12 @@ public class FieldEncryptionExample {
     }
 
     @Bean
-    CommandLineRunner example() {
+    CommandLineRunner example(Envelope envelope, Pool pool) {
         return args -> {
+            // Once: a real program keeps it, sealed as it is, in kmipkit.envelope.index-keys.
+            try (Client client = pool.get()) {
+                KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKey(envelope, client)));
+            }
             try (EntityManagerFactory factory = new PersistenceConfiguration("example").managedClass(Customer.class)
                     .property(PersistenceConfiguration.JDBC_URL, "jdbc:h2:mem:example;DB_CLOSE_DELAY=-1")
                     .property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "create")
@@ -67,7 +95,9 @@ public class FieldEncryptionExample {
                     em.clear();
                     Object stored = em.createNativeQuery("select iban from customer").getSingleResult();
                     System.out.println("stored: " + ((String) stored).substring(0, 20) + "...");
-                    System.out.println("read: " + em.find(Customer.class, 1L).iban);
+                    Customer found = em.createQuery("select c from Customer c where c.ibanFingerprint = :iban", Customer.class)
+                        .setParameter("iban", Customer.fingerprintOf("es9121000418450200051332")).getSingleResult();
+                    System.out.println("found: " + found.iban);
                 });
             }
         };

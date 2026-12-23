@@ -146,6 +146,17 @@ int kmipkit_go_data_keys_present(void);
 kmip_status kmipkit_go_envelope_set_reuse_data_key_bytes(kmip_envelope *envelope, uint64_t bytes,
                                                          kmip_error **error);
 kmip_status kmipkit_go_envelope_clear_data_keys(kmip_envelope *envelope, kmip_error **error);
+int kmipkit_go_blind_index_present(void);
+kmip_status kmipkit_go_blind_index_new_key(kmip_envelope *envelope, kmip_client *client,
+                                           kmip_buffer *sealed_key, kmip_error **error);
+kmip_status kmipkit_go_blind_index_open(kmip_envelope *envelope, kmip_client *client,
+                                        const uint8_t *sealed_key, size_t sealed_key_len,
+                                        const uint8_t *context, size_t context_len,
+                                        kmip_blind_index **index, kmip_error **error);
+kmip_status kmipkit_go_blind_index_fingerprint(const kmip_blind_index *index, const uint8_t *value,
+                                               size_t value_len, char **fingerprint,
+                                               kmip_error **error);
+void kmipkit_go_blind_index_free(kmip_blind_index *index);
 kmip_status kmipkit_go_envelope_set_cache_data_keys(kmip_envelope *envelope, size_t entries,
                                                     uint64_t time_ms, kmip_error **error);
 kmip_status kmipkit_go_envelope_seal(kmip_envelope *envelope, kmip_client *client,

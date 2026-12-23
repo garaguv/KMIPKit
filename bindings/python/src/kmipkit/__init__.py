@@ -75,6 +75,7 @@ from ._logs import TRACE, disable_logging, enable_logging, logging_level
 from .aio import AsyncPool, AsyncTransport
 from .attributes import Attributes
 from .batch import Batch, BatchResults
+from .blind_index import BlindIndex
 from .client import (
     Client,
     DetectedProfile,
@@ -173,6 +174,7 @@ __all__ = [
     "Attributes",
     "Batch",
     "BatchResults",
+    "BlindIndex",
     "Call",
     "Certificate",
     "Client",

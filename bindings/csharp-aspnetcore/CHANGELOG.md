@@ -10,6 +10,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `IsFingerprintedWithKmip`: a property of Entity Framework Core with the
+  fingerprint of an encrypted one, to find a row by its exact value
+  ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md#finding-a-row-by-its-value)).
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

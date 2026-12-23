@@ -806,6 +806,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [Envelope encryption](../envelope.md)
   - [The format of sealed data](../envelope/format.md)
   - [Encrypted columns of a database](../field-encryption.md)
+  - [Searching an encrypted column](../blind-index.md)
 - [Crypto-agility: policies outside the program](../agility.md)
   - [The format of a policy](../agility/policy-format.md)
   - [Sample policies](../agility/samples.md)
@@ -965,3 +966,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0051. The OASIS case player: a crate of its own, in Rust only, over raw trees](../decisions/0051-the-oasis-case-player.md)
   - [0052. Policies for standards are files to copy, not names in the library](../decisions/0052-policies-for-standards-are-files.md)
   - [0054. The limits of a data key that is kept](../decisions/0054-limits-of-a-reused-data-key.md)
+  - [0056. A blind index: an equality fingerprint with a key of its own, sealed by the envelope](../decisions/0056-blind-index.md)

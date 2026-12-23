@@ -825,6 +825,18 @@ internal static unsafe partial class Native
     internal static partial void kmip_sealed_info_free(nint info);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_new_key(nint envelopePointer, nint client, nint sealedKey, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_open(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint index, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_fingerprint(nint index, nint value, nuint valueLen, nint fingerprint, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_blind_index_free(nint index);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_probe_stop_new();
 
     [LibraryImport(LibraryName)]
@@ -1172,6 +1184,10 @@ internal static unsafe partial class Native
         "kmip_envelope_info",
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
+        "kmip_blind_index_new_key",
+        "kmip_blind_index_open",
+        "kmip_blind_index_fingerprint",
+        "kmip_blind_index_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

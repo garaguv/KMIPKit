@@ -27,6 +27,7 @@
 pub mod aio;
 pub mod attributes;
 pub mod batch;
+pub mod blind_index;
 pub mod client;
 pub mod convert;
 pub mod detect;

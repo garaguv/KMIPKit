@@ -167,6 +167,7 @@
 
 #[cfg(feature = "tokio")]
 pub mod aio;
+pub mod blind_index;
 pub mod client;
 pub mod codec;
 pub mod envelope;

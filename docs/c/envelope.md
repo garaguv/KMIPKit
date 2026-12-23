@@ -76,6 +76,45 @@ kmip_buffer_free(&stored);
 kmip_envelope_free(envelope);
 ```
 
+### Finding a row by its value
+
+From 1.3.0 on. A second column holds a fingerprint of the value, which the
+queries compare. **It shows which rows have equal values**: read
+[what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
+use it, before anything else.
+
+```c
+static const char column[] = "customers.iban";
+static const char iban[] = "ES9121000418450200051332"; /* always written the same way */
+kmip_envelope *envelope = NULL;
+kmip_blind_index *ibans = NULL;
+kmip_buffer sealed_key = KMIP_BUFFER_INIT;
+char *fingerprint = NULL;
+/* Once: keep sealed_key with the settings of every program that uses the column. */
+if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+    kmip_blind_index_new_key(envelope, client, &sealed_key, &error) == KMIP_STATUS_OK &&
+    /* When the program starts, for each column: one Decrypt. */
+    kmip_blind_index_open(envelope, client, sealed_key.data, sealed_key.len,
+                          (const uint8_t *)column, sizeof column - 1, &ibans,
+                          &error) == KMIP_STATUS_OK &&
+    kmip_blind_index_fingerprint(ibans, (const uint8_t *)iban, sizeof iban - 1, &fingerprint,
+                                 &error) == KMIP_STATUS_OK) {
+    /* 64 hexadecimal digits, to bind as text:
+       INSERT INTO customers (iban, iban_fingerprint) VALUES (?, ?)
+       SELECT iban FROM customers WHERE iban_fingerprint = ? */
+    printf("%s\n", fingerprint);
+}
+kmip_string_free(fingerprint);
+kmip_blind_index_free(ibans);
+kmip_buffer_free(&sealed_key);
+kmip_envelope_free(envelope);
+```
+
+An index is of one column, and many threads use it at once. It does not ask the
+KMS again. A missing value is `NULL` in both columns. To add it to a column with
+data, or to change its key:
+[the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
+
 ## Settings
 
 | Function | What it does | Default |

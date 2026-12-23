@@ -147,7 +147,7 @@ public sealed unsafe class Envelope : IDisposable
     }
 
     /// <summary>A call with the envelope shared and the client held.</summary>
-    private T Call<T>(Client client, Func<nint, nint, MarshalArena, nint, T> body)
+    internal T Call<T>(Client client, Func<nint, nint, MarshalArena, nint, T> body)
     {
         ArgumentNullException.ThrowIfNull(client);
         _settings.EnterReadLock();
@@ -165,7 +165,7 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
-    private static byte[] TakeBuffer(KmipBuffer* buffer, bool wipe)
+    internal static byte[] TakeBuffer(KmipBuffer* buffer, bool wipe)
     {
         try
         {

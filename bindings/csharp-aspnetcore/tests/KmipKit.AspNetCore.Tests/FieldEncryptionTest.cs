@@ -184,4 +184,145 @@ public sealed class FieldEncryptionTest
         Assert.NotEmpty(log.Lines);
         Assert.DoesNotContain(log.Lines, line => line.Contains("ES91", StringComparison.Ordinal));
     }
+
+    private sealed class Account
+    {
+        public int Id { get; set; }
+
+        public string? Iban { get; set; }
+
+        public string? IbanSearch { get => Iban; private set { } }
+
+        public string? IbanSearch2 { get => Iban; private set { } }
+
+        public byte[]? Document { get; set; }
+
+        public byte[]? DocumentSearch { get => Document; private set { } }
+    }
+
+    private sealed record IndexKeys(byte[] First, byte[] Second);
+
+    private sealed class Bank(DbContextOptions<Bank> options, Envelope envelope, Pool pool, IndexKeys keys)
+        : DbContext(options)
+    {
+        public DbSet<Account> Accounts => Set<Account>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.Entity<Account>(account =>
+        {
+            account.Property(each => each.Iban).IsEncryptedWithKmip(envelope, pool, "accounts.iban");
+            account.Property(each => each.IbanSearch).IsFingerprintedWithKmip(envelope, pool, keys.First, "accounts.iban");
+            account.Property(each => each.IbanSearch2).IsFingerprintedWithKmip(envelope, pool, keys.Second, "accounts.iban");
+            account.HasIndex(each => each.IbanSearch).IsUnique();
+            account.Property(each => each.Document).IsEncryptedWithKmip(envelope, pool, "accounts.document");
+            account.Property(each => each.DocumentSearch)
+                .IsFingerprintedWithKmip(envelope, pool, keys.First, "accounts.document");
+        });
+    }
+
+    [Fact]
+    public void ARowIsFoundByTheValueOfAnEncryptedColumn()
+    {
+        const string iban = "ES9121000418450200051332";
+        byte[] same = System.Text.Encoding.UTF8.GetBytes(iban);
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        using IHost host = AspNetCoreTest.Host(
+            new() { ["KmipKit:Envelope:Key"] = AspNetCoreTest.AesKey() },
+            services => services.AddDbContext<Bank>(options => options.UseSqlite(connection)).AddSingleton(provider =>
+            {
+                Envelope envelope = provider.GetRequiredService<Envelope>();
+                using Client client = provider.GetRequiredService<Pool>().Get();
+                return new IndexKeys(BlindIndex.NewKey(envelope, client), BlindIndex.NewKey(envelope, client));
+            }));
+        T In<T>(Func<Bank, T> work)
+        {
+            using IServiceScope scope = host.Services.CreateScope();
+            return work(scope.ServiceProvider.GetRequiredService<Bank>());
+        }
+        string?[] Column(string name)
+        {
+            string query = $"SELECT {name} AS Value FROM Accounts ORDER BY Id";
+            return In(bank => bank.Database.SqlQueryRaw<string?>(query).ToArray());
+        }
+        int[] Found(string value) =>
+            In(bank => bank.Accounts.Where(each => each.IbanSearch == value).Select(each => each.Id).ToArray());
+
+        In(bank =>
+        {
+            bank.Database.EnsureCreated();
+            bank.Accounts.AddRange(new Account { Id = 1, Iban = iban, Document = same },
+                new Account { Id = 2, Iban = "another" }, new Account { Id = 3 }, new Account { Id = 4 });
+            return bank.SaveChanges();
+        });
+        Assert.Equal([1], Found(iban));
+        Assert.Equal([2], Found("another"));
+        Assert.Empty(Found(iban.ToLowerInvariant()));
+        Assert.Equal(1, In(bank => bank.Accounts.Single(each => each.DocumentSearch == same)).Id);
+
+        // NULL stays NULL, two columns do not match, and no column shows the value.
+        string?[] first = Column("IbanSearch"), documents = Column("DocumentSearch");
+        Assert.Equal([false, false, true, true], first.Select(each => each is null));
+        Assert.Equal([false, true, true, true], documents.Select(each => each is null));
+        Assert.Equal(64, first[0]!.Length);
+        Assert.NotEqual(first[0], documents[0]);
+        Assert.DoesNotContain(iban, string.Concat(first.Concat(Column("Iban"))), StringComparison.Ordinal);
+
+        // Read and not changed, nothing is written; changed, the fingerprint follows; written whole, it is the same.
+        Assert.Equal(0, In(bank => bank.Accounts.ToList().Count + bank.SaveChanges() - 4));
+        In(bank =>
+        {
+            bank.Accounts.Single(each => each.Id == 2).Iban = "changed";
+            return bank.SaveChanges();
+        });
+        Assert.Empty(Found("another"));
+        Assert.Equal([2], Found("changed"));
+        Account detached = In(bank => bank.Accounts.AsNoTracking().Single(each => each.Id == 1));
+        In(bank =>
+        {
+            bank.Update(detached);
+            return bank.SaveChanges();
+        });
+        Assert.Equal(first[0], Column("IbanSearch")[0]);
+
+        // A unique index sees equal values.
+        Assert.Throws<DbUpdateException>(() => In(bank =>
+        {
+            bank.Accounts.Add(new Account { Id = 5, Iban = iban });
+            return bank.SaveChanges();
+        }));
+
+        // Another key: the rows written before it are walked, and then found with it.
+        In(bank => bank.Database.ExecuteSqlRaw("UPDATE Accounts SET IbanSearch2 = NULL"));
+        Assert.Empty(In(bank => bank.Accounts.Where(each => each.IbanSearch2 == iban).ToList()));
+        In(bank =>
+        {
+            foreach (Account account in bank.Accounts.Where(each => each.Iban != null))
+            {
+                bank.Entry(account).Property(each => each.IbanSearch2).IsModified = true;
+            }
+            return bank.SaveChanges();
+        });
+        Assert.Equal(1, In(bank => bank.Accounts.Single(each => each.IbanSearch2 == iban)).Id);
+        Assert.NotEqual(Column("IbanSearch")[0], Column("IbanSearch2")[0]);
+    }
+
+    private sealed class Wrong
+    {
+        public int Id { get; set; }
+
+        public string? Search { get; set; }
+    }
+
+    [Fact]
+    public void APropertyThatHoldsItsOwnValueIsNoFingerprint()
+    {
+        var model = new ModelBuilder();
+        using var envelope = new Envelope("a key");
+        using IHost host = AspNetCoreTest.Host();
+        Pool pool = host.Services.GetRequiredService<Pool>();
+        Assert.Throws<ArgumentException>(() => model.Entity<Wrong>().Property(each => each.Search)
+            .IsFingerprintedWithKmip(envelope, pool, [], "wrong.search"));
+        Assert.Throws<ArgumentException>(() => model.Entity<Wrong>().Property<string>("Shadow")
+            .IsFingerprintedWithKmip(envelope, pool, [], "wrong.search"));
+    }
 }

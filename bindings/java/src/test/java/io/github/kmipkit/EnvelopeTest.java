@@ -32,12 +32,12 @@ import org.junit.jupiter.api.io.TempDir;
 class EnvelopeTest {
     private static final byte[] CONTEXT = "table=users;column=iban".getBytes(StandardCharsets.UTF_8);
 
-    private static ClientOptions options() {
+    static ClientOptions options() {
         TestServer test = TestServer.get();
         return test.options().port(test.identityPorts.get(TestServer.IDENTITIES.indexOf("acme|Acme KMS|1.0.0")));
     }
 
-    private static String kmsKey(Client client) {
+    static String kmsKey(Client client) {
         String key = client.createAesKey(256)
             .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier().text();
         client.activate(key).send();

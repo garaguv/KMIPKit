@@ -74,10 +74,12 @@ class ExamplesTest {
             import jakarta.persistence.Id;
             import java.sql.*;
             import java.sql.Connection;
+            import java.nio.charset.StandardCharsets;
             import java.time.Duration;
             import java.util.ArrayList;
             import java.util.Base64;
             import java.util.List;
+            import java.util.Locale;
             import org.hibernate.annotations.Immutable;
             import org.springframework.context.annotation.Bean;
             class Guide {
@@ -89,7 +91,7 @@ class ExamplesTest {
     @Test
     void theFieldEncryptionExample() throws Exception {
         assertThat(run("fields/FieldEncryptionExample.java", "example.fields.FieldEncryptionExample"))
-            .contains("read: ES91 2100 0418 4502 0005 1332").doesNotContain("stored: ES91");
+            .contains("found: ES91 2100 0418 4502 0005 1332").doesNotContain("stored: ES91");
     }
 
     /** Compiles an example of bindings/java-spring-boot/examples and runs it against the fake server. */

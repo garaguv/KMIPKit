@@ -353,6 +353,11 @@ typedef struct kmip_envelope kmip_envelope;
  */
 typedef struct kmip_rewrap_report kmip_rewrap_report;
 
+/**
+ * The fingerprints of one column. Freed with `kmip_blind_index_free`.
+ */
+typedef struct kmip_blind_index kmip_blind_index;
+
 #ifndef KMIP_NO_PROBE
 
 /**
@@ -4782,6 +4787,58 @@ kmip_status kmip_envelope_info_file(
  * Frees what `kmip_envelope_info` gave. Null is accepted.
  */
 void kmip_sealed_info_free(kmip_sealed_info *info);
+
+/* ---- blind_index ---- */
+
+/**
+ * A new random key for the fingerprints, sealed by `envelope`, with one
+ * *Encrypt* of `client`: `sealed_key` receives it. The program keeps it, and
+ * every program that uses the column needs the same: if it is lost, every
+ * fingerprint must be computed again. `kmip_envelope_rewrap` moves it to
+ * another KMS key, and the fingerprints do not change.
+ */
+kmip_status kmip_blind_index_new_key(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    kmip_buffer *sealed_key,
+    kmip_error **error);
+
+/**
+ * The index of one column, with the key that `kmip_blind_index_new_key`
+ * gave, with one *Decrypt* of `client`. `context` names the column, as
+ * `customers.iban`: equal values of columns with different contexts have
+ * different fingerprints. `index` receives it. The envelope and the client
+ * are not needed after this. What is not such a key fails with
+ * `KMIP_STATUS_INTEGRITY`.
+ */
+kmip_status kmip_blind_index_open(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    const uint8_t *sealed_key,
+    size_t sealed_key_len,
+    const uint8_t *context,
+    size_t context_len,
+    kmip_blind_index **index,
+    kmip_error **error);
+
+/**
+ * The fingerprint of the `value_len` bytes of `value`: 64 hexadecimal digits
+ * in lower case, always the same for the same bytes. `fingerprint` receives
+ * it, to free with `kmip_string_free`. The KMS is not asked. Upper case,
+ * accents and spaces are other bytes: the program writes a value in one way
+ * before this, when it stores it and when it looks for it.
+ */
+kmip_status kmip_blind_index_fingerprint(
+    const kmip_blind_index *index,
+    const uint8_t *value,
+    size_t value_len,
+    char **fingerprint,
+    kmip_error **error);
+
+/**
+ * Frees an index, erasing its key. Null is accepted.
+ */
+void kmip_blind_index_free(kmip_blind_index *index);
 
 /* ---- probe ---- */
 

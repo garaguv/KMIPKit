@@ -42,6 +42,11 @@ var noWrapper = map[string]string{
 	// The bytes of a reused data key and clearing them with 1.3.0.
 	"kmip_envelope_set_reuse_data_key_bytes": "called by shim.c through a reference that may be null",
 	"kmip_envelope_clear_data_keys":          "called by shim.c through a reference that may be null",
+	// And the blind index.
+	"kmip_blind_index_new_key":     "called by shim.c through a reference that may be null",
+	"kmip_blind_index_open":        "called by shim.c through a reference that may be null",
+	"kmip_blind_index_fingerprint": "called by shim.c through a reference that may be null",
+	"kmip_blind_index_free":        "called by shim.c through a reference that may be null",
 	// And these with 1.2.0.
 	"kmip_connection_close":           "called by shim.c through a reference that may be null",
 	"kmip_pool_in_use":                "called by shim.c through a reference that may be null",

@@ -1180,6 +1180,41 @@ mod docs_rust_envelope_4 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
+        let new_key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::blind_index::BlindIndex;
+        use kmipkit::envelope::Envelope;
+
+        /// One way to write an IBAN, to store it and to look for it.
+        fn normalised(iban: &str) -> String {
+            iban.replace(' ', "").to_uppercase()
+        }
+
+        let envelope = Envelope::new(key.to_string());
+        // Once, and kept with the settings of every program that uses the column.
+        let sealed_key: Vec<u8> = BlindIndex::new_key(&envelope, &mut client)?;
+        // When the program starts, for each column: one Decrypt.
+        let ibans = BlindIndex::open(&envelope, &mut client, &sealed_key, b"customers.iban")?;
+
+        // INSERT INTO customers (iban, iban_fingerprint) VALUES (?, ?)
+        let iban = normalised("ES91 2100 0418 4502 0005 1332");
+        let _sealed = envelope.seal(&mut client, iban.as_bytes(), b"customers.iban")?;
+        let stored = ibans.fingerprint(iban.as_bytes())?; // 64 hexadecimal digits
+
+        // SELECT iban FROM customers WHERE iban_fingerprint = ?
+        let looked_for = ibans.fingerprint(normalised("es9121000418450200051332").as_bytes())?;
+        assert_eq!(looked_for, stored);
+        Ok(())
+    }
+}
+
+/// `docs/rust/envelope.md`, example 5.
+#[rustfmt::skip]
+mod docs_rust_envelope_5 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
         let error: kmipkit::Error = todo!();
         use kmipkit::envelope::Envelope;
@@ -1195,9 +1230,9 @@ mod docs_rust_envelope_4 {
     }
 }
 
-/// `docs/rust/envelope.md`, example 5.
+/// `docs/rust/envelope.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_envelope_5 {
+mod docs_rust_envelope_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1215,9 +1250,9 @@ mod docs_rust_envelope_5 {
     }
 }
 
-/// `docs/rust/envelope.md`, example 6.
+/// `docs/rust/envelope.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_envelope_6 {
+mod docs_rust_envelope_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1232,9 +1267,9 @@ mod docs_rust_envelope_6 {
     }
 }
 
-/// `docs/rust/envelope.md`, example 7.
+/// `docs/rust/envelope.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_envelope_7 {
+mod docs_rust_envelope_8 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1253,9 +1288,9 @@ mod docs_rust_envelope_7 {
     }
 }
 
-/// `docs/rust/envelope.md`, example 8.
+/// `docs/rust/envelope.md`, example 9.
 #[rustfmt::skip]
-mod docs_rust_envelope_8 {
+mod docs_rust_envelope_9 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
