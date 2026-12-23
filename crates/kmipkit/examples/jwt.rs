@@ -16,9 +16,11 @@ use std::process::ExitCode;
 use josekit::jwk::JwkSet;
 use josekit::jws::ES256;
 use josekit::jwt;
+use kmipkit::client::WithAttributes;
 use kmipkit::jws::{self, JwsKey};
 use kmipkit::protocol::Identifier;
-use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+use kmipkit::protocol::attributes::CryptographicDomainParameters;
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve};
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
@@ -46,6 +48,9 @@ impl Signer {
     fn new(client: &mut Client, made: &mut Vec<Identifier>) -> Result<Signer, Error> {
         let pair = client
             .create_key_pair(CryptographicAlgorithm::Ec, 256)
+            .cryptographic_domain_parameters(CryptographicDomainParameters::curve(
+                RecommendedCurve::P256,
+            ))
             .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
             .send()?;
         let private = pair.private_key_unique_identifier;

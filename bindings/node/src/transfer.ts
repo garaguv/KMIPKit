@@ -33,7 +33,10 @@ export interface TransferOptions {
   allowClearMaterial?: boolean | undefined;
   /** Uses *Register* also if the target has *Import*. */
   registerOnly?: boolean | undefined;
-  /** Uses each key: the target encrypts or signs, and the source decrypts or verifies. */
+  /**
+   * Uses each key: the target encrypts or signs, and the key of the source decrypts or
+   * verifies.
+   */
   checkUse?: boolean | undefined;
 }
 const OPTIONS: ReadonlySet<string> = new Set([

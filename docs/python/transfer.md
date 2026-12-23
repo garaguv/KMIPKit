@@ -33,7 +33,7 @@ def move_keys(old_kms: Client, new_kms: Client) -> None:
 | `wrapping_key` | `None` | The AES key, in both servers, that wraps the others on the way: its identifier in the source and that in the target |
 | `allow_clear_material` | `False` | Secret material may pass through the memory of this process in clear |
 | `register_only` | `False` | *Register* also where the target has *Import* |
-| `check_use` | `False` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+| `check_use` | `False` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
 `TransferReport` has `objects`, `notes`, `complete` and `stopped`, and as text `text`,
 `json` and `csv`, the table of identifiers. Of each `TransferredObject`, its `outcome` is

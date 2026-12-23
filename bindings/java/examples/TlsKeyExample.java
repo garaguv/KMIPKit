@@ -3,8 +3,10 @@ import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.KmipProvider;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.KmipKey;
+import io.github.kmipkit.Structures;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.RecommendedCurve;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.InetAddress;
@@ -99,6 +101,7 @@ public final class TlsKeyExample {
         System.exit(Common.run(client -> {
             // A real program has the identifiers of its key in its settings.
             CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+                .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
                 .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
             String privateKey = pair.privateKeyUniqueIdentifier().text();
             String publicKey = pair.publicKeyUniqueIdentifier().text();

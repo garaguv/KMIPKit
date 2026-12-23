@@ -6,13 +6,15 @@ use std::path::{Path, PathBuf};
 
 use kmipkit::byok::{self, Cloud};
 use kmipkit::envelope::{self, Envelope};
-use kmipkit::protocol::attributes::{Attribute, DeactivationReason, RevocationReason};
+use kmipkit::protocol::attributes::{
+    Attribute, CryptographicDomainParameters, DeactivationReason, RevocationReason,
+};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::protocol::operations::DeactivateRequest;
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, DeactivationReasonCode, Enumeration, Mask,
-    QueryFunction, ResultReason, RevocationReasonCode, State, Tag,
+    QueryFunction, RecommendedCurve, ResultReason, RevocationReasonCode, State, Tag,
 };
 use kmipkit::transfer::{TransferOptions, transfer};
 use kmipkit::{Client, Secret, Version, profiles};
@@ -329,6 +331,19 @@ fn is_pair(algorithm: CryptographicAlgorithm) -> bool {
     matches!(algorithm, A::Rsa | A::Ec | A::Ecdsa | A::Ecdh | A::Dsa)
 }
 
+/// The curve of NIST a length is of. A server that is given only the length
+/// chooses: Cosmian KMS 5.30.0 makes 256 bits a Curve25519 pair, which does not
+/// sign.
+fn curve(algorithm: CryptographicAlgorithm, length: i32) -> Option<RecommendedCurve> {
+    use CryptographicAlgorithm as A;
+    match (algorithm, length) {
+        (A::Ec | A::Ecdsa | A::Ecdh, 256) => Some(RecommendedCurve::P256),
+        (A::Ec | A::Ecdsa | A::Ecdh, 384) => Some(RecommendedCurve::P384),
+        (A::Ec | A::Ecdsa | A::Ecdh, 521) => Some(RecommendedCurve::P521),
+        _ => None,
+    }
+}
+
 fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
     let (ids, pair) = if let Some(recipe) = args.value("recipe") {
         let guard = guard
@@ -367,6 +382,10 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
         }
         if let Some(group) = args.value("group") {
             common.push(Attribute::ObjectGroup(group.into()));
+        }
+        if let Some(curve) = curve(algorithm, length) {
+            let domain = CryptographicDomainParameters::curve(curve);
+            common.push(Attribute::CryptographicDomainParameters(domain));
         }
         if pair {
             let mut call = client.create_key_pair(algorithm, length).usage(own, public);

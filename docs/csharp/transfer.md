@@ -36,7 +36,7 @@ if (report.Stopped is not null)
 | `WrappingKeyInSource`, `WrappingKeyInTarget` | `null` | The AES key, in both servers, that wraps the others on the way (`WithWrappingKey`) |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `RegisterOnly` | `false` | *Register* also where the target has *Import* |
-| `CheckUse` | `false` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+| `CheckUse` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
 `TransferReport` has `Objects`, `Notes`, `Complete` and `Stopped`, and as text `Text`, `Json` and `Csv`. Of each
 `TransferredObject`, its `Outcome` is `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`.

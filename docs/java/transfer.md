@@ -44,7 +44,7 @@ class ToNewKms {
 | `wrappingKey(inSource, inTarget)` | None | The AES key, in both servers, that wraps the others on the way |
 | `allowClearMaterial(boolean)` | `false` | Secret material may pass through the memory of this process in clear |
 | `registerOnly(boolean)` | `false` | *Register* also where the target has *Import* |
-| `checkUse(boolean)` | `false` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+| `checkUse(boolean)` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
 `TransferReport` has `objects()`, `notes()`, `complete()` and `stopped()`, and as text `text()`, `json()` and `csv()`.
 Of each `TransferredObject`, its `outcome()` is `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`.

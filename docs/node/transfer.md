@@ -45,7 +45,7 @@ async function moveKeys(oldKms: Client, newKms: Client): Promise<void> {
 | `wrappingKey` | None | The AES key, in both servers, that wraps the others on the way: its identifier in the `source` and that in the `target` |
 | `allowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `registerOnly` | `false` | *Register* also where the target has *Import* |
-| `checkUse` | `false` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+| `checkUse` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
 `TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` and `dryRun`, and as text
 `text`, `json` and `csv`, the table of identifiers. Of each `TransferredObject`:

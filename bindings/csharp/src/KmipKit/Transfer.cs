@@ -163,7 +163,7 @@ public sealed class TransferOptions
     /// <summary>Uses <em>Register</em> also if the target has <em>Import</em>. Default: false.</summary>
     public bool RegisterOnly { get; set; }
 
-    /// <summary>Uses each key: the target encrypts or signs, and the source decrypts or verifies. Default: false.</summary>
+    /// <summary>Uses each key: the target encrypts or signs, and the key of the source decrypts or verifies. Default: false.</summary>
     public bool CheckUse { get; set; }
 
     /// <summary>Sets <see cref="DryRun"/>.</summary>

@@ -38,7 +38,7 @@ static kmip_status move_keys(kmip_client *old_kms, kmip_client *new_kms, kmip_er
 | `wrapping_key_in_source`, `wrapping_key_in_target` | `NULL` | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material` | `false` | Secret material may pass through the memory of this process in clear |
 | `register_only` | `false` | *Register* also where the target has *Import* |
-| `check_use` | `false` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+| `check_use` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
 | Of the report | |
 |---|---|

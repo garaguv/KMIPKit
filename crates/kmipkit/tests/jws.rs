@@ -10,6 +10,7 @@ mod servers;
 use fake::Shared;
 use josekit::jwk::JwkSet;
 use kmipkit::jws::{self, JwsKey};
+use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
 use kmipkit::protocol::operations::CreateKeyPairRequest;
@@ -263,6 +264,15 @@ fn every_format_of_a_public_key() {
         vec![
             KeyBlock::new(KeyFormatType::X509, ed_spki),
             KeyBlock::raw(ed.raw_public_key().unwrap(), A::Ed25519, 256),
+            // As Cosmian KMS 5.30.0 gives it, with a curve of its own.
+            transparent(
+                KeyFormatType::TransparentEcPublicKey,
+                KeyMaterial::TransparentEcPublicKey {
+                    recommended_curve: Enumerated::Unknown(0x8000_0001),
+                    q_string: ed.raw_public_key().unwrap(),
+                },
+            )
+            .cryptographic_algorithm(A::Ed25519),
         ],
     ];
     for same in blocks {

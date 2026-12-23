@@ -12,11 +12,14 @@
 import { verify } from 'node:crypto';
 
 import {
+  Attributes,
   CryptographicAlgorithm,
+  cryptographicDomainParameters,
   CryptographicUsageMask,
   HashingAlgorithm,
   KmipKey,
   Pool,
+  RecommendedCurve,
 } from 'kmipkit';
 
 import { main, options, retire } from './_common.ts';
@@ -24,7 +27,9 @@ import { main, options, retire } from './_common.ts';
 async function example(pool: Pool, made: string[]): Promise<void> {
   // A real program has the identifiers of its key in its settings.
   const [privateKey, publicKey] = await pool.use(async (client) => {
+    const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
     const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
+      commonAttributes: new Attributes(curve),
       usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
     });
     made.push(String(pair.privateKeyUniqueIdentifier), String(pair.publicKeyUniqueIdentifier));

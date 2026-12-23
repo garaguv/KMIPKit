@@ -181,7 +181,8 @@ profile: Cosmian KMS 5.30.0 (--profile "Cosmian KMS 5.30.0")
 
 Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or
 `DSA` make a key pair. Options: `--name NAME`, `--algorithm NAME`,
-`--length BITS` (256 for AES and EC, 3072 for RSA), `--usage LIST`
+`--length BITS` (256 for AES and EC, 3072 for RSA; of an EC pair, 256, 384 and 521
+are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST`
 (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default
 `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other
 half: `verify`), `--group NAME` (its *Object Group*), `--activate` (a key

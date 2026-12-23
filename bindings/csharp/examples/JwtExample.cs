@@ -79,6 +79,7 @@ internal static class JwtExample
     private static KmsSigner NewSigner(Client client)
     {
         CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+            .WithAttribute(Structures.CryptographicDomainParameters(RecommendedCurve.P256))
             .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send();
         Id privateKey = pair.PrivateKeyUniqueIdentifier!, publicKey = pair.PublicKeyUniqueIdentifier!;
         Created.Push(privateKey);

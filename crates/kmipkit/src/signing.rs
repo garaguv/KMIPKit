@@ -364,11 +364,33 @@ impl PublicKey {
             )));
         };
         let format = block.key_format_type;
+        let kmip = block.cryptographic_algorithm.and_then(|kind| kind.known());
+        let of_plain = |bytes: &[u8]| {
+            let mut all = PLAIN.iter();
+            let plain = all.find(|plain| Some(plain.kmip) == kmip && plain.size == bytes.len())?;
+            Some(Self::of_info(&[plain.prefix, bytes].concat()))
+        };
         let read = match block.key_material() {
             Some(KeyMaterial::TransparentEcPublicKey {
                 recommended_curve,
                 q_string,
-            }) => transparent_ec(recommended_curve.known(), q_string),
+            }) => {
+                // INTEROP
+                // Date:     2026-12-23
+                // Server:   Cosmian KMS 5.30.0
+                // Change:   a Q String of an Ed25519 or Ed448 key, by the Cryptographic
+                //           Algorithm and its size, is read as the key itself, whatever
+                //           its Recommended Curve is. Any other is read by its curve.
+                // Reason:   it gives an Ed25519 public key in this format, with a curve
+                //           of its own (80000001).
+                // Standard: KMIP 2.1 has no Recommended Curve for Ed25519 (3.0 has
+                //           CURVE25519PH) and does not say its default Key Format Type.
+                // Tested:   `every_format_of_a_public_key` in tests/jws.rs.
+                if let Some(key) = of_plain(q_string) {
+                    return key;
+                }
+                transparent_ec(recommended_curve.known(), q_string)
+            }
             Some(KeyMaterial::TransparentRsaPublicKey {
                 modulus,
                 public_exponent,
@@ -381,14 +403,7 @@ impl PublicKey {
                     Rsa::public_key_from_der_pkcs1(bytes).and_then(PKey::from_rsa)
                 }
                 Some(KeyFormatType::Raw) => {
-                    let kmip = block.cryptographic_algorithm.and_then(|kind| kind.known());
-                    let plain = PLAIN
-                        .iter()
-                        .find(|plain| Some(plain.kmip) == kmip && plain.size == bytes.len());
-                    if let Some(plain) = plain {
-                        return Self::of_info(&[plain.prefix, bytes].concat());
-                    }
-                    return Err(unreadable(&format.to_string()));
+                    return of_plain(bytes).unwrap_or_else(|| Err(unreadable(&format.to_string())));
                 }
                 _ => return Err(unreadable(&format.to_string())),
             },

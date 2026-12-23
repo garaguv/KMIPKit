@@ -55,8 +55,8 @@ pub struct kmip_transfer_options {
     pub allow_clear_material: bool,
     /// Use *Register* also if the target has *Import*.
     pub register_only: bool,
-    /// Use each key: the target encrypts or signs, and the source decrypts or
-    /// verifies.
+    /// Use each key: the target encrypts or signs, and the key of the source
+    /// decrypts or verifies.
     pub check_use: bool,
     /// The AES key that wraps the others on the way, by its *Unique
     /// Identifier* in the source. Null: none. With `wrapping_key_in_target`.

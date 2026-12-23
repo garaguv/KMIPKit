@@ -15,11 +15,13 @@ use std::net::{TcpListener, TcpStream};
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use kmipkit::client::Pool;
+use kmipkit::client::{Pool, WithAttributes};
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::CryptographicDomainParameters;
 use kmipkit::signing::SigningKey;
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, PaddingMethod,
+    RecommendedCurve,
 };
 use kmipkit::{Client, Error};
 use openssl::asn1::Asn1Time;
@@ -136,6 +138,9 @@ fn example(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), Error>
     // A real program has the identifiers of its key in its settings.
     let pair = client
         .create_key_pair(CryptographicAlgorithm::Ec, 256)
+        .cryptographic_domain_parameters(CryptographicDomainParameters::curve(
+            RecommendedCurve::P256,
+        ))
         .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
         .send()?;
     let private = pair.private_key_unique_identifier.to_string();

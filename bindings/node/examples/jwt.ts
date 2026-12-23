@@ -11,7 +11,15 @@ import type { JsonWebKey } from 'node:crypto';
 import { createPublicKey, verify } from 'node:crypto';
 
 import type { Client } from 'kmipkit';
-import { CryptographicAlgorithm, CryptographicUsageMask, JwsKey, jwkSet } from 'kmipkit';
+import {
+  Attributes,
+  CryptographicAlgorithm,
+  cryptographicDomainParameters,
+  CryptographicUsageMask,
+  JwsKey,
+  jwkSet,
+  RecommendedCurve,
+} from 'kmipkit';
 
 import { retire, run } from './_common.ts';
 
@@ -41,7 +49,9 @@ const base64url = (text: string): string => Buffer.from(text).toString('base64ur
 
 /** A new P-256 pair. A real program has the identifiers of its keys in its settings. */
 async function newSigner(client: Client, made: string[]): Promise<KmsSigner> {
+  const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
   const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256, {
+    commonAttributes: new Attributes(curve),
     usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
   });
   const privateKey = String(pair.privateKeyUniqueIdentifier);

@@ -43,7 +43,7 @@ func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 | `WrappingKeyInSource`, `WrappingKeyInTarget` | `""` | The AES key, in both servers, that wraps the others on the way |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `RegisterOnly` | `false` | *Register* also where the target has *Import* |
-| `CheckUse` | `false` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+| `CheckUse` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
 `TransferReport` has `Objects`, `Notes`, `Complete` and `Stopped`, and as text `Text`, `JSON`
 and `CSV`, the table of identifiers. Of each `TransferredObject`:

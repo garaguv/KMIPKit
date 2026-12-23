@@ -113,8 +113,8 @@ type TransferOptions struct {
 	AllowClearMaterial bool
 	// RegisterOnly uses Register also if the target has Import.
 	RegisterOnly bool
-	// CheckUse uses each key: the target encrypts or signs, and the source
-	// decrypts or verifies.
+	// CheckUse uses each key: the target encrypts or signs, and the key
+	// of the source decrypts or verifies.
 	CheckUse bool
 }
 

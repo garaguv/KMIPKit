@@ -125,8 +125,8 @@ key. After importing a symmetric key, make it the primary version with
 3. For RSA AES key wrap, *Create* of an AES key of 256 bits that can only leave
    wrapped (*Sensitive*), and *Activate*. A KMS that makes its keys *Active* may refuse
    this one: with the reason *Wrong Key Lifecycle State*, as KMIP has it, that is no obstacle; with any
-   other the function stops there, says so, and takes away what it made. No real server
-   has been tried yet.
+   other the function stops there, says so, and takes away what it made. Cosmian KMS
+   5.30.0 leaves the keys it makes *Pre-Active*.
 4. One *Get* of your key wrapped, or two: the AES key wrapped by the public key, and your key
    by the AES key.
 5. *Revoke* and *Destroy* of what was made, **also after an error**.
@@ -145,12 +145,12 @@ can be found if the program is killed halfway.
   taken anywhere, wrapped or not, and that cannot be changed later: make another. *Sensitive* is no
   obstacle in KMIP, which only asks that it leaves wrapped.
 
-Of the servers with [a report](interop/README.md), read from what they answered there. This function has
-been run on none of them:
+Of the servers with [a report](interop/README.md). This function was run on Cosmian KMS; of the other two, it is
+read from what they answered there:
 
 | Server | Able? |
 |---|---|
-| Cosmian KMS 5.30.0 | It seems so: it wrapped with RSA-OAEP (SHA-1 and SHA-256) and with RFC 5649, *No Encoding*. A private key wrapped in PKCS#8 was not measured. |
+| Cosmian KMS 5.30.0 | **Yes**, tried on 2026-12-23 for the three clouds with registered keys of AES, HMAC, RSA, P-256, P-384, P-521, secp256k1 and Ed25519, and for AWS with pairs the server made. Each file was opened here with the private key of the "cloud" and had the same key. It refuses a *Deactivated* key (*Permission Denied*). |
 | Utimaco ESKM 8.54.9 | **No**: it refuses to wrap with an RSA public key. |
 | PQCToday KMIP 0.17.0 | **No**: it refuses to wrap with an RSA public key. |
 

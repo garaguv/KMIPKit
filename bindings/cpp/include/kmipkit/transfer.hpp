@@ -29,7 +29,7 @@ struct TransferOptions {
     bool allow_clear_material{false};
     /// Uses *Register* also if the target has *Import*.
     bool register_only{false};
-    /// Uses each key: the target encrypts or signs, and the source decrypts or verifies.
+    /// Uses each key: the target encrypts or signs, and the key of the source decrypts or verifies.
     bool check_use{false};
 };
 

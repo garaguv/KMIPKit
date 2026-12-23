@@ -39,6 +39,7 @@ internal static class SigningKeyExample
     private static CreateKeyPairResponse Pair(Client client)
     {
         CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+            .WithAttribute(Structures.CryptographicDomainParameters(RecommendedCurve.P256))
             .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send();
         client.Activate(pair.PrivateKeyUniqueIdentifier!).Send();
         return pair;
