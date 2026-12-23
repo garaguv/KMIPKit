@@ -108,10 +108,12 @@ impl Token {
         }
     }
 
-    /// Closes the connections and erases the credentials.
+    /// Closes the connections, erases the credentials and forgets the objects:
+    /// the token itself is never freed (`process.rs`).
     pub fn close(&self) {
         let mut access = lock(&self.access);
         (access.builder, access.pool) = (None, None);
+        *lock(&self.objects) = Objects::default();
     }
 
     /// A connection, for this thread until it is dropped.
@@ -134,6 +136,11 @@ impl Token {
 
     pub fn logged_in(&self) -> bool {
         lock(&self.access).logged_in
+    }
+
+    /// Whether it shows nothing: it needs a PIN, and has none, or no longer.
+    pub fn locked(&self) -> bool {
+        self.needs_pin && !self.logged_in()
     }
 
     /// Logs the user in. A server that knows the client by its certificate asks
@@ -204,7 +211,7 @@ impl Token {
                 .map(|(_, value)| value.as_slice())
         };
         // Nothing is public here: before the login there is nothing to see.
-        if self.needs_pin && !self.logged_in() {
+        if self.locked() {
             return Ok(Vec::new());
         }
         let (label, id) = match (
@@ -217,6 +224,7 @@ impl Token {
         let mut search = Search {
             token: self,
             client: self.client()?,
+            privates: None,
         };
         let mut found = Vec::new();
         for class in CLASSES {
@@ -243,6 +251,8 @@ impl Token {
 struct Search<'a> {
     token: &'a Token,
     client: PooledClient,
+    /// The private keys, once a certificate without links asked for them.
+    privates: Option<Vec<Found>>,
 }
 
 type Found = (CK_OBJECT_HANDLE, Arc<Object>);
@@ -317,8 +327,10 @@ impl Search<'_> {
                     all.push(uid);
                 }
             }
+            // Without the count of all, which a server need not give, the last
+            // page is the one that brings nothing new.
             let located = answer.located_items.and_then(|of| usize::try_from(of).ok());
-            if all.len() == before || located.is_none_or(|located| all.len() >= located) {
+            if all.len() == before || located.is_some_and(|located| all.len() >= located) {
                 return Ok(all);
             }
         }
@@ -338,8 +350,7 @@ impl Search<'_> {
         {
             return Ok((object.class == class).then_some((handle, object)));
         }
-        let read = self.read(class, uid);
-        let Some(object) = self.unless_lost(uid, read)?.flatten() else {
+        let Some(object) = self.read(class, uid)? else {
             return Ok(None);
         };
         let object = Arc::new(object);
@@ -354,11 +365,12 @@ impl Search<'_> {
         Ok(Some((ulong(place + 1), object)))
     }
 
-    fn read(&mut self, class: CK_OBJECT_CLASS, uid: &str) -> Result<Option<Object>, Error> {
-        let read = self.attributes(uid)?;
-        if read.class != Some(class) {
+    fn read(&mut self, class: CK_OBJECT_CLASS, uid: &str) -> Rv<Option<Object>> {
+        let read = self.attributes(uid);
+        let read = self.unless_lost(uid, read)?;
+        let Some(read) = read.filter(|read| read.class == Some(class)) else {
             return Ok(None);
-        }
+        };
         let mut id = uid.to_string();
         let kind = match class {
             CKO_SECRET_KEY => match (read.algorithm, read.length) {
@@ -368,9 +380,10 @@ impl Search<'_> {
                 _ => None,
             },
             // The modulus or the point is asked of every private key, and is in
-            // the public one.
+            // the public one. A link may be wrong: only a public key is asked
+            // for whole.
             CKO_PRIVATE_KEY => match &read.public {
-                Some(public) => self.public(public)?,
+                Some(public) => self.read(CKO_PUBLIC_KEY, public)?.map(|public| public.kind),
                 None => {
                     log::warn!("{uid} is left out: the server knows no public key of it");
                     None
@@ -378,18 +391,22 @@ impl Search<'_> {
             },
             CKO_PUBLIC_KEY => {
                 id = read.private.clone().unwrap_or(id);
-                self.public(uid)?
+                let key = self.public(uid);
+                self.unless_lost(uid, key)?.flatten()
             }
-            _ => match self.client.get(uid).send()?.object {
-                ManagedObject::Certificate(certificate) => {
-                    let certificate = X509::from_der(&certificate.certificate_value).ok();
-                    if let Some(certificate) = &certificate {
-                        id = self.private_of(&read, certificate)?.unwrap_or(id);
+            _ => {
+                let got = self.client.get(uid).send();
+                match self.unless_lost(uid, got)?.map(|got| got.object) {
+                    Some(ManagedObject::Certificate(certificate)) => {
+                        let certificate = X509::from_der(&certificate.certificate_value).ok();
+                        if let Some(certificate) = &certificate {
+                            id = self.private_of(&read, certificate)?.unwrap_or(id);
+                        }
+                        certificate.map(Kind::Certificate)
                     }
-                    certificate.map(Kind::Certificate)
+                    _ => None,
                 }
-                _ => None,
-            },
+            }
         };
         let usable = match class {
             CKO_PRIVATE_KEY | CKO_SECRET_KEY => read.usable(),
@@ -414,25 +431,32 @@ impl Search<'_> {
 
     /// The private key of a certificate: that of its links or, since many
     /// certificates are registered without them, the one with its public key.
-    fn private_of(&mut self, read: &Read, certificate: &X509) -> Result<Option<String>, Error> {
+    fn private_of(&mut self, read: &Read, certificate: &X509) -> Rv<Option<String>> {
         if read.private.is_some() {
             return Ok(read.private.clone());
         }
-        if let Some(public) = &read.public
-            && let Some(private) = self.attributes(public)?.private
-        {
-            return Ok(Some(private));
+        if let Some(public) = &read.public {
+            let read = self.attributes(public);
+            let read = self.unless_lost(public, read)?;
+            if let Some(private) = read.and_then(|read| read.private) {
+                return Ok(Some(private));
+            }
         }
         let Ok(public) = certificate.public_key() else {
             return Ok(None);
         };
-        let privates = self.all(CKO_PRIVATE_KEY, None, None).unwrap_or_default();
-        let mut privates = privates.into_iter();
-        let private = privates.find(|(_, private)| match &private.kind {
+        let privates = match self.privates.take() {
+            Some(privates) => privates,
+            None => self.all(CKO_PRIVATE_KEY, None, None)?,
+        };
+        let mut every = privates.iter();
+        let private = every.find(|(_, private)| match &private.kind {
             Kind::Rsa(own) | Kind::Ec(own, _) => own.public_eq(&public),
             _ => false,
         });
-        Ok(private.map(|(_, private)| private.uid.clone()))
+        let private = private.map(|(_, private)| private.uid.clone());
+        self.privates = Some(privates);
+        Ok(private)
     }
 
     /// The public key `uid`, of a kind the module has.
@@ -792,5 +816,35 @@ pub fn failed(what: &str, whom: &str, why: &Error) -> CK_RV {
             | ErrorKind::PoolTimeout => CKR_DEVICE_ERROR,
             _ => CKR_FUNCTION_FAILED,
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_token_that_ends_keeps_no_object() {
+        let token = Token::new(&Server {
+            name: "one".into(),
+            builder: kmipkit::Client::builder("localhost"),
+            asks_for: None,
+            pool: 1,
+            address: "localhost:5696".into(),
+        });
+        lock(&token.objects).all.push(Arc::new(Object {
+            uid: "1".into(),
+            class: CKO_SECRET_KEY,
+            kind: Kind::Aes(32),
+            id: "1".into(),
+            names: Vec::new(),
+            usage: None,
+            active: true,
+            always_sensitive: true,
+            never_extractable: true,
+        }));
+        assert!(token.object(1).is_some());
+        token.close();
+        assert!(token.object(1).is_none());
     }
 }

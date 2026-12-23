@@ -550,11 +550,19 @@ impl Operation {
             let plain = answer.data.map(|data| data.to_vec()).unwrap_or_default();
             return Ok(Zeroizing::new(plain));
         }
-        let mut call = client.encrypt(uid, &data[..]).parameters(parameters).iv(iv);
+        let mut call = client
+            .encrypt(uid, &data[..])
+            .parameters(parameters)
+            .iv(iv.clone());
         if !additional.is_empty() {
             call = call.additional_data(additional);
         }
         let answer = call.send().map_err(|why| failed("Encrypt", uid, &why))?;
+        // What is encrypted with another cannot be opened with that of the program.
+        if answer.iv_counter_nonce.is_some_and(|used| used != iv) {
+            log::error!("{uid}: the KMS encrypted with an IV of its own; not handed out");
+            return Err(CKR_FUNCTION_FAILED);
+        }
         let mut sealed = answer.data.map(|data| data.to_vec()).unwrap_or_default();
         sealed.extend(answer.authenticated_encryption_tag.unwrap_or_default());
         Ok(Zeroizing::new(sealed))

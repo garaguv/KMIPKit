@@ -215,6 +215,8 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at *Offset Items*, nor says how many
     /// there are. False by default.
     pub ignores_offset_items: bool,
+    /// Whether *Locate* says how many there are in all. True by default.
+    pub says_located_items: bool,
     /// The most objects *Locate* lets a client reach, whatever *Offset
     /// Items* says.
     pub furthest: usize,
@@ -222,6 +224,9 @@ pub struct FakeServer {
     pub says_states: bool,
     /// Whether its cryptography is real (see the module). False by default.
     pub computes: bool,
+    /// The IV that *Encrypt* says it used, whatever it was given, with
+    /// [`FakeServer::computes`].
+    pub own_iv: Option<Vec<u8>>,
     /// Whether *Sign* hashes the *Digested Data* again, as Utimaco ESKM
     /// 8.54.9 does, with [`FakeServer::computes`].
     pub hashes_again: bool,
@@ -354,9 +359,11 @@ impl FakeServer {
             garbles: Vec::new(),
             longest_page: usize::MAX,
             ignores_offset_items: false,
+            says_located_items: true,
             furthest: usize::MAX,
             says_states: true,
             computes: false,
+            own_iv: None,
             hashes_again: false,
             password: None,
             objects: HashMap::new(),
@@ -1029,7 +1036,7 @@ impl FakeServer {
             .unwrap_or(usize::MAX)
             .min(self.longest_page);
         let response = LocateResponse {
-            located_items: (!self.ignores_offset_items)
+            located_items: (self.says_located_items && !self.ignores_offset_items)
                 .then(|| i32::try_from(located).unwrap_or(i32::MAX)),
             unique_identifiers: found
                 .into_iter()
@@ -1220,6 +1227,7 @@ impl FakeServer {
             let response = EncryptResponse {
                 unique_identifier: Some(id.into()),
                 data: Some(Secret::new(data)),
+                iv_counter_nonce: self.own_iv.clone(),
                 authenticated_encryption_tag: tag,
                 ..Default::default()
             };

@@ -217,6 +217,23 @@ fn a_wrong_configuration_is_an_error() {
     assert_eq!(call!(world, C_Initialize(null_mut())), CKR_OK);
 }
 
+/// Without a line that says which server is the first one.
+#[test]
+fn the_server_called_default_is_the_first() {
+    let (world, _turn) = world();
+    let right = std::fs::read_to_string(world.kms.config_file()).unwrap();
+    let settings = world.kms.settings(world.kms.server.port);
+    world.kms.config(&format!(
+        "servers:\n  archive:\n{settings}  default:\n{settings}"
+    ));
+    let started = call!(world, C_Initialize(null_mut()));
+    world.kms.config(&right);
+    assert_eq!(started, CKR_OK);
+    let mut info = CK_TOKEN_INFO::default();
+    assert_eq!(call!(world, C_GetTokenInfo(0, &mut info)), CKR_OK);
+    assert!(info.label.starts_with(b"default "));
+}
+
 #[test]
 fn wrong_arguments_are_errors() {
     let (world, _turn) = world();
@@ -403,6 +420,7 @@ fn wrong_arguments_are_errors() {
         call!(world, C_SignInit(session, &mut raw, rsa)),
         CKR_OPERATION_ACTIVE
     );
+    // Each error ends the operation, so that another may begin.
     assert_eq!(
         call!(
             world,
@@ -410,6 +428,7 @@ fn wrong_arguments_are_errors() {
         ),
         bad
     );
+    assert_eq!(call!(world, C_SignInit(session, &mut raw, rsa)), CKR_OK);
     assert_eq!(
         call!(
             world,
@@ -417,6 +436,7 @@ fn wrong_arguments_are_errors() {
         ),
         bad
     );
+    assert_eq!(call!(world, C_SignInit(session, &mut raw, rsa)), CKR_OK);
     assert_eq!(
         call!(world, C_SignUpdate(session, room.as_mut_ptr(), huge)),
         // With the 32 bits of Windows it is a length there can be, and too long.
@@ -426,6 +446,32 @@ fn wrong_arguments_are_errors() {
             bad
         }
     );
+    assert_eq!(call!(world, C_SignInit(session, &mut raw, rsa)), CKR_OK);
+    let mut iv = [0_u8; 16];
+    let mut cbc = CK_MECHANISM {
+        mechanism: CKM_AES_CBC_PAD,
+        pParameter: iv.as_mut_ptr().cast(),
+        ulParameterLen: 16,
+    };
+    let public = key(world, session, CKO_PUBLIC_KEY, CKK_RSA);
+    let data = room.as_mut_ptr();
+    for _ in 0..2 {
+        assert_eq!(call!(world, C_EncryptInit(session, &mut cbc, aes)), CKR_OK);
+        assert_eq!(
+            call!(world, C_EncryptUpdate(session, data, 3, data, null_mut())),
+            bad
+        );
+        assert_eq!(
+            call!(world, C_VerifyInit(session, &mut raw, public)),
+            CKR_OK
+        );
+        assert_eq!(call!(world, C_Verify(session, data, 3, null_mut(), 9)), bad);
+        let mut sha256 = mechanism(CKM_SHA256);
+        assert_eq!(call!(world, C_DigestInit(session, &mut sha256)), CKR_OK);
+        assert_eq!(call!(world, C_DigestUpdate(session, null_mut(), 9)), bad);
+        assert_eq!(call!(world, C_DigestInit(session, &mut sha256)), CKR_OK);
+        assert_eq!(call!(world, C_DigestFinal(session, data, null_mut())), bad);
+    }
     // What the module does not have.
     let missing = CKR_FUNCTION_NOT_SUPPORTED;
     assert_eq!(
@@ -535,6 +581,29 @@ fn a_buffer_that_is_too_small_is_asked_for_again() {
     }
     assert_eq!(place[..10], [2; 10]);
 
+    // What comes in parts goes out at the end, whole: the last buffer is for
+    // all of it (docs/pkcs11.md, of pkcs11-tool).
+    let (mut data, mut sealed) = ([3_u8; 1024], [0_u8; 1040]);
+    let to = sealed.as_mut_ptr();
+    assert_eq!(call!(world, C_EncryptInit(session, &mut cbc, aes)), CKR_OK);
+    length = 1024;
+    assert_eq!(
+        call!(
+            world,
+            C_EncryptUpdate(session, data.as_mut_ptr(), 1024, to, &mut length)
+        ),
+        CKR_OK
+    );
+    assert_eq!(length, 0);
+    for (room, expected) in [(1024, CKR_BUFFER_TOO_SMALL), (1040, CKR_OK)] {
+        length = room;
+        assert_eq!(
+            call!(world, C_EncryptFinal(session, to, &mut length)),
+            expected
+        );
+        assert_eq!(length, 1040);
+    }
+
     // An attribute without room says so, and the others are given.
     let (mut class, mut small) = (0 as CK_ULONG, [0_u8; 3]);
     let mut wanted = [
@@ -560,6 +629,15 @@ fn a_buffer_that_is_too_small_is_asked_for_again() {
     let no = CK_UNAVAILABLE_INFORMATION;
     assert_eq!(lengths, [no, size_of::<CK_ULONG>() as CK_ULONG, no, 256]);
     assert_eq!((class, small), (CKO_PRIVATE_KEY, [0; 3]));
+    // Given again as it is now, one has no length, which is no room.
+    assert_eq!(
+        call!(
+            world,
+            C_GetAttributeValue(session, rsa, wanted.as_mut_ptr(), 1)
+        ),
+        CKR_BUFFER_TOO_SMALL
+    );
+    assert_eq!(small, [0; 3]);
 }
 
 #[test]

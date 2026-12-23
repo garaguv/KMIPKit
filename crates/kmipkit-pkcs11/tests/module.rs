@@ -36,26 +36,30 @@ struct World {
     user: Kms,
     /// `moody`: one that fails.
     moody: Kms,
+    /// `links`: one whose objects are not linked as they should be.
+    links: Kms,
 }
 
 fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        let (kms, again, user, moody) = (
+        let (kms, again, user, moody, links) = (
             Kms::new("module"),
             Kms::new("module-again"),
             Kms::new("module-user"),
             Kms::new("module-moody"),
+            Kms::new("module-links"),
         );
         again.server.state.lock().unwrap().hashes_again = true;
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
             kms.settings(1),
             moody.settings(moody.server.port),
+            links.settings(links.server.port),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -70,6 +74,7 @@ fn world() -> &'static World {
             again,
             user,
             moody,
+            links,
         }
     })
 }
@@ -143,6 +148,7 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("default", false),
         ("again", false),
         ("down", false),
+        ("links", false),
         ("moody", false),
         ("user", true),
     ];
@@ -411,6 +417,68 @@ fn a_certificate_is_tied_to_its_key() {
 }
 
 #[test]
+fn links_that_are_wrong_or_missing() {
+    use kmipkit::protocol::attributes::Link;
+    use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
+    use kmipkit::spec::{CertificateType, CryptographicUsageMask, KeyFormatType, LinkType};
+
+    let world = world();
+    let kms = &world.links;
+    let session = world.session("links");
+    let mut client = kms.client();
+    let asked = |operation: Operation| {
+        let state = kms.server.state.lock().unwrap();
+        let items = state.received.iter().flat_map(|one| &one.batch_items);
+        items.filter(|item| item.operation == operation).count()
+    };
+
+    // A private key whose public key is, by its link, another private key: it
+    // is left out, and that other one is not asked for.
+    let other = kms.pair("other", CryptographicAlgorithm::Ec, 256);
+    let link = Link::new(LinkType::PublicKeyLink, other).to_attribute(client.version());
+    let identity = &kms.certificates.server;
+    let key = openssl::pkey::PKey::private_key_from_pem(&identity.key_pem()).unwrap();
+    let block = KeyBlock::new(KeyFormatType::Pkcs8, key.private_key_to_pkcs8().unwrap())
+        .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
+        .cryptographic_length(key.bits() as i32);
+    let wrong = client.register(ManagedObject::PrivateKey(block));
+    let wrong = wrong.name("wrong").usage(CryptographicUsageMask::SIGN);
+    wrong.attribute(link.unwrap()).send().unwrap();
+    let template = [
+        Attribute::Class(ObjectClass::PRIVATE_KEY),
+        Attribute::Label(b"wrong".to_vec()),
+    ];
+    assert_eq!(session.find_objects(&template).unwrap(), []);
+    assert_eq!(asked(Operation::Get), 0);
+
+    // Certificates without links are known by their public key.
+    let id = register(&mut client, "tied", &identity.key_pem(), None).unwrap();
+    for name in ["lone-1", "lone-2"] {
+        let der = identity.certificate.to_der().unwrap();
+        let lone = Certificate::new(CertificateType::X509, der);
+        let lone = client.register(ManagedObject::Certificate(lone));
+        lone.name(name).send().unwrap();
+    }
+    // The KMS that is lost while the private keys are looked at has not said
+    // that there is none: Locate, Get Attributes and Get come before.
+    let template = [
+        Attribute::Class(ObjectClass::CERTIFICATE),
+        Attribute::Label(b"lone-1".to_vec()),
+    ];
+    kms.server.lose_after(3, 2);
+    assert_eq!(code(session.find_objects(&template)), RvError::DeviceError);
+    // The private keys are located once, however many certificates there are.
+    let before = asked(Operation::Locate);
+    let found = session.find_objects(&template[..1]).unwrap();
+    assert_eq!(found.len(), 2);
+    assert_eq!(asked(Operation::Locate) - before, 2);
+    for one in found {
+        let read = session.get_attributes(one, &[AttributeType::Id]).unwrap();
+        assert_eq!(read, [Attribute::Id(id.to_string().into_bytes())]);
+    }
+}
+
+#[test]
 fn a_hash_is_made_here() {
     let session = world().session("default");
     let sha384 = hash(MessageDigest::sha384(), b"a message").unwrap();
@@ -452,7 +520,11 @@ fn a_page_at_a_time_is_every_object() {
     }
     world.again.server.state.lock().unwrap().longest_page = 3;
     let class = [Attribute::Class(ObjectClass::SECRET_KEY)];
-    assert_eq!(session.find_objects(&class).unwrap().len(), names.len());
+    let every = || session.find_objects(&class).unwrap().len();
+    assert_eq!(every(), names.len());
+    // From a server that does not say how many there are.
+    world.again.server.state.lock().unwrap().says_located_items = false;
+    assert_eq!(every(), names.len());
 }
 
 #[test]
@@ -491,6 +563,10 @@ fn the_pin_is_the_password() {
     session.encrypt(&mechanism, key, b"data").unwrap();
     session.logout().unwrap();
     assert!(matches!(state(), SessionState::RoPublic));
+    assert_eq!(
+        code(session.get_attributes(key, &[AttributeType::Label])),
+        RvError::ObjectHandleInvalid
+    );
     assert_eq!(
         code(session.encrypt(&mechanism, key, b"data")),
         RvError::UserNotLoggedIn
@@ -557,4 +633,12 @@ fn a_kms_that_fails() {
     let why = kmipkit::protocol::attributes::RevocationReason::new(why);
     kms.client().revoke(&*id, why).send().unwrap();
     assert_eq!(code(sign()), RvError::KeyFunctionNotPermitted);
+
+    // What it encrypts with an IV that is not the one given is of no use.
+    kms.aes("moody", 256);
+    let key = find(&session, ObjectClass::SECRET_KEY, "moody");
+    kms.server.state.lock().unwrap().own_iv = Some(vec![9; 16]);
+    let encrypt = |iv| session.encrypt(&Mechanism::AesCbcPad(iv), key, b"data");
+    encrypt([9; 16]).unwrap();
+    assert_eq!(code(encrypt([7; 16])), RvError::FunctionFailed);
 }

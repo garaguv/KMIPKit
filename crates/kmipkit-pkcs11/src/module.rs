@@ -202,6 +202,15 @@ impl Session {
         answer
     }
 
+    /// Ends the operation of a job, or the digest, without a result.
+    pub fn cancel(&self, job: Option<Job>) {
+        let mut state = lock(&self.state);
+        match job {
+            Some(job) => drop(state.operations.remove(&job)),
+            None => state.digest = None,
+        }
+    }
+
     /// Ends a verification.
     pub fn verify(&self, last: &[u8], signature: &[u8]) -> Rv {
         let operation = lock(&self.state).operations.remove(&Job::Verify);

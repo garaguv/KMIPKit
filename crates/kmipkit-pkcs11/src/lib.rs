@@ -27,7 +27,6 @@ mod stack;
 mod token;
 
 use std::ffi::c_void;
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Once};
 
@@ -291,13 +290,18 @@ unsafe extern "C" fn get_slot_info(slot: CK_SLOT_ID, info: *mut CK_SLOT_INFO) ->
     })
 }
 
+/// The serial number of a token: what tells two servers apart, and is the same
+/// with every build of the module, since addresses in PKCS#11 may have it.
+fn serial(address: &str) -> String {
+    let hashed = openssl::sha::sha256(address.as_bytes());
+    hashed[..8].iter().map(|one| format!("{one:02x}")).collect()
+}
+
 /// It says what the file says, and asks the server nothing: a program looks at
 /// every token to choose one.
 unsafe extern "C" fn get_token_info(slot: CK_SLOT_ID, info: *mut CK_TOKEN_INFO) -> CK_RV {
     with(|module| {
         let token = module.token(slot)?;
-        let mut serial = DefaultHasher::new();
-        token.address.hash(&mut serial);
         let mut flags = CKF_TOKEN_INITIALIZED;
         if token.needs_pin {
             flags |= CKF_LOGIN_REQUIRED | CKF_USER_PIN_INITIALIZED;
@@ -308,7 +312,7 @@ unsafe extern "C" fn get_token_info(slot: CK_SLOT_ID, info: *mut CK_TOKEN_INFO) 
             label: field(&token.name),
             manufacturerID: field(MAKER),
             model: field("KMIP"),
-            serialNumber: field(&format!("{:016x}", serial.finish())),
+            serialNumber: field(&serial(&token.address)),
             flags,
             ulMaxSessionCount: CK_EFFECTIVELY_INFINITE,
             ulSessionCount: sessions,
@@ -448,7 +452,9 @@ unsafe extern "C" fn get_attribute_value(
     count: CK_ULONG,
 ) -> CK_RV {
     within(session, |_, token| {
-        let object = token.object(object).ok_or(CKR_OBJECT_HANDLE_INVALID)?;
+        // The handles of before a logout are of nothing.
+        let object = token.object(object).filter(|_| !token.locked());
+        let object = object.ok_or(CKR_OBJECT_HANDLE_INVALID)?;
         // SAFETY: the caller's.
         unsafe { memory::fill(template, count, |kind| object.attribute(kind)) }
     })
@@ -509,6 +515,22 @@ unsafe fn begin(
     })
 }
 
+/// Goes on with an operation, that of `job` or the digest, or ends it. Any error
+/// ends it too, one of the arguments among them, but for the lack of room.
+fn going_on(
+    session: CK_SESSION_HANDLE,
+    job: Option<Job>,
+    work: impl FnOnce(&Session, &Token) -> Rv,
+) -> CK_RV {
+    within(session, |session, token| {
+        let answer = work(&session, token);
+        if answer.is_err_and(|why| why != CKR_BUFFER_TOO_SMALL) {
+            session.cancel(job);
+        }
+        answer
+    })
+}
+
 /// Adds data to an operation that gives nothing until it ends.
 ///
 /// # Safety
@@ -520,7 +542,7 @@ unsafe fn add(
     data: *const CK_BYTE,
     length: CK_ULONG,
 ) -> CK_RV {
-    within(session, |session, _| {
+    going_on(session, Some(job), |session, _| {
         // SAFETY: the caller's.
         session.update(job, unsafe { memory::bytes(data, length) }?)
     })
@@ -540,7 +562,7 @@ unsafe fn update(
     to: *mut CK_BYTE,
     size: *mut CK_ULONG,
 ) -> CK_RV {
-    within(session, |session, _| {
+    going_on(session, Some(job), |session, _| {
         // SAFETY: the caller's.
         let data = unsafe { memory::bytes(data, length) }?;
         // SAFETY: the caller's.
@@ -569,7 +591,7 @@ unsafe fn end(
     to: *mut CK_BYTE,
     size: *mut CK_ULONG,
 ) -> CK_RV {
-    within(session, |session, token| {
+    going_on(session, Some(job), |session, token| {
         // SAFETY: the caller's.
         let data = unsafe { memory::bytes(data, length) }?;
         // SAFETY: the caller's. The result is made before it is written, so
@@ -669,7 +691,7 @@ unsafe extern "C" fn digest(
     to: *mut CK_BYTE,
     size: *mut CK_ULONG,
 ) -> CK_RV {
-    within(session, |session, _| {
+    going_on(session, None, |session, _| {
         // SAFETY: the caller's.
         let data = unsafe { memory::bytes(data, length) }?;
         // SAFETY: the caller's.
@@ -682,7 +704,7 @@ unsafe extern "C" fn digest_update(
     data: *mut CK_BYTE,
     length: CK_ULONG,
 ) -> CK_RV {
-    within(session, |session, _| {
+    going_on(session, None, |session, _| {
         // SAFETY: the caller's.
         session.digest(unsafe { memory::bytes(data, length) }?)
     })
@@ -713,7 +735,7 @@ unsafe extern "C" fn verify(
     signature: *mut CK_BYTE,
     size: CK_ULONG,
 ) -> CK_RV {
-    within(session, |session, _| {
+    going_on(session, Some(Job::Verify), |session, _| {
         // SAFETY: the caller's.
         let (data, signature) = unsafe {
             (
@@ -755,6 +777,11 @@ mod tests {
     #[test]
     fn a_panic_is_an_error_of_the_module() {
         assert_eq!(guard(|| panic!("on purpose")), CKR_GENERAL_ERROR);
+    }
+
+    #[test]
+    fn a_serial_number_is_for_ever() {
+        assert_eq!(serial("kms.example.com:5696"), "218627ac344345ed");
     }
 
     #[test]

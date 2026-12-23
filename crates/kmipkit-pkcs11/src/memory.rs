@@ -210,7 +210,12 @@ pub unsafe fn fill(
                 one.ulValueLen = ulong(value.len());
                 None
             }
-            Attribute::Value(value) if ulong(value.len()) <= one.ulValueLen => {
+            // No length, which is what a call before may have left there, is no
+            // room, and not all there is.
+            Attribute::Value(value)
+                if one.ulValueLen != CK_UNAVAILABLE_INFORMATION
+                    && ulong(value.len()) <= one.ulValueLen =>
+            {
                 // SAFETY: not null, and with room for more than this.
                 unsafe {
                     std::ptr::copy(value.as_ptr(), one.pValue.cast::<u8>(), value.len());

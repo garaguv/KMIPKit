@@ -65,10 +65,11 @@ fn load() -> Result<Vec<Server>, String> {
     if servers.is_empty() {
         return Err(at("it has no servers".into()));
     }
+    let default = default.unwrap_or_else(|| "default".into());
     let mut all = Vec::new();
     for (name, settings) in &servers {
         let one = one(name, settings).map_err(|why| at(format!("server {name}: {why}")))?;
-        match Some(name) == default.as_ref() {
+        match *name == default {
             true => all.insert(0, one),
             false => all.push(one),
         }

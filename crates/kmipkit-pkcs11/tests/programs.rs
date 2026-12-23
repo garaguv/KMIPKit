@@ -416,6 +416,75 @@ fn public_keys(kms: &Kms, keygen: &Path) -> String {
     run(kms, Command::new(keygen).arg("-D").arg(common::module()))
 }
 
+/// An agent with the keys of the module, given that PIN, and its socket.
+fn agent_with_keys(kms: &Kms, agent: &Path, add: &Path, pin: &str) -> (Running, PathBuf) {
+    // The path of a socket has to be short.
+    let name = kms.directory.file_name().unwrap().display();
+    let socket = std::env::temp_dir().join(format!("kmipkit-{name}-{}", std::process::id()));
+    let _ = fs::remove_file(&socket);
+    let module = common::module().canonicalize().unwrap();
+    let child = Command::new(agent)
+        .env("KMIP_CONFIG", kms.config_file())
+        .args(["-D", "-a"])
+        .arg(&socket)
+        .arg("-P")
+        .arg(&module)
+        .stdout(Stdio::null())
+        .spawn()
+        .unwrap();
+    let running = Running(child);
+    let started = Instant::now();
+    while !socket.exists() {
+        assert!(started.elapsed() < Duration::from_secs(10), "no agent");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let ask = kms.directory.join("pin");
+    fs::write(&ask, format!("#!/bin/sh\necho {pin}\n")).unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(&ask, fs::Permissions::from_mode(0o755)).unwrap();
+    run(
+        kms,
+        Command::new(add)
+            .env("SSH_AUTH_SOCK", &socket)
+            .env("SSH_ASKPASS", &ask)
+            .env("SSH_ASKPASS_REQUIRE", "force")
+            .arg("-s")
+            .arg(&module),
+    );
+    (running, socket)
+}
+
+/// With a token that asks for a PIN, only the agent gives it.
+#[test]
+fn ssh_with_a_pin() {
+    let (Some(keygen), Some(agent), Some(add)) = (
+        program("ssh-keygen"),
+        program("ssh-agent"),
+        program("ssh-add"),
+    ) else {
+        return;
+    };
+    let kms = Kms::new("ssh-pin");
+    kms.pair("signer", CryptographicAlgorithm::Rsa, 2048);
+    let settings = kms.settings(kms.server.port);
+    kms.config(&format!(
+        "servers:\n  default:\n{settings}    username: me\n"
+    ));
+    let password = ("me".to_string(), "s3cret".to_string());
+    kms.server.state.lock().unwrap().password = Some(password);
+    let listed = Command::new(&keygen)
+        .env("KMIP_CONFIG", kms.config_file())
+        .arg("-D")
+        .arg(common::module())
+        .output()
+        .unwrap();
+    assert!(listed.stdout.is_empty(), "{listed:?}");
+    let (_agent, socket) = agent_with_keys(&kms, &agent, &add, "s3cret");
+    let mut add = Command::new(add);
+    let listed = run(&kms, add.env("SSH_AUTH_SOCK", &socket).arg("-L"));
+    assert!(listed.contains("ssh-rsa "), "{listed}");
+}
+
 #[test]
 fn ssh_keygen_and_agent() {
     let (Some(keygen), Some(agent), Some(add)) = (
@@ -430,39 +499,8 @@ fn ssh_keygen_and_agent() {
     kms.pair("signer-curve", CryptographicAlgorithm::Ec, 256);
     let keys = public_keys(&kms, &keygen);
     let file = |name: &str| kms.directory.join(name);
-    // The path of a socket has to be short.
-    let socket = std::env::temp_dir().join(format!("kmipkit-agent-{}", std::process::id()));
-    let _ = fs::remove_file(&socket);
-    let module = common::module().canonicalize().unwrap();
-    let child = Command::new(agent)
-        .env("KMIP_CONFIG", kms.config_file())
-        .args(["-D", "-a"])
-        .arg(&socket)
-        .arg("-P")
-        .arg(&module)
-        .stdout(Stdio::null())
-        .spawn()
-        .unwrap();
-    let _agent = Running(child);
-    let started = Instant::now();
-    while !socket.exists() {
-        assert!(started.elapsed() < Duration::from_secs(10), "no agent");
-        std::thread::sleep(Duration::from_millis(20));
-    }
     // It asks for a PIN, which this token does not need.
-    let ask = file("no-pin");
-    fs::write(&ask, "#!/bin/sh\necho\n").unwrap();
-    use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(&ask, fs::Permissions::from_mode(0o755)).unwrap();
-    run(
-        &kms,
-        Command::new(add)
-            .env("SSH_AUTH_SOCK", &socket)
-            .env("SSH_ASKPASS", &ask)
-            .env("SSH_ASKPASS_REQUIRE", "force")
-            .arg("-s")
-            .arg(&module),
-    );
+    let (_agent, socket) = agent_with_keys(&kms, &agent, &add, "");
     for (kind, key) in [("ssh-rsa", "rsa.pub"), ("ecdsa-sha2-nistp256", "ec.pub")] {
         let line = keys.lines().find(|line| line.starts_with(kind)).unwrap();
         fs::write(file(key), format!("{line}\n")).unwrap();

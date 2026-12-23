@@ -33,6 +33,8 @@ pub struct Server {
     closed: Arc<AtomicUsize>,
     /// How many more answers it will lose.
     losing: Arc<AtomicUsize>,
+    /// How many it will still give before.
+    giving: Arc<AtomicUsize>,
 }
 
 impl Server {
@@ -41,6 +43,12 @@ impl Server {
     /// that never arrived.
     pub fn lose(&self, answers: usize) {
         self.losing.store(answers, Ordering::SeqCst);
+    }
+
+    /// The same, after `given` requests more that are answered.
+    pub fn lose_after(&self, given: usize, answers: usize) {
+        self.giving.store(given, Ordering::SeqCst);
+        self.lose(answers);
     }
 
     /// Waits until the server has closed `connections` in all.
@@ -108,6 +116,8 @@ fn serve_rewriting(
     let (shared, counter) = (Arc::clone(&state), Arc::clone(&connections));
     let (closed, losing) = <(Arc<AtomicUsize>, Arc<AtomicUsize>)>::default();
     let (closing, to_lose) = (Arc::clone(&closed), Arc::clone(&losing));
+    let giving = Arc::<AtomicUsize>::default();
+    let to_give = Arc::clone(&giving);
     thread::spawn(move || {
         for connection in listener.incoming() {
             let Ok(connection) = connection else {
@@ -121,11 +131,14 @@ fn serve_rewriting(
             };
             let state = Arc::clone(&shared);
             let (closing, to_lose) = (Arc::clone(&closing), Arc::clone(&to_lose));
+            let to_give = Arc::clone(&to_give);
             thread::spawn(move || {
                 let mut served = 0;
                 while let Some(request) = read_message(&mut stream) {
                     let response = rewrite(&request, state.lock().unwrap().handle(&request));
-                    if to_lose.load(Ordering::SeqCst) > 0 {
+                    if to_give.load(Ordering::SeqCst) > 0 {
+                        to_give.fetch_sub(1, Ordering::SeqCst);
+                    } else if to_lose.load(Ordering::SeqCst) > 0 {
                         to_lose.fetch_sub(1, Ordering::SeqCst);
                         break;
                     }
@@ -147,6 +160,7 @@ fn serve_rewriting(
         connections,
         closed,
         losing,
+        giving,
     }
 }
 
