@@ -18,7 +18,7 @@ A shortcut builds the same request the request form builds
 ([requests](requests.md)). What each fills besides its arguments, the
 same in every language, is in
 [shortcuts.md](../shortcuts.md#what-the-shortcuts-fill); how each is
-written in C, Java, C#, C++, Python and Go, in
+written in C, Java, C#, C++, Python, Go and Node.js, in
 [shortcuts.md](../shortcuts.md).
 
 The Rust client has a call for each of the 64 operations a client sends.
@@ -97,7 +97,7 @@ up to three, each in a message of its own (*Get Attributes* of the
 the *Destroy* response. `.state(state)` gives the state the program knows
 and saves the first. `kmipkit::aio::Client` has it too, with each request
 awaited. It has no request to put in a batch. The equivalents are
-`kmip_retire` in C, `client.retire` in Java, C++ and Python, and
+`kmip_retire` in C, `client.retire` in Java, C++, Python and Node.js, and
 `client.Retire` in C# and Go. The example and what each state does are in
 [the life of a key](keys.md#the-life-of-a-key); why it exists, in
 [shortcuts.md](../shortcuts.md#retiring-an-object).

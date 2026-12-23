@@ -558,6 +558,9 @@ with Client(options) as client:
 this way or given in the options. A program does this with the ticket of a
 *Login* after its *Logout*. An `AsyncPool` has both methods too, for every
 task that shares it ([changing the pool](concurrency.md#changing-the-asynchronous-pool)).
+`Options` takes only the user name and the password: with a `Pool`, add any
+other credential to each client it lends, where it lasts until the client is
+given back.
 
 `username` and `password` make a *Username and Password* credential sent in
 the header of every request, besides the client certificate (most servers

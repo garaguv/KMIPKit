@@ -330,7 +330,9 @@ const wasThere = await client.removeCredential(device);
 
 `removeCredential` removes every credential equal to the one given. A
 program does this with the ticket of a *[Login](operations/login.md)*. An
-`AsyncPool` has both methods too, for all its requests.
+`AsyncPool` has both methods too, for all its requests. The options take only
+the user name and the password: with a `Pool`, add any other credential to
+each client it lends, where it lasts until the client is given back.
 
 ## The KMIP version
 

@@ -678,10 +678,11 @@ func withPassword(password string) *kmipkit.Options {
 }
 ```
 
-The other kinds KMIP defines (device, attestation, one-time password, hashed
-password, ticket) are built as the *Credential* structure they are and given
-to `AddCredential` of a client that is connected, which sends it with every
-request from then on. A ticket comes from the server:
+The options take only these two. The other kinds KMIP defines (device,
+attestation, one-time password, hashed password, ticket) are built as the
+*Credential* structure they are and given to `AddCredential` of a client that
+is connected, which sends it with every request from then on. A ticket comes
+from the server:
 
 ```go
 func withTicket(ctx context.Context, client *kmipkit.Client) error {
@@ -700,7 +701,9 @@ credential equal to the one given, added this way or given in the options,
 and says whether there was one. A program does this with the ticket of a
 *Login* after its *Logout*. An `AsyncPool` has both methods too, for every
 goroutine that shares it
-([changing the pool](concurrency.md#changing-the-asynchronous-pool)).
+([changing the pool](concurrency.md#changing-the-asynchronous-pool)). With a
+`Pool`, add it to each client it lends, where it lasts until the client is
+given back.
 
 `Password` prints as `<redacted>`, and no preview or trace shows a
 *Password*.

@@ -107,8 +107,9 @@ once, in Rust. Each language's page: [Rust](rust/envelope.md),
 [C](c/envelope.md), [Java](java/envelope.md), [C#](csharp/envelope.md),
 [C++](cpp/envelope.md), [Python](python/envelope.md), [Go](go/envelope.md), [Node.js](node/envelope.md).
 
-It is **synchronous only**, in every language: the asynchronous clients
-have no envelope in this version. With a pool, take a client from it for
+It is **synchronous only**, in every language but Node.js, where every call
+gives a promise: the asynchronous clients have no envelope in this version.
+With a pool, take a client from it for
 each call; one envelope serves many threads at once.
 
 ## Fields of a database

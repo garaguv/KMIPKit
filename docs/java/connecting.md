@@ -545,9 +545,10 @@ ClientOptions withPassword = new ClientOptions().host("kms.example.com")
     .credential("ana", "the password");
 ```
 
-The other kinds KMIP defines (device, attestation, one-time password, hashed
-password, ticket) are built as the *Credential* structure they are and added
-to a client that is connected. A ticket comes from the server:
+The options take only these two. The other kinds KMIP defines (device,
+attestation, one-time password, hashed password, ticket) are built as the
+*Credential* structure they are and added to a client that is connected. A
+ticket comes from the server:
 
 ```java
 Item ticket = client.login(new LoginRequest()).ticket();
@@ -559,7 +560,9 @@ client.addCredential(Item.structure(Tag.CREDENTIAL,
 `client.removeCredential(credential)` stops sending it, and says whether
 there was one: a program does this with the ticket of a *Login* after its
 *Logout*. An `AsyncPool` has both methods too, for every thread that shares
-it ([changing the pool](concurrency.md#changing-the-asynchronous-pool)).
+it ([changing the pool](concurrency.md#changing-the-asynchronous-pool)). With
+a `Pool`, add it to each client it lends, where it lasts until the client is
+given back.
 
 `toString()` of the options says `password=<set>`, and no preview or trace
 shows a *Password*.

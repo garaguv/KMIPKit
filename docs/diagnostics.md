@@ -178,9 +178,12 @@ included, without its secrets, written in the forms the call's settings
 say ([profiles.md](profiles.md)).
 
 Every language has both, for a request built by hand as well as for a
-shortcut (in C, `kmip_request_validate` and `kmip_request_preview`). A pool
-and an asynchronous pool have them too, in the version the pool speaks:
-they need no connection, and neither open one nor wait for one.
+shortcut (in C, `kmip_request_validate` and `kmip_request_preview`). An
+asynchronous pool has them too, in every language, in the version the pool
+speaks: they need no connection, and neither open one nor wait for one. Of
+the pools for threads, that of Rust has them in the same way, and that of Go
+takes one of its connections for the check and sends nothing on it. In the
+other languages, take a client from the pool and ask it.
 
 ## Tracing every exchange
 

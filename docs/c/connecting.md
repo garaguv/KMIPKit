@@ -381,9 +381,12 @@ sends a KMIP *Credential* of type *Username and Password* with every
 request, besides or instead of the client certificate. `password` needs
 `username`.
 
-Any other credential (device, attestation, ticket) is a *Credential*
-structure built as an item ([items](messages.md#items-any-structure-of-kmip))
-and added to the client after connecting:
+The options take no other. Any other credential (device, attestation,
+ticket) is a *Credential* structure built as an item
+([items](messages.md#items-any-structure-of-kmip)) and added to the client
+after connecting, to an asynchronous pool (`kmip_async_pool_add_credential`),
+or to each client taken from a pool, where it lasts until the client is given
+back:
 
 ```c
 kmip_item *value = kmip_item_structure(KMIP_TAG_CREDENTIAL_VALUE);

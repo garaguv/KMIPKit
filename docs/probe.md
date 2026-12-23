@@ -558,7 +558,7 @@ the profile and the report as values:
 
 | Language | Measure | Finish a run that was killed | How it is stopped |
 |---|---|---|---|
-| [Rust](#from-rust) | `kmipkit_probe::run` | `kmipkit_probe::cleanup_run` | The flag `Options::stop` |
+| [Rust](rust/probe.md) | `kmipkit_probe::run` | `kmipkit_probe::cleanup_run` | The flag `Options::stop` |
 | [C](c/probe.md) | `kmip_probe_run` | `kmip_probe_cleanup` | `kmip_probe_stop_now`, from any thread or a signal handler |
 | [Java](java/probe.md) | `Probe.run` | `Probe.cleanup` | `Thread.interrupt()`, or the end of the JVM |
 | [C#](csharp/probe.md) | `Probe.Run` | `Probe.Cleanup` | A `CancellationToken`, Ctrl-C, or the end of the process |
@@ -578,58 +578,6 @@ In all of them:
   nothing says what a process that is killed had made: only the identifier
   of the run, if the program knows it, finds it again.
 - A function of the program's can be told each request before it is sent.
-
-### From Rust
-
-Add the crate, from [crates.io](https://crates.io/crates/kmipkit-probe), next
-to `kmipkit`:
-
-```toml
-[dependencies]
-kmipkit = "1"
-# Without the feature `command`: the library alone, which catches no signal.
-kmipkit-probe = { version = "1", default-features = false }
-```
-
-```rust,ignore
-// Ignored by the check of the examples: it builds without `kmipkit-probe`.
-use kmipkit::transport::tls::TlsConfig;
-use kmipkit_probe::{Exit, Options, Verdict};
-
-let mut options = Options::new("kms.example.com");
-options.tls = TlsConfig::new()
-    .ca_file("ca.pem")
-    .identity_files("client.pem", "client.key");
-options.ledger = Some("kmipkit-probe.ledger".into());
-
-let probe = kmipkit_probe::run(&options);
-for finding in &probe.findings {
-    println!("{}: {}", finding.setting, finding.outcome.describe());
-}
-for seen in &probe.observations {
-    if seen.verdict == Verdict::Deviates {
-        println!("departs from KMIP: {}", seen.describe());
-    }
-}
-if let Some(profile) = &probe.profile {
-    std::fs::write("profile.yaml", profile)?;
-}
-std::fs::write("report.md", &probe.report)?;
-if probe.exit != Exit::Done {
-    for problem in &probe.problems {
-        eprintln!("{problem}");
-    }
-}
-```
-
-`run` never fails: what went wrong is in `exit`
-([the exit codes of the command](#running-it)) and `problems`. For a server
-that does not say what it is, set `product`, `product_version` and
-`product_vendor`. To finish a
-run that was killed, call `kmipkit_probe::cleanup_run` with the same options
-and the same `ledger`: it destroys what the ledger lists, and writes in it
-when nothing is left. The reference is `cargo doc -p kmipkit-probe --open`,
-in a clone.
 
 ### What can change
 
