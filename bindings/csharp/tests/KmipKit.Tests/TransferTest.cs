@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace KmipKit.Tests;
@@ -71,6 +72,30 @@ public class TransferTest
         }
     }
 
+    /// <summary>Two at once, each in one direction, do not wait for each other.</summary>
+    [Fact]
+    public async Task TransfersInOppositeDirections()
+    {
+        string[] ports = Servers("import");
+        Client a = Connect(ports[0]), b = Connect(ports[1]);
+        void Often(Client source, Client target)
+        {
+            for (int time = 0; time < 5000; time++)
+            {
+                // A name that is refused, before anything is asked.
+                Assert.ThrowsAny<KmipException>(() => Transfer.Run(source, target, "a b", "old.journal"));
+            }
+        }
+        Task both = Task.WhenAll(
+            Task.Factory.StartNew(() => Often(a, b), TaskCreationOptions.LongRunning),
+            Task.Factory.StartNew(() => Often(b, a), TaskCreationOptions.LongRunning));
+        // Before they are closed, which would wait too.
+        Assert.True(both == await Task.WhenAny(both, Task.Delay(TimeSpan.FromMinutes(1))), "the transfers wait for each other");
+        await both;
+        a.Dispose();
+        b.Dispose();
+    }
+
     [Fact]
     public void WhatNoObjectCanGoWithoutIsAnError()
     {
@@ -88,6 +113,8 @@ public class TransferTest
                 Kind(target, "old", new TransferOptions { WrappingKeyInSource = "kek-source" }));
             Assert.Equal(ErrorKind.Configuration,
                 Kind(target, "old", new TransferOptions().WithWrappingKey("aes", "kek-target")));
+            Assert.Throws<ArgumentNullException>(() => Transfer.Run(
+                source, target, "old", journal, new TransferOptions { Only = ["aes", null!] }));
         }
         finally
         {

@@ -102,6 +102,11 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         }
     }
 
+    private static long s_made;
+
+    /// <summary>Which client of the process it is: in this order a call that needs two takes them.</summary>
+    internal long Order { get; } = System.Threading.Interlocked.Increment(ref s_made);
+
     internal T WithHandle<T>(Func<nint, T> action) => _lock.Use(action);
     internal bool IsInCallHere => _lock.IsInCallHere;
 

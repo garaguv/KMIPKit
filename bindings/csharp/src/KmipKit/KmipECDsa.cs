@@ -26,6 +26,7 @@ public sealed class KmipECDsa : ECDsa
 {
     private readonly SigningKey _key;
     private readonly ECDsa _public;
+    private bool _disposed;
 
     private KmipECDsa(SigningKey key, ECDsa publicKey)
     {
@@ -63,6 +64,16 @@ public sealed class KmipECDsa : ECDsa
     /// <summary>The <em>Unique Identifier</em> of the private key, as <see cref="Read"/> was given it.</summary>
     public string PrivateKeyId => _key.PrivateKey;
 
+    /// <summary>The pair, for what asks the KMS: not once it is disposed of.</summary>
+    private SigningKey Key
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            return _key;
+        }
+    }
+
     /// <summary>The signature of the message whose digest is <paramref name="hash"/>; its length says which of the three
     /// hashes it is of. The KMS is sent the digest, which some servers hash again: that fails with
     /// <see cref="ErrorKind.InvalidResponse"/>, and SignData does not.</summary>
@@ -76,16 +87,19 @@ public sealed class KmipECDsa : ECDsa
             64 => HashAlgorithmName.SHA512,
             _ => throw SigningKey.Refused($"a digest of {hash.Length} bytes: only SHA256, SHA384 and SHA512"),
         };
-        return Fixed(_key.Sign(name, 0, digested: true, hash));
+        return Fixed(Key.Sign(name, 0, digested: true, hash));
     }
 
     /// <summary>The signature of a message, which the KMS hashes. One of more than 1 MiB is hashed here.</summary>
-    public override byte[] SignData(byte[] data, int offset, int count, HashAlgorithmName hashAlgorithm) =>
-        Fixed(_key.Sign(hashAlgorithm, 0, digested: false, new ReadOnlySpan<byte>(data, offset, count)));
+    public override byte[] SignData(byte[] data, int offset, int count, HashAlgorithmName hashAlgorithm)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Fixed(Key.Sign(hashAlgorithm, 0, digested: false, new ReadOnlySpan<byte>(data, offset, count)));
+    }
 
     /// <summary>As SignData, of what <paramref name="data"/> gives until its end.</summary>
     public override byte[] SignData(Stream data, HashAlgorithmName hashAlgorithm) =>
-        Fixed(_key.Sign(hashAlgorithm, 0, data));
+        Fixed(Key.Sign(hashAlgorithm, 0, data));
 
     /// <summary>As SignData, into <paramref name="destination"/>.</summary>
     public override bool TrySignData(ReadOnlySpan<byte> data, Span<byte> destination, HashAlgorithmName hashAlgorithm,
@@ -95,12 +109,12 @@ public sealed class KmipECDsa : ECDsa
     /// <summary>SignData with a format.</summary>
     protected override byte[] SignDataCore(ReadOnlySpan<byte> data, HashAlgorithmName hashAlgorithm,
         DSASignatureFormat signatureFormat) =>
-        In(signatureFormat, _key.Sign(hashAlgorithm, 0, digested: false, data));
+        In(signatureFormat, Key.Sign(hashAlgorithm, 0, digested: false, data));
 
     /// <summary>SignData of a stream with a format.</summary>
     protected override byte[] SignDataCore(Stream data, HashAlgorithmName hashAlgorithm,
         DSASignatureFormat signatureFormat) =>
-        In(signatureFormat, _key.Sign(hashAlgorithm, 0, data));
+        In(signatureFormat, Key.Sign(hashAlgorithm, 0, data));
 
     /// <summary>TrySignData with a format, and SignData into a span.</summary>
     protected override bool TrySignDataCore(ReadOnlySpan<byte> data, Span<byte> destination, HashAlgorithmName hashAlgorithm,
@@ -159,6 +173,7 @@ public sealed class KmipECDsa : ECDsa
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
+        _disposed = true;
         if (disposing)
         {
             _public.Dispose();
