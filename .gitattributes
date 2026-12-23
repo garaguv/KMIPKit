@@ -8,3 +8,5 @@ crates/kmipkit-ffi/tests/hints.txt text eol=lf
 crates/kmipkit-probe/tests/transcripts/*.jsonl text eol=lf
 # What a run of the probe must give, compared as a text by every language.
 crates/kmipkit-probe/tests/scenarios/*.txt text eol=lf
+# The version of a policy is a hash of its bytes, and the documentation shows it.
+docs/agility/samples/*.yaml text eol=lf
