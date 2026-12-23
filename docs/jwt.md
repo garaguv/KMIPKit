@@ -184,13 +184,16 @@ verified.
 > reads); they say the same thing. PSS has the second form only, with its salt
 > and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA
 > have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Cosmian KMS
-> 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits. **On the other two these
-> requests have not been measured**: they come from their reports. The four rows `JWS:` of
+> 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits, and so was it on Utimaco
+> ESKM 8.54.9, but for EdDSA. **On PQCToday these requests have not been measured**: they
+> come from its report. The four rows `JWS:` of
 > [the verifications](../verifications/README.md) measure them on yours.
 
-What those servers can sign with, by the same reports: Cosmian KMS, every key of the
-table above; Utimaco ESKM, RSA, and an EC key that was registered, since it makes no EC
-pair; PQCToday, RSA and ML-DSA, and neither EC nor EdDSA.
+What those servers can sign with: Cosmian KMS, every key of the table above; Utimaco ESKM,
+RS256, RS384 and RS512, and ES256, ES384 and ES512 with an EC key that was registered, since it
+makes no EC pair. Not PS256, PS384 nor PS512: it signs with a salt of another size than RFC 7518
+fixes ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)), and the library
+says that the signature is not one of the key. By its report, PQCToday, RSA and ML-DSA, and neither EC nor EdDSA.
 
 ## Errors
 

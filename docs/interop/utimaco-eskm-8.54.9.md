@@ -3,12 +3,12 @@
 | | |
 |---|---|
 | Server | Utimaco Enterprise Secure Key Manager 8.54.9, the virtual appliance, mutual TLS. First measured as 8.50.0, on 2026-12-11. |
-| When | 2026-12-22, with what KMIPKit 1.2.0 adds. First on 2026-12-12. |
+| When | 2026-12-23, with what KMIPKit 1.3.0 adds. First on 2026-12-12. |
 | KMIP versions | 2.0, 2.1 and 3.0 |
 | Transports and encodings | TTLV over TLS. The server offers no KMIP over HTTPS, JSON or XML. |
-| Checks | 619 in each of the three configurations: 1857 |
-| Pass | 1237, all with the library as it is by default |
-| Do not pass | 620, of which 111 are not in that version of KMIP. Most are algorithms and operations the server does not offer and refuses cleanly; the rest are the discrepancies below. |
+| Checks | 629 in each of the three configurations: 1887 |
+| Pass | 1252, all with the library as it is by default |
+| Do not pass | 635, of which 111 are not in that version of KMIP. Most are algorithms and operations the server does not offer and refuses cleanly; the rest are the discrepancies below. |
 | Of what the vendor documents | 184 of 206 pass with every check (KMIP 2.0 and 2.1). The other 22, in 11 rows, each have a reason. |
 | Defects of the library found | One by the runs, on 2026-12-16, with the C++ program: in KMIP 3.0 a link to another object was sent as an Identifier, not as a Reference. Fixed the same day. Reading KMIP 3.0 for it found one, fixed in commit `2d7803f`: `retire` sent *Revoke* in 3.0, which always marks the object Compromised. |
 
@@ -29,8 +29,10 @@ What this says about the library:
   *Certify* takes a PKCS#10 request, not a public key with attributes;
   *Create Split Key* splits an existing key and makes none; *Get Usage
   Allocation* needs the key Active; an *Object Group* has to exist on the
-  server; and a digest given to *Sign* is hashed again (E5, measured on
-  8.50.0). A key made with *Import* cannot be revoked or destroyed
+  server; a digest given to *Sign* is hashed again
+  ([E5](#e5-sign-with-digested-data-hashes-again)); and RSASSA-PSS is signed
+  with a salt of its own ([E29](#e29-the-salt-of-rsassa-pss-is-always-the-longest)).
+  A key made with *Import* cannot be revoked or destroyed
   ([E7](#e7-import-does-not-keep-the-identifier)). The server chooses an IV
   only if the request asks for a *Random IV*.
 - Crypto-agility works: the recipes, the rules, the mark in the keys,
@@ -43,8 +45,22 @@ What this says about the library:
   *Constraints* ([E28](#e28-constraints-are-accepted-and-not-enforced)).
 - *Deactivate*, *Obliterate* and the users, groups and credentials of 3.0
   were refused to the user of the run (*Permission Denied*), so they are not
-  measured. Over 3.0, `client.retire()` sends *Deactivate* and needs that
-  permission.
+  measured. Over 3.0, `client.retire()` and `kmipkit key revoke` send
+  *Deactivate* and need that permission: with this server, do it over KMIP
+  2.1 (`--kmip-version 2.1`), where a key is deactivated with *Revoke*.
+- What is new in KMIPKit 1.3.0 was tried on 2026-12-23, by hand in Rust,
+  Python and Go and with `kmipkit`, over KMIP 2.1 and 3.0:
+
+  | | |
+  |---|---|
+  | Secrets as settings (`kmip@...`), `kmipkit run`; data keys kept for a time; the blind index; files of 1100 MiB | Work |
+  | [JWT](../jwt.md) and [platform keys](../platform-keys.md) | RSA with PKCS#1 v1.5 (RS256, RS384, RS512) and registered EC pairs (ES256, ES384, ES512), X.509 requests and certificates, and decrypting with RSA-OAEP work. No RSASSA-PSS ([E29](#e29-the-salt-of-rsassa-pss-is-always-the-longest)), no signature of a digest ([E5](#e5-sign-with-digested-data-hashes-again)), no Ed25519 (`NOT_FIPS_APPROVED`). So a TLS server needs an EC key: RSA in TLS 1.3 is PSS |
+  | [PKCS#11](../pkcs11.md) | The mechanisms that hash (`CKM_SHA256_RSA_PKCS`, `CKM_ECDSA_SHA256`...), AES CBC and GCM, `ssh-keygen -D`, and Java's `KeyStore` and `jarsigner`, with RSA and EC. Not those that are given a digest, so not the agent of SSH |
+  | [Certificates](../certificates.md) | The list. The renewal, with the PKCS#10 request sent again (`--request`), for the same key or another: the new one takes the name and the links |
+  | [Keys for a cloud](../byok.md) | No: it refuses to wrap with an RSA key ([E4](#e4-rsa-key-wrapping-is-always-pkcs1-v15)). Over 3.0 the objects made to try are left on the server, and the error says which |
+  | [Moving keys](../transfer.md#what-each-server-does) | Works as the source and as the target, with `--check-use` |
+  | [The packs of policies](../agility/packs.md) | The recipes of AES, HMAC and RSA make their keys, and what a pack forbids is refused before it is sent. Those of EC, ML-DSA and ML-KEM are refused by the server ([E6](#e6-no-ec-key-pair-can-be-created), [E11](#e11-create-key-pair-of-a-post-quantum-algorithm-asks-for-a-cryptographic-length)). `policy check` says *unknown* of all: the server does not say which product it is |
+
 - What is new in KMIPKit 1.2.0 works, tried on 2026-12-22. The four checks of
   envelope encryption (*Envelope: ...*) are new and pass in the three
   versions; no other row changed. By hand, over KMIP 3.0: `kmipkit
@@ -58,12 +74,12 @@ What this says about the library:
   encrypted again, and then its second signature needs an Ed25519 key, an
   algorithm the server does not have either. The examples cannot destroy
   their keys over 3.0, as that starts with *Deactivate*
-  ([E10](#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)):
-  `kmipkit key revoke` and `kmipkit key destroy` do.
+  ([E10](#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)).
 - The differences have not been reported to the vendor.
 
-The same verification written in C, Java, C#, C++, Python and Go gives the same
-outcome for every check.
+The same verification written in C, Java, C#, C++, Python and Go gave the same
+outcome for every check on 2026-12-22. That of 2026-12-23 was run in Rust and
+Python, with the same outcome in both.
 
 ## Against what the server documents
 
@@ -121,14 +137,14 @@ Every check is tried **the standard way** first. If it does not pass, it is trie
 
 | Configuration | Checks | Pass | Pass, flexible only | Server refuses | Library error | Wrong result | Not in this version | Transport error |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2.0 TTLV/TLS | 619 | 400 | 0 | 136 | 2 | 14 | 65 | 2 |
-| 2.1 TTLV/TLS | 619 | 422 | 0 | 136 | 2 | 20 | 37 | 2 |
-| 3.0 TTLV/TLS | 619 | 415 | 0 | 164 | 2 | 27 | 9 | 2 |
-| **Total** | 1857 | 1237 | 0 | 436 | 6 | 61 | 111 | 6 |
+| 2.0 TTLV/TLS | 629 | 405 | 0 | 139 | 3 | 15 | 65 | 2 |
+| 2.1 TTLV/TLS | 629 | 427 | 0 | 139 | 3 | 21 | 37 | 2 |
+| 3.0 TTLV/TLS | 629 | 420 | 0 | 167 | 3 | 28 | 9 | 2 |
+| **Total** | 1887 | 1252 | 0 | 445 | 9 | 64 | 111 | 6 |
 
 A check that is the evidence for two tables (for example, *Query Server Information* for the operation *Query* and for the base object *Server Information*) is counted in both.
 
-**Objects the verification could not destroy:** 7d46254f-04a9-43d9-bbe8-b4ec4d83e7f6, bebe1a63-9183-4ec4-a2a8-8553d49e976c, f0886133-65dc-4ab2-83d4-f54e498e1d80, b312c1f7-ff8c-4452-a005-4ab8f7ed9cd6, 68d545f3-b68d-4a2d-9d6d-f74269d3ff90, 2b8499f5-7d74-4c62-b0ef-87b001f9560b
+**Objects the verification could not destroy:** c9b1af14-ba64-46ef-a778-b9597b0c0d9d, 478fdaa7-16d7-4dd3-b993-e9986188d564, af83d6e3-0ea2-4969-ba84-a45266aaa84c, adf8b802-b91c-4e79-81d5-c52eac7e879b, fb96af4c-dff1-416d-9c1e-7178e7ae3cf0, d67b5a7f-4d20-43d9-ba43-f81969667acf
 
 ### How to read the tables
 
@@ -173,7 +189,7 @@ Claims from: User Guide, table 165 (operations by the KMIP version that brings t
 | Get Constraints | N/A | ✅ |  | N/A | ✅ | ✅ | – | 1/1 | 1/1 |  |  |
 | Get Usage Allocation | ✅ | ✅ |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
 | Hash | ✅ | ✅ |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
-| Import | ✅ | ✅ |  | ❌ | ❌ | ❌ | 0/2 | 0/2 | 0/2 | ≠ | The server: [E7](#e7-import-does-not-keep-the-identifier) Import does not keep the identifier |
+| Import | ✅ | ✅ |  | ⚠️ | ⚠️ | ⚠️ | 1/3 | 1/3 | 1/3 | ≠ | The server: [E7](#e7-import-does-not-keep-the-identifier) Import does not keep the identifier |
 | Interop | — | — |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 | ≠ |  |
 | Join Split Key | ✅ | ✅ |  | ⚠️ | ⚠️ | ⚠️ | 2/4 | 2/4 | 2/4 | ≠ | Refused by the server ([checks](#check-1-join-split-key)) |
 | Locate | ✅ | ✅ |  | ⚠️ | ⚠️ | ⚠️ | 26/29 | 30/33 | 28/31 | ≠ | The server: [E12](#e12-locate-by-usage-limits-also-finds-objects-without-it) Locate by Usage Limits also finds objects without it; The server's design: [E13](#e13-features-the-server-refuses-cleanly-in-a-check-of-something-else) Features the server refuses cleanly in a check of something else |
@@ -200,7 +216,7 @@ Claims from: User Guide, table 165 (operations by the KMIP version that brings t
 | Re-key | ✅ | ✅ |  | ✅ | ✅ | ✅ | 2/2 | 2/2 | 2/2 |  |  |
 | Re-key Key Pair | ✅ | ✅ |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
 | Recover | ✅ | ✅ |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
-| Register | ✅ | ✅ |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
+| Register | ✅ | ✅ |  | ✅ | ✅ | ✅ | 2/2 | 2/2 | 2/2 |  |  |
 | Revoke | ✅ | ✅ |  | ✅ | ✅ | ✅ | 2/2 | 2/2 | 2/2 |  |  |
 | Set Attribute | — | — |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 | ≠ |  |
 | Set Constraints | N/A | ✅ |  | N/A | ✅ | ✅ | – | 1/1 | 1/1 |  |  |
@@ -434,8 +450,13 @@ Claims from: User Guide, authentication.
 | Ed25519 |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | Refused by the server ([checks](#check-11-ed25519)) |
 | Ed448 |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | Refused by the server ([checks](#check-11-ed448)) |
 | Digested Data (RSASSA-PSS, SHA-256) |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | The server: [E5](#e5-sign-with-digested-data-hashes-again) Sign with Digested Data hashes again |
+| Digested Data (RSA PKCS#1 v1.5, SHA-256) |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | The server: [E5](#e5-sign-with-digested-data-hashes-again) Sign with Digested Data hashes again |
 | Digested Data (ECDSA P-256, SHA-256) |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | The server: [E5](#e5-sign-with-digested-data-hashes-again) Sign with Digested Data hashes again |
 | ML-DSA-65 |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/3 |  | The server: [E11](#e11-create-key-pair-of-a-post-quantum-algorithm-asks-for-a-cryptographic-length) Create Key Pair of a post-quantum algorithm asks for a Cryptographic Length |
+| JWS: RS256 |  |  |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
+| JWS: PS256 |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | The server: [E29](#e29-the-salt-of-rsassa-pss-is-always-the-longest) The salt of RSASSA-PSS is always the longest |
+| JWS: ES256 |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | Undetermined: [E6](#e6-no-ec-key-pair-can-be-created) No EC key pair can be created |
+| JWS: EdDSA (Ed25519) |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | Refused by the server ([checks](#check-11-jws-eddsa-ed25519)) |
 
 ## 12. Algorithms: MAC and MAC Verify
 
@@ -500,6 +521,7 @@ Claims from: User Guide, authentication.
 | RSA-OAEP |  |  |  | ❌ | ❌ | ❌ | 0/3 | 0/3 | 0/3 |  | Refused by the server ([checks](#check-15-rsa-oaep)) |
 | RSA PKCS#1 v1.5 |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | Refused by the server ([checks](#check-15-rsa-pkcs1-v15)) |
 | RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP) |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | Refused by the server ([checks](#check-15-rsa-aes-key-wrap-ckm_rsa_aes_key_wrap)) |
+| Wrapped for a cloud (RSA-OAEP, then RFC 5649) |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | The server: [E4](#e4-rsa-key-wrapping-is-always-pkcs1-v15) RSA key wrapping is always PKCS#1 v1.5 |
 | ECIES (NIST curves) |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | Refused by the server ([checks](#check-15-ecies-nist-curves)) |
 | Salsa sealed box (X25519) |  |  |  | ❌ | ❌ | ❌ | 0/1 | 0/1 | 0/1 |  | Refused by the server ([checks](#check-15-salsa-sealed-box-x25519)) |
 | Encoding Option: TTLV Encoding |  |  |  | ✅ | ✅ | ✅ | 2/2 | 2/2 | 2/2 |  |  |
@@ -639,6 +661,8 @@ Claims from: User Guide, table 43 (KMIP Attributes) and section 3.3.2.
 | Envelope: a changed byte or another context is refused |  |  |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
 | Envelope: rewrap to another key |  |  |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
 | Envelope: rewrap of files, resumable |  |  |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
+| Certificates: the one that ends soon |  |  |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
+| Certificates: one issued again |  |  |  | ✅ | ✅ | ✅ | 1/1 | 1/1 | 1/1 |  |  |
 
 <!-- End of the tables of the report. -->
 
@@ -660,8 +684,9 @@ Analysis of the results above, which `kmipkit-verify`
   `kmipkit-interop-group`, created for the run. The server refuses some
   algorithms as not FIPS approved.
 - Client: KMIPKit 0.3.0 and what is unreleased after it, KMIP 2.0, 2.1 and
-  3.0, run on 2026-12-12 and 2026-12-16, and again on 2026-12-22 with what
-  KMIPKit 1.2.0 adds, which is what the tables show.
+  3.0, run on 2026-12-12 and 2026-12-16, on 2026-12-22 with what KMIPKit
+  1.2.0 adds, and on 2026-12-23 with what 1.3.0 adds, which is what the
+  tables show.
 - Claims:
   [`utimaco-eskm-8.54.9.claims`](../../verifications/claims/utimaco-eskm-8.54.9.claims),
   transcribed from the vendor's User Guide of 8.54. It covers KMIP 2.0 and
@@ -673,19 +698,24 @@ Analysis of the results above, which `kmipkit-verify`
 probe's report has the requests. "By hand" means a request
 made apart from the suite showed it, with the library's Python package; what
 was sent is described. "Not analysed" means the report has the failure and
-nobody has yet decided whose it is. What was measured by hand on 8.50.0 (E4,
-E5, E9) was not measured again on 8.54.9.
+nobody has yet decided whose it is. E9 was measured by hand on 8.50.0, and not
+again on 8.54.9; E4, E5 and E6 were, on 2026-12-23.
 
 ### Headline
 
-619 checks in each of three configurations (1857 in total), each tried the
+629 checks in each of three configurations (1887 in total), each tried the
 standard way and, if that does not pass, the flexible way.
 
 | | TTLV/TLS |
 |---|---:|
-| KMIP 2.0 | 400 |
-| KMIP 2.1 | 422 |
-| KMIP 3.0 | 415 |
+| KMIP 2.0 | 405 |
+| KMIP 2.1 | 427 |
+| KMIP 3.0 | 420 |
+
+Ten of the checks are new, with 1.3.0, and of the others none changed. Five of
+them pass: JWS RS256, the two of certificates, and a key of another server with
+*Import* and with *Register*. The other five are E4, E5, E6, E29 and Ed25519,
+which it does not offer.
 
 No check passes only the flexible way. Most of what does not pass is what
 this server does not offer and refuses cleanly: algorithms that are not FIPS
@@ -705,16 +735,16 @@ approved, Curve25519 and Curve448, post-quantum algorithms, HKDF and the NIST
   because the verification reads a full *Get Attributes* with that setting
   already on.
 - **One defect of the library was found and fixed:** in 3.0 a link went as an
-  Identifier, not as a Reference (3.0, 4.35). The
-  six "library error" of the report are the library refusing the answer of
-  E1. The six "transport error" are the server refusing TLS 1.3, in two
+  Identifier, not as a Reference (3.0, 4.35). Of the
+  nine "library error" of the report, six are the library refusing the answer of
+  E1, and three, refusing a signature that is not the one it asked for (E29). The six "transport error" are the server refusing TLS 1.3, in two
   rows, which it does not document.
 - **What only KMIP 3.0 has is mostly not measured.** *Deactivate*,
   *Obliterate*, *Create User*, *Create Group* and *Create Credential* answer
   *Permission Denied* to the user of the run, and the console has no
   permission for them. Over 3.0 the library's `retire` sends *Deactivate*.
-- The same verification in C, Java, C#, C++, Python and Go gives the same outcome for
-  every check.
+- The same verification in C, Java, C#, C++, Python and Go gave the same outcome for
+  every check on 2026-12-22, and in Python on 2026-12-23.
 
 ### Summary of verdicts
 
@@ -732,6 +762,7 @@ approved, Curve25519 and Curve448, post-quantum algorithms, HKDF and the NIST
 | E26 | In KMIP 3.0, the output that *Ephemeral* says to leave out is returned | ESKM | Verified |
 | E27 | *Rotate Automatic* did not rotate a key when its interval passed | Undetermined | Verified |
 | E28 | *Set Constraints* is accepted and not enforced | ESKM | Verified |
+| E29 | RSASSA-PSS is signed with the longest salt, whatever *Salt Length* says | ESKM | Verified |
 
 ### E1. Extension Type is an Integer
 
@@ -764,8 +795,12 @@ corrected in commit `a3973f4`.
 
 ### E4. RSA key wrapping is always PKCS#1 v1.5
 
+*Whose:* the server. *Rows:* 15 Wrapped for a cloud (RSA-OAEP, then RFC 5649).
+
 Measured on 8.50.0. On 8.54.9 the server refuses to wrap with an RSA key at
-all ([above](#from-8500-to-8549)).
+all ([above](#from-8500-to-8549)): *Cryptographic Failure*, `CRYPTO`. Again on
+2026-12-23, over 2.1 and 3.0: an AES-256, a P-256 and an RSA-2048 key, *Active*
+or not, for [the three clouds](../byok.md). What follows is of 8.50.0.
 
 *Get* with a *Key Wrapping Specification* (Wrapping Method Encrypt, an RSA
 public key, Encoding Option No Encoding) was sent with five sets of
@@ -782,7 +817,7 @@ because the result has only the 256 bytes of one RSA block.
 
 ### E5. Sign with Digested Data hashes again
 
-*Whose:* the server. *Rows:* 11 Digested Data (RSASSA-PSS, SHA-256); 11 Digested Data (ECDSA P-256, SHA-256).
+*Whose:* the server. *Rows:* 11 Digested Data (RSASSA-PSS, SHA-256); 11 Digested Data (ECDSA P-256, SHA-256); 11 Digested Data (RSA PKCS#1 v1.5, SHA-256).
 
 *Sign* was sent with *Digested Data*, the SHA-256 of a message, and the
 parameters of RSASSA-PSS with SHA-256, then of ECDSA with SHA-256. The
@@ -791,12 +826,21 @@ taken as the message: the server hashed what was already a digest. The table
 of *Sign* calls the field "the digested data to be signed". With *Data* both
 signatures verify over the message.
 
-Checks: "Digested Data (RSASSA-PSS, SHA-256)" and "Digested Data (ECDSA
-P-256, SHA-256)".
+No other form of the request was found that signs a digest as it is
+(2026-12-23, KMIP 2.1): with a *Hashing Algorithm* it hashes; without one it
+answers `CRYPTO`; without *Cryptographic Parameters*, `MISSING-MANDATORY-FIELD`.
+So nothing works that is given only the digest: `SignHash` in C#, `Prehashed`
+in Python, `Sign` in Go, `CKM_RSA_PKCS` and `CKM_ECDSA` in PKCS#11 (the agent of
+SSH), and a message of more than 1 MiB with a [platform key](../platform-keys.md),
+which is hashed in the program. The library checks each signature and gives an
+error, not a wrong one.
+
+Checks: "Digested Data (RSASSA-PSS, SHA-256)", "Digested Data (ECDSA
+P-256, SHA-256)" and "Digested Data (RSA PKCS#1 v1.5, SHA-256)".
 
 ### E6. No EC key pair can be created
 
-*Whose:* undetermined. *Rows:* 16 Link.
+*Whose:* undetermined. *Rows:* 16 Link; 11 JWS: ES256.
 
 *Create Key Pair* was sent in 45 forms: the algorithm EC, ECDSA or ECDH; the
 curves P-256, P-384 and P-521; with the length, the curve or both; and the
@@ -945,6 +989,24 @@ In 2.1 and 3.0 the check created a key with *Rotate Automatic* true and a *Rotat
 
 In 2.1 and 3.0 the check sent *Set Constraints* for symmetric keys of 256 bits only. The server answered *Success*, and then created an AES-128 key. KMIP has the operation set "the constraints that will be applied to Managed Objects during operations". Use the rules of `kmipkit-agility`, which are checked before a request is sent.
 
+### E29. The salt of RSASSA-PSS is always the longest
+
+*Whose:* the server. *Rows:* 11 JWS: PS256.
+
+*Sign* with RSASSA-PSS and *Salt Length* 32 gives a signature whose salt is
+of 222 bytes: the longest that fits in 2048 bits with SHA-256. With SHA-384 it
+is of 206 and with SHA-512 of 190, whatever is asked, over 2.1 and 3.0
+(2026-12-23). The hash and the mask are those asked for. KMIP 2.1, 4.16, has
+*Salt Length* among the *Cryptographic Parameters*, and *Sign* (6.1.55) uses
+those of the request. The server also refuses the *Digital Signature Algorithm*
+RSASSA-PSS (`NOT_SUPPORTED`), so the library does not send it.
+
+RFC 7518 (PS256, PS384, PS512) and TLS 1.3 fix the salt at the size of the hash,
+so these signatures are of no use there, and no setting changes it. The library
+says it as an error: the signature is not one of the public key. Use RS256 or
+ES256. Who verifies with any salt (`CKM_SHA256_RSA_PKCS_PSS` with the longest
+one, OpenSSL with `rsa_pss_saltlen:auto`) can use them.
+
 ### Against what the server documents
 
 The aim is that everything the ESKM documents as supported in KMIP 2.0 and
@@ -1017,7 +1079,8 @@ The report has these failures, and whose they are is not decided:
   and does not take it from the key.
 - AES-CMAC and ChaCha20: *Cryptographic Failure*.
 - *Re-certify* with nothing but the certificate: `KERR4062:StoreCA not
-  enabled`. With the PKCS#10 request sent again it passes. The console has
+  enabled`. With the PKCS#10 request sent again it passes, and
+  `kmipkit certificate renew --request` renews with it. The console has
   no setting of that name.
 - *Register* of a wrapped key: it comes back unwrapped.
 - Attributes the server should set and does not return: Opaque Data Type,
@@ -1237,6 +1300,7 @@ One line per check: what was sent and, when the check noted something, what the 
         - noted: the standard way: wrong result: Import stored the object as \<id\> instead of \<name\>
     - *Replace Existing*. Sent: Import (new identifier); Import again with Replace Existing and other material; Get.
         - every configuration: wrong result: Import over an existing identifier without Replace Existing succeeded
+    - *a Deactivated key of another server, with its dates*: pass. Sent: Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation Date; Alternative Name); Get Attributes.
 - <a id="check-1-interop"></a>**Interop**
     - *Begin*: pass. Sent: Interop (Begin, an identifier).
 - <a id="check-1-join-split-key"></a>**Join Split Key**
@@ -1397,6 +1461,7 @@ One line per check: what was sent and, when the check noted something, what the 
     - *a key*: pass. Sent: Create; Archive; Recover; Get.
 - <a id="check-1-register"></a>**Register**
     - *AES-256 symmetric key*: pass. Sent: Register (Symmetric Key, Raw key block); Get.
+    - *a key of another server, with its dates and an Alternative Name*: pass. Sent: Register (AES-256; Activation Date in the past, Original Creation Date, Alternative Name); Get Attributes; Locate (Alternative Name).
 - <a id="check-1-revoke"></a>**Revoke**
     - *Cessation of Operation*: pass. Sent: Create; Activate; Revoke (Cessation of Operation); Get Attributes (State).
     - *Key Compromise with a Compromise Occurrence Date*: pass. Sent: Create; Activate; Revoke (Key Compromise, Compromise Occurrence Date); Get Attributes (State).
@@ -1956,6 +2021,9 @@ One line per check: what was sent and, when the check noted something, what the 
 - <a id="check-11-digested-data-rsassa-pss-sha-256"></a>**Digested Data (RSASSA-PSS, SHA-256)**
     - *the digest computed here*. Sent: Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data).
         - every configuration: wrong result: OpenSSL does not accept the signature as one of the message with that digest
+- <a id="check-11-digested-data-rsa-pkcs1-v15-sha-256"></a>**Digested Data (RSA PKCS#1 v1.5, SHA-256)**
+    - *the digest computed here*. Sent: Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL over the message; Signature Verify (Digested Data).
+        - every configuration: wrong result: OpenSSL does not accept the signature as one of the message with that digest
 - <a id="check-11-digested-data-ecdsa-p-256-sha-256"></a>**Digested Data (ECDSA P-256, SHA-256)**
     - *the digest computed here*. Sent: Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; ECDSA, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data).
         - every configuration: wrong result: OpenSSL does not accept the signature as one of the message with that digest
@@ -1970,6 +2038,18 @@ One line per check: what was sent and, when the check noted something, what the 
         - KMIP 2.0, every transport: not in this version: Context String does not exist in KMIP 2.0
         - KMIP 2.1, every transport: not in this version: Context String does not exist in KMIP 2.1
         - KMIP 3.0, every transport: server refuses Create Key Pair: Invalid Message: SPECIFICATION_ERROR:MISSING-MANDATORY-FIELD:PrivateTemplate:CryptographicLength
+- <a id="check-11-jws-rs256"></a>**JWS: RS256**
+    - *a pair the server generates*: pass. Sent: Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); verify with OpenSSL the signature as JWS writes it.
+- <a id="check-11-jws-ps256"></a>**JWS: PS256**
+    - *a pair the server generates*. Sent: Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); verify with OpenSSL the signature as JWS writes it.
+        - every configuration: library error at Sign: the response cannot be read: KMIPKit: the server's answer does not match the request: the signature the KMS made with the key \`\<id\>\` is not one of PS256 of the public key: either they are not of the same pair, or the server signs in another way
+        - noted: the standard way: library error at Sign: the response cannot be read: KMIPKit: the server's answer does not match the request: the signature the KMS made with the key \`\<id\>\` is not one of PS256 of the public key: either they are not of the same pair, or the server signs in another way
+- <a id="check-11-jws-es256"></a>**JWS: ES256**
+    - *a pair the server generates*. Sent: Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); verify with OpenSSL the signature as JWS writes it.
+        - every configuration: server refuses Create Key Pair: General Failure: FAILED
+- <a id="check-11-jws-eddsa-ed25519"></a>**JWS: EdDSA (Ed25519)**
+    - *a pair the server generates*. Sent: Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); verify with OpenSSL the signature as JWS writes it.
+        - every configuration: server refuses Create Key Pair: Feature Not Supported: CRYPTOGRAPHIC_ALGORITHM not supported:ED25519
 ### Algorithms: MAC and MAC Verify
 
 - <a id="check-12-hmac-md5"></a>**HMAC-MD5**
@@ -2148,6 +2228,9 @@ One line per check: what was sent and, when the check noted something, what the 
 - <a id="check-15-rsa-aes-key-wrap-ckm_rsa_aes_key_wrap"></a>**RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)**
     - *Get wrapped (Padding Method None, SHA-256); unwrap with OpenSSL*. Sent: Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL.
         - every configuration: server refuses Get: Cryptographic Failure: CRYPTO
+- <a id="check-15-wrapped-for-a-cloud-rsa-oaep-then-rfc-5649"></a>**Wrapped for a cloud (RSA-OAEP, then RFC 5649)**
+    - *a private key, PKCS#8; unwrap with OpenSSL*. Sent: Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES Key Wrap with Padding); unwrap both with OpenSSL.
+        - every configuration: server refuses Wrap for a cloud: Cryptographic Failure: CRYPTO
 - <a id="check-15-ecies-nist-curves"></a>**ECIES (NIST curves)**
     - *Get wrapped with a P-256 public key; Import it back with the private key*. Sent: Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping Specification: Encrypt, the public key, No Encoding); Import (Key Wrap Type Not Wrapped; the wrapped block naming the private key); Get.
         - every configuration: server refuses Create Key Pair: General Failure: FAILED
@@ -2169,9 +2252,9 @@ One line per check: what was sent and, when the check noted something, what the 
     - *set with Create and read back*: pass. Sent: Create (AES-256, the attribute ActivationDate(4102444800)); Get Attributes (the attribute).
     - *set on an existing object and read back*: pass. Sent: Create (AES-256); Add Attribute (ActivationDate(4102444800)), or Modify Attribute if the object has it already; Get Attributes (the attribute).
     - *set by the server: Activation Date after Create (AES-256); Activate*: pass. Sent: Create (AES-256); Activate; Get Attributes (Activation Date).
-        - noted: the server's value: ActivationDate(1797936487)
-        - noted: the server's value: ActivationDate(1797936650)
-        - noted: the server's value: ActivationDate(1797936819)
+        - noted: the server's value: ActivationDate(1798036194)
+        - noted: the server's value: ActivationDate(1798036357)
+        - noted: the server's value: ActivationDate(1798036534)
     - *a date in the past at Create makes the key Active*: pass. Sent: Create (AES-256, Activation Date in the past); Get Attributes (State).
 - <a id="check-16-alternative-name"></a>**Alternative Name**
     - *set with Create and read back*: pass. Sent: Create (AES-256, the attribute AlternativeName(AlternativeName { value: "kmipkit-interop-alternative", name_type: UninterpretedTextString })); Get Attributes (the attribute).
@@ -2218,9 +2301,9 @@ One line per check: what was sent and, when the check noted something, what the 
     - *set on an existing object and read back*: pass. Sent: Create (AES-256); Add Attribute (Comment("a comment by kmipkit-interop")), or Modify Attribute if the object has it already; Get Attributes (the attribute).
 - <a id="check-16-compromise-date"></a>**Compromise Date**
     - *set by the server: Compromise Date after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date)*: pass. Sent: Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date); Get Attributes (Compromise Date).
-        - noted: the server's value: CompromiseDate(1797936493)
-        - noted: the server's value: CompromiseDate(1797936656)
-        - noted: the server's value: CompromiseDate(1797936824)
+        - noted: the server's value: CompromiseDate(1798036200)
+        - noted: the server's value: CompromiseDate(1798036363)
+        - noted: the server's value: CompromiseDate(1798036540)
 - <a id="check-16-compromise-occurrence-date"></a>**Compromise Occurrence Date**
     - *set by the server: Compromise Occurrence Date after Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date)*: pass. Sent: Create (AES-256); Activate; Revoke (Key Compromise, Compromise Occurrence Date); Get Attributes (Compromise Occurrence Date).
         - noted: the server's value: CompromiseOccurrenceDate(1700000000)
@@ -2250,9 +2333,9 @@ One line per check: what was sent and, when the check noted something, what the 
     - *set with Create and read back*: pass. Sent: Create (AES-256, the attribute DeactivationDate(4102531200)); Get Attributes (the attribute).
     - *set on an existing object and read back*: pass. Sent: Create (AES-256); Add Attribute (DeactivationDate(4102531200)), or Modify Attribute if the object has it already; Get Attributes (the attribute).
     - *set by the server: Deactivation Date after Create (AES-256); Activate; Revoke; Destroy*: pass. Sent: Create (AES-256); Activate; Revoke; Destroy; Get Attributes (Deactivation Date).
-        - noted: the server's value: DeactivationDate(1797936494)
-        - noted: the server's value: DeactivationDate(1797936657)
-        - noted: the server's value: DeactivationDate(1797936825)
+        - noted: the server's value: DeactivationDate(1798036201)
+        - noted: the server's value: DeactivationDate(1798036364)
+        - noted: the server's value: DeactivationDate(1798036540)
 - <a id="check-16-deactivation-reason"></a>**Deactivation Reason**
     - *set by the server: the one Deactivate gave*. Sent: Create; Activate; Deactivate (Deactivation Reason: Usage Limit); Get Attributes (Deactivation Reason).
         - KMIP 2.0, every transport: not in this version: Deactivation Reason does not exist in KMIP 2.0
@@ -2268,14 +2351,14 @@ One line per check: what was sent and, when the check noted something, what the 
     - *set on an existing object and read back*: pass. Sent: Create (AES-256); Add Attribute (Description("a description by kmipkit-interop")), or Modify Attribute if the object has it already; Get Attributes (the attribute).
 - <a id="check-16-destroy-date"></a>**Destroy Date**
     - *set by the server: Destroy Date after Create (AES-256); Activate; Revoke; Destroy*: pass. Sent: Create (AES-256); Activate; Revoke; Destroy; Get Attributes (Destroy Date).
-        - noted: the server's value: DestroyDate(1797936494)
-        - noted: the server's value: DestroyDate(1797936657)
-        - noted: the server's value: DestroyDate(1797936825)
+        - noted: the server's value: DestroyDate(1798036201)
+        - noted: the server's value: DestroyDate(1798036364)
+        - noted: the server's value: DestroyDate(1798036541)
 - <a id="check-16-digest"></a>**Digest**
     - *set by the server: Digest after Create (AES-256)*: pass. Sent: Create (AES-256); Get Attributes (Digest).
-        - noted: the server's value: Digest(Digest { hashing_algorithm: Sha256, digest_value: Some([33, 226, 145, 193, 134, 54, 179, 187, 125, 74, 133, 144, 207, 10, 12, 189, 103, 39, 238, 201, 182, 92, 123, 237, 96, 110, 159, 5, 108, 88, 145, 114]), key_format_type: Some(Raw) })
-        - noted: the server's value: Digest(Digest { hashing_algorithm: Sha256, digest_value: Some([180, 219, 51, 78, 114, 77, 170, 60, 148, 141, 3, 195, 154, 255, 213, 12, 96, 47, 123, 91, 255, 45, 147, 74, 74, 255, 248, 60, 19, 164, 119, 165]), key_format_type: Some(Raw) })
-        - noted: the server's value: Digest(Digest { hashing_algorithm: Sha256, digest_value: Some([138, 87, 95, 227, 221, 82, 18, 93, 148, 164, 89, 129, 246, 89, 98, 203, 81, 229, 65, 189, 215, 61, 206, 112, 178, 181, 244, 179, 227, 158, 150, 9]), key_format_type: Some(Raw) })
+        - noted: the server's value: Digest(Digest { hashing_algorithm: Sha256, digest_value: Some([236, 105, 5, 166, 246, 203, 170, 85, 77, 76, 62, 217, 188, 237, 126, 137, 8, 178, 167, 113, 11, 241, 253, 129, 82, 142, 24, 255, 225, 100, 110, 204]), key_format_type: Some(Raw) })
+        - noted: the server's value: Digest(Digest { hashing_algorithm: Sha256, digest_value: Some([192, 36, 45, 11, 240, 92, 230, 51, 147, 249, 237, 214, 199, 202, 129, 105, 188, 92, 18, 236, 96, 166, 15, 78, 35, 250, 105, 194, 162, 66, 132, 119]), key_format_type: Some(Raw) })
+        - noted: the server's value: Digest(Digest { hashing_algorithm: Sha256, digest_value: Some([113, 198, 145, 165, 205, 251, 252, 48, 190, 208, 40, 38, 82, 130, 22, 142, 87, 242, 137, 15, 225, 32, 216, 77, 138, 12, 122, 67, 121, 1, 56, 2]), key_format_type: Some(Raw) })
 - <a id="check-16-digital-signature-algorithm"></a>**Digital Signature Algorithm**
     - *set by the server: Digital Signature Algorithm after Certify (a certificate the server issues)*: pass. Sent: Certify (a certificate the server issues); Get Attributes (Digital Signature Algorithm).
         - noted: Certify and Re-certify sign with a certificate authority of the server: a refusal can mean it has none, or this user may not use it
@@ -2305,9 +2388,9 @@ One line per check: what was sent and, when the check noted something, what the 
         - KMIP 3.0, every transport: server refuses Create Group: Permission Denied: DENIED
 - <a id="check-16-initial-date"></a>**Initial Date**
     - *set by the server: Initial Date after Create (AES-256)*: pass. Sent: Create (AES-256); Get Attributes (Initial Date).
-        - noted: the server's value: InitialDate(1797936495)
-        - noted: the server's value: InitialDate(1797936658)
-        - noted: the server's value: InitialDate(1797936825)
+        - noted: the server's value: InitialDate(1798036202)
+        - noted: the server's value: InitialDate(1798036365)
+        - noted: the server's value: InitialDate(1798036541)
 - <a id="check-16-key-format-type"></a>**Key Format Type**
     - *set by the server: Key Format Type after Create (AES-256)*: pass. Sent: Create (AES-256); Get Attributes (Key Format Type).
         - noted: the server's value: KeyFormatType(Raw)
@@ -2319,9 +2402,9 @@ One line per check: what was sent and, when the check noted something, what the 
         - noted: the server's value: KeyValuePresent(false)
 - <a id="check-16-last-change-date"></a>**Last Change Date**
     - *set by the server: Last Change Date after Create (AES-256)*: pass. Sent: Create (AES-256); Get Attributes (Last Change Date).
-        - noted: the server's value: LastChangeDate(1797936495)
-        - noted: the server's value: LastChangeDate(1797936658)
-        - noted: the server's value: LastChangeDate(1797936826)
+        - noted: the server's value: LastChangeDate(1798036202)
+        - noted: the server's value: LastChangeDate(1798036365)
+        - noted: the server's value: LastChangeDate(1798036542)
 - <a id="check-16-lease-time"></a>**Lease Time**
     - *set by the server: Lease Time after Create (AES-256)*: pass. Sent: Create (AES-256); Get Attributes (Lease Time).
         - noted: the server's value: LeaseTime(3600)
@@ -2373,9 +2456,9 @@ One line per check: what was sent and, when the check noted something, what the 
         - every configuration: wrong result: Get Attributes does not return the attribute
 - <a id="check-16-original-creation-date"></a>**Original Creation Date**
     - *set by the server: Original Creation Date after Create (AES-256)*: pass. Sent: Create (AES-256); Get Attributes (Original Creation Date).
-        - noted: the server's value: OriginalCreationDate(1797936496)
-        - noted: the server's value: OriginalCreationDate(1797936659)
-        - noted: the server's value: OriginalCreationDate(1797936827)
+        - noted: the server's value: OriginalCreationDate(1798036204)
+        - noted: the server's value: OriginalCreationDate(1798036366)
+        - noted: the server's value: OriginalCreationDate(1798036542)
 - <a id="check-16-pkcs12-friendly-name"></a>**PKCS#12 Friendly Name**
     - *set with Create and read back*: pass. Sent: Create (AES-256, the attribute Pkcs12FriendlyName("kmipkit-interop-friendly")); Get Attributes (the attribute).
     - *set on an existing object and read back*: pass. Sent: Create (AES-256); Add Attribute (Pkcs12FriendlyName("kmipkit-interop-friendly")), or Modify Attribute if the object has it already; Get Attributes (the attribute).
@@ -2459,9 +2542,9 @@ One line per check: what was sent and, when the check noted something, what the 
 - <a id="check-16-short-unique-identifier"></a>**Short Unique Identifier**
     - *set by the server, as the library reads it*: pass. Sent: Create (AES-256); Get Attributes (Short Unique Identifier).
     - *set by the server, accepting a Text String where the standard has a Byte String*: pass. Sent: Create (AES-256); Get Attributes (Short Unique Identifier); the response is read by hand.
-        - noted: 32 bytes: "���2z���g\\u{13}6�I���u�m��3�2��\\u{c}����"
-        - noted: 32 bytes: "\\u{10}\\u{17}ps����\\\\���3�~��0�i9�\>\\u{1f}\\t�'��Ӫy"
-        - noted: 32 bytes: "�\\u{11}�����[kN�Gg�L��\|���� \\u{1c}�yx�T��D"
+        - noted: 32 bytes: "�t�\\u{18}��\>A^��]$�]M\\0K8�=B\\u{2}��ji�\\u{12}\\u{13}\\r\\u{b}"
+        - noted: 32 bytes: "�i7�x�Nԧ�\`�C�X�K�F�\\u{7}ȅq\\rB����"
+        - noted: 32 bytes: "\<��oxǝR\\n��\\\\\\u{c}\\u{4}\\u{1f}��O0\\u{9d4ee}��ԯ�D\\u{18}��"
 - <a id="check-16-sign-counter"></a>**Sign Counter**
     - *goes up with each Sign*. Sent: Create Key Pair (RSA-2048); Activate; Sign once; Get Attributes (Sign Counter) before and after: 0, 1.
         - KMIP 2.0, every transport: not in this version: Sign Counter does not exist in KMIP 2.0
@@ -2493,9 +2576,9 @@ One line per check: what was sent and, when the check noted something, what the 
     - *set by the server: X.509 Certificate Identifier after Certify (a certificate the server issues)*: pass. Sent: Certify (a certificate the server issues); Get Attributes (X.509 Certificate Identifier).
         - noted: Certify and Re-certify sign with a certificate authority of the server: a refusal can mean it has none, or this user may not use it
         - noted: the server did not certify a public key from attributes: the certificate is of a PKCS#10 request, signed by an authority of the server
-        - noted: the server's value: X509CertificateIdentifier(X509CertificateIdentifier { issuer_distinguished_name: [48, 129, 166, 49, 11, 48, 9, 6, 3, 85, 4, 6, 19, 2, 85, 83, 49, 11, 48, 9, 6, 3, 85, 4, 8, 19, 2, 67, 65, 49, 17, 48, 15, 6, 3, 85, 4, 7, 19, 8, 67, 97, 109, 112, 98, 101, 108, 108, 49, 21, 48, 19, 6, 3, 85, 4, 10, 19, 12, 79, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 49, 29, 48, 27, 6, 3, 85, 4, 11, 19, 20, 73, 110, 102, 111, 114, 109, 97, 116, 105, 111, 110, 32, 83, 101, 99, 117, 114, 105, 116, 121, 49, 24, 48, 22, 6, 3, 85, 4, 3, 19, 15, 75, 77, 73, 80, 75, 105, 116, 32, 84, 101, 115, 116, 32, 67, 65, 49, 39, 48, 37, 6, 9, 42, 134, 72, 134, 247, 13, 1, 9, 1, 22, 24, 105, 110, 102, 111, 115, 101, 99, 64, 111, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 46, 99, 111, 109], certificate_serial_number: [2, 9, 0, 170, 80, 81, 204, 87, 100, 7, 157] })
-        - noted: the server's value: X509CertificateIdentifier(X509CertificateIdentifier { issuer_distinguished_name: [48, 129, 166, 49, 11, 48, 9, 6, 3, 85, 4, 6, 19, 2, 85, 83, 49, 11, 48, 9, 6, 3, 85, 4, 8, 19, 2, 67, 65, 49, 17, 48, 15, 6, 3, 85, 4, 7, 19, 8, 67, 97, 109, 112, 98, 101, 108, 108, 49, 21, 48, 19, 6, 3, 85, 4, 10, 19, 12, 79, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 49, 29, 48, 27, 6, 3, 85, 4, 11, 19, 20, 73, 110, 102, 111, 114, 109, 97, 116, 105, 111, 110, 32, 83, 101, 99, 117, 114, 105, 116, 121, 49, 24, 48, 22, 6, 3, 85, 4, 3, 19, 15, 75, 77, 73, 80, 75, 105, 116, 32, 84, 101, 115, 116, 32, 67, 65, 49, 39, 48, 37, 6, 9, 42, 134, 72, 134, 247, 13, 1, 9, 1, 22, 24, 105, 110, 102, 111, 115, 101, 99, 64, 111, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 46, 99, 111, 109], certificate_serial_number: [2, 9, 0, 151, 23, 166, 240, 5, 124, 215, 135] })
-        - noted: the server's value: X509CertificateIdentifier(X509CertificateIdentifier { issuer_distinguished_name: [48, 129, 166, 49, 11, 48, 9, 6, 3, 85, 4, 6, 19, 2, 85, 83, 49, 11, 48, 9, 6, 3, 85, 4, 8, 19, 2, 67, 65, 49, 17, 48, 15, 6, 3, 85, 4, 7, 19, 8, 67, 97, 109, 112, 98, 101, 108, 108, 49, 21, 48, 19, 6, 3, 85, 4, 10, 19, 12, 79, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 49, 29, 48, 27, 6, 3, 85, 4, 11, 19, 20, 73, 110, 102, 111, 114, 109, 97, 116, 105, 111, 110, 32, 83, 101, 99, 117, 114, 105, 116, 121, 49, 24, 48, 22, 6, 3, 85, 4, 3, 19, 15, 75, 77, 73, 80, 75, 105, 116, 32, 84, 101, 115, 116, 32, 67, 65, 49, 39, 48, 37, 6, 9, 42, 134, 72, 134, 247, 13, 1, 9, 1, 22, 24, 105, 110, 102, 111, 115, 101, 99, 64, 111, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 46, 99, 111, 109], certificate_serial_number: [2, 9, 0, 241, 2, 45, 181, 134, 87, 202, 103] })
+        - noted: the server's value: X509CertificateIdentifier(X509CertificateIdentifier { issuer_distinguished_name: [48, 129, 166, 49, 11, 48, 9, 6, 3, 85, 4, 6, 19, 2, 85, 83, 49, 11, 48, 9, 6, 3, 85, 4, 8, 19, 2, 67, 65, 49, 17, 48, 15, 6, 3, 85, 4, 7, 19, 8, 67, 97, 109, 112, 98, 101, 108, 108, 49, 21, 48, 19, 6, 3, 85, 4, 10, 19, 12, 79, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 49, 29, 48, 27, 6, 3, 85, 4, 11, 19, 20, 73, 110, 102, 111, 114, 109, 97, 116, 105, 111, 110, 32, 83, 101, 99, 117, 114, 105, 116, 121, 49, 24, 48, 22, 6, 3, 85, 4, 3, 19, 15, 75, 77, 73, 80, 75, 105, 116, 32, 84, 101, 115, 116, 32, 67, 65, 49, 39, 48, 37, 6, 9, 42, 134, 72, 134, 247, 13, 1, 9, 1, 22, 24, 105, 110, 102, 111, 115, 101, 99, 64, 111, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 46, 99, 111, 109], certificate_serial_number: [2, 9, 0, 239, 70, 123, 155, 223, 43, 217, 160] })
+        - noted: the server's value: X509CertificateIdentifier(X509CertificateIdentifier { issuer_distinguished_name: [48, 129, 166, 49, 11, 48, 9, 6, 3, 85, 4, 6, 19, 2, 85, 83, 49, 11, 48, 9, 6, 3, 85, 4, 8, 19, 2, 67, 65, 49, 17, 48, 15, 6, 3, 85, 4, 7, 19, 8, 67, 97, 109, 112, 98, 101, 108, 108, 49, 21, 48, 19, 6, 3, 85, 4, 10, 19, 12, 79, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 49, 29, 48, 27, 6, 3, 85, 4, 11, 19, 20, 73, 110, 102, 111, 114, 109, 97, 116, 105, 111, 110, 32, 83, 101, 99, 117, 114, 105, 116, 121, 49, 24, 48, 22, 6, 3, 85, 4, 3, 19, 15, 75, 77, 73, 80, 75, 105, 116, 32, 84, 101, 115, 116, 32, 67, 65, 49, 39, 48, 37, 6, 9, 42, 134, 72, 134, 247, 13, 1, 9, 1, 22, 24, 105, 110, 102, 111, 115, 101, 99, 64, 111, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 46, 99, 111, 109], certificate_serial_number: [2, 9, 0, 145, 164, 242, 52, 11, 4, 108, 21] })
+        - noted: the server's value: X509CertificateIdentifier(X509CertificateIdentifier { issuer_distinguished_name: [48, 129, 166, 49, 11, 48, 9, 6, 3, 85, 4, 6, 19, 2, 85, 83, 49, 11, 48, 9, 6, 3, 85, 4, 8, 19, 2, 67, 65, 49, 17, 48, 15, 6, 3, 85, 4, 7, 19, 8, 67, 97, 109, 112, 98, 101, 108, 108, 49, 21, 48, 19, 6, 3, 85, 4, 10, 19, 12, 79, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 49, 29, 48, 27, 6, 3, 85, 4, 11, 19, 20, 73, 110, 102, 111, 114, 109, 97, 116, 105, 111, 110, 32, 83, 101, 99, 117, 114, 105, 116, 121, 49, 24, 48, 22, 6, 3, 85, 4, 3, 19, 15, 75, 77, 73, 80, 75, 105, 116, 32, 84, 101, 115, 116, 32, 67, 65, 49, 39, 48, 37, 6, 9, 42, 134, 72, 134, 247, 13, 1, 9, 1, 22, 24, 105, 110, 102, 111, 115, 101, 99, 64, 111, 114, 103, 97, 110, 105, 122, 97, 116, 105, 111, 110, 46, 99, 111, 109], certificate_serial_number: [2, 9, 0, 252, 1, 52, 119, 92, 14, 225, 75] })
     - *set by the server: X.509 Certificate Identifier after Register (Certificate, X.509, self-signed here)*: pass. Sent: Register (Certificate, X.509, self-signed here); Get Attributes (X.509 Certificate Identifier).
         - noted: the server's value: X509CertificateIdentifier(X509CertificateIdentifier { issuer_distinguished_name: [48, 85, 49, 11, 48, 9, 6, 3, 85, 4, 6, 19, 2, 69, 83, 49, 33, 48, 31, 6, 3, 85, 4, 10, 12, 24, 75, 77, 73, 80, 75, 105, 116, 32, 105, 110, 116, 101, 114, 111, 112, 101, 114, 97, 98, 105, 108, 105, 116, 121, 49, 35, 48, 33, 6, 3, 85, 4, 3, 12, 26, 107, 109, 105, 112, 107, 105, 116, 45, 105, 110, 116, 101, 114, 111, 112, 45, 97, 116, 116, 114, 105, 98, 117, 116, 101, 115], certificate_serial_number: [2, 4, 18, 52, 86, 120] })
 - <a id="check-16-x509-certificate-issuer"></a>**X.509 Certificate Issuer**
@@ -2572,9 +2655,9 @@ One line per check: what was sent and, when the check noted something, what the 
 - <a id="check-18-opaque-object-last-change-date-follows-a-change"></a>**Opaque Object: Last Change Date follows a change**
     - *a Name added*: pass. Sent: Register (Opaque Object); Get; Get Attributes (Digest, Last Change Date); Add Attribute (Name); Get Attributes (Last Change Date).
         - noted: Digest: present
-        - noted: Last Change Date before: 1797936503; after: Some(1797936504)
-        - noted: Last Change Date before: 1797936676; after: Some(1797936677)
-        - noted: Last Change Date before: 1797936851; after: Some(1797936853)
+        - noted: Last Change Date before: 1798036209; after: Some(1798036210)
+        - noted: Last Change Date before: 1798036383; after: Some(1798036384)
+        - noted: Last Change Date before: 1798036567; after: Some(1798036568)
 - <a id="check-18-protect-stop-date-past-it-encrypt-is-refused"></a>**Protect Stop Date: past it, Encrypt is refused**
     - *5 seconds after Create, 7 seconds later*: pass. Sent: Create (Protect Stop Date: 5 seconds later); Activate; Encrypt; wait 7 seconds; Encrypt.
         - noted: refused: Some(WrongKeyLifecycleState) Some("DENIED:AFTER-PROTECT_STOP_DATE")
@@ -2642,5 +2725,15 @@ One line per check: what was sent and, when the check noted something, what the 
     - *two Active AES-256 keys*: pass. Sent: Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt.
 - <a id="check-18-envelope-rewrap-of-files-resumable"></a>**Envelope: rewrap of files, resumable**
     - *three files sealed with one Active AES-256 key, moved to another*: pass. Sent: Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt.
+- <a id="check-18-certificates-the-one-that-ends-soon"></a>**Certificates: the one that ends soon**
+    - *of 30 days, asked for those that end within 60*: pass. Sent: Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate.
+- <a id="check-18-certificates-one-issued-again"></a>**Certificates: one issued again**
+    - *a certificate the server issued*: pass. Sent: Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses without one; Get and Get Attributes of both; their links.
+        - noted: Certify and Re-certify sign with a certificate authority of the server: a refusal can mean it has none, or this user may not use it
+        - noted: the server did not certify a public key from attributes: the certificate is of a PKCS#10 request, signed by an authority of the server
+        - noted: the server renews the certificate with its request sent again
+        - noted: Dates: the new certificate \<id\> does not last longer than \<id\>: it ends at 1829572261 (seconds since 1970), by its own date or by the Deactivation Date of the object
+        - noted: Dates: the new certificate \<id\> does not last longer than \<id\>: it ends at 1829572436 (seconds since 1970), by its own date or by the Deactivation Date of the object
+        - noted: Dates: the new certificate \<id\> does not last longer than \<id\>: it ends at 1829572618 (seconds since 1970), by its own date or by the Deactivation Date of the object
 
 <!-- End of the list of the report. -->

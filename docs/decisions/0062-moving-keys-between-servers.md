@@ -95,7 +95,7 @@ server made its own.
 
 ## Consequences
 
-- **Of the real servers, it has run on Cosmian KMS 5.30.0 only** (2026-12-23). The tests are between two fake servers that do what the
+- **Of the real servers, it has run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only** (2026-12-23). The tests are between two fake servers that do what the
   specification says of these operations, and some of it badly, as the reports of `docs/interop` say of real
   ones. What a pair of servers does is known with a rehearsal and a few objects.
 - The mark stays in the objects of the target. It can be deleted, once no other run is needed.
