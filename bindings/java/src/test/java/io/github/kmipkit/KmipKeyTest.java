@@ -35,6 +35,7 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.TrustManagerFactory;
+import javax.net.ssl.X509ExtendedKeyManager;
 import org.bouncycastle.asn1.DERNull;
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
@@ -229,6 +230,7 @@ class KmipKeyTest {
         for (PSSParameterSpec refused : List.of(
             new PSSParameterSpec("SHA-1", "MGF1", MGF1ParameterSpec.SHA1, 20, 1),
             new PSSParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA1, 32, 1),
+            new PSSParameterSpec("SHA-256", "MGF2", MGF1ParameterSpec.SHA256, 32, 1),
             new PSSParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256, 20, 1))) {
             assertThrows(InvalidAlgorithmParameterException.class, () -> signer.setParameter(refused));
         }
@@ -251,6 +253,54 @@ class KmipKeyTest {
             SignatureException failed = assertThrows(SignatureException.class, wrong::sign);
             assertEquals(ErrorKind.INVALID_RESPONSE, assertInstanceOf(KmipException.class, failed.getCause()).kind());
         }
+    }
+
+    @Test
+    void theNamesOfPssAreTakenInAnyCase() throws Exception {
+        KmipKey rsa = key(CryptographicAlgorithm.RSA, 2048);
+        byte[] message = {1, 2, 3};
+        byte[] signature = sign(rsa, "RSASSA-PSS",
+            new PSSParameterSpec("sha-256", "mgf1", new MGF1ParameterSpec("Sha-256"), 32, 1), message);
+        assertTrue(verifies(rsa, "RSASSA-PSS", pss(256), message, signature));
+    }
+
+    /** More than the heap of the tests has, given in parts, and then a short one with the same object. */
+    @Test
+    void aLongMessageIsNotKept() throws Exception {
+        KmipKey rsa = key(CryptographicAlgorithm.RSA, 2048);
+        Signature signer = Signature.getInstance("RSASSA-PSS");
+        signer.initSign(rsa.privateKey());
+        signer.setParameter(pss(256));
+        Signature verifier = Signature.getInstance("RSASSA-PSS");
+        verifier.initVerify(rsa.publicKey());
+        verifier.setParameter(pss(256));
+        byte[] part = new byte[(16 << 20) + 1];
+        for (int times : new int[] {40, 0}) {
+            signer.update((byte) 1);
+            verifier.update((byte) 1);
+            for (int time = 0; time < times; time++) {
+                signer.update(part);
+                verifier.update(part);
+            }
+            if (times > 0) {
+                assertThrows(InvalidAlgorithmParameterException.class, () -> signer.setParameter(pss(384)));
+            }
+            assertTrue(verifier.verify(signer.sign()));
+        }
+    }
+
+    @Test
+    void aKeyManagerWithoutATypeHasNoKey() throws Exception {
+        KmipKey key = key(CryptographicAlgorithm.EC, 256);
+        X509Certificate own = certificate(key, "SHA256withECDSA");
+        X509ExtendedKeyManager manager = key.keyManager(own);
+        assertNull(manager.chooseClientAlias(null, null, null));
+        assertNull(manager.chooseClientAlias(new String[] {null, "RSA"}, null, null));
+        assertNull(manager.chooseServerAlias(null, null, null));
+        assertNull(manager.getServerAliases(null, null));
+        assertEquals("kmipkit", manager.chooseServerAlias("EC", null, null));
+        assertThrows(NullPointerException.class, () -> key.keyManager((X509Certificate[]) null));
+        assertThrows(NullPointerException.class, () -> key.keyManager(own, null));
     }
 
     private static X509Certificate certificate(KmipKey key, String algorithm) throws Exception {

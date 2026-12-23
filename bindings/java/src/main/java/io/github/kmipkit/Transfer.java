@@ -59,7 +59,11 @@ public final class Transfer {
         if (source == target) {
             throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, "source and target are the same client");
         }
-        return source.with(() -> target.with(() -> {
+        // Always in the same order, or two transfers in opposite directions would wait for each other.
+        boolean sourceFirst = source.pointer().address() < target.pointer().address();
+        Client first = sourceFirst ? source : target;
+        Client second = sourceFirst ? target : source;
+        return first.with(() -> second.with(() -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment out = marshal.pointer();
                 MemorySegment error = marshal.pointer();

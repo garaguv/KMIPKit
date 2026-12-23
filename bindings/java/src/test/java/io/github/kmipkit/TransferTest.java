@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -74,6 +75,32 @@ class TransferTest {
                     Transfer.run(source, target, "old", journal, options.only(List.of())).objects());
             }
         }
+    }
+
+    /** Two at once, each in one direction, do not wait for each other. */
+    @Test
+    void transfersInOppositeDirections(@TempDir Path folder) throws InterruptedException {
+        String[] ports = servers("import");
+        Client a = connect(ports[0]);
+        Client b = connect(ports[1]);
+        List<Thread> threads = Stream.of(List.of(a, b), List.of(b, a)).map(clients -> new Thread(() -> {
+            for (int time = 0; time < 5000; time++) {
+                // A name that is refused, before anything is asked.
+                assertThrows(KmipException.class,
+                    () -> Transfer.run(clients.get(0), clients.get(1), "a b", folder.resolve("journal"), null));
+            }
+        })).toList();
+        for (Thread thread : threads) {
+            thread.setDaemon(true);
+            thread.start();
+        }
+        for (Thread thread : threads) {
+            thread.join(60_000);
+            // Before they are closed, which would wait too.
+            assertFalse(thread.isAlive(), "the transfers wait for each other");
+        }
+        a.close();
+        b.close();
     }
 
     @Test
