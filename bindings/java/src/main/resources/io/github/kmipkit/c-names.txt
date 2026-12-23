@@ -2167,6 +2167,17 @@ kmip_signature_verify_response	SignatureVerifyResponse
 kmip_status_name	Kmip.statusName
 kmip_tag_in_version	Kmip.tagInVersion
 kmip_tag_name	Kmip.tagName
+kmip_transfer_options	TransferOptions
+kmip_transfer_options.allow_clear_material	TransferOptions.allowClearMaterial
+kmip_transfer_options.check_use	TransferOptions.checkUse
+kmip_transfer_options.dry_run	TransferOptions.dryRun
+kmip_transfer_options.only	TransferOptions.only
+kmip_transfer_options.register_only	TransferOptions.registerOnly
+kmip_transferred_object	TransferredObject
+kmip_transferred_object.material	TransferredObject.material()
+kmip_transferred_object.name	TransferredObject.name()
+kmip_transferred_object.not_compared	TransferredObject.notCompared()
+kmip_transferred_object.reason	TransferredObject.reason()
 kmip_transport	Transport
 kmip_transport.close	Transport.close()
 kmip_validate	Client.validate

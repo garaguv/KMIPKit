@@ -394,6 +394,61 @@ public final class Abi {
     public static final int CLOUD_GOOGLE = 3;
 
     /**
+     * The object is in the target as it is in the source: this run put it there.
+     */
+    public static final int TRANSFER_OUTCOME_MOVED = 1;
+
+    /**
+     * It was there already, by an earlier run, and is as in the source.
+     */
+    public static final int TRANSFER_OUTCOME_ALREADY_THERE = 2;
+
+    /**
+     * Only in a rehearsal: it would be moved.
+     */
+    public static final int TRANSFER_OUTCOME_WOULD_MOVE = 3;
+
+    /**
+     * It is in the target, and the servers do not say the same of it.
+     */
+    public static final int TRANSFER_OUTCOME_DIFFERS = 4;
+
+    /**
+     * It is not in the target, or it is not known.
+     */
+    public static final int TRANSFER_OUTCOME_NOT_MOVED = 5;
+
+    /**
+     * Made with <em>Import</em>, which takes the state, the dates and the identifier.
+     */
+    public static final int TRANSFER_WAY_IMPORT = 1;
+
+    /**
+     * Made with <em>Register</em>, and its state rebuilt with other operations.
+     */
+    public static final int TRANSFER_WAY_REGISTER = 2;
+
+    /**
+     * Wrapped by the source with the key both servers have.
+     */
+    public static final int TRANSFER_MATERIAL_WRAPPED = 1;
+
+    /**
+     * Wrapped with another key, as the source keeps it.
+     */
+    public static final int TRANSFER_MATERIAL_AS_STORED = 2;
+
+    /**
+     * Not secret: a certificate, a public key.
+     */
+    public static final int TRANSFER_MATERIAL_PUBLIC = 3;
+
+    /**
+     * In clear through the memory of this process.
+     */
+    public static final int TRANSFER_MATERIAL_CLEAR = 4;
+
+    /**
      * KMIP over TLS, in TTLV.
      */
     public static final int PROBE_TRANSPORT_TTLV_TLS = 1;

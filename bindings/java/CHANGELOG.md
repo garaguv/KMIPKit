@@ -21,6 +21,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `Transfer.run`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves the
+  keys and other objects of a KMIP server to another, wrapped on the way, with a
+  rehearsal, a run that can be stopped, a report and the table of old and new
+  identifiers ([docs/java/transfer.md](../../docs/java/transfer.md)). It has run against no
+  real server. It needs a kmipkit_c of 1.3.0 or later.
 - `Byok.wrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
   Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
   ([docs/java/byok.md](../../docs/java/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
