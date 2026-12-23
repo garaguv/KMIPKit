@@ -623,7 +623,9 @@ version may be weaker than), `signedBy`, `reconnectMs: [shortest, longest]`,
 `rememberSerials` and `whenUnavailable` (`Unavailable.KEEP_LAST` or `REFUSE`).
 Nothing is read until the first `guard()`, which fails with `UNAVAILABLE` if
 the source cannot give its policies. `policies()` gives each with its
-fingerprint (`Stored`).
+fingerprint (`Stored`). Keep the store while you want it to read and to tell
+(`onChange`): a guard keeps the store that made it, and a store that nothing
+refers to is closed when it is collected.
 
 A `Connection` is the store's own, apart from the program's clients: `host`,
 `certificateFile` and `keyFile` (required: mutual TLS), `port`, `caFile`,

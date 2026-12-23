@@ -2,11 +2,14 @@
 // the Python ones do.
 
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { connect, createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
 import type { Verdict } from 'kmipkit';
 import {
@@ -870,4 +873,30 @@ recipes:
     AgilityStatus.INVALID_REQUEST,
   );
   assert.match(error.message, /Rotate Automatic/);
+});
+
+test('a central server that the program does not keep goes on until it is closed', async () => {
+  const where = folder();
+  await write(where, POLICY);
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const given = { folder: where, ...files(), address: '127.0.0.1:0' };
+  const module = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
+  const code = `
+    import { connect } from 'node:net';
+    const { CentralServer } = await import(${JSON.stringify(module)});
+    const port = await (async () => (await CentralServer.start(${JSON.stringify(given)})).port)();
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      gc();
+    }
+    const socket = connect(port, '127.0.0.1');
+    socket.on('connect', () => { console.log('it listens'); process.exit(); });
+    socket.on('error', (error) => { console.log(error.code); process.exit(); });
+  `;
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    ['--expose-gc', '--input-type=module', '-e', code],
+    { timeout: 60_000 },
+  );
+  assert.equal(stdout.trim(), 'it listens');
 });

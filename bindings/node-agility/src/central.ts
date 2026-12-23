@@ -116,6 +116,10 @@ function optionsToC(options: CentralOptions, arena: Arena) {
     .set('message_timeout_ms', duration(given.messageTimeoutMs, 'messageTimeoutMs'));
 }
 
+/** The servers that run: nothing else refers to one that the program does not keep, and collecting
+ * it would stop it. */
+const running = new Set<object>();
+
 /**
  * A central server of policies (docs/agility/central-server.md): it reads a folder, and gives each
  * client, known by the CN of its certificate, the policies `clients.yaml` assigns it, over KMIP with
@@ -137,8 +141,9 @@ export class CentralServer {
 
   /** @internal */
   constructor(handle: Pointer) {
-    // While it serves, the process goes on: it is not collected either.
+    // While it serves, the process goes on, and it is not collected (so what frees it may refer to it).
     const drop = hold();
+    running.add(this);
     this.#life = new Life(
       this,
       handle,
@@ -146,6 +151,7 @@ export class CentralServer {
         try {
           await off().kmip_agility_central_free(central);
         } finally {
+          running.delete(this);
           drop();
         }
       },
