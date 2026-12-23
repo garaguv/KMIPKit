@@ -105,6 +105,32 @@ export class Server {
     return this.#line(answer);
   }
 
+  /** The port of the server whose key pairs and signatures are real, and how many objects it holds. */
+  async signing(): Promise<[port: number, stored: number]> {
+    return (await this.tell('signing', 'signing')) as [number, number];
+  }
+
+  /** The port of a new server that wraps keys as `how` says; it writes `wrapping-key.pem`, the public
+   * key of a cloud. */
+  async wraps(how: 'well' | 'in-clear' | 'only-with-aes'): Promise<number> {
+    return (await this.tell(`wraps ${how}`, 'wraps'))[0]!;
+  }
+
+  /** The ports of a new source, with objects to move, and of a new target that has *Import* or not. */
+  async transfer(how: 'import' | 'register'): Promise<[source: number, target: number]> {
+    return (await this.tell(`transfer ${how}`, 'transfer')) as [number, number];
+  }
+
+  /** How many objects one of those two holds. */
+  async holds(port: number): Promise<number> {
+    return (await this.tell(`holds ${String(port)}`, 'holds'))[0]!;
+  }
+
+  /** The port of a new server that is a certificate authority and has some certificates. */
+  async certificates(): Promise<number> {
+    return (await this.tell('certificates', 'certificates'))[0]!;
+  }
+
   file(name: string): string {
     return join(this.folder, name);
   }

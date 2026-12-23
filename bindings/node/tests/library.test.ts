@@ -2,8 +2,8 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -119,3 +119,31 @@ test('a worker thread uses the library too', () => {
     console.log(kmipkit.abiVersion());`);
   assert.equal(said, '1\n1');
 });
+
+test(
+  'an older library says which one is needed, and does the rest',
+  { skip: process.platform !== 'linux' },
+  () => {
+    // The same library without one of its functions: its name is another in the table of names.
+    const library = process.env['KMIPKIT_LIBRARY']!;
+    const folder = mkdtempSync(join(dirname(library), 'older-'));
+    try {
+      const older = readFileSync(library);
+      const name = Buffer.from('\0kmip_jws_jwk_set\0');
+      for (let at = older.indexOf(name); at >= 0; at = older.indexOf(name, at + 1))
+        older[at + 1] = 0x4b;
+      const file = join(folder, 'libkmipkit_c.so');
+      writeFileSync(file, older);
+      const said = alone(
+        `console.log(kmipkit.libraryVersion());
+         try { kmipkit.jwkSet([]); } catch (error) { console.log(error.code, error.message); }`,
+        { KMIPKIT_LIBRARY: file },
+      );
+      const [version, refused] = said.split('\n');
+      assert.equal(version, kmipkit.libraryVersion());
+      assert.match(refused!, /^ERR_KMIP_LIBRARY_TOO_OLD .*1\.3\.0/);
+    } finally {
+      rmSync(folder, { recursive: true });
+    }
+  },
+);

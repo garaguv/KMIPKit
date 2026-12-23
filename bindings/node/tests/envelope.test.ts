@@ -20,6 +20,7 @@ import {
   Integrity,
   KmipError,
   Pool,
+  ServerError,
 } from '../src/index.ts';
 
 const CONTEXT = Buffer.from('table=users;column=iban');
@@ -281,4 +282,50 @@ test('fields of a database', async () => {
   const photo = new EncryptedBytes(envelope, pool, 'customers.photo');
   assert.deepEqual(await photo.open(await photo.seal(data(300))), data(300));
   await assert.rejects(photo.open(data(300)), KmipError);
+});
+
+/** The same bytes in two sealed values when they share a data key. */
+const keyPart = (sealed: Buffer) =>
+  sealed.subarray(76, Envelope.info(sealed).headerSize).toString('hex');
+
+test('data keys are kept up to their bytes and until they are cleared', async () => {
+  const key = await kmsKey();
+  const envelope = closing(
+    new Envelope(key, {
+      reuseDataKey: { messages: 100, ms: 3_600_000 },
+      reuseDataKeyBytes: 20,
+      cacheDataKeys: { entries: 100, ms: 3_600_000 },
+    }),
+  );
+  const sealed: Buffer[] = [];
+  for (let each = 0; each < 3; each += 1)
+    sealed.push(await envelope.seal(client, data(10), CONTEXT));
+  const [first, second, third] = sealed as [Buffer, Buffer, Buffer];
+  assert.equal(keyPart(first), keyPart(second));
+  assert.notEqual(keyPart(second), keyPart(third));
+  await envelope.open(client, first, CONTEXT);
+  await client.destroy(key);
+  // The window docs/envelope.md warns of: until it is cleared.
+  assert.deepEqual(await envelope.open(client, second, CONTEXT), data(10));
+  envelope.clearDataKeys();
+  await assert.rejects(envelope.open(client, second, CONTEXT), ServerError);
+});
+
+test('the data keys are cleared while other calls seal', async () => {
+  const envelope = closing(
+    new Envelope(await kmsKey(), { reuseDataKey: { messages: 100, ms: 3_600_000 } }),
+  );
+  const sink = new Sink();
+  let cleared = false;
+  // Data that comes once the data keys are cleared.
+  const late = Readable.from(
+    (function* () {
+      envelope.clearDataKeys();
+      cleared = true;
+      yield data(10);
+    })(),
+  );
+  await envelope.sealStream(client, late, sink, CONTEXT);
+  assert.ok(cleared);
+  assert.deepEqual(await envelope.open(client, sink.data, CONTEXT), data(10));
 });

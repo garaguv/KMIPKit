@@ -1,0 +1,126 @@
+// The certificates of a server and their renewal, with a client and no guard, against a server that is
+// an authority.
+
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+
+import {
+  Client,
+  CryptographicAlgorithm,
+  Item,
+  KmipError,
+  Operation,
+  revocationReason,
+  RevocationReasonCode,
+  State,
+  Tag,
+} from 'kmipkit';
+
+import type { InventoryCertificate } from '../src/index.ts';
+import { AgilityStatus, certificates, renewCertificate } from '../src/index.ts';
+import { Between, closing, failed, options, Server } from './helpers.ts';
+
+const DAY = 86_400_000;
+const MONTH = 30 * DAY;
+
+let server: Server;
+before(async () => {
+  server = await Server.start();
+});
+after(() => server.stop());
+
+const connect = async (): Promise<Client> =>
+  closing(await Client.connect(options(server, { port: await server.certificates() })));
+
+async function named(client: Client, name: string): Promise<InventoryCertificate> {
+  const { certificates: all } = await certificates(client, MONTH);
+  const [one, ...others] = all.filter(({ names }) => names.length === 1 && names[0] === name);
+  assert.equal(others.length, 0);
+  return one!;
+}
+
+test('the list says which expire', async () => {
+  const client = await connect();
+  const found = await certificates(client, MONTH, { pageSize: 1 });
+  assert.ok(found.complete);
+  assert.equal(found.certificates.length, 3);
+  const web = await named(client, 'web');
+  assert.equal(web.expiring, true);
+  assert.equal(web.subject, 'CN=web.example.com, O=Example');
+  assert.deepEqual([web.issuer, web.serialNumber], ['CN=Fake authority', '1234']);
+  assert.equal(web.state, State.ACTIVE);
+  assert.ok(web.notBefore! < new Date());
+  const left = web.notAfter!.getTime() - Date.now();
+  assert.ok(left > 9 * DAY && left < 11 * DAY);
+  assert.notEqual(web.publicKey, null);
+  assert.deepEqual([web.replacedBy, web.error], [null, null]);
+  const shop = await named(client, 'shop');
+  assert.equal(shop.expiring, false);
+  assert.deepEqual(shop.alternativeNames, ['DNS:shop.example.com', 'DNS:www.shop.example.com']);
+  const broken = await named(client, 'broken');
+  assert.deepEqual([broken.expiring, broken.notAfter], [null, null]);
+  assert.ok(broken.error);
+  await assert.rejects(certificates(client, -MONTH), RangeError);
+});
+
+test('it is renewed for the same key and for a new one', async () => {
+  const client = await connect();
+  const { uniqueIdentifier: old } = await named(client, 'web');
+  const renewed = await renewCertificate(client, old);
+  assert.deepEqual([renewed.problems, renewed.created.names], [[], ['web']]);
+  assert.deepEqual(
+    [renewed.replaced.uniqueIdentifier, renewed.replaced.state],
+    [old, State.ACTIVE],
+  );
+  const fresh = renewed.created.uniqueIdentifier;
+  assert.equal(renewed.replaced.replacedBy, fresh);
+  assert.equal((await renewCertificate(client, old)).created.uniqueIdentifier, fresh);
+
+  const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256);
+  const publicKey = String(pair.publicKeyUniqueIdentifier);
+  // Without the O of the old one: it does not take the name.
+  const wrong = await renewCertificate(client, fresh, {
+    publicKey,
+    offset: 3600,
+    attributes: [Item.text(Tag.CERTIFICATE_SUBJECT_CN, 'web.example.com')],
+  });
+  assert.equal(wrong.problems[0]?.kind, 'not as replaced');
+  assert.equal(wrong.created.publicKey, publicKey);
+  assert.deepEqual(wrong.replaced.names, ['web']);
+
+  // Out of use, it replaces nothing: the old one warns again.
+  await client.revoke(fresh, revocationReason(RevocationReasonCode.SUPERSEDED));
+  const listed = (await certificates(client, MONTH)).certificates;
+  assert.equal(listed.find((one) => one.uniqueIdentifier === old)?.expiring, true);
+  const refused = await failed(() => renewCertificate(client, old), AgilityStatus.REFUSED);
+  assert.match(refused.message, /Replacement Object Link/);
+});
+
+test('what cannot be renewed is said', async () => {
+  const client = await connect();
+  const { uniqueIdentifier: broken } = await named(client, 'broken');
+  await failed(() => renewCertificate(client, broken), AgilityStatus.NOT_KNOWN);
+  const { uniqueIdentifier: web } = await named(client, 'web');
+  const certificateRequest = Buffer.from('not a request');
+  await failed(() => renewCertificate(client, web, { certificateRequest }), AgilityStatus.REFUSED);
+  await assert.rejects(renewCertificate(client, 'no such one'), KmipError);
+  await assert.rejects(renewCertificate(client, web, { offset: -1 }), RangeError);
+  await assert.rejects(renewCertificate(client, web, { public_key: 'x' } as never), TypeError);
+});
+
+test('what fails after the Re-certify loses nothing', async () => {
+  const client = await connect();
+  const { uniqueIdentifier: old } = await named(client, 'web');
+  let certified = false;
+  const through = new Between(client, () => {
+    if (certified) throw new Error('the connection was lost');
+    certified = through.sent.at(-1) === Operation.RE_CERTIFY;
+    if (certified) throw new Error('the connection was lost');
+  });
+  const renewed = await renewCertificate(through.client, old);
+  assert.ok(renewed.problems.some(({ kind }) => kind === 'unread'));
+  // Called again, it goes on with the same one.
+  const again = await renewCertificate(client, old);
+  assert.equal(again.created.uniqueIdentifier, renewed.created.uniqueIdentifier);
+  assert.deepEqual(again.problems, []);
+});

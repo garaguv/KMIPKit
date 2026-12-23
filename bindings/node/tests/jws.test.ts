@@ -1,0 +1,116 @@
+// Signing tokens (docs/jwt.md), verified by `node:crypto` from the JWK Set alone, against the server
+// of the tests whose signatures are real.
+
+import assert from 'node:assert/strict';
+import type { JsonWebKey } from 'node:crypto';
+import { constants, createPublicKey, verify } from 'node:crypto';
+import { after, before, test } from 'node:test';
+
+import { closing, Server } from './server.ts';
+import { activePair } from './pairs.ts';
+import {
+  Client,
+  ConfigurationError,
+  CryptographicAlgorithm,
+  InvalidResponse,
+  JwsKey,
+  jwkSet,
+} from '../src/index.ts';
+
+let server: Server;
+let client: Client;
+let port: number;
+before(async () => {
+  server = await Server.start();
+  [port] = await server.signing();
+  client = await Client.connect(server.options({ port }));
+});
+after(async () => {
+  await client.close();
+  await server.stop();
+});
+
+const base64url = (text: string) => Buffer.from(text).toString('base64url');
+
+/** What a receiver does: the key of the `kid` of the token, with the algorithm that key says. */
+function verified(jwks: string, token: string): boolean {
+  const [header, claims, signature] = token.split('.') as [string, string, string];
+  const { kid } = JSON.parse(Buffer.from(header, 'base64url').toString()) as { kid: string };
+  const { keys } = JSON.parse(jwks) as { keys: (JsonWebKey & { kid: string; alg: string })[] };
+  const jwk = keys.find((each) => each.kid === kid)!;
+  assert.equal(jwk['use'], 'sig');
+  const key = createPublicKey({ key: jwk, format: 'jwk' });
+  const pss = {
+    padding: constants.RSA_PKCS1_PSS_PADDING,
+    saltLength: Number(jwk.alg.slice(2)) / 8,
+  };
+  return verify(
+    jwk.alg === 'EdDSA' ? null : `sha${jwk.alg.slice(2)}`,
+    Buffer.from(`${header}.${claims}`),
+    { key, dsaEncoding: 'ieee-p1363', ...(jwk.alg.startsWith('PS') ? pss : {}) },
+    Buffer.from(signature, 'base64url'),
+  );
+}
+
+const { EC, ED25519, ED448, RSA } = CryptographicAlgorithm;
+const PAIRS: [algorithm: number, length: number, names: string[]][] = [
+  [EC, 256, ['ES256']],
+  [EC, 384, ['ES384']],
+  [EC, 521, ['ES512']],
+  [ED25519, 0, ['EdDSA']],
+  [ED448, 0, ['EdDSA']],
+  [RSA, 2048, ['RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512']],
+];
+for (const [algorithm, length, names] of PAIRS) {
+  test(`node:crypto verifies ${names.join(', ')} of ${String(length)} bits`, async () => {
+    const [privateKey, publicKey] = await activePair(client, algorithm, length);
+    assert.equal((await JwsKey.read(client, publicKey)).algorithm, names[0]);
+    for (const name of names) {
+      const key = await JwsKey.read(client, publicKey, name);
+      assert.equal(key.algorithm, name);
+      const jwks = jwkSet([key, key]);
+      assert.equal(jwks, `{"keys":[${key.jwk}]}`);
+      const header = base64url(`{"alg":"${name}","kid":"${key.kid}"}`);
+      const signed = `${header}.${base64url('{"sub":"ana"}')}`;
+      const signature = await key.sign(client, privateKey, Buffer.from(signed));
+      const end = signature.toString('base64url');
+      assert.ok(verified(jwks, `${signed}.${end}`), name);
+      assert.ok(!verified(jwks, `${header}.${base64url('{"sub":"eva"}')}.${end}`), name);
+    }
+  });
+}
+
+test('what would not verify is refused', async () => {
+  const [privateKey, publicKey] = await activePair(client, EC, 256);
+  const [other] = await activePair(client, EC, 256);
+  const [, weak] = await activePair(client, RSA, 1024);
+  const refused = async (made: Promise<unknown>, message: RegExp) => {
+    await assert.rejects(
+      made,
+      (error) => error instanceof ConfigurationError && message.test(error.message),
+    );
+  };
+  await refused(JwsKey.read(client, privateKey), /is a Private Key/);
+  await refused(JwsKey.read(client, weak), /1024 bits/);
+  await refused(JwsKey.read(client, publicKey, 'HS256'), /HS256/);
+  const key = await JwsKey.read(client, publicKey);
+  await assert.rejects(key.sign(client, other, Buffer.from('a.b')), InvalidResponse);
+  await assert.rejects(key.sign(client, privateKey, 'a.b' as never), TypeError);
+  assert.throws(() => jwkSet(['a key' as never]), TypeError);
+  assert.equal(jwkSet([]), '{"keys":[]}');
+});
+
+test('many tokens are signed at once with one key', async () => {
+  const [privateKey, publicKey] = await activePair(client, EC, 256);
+  const key = await JwsKey.read(client, publicKey);
+  const others = [1, 2].map(() => Client.connect(server.options({ port })));
+  const clients = (await Promise.all(others)).map((each) => closing(each));
+  const header = base64url(`{"alg":"ES256","kid":"${key.kid}"}`);
+  await Promise.all(
+    Array.from({ length: 30 }, async (_, index) => {
+      const signed = `${header}.${base64url(`{"jti":${String(index)}}`)}`;
+      const signature = await key.sign(clients[index % 2]!, privateKey, Buffer.from(signed));
+      assert.ok(verified(jwkSet([key]), `${signed}.${signature.toString('base64url')}`));
+    }),
+  );
+});
