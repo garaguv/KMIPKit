@@ -11,6 +11,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- Secrets of the KMS in any setting: `${kmip@name=database-password}`, or by
+  Unique Identifier, read before the first bean. The start fails if one cannot be
+  read, unless it is `kmip-optional@`; a refresh of Spring Cloud reads them again;
+  Actuator never shows them
+  ([docs/java/spring-boot.md](../../docs/java/spring-boot.md#secrets-from-the-kms)).
+- `KmipFieldEncryption.index`: the fingerprints of an encrypted column, to find a
+  row by its exact value with JPA, with the keys of `kmipkit.envelope.index-keys`
+  ([docs/java/field-encryption.md](../../docs/java/field-encryption.md#finding-a-row-by-its-value)).
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

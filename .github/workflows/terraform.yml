@@ -1,0 +1,103 @@
+name: Terraform
+
+# The Terraform provider (bindings/go-terraform, docs/terraform.md): its
+# tests, with Terraform and OpenTofu themselves too, and its programs for
+# every platform (terraform-build.yml).
+
+on:
+  push:
+    branches: [main, 'release/**', 'hotfix/**']
+    paths:
+      - 'bindings/go-terraform/**'
+      - 'bindings/go/*.go'
+      - 'crates/kmipkit/**'
+      - 'crates/kmipkit-ffi/**'
+      - 'crates/kmipkit-test-server/**'
+      - Cargo.lock
+      - '.github/workflows/terraform*.yml'
+  pull_request:
+    paths:
+      - 'bindings/go-terraform/**'
+      - 'bindings/go/*.go'
+      - 'crates/kmipkit/**'
+      - 'crates/kmipkit-ffi/**'
+      - 'crates/kmipkit-test-server/**'
+      - Cargo.lock
+      - '.github/workflows/terraform*.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test / ${{ matrix.program }} ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest the provider accepts and the newest. Write-only arguments
+        # came with 1.11.0, where Terraform could not plan one given by a
+        # variable that is ephemeral and sensitive (its issue 36619).
+        include:
+          - program: terraform
+            version: 1.11.1
+          - program: terraform
+            version: latest
+          - program: tofu
+            version: 1.11.1
+          - program: tofu
+            version: latest
+    env:
+      KMIPKIT_TERRAFORM: ${{ matrix.program }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        if: matrix.program == 'terraform'
+        with:
+          terraform_version: ${{ matrix.version }}
+          terraform_wrapper: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        if: matrix.program == 'tofu'
+        with:
+          tofu_version: ${{ matrix.version }}
+          tofu_wrapper: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l bindings/go-terraform)"
+          if [ -n "$unformatted" ]; then
+            echo "not formatted with gofmt:" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+      - name: Test
+        run: |
+          make -C bindings/go-terraform
+          export PKG_CONFIG_PATH="$GITHUB_WORKSPACE/bindings/go/.pkgconfig"
+          cd bindings/go-terraform
+          go vet ./...
+          go test -race -v ./...
+
+  programs:
+    name: programs
+    permissions:
+      contents: read
+    uses: ./.github/workflows/terraform-build.yml

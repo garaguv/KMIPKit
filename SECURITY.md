@@ -30,6 +30,8 @@ There is no bug bounty and no fixed disclosure timetable.
 | Crypto-agility (`kmipkit-agility`, in every language) | Its latest release: 1.2.0 of Java, C#, C++ and Python, 1.1.0 of Rust, C and Go |
 | The profile probe (`kmipkit-probe`) | Its latest release: 1.0.0 |
 | The command line (`kmipkit-cli`), the Spring Boot starter, `KmipKit.AspNetCore` and the plugins of the editors | Its latest release: 1.2.0, 1.1.0 of the plugins |
+| The Terraform provider | Its latest release, from 1.3.0 on |
+| The image for Kubernetes | Its latest release, from 1.3.0 on |
 
 Earlier releases, every 0.x among them, get no fixes: upgrade to the latest.
 

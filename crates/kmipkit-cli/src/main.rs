@@ -19,7 +19,7 @@ pub const FAILED: u8 = 1;
 /// The command line is wrong, or a confirmation is missing.
 pub const USAGE: u8 = 2;
 /// It ran, and found something: a policy that is not valid, keys that break
-/// it, a KMS that cannot do what it asks.
+/// it, a KMS that cannot do what it asks, a certificate that ends soon.
 pub const FINDINGS: u8 = 3;
 
 /// One command: its words, its operands, its own flags, what it does and an
@@ -134,11 +134,32 @@ pub const COMMANDS: &[Command] = &[
         "kmipkit key export 1f0c2a --out payments.key",
     ),
     command(
+        "key byok",
+        "ID",
+        &["cloud", "wrapping-key", "kek-id", "out"],
+        "Takes a key to a cloud: the server wraps it with the public key the cloud gave, and the file is the one the cloud's command line imports. The key is never in clear here (docs/byok.md).",
+        "kmipkit key byok 1f0c2a --cloud aws --wrapping-key WrappingPublicKey.bin --out EncryptedKeyMaterial.bin",
+    ),
+    command(
         "key import",
         "FILE",
         &["algorithm", "name", "usage", "activate"],
         "Registers a symmetric key from a file of its raw bytes (AES by default).",
         "kmipkit key import payments.key --name payments-restored",
+    ),
+    command(
+        "certificate expiring",
+        "",
+        &["within"],
+        "The certificates of the server that end soon, by the date in each one. For a monitor: exit status 3 if one does, 1 if one cannot be read.",
+        "kmipkit certificate expiring --within 30",
+    ),
+    command(
+        "certificate renew",
+        "ID",
+        &["public-key", "request", "offset"],
+        "Has the server issue the certificate again, for the same key pair (Re-certify) or for that of --public-key or --request, and gives it the names of the old one, which is kept.",
+        "kmipkit certificate renew 5b2e90",
     ),
     command(
         "encrypt",
@@ -167,6 +188,24 @@ pub const COMMANDS: &[Command] = &[
         &["to", "from"],
         "After a rotation of the KMS key: moves every sealed file of the PATHs (folders walked) from --from to --to, in place. It reads the header of every file, every time: run it again after a stop, and once more before the old key is destroyed.",
         "kmipkit rewrap-all invoices/ --from 1f0c2a --to 7d41be",
+    ),
+    command(
+        "transfer",
+        "NAME",
+        &[
+            "to-server",
+            "journal",
+            "wrapping-key-from",
+            "wrapping-key-to",
+            "allow-clear-material",
+            "register-only",
+            "only",
+            "check-use",
+            "table",
+            "dry-run",
+        ],
+        "Moves the keys and other objects of the server to that of --to-server, and says what each became and what it lost. NAME is a name you give the old server, always the same. Only reads the old one. Run it again after a stop. Begin with --dry-run (docs/transfer.md).",
+        "kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal --wrapping-key-from 1f0c2a --wrapping-key-to 7d41be --dry-run",
     ),
     command(
         "inspect",
@@ -202,6 +241,13 @@ pub const COMMANDS: &[Command] = &[
         &["dry-run", "yes"],
         "Rotates every key whose recipe says it is due. Says which first, and asks.",
         "kmipkit policy rotate policies/ --dry-run",
+    ),
+    command(
+        "run",
+        "[--] PROGRAM [ARGUMENT...]",
+        &[],
+        "Runs a program with the secrets its environment names: a variable whose value is kmip@name=NAME, or kmip@ID, gets the value of that object. Its exit status is the program's.",
+        "DB_PASSWORD=kmip@name=database-password kmipkit run -- ./server --port 80",
     ),
     command(
         "completions",
@@ -296,6 +342,11 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "",
         "Output as JSON, one document (docs/cli.md says each shape).",
     ),
+    (
+        "version",
+        "",
+        "The version of this program, and nothing else. Also -V.",
+    ),
     ("help", "", "This help."),
     (
         "name",
@@ -347,6 +398,17 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "",
         "Print the key or the plaintext on standard output.",
     ),
+    ("cloud", "NAME", "aws, azure or google. Required."),
+    (
+        "wrapping-key",
+        "FILE",
+        "The public key the cloud gave to wrap with, PEM or DER. Required.",
+    ),
+    (
+        "kek-id",
+        "URL",
+        "Azure's identifier of that key, its `kid`, with the version. Required for azure.",
+    ),
     ("key-id", "ID", "The KMS key, by its Unique Identifier."),
     (
         "context",
@@ -359,7 +421,72 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "ID",
         "The KMS key the files are sealed with now (rewrap-all).",
     ),
-    ("dry-run", "", "Say what is due, change nothing."),
+    ("dry-run", "", "Say what would be done, change nothing."),
+    (
+        "to-server",
+        "NAME",
+        "The server the objects go to, of the configuration file. Required.",
+    ),
+    (
+        "journal",
+        "FILE",
+        "Where the transfer writes what it did, to go on after a stop: identifiers, and no key. Required.",
+    ),
+    (
+        "wrapping-key-from",
+        "ID",
+        "The AES key that wraps the others on the way, by its identifier in the old server. With --wrapping-key-to.",
+    ),
+    (
+        "wrapping-key-to",
+        "ID",
+        "The same key, by its identifier in the new server.",
+    ),
+    (
+        "allow-clear-material",
+        "",
+        "Let secret keys pass in clear through the memory of this program. Without it, what cannot go wrapped is not moved.",
+    ),
+    (
+        "register-only",
+        "",
+        "Use Register also if the new server has Import.",
+    ),
+    (
+        "only",
+        "LIST",
+        "Only these objects: their identifiers in the old server, separated by commas.",
+    ),
+    (
+        "check-use",
+        "",
+        "Use each key once in both servers, to know that it is the same.",
+    ),
+    (
+        "table",
+        "FILE",
+        "Write the old and the new identifiers to this CSV file.",
+    ),
+    (
+        "within",
+        "DAYS",
+        "How soon a certificate has to end to be told. Default: 30.",
+    ),
+    (
+        "public-key",
+        "ID",
+        "The public key of a new pair of the server, for a certificate of another key.",
+    ),
+    (
+        "request",
+        "FILE",
+        "A PKCS#10 certificate request, DER or PEM, for the server to certify.",
+    ),
+    (
+        "offset",
+        "SECONDS",
+        "How long until the new certificate is Active in the server. Default: at once.",
+    ),
     (
         "format",
         "FORMAT",
@@ -368,11 +495,21 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
 ];
 
 /// The global flags: every command takes them.
-pub const GLOBAL: usize = 18;
+pub const GLOBAL: usize = 19;
 
 /// The flags that take no value.
 const SWITCHES: &[&str] = &[
-    "insecure", "json", "help", "activate", "yes", "show", "dry-run",
+    "insecure",
+    "json",
+    "version",
+    "help",
+    "activate",
+    "yes",
+    "show",
+    "dry-run",
+    "allow-clear-material",
+    "register-only",
+    "check-use",
 ];
 
 /// A command line, read.
@@ -511,7 +648,7 @@ fn help(command: Option<&Command>) -> String {
                  usage: kmipkit COMMAND [OPTIONS]   (kmipkit COMMAND --help for one)\n\nCommands:\n",
             );
             for command in COMMANDS {
-                text.push_str(&format!("  {:<18} {}\n", command.path, command.help));
+                text.push_str(&format!("  {:<20} {}\n", command.path, command.help));
             }
             text.push_str(&format!(
                 "\nGlobal options:\n{}\nExit status: 0 ok, 1 failed, 2 usage, 3 findings. \
@@ -523,8 +660,8 @@ fn help(command: Option<&Command>) -> String {
     }
 }
 
-/// Reads the command line. `Ok(None)` is a request for help, already
-/// answered.
+/// Reads the command line. `Ok(None)` is a request for help or for the
+/// version, already answered.
 fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
     let mut words = Vec::new();
     let mut values = BTreeMap::new();
@@ -543,7 +680,14 @@ fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         let text = argument.trim_start_matches('-');
         let (name, inline) = match text.split_once('=') {
             Some((name, value)) => (name.to_string(), Some(value.to_string())),
-            None => (if text == "h" { "help" } else { text }.to_string(), None),
+            None => {
+                let name = match text {
+                    "h" => "help",
+                    "V" => "version",
+                    name => name,
+                };
+                (name.to_string(), None)
+            }
         };
         if !FLAGS.iter().any(|(flag, ..)| *flag == name) {
             return Err(Failure::Usage(format!(
@@ -571,6 +715,10 @@ fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         if values.insert(name.clone(), value).is_some() {
             return Err(Failure::Usage(format!("--{name} is given twice")));
         }
+    }
+    if switches.contains("version") {
+        println!("kmipkit {}", env!("CARGO_PKG_VERSION"));
+        return Ok(None);
     }
     if words.first().is_some_and(|word| word == "help") {
         words.remove(0);
@@ -767,7 +915,9 @@ fn completions(shell: &str) -> Result<String, Failure> {
 
 /// Runs a command line and says how it ended.
 fn run(arguments: Vec<String>) -> u8 {
-    let mut json = arguments.iter().any(|argument| argument == "--json");
+    // Not what comes after `--`: that is of the program of `kmipkit run`.
+    let mut own = arguments.iter().take_while(|argument| *argument != "--");
+    let mut json = own.any(|argument| argument == "--json");
     let result = parse(arguments).and_then(|args| match args {
         None => Ok(None),
         Some(args) if args.command.path == "completions" => {

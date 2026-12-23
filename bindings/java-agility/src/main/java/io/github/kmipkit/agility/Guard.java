@@ -500,12 +500,17 @@ public final class Guard extends Owned {
         if (offset == null) {
             return null;
         }
+        int seconds = seconds(offset);
+        return (arena, task) ->
+            task.set(ADDRESS, Native.offset(Native.TASK, "offset"), arena.allocateFrom(JAVA_INT, seconds));
+    }
+
+    /** An <em>Offset</em> in seconds, as an unsigned number. */
+    static int seconds(Duration offset) {
         if (offset.isNegative() || offset.toSeconds() >>> 32 != 0) {
             throw new IllegalArgumentException("offset is negative or too long: " + offset);
         }
-        int seconds = (int) offset.toSeconds();
-        return (arena, task) ->
-            task.set(ADDRESS, Native.offset(Native.TASK, "offset"), arena.allocateFrom(JAVA_INT, seconds));
+        return (int) offset.toSeconds();
     }
 
     /**

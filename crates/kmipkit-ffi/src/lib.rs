@@ -27,6 +27,8 @@
 pub mod aio;
 pub mod attributes;
 pub mod batch;
+pub mod blind_index;
+pub mod byok;
 pub mod client;
 pub mod convert;
 pub mod detect;
@@ -34,6 +36,7 @@ pub mod envelope;
 #[rustfmt::skip]
 pub mod generated;
 pub mod item;
+pub mod jws;
 pub mod logs;
 pub mod memory;
 pub mod operations;
@@ -41,6 +44,8 @@ pub mod operations;
 pub mod probe;
 pub mod serve;
 pub mod shortcuts;
+pub mod signing;
 pub mod stack;
 pub mod status;
 pub mod structures;
+pub mod transfer;

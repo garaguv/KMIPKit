@@ -2065,6 +2065,38 @@ export const kmip_sealed_info = {
   },
 } as const;
 
+export const kmip_transfer_options = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    dry_run: [8, 'b'],
+    allow_clear_material: [9, 'b'],
+    register_only: [10, 'b'],
+    check_use: [11, 'b'],
+    wrapping_key_in_source: [16, 'p'],
+    wrapping_key_in_target: [24, 'p'],
+    only: [32, kmip_text_list],
+  },
+} as const;
+
+export const kmip_transferred_object = {
+  size: 112,
+  fields: {
+    size: [0, 'z'],
+    source_id: [8, 'p'],
+    target_id: [16, 'p'],
+    object_type: [24, 'p'],
+    name: [32, 'p'],
+    outcome: [40, 'u'],
+    way: [44, 'u'],
+    material: [48, 'u'],
+    reason: [56, 'p'],
+    lost: [64, kmip_text_list],
+    compared: [80, kmip_text_list],
+    not_compared: [96, kmip_text_list],
+  },
+} as const;
+
 export const kmip_probe_options = {
   size: 136,
   fields: {
@@ -2380,7 +2412,9 @@ export interface Functions {
   kmip_envelope_accept_any_key(envelope: Memory, error: Memory): number;
   kmip_envelope_set_segment_size(envelope: Memory, size: number, error: Memory): number;
   kmip_envelope_set_reuse_data_key(envelope: Memory, messages: bigint, timeMs: bigint, error: Memory): number;
+  kmip_envelope_set_reuse_data_key_bytes(envelope: Memory, bytes: bigint, error: Memory): number;
   kmip_envelope_set_cache_data_keys(envelope: Memory, entries: number, timeMs: bigint, error: Memory): number;
+  kmip_envelope_clear_data_keys(envelopePointer: Memory, error: Memory): number;
   kmip_envelope_seal(envelopePointer: Memory, client: Memory, data: Memory, dataLen: number, context: Memory, contextLen: number, sealed: Memory, error: Memory): number;
   kmip_envelope_open(envelopePointer: Memory, client: Memory, sealed: Memory, sealedLen: number, context: Memory, contextLen: number, opened: Memory, error: Memory): number;
   kmip_envelope_rewrap(envelopePointer: Memory, client: Memory, sealed: Memory, sealedLen: number, newKey: Memory, rewrapped: Memory, error: Memory): number;
@@ -2399,6 +2433,35 @@ export interface Functions {
   kmip_envelope_info(sealed: Memory, sealedLen: number, info: Memory, error: Memory): number;
   kmip_envelope_info_file(path: Memory, info: Memory, error: Memory): number;
   kmip_sealed_info_free(info: Memory): undefined;
+  kmip_blind_index_new_key(envelopePointer: Memory, client: Memory, sealedKey: Memory, error: Memory): number;
+  kmip_blind_index_open(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number, context: Memory, contextLen: number, index: Memory, error: Memory): number;
+  kmip_blind_index_fingerprint(index: Memory, value: Memory, valueLen: number, fingerprint: Memory, error: Memory): number;
+  kmip_blind_index_free(index: Memory): undefined;
+  kmip_jws_key_read(client: Memory, publicKey: Memory, algorithm: Memory, key: Memory, error: Memory): number;
+  kmip_jws_key_algorithm(key: Memory): Pointer | null;
+  kmip_jws_key_kid(key: Memory): Pointer | null;
+  kmip_jws_key_jwk(key: Memory): Pointer | null;
+  kmip_jws_key_sign(key: Memory, client: Memory, privateKey: Memory, signingInput: Memory, signingInputLen: number, signature: Memory, error: Memory): number;
+  kmip_jws_jwk_set(keys: Memory, count: number, jwkSet: Memory, error: Memory): number;
+  kmip_jws_key_free(key: Memory): undefined;
+  kmip_signing_key_read(client: Memory, privateKey: Memory, publicKey: Memory, key: Memory, error: Memory): number;
+  kmip_signing_key_public_key(key: Memory, length: Memory): Pointer | null;
+  kmip_signing_key_sign(key: Memory, client: Memory, hashingAlgorithm: number, paddingMethod: number, digested: boolean, data: Memory, dataLen: number, signature: Memory, error: Memory): number;
+  kmip_signing_key_free(key: Memory): undefined;
+  kmip_byok_wrap(client: Memory, key: Memory, cloud: number, wrappingKey: Memory, wrappingKeyLen: number, kekId: Memory, wrapped: Memory, error: Memory): number;
+  kmip_transfer(source: Memory, target: Memory, sourceName: Memory, journal: Memory, options: Memory, report: Memory, error: Memory): number;
+  kmip_transfer_report_complete(report: Memory): boolean;
+  kmip_transfer_report_dry_run(report: Memory): boolean;
+  kmip_transfer_report_source(report: Memory): Pointer | null;
+  kmip_transfer_report_stopped(report: Memory): Pointer | null;
+  kmip_transfer_report_note_count(report: Memory): number;
+  kmip_transfer_report_note(report: Memory, index: number): Pointer | null;
+  kmip_transfer_report_object_count(report: Memory): number;
+  kmip_transfer_report_object(report: Memory, index: number): Pointer | null;
+  kmip_transfer_report_text(report: Memory): Pointer | null;
+  kmip_transfer_report_json(report: Memory): Pointer | null;
+  kmip_transfer_report_csv(report: Memory): Pointer | null;
+  kmip_transfer_report_free(report: Memory): undefined;
   kmip_probe_stop_new(): Pointer | null;
   kmip_probe_stop_now(stop: Memory): undefined;
   kmip_probe_stop_free(stop: Memory): undefined;
@@ -2468,7 +2531,9 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_envelope_accept_any_key: '1.1.0',
   kmip_envelope_set_segment_size: '1.1.0',
   kmip_envelope_set_reuse_data_key: '1.1.0',
+  kmip_envelope_set_reuse_data_key_bytes: '1.3.0',
   kmip_envelope_set_cache_data_keys: '1.1.0',
+  kmip_envelope_clear_data_keys: '1.3.0',
   kmip_envelope_seal: '1.1.0',
   kmip_envelope_open: '1.1.0',
   kmip_envelope_rewrap: '1.1.0',
@@ -2487,6 +2552,35 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_envelope_info: '1.1.0',
   kmip_envelope_info_file: '1.1.0',
   kmip_sealed_info_free: '1.1.0',
+  kmip_blind_index_new_key: '1.3.0',
+  kmip_blind_index_open: '1.3.0',
+  kmip_blind_index_fingerprint: '1.3.0',
+  kmip_blind_index_free: '1.3.0',
+  kmip_jws_key_read: '1.3.0',
+  kmip_jws_key_algorithm: '1.3.0',
+  kmip_jws_key_kid: '1.3.0',
+  kmip_jws_key_jwk: '1.3.0',
+  kmip_jws_key_sign: '1.3.0',
+  kmip_jws_jwk_set: '1.3.0',
+  kmip_jws_key_free: '1.3.0',
+  kmip_signing_key_read: '1.3.0',
+  kmip_signing_key_public_key: '1.3.0',
+  kmip_signing_key_sign: '1.3.0',
+  kmip_signing_key_free: '1.3.0',
+  kmip_byok_wrap: '1.3.0',
+  kmip_transfer: '1.3.0',
+  kmip_transfer_report_complete: '1.3.0',
+  kmip_transfer_report_dry_run: '1.3.0',
+  kmip_transfer_report_source: '1.3.0',
+  kmip_transfer_report_stopped: '1.3.0',
+  kmip_transfer_report_note_count: '1.3.0',
+  kmip_transfer_report_note: '1.3.0',
+  kmip_transfer_report_object_count: '1.3.0',
+  kmip_transfer_report_object: '1.3.0',
+  kmip_transfer_report_text: '1.3.0',
+  kmip_transfer_report_json: '1.3.0',
+  kmip_transfer_report_csv: '1.3.0',
+  kmip_transfer_report_free: '1.3.0',
   kmip_probe_stop_new: 'probe',
   kmip_probe_stop_now: 'probe',
   kmip_probe_stop_free: 'probe',

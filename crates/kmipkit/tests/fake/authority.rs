@@ -1,0 +1,345 @@
+//! The fake server as a certificate authority ([`FakeServer::issues`]):
+//! *Certify* and *Re-certify* as KMIP says them (2.1 §6.1.6 and §6.1.45),
+//! with real X.509 certificates that an authority of its own signs. The
+//! subject is that of the request: a PKCS#10 request (*Subject Alternative
+//! Name* included) or the attributes *Certificate Subject CN*, *O* and *C*.
+//! [`FakeServer::issued_days`] is how long they last.
+
+use kmipkit::Version;
+use kmipkit::protocol::attributes::{Attribute, Name};
+use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
+use kmipkit::protocol::operations::{
+    CertifyRequest, CertifyResponse, Payload, ReCertifyRequest, ReCertifyResponse,
+};
+use kmipkit::spec::{
+    CertificateRequestType, CertificateType, CryptographicAlgorithm, LinkType, ResultReason, State,
+    Tag,
+};
+use kmipkit::ttlv::Ttlv;
+use openssl::asn1::Asn1Time;
+use openssl::bn::BigNum;
+use openssl::ec::{EcGroup, EcKey};
+use openssl::hash::MessageDigest;
+use openssl::nid::Nid;
+use openssl::pkey::{PKey, PKeyRef, Private, Public};
+use openssl::x509::extension::SubjectAlternativeName;
+use openssl::x509::{X509, X509Name, X509NameRef, X509Req, X509ReqBuilder};
+
+use super::{Failure, FakeServer, invalid, today};
+
+const DAY: i64 = 86_400;
+
+/// A new key pair, of P-256.
+pub fn key() -> PKey<Private> {
+    let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+    PKey::from_ec_key(EcKey::generate(&group).unwrap()).unwrap()
+}
+
+fn public(key: &PKey<Private>) -> PKey<Public> {
+    PKey::public_key_from_der(&key.public_key_to_der().unwrap()).unwrap()
+}
+
+/// The subject `CN=<cn>, O=Example`.
+pub fn subject(cn: &str) -> X509Name {
+    named(&[(Nid::COMMONNAME, cn), (Nid::ORGANIZATIONNAME, "Example")])
+}
+
+fn named(entries: &[(Nid, &str)]) -> X509Name {
+    let mut name = X509Name::builder().unwrap();
+    for (nid, value) in entries {
+        name.append_entry_by_nid(*nid, value).unwrap();
+    }
+    name.build()
+}
+
+/// A PKCS#10 request for `cn` and the host names `hosts`, signed with `key`.
+pub fn request(cn: &str, hosts: &[&str], key: &PKeyRef<Private>) -> Vec<u8> {
+    let mut request = X509ReqBuilder::new().unwrap();
+    request.set_subject_name(&subject(cn)).unwrap();
+    request.set_pubkey(key).unwrap();
+    if !hosts.is_empty() {
+        let mut names = SubjectAlternativeName::new();
+        for host in hosts {
+            names.dns(host);
+        }
+        let names = names.build(&request.x509v3_context(None)).unwrap();
+        let mut extensions = openssl::stack::Stack::new().unwrap();
+        extensions.push(names).unwrap();
+        request.add_extensions(&extensions).unwrap();
+    }
+    request.sign(key, MessageDigest::sha256()).unwrap();
+    request.build().to_der().unwrap()
+}
+
+/// A certificate of `subject` and the host names `hosts` for `key`, that
+/// begins a day ago and ends at `end` (seconds since 1970).
+pub fn certificate(
+    subject: &X509NameRef,
+    hosts: &[&str],
+    key: &PKeyRef<Public>,
+    end: i64,
+) -> Vec<u8> {
+    let authority = self::key();
+    let mut made = X509::builder().unwrap();
+    made.set_version(2).unwrap();
+    let serial = BigNum::from_u32(0x1234).unwrap();
+    made.set_serial_number(&serial.to_asn1_integer().unwrap())
+        .unwrap();
+    made.set_subject_name(subject).unwrap();
+    made.set_issuer_name(&named(&[(Nid::COMMONNAME, "Fake authority")]))
+        .unwrap();
+    made.set_pubkey(key).unwrap();
+    let begin = Asn1Time::from_unix(today() - DAY).unwrap();
+    made.set_not_before(&begin).unwrap();
+    made.set_not_after(&Asn1Time::from_unix(end).unwrap())
+        .unwrap();
+    if !hosts.is_empty() {
+        let mut names = SubjectAlternativeName::new();
+        for host in hosts {
+            names.dns(host);
+        }
+        let names = names.build(&made.x509v3_context(None, None)).unwrap();
+        made.append_extension(names).unwrap();
+    }
+    made.sign(&authority, MessageDigest::sha256()).unwrap();
+    made.build().to_der().unwrap()
+}
+
+/// The host names of a certificate request.
+fn hosts(request: &X509Req) -> Vec<String> {
+    // The crate reads the names of a certificate only: one is made with the
+    // extensions of the request.
+    let Ok(extensions) = request.extensions() else {
+        return Vec::new();
+    };
+    let mut made = X509::builder().unwrap();
+    for extension in extensions {
+        made.append_extension(extension).unwrap();
+    }
+    hosts_of(&made.build())
+}
+
+fn hosts_of(certificate: &X509) -> Vec<String> {
+    let names = certificate.subject_alt_names();
+    let names = names.iter().flatten().filter_map(|name| name.dnsname());
+    names.map(str::to_string).collect()
+}
+
+fn object(der: Vec<u8>) -> ManagedObject {
+    ManagedObject::Certificate(Certificate {
+        certificate_type: CertificateType::X509.into(),
+        certificate_value: der,
+    })
+}
+
+fn refused(why: &str) -> Failure {
+    (ResultReason::InvalidField, why.to_string())
+}
+
+impl FakeServer {
+    /// Puts in the server what the tests of every language look at: the key
+    /// pair `web-key` and its certificate `web`, of `CN=web.example.com,
+    /// O=Example`, which ends in 10 days; `shop`, with the host names
+    /// `shop.example.com` and `www.shop.example.com`, which ends in 200; and
+    /// `broken`, whose value is not a certificate. All *Active*.
+    pub fn stock_certificates(&mut self, version: Version) {
+        let block = || KeyBlock::raw(vec![9; 32], CryptographicAlgorithm::Ec, 256);
+        let name = |name: &str| vec![Attribute::Name(Name::new(name))];
+        let private = self.store(ManagedObject::PrivateKey(block()), name("web-key"));
+        let public_key = self.store(ManagedObject::PublicKey(block()), name("web-key-public"));
+        self.link(&private, LinkType::PublicKeyLink, &public_key, version);
+        self.link(&public_key, LinkType::PrivateKeyLink, &private, version);
+        let end = today() + 10 * DAY;
+        let key = self.key_of(&public_key);
+        let mut attributes = name("web");
+        attributes.push(Attribute::ActivationDate(end - 365 * DAY));
+        attributes.push(Attribute::DeactivationDate(end));
+        let web = certificate(&subject("web.example.com"), &[], &key, end);
+        let web = self.store(object(web), attributes);
+        self.link(&web, LinkType::PublicKeyLink, &public_key, version);
+        self.link(&public_key, LinkType::CertificateLink, &web, version);
+        let shop = certificate(
+            &subject("shop.example.com"),
+            &["shop.example.com", "www.shop.example.com"],
+            &public(&self::key()),
+            today() + 200 * DAY,
+        );
+        let shop = self.store(object(shop), name("shop"));
+        let broken = self.store(object(b"not a certificate".to_vec()), name("broken"));
+        for id in [private, public_key, web, shop, broken] {
+            self.objects.get_mut(&id).expect("just made").state = State::Active;
+        }
+    }
+
+    /// The real key of the public key `id`: those of Create Key Pair are not
+    /// of any algorithm.
+    fn key_of(&mut self, id: &str) -> PKey<Public> {
+        self.certified_keys
+            .entry(id.to_string())
+            .or_insert_with(|| public(&key()))
+            .clone()
+    }
+
+    /// The certificate `request` asks for, and its other attributes.
+    fn issued(
+        &mut self,
+        request: Option<Vec<u8>>,
+        kind: Option<kmipkit::protocol::Enumerated<CertificateRequestType>>,
+        attributes: Vec<Attribute>,
+        old: Option<X509>,
+        key: Option<PKey<Public>>,
+    ) -> Result<(Vec<u8>, Vec<Attribute>), Failure> {
+        let end = today() + i64::from(self.issued_days) * DAY;
+        let is_subject = |attribute: &Attribute| {
+            matches!(
+                attribute,
+                Attribute::CertificateSubjectCn(_)
+                    | Attribute::CertificateSubjectO(_)
+                    | Attribute::CertificateSubjectC(_)
+            )
+        };
+        let (subjects, others): (Vec<_>, Vec<_>) = attributes.into_iter().partition(is_subject);
+        let (name, names, key) = if let Some(request) = request {
+            if kind.and_then(|kind| kind.known()) != Some(CertificateRequestType::Pkcs10) {
+                return Err(refused(
+                    "a request needs its type, and PKCS#10 is the only one",
+                ));
+            }
+            let request = X509Req::from_der(&request).map_err(|_| {
+                (
+                    ResultReason::InvalidCsr,
+                    "not a PKCS#10 request".to_string(),
+                )
+            })?;
+            let name = named_as(request.subject_name());
+            (name, hosts(&request), request.public_key().unwrap())
+        } else if let Some(old) = old {
+            let name = named_as(old.subject_name());
+            (name, hosts_of(&old), old.public_key().unwrap())
+        } else {
+            let entries: Vec<(Nid, &str)> = subjects
+                .iter()
+                .filter_map(|attribute| match attribute {
+                    Attribute::CertificateSubjectCn(value) => Some((Nid::COMMONNAME, &value[..])),
+                    Attribute::CertificateSubjectO(value) => {
+                        Some((Nid::ORGANIZATIONNAME, &value[..]))
+                    }
+                    Attribute::CertificateSubjectC(value) => Some((Nid::COUNTRYNAME, &value[..])),
+                    _ => None,
+                })
+                .collect();
+            if entries.is_empty() {
+                return Err(refused("the subject is missing"));
+            }
+            (named(&entries), Vec::new(), key.expect("a public key"))
+        };
+        let hosts: Vec<&str> = names.iter().map(String::as_str).collect();
+        Ok((certificate(&name, &hosts, &key, end), others))
+    }
+
+    pub(super) fn issue(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = CertifyRequest::decode(fields, version).map_err(invalid)?;
+        let key = match request.unique_identifier {
+            None if request.certificate_request_value.is_some() => None,
+            id => {
+                let id = self.target(id)?;
+                if !matches!(self.object(&id)?.object, ManagedObject::PublicKey(_)) {
+                    let why = format!("{id} is not a public key");
+                    return Err((ResultReason::InvalidObjectType, why));
+                }
+                Some(id)
+            }
+        };
+        let public = key.as_ref().map(|id| self.key_of(id));
+        let (der, attributes) = self.issued(
+            request.certificate_request_value,
+            request.certificate_request_type,
+            request.attributes.unwrap_or_default(),
+            None,
+            public,
+        )?;
+        self.free(&attributes)?;
+        let id = self.store(object(der), attributes);
+        if !self.names_certificates {
+            let stored = self.object_mut(&id)?;
+            stored.attributes.retain(|own| own.tag() != Tag::Name);
+        }
+        if let Some(key) = key {
+            self.link(&key, LinkType::CertificateLink, &id, version);
+            self.link(&id, LinkType::PublicKeyLink, &key, version);
+        }
+        let refused = std::mem::take(&mut self.refuses_once_rekeyed);
+        self.refuses.extend(refused);
+        let response = CertifyResponse {
+            unique_identifier: id.into(),
+            raw_ttlv: Default::default(),
+            raw_json: Default::default(),
+            raw_xml: Default::default(),
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+        };
+        response.encode(version).map_err(invalid)
+    }
+
+    pub(super) fn reissue(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = ReCertifyRequest::decode(fields, version).map_err(invalid)?;
+        let old = self.target(request.unique_identifier)?;
+        let stored = self.object(&old)?;
+        let ManagedObject::Certificate(certificate) = &stored.object else {
+            let why = format!("{old} is not a certificate");
+            return Err((ResultReason::InvalidObjectType, why));
+        };
+        let x509 = X509::from_der(&certificate.certificate_value)
+            .map_err(|_| refused("its value cannot be read"))?;
+        let public_key = stored
+            .attributes
+            .iter()
+            .find_map(|attribute| match attribute {
+                Attribute::Link(link) if link.link_type == LinkType::PublicKeyLink => {
+                    Some(link.linked_object.to_string())
+                }
+                Attribute::PublicKeyLink(id) => Some(id.to_string()),
+                _ => None,
+            });
+        let (der, _) = self.issued(
+            request.certificate_request_value,
+            request.certificate_request_type,
+            request.attributes.unwrap_or_default(),
+            Some(x509),
+            None,
+        )?;
+        let id = self.replace(&old, object(der), request.offset, version)?;
+        if let Some(key) = public_key {
+            self.link(&id, LinkType::PublicKeyLink, &key, version);
+            let its = &mut self.object_mut(&key)?.attributes;
+            its.retain(|attribute| match attribute {
+                Attribute::Link(link) => link.link_type != LinkType::CertificateLink,
+                Attribute::CertificateLink(_) => false,
+                _ => true,
+            });
+            self.link(&key, LinkType::CertificateLink, &id, version);
+        }
+        let response = ReCertifyResponse {
+            unique_identifier: id.into(),
+            raw_ttlv: Default::default(),
+            raw_json: Default::default(),
+            raw_xml: Default::default(),
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+        };
+        response.encode(version).map_err(invalid)
+    }
+}
+
+/// A copy of `name`.
+fn named_as(name: &X509NameRef) -> X509Name {
+    X509Name::from_der(&name.to_der().unwrap()).unwrap()
+}

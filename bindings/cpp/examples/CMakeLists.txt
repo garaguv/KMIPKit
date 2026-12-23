@@ -6,6 +6,10 @@ set(KMIPKIT_CPP_EXAMPLES
     key_lifecycle
     encrypt
     sign
+    jwt
+    signing_key
+    byok
+    transfer
     post_quantum
     wrap_export
     certificate

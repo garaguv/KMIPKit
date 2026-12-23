@@ -1,0 +1,114 @@
+# The operator (docs/kubernetes.md#install). Apply crds.yaml first.
+#
+# As it is, it reads and writes no Secret: bind the ClusterRole
+# kmipkit-secrets to it in each namespace that is to use it
+# (docs/kubernetes.md#let-it-into-a-namespace).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kmipkit-system
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kmipkit-operator
+  namespace: kmipkit-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kmipkit-operator
+rules:
+  # To see what is declared.
+  - apiGroups: [kmipkit.github.io]
+    resources: [kmipconnections, kmipobjects, kmipsyncedsecrets]
+    verbs: [list, watch]
+  # The connection an object names, as it is now.
+  - apiGroups: [kmipkit.github.io]
+    resources: [kmipconnections]
+    verbs: [get]
+  # To say what it did.
+  - apiGroups: [kmipkit.github.io]
+    resources: [kmipconnections/status, kmipobjects/status, kmipsyncedsecrets/status]
+    verbs: [patch]
+  # The finalizer of a KmipObject with deletionPolicy: Destroy, and nothing
+  # else of it: Kubernetes has no narrower verb for a finalizer.
+  - apiGroups: [kmipkit.github.io]
+    resources: [kmipobjects]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kmipkit-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kmipkit-operator
+subjects:
+  - kind: ServiceAccount
+    name: kmipkit-operator
+    namespace: kmipkit-system
+---
+# Bound to nobody here. Never bind it with a ClusterRoleBinding: that is every
+# Secret of the cluster.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kmipkit-secrets
+rules:
+  # get: the Secret of a KmipConnection, the value of a KmipObject with
+  # secretData, and the Secret of a KmipSyncedSecret, to compare it.
+  # create, update: the Secret of a KmipSyncedSecret. Not list nor watch, which
+  # give all of them; not delete: the garbage collector does it.
+  - apiGroups: ['']
+    resources: [secrets]
+    verbs: [get, create, update]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kmipkit-operator
+  namespace: kmipkit-system
+  labels:
+    app.kubernetes.io/name: kmipkit-operator
+spec:
+  # One, and the old one ends before the new one starts: two at once could
+  # make a key twice.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kmipkit-operator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kmipkit-operator
+    spec:
+      serviceAccountName: kmipkit-operator
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: operator
+          image: ghcr.io/garaguv/kmipkit-kubernetes:1.3.0
+          args: [operator]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+              # Its logs, which the node rotates: it writes no other file.
+              ephemeral-storage: 256Mi

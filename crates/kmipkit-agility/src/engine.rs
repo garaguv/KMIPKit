@@ -35,7 +35,7 @@ impl<'a> Item<'a> {
             // What these make is in no field: KMIP says it.
             Some(Operation::ReKey) => vec![ObjectType::SymmetricKey],
             Some(Operation::Certify | Operation::ReCertify) => vec![ObjectType::Certificate],
-            _ => values(payload, Tag::ObjectType)
+            _ => values(payload, Tag::ObjectType, false)
                 .into_iter()
                 .filter_map(|value| match value {
                     Value::Enumeration(number) => ObjectType::from_value(*number),
@@ -78,15 +78,22 @@ pub(crate) fn makes_object(operation: Option<Operation>) -> bool {
     operation.is_some_and(|operation| MAKING.contains(&operation))
 }
 
+/// Whether `item` says how a key comes wrapped, and `tag` is the algorithm:
+/// there it is that of another key, the one that wraps it (KMIP 2.1 §3.3).
+fn of_the_wrapping(item: &Ttlv, tag: Tag) -> bool {
+    tag == Tag::CryptographicAlgorithm && item.tag.known() == Some(Tag::KeyWrappingData)
+}
+
 /// Every value of `tag` in `items` and in the structures inside them, but
-/// a guard's mark ([`crate::tag`]), which rules do not see. A
+/// a guard's mark ([`crate::tag`]), which rules do not see, and with `own` the
+/// algorithm of the key that wraps the one of the request. A
 /// *Name* (and a *Rotate Name*) is a structure up to KMIP 2.1, whose text
 /// is its *Name Value* (*Rotate Name Value*), and a Text String in 3.0:
 /// either way its value is its text.
-fn values<'a>(items: impl IntoIterator<Item = &'a Ttlv>, tag: Tag) -> Vec<&'a Value> {
+fn values<'a>(items: impl IntoIterator<Item = &'a Ttlv>, tag: Tag, own: bool) -> Vec<&'a Value> {
     let mut found = Vec::new();
     for item in items {
-        if crate::tag::is_mark(item) {
+        if crate::tag::is_mark(item) || (own && of_the_wrapping(item, tag)) {
             continue;
         }
         if item.tag.known() == Some(tag) {
@@ -108,7 +115,7 @@ fn values<'a>(items: impl IntoIterator<Item = &'a Ttlv>, tag: Tag) -> Vec<&'a Va
             }
         }
         if let Value::Structure(children) = &item.value {
-            found.extend(values(children, tag));
+            found.extend(values(children, tag, own));
         }
     }
     found
@@ -119,7 +126,7 @@ fn values<'a>(items: impl IntoIterator<Item = &'a Ttlv>, tag: Tag) -> Vec<&'a Va
 fn holds(item: &Ttlv, tag: Tag) -> bool {
     item.tag.known() == Some(tag)
         || matches!(&item.value, Value::Structure(children)
-            if children.iter().any(|child| holds(child, tag)))
+            if !of_the_wrapping(item, tag) && children.iter().any(|child| holds(child, tag)))
 }
 
 /// The part of `item` a rule looks at: all of it, except in a request that
@@ -131,6 +138,15 @@ fn searched<'a>(rule: &Rule, item: &Item<'a>) -> Vec<&'a Ttlv> {
         .iter()
         .filter(|field| other.is_none() || field.tag.known() != other)
         .collect()
+}
+
+/// Every value of `tag` that `rule` looks at in `item`. A rule with
+/// `operations` or `object_types` is about the key of the request, and so is
+/// the scope of any rule: neither takes the algorithm of the key that wraps it
+/// for its own. A rule with neither is about all that the request says.
+fn seen<'a>(rule: &Rule, item: &Item<'a>, tag: Tag) -> Vec<&'a Value> {
+    let limited = !rule.operations.is_empty() || !rule.object_types.is_empty();
+    values(searched(rule, item), tag, limited || tag != rule.field)
 }
 
 /// In a request that makes a key pair, for a rule whose `object_types`
@@ -167,12 +183,12 @@ pub(crate) fn in_scope(rule: &Rule, item: &Item<'_>) -> bool {
             .iter()
             .any(|object_type| rule.object_types.contains(object_type));
     let name = rule.names.is_empty()
-        || values(searched(rule, item), Tag::Name)
+        || seen(rule, item, Tag::Name)
             .into_iter()
             .filter_map(names::text)
             .any(|name| rule.names.iter().any(|pattern| names::glob(pattern, name)));
     let when = rule.when.iter().all(|(field, listed)| {
-        values(searched(rule, item), *field)
+        seen(rule, item, *field)
             .into_iter()
             .any(|value| among(*field, listed, value, false))
     });
@@ -200,7 +216,7 @@ pub(crate) fn fields(
 
 /// Whether `items` have a value of `tag`, where a rule looks for it.
 pub(crate) fn has(items: &[Ttlv], tag: Tag) -> bool {
-    !values(items, tag).is_empty()
+    !values(items, tag, false).is_empty()
 }
 
 /// Whether `value`, of `field`, is one of `values`. For a mask: whether every bit set is
@@ -250,7 +266,7 @@ pub(crate) fn refusal(rule: &Rule, item: &Item<'_>) -> Option<String> {
         return None;
     }
     let field = rule.field.name();
-    let found = values(searched(rule, item), rule.field);
+    let found = seen(rule, item, rule.field);
     match &rule.effect {
         Effect::Allow(allowed) => found
             .into_iter()
@@ -291,7 +307,7 @@ fn warning(rule: &Rule, item: &Item<'_>) -> Option<String> {
     if !in_scope(rule, item) {
         return None;
     }
-    values(searched(rule, item), rule.field)
+    seen(rule, item, rule.field)
         .into_iter()
         .find(|value| among(rule.field, listed, value, false))
         .map(|value| {

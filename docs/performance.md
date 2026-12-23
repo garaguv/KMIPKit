@@ -141,11 +141,34 @@ about 6,600 per second from 4 connections on: past that, more connections
 only make each call wait longer. **The synchronous and the asynchronous pool
 do the same**, within a few percent.
 
+### Envelope encryption
+
+[Envelope encryption](envelope.md) of a value of 100 bytes, on one connection,
+with one call to the KMS for each value, and with the [data keys
+kept](envelope.md#reusing-a-data-key-and-caching-opened-ones)
+(`reuse_data_key` of 1000 messages, `cache_data_keys`):
+
+| | A data key each | Data keys kept | Calls to the KMS with them kept |
+|---|---:|---:|---|
+| Seal | 84 µs, 10,900 per second | 13 µs, 71,200 per second | 1 *Encrypt* for each 1000 values |
+| Open | 68 µs, 13,600 per second | 12 µs, 82,500 per second | 1 *Decrypt* for each data key |
+
+This was measured apart from the rest, on 2026-12-22, on a laptop (Intel Core
+i7-12700H, WSL 2) against the server of `kmipkit-bench` in the same process:
+three seconds each, the median time and the values per second of the first of
+two runs that agreed within 6%. No network and no key manager are in it, so it
+is the smallest gain there is: what is kept is the 12 µs of the encryption
+here, and what is saved is a whole call, which to a real KMS takes longer. To
+measure yours: `kmipkit-bench run --host ... --only Envelope`.
+
 ## What to do
 
 - Keep connections open, and share them with a pool between threads or
   tasks: as many connections as the server can serve at once, not more.
 - Send requests that are ready together as a batch.
+- When sealing or opening many small values with an envelope, let it keep data
+  keys, after reading [what that costs in
+  safety](envelope.md#reusing-a-data-key-and-caching-opened-ones).
 - Use TTLV over TLS unless the server needs HTTPS, JSON or XML.
 - A profile can be used freely: it costs nothing measurable.
 - For the shortest latency, the network and the server are what matter: the

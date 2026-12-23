@@ -78,12 +78,26 @@ internal static class Common
             .AddInteger(Tag.CryptographicLength, length),
     };
 
-    /// <summary>Puts a new version in the folder as a whole: written apart, then renamed over the old one.</summary>
+    /// <summary>
+    /// Puts a new version in the folder as a whole: written apart, then renamed over the old one. Windows refuses that while
+    /// someone reads the old one, as a central server does every second: it is tried again for a second.
+    /// </summary>
     internal static void Write(string folder, string text, string file = "payments.yaml")
     {
         string temporary = Path.Combine(folder, $".{file}.new");
         File.WriteAllText(temporary, text);
-        File.Move(temporary, Path.Combine(folder, file), overwrite: true);
+        for (int tries = 0; ; tries++)
+        {
+            try
+            {
+                File.Move(temporary, Path.Combine(folder, file), overwrite: true);
+                return;
+            }
+            catch (Exception inUse) when ((inUse is IOException or UnauthorizedAccessException) && tries < 100)
+            {
+                Thread.Sleep(10);
+            }
+        }
     }
 
     /// <summary>The sample policy: the examples run from the root of the repository.</summary>

@@ -20,11 +20,12 @@ use crate::policy::{Effect, Rule, SET_BY_THE_SERVER, Values};
 use crate::rotation::{AnyClient, Failed, TO_ROTATE, now, state, to_compare, would_rotate};
 use crate::{Guard, Makes, MarkedPolicy, Policy, PolicyTag, names, tag};
 
-/// How a [`Guard::inventory`] is read.
+/// How a [`Guard::inventory`], or the [`certificates`](crate::certificates)
+/// of a server, are read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct InventoryOptions {
-    /// How many keys each *Locate* asks for (*Maximum Items*): 500 by
+    /// How many objects each *Locate* asks for (*Maximum Items*): 500 by
     /// default. The server may give fewer. Zero is taken for 1.
     pub page_size: u32,
 }
@@ -202,16 +203,18 @@ pub enum RulesToday {
     Unknown(String),
 }
 
-/// Every key the client can see, by type, and whether that is all.
-async fn locate(
+/// Every object of `kinds` the client can see, by type, and whether that is
+/// all.
+pub(crate) async fn locate(
     client: &mut AnyClient<'_>,
+    kinds: &[ObjectType],
     options: InventoryOptions,
 ) -> Result<(Vec<(ObjectType, Identifier)>, bool), Failed> {
     let page_size = i32::try_from(options.page_size.max(1)).unwrap_or(i32::MAX);
     let mut found = Vec::new();
     let mut known = HashSet::new();
     let mut complete = true;
-    for kind in KINDS {
+    for &kind in kinds {
         let mut of_kind = HashSet::new();
         let mut offset = 0;
         // The most the server has said there are.
@@ -1199,7 +1202,7 @@ impl Guard {
     ) -> Result<Inventory, Error> {
         let against = Against::new(self, client.version());
         let wanted = against.wanted();
-        let (found, complete) = locate(client, options).await?;
+        let (found, complete) = locate(client, &KINDS, options).await?;
         let mut keys = Vec::new();
         // The client has tried again by itself: asking for each key left
         // would wait for the same failure each time.

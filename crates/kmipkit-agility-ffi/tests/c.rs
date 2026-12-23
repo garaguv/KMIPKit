@@ -106,7 +106,10 @@ fn policy_keys() -> (Vec<u8>, Vec<u8>) {
 /// it printed, and the server.
 fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
     let certificates = Certificates::new();
-    let server = servers::serve(&certificates, 0);
+    let server = match source {
+        "certificates" => servers::serve_certificates(&certificates),
+        _ => servers::serve(&certificates, 0),
+    };
     {
         let mut state = server.state.lock().unwrap();
         state.certifies = true; // answers Create Key Pair
@@ -247,6 +250,16 @@ fn a_migration_with_the_client_of_the_other_library() {
     counted("migration", "migration-forgets");
 }
 
+/// `tests/c/certificates.c`: those that expire, and their renewal, without a
+/// guard (decision 0059).
+#[test]
+fn certificates_are_renewed_with_the_client_of_the_other_library() {
+    assert_eq!(
+        counted("certificates", "certificates"),
+        Vec::<Vec<_>>::new()
+    );
+}
+
 /// The header is also one a C++ program includes without a warning: the
 /// `_INIT` macros and the functions written in it.
 #[test]
@@ -267,7 +280,9 @@ fn the_header_is_accepted_by_a_c_plus_plus_compiler() {
                    kmip_agility_sign_with key = KMIP_AGILITY_SIGN_WITH_INIT;\n    \
                    kmip_agility_signature signature = KMIP_AGILITY_SIGNATURE_INIT;\n    \
                    task.encrypted = &encrypted;\n    task.keys[0] = &key;\n    \
-                   task.signatures[0] = &signature;\n}\n";
+                   task.signatures[0] = &signature;\n    \
+                   kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;\n    \
+                   kmip_agility_renew_certificate(nullptr, &renewal, &step, nullptr, nullptr);\n}\n";
     fs::write(&source, program).unwrap();
     for standard in ["-std=c++11", "-std=c++17"] {
         let output = Command::new(&compiler)
@@ -317,9 +332,26 @@ fn run_example(name: &str) -> String {
 
 /// The same, with arguments, and with the leak checker only if `leaks`.
 fn run_example_with(name: &str, arguments: &[&Path], leaks: bool) -> String {
-    let library = library_dir();
     let certificates = Certificates::new();
     let server = servers::serve(&certificates, 0);
+    let printed = run_example_on(name, arguments, leaks, &certificates, &server);
+    assert_eq!(
+        server.state.lock().unwrap().stored(),
+        0,
+        "{name} left objects behind"
+    );
+    printed
+}
+
+/// The same, on a server of the test.
+fn run_example_on(
+    name: &str,
+    arguments: &[&Path],
+    leaks: bool,
+    certificates: &Certificates,
+    server: &servers::Server,
+) -> String {
+    let library = library_dir();
     {
         let mut state = server.state.lock().unwrap();
         (state.certifies, state.signs) = (true, true);
@@ -382,11 +414,6 @@ fn run_example_with(name: &str, arguments: &[&Path], leaks: bool) -> String {
         output.status.success(),
         "{name}: {printed}{}",
         String::from_utf8_lossy(&output.stderr)
-    );
-    assert_eq!(
-        server.state.lock().unwrap().stored(),
-        0,
-        "{name} left objects behind"
     );
     printed
 }
@@ -547,6 +574,30 @@ fn the_example_of_a_rotation_runs() {
     for line in &lines[3..] {
         assert!(line.ends_with(": yes"), "{printed}");
     }
+}
+
+/// `examples/certificate_expiry.c`: the list, and a renewal.
+#[test]
+fn the_example_of_certificates_runs() {
+    let certificates = Certificates::new();
+    let server = servers::serve_certificates(&certificates);
+    let run = |arguments: &[&Path]| {
+        run_example_on(
+            "certificate_expiry",
+            arguments,
+            true,
+            &certificates,
+            &server,
+        )
+    };
+    let printed = run(&[]);
+    assert!(printed.contains(r#""expiring":true"#), "{printed}");
+    let printed = run(&[Path::new("fake-3")]);
+    assert!(
+        printed.starts_with("renewed, with problems: no\n"),
+        "{printed}"
+    );
+    assert!(!run(&[]).contains(r#""expiring":true"#));
 }
 
 /// `examples/policy_migrate.c`: a key replaced, its data under the new one,

@@ -78,6 +78,45 @@
 //! The port is 0, and there is no server, if the program `openssl` of this
 //! machine is older than 3.5: those tests are then skipped.
 //!
+//! The line `signing` starts, the first time, a server like the first but of
+//! KMIP 3.0 and 2.1, whose key pairs (RSA, P-256, P-384, P-521, Ed25519,
+//! Ed448, and ML-DSA-65 where `post-quantum` works) and signatures are real
+//! (`fake/jose.rs`), and is answered with `signing <port> <n>`, `n` being how
+//! many objects it holds: what the tests of signing tokens send to.
+//! `receive <jwks> <token>` is answered with `receive <sub>`, whose the token
+//! is, or `receive refused` if no key of the JWK Set signed it: josekit says
+//! it (`receiver/mod.rs`), for the languages with no JOSE library of their
+//! own, C and C++. Neither the set nor the token has a space.
+//! `verify <hash> <padding> <public key> <message> <signature>`, the last three
+//! in hexadecimal, is answered with `verify yes` or `verify no`, as OpenSSL
+//! says, for the languages that have no cryptography of their own. `digests`
+//! is answered with `digests <n>`: how many *Digested Data* the server of
+//! `signing` has signed.
+//!
+//! The line `wraps <how>` starts a new server each time, like the first, and
+//! writes in the directory `wrapping-key.pem`, the public key of a cloud. `<how>`
+//! is `well`, `in-clear` or `only-with-aes` (`fake/wrapping.rs`): how it answers a
+//! Get that asks for the key wrapped. It is answered with `wraps <port>`.
+//! `opens <port> <cloud> <id> <wrapped>`, the last in hexadecimal, is answered
+//! with `opens yes <n>` or `opens no <n>`: whether `<cloud>` (`aws`, `azure` or
+//! `google`) finds in `<wrapped>` the key `<id>` of the server of `<port>`, as
+//! OpenSSL says, and how many objects that server holds.
+//!
+//! The line `transfer <how>` starts two new servers each time, of KMIP 2.1, for
+//! the tests of moving the objects of one to the other (`fake/moving.rs`). `<how>`
+//! is `import`, if both have *Export* and *Import*, or `register`, if they have not.
+//! It is answered with `transfer <source port> <target port>`. The source has `kek-source`, an AES key that
+//! wraps, `aes`, `aes-old`, `aes-leaked`, `rsa-private`, `rsa-public`, `password`, `opaque`
+//! and `hsm-only`, which does not leave it. The target has the same wrapping key,
+//! `kek-target`, and nothing else. `holds <port>` is answered with `holds <n>`: how
+//! many objects one of them has.
+//!
+//! The line `certificates` starts a new server each time, like the first,
+//! that is a certificate authority and has some certificates: `web`,
+//! which ends in 10 days, `shop`, in 200, and `broken`, which is none
+//! (`fake/authority.rs`). It is answered with `certificates <port>`: what the
+//! tests of the expiry and the renewal of certificates send to.
+//!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
 //! (`crates/kmipkit-probe/tests/scenarios/README.md`). `probe <server>`
@@ -101,6 +140,8 @@ mod certificates;
 mod deviant;
 #[path = "../../kmipkit/tests/fake/mod.rs"]
 mod fake;
+#[path = "../../kmipkit/tests/receiver/mod.rs"]
+mod receiver;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
@@ -108,6 +149,8 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::{env, fs, io};
 
+use fake::moving::Moves;
+use fake::wrapping::{CLOUD_KEY, Wraps};
 use kmipkit_probe::options;
 
 fn main() {
@@ -190,6 +233,10 @@ fn main() {
         writeln!(out, "forgets-output {}", server.port).unwrap();
     }
     let mut post_quantum = None;
+    let mut signing = None;
+    let mut wrapping: Vec<servers::Server> = Vec::new();
+    let mut moving = Vec::new();
+    let mut authorities: Vec<servers::Server> = Vec::new();
     let mut scenarios: Vec<deviant::Scenario> = Vec::new();
     out.flush().unwrap();
     for line in io::stdin().lock().lines() {
@@ -230,6 +277,89 @@ fn main() {
                     (server.port, server.state.lock().unwrap().stored())
                 });
                 format!("post-quantum {port} {stored}")
+            }
+            _ if line == "signing" => {
+                let server =
+                    signing.get_or_insert_with(|| servers::serve_signing_tokens(&certificates));
+                let stored = server.state.lock().unwrap().stored();
+                format!("signing {} {stored}", server.port)
+            }
+            _ if line == "certificates" => {
+                let server = servers::serve_certificates(&certificates);
+                let answer = format!("certificates {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("wraps", how)) => {
+                let server = servers::serve(&certificates, 0);
+                server.state.lock().unwrap().wraps = match how {
+                    "well" => Wraps::Well,
+                    "in-clear" => Wraps::InClear,
+                    "only-with-aes" => Wraps::OnlyWithAes,
+                    _ => panic!("wraps well, in-clear or only-with-aes, not {how}"),
+                };
+                write("wrapping-key.pem", CLOUD_KEY.public_key_to_pem().unwrap());
+                let answer = format!("wraps {}", server.port);
+                wrapping.push(server);
+                answer
+            }
+            Some(("transfer", how)) => {
+                let moves = match how {
+                    "import" => Moves::ExportAndImport,
+                    "register" => Moves::GetAndRegister,
+                    _ => panic!("transfer import or register, not {how}"),
+                };
+                let (source, target) = servers::serve_transfer(&certificates, moves);
+                let answer = format!("transfer {} {}", source.port, target.port);
+                moving.extend([source, target]);
+                answer
+            }
+            Some(("holds", port)) => {
+                let server = moving
+                    .iter()
+                    .find(|server| server.port.to_string() == port)
+                    .unwrap_or_else(|| panic!("no server at {port}"));
+                format!("holds {}", server.state.lock().unwrap().stored())
+            }
+            Some(("opens", given)) => {
+                let words: Vec<&str> = given.split(' ').collect();
+                let [port, cloud, id, wrapped] = words[..] else {
+                    panic!("opens <port> <cloud> <id> <wrapped>");
+                };
+                let byte = |at| u8::from_str_radix(&wrapped[at..at + 2], 16).unwrap();
+                let wrapped: Vec<u8> = (0..wrapped.len()).step_by(2).map(byte).collect();
+                let server = wrapping
+                    .iter()
+                    .find(|server| server.port.to_string() == port)
+                    .unwrap_or_else(|| panic!("no server at {port}"));
+                let state = server.state.lock().unwrap();
+                let opens = state.cloud_opens(cloud, id, &wrapped);
+                let answer = if opens { "yes" } else { "no" };
+                format!("opens {answer} {}", state.stored())
+            }
+            Some(("receive", given)) => {
+                let (jwks, token) = given.split_once(' ').expect("receive <jwks> <token>");
+                let subject = receiver::subject(jwks, token);
+                format!("receive {}", subject.as_deref().unwrap_or("refused"))
+            }
+            Some(("verify", given)) => {
+                let words: Vec<&str> = given.split(' ').collect();
+                let [hash, padding, public, message, signature] = words[..] else {
+                    panic!("verify <hash> <padding> <public key> <message> <signature>");
+                };
+                let [public, message, signature] = [public, message, signature].map(|text| {
+                    let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).unwrap();
+                    (0..text.len()).step_by(2).map(byte).collect::<Vec<u8>>()
+                });
+                let valid = receiver::verifies(hash, padding, &public, &message, &signature);
+                format!("verify {}", if valid { "yes" } else { "no" })
+            }
+            _ if line == "digests" => {
+                let signed = signing.as_ref().map_or(0, |server| {
+                    let state = server.state.lock().unwrap();
+                    state.digests_signed
+                });
+                format!("digests {signed}")
             }
             _ => format!("stored {}", server.state.lock().unwrap().stored()),
         };

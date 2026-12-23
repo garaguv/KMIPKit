@@ -1122,6 +1122,42 @@ static bool sign_with_server_key(session *s, const void *argument)
     return server_signature(s, private, public, NULL, signer->here);
 }
 
+typedef struct {
+    const char *row;
+    const char *name;
+    uint32_t algorithm;
+    int32_t bits;
+    uint32_t curve;
+} jws_signer;
+
+/* The signature of a token through the library, which verifies it before it
+ * gives it. */
+static bool sign_token(session *s, const void *argument)
+{
+    static const char INPUT[] = "eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ";
+    const jws_signer *signer = argument;
+    const char *private = NULL, *public = NULL;
+    kmip_jws_key *key = NULL;
+    if (!kit_key_pair(s, signer->algorithm, signer->bits, signer->curve, SIGN, VERIFY, &private,
+                      &public) ||
+        session_client(s) == NULL ||
+        !session_settle(s, "Read the public key",
+                        kmip_jws_key_read(s->client, public, signer->name, &key, &s->error),
+                        NULL)) {
+        return false;
+    }
+    kmip_buffer signature = KMIP_BUFFER_INIT;
+    const bool passed =
+        session_client(s) != NULL &&
+        session_settle(s, "Sign",
+                       kmip_jws_key_sign(key, s->client, private, (const uint8_t *)INPUT,
+                                         strlen(INPUT), &signature, &s->error),
+                       NULL);
+    kmip_buffer_free(&signature);
+    kmip_jws_key_free(key);
+    return passed;
+}
+
 static bool digested_rsa(session *s, const void *argument)
 {
     (void)argument;
@@ -1133,6 +1169,22 @@ static bool digested_rsa(session *s, const void *argument)
                     kit_padded(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, PSS,
                                KMIP_HASHING_ALGORITHM_SHA_256),
                     LOCAL_RSA_PSS);
+}
+
+static bool digested_rsa_pkcs1(session *s, const void *argument)
+{
+    (void)argument;
+    const char *private = NULL, *public = NULL;
+    if (!register_rsa(s, &private, &public)) {
+        return false;
+    }
+    const crypto_parameters parameters = {
+        .padding_method = KMIP_PADDING_METHOD_PKCS1_V1_5,
+        .hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256,
+        .digital_signature_algorithm = KMIP_DIGITAL_SIGNATURE_ALGORITHM_SHA_256_WITH_RSA_ENCRYPTION,
+        .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA};
+    return digested(s, private, public, local_rsa(), kit_parameters(s, &parameters),
+                    LOCAL_RSA_PKCS1);
 }
 
 static bool digested_ec(session *s, const void *argument)
@@ -1181,6 +1233,11 @@ static void signatures(session *s)
           "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, "
           "SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
           digested_rsa, NULL);
+    check(s, AREA_SIGNATURE, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
+          "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
+          "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
+          "over the message; Signature Verify (Digested Data)",
+          digested_rsa_pkcs1, NULL);
     check(s, AREA_SIGNATURE, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
           "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
           "ECDSA, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested "
@@ -1196,6 +1253,19 @@ static void signatures(session *s)
               "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "
               "Signature Verify (valid, then other data)",
               sign_with_server_key, &ML_DSA[i]);
+    }
+
+    static const jws_signer JWS[] = {
+        {"JWS: RS256", "RS256", KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, 0},
+        {"JWS: PS256", "PS256", KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, 0},
+        {"JWS: ES256", "ES256", KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, KMIP_RECOMMENDED_CURVE_P_256},
+        {"JWS: EdDSA (Ed25519)", "EdDSA", KMIP_CRYPTOGRAPHIC_ALGORITHM_ED25519, 256, 0},
+    };
+    for (size_t i = 0; i < COUNT(JWS); i++) {
+        check(s, AREA_SIGNATURE, JWS[i].row, "a pair the server generates",
+              "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
+              "gives); verify with OpenSSL the signature as JWS writes it",
+              sign_token, &JWS[i]);
     }
 }
 
@@ -2276,6 +2346,44 @@ static bool rsa_get_wrapped(session *s, const void *argument)
     return ensure(s, same_bytes(unwrapped, key_material), "what OpenSSL unwraps is not the key");
 }
 
+/* A private key wrapped through the library, which asks for the two wrappings
+ * and reads nothing: OpenSSL opens them. */
+static bool wrapped_for_a_cloud(session *s, const void *argument)
+{
+    (void)argument;
+    const char *private = NULL, *public = NULL;
+    kmip_bytes cloud, key, aes, unwrapped;
+    if (!register_rsa(s, &private, &public) ||
+        !local_ok(s, local_public_key_to_der(s, local_rsa(), &cloud)) ||
+        !local_ok(s, local_private_key_to_pkcs8(s, local_rsa(), &key)) ||
+        session_client(s) == NULL) {
+        return false;
+    }
+    kmip_buffer buffer = KMIP_BUFFER_INIT;
+    if (!session_settle(s, "Wrap for a cloud",
+                        kmip_byok_wrap(s->client, private, KMIP_CLOUD_AWS, cloud.data, cloud.len,
+                                       NULL, &buffer, &s->error),
+                        NULL)) {
+        return false;
+    }
+    const kmip_bytes wrapped = keep_buffer(s, buffer);
+    if (!ensure(s, wrapped.len > 256, "the wrapped key has only %zu bytes", wrapped.len)) {
+        return false;
+    }
+    bool could = local_rsa_decrypt(s, local_rsa(), KMIP_HASHING_ALGORITHM_SHA_256,
+                                   slice(wrapped, 0, 256), &aes);
+    ERR_clear_error();
+    if (!could) {
+        return fail_wrong(s, "OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP");
+    }
+    could = local_aes_unwrap(s, aes, slice(wrapped, 256, wrapped.len - 256), true, &unwrapped);
+    ERR_clear_error();
+    if (!could) {
+        return fail_wrong(s, "OpenSSL cannot unwrap the rest with RFC 5649");
+    }
+    return ensure(s, same_bytes(unwrapped, key), "what OpenSSL unwraps is not the key");
+}
+
 static bool rsa_register_wrapped(session *s, const void *argument)
 {
     (void)argument;
@@ -2489,6 +2597,12 @@ static void wrapping(session *s)
               rsa_get_wrapped, &RSA_WRAPPING[i]);
         free(variant);
     }
+    check(s, AREA_WRAPPING, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+          "a private key, PKCS#8; unwrap with OpenSSL",
+          "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
+          "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
+          "Key Wrap with Padding); unwrap both with OpenSSL",
+          wrapped_for_a_cloud, NULL);
     check(s, AREA_WRAPPING, "RSA-OAEP",
           "Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",
           "Register an RSA-2048 pair made here; wrap a key with OpenSSL (RSA-OAEP, SHA-256); "

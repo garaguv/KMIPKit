@@ -183,10 +183,10 @@ impl kmip_error {
         details.nothing_was_sent = error.nothing_was_sent();
         details.connection_failure = error.is_connection_failure();
         details.not_in_version = matches!(
-            error,
+            error.cause(),
             Error::InvalidRequest(protocol::Error::NotInVersion { .. })
         );
-        match error {
+        match error.cause() {
             Error::Server {
                 status,
                 reason,

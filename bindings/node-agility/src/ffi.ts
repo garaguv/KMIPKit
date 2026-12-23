@@ -107,6 +107,18 @@ export const kmip_agility_task = {
   },
 } as const;
 
+export const kmip_agility_renewal = {
+  size: 64,
+  fields: {
+    size: [0, 'z'],
+    certificate: [8, 'p'],
+    offset: [16, 'p'],
+    public_key: [24, 'p'],
+    certificate_request: [32, ffi.kmip_bytes],
+    attributes: [48, ffi.kmip_bytes],
+  },
+} as const;
+
 export const kmip_agility_step = {
   size: 160,
   fields: {
@@ -262,6 +274,8 @@ export interface Functions {
   kmip_agility_key_request_free(request: Memory): undefined;
   kmip_agility_step_free(step: Memory): undefined;
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
+  kmip_agility_certificates_start(withinSeconds: bigint, pageSize: number, version: number, out: Memory, error: Memory): number;
+  kmip_agility_renewal_start(renewal: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number, failure: Memory, connectionLost: boolean): undefined;
   kmip_agility_steps_next(steps: Memory, out: Memory, error: Memory): number;
   kmip_agility_steps_free(steps: Memory): undefined;
@@ -351,6 +365,7 @@ export const KMIP_AGILITY_PROBLEM_UNREAD = 32;
 export const KMIP_AGILITY_PROBLEM_NOT_AS_RECIPE = 64;
 export const KMIP_AGILITY_PROBLEM_NOT_LINKED = 128;
 export const KMIP_AGILITY_PROBLEM_OTHER_NAMES = 256;
+export const KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED = 512;
 export const KMIP_AGILITY_CHECK_VALID = 1;
 export const KMIP_AGILITY_CHECK_INVALID = 2;
 export const KMIP_AGILITY_CHECK_DENIED = 3;

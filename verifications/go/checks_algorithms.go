@@ -1137,6 +1137,31 @@ func signWithServerKey(signer serverSigner) checkBody {
 	}
 }
 
+type jwsSigner struct {
+	row       string
+	name      string
+	algorithm kmipkit.CryptographicAlgorithm
+	bits      int32
+	curve     kmipkit.RecommendedCurve
+}
+
+// signToken is the signature of a token through the library, which verifies it
+// before it gives it.
+func signToken(signer jwsSigner) checkBody {
+	return func(s *session) bool {
+		private, public, made := s.keyPair(signer.algorithm, signer.bits, signer.curve, signUsage, verifyUsage)
+		if !made || s.connection() == nil {
+			return false
+		}
+		key, err := kmipkit.ReadJWSKey(s.client, public, signer.name)
+		if !s.settle("Read the public key", err) || s.connection() == nil {
+			return false
+		}
+		_, err = key.Sign(s.client, private, []byte("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ"))
+		return s.settle("Sign", err)
+	}
+}
+
 func digestedRSA(s *session) bool {
 	private, public, ok := s.registerRSA()
 	if !ok {
@@ -1145,6 +1170,19 @@ func digestedRSA(s *session) bool {
 	return digested(s, private, public, localRSA(),
 		kitPadded(kmipkit.CryptographicAlgorithmRSA, kmipkit.PaddingMethodPSS, kmipkit.HashingAlgorithmSHA256),
 		rsaPSS)
+}
+
+func digestedRSAPKCS1(s *session) bool {
+	private, public, ok := s.registerRSA()
+	if !ok {
+		return false
+	}
+	return digested(s, private, public, localRSA(), makeParameters(&cryptoParameters{
+		PaddingMethod:             kmipkit.PaddingMethodPKCS1V1_5,
+		HashingAlgorithm:          kmipkit.HashingAlgorithmSHA256,
+		DigitalSignatureAlgorithm: kmipkit.DigitalSignatureAlgorithmSHA256WithRSAEncryption,
+		CryptographicAlgorithm:    kmipkit.CryptographicAlgorithmRSA,
+	}), rsaPKCS1)
 }
 
 func digestedEC(s *session) bool {
@@ -1187,6 +1225,11 @@ func signatures(s *session) {
 		"Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, "+
 			"SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
 		digestedRSA)
+	s.check(areaSignature, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
+		"Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "+
+			"PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "+
+			"over the message; Signature Verify (Digested Data)",
+		digestedRSAPKCS1)
 	s.check(areaSignature, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
 		"Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; "+
 			"ECDSA, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested "+
@@ -1202,6 +1245,18 @@ func signatures(s *session) {
 			"Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "+
 				"Signature Verify (valid, then other data)",
 			signWithServerKey(signer))
+	}
+
+	for _, signer := range []jwsSigner{
+		{"JWS: RS256", "RS256", kmipkit.CryptographicAlgorithmRSA, 2048, 0},
+		{"JWS: PS256", "PS256", kmipkit.CryptographicAlgorithmRSA, 2048, 0},
+		{"JWS: ES256", "ES256", kmipkit.CryptographicAlgorithmEC, 256, kmipkit.RecommendedCurveP256},
+		{"JWS: EdDSA (Ed25519)", "EdDSA", kmipkit.CryptographicAlgorithmEd25519, 256, 0},
+	} {
+		s.check(areaSignature, signer.row, "a pair the server generates",
+			"Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "+
+				"gives); verify with OpenSSL the signature as JWS writes it",
+			signToken(signer))
 	}
 }
 
@@ -2186,6 +2241,39 @@ func rsaGetWrapped(wanted rsaWrapping) checkBody {
 	}
 }
 
+// wrappedForACloud is a private key wrapped through the library, which asks for
+// the two wrappings and reads nothing: OpenSSL opens them.
+func wrappedForACloud(s *session) bool {
+	private, _, ok := s.registerRSA()
+	if !ok {
+		return false
+	}
+	cloud, could := localPublicKeyToDER(localRSA())
+	if !s.localOK(could) {
+		return false
+	}
+	key, could := localPrivateKeyToPKCS8(localRSA())
+	if !s.localOK(could) || s.connection() == nil {
+		return false
+	}
+	wrapped, err := kmipkit.BYOKWrap(s.client, private, kmipkit.CloudAWS, cloud, "")
+	if !s.settle("Wrap for a cloud", err) ||
+		!s.ensure(len(wrapped) > 256, "the wrapped key has only %d bytes", len(wrapped)) {
+		return false
+	}
+	aes, could := localRSADecrypt(localRSA(), kmipkit.HashingAlgorithmSHA256, wrapped[:256])
+	clearOpenSSLErrors()
+	if !could {
+		return s.failWrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP")
+	}
+	unwrapped, could := localAESUnwrap(aes, wrapped[256:], true)
+	clearOpenSSLErrors()
+	if !could {
+		return s.failWrong("OpenSSL cannot unwrap the rest with RFC 5649")
+	}
+	return s.ensure(sameBytes(unwrapped, key), "what OpenSSL unwraps is not the key")
+}
+
 func rsaRegisterWrapped(s *session) bool {
 	private, _, ok := s.registerRSA()
 	if !ok {
@@ -2369,6 +2457,12 @@ func wrapping(s *session) {
 				"unwrap with OpenSSL",
 			rsaGetWrapped(wanted))
 	}
+	s.check(areaWrapping, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+		"a private key, PKCS#8; unwrap with OpenSSL",
+		"Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "+
+			"key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "+
+			"Key Wrap with Padding); unwrap both with OpenSSL",
+		wrappedForACloud)
 	s.check(areaWrapping, "RSA-OAEP",
 		"Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",
 		"Register an RSA-2048 pair made here; wrap a key with OpenSSL (RSA-OAEP, SHA-256); "+

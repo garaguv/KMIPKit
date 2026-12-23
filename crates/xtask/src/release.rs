@@ -59,7 +59,7 @@ enum Source {
 }
 
 /// The published packages, in the order they are released.
-pub const PACKAGES: [Package; 22] = [
+pub const PACKAGES: [Package; 24] = [
     Package {
         name: "rust",
         tag_prefix: "rust-v",
@@ -207,6 +207,22 @@ pub const PACKAGES: [Package; 22] = [
         changelog: "ides/jetbrains/CHANGELOG.md",
         source: Source::Line("ides/jetbrains/build.gradle.kts", "version = "),
     },
+    // The Terraform provider: its programs have the C library inside, built
+    // from the same commit.
+    Package {
+        name: "terraform",
+        tag_prefix: "terraform-v",
+        changelog: "bindings/go-terraform/CHANGELOG.md",
+        source: Source::Line("bindings/go-terraform/main.go", "const version = "),
+    },
+    // The image for Kubernetes: its program has the library inside, of the
+    // same commit.
+    Package {
+        name: "kubernetes",
+        tag_prefix: "kubernetes-v",
+        changelog: "crates/kmipkit-kubernetes/CHANGELOG.md",
+        source: Source::Toml("crates/kmipkit-kubernetes/Cargo.toml", "[package]"),
+    },
 ];
 
 /// What the manifest of a crate says before the version of `kmipkit` it
@@ -216,11 +232,14 @@ const CRATE_NEEDS: &str = "kmipkit = { path = \"../kmipkit\", version = ";
 /// What a `go.mod` says before the version of the core's module it needs.
 const GO_NEEDS: &str = "github.com/garaguv/KMIPKit/bindings/go v";
 
+/// What the manifests say before the version of the image.
+const IMAGE: &str = "image: ghcr.io/garaguv/kmipkit-kubernetes:";
+
 /// Other places that state the version of a package, which must agree: its
 /// own, and what the packages written against it ask for. With an older
 /// number, what is published would accept a core that lacks what the
 /// package uses. (C# and the C library take it from the core's own file.)
-const ALSO: [(&str, &str, &str); 17] = [
+const ALSO: [(&str, &str, &str); 20] = [
     ("rust", "crates/kmipkit-probe/Cargo.toml", CRATE_NEEDS),
     ("rust", "crates/kmipkit-agility/Cargo.toml", CRATE_NEEDS),
     (
@@ -242,6 +261,17 @@ const ALSO: [(&str, &str, &str); 17] = [
     // Released with `go`, at its version (its tag: release.yml).
     ("go", "bindings/go/otel/go.mod", GO_NEEDS),
     ("go", "verifications/go/go.mod", GO_NEEDS),
+    ("go", "bindings/go-terraform/go.mod", GO_NEEDS),
+    (
+        "kubernetes",
+        "crates/kmipkit-kubernetes/manifests/operator.yaml",
+        IMAGE,
+    ),
+    (
+        "kubernetes",
+        "crates/kmipkit-kubernetes/manifests/csi-provider.yaml",
+        IMAGE,
+    ),
     (
         "python",
         "bindings/python/src/kmipkit/__init__.py",
@@ -662,6 +692,22 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             )),
             guide: "docs/editors.md#jetbrains-ides",
         },
+        "terraform" => Install {
+            language: "Terraform",
+            registry: Some((
+                "the Terraform Registry",
+                format!("https://registry.terraform.io/providers/kmipkit/kmip/{version}"),
+            )),
+            guide: "docs/terraform.md",
+        },
+        "kubernetes" => Install {
+            language: "Kubernetes",
+            registry: Some((
+                "ghcr.io",
+                "https://github.com/garaguv/KMIPKit/pkgs/container/kmipkit-kubernetes".to_string(),
+            )),
+            guide: "docs/kubernetes.md",
+        },
         "cli" => Install {
             language: "The command line",
             registry: Some((
@@ -912,6 +958,27 @@ fn head(
              Install Plugin from Disk...*. For IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and \
              RustRover 2025.3 and later. Also on the JetBrains Marketplace, when published there.\n"
         )),
+        "terraform" => out.push_str(&format!(
+            "```terraform\nterraform {{\n  required_providers {{\n    kmip = {{\n      \
+             source  = \"kmipkit/kmip\"\n      version = \"{version}\"\n    }}\n  }}\n}}\n```\n\n\
+             For Terraform and OpenTofu 1.11.1 and later. `terraform init` downloads it from the \
+             registry, when published there; without it, put the zip of your platform below, \
+             `terraform-provider-kmip_{version}_<platform>.zip` (`linux_amd64`, `linux_arm64`, \
+             `darwin_arm64`, `darwin_amd64`, `windows_amd64`), in a filesystem mirror. The \
+             program carries the C library and OpenSSL: nothing else to install.\n"
+        )),
+        "kubernetes" => {
+            let files = format!("https://github.com/{repo}/releases/download/kubernetes-v{version}");
+            out.push_str(&format!(
+                "```sh\nkubectl apply -f {files}/crds.yaml\n\
+                 kubectl apply -f {files}/operator.yaml      # keys and Secrets, declared\n\
+                 kubectl apply -f {files}/csi-provider.yaml  # files in a pod\n```\n\n\
+                 The image is `ghcr.io/garaguv/kmipkit-kubernetes:{version}`, for amd64 and \
+                 arm64, and these files name it by its digest. For a cluster without Internet it \
+                 is below too, `kmipkit-kubernetes-{version}-image.tar`. The operator reads no \
+                 Secret until it is let into a namespace.\n"
+            ));
+        }
         "cli" => out.push_str(&format!(
             "Download the program `kmipkit` of your platform below, \
              `kmipkit-cli-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
@@ -1042,7 +1109,7 @@ fn tagged(root: &Path, package: &Package) -> Result<Vec<String>, String> {
 /// The copies of the repository's LICENSE that go in what is published: a
 /// package is only what is under its own directory. (The jar takes the
 /// repository's, and the archive of the C library too.)
-const LICENSES: [&str; 15] = [
+const LICENSES: [&str; 17] = [
     "crates/kmipkit/LICENSE",
     "crates/kmipkit-probe/LICENSE",
     "crates/kmipkit-cli/LICENSE",
@@ -1058,6 +1125,8 @@ const LICENSES: [&str; 15] = [
     "bindings/node-agility/LICENSE",
     "ides/vscode/LICENSE",
     "ides/jetbrains/LICENSE",
+    "bindings/go-terraform/LICENSE",
+    "crates/kmipkit-kubernetes/LICENSE",
 ];
 
 /// What is wrong with the copies of the licence, one line each.

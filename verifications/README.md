@@ -181,6 +181,26 @@ Two checks of the *Credential* row change the credential of the run: one
 sends a *Device* credential, one sends none even if `--username` gives one,
 as servers that let *Query* through without authentication allow.
 
+## Tokens
+
+The rows of *Sign and Signature Verify* that start with `JWS:` sign a
+[JSON Web Token](../docs/jwt.md) with `JwsKey`, as a program does. The other rows
+of that table try each form of the parameters by itself; these try the one the
+library sends, which says the algorithm in the two ways that servers read. *Wrong
+result* means a server signs in another way than it was asked, and no token can
+be signed there with that algorithm.
+
+The three rows `Digested Data` say whether the server signs a digest as it is and does
+not hash it again. It is what a [key of the KMS as a private key of the
+platform](../docs/platform-keys.md) needs with the libraries that give it a digest;
+with those that give the message, the rows `JWS:` have the same request.
+
+The row `Wrapped for a cloud` says whether the server can wrap a private key as [taking a
+key to a cloud](../docs/byok.md) needs: a new AES key under an RSA public key of another,
+and the private key, in PKCS#8, under that AES key. The rows `RSA-OAEP` have the
+other form, of a symmetric key under the RSA key alone. *Wrong result* means the server
+wrapped something else than the key, or gave it in clear.
+
 ## The package of crypto-agility
 
 The rows of the table *Crypto-agility* that start with `Policy:` use the
@@ -222,6 +242,22 @@ check makes its own AES keys and destroys them when it ends.
 
 One that does not pass says what a program that seals data cannot do on
 that server. `--only "Envelope:"` runs these rows alone.
+
+## Certificates
+
+The two rows of the table *Crypto-agility* that start with `Certificates:` use
+the list and the renewal of each language ([certificates.md](../docs/certificates.md)).
+
+- *the one that ends soon*: a certificate made here, of 30 days, is registered,
+  and the list of those that end within 60 has it, with its date. It reads
+  every certificate the client sees.
+- *one issued again*: the server certifies a key, and the certificate is
+  renewed, with nothing left to look at but its dates: two issued one after the
+  other can end at the same time. If the server refuses to do it without
+  a PKCS#10 request, it is asked again with one, and the report says so.
+
+*Server refuses* in the second means that there is no renewal through that server:
+the list is still of use. `--only "Certificates:"` runs these rows alone.
 
 ## What is tested in each version
 
@@ -313,3 +349,15 @@ check ([decision 0016](../docs/decisions/0016-verification-is-its-own-project.md
 On every change CI builds and starts the programs, with no KMIP server
 ([testing.md](../docs/testing.md#continuous-integration)); they run against
 one [every night](#every-night).
+
+## Moving keys from another server
+
+Three checks say what a server does of what [moving the keys of a server to
+another](../docs/transfer.md) asks of the target. In the row *Import*, "a Deactivated key of
+another server, with its dates": whether it keeps the state, the dates and the Alternative Name
+that marks the object. In the row *Register*, "a key of another server, with its dates and an
+Alternative Name": the same of what *Register* takes, and whether *Locate* finds the object by that
+name, which is how a run that lost its journal knows what is there. *Wrong result* names the
+attributes that it did not keep. In the rows of *key wrapping*, "Import a key wrapped with OpenSSL,
+unwrapping it": whether the target opens the key, so that the wrapping key is not needed after the
+move. Of the source, look at the rows *Export*, and at "Export wrapped" in those of *key wrapping*.

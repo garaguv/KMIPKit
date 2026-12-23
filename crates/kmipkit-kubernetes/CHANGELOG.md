@@ -1,0 +1,27 @@
+# Changelog: `kmipkit-kubernetes`
+
+All notable changes to what KMIPKit runs in Kubernetes
+(`crates/kmipkit-kubernetes`: the image, its manifests and its resources) are
+written here. The format is
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
+compatibility, with one exception while the resources are `v1alpha1`: a MINOR
+may change them, and says how to go on.
+
+A change to the package adds a line under **Unreleased** in the same commit.
+
+## [Unreleased]
+
+### Added
+
+- The operator and the provider of the Secrets Store CSI Driver
+  (docs/kubernetes.md), one image for Linux on amd64 and arm64, for servers of
+  KMIP 2.0, 2.1 and 3.0. Resources of `kmipkit.github.io/v1alpha1`:
+  `KmipConnection`; `KmipObject`, a symmetric key, a key pair or a secret that
+  must be in the KMS, which stays there when the resource is deleted unless
+  `deletionPolicy: Destroy` says otherwise; and `KmipSyncedSecret`, a Secret kept
+  in step with the KMS. With `provider: kmipkit`, a pod mounts objects of the
+  KMS as files. The operator reads no Secret until it is let into a namespace,
+  and no key or secret is in a status, an event or a log.
+
+[Unreleased]: https://github.com/garaguv/KMIPKit/tree/main/crates/kmipkit-kubernetes

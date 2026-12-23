@@ -46,6 +46,7 @@ constexpr std::array kProblems{
     Word<Problem>{Problem::NotAsRecipe, "not as recipe", "NOT_AS_RECIPE"},
     Word<Problem>{Problem::NotLinked, "not linked", "NOT_LINKED"},
     Word<Problem>{Problem::OtherNames, "other names", "OTHER_NAMES"},
+    Word<Problem>{Problem::NotAsReplaced, "not as replaced", "NOT_AS_REPLACED"},
 };
 
 using MadeUnder = InventoryKey::MadeUnder;
@@ -184,6 +185,15 @@ SignatureCheck signature_check_of(std::uint32_t number, const char* why) {
     return check;
 }
 
+std::vector<RotationProblem> problems_of(const Json& json) {
+    std::vector<RotationProblem> problems;
+    for (const Json& problem : json.array()) {
+        problems.push_back(
+            {value_of(kProblems, problem["kind"], Problem::Other), problem["message"].text()});
+    }
+    return problems;
+}
+
 Rotated rotated_of(const Json& json) {
     const Json& created = json["created"];
     const Json& replaced = json["replaced"];
@@ -194,10 +204,7 @@ Rotated rotated_of(const Json& json) {
     rotated.replaced = created_of(replaced);
     rotated.replaced_state = replaced["state"].optional_number<spec::State>();
     rotated.replaced_public_state = replaced["public_state"].optional_number<spec::State>();
-    for (const Json& problem : json["problems"].array()) {
-        rotated.problems.push_back(
-            {value_of(kProblems, problem["kind"], Problem::Other), problem["message"].text()});
-    }
+    rotated.problems = problems_of(json["problems"]);
     return rotated;
 }
 

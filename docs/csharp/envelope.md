@@ -34,6 +34,26 @@ sealed with a KMS key the envelope does not accept fails with
 An envelope is used by many threads at once, each with its own client:
 `pool.Get()` gives them ([threads and pools](concurrency.md)).
 
+## A blind index
+
+From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for
+the same value, for a second column that finds the rows of an encrypted one.
+**It shows which rows have equal values**: [what it reveals, and when not to use
+it](../blind-index.md). [Encrypted columns](field-encryption.md#finding-a-row-by-its-value)
+use it with a database library.
+
+```csharp
+using var envelope = new Envelope(key);
+// Once, and kept with the settings of every program that uses the column.
+byte[] sealedKey = BlindIndex.NewKey(envelope, client);
+// When the program starts, for each column: one Decrypt.
+using var ibans = new BlindIndex(envelope, client, sealedKey, "customers.iban"u8);
+string fingerprint = ibans.Fingerprint("ES9121000418450200051332"); // 64 hexadecimal digits
+```
+
+It is of one column, serves many threads at once, and asks the KMS only when it is
+opened.
+
 ## Settings
 
 Each returns the envelope, and waits for the calls running.
@@ -44,14 +64,20 @@ Each returns the envelope, and waits for the calls running.
 | `AcceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `WithSegmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
 | `WithReuseDataKey(messages, time)` | One data key for up to `messages` messages and a `TimeSpan`. | Off. |
+| `WithReuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
 | `WithCacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `TimeSpan`. | Off. |
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does
+not wait for the calls running. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```csharp
 using var envelope = new Envelope(key)
     .WithReuseDataKey(1000, TimeSpan.FromMinutes(5))
+    .WithReuseDataKeyBytes(64 * 1024 * 1024)
     .WithCacheDataKeys(100, TimeSpan.FromMinutes(5));
 envelope.Seal(client, data, []);
 ```

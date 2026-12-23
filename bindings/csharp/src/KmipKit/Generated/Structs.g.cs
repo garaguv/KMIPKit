@@ -395,6 +395,36 @@ internal unsafe struct KmipSealedInfo
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipTransferOptions
+{
+    public nuint Size;
+    public byte DryRun;
+    public byte AllowClearMaterial;
+    public byte RegisterOnly;
+    public byte CheckUse;
+    public nint WrappingKeyInSource;
+    public nint WrappingKeyInTarget;
+    public KmipTextList Only;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipTransferredObject
+{
+    public nuint Size;
+    public nint SourceId;
+    public nint TargetId;
+    public nint ObjectType;
+    public nint Name;
+    public uint Outcome;
+    public uint Way;
+    public uint Material;
+    public nint Reason;
+    public KmipTextList Lost;
+    public KmipTextList Compared;
+    public KmipTextList NotCompared;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipProbeOptions
 {
     public nuint Size;

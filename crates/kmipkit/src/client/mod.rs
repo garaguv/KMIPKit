@@ -268,6 +268,29 @@ pub enum Error {
     /// cannot read or write. Its kind is [`ErrorKind::Configuration`]. From
     /// 1.1.0 on.
     Envelope(String),
+    /// A key of the KMS is not one that signs tokens ([`crate::jws`]) or for
+    /// other libraries ([`crate::signing`]), and why: it is not a public key,
+    /// it is too short, or it does not sign in the way asked for. Its kind is
+    /// [`ErrorKind::Configuration`]. From 1.3.0 on.
+    Key(String),
+    /// Wrapping a key for a cloud ([`crate::byok`]) stopped at one of its
+    /// requests. Its kind, and all that this error answers, are those of
+    /// `error`. From 1.3.0 on.
+    Byok {
+        /// What was being done, and which objects are left in the KMS, if they
+        /// could not be destroyed.
+        step: String,
+        /// What it means, if there is more to say than of `error` alone:
+        /// what the KMS lacks. It is the [`Error::hint`].
+        hint: Option<String>,
+        /// What failed.
+        error: Box<Error>,
+    },
+    /// Moving the objects of a server to another ([`crate::transfer`]) cannot
+    /// begin: a name, a journal or a wrapping key that cannot be used, or a
+    /// target that makes no objects. Its kind is
+    /// [`ErrorKind::Configuration`]. From 1.3.0 on.
+    Transfer(String),
 }
 
 /// A clear sentence for whoever writes the program, that says at its start
@@ -289,6 +312,9 @@ struct Message<'a>(&'a Error);
 impl fmt::Display for Message<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let error = self.0;
+        if let Error::Byok { step, error, .. } = error {
+            return write!(f, "{} (while {step})", Message(error));
+        }
         match error.origin() {
             Origin::Server => f.write_str("KMIP server: ")?,
             _ => f.write_str("KMIPKit: ")?,
@@ -383,7 +409,10 @@ impl fmt::Display for Message<'_> {
             Error::Refused(reason) => {
                 write!(f, "the request was refused before it was sent: {reason}")
             }
-            Error::Integrity(what) | Error::Envelope(what) => f.write_str(what),
+            Error::Integrity(what)
+            | Error::Envelope(what)
+            | Error::Key(what)
+            | Error::Transfer(what) => f.write_str(what),
             Error::PoolTimeout { waited } => {
                 write!(
                     f,
@@ -402,6 +431,8 @@ impl fmt::Display for Message<'_> {
                 }
                 Ok(())
             }
+            // Written above, with the origin of what failed.
+            Error::Byok { .. } => Ok(()),
         }
     }
 }
@@ -433,6 +464,7 @@ impl Error {
 
     fn advice(&self) -> Option<String> {
         let hint = match self {
+            Error::Byok { hint, error, .. } => return hint.clone().or_else(|| error.advice()),
             Error::Transport(error) => return transport_hint(error),
             Error::UnreadableAttributes { .. } => {
                 return Some(format!(
@@ -509,7 +541,9 @@ impl Error {
             Error::Encode(_)
             | Error::UnexpectedResponse(_)
             | Error::NotPerformed
-            | Error::Envelope(_) => return None,
+            | Error::Envelope(_)
+            | Error::Key(_)
+            | Error::Transfer(_) => return None,
         };
         Some(hint.to_string())
     }
@@ -531,6 +565,7 @@ impl Error {
     /// ```
     pub fn detail(&self) -> Option<String> {
         match self {
+            Error::Byok { error, .. } => error.detail(),
             Error::Transport(error) => error.detail(),
             Error::UnreadableAttributes { error, .. } => Some(error.to_string()),
             Error::Decode { error, .. } => Some(error.to_string()),
@@ -543,7 +578,17 @@ impl Error {
     /// Whether the connection failed or timed out: the kind of error a
     /// client repeats a request after ([`ClientBuilder::retry`]).
     pub fn is_connection_failure(&self) -> bool {
-        matches!(self, Error::Transport(transport::Error::Io(_)))
+        matches!(self.cause(), Error::Transport(transport::Error::Io(_)))
+    }
+
+    /// What failed: the error inside [`Error::Byok`], and any other itself.
+    /// Of a refusal of the server it is the [`Error::Server`] with its
+    /// *Result Reason*.
+    pub fn cause(&self) -> &Error {
+        match self {
+            Error::Byok { error, .. } => error.cause(),
+            error => error,
+        }
     }
 
     /// Whether it is certain that the request never left: the server
@@ -569,6 +614,10 @@ impl Error {
     /// assert!(refused.nothing_was_sent());
     /// ```
     pub fn nothing_was_sent(&self) -> bool {
+        // The requests before the one that failed were.
+        if matches!(self, Error::Byok { .. }) {
+            return false;
+        }
         self.kind().nothing_was_sent()
             || matches!(
                 self,
@@ -603,7 +652,7 @@ impl Error {
     /// # }
     /// ```
     pub fn unread_answer(&self) -> Option<&UnreadAnswer> {
-        match self {
+        match self.cause() {
             Error::Decode { answer, .. }
             | Error::DecodeText { answer, .. }
             | Error::Transport(transport::Error::DecodeText { answer, .. }) => answer.as_ref(),
@@ -1262,6 +1311,7 @@ fn is_repeatable(operation: &Enumerated<spec::Operation>) -> bool {
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
+            Error::Byok { error, .. } => Some(error),
             Error::Transport(error) => Some(error),
             Error::InvalidRequest(error)
             | Error::InvalidResponse(error)
@@ -1278,6 +1328,8 @@ impl std::error::Error for Error {
             | Error::Refused(_)
             | Error::Integrity(_)
             | Error::Envelope(_)
+            | Error::Key(_)
+            | Error::Transfer(_)
             | Error::PoolTimeout { .. }
             | Error::NoCommonVersion { .. } => None,
         }
@@ -2766,6 +2818,13 @@ mod tests {
             Error::Refused("a reason".to_string()),
             Error::Integrity("changed".to_string()),
             Error::Envelope("a file".to_string()),
+            Error::Key("too short".to_string()),
+            Error::Transfer("a journal".to_string()),
+            Error::Byok {
+                step: "wrapping the key".into(),
+                hint: None,
+                error: Box::new(Error::NotPerformed),
+            },
         ]
     }
 
@@ -2890,7 +2949,10 @@ mod tests {
                 | Error::NotInProduct { .. }
                 | Error::Refused(_)
                 | Error::Integrity(_)
-                | Error::Envelope(_) => {}
+                | Error::Envelope(_)
+                | Error::Key(_)
+                | Error::Transfer(_)
+                | Error::Byok { .. } => {}
             }
         }
         errors

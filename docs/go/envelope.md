@@ -50,6 +50,34 @@ does not accept fails with `StatusConfiguration` before anything is sent.
 An envelope is used by many goroutines at once, each with its own client:
 `pool.Acquire` gives them ([concurrency](concurrency.md)).
 
+## A blind index
+
+From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for
+the same value, for a second column that finds the rows of an encrypted one.
+**It shows which rows have equal values**: [what it reveals, and when not to use
+it](../blind-index.md). [Encrypted columns](field-encryption.md#finding-a-row-by-its-value)
+use it with a database library.
+
+```go
+func fingerprintOf(envelope *kmipkit.Envelope, client *kmipkit.Client, iban string) (string, error) {
+	// Once, and kept with the settings of every program that uses the column.
+	sealedKey, err := kmipkit.NewBlindIndexKey(envelope, client)
+	if err != nil {
+		return "", err
+	}
+	// When the program starts, for each column: one Decrypt.
+	ibans, err := kmipkit.OpenBlindIndex(envelope, client, sealedKey, []byte("customers.iban"))
+	if err != nil {
+		return "", err
+	}
+	defer ibans.Close()
+	return ibans.Fingerprint([]byte(iban)) // 64 hexadecimal digits
+}
+```
+
+It is of one column, serves many goroutines at once, and asks the KMS only when it is
+opened.
+
 ## Settings
 
 Each waits for the calls running.
@@ -60,9 +88,14 @@ Each waits for the calls running.
 | `AcceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `SetSegmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
 | `ReuseDataKey(messages, time)` | One data key for up to `messages` messages and a `time.Duration`. | Off. |
+| `ReuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
 | `CacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `time.Duration`. | Off. |
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does
+not wait for the calls running. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```go
@@ -72,6 +105,7 @@ func busyEnvelope(key string) (*kmipkit.Envelope, error) {
 		return nil, err
 	}
 	if err := errors.Join(envelope.ReuseDataKey(1000, 5*time.Minute),
+		envelope.ReuseDataKeyBytes(64<<20),
 		envelope.CacheDataKeys(100, 5*time.Minute)); err != nil {
 		envelope.Close()
 		return nil, err

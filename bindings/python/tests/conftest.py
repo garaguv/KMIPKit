@@ -119,6 +119,34 @@ class Servers:
         assert started == "post-quantum"
         return int(port), int(stored)
 
+    def signing(self) -> tuple[int, int]:
+        """The port of the server whose key pairs and signatures are real,
+        started if it was not, and how many objects it holds."""
+        started, port, stored = self._ask("signing").split()
+        assert started == "signing"
+        return int(port), int(stored)
+
+    def wraps(self, how: str) -> int:
+        """The port of a new server that wraps keys as `how` says, and writes
+        `wrapping-key.pem`, the public key of a cloud, beside the certificates."""
+        return int(self._ask(f"wraps {how}").removeprefix("wraps "))
+
+    def opens(self, port: int, cloud: str, key: str, wrapped: bytes) -> str:
+        """Whether `cloud` finds the key `key` of that server in `wrapped`, and
+        how many objects it holds: `opens yes 1`."""
+        return self._ask(f"opens {port} {cloud} {key} {wrapped.hex()}")
+
+    def transfer(self, how: str) -> tuple[int, int]:
+        """The ports of a new source, with objects to move, and of a new
+        target that has *Import* (`import`) or not (`register`)."""
+        started, source, target = self._ask(f"transfer {how}").split()
+        assert started == "transfer"
+        return int(source), int(target)
+
+    def holds(self, port: int) -> int:
+        """How many objects one of those two holds."""
+        return int(self._ask(f"holds {port}").removeprefix("holds "))
+
     def replay(self, directory: Path) -> None:
         """Writes in `directory` the `profile.yaml` and the `report.md` the
         Rust library gives for the transcript of Cosmian KMS."""

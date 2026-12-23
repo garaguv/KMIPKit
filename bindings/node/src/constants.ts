@@ -386,6 +386,60 @@ export const IdentifierCheck = {
 } as const;
 export type IdentifierCheck = Open<typeof IdentifierCheck>;
 
+/** The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on. */
+export const Cloud = {
+  /** AWS KMS: the encrypted key material of `aws kms import-key-material`. */
+  AWS: 0x1,
+  /**
+   * Azure Key Vault and Managed HSM: the key transfer blob of
+   * `az keyvault key import --byok-file`.
+   */
+  AZURE: 0x2,
+  /** Google Cloud KMS: the wrapped key of `gcloud kms keys versions import`. */
+  GOOGLE: 0x3,
+} as const;
+export type Cloud = Open<typeof Cloud>;
+
+/** What happened to an object of a transfer (`kmipkit.transfer`). From 1.3.0 on. */
+export const TransferOutcome = {
+  /** This run put the object in the target, and both servers say the same of it. */
+  MOVED: 0x1,
+  /** It was there already, by an earlier run, and both servers say the same of it. */
+  ALREADY_THERE: 0x2,
+  /** Only in a rehearsal: it would be moved. */
+  WOULD_MOVE: 0x3,
+  /**
+   * It is in the target, and the servers do not say the same of it or it could not
+   * be compared: the reason says which.
+   */
+  DIFFERS: 0x4,
+  /** It is not in the target, or it is not known. */
+  NOT_MOVED: 0x5,
+} as const;
+export type TransferOutcome = Open<typeof TransferOutcome>;
+
+/** How an object is made in the target (`kmipkit.transfer`). From 1.3.0 on. */
+export const TransferWay = {
+  /** Made with *Import*, which takes the state, the dates and the identifier. */
+  IMPORT: 0x1,
+  /** Made with *Register*, and its state rebuilt with other operations. */
+  REGISTER: 0x2,
+} as const;
+export type TransferWay = Open<typeof TransferWay>;
+
+/** How its material travels (`kmipkit.transfer`). From 1.3.0 on. */
+export const TransferMaterial = {
+  /** Wrapped by the source with the key both servers have. */
+  WRAPPED: 0x1,
+  /** Wrapped with another key, as the source keeps it. */
+  AS_STORED: 0x2,
+  /** Not secret: a certificate, a public key. */
+  PUBLIC: 0x3,
+  /** In clear through the memory of this process. */
+  CLEAR: 0x4,
+} as const;
+export type TransferMaterial = Open<typeof TransferMaterial>;
+
 /** When a client opens its connection. */
 export const Connection = {
   /** One connection, kept open between requests (the default). */

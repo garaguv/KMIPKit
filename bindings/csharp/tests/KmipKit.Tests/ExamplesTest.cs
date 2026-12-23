@@ -11,6 +11,9 @@ using Xunit;
 
 namespace KmipKit.Tests;
 
+// One collection: these classes share the "signing" server, and ExamplesTest counts its objects before and
+// after an example. In parallel, a key pair of another class was counted (two CI runs failed so).
+[Collection("signing server")]
 public sealed class ExamplesTest
 {
     [Theory]
@@ -50,6 +53,55 @@ public sealed class ExamplesTest
         Assert.Contains("with another context: Integrity", output, StringComparison.Ordinal);
         Assert.Contains("rewrap_files: 2 rewrapped, 0 failed", output, StringComparison.Ordinal);
         Assert.Contains("again: 0 rewrapped, 2 already done", output, StringComparison.Ordinal);
+        Assert.Contains("100 values sealed and opened with 2 calls to the KMS", output, StringComparison.Ordinal);
+    }
+
+    /// <summary>Against the server of the test server whose signatures are real.</summary>
+    [Fact]
+    public void PrintsWhatThePageOfTokensShows()
+    {
+        string before = TestServer.Get().Ask("signing");
+        string page = File.ReadAllText(Path.Combine(TestServer.RepositoryRoot(), "docs", "jwt.md"));
+        Match shown = Regex.Match(page, @"<!-- output: jwt -->\s*```text\r?\n(.*?)```", RegexOptions.Singleline);
+        Assert.True(shown.Success, "the page shows what the example prints");
+        static string Lines(string output) => output.Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Equal(Lines(shown.Groups[1].Value), Lines(Run("JwtExample", ("KMIP_PORT", before.Split(' ')[1]))));
+    }
+
+    /// <summary>Against the server of the test server whose signatures are real.</summary>
+    [Fact]
+    public void PrintsWhatThePageOfPlatformKeysShows()
+    {
+        string before = TestServer.Get().Ask("signing");
+        string page = File.ReadAllText(Path.Combine(TestServer.RepositoryRoot(), "docs", "csharp", "platform-keys.md"));
+        Match shown = Regex.Match(page, @"<!-- output: signing_key -->\s*```text\r?\n(.*?)```", RegexOptions.Singleline);
+        Assert.True(shown.Success, "the page shows what the example prints");
+        static string Lines(string output) => output.Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Equal(Lines(shown.Groups[1].Value), Lines(Run("SigningKeyExample", ("KMIP_PORT", before.Split(' ')[1]))));
+        Assert.Equal(before, TestServer.Get().Ask("signing"));
+    }
+
+    /// <summary>Against a server that wraps for real, with the public key of a cloud.</summary>
+    [Fact]
+    public void WrapsAKeyForAws()
+    {
+        string port = ByokTest.Server("well").ToString(CultureInfo.InvariantCulture);
+        string file = TestServer.Get().FilePath("wrapping-key.pem");
+        string printed = Run("ByokExample", ("KMIP_PORT", port), ("WRAPPING_KEY", file));
+        Assert.Equal("wrote 384 bytes for AWS KMS", printed.Trim());
+        Assert.Equal(384, new FileInfo(TestServer.Get().FilePath("EncryptedKeyMaterial.bin")).Length);
+    }
+
+    /// <summary>Between two servers of the test server that have <em>Export</em> and <em>Import</em>.</summary>
+    [Fact]
+    public void MovesAKeyToAnotherServer()
+    {
+        string[] ports = TransferTest.Servers("import");
+        string printed = Run("TransferExample", ("KMIP_PORT", ports[0]), ("KMIP_TARGET_PORT", ports[1]),
+            ("KMIP_WRAPPING_KEY", "kek-source"), ("KMIP_TARGET_WRAPPING_KEY", "kek-target"));
+        Assert.Contains("1 would move", printed, StringComparison.Ordinal);
+        Assert.Contains("1 moved", printed, StringComparison.Ordinal);
+        Assert.Equal(1, TransferTest.Holds(ports[1]));
     }
 
     /// <summary>

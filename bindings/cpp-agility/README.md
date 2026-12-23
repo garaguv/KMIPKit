@@ -48,9 +48,11 @@ server, and a program that listens to it),
 [`examples/policy_check.cpp`](examples/policy_check.cpp) (whether the KMSs can
 make the keys of a policy),
 [`examples/policy_rotate.cpp`](examples/policy_rotate.cpp) (a key by its name,
-its rotation and the inventory) and
+its rotation and the inventory),
 [`examples/policy_migrate.cpp`](examples/policy_migrate.cpp) (a key of another
-length, its data encrypted again, and two signatures). The tests run the
+length, its data encrypted again, and two signatures) and
+[`examples/certificate_expiry.cpp`](examples/certificate_expiry.cpp) (the
+certificates that expire soon, and their renewal). The tests run the
 package and the examples against the fake server of the core's tests, and
 check that the guide shows what the package has. Changes:
 [CHANGELOG.md](CHANGELOG.md).

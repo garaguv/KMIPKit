@@ -35,6 +35,8 @@ mod build;
 mod certificates;
 #[path = "../../kmipkit/tests/fake/mod.rs"]
 mod fake;
+#[path = "../../kmipkit/tests/receiver/mod.rs"]
+mod receiver;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
@@ -758,7 +760,6 @@ impl Ground {
         let output = Command::new(&program)
             .env_remove("KMIPKIT_LOG")
             .env_remove("KMIPKIT_LOG_FILE")
-            .envs(more.iter().map(|(name, value)| (*name, value)))
             .env("KMIP_TEST_PORT", self.server.port.to_string())
             .env("KMIP_TEST_HTTPS_PORT", self.https_port.to_string())
             .env("KMIP_TEST_ECHO_PORT", self.echo_port.to_string())
@@ -799,6 +800,7 @@ impl Ground {
                 self.file("server-encrypted.key"),
             )
             .env("KMIP_TEST_KEY_PASSPHRASE", certificates::KEY_PASSPHRASE)
+            .envs(more.iter().map(|(name, value)| (*name, value)))
             .env("ASAN_OPTIONS", leak_detection())
             .output()
             .unwrap();
@@ -991,9 +993,93 @@ fn envelope_encryption_works_from_c() {
         "{example}"
     );
     assert!(
-        example.contains("again: 0 rewrapped, 2 already done"),
+        example.contains("again: 0 rewrapped, 2 already done")
+            && example.contains("100 values sealed and opened with 2 calls to the KMS"),
         "{example}"
     );
+}
+
+/// Tokens signed from C (`tests/c/jws.c`) and by its example, which josekit
+/// verifies with the JWK Set alone.
+#[test]
+fn tokens_signed_from_c_are_verified_by_another_library() {
+    let ground = Ground::new("c-jws");
+    let server = servers::serve_signing_tokens(&ground.certificates);
+    let port = server.port.to_string();
+    let printed = ground.run_test_program_with("jws", &[("KMIP_TEST_PORT", port.clone())]);
+    let mut algorithms = Vec::new();
+    for line in printed.lines() {
+        let [algorithm, jwks, token] = line.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("{line}");
+        };
+        algorithms.push(algorithm);
+        assert_eq!(
+            receiver::subject(jwks, token).as_deref(),
+            Some("ana"),
+            "{line}"
+        );
+    }
+    algorithms.dedup();
+    let all = "ES256 ES384 ES512 EdDSA RS256 RS384 RS512 PS256 PS384 PS512";
+    assert_eq!(algorithms.join(" "), all);
+
+    let before = server.state.lock().unwrap().stored();
+    let printed = ground.run_example_with("jwt", &[("KMIP_PORT", port)]);
+    let value = |line: &str| line.split_once(": ").unwrap().1.to_string();
+    let lines: Vec<&str> = printed.lines().collect();
+    assert_eq!(lines[0], "signs with ES256");
+    let [first, ana, both, luis, last] = [1, 2, 3, 4, 5].map(|at| value(lines[at]));
+    for (jwks, token, subject) in [
+        (&first, &ana, Some("ana")),
+        (&first, &luis, None),
+        (&both, &ana, Some("ana")),
+        (&both, &luis, Some("luis")),
+        (&last, &luis, Some("luis")),
+        (&last, &ana, None),
+    ] {
+        assert_eq!(receiver::subject(jwks, token).as_deref(), subject);
+    }
+    assert_eq!(server.state.lock().unwrap().stored(), before);
+}
+
+/// A key of the KMS that signs for other libraries, from C
+/// (`tests/c/signing.c`) and in its example: OpenSSL verifies what it signs.
+#[test]
+fn what_a_key_of_the_kms_signs_from_c_is_verified_by_openssl() {
+    let ground = Ground::new("c-signing");
+    let server = servers::serve_signing_tokens(&ground.certificates);
+    let port = server.port.to_string();
+    let printed = ground.run_test_program_with("signing", &[("KMIP_TEST_PORT", port.clone())]);
+    let hex = |text: &str| -> Vec<u8> {
+        let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).unwrap();
+        (0..text.len()).step_by(2).map(byte).collect()
+    };
+    for line in printed.lines() {
+        let [hash, padding, public, signature] = line.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("{line}");
+        };
+        let (public, signature) = (hex(public), hex(signature));
+        assert!(
+            receiver::verifies(hash, padding, &public, b"message", &signature),
+            "{line}"
+        );
+    }
+    // Five kinds with three hashes and a digest, and Ed25519.
+    assert_eq!(printed.lines().count(), 5 * 4 + 1);
+    assert_eq!(server.state.lock().unwrap().digests_signed, 5);
+
+    let before = server.state.lock().unwrap().stored();
+    let printed = ground.run_example_with("signing_key", &[("KMIP_PORT", port)]);
+    let (pem, signature) = printed.split_once("-----END PUBLIC KEY-----").unwrap();
+    let pem = format!("{pem}-----END PUBLIC KEY-----\n");
+    let public = openssl::pkey::PKey::public_key_from_pem(pem.as_bytes()).unwrap();
+    let public = public.public_key_to_der().unwrap();
+    let signature: String = signature.split_whitespace().collect();
+    let signature = openssl::base64::decode_block(&signature).unwrap();
+    assert!(receiver::verifies(
+        "SHA-256", "other", &public, b"hello", &signature
+    ));
+    assert_eq!(server.state.lock().unwrap().stored(), before);
 }
 
 /// The library's logs from C: what the environment turns on, where it
@@ -1188,4 +1274,85 @@ fn the_parts_of_a_document_are_found() {
         without_numbers("port 40312, 32 bytes, KMIP 2.1, pid 12345"),
         "port #, 32 bytes, KMIP 2.1, pid #"
     );
+}
+
+/// A key of the KMS wrapped for each cloud, from C (`tests/c/byok.c`) and in its
+/// example: OpenSSL opens it as the cloud does.
+#[test]
+fn a_key_wrapped_from_c_is_opened_as_each_cloud_does() {
+    let ground = Ground::new("c-byok");
+    let public = ground.file("wrapping-key.pem");
+    let key = &fake::wrapping::CLOUD_KEY;
+    fs::write(&public, key.public_key_to_pem().unwrap()).unwrap();
+    let public = public.to_str().unwrap().to_string();
+    let refusing = servers::serve(&ground.certificates, 0);
+    refusing.state.lock().unwrap().wraps = fake::wrapping::Wraps::OnlyWithAes;
+    let printed = ground.run_test_program_with(
+        "byok",
+        &[
+            ("KMIP_TEST_WRAPPING_KEY", public.clone()),
+            ("KMIP_TEST_REFUSING_PORT", refusing.port.to_string()),
+        ],
+    );
+    let state = ground.server.state.lock().unwrap();
+    let mut clouds = Vec::new();
+    for line in printed.lines() {
+        let [cloud, id, wrapped] = line.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("{line}");
+        };
+        let byte = |at| u8::from_str_radix(&wrapped[at..at + 2], 16).unwrap();
+        let wrapped: Vec<u8> = (0..wrapped.len()).step_by(2).map(byte).collect();
+        assert!(state.cloud_opens(cloud, id, &wrapped), "{line}");
+        clouds.push(cloud);
+    }
+    assert_eq!(clouds, ["aws", "azure", "google"]);
+    // Only the key that was wrapped is left in each.
+    assert_eq!(state.stored(), 1);
+    assert_eq!(refusing.state.lock().unwrap().stored(), 1);
+    drop(state);
+
+    let printed = ground.run_example_with("byok", &[("WRAPPING_KEY", public)]);
+    assert_eq!(printed, "wrote 384 bytes for AWS KMS\n");
+    let written = fs::read(ground.file("wrapping-key.pem.wrapped")).unwrap();
+    assert_eq!(written.len(), 384);
+}
+
+/// The objects of a server moved to another, from C (`tests/c/transfer.c`), with
+/// each of the two ways, and the example.
+#[test]
+fn the_objects_of_a_server_are_moved_from_c() {
+    let mut ground = Ground::new("c-transfer");
+    for (way, moves) in [
+        ("import", fake::moving::Moves::ExportAndImport),
+        ("register", fake::moving::Moves::GetAndRegister),
+    ] {
+        let (source, target) = servers::serve_transfer(&ground.certificates, moves);
+        ground.server = source;
+        let journal = ground.file("old.journal");
+        let _ = fs::remove_file(&journal);
+        let journal = journal.to_str().unwrap().to_string();
+        let target_port = target.port.to_string();
+        ground.run_test_program_with(
+            "transfer",
+            &[
+                ("KMIP_TEST_TARGET_PORT", target_port.clone()),
+                ("KMIP_TEST_JOURNAL", journal),
+                ("KMIP_TEST_WAY", way.into()),
+            ],
+        );
+        // The wrapping key, and the one of the two that may leave the source.
+        assert_eq!(target.state.lock().unwrap().stored(), 2);
+
+        let printed = ground.run_example_with(
+            "transfer",
+            &[
+                ("KMIP_TARGET_PORT", target_port),
+                ("KMIP_WRAPPING_KEY", "kek-source".into()),
+                ("KMIP_TARGET_WRAPPING_KEY", "kek-target".into()),
+            ],
+        );
+        assert!(printed.contains("1 would move"), "{printed}");
+        assert!(printed.contains("1 moved"), "{printed}");
+        assert_eq!(target.state.lock().unwrap().stored(), 2);
+    }
 }

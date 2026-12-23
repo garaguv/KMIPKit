@@ -17,9 +17,9 @@ version: 2
 
 updates:
   # The Rust workspace (the library, the C ABI, the test server, xtask) and
-  # the fuzzers, which are a project of their own.
+  # the fuzzers and what runs in Kubernetes, each a project of its own.
   - package-ecosystem: cargo
-    directories: [/, /fuzz]
+    directories: [/, /fuzz, /crates/kmipkit-kubernetes]
     schedule:
       interval: weekly
       day: monday
@@ -132,6 +132,19 @@ updates:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
     labels: [dependencies]
+
+  # The Terraform provider: HashiCorp's framework, and what it brings.
+  - package-ecosystem: gomod
+    directory: /bindings/go-terraform
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      terraform:
+        patterns: ['*']
+    labels: [dependencies, 'pkg: go']
 
   # The VS Code extension: vsce, to pack it (it has no dependency at run time).
   - package-ecosystem: npm

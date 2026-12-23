@@ -1,0 +1,60 @@
+# A key of the KMS for a TLS library, in C
+
+From 1.3.0 on. What it signs with, who hashes and what does not work are on the
+[page for every language](../platform-keys.md).
+
+## With OpenSSL
+
+**Do not write code for it.** OpenSSL takes no callback for a key: it wants a *provider*,
+and there is one that uses the PKCS#11 module of KMIPKit. Then `SSL_CTX_use_PrivateKey`
+gets a key from an address:
+[OpenSSL, and what uses it](../platform-keys.md#openssl-and-what-uses-it).
+
+## With a library that signs with a callback
+
+| Library | Where the callback goes | What it gives |
+|---|---|---|
+| GnuTLS | `gnutls_privkey_import_ext4` | The message or the digest, as its flags say |
+| Mbed TLS 3 | `mbedtls_pk_setup_rsa_alt`, or the asynchronous private key of the TLS module | The digest |
+| BoringSSL, AWS-LC | `SSL_PRIVATE_KEY_METHOD` | The message |
+| s2n-tls | `s2n_config_set_async_pkey_callback` | The digest |
+
+The callback is `kmip_signing_key_sign`, with a client of the pool. The key is read once,
+when the program starts:
+
+```c
+kmip_signing_key *key = NULL;
+if (kmip_signing_key_read(client, private_key, public_key, &key, &error) == KMIP_STATUS_OK) {
+    size_t length = 0;
+    /* A SubjectPublicKeyInfo, that lives as long as the key. */
+    const uint8_t *der = kmip_signing_key_public_key(key, &length);
+    printf("a public key of %zu bytes, from %p\n", length, (const void *)der);
+}
+kmip_signing_key_free(key);
+```
+
+And for each signature:
+
+```c
+static kmip_status sign_with_pss(kmip_client *client, const kmip_signing_key *key,
+                                 const uint8_t *message, size_t length,
+                                 kmip_buffer *signature, kmip_error **error)
+{
+    /* RSA. An EC key has 0 for the padding, and Ed25519 also for the hash. */
+    return kmip_signing_key_sign(key, client, KMIP_HASHING_ALGORITHM_SHA_256,
+                                 KMIP_PADDING_METHOD_PSS, false, message, length, signature,
+                                 error);
+}
+```
+
+Give `true` in place of `false` if the library gives the digest. Free the signature with
+`kmip_buffer_free`. Many threads use one `kmip_signing_key` at once, each with its own
+client; it is freed once, when nobody uses it.
+
+[`signing_key.c`](../../crates/kmipkit-ffi/examples/signing_key.c) has the callback with
+its pool, whole. It is not joined to any of those libraries: only OpenSSL is in the
+tests of the project, which verifies the signatures.
+
+```sh
+make -C crates/kmipkit-ffi/examples && crates/kmipkit-ffi/examples/signing_key
+```

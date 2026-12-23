@@ -24,7 +24,7 @@ The format of what is sealed, and its cryptography, are in
 | Use it for | Rather not for |
 |---|---|
 | Fields of a database: an IBAN, a document number, a column of personal data. | A few bytes that the KMS can encrypt itself, if a call per value is acceptable: *Encrypt* with the KMS key is simpler ([the operation](kmip.md)). |
-| Files, backups, exports, of any size: the KMS sees 32 bytes per file. | Data that must be searched or sorted while encrypted: it is opaque. |
+| Files, backups, exports, of any size: the KMS sees 32 bytes per file. | Data that must be searched or sorted while encrypted: it is opaque. Only an exact value can be found, with [a second column](blind-index.md). |
 | Many messages at a rate the KMS would not take one by one (with [reuse](#reusing-a-data-key-and-caching-opened-ones)). | Keys of a protocol (TLS, signatures): those are the KMS's keys, not data. |
 | Rotating the KMS key without touching the data ([rewrap](#rotating-the-kms-key)). | Data another program must open without KMIPKit: the format is KMIPKit's own, documented, but no other tool reads it today. |
 
@@ -129,7 +129,9 @@ identifier, IV, tag and data key encrypted by the KMS).
 
 To mark a column once and have it sealed and opened by JPA, Entity
 Framework Core, SQLAlchemy or `database/sql`:
-[encrypted columns](field-encryption.md) (from 1.2.0 on).
+[encrypted columns](field-encryption.md) (from 1.2.0 on). To find a row by the
+exact value of one: [a blind index](blind-index.md) (from 1.3.0 on), and what
+it reveals.
 
 ## Files
 
@@ -267,17 +269,81 @@ program that only ever talks to a KMS whose keys are all for this.
 
 ## Reusing a data key and caching opened ones
 
-Both are off by default, and both trade the KMS's view of each message for
-fewer calls to it.
+By default every message has a data key of its own, and sealing or opening
+it is one call to the KMS. A busy program can keep data keys in memory, for
+a time, and call the KMS once for many messages. Two settings, both off by
+default:
 
-| Setting | What it saves | What it costs |
-|---|---|---|
-| `reuse_data_key(messages, time)` | One *Encrypt* of the KMS for up to `messages` messages sealed within `time`. Each message still has a key of its own, derived with a fresh salt, so no two messages share a payload key. | If that data key leaks (it is in the program's memory while reused), every message it sealed opens. The KMS no longer sees, logs or can refuse each message. |
-| `cache_data_keys(entries, time)` | One *Decrypt* of the KMS per data key, for up to `entries` keys each kept for `time`. The context and the data are still checked every time. | Data keys stay in the program's memory, in `Secret`s erased when evicted. The KMS no longer sees or can refuse those opens; a KMS key revoked or a user's rights removed still opens until the entry expires. An entry past its time is erased at the next open, or when the cache is turned off or the envelope freed. |
+- `reuse_data_key(messages, time)`: sealing uses one data key for up to
+  `messages` messages, for up to `time`, and for up to 1 GiB of data
+  (`reuse_data_key_bytes(bytes)` changes it, from 1.3.0 on). Whichever comes
+  first, the next message gets a new one. It saves *Encrypt*.
+- `cache_data_keys(entries, time)`: opening keeps up to `entries` data keys
+  the KMS opened, each for up to `time`. It saves *Decrypt*, for values
+  sealed with a reused data key or opened again and again.
 
-Choose the limits by the harm one leaked key would do: a few hundred
-messages and a few minutes, not millions and days. Zero for either number
-turns the setting off.
+> **While a data key is kept, the KMS is not asked.** If the KMS key is
+> revoked, destroyed or rotated, or the program's permission is withdrawn, an
+> envelope with these settings **goes on sealing and opening until `time`
+> passes**. `time` is that window: choose the longest you accept. To close it
+> at once, call `clear_data_keys()` in every program (from 1.3.0 on), or
+> restart them.
+
+There is no default for the messages, the entries and the times: the program
+says them. A prudent start is 1000 messages, 100 entries and 5 minutes for
+both.
+
+| Limit | Default | Not beyond | Why |
+|---|---|---|---|
+| Messages of a reused data key | off | 2^32; more counts as 2^32 | [The arithmetic](decisions/0054-limits-of-a-reused-data-key.md#the-numbers). |
+| Bytes of a reused data key | 1 GiB | 1 TiB; more counts as 1 TiB | A data key that leaks opens all it sealed: 1 GiB bounds that, and one call per GiB is not noticed. |
+| Time of a reused or an opened data key | off | none | It is the window above. |
+| Opened data keys | off | none | Memory: about 250 bytes each. When full, the oldest goes. |
+
+Zero for any of them turns its setting off.
+
+What it costs in safety, and what stays as it was:
+
+- **A leaked data key opens every message it sealed**, instead of one. It is
+  in the program's memory while it is kept.
+- **The KMS sees fewer calls**: its log no longer shows each message, and it
+  cannot refuse one. Nor can a [policy or a request
+  hook](#with-crypto-agility-policies) of the client, which look at calls.
+- **The cache is the envelope's, not the client's.** A data key opened with
+  one client's credentials opens for every client the envelope is used with.
+  If your clients have different rights, or talk to different servers, give
+  each its own envelope.
+- Each message still has an encryption key of its own, derived with a fresh
+  random salt, and its context is checked every time: values that share a data
+  key do not open in each other's place.
+- The format does not change: what is sealed with these settings opens
+  without them, and with 1.1.0 and 1.2.0.
+
+Details that matter sometimes:
+
+- **Bytes.** What `seal` and `seal_file` are given counts before it is
+  sealed, so it never passes the limit: a message that does not fit gets a
+  new data key. The size of a stream is known only at its end and counts
+  then: streams sealed at the same moment can pass the limit together.
+- **Threads** share the kept keys. When a data key runs out, those sealing at
+  that moment ask for one each, and one is kept.
+- **Processes.** A process made with `fork` starts with no data key, whatever
+  its parent had (from 1.3.0 on), so each limit is for one process. Call
+  `fork` while no other thread uses the envelope, and give the child clients
+  of its own.
+- **Erasing.** A data key is overwritten in memory when it is let go: replaced,
+  pushed out, cleared, or the envelope freed. One past a limit is let go at the
+  next seal or open with the envelope: a program that does neither for a while
+  and must not hold it calls `clear_data_keys()`.
+- **Sleep.** On Linux and macOS the time does not run while the machine is
+  suspended.
+- **Rewrapping** always asks the KMS. Values that shared a data key each get a
+  key part of their own, so opening them afterwards is one *Decrypt* for each,
+  the first time.
+
+How much it saves is in [performance.md](performance.md#envelope-encryption);
+how many calls a program makes, in the [metrics](telemetry.md) of *Encrypt*
+and *Decrypt*.
 
 ## Errors
 

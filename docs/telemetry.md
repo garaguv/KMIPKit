@@ -81,6 +81,14 @@ does. They do not keep the pool open, except in
 Go, which holds it until it is closed or the function `ObservePool` returned
 is called.
 
+## The calls an envelope makes
+
+[Envelope encryption](envelope.md) has no metric of its own. Sealing is one
+*Encrypt* and opening one *Decrypt*, counted as any call. With [data keys
+kept](envelope.md#reusing-a-data-key-and-caching-opened-ones), a message that
+used one makes no call and is not counted: the calls that remain are the times
+there was none to use.
+
 ## What it costs
 
 - **Without a trace**: nothing that can be measured. A call reads the clock

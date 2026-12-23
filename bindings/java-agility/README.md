@@ -48,8 +48,10 @@ server, and a program that listens to it),
 [`examples/PolicyCheckExample.java`](examples/PolicyCheckExample.java)
 (whether the KMSs can make the keys of a policy),
 [`examples/PolicyRotateExample.java`](examples/PolicyRotateExample.java) (a
-key by its name, its rotation and the inventory) and
+key by its name, its rotation and the inventory),
 [`examples/PolicyMigrateExample.java`](examples/PolicyMigrateExample.java) (a
-key of another length, its data encrypted again, and two signatures). The tests run the package and
+key of another length, its data encrypted again, and two signatures) and
+[`examples/CertificateExpiryExample.java`](examples/CertificateExpiryExample.java)
+(the certificates that expire soon, and their renewal). The tests run the package and
 the examples against the fake server of the core's tests, and check that
 the guide shows what the package has. Changes: [CHANGELOG.md](CHANGELOG.md).

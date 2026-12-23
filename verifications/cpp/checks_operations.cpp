@@ -694,6 +694,66 @@ Attributes aes256_attributes() {
     return kit::key_attributes(CryptographicAlgorithm::AES, 256, kit::cipher_usage);
 }
 
+/// What marks an object as that of another server (docs/transfer.md).
+Item alternative_name(const std::string& value) {
+    return Item::structure(
+        Tag::AlternativeName,
+        {Item::text(Tag::AlternativeNameValue, value),
+         Item::enumeration(Tag::AlternativeNameType, AlternativeNameType::UninterpretedTextString)});
+}
+
+Attributes aes256_with(const std::vector<Item>& given) {
+    auto attributes = aes256_attributes();
+    for (const Item& item : given) {
+        attributes.add_item(item);
+    }
+    return attributes;
+}
+
+/// Fails unless the object has these attributes as they were given.
+void kept(
+    Session& s, const std::string& step, const std::string& id, const std::vector<Item>& given) {
+    std::vector<Tag> tags;
+    for (const Item& item : given) {
+        tags.push_back(item.tag());
+    }
+    const auto found = kit::attributes(s, id, tags);
+    std::vector<std::string> lost;
+    for (const Item& item : given) {
+        if (!kit::items_contain(found, item)) {
+            lost.push_back(to_string(item.tag()));
+        }
+    }
+    ensure(lost.empty(), [&] { return step + " did not keep " + kit::join(lost); });
+}
+
+void import_of_another_server(Session& s) {
+    const std::string new_id = s.name();
+    const std::vector<Item> given = {
+        Item::enumeration(Tag::State, State::Deactivated),
+        Item::date_time(Tag::InitialDate, 1'500'000'000),
+        Item::date_time(Tag::ActivationDate, 1'500'000'100),
+        Item::date_time(Tag::DeactivationDate, 1'600'000'000),
+        alternative_name(s.name())};
+    const std::string stored =
+        import_object(s, "Import", new_id, seeded_key(6), aes256_with(given), {});
+    s.track(stored);
+    kept(s, "Import", stored, given);
+}
+
+void register_of_another_server(Session& s) {
+    const Item mark = alternative_name(s.name());
+    const std::vector<Item> given = {
+        Item::date_time(Tag::ActivationDate, 1'500'000'100),
+        Item::date_time(Tag::OriginalCreationDate, 1'500'000'000), mark};
+    const std::string id = kit::register_object(s, seeded_key(7), aes256_with(given));
+    kept(s, "Register", id, given);
+    const auto found = locate(s, Attributes{}.add_item(mark)).unique_identifiers;
+    ensure(only_id(found, id), [&] {
+        return std::format("Locate found {}, expected [{}]", ids_line(found), id);
+    });
+}
+
 void import_replace_existing(Session& s) {
     const std::string new_id = s.name();
     const std::string first =
@@ -742,6 +802,17 @@ void storing(Session& s) {
         OP, "Import", "Replace Existing",
         "Import (new identifier); Import again with Replace Existing and other material; Get",
         import_replace_existing);
+    // What moving the keys of a server to another needs (docs/transfer.md).
+    s.check(
+        OP, "Import", "a Deactivated key of another server, with its dates",
+        "Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation "
+        "Date; Alternative Name); Get Attributes",
+        import_of_another_server);
+    s.check(
+        OP, "Register", "a key of another server, with its dates and an Alternative Name",
+        "Register (AES-256; Activation Date in the past, Original Creation Date, Alternative "
+        "Name); Get Attributes; Locate (Alternative Name)",
+        register_of_another_server);
 }
 
 // ---- Attribute operations

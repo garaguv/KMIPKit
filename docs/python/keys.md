@@ -15,6 +15,7 @@ fragments below use a connected `client` ([connecting](connecting.md)).
 | Make a key pair (RSA, elliptic curve) or derive a key | [Other key types](#other-key-types) |
 | Read, set, change and delete attributes | [Attributes](#attributes) |
 | Find objects by what they are | [Locate](#locate) |
+| Read a password when the program starts | [A secret for the program's settings](#a-secret-for-the-programs-settings) |
 | Bring a key you have; take one out, in the clear or wrapped | [Importing and exporting keys](#importing-and-exporting-keys) |
 | Have a key pair certified | [Certificates](#certificates) |
 
@@ -329,6 +330,56 @@ attributes along: `client.export(...)` returns `object` and `attributes`,
 and `client.import_(...)` (with a `_`: `import` is a keyword of Python)
 takes them. The whole program, with the checks, is
 [`wrap_export.py`](../../bindings/python/examples/wrap_export.py).
+
+## A secret for the program's settings
+
+A password or a token that lives in the KMS, read when the program starts:
+the configuration has its name (`name=database-password`) or its Unique
+Identifier. The rules it follows, and how to change a secret, are in
+[secrets in a program's configuration](../config-secrets.md). It takes a
+*Secret Data*, and no other object of that page. Copy this
+function, from
+[`config_secret.py`](../../bindings/python/examples/config_secret.py):
+
+<!-- python-example: bindings/python/examples/config_secret.py#secret -->
+```python
+def secret(client: Client, reference: str) -> str:
+    """The text of the secret `reference` names: `name=NAME`, or a Unique
+    Identifier. Raises if there is not exactly one, if it was revoked, if it is
+    empty or if it is not text; no message has the value."""
+    if reference.startswith("name="):
+        found = client.locate(name=reference.removeprefix("name=")).unique_identifiers
+        ids = [str(each) for each in found or ()]
+    else:
+        ids = [reference]
+    if len(ids) != 1:
+        raise LookupError(f"{reference}: the KMS has {len(ids)} objects with that name")
+    read = client.get_attributes(ids[0], attribute_references=[Tag.STATE])
+    state = read.attributes.get(Tag.STATE)
+    if state is not None and state.get_enumeration() not in (State.PRE_ACTIVE, State.ACTIVE):
+        raise LookupError(f"{reference}: it was revoked or destroyed")
+    value = client.get(ids[0]).object
+    if value.tag != Tag.SECRET_DATA:
+        raise LookupError(f"{reference}: it is not a Secret Data")
+    try:
+        text = value.key_bytes(client.version).decode("utf-8")
+    except UnicodeDecodeError:
+        raise ValueError(f"{reference}: it is not text in UTF-8") from None
+    if not text:
+        raise ValueError(f"{reference}: it is empty")
+    return text
+```
+
+It gives a `str`, which any library of settings takes:
+
+- pydantic-settings: `Settings(database_password=secret(client, reference))`. What
+  is given there wins over the environment and `.env`. Declare the field as
+  `SecretStr`, which its `repr` hides;
+- Django: `"PASSWORD": secret(client, reference)` in `DATABASES`, in `settings.py`;
+- a dataclass: `field(repr=False)`, as the example does.
+
+If the secret cannot be read it raises, and the program does not start: do not
+replace the error with an empty password. For a new value, restart the program.
 
 ## Certificates
 

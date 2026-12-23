@@ -4,8 +4,10 @@
 //! without.
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use kmipkit::client::{ClientBuilder, Connection};
+use kmipkit::envelope::Envelope;
 use kmipkit::profiles::Profile;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{CryptographicParameters, RevocationReason};
@@ -259,6 +261,20 @@ pub fn run(target: &Target, plan: &Plan, only: Option<&str>, progress: &dyn Fn(&
         &|| create(target, plan, main),
     );
 
+    // A small value of envelope encryption, with a call to the KMS for each
+    // and with the data keys kept.
+    for (how, keep) in [("a data key each", false), ("data keys kept", true)] {
+        for (what, open) in [("Seal", false), ("Open", true)] {
+            measure(
+                "Envelope",
+                format!("{what} 100 bytes, {how}"),
+                main,
+                1,
+                &|| envelope(target, plan, main, &key, keep, open),
+            );
+        }
+    }
+
     // The same Get over each transport.
     for &wire in &target.wires {
         measure("Transports", "Get".into(), wire, 1, &|| {
@@ -402,6 +418,39 @@ fn encrypt(
                 .send()
                 .map(drop)
                 .map_err(text)
+        })
+    })
+}
+
+/// Seals a value, or opens one sealed before.
+fn envelope(
+    target: &Target,
+    plan: &Plan,
+    wire: Wire,
+    key: &Identifier,
+    keep: bool,
+    open: bool,
+) -> Result<Measured, String> {
+    harness::threads(plan, 1, 1, |_| {
+        let mut client = target.connect(wire)?;
+        let mut envelope = Envelope::new(key.to_string());
+        if keep {
+            let minutes = Duration::from_secs(300);
+            envelope = envelope
+                .reuse_data_key(1000, minutes)
+                .cache_data_keys(100, minutes);
+        }
+        let data = [0x5a; 100];
+        let sealed = envelope.seal(&mut client, &data, b"bench").map_err(text)?;
+        Ok(move || match open {
+            true => envelope
+                .open(&mut client, &sealed, b"bench")
+                .map(drop)
+                .map_err(text),
+            false => envelope
+                .seal(&mut client, &data, b"bench")
+                .map(drop)
+                .map_err(text),
         })
     })
 }

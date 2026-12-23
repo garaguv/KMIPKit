@@ -13,8 +13,10 @@ members = [
     "verifications/rust",
 ]
 resolver = "3"
-# The fuzzers need a nightly compiler and are built on their own (docs/testing.md).
-exclude = ["fuzz"]
+# The fuzzers need a nightly compiler and are built on their own
+# (docs/testing.md); what runs in Kubernetes has dependencies of its own
+# (docs/kubernetes.md).
+exclude = ["fuzz", "crates/kmipkit-kubernetes"]
 
 [workspace.package]
 # The version of the crates that are not published (xtask, the test server,

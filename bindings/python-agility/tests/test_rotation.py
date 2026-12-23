@@ -542,6 +542,7 @@ def test_every_word_of_the_library_is_known() -> None:
         "not as recipe": RotationProblemKind.NOT_AS_RECIPE,
         "not linked": RotationProblemKind.NOT_LINKED,
         "other names": RotationProblemKind.OTHER_NAMES,
+        "not as replaced": RotationProblemKind.NOT_AS_REPLACED,
     }
     problems = [{"kind": word, "message": word} for word in kinds]
     rotated = rotated_of({"created": half, "replaced": half, "problems": problems})

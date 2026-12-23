@@ -142,6 +142,65 @@ kmip_status kmipkit_go_envelope_set_segment_size(kmip_envelope *envelope, uint32
                                                  kmip_error **error);
 kmip_status kmipkit_go_envelope_set_reuse_data_key(kmip_envelope *envelope, uint64_t messages,
                                                    uint64_t time_ms, kmip_error **error);
+int kmipkit_go_data_keys_present(void);
+kmip_status kmipkit_go_envelope_set_reuse_data_key_bytes(kmip_envelope *envelope, uint64_t bytes,
+                                                         kmip_error **error);
+kmip_status kmipkit_go_envelope_clear_data_keys(kmip_envelope *envelope, kmip_error **error);
+int kmipkit_go_blind_index_present(void);
+kmip_status kmipkit_go_blind_index_new_key(kmip_envelope *envelope, kmip_client *client,
+                                           kmip_buffer *sealed_key, kmip_error **error);
+kmip_status kmipkit_go_blind_index_open(kmip_envelope *envelope, kmip_client *client,
+                                        const uint8_t *sealed_key, size_t sealed_key_len,
+                                        const uint8_t *context, size_t context_len,
+                                        kmip_blind_index **index, kmip_error **error);
+kmip_status kmipkit_go_blind_index_fingerprint(const kmip_blind_index *index, const uint8_t *value,
+                                               size_t value_len, char **fingerprint,
+                                               kmip_error **error);
+void kmipkit_go_blind_index_free(kmip_blind_index *index);
+int kmipkit_go_jws_present(void);
+kmip_status kmipkit_go_jws_key_read(kmip_client *client, const char *public_key,
+                                    const char *algorithm, kmip_jws_key **key, kmip_error **error);
+const char *kmipkit_go_jws_key_algorithm(const kmip_jws_key *key);
+const char *kmipkit_go_jws_key_kid(const kmip_jws_key *key);
+const char *kmipkit_go_jws_key_jwk(const kmip_jws_key *key);
+kmip_status kmipkit_go_jws_key_sign(const kmip_jws_key *key, kmip_client *client,
+                                    const char *private_key, const uint8_t *signing_input,
+                                    size_t signing_input_len, kmip_buffer *signature,
+                                    kmip_error **error);
+kmip_status kmipkit_go_jws_jwk_set(const kmip_jws_key *const *keys, size_t count, char **jwk_set,
+                                   kmip_error **error);
+void kmipkit_go_jws_key_free(kmip_jws_key *key);
+int kmipkit_go_byok_present(void);
+kmip_status kmipkit_go_byok_wrap(kmip_client *client, const char *key, uint32_t cloud,
+                                 const uint8_t *wrapping_key, size_t wrapping_key_len,
+                                 const char *kek_id, kmip_buffer *wrapped, kmip_error **error);
+int kmipkit_go_transfer_present(void);
+kmip_status kmipkit_go_transfer(kmip_client *source, kmip_client *target, const char *source_name,
+                                const char *journal, const kmip_transfer_options *options,
+                                kmip_transfer_report **report, kmip_error **error);
+bool kmipkit_go_transfer_report_complete(const kmip_transfer_report *report);
+bool kmipkit_go_transfer_report_dry_run(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_source(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_stopped(const kmip_transfer_report *report);
+size_t kmipkit_go_transfer_report_note_count(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_note(const kmip_transfer_report *report, size_t index);
+size_t kmipkit_go_transfer_report_object_count(const kmip_transfer_report *report);
+const kmip_transferred_object *kmipkit_go_transfer_report_object(const kmip_transfer_report *report,
+    size_t index);
+const char *kmipkit_go_transfer_report_text(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_json(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_csv(const kmip_transfer_report *report);
+void kmipkit_go_transfer_report_free(kmip_transfer_report *report);
+int kmipkit_go_signing_key_present(void);
+kmip_status kmipkit_go_signing_key_read(kmip_client *client, const char *private_key,
+                                        const char *public_key, kmip_signing_key **key,
+                                        kmip_error **error);
+const uint8_t *kmipkit_go_signing_key_public_key(const kmip_signing_key *key, size_t *length);
+kmip_status kmipkit_go_signing_key_sign(const kmip_signing_key *key, kmip_client *client,
+                                        uint32_t hashing_algorithm, uint32_t padding_method,
+                                        bool digested, const uint8_t *data, size_t data_len,
+                                        kmip_buffer *signature, kmip_error **error);
+void kmipkit_go_signing_key_free(kmip_signing_key *key);
 kmip_status kmipkit_go_envelope_set_cache_data_keys(kmip_envelope *envelope, size_t entries,
                                                     uint64_t time_ms, kmip_error **error);
 kmip_status kmipkit_go_envelope_seal(kmip_envelope *envelope, kmip_client *client,

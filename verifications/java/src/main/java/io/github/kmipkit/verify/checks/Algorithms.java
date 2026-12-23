@@ -1,5 +1,7 @@
 package io.github.kmipkit.verify.checks;
 
+import io.github.kmipkit.Byok;
+import io.github.kmipkit.Cloud;
 import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.DecryptResponse;
 import io.github.kmipkit.DeriveKeyRequest;
@@ -12,6 +14,7 @@ import io.github.kmipkit.HashRequest;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.ImportRequest;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.JwsKey;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.MacRequest;
 import io.github.kmipkit.MacVerifyRequest;
@@ -1017,9 +1020,27 @@ public final class Algorithms {
         serverSignature(s, pair, null, signer.here());
     }
 
+    private record JwsSigner(String row, String name, int algorithm, int bits, int curve) {}
+
+    /** The signature of a token through the library, which verifies it before it gives it. */
+    private static void signToken(Session s, JwsSigner signer) throws Fail {
+        Kit.Pair pair = Kit.keyPair(s, signer.algorithm(), signer.bits(), signer.curve(), SIGN, VERIFY);
+        JwsKey key = Envelopes.step(s, "Read the public key", c -> JwsKey.read(c, pair.publicId(), signer.name()));
+        Envelopes.step(s, "Sign",
+            c -> key.sign(c, pair.privateId(), Kit.text("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ")));
+    }
+
     private static void digestedRsa(Session s) throws Fail {
         Kit.Pair pair = Objects.registerRsa(s);
         digested(s, pair, Local.rsa(), rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_256), Local.RsaScheme.PSS);
+    }
+
+    private static void digestedRsaPkcs1(Session s) throws Fail {
+        Kit.Pair pair = Objects.registerRsa(s);
+        Item parameters = new Kit.Parameters().padding(PaddingMethod.PKCS1_V1_5).hash(HashingAlgorithm.SHA_256)
+            .signature(DigitalSignatureAlgorithm.SHA_256_WITH_RSA_ENCRYPTION).algorithm(CryptographicAlgorithm.RSA)
+            .item();
+        digested(s, pair, Local.rsa(), parameters, Local.RsaScheme.PKCS1);
     }
 
     private static void digestedEc(Session s) throws Fail {
@@ -1058,6 +1079,11 @@ public final class Algorithms {
             "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, SHA-256); verify "
                 + "with OpenSSL over the message; Signature Verify (Digested Data)",
             Algorithms::digestedRsa);
+        s.check(Area.SIGNATURE, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
+            "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
+                + "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
+                + "over the message; Signature Verify (Digested Data)",
+            Algorithms::digestedRsaPkcs1);
         s.check(Area.SIGNATURE, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
             "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; ECDSA, SHA-256); "
                 + "verify with OpenSSL over the message; Signature Verify (Digested Data)",
@@ -1072,6 +1098,19 @@ public final class Algorithms {
                 "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify "
                     + "(valid, then other data)",
                 x -> signWithServerKey(x, signer));
+        }
+
+        JwsSigner[] jws = {
+            new JwsSigner("JWS: RS256", "RS256", CryptographicAlgorithm.RSA, 2048, 0),
+            new JwsSigner("JWS: PS256", "PS256", CryptographicAlgorithm.RSA, 2048, 0),
+            new JwsSigner("JWS: ES256", "ES256", CryptographicAlgorithm.EC, 256, RecommendedCurve.P_256),
+            new JwsSigner("JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm.ED25519, 256, 0),
+        };
+        for (JwsSigner signer : jws) {
+            s.check(Area.SIGNATURE, signer.row(), "a pair the server generates",
+                "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); "
+                    + "verify with OpenSSL the signature as JWS writes it",
+                x -> signToken(x, signer));
         }
     }
 
@@ -1799,6 +1838,32 @@ public final class Algorithms {
         Session.ensure(same(unwrapped, keyMaterial), "what OpenSSL unwraps is not the key");
     }
 
+    /**
+     * A private key wrapped through the library, which asks for the two wrappings and reads nothing: they are opened
+     * here.
+     */
+    private static void wrappedForACloud(Session s) throws Fail {
+        Kit.Pair pair = Objects.registerRsa(s);
+        byte[] cloud = Local.publicKeyToDer(Local.rsa().getPublic());
+        byte[] wrapped =
+            Envelopes.step(s, "Wrap for a cloud", c -> Byok.wrap(c, pair.privateId(), Cloud.AWS, cloud));
+        Session.ensure(wrapped.length > 256, () -> "the wrapped key has only " + wrapped.length + " bytes");
+        byte[] aes;
+        try {
+            aes = Local.rsaDecrypt(Local.rsa().getPrivate(), HashingAlgorithm.SHA_256, slice(wrapped, 0, 256));
+        } catch (Fail f) {
+            throw Fail.wrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP");
+        }
+        byte[] unwrapped;
+        try {
+            unwrapped = Local.aesUnwrap(aes, slice(wrapped, 256, wrapped.length - 256), true);
+        } catch (Fail f) {
+            throw Fail.wrong("OpenSSL cannot unwrap the rest with RFC 5649");
+        }
+        Session.ensure(same(unwrapped, Local.privateKeyToPkcs8(Local.rsa().getPrivate())),
+            "what OpenSSL unwraps is not the key");
+    }
+
     private static void rsaRegisterWrapped(Session s) throws Fail {
         Kit.Pair pair = Objects.registerRsa(s);
         byte[] keyMaterial = Kit.bytes(88, 32);
@@ -1940,6 +2005,11 @@ public final class Algorithms {
                     + "Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
                 x -> rsaGetWrapped(x, wanted));
         }
+        s.check(Area.WRAPPING, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)", "a private key, PKCS#8; unwrap with OpenSSL",
+            "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
+                + "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
+                + "Key Wrap with Padding); unwrap both with OpenSSL",
+            Algorithms::wrappedForACloud);
         s.check(Area.WRAPPING, "RSA-OAEP", "Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",
             "Register an RSA-2048 pair made here; wrap a key with OpenSSL (RSA-OAEP, SHA-256); Register (the wrapped "
                 + "bytes; Key Wrapping Data naming the private key); Get (Key Wrap Type Not Wrapped)",

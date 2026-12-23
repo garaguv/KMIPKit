@@ -35,7 +35,7 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use openssl::md::Md;
@@ -53,6 +53,16 @@ pub const SEGMENT_SIZE: u32 = 64 * 1024;
 pub const MIN_SEGMENT_SIZE: u32 = 16;
 /// The largest segment size [`Envelope::segment_size`] takes: 16 MiB.
 pub const MAX_SEGMENT_SIZE: u32 = 16 * 1024 * 1024;
+/// How many bytes one reused data key seals unless told otherwise: 1 GiB
+/// ([`Envelope::reuse_data_key_bytes`]).
+pub const REUSE_BYTES: u64 = 1 << 30;
+/// The most messages one data key seals, whatever
+/// [`Envelope::reuse_data_key`] is told: 2^32. Why, with the numbers, is in
+/// `docs/decisions/0054-limits-of-a-reused-data-key.md`.
+pub const MAX_REUSE_MESSAGES: u64 = 1 << 32;
+/// The most bytes several messages share a data key for, whatever
+/// [`Envelope::reuse_data_key_bytes`] is told: 2^40 (1 TiB).
+pub const MAX_REUSE_BYTES: u64 = 1 << 40;
 
 const MAGIC: &[u8; 4] = b"KKEV";
 const VERSION: u8 = 1;
@@ -108,22 +118,40 @@ pub struct Envelope {
     any_key: bool,
     segment: u32,
     reuse: Option<(u64, Duration)>,
+    reuse_bytes: u64,
     cache: Option<(usize, Duration)>,
     state: Mutex<State>,
 }
 
 #[derive(Default)]
 struct State {
+    /// The process whose data keys these are: one forked from it starts with
+    /// none.
+    process: u32,
+    /// How many times they were erased on demand: a data key asked for
+    /// before is not kept after.
+    cleared: u64,
     reused: Option<Reused>,
     opened: Vec<Opened>,
+}
+
+impl State {
+    /// Erases every data key.
+    fn clear(&mut self) {
+        self.cleared += 1;
+        self.reused = None;
+        self.opened.clear();
+    }
 }
 
 /// A data key kept to seal more messages with.
 struct Reused {
     key: Secret<Vec<u8>>,
     part: Vec<u8>,
+    /// When the KMS was asked to encrypt it.
     made: Instant,
     used: u64,
+    bytes: u64,
 }
 
 /// A data key the KMS opened, kept to open more data with.
@@ -131,6 +159,7 @@ struct Opened {
     /// The bound fixed part and the key part, as the data had them.
     of: Vec<u8>,
     key: Secret<Vec<u8>>,
+    /// When the KMS was asked to decrypt it.
     at: Instant,
 }
 
@@ -187,6 +216,7 @@ impl Envelope {
             any_key: false,
             segment: SEGMENT_SIZE,
             reuse: None,
+            reuse_bytes: REUSE_BYTES,
             cache: None,
             state: Mutex::new(State::default()),
         }
@@ -237,15 +267,30 @@ impl Envelope {
     }
 
     /// Seals up to `messages` messages with one data key, for at most
-    /// `time`, then asks the KMS for a new one. Off by default: one data
-    /// key, and one call to the KMS, per message. Each message still has a
-    /// key of its own, derived with a fresh salt; what is lost is that one
-    /// data key, if it leaks, opens all of them, and that the KMS no
-    /// longer sees, nor can refuse, each message. Zero for either turns it
-    /// off.
+    /// `time` and up to [`Envelope::reuse_data_key_bytes`], then asks the KMS
+    /// for a new one. Off by default: one data key, and one call to the KMS,
+    /// per message. Each message still has a key of its own, derived with a
+    /// fresh salt; what is lost is that one data key, if it leaks, opens all
+    /// of them, and that the KMS no longer sees, nor can refuse, each
+    /// message: **a KMS key revoked still seals until `time` passes**, or
+    /// [`Envelope::clear_data_keys`]. More than [`MAX_REUSE_MESSAGES`] counts
+    /// as that many. Zero for either turns it off.
     #[must_use]
     pub fn reuse_data_key(mut self, messages: u64, time: Duration) -> Envelope {
-        self.reuse = (messages > 0 && !time.is_zero()).then_some((messages, time));
+        self.reuse =
+            (messages > 0 && !time.is_zero()).then_some((messages.min(MAX_REUSE_MESSAGES), time));
+        self.forget(true, false);
+        self
+    }
+
+    /// How many bytes of data a data key reused by
+    /// [`Envelope::reuse_data_key`] seals: [`REUSE_BYTES`] (1 GiB) by
+    /// default. A message that would pass it gets a new data key. The size of
+    /// a stream is known only at its end, and counts then. More than
+    /// [`MAX_REUSE_BYTES`] counts as that many. Zero turns the reuse off.
+    #[must_use]
+    pub fn reuse_data_key_bytes(mut self, bytes: u64) -> Envelope {
+        self.reuse_bytes = bytes.min(MAX_REUSE_BYTES);
         self.forget(true, false);
         self
     }
@@ -253,15 +298,24 @@ impl Envelope {
     /// Keeps up to `entries` data keys the KMS opened, each for at most
     /// `time`, to open more data sealed with them without asking the KMS.
     /// Off by default. What is lost: the KMS does not see, nor can refuse,
-    /// those opens, and a key revoked in the KMS still opens until its
-    /// entry expires. Zero for either turns it off.
+    /// those opens. **A KMS key revoked, or a permission withdrawn, still
+    /// opens until `time` passes**, or [`Envelope::clear_data_keys`]. They
+    /// are of the envelope, whatever client asked for them: clients with
+    /// different rights need an envelope each. Zero for either turns it off.
     #[must_use]
     pub fn cache_data_keys(mut self, entries: usize, time: Duration) -> Envelope {
         self.cache = (entries > 0 && !time.is_zero()).then_some((entries, time));
-        if self.cache.is_none() {
-            self.forget(false, true);
-        }
+        self.forget(false, true);
         self
+    }
+
+    /// Erases the data keys kept to seal and to open with, those of calls
+    /// in course too: the next message of each kind asks the KMS. For when
+    /// the KMS key was revoked or a permission withdrawn, and the time given
+    /// to [`Envelope::reuse_data_key`] and [`Envelope::cache_data_keys`] is
+    /// too long to wait. Any thread may call it at any moment.
+    pub fn clear_data_keys(&self) {
+        self.state().clear();
     }
 
     /// The *Unique Identifier* of the KMS key it seals with.
@@ -273,7 +327,7 @@ impl Envelope {
     /// a data key is reused).
     pub fn seal(&self, client: &mut Client, data: &[u8], context: &[u8]) -> Result<Vec<u8>, Error> {
         let mut sealed = Vec::with_capacity(data.len() + data.len() / 1024 + 1024);
-        self.seal_stream(client, data, &mut sealed, context)?;
+        self.seal_known(client, data, &mut sealed, context, data.len() as u64)?;
         Ok(sealed)
     }
 
@@ -303,9 +357,23 @@ impl Envelope {
     pub fn seal_stream(
         &self,
         client: &mut Client,
-        mut reader: impl Read,
+        reader: impl Read,
+        writer: impl Write,
+        context: &[u8],
+    ) -> Result<(), Error> {
+        self.seal_known(client, reader, writer, context, 0)
+    }
+
+    /// [`Envelope::seal_stream`] of data known to have `size` bytes, which
+    /// count for the data key before it is used; what it has beyond them (a
+    /// stream, a file that grew) counts once read.
+    fn seal_known(
+        &self,
+        client: &mut Client,
+        reader: impl Read,
         mut writer: impl Write,
         context: &[u8],
+        size: u64,
     ) -> Result<(), Error> {
         if !(MIN_SEGMENT_SIZE..=MAX_SEGMENT_SIZE).contains(&self.segment) {
             return Err(Error::Envelope(format!(
@@ -313,10 +381,11 @@ impl Envelope {
                 self.segment
             )));
         }
-        let (data_key, part) = self.data_key(client)?;
+        let (data_key, part) = self.data_key(client, size)?;
         let mut salt = [0; 32];
         openssl::rand::rand_bytes(&mut salt).map_err(|error| crypto(&error))?;
-        seal_with(
+        let mut reader = Counted(reader, 0);
+        let sealed = seal_with(
             &data_key,
             &part,
             &salt,
@@ -324,7 +393,15 @@ impl Envelope {
             &mut reader,
             &mut writer,
             context,
-        )
+        );
+        let more = reader.1.saturating_sub(size);
+        if more > 0
+            && let Some(reused) = self.state().reused.as_mut()
+            && reused.part == part
+        {
+            reused.bytes = reused.bytes.saturating_add(more);
+        }
+        sealed
     }
 
     /// Opens what `reader` gives, to `writer`, a segment at a time.
@@ -357,8 +434,10 @@ impl Envelope {
         context: &[u8],
     ) -> Result<(), Error> {
         let input = open_input(source.as_ref())?;
+        // A pipe has no size: it counts as a stream.
+        let size = input.metadata().map_or(0, |metadata| metadata.len());
         let mut output = Partial::beside(target.as_ref())?;
-        self.seal_stream(client, input, &mut output.file, context)?;
+        self.seal_known(client, input, &mut output.file, context, size)?;
         output.finish()
     }
 
@@ -482,36 +561,69 @@ impl Envelope {
         writer.flush().map_err(failed)
     }
 
-    /// The data key to seal with, and its key part: a new one, or the one
-    /// kept, if it may be reused.
-    fn data_key(&self, client: &mut Client) -> Result<(Secret<Vec<u8>>, Vec<u8>), Error> {
+    /// The data keys kept, once erased those past a limit and, in a process
+    /// forked from the one that got them, all.
+    fn state(&self) -> MutexGuard<'_, State> {
         let mut state = self
             .state
             .lock()
             .unwrap_or_else(|poison| poison.into_inner());
-        if let (Some((messages, time)), Some(reused)) = (self.reuse, state.reused.as_mut())
-            && reused.used < messages
-            && reused.made.elapsed() < time
+        let process = std::process::id();
+        if state.process != process {
+            state.clear();
+            state.process = process;
+        }
+        state.reused.take_if(|reused| self.is_spent(reused));
+        state.opened.retain(|opened| {
+            self.cache
+                .is_some_and(|(_, time)| opened.at.elapsed() < time)
+        });
+        state
+    }
+
+    /// Whether `reused` may seal nothing more.
+    fn is_spent(&self, reused: &Reused) -> bool {
+        self.reuse.is_none_or(|(messages, time)| {
+            reused.used >= messages
+                || reused.bytes >= self.reuse_bytes
+                || reused.made.elapsed() >= time
+        })
+    }
+
+    /// The data key to seal `size` bytes with, and its key part: a new one,
+    /// or the one kept, if it may be reused.
+    fn data_key(
+        &self,
+        client: &mut Client,
+        size: u64,
+    ) -> Result<(Secret<Vec<u8>>, Vec<u8>), Error> {
+        let mut state = self.state();
+        if let Some(reused) = state.reused.as_mut()
+            && size <= self.reuse_bytes - reused.bytes
         {
             reused.used += 1;
+            reused.bytes += size;
             return Ok((reused.key.clone(), reused.part.clone()));
         }
         state.reused = None;
+        let cleared = state.cleared;
         drop(state);
+        let made = Instant::now();
         let mut key = Secret::new(vec![0; KEY]);
         openssl::rand::rand_bytes(key.value_mut()).map_err(|error| crypto(&error))?;
         let part = wrap(client, &self.key, &key, self.segment)?;
-        if self.reuse.is_some() {
-            let mut state = self
-                .state
-                .lock()
-                .unwrap_or_else(|poison| poison.into_inner());
-            state.reused = Some(Reused {
-                key: key.clone(),
-                part: part.clone(),
-                made: Instant::now(),
-                used: 1,
-            });
+        let reused = Reused {
+            key: key.clone(),
+            part: part.clone(),
+            made,
+            used: 1,
+            bytes: size,
+        };
+        if !self.is_spent(&reused) {
+            let mut state = self.state();
+            if state.cleared == cleared {
+                state.reused = Some(reused);
+            }
         }
         Ok((key, part))
     }
@@ -519,45 +631,40 @@ impl Envelope {
     /// The keys of sealed data whose header is `header`: its data key from
     /// the cache or the KMS, checked against the commitment.
     fn opened_keys(&self, client: &mut Client, header: &Header) -> Result<Keys, Error> {
+        // The cache is of keys this envelope accepted when they were opened;
+        // it may accept fewer now.
+        self.check_accepted(&header.key)?;
         let mut of = header.fixed[..BOUND].to_vec();
         of.extend_from_slice(&header.part);
-        let cached = self.cache.and_then(|(_, time)| {
-            let mut state = self
-                .state
-                .lock()
-                .unwrap_or_else(|poison| poison.into_inner());
-            state.opened.retain(|opened| opened.at.elapsed() < time);
-            state
-                .opened
-                .iter()
-                .find(|opened| opened.of == of)
-                .map(|opened| opened.key.clone())
-        });
+        let state = self.state();
+        let cleared = state.cleared;
+        let cached = state
+            .opened
+            .iter()
+            .find(|opened| opened.of == of)
+            .map(|opened| opened.key.clone());
+        drop(state);
+        let at = Instant::now();
         let from_kms = cached.is_none();
         let data_key = match cached {
-            Some(key) => {
-                // The cache is of keys this envelope accepted when they
-                // were opened; it may accept fewer now.
-                self.check_accepted(&header.key)?;
-                key
-            }
+            Some(key) => key,
             None => self.unwrap(client, header)?,
         };
         let keys = Keys::derive(&data_key, &header.fixed[BOUND..BOUND + 32], header.segment)?;
         keys.check(&header.fixed)?;
         if let (true, Some((entries, _))) = (from_kms, self.cache) {
-            let mut state = self
-                .state
-                .lock()
-                .unwrap_or_else(|poison| poison.into_inner());
-            if state.opened.len() >= entries {
-                state.opened.remove(0);
+            let mut state = self.state();
+            // Another thread may have opened the same meanwhile.
+            if state.cleared == cleared && state.opened.iter().all(|opened| opened.of != of) {
+                if state.opened.len() >= entries {
+                    state.opened.remove(0);
+                }
+                state.opened.push(Opened {
+                    of,
+                    key: data_key,
+                    at,
+                });
             }
-            state.opened.push(Opened {
-                of,
-                key: data_key,
-                at: Instant::now(),
-            });
         }
         Ok(keys)
     }
@@ -606,6 +713,7 @@ impl std::fmt::Debug for Envelope {
             .field("any_key", &self.any_key)
             .field("segment_size", &self.segment)
             .field("reuse", &self.reuse)
+            .field("reuse_bytes", &self.reuse_bytes)
             .field("cache", &self.cache)
             .finish_non_exhaustive()
     }
@@ -1040,9 +1148,9 @@ impl Write for SecretWriter<'_> {
 }
 
 /// A reader that counts what it gave.
-struct Counted<'a>(&'a mut File, u64);
+struct Counted<R>(R, u64);
 
-impl Read for Counted<'_> {
+impl<R: Read> Read for Counted<R> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         let read = self.0.read(buffer)?;
         self.1 += read as u64;
@@ -1382,6 +1490,63 @@ mod tests {
             sealed.truncate(FIXED + vector_part().len());
         });
         fs::write(directory.join("vectors.txt"), list).unwrap();
+    }
+
+    /// A data key kept to seal with that was used `used` times for `bytes`.
+    fn kept(used: u64, bytes: u64) -> Reused {
+        Reused {
+            key: Secret::new(vec![7; KEY]),
+            part: vec![1],
+            made: Instant::now(),
+            used,
+            bytes,
+        }
+    }
+
+    #[test]
+    fn no_setting_raises_the_ceilings_of_a_reused_data_key() {
+        let hour = Duration::from_secs(3600);
+        let envelope = Envelope::new("k")
+            .reuse_data_key(u64::MAX, hour)
+            .reuse_data_key_bytes(u64::MAX);
+        assert!(!envelope.is_spent(&kept((1 << 32) - 1, (1 << 40) - 1)));
+        assert!(envelope.is_spent(&kept(1 << 32, 0)));
+        assert!(envelope.is_spent(&kept(1, 1 << 40)));
+        // 1 GiB by default, and what is spent is erased at the next seal
+        // or open.
+        let envelope = Envelope::new("k").reuse_data_key(10, hour);
+        assert!(!envelope.is_spent(&kept(1, REUSE_BYTES - 1)));
+        envelope.state().reused = Some(kept(1, REUSE_BYTES));
+        assert!(envelope.state().reused.is_none());
+    }
+
+    #[test]
+    fn a_forked_process_and_a_clear_leave_no_data_key() {
+        let hour = Duration::from_secs(3600);
+        let envelope = Envelope::new("k")
+            .reuse_data_key(10, hour)
+            .cache_data_keys(10, hour);
+        let fill = || {
+            let mut state = envelope.state();
+            state.reused = Some(kept(1, 1));
+            state.opened.push(Opened {
+                of: vec![1],
+                key: Secret::new(vec![7; KEY]),
+                at: Instant::now(),
+            });
+        };
+        let is_empty = || {
+            let state = envelope.state();
+            state.reused.is_none() && state.opened.is_empty()
+        };
+        fill();
+        assert!(!is_empty());
+        envelope.clear_data_keys();
+        assert!(is_empty());
+        // What a child of `fork` sees: the state of another process.
+        fill();
+        envelope.state().process ^= 1;
+        assert!(is_empty());
     }
 
     #[test]

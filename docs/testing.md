@@ -214,6 +214,38 @@ are then skipped, and say so. The example of
 must print what that page shows. The same server is
 `servers::serve_post_quantum` of the Rust tests.
 
+To the line `signing` it answers `signing <port> <n>`: the port of a server like
+the first whose EC, Ed25519, Ed448 and RSA key pairs and signatures are real,
+started the first time, and how many objects it holds. To
+`receive <jwks> <token>` it answers `receive <sub>`, or `receive refused`: it
+verifies the token with the JWK Set alone, with the library josekit, so
+that a language without a JOSE library of its own (C, C++) has an independent
+one. The tests of [signing tokens](jwt.md) of every language use the first, and
+the second or a library of the language; `docs/jwt/vectors.txt` has the examples
+of the RFCs.
+
+That server also signs *Digested Data* and decrypts with RSA-OAEP. To `verify <hash>
+<padding> <public> <message> <signature>`, the last three in hexadecimal and the padding
+`pss` or anything else, it answers `verify yes` or `verify no`: OpenSSL has verified
+the signature, for the tests of [keys of the platform](platform-keys.md) in C and C++,
+which have nothing else to do it with. To `digests` it answers `digests <n>`: how many
+digests that server has been asked to sign, and not messages.
+
+To the line `wraps <how>` it answers `wraps <port>`: the port of a new server whose Gets
+wrap for real, and it writes `wrapping-key.pem`, the public key of a cloud, beside the
+certificates. `well` is a server that wraps as KMIP says; `in-clear` gives the key without
+wrapping it; `only-with-aes` refuses to wrap with a public key. To
+`opens <port> <cloud> <id> <hex>` it answers `opens yes <n>` or `opens no <n>`: whether the
+cloud (`aws`, `azure` or `google`) finds the key `id` of that server in what was wrapped, and
+how many objects the server holds. They are for the tests of
+[taking a key to a cloud](byok.md) of every language.
+
+To the line `transfer <how>` it answers `transfer <source port> <target port>`: two new
+servers, the first with some objects of each kind and the second with the key that
+wraps them on the way. With `import` both have *Export* and *Import*, and with `register`
+they have neither. To `holds <port>` it answers `holds <n>`, how many objects one of the two
+has. They are for the tests of [moving keys to another server](transfer.md) of every language.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`
@@ -440,6 +472,8 @@ The tests build it with cargo and are skipped where there is none.
 | Go, crypto-agility | `make -C bindings/go-agility test` | [go/agility.md](go/agility.md) |
 | Node.js | `npm test` in `bindings/node` | [node.md](node.md) |
 | Node.js, crypto-agility | `npm test` in `bindings/node-agility` | [node/agility.md](node/agility.md) |
+| The Terraform provider | `make -C bindings/go-terraform test`; with `terraform` or `tofu` in `PATH`, the examples with it too | [terraform.md](terraform.md#build-and-test-it) |
+| What runs in Kubernetes | `cargo test` in `crates/kmipkit-kubernetes`; one more test with a cluster | [kubernetes.md](kubernetes.md#build-and-test-it) |
 
 `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check` and `go --check`
 fail if the generated part of a binding is not what the C headers and `spec/`
@@ -478,6 +512,18 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 Outside the workflows, SonarCloud's automatic analysis reads `main` and
 every pull request: how its findings are handled is in
 [security](evaluating/security.md#sonarcloud).
+
+Three run only when what they check changed: `ides.yml`, the plugins of the
+[editors](editors.md);
+[`terraform.yml`](../.github/workflows/terraform.yml), the
+[Terraform provider](terraform.md#build-and-test-it): its tests, with the oldest
+and the newest Terraform and OpenTofu, and its program for each platform, built
+as it is released (`terraform-build.yml`, which the release workflow calls too)
+and tried with Terraform on Linux, macOS and Windows; and
+[`kubernetes.yml`](../.github/workflows/kubernetes.yml), what runs in
+[Kubernetes](kubernetes.md#build-and-test-it): its tests, and its image, built as it
+is released (`kubernetes-build.yml`, the same way) and tried in a cluster made with
+kind.
 
 One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the eight above

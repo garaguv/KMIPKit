@@ -136,6 +136,7 @@ inline std::string read_file(const std::filesystem::path& path) {
 inline std::string sample() { return read_file("docs/agility/samples/payments.yaml"); }
 
 /// Puts `text` in `folder` as `name`, as a whole: written apart, then renamed over the old one.
+/// Windows does not replace a file while somebody reads it: it is tried for a second.
 inline void write_policy(
     const std::filesystem::path& folder, std::string_view text,
     const std::string& name = "payments.yaml") {
@@ -146,7 +147,15 @@ inline void write_policy(
     if (!file) {
         throw std::runtime_error("cannot write " + temporary.string());
     }
-    std::filesystem::rename(temporary, folder / name);
+    std::error_code failed;
+    std::filesystem::rename(temporary, folder / name, failed);
+    for (int tries = 1; failed && tries < 100; ++tries) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        std::filesystem::rename(temporary, folder / name, failed);
+    }
+    if (failed) {
+        throw std::filesystem::filesystem_error("cannot replace " + name, failed);
+    }
 }
 
 /// `text` with the first `from` changed to `to`.

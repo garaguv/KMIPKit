@@ -188,7 +188,7 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 110 packages: the 11 of this workspace and 99 from
+`Cargo.lock` lists 143 packages: the 11 of this workspace and 132 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
@@ -205,7 +205,10 @@ crates.io. More than the trees above, because it also holds:
 - **what only tests and the benchmark (`crates/kmipkit-bench`) use**:
   `tokio`'s runtime and macros, and the OpenTelemetry SDK
   (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose
-  exporters in memory the tests and the example of the telemetry read;
+  exporters in memory the tests and the example of the telemetry read,
+  and `josekit` with what it brings, which verifies the tokens of the tests
+  and of the example of [signing tokens](../jwt.md), and `rustls` with *ring*, for the
+  example of a [TLS server whose key is in the KMS](../platform-keys.md);
 - **nothing new for the player of the OASIS test cases**
   (`crates/kmipkit-oasis-player`): it uses `roxmltree`, which the library
   already lists, to find the messages of a case;
@@ -220,7 +223,8 @@ crates.io. More than the trees above, because it also holds:
 
 None of these but `openssl-src` is a dependency of a program that uses
 KMIPKit, and that one only through a library built with OpenSSL inside.
-The fuzzers are a separate project with their own `fuzz/Cargo.lock`.
+The fuzzers are a separate project with their own `fuzz/Cargo.lock`, and so is
+[what runs in Kubernetes](#what-runs-in-kubernetes).
 
 ## What each binding adds
 
@@ -259,7 +263,7 @@ until used.
 | | |
 |---|---|
 | OpenSSL, built from source and in the Linux archives of a release | Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship. |
-| OpenSSL, in the macOS and Windows archives of a release, in every Python wheel, and (from 1.1.0 on) in the jars and NuGet packages where the system has none | Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](../releases.md#what-is-supported)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts. |
+| OpenSSL, in the macOS and Windows archives of a release, in every Python wheel, (from 1.1.0 on) in the jars and NuGet packages where the system has none, in the Terraform provider and in the image for Kubernetes | Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](../releases.md#what-is-supported)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts. |
 | C in this repository | No C is compiled into the library. The C here is examples, tests and the verification program; the Go binding has some C glue that cgo compiles (`bindings/go/shim.c`), and the C++ binding is a static library of C++ that a program compiles and links (`bindings/cpp`). |
 | The headers | `crates/kmipkit-ffi/include/*.h` are generated from the Rust source, and CI fails if they are not what it generates (`cargo xtask ffi --check`). |
 
@@ -278,7 +282,8 @@ push, every pull request and every day:
 | No `*` version | `[bans] wildcards = "deny"` |
 | Two versions of one crate | A warning, not an error |
 
-It checks the workspace with every feature, and the fuzzers apart. With
+It checks the workspace with every feature, and the fuzzers and what runs in
+Kubernetes apart. With
 cargo-deny installed, `cargo deny check` runs the same locally.
 
 The workflows themselves follow rules too: every action is named by its
@@ -335,14 +340,36 @@ SHA-256; both are in `crates/xtask/src/site.rs`
 ([the website](../website/README.md#the-versions-of-its-tools)). They make
 the site only: nothing of either is in a package.
 
+The [Terraform provider](../terraform.md) is the one package of Go with
+dependencies: HashiCorp's `terraform-plugin-framework` and
+`terraform-plugin-go`, which bring gRPC, protobuf and some twenty modules more
+(`bindings/go-terraform/go.mod`, each checked against its hash in `go.sum`).
+They are in its program, which its SBOM lists, and in no other package. The
+workflow that tests it takes Terraform and OpenTofu with the actions of
+HashiCorp and OpenTofu, pinned as the rest.
+
+### What runs in Kubernetes
+
+The [operator and the CSI provider](../kubernetes.md) speak to Kubernetes with
+`kube`, `k8s-openapi` and `tonic`, which bring some two hundred crates (HTTP, gRPC,
+a runtime of asynchronous tasks). They are a project apart, with its own
+`crates/kmipkit-kubernetes/Cargo.lock`, so that none of them is a dependency of the
+library or in any other package. [cargo-deny](#the-policy-and-who-enforces-it)
+checks them as the rest. The policy has three exceptions for them: two crates with
+parts under BSD-3-Clause (`encoding_rs`, `matchit`), whose text goes in the image,
+and one that only builds (`ar_archive_writer`). The image starts from nothing
+(`FROM scratch`), and is packed by a BuildKit named by its digest. The Secrets Store
+CSI Driver it is tested with is taken by its version from the project's Helm
+repository, and is in no package.
+
 ### Automated updates
 
 [Dependabot](../../.github/dependabot.yml) proposes the updates, one pull
-request a week per ecosystem: the Rust workspace and the fuzzers (cargo),
+request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo),
 the actions of the workflows, Maven (the Java binding and its battery), NuGet (the tests of the C# binding),
 pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and
-its battery's), the Go module and npm (the two packages of Node.js and their
-battery). A new version waits seven days before it
+its battery's), the Go module, the Terraform provider's modules and npm (the
+two packages of Node.js and their battery). A new version waits seven days before it
 is proposed. Each pull request runs every check of a change, and nothing
 merges it automatically. Dependabot's alerts and security updates, which
 come as soon as an advisory is published, are on in the repository's

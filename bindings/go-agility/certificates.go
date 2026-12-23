@@ -1,0 +1,186 @@
+package agility
+
+// #include "shim.h"
+import "C"
+
+import (
+	"context"
+	"encoding/json"
+	"time"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+)
+
+// InventoryCertificate is a certificate of a server: its attributes, and
+// what its X.509 value says. Its texts come from the server: print them with
+// %q. What is not known is nil, or "". From 1.2.0 on.
+type InventoryCertificate struct {
+	UniqueIdentifier string `json:"unique_identifier"`
+	// Names is empty in one that was renewed.
+	Names []string       `json:"names"`
+	State *kmipkit.State `json:"state"`
+	// Subject is as CN=web.example.com, O=Example.
+	Subject string `json:"subject"`
+	// AlternativeNames are its Subject Alternative Names, each as
+	// DNS:web.example.com.
+	AlternativeNames []string `json:"alternative_names"`
+	// Issuer is the subject of who signed it.
+	Issuer string `json:"issuer"`
+	// SerialNumber is in hexadecimal.
+	SerialNumber string     `json:"serial_number"`
+	NotBefore    *time.Time `json:"-"`
+	// NotAfter is until when it is valid: the date in the certificate, not
+	// the Deactivation Date of the object.
+	NotAfter *time.Time `json:"-"`
+	// PublicKey is the identifier of its public key in the server.
+	PublicKey string `json:"public_key"`
+	// ReplacedBy is the identifier of the certificate that replaces it.
+	ReplacedBy string `json:"replaced_by"`
+	// Expiring is whether it ends within the time asked, or has ended; false
+	// if it is not in use; nil if it is not known, which is not a no.
+	Expiring *bool `json:"expiring"`
+	// Failure is why it could not be read, or "".
+	Failure string `json:"error"`
+}
+
+// UnmarshalJSON reads what the library says, whose dates are Unix seconds.
+func (c *InventoryCertificate) UnmarshalJSON(text []byte) error {
+	type plain InventoryCertificate
+	var dates struct {
+		NotBefore *int64 `json:"not_before"`
+		NotAfter  *int64 `json:"not_after"`
+	}
+	if err := json.Unmarshal(text, (*plain)(c)); err != nil {
+		return err
+	}
+	if err := json.Unmarshal(text, &dates); err != nil {
+		return err
+	}
+	date := func(seconds *int64) *time.Time {
+		if seconds == nil {
+			return nil
+		}
+		at := time.Unix(*seconds, 0).UTC()
+		return &at
+	}
+	c.NotBefore, c.NotAfter = date(dates.NotBefore), date(dates.NotAfter)
+	return nil
+}
+
+// CertificateInventory is the certificates a client sees (Certificates).
+// From 1.2.0 on.
+type CertificateInventory struct {
+	Certificates []InventoryCertificate `json:"certificates"`
+	// Complete is false if the server did not give every certificate it says
+	// it has.
+	Complete bool `json:"complete"`
+}
+
+// Renewed is what RenewCertificate did: the server has the new certificate,
+// whatever the problems are. From 1.2.0 on.
+type Renewed struct {
+	// Created is the new certificate, read afterwards.
+	Created InventoryCertificate `json:"created"`
+	// Replaced is the one it replaces, which the server keeps.
+	Replaced InventoryCertificate `json:"replaced"`
+	// Problems are what is not as it should be; empty if nothing is. Look at
+	// them before you install the new one.
+	Problems []RotationProblem `json:"problems"`
+}
+
+// RenewOptions are the options of RenewCertificate. From 1.2.0 on.
+type RenewOptions struct {
+	// Offset is after how long the new certificate is Active in the server,
+	// in whole seconds. nil: at once.
+	Offset *time.Duration
+	// PublicKey is that of a new pair in the server, for a certificate of
+	// another key (Certify). "": the same key (Re-certify).
+	PublicKey string
+	// CertificateRequest is a PKCS#10 certificate request, DER or PEM, or
+	// nil; not together with PublicKey. If its key is that of the
+	// certificate it is a Re-certify, otherwise a Certify.
+	CertificateRequest []byte
+	// Attributes are those of the request, without a Name. If there are
+	// none, a Certify of a PublicKey has the subject of the old certificate.
+	Attributes []*kmipkit.Item
+}
+
+func certificatesMissing() error {
+	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: the certificates need " +
+		"kmipkit_agility_c 1.2.0 or later, and the library loaded is older"}
+}
+
+// Certificates is the certificates client sees, and which end within that
+// time or have ended (InventoryCertificate.Expiring). It needs no Guard. It
+// only reads: a Locate for each page, then two requests for each one, whose
+// dates are read from the certificate itself. It fails only if they cannot
+// be listed or ctx ends first: one that cannot be read has its Failure, and
+// a nil Expiring, of which a program that warns has to warn too. options may
+// be nil. From 1.2.0 on (docs/certificates.md).
+func Certificates(ctx context.Context, client *kmipkit.Client, within time.Duration, options *InventoryOptions) (*CertificateInventory, error) {
+	if C.kmipkit_agility_go_certificates_present() == 0 {
+		return nil, certificatesMissing()
+	}
+	if client == nil {
+		return nil, argument("the client is nil")
+	}
+	if within < 0 {
+		return nil, argument("the time is negative (%v)", within)
+	}
+	size, err := options.size()
+	if err != nil {
+		return nil, err
+	}
+	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_certificates_start(C.uint64_t(within/time.Second), size, version, steps, e)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return readCheck[*CertificateInventory](done.json)
+}
+
+// RenewCertificate renews a certificate: the server issues another for the
+// same subject, by Re-certify or, for another key, by Certify, and its names
+// move to it. The old one is neither revoked nor destroyed. It needs no
+// Guard. options may be nil. From 1.2.0 on (docs/certificates.md).
+//
+// Look at Problems before you install the new one: once the server made it
+// this does not fail. Before it, the error is the request's (many servers do
+// not have Re-certify), or an *Error: StatusNotKnown if the certificate
+// cannot be read, StatusSeveral if it is not known which one renews it,
+// StatusRefused if what is asked cannot be done. Call it again with the same
+// options if it was interrupted or has problems: it goes on with the
+// certificate made before.
+func RenewCertificate(ctx context.Context, client *kmipkit.Client, certificate string, options *RenewOptions) (*Renewed, error) {
+	if C.kmipkit_agility_go_certificates_present() == 0 {
+		return nil, certificatesMissing()
+	}
+	if client == nil {
+		return nil, argument("the client is nil")
+	}
+	if options == nil {
+		options = &RenewOptions{}
+	}
+	var texts cstrings
+	defer texts.free()
+	renewal := lent[C.kmip_agility_renewal](&texts, C.sizeof_kmip_agility_renewal)
+	renewal.size = C.sizeof_kmip_agility_renewal
+	renewal.certificate = texts.text(certificate)
+	renewal.offset = texts.offset(options.Offset)
+	renewal.public_key = texts.of(options.PublicKey)
+	renewal.certificate_request = texts.bytes(options.CertificateRequest)
+	if len(options.Attributes) != 0 {
+		renewal.attributes = texts.item(kmipkit.Structure(kmipkit.TagAttributes, options.Attributes...))
+	}
+	if texts.err != nil {
+		return nil, texts.err
+	}
+	done, err := runSteps(ctx, client, true, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_renewal_start(renewal, version, steps, e)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return readCheck[*Renewed](done.json)
+}

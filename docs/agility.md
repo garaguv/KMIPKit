@@ -44,6 +44,9 @@ rules:
 
 [Sample policies](agility/samples.md) go from this one to a company's
 baseline, each with what it refuses and what it lets pass.
+[Policies for standards](agility/packs.md) (PCI DSS, NIST SP 800-57, CNSA 2.0
+and Spain's ENS) are to start from, each rule with the clause
+it comes from.
 
 ## The whole path
 
@@ -81,7 +84,8 @@ flowchart LR
 ```
 
 1. **Somebody writes a policy**: a YAML file with recipes and rules
-   ([the format](agility/policy-format.md), [samples](agility/samples.md)).
+   ([the format](agility/policy-format.md), [samples](agility/samples.md),
+   [for standards](agility/packs.md)).
    It may be signed: one last line, made with a key the programs trust.
 2. **It is kept outside the program**: in a folder, on the KMS itself as
    an *Opaque Object*, or in the folder of a central server, which gives
@@ -376,6 +380,9 @@ two formats, for a spreadsheet or for tools that read a bill of materials:
 Both are written by the library from the inventory already read: no new
 request is sent.
 
+Certificates have a list of their own, with the date each one ends, and are
+renewed in another way: [Certificates](certificates.md), which says from which version.
+
 #### From the terminal
 
 The command line [`kmipkit`](cli.md) (from 1.1.0 on) runs the same checks
@@ -403,6 +410,10 @@ In [Rust](rust/agility.md#migration-re-encryption-and-two-signatures),
 [Go](go/agility.md#migration-re-encryption-and-two-signatures) and
 [Node.js](node/agility.md#migration-re-encryption-and-two-signatures). Why it is so:
 [decision 0040](decisions/0040-migration-and-dual-signatures.md).
+
+This migration stays in one server: a new key takes the place of an old one, and the data
+is moved to it. Moving the keys themselves to another server, with no new key and
+no data touched, is [a transfer](transfer.md).
 
 ### Replacing a key
 
@@ -791,6 +802,7 @@ run against Cosmian KMS runs them all, in the eight:
 | Whether the KMSs can make the keys | [`policy_check.rs`](../crates/kmipkit-agility/examples/policy_check.rs) | [`policy_check.c`](../crates/kmipkit-agility-ffi/examples/policy_check.c) | [`PolicyCheckExample.java`](../bindings/java-agility/examples/PolicyCheckExample.java) | [`PolicyCheckExample.cs`](../bindings/csharp-agility/examples/PolicyCheckExample.cs) | [`policy_check.cpp`](../bindings/cpp-agility/examples/policy_check.cpp) | [`policy_check.py`](../bindings/python-agility/examples/policy_check.py) | [`policy_check`](../bindings/go-agility/examples/policy_check/main.go) | [`policy-check.ts`](../bindings/node-agility/examples/policy-check.ts) |
 | A key by name, rotation, the inventory | [`policy_rotate.rs`](../crates/kmipkit-agility/examples/policy_rotate.rs) | [`policy_rotate.c`](../crates/kmipkit-agility-ffi/examples/policy_rotate.c) | [`PolicyRotateExample.java`](../bindings/java-agility/examples/PolicyRotateExample.java) | [`PolicyRotateExample.cs`](../bindings/csharp-agility/examples/PolicyRotateExample.cs) | [`policy_rotate.cpp`](../bindings/cpp-agility/examples/policy_rotate.cpp) | [`policy_rotate.py`](../bindings/python-agility/examples/policy_rotate.py) | [`policy_rotate`](../bindings/go-agility/examples/policy_rotate/main.go) | [`policy-rotate.ts`](../bindings/node-agility/examples/policy-rotate.ts) |
 | Migration, re-encryption, two signatures | [`policy_migrate.rs`](../crates/kmipkit-agility/examples/policy_migrate.rs) | [`policy_migrate.c`](../crates/kmipkit-agility-ffi/examples/policy_migrate.c) | [`PolicyMigrateExample.java`](../bindings/java-agility/examples/PolicyMigrateExample.java) | [`PolicyMigrateExample.cs`](../bindings/csharp-agility/examples/PolicyMigrateExample.cs) | [`policy_migrate.cpp`](../bindings/cpp-agility/examples/policy_migrate.cpp) | [`policy_migrate.py`](../bindings/python-agility/examples/policy_migrate.py) | [`policy_migrate`](../bindings/go-agility/examples/policy_migrate/main.go) | [`policy-migrate.ts`](../bindings/node-agility/examples/policy-migrate.ts) |
+| The certificates that expire, and their renewal | [`certificate_expiry.rs`](../crates/kmipkit-agility/examples/certificate_expiry.rs) | [`certificate_expiry.c`](../crates/kmipkit-agility-ffi/examples/certificate_expiry.c) | [`CertificateExpiryExample.java`](../bindings/java-agility/examples/CertificateExpiryExample.java) | [`CertificateExpiryExample.cs`](../bindings/csharp-agility/examples/CertificateExpiryExample.cs) | [`certificate_expiry.cpp`](../bindings/cpp-agility/examples/certificate_expiry.cpp) | [`certificate_expiry.py`](../bindings/python-agility/examples/certificate_expiry.py) | [`certificate_expiry`](../bindings/go-agility/examples/certificate_expiry/main.go) | [`certificate-expiry.ts`](../bindings/node-agility/examples/certificate-expiry.ts) |
 
 ## What it is not
 
