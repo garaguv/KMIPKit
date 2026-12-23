@@ -25,7 +25,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS in the file that the
   cloud imports ([docs/node/byok.md](../../docs/node/byok.md)).
 - `KmipKey`: a private key that stays in the KMS and signs, RSA, EC or Ed25519, for
-  a library that asks the program for the signature. `node:tls` does not take it: the
+  a library that asks the program for the signature. Its `privateKeyId` is the
+  identifier of the private key. `node:tls` does not take it: the
   page says what to use ([docs/node/platform-keys.md](../../docs/node/platform-keys.md)).
 - `JwsKey` and `jwkSet`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
