@@ -63,6 +63,7 @@ func (s *kmsSigner) token(claims jwt.Claims) (string, error) {
 // in its settings.
 func newSigner(ctx context.Context, client *kmipkit.Client, made *[]string) (*kmsSigner, error) {
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmEC, 256,
+		kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		return nil, err

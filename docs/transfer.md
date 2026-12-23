@@ -19,9 +19,10 @@ The same in a program: [Rust](rust/transfer.md), [C](c/transfer.md), [Java](java
 [C#](csharp/transfer.md), [C++](cpp/transfer.md), [Python](python/transfer.md),
 [Go](go/transfer.md).
 
-> **This has not been run against any real server.** It is tested between two servers of the project that do
-> what the specification says. Begin with a rehearsal, then move two or three keys that protect nothing
-> (`--only`), and look at them in the target.
+> **Of the real servers, it has been run on Cosmian KMS 5.30.0 only**: between two connections to it, and
+> between it and the test server of the project ([what each server does](#what-each-server-does)). Begin
+> with a rehearsal, then move two or three keys that protect nothing (`--only`), and look at them in the
+> target.
 
 It is **not** the [migration of crypto-agility](agility.md#another-algorithm-migration), which moves
 *data* from an old key to a new one, under a policy and in one server. Here the keys move, and the
@@ -49,7 +50,7 @@ false, as any *Get* does. A key that was not *Fresh* in the source is made so in
 
 It asks the target what it can do, and uses *Import* if it has it. `--register-only`
 (`register_only`) makes it use *Register* anyway, for [a server whose *Import* does less than it
-says](#what-each-server-seems-able-to-do).
+says](#what-each-server-does).
 
 | | *Import* | *Register* |
 |---|---|---|
@@ -125,8 +126,8 @@ does not search by it, it depends on what it answers:
 - Other objects: every object of the target is read once in each run, a request for each, to find the marks.
 - None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does.
 
-An object that was cut may then end as "the target does not say whether it did": look for it there, and do what
-the reason says.
+What was cut goes last in the next run. It may then end as "the target does not say whether it did", if nothing
+else was moved that shows that the target keeps the names: look for it there, and do what the reason says.
 
 The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*.
 
@@ -151,9 +152,14 @@ sent. If the target gives none, or none of the same hash and *Key Format Type*, 
 and of the keys it does not take, nothing does.
 
 `--check-use` (`check_use`) uses each key: the target encrypts and the source decrypts, or the target signs
-and the source verifies. It takes Active AES keys and RSA and EC private keys whose usage allows it, and
-says of the others why not. It counts as a use of the key in both servers. If the target refuses, the object
-`differs` and the reason says so: that is not proof of another key.
+and the signature is verified here with the public key of the source. It takes Active AES keys and private keys
+that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it; of a public key it reads both, and compares
+them; of the others it says why not. It counts as a use of the key in both servers. If the target refuses, the
+object `differs` and the reason says so: that is not proof of another key.
+
+Some servers give a *Digest* that is not of the key ([below](#what-each-server-does)). `Digest: it is not
+the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under
+`not_compared` and the object no longer `differs`.
 
 ## Afterwards
 
@@ -169,20 +175,24 @@ kept it, there is nothing to do. If it gave another, the target does not find th
 sealed before: open those data with the source and seal them with the target (`kmipkit decrypt`,
 `kmipkit encrypt`) while the source is there.
 
-## What each server seems able to do
+## What each server does
 
-Read from what each one answered in [its report](interop/README.md). A transfer has been run on none.
+Transfers were run on Cosmian KMS on 2026-12-23. The other two are read from what each one answered in
+[its report](interop/README.md).
 
 | Server | As the source | As the target |
 |---|---|---|
-| Cosmian KMS 5.30.0 (KMIP 2.x) | *Export*, *Get* and wrapping with RFC 5649 work. It refuses *Get* of a deactivated key and not *Export*, which is asked first | *Import* works, also of wrapped keys. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once |
+| Cosmian KMS 5.30.0 (KMIP 2.x) | Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](interop/cosmian-kms-5.30.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used | Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there, and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so |
 | Utimaco ESKM 8.54.9 | *Export* works, and wrapping with AES. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way | **Use `--register-only`**: its *Import* gives another identifier, and what it makes can never be revoked nor destroyed. It unwraps a key that is registered wrapped. It refuses *Object Group*; and *Deactivate*, so speak KMIP 2.1 to it, where a key is deactivated with *Revoke* |
 | PQCToday KMIP 0.17.0 (KMIP 3.0) | *Export* works. What it wraps with AES is not the key: only in clear. Its own private keys do not leave it | *Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name* |
 
 For another server, or another version, run [the verifications](../verifications/README.md#moving-keys-from-another-server)
 against a test one: they say what it does of what a transfer needs.
 
-Only a real pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same
+A transfer of four objects to Cosmian KMS was cut at each of its 48 requests, before and after the server
+had it: the next run, with the journal or without it, always ended with each object once.
+
+Only your pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same
 format, whether a wrapped private key of one opens in the other, whether old dates are taken, and how long
 some thousands of objects take.
 
@@ -215,6 +225,6 @@ What stops it before the first object. What happens to each object is in the rep
 | `the name of the source has to be ...` | Letters, digits, `-`, `_` and `.`: it goes in the mark |
 | `this journal is of the source ...`, `is not a journal of a transfer` | It is another file. Each source has its own |
 | `another run is using this journal` | Wait for it, or stop it |
-| `the wrapping key ... is not ...` | It is not Active, not AES, not for wrapping, or not the same key in both |
+| `the wrapping key ... is not ...` | It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing |
 | `the target has no operation this can make an object with` | Your user there has neither *Import* nor *Register* |
 | A refusal of *Locate* | Your user cannot list the source |

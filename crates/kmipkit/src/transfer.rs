@@ -55,11 +55,12 @@ use crate::protocol::operations::{
     KeyWrappingSpecification, LocateRequest, RegisterRequest, RevokeRequest,
 };
 use crate::protocol::{Enumerated, Identifier};
+use crate::signing::{PublicKey, SigningKey};
 use crate::spec::{
     AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask,
-    DeactivationReasonCode, EncodingOption, Enumeration, HashingAlgorithm, KeyWrapType, LinkType,
-    Mask, ObjectType, Operation, PaddingMethod, QueryFunction, ResultReason, RevocationReasonCode,
-    State, StorageStatusMask, Tag, ValidityIndicator, WrappingMethod,
+    DeactivationReasonCode, EncodingOption, Enumeration, HashingAlgorithm, KeyFormatType,
+    KeyWrapType, LinkType, Mask, ObjectType, Operation, PaddingMethod, QueryFunction, ResultReason,
+    RevocationReasonCode, State, StorageStatusMask, Tag, WrappingMethod,
 };
 use crate::ttlv::TagId;
 use crate::{Client, Error, Version, transport};
@@ -135,9 +136,10 @@ impl TransferOptions {
         self
     }
 
-    /// Uses each key that was moved: what the target encrypts or signs, the
-    /// source decrypts or verifies. Only Active AES keys and RSA and EC private
-    /// keys whose *Cryptographic Usage Mask* allows it. Off by default.
+    /// Uses each key that was moved: what the target encrypts or signs, the key
+    /// of the source decrypts or verifies. Only Active AES keys and private keys
+    /// that sign (RSA, P-256, P-384, P-521, Ed25519) whose *Cryptographic Usage
+    /// Mask* allows it; and public keys are compared. Off by default.
     pub fn check_use(mut self, check_use: bool) -> TransferOptions {
         self.check_use = check_use;
         self
@@ -935,6 +937,17 @@ fn comes_later(attribute: &Attribute, first: bool) -> bool {
     }
 }
 
+/// The transparent formats of a private key.
+fn is_structure_of_a_private_key(format: KeyFormatType) -> bool {
+    matches!(
+        format,
+        KeyFormatType::TransparentRsaPrivateKey
+            | KeyFormatType::TransparentEcPrivateKey
+            | KeyFormatType::TransparentDsaPrivateKey
+            | KeyFormatType::TransparentDhPrivateKey
+    )
+}
+
 /// The dates that decide the state of an object.
 fn is_date_of_state(attribute: &Attribute) -> bool {
     matches!(
@@ -1130,6 +1143,26 @@ impl Run<'_> {
         }
         match own.same_digest(&other) {
             Some(true) => {}
+            // INTEROP
+            // Date:     2026-12-23
+            // Server:   Cosmian KMS 5.30.0
+            // Change:   with Import, a wrapping key whose Digest differs is noted and
+            //           not refused.
+            // Reason:   the Digest of an AES key it made is not that of its Key
+            //           Material, and the source making the wrapping key is what
+            //           docs/transfer.md advises.
+            // Standard: KMIP 2.1 section 4.21, 3.0 section 4.24: it is calculated
+            //           on the Key Material. AES Key Wrap with Padding has its own
+            //           check (RFC 5649 section 3): with another key the target
+            //           unwraps nothing. Of a Register it does not unwrap, and
+            //           the Digest is all there is.
+            // Tested:   `a_wrapping_key_with_another_digest` in tests/transfer.rs.
+            Some(false) if self.way == TransferWay::Import => self.report.notes.push(
+                "the Digest of the wrapping key is not the same in both servers: if it is not the \
+                 same key, the target refuses what it wraps; if it is, a server does not compute \
+                 the Digest of the key, and only the use of a key tells that it is the same"
+                    .into(),
+            ),
             Some(false) => {
                 return wrong(format!(
                     "the wrapping key `{in_source}` of the source and `{in_target}` of the target \
@@ -1204,6 +1237,11 @@ impl Run<'_> {
         let mut queue: Vec<usize> = (0..self.report.objects.len())
             .filter(|index| self.report.objects[*index].reason.is_none())
             .collect();
+        // What an earlier run was cut at goes last: the others show whether the
+        // target keeps the marks, which is how it is known if it was made.
+        queue.sort_by_key(|index| {
+            (self.journal.started).contains(&self.report.objects[*index].source_id)
+        });
         let mut waits = true;
         while !queue.is_empty() && self.report.stopped.is_none() {
             let mut later = Vec::new();
@@ -1400,7 +1438,7 @@ impl Run<'_> {
         if self.options.dry_run {
             // In clear, the material is not asked for to say what would happen.
             if material != TransferMaterial::Clear {
-                object.material = Some(self.fetch(&id, material)?.2);
+                object.material = Some(self.fetch(&id, &its, material)?.2);
             } else {
                 object.not_compared.push(
                     "whether the source gives the material: it was not asked for in clear".into(),
@@ -1410,7 +1448,7 @@ impl Run<'_> {
             object.outcome = TransferOutcome::WouldMove;
             return Ok(its);
         }
-        let (value, wrap, material) = self.fetch(&id, material)?;
+        let (value, wrap, material) = self.fetch(&id, &its, material)?;
         object.material = Some(material);
         let to = self.make(object, &its, as_id, value, wrap)?;
         object.outcome = TransferOutcome::Moved;
@@ -1421,6 +1459,10 @@ impl Run<'_> {
         }
         object.target_id = Some(to.clone());
         let marked = self.finish(object, &its)?;
+        if marked && matches!(self.marks, Some((_, true))) {
+            // Every mark it had was read, and it keeps those it is given.
+            self.marks_work = Some(true);
+        }
         (self.journal).write(json!({"done": id, "to": to, "marked": marked}))?;
         self.compare(object, &its);
         Ok(its)
@@ -1485,6 +1527,7 @@ impl Run<'_> {
     fn fetch(
         &mut self,
         id: &str,
+        its: &Described,
         material: TransferMaterial,
     ) -> Step<(ManagedObject, Option<KeyWrapType>, TransferMaterial)> {
         let material = match material {
@@ -1504,11 +1547,21 @@ impl Run<'_> {
             attribute_names: Vec::new(),
             encoding_option: Some(EncodingOption::NoEncoding.into()),
         });
+        // What is wrapped with No Encoding is a Byte String (KMIP 2.1 §11.18), and
+        // a private key that is stored as a structure is not one.
+        let key_format_type = its
+            .get(|attribute| match attribute {
+                Attribute::KeyFormatType(format) => format.known(),
+                _ => None,
+            })
+            .filter(|format| wrapping.is_some() && is_structure_of_a_private_key(*format))
+            .map(|_| KeyFormatType::Pkcs8.into());
         let as_registered = (material == TransferMaterial::AsStored)
             .then_some(Enumerated::Known(KeyWrapType::AsRegistered));
         let exported = if self.source_can.does(Operation::Export) {
             let request = ExportRequest {
                 unique_identifier: Some(id.into()),
+                key_format_type,
                 key_wrap_type: as_registered,
                 key_wrapping_specification: specification.clone(),
                 ..Default::default()
@@ -1523,6 +1576,7 @@ impl Run<'_> {
             None => {
                 let request = GetRequest {
                     unique_identifier: Some(id.into()),
+                    key_format_type,
                     key_wrap_type: as_registered,
                     key_wrapping_specification: specification,
                     ..Default::default()
@@ -1531,6 +1585,15 @@ impl Run<'_> {
                 answer.map_err(of("source"))?.object
             }
         };
+        // Those that travel inside the key have its links to other objects of the
+        // source. All are read with Get Attributes, and go in the request.
+        if let Some(KeyBlock {
+            key_value: Some(KeyValue::Plain { attributes, .. }),
+            ..
+        }) = object.key_block_mut()
+        {
+            attributes.clear();
+        }
         let public = material == TransferMaterial::Public;
         let how = match object.key_block_mut() {
             Some(KeyBlock {
@@ -1551,7 +1614,7 @@ impl Run<'_> {
                 // A server that unwraps what it is given wrapped.
                 TransferMaterial::AsStored if self.options.wrapping_key.is_some() => {
                     self.source_unwraps = true;
-                    self.fetch(id, TransferMaterial::Wrapped)
+                    self.fetch(id, its, TransferMaterial::Wrapped)
                 }
                 TransferMaterial::AsStored if self.options.allow_clear_material => {
                     Ok((object, None, TransferMaterial::Clear))
@@ -1732,9 +1795,10 @@ impl Run<'_> {
                 let first = firsts.insert(attribute.tag());
                 attribute.tag().known().is_some_and(|tag| {
                     // Import would keep the Digest of the source, and the target's own
-                    // is what says that the key is the same.
+                    // is what says that the key is the same. The Key Block says its
+                    // Key Format Type, which is not always the one it is stored in.
                     !is_of_the_place(tag)
-                        && tag != Tag::Digest
+                        && !matches!(tag, Tag::Digest | Tag::KeyFormatType)
                         && (self.way == TransferWay::Import || !is_of_the_server(tag))
                 }) && linked(attribute).is_none()
                     // True is what a new object is; what was served is not.
@@ -1983,9 +2047,10 @@ impl Run<'_> {
                 (None, _) => {}
             }
         }
+        let other_digest = its.same_digest(&there) == Some(false);
         match its.same_digest(&there) {
             Some(true) => object.compared.push(Tag::Digest.name().into()),
-            Some(false) => differences.push("Digest: it is not the same key".into()),
+            Some(false) => {}
             None => object
                 .not_compared
                 .push("the material: the servers give no Digest that can be compared".into()),
@@ -2027,18 +2092,41 @@ impl Run<'_> {
             });
         }
         self.unread(object, its);
+        let used = (self.options.check_use && !self.options.dry_run)
+            .then(|| self.used(its, &there, &object.source_id, &to));
+        if other_digest {
+            // INTEROP
+            // Date:     2026-12-23
+            // Server:   Cosmian KMS 5.30.0
+            // Change:   a Digest that differs is not told as another key when
+            //           what the target protected was opened with the source's.
+            // Reason:   of an AES or RSA key it made, and of one it keeps wrapped,
+            //           its Digest is not that of the Key Material.
+            // Standard: KMIP 2.1 section 4.21, 3.0 section 4.24: it is calculated
+            //           on the Key Material.
+            // Tested:   `a_digest_of_something_else_is_not_another_key` in
+            //           tests/transfer.rs.
+            if matches!(used, Some(Ok(Ok(())))) {
+                object.not_compared.push(
+                    "Digest: it is another, and the key is the same, since its use was checked"
+                        .into(),
+                );
+            } else {
+                differences.push(
+                    "Digest: it is not the same key, or a server does not compute it of the key"
+                        .into(),
+                );
+            }
+        }
         if !differences.is_empty() {
             object.outcome = TransferOutcome::Differs;
             object.reason = Some(differences.join("; "));
         }
-        if self.options.check_use && !self.options.dry_run {
-            match self.used(its, &there, &object.source_id, &to)? {
-                Ok(()) => object.compared.push("Use".into()),
-                Err(Unused::Skipped(why)) => object.not_compared.push(format!("Use: {why}")),
-                Err(Unused::Failed(why)) => {
-                    return Err(Why::No(format!("Use: {why}")));
-                }
-            }
+        match used.transpose()? {
+            Some(Ok(())) => object.compared.push("Use".into()),
+            Some(Err(Unused::Skipped(why))) => object.not_compared.push(format!("Use: {why}")),
+            Some(Err(Unused::Failed(why))) => return Err(Why::No(format!("Use: {why}"))),
+            None => {}
         }
         Ok(())
     }
@@ -2135,13 +2223,33 @@ impl Run<'_> {
     ) -> Step<Result<(), Unused>> {
         let skip = |why: &str| Ok(Err(Unused::Skipped(why.into())));
         let fail = |why: String| Ok(Err(Unused::Failed(why)));
-        if !its.is(State::Active) || !there.is(State::Active) {
-            return skip("it is not Active in both servers");
-        }
         let kind = its.get(|attribute| match attribute {
             Attribute::ObjectType(kind) => kind.known(),
             _ => None,
         });
+        // A public key is used where it is read, in any state.
+        if kind == Some(ObjectType::PublicKey) {
+            let mut keys = Vec::new();
+            for (server, client, id) in [
+                ("source", &mut *self.source, old),
+                ("target", &mut *self.target, new),
+            ] {
+                match PublicKey::read(client, id) {
+                    Err(Error::Key(why)) => return skip(&format!("{server}: {why}")),
+                    key => match refused(server, key)? {
+                        Ok(key) => keys.push(key.der),
+                        Err(why) => return skip(&why),
+                    },
+                }
+            }
+            return match keys[0] == keys[1] {
+                true => Ok(Ok(())),
+                false => fail("it is not the same public key".into()),
+            };
+        }
+        if !its.is(State::Active) || !there.is(State::Active) {
+            return skip("it is not Active in both servers");
+        }
         let not_tried = "the target refused to use it, which does not say that it is another key";
         let mut data = [0; 32];
         openssl::rand::rand_bytes(&mut data)
@@ -2186,14 +2294,7 @@ impl Run<'_> {
                     Err(why) => fail(why),
                 }
             }
-            (
-                Some(ObjectType::PrivateKey),
-                Some(
-                    algorithm @ (CryptographicAlgorithm::Rsa
-                    | CryptographicAlgorithm::Ec
-                    | CryptographicAlgorithm::Ecdsa),
-                ),
-            ) => {
+            (Some(ObjectType::PrivateKey), algorithm) => {
                 if !there.may(CryptographicUsageMask::SIGN) {
                     return skip("its Cryptographic Usage Mask is not for Sign");
                 }
@@ -2206,40 +2307,32 @@ impl Run<'_> {
                 let Some(public) = public else {
                     return skip("the source does not link it to its public key");
                 };
-                let parameters = CryptographicParameters {
-                    cryptographic_algorithm: Some(match algorithm {
-                        CryptographicAlgorithm::Rsa => algorithm.into(),
-                        _ => CryptographicAlgorithm::Ecdsa.into(),
-                    }),
-                    hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-                    padding_method: (algorithm == CryptographicAlgorithm::Rsa)
-                        .then_some(PaddingMethod::Pkcs1V1_5.into()),
-                    ..Default::default()
+                let key = match SigningKey::read(self.source, new, &public) {
+                    Err(Error::Key(why)) => return skip(&why),
+                    key => key,
                 };
-                let signed = (self.target.sign(new, &data[..]))
-                    .parameters(parameters.clone())
-                    .send();
-                let signature = match refused("target", signed)? {
-                    Ok(signed) => signed.signature_data.unwrap_or_default(),
-                    Err(why) => return fail(format!("{not_tried}: {why}")),
+                let key = match refused("source", key)? {
+                    Ok(key) => key,
+                    Err(why) => return skip(&why),
                 };
-                let verified = (self.source)
-                    .signature_verify(public.as_str(), &data[..], signature)
-                    .parameters(parameters)
-                    .send();
-                match refused("source", verified)? {
-                    Ok(verified)
-                        if verified
-                            .validity_indicator
-                            .is_some_and(|it| it == ValidityIndicator::Valid) =>
-                    {
-                        Ok(Ok(()))
-                    }
-                    Ok(_) => fail("the source does not verify the signature".into()),
-                    Err(why) => fail(why),
+                let (hash, padding) = match algorithm {
+                    Some(CryptographicAlgorithm::Rsa) => (
+                        Some(HashingAlgorithm::Sha256),
+                        Some(PaddingMethod::Pkcs1V1_5),
+                    ),
+                    Some(CryptographicAlgorithm::Ed25519) => (None, None),
+                    _ => (Some(HashingAlgorithm::Sha256), None),
+                };
+                match key.sign(self.target, hash, padding, &data) {
+                    // It signed, and not as the public key of the source says.
+                    Err(Error::UnexpectedResponse(why)) => fail(format!("target: {why}")),
+                    signed => match refused("target", signed)? {
+                        Ok(_) => Ok(Ok(())),
+                        Err(why) => fail(format!("{not_tried}: {why}")),
+                    },
                 }
             }
-            _ => skip("only AES keys and private keys of RSA and EC are used"),
+            _ => skip("only AES keys and private keys that sign are used"),
         }
     }
 }

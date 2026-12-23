@@ -53,6 +53,7 @@ and the like in Java, `Prehashed` in Python, `Sign` in Go. It is sent as *Digest
 which means "do not hash this again". Not every server heeds it: Utimaco ESKM 8.54.9 hashes
 it again
 ([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)).
+Cosmian KMS 5.30.0 heeds it, with RSA, P-256, P-384 and P-521 and the three hashes.
 
 **Every signature is checked in the program with the public key before it is given.** So
 a digest hashed twice, a private key of another pair or another salt are an error

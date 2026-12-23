@@ -18,8 +18,8 @@ import jwt
 from _common import retire, run
 from jwt.algorithms import Algorithm
 
-from kmipkit import Client, JwsKey, jwk_set
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask
+from kmipkit import Attributes, Client, CryptographicDomainParameters, JwsKey, jwk_set
+from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve
 
 
 # [signer]
@@ -62,9 +62,11 @@ class KmsSigner(Algorithm):
 def new_signer(client: Client, made: list[str]) -> KmsSigner:
     """A new P-256 pair. A real program has the identifiers of its keys in its
     settings."""
+    curve = CryptographicDomainParameters(recommended_curve=RecommendedCurve.P_256)
     pair = client.create_key_pair(
         CryptographicAlgorithm.EC,
         256,
+        common_attributes=Attributes(curve.to_item()),
         usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
     )
     private_key = str(pair.private_key_unique_identifier)

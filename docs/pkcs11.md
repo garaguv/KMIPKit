@@ -93,9 +93,9 @@ Make a pair with the [command line](cli.md):
 kmipkit key create --name web --algorithm RSA --length 2048 --activate
 ```
 
-With curves, some servers want to be told which one, and the command line does not
-say it: Cosmian KMS 5.30.0 makes a key of X25519, which the module does not show.
-Make that pair with [the library](README.md) or with [Terraform](terraform.md).
+Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521.
+With another tool, name the curve: of the length alone, Cosmian KMS 5.30.0 makes a key of
+X25519, which the module does not show.
 
 A program that wants a certificate next to its key, as Java does, needs it in the KMS
 too. The example
@@ -365,4 +365,9 @@ that a program in C calls. `tests/programs.rs` runs the programs of this page wi
 these configurations; one that is not installed is skipped, and says so.
 [`pkcs11-build.yml`](../.github/workflows/pkcs11-build.yml) builds the files as they
 are released and tries them, on Linux with every program of this page, from the
-packages of Debian 13. It has not been tried against a real KMS yet.
+packages of Debian 13.
+
+On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES,
+with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says
+(`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). `pkcs11-tool`, OpenSSL, nginx and a token with
+PIN have not been tried against a real KMS.

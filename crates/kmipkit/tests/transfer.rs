@@ -14,17 +14,18 @@ use fake::moving::{AES, KEK, MADE, Moves, PASSWORD, marked, source, with_wrappin
 use fake::wrapping::{CLOUD_KEY, Wraps};
 use fake::{FakeServer, Shared};
 use kmipkit::protocol::attributes::{
-    AlternativeName, Attribute, CryptographicParameters, Link, Name,
+    AlternativeName, Attribute, CryptographicParameters, Digest, Link, Name,
 };
 use kmipkit::protocol::message::{
     RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
 use kmipkit::protocol::objects::{
-    KeyBlock, KeyInformation, KeyValue, KeyWrappingData, ManagedObject, OpaqueObject,
+    KeyBlock, KeyInformation, KeyMaterial, KeyValue, KeyWrappingData, ManagedObject, OpaqueObject,
 };
 use kmipkit::spec::{
-    AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, EncodingOption, KeyFormatType,
-    LinkType, ObjectType, Operation, ResultReason, ResultStatus, State, Tag, WrappingMethod,
+    AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, EncodingOption, HashingAlgorithm,
+    KeyFormatType, LinkType, ObjectType, Operation, RecommendedCurve, ResultReason, ResultStatus,
+    State, Tag, WrappingMethod,
 };
 use kmipkit::transfer::{
     TransferMaterial, TransferOptions, TransferOutcome, TransferReport, TransferWay,
@@ -32,6 +33,7 @@ use kmipkit::transfer::{
 };
 use kmipkit::transport::{self, Transport};
 use kmipkit::{Client, Error, Version, ttlv};
+use openssl::pkey::PKey;
 
 /// A server, all that travels to and from it, and where it is cut.
 #[derive(Clone)]
@@ -138,7 +140,6 @@ impl Pair {
         openssl::rand::rand_bytes(&mut random).unwrap();
         let name = format!("kmipkit-transfer-{:x}", u64::from_ne_bytes(random));
         let mut target = with_wrapping_key(&[versions.1], to, "kek-target");
-        target.signs = true;
         target.authenticates = true;
         Pair {
             from: line(source(&[versions.0], from)),
@@ -912,8 +913,9 @@ fn the_keys_are_used_only_when_it_is_asked() {
         pair.run(&options);
         assert_eq!((uses(&pair.from), uses(&pair.to)), (0, 0));
         let report = pair.run(&options.clone().check_use(true));
-        assert_eq!((uses(&pair.from), uses(&pair.to)), (2, 2), "{report:#?}");
-        for id in ["aes", "rsa-private"] {
+        // The signature is verified here.
+        assert_eq!((uses(&pair.from), uses(&pair.to)), (1, 2), "{report:#?}");
+        for id in ["aes", "rsa-private", "rsa-public"] {
             let object = of(&report, id);
             assert!(object.compared.contains(&"Use".to_string()), "{object:#?}");
         }
@@ -983,6 +985,115 @@ fn an_object_that_is_not_the_same_differs() {
         "{password:#?}"
     );
     assert_eq!(pair.target(|target| target.stored()), 1);
+}
+
+/// Cosmian KMS 5.30.0 gives a *Digest* that is not of the *Key Material* of the
+/// keys it made.
+#[test]
+fn a_digest_of_something_else_is_not_another_key() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.source(|source| {
+        for id in ["aes", "rsa-private", "rsa-public"] {
+            let (mut its, state, bytes) = source.look(id).unwrap();
+            let bytes = bytes.unwrap();
+            let (object, format) = match id {
+                "aes" => {
+                    let key = KeyBlock::raw(bytes, CryptographicAlgorithm::Aes, 256);
+                    (ManagedObject::SymmetricKey(key), KeyFormatType::Raw)
+                }
+                "rsa-private" => {
+                    let key = KeyBlock::new(KeyFormatType::Pkcs8, bytes);
+                    (ManagedObject::PrivateKey(key), KeyFormatType::Pkcs8)
+                }
+                _ => {
+                    let key = KeyBlock::new(KeyFormatType::X509, bytes);
+                    (ManagedObject::PublicKey(key), KeyFormatType::X509)
+                }
+            };
+            its.push(Attribute::Digest(Digest {
+                hashing_algorithm: HashingAlgorithm::Sha256.into(),
+                digest_value: Some(vec![1; 32]),
+                key_format_type: Some(format.into()),
+            }));
+            source.place(id, object, state, its);
+        }
+    });
+    let options = wrapped().only(["aes", "rsa-private", "rsa-public"]);
+    // Nothing else says that it is the same key.
+    for object in pair.run(&options).objects {
+        assert_eq!(object.outcome, TransferOutcome::Differs, "{object:#?}");
+        assert!(reason(&object).starts_with("Digest: it is not the same key, or "));
+    }
+    let report = pair.run(&options.check_use(true));
+    assert!(report.is_complete(), "{report:#?}");
+    for object in &report.objects {
+        assert!(object.compared.contains(&"Use".into()), "{object:#?}");
+        assert!(!object.compared.contains(&"Digest".into()), "{object:#?}");
+        let told = |its: &String| its.starts_with("Digest: it is another");
+        assert!(object.not_compared.iter().any(told), "{object:#?}");
+    }
+}
+
+/// Cosmian KMS 5.30.0 gives the attributes of a key inside it too, and keeps
+/// those it is given so.
+#[test]
+fn the_attributes_inside_a_key_stay_in_the_source() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    let old = Link::new(LinkType::PrivateKeyLink, "rsa-private");
+    let old = old.to_attribute(Version::V2_1).unwrap();
+    pair.source(|source| {
+        let (its, state, bytes) = source.look("rsa-public").unwrap();
+        let mut key = KeyBlock::new(KeyFormatType::X509, bytes.unwrap());
+        if let Some(KeyValue::Plain { attributes, .. }) = &mut key.key_value {
+            attributes.push(old.clone());
+        }
+        source.place("rsa-public", ManagedObject::PublicKey(key), state, its);
+    });
+    let report = pair.run(&wrapped().only(["rsa-public"]));
+    assert_eq!(
+        of(&report, "rsa-public").outcome,
+        TransferOutcome::Moved,
+        "{report:#?}"
+    );
+    let mut target = Client::over(pair.to.clone(), Version::V2_1);
+    let object = target.get("rsa-public").send().unwrap().object;
+    let Some(KeyValue::Plain { attributes, .. }) = &object.key_block().unwrap().key_value else {
+        panic!("{object:?}");
+    };
+    assert_eq!(attributes, &[]);
+}
+
+/// What is wrapped with No Encoding is a Byte String, and a transparent key is a
+/// structure: it is asked for in PKCS#8.
+#[test]
+fn a_private_key_that_is_kept_as_a_structure_goes_wrapped() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    let mut key = KeyBlock::new(KeyFormatType::TransparentEcPrivateKey, Vec::new())
+        .cryptographic_algorithm(CryptographicAlgorithm::Ec)
+        .cryptographic_length(256);
+    key.key_value = Some(KeyValue::Plain {
+        key_material: KeyMaterial::TransparentEcPrivateKey {
+            recommended_curve: RecommendedCurve::P256.into(),
+            d: vec![7; 32].into(),
+        },
+        attributes: Vec::new(),
+    });
+    let its = vec![
+        Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Ec.into()),
+        Attribute::KeyFormatType(KeyFormatType::TransparentEcPrivateKey.into()),
+    ];
+    let key = ManagedObject::PrivateKey(key);
+    pair.source(|source| source.place("ec", key, State::Active, its));
+    let report = pair.run(&wrapped().only(["ec"]));
+    let ec = of(&report, "ec");
+    assert_eq!(ec.outcome, TransferOutcome::Moved, "{ec:#?}");
+    assert_eq!(ec.material, Some(TransferMaterial::Wrapped));
+    let (_, _, bytes) = pair.target(|target| target.look("ec").unwrap());
+    let key = PKey::private_key_from_der(&bytes.unwrap()).unwrap();
+    assert_eq!(key.ec_key().unwrap().private_key().to_vec(), [7; 32]);
 }
 
 /// The *Digest* that is compared is the target's own: the source's is not sent,
@@ -1242,7 +1353,8 @@ fn what_no_object_can_go_without_is_an_error() {
             its,
         );
     });
-    refused(&pair, wrapped(), "are not the same key");
+    // Of an Import it is a note: `a_wrapping_key_with_another_digest`.
+    refused(&pair, wrapped().register_only(true), "are not the same key");
     // The journal.
     std::fs::write(&pair.journal, "my shopping list\n").unwrap();
     refused(&pair, TransferOptions::new(), "is not a journal");
@@ -1257,6 +1369,35 @@ fn what_no_object_can_go_without_is_an_error() {
     let held = std::fs::File::open(&pair.journal).unwrap();
     held.lock().unwrap();
     refused(&pair, TransferOptions::new(), "another run is using");
+}
+
+/// With *Import* the target unwraps, and with another key it cannot: a *Digest*
+/// that differs is not a reason to refuse the key a server made (Cosmian KMS
+/// 5.30.0).
+#[test]
+fn a_wrapping_key_with_another_digest() {
+    let moves = Moves::ExportAndImport;
+    for is_same in [true, false] {
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        pair.target(|target| {
+            let (mut its, ..) = target.look("kek-target").unwrap();
+            its.push(Attribute::Digest(Digest {
+                hashing_algorithm: HashingAlgorithm::Sha256.into(),
+                digest_value: Some(vec![1; 32]),
+                key_format_type: Some(KeyFormatType::Raw.into()),
+            }));
+            let bytes = if is_same { KEK } else { [3; 32] };
+            let key = KeyBlock::raw(bytes.to_vec(), CryptographicAlgorithm::Aes, 256);
+            let key = ManagedObject::SymmetricKey(key);
+            target.place("kek-target", key, State::Active, its);
+        });
+        let before = pair.target(|target| target.stored());
+        let report = pair.run(&wrapped().only(["aes"]));
+        let told = |note: &String| note.starts_with("the Digest of the wrapping key is not");
+        assert!(report.notes.iter().any(told), "{report:#?}");
+        let made = pair.target(|target| target.stored()) - before;
+        assert_eq!((report.is_complete(), made), (is_same, is_same as usize));
+    }
 }
 
 /// The attribute `extra`, in the object `id` of a server, instead of its own.
@@ -1374,6 +1515,32 @@ fn an_object_that_is_not_compared_has_its_links() {
     let (its, ..) = pair.target(|target| target.look("aes").unwrap());
     let links: Vec<Link> = its.iter().filter_map(Attribute::as_link).collect();
     assert_eq!(links, [Link::new(LinkType::ReplacedObjectLink, "aes-old")]);
+}
+
+/// What a run was cut at goes last in the next one: Cosmian KMS 5.30.0 keeps the
+/// marks and its *Locate* does not look at them, and the objects made after the
+/// cut are what says that it keeps them.
+#[test]
+fn the_first_object_of_a_run_that_was_cut_is_made_by_the_next() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.target(|target| {
+        target.ignores_alternative_names = true;
+        // Another has its identifier: that it is there says nothing.
+        let key = KeyBlock::raw(vec![9; 32], CryptographicAlgorithm::Aes, 256);
+        let key = ManagedObject::SymmetricKey(key);
+        target.place("aes", key, State::Active, Vec::new());
+    });
+    let options = wrapped().only(["aes", "password"]);
+    pair.cut(Operation::Import, 0, How::LostBefore);
+    assert!(pair.run(&options).stopped.is_some());
+    let report = pair.run(&options);
+    assert_eq!(
+        of(&report, "aes").outcome,
+        TransferOutcome::Moved,
+        "{report:#?}"
+    );
+    assert_eq!(pair.moved("aes").len(), 1);
 }
 
 /// The table of a run that stopped has what the journal knows, since it is

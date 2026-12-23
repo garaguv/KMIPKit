@@ -175,7 +175,9 @@ fn with_rsa(
         return Err(refused("only RSA-OAEP, with its hash"));
     };
     let wrap = || -> Result<Vec<u8>, ErrorStack> {
-        let key = PKey::public_key_from_der(public)?;
+        // A server gives its public keys in X.509 or in PKCS#1, as Cosmian does.
+        let key = PKey::public_key_from_der(public)
+            .or_else(|_| PKey::from_rsa(Rsa::public_key_from_der_pkcs1(public)?))?;
         let mut context = PkeyCtx::new(&key)?;
         context.encrypt_init()?;
         context.set_rsa_padding(Padding::PKCS1_OAEP)?;

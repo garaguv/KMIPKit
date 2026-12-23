@@ -69,7 +69,9 @@ static kmip_status new_pair(kmip_client *client, char *ids[2], kmip_error **erro
     kmip_status status = kmip_create_key_pair_request_set_algorithm(
         &request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, error);
     if (status == KMIP_STATUS_OK) {
-        if (!kmip_attributes_add_usage(of_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN) ||
+        if (!kmip_attributes_add_item(common, kmip_item_cryptographic_domain_parameters(
+                                              KMIP_RECOMMENDED_CURVE_P_256, 0)) ||
+            !kmip_attributes_add_usage(of_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN) ||
             !kmip_attributes_add_usage(of_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY)) {
             fprintf(stderr, "could not build the attributes of the keys\n");
             exit(EXIT_FAILURE);
