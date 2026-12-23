@@ -235,7 +235,8 @@ binding is a PATCH of Java alone. Three cases need a second package:
   too.
 - **The image for Kubernetes** has the Rust crate and OpenSSL inside: the same,
   with `kubernetes`. Its `Cargo.lock` is its own, and names the OpenSSL of the
-  other: raise both.
+  other: raise both (`cargo xtask check` compares them, and the version of
+  `kmipkit`).
 
 The jars, the NuGet packages, the C++ sources and the Go modules do not carry the library: a fix of
 the library alone reaches their users through the C release.
