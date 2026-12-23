@@ -7,5 +7,5 @@ Name: kmipkit-agility-cpp
 Description: Crypto-agility for KMIPKit in C++20, over the C ABI of kmipkit-agility
 Version: @PROJECT_VERSION@
 Requires: kmipkit-cpp >= @KMIPKIT_CPP_NEEDED@
-Libs: -L${libdir} -lkmipkit_agility_cpp -lkmipkit_agility_c
+Libs: -L${libdir} -lkmipkit_agility_cpp -lkmipkit_agility_c@_pc_dl@
 Cflags: -I${includedir}

@@ -37,7 +37,7 @@ against their releases' `SHA256SUMS`, and prints what to set
 ([the command kmipkit-library](install.md#with-the-command-kmipkit-library)):
 
 ```sh
-eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.1.0 -agility)"
+eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.2.0 -agility)"
 ```
 
 By hand, cgo finds both with pkg-config, wherever they are unpacked:
@@ -110,7 +110,7 @@ store keeps the store alive, so that it keeps following it.
 
 What C cannot be given is an `*Error` of `StatusInvalidArgument`, before
 anything is called: a text with a zero byte (C would cut it short there),
-a nil argument, a negative cap of `CentralOptions`, a negative wait, a `Connection`
+a nil argument, a negative cap, duration or wait, a `Connection`
 without `CertificateFile` and `KeyFile`. A verdict, or a kind of key
 request, of a later library that this package does not know is a
 refusal, never a request sent as written.
@@ -201,7 +201,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.Inventory(ctx, client, options)` | Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
 | `Rotated`, `RotatedKey` | `Created` and `Replaced`: of each, its `UniqueIdentifier` and, of a pair, its `PublicKey`, and the `State` and `PublicState` read afterwards (nil if one could not be read, or there is no public key); and the `Problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `Message`, with the identifier of the key, and the `Kind`: `ProblemNameNotMoved`, `ProblemNotActive`, `ProblemDates`, `ProblemReplacedNotActive`, `ProblemNotMarked`, `ProblemUnread` ([what to do with each](../agility.md#rotating-a-key)); `ProblemOther`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `CSV()` and `CBOM()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; nil if it is not known; from 1.2.0 on), `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `CSV()` and `CBOM()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.1.0 on). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; nil if it is not known; from 1.1.0 on), `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
 | `MadeUnder` | `MadeUnderInForce`, `MadeUnderOther`, `MadeUnderUnmarked`, `MadeUnderUnknown`. |
 | `RulesToday`, `Rules` | Whether the rules would allow the key today: `Rules` (`RulesAllowed`, `RulesRefused`, `RulesUnknown`), the `Policy` and the `Rule` that refuse it, and `Why`. |
 | `MarkedPolicy` | The `Name`, `Version` and `Serial` of a policy in a mark. |
@@ -1124,6 +1124,16 @@ if the folder or `clients.yaml` cannot be published. The server has
 `Address()`, `Port()`, `Refresh()` (the names of the policies with a new
 version) and `Status()` (the JSON of its `status.json`). `Validate`,
 `Deprecate` and `Restore` are its commands.
+
+Four more options are those of [a listener](server-requests.md): which
+TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
+and how long a whole message may take:
+
+| Field | Default | What it does |
+|---|---|---|
+| `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake. From 1.1.0 on. With an older `kmipkit_agility_c`, giving it is an error of `StartCentral`. |
+| `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `StartCentral`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.1.0 on. With an older `kmipkit_agility_c`, giving either is an error of `StartCentral`. |
+| `MessageTimeout` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.1.0 on. With an older `kmipkit_agility_c`, giving it is an error of `StartCentral`. |
 
 A central server and a program of the same process that listens to it
 ([`examples/central`](../../bindings/go-agility/examples/central/main.go)):

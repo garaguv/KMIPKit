@@ -2,18 +2,13 @@
 #include "kmipkit/errors.hpp"
 #include "kmipkit/secret.hpp"
 #include "detail/arena.hpp"
+#include "detail/look_up.hpp"
 
 #include <atomic>
 #include <cstdint>
 #include <string>
 
 #include "kmipkit.h"
-
-#ifdef _WIN32
-#include <windows.h>
-#else
-#include <dlfcn.h>
-#endif
 
 namespace kmipkit {
 
@@ -46,15 +41,8 @@ std::string library_version() {
 std::string openssl_version() {
     // Looked up, not linked: a kmipkit_c older than 1.1.0 lacks the function, and the
     // binding still builds and runs with that library.
-    using Function = const char* (*)();
-#ifdef _WIN32
-    HMODULE library = GetModuleHandleA("kmipkit_c.dll");
-    auto function = library != nullptr
-        ? reinterpret_cast<Function>(GetProcAddress(library, "kmip_openssl_version"))
-        : nullptr;
-#else
-    auto function = reinterpret_cast<Function>(dlsym(RTLD_DEFAULT, "kmip_openssl_version"));
-#endif
+    auto function =
+        reinterpret_cast<decltype(&::kmip_openssl_version)>(detail::find("kmip_openssl_version"));
     if (function == nullptr) {
         throw LibraryError(
             ErrorKind::Internal,

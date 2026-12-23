@@ -129,20 +129,19 @@ static byte[] Rotate(Client client, byte[] sealedData, string oldKey, string new
 
 ### Many files, and a run that can stop
 
-`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's
-own key, in place. A file already under it is left alone; the others must
-be under a key the envelope accepts. The journal is a text file of the
-paths done, one per line, written after each file: run it again with the
-same journal after a stop, and it goes on where it was. A file that fails
-is in the report's `Failed` with its exception, and the other files still
-move. The call itself throws only if the journal cannot be read or
-written.
+`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own
+key, in place. A file already under it is left alone; the others must be
+under a key the envelope accepts. The header of each file is read, every
+time, so after a stop you run it again and it goes on where it was. A file
+that fails is in the report's `Failed` with its exception, and the other
+files still move. What the file keeps, and what to check before you destroy
+the old key: [envelope.md](../envelope.md#rotating-the-kms-key).
 
 ```csharp
 static void RotateFiles(Client client, IReadOnlyList<string> files, string oldKey, string newKey)
 {
     using var rotated = new Envelope(newKey).Accept(oldKey);
-    RewrapReport report = rotated.RewrapFiles(client, files, "rewrap.journal");
+    RewrapReport report = rotated.RewrapFiles(client, files);
     Console.WriteLine($"{report.Rewrapped} rewrapped, {report.Already} already done");
     foreach (var (file, error) in report.Failed)
     {

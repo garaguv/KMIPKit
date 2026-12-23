@@ -206,7 +206,9 @@ pub enum Reply {
 /// What the server saw: the connection and `Content-Type` of each request.
 pub type Seen = Arc<Mutex<Vec<(usize, String)>>>;
 
-/// Waits until the [`Reply::Idle`] server has closed `connections` in all.
+/// Waits until the [`Reply::Idle`] server has closed `connections` in all,
+/// and a little more: that the server closed one does not mean that word of
+/// it has reached the client, which until then cannot know.
 pub fn wait_closed(seen: &Seen, connections: usize) {
     let closed = || {
         let seen = seen.lock().unwrap();
@@ -217,6 +219,7 @@ pub fn wait_closed(seen: &Seen, connections: usize) {
         assert!(started.elapsed().as_secs() < 10, "it closes nothing");
         thread::sleep(std::time::Duration::from_millis(1));
     }
+    thread::sleep(std::time::Duration::from_millis(50));
 }
 
 /// Translates a message between an encoding and TTLV.

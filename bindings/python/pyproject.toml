@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kmipkit"
-version = "1.1.0"
+version = "1.2.0"
 description = "A KMIP 2.0, 2.1 and 3.0 client: every operation, over TLS or HTTPS, in TTLV, JSON or XML (the KMIPKit C library through ctypes)."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -32,7 +32,7 @@ dependencies = []
 # `kmipkit[otel]`: what `kmipkit.telemetry` needs, the OpenTelemetry API
 # (docs/python/telemetry.md). From 1.2.0 on.
 [project.optional-dependencies]
-otel = ["opentelemetry-api>=1.20"]
+otel = ["opentelemetry-api>=1.30"]
 # `kmipkit[sqlalchemy]`: what `kmipkit.sqlalchemy`, the encrypted columns,
 # needs (docs/python/field-encryption.md). From 1.2.0 on.
 sqlalchemy = ["sqlalchemy>=2.0"]
@@ -46,8 +46,8 @@ kmipkit-probe = "kmipkit.probe:main"
 # changes the tag here and in README.md with the version.
 [project.urls]
 Repository = "https://github.com/garaguv/KMIPKit"
-Documentation = "https://github.com/garaguv/KMIPKit/blob/python-v1.1.0/docs/python.md"
-Changelog = "https://github.com/garaguv/KMIPKit/blob/python-v1.1.0/bindings/python/CHANGELOG.md"
+Documentation = "https://github.com/garaguv/KMIPKit/blob/python-v1.2.0/docs/python.md"
+Changelog = "https://github.com/garaguv/KMIPKit/blob/python-v1.2.0/bindings/python/CHANGELOG.md"
 Issues = "https://github.com/garaguv/KMIPKit/issues"
 
 # The tools of development, at their oldest versions that work. CI installs
@@ -58,7 +58,7 @@ dev = [
     "pytest>=8",
     "ruff>=0.8",
     "mypy>=1.13",
-    "opentelemetry-sdk>=1.20",
+    "opentelemetry-sdk>=1.30",
     "sqlalchemy>=2.0",
     "pyjwt[crypto]>=2.10",
 ]

@@ -57,6 +57,7 @@ under the table says so.
 | [0047](0047-metrics-and-traces.md) | Metrics and traces: one more event of the trace, and an optional adapter per language | Accepted |
 | [0048](0048-no-more-native-async-in-python-and-java.md) | No more native async in Python and Java: the asynchronous pool already is it | Accepted |
 | [0049](0049-field-encryption.md) | Encrypted columns: an adapter over the envelope where each ecosystem converts values | Accepted |
+| [0051](0051-the-oasis-case-player.md) | The OASIS case player: a crate of its own, in Rust only, over raw trees | Accepted |
 | [0052](0052-policies-for-standards-are-files.md) | Policies for standards (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS) are files to copy, not names in the library | Accepted |
 | [0054](0054-limits-of-a-reused-data-key.md) | The limits of a data key that is kept: how much it seals, for how long, and what lets it go | Accepted |
 | [0056](0056-blind-index.md) | A blind index: an equality fingerprint with a key of its own, sealed by the envelope | Accepted |
@@ -146,6 +147,9 @@ deleted.
 [0015](0015-async-is-a-second-client.md) and [0041](0041-the-asynchronous-pool-changes-and-takes-a-transport.md).
 [0049](0049-field-encryption.md) adds to
 [0043](0043-envelope-encryption.md) and [0045](0045-integrations-with-frameworks.md).
+[0051](0051-the-oasis-case-player.md) adds to
+[0016](0016-verification-is-its-own-project.md); the number 0050 is
+that of a decision of 1.3.0, not merged yet.
 [0052](0052-policies-for-standards-are-files.md) adds to
 [0036](0036-crypto-agility-a-package-of-its-own.md) and [0044](0044-the-command-line.md).
 [0054](0054-limits-of-a-reused-data-key.md) adds to
@@ -167,6 +171,7 @@ deleted.
 | How does a program find out which profile its server needs, or use one the library does not have? | [0031](0031-discovering-and-loading-server-profiles.md) |
 | What happens to a request when the connection drops? | [0014](0014-connections-reconnect-retry-pool.md) |
 | How does the client know a response is the one to its request? | [0029](0029-a-response-names-the-object-of-its-request.md) |
+| Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
 | How much may one data key seal, and what happens to it when the KMS key is revoked? | [0054](0054-limits-of-a-reused-data-key.md) |
 | How is an encrypted column searched, and what does that reveal? | [0056](0056-blind-index.md) |

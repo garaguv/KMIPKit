@@ -4,6 +4,7 @@ interface: what crates/kmipkit-ffi/tests/c/abi.c does in C, in Python."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import dataclasses
 import gc
 import threading
@@ -53,6 +54,7 @@ from kmipkit.constants import (
 from kmipkit.operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
 
 from .conftest import Servers
+from .test_exchange import TRICKLE, Relay
 
 
 def options(servers: Servers, **changes: object) -> Options:
@@ -515,6 +517,61 @@ def listening(servers: Servers, **changes: object) -> ListenerOptions:
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
 
+def handshake(servers: Servers, listen: ListenerOptions, **client: object) -> bool:
+    """One connection from a client to a listener: whether TLS agreed. If
+    not, both sides say so with a `TlsError`."""
+    accepted: list[BaseException | None] = []
+    with Listener(listen) as listener:
+
+        def accept() -> None:
+            try:
+                listener.accept().close()
+                accepted.append(None)
+            except kmipkit.TlsError as error:
+                accepted.append(error)
+
+        thread = threading.Thread(target=accept)
+        thread.start()
+        server = None
+        # One version of KMIP: connecting is the TLS handshake and no more.
+        with contextlib.suppress(kmipkit.TlsError):
+            server = Client(options(servers, port=listener.port, versions=[Version.V2_1], **client))
+        # The client stays until the listener has accepted. In TLS 1.3 its
+        # handshake ends first, and a listener whose peer hangs up before it
+        # has written its session tickets says, on Windows, that the
+        # handshake failed.
+        thread.join(30)
+        connected = server is not None
+        if server is not None:
+            server.close()
+    assert len(accepted) == 1 and (accepted[0] is None) == connected
+    return connected
+
+
+def test_a_listener_chooses_its_minimum_tls_version_and_its_ciphers(servers: Servers) -> None:
+    """The certificates of the tests have elliptic curve keys."""
+    at_most_1_2 = {"maximum_tls_version": TlsVersion.TLS_1_2}
+    only_1_3 = {"minimum_tls_version": TlsVersion.TLS_1_3}
+    assert handshake(servers, listening(servers), **at_most_1_2)
+    listen = listening(servers, minimum_tls_version=TlsVersion.TLS_1_3)
+    assert not handshake(servers, listen, **at_most_1_2)
+    assert handshake(servers, listen)
+
+    listen = listening(servers, cipher_list="ECDHE-ECDSA-AES256-GCM-SHA384")
+    assert not handshake(
+        servers, listen, cipher_list="ECDHE-ECDSA-AES128-GCM-SHA256", **at_most_1_2
+    )
+    assert handshake(servers, listen, cipher_list="ECDHE-ECDSA-AES256-GCM-SHA384", **at_most_1_2)
+
+    listen = listening(servers, cipher_suites="TLS_AES_256_GCM_SHA384")
+    assert not handshake(servers, listen, cipher_suites="TLS_AES_128_GCM_SHA256", **only_1_3)
+    assert handshake(servers, listen, cipher_suites="TLS_AES_256_GCM_SHA384", **only_1_3)
+
+    # A list OpenSSL does not have is said when the listener is made.
+    with pytest.raises(kmipkit.ConfigurationError):
+        Listener(listening(servers, cipher_list="NO-SUCH-CIPHER"))
+
+
 @pytest.mark.parametrize("accept_timeout_ms", [0, -1])
 def test_closing_interrupts_an_accept_that_waits(servers: Servers, accept_timeout_ms: int) -> None:
     """With the default accept timeout (5 minutes) and with none."""
@@ -547,6 +604,114 @@ def test_closing_interrupts_an_accept_that_waits(servers: Servers, accept_timeou
     assert after.value.kind == Status.LISTENER_CLOSED
     assert "stop accepting" in (after.value.hint or "")
     listener.close()
+
+
+@contextlib.contextmanager
+def connected(
+    servers: Servers, listener: Listener, port: int
+) -> Iterator[tuple[Client, kmipkit.Connection]]:
+    """A connection to `listener`, and the client that made it at `port`."""
+    accepted: list[kmipkit.Connection] = []
+    thread = threading.Thread(target=lambda: accepted.append(listener.accept()))
+    thread.start()
+    client = options(servers, port=port, versions=[Version.V2_1], retry=kmipkit.Retry())
+    with Client(client) as server:
+        thread.join(30)
+        with accepted[0] as connection:
+            yield server, connection
+
+
+@pytest.mark.parametrize("honest", [False, True])
+def test_a_message_has_a_deadline_however_its_bytes_are_spread(
+    servers: Servers, honest: bool
+) -> None:
+    """A client whose bytes trickle, each well within the timeout, is cut at
+    the message timeout; one that is only slow is served."""
+    received = Received()
+    ended: list[object] = []
+    changed = Attributes()
+    changed.add_enumeration(Tag.STATE, State.ACTIVE)
+    notify = NotifyRequest(unique_identifier="changed-key", attributes=changed)
+    listen = listening(servers, timeout_ms=60_000, message_timeout_ms=60_000 if honest else 1_000)
+    with Listener(listen) as listener:
+        relay = Relay(listener.port, 0.001 if honest else 0.1, of_client=True)
+        try:
+            with connected(servers, listener, relay.port) as (client, connection):
+                relay.mode = TRICKLE
+
+                def serve() -> None:
+                    try:
+                        ended.append(connection.serve(received))
+                    except kmipkit.KmipError as error:
+                        ended.append(error)
+
+                thread = threading.Thread(target=serve)
+                started = time.monotonic()
+                thread.start()
+                if honest:
+                    client.send(notify)
+                    client.close()
+                    thread.join(30)
+                    assert ended == [ServeEnd.CLOSED]
+                    assert received.notifications == 1
+                else:
+                    with pytest.raises(kmipkit.ConnectionFailure):
+                        client.send(notify)
+                    thread.join(30)
+                    assert time.monotonic() - started < 15
+                    assert len(ended) == 1 and isinstance(ended[0], kmipkit.TimeoutFailure)
+                    assert "ListenerOptions.message_timeout_ms" in (ended[0].hint or "")
+                    assert not received.notifications
+        finally:
+            relay.close()
+
+
+def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
+    raised: list[BaseException] = []
+    with (
+        Listener(listening(servers, timeout_ms=-1, message_timeout_ms=-1)) as listener,
+        connected(servers, listener, listener.port) as (_client, connection),
+    ):
+
+        def serve() -> None:
+            try:
+                connection.serve(Received())
+            except BaseException as error:  # noqa: BLE001
+                raised.append(error)
+
+        thread = threading.Thread(target=serve)
+        thread.start()
+        time.sleep(0.2)
+        closing = time.monotonic()
+        connection.close()
+        thread.join(15)
+        assert not thread.is_alive() and time.monotonic() - closing < 15
+        assert len(raised) == 1 and isinstance(raised[0], kmipkit.ConnectionFailure)
+        assert "closed by this program" in str(raised[0])
+        assert "Connection.close" in (raised[0].hint or "")
+        connection.close()
+        with pytest.raises(ValueError, match="closed"):
+            _ = connection.peer
+
+
+def test_the_client_correlation_value_arrives() -> None:
+    sent: list[bytes] = []
+
+    class Keeping(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            sent.append(request)
+            return super().exchange(request)
+
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    with Client.over(Keeping(Handler()), Version.V2_1) as client:
+        client.send(query)
+        client.send(query, call=Call(client_correlation_value="order-1234"))
+        batch = Batch(client_correlation_value="order-5678")
+        batch.add(query)
+        client.send_batch(batch)
+    assert b"order-" not in sent[0]
+    assert b"order-1234" in sent[1]
+    assert b"order-5678" in sent[2]
 
 
 def test_a_serving_loop_survives_timeouts_and_ends_when_closed(servers: Servers) -> None:

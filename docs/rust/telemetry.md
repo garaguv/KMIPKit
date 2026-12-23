@@ -88,11 +88,10 @@ fn main() -> ExitCode {
         .build();
     opentelemetry::global::set_tracer_provider(tracers);
 
-    if let Err(error) = example() {
+    if let Err(error) = example(&meters) {
         return common::report(&error);
     }
 
-    let _ = meters.force_flush();
     for resource in metrics.get_finished_metrics().unwrap_or_default() {
         for scope in resource.scope_metrics() {
             for metric in scope.metrics() {
@@ -106,7 +105,7 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn example() -> Result<(), Error> {
+fn example(meters: &SdkMeterProvider) -> Result<(), Error> {
     // One `Telemetry` for the program: it records the events of the trace
     // of every client of the pool, and reads how many connections are used.
     let telemetry = Arc::new(Telemetry::new());
@@ -125,6 +124,8 @@ fn example() -> Result<(), Error> {
     // A failure is measured too, with its kind and the server's reason.
     let _ = client.get("no such object").send();
     client.destroy(&created.unique_identifier).send()?;
+    // While the pool lives: a dropped one has no connections to report.
+    let _ = meters.force_flush();
     Ok(())
 }
 ```

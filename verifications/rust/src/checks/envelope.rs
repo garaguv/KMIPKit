@@ -71,7 +71,7 @@ pub fn run(s: &mut Session) {
     );
     s.check(
         AREA,
-        "Envelope: rewrap of files, resumable with its journal",
+        "Envelope: rewrap of files, resumable",
         "three files sealed with one Active AES-256 key, moved to another",
         "Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt",
         |s| {
@@ -84,7 +84,7 @@ pub fn run(s: &mut Session) {
 }
 
 /// Seals three files with one key, rewraps them to another, and runs the
-/// rewrap again with the same journal.
+/// rewrap again.
 fn rewrap_files(s: &mut Session, folder: &PathBuf) -> Checked {
     let wrong = |what: &str, error: std::io::Error| Fail::wrong(format!("{what}: {error}"));
     fs::create_dir_all(folder).map_err(|e| wrong("the folder of the files", e))?;
@@ -98,11 +98,12 @@ fn rewrap_files(s: &mut Session, folder: &PathBuf) -> Checked {
         fs::write(&file, sealed).map_err(|e| wrong("a sealed file", e))?;
         files.push(file);
     }
-    let journal = folder.join("journal.txt");
     let moving = Envelope::new(new.as_str()).accept(old);
-    let report = step(s, "Rewrap the files", |c| {
-        moving.rewrap_files(c, &files, &journal)
-    })?;
+    let report = step(
+        s,
+        "Rewrap the files",
+        |c| Ok(moving.rewrap_files(c, &files)),
+    )?;
     if let Some((file, error)) = report.failed.first() {
         return Err(Fail::wrong(format!(
             "{} of the files failed, {}: {error}",
@@ -114,7 +115,7 @@ fn rewrap_files(s: &mut Session, folder: &PathBuf) -> Checked {
         format!("{} files rewrapped of {}", report.rewrapped, files.len())
     })?;
     let again = step(s, "Rewrap the files again", |c| {
-        moving.rewrap_files(c, &files, &journal)
+        Ok(moving.rewrap_files(c, &files))
     })?;
     ensure(again.rewrapped == 0 && again.failed.is_empty(), || {
         format!(

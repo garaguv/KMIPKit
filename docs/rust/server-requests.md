@@ -115,7 +115,8 @@ loop {
 still usable, and a loop that serves accepts again, as this one does.
 `s2c::serve` reads each request, calls the handler, writes the response and
 returns when the server closes the connection; if the connection fails (the
-server goes silent past the `timeout`, sends something that is not KMIP),
+server goes silent past the `timeout`, takes longer than the
+`message_timeout` over one message, sends something that is not KMIP),
 the loop goes on to the next one. An object that arrives in a
 *Put* is key material: its bytes are erased from memory when the request is
 dropped ([secrets.md](../secrets.md)).
@@ -136,13 +137,30 @@ of that authority gets in**: what arrives here is key material to trust.
 | `.https()`, `.https_path(path)` | straight over TLS | Messages arrive as HTTPS `POST` requests to `/kmip` or `path`, each in the encoding its `Content-Type` says. |
 | `.timeout(Some(d))` / `None` | 30 seconds | How long to wait for each read and write, and so for a server's next request. `None` waits forever. |
 | `.handshake_timeout(Some(d))` / `None` | the `timeout` | How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write. |
+| `.message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), or the `timeout` if that is longer; none if that is `None` | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` fails with a timeout and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. `None` bounds only each read and write. From 1.2.0 on. |
 | `.accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`) | How long `listener.accept()` waits for a server to connect before it fails with a timeout (`is_accept_timeout`). The listener is still usable: accept again. `None` waits for as long as it takes; closing the listener interrupts it either way ([stopping](#stopping)). |
+| `.minimum_version(TlsVersion::..)` | TLS 1.2 | The oldest TLS accepted from whoever connects (`kmipkit::transport::tls::TlsVersion`). With `TlsVersion::Tls13`, one that offers only TLS 1.2 fails the handshake. |
+| `.cipher_list(list)`, `.cipher_suites(suites)` | Mozilla's "intermediate" list; the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`. |
 | `.limits(limits)` | 16 MiB, 64 levels | The largest and most deeply nested request read: `Limits::default()` with the fields changed. The depth is at most `Limits::DEEPEST` (128). |
 | `.naming(Naming)` | the forms of the standard, KMIP's names only | How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](../profiles.md)). Nothing changes in TTLV. |
 | `.insecure_accept_anyone()` | off | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
 
-TLS is 1.2 or later, with the cipher suites of Mozilla's "intermediate"
-recommendation for servers, as the `openssl` crate has them.
+Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's
+"intermediate" recommendation for servers (version 5), as the `openssl`
+crate has them: ECDHE and DHE with AES-GCM or ChaCha20-Poly1305 for TLS
+1.2, and `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` and
+`TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3. A program that must follow
+another list sets it. The one of KMIP Profiles 2.1 (3.1.2), for instance,
+requires two suites of TLS 1.2 that the default leaves out, and allows two
+of TLS 1.3:
+
+```rust
+use kmipkit::transport::listener::ListenerConfig;
+
+let config = ListenerConfig::new()
+    .cipher_list("AES256-SHA256:AES128-SHA256")
+    .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
+```
 
 A server that is not accepted makes `listener.accept()` return
 `transport::Error::Handshake`; the listener is still usable, and the
@@ -231,6 +249,33 @@ the timeout is of the [kind](errors.md) `Timeout`, and no other failure of
 with a hint: "accept again" for the timeout, "stop accepting" for the
 closed listener.
 
+Closing the listener leaves the connections it accepted. To end one that
+another thread serves, from 1.2.0 on, take its `Closer` before serving it.
+What the connection is doing, reading or writing, fails at once with an
+error that `is_closed_here` tells from the others; a handler that is
+running finishes first:
+
+```rust
+use kmipkit::s2c;
+use kmipkit::transport::listener::is_closed_here;
+
+let mut connection = listener.accept()?;
+let closer = connection.closer();
+let serving = std::thread::spawn(move || {
+    match s2c::serve(&mut connection, &mut handler) {
+        Err(error) if is_closed_here(&error) => {} // closed below: the end
+        Err(error) => eprintln!("the connection failed: {error}"),
+        Ok(_) => {}
+    }
+});
+// ... later, from this thread:
+closer.close();
+serving.join().unwrap();
+```
+
+A server that must stop within a limit closes the listener, then the
+`Closer` of each connection it still serves.
+
 ## Answering on the client's connection
 
 A server can also send its requests on a connection the client opened,
@@ -281,4 +326,6 @@ connection, reading the request within `Limits::default()`;
 `s2c::respond_with(handler, request_bytes, now, &limits)` takes others.
 `s2c::serve`, `Client::serve` and a listener's connections read each
 request within the limits the connection was made with
-(`Responder::limits`).
+(`Responder::limits`). `kmipkit::protocol::message::request_version` reads,
+from 1.2.0 on, only the version of a decoded request, for a program that
+answers one it cannot otherwise read.

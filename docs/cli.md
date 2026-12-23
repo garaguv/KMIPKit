@@ -219,13 +219,20 @@ Makes a key *Active*.
 Revokes a key. `--reason` is required: `compromise`, `superseded`,
 `cessation`, `affiliation-changed`, `privilege-withdrawn` or
 `unspecified` (any *Revocation Reason Code* of KMIP by its name).
-`--message TEXT` adds a message. It asks first (below, [Safety](#safety)).
+`--message TEXT` adds a message. It asks first (below, [Safety](#safety)), and
+its answer says the state the key is left in.
+
+With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes
+*Compromised*, which cannot be undone; with any other reason, *Deactivated*.
+In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so
+there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on;
+1.1.0 sent *Revoke*).
 
 ```text
 $ kmipkit key revoke 3f6c... --reason superseded
 This revokes the key 3f6c...  Symmetric Key  AES 256  Active  payments
 Type yes to go on: yes
-3f6c...: revoked (superseded)
+3f6c...: revoked (superseded), now Deactivated
 ```
 
 ### `kmipkit key destroy ID`
@@ -318,20 +325,30 @@ or into `--out FILE`.
 
 After a rotation of the KMS key (from 1.2.0 on): moves every sealed file of
 the PATHs to the new key `--to ID`, in place, without decrypting the data.
-A folder is walked with its subfolders; links inside it are left out. A
-file already under `--to` is left alone; any other must be under `--from
-ID`. `--journal FILE` is required: it is a text file of the files done, one
-per line, written after each one. If the run stops (Ctrl-C, a reboot, the
-KMS down), run the same command again: it skips what the journal lists and
-goes on. The file it was at is still whole, under the old key or the new one;
-a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves
-out and you can delete. A file that fails (not sealed data, sealed with
-another key) is reported, the others still move, and the exit status is 1.
+A folder is walked with its subfolders. The header of each file is read,
+every time: a file already under `--to` is left alone; any other must be
+under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the
+same command again. The file it was at is still whole, under the old key or
+the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the
+next run leaves out and you can delete. A file keeps its permissions, its
+owner and its group; one whose owner or group you may not set fails and is
+left as it was: run the command as root or as the owner of the files
+([more](envelope.md#files)).
+
+The exit status is 1 if anything may still be under the old key, and the
+output says what:
+
+- A file that failed (not sealed data, sealed with another key). The others
+  still move.
+- A link inside a folder, which is not followed. Give what it points to as a
+  PATH too: a link into one of the PATHs is not counted. A link given as a
+  PATH is followed.
 
 ```text
-$ kmipkit rewrap-all invoices/ --from 3f6c... --to 8b02... --journal rewrap.journal
-1520 rewrapped, 0 already under 8b02..., 1 failed
+$ kmipkit rewrap-all invoices/ --from 3f6c... --to 8b02...
+1520 rewrapped, 0 already under 8b02..., 1 failed, 1 links left out
 invoices/notes.txt: (INTEGRITY) this is not sealed data KMIPKit can open: it does not start like sealed data
+invoices/2025: a link, left out: give what it points to as a PATH too
 ```
 
 The whole rotation, without stopping the programs that use the key:
@@ -341,14 +358,18 @@ The whole rotation, without stopping the programs that use the key:
    opens.
 2. Programs seal with `NEW` and accept `OLD` (`Envelope::new(NEW).accept(OLD)`
    in Rust, [envelope.md](envelope.md#rotating-the-kms-key)).
-3. `kmipkit rewrap-all FOLDER --from OLD --to NEW --journal FILE`, again
-   until it reports no failure.
-4. Once nothing is sealed under `OLD` (`kmipkit inspect` says which key a
-   file names), programs stop accepting it, and `kmipkit key revoke OLD
-   --reason superseded` takes it out of use: it becomes *Deactivated*, which
-   KMIP lets decrypt but never encrypt. Destroy it (`kmipkit key destroy`)
-   only when no copy or backup sealed under it is needed any more: what it
-   sealed then never opens again.
+3. `kmipkit rewrap-all PATH... --from OLD --to NEW`, with every folder that
+   holds sealed files, again until its exit status is 0.
+4. The same command once more proves that nothing is left. It must say `0
+   rewrapped`, `0 failed` and `0 links left out`. If it rewrapped a file, a
+   program still seals with `OLD`: go back to step 2.
+5. `kmipkit key revoke OLD --reason superseded` takes `OLD` out of use: it
+   becomes *Deactivated*, which KMIP lets decrypt but never encrypt. Programs
+   stop accepting it.
+6. **Before `kmipkit key destroy OLD`, repeat step 4**: a file put back from a
+   backup since then is under `OLD` again. Backups are not rewrapped, so keep
+   `OLD` while you may need one: what it sealed never opens again once it is
+   destroyed.
 
 ### `kmipkit inspect FILE`
 
@@ -398,7 +419,8 @@ $ kmipkit policy inventory policies/payments.yaml
 above; `json`, the same document as `--json`; `csv`, a header and a row per
 key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key,
 whether it resists a quantum computer
-([the formats](agility.md#the-inventory)). On standard output the CSV rows
+([the formats](agility.md#the-inventory)). The CSV has no place to say that
+the inventory is not complete: a warning on standard error does. On standard output the CSV rows
 end with LF, not CRLF. The exit status is the same in every format.
 
 ```bash
@@ -475,7 +497,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `key list` | `{"keys": [KEY, ...]}`; a key whose attributes could not be read is `{"id", "error"}` |
 | `key show` | `KEY`: `{"id", "type", "names": [...], "state", "algorithm", "length", "usage": [...], "group"}`, null where the server does not say |
 | `key activate`, `key destroy` | `{"id", "state"}` |
-| `key revoke` | `{"id", "revoked": true}` |
+| `key revoke` | `{"id", "revoked": true, "state"}`; `state` null if it could not be read |
 | `key rotate` | `{"replaced", "id"}`, or for a pair `{"replaced", "private_key", "public_key"}` |
 | `key export` | `{"id", "file", "bytes"}`, and `"key_hex"` with `--show` |
 | `key import` | `{"id", "activated"}` |
@@ -484,7 +506,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `CERTIFICATE` | `{"id", "names", "state", "subject", "alternative_names", "issuer", "serial_number", "not_before", "not_after" (seconds since 1970), "public_key", "replaced_by", "expiring": true/false/null, "error"}`, null where it is not known |
 | `encrypt`, `decrypt` | `{"file", "out", "key"}` |
 | `rewrap` | `{"file", "out", "from", "to"}` |
-| `rewrap-all` | `{"to", "from", "journal", "rewrapped", "already", "failed": [{"file", "kind", "message"}]}`; exit status 1 if `failed` is not empty |
+| `rewrap-all` | `{"to", "from", "rewrapped", "already", "failed": [{"file", "kind", "message"}], "links_left_out": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty |
 | `inspect` | `{"file", "key", "segment_size", "header_size", "sealed_size", "plaintext_size"}` |
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}` |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |

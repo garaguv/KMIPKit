@@ -170,7 +170,15 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     public int Idle => _lock.Use(h => checked((int)Native.kmip_async_pool_idle(h)));
 
     /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
-    public int InUse => _lock.Use(h => checked((int)Native.kmip_async_pool_in_use(h)));
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.2.0.</exception>
+    public int InUse
+    {
+        get
+        {
+            Library.Require("kmip_async_pool_in_use", "kmipkit_c 1.2.0");
+            return _lock.Use(h => checked((int)Native.kmip_async_pool_in_use(h)));
+        }
+    }
 
     /// <summary>Number of requests and batches currently in flight.</summary>
     public int InFlight => _lock.Use(h => checked((int)Native.kmip_async_pool_in_flight(h)));

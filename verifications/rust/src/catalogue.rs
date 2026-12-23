@@ -551,7 +551,7 @@ pub const TABLES: &[Table] = &[
             "Envelope: seal and open",
             "Envelope: a changed byte or another context is refused",
             "Envelope: rewrap to another key",
-            "Envelope: rewrap of files, resumable with its journal",
+            "Envelope: rewrap of files, resumable",
             "Certificates: the one that ends soon",
             "Certificates: one issued again",
         ],

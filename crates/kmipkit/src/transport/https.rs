@@ -28,6 +28,7 @@ use openssl::ssl::SslStream;
 
 use zeroize::Zeroizing;
 
+use super::encoding::read_growing;
 use super::lines::without_query;
 use super::tls::{TlsConfig, TlsDetails, still_open};
 use super::{Encoding, Error, Received, Transport};
@@ -591,8 +592,8 @@ impl Rest {
             head.header(&line)?;
         }
 
-        // A body that grows leaves no copy behind, and one whose length is
-        // known is reserved once.
+        // A body grows as it arrives, whatever length it announces, and
+        // leaves no copy behind.
         let mut body = Zeroizing::new(Vec::new());
         let mut cut = false;
         match head.body(to_the_end, limits)? {
@@ -609,14 +610,10 @@ impl Rest {
                     }
                     break;
                 }
-                let range = grow(&mut body, size);
-                reader.read_exact(&mut body[range])?;
+                read_growing(reader, &mut body, size)?;
                 chunk_end(&read_line(reader)?)?;
             },
-            Body::Sized(length) => {
-                body = Zeroizing::new(vec![0; length]);
-                reader.read_exact(&mut body)?;
-            }
+            Body::Sized(length) => read_growing(reader, &mut body, length)?,
             Body::ToTheEnd => {
                 let mut chunk = Zeroizing::new([0; 8192]);
                 loop {

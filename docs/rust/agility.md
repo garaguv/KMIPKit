@@ -442,13 +442,13 @@ of `Client`, or an `Error::Refused` with the text.
 `InventoryKey`, and `complete`, `false` if the server did not give every
 key it says it has. Of each key, `made_under` is a `MadeUnder` (`InForce`, `Other`,
 `Unmarked`, `Unknown`), `quantum_safe` is `Some(true)`, `Some(false)` or
-`None` when it is not known (from 1.2.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the
+`None` when it is not known (from 1.1.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the
 policy, the rule and why, `Unknown` with what was missing), `due` is `None`
 when it is not known, or when the recipe is not, and `error` says why the key
 could not be read. The names come from the server: escape them before
 printing them.
 
-From 1.2.0 on, `inventory.csv()` gives the inventory as CSV and
+From 1.1.0 on, `inventory.csv()` gives the inventory as CSV and
 `inventory.cbom()` as a CycloneDX 1.6 CBOM in JSON, both as a `String`
 ([the formats](../agility.md#the-inventory)).
 
@@ -1574,7 +1574,7 @@ with its settings on the command line. A store listens to it with
 
 | Item | What it is |
 |---|---|
-| `CentralServer::builder(folder, listener)` | A `CentralBuilder`: the policies in `folder` (every `*.yaml` and `*.yml` file, each named by its `name:`), and how to listen, a `kmipkit::transport::listener::ListenerConfig` with the server's certificate (`identity_files`) and the authority of the programs' certificates (`ca_file`); one that accepts anyone (`insecure_accept_anyone`) is refused at `start`. |
+| `CentralServer::builder(folder, listener)` | A `CentralBuilder`: the policies in `folder` (every `*.yaml` and `*.yml` file, each named by its `name:`), and how to listen, a `kmipkit::transport::listener::ListenerConfig` with the server's certificate (`identity_files`) and the authority of the programs' certificates (`ca_file`); one that accepts anyone (`insecure_accept_anyone`) is refused at `start`. Its [other settings](server-requests.md#what-the-listener-accepts) hold here too: the oldest TLS accepted (`minimum_version`), the cipher suites (`cipher_list`, `cipher_suites`) and how long a whole message may take (`message_timeout`). |
 | `.clients(path)` | The assignments ([`clients.yaml`](../agility/clients-format.md)): which policies each program is given, by the Common Name of its certificate. `CLIENTS_FILE` in the folder by default. Required. |
 | `.address(address)` | Where to listen: `0.0.0.0:5696` by default; port 0 for any free one. |
 | `.every(interval)` | How often the folder is read: `DEFAULT_EVERY`, 1 second, by default. |

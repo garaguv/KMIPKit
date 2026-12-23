@@ -41,6 +41,8 @@ public class KmipKitProperties {
     private String username;
     /** Its password. */
     private String password;
+    /** Metrics and spans of every call and of the pool, with OpenTelemetry on the class path. */
+    private boolean telemetry;
     /** Made by Spring. */
     public KmipKitProperties() {}
 
@@ -403,6 +405,20 @@ public class KmipKitProperties {
      * @param password its value
      */
     public void setPassword(String password) { this.password = password; }
+
+    /**
+     * Gives {@code kmipkit.telemetry}.
+     *
+     * @return its value
+     */
+    public boolean isTelemetry() { return telemetry; }
+
+    /**
+     * Sets {@code kmipkit.telemetry}.
+     *
+     * @param telemetry its value
+     */
+    public void setTelemetry(boolean telemetry) { this.telemetry = telemetry; }
 
     /**
      * Gives {@code kmipkit.pool.*}.
