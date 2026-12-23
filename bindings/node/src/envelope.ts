@@ -248,6 +248,8 @@ export class Envelope {
       // What is given is copied before anything waits.
       const { call, read } = prepare(keep);
       const running = this.#life.use(async (envelope) => {
+        // The setting asked for before this call, which has the envelope for itself.
+        await this.#setting;
         await Client.within(client, (handle) =>
           attemptOff(keep, (error) => call(envelope, handle, error)),
         );

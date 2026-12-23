@@ -243,6 +243,25 @@ test('many calls share an envelope and a pool, and a setting waits for them', as
   await assert.rejects(envelope.seal(client, data(1), CONTEXT), { code: 'ERR_KMIP_CLOSED' });
 });
 
+test('a call made after a setting waits for it', async () => {
+  const gate = Promise.withResolvers<'send'>();
+  const slow = closing(
+    await Client.connect(
+      server.options({ port: server.identity[2]!, requestHook: () => gate.promise }),
+    ),
+  );
+  const envelope = closing(new Envelope(await kmsKey()));
+  const before = envelope.seal(slow, data(1), CONTEXT);
+  const setting = envelope.segmentSize(32);
+  const after = envelope.seal(client, data(1), CONTEXT);
+  setTimeout(() => {
+    gate.resolve('send');
+  }, 100);
+  assert.equal(Envelope.info(await after).segmentSize, 32);
+  await setting;
+  assert.equal(Envelope.info(await before).segmentSize, 65536);
+});
+
 test('what is given is checked before anything is sent', async () => {
   const key = await kmsKey();
   assert.throws(() => new Envelope(3 as never), TypeError);
