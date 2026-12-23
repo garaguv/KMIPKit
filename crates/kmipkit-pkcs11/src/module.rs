@@ -63,6 +63,17 @@ impl Module {
         self.servers.try_lock().ok()?.clone()
     }
 
+    /// Erases the credentials in a child of the process that made it, which has
+    /// a module of its own by now. The rest is the parent's, and is left alone.
+    pub fn forget(&self) {
+        if let Ok(mut servers) = self.servers.try_lock() {
+            servers.take();
+        }
+        for token in &self.tokens {
+            token.forget();
+        }
+    }
+
     /// Closes the connections and erases the credentials.
     pub fn close(&self) {
         lock(&self.sessions).open.clear();
@@ -82,8 +93,14 @@ impl Module {
     pub fn open(&self, slot: CK_SLOT_ID, writes: bool) -> Rv<CK_SESSION_HANDLE> {
         self.token(slot)?;
         let mut sessions = lock(&self.sessions);
-        sessions.last += 1;
-        let handle = sessions.last;
+        // The numbers begin again after the last one, which a long life reaches
+        // where they have 32 bits.
+        let handle = loop {
+            sessions.last = sessions.last.wrapping_add(1);
+            if sessions.last != CK_INVALID_HANDLE && !sessions.open.contains_key(&sessions.last) {
+                break sessions.last;
+            }
+        };
         let session = Session {
             slot: slot as usize,
             writes,
@@ -284,4 +301,40 @@ pub fn append(data: &mut Zeroizing<Vec<u8>>, more: &[u8]) {
         *data = larger;
     }
     data.extend_from_slice(more);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn module() -> Module {
+        Module::new(vec![Server {
+            name: "one".into(),
+            builder: kmipkit::Client::builder("localhost"),
+            asks_for: None,
+            pool: 1,
+            address: "localhost:5696".into(),
+        }])
+    }
+
+    #[test]
+    fn a_session_never_has_the_number_of_another() {
+        let module = module();
+        assert_eq!(module.open(0, false), Ok(1));
+        lock(&module.sessions).last = CK_SESSION_HANDLE::MAX - 1;
+        assert_eq!(module.open(0, false), Ok(CK_SESSION_HANDLE::MAX));
+        // Neither 0, which is none, nor that of the first.
+        assert_eq!(module.open(0, false), Ok(2));
+    }
+
+    #[test]
+    fn a_child_keeps_no_credentials_of_its_parent() {
+        let module = module();
+        module.forget();
+        assert!(module.servers().is_none());
+        assert_eq!(
+            module.tokens[0].client().err(),
+            Some(CKR_CRYPTOKI_NOT_INITIALIZED)
+        );
+    }
 }

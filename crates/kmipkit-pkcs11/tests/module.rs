@@ -38,28 +38,33 @@ struct World {
     moody: Kms,
     /// `links`: one whose objects are not linked as they should be.
     links: Kms,
+    /// `young`: one that leaves *Pre-Active* what it makes.
+    young: Kms,
 }
 
 fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        let (kms, again, user, moody, links) = (
+        let (kms, again, user, moody, links, young) = (
             Kms::new("module"),
             Kms::new("module-again"),
             Kms::new("module-user"),
             Kms::new("module-moody"),
             Kms::new("module-links"),
+            Kms::new("module-young"),
         );
+        young.server.state.lock().unwrap().active_keys = false;
         again.server.state.lock().unwrap().hashes_digests_again = true;
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
             kms.settings(1),
             moody.settings(moody.server.port),
             links.settings(links.server.port),
+            young.settings(young.server.port),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -75,6 +80,7 @@ fn world() -> &'static World {
             user,
             moody,
             links,
+            young,
         }
     })
 }
@@ -151,6 +157,7 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("links", false),
         ("moody", false),
         ("user", true),
+        ("young", false),
     ];
     assert_eq!(labels, expected.map(|(label, pin)| (label.into(), pin)));
     let info = world.pkcs11.get_library_info().unwrap();
@@ -476,6 +483,25 @@ fn links_that_are_wrong_or_missing() {
         let read = session.get_attributes(one, &[AttributeType::Id]).unwrap();
         assert_eq!(read, [Attribute::Id(id.to_string().into_bytes())]);
     }
+}
+
+/// KMIP lets a key that is not yet *Active* do nothing. Its public key is still
+/// shown, because programs take from there what they need of the private one.
+#[test]
+fn a_public_key_verifies_once_it_is_active() {
+    let world = world();
+    let private = world.young.pair("young", CryptographicAlgorithm::Rsa, 2048);
+    let mut client = world.young.client();
+    client.activate(&*private).send().unwrap();
+    let session = world.session("young");
+    find(&session, ObjectClass::PRIVATE_KEY, "young");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "young");
+    let read = session.get_attributes(public, &[AttributeType::Verify]);
+    assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
+    assert_eq!(
+        code(session.verify(&Mechanism::Sha256RsaPkcs, public, b"data", &[0; 256])),
+        RvError::KeyFunctionNotPermitted
+    );
 }
 
 #[test]

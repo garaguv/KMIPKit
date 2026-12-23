@@ -104,7 +104,13 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
     if let Some(seconds) = number("timeout")? {
         builder = builder.timeout(Some(Duration::from_secs(seconds.into())));
     }
+    // The port that is used, so that to write the usual one changes no token.
+    let https = get("transport").is_some_and(|transport| transport != "ttlv-tls");
+    let port = server::port("", https, get).map_err(told)?;
     let mut asks_for = get("username");
+    if asks_for.is_none() && get("password-file").is_some() {
+        return Err("password-file needs username".into());
+    }
     if let (Some(username), Some(path)) = (&asks_for, get("password-file")) {
         server::owner_only(Path::new(&path)).map_err(told)?;
         let text = std::fs::read_to_string(&path).map_err(|why| format!("{path}: {why}"))?;
@@ -117,7 +123,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
         builder,
         asks_for,
         pool: number("pool")?.map_or(POOL, |pool| pool as usize),
-        address: format!("{host}:{}", get("port").unwrap_or_default()),
+        address: format!("{host}:{port}"),
     })
 }
 

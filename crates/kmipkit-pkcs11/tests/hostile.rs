@@ -203,6 +203,7 @@ fn a_wrong_configuration_is_an_error() {
         "servers:\n  default:\n    port: 1\n",
         "servers:\n  default:\n    host: localhost\n    pool: 0\n",
         "servers:\n  default:\n    host: localhost\n    ca: /nothing/here\n",
+        "servers:\n  default:\n    host: localhost\n    password-file: /nothing/here\n",
     ] {
         world.kms.config(wrong);
         assert_eq!(
@@ -232,6 +233,30 @@ fn the_server_called_default_is_the_first() {
     let mut info = CK_TOKEN_INFO::default();
     assert_eq!(call!(world, C_GetTokenInfo(0, &mut info)), CKR_OK);
     assert!(info.label.starts_with(b"default "));
+}
+
+/// Addresses in PKCS#11 may have the serial number: to write the usual port does
+/// not change it, and another one does.
+#[test]
+fn a_token_is_the_same_with_its_port_written() {
+    let (world, _turn) = world();
+    let right = std::fs::read_to_string(world.kms.config_file()).unwrap();
+    let serial = |more: &str| {
+        let config = format!("servers:\n  default:\n    host: localhost\n{more}");
+        world.kms.config(&config);
+        let started = call!(world, C_Initialize(null_mut()));
+        world.kms.config(&right);
+        assert_eq!(started, CKR_OK);
+        let mut info = CK_TOKEN_INFO::default();
+        assert_eq!(call!(world, C_GetTokenInfo(0, &mut info)), CKR_OK);
+        assert_eq!(call!(world, C_Finalize(null_mut())), CKR_OK);
+        info.serialNumber
+    };
+    let https = "    transport: json-https\n";
+    assert_eq!(serial(""), serial("    port: 5696\n"));
+    let written = format!("{https}    port: 9998\n");
+    assert_eq!(serial(https), serial(&written));
+    assert_ne!(serial(""), serial(https));
 }
 
 #[test]
