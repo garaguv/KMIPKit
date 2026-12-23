@@ -19,6 +19,7 @@ checks that the code agrees with itself is of little value.
 | Batch tests | Several requests in one message against the fake server, in every version: answers matched by identifier or position, stopping or continuing after a failure, credentials, the asynchronous indicator and pending answers. | `crates/kmipkit/tests/batch.rs` |
 | Server-to-client tests | `s2c::respond` as a pure function (unit tests in `src/s2c/tests.rs`), and the two ways requests arrive, over real connections: on the client's connection after exchanging roles, and on a listener over TLS and HTTPS in every encoding. The server's part is played by this library's own client. | `crates/kmipkit/tests/s2c.rs` |
 | Interoperability | A real server. Opt-in, because it needs one: see [interop.md](interop.md). Three [have been tested](interop/README.md). | `crates/kmipkit/tests/interop.rs` |
+| OASIS case player | The player of the OASIS test cases against a server ([oasis-player.md](oasis-player.md)), with no server: a replay double that answers what each case says passes the 592 cases that are read; one that answers anything else fails at that item; every item of every response, changed or left out, is a difference unless the Profiles permit it. | `crates/kmipkit-oasis-player/tests/replay.rs`, `src/compare.rs` there |
 | Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python and Go. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
 
 ## Specification examples
@@ -201,6 +202,18 @@ Rust tests and `KMIP_TEST_OTHER_IDENTIFIER_PORT` of `abi.c`, which also
 has `KMIP_TEST_TRICKLING_PORT`, a server that answers a byte at a time
 (`servers::serve_trickling`), for `exchange_timeout_ms`.
 
+To the line `post-quantum` on its standard input it answers
+`post-quantum <port> <n>`: the port of a server like the first but of
+KMIP 3.0, started the first time, and how many objects it holds. That one
+also makes ML-DSA-65 and ML-KEM-768 key pairs, signs, verifies,
+encapsulates and decapsulates, derives a key with *HMAC* and encrypts with
+AES-GCM, all of it for real, with the program `openssl`. The port is 0, and
+there is no server, if that program is missing or older than 3.5: the tests
+are then skipped, and say so. The example of
+[post-quantum keys](post-quantum.md) of every language runs against it and
+must print what that page shows. The same server is
+`servers::serve_post_quantum` of the Rust tests.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`
@@ -228,6 +241,27 @@ with a line. The last three are for the tests of the probe:
 
 In the Rust tests the server is `Deviant`, in
 `crates/kmipkit/tests/deviant/mod.rs`, with the list of departures.
+
+## The OASIS case player
+
+`crates/kmipkit-oasis-player` sends the same 609 files to a running server
+and compares its responses with theirs ([oasis-player.md](oasis-player.md)).
+Its own tests need no server:
+
+- `tests/replay.rs` plays every case over TLS against the **replay
+  double**, which answers what the case says. The 592 cases the library
+  reads pass, and the double checks each request too. The 17 that are not
+  read (they have the three names of the [known deviations](#known-deviations))
+  are listed with the reason. Then a double that answers something else: the case
+  fails, at the step and the item the test names. Then the program: its
+  report, its status, and `--expect-fail`.
+- `src/compare.rs` changes every item of every response, and leaves each
+  out, one at a time. Each must be a difference, unless a rule of KMIP
+  Profiles 2.1, section 4.1, says the server may choose it.
+
+A new rule of comparison goes into the constants of `compare.rs`, into the
+table of [oasis-player.md](oasis-player.md#how-a-response-is-compared) with
+its words in the Profiles, and into the test that restates it.
 
 ## The profile probe
 
@@ -460,11 +494,7 @@ kind; and [`pkcs11.yml`](../.github/workflows/pkcs11.yml), the
 is released (`pkcs11-build.yml`, the same way) and driven through its functions, and
 OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux.
 
-Two more check nothing of their own.
-[`branches-comment.yml`](../.github/workflows/branches-comment.yml)
-comments on a pull request between branches the branch model does not
-allow, once, with the rules and how to go on, and keeps that comment up to
-date; it closes nothing ([branching](branching.md#what-checks-the-names)).
+One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the seven above
 that a release waits for (CI, Java, C#, C++, Python, Go, Dependencies) have all
 succeeded on a commit of `main`, `release/*` or `hotfix/*`, or by hand. It compares the C headers
@@ -489,12 +519,8 @@ The rules the workflows keep, so that a new one keeps them too:
   a tag that can be moved.
 - `permissions` are the least the job needs, and a checkout does not keep
   the token (`persist-credentials: false`).
-- Pull requests run with `pull_request`: from a fork, with a read-only
-  token and no secret. The one exception is `branches-comment.yml`, on
-  `pull_request_target` because only that event's token can comment on a
-  fork's pull request: it checks nothing out, runs no code of the pull
-  request, may only write to pull requests, and has its zizmor
-  suppression with the reason.
+- Pull requests run with `pull_request`, never `pull_request_target`: from
+  a fork, with a read-only token and no secret.
 - Cargo runs with `--locked`: CI tests the dependencies in `Cargo.lock`,
   not whatever is newest that day.
 - No workflow that checks a change has secrets; only the registry jobs of

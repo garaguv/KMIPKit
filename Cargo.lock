@@ -310,7 +310,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "log",
  "openssl",
@@ -326,7 +326,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-agility"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "kmipkit",
  "log",
@@ -338,7 +338,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-agility-ffi"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
@@ -358,7 +358,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-cli"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
@@ -369,7 +369,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-ffi"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "kmipkit",
  "kmipkit-probe",
@@ -378,6 +378,15 @@ dependencies = [
  "serde_json",
  "tokio",
  "zeroize",
+]
+
+[[package]]
+name = "kmipkit-oasis-player"
+version = "0.1.0"
+dependencies = [
+ "kmipkit",
+ "openssl",
+ "roxmltree",
 ]
 
 [[package]]

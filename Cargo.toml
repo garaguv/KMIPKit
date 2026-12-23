@@ -6,6 +6,7 @@ members = [
     "crates/kmipkit-cli",
     "crates/kmipkit-bench",
     "crates/kmipkit-ffi",
+    "crates/kmipkit-oasis-player",
     "crates/kmipkit-pkcs11",
     "crates/kmipkit-probe",
     "crates/kmipkit-test-server",

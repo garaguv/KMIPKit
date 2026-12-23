@@ -173,11 +173,20 @@ kmip_status kmipkit_go_envelope_info(const uint8_t *sealed, size_t sealed_len,
 kmip_status kmipkit_go_envelope_info_file(const char *path, kmip_sealed_info **info,
                                           kmip_error **error);
 void kmipkit_go_sealed_info_free(kmip_sealed_info *info);
+/* How many connections a pool has lent; -1 if the library is older than
+ * 1.2.0 and cannot say. */
+int64_t kmipkit_go_pool_in_use(const kmip_pool *pool);
+/* Nothing, if the library is older than 1.2.0. */
+void kmipkit_go_connection_close(const kmip_connection *connection);
+/* Whether the library has it, and so the options of a listener of 1.2.0. */
+int kmipkit_go_connection_close_present(void);
+#ifndef KMIP_NO_ASYNC
+int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool);
+#endif
 int kmipkit_go_rewrap_files_present(void);
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,
                                              const char *const *files, size_t count,
-                                             const char *journal, kmip_rewrap_report **report,
-                                             kmip_error **error);
+                                             kmip_rewrap_report **report, kmip_error **error);
 size_t kmipkit_go_rewrap_report_rewrapped(const kmip_rewrap_report *report);
 size_t kmipkit_go_rewrap_report_already(const kmip_rewrap_report *report);
 size_t kmipkit_go_rewrap_report_failed_count(const kmip_rewrap_report *report);

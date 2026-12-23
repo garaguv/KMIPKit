@@ -170,6 +170,10 @@ struct CallOptions {
     std::optional<std::int64_t> keep_unread_answer{};
     std::optional<IdentifierCheck> identifier_check{};
     std::optional<std::chrono::milliseconds> exchange_timeout{};
+    /// The *Client Correlation Value* of the request header: a text of the program's own, which a
+    /// server may write in its logs, to find there what this call did. Not the correlation value
+    /// of an asynchronous operation. From 1.2.0 on; an older kmipkit_c ignores it.
+    std::optional<std::string> client_correlation_value{};
 
     CallOptions& with_settings(const Settings& s) noexcept {
         if (s.tag_names) tag_names = s.tag_names;

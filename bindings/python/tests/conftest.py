@@ -111,6 +111,14 @@ class Servers:
         assert answer.startswith("state ")
         return answer.removeprefix("state ")
 
+    def post_quantum(self) -> tuple[int, int]:
+        """The port of the server of KMIP 3.0 that does ML-DSA and ML-KEM for
+        real, started if it was not, and how many objects it holds; the port
+        is 0 if the program `openssl` of this machine cannot."""
+        started, port, stored = self._ask("post-quantum").split()
+        assert started == "post-quantum"
+        return int(port), int(stored)
+
     def replay(self, directory: Path) -> None:
         """Writes in `directory` the `profile.yaml` and the `report.md` the
         Rust library gives for the transcript of Cosmian KMS."""

@@ -3,7 +3,7 @@
 use std::fmt;
 use std::ops::{Deref, DerefMut};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use super::core::{self as client_core, Core};
 use super::{CallOptions, Client, ClientBuilder, Error, Event};
@@ -111,8 +111,10 @@ impl Pool {
             match self.next(&mut state) {
                 Next::Idle(client) => {
                     drop(state);
-                    self.waited(waited, started);
-                    return Ok(self.lend(*client));
+                    let waited = waited.then(|| started.elapsed());
+                    let lent = self.lend(*client);
+                    self.waited(waited);
+                    return Ok(lent);
                 }
                 Next::Open(builder) => break *builder,
                 Next::Full => {
@@ -131,7 +133,7 @@ impl Pool {
                                     self.shared.id,
                                     logging::Time(wait)
                                 );
-                                self.waited(true, started);
+                                self.waited(Some(started.elapsed()));
                                 return Err(Error::PoolTimeout { waited: wait });
                             };
                             returned
@@ -147,16 +149,15 @@ impl Pool {
             }
         };
         drop(state);
-        self.waited(waited, started);
-        self.open(builder)
+        self.open(builder, waited.then(|| started.elapsed()))
     }
 
     /// Tells the trace how long a call waited for a connection, if it did.
-    fn waited(&self, waited: bool, started: Instant) {
-        if let (true, Some(tracer)) = (waited, &self.shared.builder.tracer) {
-            tracer.emit(&Event::PoolWaited {
-                waited: started.elapsed(),
-            });
+    /// Called when something already gives the connection back on a panic of
+    /// the trace.
+    fn waited(&self, waited: Option<Duration>) {
+        if let (Some(waited), Some(tracer)) = (waited, &self.shared.builder.tracer) {
+            tracer.emit(&Event::PoolWaited { waited });
         }
     }
 
@@ -167,7 +168,7 @@ impl Pool {
         let next = self.next(&mut self.lock());
         match next {
             Next::Idle(client) => Some(Ok(self.lend(*client))),
-            Next::Open(builder) => Some(self.open(*builder)),
+            Next::Open(builder) => Some(self.open(*builder, None)),
             Next::Full => None,
         }
     }
@@ -187,6 +188,12 @@ impl Pool {
     pub fn in_use(&self) -> usize {
         let state = self.lock();
         state.open - state.idle.len()
+    }
+
+    /// Where the pool is: what tells it from any other alive.
+    #[cfg(feature = "opentelemetry")]
+    pub(crate) fn address(&self) -> usize {
+        Arc::as_ptr(&self.shared) as usize
     }
 
     /// A function that reads, while the pool lives, its connections in use,
@@ -274,11 +281,16 @@ impl Pool {
 
     /// Opens a connection already counted. Called without the lock, so
     /// that the other threads do not wait for the handshake.
-    fn open(&self, builder: ClientBuilder) -> Result<PooledClient, Error> {
+    fn open(
+        &self,
+        builder: ClientBuilder,
+        waited: Option<Duration>,
+    ) -> Result<PooledClient, Error> {
         // Until the client exists, the count is given back when this
         // returns: on an error, and on a panic unwinding through here (a
         // trace function that panics while the connection is opened).
         let slot = Slot(Some(&self.shared));
+        self.waited(waited);
         let mut client = builder.connect()?;
         slot.filled();
         // The first of several opened at once decides for them all.

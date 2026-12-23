@@ -390,7 +390,7 @@ and [decision 0027](docs/decisions/0027-branch-names-and-merges.md).
   (a fix), `doc/<name>` (documentation), `chore/<name>` (CI,
   dependencies, maintenance, tooling). A pull request from any other name
   (`patch-1`, `feat/x`, a fork's `main`) cannot be merged: the check
-  `branch names` fails it, and a comment on it gives the rules. It is not
+  `branch names` fails it, and its log gives the rules. It is not
   closed. GitHub cannot move an open pull request to another branch, so
   push the commits to a branch with an allowed name
   (`git branch -m feature/x`, `git push -u origin feature/x`), open a new

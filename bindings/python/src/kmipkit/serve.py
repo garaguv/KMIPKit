@@ -25,6 +25,7 @@ and *Notify*) or answered by the library (*Query*).
 
 from __future__ import annotations
 
+import contextlib
 import inspect
 import logging
 import os
@@ -293,6 +294,33 @@ class ListenerOptions:
             reads and writes are spread: past it, the handshake fails and
             the connection is closed. 0: the default, `timeout_ms`;
             negative: no bound beyond `timeout_ms` for each read and write.
+        message_timeout_ms: How long a whole message may take on a
+            connection, from its first byte to its last, in milliseconds,
+            however its bytes are spread: what is received, and the answer
+            sent. Past it, `Connection.serve` raises `TimeoutFailure` and
+            the connection is closed. The wait for the next message is not
+            in it: that is `timeout_ms`, which is also the longest between
+            two bytes. 0: the default, 120 seconds, or `timeout_ms` if that
+            is longer or for ever; negative: no bound beyond `timeout_ms` for
+            each read and write. From 1.2.0 on: with an older kmipkit_c, which
+            would ignore it, `Listener(options)` raises `NotImplementedError`.
+        minimum_tls_version: The oldest TLS accepted from whoever connects,
+            `TlsVersion.TLS_1_2` or `TLS_1_3`: one that offers only older
+            versions fails the handshake. 0, the default: TLS 1.2. From
+            1.2.0 on, as `message_timeout_ms`.
+        cipher_list: The TLS 1.2 ciphers accepted, in OpenSSL's syntax
+            (`"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"`). Whoever
+            connects and shares none fails the handshake; a list OpenSSL
+            does not accept is a `ConfigurationError` of
+            `Listener(options)`. None, the default: those of Mozilla's
+            "intermediate" configuration for servers (ECDHE and DHE with
+            AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are
+            another setting, `cipher_suites`. From 1.2.0 on, as
+            `message_timeout_ms`.
+        cipher_suites: The TLS 1.3 cipher suites accepted, in OpenSSL's
+            syntax (`"TLS_AES_256_GCM_SHA384"`). None, the default:
+            `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
+            From 1.2.0 on, as `message_timeout_ms`.
         max_message_size: The largest message accepted, in bytes. 0: the
             default, 16 MiB.
         max_depth: The deepest nesting accepted. 0: the default, 64 levels.
@@ -319,9 +347,13 @@ class ListenerOptions:
     timeout_ms: int = 0
     accept_timeout_ms: int = 0
     handshake_timeout_ms: int = 0
+    minimum_tls_version: int = 0
+    cipher_list: str | None = None
+    cipher_suites: str | None = None
     max_message_size: int = 0
     max_depth: int = 0
     naming: Naming | None = None
+    message_timeout_ms: int = 0
 
 
 def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
@@ -343,7 +375,13 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.data(value, secret, f"ListenerOptions.{name}"))
-    for name in ("pkcs12_password", "key_passphrase", "https_path"):
+    for name in (
+        "pkcs12_password",
+        "key_passphrase",
+        "https_path",
+        "cipher_list",
+        "cipher_suites",
+    ):
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.text(value, f"ListenerOptions.{name}"))
@@ -354,10 +392,15 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "timeout_ms",
         "accept_timeout_ms",
         "handshake_timeout_ms",
+        "message_timeout_ms",
+        "minimum_tls_version",
         "max_message_size",
         "max_depth",
     ):
         set_field(c, name, getattr(options, name), f"ListenerOptions.{name}")
+    if c.message_timeout_ms or c.minimum_tls_version or c.cipher_list or c.cipher_suites:
+        # An older library would accept the TLS they forbid, without a word.
+        _library.lib_1_2_0()
     if options.naming is not None:
         if not isinstance(options.naming, Naming):
             kind = type(options.naming).__name__
@@ -407,14 +450,24 @@ class Connection(Uncopied):
 
     def serve(self, handler: Handler) -> ServeEnd:
         """Answers what the server sends until it closes the connection or
-        gives the roles back: which, is returned."""
+        gives the roles back: which, is returned.
+
+        Raises `ConnectionFailure` if another thread closes the connection
+        (`close`), and `TimeoutFailure` if a message takes longer than
+        `ListenerOptions.message_timeout_ms`."""
         with self._life.call() as handle:
             return _serve_with(
                 handler, lambda c, how, error: _lib().kmip_connection_serve(handle, c, how, error)
             )
 
     def close(self) -> None:
-        """Closes the connection, after the call in progress."""
+        """Closes the connection. A `serve` in another thread, whatever it
+        waits for, raises `ConnectionFailure` at once, or as soon as the
+        handler's method it is in returns, and this waits for that. With a
+        kmipkit_c older than 1.2.0 it waits until the server closes the
+        connection or `ListenerOptions.timeout_ms` passes."""
+        with contextlib.suppress(NotImplementedError):  # an older library
+            self._life.while_open(lambda handle: _library.lib_1_2_0().kmip_connection_close(handle))
         self._life.close()
         self._finalizer.detach()
 

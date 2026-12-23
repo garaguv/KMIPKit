@@ -341,7 +341,9 @@ Versions*, *Query* and *Set Endpoint Role* are answered by the library.
   same transport (`Transport::responder()`; the TLS transport has one, HTTPS
   does not, as the profile makes the client an HTTPS server instead). **On a
   connection the server opens**: `transport::listener::Listener` accepts it,
-  over TLS or as HTTPS `POST` requests, in any encoding.
+  over TLS or as HTTPS `POST` requests, in any encoding. Each whole message
+  has a deadline there (`ListenerConfig::message_timeout`), and a `Closer`
+  ends the connection from another thread.
 - A listener must be given a certificate and the authority of the servers it
   accepts: what arrives is key material. Accepting anyone is a separate,
   explicitly named setting for tests.
@@ -377,6 +379,7 @@ client.encrypt(&key, data).send()
 | `crates/kmipkit-pkcs11/` | The PKCS#11 module ([pkcs11.md](pkcs11.md)), a `cdylib` over the public API of `kmipkit`: `lib.rs` has the functions of C, `memory.rs` follows their pointers, `process.rs` keeps the module of the process, `token.rs` turns the objects of the KMS into those of PKCS#11, and `operation.rs` has the mechanisms. It reads the configuration file with the source of the command line. |
 | `crates/kmipkit-test-server/` | The fake servers of the tests as a program, for the tests of the bindings. |
 | `crates/kmipkit-bench/` | The benchmark: the library without a network, against a server that answers at once, and against a KMS ([performance.md](performance.md)). |
+| `crates/kmipkit-oasis-player/` | The player of the OASIS test cases ([oasis-player.md](oasis-player.md)): a library and a program over the public API of `kmipkit`, with raw trees. `lib.rs` reads a case, plays it and is the replay double; `compare.rs` has the variations the Profiles permit. |
 
 ## Build order
 

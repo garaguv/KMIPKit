@@ -39,7 +39,7 @@ try-with-resources.
 | `AsyncPool` | Stops taking requests, then closes its connections and its thread. | Every answer still expected. |
 | `Batch` | Frees the batch. | Nothing. |
 | `Listener` | Interrupts an `accept()` another thread is in (it throws `LISTENER_CLOSED` within a few milliseconds), then stops listening. | That `accept()` to return, which is at once ([stopping](server-requests.md#stopping)). |
-| `Connection` | Closes the connection to the server. | A `serve` another thread is in. |
+| `Connection` | Ends a `serve` another thread is in (it throws the kind `CONNECTION`), then closes the connection to the server. | That `serve` to return, which is at once unless a handler's function is running ([stopping](server-requests.md#stopping)). |
 
 - **Closing twice does nothing.**
 - **Using a closed object throws `IllegalStateException`** (`the client is

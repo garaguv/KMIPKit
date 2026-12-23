@@ -1,5 +1,6 @@
 package io.github.kmipkit.agility;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -13,18 +14,18 @@ import java.util.Map;
  * @param state a number of {@link io.github.kmipkit.spec.State}, or null if the server does not say it
  * @param algorithm a number of {@link io.github.kmipkit.spec.CryptographicAlgorithm}, or null
  * @param length its <em>Cryptographic Length</em>, or null
- * @param quantumSafe whether it resists a quantum computer, from its algorithm and length; null if it is not
- *     known (from 1.2.0 on)
  * @param madeUnder which policies it was made under
  * @param policies the policies its mark names
  * @param recipe the recipe its mark names, or null
  * @param today whether the rules would allow it today
  * @param due whether it is older than its recipe's {@code rotate_every}; null if it is not known
  * @param error why the key could not be read, or null
+ * @param quantumSafe whether it resists a quantum computer, from its algorithm and length; null if it is not
+ *     known (from 1.2.0 on)
  */
 public record InventoryKey(String uniqueIdentifier, int objectType, List<String> names, Integer state,
-        Integer algorithm, Integer length, Boolean quantumSafe, MadeUnder madeUnder, List<MarkedPolicy> policies,
-        String recipe, RulesToday today, Boolean due, String error) {
+        Integer algorithm, Integer length, MadeUnder madeUnder, List<MarkedPolicy> policies, String recipe,
+        RulesToday today, Boolean due, String error, Boolean quantumSafe) {
 
     /**
      * A key without {@code quantumSafe}, as before 1.2.0.
@@ -45,7 +46,29 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
     public InventoryKey(String uniqueIdentifier, int objectType, List<String> names, Integer state,
             Integer algorithm, Integer length, MadeUnder madeUnder, List<MarkedPolicy> policies, String recipe,
             RulesToday today, Boolean due, String error) {
-        this(uniqueIdentifier, objectType, names, state, algorithm, length, null, madeUnder, policies, recipe,
+        this(uniqueIdentifier, objectType, names, state, algorithm, length, madeUnder, policies, recipe, today,
+            due, error, null);
+    }
+
+    /**
+     * Whether the other is the same key, as before 1.2.0: {@link #quantumSafe()} follows from the algorithm and the
+     * length, and is not looked at.
+     *
+     * @param other another key
+     * @return whether they are equal
+     */
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof InventoryKey that && compared().equals(that.compared());
+    }
+
+    @Override
+    public int hashCode() {
+        return compared().hashCode();
+    }
+
+    private List<Object> compared() {
+        return Arrays.asList(uniqueIdentifier, objectType, names, state, algorithm, length, madeUnder, policies, recipe,
             today, due, error);
     }
 
@@ -81,7 +104,6 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
             Json.integer(json.get("state")),
             Json.integer(json.get("algorithm")),
             Json.integer(json.get("length")),
-            (Boolean) json.get("quantum_safe"),
             MadeUnder.of((String) json.get("made_under")),
             ((List<?>) json.get("policies")).stream()
                 .map(policy -> (Map<?, ?>) policy)
@@ -91,6 +113,7 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
             (String) json.get("recipe"),
             RulesToday.of((Map<?, ?>) json.get("today")),
             (Boolean) json.get("due"),
-            (String) json.get("error"));
+            (String) json.get("error"),
+            (Boolean) json.get("quantum_safe"));
     }
 }

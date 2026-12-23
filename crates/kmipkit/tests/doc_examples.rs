@@ -779,6 +779,18 @@ mod docs_rust_connecting_14 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        client.ping().client_correlation_value("order-1234").send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 15.
+#[rustfmt::skip]
+mod docs_rust_connecting_15 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         use std::time::Duration;
@@ -792,9 +804,9 @@ mod docs_rust_connecting_14 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 15.
+/// `docs/rust/connecting.md`, example 16.
 #[rustfmt::skip]
-mod docs_rust_connecting_15 {
+mod docs_rust_connecting_16 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -810,9 +822,9 @@ mod docs_rust_connecting_15 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 16.
+/// `docs/rust/connecting.md`, example 17.
 #[rustfmt::skip]
-mod docs_rust_connecting_16 {
+mod docs_rust_connecting_17 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -823,9 +835,9 @@ mod docs_rust_connecting_16 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 17.
+/// `docs/rust/connecting.md`, example 18.
 #[rustfmt::skip]
-mod docs_rust_connecting_17 {
+mod docs_rust_connecting_18 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -843,9 +855,9 @@ mod docs_rust_connecting_17 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 18.
+/// `docs/rust/connecting.md`, example 19.
 #[rustfmt::skip]
-mod docs_rust_connecting_18 {
+mod docs_rust_connecting_19 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1254,7 +1266,7 @@ mod docs_rust_envelope_8 {
 
         let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
         let files = ["invoices/march.sealed", "invoices/april.sealed"];
-        let report: RewrapReport = envelope.rewrap_files(&mut client, files, "rewrap.journal")?;
+        let report: RewrapReport = envelope.rewrap_files(&mut client, files);
         println!("{} rewrapped, {} already done", report.rewrapped, report.already);
         for (file, error) in &report.failed {
             println!("{}: {error}", file.display());
@@ -6078,6 +6090,95 @@ mod docs_rust_operations_5 {
     }
 }
 
+/// `docs/rust/post-quantum.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::protocol::attributes::Attribute;
+        use kmipkit::protocol::operations::CreateKeyPairRequest;
+        use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
+
+        let pair = client.send(&CreateKeyPairRequest {
+            common_attributes: Some(vec![Attribute::CryptographicAlgorithm(
+                CryptographicAlgorithm::MlDsa65.into(),
+            )]),
+            private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+                CryptographicUsageMask::SIGN,
+            )]),
+            public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+                CryptographicUsageMask::VERIFY,
+            )]),
+            ..CreateKeyPairRequest::default()
+        })?;
+        client.activate(&pair.private_key_unique_identifier).send()?;
+        client.activate(&pair.public_key_unique_identifier).send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/post-quantum.md`, example 2.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let signature: Vec<u8> = todo!();
+        use kmipkit::spec::ValidityIndicator;
+
+        let signature = client.sign(&private_key, &data[..]).send()?.signature_data;
+        let verified = client
+            .signature_verify(&public_key, &data[..], signature.unwrap_or_default())
+            .send()?;
+        let valid = verified.validity_indicator == Some(ValidityIndicator::Valid.into());
+        Ok(())
+    }
+}
+
+/// `docs/rust/post-quantum.md`, example 3.
+#[rustfmt::skip]
+mod docs_rust_post_quantum_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
+        use kmipkit::spec::{CryptographicUsageMask, KemAlgorithm};
+
+        let kem = CryptographicParameters::new().kem_algorithm(KemAlgorithm::Mlkem);
+        let to_derive = vec![Attribute::CryptographicUsageMask(
+            CryptographicUsageMask::DERIVE_KEY,
+        )];
+        let sent = client
+            .encapsulate(&public_key)
+            .parameters(kem.clone())
+            .with(|request| request.attributes = Some(to_derive.clone()))
+            .send()?;
+
+        // `sent.data` goes to the receiver, who has the private key.
+        let received = client
+            .decapsulate(&private_key, sent.data)
+            .parameters(kem)
+            .with(|request| request.attributes = Some(to_derive))
+            .send()?;
+
+        client.activate(&sent.unique_identifier).send()?;
+        client.activate(&received.unique_identifier).send()?;
+        Ok(())
+    }
+}
+
 /// `docs/rust/request-hook.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_request_hook_1 {
@@ -6386,6 +6487,22 @@ mod docs_rust_server_requests_3 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::transport::listener::ListenerConfig;
+
+        let config = ListenerConfig::new()
+            .cipher_list("AES256-SHA256:AES128-SHA256")
+            .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_server_requests_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let error: kmipkit::Error = todo!();
         let mut handler = AnyHandler;
         let new_handler = || AnyHandler;
@@ -6410,9 +6527,9 @@ mod docs_rust_server_requests_3 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 4.
+/// `docs/rust/server-requests.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_server_requests_4 {
+mod docs_rust_server_requests_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6453,9 +6570,37 @@ mod docs_rust_server_requests_4 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 5.
+/// `docs/rust/server-requests.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_server_requests_5 {
+mod docs_rust_server_requests_6 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let error: kmipkit::Error = todo!();
+        let mut handler = AnyHandler;
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::s2c;
+        use kmipkit::transport::listener::is_closed_here;
+
+        let mut connection = listener.accept()?;
+        let closer = connection.closer();
+        let serving = std::thread::spawn(move || {
+            match s2c::serve(&mut connection, &mut handler) {
+                Err(error) if is_closed_here(&error) => {} // closed below: the end
+                Err(error) => eprintln!("the connection failed: {error}"),
+                Ok(_) => {}
+            }
+        });
+        // ... later, from this thread:
+        closer.close();
+        serving.join().unwrap();
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 7.
+#[rustfmt::skip]
+mod docs_rust_server_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {

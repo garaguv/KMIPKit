@@ -17,7 +17,7 @@ import java.util.Arrays;
  *
  * <pre>
  * KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=client.pem KMIP_KEY=client.key \
- *     java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.1.1.jar Quickstart.java
+ *     java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.2.0.jar Quickstart.java
  * </pre>
  *
  * <p>With a server this library has a profile for, name it in KMIP_PROFILE,

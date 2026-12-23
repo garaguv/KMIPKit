@@ -180,7 +180,15 @@ impl Handler for Channel {
         })?;
         shared
             .pushed(&name, fingerprint, text)
-            .map_err(|Pushed::Invalid(why)| Refusal::new(ResultReason::InvalidField, why))
+            .map_err(|refused| match refused {
+                Pushed::Invalid(why) => Refusal::new(ResultReason::InvalidField, why),
+                Pushed::Unread(why) => Refusal::new(
+                    ResultReason::GeneralFailure,
+                    format!(
+                        "whether the policy {name:?} is still given is not known, since the policies cannot be read ({why}); it is not put in force until they can"
+                    ),
+                ),
+            })
     }
 
     fn on_notify(&mut self, notify: NotifyRequest) -> Result<(), Refusal> {

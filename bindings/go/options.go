@@ -668,7 +668,7 @@ func getEvent(event *C.kmip_event) Event {
 	}
 	// A library older than 1.2.0 made a smaller event: what it lacks is not
 	// read.
-	if event.size >= C.size_t(unsafe.Sizeof(*event)) {
+	if event.size >= C.size_t(unsafe.Offsetof(event.result_reason)+unsafe.Sizeof(event.result_reason)) {
 		e.Operation = goText(event.operation)
 		e.Duration = time.Duration(event.duration_us) * time.Microsecond
 		e.ErrorKind = Status(event.error_kind)

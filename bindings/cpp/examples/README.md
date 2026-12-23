@@ -16,7 +16,8 @@ cmake --build bindings/cpp/build
 
 Every example reads connection settings from environment variables (`KMIP_HOST`, `KMIP_PORT`,
 `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, `KMIP_SERVER_NAME`, `KMIP_HTTPS`, `KMIP_ENCODING`,
-`KMIP_INSECURE`). `listener.cpp` reads only `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY` and
+`KMIP_INSECURE`, `KMIP_CONNECTION`: `per-request` for a server that closes the connection after
+each answer). `listener.cpp` reads only `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY` and
 `KMIP_LISTEN`, the address it listens on (`127.0.0.1:5697` if not set).
 
 ## Programs
@@ -37,6 +38,7 @@ Every example reads connection settings from environment variables (`KMIP_HOST`,
 | `reencrypt.cpp` | Change the key under encrypted data without the plaintext reaching the program (`Batch::ephemeral`) |
 | `request_hook.cpp` | A rule every request passes before it leaves: refuse it, or add fields to it |
 | `telemetry.cpp` | Metrics of every call from the events of the trace, and the connections a pool has lent ([the guide](../../../docs/cpp/telemetry.md)); from 1.2.0 on |
+| `post_quantum.cpp` | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/cpp/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | `profiles.cpp` | Built-in server compatibility profiles, detection, and per-call overrides |
 | `diagnostics.cpp` | Native logging (`ScopedLogger`), trace callbacks, previews, `UnreadAnswer` |
 | `probe.cpp` | Running `Probe::run` against a server |

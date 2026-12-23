@@ -10,6 +10,9 @@
 //	                       signed the server's certificate.
 //	KMIP_CERT, KMIP_KEY    PEM files with the client           none
 //	                       certificate and its key.
+//	KMIP_CONNECTION        "per-request" opens a connection    one that
+//	                       for each request, for a server      stays open
+//	                       that closes it after each answer.
 //	KMIP_TRACE             Set to anything to print every      off
 //	                       message exchanged.
 //	KMIP_PROFILE           The server's profile: the product,  none
@@ -49,6 +52,14 @@ func Options() *kmipkit.Options {
 			os.Exit(1)
 		}
 		options.Port = uint16(number)
+	}
+	switch connection := Variable("KMIP_CONNECTION"); connection {
+	case "", "persistent":
+	case "per-request":
+		options.Connection = kmipkit.ConnectionPerRequest
+	default:
+		fmt.Fprintf(os.Stderr, "KMIP_CONNECTION is persistent or per-request, not %s\n", connection)
+		os.Exit(1)
 	}
 	if Variable("KMIP_TRACE") != "" {
 		options.Trace = func(event kmipkit.Event) { fmt.Fprintln(os.Stderr, event.Text) }

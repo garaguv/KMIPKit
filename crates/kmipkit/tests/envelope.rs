@@ -441,24 +441,18 @@ fn a_folder_moves_to_the_new_key_and_a_stopped_run_goes_on() {
     }
     let broken = directory.join("broken");
     fs::write(&broken, b"not sealed data").unwrap();
-    let journal = directory.join("journal");
     let envelope = Envelope::new(&new).accept(&old);
 
-    // A run stopped after the first file, in the middle of a line.
-    let report = envelope
-        .rewrap_files(&mut client, &files[..1], &journal)
-        .unwrap();
+    // A run stopped after the first file.
+    let report = envelope.rewrap_files(&mut client, &files[..1]);
     assert_eq!((report.rewrapped, report.already), (1, 0));
-    let mut written = fs::read_to_string(&journal).unwrap();
-    written.push_str("cut");
-    fs::write(&journal, written).unwrap();
 
     // The next run skips it without the KMS, and a broken file does not
     // stop the others.
     let decrypts = count(&shared, Operation::Decrypt);
     let mut all = files.clone();
     all.insert(2, broken.clone());
-    let report = envelope.rewrap_files(&mut client, &all, &journal).unwrap();
+    let report = envelope.rewrap_files(&mut client, &all);
     assert_eq!((report.rewrapped, report.already), (3, 1));
     assert_eq!(report.failed.len(), 1);
     assert_eq!(report.failed[0].0, broken);
@@ -471,14 +465,68 @@ fn a_folder_moves_to_the_new_key_and_a_stopped_run_goes_on() {
             .unwrap();
         assert_eq!(&opened[..], &[n as u8; 100]);
     }
-    assert!(fs::read_to_string(&journal).unwrap().contains("cut\n"));
 
-    // Without the journal, files already moved are found by their header.
-    fs::remove_file(&journal).unwrap();
-    let report = envelope
-        .rewrap_files(&mut client, &files, &journal)
-        .unwrap();
-    assert_eq!((report.rewrapped, report.already), (0, 4));
+    // A file put back from a backup, under the old key again, is found.
+    let restored = sealer.seal(&mut client, &[2; 100], CONTEXT).unwrap();
+    fs::write(&files[2], restored).unwrap();
+    let report = envelope.rewrap_files(&mut client, &files);
+    assert_eq!((report.rewrapped, report.already), (1, 3));
+
+    // A second rotation, of the same files, moves them all again.
+    let third = kms_key(&mut client);
+    let report = Envelope::new(&third)
+        .accept(&new)
+        .rewrap_files(&mut client, &files);
+    assert_eq!((report.rewrapped, report.already), (4, 0));
     assert!(report.failed.is_empty());
+    for file in &files {
+        assert_eq!(envelope::info_file(file).unwrap().key, third);
+    }
+    fs::remove_dir_all(&directory).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_rewrap_in_place_keeps_the_mode_and_follows_a_link() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let (mut client, _shared) = connected();
+    let old = kms_key(&mut client);
+    let new = kms_key(&mut client);
+    let directory = std::env::temp_dir().join(format!("kmipkit-link-{}", std::process::id()));
+    fs::create_dir_all(&directory).unwrap();
+    let (real, link) = (directory.join("real"), directory.join("link"));
+    let sealed = Envelope::new(&old)
+        .seal(&mut client, b"data", CONTEXT)
+        .unwrap();
+    fs::write(&real, sealed).unwrap();
+    fs::set_permissions(&real, fs::Permissions::from_mode(0o640)).unwrap();
+    symlink("real", &link).unwrap();
+
+    let envelope = Envelope::new(&new).accept(&old);
+    let report = envelope.rewrap_files(&mut client, [&link]);
+    assert_eq!((report.rewrapped, report.failed.len()), (1, 0));
+    assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
+    assert_eq!(envelope::info_file(&real).unwrap().key, new);
+    let mode = |path| fs::metadata(path).unwrap().permissions().mode() & 0o7777;
+    assert_eq!(mode(&real), 0o640);
+
+    // A new file is its owner's alone.
+    let copy = directory.join("copy");
+    envelope
+        .rewrap_file(&mut client, &real, &copy, &new)
+        .unwrap();
+    assert_eq!(mode(&copy), 0o600);
+
+    // A link to nothing is neither followed nor replaced.
+    let nowhere = directory.join("nowhere");
+    symlink("missing", &nowhere).unwrap();
+    let refused = envelope
+        .rewrap_file(&mut client, &real, &nowhere, &new)
+        .unwrap_err();
+    assert!(
+        refused.to_string().contains("cannot be followed"),
+        "{refused}"
+    );
+    assert!(fs::symlink_metadata(&nowhere).unwrap().is_symlink());
     fs::remove_dir_all(&directory).unwrap();
 }

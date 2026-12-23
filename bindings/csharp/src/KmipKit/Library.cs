@@ -117,6 +117,21 @@ internal static class Library
         }
     }
 
+    /// <summary>
+    /// Fails if the library is from before 1.2.0: a listener would accept the TLS its options forbid, without a word.
+    /// </summary>
+    internal static void RequireListenerSettings()
+    {
+        EnsureLoaded();
+        // It came with those options.
+        if (!NativeLibrary.TryGetExport(_handle, "kmip_connection_close", out _))
+        {
+            throw new NotSupportedException(
+                "the KMIPKit library is older than the options MessageTimeout, MinimumTlsVersion, CipherList and "
+                + "CipherSuites of a listener, and would ignore them: use kmipkit_c 1.2.0 or later");
+        }
+    }
+
     /// <summary>Fails if the library lacks <paramref name="function"/>, added in <paramref name="since"/>.</summary>
     internal static void Require(string function, string since)
     {

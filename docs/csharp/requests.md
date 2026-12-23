@@ -259,7 +259,9 @@ request, taking precedence over `ClientOptions` and any server profile
 `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`,
 `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`,
 `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, or all
-settings at once via `WithSettings(Settings)`.
+settings at once via `WithSettings(Settings)`. `WithClientCorrelationValue` puts
+a text of yours in the request header, for the server's logs
+([settings](settings.md)).
 
 The same `Call` can be passed to `client.ValidateRequest(request, call)` and
 `client.PreviewRequest(request, call)`:

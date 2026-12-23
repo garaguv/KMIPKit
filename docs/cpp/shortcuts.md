@@ -62,7 +62,8 @@ auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 Every builder also takes what is said for one call: `.call(CallOptions)`,
 `.settings(Settings)`, one method for each setting (`.mask_names(...)`,
 `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`,
-`.extension(item)`, `.asynchronous(indicator)` and `.exchange_timeout(...)`.
+`.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)` and
+`.client_correlation_value(...)`.
 `.name(...)` names the new object of *Create*, *Create Key Pair*, *Register*,
 *Re-key* and *Certify*, and `.compromised_at(when)` goes with *Revoke*. For any
 other field, take the request with `.into_request()`, change it and send it

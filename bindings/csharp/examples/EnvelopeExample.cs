@@ -12,7 +12,7 @@ namespace KmipKit.Examples;
 /// Envelope encryption: seal data here with a key of its own, used once, that a key of the KMS protects. The KMS sees
 /// 32 bytes per message, never the data, and its key never leaves it. The context is not stored: data opens only with
 /// the context it was sealed with. Then the KMS key is rotated: a folder of sealed files moves to a new KMS key with
-/// <c>RewrapFiles</c>, which a journal lets resume. docs/envelope.md says when to use this, and how.
+/// <c>RewrapFiles</c>. docs/envelope.md says when to use this, and how.
 /// </summary>
 internal static class EnvelopeExample
 {
@@ -99,11 +99,10 @@ internal static class EnvelopeExample
             }
             // The new key seals; the old one is still accepted, to open what it sealed.
             using var envelope = new Envelope(newKey).Accept(old);
-            string journal = Path.Combine(folder, "journal.txt");
-            RewrapReport report = envelope.RewrapFiles(client, files, journal);
+            RewrapReport report = envelope.RewrapFiles(client, files);
             Console.WriteLine($"rewrap_files: {report.Rewrapped} rewrapped, {report.Failed.Count} failed");
-            // A second run (as after a stop) skips what the journal lists.
-            RewrapReport again = envelope.RewrapFiles(client, files, journal);
+            // A second run (as after a stop) finds by their header that they are done.
+            RewrapReport again = envelope.RewrapFiles(client, files);
             Console.WriteLine($"again: {again.Rewrapped} rewrapped, {again.Already} already done");
         }
         finally

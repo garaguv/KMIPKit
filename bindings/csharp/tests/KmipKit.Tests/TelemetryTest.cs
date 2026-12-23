@@ -30,6 +30,7 @@ public sealed class TelemetryTest
             var named = tags.ToArray().ToDictionary(t => t.Key, t => t.Value);
             if (instrument.Name == "rpc.client.call.duration" && named["rpc.method"] as string != "Destroy")
             {
+                Assert.Equal("kmip", named["rpc.system.name"]);
                 measured.Add($"{named["rpc.method"]} {named.GetValueOrDefault("error.type")}");
             }
         });
@@ -68,7 +69,8 @@ public sealed class TelemetryTest
         });
         using (var pool = Pool.Open(options, 2))
         {
-            Telemetry.ObservePool("telemetry-test", pool);
+            Telemetry.ObservePool("before", pool);
+            var observed = Telemetry.ObservePool("telemetry-test", pool);
             using (var client = pool.Get())
             {
                 Assert.Equal(1, pool.InUse);
@@ -77,6 +79,12 @@ public sealed class TelemetryTest
                 meters.RecordObservableInstruments();
             }
             Assert.Equal(0, pool.InUse);
+
+            // Stopped: nothing more is said of the pool.
+            var said = gauges.Count;
+            observed.Dispose();
+            meters.RecordObservableInstruments();
+            Assert.Equal(said, gauges.Count);
         }
 
         Assert.Equal(new[] { "Discover Versions ", "Get SERVER" }, measured.OrderBy(s => s));
