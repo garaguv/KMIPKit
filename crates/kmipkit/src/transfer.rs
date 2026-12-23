@@ -72,6 +72,10 @@ const MARK: &str = "kmipkit-transfer:";
 /// How many objects a page of *Locate* is asked for.
 const PAGE: i32 = 500;
 
+/// The most objects that are listed: a server that always gives others would
+/// never end.
+const MOST: usize = 1 << 20;
+
 /// How [`transfer`] moves the objects. By default it moves all the client of
 /// the source can see, and no secret material: say how it may travel with
 /// [`wrapping_key`](TransferOptions::wrapping_key) or
@@ -1024,9 +1028,7 @@ fn locate(
     client: &mut Client,
     storage: Option<StorageStatusMask>,
 ) -> Result<(Vec<String>, Option<String>), Error> {
-    let (mut found, mut known) = (Vec::new(), HashSet::new());
-    let (mut offset, mut total) = (0, 0);
-    loop {
+    every_page(|offset| {
         let page = client.send(&LocateRequest {
             maximum_items: Some(PAGE),
             offset_items: (offset > 0).then_some(offset),
@@ -1035,11 +1037,23 @@ fn locate(
             object_class_mask: None,
             attributes: Vec::new(),
         })?;
-        total = total.max(page.located_items.unwrap_or(0));
-        let count = i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
+        Ok((page.unique_identifiers, page.located_items))
+    })
+}
+
+/// The pages that `page` gives, each from how many came before it.
+fn every_page(
+    mut page: impl FnMut(i32) -> Result<(Vec<Identifier>, Option<i32>), Error>,
+) -> Result<(Vec<String>, Option<String>), Error> {
+    let (mut found, mut known) = (Vec::new(), HashSet::new());
+    let (mut offset, mut total) = (0, 0);
+    loop {
+        let (ids, located) = page(offset)?;
+        total = total.max(located.unwrap_or(0));
+        let count = i32::try_from(ids.len()).unwrap_or(i32::MAX);
         offset = i32::saturating_add(offset, count);
-        let (before, is_empty) = (found.len(), page.unique_identifiers.is_empty());
-        for id in page.unique_identifiers {
+        let (before, is_empty) = (found.len(), ids.is_empty());
+        for id in ids {
             let id = id.to_string();
             if known.insert(id.clone()) {
                 found.push(id);
@@ -1059,6 +1073,11 @@ fn locate(
                 None
             };
             return Ok((found, more));
+        }
+        if found.len() > MOST {
+            return Err(Error::Transfer(format!(
+                "it lists more than {MOST} objects, and does not end: name those to move (`only`)"
+            )));
         }
     }
 }
@@ -1188,7 +1207,10 @@ impl Run<'_> {
         let mut ids = self.options.only.clone().unwrap_or_default();
         let (mut archived, mut unlisted) = (Vec::new(), None);
         if self.options.only.is_none() {
-            let (all, more) = locate(self.source, None)?;
+            let (all, more) = locate(self.source, None).map_err(|error| match error {
+                Error::Transfer(why) => Error::Transfer(format!("source: {why}")),
+                error => error,
+            })?;
             unlisted = more;
             let known: HashSet<&String> = all.iter().collect();
             // KMIP lists only what is on line unless it is asked (2.1 §6.1.28).
@@ -1746,7 +1768,11 @@ impl Run<'_> {
     /// The object with `mark`, among all of the target.
     fn find_in_all(&mut self, mark: &Attribute) -> Step<Option<String>> {
         if self.marks.is_none() {
-            let (all, more) = locate(self.target, None).map_err(of("target"))?;
+            let (all, more) = locate(self.target, None).map_err(|error| match error {
+                // It would be the same for every other object.
+                Error::Transfer(_) => Why::Stop(format!("target: {error}")),
+                error => of("target")(error),
+            })?;
             let mut marks = Vec::new();
             for id in all {
                 if let Ok(described) = asked("target", attributes_of(self.target, &id))? {
@@ -2442,6 +2468,16 @@ fn shown(attribute: &Attribute) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_list_without_an_end_is_an_error() {
+        let endless = |offset: i32| {
+            let ids = (offset..offset + PAGE).map(|id| id.to_string().into());
+            Ok((ids.collect(), None))
+        };
+        let why = every_page(endless).unwrap_err().to_string();
+        assert!(why.contains("does not end"), "{why}");
+    }
 
     #[test]
     fn identifiers_of_import_are_uuids() {

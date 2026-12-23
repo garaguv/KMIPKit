@@ -213,6 +213,7 @@ some thousands of objects take.
 | **A target without *Import*, with a wrapping key**: the keys stay wrapped there | See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key |
 | Objects your user cannot see | They are not listed, so the report cannot name them. Run it as a user who sees all |
 | A source that does not list all of its objects: it says that it has more, or gives the same page again | What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only` |
+| More than 1,048,576 objects in a server: the list is taken for one that does not end | Name those to move with `--only` |
 | Archived objects | They are told. *Recover* them in the source, and run it again |
 | Destroyed objects | There is nothing to move. Their record stays in the source |
 | Users, groups and credentials of KMIP 3.0 | They are told, and not moved: make them in the target |
