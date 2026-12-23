@@ -426,6 +426,7 @@ of it is needed to start.
 | Offer a post-quantum key exchange (`X25519MLKEM768`) and see which one TLS agreed on | [Key exchange groups](go/connecting.md#key-exchange-groups-and-post-quantum-tls) | [`connect`](../bindings/go/examples/connect/main.go) |
 | See calls, latency, failures and the pool's connections in Prometheus, Grafana or any OpenTelemetry backend | [Metrics and traces](go/telemetry.md) | [`telemetry`](../bindings/go/examples/telemetry/main.go) |
 | Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0) | [Post-quantum keys](go/post-quantum.md) | [`post_quantum`](../bindings/go/examples/post_quantum/main.go) |
+| Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](go/jwt.md) | [`jwt`](../bindings/go/examples/jwt/main.go) |
 | Check every request before it leaves: refuse what a rule does not allow, add a field every request must have | [Checking requests before they leave](go/request-hook.md) | [`request_hook`](../bindings/go/examples/request_hook/main.go) |
 | Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own) | [Crypto-agility in Go](go/agility.md), [the format of a policy](agility/policy-format.md) | [`policy`](../bindings/go-agility/examples/policy/main.go) |
 | Use what a product adds to KMIP | [Vendor extensions](go/vendors.md) | [`certificate`](../bindings/go/examples/certificate/main.go) |

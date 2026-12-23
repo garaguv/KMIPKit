@@ -151,6 +151,7 @@ can be added without breaking programs.
 | `Refused(String)` | `Refused` | The request hook ([`ClientBuilder::request_hook`](request-hook.md)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent. |
 | `Integrity(String)` | `Integrity` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on. |
 | `Envelope(String)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
+| `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. From 1.3.0 on. |
 | `InvalidRequest(protocol::Error)` | `InvalidRequest` | The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks. |
 | `Encode(_)` | `InvalidRequest` | The request is too large or too deeply nested to encode. |
 | `NotInProduct { what, product, version }` | `InvalidRequest` | The request uses something of a vendor that the declared version of its product does not have ([vendors.md](../vendors.md#the-version-of-the-product)). |

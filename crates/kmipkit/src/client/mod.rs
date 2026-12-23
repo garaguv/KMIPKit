@@ -268,6 +268,11 @@ pub enum Error {
     /// cannot read or write. Its kind is [`ErrorKind::Configuration`]. From
     /// 1.1.0 on.
     Envelope(String),
+    /// A key of the KMS is not one that signs tokens ([`crate::jws`]), and
+    /// why: it is not a public key, it is too short, or it is not of the
+    /// algorithm asked for. Its kind is [`ErrorKind::Configuration`]. From
+    /// 1.3.0 on.
+    Key(String),
 }
 
 /// A clear sentence for whoever writes the program, that says at its start
@@ -383,7 +388,7 @@ impl fmt::Display for Message<'_> {
             Error::Refused(reason) => {
                 write!(f, "the request was refused before it was sent: {reason}")
             }
-            Error::Integrity(what) | Error::Envelope(what) => f.write_str(what),
+            Error::Integrity(what) | Error::Envelope(what) | Error::Key(what) => f.write_str(what),
             Error::PoolTimeout { waited } => {
                 write!(
                     f,
@@ -509,7 +514,8 @@ impl Error {
             Error::Encode(_)
             | Error::UnexpectedResponse(_)
             | Error::NotPerformed
-            | Error::Envelope(_) => return None,
+            | Error::Envelope(_)
+            | Error::Key(_) => return None,
         };
         Some(hint.to_string())
     }
@@ -1278,6 +1284,7 @@ impl std::error::Error for Error {
             | Error::Refused(_)
             | Error::Integrity(_)
             | Error::Envelope(_)
+            | Error::Key(_)
             | Error::PoolTimeout { .. }
             | Error::NoCommonVersion { .. } => None,
         }
@@ -2766,6 +2773,7 @@ mod tests {
             Error::Refused("a reason".to_string()),
             Error::Integrity("changed".to_string()),
             Error::Envelope("a file".to_string()),
+            Error::Key("too short".to_string()),
         ]
     }
 
@@ -2890,7 +2898,8 @@ mod tests {
                 | Error::NotInProduct { .. }
                 | Error::Refused(_)
                 | Error::Integrity(_)
-                | Error::Envelope(_) => {}
+                | Error::Envelope(_)
+                | Error::Key(_) => {}
             }
         }
         errors

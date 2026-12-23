@@ -157,6 +157,19 @@ kmip_status kmipkit_go_blind_index_fingerprint(const kmip_blind_index *index, co
                                                size_t value_len, char **fingerprint,
                                                kmip_error **error);
 void kmipkit_go_blind_index_free(kmip_blind_index *index);
+int kmipkit_go_jws_present(void);
+kmip_status kmipkit_go_jws_key_read(kmip_client *client, const char *public_key,
+                                    const char *algorithm, kmip_jws_key **key, kmip_error **error);
+const char *kmipkit_go_jws_key_algorithm(const kmip_jws_key *key);
+const char *kmipkit_go_jws_key_kid(const kmip_jws_key *key);
+const char *kmipkit_go_jws_key_jwk(const kmip_jws_key *key);
+kmip_status kmipkit_go_jws_key_sign(const kmip_jws_key *key, kmip_client *client,
+                                    const char *private_key, const uint8_t *signing_input,
+                                    size_t signing_input_len, kmip_buffer *signature,
+                                    kmip_error **error);
+kmip_status kmipkit_go_jws_jwk_set(const kmip_jws_key *const *keys, size_t count, char **jwk_set,
+                                   kmip_error **error);
+void kmipkit_go_jws_key_free(kmip_jws_key *key);
 kmip_status kmipkit_go_envelope_set_cache_data_keys(kmip_envelope *envelope, size_t entries,
                                                     uint64_t time_ms, kmip_error **error);
 kmip_status kmipkit_go_envelope_seal(kmip_envelope *envelope, kmip_client *client,

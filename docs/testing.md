@@ -214,6 +214,16 @@ are then skipped, and say so. The example of
 must print what that page shows. The same server is
 `servers::serve_post_quantum` of the Rust tests.
 
+To the line `signing` it answers `signing <port> <n>`: the port of a server like
+the first whose EC, Ed25519, Ed448 and RSA key pairs and signatures are real,
+started the first time, and how many objects it holds. To
+`receive <jwks> <token>` it answers `receive <sub>`, or `receive refused`: it
+verifies the token with the JWK Set alone, with the library josekit, so
+that a language without a JOSE library of its own (C, C++) has an independent
+one. The tests of [signing tokens](jwt.md) of every language use the first, and
+the second or a library of the language; `docs/jwt/vectors.txt` has the examples
+of the RFCs.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`

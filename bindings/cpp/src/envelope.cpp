@@ -19,12 +19,7 @@ namespace kmipkit {
 
 namespace {
 
-/// Takes where the error is, not the error: an argument may be read before the call that sets it.
-void check(kmip_status status, kmip_error* const* error) {
-    if (status != KMIP_STATUS_OK) {
-        detail::throw_error(status, *error);
-    }
-}
+using detail::check;
 
 const std::uint8_t* bytes(std::string_view text) {
     return reinterpret_cast<const std::uint8_t*>(text.data());

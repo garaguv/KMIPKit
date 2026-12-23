@@ -18,6 +18,7 @@
     <!-- Run by ExamplesTest as a program of its own. -->
     <ProjectReference Include="../../examples/KmipKit.AspNetCore.Example.csproj" />
     <ProjectReference Include="../../examples/FieldEncryption/KmipKit.AspNetCore.FieldEncryption.csproj" />
+    <ProjectReference Include="../../examples/Tokens/KmipKit.AspNetCore.Tokens.csproj" />
   </ItemGroup>
 
   <ItemGroup>

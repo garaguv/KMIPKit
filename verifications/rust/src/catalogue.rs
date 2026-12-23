@@ -328,6 +328,10 @@ pub const TABLES: &[Table] = &[
             "Digested Data (RSASSA-PSS, SHA-256)",
             "Digested Data (ECDSA P-256, SHA-256)",
             "ML-DSA-65",
+            "JWS: RS256",
+            "JWS: PS256",
+            "JWS: ES256",
+            "JWS: EdDSA (Ed25519)",
         ],
     },
     Table {

@@ -316,6 +316,13 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_blind_index_open
 #pragma weak kmip_blind_index_fingerprint
 #pragma weak kmip_blind_index_free
+#pragma weak kmip_jws_key_read
+#pragma weak kmip_jws_key_algorithm
+#pragma weak kmip_jws_key_kid
+#pragma weak kmip_jws_key_jwk
+#pragma weak kmip_jws_key_sign
+#pragma weak kmip_jws_jwk_set
+#pragma weak kmip_jws_key_free
 #pragma weak kmip_pool_in_use
 #pragma weak kmip_connection_close
 #ifndef KMIP_NO_ASYNC
@@ -410,6 +417,53 @@ kmip_status kmipkit_go_blind_index_fingerprint(const kmip_blind_index *index, co
 void kmipkit_go_blind_index_free(kmip_blind_index *index)
 {
     KMIPKIT_GO_C(kmip_blind_index_free)(index);
+}
+
+/* And the signing of tokens. */
+int kmipkit_go_jws_present(void)
+{
+    return KMIPKIT_GO_C(kmip_jws_key_read) != NULL;
+}
+
+kmip_status kmipkit_go_jws_key_read(kmip_client *client, const char *public_key,
+                                    const char *algorithm, kmip_jws_key **key, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_jws_key_read)(client, public_key, algorithm, key, error);
+}
+
+const char *kmipkit_go_jws_key_algorithm(const kmip_jws_key *key)
+{
+    return KMIPKIT_GO_C(kmip_jws_key_algorithm)(key);
+}
+
+const char *kmipkit_go_jws_key_kid(const kmip_jws_key *key)
+{
+    return KMIPKIT_GO_C(kmip_jws_key_kid)(key);
+}
+
+const char *kmipkit_go_jws_key_jwk(const kmip_jws_key *key)
+{
+    return KMIPKIT_GO_C(kmip_jws_key_jwk)(key);
+}
+
+kmip_status kmipkit_go_jws_key_sign(const kmip_jws_key *key, kmip_client *client,
+                                    const char *private_key, const uint8_t *signing_input,
+                                    size_t signing_input_len, kmip_buffer *signature,
+                                    kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_jws_key_sign)(key, client, private_key, signing_input,
+                                           signing_input_len, signature, error);
+}
+
+kmip_status kmipkit_go_jws_jwk_set(const kmip_jws_key *const *keys, size_t count, char **jwk_set,
+                                   kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_jws_jwk_set)(keys, count, jwk_set, error);
+}
+
+void kmipkit_go_jws_key_free(kmip_jws_key *key)
+{
+    KMIPKIT_GO_C(kmip_jws_key_free)(key);
 }
 
 kmip_status kmipkit_go_envelope_set_cache_data_keys(kmip_envelope *envelope, size_t entries,

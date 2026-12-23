@@ -35,6 +35,7 @@ pub mod envelope;
 #[rustfmt::skip]
 pub mod generated;
 pub mod item;
+pub mod jws;
 pub mod logs;
 pub mod memory;
 pub mod operations;

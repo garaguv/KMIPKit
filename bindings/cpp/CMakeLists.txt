@@ -93,6 +93,7 @@ add_library(kmipkit_cpp STATIC
     src/server_requests.cpp
     src/probe.cpp
     src/envelope.cpp
+    src/jws.cpp
     src/generated/constants.cpp
     src/generated/operations.cpp
     src/generated/c_names.cpp

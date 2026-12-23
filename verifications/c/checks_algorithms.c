@@ -1122,6 +1122,42 @@ static bool sign_with_server_key(session *s, const void *argument)
     return server_signature(s, private, public, NULL, signer->here);
 }
 
+typedef struct {
+    const char *row;
+    const char *name;
+    uint32_t algorithm;
+    int32_t bits;
+    uint32_t curve;
+} jws_signer;
+
+/* The signature of a token through the library, which verifies it before it
+ * gives it. */
+static bool sign_token(session *s, const void *argument)
+{
+    static const char INPUT[] = "eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ";
+    const jws_signer *signer = argument;
+    const char *private = NULL, *public = NULL;
+    kmip_jws_key *key = NULL;
+    if (!kit_key_pair(s, signer->algorithm, signer->bits, signer->curve, SIGN, VERIFY, &private,
+                      &public) ||
+        session_client(s) == NULL ||
+        !session_settle(s, "Read the public key",
+                        kmip_jws_key_read(s->client, public, signer->name, &key, &s->error),
+                        NULL)) {
+        return false;
+    }
+    kmip_buffer signature = KMIP_BUFFER_INIT;
+    const bool passed =
+        session_client(s) != NULL &&
+        session_settle(s, "Sign",
+                       kmip_jws_key_sign(key, s->client, private, (const uint8_t *)INPUT,
+                                         strlen(INPUT), &signature, &s->error),
+                       NULL);
+    kmip_buffer_free(&signature);
+    kmip_jws_key_free(key);
+    return passed;
+}
+
 static bool digested_rsa(session *s, const void *argument)
 {
     (void)argument;
@@ -1196,6 +1232,19 @@ static void signatures(session *s)
               "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "
               "Signature Verify (valid, then other data)",
               sign_with_server_key, &ML_DSA[i]);
+    }
+
+    static const jws_signer JWS[] = {
+        {"JWS: RS256", "RS256", KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, 0},
+        {"JWS: PS256", "PS256", KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, 0},
+        {"JWS: ES256", "ES256", KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, KMIP_RECOMMENDED_CURVE_P_256},
+        {"JWS: EdDSA (Ed25519)", "EdDSA", KMIP_CRYPTOGRAPHIC_ALGORITHM_ED25519, 256, 0},
+    };
+    for (size_t i = 0; i < COUNT(JWS); i++) {
+        check(s, AREA_SIGNATURE, JWS[i].row, "a pair the server generates",
+              "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
+              "gives); verify with OpenSSL the signature as JWS writes it",
+              sign_token, &JWS[i]);
     }
 }
 

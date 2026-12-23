@@ -69,6 +69,8 @@ from typing import Any
 
 # kmip_blind_index: an opaque handle, a c_void_p.
 
+# kmip_jws_key: an opaque handle, a c_void_p.
+
 # kmip_probe_stop: an opaque handle, a c_void_p.
 
 # kmip_probe_result: an opaque handle, a c_void_p.
@@ -2328,6 +2330,13 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_blind_index_open": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_blind_index_fingerprint": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_blind_index_free": (None, (c_void_p,)),
+    "kmip_jws_key_read": (c_uint32, (c_void_p, c_char_p, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_jws_key_algorithm": (c_char_p, (c_void_p,)),
+    "kmip_jws_key_kid": (c_char_p, (c_void_p,)),
+    "kmip_jws_key_jwk": (c_char_p, (c_void_p,)),
+    "kmip_jws_key_sign": (c_uint32, (c_void_p, c_void_p, c_char_p, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_jws_jwk_set": (c_uint32, (POINTER(c_void_p), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_jws_key_free": (None, (c_void_p,)),
     "kmip_probe_stop_new": (c_void_p, ()),
     "kmip_probe_stop_now": (None, (c_void_p,)),
     "kmip_probe_stop_free": (None, (c_void_p,)),
@@ -2422,6 +2431,13 @@ OPTIONAL: dict[str, str] = {
     "kmip_blind_index_open": "1.3.0",
     "kmip_blind_index_fingerprint": "1.3.0",
     "kmip_blind_index_free": "1.3.0",
+    "kmip_jws_key_read": "1.3.0",
+    "kmip_jws_key_algorithm": "1.3.0",
+    "kmip_jws_key_kid": "1.3.0",
+    "kmip_jws_key_jwk": "1.3.0",
+    "kmip_jws_key_sign": "1.3.0",
+    "kmip_jws_jwk_set": "1.3.0",
+    "kmip_jws_key_free": "1.3.0",
     "kmip_probe_stop_new": "probe",
     "kmip_probe_stop_now": "probe",
     "kmip_probe_stop_free": "probe",

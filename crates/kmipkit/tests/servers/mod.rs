@@ -84,6 +84,18 @@ pub fn serve_post_quantum(certificates: &Certificates) -> Option<Server> {
     Some(server)
 }
 
+/// A server as [`serve`] makes, of KMIP 3.0 and 2.1, whose key pairs and
+/// signatures are real ([`crate::fake::jose`]): what the tests of signing
+/// tokens send to.
+pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
+    let server = serve(certificates, 0);
+    let mut state = server.state.lock().unwrap();
+    state.versions = vec![Version::V3_0, Version::V2_1];
+    state.signs_tokens = true;
+    drop(state);
+    server
+}
+
 /// A server as [`serve`] makes, that sends eight bytes nobody asked for
 /// after each answer.
 pub fn serve_talkative(certificates: &Certificates) -> Server {

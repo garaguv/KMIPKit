@@ -21,6 +21,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `JwsKey`: signing JSON Web Tokens with a private key that never leaves
+  the KMS, and publishing its public key as a JWK Set. The signature is as JWS
+  writes it and checked before it is given; the example has the signer for Nimbus JOSE + JWT
+  ([docs/java/jwt.md](../../docs/java/jwt.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
 - `BlindIndex`: finding a row by the exact value of an encrypted
   column, through a second column with a keyed fingerprint of the value
   (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used

@@ -306,7 +306,7 @@ impl Error {
             Error::NoCommonVersion { .. } => ErrorKind::NoCommonVersion,
             Error::Refused(_) => ErrorKind::Refused,
             Error::Integrity(_) => ErrorKind::Integrity,
-            Error::Envelope(_) => ErrorKind::Configuration,
+            Error::Envelope(_) | Error::Key(_) => ErrorKind::Configuration,
         }
     }
 

@@ -21,6 +21,11 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_jws_key_read`, `kmip_jws_key_algorithm`, `kmip_jws_key_kid`,
+  `kmip_jws_key_jwk`, `kmip_jws_key_sign`, `kmip_jws_key_free` and
+  `kmip_jws_jwk_set`: signing JSON Web Tokens with a private key that never
+  leaves the KMS, and publishing its public key as a JWK Set
+  ([docs/c/jwt.md](../../docs/c/jwt.md)).
 - `kmip_blind_index_new_key`, `kmip_blind_index_open`,
   `kmip_blind_index_fingerprint` and `kmip_blind_index_free`: finding a row by
   the exact value of an encrypted column, through a second column with a keyed

@@ -988,6 +988,16 @@ public static class Algorithms
         ServerSignature(s, pair, null, signer.Here);
     }
 
+    private sealed record JwsSigner(string Row, string Name, uint Algorithm, int Bits, uint Curve);
+
+    /// <summary>The signature of a token through the library, which verifies it before it gives it.</summary>
+    private static void SignToken(Session s, JwsSigner signer)
+    {
+        Kit.Pair pair = Kit.KeyPair(s, signer.Algorithm, signer.Bits, signer.Curve, SignUsage, VerifyUsage);
+        JwsKey key = Envelopes.Step(s, "Read the public key", c => JwsKey.Read(c, pair.PublicId, signer.Name));
+        Envelopes.Step(s, "Sign", c => key.Sign(c, pair.PrivateId, Kit.Text("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ")));
+    }
+
     private static void DigestedRsa(Session s)
     {
         Kit.Pair pair = Objects.RegisterRsa(s);
@@ -1053,6 +1063,21 @@ public static class Algorithms
                 "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify "
                     + "(valid, then other data)",
                 x => SignWithServerKey(x, sg));
+        }
+
+        JwsSigner[] jws = [
+            new JwsSigner("JWS: RS256", "RS256", CryptographicAlgorithm.Rsa, 2048, 0),
+            new JwsSigner("JWS: PS256", "PS256", CryptographicAlgorithm.Rsa, 2048, 0),
+            new JwsSigner("JWS: ES256", "ES256", CryptographicAlgorithm.Ec, 256, RecommendedCurve.P256),
+            new JwsSigner("JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm.Ed25519, 256, 0),
+        ];
+        foreach (JwsSigner signer in jws)
+        {
+            JwsSigner sg = signer;
+            s.Check(Area.Signature, sg.Row, "a pair the server generates",
+                "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); "
+                    + "verify with OpenSSL the signature as JWS writes it",
+                x => SignToken(x, sg));
         }
     }
 

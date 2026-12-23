@@ -37,7 +37,8 @@
 //! an IV and a tag; and told to ([`FakeServer::signs`]), it answers Sign and
 //! Signature Verify, with a signature that anybody could make.
 //! [`FakeServer::post_quantum`] is the exception: with it, ML-DSA, ML-KEM and
-//! AES-GCM are real (`post_quantum.rs`).
+//! AES-GCM are real (`post_quantum.rs`); and so is [`FakeServer::signs_tokens`],
+//! with it RSA, ECDSA and EdDSA are (`jose.rs`).
 //!
 //! Its answer to Get Attributes does not follow KMIP on purpose: beside the
 //! *Cryptographic Length* of the key, it has a *Short Unique Identifier*
@@ -64,6 +65,7 @@
 //! `--other-identifier`) need.
 #![allow(dead_code)] // each test binary uses a different part
 
+pub mod jose;
 pub mod post_quantum;
 
 use std::collections::HashMap;
@@ -162,6 +164,14 @@ pub struct FakeServer {
     /// them, for real, what `post_quantum.rs` says. False by default; it
     /// needs [`post_quantum::available`].
     pub post_quantum: bool,
+    /// Whether it makes RSA, EC, Ed25519 and Ed448 key pairs and signs with
+    /// them, for real, as `jose.rs` says. False by default.
+    pub signs_tokens: bool,
+    /// Whether those signatures of ECDSA are R and S, not DER.
+    pub ecdsa_as_two_numbers: bool,
+    /// Whether those signatures are of the SHA-256 of the *Data*, not of the
+    /// *Data*: a server that hashes once more.
+    pub hashes_again: bool,
     /// Whether Encrypt gives an IV and a tag, and Decrypt refuses what does
     /// not come with them, or with other additional data. False by default.
     pub authenticates: bool,
@@ -318,6 +328,9 @@ impl FakeServer {
             names_certificates: true,
             signs: false,
             post_quantum: false,
+            signs_tokens: false,
+            ecdsa_as_two_numbers: false,
+            hashes_again: false,
             authenticates: false,
             encrypts_names: false,
             ignores_ephemeral: false,
@@ -460,6 +473,10 @@ impl FakeServer {
                 .filter(|field| field.tag == Tag::UniqueIdentifier)
                 .cloned()
                 .collect()),
+            Some(Operation::CreateKeyPair) if self.signs_tokens => {
+                self.jose_create_key_pair(fields, version)
+            }
+            Some(Operation::Sign) if self.signs_tokens => self.jose_sign(fields, version),
             Some(Operation::CreateKeyPair) if self.post_quantum => {
                 self.pq_create_key_pair(fields, version)
             }

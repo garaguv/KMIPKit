@@ -16,6 +16,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `jws::JwsKey` and `jws::jwk_set`: signing JSON Web Tokens with a private key
+  that never leaves the KMS, and publishing its public key as a JWK Set.
+  `sign` gives the signature as JWS writes it and checked here (ES256, ES384,
+  ES512, RS and PS 256 to 512, EdDSA, ML-DSA), for the JWT library a program
+  already has ([docs/rust/jwt.md](../../docs/rust/jwt.md)). `Error::Key`, for a
+  key that cannot.
 - `blind_index::BlindIndex`: finding a row by the exact value of an encrypted
   column, through a second column with a keyed fingerprint of the value
   (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used

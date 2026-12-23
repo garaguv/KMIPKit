@@ -219,6 +219,34 @@ builder.Services.AddKmipKit(builder.Configuration.GetSection("KmipKit"),
 
 ([Crypto-agility in C#](agility.md).)
 
+## Tokens signed by the KMS
+
+An application that signs its own [tokens](../jwt.md) reads its keys once and has
+an address for the JWK Set. The package does not bring them, since which keys
+and which tokens is the application's matter:
+
+```csharp
+builder.Services.AddSingleton(services =>
+{
+    string[] published = builder.Configuration.GetSection("Tokens:PublicKeys").Get<string[]>()!;
+    using Client client = services.GetRequiredService<Pool>().Get();
+    return published.Select(id => JwsKey.Read(client, id)).ToArray();
+});
+WebApplication app = builder.Build();
+app.MapGet("/.well-known/jwks.json", (JwsKey[] keys, HttpResponse response) =>
+{
+    // Less than the time a new key is published before it signs.
+    response.Headers.CacheControl = "public, max-age=600";
+    return Results.Text(JwsKey.JwkSet(keys), "application/jwk-set+json");
+});
+```
+
+If the application asks for a user everywhere, add `.AllowAnonymous()` to that
+address. The whole of it, with the signer of Microsoft.IdentityModel, is
+[`examples/Tokens`](../../bindings/csharp-aspnetcore/examples/Tokens/Program.cs). The
+change of a key is a change of two settings,
+[one step at a time](../jwt.md#changing-the-key).
+
 ## Tests of your application
 
 Add your own `Pool` or `ClientOptions` before `AddKmipKit` to replace them,

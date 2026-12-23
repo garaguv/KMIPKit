@@ -17,7 +17,7 @@ from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric import dh, dsa, ec, ed448, ed25519, rsa, x448, x25519
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
-from kmipkit import Attributes, Item, KmipError
+from kmipkit import Attributes, Item, JwsKey, KmipError
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
@@ -57,7 +57,7 @@ from kmipkit.vendors import Cosmian
 
 from .. import kit, local
 from ..catalogue import Area
-from ..harness import Session
+from ..harness import Session, is_transport_failure
 from ..kit import CIPHER_USAGE, MAC_USAGE, WRAP_USAGE, CryptoParameters
 from . import objects, operations
 
@@ -1561,6 +1561,43 @@ ML_DSA = (
 )
 
 
+@dataclass(frozen=True)
+class JwsSigner:
+    row: str
+    name: str
+    algorithm: int
+    bits: int
+    curve: int
+
+
+JWS = (
+    JwsSigner("JWS: RS256", "RS256", _A.RSA, 2048, 0),
+    JwsSigner("JWS: PS256", "PS256", _A.RSA, 2048, 0),
+    JwsSigner("JWS: ES256", "ES256", _A.EC, 256, RecommendedCurve.P_256),
+    JwsSigner("JWS: EdDSA (Ed25519)", "EdDSA", _A.ED25519, 256, 0),
+)
+
+
+def sign_token(s: Session, signer: JwsSigner) -> bool:
+    """The signature of a token through the library, which verifies it before
+    it gives it."""
+    made = kit.key_pair(s, signer.algorithm, signer.bits, signer.curve, SIGN, VERIFY)
+    client = s.client()
+    if made is None or client is None:
+        return False
+    private, public = made
+    step = "Read the public key"
+    try:
+        key = JwsKey(client, public, signer.name)
+        step = "Sign"
+        key.sign(client, private, b"eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ")
+    except KmipError as error:
+        if is_transport_failure(error.kind):
+            s.reconnect()
+        return s.fail_step(step, error)
+    return True
+
+
 def signatures(s: Session) -> None:
     for case in RSA_SIGNATURES:
         s.check(
@@ -1622,6 +1659,17 @@ def signatures(s: Session) -> None:
             "Signature Verify (valid, then other data)",
             sign_with_server_key,
             signer,
+        )
+
+    for token in JWS:
+        s.check(
+            Area.SIGNATURE,
+            token.row,
+            "a pair the server generates",
+            "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
+            "gives); verify with OpenSSL the signature as JWS writes it",
+            sign_token,
+            token,
         )
 
 

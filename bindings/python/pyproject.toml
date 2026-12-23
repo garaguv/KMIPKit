@@ -54,7 +54,14 @@ Issues = "https://github.com/garaguv/KMIPKit/issues"
 # the exact versions, with their SHA-256, of requirements-dev.txt, made from
 # this group (the command is at its top) and updated by Dependabot.
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "opentelemetry-sdk>=1.30", "sqlalchemy>=2.0"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "opentelemetry-sdk>=1.30",
+    "sqlalchemy>=2.0",
+    "pyjwt[crypto]>=2.10",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/kmipkit"]

@@ -19,8 +19,9 @@ import jakarta.persistence.Table;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.Bean;
 
 /**
@@ -72,7 +73,7 @@ public class FieldEncryptionExample {
      * @param args the settings, --kmipkit.host=... and the others
      */
     public static void main(String[] args) {
-        SpringApplication.run(FieldEncryptionExample.class, args).close();
+        new SpringApplicationBuilder(FieldEncryptionExample.class).web(WebApplicationType.NONE).run(args).close();
     }
 
     @Bean

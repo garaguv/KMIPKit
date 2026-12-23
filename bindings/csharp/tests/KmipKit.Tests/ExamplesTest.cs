@@ -53,6 +53,18 @@ public sealed class ExamplesTest
         Assert.Contains("100 values sealed and opened with 2 calls to the KMS", output, StringComparison.Ordinal);
     }
 
+    /// <summary>Against the server of the test server whose signatures are real.</summary>
+    [Fact]
+    public void PrintsWhatThePageOfTokensShows()
+    {
+        string before = TestServer.Get().Ask("signing");
+        string page = File.ReadAllText(Path.Combine(TestServer.RepositoryRoot(), "docs", "jwt.md"));
+        Match shown = Regex.Match(page, @"<!-- output: jwt -->\s*```text\r?\n(.*?)```", RegexOptions.Singleline);
+        Assert.True(shown.Success, "the page shows what the example prints");
+        static string Lines(string output) => output.Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Equal(Lines(shown.Groups[1].Value), Lines(Run("JwtExample", ("KMIP_PORT", before.Split(' ')[1]))));
+    }
+
     /// <summary>
     /// Against the server of the test server that does ML-DSA and ML-KEM for real; without an OpenSSL
     /// that can, there is none, and the test says it was skipped.

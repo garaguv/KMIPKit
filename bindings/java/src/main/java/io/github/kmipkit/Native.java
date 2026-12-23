@@ -4536,6 +4536,132 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_JWS_KEY_READ =
+        Library.function("kmip_jws_key_read", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Reads the public key {@code public_key} (its <em>Unique Identifier</em>) with one <em>Get</em>
+     * of {@code client}. {@code key} receives it.
+     *
+     * The key says the algorithm: ES256, ES384 or ES512 for P-256, P-384 or
+     * P-521; EdDSA for Ed25519 and Ed448; ML-DSA-44, ML-DSA-65 or ML-DSA-87; and
+     * RS256 for RSA. {@code algorithm} is null, or the one wanted of the keys that have
+     * several: RS256, RS384, RS512, PS256, PS384 or PS512 for RSA, and the name of
+     * the key for Ed25519 and Ed448. It is the program's choice, never what a
+     * token says.
+     *
+     * What is not a public key (a private or a symmetric key never gets here), a
+     * key JOSE has no algorithm for, one that is not of {@code algorithm} and an RSA key
+     * of less than 2048 bits fail with {@code KMIP_STATUS_CONFIGURATION}.
+     */
+    static int kmip_jws_key_read(MemorySegment client, MemorySegment publicKey, MemorySegment algorithm, MemorySegment key, MemorySegment error) {
+        try {
+            return (int) KMIP_JWS_KEY_READ.invokeExact(client, publicKey, algorithm, key, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_ALGORITHM =
+        Library.function("kmip_jws_key_algorithm", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The {@code alg} of the header of its tokens: {@code ES256}. Of the key: valid until it
+     * is freed.
+     */
+    static MemorySegment kmip_jws_key_algorithm(MemorySegment key) {
+        try {
+            return (MemorySegment) KMIP_JWS_KEY_ALGORITHM.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_KID =
+        Library.function("kmip_jws_key_kid", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The {@code kid} of the header of its tokens and of its JWK: the thumbprint of the
+     * public key (RFC 7638, SHA-256), which does not say how the KMS names it. Of
+     * the key: valid until it is freed.
+     */
+    static MemorySegment kmip_jws_key_kid(MemorySegment key) {
+        try {
+            return (MemorySegment) KMIP_JWS_KEY_KID.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_JWK =
+        Library.function("kmip_jws_key_jwk", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The public key as a JSON Web Key, with {@code kid}, {@code alg} and {@code "use":"sig"}. Of
+     * the key: valid until it is freed.
+     */
+    static MemorySegment kmip_jws_key_jwk(MemorySegment key) {
+        try {
+            return (MemorySegment) KMIP_JWS_KEY_JWK.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_SIGN =
+        Library.function("kmip_jws_key_sign", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Signs the {@code signing_input_len} bytes of {@code signing_input} with one <em>Sign</em> of
+     * the private key {@code private_key} (its <em>Unique Identifier</em>). They are the <em>JWS</em>
+     * Signing Input*: the header and the claims, each in base64url, with a {@code .}
+     * between them. {@code signature} receives the signature as JWS writes it, before
+     * base64url: for ECDSA, R and S, each of the size of the curve, whatever the
+     * server answers with.
+     *
+     * The signature is checked here with the public key before it is given. One
+     * that is not right fails with {@code KMIP_STATUS_INVALID_RESPONSE}: the private key
+     * is of another pair, or the server signs in another way.
+     */
+    static int kmip_jws_key_sign(MemorySegment key, MemorySegment client, MemorySegment privateKey, MemorySegment signingInput, long signingInputLen, MemorySegment signature, MemorySegment error) {
+        try {
+            return (int) KMIP_JWS_KEY_SIGN.invokeExact(key, client, privateKey, signingInput, signingInputLen, signature, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_JWK_SET =
+        Library.function("kmip_jws_jwk_set", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The JWK Set of the {@code count} keys of {@code keys} (RFC 7517), {@code {"keys":[...]}}:
+     * what a program answers at the address its verifiers read. {@code jwk_set} receives
+     * it, to free with {@code kmip_string_free}. The same key twice is there once. It
+     * has public keys only.
+     */
+    static int kmip_jws_jwk_set(MemorySegment keys, long count, MemorySegment jwkSet, MemorySegment error) {
+        try {
+            return (int) KMIP_JWS_JWK_SET.invokeExact(keys, count, jwkSet, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_FREE =
+        Library.function("kmip_jws_key_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees a key. Null is accepted.
+     */
+    static void kmip_jws_key_free(MemorySegment key) {
+        try {
+            KMIP_JWS_KEY_FREE.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_PROBE_STOP_NEW =
         Library.function("kmip_probe_stop_new", FunctionDescriptor.of(ADDRESS));
 
@@ -5481,6 +5607,13 @@ final class Native {
         "kmip_blind_index_open",
         "kmip_blind_index_fingerprint",
         "kmip_blind_index_free",
+        "kmip_jws_key_read",
+        "kmip_jws_key_algorithm",
+        "kmip_jws_key_kid",
+        "kmip_jws_key_jwk",
+        "kmip_jws_key_sign",
+        "kmip_jws_jwk_set",
+        "kmip_jws_key_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

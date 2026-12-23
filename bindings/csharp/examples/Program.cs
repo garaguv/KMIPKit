@@ -15,6 +15,7 @@ internal static class Program
         ["KeyLifecycle"] = () => Task.FromResult(KeyLifecycle.Run()),
         ["Encrypt"] = () => Task.FromResult(Encrypt.Run()),
         ["Sign"] = () => Task.FromResult(Sign.Run()),
+        ["JwtExample"] = () => Task.FromResult(JwtExample.Run()),
         ["PostQuantumExample"] = () => Task.FromResult(PostQuantumExample.Run()),
         ["WrapExport"] = () => Task.FromResult(WrapExport.Run()),
         ["Certificate"] = () => Task.FromResult(Certificate.Run()),

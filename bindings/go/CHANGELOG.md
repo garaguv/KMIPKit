@@ -20,6 +20,11 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `JWSKey`, `ReadJWSKey` and `JWKSet`: signing JSON Web Tokens with a private key that never leaves
+  the KMS, and publishing its public key as a JWK Set. The signature is as JWS
+  writes it and checked before it is given; the example, a module of its own, has the signer for go-jose
+  ([docs/go/jwt.md](../../docs/go/jwt.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
 - `BlindIndex`, `NewBlindIndexKey` and `OpenBlindIndex`: finding a row by the exact value of an encrypted
   column, through a second column with a keyed fingerprint of the value
   (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used

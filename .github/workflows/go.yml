@@ -59,6 +59,9 @@ jobs:
           # The OpenTelemetry module (its own go.mod, with the Go OpenTelemetry
           # asks for): its tests need no server.
           (cd bindings/go/otel && go vet ./... && go test ./...)
+          # The example of tokens, a module of its own for go-jose; the tests
+          # of the package run it.
+          (cd bindings/go/examples/jwt && go vet ./...)
       # The library without the asynchronous pool and the probe, and the
       # package with the tags that leave them out.
       - name: go vet without the asynchronous pool and the probe

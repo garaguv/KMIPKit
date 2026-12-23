@@ -12,6 +12,7 @@ import io.github.kmipkit.HashRequest;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.ImportRequest;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.JwsKey;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.MacRequest;
 import io.github.kmipkit.MacVerifyRequest;
@@ -1017,6 +1018,16 @@ public final class Algorithms {
         serverSignature(s, pair, null, signer.here());
     }
 
+    private record JwsSigner(String row, String name, int algorithm, int bits, int curve) {}
+
+    /** The signature of a token through the library, which verifies it before it gives it. */
+    private static void signToken(Session s, JwsSigner signer) throws Fail {
+        Kit.Pair pair = Kit.keyPair(s, signer.algorithm(), signer.bits(), signer.curve(), SIGN, VERIFY);
+        JwsKey key = Envelopes.step(s, "Read the public key", c -> JwsKey.read(c, pair.publicId(), signer.name()));
+        Envelopes.step(s, "Sign",
+            c -> key.sign(c, pair.privateId(), Kit.text("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ")));
+    }
+
     private static void digestedRsa(Session s) throws Fail {
         Kit.Pair pair = Objects.registerRsa(s);
         digested(s, pair, Local.rsa(), rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_256), Local.RsaScheme.PSS);
@@ -1072,6 +1083,19 @@ public final class Algorithms {
                 "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify "
                     + "(valid, then other data)",
                 x -> signWithServerKey(x, signer));
+        }
+
+        JwsSigner[] jws = {
+            new JwsSigner("JWS: RS256", "RS256", CryptographicAlgorithm.RSA, 2048, 0),
+            new JwsSigner("JWS: PS256", "PS256", CryptographicAlgorithm.RSA, 2048, 0),
+            new JwsSigner("JWS: ES256", "ES256", CryptographicAlgorithm.EC, 256, RecommendedCurve.P_256),
+            new JwsSigner("JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm.ED25519, 256, 0),
+        };
+        for (JwsSigner signer : jws) {
+            s.check(Area.SIGNATURE, signer.row(), "a pair the server generates",
+                "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); "
+                    + "verify with OpenSSL the signature as JWS writes it",
+                x -> signToken(x, signer));
         }
     }
 

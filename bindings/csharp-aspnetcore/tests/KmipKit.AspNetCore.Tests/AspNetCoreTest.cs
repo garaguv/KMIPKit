@@ -287,7 +287,7 @@ public sealed class AspNetCoreTest
                   <ItemGroup>
                     <FrameworkReference Include="Microsoft.AspNetCore.App" />
                     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.34" />
-                    <Using Include="Microsoft.AspNetCore.Builder;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Logging" />
+                    <Using Include="Microsoft.AspNetCore.Builder;Microsoft.AspNetCore.Http;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Logging" />
                     <Reference Include="KmipKit"><HintPath>{typeof(Client).Assembly.Location}</HintPath></Reference>
                     <Reference Include="KmipKit.AspNetCore"><HintPath>{typeof(KmipHealthCheck).Assembly.Location}</HintPath></Reference>
                   </ItemGroup>
@@ -337,6 +337,23 @@ public sealed class AspNetCoreTest
         string output = await Run("KmipKit.AspNetCore.FieldEncryption.dll");
         Assert.Contains("found: ES9121000418450200051332", output);
         Assert.DoesNotContain("stored: ES91", output);
+    }
+
+    [Fact]
+    public async Task TheTokensExample()
+    {
+        Dictionary<string, string?> settings = TestServer.Get().Settings();
+        settings["KmipKit:Port"] = TestServer.Get().SigningPort();
+        using IHost host = Host(settings);
+        using Client client = host.Services.GetRequiredService<Pool>().Get();
+        var ids = Enumerable.Range(0, 2).Select(_ => client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send()).ToArray();
+        client.Activate(ids[0].PrivateKeyUniqueIdentifier!).Send();
+        string output = await Run("KmipKit.AspNetCore.Tokens.dll", $"--KmipKit:Port={settings["KmipKit:Port"]}",
+            $"--Tokens:PrivateKey={ids[0].PrivateKeyUniqueIdentifier!.Text}",
+            $"--Tokens:PublicKeys:0={ids[0].PublicKeyUniqueIdentifier!.Text}",
+            $"--Tokens:PublicKeys:1={ids[1].PublicKeyUniqueIdentifier!.Text}", "--urls=http://127.0.0.1:0");
+        Assert.Contains("the receiver reads: ana", output);
     }
 
     /// <summary>What an example writes, run as a program of its own with the settings of the test server.</summary>

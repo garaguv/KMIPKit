@@ -24,6 +24,7 @@ examples. The full guide is [`docs/csharp.md`](../../../docs/csharp.md).
 | [`RequestHookExample.cs`](RequestHookExample.cs) | One rule for every key the program has the server create: a function that sees each request before it leaves refuses those that are not AES and puts every new one in a group (`ClientOptions.RequestHook`, [the guide](../../../docs/csharp/request-hook.md)). |
 | [`TelemetryExample.cs`](TelemetryExample.cs) | Metrics and activities of every call: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry.Record`, [the guide](../../../docs/csharp/telemetry.md)). From 1.2.0 on. |
 | [`PostQuantumExample.cs`](PostQuantumExample.cs) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/csharp/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
+| [`JwtExample.cs`](JwtExample.cs) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Microsoft.IdentityModel.JsonWebTokens, which it needs ([the guide](../../../docs/csharp/jwt.md)). From 1.3.0 on |
 | [`ListenerExample.cs`](ListenerExample.cs) | Listen for inbound server-to-client connections (*Put*, *Notify*, *Query*). |
 
 ## Running them

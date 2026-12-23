@@ -12,6 +12,7 @@
 #include "kmipkit/generated/constants.hpp"
 #include "kmipkit/generated/operations.hpp"
 #include "kmipkit/item.hpp"
+#include "kmipkit/jws.hpp"
 #include "kmipkit/logs.hpp"
 #include "kmipkit/options.hpp"
 #include "kmipkit/pool.hpp"
