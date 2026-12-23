@@ -180,13 +180,13 @@ impl CsiDriverProvider for Provider {
 /// Answers the driver on `socket`, until the program is told to end.
 pub async fn serve(client: Client, socket: &Path) -> io::Result<()> {
     // The socket of a pod that ended before.
-    match std::fs::remove_file(socket) {
+    match tokio::fs::remove_file(socket).await {
         Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
         _ => {}
     }
     let listener = UnixListener::bind(socket)?;
     // For the driver, which is root: nobody else of the node.
-    std::fs::set_permissions(socket, std::fs::Permissions::from_mode(0o600))?;
+    tokio::fs::set_permissions(socket, std::fs::Permissions::from_mode(0o600)).await?;
     log::info!("the provider answers on {}", socket.display());
     let mut end = signal(SignalKind::terminate())?;
     tonic::transport::Server::builder()
@@ -196,6 +196,6 @@ pub async fn serve(client: Client, socket: &Path) -> io::Result<()> {
         })
         .await
         .map_err(io::Error::other)?;
-    let _ = std::fs::remove_file(socket);
+    let _ = tokio::fs::remove_file(socket).await;
     Ok(())
 }
