@@ -109,7 +109,7 @@ func (r *keyPair) Create(ctx context.Context, request resource.CreateRequest, re
 			AddMask(kmipkit.TagCryptographicUsageMask, uint32(public)),
 	})
 	if err != nil {
-		fail(&response.Diagnostics, "The key pair was not made", err)
+		failMaking(&response.Diagnostics, "The key pair was not made", err)
 		return
 	}
 	plan.ID = types.StringValue(created.PrivateKeyUniqueIdentifier.Text)
@@ -201,8 +201,10 @@ func (r *keyPair) Delete(ctx context.Context, request resource.DeleteRequest, re
 	var state keyPairModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
 	public := state.public()
-	r.remove(ctx, &state.object, &response.Diagnostics)
+	// The public key first: if the other fails, the resource stays in the
+	// state, which a refresh without its private key would take it from.
 	r.remove(ctx, &public, &response.Diagnostics)
+	r.remove(ctx, &state.object, &response.Diagnostics)
 }
 
 // ImportState takes the private key as the other resources take theirs, and

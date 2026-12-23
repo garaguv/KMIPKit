@@ -78,8 +78,10 @@ take the first away when nothing needs it.
 The identifiers, names, states and attributes of the objects: never a key,
 which does not leave the server, nor the value of a `kmip_secret_data`, which
 is a write-only argument. The settings of the provider are not in the state
-either; give `password` and `key_passphrase` in the environment or as ephemeral
-variables, and they are not in a saved plan.
+either. A saved plan has those the configuration gives: give `password`,
+`key_passphrase` and the PEM text of `key` in the environment or as ephemeral
+variables, and they are not in it. `key` as the path of a file puts only the
+path there.
 
 ## What changes in place
 

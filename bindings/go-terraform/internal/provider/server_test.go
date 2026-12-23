@@ -8,6 +8,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -104,6 +105,47 @@ func (f *fake) core(t *testing.T, port int, more ...values) *core {
 	c := newCore(t)
 	none(t, c.configure(settings))
 	return c
+}
+
+// until is the port of a way to the server at port that is cut, for good,
+// once done says so: it is asked before each piece that goes through.
+func (f *fake) until(t *testing.T, port int, done func() bool) int {
+	t.Helper()
+	way, err := net.Listen("tcp", "localhost:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { way.Close() })
+	pass := func(to, from net.Conn) {
+		defer to.Close()
+		defer from.Close()
+		piece := make([]byte, 64<<10)
+		for {
+			n, err := from.Read(piece)
+			if err != nil || done() {
+				return
+			}
+			if _, err := to.Write(piece[:n]); err != nil {
+				return
+			}
+		}
+	}
+	go func() {
+		for {
+			client, err := way.Accept()
+			if err != nil {
+				return
+			}
+			server, err := net.Dial("tcp", fmt.Sprintf("localhost:%d", port))
+			if err != nil {
+				client.Close()
+				continue
+			}
+			go pass(server, client)
+			go pass(client, server)
+		}
+	}()
+	return way.Addr().(*net.TCPAddr).Port
 }
 
 // client is another client of the server at port: who changes things

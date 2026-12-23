@@ -137,7 +137,13 @@ import {
 }
 ```
 
-Look at that plan before applying it: if the configuration says another
+If an apply fails because the answer of the server did not arrive (a timeout, a
+connection that dropped), the server may have made the object, and the state
+does not have it. The error says so. Look for its name on the server before
+applying again, which would make a second object with the same name, and import
+it if it is there.
+
+Look at the plan of an import before applying it: if the configuration says another
 algorithm, length or usage than the key has, the plan is to **replace the key**.
 Write in the configuration what the key is. `prevent_destroy` stops it too.
 
