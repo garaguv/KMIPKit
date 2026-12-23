@@ -81,7 +81,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             try (Client client = connect()) {
                 value = read(client, property);
             } catch (KmipException failure) {
-                if (!optional || failure.kind() != ErrorKind.CONNECTION && failure.kind() != ErrorKind.TIMEOUT) {
+                if (!optional || !isDown(failure)) {
                     throw wrong(property, failure);
                 }
                 LogFactory.getLog(KmipSecrets.class).warn(property + ": left out: " + failure.getMessage());
@@ -100,7 +100,10 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         return value.map(text -> text.replace("${", "\\${")).orElse(null);
     }
 
-    /** Reads again every secret given so far. If one that a setting names cannot be read, all stay as they were. */
+    /**
+     * Reads again every secret given so far. If one that a setting names cannot be read, all stay as they were: an
+     * error, unless the KMS does not answer and those that settings name are optional.
+     */
     synchronized void refresh() {
         if (values.isEmpty()) {
             return;
@@ -111,6 +114,9 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
                 try {
                     fresh.put(property, read(client, property));
                 } catch (KmipException | IllegalStateException failure) {
+                    if (mayStay(failure)) {
+                        throw failure;
+                    }
                     if (isNamed(property)) {
                         throw wrong(property, failure);
                     }
@@ -118,8 +124,23 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
                     LogFactory.getLog(KmipSecrets.class).warn(property + ": left as it was: " + failure.getMessage());
                 }
             }
+        } catch (KmipException failure) {
+            if (!mayStay(failure)) {
+                throw failure;
+            }
+            LogFactory.getLog(KmipSecrets.class).warn("the optional secrets are left as they were: " + failure.getMessage());
+            return;
         }
         keep(fresh);
+    }
+
+    private static boolean isDown(KmipException failure) {
+        return failure.kind() == ErrorKind.CONNECTION || failure.kind() == ErrorKind.TIMEOUT;
+    }
+
+    private boolean mayStay(RuntimeException failure) {
+        return failure instanceof KmipException kmip && isDown(kmip)
+            && values.keySet().stream().noneMatch(property -> property.startsWith(REQUIRED) && isNamed(property));
     }
 
     private boolean isNamed(String property) {
@@ -158,8 +179,8 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     private static Optional<String> read(Client client, String property) {
         String reference = property.substring(property.indexOf('@') + 1);
         Optional<String> id = find(client, reference);
-        // Spring asks for NAME:DEFAULT first, as if the name had the colon, and then for NAME.
-        if (id.isEmpty() && property.startsWith(REQUIRED) && !reference.contains(":")) {
+        // Also with a colon: nothing here would have Spring ask for what is before it, which may be another object.
+        if (id.isEmpty() && property.startsWith(REQUIRED)) {
             throw new IllegalStateException("the KMS has no such object, or shows none to this client");
         }
         return id.map(found -> text(client, found));
@@ -179,7 +200,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         } else {
             for (Id id : Objects.requireNonNullElse(client.locate().name(name).send().uniqueIdentifiers(),
                     List.<Id>of())) {
-                candidates.add(id.text());
+                candidates.add(id.toString());
             }
         }
         for (String id : candidates) {
@@ -244,8 +265,11 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         if (type == null || type != CertificateType.X_509) {
             throw new IllegalStateException(id + " is a certificate that is not X.509");
         }
-        String base64 = Base64.getMimeEncoder(64, new byte[] {'\n'})
-            .encodeToString(certificate.child(Tag.CERTIFICATE_VALUE).bytesValue());
+        byte[] der = certificate.child(Tag.CERTIFICATE_VALUE).bytesValue();
+        if (der.length == 0) {
+            return der;
+        }
+        String base64 = Base64.getMimeEncoder(64, new byte[] {'\n'}).encodeToString(der);
         return ("-----BEGIN CERTIFICATE-----\n" + base64 + "\n-----END CERTIFICATE-----\n").getBytes(StandardCharsets.US_ASCII);
     }
 }

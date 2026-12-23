@@ -80,7 +80,8 @@ and the name moves to it:
 
 **Nothing asks the KMS by itself**: it is asked when the program starts and when
 it is told to read again. If that second time fails, there is an error and every
-value stays as it was.
+value stays as it was; if the KMS does not answer and all are optional, they stay
+as they were without an error.
 
 **What already took the value keeps it.** The connections a pool has open go on,
 and a pool or a client made at the start with the old password opens the next
