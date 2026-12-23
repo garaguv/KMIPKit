@@ -56,6 +56,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves
   the file as it was.
+- `policy inventory` of a server that gives other identifiers with each page of a
+  *Locate* never ended. More than 1,048,576 objects of one type are now an error.
 
 ## [1.2.0] - 2026-12-23
 
