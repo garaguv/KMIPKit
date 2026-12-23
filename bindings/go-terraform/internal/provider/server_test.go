@@ -73,12 +73,13 @@ func startFake(t *testing.T) *fake {
 func TestEveryPage(t *testing.T) {
 	all := []string{"a", "a", "b", "b", "c", "d", "e"}
 	total := int32(len(all))
-	for _, count := range []*int32{nil, &total} {
+	below := int32(-1) // as nothing said
+	for _, count := range []*int32{nil, &total, &below} {
 		asked := 0
-		ids, err := everyPage(func(received int32) (*kmipkit.LocateResponse, error) {
+		ids, err := everyPage(func(received int) (*kmipkit.LocateResponse, error) {
 			asked++
 			page := &kmipkit.LocateResponse{LocatedItems: count}
-			for _, id := range all[received:min(received+2, total)] {
+			for _, id := range all[min(received, len(all)):min(received+2, len(all))] {
 				page.UniqueIdentifiers = append(page.UniqueIdentifiers, kmipkit.TextID(id))
 			}
 			return page, nil
@@ -86,15 +87,38 @@ func TestEveryPage(t *testing.T) {
 		if err != nil || !slices.Equal(ids, []string{"a", "b", "c", "d", "e"}) {
 			t.Fatalf("%v, %v", ids, err)
 		}
-		if count != nil && asked != 4 {
+		// Seven in pages of two, and an empty one: they are five.
+		if asked != 5 {
 			t.Fatalf("asked %d times", asked)
 		}
 	}
-	_, err := everyPage(func(received int32) (*kmipkit.LocateResponse, error) {
+	_, err := everyPage(func(received int) (*kmipkit.LocateResponse, error) {
 		return &kmipkit.LocateResponse{UniqueIdentifiers: []kmipkit.ID{kmipkit.TextID(fmt.Sprint(received))}}, nil
 	})
 	if err == nil {
 		t.Fatal("a list without an end")
+	}
+	// Too many, also if the server says that they are all.
+	many := &kmipkit.LocateResponse{}
+	for number := range most + 1 {
+		many.UniqueIdentifiers = append(many.UniqueIdentifiers, kmipkit.TextID(fmt.Sprint(number)))
+	}
+	count := int32(most + 1)
+	many.LocatedItems = &count
+	if _, err := everyPage(func(int) (*kmipkit.LocateResponse, error) { return many, nil }); err == nil {
+		t.Fatal("more than the most")
+	}
+	// The same page again, of a server that does not look at Offset Items: they
+	// are all, unless it says that it has more.
+	same := &kmipkit.LocateResponse{UniqueIdentifiers: []kmipkit.ID{kmipkit.TextID("a"), kmipkit.TextID("b")}}
+	again := func(int) (*kmipkit.LocateResponse, error) { return same, nil }
+	if ids, err := everyPage(again); err != nil || len(ids) != 2 {
+		t.Fatalf("%v, %v", ids, err)
+	}
+	count = 4
+	same.LocatedItems = &count
+	if ids, err := everyPage(again); err == nil {
+		t.Fatalf("%v, and the server says it has four", ids)
 	}
 }
 
