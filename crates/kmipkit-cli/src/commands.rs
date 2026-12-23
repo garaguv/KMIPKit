@@ -9,7 +9,7 @@ use kmipkit::byok::{self, Cloud};
 use kmipkit::client::UnreadableAttributes;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::attributes::{
-    Attribute, CryptographicDomainParameters, DeactivationReason, RevocationReason,
+    Attribute, CryptographicDomainParameters, DeactivationReason, Name, RevocationReason,
 };
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::protocol::operations::DeactivateRequest;
@@ -27,6 +27,7 @@ use kmipkit_agility::{
 use serde_json::{Value, json};
 
 use crate::connection::{Settings, guard};
+use crate::server::every_page;
 use crate::{Args, Done, FINDINGS, Failure, confirm, plain};
 
 /// Runs the command of `args`.
@@ -573,7 +574,7 @@ fn number(args: &Args, flag: &str, what: &str) -> Result<Option<u32>, Failure> {
 }
 
 fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
-    let limit: i32 = match args.value("limit") {
+    let limit: usize = match args.value("limit") {
         Some(text) => text
             .parse()
             .ok()
@@ -581,31 +582,52 @@ fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             .ok_or_else(|| Failure::Usage(format!("--limit {text}: a number, at least 1")))?,
         None => 100,
     };
-    let mut call = client.locate().maximum_items(limit);
+    let mut filters = Vec::new();
     if let Some(name) = args.value("name") {
-        call = call.name(name);
+        filters.push(Attribute::Name(Name::new(name)));
     }
     if let Some(state) = args.value("state") {
-        call = call.attribute(Attribute::State(named::<State>("state", state)?.into()));
+        filters.push(Attribute::State(named::<State>("state", state)?.into()));
     }
     if let Some(algorithm) = args.value("algorithm") {
-        call = call.attribute(Attribute::CryptographicAlgorithm(
+        filters.push(Attribute::CryptographicAlgorithm(
             named::<CryptographicAlgorithm>("algorithm", algorithm)?.into(),
         ));
     }
     if let Some(group) = args.value("group") {
-        call = call.attribute(Attribute::ObjectGroup(group.into()));
+        filters.push(Attribute::ObjectGroup(group.into()));
     }
-    let found = call.send()?;
+    let number = |of: usize| i32::try_from(of).unwrap_or(i32::MAX);
+    let (found, more) = every_page(limit, |received| {
+        // One more than the limit, to know whether there are more.
+        let mut call = client
+            .locate()
+            .maximum_items(number(limit).saturating_add(1));
+        if received > 0 {
+            call = call.offset_items(number(received));
+        }
+        for filter in &filters {
+            call = call.attribute(filter.clone());
+        }
+        let page = call.send()?;
+        let uids = page.unique_identifiers.iter().map(ToString::to_string);
+        Ok::<_, Failure>((uids.collect(), page.located_items))
+    })?;
+    if more {
+        eprintln!(
+            "kmipkit: only {} are shown, and the server has more: --limit N shows up to N",
+            found.len()
+        );
+    }
     let mut keys = Vec::new();
     let mut text = String::new();
-    for id in &found.unique_identifiers {
-        let key = describe(client, id).unwrap_or_else(|failure| {
+    for id in &found {
+        let key = describe(client, &id.as_str().into()).unwrap_or_else(|failure| {
             let error = match failure {
                 Failure::Kmip(error) => error.to_string(),
                 Failure::Usage(message) | Failure::Other(message, _) => message,
             };
-            json!({"id": id.to_string(), "error": error})
+            json!({"id": id, "error": error})
         });
         text.push_str(&match key["error"].as_str() {
             Some(error) => format!("{id}  (its attributes could not be read: {error})\n"),
@@ -616,7 +638,7 @@ fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     if keys.is_empty() {
         text.push_str("no key\n");
     }
-    Ok(Done::ok(json!({"keys": keys}), text))
+    Ok(Done::ok(json!({"keys": keys, "more": more}), text))
 }
 
 fn revoke(args: &Args, client: &mut Client) -> Result<Done, Failure> {

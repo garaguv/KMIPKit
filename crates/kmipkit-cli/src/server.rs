@@ -3,7 +3,7 @@
 //! (`crates/kmipkit-pkcs11`, by `#[path]`) have this one source, so that a file
 //! means the same to both.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use kmipkit::client::ClientBuilder;
@@ -164,6 +164,41 @@ fn value_of(text: &str) -> Result<String, String> {
             Ok(value.to_string())
         }
         Some(_) => Err("there is text after the closing quote of a value".into()),
+    }
+}
+
+/// The identifiers of every page of a *Locate*, each once, but no more than
+/// `most`, and whether the server has more. `page` is given how many came in the
+/// pages before, and gives the next one and, if the server says it, how many
+/// there are in all.
+pub fn every_page<E>(
+    most: usize,
+    mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), E>,
+) -> Result<(Vec<String>, bool), E> {
+    let (mut all, mut known, mut received) = (Vec::new(), HashSet::new(), 0);
+    loop {
+        let (uids, located) = page(received)?;
+        let (before, is_empty) = (all.len(), uids.is_empty());
+        received += uids.len();
+        for uid in uids {
+            if known.insert(uid.clone()) {
+                all.push(uid);
+            }
+        }
+        if all.len() > most {
+            all.truncate(most);
+            return Ok((all, true));
+        }
+        let located = located.and_then(|of| usize::try_from(of).ok());
+        if located.is_some_and(|located| received >= located) {
+            return Ok((all, false));
+        }
+        // Without the count of all, which a server need not give, the last page
+        // is the one that brings nothing new. The same page again is of a server
+        // that does not look at Offset Items, and may have more.
+        if all.len() == before {
+            return Ok((all, located.is_some() || !is_empty));
+        }
     }
 }
 

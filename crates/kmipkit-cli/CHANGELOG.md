@@ -39,6 +39,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 - The configuration file: ` #` inside a value in quotes is part of it, not a comment. A
   quote that is not closed, or text after it, is an error.
+- `kmipkit key list` reads every page of a server that gives fewer at a time than
+  `--limit` (Utimaco ESKM gives 1000). If there are more than it shows it says so, and
+  `--json` has `"more"`.
+- `password-file` without `username` is an error: it was ignored.
 - The password read from the terminal or a file is erased from memory after use.
 - `key create --name NAME` of a key pair calls the private key NAME and the public key
   NAME-public. Both had the same name, which KMIP does not allow, and a server that

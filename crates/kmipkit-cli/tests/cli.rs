@@ -254,6 +254,23 @@ fn the_life_of_a_key() {
             .contains(&id)
     );
     assert_eq!(lab.run(&["key", "list", "--state", "sleepy"]).code, 2);
+    // More than the server gives at a time are all shown, or it says so.
+    for _ in 0..4 {
+        lab.ok(&["key", "create", "--json"]);
+    }
+    for says in [true, false] {
+        let mut server = lab.server.state.lock().unwrap();
+        (server.longest_page, server.says_located_items) = (2, says);
+        drop(server);
+        for (limit, shown, more) in [("9", 5, false), ("5", 5, false), ("3", 3, true)] {
+            let ran = lab.run(&["key", "list", "--limit", limit, "--json"]);
+            let listed = ran.json();
+            assert_eq!(listed["keys"].as_array().unwrap().len(), shown, "{listed}");
+            assert_eq!(listed["more"], more, "{limit} {says}");
+            assert_eq!(ran.err.contains("the server has more"), more, "{}", ran.err);
+        }
+    }
+    lab.server.state.lock().unwrap().longest_page = usize::MAX;
 
     // Export: a file only its owner reads, never the material on the screen.
     let file = lab.path("life.key");
@@ -993,6 +1010,17 @@ fn configuration_file_and_precedence() {
             &[("KMIP_PORT", &port)],
         );
         assert!(!closed.err.contains("chmod"), "{}", closed.err);
+        // A password of nobody would not be sent, and nobody told.
+        let nobody = lab.bare(
+            &["info", "--password-file", &secret],
+            &[("KMIP_PORT", &port)],
+        );
+        assert_eq!(nobody.code, 2);
+        assert!(
+            nobody.err.contains("password-file needs username"),
+            "{}",
+            nobody.err
+        );
     }
 }
 

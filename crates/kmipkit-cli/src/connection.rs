@@ -220,6 +220,8 @@ impl Settings {
                 username: username.to_string(),
                 password: self.password(username)?,
             });
+        } else if self.get("password-file").is_some() {
+            return Err(Failure::Usage("password-file needs username".into()));
         }
         let guard = args.value("policy").map(guard).transpose()?;
         if let Some(guard) = &guard {
