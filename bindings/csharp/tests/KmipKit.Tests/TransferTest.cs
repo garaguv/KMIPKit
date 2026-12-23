@@ -1,0 +1,97 @@
+#nullable enable
+
+using System;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Xunit;
+
+namespace KmipKit.Tests;
+
+/// <summary>The objects of a server moved to another (docs/transfer.md), between two of the test server.</summary>
+public class TransferTest
+{
+    /// <summary>The ports of a source and a target that have <paramref name="how"/> (docs/testing.md).</summary>
+    internal static string[] Servers(string how) => TestServer.Get().Ask($"transfer {how}").Split(' ')[1..];
+
+    internal static int Holds(string port) =>
+        int.Parse(TestServer.Get().Ask($"holds {port}").Split(' ')[1], CultureInfo.InvariantCulture);
+
+    private static Client Connect(string port) =>
+        Client.Connect(TestServer.Get().Options().WithPort(int.Parse(port, CultureInfo.InvariantCulture)));
+
+    private static TransferredObject Of(TransferReport report, string id) =>
+        report.Objects.Single(it => it.SourceId == id);
+
+    [Theory]
+    [InlineData("import", TransferWay.Import)]
+    [InlineData("register", TransferWay.Register)]
+    public void TheObjectsAreMoved(string how, TransferWay way)
+    {
+        string[] ports = Servers(how);
+        string journal = Path.Combine(Path.GetTempPath(), $"kmipkit-{Guid.NewGuid()}.journal");
+        using Client source = Connect(ports[0]);
+        using Client target = Connect(ports[1]);
+        try
+        {
+            TransferOptions options = new TransferOptions().WithWrappingKey("kek-source", "kek-target");
+            TransferReport rehearsal = Transfer.Run(source, target, "old", journal, options.WithDryRun());
+            Assert.True(rehearsal.DryRun);
+            Assert.Equal(TransferOutcome.WouldMove, Of(rehearsal, "aes").Outcome);
+            Assert.Equal(1, Holds(ports[1]));
+            Assert.False(File.Exists(journal));
+
+            TransferReport report = Transfer.Run(source, target, "old", journal, options.WithDryRun(false));
+            Assert.Equal("old", report.Source);
+            Assert.Null(report.Stopped);
+            Assert.False(report.Complete);
+            TransferredObject aes = Of(report, "aes");
+            Assert.Equal((TransferOutcome.Moved, way, TransferMaterial.Wrapped),
+                (aes.Outcome, aes.Way!.Value, aes.Material!.Value));
+            Assert.Equal("Symmetric Key", aes.ObjectType);
+            Assert.Contains("State", aes.Compared);
+            Assert.Equal(TransferMaterial.Public, Of(report, "rsa-public").Material);
+            TransferredObject hsm = Of(report, "hsm-only");
+            Assert.Equal(TransferOutcome.NotMoved, hsm.Outcome);
+            Assert.Null(hsm.TargetId);
+            Assert.Contains(hsm.Reason!, report.Text, StringComparison.Ordinal);
+            Assert.Contains($"\r\naes,{aes.TargetId},Symmetric Key,", report.Csv, StringComparison.Ordinal);
+            Assert.Contains("\"outcome\": \"moved\"", report.Json, StringComparison.Ordinal);
+
+            int held = Holds(ports[1]);
+            TransferReport again = Transfer.Run(source, target, "old", journal, options.WithOnly(["aes"]));
+            Assert.True(again.Complete);
+            Assert.Equal(TransferOutcome.AlreadyThere, Of(again, "aes").Outcome);
+            Assert.Equal(held, Holds(ports[1]));
+            Assert.Empty(Transfer.Run(source, target, "old", journal, options.WithOnly([])).Objects);
+        }
+        finally
+        {
+            File.Delete(journal);
+        }
+    }
+
+    [Fact]
+    public void WhatNoObjectCanGoWithoutIsAnError()
+    {
+        string[] ports = Servers("import");
+        string journal = Path.Combine(Path.GetTempPath(), $"kmipkit-{Guid.NewGuid()}.journal");
+        using Client source = Connect(ports[0]);
+        using Client target = Connect(ports[1]);
+        ErrorKind Kind(Client to, string name, TransferOptions? options) => Assert.ThrowsAny<KmipException>(
+            () => Transfer.Run(source, to, name, journal, options)).Kind;
+        try
+        {
+            Assert.Equal(ErrorKind.Configuration, Kind(target, "a b", null));
+            Assert.Equal(ErrorKind.InvalidArgument, Kind(source, "old", null));
+            Assert.Equal(ErrorKind.InvalidArgument,
+                Kind(target, "old", new TransferOptions { WrappingKeyInSource = "kek-source" }));
+            Assert.Equal(ErrorKind.Configuration,
+                Kind(target, "old", new TransferOptions().WithWrappingKey("aes", "kek-target")));
+        }
+        finally
+        {
+            File.Delete(journal);
+        }
+    }
+}

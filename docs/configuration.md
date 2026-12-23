@@ -287,8 +287,9 @@ names; each language's page has its own spelling.
 | `accept(key)` | only the envelope's key | Other KMS keys whose data it opens and rewraps. | The KMS key was rotated and data sealed with the old one remains. |
 | `accept_any_key()` | off | Whether it opens with whatever key the data names. | Every key the client may use is for this, and the program does not know them in advance. |
 | `segment_size(bytes)` | 64 KiB (16 bytes to 16 MiB) | The size of the segments it seals: memory per stream, and how much is written before a failure is found. | Very large files on a machine with memory to spare, or tiny values where 16 bytes per segment matter. |
-| `reuse_data_key(messages, time)` | off | Whether one data key seals several messages, up to so many and so long. | The KMS cannot take one *Encrypt* per message. [What it costs](envelope.md#reusing-a-data-key-and-caching-opened-ones). |
-| `cache_data_keys(entries, time)` | off | Whether opened data keys are kept, up to so many and so long. | The same data, or data sealed with a reused key, is opened again and again. [What it costs](envelope.md#reusing-a-data-key-and-caching-opened-ones). |
+| `reuse_data_key(messages, time)` | off | Whether one data key seals several messages, up to so many (2^32 at most) and so long. A revoked KMS key still seals for that time. | The KMS cannot take one *Encrypt* per message. [What it costs](envelope.md#reusing-a-data-key-and-caching-opened-ones). |
+| `reuse_data_key_bytes(bytes)` (from 1.3.0 on) | 1 GiB (`REUSE_BYTES`; 1 TiB at most) | How many bytes a reused data key seals. | One leaked data key must open less, or large files share one. |
+| `cache_data_keys(entries, time)` | off | Whether opened data keys are kept, up to so many and so long. A revoked KMS key still opens for that time. | The same data, or data sealed with a reused key, is opened again and again. [What it costs](envelope.md#reusing-a-data-key-and-caching-opened-ones). |
 
 ## Crypto-agility (a package of its own)
 

@@ -22,6 +22,8 @@ internal sealed class TestServer
 
     private readonly string _folder = Directory.CreateTempSubdirectory("kmipkit-aspnetcore-test").FullName;
 
+    private readonly Process _process;
+
     private TestServer()
     {
         var start = new ProcessStartInfo(Program()) { RedirectStandardInput = true, RedirectStandardOutput = true };
@@ -29,7 +31,7 @@ internal sealed class TestServer
         {
             start.ArgumentList.Add(argument);
         }
-        Process process = Process.Start(start)!;
+        Process process = _process = Process.Start(start)!;
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
             process.Kill();
@@ -43,6 +45,14 @@ internal sealed class TestServer
     }
 
     internal int Port { get; }
+
+    /// <summary>The port of the server whose key pairs and signatures are real.</summary>
+    internal string SigningPort()
+    {
+        _process.StandardInput.Write("signing\n");
+        _process.StandardInput.Flush();
+        return _process.StandardOutput.ReadLine()!.Split(' ')[1];
+    }
 
     internal static TestServer Get() => Started.Value;
 

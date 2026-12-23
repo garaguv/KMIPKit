@@ -81,6 +81,7 @@ refuses, or warns of, a program that asks for another `KmipKit`.
 | `Finding` | What a rule did or found: the policy, the rule, its `FindingKind` (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `Other`, a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends, to send another way. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `ServerConnection`, `Store`, `StoreOptions`, `Change` (its `ChangeKind`; `Other` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
 | `Profiles` | `Load(path)` and `LoadText(text)`: a [server profile](../profiles/format.md) loaded into the agility library, for `ServerConnection.ProfileProduct`. Each library has its own: one loaded with the core's `Profile` is not seen here, so a program that needs one in both loads it in both. |
 | `CentralServer`, `CentralOptions`, `Admin` | The central server, and the commands validate, deprecate, restore and check. |
@@ -289,6 +290,74 @@ the CBOM is CycloneDX 1.6: true
 These methods, like `CreateKey`, take a `Client`, and wait. A client lent by
 a `Pool` is one; an `AsyncPool` is not: call them on a thread of the
 program's, with a client of its own.
+
+## Certificates that expire, and their renewal
+
+From 1.3.0 on. What each does, what the server is asked and what to do with each
+problem, in every language: [Certificates](../certificates.md). Neither needs a
+policy nor a guard: a client is enough.
+
+| Item | What it is |
+|---|---|
+| `Certificates.List(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `TimeSpan`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
+| `Certificates.Renew(client, id, options)` | Has the server issue it again: a `Renewed`. `options` may be left out. |
+| `RenewOptions` | `Offset`, a `TimeSpan`; `PublicKey`, that of a new pair of the server; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. |
+| `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (null if it is not known) and `Error`. |
+| `Renewed` | `Created` and `Replaced`, an `InventoryCertificate` each, read afterwards; and the `Problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal. |
+
+The list fails only if the certificates cannot be listed. One whose dates are not
+known is not one that lasts: tell somebody of it too.
+
+What a renewal fails with, before there is a new certificate, is
+an `AgilityException` whose `Status` is `NotKnown` (the certificate cannot be read),
+`Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done);
+or what the request threw, as it is.
+Once there is one it does not fail: look at the problems before you install it.
+
+The texts come from the server: escape them before they go to a terminal, as the
+example does with `Common.Escaped` ([`CertificateExpiryExample.cs`](../../bindings/csharp-agility/examples/CertificateExpiryExample.cs)). Without an argument it lists, and
+with an identifier it renews that certificate:
+
+<!-- csharp-example: bindings/csharp-agility/examples/CertificateExpiryExample.cs#expiring -->
+```csharp
+private static void Expiring(Client client)
+{
+    CertificateInventory found = Certificates.List(client, TimeSpan.FromDays(30));
+    if (!found.Complete)
+    {
+        Console.WriteLine("the server did not give every certificate it says it has");
+    }
+    foreach (InventoryCertificate one in found.Certificates)
+    {
+        string id = Common.Escaped(one.UniqueIdentifier);
+        if (one.Expiring is null)
+        {
+            // Not a no: somebody has to look at it.
+            Console.WriteLine($"not known: {id}: {Common.Escaped(one.Error)}");
+        }
+        else if (one.Expiring == true)
+        {
+            Console.WriteLine($"expires: {id}, {Common.Escaped(one.Subject)}, at {one.NotAfter:u}");
+        }
+    }
+}
+```
+
+<!-- csharp-example: bindings/csharp-agility/examples/CertificateExpiryExample.cs#renew -->
+```csharp
+private static void Renew(Client client, string id)
+{
+    // Of a new key: new RenewOptions { PublicKey = ... }, or CertificateRequest.
+    Renewed renewed = Certificates.Renew(client, id);
+    Console.WriteLine($"renewed: {Common.Escaped(renewed.Created.UniqueIdentifier)} replaces {id}");
+    foreach (RotationProblem problem in renewed.Problems)
+    {
+        Console.WriteLine($"look at it before you install it: {problem.Kind}: {Common.Escaped(problem.Message)}");
+    }
+    // The old one is still in the server, and Active: revoke it once the
+    // new one is installed everywhere.
+}
+```
 
 ## Migration, re-encryption and two signatures
 
@@ -935,12 +1004,10 @@ A new version, pushed:
 // 3. Whoever administers the policies writes a new version, which also
 //    refuses ChaCha20, in the server's folder. The server reads it
 //    within a second and pushes it; here it is asked to now.
-string path = Path.Combine(folder, "payments.yaml");
-string next = File.ReadAllText(path).Replace("serial: 1", "serial: 2")
+string next = File.ReadAllText(Path.Combine(folder, "payments.yaml")).Replace("serial: 1", "serial: 2")
     .Replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-string temporary = Path.Combine(folder, ".payments.yaml.new");
-File.WriteAllText(temporary, next);
-File.Move(temporary, path, overwrite: true);
+// Written apart and renamed over the old one, so that nobody reads half of it.
+Common.Write(folder, next);
 Console.WriteLine($"the server pushed {central.Refresh().Count} new version(s)");
 // The program takes it as it arrives; a refresh makes sure it has.
 store.Refresh();

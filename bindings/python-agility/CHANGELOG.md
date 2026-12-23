@@ -10,6 +10,24 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `certificates` gives the certificates of a server and says which end within
+  a time (`InventoryCertificate.expiring`), and `renew_certificate` renews
+  one, for the same key pair or for another (docs/certificates.md). Neither
+  needs a `Guard`. A renewal may have a new problem,
+  `RotationProblemKind.NOT_AS_REPLACED`. They need `kmipkit_agility_c` 1.2.0.
+
+### Fixed
+
+- A policy judged a key that comes wrapped (*Register*, *Import*) by the algorithm
+  of the key that wraps it too, if its *Key Wrapping Data* names one: a rule that
+  allows only AES keys refused an AES key wrapped with RSA. Now a rule with
+  `operations` or `object_types`, the `when` of any rule and a `fill` look at the
+  algorithm of the key only. A rule with neither still looks at both
+  ([docs/agility/policy-format.md](../../docs/agility/policy-format.md#where-a-field-is-looked-for)).
+  With the native library of this release.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

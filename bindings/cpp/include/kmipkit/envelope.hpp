@@ -19,6 +19,7 @@ namespace kmipkit {
 
 namespace detail {
 struct EnvelopeState;
+struct BlindIndexState;
 } // namespace detail
 
 /// What sealed data of an `Envelope` says of itself, read without the KMS (`kmip_sealed_info`
@@ -75,12 +76,25 @@ public:
     Envelope& accept_any_key();
     /// The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default.
     Envelope& segment_size(std::uint32_t bytes);
-    /// Seals up to `messages` messages with one data key, within `time`. Off by default; zero
-    /// for either turns it off.
+    /// Seals up to `messages` messages with one data key, within `time` and up to the bytes of
+    /// `reuse_data_key_bytes`. Off by default; zero for either turns it off, and more than 2^32
+    /// messages count as 2^32. A KMS key revoked still seals until the time passes, or
+    /// `clear_data_keys`.
     Envelope& reuse_data_key(std::uint64_t messages, std::chrono::milliseconds time);
+    /// How many bytes of data a data key reused by `reuse_data_key` seals: 1 GiB by default, and
+    /// more than 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the
+    /// size of a stream counts at its end. Zero turns the reuse off. Needs a kmipkit_c of 1.3.0
+    /// or later.
+    Envelope& reuse_data_key_bytes(std::uint64_t bytes);
     /// Keeps up to `entries` data keys the KMS opened, each for at most `time`. Off by default;
-    /// zero for either turns it off.
+    /// zero for either turns it off. A KMS key revoked, or a permission withdrawn, still opens
+    /// until the time passes, or `clear_data_keys`; and the keys kept open for every client the
+    /// envelope is used with.
     Envelope& cache_data_keys(std::size_t entries, std::chrono::milliseconds time);
+    /// Erases the data keys kept to seal and to open with, without waiting for the calls running:
+    /// the next message of each kind asks the KMS. For when the KMS key was revoked or a permission
+    /// withdrawn. Needs a kmipkit_c of 1.3.0 or later.
+    void clear_data_keys();
 
     /// Seals `data`, bound to `context`, with one *Encrypt* of `client`.
     [[nodiscard]] std::vector<std::uint8_t> seal(
@@ -130,7 +144,48 @@ public:
     [[nodiscard]] static SealedInfo info_file(std::string_view path);
 
 private:
+    friend class BlindIndex;
     std::unique_ptr<detail::EnvelopeState> state_;
+};
+
+/// Finds a row by the exact value of an encrypted column (`kmip_blind_index` in C): a second
+/// column holds a keyed fingerprint of the value (HMAC-SHA-256), always the same for the same
+/// value.
+///
+/// **Equal values are seen as equal** by whoever reads the table, and how often each appears: a
+/// column of few possible values must not have one. docs/blind-index.md says what else it
+/// reveals. One index is of one column, and used by many threads at once. The KMS is asked only
+/// to make it. From 1.3.0 on (of the library too); with an older one, making one throws.
+class BlindIndex {
+public:
+    /// The index of one column, with one *Decrypt* of `client`: `sealed_key` is what `new_key`
+    /// gave, and `context` names the column, as `customers.iban`: equal values of columns with
+    /// different contexts have different fingerprints. The envelope and the client are not needed
+    /// after this. What is not such a key throws `IntegrityError`.
+    BlindIndex(const Envelope& envelope, Client& client, std::span<const std::uint8_t> sealed_key,
+        std::string_view context);
+    BlindIndex(const BlindIndex&) = delete;
+    BlindIndex& operator=(const BlindIndex&) = delete;
+    BlindIndex(BlindIndex&& other) noexcept;
+    BlindIndex& operator=(BlindIndex&& other) noexcept;
+    /// Frees the index, erasing its key.
+    ~BlindIndex() noexcept;
+
+    /// A new random key for the fingerprints, sealed by `envelope` with one *Encrypt* of `client`.
+    /// The program keeps it, and every program that uses the column needs the same: if it is
+    /// lost, every fingerprint must be computed again. `Envelope::rewrap` moves it to another KMS
+    /// key, and the fingerprints do not change.
+    [[nodiscard]] static std::vector<std::uint8_t> new_key(const Envelope& envelope, Client& client);
+
+    /// The fingerprint of `value` (any bytes; a text in UTF-8): 64 hexadecimal digits in lower
+    /// case. Upper case, accents and spaces count: write a value in one way before this, when it
+    /// is stored and when it is looked for.
+    [[nodiscard]] std::string fingerprint(std::string_view value) const;
+    /// The same of bytes.
+    [[nodiscard]] std::string fingerprint(std::span<const std::uint8_t> value) const;
+
+private:
+    std::unique_ptr<detail::BlindIndexState> state_;
 };
 
 } // namespace kmipkit

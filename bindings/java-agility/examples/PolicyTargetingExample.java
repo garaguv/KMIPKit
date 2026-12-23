@@ -39,7 +39,7 @@ public final class PolicyTargetingExample {
      * {@code pay-} are given {@code pay}; every other program,
      * {@code others}. The first line that matches decides.
      */
-    static void assign(Path folder, String pay, String others) throws IOException {
+    static void assign(Path folder, String pay, String others) throws IOException, InterruptedException {
         Common.write(folder, "clients.yaml", """
             format: 1
             clients:

@@ -4120,7 +4120,10 @@ final class Native {
 
     /**
      * Seals up to {@code messages} messages with one data key, for at most
-     * {@code time_ms} milliseconds. Off by default; zero for either turns it off.
+     * {@code time_ms} milliseconds and up to the bytes of
+     * {@code kmip_envelope_set_reuse_data_key_bytes}. Off by default; zero for either
+     * turns it off, and more than 2^32 messages count as 2^32. A KMS key revoked
+     * still seals until the time passes, or {@code kmip_envelope_clear_data_keys}.
      * docs/envelope.md says what it costs in safety.
      */
     static int kmip_envelope_set_reuse_data_key(MemorySegment envelope, long messages, long timeMs, MemorySegment error) {
@@ -4131,17 +4134,54 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ENVELOPE_SET_REUSE_DATA_KEY_BYTES =
+        Library.function("kmip_envelope_set_reuse_data_key_bytes", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * How many bytes of data a data key reused by
+     * {@code kmip_envelope_set_reuse_data_key} seals: 1 GiB by default, and more than
+     * 1 TiB (2^40) counts as 1 TiB. A message that would pass it gets a new data
+     * key; the size of a stream counts at its end. Zero turns the reuse off.
+     */
+    static int kmip_envelope_set_reuse_data_key_bytes(MemorySegment envelope, long bytes, MemorySegment error) {
+        try {
+            return (int) KMIP_ENVELOPE_SET_REUSE_DATA_KEY_BYTES.invokeExact(envelope, bytes, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ENVELOPE_SET_CACHE_DATA_KEYS =
         Library.function("kmip_envelope_set_cache_data_keys", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_LONG, ADDRESS));
 
     /**
      * Keeps up to {@code entries} data keys the KMS opened, each for at most
-     * {@code time_ms} milliseconds. Off by default; zero for either turns it off.
-     * docs/envelope.md says what it costs in safety.
+     * {@code time_ms} milliseconds. Off by default; zero for either turns it off. A
+     * KMS key revoked, or a permission withdrawn, still opens until the time
+     * passes, or {@code kmip_envelope_clear_data_keys}; and the keys kept open for
+     * every client the envelope is used with. docs/envelope.md says what it
+     * costs in safety.
      */
     static int kmip_envelope_set_cache_data_keys(MemorySegment envelope, long entries, long timeMs, MemorySegment error) {
         try {
             return (int) KMIP_ENVELOPE_SET_CACHE_DATA_KEYS.invokeExact(envelope, entries, timeMs, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ENVELOPE_CLEAR_DATA_KEYS =
+        Library.function("kmip_envelope_clear_data_keys", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Erases the data keys the envelope kept to seal and to open with, those
+     * of calls in course too: the next message of each kind asks the KMS. For
+     * when the KMS key was revoked or a permission withdrawn. Unlike a setting,
+     * it may be called while other threads use the envelope.
+     */
+    static int kmip_envelope_clear_data_keys(MemorySegment envelopePointer, MemorySegment error) {
+        try {
+            return (int) KMIP_ENVELOPE_CLEAR_DATA_KEYS.invokeExact(envelopePointer, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4422,6 +4462,519 @@ final class Native {
     static void kmip_sealed_info_free(MemorySegment info) {
         try {
             KMIP_SEALED_INFO_FREE.invokeExact(info);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_NEW_KEY =
+        Library.function("kmip_blind_index_new_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * A new random key for the fingerprints, sealed by {@code envelope}, with one
+     * <em>Encrypt</em> of {@code client}: {@code sealed_key} receives it. The program keeps it, and
+     * every program that uses the column needs the same: if it is lost, every
+     * fingerprint must be computed again. {@code kmip_envelope_rewrap} moves it to
+     * another KMS key, and the fingerprints do not change.
+     */
+    static int kmip_blind_index_new_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_NEW_KEY.invokeExact(envelopePointer, client, sealedKey, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_OPEN =
+        Library.function("kmip_blind_index_open", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The index of one column, with the key that {@code kmip_blind_index_new_key}
+     * gave, with one <em>Decrypt</em> of {@code client}. {@code context} names the column, as
+     * {@code customers.iban}: equal values of columns with different contexts have
+     * different fingerprints. {@code index} receives it. The envelope and the client
+     * are not needed after this. What is not such a key fails with
+     * {@code KMIP_STATUS_INTEGRITY}.
+     */
+    static int kmip_blind_index_open(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment index, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_OPEN.invokeExact(envelopePointer, client, sealedKey, sealedKeyLen, context, contextLen, index, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_FINGERPRINT =
+        Library.function("kmip_blind_index_fingerprint", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The fingerprint of the {@code value_len} bytes of {@code value}: 64 hexadecimal digits
+     * in lower case, always the same for the same bytes. {@code fingerprint} receives
+     * it, to free with {@code kmip_string_free}. The KMS is not asked. Upper case,
+     * accents and spaces are other bytes: the program writes a value in one way
+     * before this, when it stores it and when it looks for it.
+     */
+    static int kmip_blind_index_fingerprint(MemorySegment index, MemorySegment value, long valueLen, MemorySegment fingerprint, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_FINGERPRINT.invokeExact(index, value, valueLen, fingerprint, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_FREE =
+        Library.function("kmip_blind_index_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees an index, erasing its key. Null is accepted.
+     */
+    static void kmip_blind_index_free(MemorySegment index) {
+        try {
+            KMIP_BLIND_INDEX_FREE.invokeExact(index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_READ =
+        Library.function("kmip_jws_key_read", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Reads the public key {@code public_key} (its <em>Unique Identifier</em>) with one <em>Get</em>
+     * of {@code client}. {@code key} receives it.
+     *
+     * The key says the algorithm: ES256, ES384 or ES512 for P-256, P-384 or
+     * P-521; EdDSA for Ed25519 and Ed448; ML-DSA-44, ML-DSA-65 or ML-DSA-87; and
+     * RS256 for RSA. {@code algorithm} is null, or the one wanted of the keys that have
+     * several: RS256, RS384, RS512, PS256, PS384 or PS512 for RSA, and the name of
+     * the key for Ed25519 and Ed448. It is the program's choice, never what a
+     * token says.
+     *
+     * What is not a public key (a private or a symmetric key never gets here), a
+     * key JOSE has no algorithm for, one that is not of {@code algorithm} and an RSA key
+     * of less than 2048 bits fail with {@code KMIP_STATUS_CONFIGURATION}.
+     */
+    static int kmip_jws_key_read(MemorySegment client, MemorySegment publicKey, MemorySegment algorithm, MemorySegment key, MemorySegment error) {
+        try {
+            return (int) KMIP_JWS_KEY_READ.invokeExact(client, publicKey, algorithm, key, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_ALGORITHM =
+        Library.function("kmip_jws_key_algorithm", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The {@code alg} of the header of its tokens: {@code ES256}. Of the key: valid until it
+     * is freed.
+     */
+    static MemorySegment kmip_jws_key_algorithm(MemorySegment key) {
+        try {
+            return (MemorySegment) KMIP_JWS_KEY_ALGORITHM.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_KID =
+        Library.function("kmip_jws_key_kid", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The {@code kid} of the header of its tokens and of its JWK: the thumbprint of the
+     * public key (RFC 7638, SHA-256), which does not say how the KMS names it. Of
+     * the key: valid until it is freed.
+     */
+    static MemorySegment kmip_jws_key_kid(MemorySegment key) {
+        try {
+            return (MemorySegment) KMIP_JWS_KEY_KID.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_JWK =
+        Library.function("kmip_jws_key_jwk", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The public key as a JSON Web Key, with {@code kid}, {@code alg} and {@code "use":"sig"}. Of
+     * the key: valid until it is freed.
+     */
+    static MemorySegment kmip_jws_key_jwk(MemorySegment key) {
+        try {
+            return (MemorySegment) KMIP_JWS_KEY_JWK.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_SIGN =
+        Library.function("kmip_jws_key_sign", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Signs the {@code signing_input_len} bytes of {@code signing_input} with one <em>Sign</em> of
+     * the private key {@code private_key} (its <em>Unique Identifier</em>). They are the <em>JWS</em>
+     * Signing Input*: the header and the claims, each in base64url, with a {@code .}
+     * between them. {@code signature} receives the signature as JWS writes it, before
+     * base64url: for ECDSA, R and S, each of the size of the curve, whatever the
+     * server answers with.
+     *
+     * The signature is checked here with the public key before it is given. One
+     * that is not right fails with {@code KMIP_STATUS_INVALID_RESPONSE}: the private key
+     * is of another pair, or the server signs in another way.
+     */
+    static int kmip_jws_key_sign(MemorySegment key, MemorySegment client, MemorySegment privateKey, MemorySegment signingInput, long signingInputLen, MemorySegment signature, MemorySegment error) {
+        try {
+            return (int) KMIP_JWS_KEY_SIGN.invokeExact(key, client, privateKey, signingInput, signingInputLen, signature, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_JWK_SET =
+        Library.function("kmip_jws_jwk_set", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The JWK Set of the {@code count} keys of {@code keys} (RFC 7517), {@code {"keys":[...]}}:
+     * what a program answers at the address its verifiers read. {@code jwk_set} receives
+     * it, to free with {@code kmip_string_free}. The same key twice is there once. It
+     * has public keys only.
+     */
+    static int kmip_jws_jwk_set(MemorySegment keys, long count, MemorySegment jwkSet, MemorySegment error) {
+        try {
+            return (int) KMIP_JWS_JWK_SET.invokeExact(keys, count, jwkSet, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_JWS_KEY_FREE =
+        Library.function("kmip_jws_key_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees a key. Null is accepted.
+     */
+    static void kmip_jws_key_free(MemorySegment key) {
+        try {
+            KMIP_JWS_KEY_FREE.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SIGNING_KEY_READ =
+        Library.function("kmip_signing_key_read", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The pair of {@code private_key} and {@code public_key} (their <em>Unique Identifiers</em>).
+     * The public key is read with one <em>Get</em> of {@code client}; nothing is asked of the
+     * private one. {@code key} receives it.
+     *
+     * What is not a public key, and what is not RSA of 2048 bits or more, P-256,
+     * P-384, P-521 or Ed25519 fail with {@code KMIP_STATUS_CONFIGURATION}.
+     */
+    static int kmip_signing_key_read(MemorySegment client, MemorySegment privateKey, MemorySegment publicKey, MemorySegment key, MemorySegment error) {
+        try {
+            return (int) KMIP_SIGNING_KEY_READ.invokeExact(client, privateKey, publicKey, key, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SIGNING_KEY_PUBLIC_KEY =
+        Library.function("kmip_signing_key_public_key", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The public key as a DER SubjectPublicKeyInfo, and in {@code length} how many
+     * bytes it has. Of the key: valid until it is freed.
+     */
+    static MemorySegment kmip_signing_key_public_key(MemorySegment key, MemorySegment length) {
+        try {
+            return (MemorySegment) KMIP_SIGNING_KEY_PUBLIC_KEY.invokeExact(key, length);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SIGNING_KEY_SIGN =
+        Library.function("kmip_signing_key_sign", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, JAVA_BOOLEAN, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Signs with one <em>Sign</em> of {@code client}. {@code signature} receives the signature: of
+     * RSA, as RFC 8017 says; of ECDSA, in DER, whatever the server answers with;
+     * of Ed25519, its 64 bytes.
+     *
+     * {@code hashing_algorithm} is {@code KMIP_HASHING_ALGORITHM_SHA_256}, {@code ..._SHA_384} or
+     * {@code ..._SHA_512}, and 0 for Ed25519. {@code padding_method} is
+     * {@code KMIP_PADDING_METHOD_PKCS1_V1_5} or {@code KMIP_PADDING_METHOD_PSS} for RSA, and 0
+     * for the others. The mask of PSS uses the same hash, and its salt is as long
+     * as it. Another value of KMIP fails with {@code KMIP_STATUS_CONFIGURATION}, and a
+     * number that is none with {@code KMIP_STATUS_INVALID_ARGUMENT}; nothing is sent.
+     *
+     * With {@code digested} false, {@code data} is the message, and the server hashes it; one
+     * of more than 1 MiB is hashed here. With {@code digested} true, {@code data} is the digest
+     * of the message with that hash, sent as <em>Digested Data</em>. The message is better
+     * when it is at hand: some servers hash the digest again.
+     *
+     * The signature is checked here with the public key before it is given. One
+     * that is not right fails with {@code KMIP_STATUS_INVALID_RESPONSE}: the private key
+     * is of another pair, or the server signs in another way.
+     */
+    static int kmip_signing_key_sign(MemorySegment key, MemorySegment client, int hashingAlgorithm, int paddingMethod, boolean digested, MemorySegment data, long dataLen, MemorySegment signature, MemorySegment error) {
+        try {
+            return (int) KMIP_SIGNING_KEY_SIGN.invokeExact(key, client, hashingAlgorithm, paddingMethod, digested, data, dataLen, signature, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SIGNING_KEY_FREE =
+        Library.function("kmip_signing_key_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees a key. Null is accepted.
+     */
+    static void kmip_signing_key_free(MemorySegment key) {
+        try {
+            KMIP_SIGNING_KEY_FREE.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BYOK_WRAP =
+        Library.function("kmip_byok_wrap", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Has the KMS wrap {@code key} (its <em>Unique Identifier</em>) for {@code cloud}, one of
+     * {@code KMIP_CLOUD_*}, with the public key the cloud gave. {@code wrapped} receives the
+     * bytes of the file the cloud imports. The key is never in clear here.
+     *
+     * {@code wrapping_key} is that public key, in PEM or DER (SubjectPublicKeyInfo).
+     * {@code kek_id} is its key identifier in Azure ({@code kid}), with its version:
+     * {@code https://VAULT.vault.azure.net/keys/NAME/VERSION}; null for the others.
+     *
+     * AWS and Google get a symmetric key wrapped with RSA-OAEP and SHA-256, and a
+     * private key with RSA AES key wrap and SHA-256; Azure, both with RSA AES key
+     * wrap and SHA-1. The cloud has to be told the same.
+     *
+     * A key that the cloud does not import, and a wrapping key that is not one of
+     * it, fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing was made in the KMS.
+     * After that it registers the public key and may create an AES key, and
+     * destroys both at the end, also after an error; if it cannot, the message of
+     * the error names them. What the KMS refuses is {@code KMIP_STATUS_SERVER}, and the
+     * hint says what it lacks. A key that comes without being wrapped is
+     * {@code KMIP_STATUS_INVALID_RESPONSE}, and is not given.
+     */
+    static int kmip_byok_wrap(MemorySegment client, MemorySegment key, int cloud, MemorySegment wrappingKey, long wrappingKeyLen, MemorySegment kekId, MemorySegment wrapped, MemorySegment error) {
+        try {
+            return (int) KMIP_BYOK_WRAP.invokeExact(client, key, cloud, wrappingKey, wrappingKeyLen, kekId, wrapped, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER =
+        Library.function("kmip_transfer", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Moves the objects of the server of {@code source} to that of {@code target}, which are
+     * two clients, each with its own version of KMIP and profile. The source is
+     * only read. {@code options} may be null: the defaults.
+     *
+     * {@code source_name} is a name for the source, that you choose and keep: 1 to 64
+     * letters, digits, {@code -}, {@code _} or {@code .}. Every object that is made has it, in an
+     * <em>Alternative Name</em>, {@code kmipkit-transfer:NAME:OLD-IDENTIFIER}, by which a
+     * later run knows it. {@code journal} is a file with what was done, by identifiers
+     * and with no key: give the same one to run it again after a stop. It is
+     * made if it does not exist.
+     *
+     * {@code report} receives what became of each object. An object that cannot be
+     * moved is there with its reason, and the others go on; so is a connection
+     * that is lost once it has begun ({@code kmip_transfer_report_stopped}). The call
+     * fails if none can be moved: {@code KMIP_STATUS_CONFIGURATION} for a name, a
+     * journal or a wrapping key that cannot be used, and for a target with
+     * neither <em>Import</em> nor <em>Register</em>; or the error of listing the source.
+     */
+    static int kmip_transfer(MemorySegment source, MemorySegment target, MemorySegment sourceName, MemorySegment journal, MemorySegment options, MemorySegment report, MemorySegment error) {
+        try {
+            return (int) KMIP_TRANSFER.invokeExact(source, target, sourceName, journal, options, report, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_COMPLETE =
+        Library.function("kmip_transfer_report_complete", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the run got to its end, every object is in the target (or would be,
+     * in a rehearsal) and the servers say nothing different of any. What was lost on
+     * the way, and what could not be compared, is in each object. False for null.
+     */
+    static boolean kmip_transfer_report_complete(MemorySegment report) {
+        try {
+            return (boolean) KMIP_TRANSFER_REPORT_COMPLETE.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_DRY_RUN =
+        Library.function("kmip_transfer_report_dry_run", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether it was a rehearsal. False for null.
+     */
+    static boolean kmip_transfer_report_dry_run(MemorySegment report) {
+        try {
+            return (boolean) KMIP_TRANSFER_REPORT_DRY_RUN.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_SOURCE =
+        Library.function("kmip_transfer_report_source", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The name the source was given.
+     */
+    static MemorySegment kmip_transfer_report_source(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_SOURCE.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_STOPPED =
+        Library.function("kmip_transfer_report_stopped", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * Why the run stopped before its end: a connection that was lost or a journal
+     * that could not be written, and then run it again; a source that gave in clear a
+     * key it was asked for wrapped, or that does not list all of its objects. Null if
+     * it did not stop.
+     */
+    static MemorySegment kmip_transfer_report_stopped(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_STOPPED.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_NOTE_COUNT =
+        Library.function("kmip_transfer_report_note_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many notes there are of the run as a whole; 0 for null.
+     */
+    static long kmip_transfer_report_note_count(MemorySegment report) {
+        try {
+            return (long) KMIP_TRANSFER_REPORT_NOTE_COUNT.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_NOTE =
+        Library.function("kmip_transfer_report_note", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The note at {@code index} (from 0); null beyond the last.
+     */
+    static MemorySegment kmip_transfer_report_note(MemorySegment report, long index) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_NOTE.invokeExact(report, index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_OBJECT_COUNT =
+        Library.function("kmip_transfer_report_object_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many objects the report has; 0 for null.
+     */
+    static long kmip_transfer_report_object_count(MemorySegment report) {
+        try {
+            return (long) KMIP_TRANSFER_REPORT_OBJECT_COUNT.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_OBJECT =
+        Library.function("kmip_transfer_report_object", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The object at {@code index} (from 0), in the order they were moved; null beyond
+     * the last.
+     */
+    static MemorySegment kmip_transfer_report_object(MemorySegment report, long index) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_OBJECT.invokeExact(report, index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_TEXT =
+        Library.function("kmip_transfer_report_text", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The report for people.
+     */
+    static MemorySegment kmip_transfer_report_text(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_TEXT.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_JSON =
+        Library.function("kmip_transfer_report_json", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The report as one JSON document.
+     */
+    static MemorySegment kmip_transfer_report_json(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_JSON.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_CSV =
+        Library.function("kmip_transfer_report_csv", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The table of identifiers as CSV, {@code source_id,target_id,object_type,name,outcome},
+     * with a line for each object that is in the target. A cell that a
+     * spreadsheet would run as a formula begins with {@code '}.
+     */
+    static MemorySegment kmip_transfer_report_csv(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_CSV.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_FREE =
+        Library.function("kmip_transfer_report_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees a report and everything it lent. Null is accepted.
+     */
+    static void kmip_transfer_report_free(MemorySegment report) {
+        try {
+            KMIP_TRANSFER_REPORT_FREE.invokeExact(report);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5347,7 +5900,9 @@ final class Native {
         "kmip_envelope_accept_any_key",
         "kmip_envelope_set_segment_size",
         "kmip_envelope_set_reuse_data_key",
+        "kmip_envelope_set_reuse_data_key_bytes",
         "kmip_envelope_set_cache_data_keys",
+        "kmip_envelope_clear_data_keys",
         "kmip_envelope_seal",
         "kmip_envelope_open",
         "kmip_envelope_rewrap",
@@ -5366,6 +5921,35 @@ final class Native {
         "kmip_envelope_info",
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
+        "kmip_blind_index_new_key",
+        "kmip_blind_index_open",
+        "kmip_blind_index_fingerprint",
+        "kmip_blind_index_free",
+        "kmip_jws_key_read",
+        "kmip_jws_key_algorithm",
+        "kmip_jws_key_kid",
+        "kmip_jws_key_jwk",
+        "kmip_jws_key_sign",
+        "kmip_jws_jwk_set",
+        "kmip_jws_key_free",
+        "kmip_signing_key_read",
+        "kmip_signing_key_public_key",
+        "kmip_signing_key_sign",
+        "kmip_signing_key_free",
+        "kmip_byok_wrap",
+        "kmip_transfer",
+        "kmip_transfer_report_complete",
+        "kmip_transfer_report_dry_run",
+        "kmip_transfer_report_source",
+        "kmip_transfer_report_stopped",
+        "kmip_transfer_report_note_count",
+        "kmip_transfer_report_note",
+        "kmip_transfer_report_object_count",
+        "kmip_transfer_report_object",
+        "kmip_transfer_report_text",
+        "kmip_transfer_report_json",
+        "kmip_transfer_report_csv",
+        "kmip_transfer_report_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

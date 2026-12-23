@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using KmipKit.Spec;
+using Microsoft.Extensions.Configuration;
+
+namespace KmipKit.AspNetCore;
+
+/// <summary><c>builder.Configuration.AddKmipSecrets(...)</c> (docs/config-secrets.md).</summary>
+public static class KmipSecretsConfigurationExtensions
+{
+    /// <summary>
+    /// Gives the settings that <c>Secrets</c> of <paramref name="section"/> lists (<c>configuration.GetSection("KmipKit")</c>)
+    /// the values the KMS has: <c>"Secrets": { "Database:Password": "name=database-password" }</c>, by <em>Name</em>, or by
+    /// Unique Identifier without <c>name=</c>. They are read now, and again at each <see cref="IConfigurationRoot.Reload"/>;
+    /// nothing asks the KMS by itself. From 1.3.0 on.
+    /// </summary>
+    /// <param name="builder">The configuration.</param>
+    /// <param name="section">The settings of the connection, and <c>Secrets</c>.</param>
+    /// <param name="optional">
+    /// Whether the program starts without the ones the KMS does not have, or without any if it does not answer. False by
+    /// default: either is an error.
+    /// </param>
+    public static IConfigurationBuilder AddKmipSecrets(
+        this IConfigurationBuilder builder, IConfiguration section, bool optional = false) =>
+        builder.Add(new KmipSecretsSource(section, optional));
+
+    private sealed class KmipSecretsSource(IConfiguration section, bool optional) : IConfigurationSource
+    {
+        public IConfigurationProvider Build(IConfigurationBuilder builder) => new KmipSecretsProvider(section, optional);
+    }
+}
+
+internal sealed class KmipSecretsProvider(IConfiguration section, bool optional) : ConfigurationProvider
+{
+    /// <summary>Reads every secret. If one cannot be read, all stay as they were.</summary>
+    public override void Load()
+    {
+        KeyValuePair<string, string?>[] wanted = section.GetSection("Secrets").AsEnumerable(makePathsRelative: true)
+            .Where(each => each.Value is not null).ToArray();
+        var fresh = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        if (wanted.Length > 0)
+        {
+            string? own = (section as IConfigurationSection)?.Path;
+            // Of the whole configuration, only those that are of the connection.
+            string[] mine = own is null
+                ? [.. typeof(KmipKitOptions).GetProperties().Select(each => each.Name), "Secrets"]
+                : [own];
+            foreach ((string key, _) in wanted)
+            {
+                if (mine.Any(each => (key + ":").StartsWith(each + ":", StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw Wrong(key, $"the settings of {own ?? "the connection"} say how to reach the KMS, so none of them can come from it");
+                }
+            }
+            ClientOptions options = KmipKitServiceCollectionExtensions.Build(section.Get<KmipKitOptions>() ?? new());
+            string at = "Secrets";
+            try
+            {
+                using Client client = Client.Connect(options);
+                foreach ((string key, string? reference) in wanted)
+                {
+                    at = $"Secrets:{key}: {reference}";
+                    if (Read(client, key, reference!) is { } value)
+                    {
+                        fresh[key] = value;
+                    }
+                }
+            }
+            catch (KmipException failure)
+            {
+                if (optional && failure.Kind is ErrorKind.Connection or ErrorKind.Timeout)
+                {
+                    return;
+                }
+                throw KmipKitServiceCollectionExtensions.Wrong(at, failure.Message, failure);
+            }
+        }
+        Data = fresh;
+    }
+
+    /// <summary>
+    /// The value, but for <see cref="ConfigurationRootExtensions.GetDebugView(IConfigurationRoot)"/>, which prints it and
+    /// asks for it as anyone else does: only the stack tells them apart.
+    /// </summary>
+    public override bool TryGet(string key, out string? value)
+    {
+        bool found = base.TryGet(key, out value);
+        if (found && new StackTrace().GetFrames().Any(frame =>
+            frame.GetMethod()?.DeclaringType is { } type
+            && (type == typeof(ConfigurationRootExtensions) || type.DeclaringType == typeof(ConfigurationRootExtensions))))
+        {
+            value = "(hidden)";
+        }
+        return found;
+    }
+
+    private static InvalidOperationException Wrong(string key, string why) =>
+        KmipKitServiceCollectionExtensions.Wrong("Secrets:" + key, why);
+
+    private string? Read(Client client, string key, string reference)
+    {
+        InvalidOperationException Refused(string why) => Wrong(key, $"{reference}: {why}");
+
+        const string Named = "name=";
+        string? name = reference.StartsWith(Named, StringComparison.Ordinal) ? reference[Named.Length..] : null;
+        if (reference.Length == 0 || name?.Length == 0)
+        {
+            throw Refused("it names no object: name=NAME or a UNIQUE-IDENTIFIER");
+        }
+        IEnumerable<string> candidates = name is null
+            ? [reference]
+            : (client.Locate().WithName(name).Send().UniqueIdentifiers ?? []).Select(id => id.Text!).Distinct();
+        var found = new List<(string Id, uint? State)>();
+        foreach (string id in candidates)
+        {
+            Attributes attributes;
+            try
+            {
+                attributes = client.GetAttributes(id).WithAttribute(Tag.State).WithAttribute(Tag.Name).Send().Attributes!;
+            }
+            catch (KmipException failure) when (failure.ResultReason
+                is ResultReason.ItemNotFound or ResultReason.ObjectNotFound or ResultReason.ObjectDestroyed)
+            {
+                continue;
+            }
+            uint? state = attributes.First(Tag.State)?.EnumerationValue;
+            // A server may find more than was asked for.
+            if (state is not (State.Destroyed or State.DestroyedCompromised)
+                && (name is null || attributes.All(Tag.Name).Any(each => (each.TextValue ?? each.Child(Tag.NameValue)?.TextValue) == name)))
+            {
+                found.Add((id, state));
+            }
+        }
+        if (found.Count == 0)
+        {
+            return optional ? null : throw Refused("the KMS has no such object, or shows none to this client");
+        }
+        if (found.Count > 1)
+        {
+            throw Refused($"{found.Count} objects of the KMS have that name: {string.Join(", ", found.Select(each => each.Id))}");
+        }
+        (string one, uint? its) = found[0];
+        if (its is State.Deactivated or State.Compromised)
+        {
+            throw Refused($"{one} is {Kmip.ValueName(Tag.State, its.Value)}: it is not to be used any more");
+        }
+
+        Item value = client.Get(one).Send().Object!;
+        byte[] bytes;
+        switch (value.Tag)
+        {
+            case Tag.SecretData:
+                bytes = client.KeyBytes(value);
+                break;
+            case Tag.OpaqueObject:
+                bytes = value.Child(Tag.OpaqueDataValue)!.BytesValue!;
+                break;
+            case Tag.Certificate when value.Child(Tag.CertificateType)?.EnumerationValue == CertificateType.X509:
+                return PemEncoding.WriteString("CERTIFICATE", value.Child(Tag.CertificateValue)!.BytesValue) + "\n";
+            default:
+                throw Refused($"{one} is a {Kmip.TagName(value.Tag)}: a setting takes a Secret Data, an Opaque Object or an X.509 certificate");
+        }
+        if (bytes.Length == 0)
+        {
+            throw Refused($"{one} is empty");
+        }
+        try
+        {
+            return new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes);
+        }
+        catch (DecoderFallbackException)
+        {
+            // Not the cause: its message has the bytes.
+            throw Refused($"{one} is not text in UTF-8");
+        }
+    }
+}

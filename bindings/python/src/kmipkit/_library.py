@@ -190,6 +190,12 @@ def has_openssl_version() -> bool:
     return "1.1.0" not in _missing
 
 
+def has_release(release: str) -> bool:
+    """Whether the library has the functions `release` added (`_ffi.OPTIONAL`)."""
+    lib()
+    return release not in _missing
+
+
 def lib_1_2_0(needs: str = "1.2.0") -> Any:
     """The library, for a function that came with kmipkit_c 1.2.0 (`needs`:
     what `_ffi.OPTIONAL` says of it)."""

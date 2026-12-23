@@ -29,6 +29,8 @@ impl From<Problem> for Failure {
 pub struct Settings {
     found: BTreeMap<&'static str, (String, &'static str)>,
     insecure: bool,
+    /// Whether they are those of `--to-server`.
+    target: bool,
     /// The configuration file read, and the server of it.
     pub file: Option<(PathBuf, String)>,
 }
@@ -38,6 +40,50 @@ fn other(message: impl Into<String>, hint: &str) -> Failure {
 }
 
 impl Settings {
+    /// The settings of the server of `--to-server`, only from the file: the
+    /// flags and the variables, the password's too, are of the other server.
+    pub fn target(args: &Args) -> Result<Settings, Failure> {
+        let name = args
+            .value("to-server")
+            .ok_or_else(|| Failure::Usage("transfer needs --to-server NAME".into()))?;
+        let path = args
+            .value("config")
+            .map(PathBuf::from)
+            .or_else(|| variable("KMIP_CONFIG").map(PathBuf::from))
+            .or_else(default_config)
+            .unwrap_or_default();
+        let at = |error: String| {
+            other(
+                format!("{}: {error}", path.display()),
+                "--to-server names a server of the configuration file (docs/cli.md#the-configuration-file)",
+            )
+        };
+        let text = std::fs::read_to_string(&path).map_err(|error| at(error.to_string()))?;
+        let (_, mut servers) = read_config(&text).map_err(at)?;
+        let settings = servers
+            .remove(name)
+            .ok_or_else(|| at(format!("no server {name}")))?;
+        let found = SETTINGS
+            .iter()
+            .filter_map(|(key, _)| Some((*key, (expand(settings.get(*key)?), "file"))))
+            .collect();
+        Ok(Settings {
+            found,
+            insecure: settings
+                .get("insecure")
+                .is_some_and(|value| value == "true"),
+            file: Some((path, name.to_string())),
+            target: true,
+        })
+    }
+
+    /// Whether both name one server.
+    pub fn is_same_server(&self, other: &Settings) -> bool {
+        ["host", "port"]
+            .iter()
+            .all(|setting| self.get(setting) == other.get(setting))
+    }
+
     /// The settings of the command line, the environment and the file.
     pub fn read(args: &Args) -> Result<Settings, Failure> {
         let named = args
@@ -103,6 +149,7 @@ impl Settings {
         Ok(Settings {
             found,
             insecure,
+            target: false,
             file,
         })
     }
@@ -135,7 +182,7 @@ impl Settings {
     /// The password of the user name: `KMIP_PASSWORD`, the password file, or
     /// asked on a terminal.
     fn password(&self, username: &str) -> Result<Option<String>, Failure> {
-        if let Some(password) = variable("KMIP_PASSWORD") {
+        if let Some(password) = variable("KMIP_PASSWORD").filter(|_| !self.target) {
             return Ok(Some(password));
         }
         if let Some(path) = self.get("password-file") {
@@ -145,7 +192,8 @@ impl Settings {
             return Ok(Some(text.trim_end_matches(['\r', '\n']).to_string()));
         }
         if std::io::stdin().is_terminal() {
-            return ask(&format!("Password for {username}: ")).map(Some);
+            let host = self.get("host").unwrap_or_default();
+            return ask(&format!("Password for {username} at {host}: ")).map(Some);
         }
         Ok(None)
     }

@@ -2,6 +2,7 @@ package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,10 +17,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,12 +35,12 @@ import org.junit.jupiter.api.io.TempDir;
 class EnvelopeTest {
     private static final byte[] CONTEXT = "table=users;column=iban".getBytes(StandardCharsets.UTF_8);
 
-    private static ClientOptions options() {
+    static ClientOptions options() {
         TestServer test = TestServer.get();
         return test.options().port(test.identityPorts.get(TestServer.IDENTITIES.indexOf("acme|Acme KMS|1.0.0")));
     }
 
-    private static String kmsKey(Client client) {
+    static String kmsKey(Client client) {
         String key = client.createAesKey(256)
             .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier().text();
         client.activate(key).send();
@@ -203,6 +208,90 @@ class EnvelopeTest {
             checked++;
         }
         assertTrue(checked >= 17);
+    }
+
+    /** The same bytes in two sealed values when they share a data key. */
+    private static byte[] keyPart(byte[] sealed) {
+        return Arrays.copyOfRange(sealed, 76, (int) Envelope.info(sealed).headerSize());
+    }
+
+    @Test
+    void dataKeysAreKeptUpToTheirBytesAndUntilCleared() {
+        try (Client client = Client.connect(options())) {
+            String key = kmsKey(client);
+            try (Envelope envelope = new Envelope(key).reuseDataKey(100, Duration.ofHours(1))
+                     .reuseDataKeyBytes(20).cacheDataKeys(100, Duration.ofHours(1))) {
+                byte[] first = envelope.seal(client, bytes(10), CONTEXT);
+                byte[] second = envelope.seal(client, bytes(10), CONTEXT);
+                byte[] third = envelope.seal(client, bytes(10), CONTEXT);
+                assertArrayEquals(keyPart(first), keyPart(second));
+                assertFalse(Arrays.equals(keyPart(first), keyPart(third)));
+                envelope.open(client, first, CONTEXT);
+                client.destroy(key).send();
+                // The window docs/envelope.md warns of: until it is cleared.
+                assertArrayEquals(bytes(10), envelope.open(client, second, CONTEXT));
+                envelope.clearDataKeys();
+                assertEquals(ErrorKind.SERVER,
+                    assertThrows(KmipException.class, () -> envelope.open(client, second, CONTEXT)).kind());
+            }
+        }
+    }
+
+    @Test
+    void theDataKeysAreClearedWhileOtherThreadsSeal() throws Exception {
+        String key;
+        try (Client client = Client.connect(options())) {
+            key = kmsKey(client);
+        }
+        CountDownLatch reading = new CountDownLatch(1);
+        CountDownLatch cleared = new CountDownLatch(1);
+        AtomicBoolean inTime = new AtomicBoolean();
+        AtomicBoolean done = new AtomicBoolean();
+        // Data that comes when the data keys are cleared, or after 10 seconds.
+        InputStream late = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                reading.countDown();
+                try {
+                    inTime.set(cleared.await(10, TimeUnit.SECONDS));
+                } catch (InterruptedException interrupted) {
+                    throw new IOException(interrupted);
+                }
+                return -1;
+            }
+        };
+        ExecutorService threads = Executors.newFixedThreadPool(5);
+        try (Pool pool = Pool.open(options(), 5);
+             Envelope envelope = new Envelope(key).reuseDataKey(100, Duration.ofHours(1))) {
+            List<Future<?>> calls = new ArrayList<>();
+            for (int t = 0; t < 4; t++) {
+                calls.add(threads.submit(() -> {
+                    try (Client client = pool.get()) {
+                        while (!done.get()) {
+                            envelope.seal(client, bytes(10), CONTEXT);
+                        }
+                    }
+                }));
+            }
+            calls.add(threads.submit(() -> {
+                try (Client client = pool.get()) {
+                    envelope.sealStream(client, late, OutputStream.nullOutputStream(), CONTEXT);
+                } finally {
+                    done.set(true);
+                    reading.countDown();
+                }
+                return null;
+            }));
+            reading.await();
+            envelope.clearDataKeys();
+            cleared.countDown();
+            for (Future<?> call : calls) {
+                call.get();
+            }
+        } finally {
+            threads.shutdownNow();
+        }
+        assertTrue(inTime.get(), "clearDataKeys waited for the calls running");
     }
 
     @Test

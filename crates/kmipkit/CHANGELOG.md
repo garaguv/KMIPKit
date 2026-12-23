@@ -14,6 +14,53 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `reuse_data_key`, a data key seals 1 GiB of data at most
+  (`Envelope::reuse_data_key_bytes` changes it): at most one more
+  *Encrypt* for each GiB. And more than 2^32 messages count as 2^32.
+
+### Added
+
+- `transfer::transfer`: moves the keys and other objects of a KMIP server to
+  another, with their attributes, state and links. With *Export* and *Import*, or with
+  *Get* and *Register*; wrapped on the way, or in clear only if
+  `allow_clear_material` says so. It can be rehearsed (`dry_run`), stopped and run
+  again, and its report has what was lost of each object and the table of old
+  and new identifiers ([docs/transfer.md](../../docs/transfer.md)).
+  `Error::Transfer`, for what cannot begin. It has run against no real server.
+- `byok::wrap`: takes a key of the KMS to AWS KMS, Azure Key Vault or Google
+  Cloud KMS. The KMS wraps it with the public key the cloud gives, and the
+  result is the file its command line imports; the key is never in clear outside
+  the KMS ([docs/byok.md](../../docs/byok.md)). `Error::Byok` says at which step
+  it stopped, and `Error::cause` gives the error inside it.
+- `signing::SigningKey`: a private key that stays in the KMS, for the libraries
+  that sign with a key they are given. `sign` and `sign_digest` give the
+  signature as TLS and certificates want it (RSA PKCS#1 v1.5 and PSS, ECDSA in
+  DER, Ed25519), checked here before it is given. The example `tls_key` is a rustls
+  server with it ([docs/rust/platform-keys.md](../../docs/rust/platform-keys.md)).
+- `jws::JwsKey` and `jws::jwk_set`: signing JSON Web Tokens with a private key
+  that never leaves the KMS, and publishing its public key as a JWK Set.
+  `sign` gives the signature as JWS writes it and checked here (ES256, ES384,
+  ES512, RS and PS 256 to 512, EdDSA, ML-DSA), for the JWT library a program
+  already has ([docs/rust/jwt.md](../../docs/rust/jwt.md)). `Error::Key`, for a
+  key that cannot.
+- `blind_index::BlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+- `Envelope::reuse_data_key_bytes`: how many bytes of data a data key reused by
+  `reuse_data_key` seals, 1 GiB unless told otherwise. No setting makes a data key seal more than 2^32 messages or be shared
+  for more than 1 TiB.
+- `Envelope::clear_data_keys`: erases the data keys kept by `reuse_data_key`
+  and `cache_data_keys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/rust/envelope.md](../../docs/rust/envelope.md)).
+  The constants `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

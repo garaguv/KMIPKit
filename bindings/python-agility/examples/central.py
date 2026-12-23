@@ -21,7 +21,15 @@ import sys
 import tempfile
 from pathlib import Path
 
-from _common import central_folder, options, required, retire, symmetric_key, unique_name
+from _common import (
+    central_folder,
+    options,
+    required,
+    retire,
+    symmetric_key,
+    unique_name,
+    write,
+)
 from kmipkit import Client, Refused
 from kmipkit.constants import CryptographicAlgorithm
 
@@ -72,15 +80,13 @@ def run(folder: Path) -> int:
         # 3. Whoever administers the policies writes a new version, which
         #    also refuses ChaCha20, in the server's folder. The server reads
         #    it within a second and pushes it; here it is asked to now.
-        path = folder / "payments.yaml"
         following = (
-            path.read_text()
+            (folder / "payments.yaml")
+            .read_text()
             .replace("serial: 1", "serial: 2")
             .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]")
         )
-        temporary = folder / ".payments.yaml.new"
-        temporary.write_text(following)
-        temporary.replace(path)
+        write(folder, following)
         print(f"the server pushed {len(central.refresh())} new version(s)")
         # The program takes it as it arrives; a refresh makes sure it has.
         store.refresh()

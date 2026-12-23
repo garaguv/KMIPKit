@@ -31,7 +31,18 @@ const MODULES: [&str; 11] = [
     "batch",
     "aio",
 ];
-const AFTER_OPERATIONS: [&str; 5] = ["serve", "shortcuts", "detect", "envelope", "probe"];
+const AFTER_OPERATIONS: [&str; 10] = [
+    "serve",
+    "shortcuts",
+    "detect",
+    "envelope",
+    "blind_index",
+    "jws",
+    "signing",
+    "byok",
+    "transfer",
+    "probe",
+];
 
 /// The modules a library built without a feature does not have: the module,
 /// the feature and what a program defines to leave its declarations out.
@@ -571,10 +582,11 @@ fn list(out: &mut String, element: &str) {
 
 /// The structures that start with their size and that only the library
 /// makes: no `_INIT` macro for them.
-const LENT: [&str; 6] = [
+const LENT: [&str; 7] = [
     "kmip_event",
     "kmip_profile_entry",
     "kmip_probe_finding",
+    "kmip_transferred_object",
     "kmip_probe_observation",
     "kmip_probe_object",
     "kmip_probe_lost",

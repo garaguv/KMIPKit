@@ -79,10 +79,18 @@ def central_folder(folder: Path) -> Path:
 
 def write(folder: Path, text: str, name: str = "payments.yaml") -> None:
     """Puts a new version in the folder as a whole: written apart, then
-    renamed over the old one. Bytes, as they may be signed."""
+    renamed over the old one. Bytes, as they may be signed. Windows does not
+    replace a file while somebody reads it: it is tried for a second."""
     temporary = folder / f".{name}.new"
     temporary.write_bytes(text.encode())
-    temporary.replace(folder / name)
+    for left in reversed(range(100)):
+        try:
+            temporary.replace(folder / name)
+            return
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(0.01)
 
 
 def central_server(folder: Path) -> CentralServer:

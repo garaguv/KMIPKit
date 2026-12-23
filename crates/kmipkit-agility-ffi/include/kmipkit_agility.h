@@ -208,6 +208,14 @@ uint32_t kmip_agility_abi_version(void);
 #define KMIP_AGILITY_PROBLEM_NOT_LINKED 128u
 /** Of a migration: the replaced key has other names, which lead to it. */
 #define KMIP_AGILITY_PROBLEM_OTHER_NAMES 256u
+/**
+ * Of a renewal: the new certificate is not for the subject, the names or the
+ * key it had to be, or the server answered with the one to replace. Do not
+ * install it. After a Certify the names are still those of the old one; after a
+ * Re-certify the server has moved them to it (docs/certificates.md). From 1.2.0
+ * on.
+ */
+#define KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED 512u
 /* Any other bit: a kind of a later library. */
 
 /*
@@ -814,8 +822,8 @@ static inline kmip_status kmip_agility_create_key(
  *                             it, empty if all is well: {"kind": "name not
  *                             moved", "not active", "dates", "replaced not
  *                             active", "not marked", "unread", "not as
- *                             recipe", "not linked" or "other names",
- *                             "message": text}
+ *                             recipe", "not linked", "other names" or, of
+ *                             a renewal, "not as replaced", "message": text}
  *
  * An inventory is an object:
  *
@@ -841,6 +849,30 @@ static inline kmip_status kmip_agility_create_key(
  *       "due"                 whether rotate_every says to rotate it; null:
  *                             not known
  *       "error"               why it could not be read, or null
+ *
+ * The certificates of a server (from 1.2.0 on) are an object:
+ *
+ *     "complete"              as in an inventory
+ *     "certificates"          an array of objects:
+ *       "unique_identifier"   text
+ *       "names"               an array of texts
+ *       "state"               number or null
+ *       "subject", "issuer"   text ("CN=web.example.com, O=Example") or null
+ *       "alternative_names"   an array of texts ("DNS:web.example.com")
+ *       "serial_number"       text, in hexadecimal, or null
+ *       "not_before",
+ *       "not_after"           the dates in the certificate, in seconds since
+ *                             1970, or null
+ *       "public_key"          the identifier of its public key, or null
+ *       "replaced_by"         that of the one that replaces it, or null
+ *       "expiring"            whether it ends within the time asked, or has
+ *                             ended; false if it is not in use, or one that
+ *                             is replaces it; null: not known, which is not
+ *                             a no
+ *       "error"               why it could not be read, or null
+ *
+ * A renewal is an object: "created" and "replaced", each one of those
+ * objects, and "problems", as in a rotation.
  *
  * The texts come from the server: do not trust them, and escape their
  * control characters before a terminal sees them.
@@ -965,6 +997,44 @@ typedef struct kmip_agility_task {
 #define KMIP_AGILITY_TASK_INIT { .size = sizeof(kmip_agility_task) }
 #endif
 
+/** How kmip_agility_renew_certificate renews one. From 1.2.0 on. */
+typedef struct kmip_agility_renewal {
+    /** sizeof(kmip_agility_renewal): set by its _INIT macro. */
+    size_t size;
+    /** The identifier of the certificate. Required. */
+    const char *certificate;
+    /**
+     * The seconds until the new certificate is Active in the server; null: at
+     * once.
+     */
+    const uint32_t *offset;
+    /**
+     * The public key of a new pair in the server, for a certificate of
+     * another key (Certify); null: the same key (Re-certify).
+     */
+    const char *public_key;
+    /**
+     * A PKCS#10 certificate request, DER or PEM, or null; not together with
+     * `public_key`. If its key is that of the certificate it is a Re-certify,
+     * otherwise a Certify.
+     */
+    kmip_bytes certificate_request;
+    /**
+     * The attributes of the request, an Attributes structure in TTLV
+     * (kmip_item_encode); null: those KMIP has for the subject of the old
+     * certificate, if a Certify needs them. No Name.
+     */
+    kmip_bytes attributes;
+} kmip_agility_renewal;
+
+/** A kmip_agility_renewal ready to be filled. */
+#ifdef __cplusplus
+#define KMIP_AGILITY_RENEWAL_INIT \
+    ([] { kmip_agility_renewal value = kmip_agility_renewal(); value.size = sizeof(kmip_agility_renewal); return value; }())
+#else
+#define KMIP_AGILITY_RENEWAL_INIT { .size = sizeof(kmip_agility_renewal) }
+#endif
+
 /**
  * What a task gave or, for who sends the requests itself, its next request.
  * Freed with kmip_agility_step_free.
@@ -977,26 +1047,27 @@ typedef struct kmip_agility_step {
      * (KMIP_OPERATION_*): Locate, Get Attributes, Activate, Re-key, Re-key
      * Key Pair, Add Attribute or Modify Attribute; and, of the tasks of
      * decision 0040, Create, Create Key Pair, Delete Attribute, Encrypt,
-     * Decrypt, Sign or Signature Verify.
+     * Decrypt, Sign or Signature Verify; and, of the certificates and their
+     * renewal, Get, Certify or Re-certify.
      */
     uint32_t operation;
     /** Maximum Items, of a Locate; 0: absent. */
     int32_t maximum_items;
     /** Offset Items, of a Locate; 0: absent. */
     int32_t offset_items;
-    /** Offset, of a Re-key or a Re-key Key Pair, if `has_offset`. */
+    /** Offset, of a Re-key, a Re-key Key Pair or a Re-certify, if `has_offset`. */
     uint32_t offset;
     bool has_offset;
-    /** Done, of a rotation or a migration: KMIP_AGILITY_PROBLEM_*, together. */
+    /** Done, of a rotation, a migration or a renewal: KMIP_AGILITY_PROBLEM_*. */
     uint32_t problems;
     /**
      * Done: the key with the name, or the new one (of a pair, the private
-     * key); null if there was nothing to do, and for the other tasks.
-     * Otherwise the object of the request; null for a Locate, a Create and a
-     * Create Key Pair.
+     * key; of a renewal, the certificate); null if there was nothing to do,
+     * and for the other tasks. Otherwise the object of the request; null for
+     * a Locate, a Create, a Create Key Pair and a Certify of a request.
      */
     char *unique_identifier;
-    /** Done: the public key of the new pair; null otherwise. */
+    /** Done: the public key of the new pair, or of the new certificate. */
     char *public_key;
     /**
      * An Attributes structure in TTLV, for kmip_item_decode: the attributes
@@ -1007,13 +1078,15 @@ typedef struct kmip_agility_step {
      */
     uint8_t *items;
     size_t items_len;
-    /** Done: the rotation or the inventory (above); null otherwise. */
+    /** Done: the rotation, the inventory, the certificates or the renewal
+     *  (above); null otherwise. */
     char *json;
     /**
      * A Request Payload structure in TTLV with the other fields of the
      * request, as KMIP writes them: the Object Type of a Create, the three
-     * lists of attributes of a Create Key Pair, the data, the parameters and
-     * the rest of the last four. It may have a plaintext: never log it.
+     * lists of attributes of a Create Key Pair, the certificate request and
+     * the Attributes of a Certify and a Re-certify, the data, the parameters
+     * and the rest of those that encrypt or sign. It may have a plaintext: never log it.
      * kmip_agility_step_free wipes it. Null when done.
      */
     uint8_t *fields;
@@ -1065,6 +1138,28 @@ typedef struct kmip_agility_steps kmip_agility_steps;
 kmip_status kmip_agility_guard_start(
     const kmip_agility_guard *guard,
     const kmip_agility_task *task,
+    uint32_t version,
+    kmip_agility_steps **out,
+    kmip_agility_error **error);
+
+/**
+ * The same, to read the certificates of a server; `within_seconds` and
+ * `page_size` are those of kmip_agility_certificates. It needs no guard.
+ * From 1.2.0 on.
+ */
+kmip_status kmip_agility_certificates_start(
+    uint64_t within_seconds,
+    uint32_t page_size,
+    uint32_t version,
+    kmip_agility_steps **out,
+    kmip_agility_error **error);
+
+/**
+ * The same, to renew a certificate (kmip_agility_renew_certificate). What
+ * `renewal` points to is copied. It needs no guard. From 1.2.0 on.
+ */
+kmip_status kmip_agility_renewal_start(
+    const kmip_agility_renewal *renewal,
     uint32_t version,
     kmip_agility_steps **out,
     kmip_agility_error **error);
@@ -1371,6 +1466,47 @@ static inline kmip_status kmip_agility_send_(
         }
         return kmip_agility_go_(way, step, &request, error);
     }
+    case KMIP_OPERATION_GET: {
+        if (kmip_item_count(fields) != 0) {
+            break;
+        }
+        kmip_get_request request = KMIP_GET_REQUEST_INIT;
+        request.unique_identifier = id;
+        return kmip_agility_go_(way, step, &request, error);
+    }
+    case KMIP_OPERATION_CERTIFY:
+    case KMIP_OPERATION_RE_CERTIFY: {
+        const kmip_item *const wanted = kmip_item_child(fields, KMIP_TAG_ATTRIBUTES);
+        const kmip_bytes value =
+            kmip_item_get_bytes(kmip_item_child(fields, KMIP_TAG_CERTIFICATE_REQUEST_VALUE));
+        uint32_t kind = 0;
+        const bool has_kind = kmip_item_get_enumeration(
+            kmip_item_child(fields, KMIP_TAG_CERTIFICATE_REQUEST_TYPE), &kind);
+        if (kmip_item_count(fields) !=
+            (size_t)(wanted != NULL) + (value.data != NULL) + has_kind) {
+            break;
+        }
+        kmip_attributes *attributes = wanted != NULL ? kmip_agility_listed_(wanted) : NULL;
+        kmip_status status = KMIP_STATUS_OK;
+        if (step->operation == KMIP_OPERATION_CERTIFY) {
+            kmip_certify_request request = KMIP_CERTIFY_REQUEST_INIT;
+            request.unique_identifier = id;
+            request.certificate_request_type = kind;
+            request.certificate_request_value = value;
+            request.attributes = attributes;
+            status = kmip_agility_go_(way, step, &request, error);
+        } else {
+            kmip_re_certify_request request = KMIP_RE_CERTIFY_REQUEST_INIT;
+            request.unique_identifier = id;
+            request.certificate_request_type = kind;
+            request.certificate_request_value = value;
+            request.offset = offset;
+            request.attributes = attributes;
+            status = kmip_agility_go_(way, step, &request, error);
+        }
+        kmip_attributes_free(attributes);
+        return status;
+    }
     default:
         break;
     }
@@ -1522,33 +1658,17 @@ static inline void kmip_agility_empty_(kmip_agility_step *step)
 }
 
 /**
- * Does `task` with `client`, and fills `done`, to be freed with
- * kmip_agility_step_free; it starts as KMIP_AGILITY_STEP_INIT. Each request
- * passes the hook of the client once, as any other. On failure one of the two
- * errors is set: `error` if sending failed, with its status, and otherwise
- * `agility_error` (KMIP_AGILITY_STATUS_NOT_FOUND and those after it;
- * KMIP_STATUS_REFUSED if no policy in force has the recipe). Either may be
- * null. KMIP_STATUS_INTERNAL with neither set: out of memory, or a request of
- * a library later than this header, which does not know it. If a rotation or a
- * migration fails, no key was made, unless it was the request that makes it
- * that failed, and not because the server or the hook refused it: without an
- * answer that can be read (KMIP_STATUS_CONNECTION, _TIMEOUT,
- * _INVALID_RESPONSE, _PENDING and any other) the server may have made the key.
- * Before trying a rotation again, ask for the key by name; a migration finds
- * the key itself. Once the request is answered it succeeds, and what failed
- * after it is in `problems`.
+ * Goes on with `steps`, which a _start function began with `status`, to its
+ * end, and frees it: the rest of kmip_agility_run.
  */
-static inline kmip_status kmip_agility_run(
+static inline kmip_status kmip_agility_finish_(
     kmip_client *client,
-    const kmip_agility_guard *guard,
-    const kmip_agility_task *task,
+    kmip_status status,
+    kmip_agility_steps *steps,
     kmip_agility_step *done,
     kmip_agility_error **agility_error,
     kmip_error **error)
 {
-    kmip_agility_steps *steps = NULL;
-    kmip_status status = kmip_agility_guard_start(
-        guard, task, kmip_client_version(client), &steps, agility_error);
     if (status != KMIP_STATUS_OK) {
         kmip_agility_empty_(done);
         return status;
@@ -1577,6 +1697,37 @@ static inline kmip_status kmip_agility_run(
     }
     kmip_error_free(why);
     return status;
+}
+
+/**
+ * Does `task` with `client`, and fills `done`, to be freed with
+ * kmip_agility_step_free; it starts as KMIP_AGILITY_STEP_INIT. Each request
+ * passes the hook of the client once, as any other. On failure one of the two
+ * errors is set: `error` if sending failed, with its status, and otherwise
+ * `agility_error` (KMIP_AGILITY_STATUS_NOT_FOUND and those after it;
+ * KMIP_STATUS_REFUSED if no policy in force has the recipe). Either may be
+ * null. KMIP_STATUS_INTERNAL with neither set: out of memory, or a request of
+ * a library later than this header, which does not know it. If a rotation or a
+ * migration fails, no key was made, unless it was the request that makes it
+ * that failed, and not because the server or the hook refused it: without an
+ * answer that can be read (KMIP_STATUS_CONNECTION, _TIMEOUT,
+ * _INVALID_RESPONSE, _PENDING and any other) the server may have made the key.
+ * Before trying a rotation again, ask for the key by name; a migration finds
+ * the key itself. Once the request is answered it succeeds, and what failed
+ * after it is in `problems`.
+ */
+static inline kmip_status kmip_agility_run(
+    kmip_client *client,
+    const kmip_agility_guard *guard,
+    const kmip_agility_task *task,
+    kmip_agility_step *done,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    kmip_agility_steps *steps = NULL;
+    kmip_status status = kmip_agility_guard_start(
+        guard, task, kmip_client_version(client), &steps, agility_error);
+    return kmip_agility_finish_(client, status, steps, done, agility_error, error);
 }
 
 /**
@@ -1687,6 +1838,66 @@ static inline kmip_status kmip_agility_inventory(
     done.json = NULL;
     kmip_agility_step_free(&done);
     return status;
+}
+
+/**
+ * The certificates of the server this client sees: `json` receives them
+ * (above), to be freed with kmip_agility_string_free. "expiring" is true for
+ * those that end within `within_seconds`, or have ended. `page_size` is as in
+ * kmip_agility_inventory. Nothing is changed on the server, and no guard is
+ * needed (docs/certificates.md). Fails as kmip_agility_inventory, and only if
+ * the certificates cannot be listed: one that cannot be read has its "error"
+ * and an "expiring" of null, of which a monitor has to warn too. From 1.2.0 on.
+ */
+static inline kmip_status kmip_agility_certificates(
+    kmip_client *client,
+    uint64_t within_seconds,
+    uint32_t page_size,
+    char **json,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    if (json == NULL) {
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
+    kmip_status status = kmip_agility_certificates_start(
+        within_seconds, page_size, kmip_client_version(client), &steps, agility_error);
+    status = kmip_agility_finish_(client, status, steps, &done, agility_error, error);
+    *json = done.json;
+    done.json = NULL;
+    kmip_agility_step_free(&done);
+    return status;
+}
+
+/**
+ * Renews a certificate: the server issues another for the same subject, by
+ * Re-certify or, for another key, by Certify, and its names move to it.
+ * `renewed` starts as KMIP_AGILITY_STEP_INIT and is freed with
+ * kmip_agility_step_free: its `unique_identifier` is the new certificate and
+ * its `json` the renewal (above). No guard is needed.
+ *
+ * Look at `problems` before you install it. The old certificate is neither
+ * revoked nor destroyed. Many servers do not have Re-certify: then it fails
+ * with KMIP_STATUS_SERVER in `error`, and nothing changed. If it was
+ * interrupted, or without an answer that can be read, call it again with the
+ * same options: it goes on with the certificate made before. Otherwise it
+ * fails as kmip_agility_run; KMIP_AGILITY_STATUS_NOT_KNOWN if the certificate
+ * could not be read, and KMIP_STATUS_REFUSED if what is asked cannot be done
+ * (docs/certificates.md). From 1.2.0 on.
+ */
+static inline kmip_status kmip_agility_renew_certificate(
+    kmip_client *client,
+    const kmip_agility_renewal *renewal,
+    kmip_agility_step *renewed,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    kmip_agility_steps *steps = NULL;
+    kmip_status status = kmip_agility_renewal_start(
+        renewal, kmip_client_version(client), &steps, agility_error);
+    return kmip_agility_finish_(client, status, steps, renewed, agility_error, error);
 }
 
 /** kmip_agility_inventory_export: CSV, a header and a row for each key. */

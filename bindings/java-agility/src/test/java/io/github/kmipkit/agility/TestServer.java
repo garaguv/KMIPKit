@@ -6,6 +6,7 @@ import io.github.kmipkit.ClientOptions;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,12 +35,23 @@ final class TestServer {
      */
     final int forgets;
     final Path directory;
+    private final BufferedReader out;
+    private final Writer in;
 
-    private TestServer(int port, int pairs, int forgets, Path directory) {
+    private TestServer(int port, int pairs, int forgets, Path directory, BufferedReader out, Writer in) {
         this.port = port;
         this.pairs = pairs;
         this.forgets = forgets;
         this.directory = directory;
+        this.out = out;
+        this.in = in;
+    }
+
+    /** The port of a new one, which issues certificates and has some: "web" ends in 10 days. */
+    synchronized int certificates() throws IOException {
+        in.write("certificates\n");
+        in.flush();
+        return Integer.parseInt(out.readLine().substring("certificates ".length()));
     }
 
     static synchronized TestServer get() {
@@ -94,7 +106,8 @@ final class TestServer {
         }));
         int pairs = Integer.parseInt(out.readLine().substring("identity ".length()));
         int forgets = Integer.parseInt(out.readLine().substring("forgets-output ".length()));
-        return new TestServer(Integer.parseInt(ready.split(" ")[1]), pairs, forgets, directory);
+        return new TestServer(Integer.parseInt(ready.split(" ")[1]), pairs, forgets, directory, out,
+            process.outputWriter(StandardCharsets.UTF_8));
     }
 
     Path file(String name) {

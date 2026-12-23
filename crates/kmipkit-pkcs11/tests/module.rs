@@ -50,7 +50,7 @@ fn world() -> &'static World {
             Kms::new("module-moody"),
             Kms::new("module-links"),
         );
-        again.server.state.lock().unwrap().hashes_again = true;
+        again.server.state.lock().unwrap().hashes_digests_again = true;
         // Nobody listens on port 1.
         kms.config(&format!(
             "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}",

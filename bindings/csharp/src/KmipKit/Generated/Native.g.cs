@@ -762,7 +762,13 @@ internal static unsafe partial class Native
     internal static partial uint kmip_envelope_set_reuse_data_key(nint envelope, ulong messages, ulong timeMs, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_envelope_set_reuse_data_key_bytes(nint envelope, ulong bytes, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_envelope_set_cache_data_keys(nint envelope, nuint entries, ulong timeMs, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_envelope_clear_data_keys(nint envelopePointer, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_envelope_seal(nint envelopePointer, nint client, nint data, nuint dataLen, nint context, nuint contextLen, nint @sealed, nint error);
@@ -817,6 +823,95 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial void kmip_sealed_info_free(nint info);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_new_key(nint envelopePointer, nint client, nint sealedKey, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_open(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint index, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_fingerprint(nint index, nint value, nuint valueLen, nint fingerprint, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_blind_index_free(nint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_jws_key_read(nint client, nint publicKey, nint algorithm, nint key, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_jws_key_algorithm(nint key);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_jws_key_kid(nint key);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_jws_key_jwk(nint key);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_jws_key_sign(nint key, nint client, nint privateKey, nint signingInput, nuint signingInputLen, nint signature, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_jws_jwk_set(nint keys, nuint count, nint jwkSet, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_jws_key_free(nint key);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_signing_key_read(nint client, nint privateKey, nint publicKey, nint key, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_signing_key_public_key(nint key, nint length);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_signing_key_sign(nint key, nint client, uint hashingAlgorithm, uint paddingMethod, [MarshalAs(UnmanagedType.U1)] bool digested, nint data, nuint dataLen, nint signature, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_signing_key_free(nint key);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_byok_wrap(nint client, nint key, uint cloud, nint wrappingKey, nuint wrappingKeyLen, nint kekId, nint wrapped, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_transfer(nint source, nint target, nint sourceName, nint journal, nint options, nint report, nint error);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_transfer_report_complete(nint report);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_transfer_report_dry_run(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_source(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_stopped(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_transfer_report_note_count(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_note(nint report, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_transfer_report_object_count(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_object(nint report, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_text(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_json(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_csv(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_transfer_report_free(nint report);
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_probe_stop_new();
@@ -1145,7 +1240,9 @@ internal static unsafe partial class Native
         "kmip_envelope_accept_any_key",
         "kmip_envelope_set_segment_size",
         "kmip_envelope_set_reuse_data_key",
+        "kmip_envelope_set_reuse_data_key_bytes",
         "kmip_envelope_set_cache_data_keys",
+        "kmip_envelope_clear_data_keys",
         "kmip_envelope_seal",
         "kmip_envelope_open",
         "kmip_envelope_rewrap",
@@ -1164,6 +1261,35 @@ internal static unsafe partial class Native
         "kmip_envelope_info",
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
+        "kmip_blind_index_new_key",
+        "kmip_blind_index_open",
+        "kmip_blind_index_fingerprint",
+        "kmip_blind_index_free",
+        "kmip_jws_key_read",
+        "kmip_jws_key_algorithm",
+        "kmip_jws_key_kid",
+        "kmip_jws_key_jwk",
+        "kmip_jws_key_sign",
+        "kmip_jws_jwk_set",
+        "kmip_jws_key_free",
+        "kmip_signing_key_read",
+        "kmip_signing_key_public_key",
+        "kmip_signing_key_sign",
+        "kmip_signing_key_free",
+        "kmip_byok_wrap",
+        "kmip_transfer",
+        "kmip_transfer_report_complete",
+        "kmip_transfer_report_dry_run",
+        "kmip_transfer_report_source",
+        "kmip_transfer_report_stopped",
+        "kmip_transfer_report_note_count",
+        "kmip_transfer_report_note",
+        "kmip_transfer_report_object_count",
+        "kmip_transfer_report_object",
+        "kmip_transfer_report_text",
+        "kmip_transfer_report_json",
+        "kmip_transfer_report_csv",
+        "kmip_transfer_report_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

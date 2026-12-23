@@ -19,6 +19,46 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `kmip_envelope_set_reuse_data_key`, a data key seals 1 GiB of data at most
+  (`kmip_envelope_set_reuse_data_key_bytes` changes it): at most one more
+  *Encrypt* for each GiB. And more than 2^32 messages count as 2^32.
+
+### Added
+
+- `kmip_transfer`, `kmip_transfer_options`, `kmip_transferred_object`, `kmip_transfer_report`
+  and its functions `kmip_transfer_report_*`: moves the keys and other objects of a
+  KMIP server to another, wrapped on the way, with a rehearsal, a run that can be
+  stopped, a report and the table of old and new identifiers
+  ([docs/c/transfer.md](../../docs/c/transfer.md)). It has run against no real server.
+- `kmip_byok_wrap` and `KMIP_CLOUD_AWS`, `KMIP_CLOUD_AZURE`, `KMIP_CLOUD_GOOGLE`:
+  takes a key of the KMS to a cloud, wrapped by the KMS in the file that the cloud
+  imports ([docs/c/byok.md](../../docs/c/byok.md)).
+- `kmip_signing_key_read`, `kmip_signing_key_public_key`,
+  `kmip_signing_key_sign` and `kmip_signing_key_free`: a private key that stays in
+  the KMS, for the TLS libraries that sign with a callback
+  ([docs/c/platform-keys.md](../../docs/c/platform-keys.md)).
+- `kmip_jws_key_read`, `kmip_jws_key_algorithm`, `kmip_jws_key_kid`,
+  `kmip_jws_key_jwk`, `kmip_jws_key_sign`, `kmip_jws_key_free` and
+  `kmip_jws_jwk_set`: signing JSON Web Tokens with a private key that never
+  leaves the KMS, and publishing its public key as a JWK Set
+  ([docs/c/jwt.md](../../docs/c/jwt.md)).
+- `kmip_blind_index_new_key`, `kmip_blind_index_open`,
+  `kmip_blind_index_fingerprint` and `kmip_blind_index_free`: finding a row by
+  the exact value of an encrypted column, through a second column with a keyed
+  fingerprint of the value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+- `kmip_envelope_set_reuse_data_key_bytes`: how many bytes of data a data key reused by
+  `kmip_envelope_set_reuse_data_key` seals, 1 GiB unless told otherwise. No setting makes a data key seal more than 2^32 messages or be shared
+  for more than 1 TiB.
+- `kmip_envelope_clear_data_keys`: erases the data keys kept by `kmip_envelope_set_reuse_data_key`
+  and `kmip_envelope_set_cache_data_keys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/c/envelope.md](../../docs/c/envelope.md)).
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

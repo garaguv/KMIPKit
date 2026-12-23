@@ -132,6 +132,51 @@ enum class IdentifierCheck : std::uint32_t {
     Off = 2u,
 };
 
+/// The cloud a key is wrapped for (`Byok`). From 1.3.0 on.
+enum class Cloud : std::uint32_t {
+    /// AWS KMS: the encrypted key material of `aws kms import-key-material`.
+    Aws = 1u,
+    /// Azure Key Vault and Managed HSM: the key transfer blob of `az keyvault key import --byok-file`.
+    Azure = 2u,
+    /// Google Cloud KMS: the wrapped key of `gcloud kms keys versions import`.
+    Google = 3u,
+};
+
+/// What happened to an object of a `Transfer`. From 1.3.0 on, as the two after it.
+enum class TransferOutcome : std::uint32_t {
+    /// This run put the object in the target, and both servers say the same of it.
+    Moved = 1u,
+    /// It was there already, by an earlier run, and both servers say the same of it.
+    AlreadyThere = 2u,
+    /// Only in a rehearsal: it would be moved.
+    WouldMove = 3u,
+    /// It is in the target, and the servers do not say the same of it or it could not be compared:
+    /// the reason says which.
+    Differs = 4u,
+    /// It is not in the target, or it is not known.
+    NotMoved = 5u,
+};
+
+/// How a `Transfer` makes an object in the target.
+enum class TransferWay : std::uint32_t {
+    /// With *Import*, which takes the state, the dates and the identifier.
+    Import = 1u,
+    /// With *Register*, and its state rebuilt with other operations.
+    Register = 2u,
+};
+
+/// How the material of an object travels in a `Transfer`.
+enum class TransferMaterial : std::uint32_t {
+    /// Wrapped by the source with the key both servers have.
+    Wrapped = 1u,
+    /// Wrapped with another key, as the source keeps it.
+    AsStored = 2u,
+    /// Not secret: a certificate, a public key.
+    Public = 3u,
+    /// In clear through the memory of this process.
+    Clear = 4u,
+};
+
 /// How a server-request loop ended.
 enum class ServeEnd : std::uint32_t {
     Closed = 1u,

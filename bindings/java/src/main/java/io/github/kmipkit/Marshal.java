@@ -126,11 +126,7 @@ final class Marshal implements AutoCloseable {
             throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT,
                 field + " has a NUL character (U+0000), which a C text cannot hold");
         }
-        // Only the halves without the other are code points.
-        if (text.codePoints().anyMatch(each -> each >= Character.MIN_SURROGATE && each <= Character.MAX_SURROGATE)) {
-            throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT,
-                field + " has half of a surrogate pair, which is no character");
-        }
+        checkSurrogates(text, field);
         byte[] utf8 = text.getBytes(StandardCharsets.UTF_8);
         try {
             MemorySegment segment = arena.allocate(utf8.length + 1L);
@@ -138,6 +134,15 @@ final class Marshal implements AutoCloseable {
             return segment;
         } finally {
             Arrays.fill(utf8, (byte) 0);
+        }
+    }
+
+    /** Fails if the text has half of a surrogate pair: its UTF-8 would be that of another text. */
+    static void checkSurrogates(String text, String field) {
+        // Only the halves without the other are code points.
+        if (text.codePoints().anyMatch(each -> each >= Character.MIN_SURROGATE && each <= Character.MAX_SURROGATE)) {
+            throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT,
+                field + " has half of a surrogate pair, which is no character");
         }
     }
 

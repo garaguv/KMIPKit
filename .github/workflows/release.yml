@@ -968,7 +968,7 @@ jobs:
           OPENSSL_SRC_PERL: C:\Strawberry\perl\bin\perl.exe
         run: cargo build --release --locked -p kmipkit-cli --features vendored-openssl
       # Tried before it is packed, without a server: its help, a policy of
-      # the samples validated, and a completion script.
+      # the samples and those for standards validated, and a completion script.
       - name: "The command line: try it and pack it"
         if: contains(fromJSON(needs.plan.outputs.build), 'cli')
         shell: bash
@@ -979,14 +979,18 @@ jobs:
           name="kmipkit-cli-$CLI_VERSION-$PLATFORM"
           program=kmipkit
           if [ "$RUNNER_OS" = Windows ]; then program=kmipkit.exe; fi
-          mkdir -p "dist/$name" out/cli
+          mkdir -p "dist/$name/policies" out/cli
           cp "target/${RUST_TARGET:+$RUST_TARGET/}release/$program" "dist/$name/"
           cp LICENSE crates/kmipkit-cli/README.md crates/kmipkit-cli/CHANGELOG.md "dist/$name/"
+          cp docs/agility/packs/*.yaml "dist/$name/policies/"
           if [ "$RUST_TARGET" = x86_64-apple-darwin ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
             echo "No Rosetta on this runner: the x86-64 program is built, not run."
           else
             "dist/$name/$program" --help > /dev/null
             "dist/$name/$program" policy validate docs/agility/samples/payments.yaml --json | grep -q '"valid": true'
+            for policy in "dist/$name/policies/"*.yaml; do
+              "dist/$name/$program" policy validate "$policy"
+            done
             "dist/$name/$program" completions bash | grep -q 'complete -F _kmipkit kmipkit'
           fi
           if [ "$RUNNER_OS" = Windows ]; then

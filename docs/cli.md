@@ -19,6 +19,9 @@ tool is for the work an administrator or a CI job does by hand.
   Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3
   (RHEL 9, Debian 12, Ubuntu 22.04 and newer have it); on macOS and Windows
   OpenSSL is built in. How to check a download: [releases.md](releases.md).
+  From 1.3.0 on, its folder `policies/` has the
+  [policies for standards](agility/packs.md) (PCI DSS, NIST SP 800-57,
+  CNSA 2.0, ENS), to copy and use one at a time.
 - **With Rust** 1.94 or later and OpenSSL 3 with its headers:
   `cargo install --locked kmipkit-cli`.
 - **From this repository**: `cargo build --release -p kmipkit-cli`, then
@@ -262,11 +265,67 @@ $ kmipkit key export 3f6c... --out payments.key
 3f6c...: 32 bytes written to payments.key (only you can read it)
 ```
 
+### `kmipkit key byok ID`
+
+From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the
+public key the cloud gave, and the program writes the file that the cloud's own command line
+imports. The key is never in clear here. [Its page](byok.md) has the commands of AWS, Azure
+and Google before and after, and what the server has to support.
+
+| Option | |
+|---|---|
+| `--cloud` | `aws`, `azure` or `google` |
+| `--wrapping-key FILE` | The public key the cloud gave, PEM or DER |
+| `--kek-id URL` | Only for `azure`, and needed there: the identifier (`kid`) of that key, with its version |
+| `--out FILE` | The new file. One that exists is not overwritten |
+
+```text
+$ kmipkit key byok 3f6c... --cloud aws --wrapping-key WrappingPublicKey.bin --out EncryptedKeyMaterial.bin
+3f6c...: wrapped for aws in EncryptedKeyMaterial.bin
+```
+
 ### `kmipkit key import FILE`
 
 Registers a symmetric key from a file of its raw bytes: `--algorithm`
 (AES by default), `--name`, `--usage` (default `encrypt,decrypt`),
 `--activate`. Its length is that of the file.
+
+### `kmipkit certificate expiring`
+
+The certificates of the server that end soon, by the date inside each one
+([Certificates](certificates.md)); from 1.3.0 on. `--within DAYS` says how soon: 30 if it is
+not given. It changes nothing. The exit status is for a monitor: 3 if one ends
+within that time or has ended; 1 if none does, but one could not be read or
+the server did not list them all, which is not a no; 0 if every certificate
+in use lasts longer.
+
+```text
+$ kmipkit certificate expiring --within 30
+ends soon: 5b2e90  web  CN=web.example.com, O=Example  until Jan  1 09:30:00 2027 GMT
+certificates: 12; that end within 30 days or have ended: 1; not known: 0
+```
+
+### `kmipkit certificate renew ID`
+
+Has the server issue the certificate again: for the same key pair with
+*Re-certify*, or for another with *Certify*, if `--public-key ID` names the
+public key of a new pair of the server or `--request FILE` gives a PKCS#10
+request of another key. The new one gets the names of the old one, which stays
+in the server, neither revoked nor destroyed. `--offset SECONDS`: it is
+*Active* in the server only after that time. If something is not as it should
+be (a `problem:` line), the exit status is 3: look at it before you install
+the certificate. Who has the names then depends on the operation. With
+*Certify* they move last, and stay with the old one if the new one is in doubt:
+not what it had to be, with no link to the public key asked for, or not valid
+yet. With *Re-certify* the server moves them itself, before the new one can be
+compared: it has them whatever the problem is
+([more](certificates.md#what-it-does-in-this-order)). Many servers do not have *Re-certify*:
+[what to do then](certificates.md#a-server-that-cannot-renew).
+
+```text
+$ kmipkit certificate renew 5b2e90
+5b2e90 is replaced by 88c1d4  web  CN=web.example.com, O=Example  until Jan 22 09:30:00 2028 GMT
+```
 
 ### `kmipkit encrypt FILE`
 
@@ -338,6 +397,45 @@ The whole rotation, without stopping the programs that use the key:
    `OLD` while you may need one: what it sealed never opens again once it is
    destroyed.
 
+### `kmipkit transfer NAME`
+
+From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says
+what each became and what it lost. [Its page](transfer.md) has what is moved, how to put the wrapping
+key in both servers and what does not work. Nothing is written in the old server.
+
+`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it
+made. The old server is that of [the connection](#the-connection). The new one is a server of the
+configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its
+`password-file`, or it is asked for.
+
+| Option | |
+|---|---|
+| `--to-server NAME` | The new server, of the configuration file. Required |
+| `--journal FILE` | Where it writes what it did, to go on after a stop. It has identifiers and no key. Required |
+| `--dry-run` | Says what would happen to each object, and changes nothing |
+| `--wrapping-key-from ID`, `--wrapping-key-to ID` | The AES key that wraps the others on the way, as each server names it |
+| `--allow-clear-material` | Lets secret keys pass in clear through the memory of this program |
+| `--register-only` | *Register* also if the new server has *Import* |
+| `--only LIST` | Only these objects, by their old identifiers, separated by commas |
+| `--check-use` | Uses each key once in both servers |
+| `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not |
+
+```text
+$ kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal \
+    --wrapping-key-from 3f6c... --wrapping-key-to 88ab... --table identifiers.csv
+transfer from old-kms: 2 objects, 1 moved, 1 not moved
+
+9a1d... -> 9a1d...: moved (Symmetric Key, payments)
+  way: import, material wrapped
+  the same in both: Object Type; Cryptographic Algorithm; Cryptographic Length; ...
+...
+```
+
+The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before
+the end; the report is printed all the same. Run it again to go on: after a connection
+that was lost it goes on where it was; a source that gave a key in clear, or that does
+not list all of its objects, stops it again until that is mended.
+
 ### `kmipkit inspect FILE`
 
 What a sealed file says of itself, without a server: the KMS key (as the
@@ -360,6 +458,8 @@ would publish it. Exit status 3 when there is a problem.
 $ kmipkit policy validate policies/
 policies/payments.yaml:14:17: line 14, column 17: rules[0].deny: ...
 ```
+
+With no policy yet, start from [one for a standard](agility/packs.md).
 
 ### `kmipkit policy check PATH`
 
@@ -414,6 +514,39 @@ $ kmipkit key create --length 128 --policy policies/payments.yaml
 kmipkit: error (REFUSED): ... aes-256 ...
 ```
 
+### `kmipkit run`
+
+`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in
+its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or
+`kmip@ID`, gets the value of that object; the rest of the environment goes as it
+is.
+
+```bash
+export KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=app.pem KMIP_KEY=app.key
+DB_PASSWORD=kmip@name=database-password kmipkit run -- ./server --port 80
+```
+
+It reads a *Secret Data*, an *Opaque Object* or a certificate, as text
+([what is accepted](config-secrets.md#what-it-may-be)). If one cannot be read, the
+program does not run and the exit status is 1. After that, on Linux and macOS,
+`kmipkit` *becomes* the program: the same process, with its signals and its exit
+status. On Windows it waits for it and ends with its status. If no variable names
+a secret, the program runs and the KMS is not asked. Write the `--`: without it,
+the options of the program are taken for those of `kmipkit`.
+
+**What an environment variable exposes.** It can be read by the same user and by
+root while the program runs (`/proc/PID/environ`, `ps e`), every process the
+program starts inherits it, and many tools print it: error pages, crash reports,
+`env` in a script. It does not change until the program restarts. Prefer that the
+program reads the secret [itself](config-secrets.md), or a file only it can read
+(`kmipkit key export ID --out FILE`); use this for a program you cannot change
+that takes only variables. The variables `KMIP_...` go to the program too: for the
+password of the connection, use `--password-file`.
+
+### `kmipkit --version`
+
+The version of the program, `kmipkit 1.3.0`, and nothing else. Also `-V`. From 1.3.0 on.
+
 ### `kmipkit completions SHELL`
 
 A completion script for `bash`, `zsh`, `fish` or `powershell`
@@ -436,15 +569,21 @@ later version; none is removed or changed (a MAJOR version would).
 | `key revoke` | `{"id", "revoked": true, "state"}`; `state` null if it could not be read |
 | `key rotate` | `{"replaced", "id"}`, or for a pair `{"replaced", "private_key", "public_key"}` |
 | `key export` | `{"id", "file", "bytes"}`, and `"key_hex"` with `--show` |
+| `key byok` | `{"id", "cloud", "file", "bytes"}` |
 | `key import` | `{"id", "activated"}` |
+| `certificate expiring` | `{"certificates": [CERTIFICATE, ...] (all of them), "complete", "within_days", "expiring": how many end within that time or have ended, "unknown": how many could not be read}` |
+| `certificate renew` | `{"replaced", "id", "certificate": CERTIFICATE, "problems": ["...", ...]}`; exit status 3 if `problems` is not empty |
+| `CERTIFICATE` | `{"id", "names", "state", "subject", "alternative_names", "issuer", "serial_number", "not_before", "not_after" (seconds since 1970), "public_key", "replaced_by", "expiring": true/false/null, "error"}`, null where it is not known |
 | `encrypt`, `decrypt` | `{"file", "out", "key"}` |
 | `rewrap` | `{"file", "out", "from", "to"}` |
 | `rewrap-all` | `{"to", "from", "rewrapped", "already", "failed": [{"file", "kind", "message"}], "links_left_out": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty |
 | `inspect` | `{"file", "key", "segment_size", "header_size", "sealed_size", "plaintext_size"}` |
+| `transfer` | `{"source", "dry_run", "complete", "stopped": why it did not get to the end, or null, "notes": [...], "objects": [{"source_id", "target_id", "object_type", "name", "outcome": "moved"/"already_there"/"would_move"/"differs"/"not_moved", "reason", "way": "import"/"register", "material": "wrapped"/"as_stored"/"public"/"clear", "lost": [...], "compared": [...], "not_compared": [...]}]}`; exit status 1 if not `complete` |
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}` |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
 | `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}` |
+| `run` | None: the output is the program's |
 | an error | `{"error": {"kind", "message", "hint"}}` on standard error |
 
 `kind` is the library's [kind of error](diagnostics.md) (`SERVER`,
@@ -454,10 +593,10 @@ later version; none is removed or changed (a MAJOR version would).
 
 | Status | Meaning |
 |---|---|
-| 0 | Done. |
-| 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file). Or `not confirmed`. |
+| 0 | Done. (`run`: once the program runs, the status is the program's.) |
+| 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
-| 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`). |
+| 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). |
 
 ## In scripts and CI
 

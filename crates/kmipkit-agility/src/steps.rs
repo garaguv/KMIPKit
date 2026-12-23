@@ -8,6 +8,7 @@ use std::future::poll_fn;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll, Waker};
+use std::time::Duration;
 
 use kmipkit::protocol::operations::{Operation, Payload, Response};
 use kmipkit::protocol::{Identifier, attributes::Attribute};
@@ -16,10 +17,12 @@ use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Error, Secret, Version};
 use serde_json::{Value as Json, json};
 
+use crate::certificates::{certificates_of, renewed};
 use crate::rotation::{AnyClient, Failed, key};
 use crate::{
-    Created, Encrypted, Guard, Inventory, InventoryKey, InventoryOptions, KeyError, KeySignature,
-    MadeUnder, ReencryptOptions, RotateOptions, Rotated, RotationProblemKind, RulesToday, SignWith,
+    CertificateInventory, Created, Encrypted, Guard, Inventory, InventoryCertificate, InventoryKey,
+    InventoryOptions, KeyError, KeySignature, MadeUnder, ReencryptOptions, RenewOptions, Renewed,
+    RotateOptions, Rotated, RotationProblem, RotationProblemKind, RulesToday, SignWith,
     SignatureCheck, VerifyOptions,
 };
 
@@ -88,12 +91,15 @@ pub struct Step {
     /// The operation: *Locate*, *Get Attributes*, *Activate*, *Re-key*,
     /// *Re-key Key Pair*, *Add Attribute* or *Modify Attribute*; and, of the
     /// procedures of decision 0040, *Create*, *Create Key Pair*, *Delete
-    /// Attribute*, *Encrypt*, *Decrypt*, *Sign* or *Signature Verify*.
+    /// Attribute*, *Encrypt*, *Decrypt*, *Sign* or *Signature Verify*; and,
+    /// of those of certificates (decision 0059), *Get*, *Certify* or
+    /// *Re-certify*.
     pub operation: spec::Operation,
     /// The object it is about (of a pair, the private key); `None` for a
-    /// *Locate*, a *Create* and a *Create Key Pair*.
+    /// *Locate*, a *Create*, a *Create Key Pair* and a *Certify* of a
+    /// certificate request.
     pub unique_identifier: Option<String>,
-    /// *Offset*, of a *Re-key*.
+    /// *Offset*, of a *Re-key* or a *Re-certify*.
     pub offset: Option<u32>,
     /// *Maximum Items*, of a *Locate*.
     pub maximum_items: Option<i32>,
@@ -106,8 +112,9 @@ pub struct Step {
     pub items: Vec<Ttlv>,
     /// The other fields of the *Request Payload*, as KMIP writes them: the
     /// *Object Type* of a *Create*, the three lists of attributes of a
-    /// *Create Key Pair*, the data, the parameters, the IV and the rest of
-    /// the operations that encrypt or sign. **They may have a plaintext**:
+    /// *Create Key Pair*, the certificate request and the *Attributes* of a
+    /// *Certify* and a *Re-certify*, the data, the parameters, the IV and the
+    /// rest of the operations that encrypt or sign. **They may have a plaintext**:
     /// they are erased when dropped, and not to be logged.
     pub fields: Vec<Ttlv>,
     /// Whether the server is asked not to return the *Data* (*Ephemeral*, in
@@ -239,15 +246,15 @@ pub enum Next {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 #[non_exhaustive]
 pub struct Done {
-    /// The key in use, or the new key of a rotation or a migration; `None`
-    /// if there was nothing to do, and for the other procedures.
+    /// The key in use, the new key of a rotation or a migration, or the new
+    /// certificate of a renewal with its public key; `None` if there was nothing to do, and for the other procedures.
     pub key: Option<Created>,
-    /// The [`Rotated`] of a rotation or a migration, or the [`Inventory`], as
-    /// JSON: its format is in `kmipkit_agility.h`, where a key may be added,
+    /// The [`Rotated`] of a rotation or a migration, the [`Inventory`], the
+    /// [`CertificateInventory`] or the [`Renewed`] of a renewal, as JSON: its format is in `kmipkit_agility.h`, where a key may be added,
     /// not changed.
     pub json: Option<String>,
-    /// The kinds of the problems of a rotation or a migration, as in
-    /// [`Rotated::problems`].
+    /// The kinds of the problems of a rotation, a migration or a renewal, as
+    /// in [`Rotated::problems`].
     pub problems: Vec<RotationProblemKind>,
     /// What [`Guard::reencrypt`] gave; `None` if there was nothing to do.
     pub encrypted: Option<Encrypted>,
@@ -401,6 +408,54 @@ impl fmt::Debug for Steps {
 }
 
 impl Steps {
+    /// The procedure `make` gives, once it has where to leave its requests.
+    fn new<F>(make: impl FnOnce(Arc<Mail>) -> F) -> Steps
+    where
+        F: Future<Output = Result<Done, KeyError>> + Send + 'static,
+    {
+        let mail = Arc::new(Mail::default());
+        Steps {
+            procedure: Some(Box::pin(make(Arc::clone(&mail)))),
+            mail,
+            waits: 0,
+        }
+    }
+
+    /// [`certificates`](crate::certificates) a request at a time, for a client
+    /// that speaks KMIP `version`, as [`Guard::steps`]. It needs no guard.
+    pub fn certificates(within: Duration, options: InventoryOptions, version: Version) -> Steps {
+        Steps::new(|mail| async move {
+            let client = &mut AnyClient::Steps(version, &mail);
+            let found = certificates_of(client, within, options).await?;
+            Ok(Done {
+                json: Some(certificates_json(&found).to_string()),
+                ..Done::default()
+            })
+        })
+    }
+
+    /// [`renew_certificate`](crate::renew_certificate), in the same way.
+    pub fn renew_certificate(
+        certificate: impl Into<Identifier>,
+        options: RenewOptions,
+        version: Version,
+    ) -> Steps {
+        let certificate = certificate.into();
+        Steps::new(|mail| async move {
+            let client = &mut AnyClient::Steps(version, &mail);
+            let renewed = renewed(client, &certificate, &options).await?;
+            Ok(Done {
+                json: Some(renewed_json(&renewed).to_string()),
+                problems: renewed.problems.iter().map(|it| it.kind).collect(),
+                key: Some(Created {
+                    unique_identifier: renewed.created.unique_identifier,
+                    public_key: renewed.created.public_key,
+                }),
+                ..Done::default()
+            })
+        })
+    }
+
     /// Goes on to the next request, or to the end: with `None` the first
     /// time, and then with the answer of the request it gave. A failure is
     /// an answer too, and after a *Re-key* it must be given: it ends in
@@ -504,10 +559,9 @@ impl Guard {
     /// [`sign_dual`](Guard::sign_dual) and
     /// [`verify_dual`](Guard::verify_dual). A program in Rust calls those.
     pub fn steps(&self, asked: Asked, version: Version) -> Steps {
-        let mail = Arc::new(Mail::default());
-        let (guard, its) = (self.clone(), Arc::clone(&mail));
-        let procedure = async move {
-            let client = &mut AnyClient::Steps(version, &its);
+        let guard = self.clone();
+        Steps::new(|mail| async move {
+            let client = &mut AnyClient::Steps(version, &mail);
             match asked {
                 Asked::Key { name } => {
                     let found = key(client, &name).await?;
@@ -571,12 +625,7 @@ impl Guard {
                     })
                 }
             }
-        };
-        Steps {
-            procedure: Some(Box::pin(procedure)),
-            mail,
-            waits: 0,
-        }
+        })
     }
 }
 
@@ -596,11 +645,6 @@ fn both(key: &Created, state: Option<State>, public_state: Option<State>) -> Jso
 }
 
 fn rotated_json(rotated: &Rotated) -> Json {
-    let problems: Vec<Json> = rotated
-        .problems
-        .iter()
-        .map(|problem| json!({ "kind": kind_word(problem.kind), "message": problem.message }))
-        .collect();
     json!({
         "created": both(&rotated.created, rotated.state, rotated.public_state),
         "replaced": both(
@@ -608,7 +652,45 @@ fn rotated_json(rotated: &Rotated) -> Json {
             rotated.replaced_state,
             rotated.replaced_public_state,
         ),
-        "problems": problems,
+        "problems": problems_json(&rotated.problems),
+    })
+}
+
+fn problems_json(problems: &[RotationProblem]) -> Vec<Json> {
+    problems
+        .iter()
+        .map(|problem| json!({ "kind": kind_word(problem.kind), "message": problem.message }))
+        .collect()
+}
+
+fn certificates_json(found: &CertificateInventory) -> Json {
+    let certificates: Vec<Json> = found.certificates.iter().map(certificate_json).collect();
+    json!({ "complete": found.complete, "certificates": certificates })
+}
+
+fn renewed_json(renewed: &Renewed) -> Json {
+    json!({
+        "created": certificate_json(&renewed.created),
+        "replaced": certificate_json(&renewed.replaced),
+        "problems": problems_json(&renewed.problems),
+    })
+}
+
+fn certificate_json(one: &InventoryCertificate) -> Json {
+    json!({
+        "unique_identifier": one.unique_identifier.to_string(),
+        "names": one.names,
+        "state": number(one.state),
+        "subject": one.subject,
+        "alternative_names": one.alternative_names,
+        "issuer": one.issuer,
+        "serial_number": one.serial_number,
+        "not_before": one.not_before,
+        "not_after": one.not_after,
+        "public_key": one.public_key.as_ref().map(Identifier::to_string),
+        "replaced_by": one.replaced_by.as_ref().map(Identifier::to_string),
+        "expiring": one.expiring,
+        "error": one.error,
     })
 }
 
@@ -623,6 +705,7 @@ fn kind_word(kind: RotationProblemKind) -> &'static str {
         RotationProblemKind::NotAsRecipe => "not as recipe",
         RotationProblemKind::NotLinked => "not linked",
         RotationProblemKind::OtherNames => "other names",
+        RotationProblemKind::NotAsReplaced => "not as replaced",
     }
 }
 

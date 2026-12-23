@@ -12,6 +12,8 @@ publish = false
 kmipkit = { path = "../kmipkit" }
 # `replay`: what the probe's run against the real Cosmian KMS must write.
 kmipkit-probe = { path = "../kmipkit-probe", default-features = false }
+# `receive`: what verifies the tokens signed with a key of the server.
+josekit = "0.11"
 openssl = "0.10"
 # `probe`: the server that looks at the text of a request in JSON.
 serde_json = "1"

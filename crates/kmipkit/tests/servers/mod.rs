@@ -92,6 +92,95 @@ pub fn serve_post_quantum(certificates: &Certificates) -> Option<Server> {
     Some(server)
 }
 
+/// A server as [`serve`] makes, of KMIP 3.0 and 2.1, whose key pairs and
+/// signatures are real ([`crate::fake::jose`]): what the tests of signing
+/// tokens send to.
+pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
+    let server = serve(certificates, 0);
+    let mut state = server.state.lock().unwrap();
+    state.versions = vec![Version::V3_0, Version::V2_1];
+    state.signs_tokens = true;
+    drop(state);
+    server
+}
+
+/// Runs an example of the crate as a reader does, against the server of
+/// `port`, and gives what it prints.
+pub fn run_example(name: &str, certificates: &Certificates, port: u16) -> String {
+    run_example_with(name, certificates, port, &[])
+}
+
+/// [`run_example`], with more variables of the environment.
+pub fn run_example_with(
+    name: &str,
+    certificates: &Certificates,
+    port: u16,
+    more: &[(&str, String)],
+) -> String {
+    let folder = std::env::temp_dir().join(format!("kmipkit-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let write = |name: &str, contents: Vec<u8>| {
+        std::fs::write(folder.join(name), contents).unwrap();
+        folder.join(name)
+    };
+    let ca = write("ca.pem", certificates.authority.certificate_pem());
+    let certificate = write("client.pem", certificates.client.certificate_pem());
+    let key = write("client.key", certificates.client.key_pem());
+    let wrapping_key = write(
+        "wrapping-key.pem",
+        crate::fake::wrapping::CLOUD_KEY
+            .public_key_to_pem()
+            .unwrap(),
+    );
+    let output = std::process::Command::new(env!("CARGO"))
+        .args(["run", "-q", "-p", "kmipkit", "--example", name])
+        .env("KMIP_HOST", "localhost")
+        .env("KMIP_PORT", port.to_string())
+        .env("KMIP_CA", ca)
+        .env("KMIP_CERT", certificate)
+        .env("KMIP_KEY", key)
+        .env("WRAPPING_KEY", wrapping_key)
+        .env_remove("KMIP_PROFILE")
+        .env_remove("KMIP_CONNECTION")
+        .envs(more.iter().map(|(name, value)| (name, value)))
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&folder).unwrap();
+    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).replace("\r\n", "\n");
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    text(&output.stdout)
+}
+
+/// The two servers of a transfer ([`crate::fake::moving`]): the source, with
+/// some objects of each kind, and the target, with the wrapping key alone.
+pub fn serve_transfer(
+    certificates: &Certificates,
+    moves: crate::fake::moving::Moves,
+) -> (Server, Server) {
+    use crate::fake::moving;
+    let versions = [Version::V2_1];
+    let (source, target) = (serve(certificates, 0), serve(certificates, 0));
+    *source.state.lock().unwrap() = moving::source(&versions, moves);
+    *target.state.lock().unwrap() = moving::with_wrapping_key(&versions, moves, "kek-target");
+    for server in [&source, &target] {
+        let mut state = server.state.lock().unwrap();
+        (state.signs, state.authenticates) = (true, true);
+    }
+    (source, target)
+}
+
+/// A server as [`serve`] makes that is a certificate
+/// authority and has some certificates ([`crate::fake::authority`]): what the
+/// tests of their expiry and renewal send to.
+pub fn serve_certificates(certificates: &Certificates) -> Server {
+    let server = serve(certificates, 0);
+    let mut state = server.state.lock().unwrap();
+    state.issues = true;
+    state.stock_certificates(Version::V2_1);
+    drop(state);
+    server
+}
+
 /// A server as [`serve`] makes, that sends eight bytes nobody asked for
 /// after each answer.
 pub fn serve_talkative(certificates: &Certificates) -> Server {

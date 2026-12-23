@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "header":
+  {
+    "kid": "<kek-key-id>",
+    "alg": "dir",
+    "enc": "CKM_RSA_AES_KEY_WRAP"
+  },
+  "ciphertext":"BASE64URL(<ciphertext>)",
+  "generator": "BYOK tool name and version; source HSM name and firmware version"
+}

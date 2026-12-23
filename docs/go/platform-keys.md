@@ -1,0 +1,50 @@
+# A key of the KMS as a crypto.Signer, in Go
+
+From 1.3.0 on. What it signs with, who hashes and what does not work are on the
+[page for every language](../platform-keys.md).
+
+## The key
+
+A `SigningKey` is a pair of the KMS. It is a `crypto.Signer`, and what takes one takes it:
+
+```go
+func certificate(pool *kmipkit.Pool, chain [][]byte) (tls.Certificate, error) {
+	key, err := kmipkit.ReadSigningKey(pool, "the-private-key-id", "the-public-key-id")
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	return tls.Certificate{Certificate: chain, PrivateKey: key}, nil
+}
+```
+
+`key.Public()` is the public key, read once. That is all that `crypto/tls` needs, in a server and in a client with a certificate, and
+so `net/http`. `x509.CreateCertificate`, `CreateCertificateRequest` and
+`CreateRevocationList` take the key in their last argument.
+[The example](../../bindings/go/examples/tls_key/main.go) makes a certificate and serves TLS
+with it:
+
+```sh
+cd bindings/go && go run ./examples/tls_key
+```
+
+## The message or the digest
+
+`Sign` is given a digest, as the interface says. `SignMessage` is given the message, and
+the KMS hashes it: that is `crypto.MessageSigner`, which `crypto/x509` uses **from Go 1.25
+on** and `crypto/tls` **from Go 1.26 on**. With an older Go they send digests, which
+[some servers](../platform-keys.md#who-hashes) do not sign well: with those, serve TLS with
+a program built with Go 1.26 or later.
+
+With `*rsa.PSSOptions`, set `SaltLength` to `rsa.PSSSaltLengthEqualsHash`. Its zero value is
+the longest salt there is, and is refused.
+
+## Decrypting
+
+`key.Decrypter()` gives the `crypto.Decrypter` of an RSA key, with `*rsa.OAEPOptions`
+only. The key itself is not one: `crypto/tls` would take it as good for the key exchange of
+TLS 1.2 with RSA, which needs PKCS#1 v1.5.
+
+## Time
+
+`Sign` and `Decrypt` of the standard library take no `context`: they end in the time the
+[settings](settings.md) of the pool give a call.

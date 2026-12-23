@@ -5,24 +5,29 @@ A column of these types is sealed with an `Envelope` when it is written and
 opened when it is read; `None` is stored as NULL::
 
     iban: Mapped[str] = mapped_column(EncryptedString(envelope, pool, "customers.iban"))
+
+`fingerprint_of` fills the column a value is looked for by
+(docs/blind-index.md). From 1.3.0 on.
 """
 
 from __future__ import annotations
 
 import base64
 from collections.abc import Callable
-from typing import NoReturn, TypeVar
+from typing import Any, NoReturn, TypeVar
 
-from sqlalchemy import LargeBinary, Text
+from sqlalchemy import LargeBinary, Text, event
 from sqlalchemy.engine import Dialect
 from sqlalchemy.exc import DontWrapMixin
+from sqlalchemy.orm import QueryableAttribute
 from sqlalchemy.types import TypeDecorator
 
+from .blind_index import BlindIndex
 from .client import Pool
 from .envelope import Envelope
 from .errors import KmipError
 
-__all__ = ["EncryptedBytes", "EncryptedString"]
+__all__ = ["EncryptedBytes", "EncryptedString", "fingerprint_of"]
 
 # SQLAlchemy puts an error raised while it binds the parameters in a
 # StatementError, whose text has them as the program gave them: the clear
@@ -153,3 +158,24 @@ class EncryptedString(TypeDecorator[str]):
             return _without_values(self.context, opened.decode)
         finally:
             opened[:] = bytes(len(opened))
+
+
+def fingerprint_of(
+    column: QueryableAttribute[Any], fingerprint: QueryableAttribute[Any], index: BlindIndex
+) -> None:
+    """Each time `column` of an object is set, sets `fingerprint` to the
+    fingerprint of its value, or to `None` for `None`. `fingerprint` is a
+    column of `String(64)`, and `index` the index of `column`. Call it once,
+    after the class is declared::
+
+        fingerprint_of(Customer.iban, Customer.iban_fingerprint, ibans)
+        select(Customer).where(Customer.iban_fingerprint == ibans.fingerprint(iban))
+
+    What does not set the attribute of an object, as a `Table` of SQLAlchemy
+    Core or an `insert` or `update` of many rows, gives both columns itself.
+    """
+
+    def fill(target: Any, value: Any, _old: Any, _initiator: Any) -> None:
+        setattr(target, fingerprint.key, index.fingerprint(value))
+
+    event.listen(column, "set", fill, propagate=True)

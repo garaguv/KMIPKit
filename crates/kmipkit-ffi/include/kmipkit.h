@@ -353,6 +353,29 @@ typedef struct kmip_envelope kmip_envelope;
  */
 typedef struct kmip_rewrap_report kmip_rewrap_report;
 
+/**
+ * The fingerprints of one column. Freed with `kmip_blind_index_free`.
+ */
+typedef struct kmip_blind_index kmip_blind_index;
+
+/**
+ * The public key of a pair of the KMS that signs tokens. Freed with
+ * `kmip_jws_key_free`.
+ */
+typedef struct kmip_jws_key kmip_jws_key;
+
+/**
+ * A private key of the KMS that signs, by its name, and its public key. Freed
+ * with `kmip_signing_key_free`.
+ */
+typedef struct kmip_signing_key kmip_signing_key;
+
+/**
+ * What a transfer did. Freed with `kmip_transfer_report_free`; everything it
+ * gives lives as long as it does.
+ */
+typedef struct kmip_transfer_report kmip_transfer_report;
+
 #ifndef KMIP_NO_PROBE
 
 /**
@@ -4516,7 +4539,10 @@ kmip_status kmip_envelope_set_segment_size(
 
 /**
  * Seals up to `messages` messages with one data key, for at most
- * `time_ms` milliseconds. Off by default; zero for either turns it off.
+ * `time_ms` milliseconds and up to the bytes of
+ * `kmip_envelope_set_reuse_data_key_bytes`. Off by default; zero for either
+ * turns it off, and more than 2^32 messages count as 2^32. A KMS key revoked
+ * still seals until the time passes, or `kmip_envelope_clear_data_keys`.
  * docs/envelope.md says what it costs in safety.
  */
 kmip_status kmip_envelope_set_reuse_data_key(
@@ -4526,15 +4552,37 @@ kmip_status kmip_envelope_set_reuse_data_key(
     kmip_error **error);
 
 /**
+ * How many bytes of data a data key reused by
+ * `kmip_envelope_set_reuse_data_key` seals: 1 GiB by default, and more than
+ * 1 TiB (2^40) counts as 1 TiB. A message that would pass it gets a new data
+ * key; the size of a stream counts at its end. Zero turns the reuse off.
+ */
+kmip_status kmip_envelope_set_reuse_data_key_bytes(
+    kmip_envelope *envelope,
+    uint64_t bytes,
+    kmip_error **error);
+
+/**
  * Keeps up to `entries` data keys the KMS opened, each for at most
- * `time_ms` milliseconds. Off by default; zero for either turns it off.
- * docs/envelope.md says what it costs in safety.
+ * `time_ms` milliseconds. Off by default; zero for either turns it off. A
+ * KMS key revoked, or a permission withdrawn, still opens until the time
+ * passes, or `kmip_envelope_clear_data_keys`; and the keys kept open for
+ * every client the envelope is used with. docs/envelope.md says what it
+ * costs in safety.
  */
 kmip_status kmip_envelope_set_cache_data_keys(
     kmip_envelope *envelope,
     size_t entries,
     uint64_t time_ms,
     kmip_error **error);
+
+/**
+ * Erases the data keys the envelope kept to seal and to open with, those
+ * of calls in course too: the next message of each kind asks the KMS. For
+ * when the KMS key was revoked or a permission withdrawn. Unlike a setting,
+ * it may be called while other threads use the envelope.
+ */
+kmip_status kmip_envelope_clear_data_keys(kmip_envelope *envelope_pointer, kmip_error **error);
 
 /**
  * Seals the `data_len` bytes of `data`, bound to the `context_len` bytes
@@ -4757,6 +4805,512 @@ kmip_status kmip_envelope_info_file(
  * Frees what `kmip_envelope_info` gave. Null is accepted.
  */
 void kmip_sealed_info_free(kmip_sealed_info *info);
+
+/* ---- blind_index ---- */
+
+/**
+ * A new random key for the fingerprints, sealed by `envelope`, with one
+ * *Encrypt* of `client`: `sealed_key` receives it. The program keeps it, and
+ * every program that uses the column needs the same: if it is lost, every
+ * fingerprint must be computed again. `kmip_envelope_rewrap` moves it to
+ * another KMS key, and the fingerprints do not change.
+ */
+kmip_status kmip_blind_index_new_key(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    kmip_buffer *sealed_key,
+    kmip_error **error);
+
+/**
+ * The index of one column, with the key that `kmip_blind_index_new_key`
+ * gave, with one *Decrypt* of `client`. `context` names the column, as
+ * `customers.iban`: equal values of columns with different contexts have
+ * different fingerprints. `index` receives it. The envelope and the client
+ * are not needed after this. What is not such a key fails with
+ * `KMIP_STATUS_INTEGRITY`.
+ */
+kmip_status kmip_blind_index_open(
+    kmip_envelope *envelope_pointer,
+    kmip_client *client,
+    const uint8_t *sealed_key,
+    size_t sealed_key_len,
+    const uint8_t *context,
+    size_t context_len,
+    kmip_blind_index **index,
+    kmip_error **error);
+
+/**
+ * The fingerprint of the `value_len` bytes of `value`: 64 hexadecimal digits
+ * in lower case, always the same for the same bytes. `fingerprint` receives
+ * it, to free with `kmip_string_free`. The KMS is not asked. Upper case,
+ * accents and spaces are other bytes: the program writes a value in one way
+ * before this, when it stores it and when it looks for it.
+ */
+kmip_status kmip_blind_index_fingerprint(
+    const kmip_blind_index *index,
+    const uint8_t *value,
+    size_t value_len,
+    char **fingerprint,
+    kmip_error **error);
+
+/**
+ * Frees an index, erasing its key. Null is accepted.
+ */
+void kmip_blind_index_free(kmip_blind_index *index);
+
+/* ---- jws ---- */
+
+/**
+ * Reads the public key `public_key` (its *Unique Identifier*) with one *Get*
+ * of `client`. `key` receives it.
+ *
+ * The key says the algorithm: ES256, ES384 or ES512 for P-256, P-384 or
+ * P-521; EdDSA for Ed25519 and Ed448; ML-DSA-44, ML-DSA-65 or ML-DSA-87; and
+ * RS256 for RSA. `algorithm` is null, or the one wanted of the keys that have
+ * several: RS256, RS384, RS512, PS256, PS384 or PS512 for RSA, and the name of
+ * the key for Ed25519 and Ed448. It is the program's choice, never what a
+ * token says.
+ *
+ * What is not a public key (a private or a symmetric key never gets here), a
+ * key JOSE has no algorithm for, one that is not of `algorithm` and an RSA key
+ * of less than 2048 bits fail with `KMIP_STATUS_CONFIGURATION`.
+ */
+kmip_status kmip_jws_key_read(
+    kmip_client *client,
+    const char *public_key,
+    const char *algorithm,
+    kmip_jws_key **key,
+    kmip_error **error);
+
+/**
+ * The `alg` of the header of its tokens: `ES256`. Of the key: valid until it
+ * is freed.
+ */
+const char *kmip_jws_key_algorithm(const kmip_jws_key *key);
+
+/**
+ * The `kid` of the header of its tokens and of its JWK: the thumbprint of the
+ * public key (RFC 7638, SHA-256), which does not say how the KMS names it. Of
+ * the key: valid until it is freed.
+ */
+const char *kmip_jws_key_kid(const kmip_jws_key *key);
+
+/**
+ * The public key as a JSON Web Key, with `kid`, `alg` and `"use":"sig"`. Of
+ * the key: valid until it is freed.
+ */
+const char *kmip_jws_key_jwk(const kmip_jws_key *key);
+
+/**
+ * Signs the `signing_input_len` bytes of `signing_input` with one *Sign* of
+ * the private key `private_key` (its *Unique Identifier*). They are the *JWS
+ * Signing Input*: the header and the claims, each in base64url, with a `.`
+ * between them. `signature` receives the signature as JWS writes it, before
+ * base64url: for ECDSA, R and S, each of the size of the curve, whatever the
+ * server answers with.
+ *
+ * The signature is checked here with the public key before it is given. One
+ * that is not right fails with `KMIP_STATUS_INVALID_RESPONSE`: the private key
+ * is of another pair, or the server signs in another way.
+ */
+kmip_status kmip_jws_key_sign(
+    const kmip_jws_key *key,
+    kmip_client *client,
+    const char *private_key,
+    const uint8_t *signing_input,
+    size_t signing_input_len,
+    kmip_buffer *signature,
+    kmip_error **error);
+
+/**
+ * The JWK Set of the `count` keys of `keys` (RFC 7517), `{"keys":[...]}`:
+ * what a program answers at the address its verifiers read. `jwk_set` receives
+ * it, to free with `kmip_string_free`. The same key twice is there once. It
+ * has public keys only.
+ */
+kmip_status kmip_jws_jwk_set(
+    const kmip_jws_key *const *keys,
+    size_t count,
+    char **jwk_set,
+    kmip_error **error);
+
+/**
+ * Frees a key. Null is accepted.
+ */
+void kmip_jws_key_free(kmip_jws_key *key);
+
+/* ---- signing ---- */
+
+/**
+ * The pair of `private_key` and `public_key` (their *Unique Identifiers*).
+ * The public key is read with one *Get* of `client`; nothing is asked of the
+ * private one. `key` receives it.
+ *
+ * What is not a public key, and what is not RSA of 2048 bits or more, P-256,
+ * P-384, P-521 or Ed25519 fail with `KMIP_STATUS_CONFIGURATION`.
+ */
+kmip_status kmip_signing_key_read(
+    kmip_client *client,
+    const char *private_key,
+    const char *public_key,
+    kmip_signing_key **key,
+    kmip_error **error);
+
+/**
+ * The public key as a DER SubjectPublicKeyInfo, and in `length` how many
+ * bytes it has. Of the key: valid until it is freed.
+ */
+const uint8_t *kmip_signing_key_public_key(const kmip_signing_key *key, size_t *length);
+
+/**
+ * Signs with one *Sign* of `client`. `signature` receives the signature: of
+ * RSA, as RFC 8017 says; of ECDSA, in DER, whatever the server answers with;
+ * of Ed25519, its 64 bytes.
+ *
+ * `hashing_algorithm` is `KMIP_HASHING_ALGORITHM_SHA_256`, `..._SHA_384` or
+ * `..._SHA_512`, and 0 for Ed25519. `padding_method` is
+ * `KMIP_PADDING_METHOD_PKCS1_V1_5` or `KMIP_PADDING_METHOD_PSS` for RSA, and 0
+ * for the others. The mask of PSS uses the same hash, and its salt is as long
+ * as it. Another value of KMIP fails with `KMIP_STATUS_CONFIGURATION`, and a
+ * number that is none with `KMIP_STATUS_INVALID_ARGUMENT`; nothing is sent.
+ *
+ * With `digested` false, `data` is the message, and the server hashes it; one
+ * of more than 1 MiB is hashed here. With `digested` true, `data` is the digest
+ * of the message with that hash, sent as *Digested Data*. The message is better
+ * when it is at hand: some servers hash the digest again.
+ *
+ * The signature is checked here with the public key before it is given. One
+ * that is not right fails with `KMIP_STATUS_INVALID_RESPONSE`: the private key
+ * is of another pair, or the server signs in another way.
+ */
+kmip_status kmip_signing_key_sign(
+    const kmip_signing_key *key,
+    kmip_client *client,
+    uint32_t hashing_algorithm,
+    uint32_t padding_method,
+    bool digested,
+    const uint8_t *data,
+    size_t data_len,
+    kmip_buffer *signature,
+    kmip_error **error);
+
+/**
+ * Frees a key. Null is accepted.
+ */
+void kmip_signing_key_free(kmip_signing_key *key);
+
+/* ---- byok ---- */
+
+/**
+ * AWS KMS: the encrypted key material of `aws kms import-key-material`.
+ */
+#define KMIP_CLOUD_AWS 1u
+
+/**
+ * Azure Key Vault and Managed HSM: the key transfer blob of
+ * `az keyvault key import --byok-file`.
+ */
+#define KMIP_CLOUD_AZURE 2u
+
+/**
+ * Google Cloud KMS: the wrapped key of `gcloud kms keys versions import`.
+ */
+#define KMIP_CLOUD_GOOGLE 3u
+
+/**
+ * Has the KMS wrap `key` (its *Unique Identifier*) for `cloud`, one of
+ * `KMIP_CLOUD_*`, with the public key the cloud gave. `wrapped` receives the
+ * bytes of the file the cloud imports. The key is never in clear here.
+ *
+ * `wrapping_key` is that public key, in PEM or DER (SubjectPublicKeyInfo).
+ * `kek_id` is its key identifier in Azure (`kid`), with its version:
+ * `https://VAULT.vault.azure.net/keys/NAME/VERSION`; null for the others.
+ *
+ * AWS and Google get a symmetric key wrapped with RSA-OAEP and SHA-256, and a
+ * private key with RSA AES key wrap and SHA-256; Azure, both with RSA AES key
+ * wrap and SHA-1. The cloud has to be told the same.
+ *
+ * A key that the cloud does not import, and a wrapping key that is not one of
+ * it, fail with `KMIP_STATUS_CONFIGURATION`, and nothing was made in the KMS.
+ * After that it registers the public key and may create an AES key, and
+ * destroys both at the end, also after an error; if it cannot, the message of
+ * the error names them. What the KMS refuses is `KMIP_STATUS_SERVER`, and the
+ * hint says what it lacks. A key that comes without being wrapped is
+ * `KMIP_STATUS_INVALID_RESPONSE`, and is not given.
+ */
+kmip_status kmip_byok_wrap(
+    kmip_client *client,
+    const char *key,
+    uint32_t cloud,
+    const uint8_t *wrapping_key,
+    size_t wrapping_key_len,
+    const char *kek_id,
+    kmip_buffer *wrapped,
+    kmip_error **error);
+
+/* ---- transfer ---- */
+
+/**
+ * This run put the object in the target, and both servers say the same of it.
+ */
+#define KMIP_TRANSFER_OUTCOME_MOVED 1u
+
+/**
+ * It was there already, by an earlier run, and both servers say the same of it.
+ */
+#define KMIP_TRANSFER_OUTCOME_ALREADY_THERE 2u
+
+/**
+ * Only in a rehearsal: it would be moved.
+ */
+#define KMIP_TRANSFER_OUTCOME_WOULD_MOVE 3u
+
+/**
+ * It is in the target, and the servers do not say the same of it or it could not
+ * be compared: the reason says which.
+ */
+#define KMIP_TRANSFER_OUTCOME_DIFFERS 4u
+
+/**
+ * It is not in the target, or it is not known.
+ */
+#define KMIP_TRANSFER_OUTCOME_NOT_MOVED 5u
+
+/**
+ * Made with *Import*, which takes the state, the dates and the identifier.
+ */
+#define KMIP_TRANSFER_WAY_IMPORT 1u
+
+/**
+ * Made with *Register*, and its state rebuilt with other operations.
+ */
+#define KMIP_TRANSFER_WAY_REGISTER 2u
+
+/**
+ * Wrapped by the source with the key both servers have.
+ */
+#define KMIP_TRANSFER_MATERIAL_WRAPPED 1u
+
+/**
+ * Wrapped with another key, as the source keeps it.
+ */
+#define KMIP_TRANSFER_MATERIAL_AS_STORED 2u
+
+/**
+ * Not secret: a certificate, a public key.
+ */
+#define KMIP_TRANSFER_MATERIAL_PUBLIC 3u
+
+/**
+ * In clear through the memory of this process.
+ */
+#define KMIP_TRANSFER_MATERIAL_CLEAR 4u
+
+/**
+ * How a transfer is done (`kmip_transfer`). What is zero or null is the
+ * default.
+ */
+typedef struct kmip_transfer_options {
+    /**
+     * `sizeof(kmip_transfer_options)`: set by `KMIP_TRANSFER_OPTIONS_INIT`.
+     */
+    size_t size;
+    /**
+     * A rehearsal: asks both servers and says what would happen to each
+     * object. Nothing is written in either, nor is the journal written.
+     */
+    bool dry_run;
+    /**
+     * Let secret material pass in clear through the memory of this process,
+     * where it cannot go wrapped. Without it, such an object is not moved.
+     */
+    bool allow_clear_material;
+    /**
+     * Use *Register* also if the target has *Import*.
+     */
+    bool register_only;
+    /**
+     * Use each key: the target encrypts or signs, and the source decrypts or
+     * verifies.
+     */
+    bool check_use;
+    /**
+     * The AES key that wraps the others on the way, by its *Unique
+     * Identifier* in the source. Null: none. With `wrapping_key_in_target`.
+     */
+    const char *wrapping_key_in_source;
+    /**
+     * The same key, by its *Unique Identifier* in the target.
+     */
+    const char *wrapping_key_in_target;
+    /**
+     * Only these objects, by their *Unique Identifier* in the source. Null
+     * `items`: every one the client can see; a list of none moves none.
+     */
+    kmip_text_list only;
+} kmip_transfer_options;
+
+/** A `kmip_transfer_options` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_TRANSFER_OPTIONS_INIT \
+    ([] { kmip_transfer_options value = kmip_transfer_options(); value.size = sizeof(kmip_transfer_options); return value; }())
+#else
+#define KMIP_TRANSFER_OPTIONS_INIT { .size = sizeof(kmip_transfer_options) }
+#endif
+
+/**
+ * What became of an object of the source. The library makes it and it lives
+ * as long as its report; a later release may add fields at its end.
+ */
+typedef struct kmip_transferred_object {
+    /**
+     * `sizeof(kmip_transferred_object)` of the library that made it.
+     */
+    size_t size;
+    /**
+     * Its *Unique Identifier* in the source.
+     */
+    const char *source_id;
+    /**
+     * That in the target; null if it is not there.
+     */
+    const char *target_id;
+    /**
+     * Its *Object Type*, by its name in KMIP; null if the source did not say.
+     */
+    const char *object_type;
+    /**
+     * Its first *Name*; null if it has none.
+     */
+    const char *name;
+    /**
+     * `KMIP_TRANSFER_OUTCOME_*`.
+     */
+    uint32_t outcome;
+    /**
+     * `KMIP_TRANSFER_WAY_*`; 0 if it was not reached.
+     */
+    uint32_t way;
+    /**
+     * `KMIP_TRANSFER_MATERIAL_*`; 0 if it was not reached.
+     */
+    uint32_t material;
+    /**
+     * Why it was not moved, or differs; null otherwise.
+     */
+    const char *reason;
+    /**
+     * What the target does not have of it, each with its reason.
+     */
+    kmip_text_list lost;
+    /**
+     * What both servers say the same of. Only `Digest` and `Use` say that it is
+     * the same key.
+     */
+    kmip_text_list compared;
+    /**
+     * What could not be compared, and why.
+     */
+    kmip_text_list not_compared;
+} kmip_transferred_object;
+
+/**
+ * Moves the objects of the server of `source` to that of `target`, which are
+ * two clients, each with its own version of KMIP and profile. The source is
+ * only read. `options` may be null: the defaults.
+ *
+ * `source_name` is a name for the source, that you choose and keep: 1 to 64
+ * letters, digits, `-`, `_` or `.`. Every object that is made has it, in an
+ * *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, by which a
+ * later run knows it. `journal` is a file with what was done, by identifiers
+ * and with no key: give the same one to run it again after a stop. It is
+ * made if it does not exist.
+ *
+ * `report` receives what became of each object. An object that cannot be
+ * moved is there with its reason, and the others go on; so is a connection
+ * that is lost once it has begun (`kmip_transfer_report_stopped`). The call
+ * fails if none can be moved: `KMIP_STATUS_CONFIGURATION` for a name, a
+ * journal or a wrapping key that cannot be used, and for a target with
+ * neither *Import* nor *Register*; or the error of listing the source.
+ */
+kmip_status kmip_transfer(
+    kmip_client *source,
+    kmip_client *target,
+    const char *source_name,
+    const char *journal,
+    const kmip_transfer_options *options,
+    kmip_transfer_report **report,
+    kmip_error **error);
+
+/**
+ * Whether the run got to its end, every object is in the target (or would be,
+ * in a rehearsal) and the servers say nothing different of any. What was lost on
+ * the way, and what could not be compared, is in each object. False for null.
+ */
+bool kmip_transfer_report_complete(const kmip_transfer_report *report);
+
+/**
+ * Whether it was a rehearsal. False for null.
+ */
+bool kmip_transfer_report_dry_run(const kmip_transfer_report *report);
+
+/**
+ * The name the source was given.
+ */
+const char *kmip_transfer_report_source(const kmip_transfer_report *report);
+
+/**
+ * Why the run stopped before its end: a connection that was lost or a journal
+ * that could not be written, and then run it again; a source that gave in clear a
+ * key it was asked for wrapped, or that does not list all of its objects. Null if
+ * it did not stop.
+ */
+const char *kmip_transfer_report_stopped(const kmip_transfer_report *report);
+
+/**
+ * How many notes there are of the run as a whole; 0 for null.
+ */
+size_t kmip_transfer_report_note_count(const kmip_transfer_report *report);
+
+/**
+ * The note at `index` (from 0); null beyond the last.
+ */
+const char *kmip_transfer_report_note(const kmip_transfer_report *report, size_t index);
+
+/**
+ * How many objects the report has; 0 for null.
+ */
+size_t kmip_transfer_report_object_count(const kmip_transfer_report *report);
+
+/**
+ * The object at `index` (from 0), in the order they were moved; null beyond
+ * the last.
+ */
+const kmip_transferred_object *kmip_transfer_report_object(
+    const kmip_transfer_report *report,
+    size_t index);
+
+/**
+ * The report for people.
+ */
+const char *kmip_transfer_report_text(const kmip_transfer_report *report);
+
+/**
+ * The report as one JSON document.
+ */
+const char *kmip_transfer_report_json(const kmip_transfer_report *report);
+
+/**
+ * The table of identifiers as CSV, `source_id,target_id,object_type,name,outcome`,
+ * with a line for each object that is in the target. A cell that a
+ * spreadsheet would run as a formula begins with `'`.
+ */
+const char *kmip_transfer_report_csv(const kmip_transfer_report *report);
+
+/**
+ * Frees a report and everything it lent. Null is accepted.
+ */
+void kmip_transfer_report_free(kmip_transfer_report *report);
 
 /* ---- probe ---- */
 

@@ -1,0 +1,95 @@
+package io.github.kmipkit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The objects of a server moved to another (docs/transfer.md), between two of the test server. */
+class TransferTest {
+    /** The ports of a source and a target that have {@code how} (docs/testing.md). */
+    static String[] servers(String how) {
+        String[] words = TestServer.get().ask("transfer " + how).split(" ");
+        return new String[] {words[1], words[2]};
+    }
+
+    static int holds(String port) {
+        return Integer.parseInt(TestServer.get().ask("holds " + port).split(" ")[1]);
+    }
+
+    private static Client connect(String port) {
+        return Client.connect(TestServer.get().options().port(Integer.parseInt(port)));
+    }
+
+    private static TransferredObject of(TransferReport report, String id) {
+        return report.objects().stream().filter(it -> it.sourceId().equals(id)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void theObjectsAreMovedBothWays(@TempDir Path folder) throws IOException {
+        for (String how : List.of("import", "register")) {
+            TransferWay way = how.equals("import") ? TransferWay.IMPORT : TransferWay.REGISTER;
+            String[] ports = servers(how);
+            Path journal = folder.resolve(how);
+            try (Client source = connect(ports[0]); Client target = connect(ports[1])) {
+                TransferOptions options = new TransferOptions().wrappingKey("kek-source", "kek-target");
+                TransferReport rehearsal = Transfer.run(source, target, "old", journal, options.dryRun(true));
+                assertTrue(rehearsal.dryRun());
+                assertEquals(TransferOutcome.WOULD_MOVE, of(rehearsal, "aes").outcome());
+                assertEquals(1, holds(ports[1]));
+                assertFalse(Files.exists(journal));
+
+                TransferReport report = Transfer.run(source, target, "old", journal, options.dryRun(false));
+                assertEquals("old", report.source());
+                assertNull(report.stopped());
+                assertFalse(report.complete());
+                TransferredObject aes = of(report, "aes");
+                assertEquals(TransferOutcome.MOVED, aes.outcome());
+                assertEquals(way, aes.way());
+                assertEquals(TransferMaterial.WRAPPED, aes.material());
+                assertEquals("Symmetric Key", aes.objectType());
+                assertTrue(aes.compared().contains("State"), aes.toString());
+                assertEquals(TransferMaterial.PUBLIC, of(report, "rsa-public").material());
+                TransferredObject hsm = of(report, "hsm-only");
+                assertEquals(TransferOutcome.NOT_MOVED, hsm.outcome());
+                assertNull(hsm.targetId());
+                assertTrue(hsm.reason() != null && report.text().contains(hsm.reason()));
+                assertTrue(report.csv().contains("\r\naes," + aes.targetId() + ",Symmetric Key,"), report.csv());
+                assertTrue(report.json().contains("\"outcome\": \"moved\""));
+
+                int held = holds(ports[1]);
+                TransferReport again = Transfer.run(source, target, "old", journal, options.only(List.of("aes")));
+                assertTrue(again.complete());
+                assertEquals(TransferOutcome.ALREADY_THERE, of(again, "aes").outcome());
+                assertEquals(held, holds(ports[1]));
+                assertEquals(List.of(),
+                    Transfer.run(source, target, "old", journal, options.only(List.of())).objects());
+            }
+        }
+    }
+
+    @Test
+    void whatNoObjectCanGoWithoutIsAnError(@TempDir Path folder) {
+        String[] ports = servers("import");
+        Path journal = folder.resolve("journal");
+        try (Client source = connect(ports[0]); Client target = connect(ports[1])) {
+            KmipException name = assertThrows(KmipException.class,
+                () -> Transfer.run(source, target, "a b", journal, null));
+            assertEquals(ErrorKind.CONFIGURATION, name.kind());
+            KmipException same = assertThrows(KmipException.class,
+                () -> Transfer.run(source, source, "old", journal, null));
+            assertEquals(ErrorKind.INVALID_ARGUMENT, same.kind());
+            KmipException key = assertThrows(KmipException.class, () -> Transfer.run(source, target, "old", journal,
+                new TransferOptions().wrappingKey("aes", "kek-target")));
+            assertEquals(ErrorKind.CONFIGURATION, key.kind());
+        }
+    }
+}

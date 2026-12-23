@@ -18,6 +18,52 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `reuse_data_key` and the native library of this release, a data key seals 1 GiB
+  of data at most (`Envelope.reuse_data_key_bytes` changes it): at most one more
+  *Encrypt* for each GiB. And more than 2^32 messages count as 2^32.
+
+### Added
+
+- `kmipkit.transfer.run`: moves the keys and other objects of a KMIP server to
+  another, wrapped on the way, with a rehearsal, a run that can be stopped, a report
+  and the table of old and new identifiers
+  ([docs/python/transfer.md](../../docs/python/transfer.md)). It has run against no
+  real server. It needs a kmipkit_c of 1.3.0 or later.
+- `kmipkit.byok.wrap` and `kmipkit.constants.Cloud`: takes a key of the KMS to AWS
+  KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS in the file that the
+  cloud imports ([docs/python/byok.md](../../docs/python/byok.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
+- `kmipkit.cryptography.private_key`, with the extra `kmipkit[cryptography]`: a
+  private key that stays in the KMS as one of the package `cryptography`, for
+  certificates, requests and PKCS#7. The module `ssl` does not take it: the page
+  says what to use ([docs/python/platform-keys.md](../../docs/python/platform-keys.md)).
+  It needs a kmipkit_c of 1.3.0 or
+  later.
+- `JwsKey` and `jwk_set`: signing JSON Web Tokens with a private key that never leaves
+  the KMS, and publishing its public key as a JWK Set. The signature is as JWS
+  writes it and checked before it is given; the example has the signer for PyJWT
+  ([docs/python/jwt.md](../../docs/python/jwt.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
+- `BlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+  `kmipkit.sqlalchemy.fingerprint_of` fills that column of a SQLAlchemy class
+  ([docs/python/field-encryption.md](../../docs/python/field-encryption.md#finding-a-row-by-its-value)).
+- `Envelope.reuse_data_key_bytes`: how many bytes of data a data key reused by
+  `reuse_data_key` seals, 1 GiB unless told otherwise. No setting makes a data key seal
+  more than 2^32 messages or be shared for more than 1 TiB.
+- `Envelope.clear_data_keys`: erases the data keys kept by `reuse_data_key`
+  and `cache_data_keys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/python/envelope.md](../../docs/python/envelope.md)).
+  Both need a kmipkit_c of 1.3.0 or later.
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

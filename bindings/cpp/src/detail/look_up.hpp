@@ -1,10 +1,13 @@
 #pragma once
 
-#include "kmipkit/errors.hpp"
+/// The functions of the C library that came after 1.0.0, for the parts of the binding that need
+/// them. Included last: windows.h defines macros.
 
 #include <string>
 
 #include "kmipkit.h"
+#include "kmipkit/errors.hpp"
+#include "detail/convert.hpp"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -54,6 +57,14 @@ Function look_up(const char* name) {
     return function;
 }
 
+/// Takes where the error is, not the error: an argument may be read before the call that sets it.
+inline void check(kmip_status status, kmip_error* const* error) {
+    if (status != KMIP_STATUS_OK) {
+        throw_error(status, *error);
+    }
+}
+
 } // namespace kmipkit::detail
 
+/// The function `name` of the C library, or a `LibraryError` that says it is an older one.
 #define KMIPKIT_C(name) ::kmipkit::detail::look_up<decltype(&::name)>(#name)

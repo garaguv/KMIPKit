@@ -27,9 +27,21 @@ final class TestServer {
     final int port;
     final Path directory;
 
-    private TestServer(int port, Path directory) {
+    private final Process process;
+    private final BufferedReader out;
+
+    private TestServer(int port, Path directory, Process process, BufferedReader out) {
         this.port = port;
         this.directory = directory;
+        this.process = process;
+        this.out = out;
+    }
+
+    /** The port of the server whose key pairs and signatures are real. */
+    synchronized int signingPort() throws IOException {
+        process.getOutputStream().write("signing\n".getBytes(StandardCharsets.UTF_8));
+        process.getOutputStream().flush();
+        return Integer.parseInt(out.readLine().split(" ")[1]);
     }
 
     static synchronized TestServer get() {
@@ -81,7 +93,7 @@ final class TestServer {
             }
         }));
         int identity = Integer.parseInt(out.readLine().substring("identity ".length()));
-        return new TestServer(identity, directory);
+        return new TestServer(identity, directory, process, out);
     }
 
     /** The properties of this server, as application.yml would give them. */

@@ -82,6 +82,10 @@ const (
 	// ProblemOtherNames, of a migration: the replaced key has other names,
 	// which lead to it.
 	ProblemOtherNames RotationProblemKind = "other names"
+	// ProblemNotAsReplaced, of a renewal: the new certificate is not for the
+	// subject, the names or the key it had to be, or the server answered with
+	// the one to replace. Do not install it. From 1.2.0 on.
+	ProblemNotAsReplaced RotationProblemKind = "not as replaced"
 	// ProblemOther: a kind of a newer library that this package does not
 	// know.
 	ProblemOther RotationProblemKind = "other"
@@ -92,7 +96,7 @@ func (k *RotationProblemKind) UnmarshalText(text []byte) error {
 	switch read := RotationProblemKind(text); read {
 	case ProblemNameNotMoved, ProblemNotActive, ProblemDates,
 		ProblemReplacedNotActive, ProblemNotMarked, ProblemUnread,
-		ProblemNotAsRecipe, ProblemNotLinked, ProblemOtherNames:
+		ProblemNotAsRecipe, ProblemNotLinked, ProblemOtherNames, ProblemNotAsReplaced:
 		*k = read
 	default:
 		*k = ProblemOther
@@ -100,8 +104,8 @@ func (k *RotationProblemKind) UnmarshalText(text []byte) error {
 	return nil
 }
 
-// RotationProblem is something that is not as it should be after a Rotate or a
-// Migrate, although the new key was made.
+// RotationProblem is something that is not as it should be after a Rotate, a
+// Migrate or a RenewCertificate, although the new key or certificate was made.
 type RotationProblem struct {
 	Kind RotationProblemKind `json:"kind"`
 	// Message is the same in words, with the identifier of the key; it may
@@ -275,10 +279,21 @@ func (i *Inventory) export(format C.uint32_t) (string, error) {
 	return taken(out), nil
 }
 
-// InventoryOptions are the options of Inventory.
+// InventoryOptions are the options of Inventory and of Certificates.
 type InventoryOptions struct {
-	// PageSize is how many keys each Locate asks for. 0: 500.
+	// PageSize is how many objects each Locate asks for. 0: 500.
 	PageSize int
+}
+
+// size is the PageSize for C; o may be nil.
+func (o *InventoryOptions) size() (C.uint32_t, error) {
+	if o == nil {
+		return 0, nil
+	}
+	if o.PageSize < 0 || int64(o.PageSize) > math.MaxInt32 {
+		return 0, argument("the page size is negative or too large (%d)", o.PageSize)
+	}
+	return C.uint32_t(o.PageSize), nil
 }
 
 // Key is the Unique Identifier of the Active key named name; of a pair, the
@@ -319,13 +334,8 @@ func (g *Guard) rotate(ctx context.Context, client *kmipkit.Client, kind C.uint3
 	if options == nil || options.Offset == nil {
 		return g.rotated(ctx, client, kind, recipe, name, nil)
 	}
-	seconds := *options.Offset / time.Second
-	if *options.Offset < 0 || int64(seconds) > math.MaxUint32 {
-		return nil, argument("the offset is negative or too long (%v)", *options.Offset)
-	}
 	return g.rotated(ctx, client, kind, recipe, name, func(task *C.kmip_agility_task, texts *cstrings) {
-		task.offset = lent[C.uint32_t](texts, C.sizeof_uint32_t)
-		*task.offset = C.uint32_t(seconds)
+		task.offset = texts.offset(options.Offset)
 	})
 }
 
@@ -344,15 +354,12 @@ func (g *Guard) rotated(ctx context.Context, client *kmipkit.Client, kind C.uint
 // key. It fails only if the keys cannot be listed or ctx ends first. options
 // may be nil.
 func (g *Guard) Inventory(ctx context.Context, client *kmipkit.Client, options *InventoryOptions) (*Inventory, error) {
-	size := 0
-	if options != nil {
-		size = options.PageSize
-	}
-	if size < 0 || int64(size) > math.MaxInt32 {
-		return nil, argument("the page size is negative or too large (%d)", size)
+	size, err := options.size()
+	if err != nil {
+		return nil, err
 	}
 	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_INVENTORY, "", "", func(task *C.kmip_agility_task, _ *cstrings) {
-		task.page_size = C.uint32_t(size)
+		task.page_size = size
 	})
 	if err != nil {
 		return nil, err
@@ -364,11 +371,7 @@ func (g *Guard) Inventory(ctx context.Context, client *kmipkit.Client, options *
 	return inventory, err
 }
 
-// steps does a task of kind, whose other fields fill writes if there are:
-// the library says each request and what the answers mean, and client sends
-// it (decision 0039). What a request fails with is told to the library,
-// which knows whether a new key was made: only then does it not end the
-// task.
+// steps does a task of kind, whose other fields fill writes if there are.
 func (g *Guard) steps(ctx context.Context, client *kmipkit.Client, kind C.uint32_t, recipe, name string, fill func(*C.kmip_agility_task, *cstrings)) (result, error) {
 	if client == nil {
 		return result{}, argument("the client is nil")
@@ -388,22 +391,32 @@ func (g *Guard) steps(ctx context.Context, client *kmipkit.Client, kind C.uint32
 	if err != nil {
 		return result{}, err
 	}
-	var steps *C.kmip_agility_steps
-	err = call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_guard_start(pointer, task, C.uint32_t(client.Version()), &steps, e)
-	})
-	// Not until the task ends: a function of the client may close the guard.
-	g.done()
 	// Until the task ends: the hook may be one that only asks it, and its
 	// listener is told every finding.
 	defer runtime.KeepAlive(g)
-	if err != nil {
+	makes := kind == C.KMIP_AGILITY_TASK_ROTATE || kind == C.KMIP_AGILITY_TASK_ROTATE_IF_DUE ||
+		kind == C.KMIP_AGILITY_TASK_MIGRATE
+	return runSteps(ctx, client, makes, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
+		// Not until the task ends: a function of the client may close the guard.
+		defer g.done()
+		return C.kmip_agility_guard_start(pointer, task, version, steps, e)
+	})
+}
+
+// runSteps does the task start begins: the library says each request and
+// what the answers mean, and client sends it (decision 0039). makes says
+// whether it makes an object. What a request fails with is told to the
+// library, which knows whether it was made: only then does it not end the
+// task.
+func runSteps(ctx context.Context, client *kmipkit.Client, makes bool, start func(C.uint32_t, **C.kmip_agility_steps, **C.kmip_agility_error) C.kmip_status) (result, error) {
+	var steps *C.kmip_agility_steps
+	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return start(C.uint32_t(client.Version()), &steps, e)
+	}); err != nil {
 		return result{}, err
 	}
 	defer C.kmip_agility_steps_free(steps)
 
-	makes := kind == C.KMIP_AGILITY_TASK_ROTATE || kind == C.KMIP_AGILITY_TASK_ROTATE_IF_DUE ||
-		kind == C.KMIP_AGILITY_TASK_MIGRATE
 	var failure, stopped error
 	for {
 		step := C.kmip_agility_step{size: C.sizeof_kmip_agility_step}
@@ -606,6 +619,13 @@ func (a asked) request(held []*kmipkit.Item) (kmipkit.Request, error) {
 		}
 		return nil
 	}
+	requestType := func() kmipkit.CertificateRequestType {
+		value, ok := fields[kmipkit.TagCertificateRequestType].AsEnumeration()
+		if ok {
+			take(kmipkit.TagCertificateRequestType)
+		}
+		return kmipkit.CertificateRequestType(value)
+	}
 	list := func(tag kmipkit.Tag) *kmipkit.Attributes {
 		if field := take(tag); field != nil {
 			return kmipkit.NewAttributes().Add(field.Items...)
@@ -682,6 +702,18 @@ func (a asked) request(held []*kmipkit.Item) (kmipkit.Request, error) {
 		request = &kmipkit.SignatureVerifyRequest{
 			UniqueIdentifier: id, CryptographicParameters: take(kmipkit.TagCryptographicParameters),
 			Data: data(), SignatureData: bytes(kmipkit.TagSignatureData),
+		}
+	case kmipkit.OperationGet:
+		request = &kmipkit.GetRequest{UniqueIdentifier: id}
+	case kmipkit.OperationCertify:
+		request = &kmipkit.CertifyRequest{
+			CertificateRequestType: requestType(), CertificateRequestValue: bytes(kmipkit.TagCertificateRequestValue),
+			UniqueIdentifier: id, Attributes: list(kmipkit.TagAttributes),
+		}
+	case kmipkit.OperationReCertify:
+		request = &kmipkit.ReCertifyRequest{
+			CertificateRequestType: requestType(), CertificateRequestValue: bytes(kmipkit.TagCertificateRequestValue),
+			UniqueIdentifier: id, Offset: a.offset, Attributes: list(kmipkit.TagAttributes),
 		}
 	}
 	if request == nil || len(fields) != 0 {

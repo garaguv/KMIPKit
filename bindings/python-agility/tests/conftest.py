@@ -56,10 +56,20 @@ class Server:
     #: The same, but it does not keep the output of one request for another of
     #: its message, as Cosmian KMS.
     forgets: int
+    process: subprocess.Popen[str]
 
     def file(self, name: str) -> Path:
         """One of its files: ca.pem, client.pem, client.key, server.pem, server.key."""
         return self.folder / name
+
+    def certificates(self) -> int:
+        """The port of a server that is an authority, a new one each time: two
+        certificates it signed, the first of which ends in 10 days, and one
+        that cannot be read."""
+        assert self.process.stdin is not None and self.process.stdout is not None
+        self.process.stdin.write("certificates\n")
+        self.process.stdin.flush()
+        return int(self.process.stdout.readline().removeprefix("certificates "))
 
 
 @pytest.fixture(scope="session")
@@ -90,7 +100,7 @@ def server(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Server]:
     pairs = int(process.stdout.readline().removeprefix("identity "))
     forgets = int(process.stdout.readline().removeprefix("forgets-output "))
     try:
-        yield Server(int(tls), folder, pairs, forgets)
+        yield Server(int(tls), folder, pairs, forgets, process)
     finally:
         assert process.stdin is not None
         process.stdin.close()

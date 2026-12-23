@@ -144,6 +144,18 @@ class ExamplesTest {
     }
 
     @Test
+    void theCertificates() throws Exception {
+        int port = TestServer.get().certificates();
+        List<String> lines = runOn(port, "CertificateExpiryExample");
+        assertEquals(2, lines.size(), lines.toString());
+        assertTrue(lines.get(0).startsWith("expires: fake-3, CN=web.example.com, O=Example, at "), lines.toString());
+        assertTrue(lines.get(1).startsWith("not known: fake-5: "), lines.toString());
+        lines = runOn(port, "CertificateExpiryExample", "fake-3");
+        assertEquals(List.of("renewed: fake-6 replaces fake-3"), lines);
+        assertEquals(1, runOn(port, "CertificateExpiryExample").size());
+    }
+
+    @Test
     void theAsynchronousPool() throws Exception {
         List<String> lines = run("PolicyAsyncExample");
         assertEquals(2, lines.size(), lines.toString());

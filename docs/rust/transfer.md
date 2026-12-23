@@ -1,0 +1,66 @@
+# Moving the keys of a server to another, in Rust
+
+From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are
+on the [page for every language](../transfer.md).
+
+`transfer` takes a client of each server, a name for the source that you choose and keep, the file of the
+journal and the options, and gives a report:
+
+```rust
+use std::path::Path;
+
+use kmipkit::transfer::{TransferOptions, transfer};
+
+let mut old = Client::builder("old-kms.example.com").connect()?;
+let mut new = Client::builder("new-kms.example.com").connect()?;
+let options = TransferOptions::new().wrapping_key("kek-in-old", "kek-in-new");
+let journal = Path::new("old-kms.journal");
+
+// Changes nothing.
+let rehearsal = transfer(&mut old, &mut new, "old-kms", journal, &options.clone().dry_run(true))?;
+print!("{}", rehearsal.to_text());
+
+let report = transfer(&mut old, &mut new, "old-kms", journal, &options)?;
+std::fs::write("report.json", report.to_json())?;
+std::fs::write("identifiers.csv", report.to_csv())?;
+```
+
+| Option | Default | |
+|---|---|---|
+| `dry_run(bool)` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
+| `only(ids)` | All the client can see | Only these objects, by their identifier in the source |
+| `wrapping_key(in_source, in_target)` | None | The AES key, in both servers, that wraps the others on the way |
+| `allow_clear_material(bool)` | `false` | Secret material may pass through the memory of this program in clear |
+| `register_only(bool)` | `false` | *Register* also where the target has *Import* |
+| `check_use(bool)` | `false` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+
+What happened to each object is in `report.objects`, and no error of one stops the others:
+
+```rust
+use kmipkit::transfer::{TransferOutcome, TransferReport};
+
+fn missing(report: &TransferReport) {
+    for object in &report.objects {
+        if let TransferOutcome::NotMoved | TransferOutcome::Differs = object.outcome {
+            let why = object.reason.as_deref().unwrap_or_default();
+            println!("{}: {why}", object.source_id);
+        }
+    }
+    if let Some(why) = &report.stopped {
+        println!("stopped: {why}");
+    }
+}
+```
+
+`Error::Transfer`, of the kind *Configuration*, is of what no object can go without: a name, a journal or a wrapping
+key that cannot be used. A connection that is lost before the first object is the error it always is; after it, the
+report has it in `stopped`.
+
+It is synchronous. With `kmipkit::aio`, call it in `spawn_blocking` with two `Client` of its own.
+
+[The example](../../crates/kmipkit/examples/transfer.rs) puts the same wrapping key in both servers without it being
+in clear, rehearses and moves a key:
+
+```sh
+KMIP_TARGET_HOST=new-kms.example.com cargo run -p kmipkit --example transfer
+```

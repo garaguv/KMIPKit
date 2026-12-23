@@ -8,6 +8,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"math"
+	"time"
 	"unsafe"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
@@ -294,6 +296,23 @@ func (g *Guard) VerifyDual(ctx context.Context, client *kmipkit.Client, data []b
 // lent is a structure in C memory, all zeros, freed with texts.
 func lent[T any](texts *cstrings, size C.size_t) *T {
 	return (*T)(unsafe.Pointer(unsafe.SliceData(texts.block(int(size)))))
+}
+
+// offset is an Offset for C, in seconds; nil is absent.
+func (s *cstrings) offset(after *time.Duration) *C.uint32_t {
+	if after == nil {
+		return nil
+	}
+	seconds := *after / time.Second
+	if *after < 0 || int64(seconds) > math.MaxUint32 {
+		if s.err == nil {
+			s.err = argument("the offset is negative or too long (%v)", *after)
+		}
+		return nil
+	}
+	offset := lent[C.uint32_t](s, C.sizeof_uint32_t)
+	*offset = C.uint32_t(seconds)
+	return offset
 }
 
 // block is size bytes of C memory, all zeros, wiped and freed with the rest.

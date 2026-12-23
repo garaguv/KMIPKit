@@ -91,6 +91,8 @@
 //! | Set attributes on a call, or read them | [`WithAttributes`](client::WithAttributes), [`protocol::attributes`] |
 //! | Read a response, a key, a certificate | [`protocol::operations`], [`ManagedObject`](protocol::objects::ManagedObject) |
 //! | Handle an error | [`Error`], [`ErrorKind`], [`Error::hint`] |
+//! | Take a key to AWS, Azure or Google | [`byok`] |
+//! | Move the keys of a server to another | [`transfer`](mod@transfer) |
 //! | Use the server from several threads | [`Pool`](client::Pool) |
 //! | Use it from `async` code | `kmipkit::aio`, with the feature `tokio` |
 //! | Send several requests in one message | [`Batch`](client::Batch) |
@@ -167,17 +169,22 @@
 
 #[cfg(feature = "tokio")]
 pub mod aio;
+pub mod blind_index;
+pub mod byok;
 pub mod client;
 pub mod codec;
 pub mod envelope;
+pub mod jws;
 pub mod logging;
 pub mod profiles;
 pub mod protocol;
 pub mod s2c;
 pub mod secret;
+pub mod signing;
 pub mod spec;
 #[cfg(feature = "opentelemetry")]
 pub mod telemetry;
+pub mod transfer;
 pub mod transport;
 pub mod ttlv;
 pub mod vendors;

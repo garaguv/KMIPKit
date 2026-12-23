@@ -1,0 +1,195 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+
+using KmipKit.Spec;
+
+namespace KmipKit.Agility;
+
+/// <summary>
+/// A certificate of a server: its attributes, and what its X.509 value says. Its texts come from the server: escape their
+/// control characters before a terminal sees them. From 1.3.0 on.
+/// </summary>
+/// <param name="UniqueIdentifier">Its <i>Unique Identifier</i>.</param>
+/// <param name="Names">Its names; one that was renewed has none.</param>
+/// <param name="State">A number of <see cref="Spec.State"/>, or null if the server does not say it.</param>
+/// <param name="Subject">Its subject, <c>CN=web.example.com, O=Example</c>, or null.</param>
+/// <param name="AlternativeNames">Its <i>Subject Alternative Names</i>, <c>DNS:web.example.com</c>.</param>
+/// <param name="Issuer">The subject of who signed it, or null.</param>
+/// <param name="SerialNumber">Its serial number in hexadecimal, or null.</param>
+/// <param name="NotBefore">From when it is valid, or null.</param>
+/// <param name="NotAfter">
+/// Until when it is valid, or null: the date in the certificate, not the <i>Deactivation Date</i> of the object.
+/// </param>
+/// <param name="PublicKey">The identifier of its public key in the server, or null.</param>
+/// <param name="ReplacedBy">The identifier of the certificate that replaces it, or null.</param>
+/// <param name="Expiring">
+/// Whether it ends within the time asked, or has ended; false if it is not in use; null if it is not known, which is not a
+/// no.
+/// </param>
+/// <param name="Error">Why it could not be read, or null.</param>
+public sealed record InventoryCertificate(
+    string UniqueIdentifier,
+    IReadOnlyList<string> Names,
+    uint? State,
+    string? Subject,
+    IReadOnlyList<string> AlternativeNames,
+    string? Issuer,
+    string? SerialNumber,
+    DateTimeOffset? NotBefore,
+    DateTimeOffset? NotAfter,
+    string? PublicKey,
+    string? ReplacedBy,
+    bool? Expiring,
+    string? Error)
+{
+    internal static InventoryCertificate Of(JsonElement json) => new(
+        json.Word("unique_identifier"),
+        json.GetProperty("names").All(name => name.GetString()!),
+        json.Number("state"),
+        json.Text("subject"),
+        json.GetProperty("alternative_names").All(name => name.GetString()!),
+        json.Text("issuer"),
+        json.Text("serial_number"),
+        Date(json.Value("not_before")),
+        Date(json.Value("not_after")),
+        json.Text("public_key"),
+        json.Text("replaced_by"),
+        json.Value("expiring")?.GetBoolean(),
+        json.Text("error"));
+
+    // X.509 has a year 0, which .NET does not: one such date is not an error of the others.
+    private static DateTimeOffset? Date(JsonElement? seconds) => seconds is { } value
+        ? DateTimeOffset.FromUnixTimeSeconds(Math.Max(value.GetInt64(), DateTimeOffset.MinValue.ToUnixTimeSeconds()))
+        : null;
+}
+
+/// <summary>The certificates a client sees (<see cref="Certificates.List"/>). From 1.3.0 on.</summary>
+/// <param name="Certificates">The certificates.</param>
+/// <param name="Complete">False if the server did not give every certificate it says it has.</param>
+public sealed record CertificateInventory(IReadOnlyList<InventoryCertificate> Certificates, bool Complete)
+{
+    internal static CertificateInventory Of(JsonElement json) => new(
+        json.GetProperty("certificates").All(InventoryCertificate.Of), json.GetProperty("complete").GetBoolean());
+}
+
+/// <summary>
+/// What <see cref="Certificates.Renew"/> did: the server has the new certificate, whatever the problems are. From 1.3.0 on.
+/// </summary>
+/// <param name="Created">The new certificate, read afterwards.</param>
+/// <param name="Replaced">The one it replaces, which the server keeps.</param>
+/// <param name="Problems">
+/// What is not as it should be; empty if nothing is. Look at them before you install the new one.
+/// </param>
+public sealed record Renewed(
+    InventoryCertificate Created, InventoryCertificate Replaced, IReadOnlyList<RotationProblem> Problems)
+{
+    internal static Renewed Of(JsonElement json) => new(
+        InventoryCertificate.Of(json.GetProperty("created")),
+        InventoryCertificate.Of(json.GetProperty("replaced")),
+        json.GetProperty("problems").All(RotationProblem.Of));
+}
+
+/// <summary>The options of <see cref="Certificates.Renew"/>. From 1.3.0 on.</summary>
+public sealed record RenewOptions
+{
+    /// <summary>
+    /// After how long the new certificate is <i>Active</i> in the server, in whole seconds; null for at once.
+    /// </summary>
+    public TimeSpan? Offset { get; init; }
+
+    /// <summary>
+    /// The public key of a new pair in the server, for a certificate of another key (<i>Certify</i>); null for the same key
+    /// (<i>Re-certify</i>).
+    /// </summary>
+    public string? PublicKey { get; init; }
+
+    /// <summary>
+    /// A PKCS#10 certificate request, DER or PEM, or null; not together with <see cref="PublicKey"/>. If its key is that of
+    /// the certificate it is a <i>Re-certify</i>, otherwise a <i>Certify</i>.
+    /// </summary>
+    public byte[]? CertificateRequest { get; init; }
+
+    /// <summary>
+    /// The attributes of the request, without a <i>Name</i>. If there are none, a <i>Certify</i> of a
+    /// <see cref="PublicKey"/> has the subject of the old certificate.
+    /// </summary>
+    public IReadOnlyList<Item> Attributes { get; init; } = [];
+}
+
+/// <summary>
+/// The certificates of a server: which end soon, and their renewal (docs/certificates.md). They need no
+/// <see cref="Guard"/>. From 1.3.0 on, with kmipkit_agility_c 1.2.0 or later.
+/// </summary>
+public static unsafe class Certificates
+{
+    /// <summary>
+    /// The certificates <paramref name="client"/> sees, and which end within <paramref name="within"/> or have ended
+    /// (<see cref="InventoryCertificate.Expiring"/>). It only reads: a <i>Locate</i> for each page of
+    /// <paramref name="pageSize"/> certificates (0 for 500), then two requests for each one, whose dates are read from the
+    /// certificate itself. It fails only if they cannot be listed: one that cannot be read has its
+    /// <see cref="InventoryCertificate.Error"/>, and an <c>Expiring</c> of null, of which a program that warns has to warn
+    /// too.
+    /// </summary>
+    public static CertificateInventory List(Client client, TimeSpan within, int pageSize = 0)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentOutOfRangeException.ThrowIfLessThan(within, TimeSpan.Zero);
+        ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
+        Steps.Done done = Steps.Run(client, makes: false, _ =>
+        {
+            AgilityException.Check(
+                AgilityNative.kmip_agility_certificates_start(
+                    (ulong)(within.Ticks / TimeSpan.TicksPerSecond),
+                    (uint)pageSize,
+                    (uint)client.Version,
+                    out nint steps,
+                    out nint error),
+                error);
+            return steps;
+        });
+        return Json.Read(done.Json!, CertificateInventory.Of);
+    }
+
+    /// <summary>
+    /// Renews a certificate: the server issues another for the same subject, by <i>Re-certify</i> or, for another key, by
+    /// <i>Certify</i>, and its names move to it. The old one is neither revoked nor destroyed.
+    /// <para>
+    /// Look at <see cref="Renewed.Problems"/> before you install the new one: once the server made it this does not fail.
+    /// Before it, it throws <see cref="AgilityException"/>, or what the request threw: many servers do not have
+    /// <i>Re-certify</i>. Call it again with the same options if it was interrupted or has problems: it goes on with the
+    /// certificate made before.
+    /// </para>
+    /// </summary>
+    /// <exception cref="AgilityException">
+    /// <see cref="AgilityStatus.NotKnown"/> if the certificate cannot be read, <see cref="AgilityStatus.Several"/> if it is
+    /// not known which one renews it, <see cref="AgilityStatus.Refused"/> if what is asked cannot be done.
+    /// </exception>
+    public static Renewed Renew(Client client, string certificate, RenewOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        options ??= new RenewOptions();
+        Steps.Done done = Steps.Run(client, makes: true, arena =>
+        {
+            KmipAgilityRenewal renewal = default;
+            renewal.Size = (nuint)sizeof(KmipAgilityRenewal);
+            renewal.Certificate = arena.WriteText(certificate, nameof(certificate));
+            renewal.Offset = arena.WriteOptionalUInt(Guard.Seconds(options.Offset));
+            renewal.PublicKey = arena.WriteText(options.PublicKey, nameof(options.PublicKey));
+            renewal.CertificateRequest = arena.WriteBytes(options.CertificateRequest);
+            if (options.Attributes.Count > 0)
+            {
+                renewal.Attributes = arena.WriteBytes(
+                    Item.Structure(Tag.Attributes, options.Attributes).Encode(Encoding.Ttlv));
+            }
+            AgilityException.Check(
+                AgilityNative.kmip_agility_renewal_start(
+                    (nint)(&renewal), (uint)client.Version, out nint steps, out nint error),
+                error);
+            return steps;
+        });
+        return Json.Read(done.Json!, Renewed.Of);
+    }
+}

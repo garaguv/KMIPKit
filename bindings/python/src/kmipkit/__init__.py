@@ -69,12 +69,19 @@ from . import vendors as vendors
 
 # `kmipkit.probe` too, as its functions are named: `kmipkit.probe.run`.
 from . import probe as probe  # isort: skip
+
+# And `kmipkit.byok`: `kmipkit.byok.wrap`.
+from . import byok as byok  # isort: skip
+
+# And `kmipkit.transfer`: `kmipkit.transfer.run`.
+from . import transfer as transfer  # isort: skip
 from ._core import Call, DataSource, Id, Receipt, Request, Response, Settings
 from ._library import load_library
 from ._logs import TRACE, disable_logging, enable_logging, logging_level
 from .aio import AsyncPool, AsyncTransport
 from .attributes import Attributes
 from .batch import Batch, BatchResults
+from .blind_index import BlindIndex
 from .client import (
     Client,
     DetectedProfile,
@@ -137,6 +144,7 @@ from .item import (
     vendor_tag,
     vendor_value,
 )
+from .jws import JwsKey, jwk_set
 from .probe import (
     ProbeFinding,
     ProbeInterrupted,
@@ -173,6 +181,7 @@ __all__ = [
     "Attributes",
     "Batch",
     "BatchResults",
+    "BlindIndex",
     "Call",
     "Certificate",
     "Client",
@@ -195,6 +204,7 @@ __all__ = [
     "InvalidRequest",
     "InvalidResponse",
     "Item",
+    "JwsKey",
     "KeyBlock",
     "KmipError",
     "KmipLibraryError",
@@ -252,6 +262,7 @@ __all__ = [
     "abi_version",
     "disable_logging",
     "enable_logging",
+    "jwk_set",
     "library_version",
     "load_library",
     "logging_level",
