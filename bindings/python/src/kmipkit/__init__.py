@@ -72,6 +72,9 @@ from . import probe as probe  # isort: skip
 
 # And `kmipkit.byok`: `kmipkit.byok.wrap`.
 from . import byok as byok  # isort: skip
+
+# And `kmipkit.transfer`: `kmipkit.transfer.run`.
+from . import transfer as transfer  # isort: skip
 from ._core import Call, DataSource, Id, Receipt, Request, Response, Settings
 from ._library import load_library
 from ._logs import TRACE, disable_logging, enable_logging, logging_level

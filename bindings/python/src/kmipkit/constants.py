@@ -109,6 +109,9 @@ __all__ = [
     "TicketType",
     "TlsDetail",
     "TlsVersion",
+    "TransferMaterial",
+    "TransferOutcome",
+    "TransferWay",
     "UniqueIdentifier",
     "UnreadableAttributes",
     "UnwrapMode",
@@ -447,6 +450,40 @@ class Cloud(IntEnum):
     AZURE = 0x2
     #: Google Cloud KMS: the wrapped key of `gcloud kms keys versions import`.
     GOOGLE = 0x3
+
+class TransferOutcome(IntEnum):
+    """What happened to an object of a transfer (`kmipkit.transfer`). From 1.3.0 on."""
+
+    #: The object is in the target as it is in the source: this run put it there.
+    MOVED = 0x1
+    #: It was there already, by an earlier run, and is as in the source.
+    ALREADY_THERE = 0x2
+    #: Only in a rehearsal: it would be moved.
+    WOULD_MOVE = 0x3
+    #: It is in the target, and the servers do not say the same of it.
+    DIFFERS = 0x4
+    #: It is not in the target, or it is not known.
+    NOT_MOVED = 0x5
+
+class TransferWay(IntEnum):
+    """How an object is made in the target (`kmipkit.transfer`). From 1.3.0 on."""
+
+    #: Made with *Import*, which takes the state, the dates and the identifier.
+    IMPORT = 0x1
+    #: Made with *Register*, and its state rebuilt with other operations.
+    REGISTER = 0x2
+
+class TransferMaterial(IntEnum):
+    """How its material travels (`kmipkit.transfer`). From 1.3.0 on."""
+
+    #: Wrapped by the source with the key both servers have.
+    WRAPPED = 0x1
+    #: Wrapped with another key, as the source keeps it.
+    AS_STORED = 0x2
+    #: Not secret: a certificate, a public key.
+    PUBLIC = 0x3
+    #: In clear through the memory of this process.
+    CLEAR = 0x4
 
 class Connection(IntEnum):
     """When a client opens its connection."""
