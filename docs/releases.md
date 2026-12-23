@@ -481,8 +481,9 @@ depends on its name:
    and `__version__` together), and the lines under *Unreleased* in its
    changelog moved under `## [X.Y.Z] - YYYY-MM-DD`, with an empty
    *Unreleased* left on top. For the crates, `cargo update --workspace`,
-   in the root and in `fuzz/`, writes the new version in each `Cargo.lock`,
-   without which `cargo xtask` and the fuzzers do not run; what depends on the
+   in the root, in `fuzz/` and in `crates/kmipkit-kubernetes/`, writes the new
+   version in each `Cargo.lock`, without which `cargo xtask`, the fuzzers and
+   the image for Kubernetes do not build; what depends on the
    package asks for that version
    ([where](#what-asks-for-the-version-of-another); `cargo xtask check` names them). For a C release, the ABI number if the
    interface broke. For the crate and the Python package, the tag in the
