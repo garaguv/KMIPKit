@@ -16,6 +16,7 @@ use kmipkit::spec::{
     CertificateType, CryptographicAlgorithm, LinkType, ObjectType, Operation, RevocationReasonCode,
     State, Tag,
 };
+use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{
     CertificateInventory, InventoryCertificate, InventoryOptions, KeyError, RenewOptions, Renewed,
@@ -24,8 +25,8 @@ use kmipkit_agility::{
 use openssl::asn1::Asn1Time;
 use openssl::hash::MessageDigest;
 use openssl::pkey::{PKey, Private};
-use openssl::x509::X509;
 use openssl::x509::extension::SubjectAlternativeName;
+use openssl::x509::{X509, X509Name};
 
 const DAY: u64 = 86_400;
 
@@ -745,5 +746,299 @@ fn the_state_of_the_old_one_is_kept() {
         assert_eq!(renewed.created.names, ["idle"]);
         assert_eq!(renewed.created.state, renewed.replaced.state);
         assert_eq!(renewed.created.state == Some(State::Active), active);
+    }
+}
+
+/// Whether it is replaced is not known if what replaces it could not be read:
+/// it is not a no, unless it lasts longer anyway.
+#[test]
+fn one_whose_replacement_cannot_be_read_is_not_known() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    renew_certificate(&mut client, &old, &RenewOptions::default()).unwrap();
+    shared.0.lock().unwrap().received.clear();
+    within(&mut client, 30);
+    let requests = sent(&shared).len();
+    for (days, expiring) in [(30, None), (5, Some(false))] {
+        // The new certificate is the last one read.
+        let dropping = Dropping {
+            inner: shared.clone(),
+            after: requests - 2,
+            lost: false,
+        };
+        let found = within(&mut Client::over(dropping, Version::V2_1), days);
+        let mut all = found.certificates.iter();
+        assert!(all.clone().last().unwrap().error.is_some());
+        let its = all.find(|one| one.unique_identifier == old).unwrap();
+        assert_eq!(its.expiring, expiring);
+        let why = its.error.as_deref().unwrap_or_default();
+        assert_eq!(why.contains("replaces it"), expiring.is_none(), "{why}");
+    }
+}
+
+/// A certificate of `key` with the `entries` of its subject and the
+/// *Registered IDs* `ids`, that lasts so many days.
+fn with_ids(key: &PKey<Private>, entries: &[(&str, &str)], ids: &[&str], days: u32) -> Vec<u8> {
+    let mut subject = X509Name::builder().unwrap();
+    for (what, text) in entries {
+        subject.append_entry_by_text(what, text).unwrap();
+    }
+    let subject = subject.build();
+    let mut made = X509::builder().unwrap();
+    made.set_version(2).unwrap();
+    made.set_subject_name(&subject).unwrap();
+    made.set_issuer_name(&subject).unwrap();
+    made.set_pubkey(key).unwrap();
+    made.set_not_before(&Asn1Time::days_from_now(0).unwrap())
+        .unwrap();
+    made.set_not_after(&Asn1Time::days_from_now(days).unwrap())
+        .unwrap();
+    if !ids.is_empty() {
+        let mut names = SubjectAlternativeName::new();
+        for id in ids {
+            names.rid(id);
+        }
+        let names = names.build(&made.x509v3_context(None, None)).unwrap();
+        made.append_extension(names).unwrap();
+    }
+    made.sign(key, MessageDigest::sha256()).unwrap();
+    made.build().to_der().unwrap()
+}
+
+/// What the library has no name for, in a subject or among the alternative
+/// names, is compared too.
+#[test]
+fn what_has_no_name_is_compared_too() {
+    let (one, other) = (("1.3.6.1.4.1.99999.1", "a"), ("1.3.6.1.4.1.99999.2", "a"));
+    let cn = ("CN", "own.example.com");
+    for (was, is, same) in [
+        ((vec![cn, one], vec![]), (vec![cn, one], vec![]), true),
+        ((vec![cn, one], vec![]), (vec![cn, other], vec![]), false),
+        ((vec![cn], vec!["1.2.3"]), (vec![cn], vec!["1.2.3"]), true),
+        ((vec![cn], vec!["1.2.3"]), (vec![cn], vec!["1.2.4"]), false),
+        (
+            (vec![cn], vec!["1.2.3", "1.2.4"]),
+            (vec![cn], vec!["1.2.4"]),
+            false,
+        ),
+    ] {
+        let (mut client, _) = connected(Version::V2_1);
+        let old = with_ids(&authority::key(), &was.0, &was.1, 1);
+        let old = register(&mut client, "own", old);
+        client.activate(&old).send().unwrap();
+        // As if an earlier call had made it, and stopped.
+        let key = authority::key();
+        let made = register(
+            &mut client,
+            "own-renewing",
+            with_ids(&key, &is.0, &is.1, 300),
+        );
+        client.activate(&made).send().unwrap();
+        let request = authority::request("own.example.com", &[], &key);
+        let options = RenewOptions::default().certificate_request(request);
+        let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+        assert_eq!(renewed.created.unique_identifier, made);
+        if same {
+            is_in_place(&mut client, &renewed, &old, "own");
+        } else {
+            assert_eq!(kinds(&renewed), [RotationProblemKind::NotAsReplaced]);
+            assert_eq!(renewed.replaced.names, ["own"]);
+        }
+    }
+}
+
+/// KMIP gives the names of an object in no order: another one in the second
+/// call neither makes a second certificate nor leaves a name behind.
+#[test]
+fn a_renewal_goes_on_whatever_the_order_of_the_names() {
+    for turn in turns() {
+        let (mut client, shared) = connected(Version::V2_1);
+        let old = id_of(&mut client, "shop");
+        add(&mut client, &old, Attribute::Name(Name::new("another")));
+        let hosts = ["shop.example.com", "www.shop.example.com"];
+        let request = authority::request("shop.example.com", &hosts, &authority::key());
+        let options = RenewOptions::default().certificate_request(request);
+        let stored = shared.0.lock().unwrap().stored();
+        let mut cut = Client::over(
+            Dropping {
+                inner: shared.clone(),
+                after: turn,
+                lost: true,
+            },
+            Version::V2_1,
+        );
+        let first = renew_certificate(&mut cut, &old, &options);
+        let whole = matches!(&first, Ok(renewed) if renewed.problems.is_empty());
+
+        let backwards = keys::Answers(shared.clone(), |_, _, payload: &mut Vec<Ttlv>| {
+            for item in payload {
+                if let (true, Value::Structure(all)) =
+                    (item.tag == Tag::Attributes, &mut item.value)
+                {
+                    all.reverse();
+                }
+            }
+        });
+        let mut backwards = Client::over(backwards, Version::V2_1);
+        let renewed = renew_certificate(&mut backwards, &old, &options);
+        let renewed = renewed.unwrap_or_else(|why| panic!("{turn}: {why}"));
+        assert_eq!(renewed.problems, [], "{turn}");
+        assert_eq!(shared.0.lock().unwrap().stored(), stored + 1, "{turn}");
+        let mut moved = names(&mut client, &renewed.created.unique_identifier);
+        moved.sort();
+        assert_eq!(moved, ["another", "shop"], "{turn}");
+        assert_eq!(names(&mut client, &old), [] as [&str; 0]);
+        if whole {
+            break;
+        }
+    }
+}
+
+/// A server that lets two objects have one name, and gave it to the new
+/// certificate without taking it from the old one.
+#[test]
+fn a_name_that_both_have_is_taken_from_the_old_one() {
+    let (mut client, shared) = connected(Version::V2_1);
+    shared.0.lock().unwrap().unique_names = false;
+    let old = id_of(&mut client, "web");
+    let options = RenewOptions::default();
+    let first = renew_certificate(&mut client, &old, &options).unwrap();
+    add(&mut client, &old, Attribute::Name(Name::new("web")));
+    let again = renew_certificate(&mut client, &old, &options).unwrap();
+    is_in_place(&mut client, &again, &old, "web");
+    assert_eq!(
+        again.created.unique_identifier,
+        first.created.unique_identifier
+    );
+}
+
+/// What the server says in a way that cannot be read is not taken for
+/// nothing.
+#[test]
+fn a_name_or_a_date_that_cannot_be_read_is_told() {
+    for (tag, says) in [
+        (Tag::Name, "names"),
+        (Tag::DeactivationDate, "Deactivation Date"),
+    ] {
+        let (mut client, shared) = connected(Version::V2_1);
+        let old = id_of(&mut client, "web");
+        shared.0.lock().unwrap().garbles = vec![tag];
+        let renewed = renew_certificate(&mut client, &old, &RenewOptions::default()).unwrap();
+        assert_eq!(kinds(&renewed), [RotationProblemKind::Unread], "{tag:?}");
+        let why = &renewed.problems[0].message;
+        assert!(why.contains(says), "{why}");
+    }
+}
+
+/// The *Certify* that is asked has one *Activation Date*, and no attributes
+/// if there are none to ask for.
+#[test]
+fn the_request_of_a_certify_is_as_kmip_says() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let old = id_of(&mut client, "shop");
+    let hosts = ["shop.example.com", "www.shop.example.com"];
+    let request = authority::request("shop.example.com", &hosts, &authority::key());
+    let options = RenewOptions::default().certificate_request(request);
+    let twice = options
+        .clone()
+        .offset(3600)
+        .attribute(Attribute::ActivationDate(4_000_000_000));
+    let why = renew_certificate(&mut client, &old, &twice).unwrap_err();
+    assert!(why.to_string().contains("Activation Date"), "{why}");
+    assert!(!sent(&shared).contains(&Operation::Certify));
+
+    let unnamed = DeleteAttributeRequest {
+        unique_identifier: Some(old.clone()),
+        current_attribute: Some(Attribute::Name(Name::new("shop"))),
+        attribute_reference: None,
+    };
+    client.send(&unnamed).unwrap();
+    let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+    assert_eq!(renewed.problems, []);
+    let server = shared.0.lock().unwrap();
+    let items = server.received.iter().flat_map(|m| &m.batch_items);
+    let certify = items.filter(|item| item.operation == Operation::Certify);
+    let asked: Vec<_> = certify.flat_map(|item| &item.payload).collect();
+    assert!(!asked.is_empty());
+    assert!(asked.iter().all(|field| field.tag != Tag::Attributes));
+}
+
+/// What an earlier call left is a certificate that can be read, or it is not
+/// gone on with.
+#[test]
+fn only_a_certificate_is_gone_on_with() {
+    let link = |kind: LinkType, to: &Identifier| {
+        Attribute::Link(Link {
+            link_type: kind.into(),
+            linked_object: to.clone(),
+        })
+    };
+    // A key said to replace it.
+    let (mut client, _) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    let key = new_pair(&mut client);
+    add(
+        &mut client,
+        &old,
+        link(LinkType::ReplacementObjectLink, &key),
+    );
+    let why = renew_certificate(&mut client, &old, &RenewOptions::default()).unwrap_err();
+    assert!(why.to_string().contains("is not a certificate"), "{why}");
+
+    // A key with the name of a renewal that stopped.
+    let (mut client, shared) = connected(Version::V2_1);
+    shared.0.lock().unwrap().unique_names = false;
+    let old = id_of(&mut client, "web");
+    let other = new_pair(&mut client);
+    add(
+        &mut client,
+        &other,
+        Attribute::Name(Name::new("web-renewing")),
+    );
+    let options = RenewOptions::default().public_key(new_pair(&mut client));
+    let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+    is_in_place(&mut client, &renewed, &old, "web");
+    assert_eq!(names(&mut client, &other), ["web-renewing"]);
+
+    // A certificate of the new key that was destroyed.
+    let (mut client, _) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    let public = new_pair(&mut client);
+    let options = RenewOptions::default().public_key(public.clone());
+    let gone = register(&mut client, "gone", b"any".to_vec());
+    add(&mut client, &public, link(LinkType::CertificateLink, &gone));
+    client.destroy(&gone).send().unwrap();
+    let why = renew_certificate(&mut client, &old, &options).unwrap_err();
+    assert!(matches!(why, KeyError::Client(Error::Refused(_))), "{why}");
+    assert!(why.to_string().contains("Certificate Link"), "{why}");
+}
+
+/// One that ends before the *Offset* passes would never be of use.
+#[test]
+fn one_that_ends_before_it_is_active_does_not_take_the_name() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    shared.0.lock().unwrap().issued_days = 1;
+    let options = RenewOptions::default()
+        .public_key(new_pair(&mut client))
+        .offset(7 * DAY as u32);
+    let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+    assert_eq!(kinds(&renewed), [RotationProblemKind::Dates]);
+    assert_eq!(renewed.replaced.names, ["web"]);
+}
+
+/// On a server that does not delete a name it is changed to another, which is
+/// not one to move in the next call.
+#[test]
+fn the_name_the_old_one_was_left_with_stays() {
+    let (mut client, shared) = connected(Version::V2_1);
+    shared.0.lock().unwrap().ignores = vec![Operation::DeleteAttribute];
+    let old = id_of(&mut client, "web");
+    let options = RenewOptions::default().public_key(new_pair(&mut client));
+    for _ in 0..2 {
+        let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+        assert_eq!(renewed.problems, []);
+        assert_eq!(renewed.created.names, ["web"]);
+        assert_eq!(renewed.replaced.names, [format!("web-replaced-{old}")]);
     }
 }

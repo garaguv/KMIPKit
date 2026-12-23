@@ -39,7 +39,7 @@ Every certificate has one of three answers:
 |---|---|
 | yes | It ends within that time, or has ended already. |
 | no | It lasts longer; or it is out of use in the KMS: it was revoked, its *Deactivation Date* has passed, or another one that is in use replaces it. |
-| not known | Its value or its dates could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too. |
+| not known | Its value or its dates could not be read, or it ends within that time and the one that replaces it could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too. |
 
 The answer is about the KMS, which does not know where a certificate is
 installed. One whose *Deactivation Date* passed is a no although the certificate
@@ -129,7 +129,7 @@ copies them.
    nothing has changed.
 3. It reads the new one, and compares it: the same subject, at least the same
    alternative names, the key it had to be of, valid now (or once `offset` has
-   passed) and not ended already.
+   passed) and not ended by then.
 4. It activates it if the server did not, and it does not have to wait (`offset`).
 5. It writes the links KMIP gives a replacement (*Replacement Object Link*,
    *Replaced Object Link*) if the server did not, and moves the names of the old
@@ -159,7 +159,8 @@ The renewal can be called again. After a cut, or a problem that was
 put right, the same call goes on with the certificate that was made, and does not
 ask for another: it finds it by the link of the old one, by that of the public key
 or by its name (`NAME-renewing`, which a *Certify* gives it until it takes
-the name of the old one). An old certificate without a name that is renewed for a
+the name of the old one; if the old one has several names, each is written so
+before it moves). An old certificate without a name that is renewed for a
 PKCS#10 request of another key leaves nothing to find it by: see what the server
 has before you call it again. It does not go on with one that was revoked.
 
@@ -168,7 +169,7 @@ has before you call it again. It does not go on with one that was revoked.
 | Problem | What it is | What to do |
 |---|---|---|
 | Not as replaced | The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one. | Do not install it. See what the authority behind the KMS issues, and [undo it](#when-the-new-certificate-is-not-to-be-used). |
-| Dates | It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves. | Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, [undo it](#when-the-new-certificate-is-not-to-be-used). If it only ends too soon, the renewal went on. |
+| Dates | It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves. | Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](#when-the-new-certificate-is-not-to-be-used). If it only ends too soon, the renewal went on. |
 | Not active | It could not be activated. | Put the cause right and call it again. |
 | Not linked | A link could not be written, or leads to another certificate; or the server did not link the public key to the new one. | If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again. |
 | Name not moved | The new one does not have the names. | Who looks for it by name still finds the old one: call it again. |
@@ -192,6 +193,7 @@ identifier, `NEW`, and that of the old one, `OLD`, from any of the
 
 Then renew `OLD` again. If you destroy `NEW` and it was for a new public key, the
 key may keep a *Certificate Link* to it: take that away too, or make another pair.
+Until then a renewal for that key is refused, and says this.
 
 ### The dates of the object are not those of the certificate
 
@@ -200,7 +202,7 @@ key may keep a *Certificate Link* to it: take that away too, or make another pai
 would stop being usable in the KMS when the old one did. So if the old object has a
 *Deactivation Date*, KMIPKit sends an *Offset* of 0, and the server
 moves both. `offset` with another number says after how many seconds the new one
-is *Active* in the KMS. Who receives the certificate looks only at the dates inside it.
+is *Active* in the KMS; an *Activation Date* among the attributes as well is refused. Who receives the certificate looks only at the dates inside it.
 
 ## A server that cannot renew
 

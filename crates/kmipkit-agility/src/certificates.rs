@@ -21,10 +21,10 @@ use openssl::asn1::{Asn1Time, Asn1TimeRef};
 use openssl::error::ErrorStack;
 use openssl::nid::Nid;
 use openssl::pkey::{PKey, Public};
-use openssl::x509::{X509, X509NameRef, X509Req};
+use openssl::x509::{X509, X509NameEntryRef, X509NameRef, X509Req};
 
 use crate::inventory::locate;
-use crate::migration::{Half, Ready, link, links};
+use crate::migration::{Half, Ready, add_name, is_aside, link, links, names_of};
 use crate::rotation::{
     AnyClient, Failed, date, names_in, now, public_key, search_all, state, today, unread,
 };
@@ -79,13 +79,15 @@ pub struct InventoryCertificate {
     /// The certificate that replaces it, by its link.
     pub replaced_by: Option<Identifier>,
     /// Whether somebody has to look at it: it ends within the time asked, or
-    /// has ended. `None`: not known, its date could not be read. `false` for
+    /// has ended. `None`: not known, its date could not be read, or it ends
+    /// and the one that replaces it could not be read. `false` for
     /// one that is not in use: *Deactivated*, *Compromised*, destroyed or
     /// [replaced](InventoryCertificate::replaced_by) by one that is. If that
     /// one is out of use, or [`certificates`] does not find it, it is as if
     /// nothing replaced this.
     pub expiring: Option<bool>,
-    /// Why its attributes or its value could not be read.
+    /// Why its attributes or its value could not be read, or that those of
+    /// the one that replaces it could not.
     pub error: Option<String>,
 }
 
@@ -108,7 +110,8 @@ pub struct RenewOptions {
     /// The attributes of the request. If there are none, a *Certify* of a
     /// [`public_key`](RenewOptions::public_key) has the subject of the old
     /// certificate, as KMIP writes it. Give them if the server wants it
-    /// another way. No *Name*: those of the old certificate move.
+    /// another way. No *Name*: those of the old certificate move. No
+    /// *Activation Date* with an [`offset`](RenewOptions::offset).
     pub attributes: Vec<Attribute>,
 }
 
@@ -289,10 +292,7 @@ impl Read {
         let attributes = client
             .attributes(id, WANTED.into_iter().map(Into::into))
             .await?;
-        let other = attributes.attributes.iter().any(|attribute| {
-            matches!(attribute, Attribute::ObjectType(found) if *found != ObjectType::Certificate)
-        });
-        if other {
+        if is_another(&attributes) {
             return Ok(None);
         }
         let mut read = Read {
@@ -334,7 +334,8 @@ impl Read {
             Ok(x509) => read.x509 = Some(x509),
             Err(why) => read.entry.error = Some(why),
         }
-        read.entry.judge(within, read.entry.replaced_by.is_some());
+        read.entry
+            .judge(within, Some(read.entry.replaced_by.is_some()));
         Ok(Some(read))
     }
 
@@ -356,9 +357,16 @@ impl Read {
         self.attributes = client.attributes(id, wanted).await?;
         self.told();
         let replaced = self.entry.replaced_by.is_some();
-        self.entry.judge(Duration::ZERO, replaced);
+        self.entry.judge(Duration::ZERO, Some(replaced));
         Ok(())
     }
+}
+
+/// Whether the server says that it is not a certificate.
+fn is_another(read: &GetAttributesResponse) -> bool {
+    read.attributes.iter().any(|attribute| {
+        matches!(attribute, Attribute::ObjectType(found) if *found != ObjectType::Certificate)
+    })
 }
 
 /// Whether an object in `state` may be used: one that is not known is not a no.
@@ -378,13 +386,15 @@ impl InventoryCertificate {
         Ok(())
     }
 
-    fn judge(&mut self, within: Duration, replaced: bool) {
-        self.expiring = if !in_use(self.state) || replaced {
+    /// `replaced`: whether one in use replaces it; `None` if it is not known.
+    fn judge(&mut self, within: Duration, replaced: Option<bool>) {
+        self.expiring = if !in_use(self.state) || replaced == Some(true) {
             Some(false)
         } else {
             let within = i64::try_from(within.as_secs()).unwrap_or(i64::MAX);
             self.not_after
                 .map(|end| end <= today().saturating_add(within))
+                .filter(|ends| !ends || replaced.is_some())
         };
     }
 }
@@ -395,13 +405,17 @@ fn seconds(time: &Asn1TimeRef) -> Result<i64, ErrorStack> {
     Ok(i64::from(since.days) * 86_400 + i64::from(since.secs))
 }
 
-/// The entries of a name: what each is, and its text.
-fn entries(name: &X509NameRef) -> Vec<(Nid, String)> {
+/// The entries of a name: what each is, `CN` or the numbers of its OID if it
+/// has no name, and its text.
+fn entries(name: &X509NameRef) -> Vec<(String, String)> {
     name.entries()
         .map(|entry| {
             let text = entry.data().to_string();
             let text = text.unwrap_or_else(|_| format!("{:02x?}", entry.data().as_slice()));
-            (entry.object().nid(), text)
+            let what = entry.object();
+            let short = Some(what.nid()).filter(|nid| *nid != Nid::UNDEF);
+            let short = short.and_then(|nid| nid.short_name().ok());
+            (short.map_or_else(|| what.to_string(), str::to_string), text)
         })
         .collect()
 }
@@ -409,10 +423,13 @@ fn entries(name: &X509NameRef) -> Vec<(Nid, String)> {
 fn in_words(name: &X509NameRef) -> String {
     let entries: Vec<String> = entries(name)
         .into_iter()
-        .map(|(nid, text)| format!("{}={text}", nid.short_name().unwrap_or("?")))
+        .map(|(what, text)| format!("{what}={text}"))
         .collect();
     entries.join(", ")
 }
+
+/// The alternative name of a type that has no text here.
+const OTHER_NAME: &str = "other name";
 
 fn alternative_names(x509: &X509) -> Vec<String> {
     let names = x509.subject_alt_names();
@@ -436,16 +453,84 @@ fn alternative_names(x509: &X509) -> Vec<String> {
                 name.directory_name()
                     .map(|name| format!("dirName:{}", in_words(name)))
             })
-            .unwrap_or_else(|| "other name".to_string())
+            .unwrap_or_else(|| OTHER_NAME.to_string())
     };
     names.iter().flatten().map(text).collect()
+}
+
+/// The alternative names of `x509` to compare them: one without a text comes
+/// with its DER, `None` if it is not found.
+fn names_to_compare(x509: &X509) -> Vec<(String, Option<Vec<u8>>)> {
+    let der = x509.to_der().unwrap_or_default();
+    let raw = raw_alternative_names(&der).unwrap_or_default();
+    let with_der = |(index, text): (usize, String)| {
+        let der = if text == OTHER_NAME {
+            raw.get(index).map(|name| name.to_vec())
+        } else {
+            Some(Vec::new())
+        };
+        (text, der)
+    };
+    let names = alternative_names(x509).into_iter().enumerate();
+    names.map(with_der).collect()
+}
+
+/// The DER of each *GeneralName* of the certificate `der` (RFC 5280, 4.1 and
+/// 4.2.1.6): the openssl crate gives nothing of those of other types.
+fn raw_alternative_names(der: &[u8]) -> Option<Vec<&[u8]>> {
+    const EXTENSIONS: u8 = 0xa3;
+    const SUBJECT_ALT_NAME: [u8; 5] = [0x06, 0x03, 0x55, 0x1d, 0x11];
+    let certificate = elements(der)?.first()?.value;
+    let signed = elements(certificate)?.first()?.value;
+    let signed = elements(signed)?;
+    let extensions = signed.iter().find(|one| one.tag == EXTENSIONS)?.value;
+    for extension in elements(elements(extensions)?.first()?.value)? {
+        let fields = elements(extension.value)?;
+        if fields.first()?.whole == SUBJECT_ALT_NAME {
+            let names = elements(fields.last()?.value)?.first()?.value;
+            return Some(elements(names)?.iter().map(|name| name.whole).collect());
+        }
+    }
+    None
+}
+
+/// An element of DER, with a tag of one byte.
+struct Element<'a> {
+    tag: u8,
+    value: &'a [u8],
+    whole: &'a [u8],
+}
+
+/// The elements `der` is made of; `None` if it is not.
+fn elements(mut der: &[u8]) -> Option<Vec<Element<'_>>> {
+    let mut all = Vec::new();
+    while let [tag, first, rest @ ..] = der {
+        let (length, rest) = if *first < 0x80 {
+            (usize::from(*first), rest)
+        } else {
+            let (length, rest) = rest.split_at_checked(usize::from(first & 0x7f))?;
+            let add = |all: usize, byte: &u8| {
+                let more = all.checked_mul(256)?;
+                more.checked_add(usize::from(*byte))
+            };
+            (length.iter().try_fold(0, add)?, rest)
+        };
+        let (value, after) = rest.split_at_checked(length)?;
+        all.push(Element {
+            tag: *tag,
+            value,
+            whole: &der[..der.len() - after.len()],
+        });
+        der = after;
+    }
+    der.is_empty().then_some(all)
 }
 
 /// The subject of `x509` as KMIP's attributes (2.1 §4.6), or what it has that
 /// they do not.
 fn subject(x509: &X509) -> Result<Vec<Attribute>, String> {
-    let attribute = |(nid, text): (Nid, String)| {
-        Ok(match nid {
+    let attribute = |(entry, (what, text)): (&X509NameEntryRef, (String, String))| {
+        Ok(match entry.object().nid() {
             Nid::COMMONNAME => Attribute::CertificateSubjectCn(text),
             Nid::ORGANIZATIONNAME => Attribute::CertificateSubjectO(text),
             Nid::ORGANIZATIONALUNITNAME => Attribute::CertificateSubjectOu(text),
@@ -458,13 +543,11 @@ fn subject(x509: &X509) -> Result<Vec<Attribute>, String> {
             Nid::TITLE => Attribute::CertificateSubjectTitle(text),
             Nid::DOMAINCOMPONENT => Attribute::CertificateSubjectDc(text),
             Nid::DNQUALIFIER => Attribute::CertificateSubjectDnQualifier(text),
-            other => return Err(other.long_name().unwrap_or("something unknown").to_string()),
+            _ => return Err(what),
         })
     };
-    entries(x509.subject_name())
-        .into_iter()
-        .map(attribute)
-        .collect()
+    let name = x509.subject_name();
+    name.entries().zip(entries(name)).map(attribute).collect()
 }
 
 pub(crate) async fn certificates_of(
@@ -496,17 +579,25 @@ pub(crate) async fn certificates_of(
         }
     }
     // One whose replacement is out of use warns again.
-    let known: HashMap<String, (bool, Option<String>)> = certificates
+    let known: Known = certificates
         .iter()
         .map(|one| {
             let next = one.replaced_by.as_ref().map(Identifier::to_string);
-            (one.unique_identifier.to_string(), (in_use(one.state), next))
+            let used = in_use(one.state);
+            // One that could not be read is not known to take its place.
+            let used = (!used || one.error.is_none()).then_some(used);
+            (one.unique_identifier.to_string(), (used, next))
         })
         .collect();
     for one in &mut certificates {
         if one.replaced_by.is_some() {
             let replaced = is_replaced(&known, &one.unique_identifier.to_string());
             one.judge(within, replaced);
+            if one.expiring.is_none() && one.error.is_none() {
+                one.error = Some(
+                    "it ends, and the certificate that replaces it could not be read".to_string(),
+                );
+            }
         }
     }
     Ok(CertificateInventory {
@@ -515,23 +606,28 @@ pub(crate) async fn certificates_of(
     })
 }
 
-/// Whether what replaces `id`, or what replaces that one, is in use, of the
-/// certificates `known`: whether each is, and what replaces it. One destroyed
-/// is not among them.
-fn is_replaced(known: &HashMap<String, (bool, Option<String>)>, id: &str) -> bool {
+/// Whether each certificate is in use, if it is known, and what replaces it.
+type Known = HashMap<String, (Option<bool>, Option<String>)>;
+
+/// Whether what replaces `id`, or what replaces that one, is in use; `None` if
+/// one of them may be. One destroyed is not among the `known`.
+fn is_replaced(known: &Known, id: &str) -> Option<bool> {
     let after = |id: &str| known.get(id).and_then(|(_, next)| next.as_deref());
     let mut next = after(id);
+    let mut found = Some(false);
     // No further than there are certificates: the links may go round.
     for _ in 0..known.len() {
-        match next {
-            Some(one) if one != id => match known.get(one) {
-                Some((true, _)) => return true,
-                _ => next = after(one),
-            },
-            _ => return false,
+        let Some(one) = next.filter(|one| *one != id) else {
+            break;
+        };
+        match known.get(one) {
+            Some((Some(true), _)) => return Some(true),
+            Some((None, _)) => found = None,
+            _ => {}
         }
+        next = after(one);
     }
-    false
+    found
 }
 
 fn refuse(why: String) -> KeyError {
@@ -564,6 +660,12 @@ pub(crate) async fn renewed(
     if options.attributes.iter().any(|own| own.tag() == Tag::Name) {
         return Err(refuse(
             "a Name was given for the new certificate: those of the old one move to it".to_string(),
+        ));
+    }
+    let dated = |own: &Attribute| own.tag() == Tag::ActivationDate;
+    if options.offset.is_some() && options.attributes.iter().any(dated) {
+        return Err(refuse(
+            "an offset and an Activation Date were given for the new certificate: both say when it is Active, give one".to_string(),
         ));
     }
     let request = options.certificate_request.as_ref().map(|bytes| {
@@ -650,7 +752,7 @@ pub(crate) async fn renewed(
                     )));
                 }
             }
-            Ok(None) => {}
+            Ok(None) => return Err(out_of_use("is not a certificate".to_string())),
         }
     }
     Ok(finish(client, old, &new, &of, options).await)
@@ -678,11 +780,16 @@ async fn made_before(
         let mut made = Vec::new();
         for one in links(&read, LinkType::CertificateLink) {
             let its = Identifier::Id(one.clone());
-            let read = client.attributes(&its, [Tag::State.into()]).await;
-            match read.map(|read| state(&read.attributes)) {
+            let wanted = [Tag::ObjectType, Tag::State].map(Into::into);
+            match client.attributes(&its, wanted).await {
                 Err(why) if why.lost() => return Err(why.into()),
-                Ok(state) if !in_use(state) => {}
-                _ => made.push(one),
+                Err(why) => {
+                    return Err(refuse(format!(
+                        "the public key {public} has a Certificate Link to {one}, which could not be read ({why}): if it was destroyed, take that link away, or renew {id} for another pair"
+                    )));
+                }
+                Ok(read) if is_another(&read) || !in_use(state(&read.attributes)) => {}
+                Ok(_) => made.push(one),
             }
         }
         if let Some(one) = made.pop() {
@@ -700,8 +807,10 @@ async fn made_before(
     };
     let mut found = Vec::new();
     for state in [State::Active, State::PreActive] {
-        found.extend(search_all(client, &waiting, state, &[]).await?);
+        let also = [Tag::ObjectType.into()];
+        found.extend(search_all(client, &waiting, state, &also).await?);
     }
+    found.retain(|(_, read)| !is_another(read));
     match &found[..] {
         [] => Ok(None),
         [(one, _)] => Ok(Some(one.clone())),
@@ -713,9 +822,10 @@ async fn made_before(
 }
 
 /// The name of the new certificate until it has that of `old`; `None` if
-/// that has none.
+/// that has none. Of several, the same one each time: KMIP gives them in no
+/// order.
 fn waiting(old: &Read) -> Option<String> {
-    let name = old.entry.names.first()?;
+    let name = old.entry.names.iter().min()?;
     Some(format!("{name}{RENEWING_SUFFIX}"))
 }
 
@@ -777,7 +887,7 @@ async fn issue(
         unique_identifier: options.public_key.clone(),
         certificate_request_type: kind,
         certificate_request_value: request,
-        attributes: Some(attributes),
+        attributes: (!attributes.is_empty()).then_some(attributes),
         ..CertifyRequest::default()
     };
     Ok(client.send(&request).await?.unique_identifier)
@@ -920,7 +1030,7 @@ async fn settle(
     });
     let sorted = |x509: &X509| {
         let mut all = entries(x509.subject_name());
-        all.sort_by(|a, b| (a.0.as_raw(), &a.1).cmp(&(b.0.as_raw(), &b.1)));
+        all.sort();
         all
     };
     if sorted(x509) != sorted(before) {
@@ -932,9 +1042,12 @@ async fn settle(
             ),
         ));
     }
-    let has = &new.entry.alternative_names;
-    let names = old.entry.alternative_names.iter();
-    let missing: Vec<&String> = names.filter(|name| !has.contains(name)).collect();
+    let has = names_to_compare(x509);
+    let missing: Vec<String> = names_to_compare(before)
+        .into_iter()
+        .filter(|name| name.1.is_none() || !has.contains(name))
+        .map(|(text, _)| text)
+        .collect();
     if !missing.is_empty() {
         let why = format!("the new certificate {id} is not for {missing:?}, as {old_id} is");
         return Err((NotAsReplaced, why));
@@ -947,6 +1060,14 @@ async fn settle(
         );
         return Err((Dates, why));
     }
+    if unread(&new.attributes, &[Tag::DeactivationDate]).is_some() {
+        problems.push(RotationProblem {
+            kind: Unread,
+            message: format!(
+                "the Deactivation Date of the new certificate {id} cannot be read: the server may stop it before it ends"
+            ),
+        });
+    }
     // The first of the two dates that end it.
     let stops = date(&new.attributes, Tag::DeactivationDate);
     let ends = new.entry.not_after.into_iter().chain(stops).min();
@@ -955,6 +1076,15 @@ async fn settle(
             "(seconds since 1970), by its own date or by the Deactivation Date of the object";
         if end <= today() {
             let why = format!("the new certificate {id} ended at {end} {whose}");
+            return Err((Dates, why));
+        }
+        // With an Offset, it is of use from then on.
+        let active = date(&new.attributes, Tag::ActivationDate);
+        let active = active.unwrap_or_else(|| today() + i64::from(waits));
+        if waits > 0 && end <= active {
+            let why = format!(
+                "the new certificate {id} ends at {end} {whose}, and it is not Active until {active}"
+            );
             return Err((Dates, why));
         }
         // Only told: with a new key it may be what is wanted.
@@ -1049,42 +1179,49 @@ async fn settle(
         problems.extend(kind.map(|kind| RotationProblem { kind, message }));
     }
 
-    // Those the old one had, and the one a renewal that stopped had taken.
-    let mut names = old.entry.names.clone();
-    let taken = new
-        .entry
-        .names
-        .iter()
-        .find_map(|name| name.strip_suffix(RENEWING_SUFFIX));
-    if let Some(name) = taken.filter(|name| !names.iter().any(|own| own == name)) {
-        names.insert(0, name.to_string());
+    // Those the old one had, and those a renewal that stopped had taken.
+    if unread(&old.attributes, &[Tag::Name]).is_some() {
+        let why = format!("the names of {old_id} cannot be read: they may not have moved to {id}");
+        return Err((Unread, why));
     }
-    // The first last: while the new one has it with the suffix, it is found.
-    for (index, name) in names.iter().enumerate().rev() {
-        let unknown = |why: Failed| (Unread, format!("the names could not be read: {why}"));
-        let names_of = |read: GetAttributesResponse| names_in(&read.attributes);
-        let its = client.attributes(id, [Tag::Name.into()]).await;
-        let its = its.map(names_of).map_err(unknown)?;
-        if its.contains(name) {
+    let mut names = old.entry.names.clone();
+    // What it was left with where a name cannot be deleted is not one of its.
+    names.retain(|name| !is_aside(name, old_id));
+    let has = new.entry.names.iter();
+    for name in has.filter_map(|name| name.strip_suffix(RENEWING_SUFFIX)) {
+        if !names.iter().any(|own| own == name) {
+            names.push(name.to_string());
+        }
+    }
+    let unknown = |why: Failed| (Unread, format!("the names could not be read: {why}"));
+    for name in names {
+        let mut its = names_of(client, id).await.map_err(unknown)?;
+        let mut others = names_of(client, old_id).await.map_err(unknown)?;
+        let old_has = others.contains(&name);
+        // A server may have given it to one and not taken it from the other.
+        if its.contains(&name) && !old_has {
             continue;
         }
-        let olds = client.attributes(old_id, [Tag::Name.into()]).await;
-        let mut others = olds.map(names_of).map_err(unknown)?;
-        let has = others.contains(name);
-        others.retain(|other| other != name);
+        others.retain(|other| *other != name);
+        let waiting = format!("{name}{RENEWING_SUFFIX}");
+        // Before it is taken from the old one: a call that goes on from there
+        // knows it by this.
+        if !its.contains(&name) && !its.contains(&waiting) {
+            add_name(client, id, &waiting).await.map_err(|why| {
+                let why = format!("the name {waiting:?} could not be given to {id}, and {name:?} was not taken from {old_id}: {why}");
+                (NameNotMoved, why)
+            })?;
+            its.push(waiting.clone());
+        }
         let half = Half {
             kind: ObjectType::Certificate,
             old: old_id.clone(),
             new: id.clone(),
-            name: name.clone(),
-            waiting: if index == 0 {
-                format!("{name}{RENEWING_SUFFIX}")
-            } else {
-                String::new()
-            },
+            name,
+            waiting,
         };
         let ready = Ready {
-            old_has: has,
+            old_has,
             others,
             names: its,
             old_state: None,

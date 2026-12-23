@@ -113,7 +113,8 @@ public sealed record RenewOptions
     public byte[]? CertificateRequest { get; init; }
 
     /// <summary>
-    /// The attributes of the request, without a <i>Name</i>. If there are none, a <i>Certify</i> of a
+    /// The attributes of the request, without a <i>Name</i> and, with an <see cref="Offset"/>, without an
+    /// <i>Activation Date</i>. If there are none, a <i>Certify</i> of a
     /// <see cref="PublicKey"/> has the subject of the old certificate.
     /// </summary>
     public IReadOnlyList<Item> Attributes { get; init; } = [];
