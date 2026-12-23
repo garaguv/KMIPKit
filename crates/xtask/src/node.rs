@@ -543,7 +543,7 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
          // programs: the rest of the package is the binding.\n\n"
     );
     out.push_str(if agility {
-        "import type { ByValue, Memory, Pointer } from 'kmipkit/internal';\nimport { ffi } from 'kmipkit/internal';\n\n"
+        "import type { Memory, Pointer } from 'kmipkit/internal';\nimport { ffi } from 'kmipkit/internal';\n\n"
     } else {
         "import type { ByValue, Memory, Pointer } from './native.ts';\n\n"
     });

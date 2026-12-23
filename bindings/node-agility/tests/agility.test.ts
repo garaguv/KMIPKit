@@ -1,0 +1,870 @@
+// The package against the test server of the repository, as the C tests of kmipkit-agility-ffi and
+// the Python ones do.
+
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { connect, createServer } from 'node:net';
+import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+
+import type { Verdict } from 'kmipkit';
+import {
+  Attributes,
+  Client,
+  ConnectionFailure,
+  CreateKeyPairRequest,
+  CreateRequest,
+  GetAttributesRequest,
+  Id,
+  Item,
+  ObjectType,
+  Operation,
+  Refused,
+  TlsError,
+  TlsVersion,
+  Tag,
+  Version,
+} from 'kmipkit';
+import { Arena } from 'kmipkit/internal';
+
+import * as ffi from '../src/ffi.ts';
+import { identifierOf, keyRequestOf, verdictOf } from '../src/guard.ts';
+import type { CentralOptions, Change, Finding, KeySignature } from '../src/index.ts';
+import * as agility from '../src/index.ts';
+import {
+  AgilityError,
+  AgilityStatus,
+  CentralServer,
+  ChangeKind,
+  FindingKind,
+  Guard,
+  Mode,
+  Policy,
+  PolicyTag,
+  SigningKey,
+  Source,
+  Store,
+  TrustedKey,
+  Unavailable,
+} from '../src/index.ts';
+import { library } from '../src/library.ts';
+import {
+  aes,
+  closing,
+  connected,
+  connection,
+  failed,
+  folder,
+  keys,
+  options,
+  ROOT,
+  Server,
+  until,
+} from './helpers.ts';
+
+const POLICY = `\
+format: 1
+name: payments
+serial: 7
+recipes:
+  payments-dek:
+    object_type: Symmetric Key
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+  payments-signing:
+    object_type: Key Pair
+    attributes:
+      Cryptographic Algorithm: RSA
+      Cryptographic Length: 3072
+rules:
+  - rule: no-short-aes
+    field: Cryptographic Length
+    deny: [128]
+`;
+
+const INVALID =
+  'format: 1\nname: payments\nserial: 3\nrules:\n  - rule: x\n    field: Nothing\n    deny: [1]\n';
+
+const CLIENTS = 'format: 1\nclients:\n  - cn: client\n    policies: [payments]\n';
+
+const version = (serial: number, denied: string): string =>
+  `format: 1\nname: payments\nserial: ${String(serial)}\n` +
+  `rules:\n  - rule: no-des\n    field: Cryptographic Algorithm\n    deny: [${denied}]\n`;
+
+let server: Server;
+before(async () => {
+  server = await Server.start();
+});
+after(() => server.stop());
+
+/** Puts a new version in the folder as a whole. */
+async function write(where: string, text: string, name = 'payments.yaml'): Promise<void> {
+  const temporary = join(where, `.${name}.new`);
+  writeFileSync(temporary, text);
+  // Windows refuses to replace a file while the store reads it.
+  await until(() => {
+    try {
+      renameSync(temporary, join(where, name));
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EPERM') throw error;
+      return false;
+    }
+  });
+}
+
+const serial = (guard: Guard): number => Number(guard.policies()[0]?.serial ?? 0n);
+
+const files = () => ({
+  certificateFile: server.file('server.pem'),
+  keyFile: server.file('server.key'),
+  caFile: server.file('ca.pem'),
+});
+
+async function started(where: string, more: Partial<CentralOptions> = {}): Promise<CentralServer> {
+  return closing(
+    // What changes is seen by refresh(), and not before.
+    await CentralServer.start({
+      folder: where,
+      ...files(),
+      address: '127.0.0.1:0',
+      everyMs: 3_600_000,
+      ...more,
+    }),
+  );
+}
+
+test('a policy is read and checked, and says where it is wrong', async () => {
+  const where = folder();
+  const policy = Policy.fromYaml(POLICY);
+  assert.deepEqual(
+    [policy.name, policy.serial, policy.version.length, policy.deprecated, policy.recipes],
+    ['payments', 7n, 16, false, ['payments-dek', 'payments-signing']],
+  );
+  const invalid = await failed(() => Policy.fromYaml(INVALID), AgilityStatus.INVALID_POLICY);
+  assert.deepEqual([invalid.line, invalid.column, invalid.key], [6, 12, 'rules[0].field']);
+  assert.match(invalid.message, /Nothing/);
+  assert.deepEqual([invalid.name, invalid.code], ['AgilityError', 'KMIP_AGILITY_INVALID_POLICY']);
+  assert.deepEqual([invalid.unfinished, invalid.checks, invalid.cause], [null, null, undefined]);
+  const missing = await failed(() => Policy.fromFile(join(where, 'no.yaml')), AgilityStatus.IO);
+  assert.deepEqual([missing.line, missing.column, missing.key], [0, 0, '']);
+  writeFileSync(join(where, 'payments.yaml'), POLICY);
+  assert.equal(Policy.fromFile(join(where, 'payments.yaml')).name, 'payments');
+  policy.dispose();
+  policy.dispose();
+  assert.throws(() => new Guard(policy), /the policy is closed/);
+});
+
+test('a signed policy is read only with the key that signed it', async () => {
+  const where = folder();
+  const [ours, public_] = keys(where, 'ours');
+  const [, other] = keys(where, 'theirs');
+  const pem = Buffer.from(ours);
+  const signing = new SigningKey(pem);
+  pem.fill(0);
+  const signed = signing.sign(POLICY);
+  assert.ok(signed.startsWith(POLICY));
+  assert.equal(Policy.fromSignedYaml(signed, [new TrustedKey(public_)]).name, 'payments');
+  for (const [text, by] of [
+    [signed, other],
+    [POLICY, public_],
+  ] as const) {
+    await failed(
+      () => Policy.fromSignedYaml(text, [new TrustedKey(by.toString())]),
+      AgilityStatus.INVALID_POLICY,
+    );
+  }
+  await failed(() => new SigningKey('not a key'), AgilityStatus.SIGNATURE);
+  signing.dispose();
+  assert.throws(() => signing.sign(POLICY), /closed/);
+});
+
+/** Whether the object has the mark of the policies. */
+async function marked(client: Client, identifier: unknown): Promise<boolean> {
+  const payload = await client.sendRaw(
+    new GetAttributesRequest({
+      uniqueIdentifier: String(identifier),
+      attributeReferences: [
+        Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.APPLICATION_SPECIFIC_INFORMATION),
+      ],
+    }),
+  );
+  return [...payload.child(Tag.ATTRIBUTES)!].some(
+    (each) => each.child(Tag.APPLICATION_NAMESPACE)?.getText() === agility.TAG_NAMESPACE,
+  );
+}
+
+test('the guard refuses, reports, marks and makes keys by recipe', async () => {
+  const findings: Finding[] = [];
+  const { guard, client } = await connected(server, POLICY);
+  guard.onFinding((finding) => findings.push(finding));
+  assert.deepEqual([guard.mode, guard.tag], [Mode.ENFORCE, 0]);
+
+  // Allowed, and marked.
+  assert.ok(await marked(client, (await client.send(aes(256))).uniqueIdentifier));
+
+  // Refused by the rule: nothing is sent.
+  await assert.rejects(client.send(aes(128)), (error) => {
+    assert.ok(error instanceof Refused && error.nothingWasSent);
+    assert.match(error.message, /no-short-aes/);
+    return true;
+  });
+  assert.deepEqual(
+    findings.map(({ message: _, ...rest }) => rest),
+    [
+      {
+        policy: 'payments',
+        rule: 'no-short-aes',
+        kind: FindingKind.REFUSED,
+        operation: Operation.CREATE,
+        enforced: true,
+      },
+    ],
+  );
+
+  // Warn mode: sent as written, and reported.
+  guard.mode = Mode.WARN;
+  await client.send(aes(128));
+  assert.deepEqual([findings.length, findings[1]?.enforced], [2, false]);
+
+  // Without a listener, nothing is told.
+  guard.onFinding(null);
+  await client.send(aes(128));
+  assert.equal(findings.length, 2);
+  guard.mode = Mode.ENFORCE;
+
+  // A key by recipe, with the recipe in its mark.
+  const created = await guard.createKey(client, 'payments-dek', 'orders');
+  assert.equal(created.publicKey, null);
+  assert.ok(await marked(client, created.uniqueIdentifier));
+
+  // A recipe no policy has: refused before anything is sent.
+  await failed(() => guard.createKey(client, 'nothing', 'x'), AgilityStatus.REFUSED);
+
+  // A pair, to send another way.
+  const pair = guard.keyRequest('payments-signing', 'signer', Version.V2_1);
+  assert.ok(pair instanceof CreateKeyPairRequest && pair.commonAttributes);
+
+  // The policy in force, and another one.
+  assert.deepEqual(
+    guard.policies().map(({ name }) => name),
+    ['payments'],
+  );
+  guard.setPolicy(Policy.fromYaml(version(1, 'DES')));
+  await client.send(aes(128));
+
+  // The mark nowhere.
+  guard.tag = PolicyTag.OFF;
+  assert.equal(guard.tag, PolicyTag.OFF);
+  assert.equal(await marked(client, (await client.send(aes(256))).uniqueIdentifier), false);
+});
+
+test('a listener is replaced, and a guard disposed of refuses everything', async () => {
+  const told = { first: 0, second: 0 };
+  const { guard, client } = await connected(server, POLICY);
+  guard.onFinding(() => (told.first += 1));
+  guard.onFinding(() => (told.second += 1));
+  await assert.rejects(client.send(aes(128)), Refused);
+  assert.deepEqual(told, { first: 0, second: 1 });
+  guard.dispose();
+  await assert.rejects(client.send(aes(256)), /closed/);
+});
+
+test('a listener may use what it listens to, change itself, and throw', async (t) => {
+  const warned: string[] = [];
+  const warning = (each: Error) => warned.push(each.message);
+  process.on('warning', warning);
+  t.after(() => process.off('warning', warning));
+  const said: unknown[] = [];
+  const { guard, client } = await connected(server, POLICY);
+  guard.mode = Mode.WARN;
+  guard.onFinding(() => {
+    said.push(guard.policies().map(({ name }) => name));
+    guard.onFinding(null);
+    throw new Error('of the program');
+  });
+  await client.send(aes(128));
+  await client.send(aes(128));
+  assert.deepEqual(said, [['payments']]);
+  await until(() => warned.some((each) => /the listener of a guard failed: of the pr/.test(each)));
+
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  const store = new Store(Source.folder(where));
+  const ended = new Promise<unknown>((resolve) => {
+    store.onChange(async () => {
+      const refreshed = await store.refresh();
+      await store.close();
+      resolve(refreshed);
+    });
+  });
+  await store.guard();
+  assert.deepEqual(await ended, []);
+  await assert.rejects(store.refresh(), /the store is closed/);
+});
+
+test('the store follows a folder', async () => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  const told: Change[] = [];
+  const store = closing(new Store(Source.folder(where)));
+  store.onChange((change) => told.push(change));
+  const guard = await store.guard();
+  assert.deepEqual(
+    told.map(({ kind }) => kind),
+    [ChangeKind.APPLIED],
+  );
+  const [stored] = await store.policies();
+  assert.deepEqual([stored?.policy.name, stored?.fingerprint.length], ['payments', 64]);
+  assert.deepEqual(await store.refresh(), []);
+  await write(where, version(2, 'DES, 3DES'));
+  const [change] = await store.refresh();
+  assert.deepEqual([change?.kind, change?.policy], [ChangeKind.APPLIED, 'payments']);
+  assert.equal(serial(guard), 2);
+  await write(where, INVALID);
+  assert.equal((await store.refresh())[0]?.kind, ChangeKind.INVALID);
+  assert.equal(serial(guard), 2);
+  store.onChange(null);
+  await write(where, version(4, 'DES'));
+  await store.refresh();
+  assert.equal(told.length, 3);
+
+  // A folder that does not exist: the first guard says so.
+  const nothing = closing(
+    new Store(Source.folder(join(where, 'no')), { whenUnavailable: Unavailable.REFUSE }),
+  );
+  await failed(() => nothing.guard(), AgilityStatus.UNAVAILABLE);
+
+  // A source given to a store cannot be used again.
+  const source = Source.folder(where);
+  await new Store(source).close();
+  assert.throws(() => new Store(source), /the source was disposed of/);
+
+  // A profile that does not exist.
+  await failed(
+    () => Source.central({ ...connection(server, 1), profile: ['Nothing', '1'] }),
+    AgilityStatus.CONFIGURATION,
+  );
+});
+
+test('a store reads on its own, signed policies only, and its guards keep it', async () => {
+  const where = folder();
+  const [ours, public_] = keys(where, 'ours');
+  const policies = join(where, 'policies');
+  mkdirSync(policies);
+  const serials = join(where, 'serials.json');
+  const signing = new SigningKey(ours);
+  await write(policies, signing.sign(version(1, 'DES')));
+  // Nothing but the guard holds the store: it still reads every 20 ms.
+  const guard = await new Store(Source.folder(policies), {
+    everyMs: 20,
+    floor: Policy.fromYaml(version(1, 'DES')),
+    signedBy: [new TrustedKey(public_)],
+    rememberSerials: serials,
+  }).guard();
+  await write(policies, signing.sign(version(2, 'DES')));
+  await until(() => serial(guard) === 2);
+  assert.match(readFileSync(serials, 'utf8'), /payments/);
+  guard.dispose();
+});
+
+test('each change of a folder, and what a floor refuses', async () => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  const found: number[] = [];
+  const floor = Policy.fromYaml(
+    'format: 1\nname: floor\nrules:\n' +
+      '  - {rule: no-rc4, field: Cryptographic Algorithm, deny: RC4}\n',
+  );
+  const store = closing(
+    new Store(Source.folder(where), {
+      floor,
+      whenUnavailable: Unavailable.REFUSE,
+      reconnectMs: [20, 40],
+    }),
+  );
+  const guard = await store.guard();
+  guard.onFinding(({ kind }) => found.push(kind));
+  const client = closing(await Client.connect(options(server, { requestHook: guard.hook })));
+  const refresh = async (): Promise<Change> => {
+    const changes = await store.refresh();
+    assert.equal(changes.length, 1);
+    return changes[0]!;
+  };
+  await write(
+    where,
+    'format: 1\nname: payments\nserial: 2\nrecipes:\n  old:\n    object_type: Symmetric Key\n' +
+      '    attributes: {Cryptographic Algorithm: RC4}\n',
+  );
+  const weak = await refresh();
+  assert.equal(weak.kind, ChangeKind.INVALID);
+  assert.match(weak.message, /floor\/no-rc4/);
+
+  await write(where, 'format: 1\nname: payments\nserial: 3\ndeprecated: true\n');
+  assert.equal((await refresh()).kind, ChangeKind.DEPRECATED);
+  assert.equal((await store.policies())[0]?.policy.deprecated, true);
+  await write(where, version(4, 'DES'));
+  assert.equal((await refresh()).kind, ChangeKind.APPLIED);
+
+  // Without its policy, the guard refuses every request.
+  rmSync(join(where, 'payments.yaml'));
+  const gone = await refresh();
+  assert.equal(gone.kind, ChangeKind.UNAVAILABLE);
+  assert.match(gone.message, /refuse every request/);
+  await assert.rejects(client.send(aes(256)), /the policies cannot be had/);
+  assert.deepEqual(found, [FindingKind.UNAVAILABLE]);
+  await write(where, version(4, 'DES'));
+  assert.equal((await refresh()).kind, ChangeKind.AVAILABLE);
+  await client.send(aes(256));
+});
+
+test('a policy kept in a KMS', async () => {
+  const text = version(5, 'DES').replace('name: payments', 'name: kept-in-the-kms');
+  const client = closing(await Client.connect(options(server)));
+  await client.register(
+    Item.structure(
+      Tag.OPAQUE_OBJECT,
+      Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
+      Item.bytes(Tag.OPAQUE_DATA_VALUE, Buffer.from(text)),
+    ),
+    { name: 'kept-in-the-kms' },
+  );
+  const kms = { ...connection(server, server.tls), version: Version.V2_1, timeoutMs: 10_000 };
+  const store = closing(new Store(Source.kmip(kms, ['kept-in-the-kms'])));
+  const guard = await store.guard();
+  assert.deepEqual(
+    guard.policies().map(({ name }) => name),
+    ['kept-in-the-kms'],
+  );
+  assert.equal(serial(guard), 5);
+});
+
+test('the central server gives its policies to a store', async () => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const central = await started(where);
+  const store = closing(new Store(Source.central(connection(server, central.port))));
+  const guard = await store.guard();
+  assert.deepEqual(await agility.validate(where), []);
+  assert.notDeepEqual(await agility.validate(join(where, 'no')), []);
+  assert.equal(central.address, `127.0.0.1:${String(central.port)}`);
+  assert.equal(serial(guard), 1);
+
+  // Deprecated: no longer applied.
+  assert.equal(await agility.deprecate(where, 'payments'), join(where, 'payments.yaml'));
+  assert.deepEqual(await central.refresh(), ['payments']);
+  await store.refresh();
+  assert.equal(serial(guard), 0);
+
+  // Restored: applied again, a later serial.
+  await agility.restore(where, 'payments');
+  assert.deepEqual(await central.refresh(), ['payments']);
+  await store.refresh();
+  assert.equal(serial(guard), 3);
+
+  await failed(() => agility.deprecate(where, 'nothing'), AgilityStatus.FAILED);
+  assert.match(JSON.stringify(await central.status()), /payments.*client|client.*payments/s);
+});
+
+test('signed policies of a central server', async () => {
+  const where = folder();
+  const [ours, public_] = keys(where, 'ours');
+  const policies = join(where, 'policies');
+  const state = join(where, 'state');
+  mkdirSync(policies);
+  const clients = join(where, 'who.yaml');
+  const give = (...names: string[]) => {
+    writeFileSync(
+      clients,
+      `format: 1\nclients:\n  - cn: client\n    policies: [${names.join(', ')}]\n`,
+    );
+  };
+  const signing = new SigningKey(ours);
+  const trusted = new TrustedKey(public_);
+  await write(policies, signing.sign(version(1, 'DES')));
+  writeFileSync(join(policies, 'other.yaml'), signing.sign('format: 1\nname: other\n'));
+  writeFileSync(join(policies, 'unsigned.yaml'), 'format: 1\nname: unsigned\n');
+  give('other', 'payments');
+  const mistakes = await agility.validate(policies, { clients, keys: [trusted] });
+  assert.equal(mistakes.length, 1);
+  assert.match(mistakes[0]!, /unsigned\.yaml/);
+
+  const central = await started(policies, { signedBy: [trusted], clients, state });
+  assert.match(JSON.stringify((await central.status())['problems']), /unsigned\.yaml/);
+  for (const [signedBy, expected, left] of [
+    [[], ChangeKind.WITHDRAWN, 1],
+    [[trusted], ChangeKind.KEPT, 2],
+  ] as const) {
+    give('other', 'payments');
+    await central.refresh();
+    const source = Source.central(connection(server, central.port));
+    const store = new Store(source, { signedBy });
+    const guard = await store.guard();
+    assert.equal(guard.policies().length, 2);
+    const told = new Promise<Change>((resolve) => {
+      store.onChange(resolve);
+    });
+    give('payments');
+    await central.refresh();
+    // Told by the server, or read now: once either way.
+    await store.refresh();
+    const { policy, kind } = await told;
+    assert.deepEqual([policy, kind], ['other', expected]);
+    assert.equal(guard.policies().length, left);
+    await store.close();
+  }
+
+  // A signed file is written again with its key, not without.
+  await failed(() => agility.deprecate(policies, 'payments'), AgilityStatus.FAILED);
+  const deprecating = agility.deprecate(policies, 'payments', signing);
+  // In use until the call ends.
+  signing.dispose();
+  await deprecating;
+  assert.deepEqual(await central.refresh(), ['payments']);
+  await agility.restore(policies, 'payments', new SigningKey(ours));
+  assert.deepEqual(await central.refresh(), ['payments']);
+
+  // The state knows a later serial than the file.
+  rmSync(join(policies, 'unsigned.yaml'));
+  await write(policies, new SigningKey(ours).sign(version(1, 'DES')));
+  const [mistake] = await agility.validate(policies, { clients, keys: [trusted], state });
+  assert.match(mistake!, /serial 1 is not above 3/);
+});
+
+test('the options of a central server arrive', async () => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  const elsewhere = folder();
+  const clients = join(elsewhere, 'who.yaml');
+  writeFileSync(clients, CLIENTS);
+  const central = await started(where, {
+    everyMs: 30_000,
+    pingEveryMs: 30_000,
+    clients,
+    state: join(elsewhere, 'state'),
+    handshakes: [4, 2],
+    handshakeTimeoutMs: 2_000,
+    maxConnections: 8,
+  });
+  assert.ok(await central.status());
+  assert.ok(readFileSync(join(elsewhere, 'state', 'status.json')).length > 0);
+});
+
+test('a central server chooses its minimum TLS version and its ciphers', async () => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const agrees = async (
+    central: Partial<CentralOptions>,
+    client: Parameters<typeof options>[1],
+  ): Promise<boolean> => {
+    const listening = await started(where, central);
+    try {
+      await (await Client.connect(options(server, { port: listening.port, ...client }))).close();
+      return true;
+    } catch (error) {
+      if (error instanceof TlsError) return false;
+      throw error;
+    } finally {
+      await listening.close();
+    }
+  };
+  const atMost12 = { maximumTlsVersion: TlsVersion.TLS_1_2 };
+  const only13 = { minimumTlsVersion: TlsVersion.TLS_1_3 };
+  assert.equal(await agrees({}, atMost12), true);
+  assert.equal(await agrees({ minimumTlsVersion: TlsVersion.TLS_1_3 }, atMost12), false);
+  assert.equal(await agrees({ minimumTlsVersion: TlsVersion.TLS_1_3 }, {}), true);
+  // The certificates of the tests have elliptic curve keys.
+  const [cipher, other] = ['ECDHE-ECDSA-AES256-GCM-SHA384', 'ECDHE-ECDSA-AES128-GCM-SHA256'];
+  assert.equal(await agrees({ cipherList: cipher }, { cipherList: other, ...atMost12 }), false);
+  assert.equal(await agrees({ cipherList: cipher }, { cipherList: cipher, ...atMost12 }), true);
+  const [suite, another] = ['TLS_AES_256_GCM_SHA384', 'TLS_AES_128_GCM_SHA256'];
+  assert.equal(await agrees({ cipherSuites: suite }, { cipherSuites: another, ...only13 }), false);
+  assert.equal(await agrees({ cipherSuites: suite }, { cipherSuites: suite, ...only13 }), true);
+  // A list OpenSSL does not have is said when the server starts.
+  await failed(() => started(where, { cipherList: 'NO-SUCH' }), AgilityStatus.CONFIGURATION);
+});
+
+test('a central server gives a whole message a deadline', async (t) => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const central = await started(where, { messageTimeoutMs: 1_000 });
+  // What the client sends arrives a byte at a time, once `slow`.
+  let slow = false;
+  const relay = createServer((from) => {
+    const to = connect(central.port, '127.0.0.1');
+    to.pipe(from);
+    void (async () => {
+      try {
+        for await (const data of from as AsyncIterable<Buffer>) {
+          if (!slow) to.write(data);
+          else {
+            for (const byte of data) {
+              to.write(Buffer.of(byte));
+              await new Promise((resolve) => setTimeout(resolve, 200));
+              if (to.destroyed) return;
+            }
+          }
+        }
+      } catch {
+        // It was cut, which is what is tested.
+      } finally {
+        to.destroy();
+        from.destroy();
+      }
+    })();
+    to.on('error', () => undefined);
+  });
+  await new Promise<void>((resolve) => relay.listen(0, '127.0.0.1', resolve));
+  t.after(() => relay.close());
+  const { port } = relay.address() as AddressInfo;
+  const client = closing(
+    await Client.connect(options(server, { port, retry: { attempts: 0 }, timeoutMs: 30_000 })),
+  );
+  slow = true;
+  const begun = Date.now();
+  await assert.rejects(client.discoverVersions(), ConnectionFailure);
+  assert.ok(Date.now() - begun < 15_000);
+});
+
+test('what cannot cross is refused', async () => {
+  const where = folder();
+  const zero = /zero byte/;
+  assert.throws(() => Policy.fromYaml(`${POLICY}\0# more`), zero);
+  assert.throws(() => Source.folder(`${where}\0/elsewhere`), zero);
+  await assert.rejects(agility.deprecate(where, 'payments\0-staging'), zero);
+  // Every connection is mutual TLS; a port is a port.
+  const to = connection(server, 1);
+  assert.throws(() => Source.central({ ...to, keyFile: null as unknown as string }), /mutual TLS/);
+  for (const port of [-1, 65_536]) assert.throws(() => Source.central({ ...to, port }), /port/);
+  assert.throws(() => Source.central({ ...to, timeoutMs: -1 }), /timeoutMs must be from 0/);
+  // A store takes its source also if an option is refused.
+  const closed = Policy.fromYaml(POLICY);
+  closed.dispose();
+  const source = Source.folder(where);
+  assert.throws(() => new Store(source, { floor: closed }), /the policy is closed/);
+  assert.throws(() => new Store(source), /the source was disposed of/);
+  for (const wrong of [
+    { maxConnections: -1 },
+    { handshakes: [-1, 8] as const },
+    { everyMs: -1 },
+    { pingEveryMs: -1 },
+    { handshakeTimeoutMs: -1 },
+    { messageTimeoutMs: -1 },
+  ]) {
+    await assert.rejects(started(where, wrong), RangeError);
+  }
+  await assert.rejects(started(where, { evry: 1 } as object), /has no field evry/);
+});
+
+test('what is not of its class is refused before the library reads it', async () => {
+  const where = folder();
+  const { guard, client } = await connected(server, POLICY);
+  const policy = Policy.fromYaml(POLICY);
+  const source = Source.folder(where);
+  const given = <T>(value: unknown) => value as T;
+  for (const wrong of [
+    () => new Guard(given(source)),
+    () => {
+      guard.setPolicy(given(source));
+    },
+    () => new Store(given(policy)),
+    () => agility.validate(where, { keys: [given(policy)] }),
+    () => agility.deprecate(where, 'payments', given(policy)),
+    () => new (given<new (text: string) => unknown>(Policy))(POLICY),
+    () => new (given<new (text: string) => unknown>(Source))(where),
+    () => {
+      guard.onFinding(given('text'));
+    },
+  ]) {
+    await assert.rejects(async () => {
+      await wrong();
+    }, TypeError);
+  }
+  for (const [mode, error] of [
+    [2 ** 32, RangeError],
+    [-1, RangeError],
+    [true, TypeError],
+  ] as const) {
+    assert.throws(() => (guard.mode = given(mode)), error);
+    assert.throws(() => new Guard(policy, given(mode)), error);
+  }
+  assert.equal(guard.mode, Mode.ENFORCE);
+  const one: KeySignature = { publicKey: 'k', signature: Buffer.from('s') };
+  for (const flag of ['oneIsEnough', 'acceptDenied', 'withoutPrivateKey']) {
+    await assert.rejects(
+      guard.verifyDual(client, Buffer.alloc(0), [one, one], { [flag]: 'false' }),
+      new RegExp(`${flag} is true or false`),
+    );
+  }
+});
+
+test('what a newer library says is not lost', () => {
+  const arena = new Arena();
+  const decision = arena.struct(ffi.kmip_agility_decision);
+  assert.equal(verdictOf(decision), 'send');
+  decision.set('verdict', 3);
+  assert.match((verdictOf(decision) as { refuse: string }).refuse, /does not know \(3\)/);
+  decision.set('reason', arena.text('why'));
+  assert.deepEqual(verdictOf(decision), { refuse: 'why' });
+  // Neither a key nor a pair is not made as a pair.
+  const request = arena.struct(ffi.kmip_agility_key_request).set('kind', 3);
+  assert.throws(
+    () => keyRequestOf(request),
+    (error) => error instanceof AgilityError && error.status === AgilityStatus.INTERNAL,
+  );
+  // An identifier is its text.
+  assert.equal(identifierOf('k2'), 'k2');
+  for (const none of [Id.reference('k1'), Id.placeholder(), Id.index(1), '', null]) {
+    assert.throws(() => identifierOf(none), /no identifier/);
+  }
+});
+
+test('a library older than the TLS of a central server is refused', async (t) => {
+  // As one that lacks what 1.1.0 added.
+  const opened = library() as { has(needs: string): boolean };
+  const { has } = opened;
+  t.after(() => (opened.has = has));
+  opened.has = (needs) => needs !== '1.1.0';
+  for (const given of [
+    { messageTimeoutMs: 1_000 },
+    { minimumTlsVersion: TlsVersion.TLS_1_3 },
+    { cipherList: 'AES256-SHA256' },
+    { cipherSuites: 'TLS_AES_256_GCM_SHA384' },
+  ]) {
+    await assert.rejects(started('policies', given), {
+      code: 'ERR_KMIP_LIBRARY_TOO_OLD',
+      message: /would ignore it: use 1\.1\.0 or later/,
+    });
+  }
+});
+
+test('an object the program marked itself is found not marked', async () => {
+  const kinds: number[] = [];
+  const { guard, client } = await connected(server, POLICY);
+  guard.onFinding(({ kind }) => kinds.push(kind));
+  const request = aes(256);
+  request.attributes!.addItem(
+    Item.structure(
+      Tag.APPLICATION_SPECIFIC_INFORMATION,
+      Item.text(Tag.APPLICATION_NAMESPACE, 'billing'),
+      Item.text(Tag.APPLICATION_DATA, 'acct-42'),
+    ),
+  );
+  await client.send(request);
+  assert.deepEqual(kinds, [FindingKind.NOT_MARKED]);
+});
+
+test('a profile is loaded into the agility library', async () => {
+  const file = join(ROOT, 'crates/kmipkit/tests/profile-files/example-kms.yaml');
+  const to = { ...connection(server, 1), profile: ['Example KMS', '1.2.0'] as const };
+  await failed(() => Source.central(to), AgilityStatus.CONFIGURATION);
+  agility.loadProfile(file);
+  Source.central(to).dispose();
+  agility.loadProfileText(readFileSync(file, 'utf8'));
+  await failed(() => {
+    agility.loadProfileText('format: 1\nnothing: here\n');
+  }, AgilityStatus.INVALID_ARGUMENT);
+});
+
+/** Every text in `item`, at any depth. */
+function texts(item: Item): string[] {
+  const own = item.getText();
+  return own === null ? [...item].flatMap(texts) : [own];
+}
+
+test('each place of the mark, and each finding', async () => {
+  const guard = new Guard(
+    Policy.fromYaml(`\
+format: 1
+name: each
+rules:
+  - {rule: warns, field: Cryptographic Length, warn: 256}
+  - {rule: fills, field: Object Group, fill: payments}
+`),
+  );
+  const findings: Finding[] = [];
+  let sent: string[][] = [];
+  guard.onFinding((finding) => findings.push(finding));
+  const requestHook = (message: Item): Verdict => {
+    const verdict = guard.decide(message);
+    sent.push(typeof verdict === 'object' && 'fill' in verdict ? texts(verdict.fill) : []);
+    return verdict;
+  };
+  const client = closing(await Client.connect(options(server, { requestHook })));
+  for (const [tag, others] of [
+    [PolicyTag.APPLICATION_SPECIFIC_INFORMATION, [agility.TAG_NAMESPACE]],
+    [PolicyTag.VENDOR_ATTRIBUTE, [agility.TAG_VENDOR, agility.TAG_ATTRIBUTE]],
+    [PolicyTag.DESCRIPTION, []],
+  ] as const) {
+    guard.tag = tag;
+    sent = [];
+    await client.send(aes(256));
+    const [written] = sent;
+    const mark = written!.filter((text) => text.includes('"name":"each"'));
+    assert.equal(mark.length, 1);
+    assert.deepEqual(written!.toSorted(), [...mark, 'payments', ...others].toSorted());
+  }
+  assert.deepEqual(
+    findings.map(({ kind, rule }) => [kind, rule]),
+    [1, 2, 3].flatMap(() => [
+      [FindingKind.FILLED, 'fills'],
+      [FindingKind.WARNED, 'warns'],
+    ]),
+  );
+  assert.equal(findings[1]?.message, 'Cryptographic Length 256 is discouraged');
+
+  // Off: sent as written, and nothing is told.
+  guard.mode = Mode.OFF;
+  findings.length = 0;
+  sent = [];
+  await client.send(aes(256));
+  assert.deepEqual([sent, findings], [[[]], []]);
+});
+
+test('the request of each kind of key', async () => {
+  const guard = new Guard(
+    Policy.fromYaml(`\
+format: 1
+name: kinds
+recipes:
+  pair:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: RSA, Cryptographic Length: 3072}
+    private_key_attributes: {Cryptographic Usage Mask: Sign}
+    public_key_attributes: {Cryptographic Usage Mask: Verify}
+  secret:
+    object_type: Secret Data
+    attributes: {Cryptographic Length: 256}
+  rotates:
+    object_type: Symmetric Key
+    attributes: {Cryptographic Algorithm: AES, Rotate Automatic: true}
+`),
+  );
+  const pair = guard.keyRequest('pair', 'signer', Version.V2_1);
+  assert.ok(pair instanceof CreateKeyPairRequest);
+  for (const [attributes, usage, name] of [
+    [pair.privateKeyAttributes, 1, 'signer'],
+    [pair.publicKeyAttributes, 2, `signer${agility.PUBLIC_SUFFIX}`],
+  ] as const) {
+    const items = [...(attributes as Attributes)];
+    assert.equal(
+      items.find(({ tag }) => tag === Tag.CRYPTOGRAPHIC_USAGE_MASK)?.getInteger(),
+      usage,
+    );
+    assert.ok(items.flatMap(texts).includes(name));
+  }
+  const secret = guard.keyRequest('secret', 'token', Version.V2_1);
+  assert.ok(secret instanceof CreateRequest);
+  assert.equal(secret.objectType, ObjectType.SECRET_DATA);
+  // Rotate Automatic is not in KMIP 2.0.
+  const error = await failed(
+    () => guard.keyRequest('rotates', 'k', Version.V2_0),
+    AgilityStatus.INVALID_REQUEST,
+  );
+  assert.match(error.message, /Rotate Automatic/);
+});

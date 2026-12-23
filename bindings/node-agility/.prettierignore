@@ -1,0 +1,9 @@
+/dist/
+/prebuilt/
+/src/constants.ts
+/src/ffi.ts
+/src/names.ts
+/src/operations.ts
+/src/vendors.ts
+/tests/fixtures/
+*.md

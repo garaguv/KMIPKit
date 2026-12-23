@@ -4,7 +4,7 @@
 // parameters, and every structure with the offset of its fields. Not for
 // programs: the rest of the package is the binding.
 
-import type { ByValue, Memory, Pointer } from 'kmipkit/internal';
+import type { Memory, Pointer } from 'kmipkit/internal';
 import { ffi } from 'kmipkit/internal';
 
 export const kmip_agility_finding = {

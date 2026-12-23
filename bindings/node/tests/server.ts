@@ -13,9 +13,9 @@ import { afterEach } from 'node:test';
 import type { Options } from '../src/index.ts';
 
 export const ROOT = resolve(import.meta.dirname, '../../..');
-const WINDOWS = process.platform === 'win32';
+export const WINDOWS = process.platform === 'win32';
 
-function built(name: string, crate: string, variable: string): string {
+export function built(name: string, crate: string, variable: string): string {
   const given = process.env[variable];
   if (given) return given;
   const file = join(ROOT, 'target', 'debug', name);

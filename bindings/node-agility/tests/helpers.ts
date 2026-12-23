@@ -1,0 +1,204 @@
+// What the tests share: the libraries and the test server of the core's tests, and a client that
+// lets a test look at each request.
+
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after } from 'node:test';
+
+import type { Batch, BatchResults, Options, Request, Response } from 'kmipkit';
+import {
+  Attributes,
+  Client,
+  CreateRequest,
+  CryptographicAlgorithm,
+  Item,
+  ObjectType,
+  Operation,
+  Tag,
+} from 'kmipkit';
+
+import type { Server } from '../../node/tests/server.ts';
+import { built, closing, WINDOWS } from '../../node/tests/server.ts';
+import type { Connection } from '../src/index.ts';
+import { AgilityError, Guard, Policy } from '../src/index.ts';
+
+export { closing, ROOT, Server } from '../../node/tests/server.ts';
+
+const LIBRARY = WINDOWS
+  ? 'kmipkit_agility_c.dll'
+  : process.platform === 'darwin'
+    ? 'libkmipkit_agility_c.dylib'
+    : 'libkmipkit_agility_c.so';
+// Before the package loads it.
+process.env['KMIPKIT_AGILITY_LIBRARY'] = built(
+  LIBRARY,
+  'kmipkit-agility-ffi',
+  'KMIPKIT_AGILITY_LIBRARY',
+);
+
+/** A folder of its own, removed after the tests of the file. */
+export function folder(): string {
+  const made = mkdtempSync(join(tmpdir(), 'kmipkit-node-agility-'));
+  after(() => {
+    rmSync(made, { recursive: true, force: true });
+  });
+  return made;
+}
+
+/** The options to connect to `server`. */
+export function options(server: Server, more: Partial<Options> = {}): Options {
+  return { ...(server.options() as unknown as Options), timeoutMs: 10_000, ...more };
+}
+
+/** A connection of a store to `port`, as the program "client". */
+export function connection(server: Server, port: number): Connection {
+  return {
+    host: 'localhost',
+    port,
+    caFile: server.file('ca.pem'),
+    certificateFile: server.file('client.pem'),
+    keyFile: server.file('client.key'),
+  };
+}
+
+/** A new EC key pair, made by openssl: the private and public keys in PEM. */
+export function keys(where: string, name: string): [Buffer, Buffer] {
+  const file = join(where, `${name}.key`);
+  const curve = ['-algorithm', 'EC', '-pkeyopt', 'ec_paramgen_curve:P-256'];
+  const quiet = { stdio: ['ignore', 'pipe', 'ignore'] as ('ignore' | 'pipe')[] };
+  const key = execFileSync('openssl', ['genpkey', ...curve], quiet);
+  execFileSync('openssl', ['pkey', '-out', file], { input: key });
+  return [key, execFileSync('openssl', ['pkey', '-in', file, '-pubout'], quiet)];
+}
+
+/** An AES key of `length` bits, asked for by the program, not by a recipe. */
+export function aes(length: number): CreateRequest {
+  return new CreateRequest({
+    objectType: ObjectType.SYMMETRIC_KEY,
+    attributes: new Attributes()
+      .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
+      .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length),
+  });
+}
+
+/** What `task` fails with, which is an `AgilityError` of `status`. */
+export async function failed(task: () => unknown, status: number): Promise<AgilityError> {
+  try {
+    await task();
+  } catch (error) {
+    if (error instanceof AgilityError && error.status === status) return error;
+    throw error;
+  }
+  throw new Error(`it did not fail with ${String(status)}`);
+}
+
+/** A client whose hook is a guard of `policy`. */
+export async function connected(
+  server: Server,
+  policy: string,
+  port = server.tls,
+): Promise<{ guard: Guard; client: Client }> {
+  const read = Policy.fromYaml(policy);
+  const guard = new Guard(read);
+  read.dispose();
+  const client = closing(await Client.connect(options(server, { port, requestHook: guard.hook })));
+  return { guard, client };
+}
+
+/** An Active key, or pair, of `recipe`: its identifier. */
+export async function make(
+  guard: Guard,
+  client: Client,
+  recipe: string,
+  name: string,
+): Promise<string> {
+  const { uniqueIdentifier, publicKey } = await guard.createKey(client, recipe, name);
+  await client.activate(uniqueIdentifier);
+  if (publicKey !== null) await client.activate(publicKey);
+  return uniqueIdentifier;
+}
+
+type Sent = Request<Response>;
+
+/** What the guard uses of a `Client`: it calls `before` before each request, and may change the
+ * payload of the answer. */
+export class Between {
+  readonly sent: number[] = [];
+  readonly version: number;
+  readonly #client: Client;
+  readonly #before: (request: Sent) => void | Promise<void>;
+  readonly #after: (payload: Item) => Item | Promise<Item>;
+
+  constructor(
+    client: Client,
+    before: (request: Sent) => void | Promise<void> = () => undefined,
+    after: (payload: Item) => Item | Promise<Item> = (payload) => payload,
+  ) {
+    this.#client = client;
+    this.#before = before;
+    this.#after = after;
+    this.version = client.version;
+  }
+
+  /** As the methods of a guard take it. */
+  get client(): Client {
+    return this as unknown as Client;
+  }
+
+  async #ask(request: Sent): Promise<void> {
+    await this.#before(request);
+    this.sent.push(operationOf(request));
+  }
+
+  async sendRaw(request: Sent): Promise<Item> {
+    await this.#ask(request);
+    return await this.#after(await this.#client.sendRaw(request));
+  }
+
+  async sendBatch(batch: Batch): Promise<BatchResults> {
+    for (const request of batch.requests) await this.#ask(request);
+    return await this.#client.sendBatch(batch);
+  }
+}
+
+export function operationOf(request: Sent): number {
+  return (request.constructor as unknown as { SPECIFICATION: { operation: number } }).SPECIFICATION
+    .operation;
+}
+
+export const count = (sent: readonly number[], operation: number): number =>
+  sent.filter((each) => each === operation).length;
+
+/** The payload without any *Cryptographic Length*. */
+export function withoutLength(payload: Item): Item {
+  if (payload.child(Tag.ATTRIBUTES) === null) return payload;
+  return Item.structure(
+    payload.tag,
+    ...[...payload].map((field) =>
+      field.tag === Tag.ATTRIBUTES
+        ? Item.structure(
+            Tag.ATTRIBUTES,
+            ...[...field].filter(({ tag }) => tag !== Tag.CRYPTOGRAPHIC_LENGTH),
+          )
+        : field,
+    ),
+  );
+}
+
+/** How many items of a batch a request message has. */
+export function requestsIn(message: Item): number {
+  return [...message].filter(({ tag }) => tag === Tag.BATCH_ITEM).length;
+}
+
+export { Operation };
+
+/** Waits until `is` says so, for ten seconds at most. */
+export async function until(is: () => boolean | Promise<boolean>): Promise<void> {
+  const end = Date.now() + 10_000;
+  while (!(await is())) {
+    if (Date.now() > end) throw new Error('it did not happen in ten seconds');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
