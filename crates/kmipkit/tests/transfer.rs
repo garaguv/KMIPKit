@@ -14,7 +14,7 @@ use fake::moving::{AES, KEK, MADE, Moves, PASSWORD, marked, source, with_wrappin
 use fake::wrapping::{CLOUD_KEY, Wraps};
 use fake::{FakeServer, Shared};
 use kmipkit::protocol::attributes::{
-    AlternativeName, Attribute, CryptographicParameters, Digest, Link, Name,
+    AlternativeName, Attribute, CryptographicParameters, Digest, Link, Name, RevocationReason,
 };
 use kmipkit::protocol::message::{
     RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
@@ -25,7 +25,7 @@ use kmipkit::protocol::objects::{
 use kmipkit::spec::{
     AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, EncodingOption, HashingAlgorithm,
     KeyFormatType, LinkType, ObjectType, Operation, RecommendedCurve, ResultReason, ResultStatus,
-    State, Tag, WrappingMethod,
+    RevocationReasonCode, State, Tag, WrappingMethod,
 };
 use kmipkit::transfer::{
     TransferMaterial, TransferOptions, TransferOutcome, TransferReport, TransferWay,
@@ -699,6 +699,14 @@ fn a_source_that_does_not_list_all_leaves_the_run_incomplete() {
     assert!(!report.is_complete());
     let why = report.stopped.unwrap();
     assert!(why.contains("the same 500 again"), "{why}");
+    // Also a page that is short because it gives no more at once.
+    let report = list(|source| {
+        source.ignores_offset_items = true;
+        source.longest_page = 100;
+    });
+    assert_eq!(report.objects.len(), 100);
+    let why = report.stopped.unwrap();
+    assert!(why.contains("the same 100 again"), "{why}");
     // And one that gives them all.
     let report = list(|source| source.longest_page = 100);
     assert_eq!((report.objects.len(), report.stopped), (509, None));
@@ -927,6 +935,83 @@ fn the_keys_are_used_only_when_it_is_asked() {
     }
 }
 
+/// How a key signs is read in its public key, not in what a server says of it.
+#[test]
+fn a_key_whose_algorithm_is_not_said_is_used() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.source(|source| source.hides = vec![Tag::CryptographicAlgorithm]);
+    let options = TransferOptions::new().allow_clear_material(true);
+    let options = options.only(["rsa-private", "rsa-public"]).check_use(true);
+    let report = pair.run(&options);
+    for id in ["rsa-private", "rsa-public"] {
+        let object = of(&report, id);
+        assert_eq!(object.outcome, TransferOutcome::Moved, "{object:#?}");
+        assert!(object.compared.contains(&"Use".to_string()), "{object:#?}");
+    }
+}
+
+/// The reason of a revocation goes with the object, and what KMIP 2.1 has no
+/// code for goes in its message.
+#[test]
+fn the_reason_of_a_revocation_is_kept() {
+    use RevocationReasonCode as Code;
+    let aa = "AA Compromise";
+    let hold = "Certificate Hold";
+    for (to, id, code, message, wanted, says) in [
+        (
+            Version::V3_0,
+            "aes-leaked",
+            Code::AaCompromise,
+            None,
+            Code::AaCompromise,
+            None,
+        ),
+        (
+            Version::V2_1,
+            "aes-leaked",
+            Code::AaCompromise,
+            None,
+            Code::KeyCompromise,
+            Some(aa),
+        ),
+        (
+            Version::V2_1,
+            "aes-old",
+            Code::CertificateHold,
+            None,
+            Code::Unspecified,
+            Some(hold),
+        ),
+        (
+            Version::V2_1,
+            "aes-old",
+            Code::CertificateHold,
+            Some("x"),
+            Code::Unspecified,
+            Some("x"),
+        ),
+    ] {
+        let moves = Moves::GetAndRegister;
+        let pair = Pair::new((Version::V3_0, to), moves, moves);
+        let reason = |code: Code, message: Option<&str>| {
+            Attribute::RevocationReason(RevocationReason {
+                code: code.into(),
+                message: message.map(Into::into),
+            })
+        };
+        pair.source(|source| say(source, id, reason(code, message)));
+        // So that the revocation is the client's to ask for.
+        pair.target(|target| target.refuses_past_dates = true);
+        let report = pair.run(&TransferOptions::new().allow_clear_material(true).only([id]));
+        let object = of(&report, id);
+        assert_eq!(object.outcome, TransferOutcome::Moved, "{object:#?}");
+        let new = object.target_id.as_deref().unwrap();
+        let its = pair.target(|target| target.look(new).unwrap().0);
+        assert!(its.contains(&reason(wanted, says)), "{its:#?}");
+    }
+}
+
 #[test]
 fn an_object_that_is_not_the_same_differs() {
     let pair = Pair::new(
@@ -1094,6 +1179,33 @@ fn a_private_key_that_is_kept_as_a_structure_goes_wrapped() {
     let (_, _, bytes) = pair.target(|target| target.look("ec").unwrap());
     let key = PKey::private_key_from_der(&bytes.unwrap()).unwrap();
     assert_eq!(key.ec_key().unwrap().private_key().to_vec(), [7; 32]);
+}
+
+/// The same of a key with its seed, of KMIP 3.0 (§3.4).
+#[test]
+fn a_private_key_that_is_kept_with_its_seed_goes_wrapped() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V3_0, Version::V3_0), moves, moves);
+    let mut key = KeyBlock::new(KeyFormatType::SeedPrivateKey, Vec::new())
+        .cryptographic_algorithm(CryptographicAlgorithm::MlDsa65);
+    key.key_value = Some(KeyValue::Plain {
+        key_material: KeyMaterial::SeedPrivateKey {
+            seed: Some(vec![7; 32].into()),
+            key: Some(vec![8; 48].into()),
+        },
+        attributes: Vec::new(),
+    });
+    let its = vec![Attribute::KeyFormatType(
+        KeyFormatType::SeedPrivateKey.into(),
+    )];
+    let key = ManagedObject::PrivateKey(key);
+    pair.source(|source| source.place("seed", key, State::Active, its));
+    let report = pair.run(&wrapped().only(["seed"]));
+    let seed = of(&report, "seed");
+    assert_eq!(seed.outcome, TransferOutcome::Moved, "{seed:#?}");
+    assert_eq!(seed.material, Some(TransferMaterial::Wrapped));
+    let (_, _, bytes) = pair.target(|target| target.look("seed").unwrap());
+    assert_eq!(bytes, Some(vec![8; 48]));
 }
 
 /// The *Digest* that is compared is the target's own: the source's is not sent,
@@ -1360,6 +1472,11 @@ fn what_no_object_can_go_without_is_an_error() {
     refused(&pair, TransferOptions::new(), "is not a journal");
     std::fs::write(&pair.journal, "milk").unwrap();
     refused(&pair, TransferOptions::new(), "is not a journal");
+    refused(
+        &pair,
+        TransferOptions::new().dry_run(true),
+        "is not a journal",
+    );
     assert_eq!(pair.journal(), "milk");
     std::fs::write(&pair.journal, "{\"kmipkit_transfer\":\"other\"}\n").unwrap();
     refused(&pair, TransferOptions::new(), "of the source `other`");
@@ -1412,10 +1529,12 @@ fn say(server: &mut FakeServer, id: &str, extra: Attribute) {
 /// A key that was served is not new in the target (KMIP 2.1 §4.24).
 #[test]
 fn a_key_that_is_not_fresh_does_not_become_so() {
-    for (moves, refuses) in [
-        (Moves::ExportAndImport, false),
-        (Moves::GetAndRegister, false),
-        (Moves::GetAndRegister, true),
+    for (moves, refuses, refuses_dates) in [
+        (Moves::ExportAndImport, false, false),
+        (Moves::GetAndRegister, false, false),
+        (Moves::GetAndRegister, true, false),
+        (Moves::GetAndRegister, false, true),
+        (Moves::GetAndRegister, true, true),
     ] {
         let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
         pair.source(|source| {
@@ -1425,6 +1544,7 @@ fn a_key_that_is_not_fresh_does_not_become_so() {
         if refuses {
             pair.target(|target| target.refuses_attributes = vec![Tag::Fresh]);
         }
+        pair.target(|target| target.refuses_past_dates = refuses_dates);
         let options = TransferOptions::new().allow_clear_material(true);
         let report = pair.run(&options.only(["aes", "aes-old"]));
         let its = |id: &str| {
@@ -1435,8 +1555,9 @@ fn a_key_that_is_not_fresh_does_not_become_so() {
         assert_eq!(aes.outcome, TransferOutcome::Moved, "{aes:#?}");
         assert_eq!(its("aes").contains(&Attribute::Fresh(false)), !refuses);
         assert_eq!(lost(aes, "Fresh: "), refuses, "{aes:#?}");
-        // What is refused for it does not cost the dates.
-        assert!(its("aes").contains(&Attribute::ActivationDate(MADE + 10)));
+        // What is refused for it does not cost the dates, nor the other way round.
+        let dated = its("aes").contains(&Attribute::ActivationDate(MADE + 10));
+        assert_eq!(dated, !refuses_dates, "{aes:#?}");
         // True is what a server says of a new object by itself; this one does not.
         assert!(!its("aes-old").contains(&Attribute::Fresh(true)));
         assert!(lost(of(&report, "aes-old"), "Fresh: "), "{report:#?}");

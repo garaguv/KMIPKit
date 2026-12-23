@@ -58,9 +58,9 @@ use crate::protocol::{Enumerated, Identifier};
 use crate::signing::{PublicKey, SigningKey};
 use crate::spec::{
     AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask,
-    DeactivationReasonCode, EncodingOption, Enumeration, HashingAlgorithm, KeyFormatType,
-    KeyWrapType, LinkType, Mask, ObjectType, Operation, PaddingMethod, QueryFunction, ResultReason,
-    RevocationReasonCode, State, StorageStatusMask, Tag, WrappingMethod,
+    DeactivationReasonCode, EncodingOption, Enumeration, KeyFormatType, KeyWrapType, LinkType,
+    Mask, ObjectType, Operation, QueryFunction, ResultReason, RevocationReasonCode, State,
+    StorageStatusMask, Tag, WrappingMethod,
 };
 use crate::ttlv::TagId;
 use crate::{Client, Error, Version, transport};
@@ -709,11 +709,11 @@ impl Journal {
                 return Err(failed(format!("line {} cannot be read", index + 1)));
             }
         }
+        let first = json!({"kmipkit_transfer": source});
+        if whole == 0 && !format!("{first}\n").as_bytes().starts_with(&text) {
+            return Err(failed("this file is not a journal of a transfer".into()));
+        }
         if !dry_run {
-            let first = json!({"kmipkit_transfer": source});
-            if whole == 0 && !format!("{first}\n").as_bytes().starts_with(&text) {
-                return Err(failed("this file is not a journal of a transfer".into()));
-            }
             file.set_len(whole as u64).map_err(io)?;
             file.seek(SeekFrom::End(0)).map_err(io)?;
             journal.file = Some(file);
@@ -937,7 +937,7 @@ fn comes_later(attribute: &Attribute, first: bool) -> bool {
     }
 }
 
-/// The transparent formats of a private key.
+/// The formats of a private key that are structures.
 fn is_structure_of_a_private_key(format: KeyFormatType) -> bool {
     matches!(
         format,
@@ -945,6 +945,7 @@ fn is_structure_of_a_private_key(format: KeyFormatType) -> bool {
             | KeyFormatType::TransparentEcPrivateKey
             | KeyFormatType::TransparentDsaPrivateKey
             | KeyFormatType::TransparentDhPrivateKey
+            | KeyFormatType::SeedPrivateKey
     )
 }
 
@@ -1033,7 +1034,8 @@ fn locate(
             attributes: Vec::new(),
         })?;
         total = total.max(page.located_items.unwrap_or(0));
-        offset += i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
+        let count = i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
+        offset = i32::saturating_add(offset, count);
         let (before, is_empty) = (found.len(), page.unique_identifiers.is_empty());
         for id in page.unique_identifiers {
             let id = id.to_string();
@@ -1046,7 +1048,7 @@ fn locate(
         if found.len() == before {
             let more = if usize::try_from(total).is_ok_and(|total| before < total) {
                 Some(format!("says it has {total} objects, and lists {before}"))
-            } else if !is_empty && before >= PAGE as usize {
+            } else if !is_empty && total == 0 {
                 Some(format!(
                     "gave the same {before} again when it was asked for those after them \
                      (Offset Items), and may have more"
@@ -1863,15 +1865,24 @@ impl Run<'_> {
                 };
                 let mut made = self.target.send(&request);
                 // KMIP lets a server refuse a date that is past (2.1 §4.57), and
-                // has it take Fresh (§4.24), which one may not.
+                // has it take Fresh (§4.24), which one may not. What it takes is
+                // not left out: each goes alone before both.
                 let is_fresh = |attribute: &Attribute| matches!(attribute, Attribute::Fresh(_));
-                for is_refusable in [is_fresh, is_date_of_state] {
+                let all = request.attributes.clone();
+                let (fresh, dates) = (all.iter().any(is_fresh), all.iter().any(is_date_of_state));
+                for (no_fresh, no_dates) in [(true, false), (false, true), (true, true)] {
                     if !made.as_ref().is_err_and(is_refusal)
-                        || !request.attributes.iter().any(is_refusable)
+                        || (no_fresh && !fresh)
+                        || (no_dates && !dates)
                     {
                         continue;
                     }
-                    request.attributes.retain(|its| !is_refusable(its));
+                    request.attributes = (all.iter())
+                        .filter(|its| {
+                            !(no_fresh && is_fresh(its) || no_dates && is_date_of_state(its))
+                        })
+                        .cloned()
+                        .collect();
                     made = match (made, self.target.send(&request)) {
                         (Err(first), Err(again)) if is_refusal(&again) => Err(first),
                         // What is not a refusal may have made it, and is told.
@@ -1941,8 +1952,14 @@ impl Run<'_> {
             _ => None,
         });
         let is_compromise = |reason: &RevocationReason| {
-            reason.code == RevocationReasonCode::KeyCompromise
-                || reason.code == RevocationReasonCode::CaCompromise
+            matches!(
+                reason.code.known(),
+                Some(
+                    RevocationReasonCode::KeyCompromise
+                        | RevocationReasonCode::CaCompromise
+                        | RevocationReasonCode::AaCompromise
+                )
+            )
         };
         match (now, want) {
             (now, want) if now == want => return Ok(Ok(())),
@@ -1990,13 +2007,18 @@ impl Run<'_> {
             true => RevocationReasonCode::KeyCompromise,
             false => RevocationReasonCode::Unspecified,
         };
+        let version = self.target.version();
+        let mut reason = reason
+            .filter(|reason| is_compromise(reason) == compromised)
+            .unwrap_or_else(|| RevocationReason::new(other));
+        // KMIP 3.0 has reasons that 2.x does not: they go in the message.
+        if (reason.code.known()).is_some_and(|code| !code.is_defined_in(version)) {
+            reason.message.get_or_insert(reason.code.to_string());
+            reason.code = other.into();
+        }
         let request = RevokeRequest {
             unique_identifier: Some(id.into()),
-            revocation_reason: Some(
-                reason
-                    .filter(|reason| is_compromise(reason) == compromised)
-                    .unwrap_or_else(|| RevocationReason::new(other)),
-            ),
+            revocation_reason: Some(reason),
             compromise_occurrence_date: its
                 .get(|attribute| match attribute {
                     Attribute::CompromiseOccurrenceDate(date) => Some(*date),
@@ -2294,7 +2316,7 @@ impl Run<'_> {
                     Err(why) => fail(why),
                 }
             }
-            (Some(ObjectType::PrivateKey), algorithm) => {
+            (Some(ObjectType::PrivateKey), _) => {
                 if !there.may(CryptographicUsageMask::SIGN) {
                     return skip("its Cryptographic Usage Mask is not for Sign");
                 }
@@ -2315,14 +2337,7 @@ impl Run<'_> {
                     Ok(key) => key,
                     Err(why) => return skip(&why),
                 };
-                let (hash, padding) = match algorithm {
-                    Some(CryptographicAlgorithm::Rsa) => (
-                        Some(HashingAlgorithm::Sha256),
-                        Some(PaddingMethod::Pkcs1V1_5),
-                    ),
-                    Some(CryptographicAlgorithm::Ed25519) => (None, None),
-                    _ => (Some(HashingAlgorithm::Sha256), None),
-                };
+                let (hash, padding) = key.usual();
                 match key.sign(self.target, hash, padding, &data) {
                     // It signed, and not as the public key of the source says.
                     Err(Error::UnexpectedResponse(why)) => fail(format!("target: {why}")),

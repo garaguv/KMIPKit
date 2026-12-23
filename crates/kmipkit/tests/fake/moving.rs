@@ -372,11 +372,15 @@ impl FakeServer {
     }
 }
 
-/// A P-256 private key that is kept as a structure, in PKCS#8; any other object,
-/// as it is.
+/// A P-256 private key that is kept as a structure, in PKCS#8; of one with its
+/// seed, its key, taken as if it was; any other object, as it is.
 fn in_pkcs8(object: ManagedObject) -> ManagedObject {
     let d = match object.key_block().and_then(KeyBlock::key_material) {
         Some(KeyMaterial::TransparentEcPrivateKey { d, .. }) => BigNum::from_slice(d).unwrap(),
+        Some(KeyMaterial::SeedPrivateKey { key: Some(key), .. }) => {
+            let block = KeyBlock::new(KeyFormatType::Pkcs8, key.to_vec());
+            return ManagedObject::PrivateKey(block);
+        }
         _ => return object,
     };
     let curve = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
