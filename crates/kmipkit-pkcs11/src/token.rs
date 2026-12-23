@@ -1,6 +1,6 @@
 //! A token: a KMIP server, and the objects of it that PKCS#11 has a form for.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use cryptoki_sys::*;
@@ -22,7 +22,7 @@ use openssl::pkey::{PKey, Public};
 use openssl::rsa::Rsa;
 use openssl::x509::X509;
 
-use crate::config::{self, Server};
+use crate::config::{self, Server, every_page};
 use crate::memory::{Attribute, Rv, ulong};
 use crate::module::lock;
 use crate::operation::Job;
@@ -326,7 +326,7 @@ impl Search<'_> {
             CKO_CERTIFICATE => ObjectType::Certificate,
             _ => ObjectType::SymmetricKey,
         };
-        every_page(|received| {
+        every_one(|received| {
             let mut call = self
                 .client
                 .locate()
@@ -568,31 +568,14 @@ impl Search<'_> {
     }
 }
 
-/// The identifiers of every page, each once. `page` is given how many came in
-/// the pages before, and gives the next one and, if the server says it, how
-/// many there are in all.
-fn every_page(mut page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>) -> Rv<Vec<String>> {
-    let (mut all, mut known, mut received) = (Vec::new(), HashSet::new(), 0);
-    loop {
-        let (uids, located) = page(received)?;
-        let before = all.len();
-        received += uids.len();
-        for uid in uids {
-            if known.insert(uid.clone()) {
-                all.push(uid);
-            }
-        }
-        // Without the count of all, which a server need not give, the last page
-        // is the one that brings nothing new.
-        let located = located.and_then(|of| usize::try_from(of).ok());
-        if all.len() == before || located.is_some_and(|located| received >= located) {
-            return Ok(all);
-        }
-        if all.len() > MOST {
-            log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
-            return Err(CKR_DEVICE_ERROR);
-        }
+/// The identifiers of every page. `page` is as in [`every_page`].
+fn every_one(page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>) -> Rv<Vec<String>> {
+    let (all, more) = every_page(MOST, page)?;
+    if more && all.len() == MOST {
+        log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
+        return Err(CKR_DEVICE_ERROR);
     }
+    Ok(all)
 }
 
 /// The attributes of an object, as the server says them.
@@ -901,7 +884,7 @@ mod tests {
 
     #[test]
     fn a_list_without_an_end_is_an_error() {
-        let endless = every_page(|received| Ok((vec![received.to_string()], None)));
+        let endless = every_one(|received| Ok((vec![received.to_string()], None)));
         assert_eq!(endless, Err(CKR_DEVICE_ERROR));
     }
 

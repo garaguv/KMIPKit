@@ -1262,13 +1262,16 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 		t.Fatalf("listen: %v", err)
 	}
 	defer listener.Close()
-	_, connection := connected(t, s, listener, listener.Port())
+	client, connection := connected(t, s, listener, listener.Port())
 	served := make(chan error, 1)
 	go func() {
 		_, err := connection.Serve(&kmipkit.Handler{})
 		served <- err
 	}()
-	time.Sleep(200 * time.Millisecond)
+	// Answered: it serves, and waits for the next one.
+	if _, err := client.Query(ctx, &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}); err != nil {
+		t.Fatalf("query: %v", err)
+	}
 	closed := make(chan error, 1)
 	go func() { closed <- connection.Close() }()
 	select {

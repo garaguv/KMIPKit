@@ -1,20 +1,22 @@
 //! What each command does. The shapes of `--json` are in docs/cli.md: a key
 //! may be added to them, none changed.
 
+use std::ffi::{OsStr, OsString};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use kmipkit::byok::{self, Cloud};
+use kmipkit::client::UnreadableAttributes;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::attributes::{
-    Attribute, CryptographicDomainParameters, DeactivationReason, RevocationReason,
+    Attribute, CryptographicDomainParameters, DeactivationReason, Name, RevocationReason,
 };
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::protocol::operations::DeactivateRequest;
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, DeactivationReasonCode, Enumeration, Mask,
-    QueryFunction, RecommendedCurve, ResultReason, RevocationReasonCode, State, Tag,
+    ObjectType, QueryFunction, RecommendedCurve, ResultReason, RevocationReasonCode, State, Tag,
 };
 use kmipkit::transfer::{TransferOptions, transfer};
 use kmipkit::{Client, Secret, Version, profiles};
@@ -25,7 +27,8 @@ use kmipkit_agility::{
 use serde_json::{Value, json};
 
 use crate::connection::{Settings, guard};
-use crate::{Args, Done, FINDINGS, Failure, confirm};
+use crate::server::every_page;
+use crate::{Args, Done, FINDINGS, Failure, confirm, plain};
 
 /// Runs the command of `args`.
 pub fn run(args: &Args) -> Result<Done, Failure> {
@@ -110,21 +113,23 @@ fn run_program(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     };
     let mut command = std::process::Command::new(program);
     command.args(arguments);
-    let named: Vec<(String, String)> = std::env::vars_os()
+    let named: Vec<(OsString, String)> = std::env::vars_os()
         .filter_map(|(variable, value)| {
             let reference = value.to_str()?.strip_prefix(SECRET)?.to_string();
-            Some((variable.to_string_lossy().into_owned(), reference))
+            Some((variable, reference))
         })
         .collect();
-    if let Some((variable, _)) = named.iter().find(|(name, _)| name.starts_with("KMIP_")) {
+    if let Some((variable, _)) = named.iter().find(|(name, _)| is_setting(name)) {
         return Err(Failure::Usage(format!(
-            "{variable} says how to reach the KMS, so it cannot come from it"
+            "{} says how to reach the KMS, so it cannot come from it",
+            variable.display()
         )));
     }
     if !named.is_empty() {
         let (mut client, _) = settings.connect(args)?;
         for (variable, reference) in named {
             let at = |why: String, hint| {
+                let variable = variable.display();
                 Failure::Other(format!("{variable}: {SECRET}{reference}: {why}"), hint)
             };
             let value = secret(&mut client, &reference).map_err(|failure| match failure {
@@ -149,6 +154,16 @@ fn run_program(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     std::process::exit(command.status().map_err(failed)?.code().unwrap_or(1));
 }
 
+/// Whether a variable is of the connection. Windows does not look at the case
+/// of their names.
+fn is_setting(variable: &OsStr) -> bool {
+    let name = variable.to_string_lossy();
+    match cfg!(windows) {
+        true => name.to_ascii_uppercase().starts_with("KMIP_"),
+        false => name.starts_with("KMIP_"),
+    }
+}
+
 /// The text of the one object `reference` leads to: `name=NAME`, or its
 /// Unique Identifier.
 fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failure> {
@@ -169,8 +184,10 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
             .get_attributes(&id)
             .attribute(Tag::State)
             .attribute(Tag::Name)
+            .attribute(Tag::ObjectType)
+            .unreadable_attributes(UnreadableAttributes::Keep)
             .send();
-        let attributes = match answer {
+        let answer = match answer {
             Err(kmipkit::Error::Server {
                 reason:
                     Some(Enumerated::Known(
@@ -180,8 +197,16 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
                     )),
                 ..
             }) => continue,
-            answer => answer?.attributes,
+            answer => answer?,
         };
+        if (answer.unread_attributes.iter())
+            .any(|unread| unread.tag == Tag::State || unread.tag == Tag::Name)
+        {
+            return Err(refused(format!(
+                "the KMS does not write the State or the Name of {id} as KMIP says"
+            )));
+        }
+        let attributes = answer.attributes;
         let state = attributes.iter().find_map(|attribute| match attribute {
             Attribute::State(state) => Some(*state),
             _ => None,
@@ -195,23 +220,44 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
         });
         if has_name && !is(State::Destroyed) && !is(State::DestroyedCompromised) {
             let revoked = is(State::Deactivated) || is(State::Compromised);
-            found.push((id, state.filter(|_| revoked)));
+            let kind = attributes.iter().find_map(|attribute| match attribute {
+                Attribute::ObjectType(kind) => Some(*kind),
+                _ => None,
+            });
+            found.push((id, state.filter(|_| revoked), kind));
         }
     }
+    let wrong_type = |id: &Identifier, kind: &str| {
+        refused(format!(
+            "{id} is a {kind}: a variable takes a Secret Data, an Opaque Object or a certificate"
+        ))
+    };
     let id = match found.as_slice() {
         [] => {
             return Err(refused(
                 "the KMS has no such object, or shows none to this client".into(),
             ));
         }
-        [(id, Some(state))] => {
+        [(id, Some(state), _)] => {
             return Err(refused(format!(
                 "{id} is {state}: it is not to be used any more"
             )));
         }
-        [(id, None)] => id,
+        // A key is not even asked for.
+        [(id, None, Some(kind))]
+            if ![
+                ObjectType::SecretData,
+                ObjectType::OpaqueObject,
+                ObjectType::Certificate,
+            ]
+            .iter()
+            .any(|takes| kind == takes) =>
+        {
+            return Err(wrong_type(id, &kind.to_string()));
+        }
+        [(id, None, _)] => id,
         several => {
-            let ids: Vec<String> = several.iter().map(|(id, _)| id.to_string()).collect();
+            let ids: Vec<String> = several.iter().map(|(id, ..)| id.to_string()).collect();
             return Err(refused(format!(
                 "{} objects of the KMS have that name: {}",
                 ids.len(),
@@ -232,12 +278,7 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
                 .map_err(|_| refused(format!("{id} is a certificate that is not X.509")))?;
             &pem
         }
-        other => {
-            return Err(refused(format!(
-                "{id} is a {}: a variable takes a Secret Data, an Opaque Object or a certificate",
-                other.object_type().name()
-            )));
-        }
+        other => return Err(wrong_type(id, other.object_type().name())),
     };
     match std::str::from_utf8(bytes) {
         Ok("") => Err(refused(format!("{id} is empty"))),
@@ -533,7 +574,7 @@ fn number(args: &Args, flag: &str, what: &str) -> Result<Option<u32>, Failure> {
 }
 
 fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
-    let limit: i32 = match args.value("limit") {
+    let limit: usize = match args.value("limit") {
         Some(text) => text
             .parse()
             .ok()
@@ -541,31 +582,52 @@ fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             .ok_or_else(|| Failure::Usage(format!("--limit {text}: a number, at least 1")))?,
         None => 100,
     };
-    let mut call = client.locate().maximum_items(limit);
+    let mut filters = Vec::new();
     if let Some(name) = args.value("name") {
-        call = call.name(name);
+        filters.push(Attribute::Name(Name::new(name)));
     }
     if let Some(state) = args.value("state") {
-        call = call.attribute(Attribute::State(named::<State>("state", state)?.into()));
+        filters.push(Attribute::State(named::<State>("state", state)?.into()));
     }
     if let Some(algorithm) = args.value("algorithm") {
-        call = call.attribute(Attribute::CryptographicAlgorithm(
+        filters.push(Attribute::CryptographicAlgorithm(
             named::<CryptographicAlgorithm>("algorithm", algorithm)?.into(),
         ));
     }
     if let Some(group) = args.value("group") {
-        call = call.attribute(Attribute::ObjectGroup(group.into()));
+        filters.push(Attribute::ObjectGroup(group.into()));
     }
-    let found = call.send()?;
+    let number = |of: usize| i32::try_from(of).unwrap_or(i32::MAX);
+    let (found, more) = every_page(limit, |received| {
+        // One more than the limit, to know whether there are more.
+        let mut call = client
+            .locate()
+            .maximum_items(number(limit).saturating_add(1));
+        if received > 0 {
+            call = call.offset_items(number(received));
+        }
+        for filter in &filters {
+            call = call.attribute(filter.clone());
+        }
+        let page = call.send()?;
+        let uids = page.unique_identifiers.iter().map(ToString::to_string);
+        Ok::<_, Failure>((uids.collect(), page.located_items))
+    })?;
+    if more {
+        eprintln!(
+            "kmipkit: only {} are shown, and the server has more: --limit N shows up to N",
+            found.len()
+        );
+    }
     let mut keys = Vec::new();
     let mut text = String::new();
-    for id in &found.unique_identifiers {
-        let key = describe(client, id).unwrap_or_else(|failure| {
+    for id in &found {
+        let key = describe(client, &id.as_str().into()).unwrap_or_else(|failure| {
             let error = match failure {
                 Failure::Kmip(error) => error.to_string(),
                 Failure::Usage(message) | Failure::Other(message, _) => message,
             };
-            json!({"id": id.to_string(), "error": error})
+            json!({"id": id, "error": error})
         });
         text.push_str(&match key["error"].as_str() {
             Some(error) => format!("{id}  (its attributes could not be read: {error})\n"),
@@ -576,7 +638,7 @@ fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     if keys.is_empty() {
         text.push_str("no key\n");
     }
-    Ok(Done::ok(json!({"keys": keys}), text))
+    Ok(Done::ok(json!({"keys": keys, "more": more}), text))
 }
 
 fn revoke(args: &Args, client: &mut Client) -> Result<Done, Failure> {
@@ -974,7 +1036,10 @@ fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let header = "source_id,target_id,";
     if let Some(table) = args.value("table")
         && Path::new(table).exists()
-        && !std::fs::read(table).is_ok_and(|old| old.starts_with(header.as_bytes()))
+        // Also of one that a full disk left short.
+        && !std::fs::read(table).is_ok_and(|old| {
+            old.starts_with(header.as_bytes()) || header.as_bytes().starts_with(&old)
+        })
     {
         return Err(Failure::Other(
             format!("{table}: it exists and is not a table of identifiers"),
@@ -985,19 +1050,26 @@ fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (mut target, _) = target.connect(args)?;
     let report = transfer(&mut source, &mut target, name, Path::new(journal), &options)?;
     let mut text = report.to_text();
+    let mut json: Value = serde_json::from_str(&report.to_json()).expect("the report is JSON");
     let mut complete = report.is_complete();
-    if let Some(table) = args.value("table") {
+    // A rehearsal has no new identifiers, and the table may have those of a run.
+    if let Some(table) = args.value("table").filter(|_| !args.on("dry-run")) {
         // What was done is told, also if this fails.
         match std::fs::write(table, report.to_csv()) {
             Ok(()) => text.push_str(&format!("\nidentifiers written to {table}\n")),
             Err(error) => {
                 complete = false;
-                eprintln!("kmipkit: {table}: {error}: run it again, nothing is moved twice");
+                let why = format!("{table}: {error}: run it again, nothing is moved twice");
+                eprintln!("kmipkit: {}", plain(&why));
+                json["complete"] = false.into();
+                if let Some(notes) = json["notes"].as_array_mut() {
+                    notes.push(why.into());
+                }
             }
         }
     }
     Ok(Done {
-        json: serde_json::from_str(&report.to_json()).expect("the report is JSON"),
+        json,
         text,
         code: if complete { crate::OK } else { crate::FAILED },
     })

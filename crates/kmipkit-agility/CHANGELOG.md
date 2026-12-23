@@ -37,6 +37,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   and `remember_serials` write does not fail at once if another program (a
   reader, an editor, an antivirus) has the file open: the replacing is tried
   for a second.
+- The inventory of a server that gives other identifiers with each page of a
+  *Locate* never ended. More than 1,048,576 objects of one type are now an error.
 
 ## [1.1.0] - 2026-12-23
 

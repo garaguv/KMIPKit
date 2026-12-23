@@ -94,7 +94,7 @@ configuration file. The first that says it wins.
 | `--profile-file FILE` | `KMIP_PROFILE_FILE` | `profile-file` | A [profile file](profiles/format.md) to load first; `--profile` then names it. |
 | `--transport NAME` | `KMIP_TRANSPORT` | `transport` | `ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`. |
 | `--username NAME` | `KMIP_USERNAME` | `username` | A user name sent with every request. |
-| `--password-file FILE` | `KMIP_PASSWORD_FILE` | `password-file` | The file of its password. |
+| `--password-file FILE` | `KMIP_PASSWORD_FILE` | `password-file` | The file of its password. Without a user name it is an error. |
 | `--insecure` | | `insecure: true` | Do not verify the server's certificate. For tests only. |
 
 **The password** is never a flag and never in the configuration file: a flag
@@ -132,8 +132,8 @@ servers:
 ```
 
 It is the YAML subset of the profiles, and no more: `key: value` lines,
-two spaces deeper at each level, comments after `#`, values quoted or not; no
-tabs, lists or anchors. The keys are those of the table above. `~/` at the
+two spaces deeper at each level, comments after `#`, values quoted or not (a
+value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the
 start of a value is the home folder. A key it does not know, or a
 `password:`, is an error with its line. Its JSON Schema,
 [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json), gives an
@@ -204,7 +204,8 @@ private key 77a0... and public key 77a1... (Pre-Active)
 The keys of the server (*Locate*), one line each: identifier, type,
 algorithm and length, state, names. Filters: `--name NAME`, `--state NAME`
 (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...),
-`--algorithm NAME`, `--group NAME`; `--limit N` (default 100).
+`--algorithm NAME`, `--group NAME`; `--limit N` (default 100). If the server has
+more than are shown, it says so on standard error.
 
 ```text
 $ kmipkit key list --state active --algorithm aes
@@ -422,7 +423,7 @@ configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` n
 | `--register-only` | *Register* also if the new server has *Import* |
 | `--only LIST` | Only these objects, by their old identifiers, separated by commas |
 | `--check-use` | Uses each key once in both servers |
-| `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not |
+| `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it |
 
 ```text
 $ kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal \
@@ -567,7 +568,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `info` | `{"versions": ["2.1", ...], "version": "2.1", "vendor", "server_name", "product_name", "server_version", "operations": [...], "object_types": [...], "profile": "Cosmian KMS 5.30.0" or null, "profile_exact": bool}` |
 | `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "server": (as info), "error": {"kind", "message", "hint"}}` |
 | `key create` | `{"id", "activated"}`, or for a pair `{"private_key", "public_key", "activated"}` |
-| `key list` | `{"keys": [KEY, ...]}`; a key whose attributes could not be read is `{"id", "error"}` |
+| `key list` | `{"keys": [KEY, ...], "more": whether the server has more than these}`; a key whose attributes could not be read is `{"id", "error"}` |
 | `key show` | `KEY`: `{"id", "type", "names": [...], "state", "algorithm", "length", "usage": [...], "group"}`, null where the server does not say |
 | `key activate`, `key destroy` | `{"id", "state"}` |
 | `key revoke` | `{"id", "revoked": true, "state"}`; `state` null if it could not be read |

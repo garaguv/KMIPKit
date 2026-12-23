@@ -38,6 +38,8 @@ pub enum Wraps {
     InStructure,
     /// With another key than the one it was asked for, which it says.
     WithAnotherKey,
+    /// Well, and it says with which key as a *Reference* (KMIP 3.0).
+    SaysReference,
     /// Only with an AES key: it refuses an RSA one, as ESKM 8.54.9 does.
     OnlyWithAes,
 }
@@ -119,6 +121,9 @@ impl FakeServer {
         let mut with = asked.encryption_key_information;
         if let (Wraps::WithAnotherKey, Some(with)) = (self.wraps, &mut with) {
             with.unique_identifier = "another".into();
+        }
+        if let (Wraps::SaysReference, Some(with)) = (self.wraps, &mut with) {
+            with.unique_identifier = Identifier::Reference(wrapping_id);
         }
         block.key_wrapping_data = Some(KeyWrappingData {
             wrapping_method: asked.wrapping_method,

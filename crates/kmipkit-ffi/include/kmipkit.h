@@ -329,7 +329,10 @@ typedef struct kmip_listener kmip_listener;
 
 /**
  * A server that connected. Used by one thread at a time, but for
- * `kmip_connection_close`, which any thread may call.
+ * `kmip_connection_close`, `kmip_connection_peer` and
+ * `kmip_connection_peer_certificate`, which any thread may call, also while
+ * `kmip_connection_serve` runs or in a function of its handler (the last two
+ * since 1.3.0).
  */
 typedef struct kmip_connection kmip_connection;
 

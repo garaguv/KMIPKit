@@ -47,6 +47,12 @@ impl Identifier {
         Identifier::Placeholder(spec::UniqueIdentifier::IdPlaceholder.into())
     }
 
+    /// Whether it is the unique identifier `id`: a server of KMIP 3.0 may write
+    /// it as a reference.
+    pub(crate) fn is(&self, id: &str) -> bool {
+        matches!(self, Identifier::Id(own) | Identifier::Reference(own) if own == id)
+    }
+
     /// Writes the identifier as an item with tag `tag`.
     pub fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
         let only_3_0 = |what: &str| Error::NotInVersion {

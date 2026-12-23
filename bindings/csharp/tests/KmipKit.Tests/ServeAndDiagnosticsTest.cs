@@ -188,7 +188,8 @@ public sealed class ServeAndDiagnosticsTest
         using (client)
         {
             var serving = Task.Run(() => connection.Serve(new Handler()));
-            await Task.Delay(200);
+            // Answered: it serves, and waits for the next one. Closed before, it would say ObjectDisposedException.
+            await Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
             var disposing = Task.Run(connection.Dispose);
             var closed = await Assert.ThrowsAsync<KmipLibraryException>(
                 () => serving.WaitAsync(TimeSpan.FromSeconds(15)));

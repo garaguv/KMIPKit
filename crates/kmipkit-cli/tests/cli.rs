@@ -16,7 +16,7 @@ use std::process::{Command, Stdio};
 
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
-use kmipkit::spec::RecommendedCurve;
+use kmipkit::spec::{Operation, RecommendedCurve, Tag};
 use serde_json::Value;
 
 /// A server of its own and a folder with its certificates.
@@ -254,6 +254,23 @@ fn the_life_of_a_key() {
             .contains(&id)
     );
     assert_eq!(lab.run(&["key", "list", "--state", "sleepy"]).code, 2);
+    // More than the server gives at a time are all shown, or it says so.
+    for _ in 0..4 {
+        lab.ok(&["key", "create", "--json"]);
+    }
+    for says in [true, false] {
+        let mut server = lab.server.state.lock().unwrap();
+        (server.longest_page, server.says_located_items) = (2, says);
+        drop(server);
+        for (limit, shown, more) in [("9", 5, false), ("5", 5, false), ("3", 3, true)] {
+            let ran = lab.run(&["key", "list", "--limit", limit, "--json"]);
+            let listed = ran.json();
+            assert_eq!(listed["keys"].as_array().unwrap().len(), shown, "{listed}");
+            assert_eq!(listed["more"], more, "{limit} {says}");
+            assert_eq!(ran.err.contains("the server has more"), more, "{}", ran.err);
+        }
+    }
+    lab.server.state.lock().unwrap().longest_page = usize::MAX;
 
     // Export: a file only its owner reads, never the material on the screen.
     let file = lab.path("life.key");
@@ -486,6 +503,22 @@ fn the_objects_of_a_server_moved_to_another() {
     std::fs::remove_file(&table).unwrap();
     assert_eq!(lab.server.state.lock().unwrap().received.len(), asked);
 
+    // One server, whatever way it is written.
+    let same = "servers:\n  a:\n    host: kms.example\n  b:\n    host: KMS.example\n    port: 5696\n  \
+         c:\n    host: kms.example\n    transport: json-https\n  \
+         d:\n    host: kms.example\n    port: 9998\n";
+    let path = lab.path("same.yaml");
+    std::fs::write(&path, same).unwrap();
+    for (from, to, same) in [("a", "b", true), ("c", "d", true), ("a", "c", false)] {
+        let args = ["transfer", "old", "--config", &path, "--journal", &journal];
+        let ran = lab.bare(
+            &[&args[..], &["--server", from, "--to-server", to]].concat(),
+            &[],
+        );
+        let said = ran.err.contains("both servers are the same one");
+        assert_eq!(said, same, "{from} {to}: {}", ran.err);
+    }
+
     let rehearsal = with(&["--dry-run"]);
     assert!(
         rehearsal.out.contains("would move"),
@@ -495,6 +528,7 @@ fn the_objects_of_a_server_moved_to_another() {
     );
     assert_eq!(held(), 1);
     assert!(!std::path::Path::new(&journal).exists());
+    assert!(!std::path::Path::new(&table).exists());
 
     // One cannot leave its server: the others go, and the status says it.
     let ran = with(&["--json"]);
@@ -514,11 +548,36 @@ fn the_objects_of_a_server_moved_to_another() {
     let after = held();
     let csv = std::fs::read_to_string(&table).unwrap();
     assert!(csv.contains("\r\naes,"), "{csv}");
+    // A rehearsal after it leaves the table as it is.
+    with(&["--dry-run", "--only", "password"]);
+    assert_eq!(std::fs::read_to_string(&table).unwrap(), csv);
 
     // Again: nothing twice, and what is asked for alone is complete.
     let again = with(&["--only", "aes, password"]);
     assert_eq!(again.code, 0, "{}{}", again.out, again.err);
     assert!(again.out.contains("2 already there"), "{}", again.out);
+    // A table that cannot be written is told, with the report.
+    let nowhere = lab.path("no-such-folder/ids.csv");
+    let args = [
+        &["transfer", "old", "--config", &config, "--server", "old"],
+        &wrapped[..],
+    ]
+    .concat();
+    let more = [
+        "--journal",
+        &journal,
+        "--table",
+        &nowhere,
+        "--only",
+        "aes",
+        "--json",
+    ];
+    let ran = lab.bare(&[&args[..], &more].concat(), &[]);
+    assert_eq!(ran.code, 1);
+    let report = ran.json();
+    assert_eq!(report["complete"], false);
+    let note = report["notes"].as_array().unwrap().last().unwrap().clone();
+    assert!(note.as_str().unwrap().contains("no-such-folder"), "{note}");
     assert_eq!(held(), after);
 }
 
@@ -951,6 +1010,17 @@ fn configuration_file_and_precedence() {
             &[("KMIP_PORT", &port)],
         );
         assert!(!closed.err.contains("chmod"), "{}", closed.err);
+        // A password of nobody would not be sent, and nobody told.
+        let nobody = lab.bare(
+            &["info", "--password-file", &secret],
+            &[("KMIP_PORT", &port)],
+        );
+        assert_eq!(nobody.code, 2);
+        assert!(
+            nobody.err.contains("password-file needs username"),
+            "{}",
+            nobody.err
+        );
     }
 }
 
@@ -1073,6 +1143,58 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
     let ran = run_program(&lab, &down, print);
     assert_eq!((ran.code, ran.out.as_str()), (1, ""));
     assert!(ran.err.contains("could not connect"), "{}", ran.err);
+    // A key is not asked for: that would take it out of the KMS.
+    let made = lab.ok(&["key", "create", "--name", "aes", "--json"]);
+    let asked = lab.server.state.lock().unwrap().received.len();
+    let reference = format!("kmip@{}", made["id"].as_str().unwrap());
+    for reference in ["kmip@name=aes", &reference] {
+        let ran = run_program(&lab, &[("DB_PASSWORD", reference)], print);
+        assert_eq!((ran.code, ran.out.as_str()), (1, ""));
+        assert!(ran.err.contains("is a Symmetric Key: a"), "{}", ran.err);
+    }
+    let gets = (lab.server.state.lock().unwrap().received[asked..].iter())
+        .filter(|one| one.batch_items[0].operation == Operation::Get)
+        .count();
+    assert_eq!(gets, 0);
+    // An attribute that nobody asked for is no obstacle, without a profile too.
+    let ran = run_program(
+        &lab,
+        &[("DB_PASSWORD", "kmip@name=db"), ("KMIP_PROFILE", "")],
+        print,
+    );
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    // But a State that cannot be read does not pass for one that is right.
+    lab.server.state.lock().unwrap().garbles = vec![Tag::State];
+    let ran = run_program(&lab, &[("DB_PASSWORD", "kmip@name=revoked")], print);
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""));
+    assert!(ran.err.contains("the State or the Name"), "{}", ran.err);
+    lab.server.state.lock().unwrap().garbles.clear();
+    // A name that is not UTF-8 is replaced like any other.
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let output = Command::new(env!("CARGO_BIN_EXE_kmipkit"))
+            .args(["run", "--", "env"])
+            .env_clear()
+            .envs([
+                ("PATH", std::env::var_os("PATH").unwrap()),
+                ("KMIP_HOST", "localhost".into()),
+                ("KMIP_PORT", lab.server.port.to_string().into()),
+                ("KMIP_CA", lab.path("ca.pem").into()),
+                ("KMIP_CERT", lab.path("client.pem").into()),
+                ("KMIP_KEY", lab.path("client.key").into()),
+            ])
+            .env(std::ffi::OsStr::from_bytes(b"S\xff"), "kmip@name=opaque")
+            .output()
+            .unwrap();
+        let has = |line: &[u8]| {
+            output
+                .stdout
+                .split(|byte| *byte == b'\n')
+                .any(|own| own == line)
+        };
+        assert!(has(b"S\xff=token"), "{output:?}");
+    }
     let own = [("KMIP_PASSWORD", "kmip@name=db")];
     let ran = run_program(&lab, &own, print);
     assert_eq!(ran.code, 2);

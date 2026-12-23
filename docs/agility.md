@@ -353,7 +353,8 @@ inventory says it is not complete if it got fewer keys than the server says
 it has, or the same page again and again. A key others destroy between two
 pages may hide another: on a server that does not say how many keys it has,
 that is not seen. Archived keys are not listed. A large server takes one
-request for each key.
+request for each key. More than 1,048,576 objects of one type are an error
+(from 1.3.0 on), since a server that gives others with each page would never end.
 
 From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in
 two formats, for a spreadsheet or for tools that read a bill of materials:

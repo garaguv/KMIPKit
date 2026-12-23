@@ -106,6 +106,19 @@ impl SigningKey {
         &self.public.der
     }
 
+    /// The hash and the padding that [`sign`](Self::sign) takes of any key like
+    /// this one, whatever a server says that it is.
+    pub(crate) fn usual(&self) -> (Option<HashingAlgorithm>, Option<PaddingMethod>) {
+        match (&self.public.plain, self.public.curve()) {
+            (Some(_), _) => (None, None),
+            (None, Some(_)) => (Some(HashingAlgorithm::Sha256), None),
+            (None, None) => (
+                Some(HashingAlgorithm::Sha256),
+                Some(PaddingMethod::Pkcs1V1_5),
+            ),
+        }
+    }
+
     /// The signature of `message`, with one *Sign*: of RSA, as RFC 8017 says; of
     /// ECDSA, in DER, whatever the server answers with; of Ed25519, its 64
     /// bytes.

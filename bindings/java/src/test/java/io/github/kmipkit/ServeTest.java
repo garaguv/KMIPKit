@@ -364,11 +364,11 @@ class ServeTest {
         AtomicReference<Connection> accepted = new AtomicReference<>();
         try (Listener listener = Listener.bind(options);
              Client client = connected(test, listener, listener.port(), accepted)) {
-            assertNotNull(client);
             Connection connection = accepted.get();
             CompletableFuture<KmipException> serving = CompletableFuture.supplyAsync(
                 () -> assertThrows(KmipException.class, () -> connection.serve(new Received().handler())));
-            Thread.sleep(200);
+            // Answered: it serves, and waits for the next one.
+            client.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
             long closing = System.nanoTime();
             connection.close();
             KmipException closed = serving.get(15, TimeUnit.SECONDS);

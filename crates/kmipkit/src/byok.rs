@@ -224,7 +224,8 @@ fn check_kek_id(kek_id: &str) -> Result<(), Error> {
 struct Target<'a> {
     id: &'a str,
     private: bool,
-    bits: i32,
+    /// How long the key is, in bytes; of a private one, its secret number.
+    size: usize,
 }
 
 impl<'a> Target<'a> {
@@ -298,10 +299,18 @@ impl<'a> Target<'a> {
                 cloud.takes()
             )));
         }
+        // The length a server says of a curve may be another, or none.
+        let size = match (known, curve.and_then(|curve| curve.known())) {
+            (Some(CryptographicAlgorithm::Ed25519), _)
+            | (_, Some(RecommendedCurve::P256 | RecommendedCurve::Secp256k1)) => 32,
+            (_, Some(RecommendedCurve::P384)) => 48,
+            (_, Some(RecommendedCurve::P521)) => 66,
+            _ => bits as usize / 8,
+        };
         Ok(Target {
             id,
             private: kind.is_some_and(|kind| kind == ObjectType::PrivateKey),
-            bits,
+            size,
         })
     }
 }
@@ -384,7 +393,6 @@ impl Run<'_> {
             &by_rsa,
             |n| n == rsa_size,
         )?;
-        let bytes = target.bits as usize / 8;
         let by_aes = "it takes a KMS whose Get wraps a key with AES Key Wrap with Padding (RFC \
                       5649) and, of a private key, gives it in PKCS#8";
         wrapped.extend(self.get_wrapped(
@@ -395,8 +403,8 @@ impl Run<'_> {
             &doing,
             by_aes,
             |n| match target.private {
-                true => n % 8 == 0 && n > key_wrapped(bytes),
-                false => n == key_wrapped(bytes),
+                true => n % 8 == 0 && n > key_wrapped(target.size),
+                false => n == key_wrapped(target.size),
             },
         )?);
         Ok(match cloud {
@@ -568,7 +576,7 @@ impl Run<'_> {
         }
         // Wrapped with another, only the cloud would find out.
         let used = how.encryption_key_information.as_ref();
-        if used.is_none_or(|used| used.unique_identifier != *with) {
+        if used.is_none_or(|used| !used.unique_identifier.is(&with.to_string())) {
             return Err(wrong(match used {
                 Some(used) => format!(
                     "the KMS says that it wrapped it with the key `{}`, not with `{with}`",
