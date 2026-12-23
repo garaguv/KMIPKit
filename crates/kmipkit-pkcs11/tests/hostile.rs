@@ -640,6 +640,54 @@ fn a_buffer_that_is_too_small_is_asked_for_again() {
     assert_eq!(small, [0; 3]);
 }
 
+/// One byte more than an operation takes is said at once, however it comes.
+#[test]
+fn too_much_data_is_an_error() {
+    let (world, _turn) = world();
+    assert_eq!(call!(world, C_Initialize(null_mut())), CKR_OK);
+    let session = session(world);
+    let aes = key(world, session, CKO_SECRET_KEY, CKK_AES);
+    let public = key(world, session, CKO_PUBLIC_KEY, CKK_RSA);
+    let mut much = vec![0_u8; (15 << 20) + 1];
+    let (data, size) = (much.as_mut_ptr(), much.len() as CK_ULONG);
+    let mut length = 0;
+    let mut ask = |size| {
+        call!(
+            world,
+            C_EncryptUpdate(session, data, size, null_mut(), &mut length)
+        )
+    };
+    // How long the result is, of an operation that did not begin.
+    assert_eq!(ask(16), CKR_OPERATION_NOT_INITIALIZED);
+    let mut iv = [0_u8; 16];
+    let mut cbc = CK_MECHANISM {
+        mechanism: CKM_AES_CBC_PAD,
+        pParameter: iv.as_mut_ptr().cast(),
+        ulParameterLen: 16,
+    };
+    assert_eq!(call!(world, C_EncryptInit(session, &mut cbc, aes)), CKR_OK);
+    assert_eq!(ask(16), CKR_OK);
+    assert_eq!(ask(size), CKR_DATA_LEN_RANGE);
+    assert_eq!(ask(16), CKR_OPERATION_NOT_INITIALIZED);
+
+    let mut sha256 = mechanism(CKM_SHA256_RSA_PKCS);
+    let mut signature = [0_u8; 256];
+    let signature = signature.as_mut_ptr();
+    for (size, expected) in [
+        (size, CKR_DATA_LEN_RANGE),
+        (size - 1, CKR_SIGNATURE_INVALID),
+    ] {
+        assert_eq!(
+            call!(world, C_VerifyInit(session, &mut sha256, public)),
+            CKR_OK
+        );
+        assert_eq!(
+            call!(world, C_Verify(session, data, size, signature, 256)),
+            expected
+        );
+    }
+}
+
 /// The PIN is asked to the KMS, and meanwhile the session that gave it, or the
 /// module, ends: nobody is logged in then.
 #[test]

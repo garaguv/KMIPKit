@@ -570,7 +570,10 @@ unsafe fn update(
         // SAFETY: the caller's.
         unsafe {
             memory::output(to, size, |room| match room {
-                None => Ok(Output::Size(data.len())),
+                None => {
+                    session.takes(job, data.len())?;
+                    Ok(Output::Size(data.len()))
+                }
                 Some(_) => {
                     session.update(job, data)?;
                     Ok(Output::Bytes(Zeroizing::default()))

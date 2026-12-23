@@ -1,6 +1,6 @@
 //! A token: a KMIP server, and the objects of it that PKCS#11 has a form for.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use cryptoki_sys::*;
@@ -26,6 +26,10 @@ use crate::config::{self, Server};
 use crate::memory::{Attribute, Rv, ulong};
 use crate::module::lock;
 use crate::operation::Job;
+
+/// The most objects of a class that are listed: a server that always gives
+/// others would never end.
+const MOST: usize = 1 << 20;
 
 /// The classes of the objects of a token.
 const CLASSES: [CK_OBJECT_CLASS; 4] = [
@@ -311,8 +315,7 @@ impl Search<'_> {
             CKO_CERTIFICATE => ObjectType::Certificate,
             _ => ObjectType::SymmetricKey,
         };
-        let mut all: Vec<String> = Vec::new();
-        loop {
+        every_page(|received| {
             let mut call = self
                 .client
                 .locate()
@@ -320,26 +323,15 @@ impl Search<'_> {
             if let Some(label) = label {
                 call = call.attribute(Kmip::Name(Name::new(label)));
             }
-            if !all.is_empty() {
-                call = call.offset_items(i32::try_from(all.len()).unwrap_or(i32::MAX));
+            if received > 0 {
+                call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
             }
             let answer = call
                 .send()
                 .map_err(|why| failed("Locate", &self.token.name, &why))?;
-            let before = all.len();
-            for uid in answer.unique_identifiers {
-                let uid = uid.to_string();
-                if !all.contains(&uid) {
-                    all.push(uid);
-                }
-            }
-            // Without the count of all, which a server need not give, the last
-            // page is the one that brings nothing new.
-            let located = answer.located_items.and_then(|of| usize::try_from(of).ok());
-            if all.len() == before || located.is_some_and(|located| all.len() >= located) {
-                return Ok(all);
-            }
-        }
+            let uids = answer.unique_identifiers.iter().map(ToString::to_string);
+            Ok((uids.collect(), answer.located_items))
+        })
     }
 
     /// The object `uid`, if it is one of the module's: as it was seen before,
@@ -561,6 +553,35 @@ impl Search<'_> {
             }
         }
         Ok(read)
+    }
+}
+
+/// The identifiers of every page, each once. `page` is given how many came in
+/// the pages before, and gives the next one and, if the server says it, how
+/// many there are in all.
+fn every_page(
+    mut page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>,
+) -> Rv<Vec<String>> {
+    let (mut all, mut known, mut received) = (Vec::new(), HashSet::new(), 0);
+    loop {
+        let (uids, located) = page(received)?;
+        let before = all.len();
+        received += uids.len();
+        for uid in uids {
+            if known.insert(uid.clone()) {
+                all.push(uid);
+            }
+        }
+        // Without the count of all, which a server need not give, the last page
+        // is the one that brings nothing new.
+        let located = located.and_then(|of| usize::try_from(of).ok());
+        if all.len() == before || located.is_some_and(|located| received >= located) {
+            return Ok(all);
+        }
+        if all.len() > MOST {
+            log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
+            return Err(CKR_DEVICE_ERROR);
+        }
     }
 }
 
@@ -828,6 +849,12 @@ pub fn failed(what: &str, whom: &str, why: &Error) -> CK_RV {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_list_without_an_end_is_an_error() {
+        let endless = every_page(|received| Ok((vec![received.to_string()], None)));
+        assert_eq!(endless, Err(CKR_DEVICE_ERROR));
+    }
 
     #[test]
     fn a_token_that_ends_keeps_no_object() {

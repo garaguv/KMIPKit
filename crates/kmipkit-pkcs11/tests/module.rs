@@ -525,6 +525,11 @@ fn a_page_at_a_time_is_every_object() {
     // From a server that does not say how many there are.
     world.again.server.state.lock().unwrap().says_located_items = false;
     assert_eq!(every(), names.len());
+    // Nor gives each only once.
+    world.again.server.state.lock().unwrap().locates_twice = true;
+    let found = every();
+    world.again.server.state.lock().unwrap().locates_twice = false;
+    assert_eq!(found, names.len());
 }
 
 #[test]

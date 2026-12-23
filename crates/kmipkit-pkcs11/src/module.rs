@@ -208,6 +208,14 @@ impl Session {
         added
     }
 
+    /// Whether an operation is on, and takes so many bytes more.
+    pub fn takes(&self, job: Job, more: usize) -> Rv {
+        let state = lock(&self.state);
+        let operation = state.operations.get(&job);
+        let operation = operation.ok_or(CKR_OPERATION_NOT_INITIALIZED)?;
+        operation.fits(more).map(drop)
+    }
+
     /// Ends an operation with the last of its data. It goes on if the caller
     /// only asked how long the result is, or had too little room for it.
     pub fn end(&self, token: &Token, job: Job, last: &[u8], room: Option<usize>) -> Rv<Output> {
