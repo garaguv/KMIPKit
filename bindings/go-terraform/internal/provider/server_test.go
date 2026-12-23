@@ -1,0 +1,184 @@
+package provider
+
+// The fake server of the tests of KMIPKit (crates/kmipkit-test-server): the
+// program KMIPKIT_TEST_SERVER names, or the one `make -C bindings/go-terraform`
+// built. Without it the tests that need it are skipped.
+
+import (
+	"bufio"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"testing"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+)
+
+// fake is a fake server that runs: KMIP 2.1 over TLS, KMIP 3.0 over HTTPS,
+// and one over TLS that says it is Cosmian KMS and makes key pairs too.
+type fake struct {
+	tls, https, pairs int
+	dir               string
+	in                io.Writer
+	out               *bufio.Reader
+}
+
+func startFake(t *testing.T) *fake {
+	t.Helper()
+	program := os.Getenv("KMIPKIT_TEST_SERVER")
+	if program == "" {
+		program = filepath.Join("..", "..", "..", "..", "target", "debug", "kmipkit-test-server")
+		if runtime.GOOS == "windows" {
+			program += ".exe"
+		}
+	}
+	program, err := filepath.Abs(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(program); err != nil {
+		t.Skipf("no fake server (cargo build -p kmipkit-test-server makes it, KMIPKIT_TEST_SERVER names it): %v", err)
+	}
+	f := &fake{dir: t.TempDir()}
+	command := exec.Command(program, f.dir, "--identity", "cosmian|Cosmian KMS|5.30.0")
+	command.Stderr = os.Stderr
+	in, err := command.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := command.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := command.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		in.Close()
+		_ = command.Wait()
+	})
+	f.in, f.out = in, bufio.NewReader(out)
+	if _, err := fmt.Fscanf(f.out, "ready %d %d\nidentity %d\n", &f.tls, &f.https, &f.pairs); err != nil {
+		t.Fatalf("the fake server did not start: %v", err)
+	}
+	return f
+}
+
+// stored is how many objects the server over TLS has.
+func (f *fake) stored(t *testing.T) int {
+	t.Helper()
+	fmt.Fprintln(f.in, "stored?")
+	line, err := f.out.ReadString('\n')
+	if err != nil {
+		t.Fatal(err)
+	}
+	var count int
+	if _, err := fmt.Sscanf(line, "stored %d", &count); err != nil {
+		t.Fatal(err)
+	}
+	return count
+}
+
+// settings are those of the provider for the server at port.
+func (f *fake) settings(port int) values {
+	return values{
+		"host": "localhost", "port": port,
+		"ca":   filepath.Join(f.dir, "ca.pem"),
+		"cert": filepath.Join(f.dir, "client.pem"),
+		"key":  filepath.Join(f.dir, "client.key"),
+	}
+}
+
+// core is a Terraform whose provider is configured for the server at port.
+func (f *fake) core(t *testing.T, port int, more ...values) *core {
+	t.Helper()
+	settings := f.settings(port)
+	for _, each := range more {
+		for name, value := range each {
+			settings[name] = value
+		}
+	}
+	c := newCore(t)
+	none(t, c.configure(settings))
+	return c
+}
+
+// until is the port of a way to the server at port that is cut, for good,
+// once done says so: it is asked before each piece that goes through.
+func (f *fake) until(t *testing.T, port int, done func() bool) int {
+	t.Helper()
+	way, err := net.Listen("tcp", "localhost:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { way.Close() })
+	pass := func(to, from net.Conn) {
+		defer to.Close()
+		defer from.Close()
+		piece := make([]byte, 64<<10)
+		for {
+			n, err := from.Read(piece)
+			if err != nil || done() {
+				return
+			}
+			if _, err := to.Write(piece[:n]); err != nil {
+				return
+			}
+		}
+	}
+	go func() {
+		for {
+			client, err := way.Accept()
+			if err != nil {
+				return
+			}
+			server, err := net.Dial("tcp", fmt.Sprintf("localhost:%d", port))
+			if err != nil {
+				client.Close()
+				continue
+			}
+			go pass(server, client)
+			go pass(client, server)
+		}
+	}()
+	return way.Addr().(*net.TCPAddr).Port
+}
+
+// client is another client of the server at port: who changes things
+// outside Terraform.
+func (f *fake) client(t *testing.T, port int) *server {
+	t.Helper()
+	pool, err := kmipkit.NewPool(&kmipkit.Options{
+		Host: "localhost", Port: uint16(port),
+		CAFile:               filepath.Join(f.dir, "ca.pem"),
+		CertificateFile:      filepath.Join(f.dir, "client.pem"),
+		KeyFile:              filepath.Join(f.dir, "client.key"),
+		UnreadableAttributes: kmipkit.UnreadableAttributesKeep,
+	}, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { pool.Close() })
+	return &server{pool}
+}
+
+func must[T any](answer T, err error) func(*testing.T) T {
+	return func(t *testing.T) T {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return answer
+	}
+}
+
+func equal(t *testing.T, what, got, wanted string) {
+	t.Helper()
+	if got != wanted {
+		t.Fatalf("%s: %q, not %q", what, got, wanted)
+	}
+}

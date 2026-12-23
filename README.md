@@ -176,6 +176,7 @@ From there:
 | Have to approve it as a dependency (security, legal, architecture, risk) | [docs/evaluating/](docs/evaluating/README.md): each question answered in a few lines, with the evidence |
 | Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.30.0](docs/interop/README.md) |
 | Use it in Spring Boot or ASP.NET Core | [The starter](docs/java/spring-boot.md): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](docs/csharp/aspnetcore.md): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key |
+| Manage the keys of a KMS as infrastructure | [Terraform](docs/terraform.md): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server |
 | Write policies and code with help in the editor | [Editors](docs/editors.md): JSON Schemas for any editor, plugins for VS Code and the JetBrains IDEs |
 | Take a password, a token or a certificate of the configuration from the KMS | [Secrets in a program's configuration](docs/config-secrets.md): Spring Boot, .NET, Python, Go, or any program with `kmipkit run` |
 | Manage keys, encrypt files or check policies from a terminal or a script | [`kmipkit`](docs/cli.md), the command line: `kmipkit key create --name k --activate`, `--json` for scripts |

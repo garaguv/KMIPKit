@@ -57,6 +57,7 @@ under the table says so.
 | [0047](0047-metrics-and-traces.md) | Metrics and traces: one more event of the trace, and an optional adapter per language | Accepted |
 | [0048](0048-no-more-native-async-in-python-and-java.md) | No more native async in Python and Java: the asynchronous pool already is it | Accepted |
 | [0049](0049-field-encryption.md) | Encrypted columns: an adapter over the envelope where each ecosystem converts values | Accepted |
+| [0050](0050-terraform-provider.md) | A Terraform provider over the Go binding: one file per platform, and `destroy` destroys | Accepted |
 | [0051](0051-the-oasis-case-player.md) | The OASIS case player: a crate of its own, in Rust only, over raw trees | Accepted |
 | [0052](0052-policies-for-standards-are-files.md) | Policies for standards (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS) are files to copy, not names in the library | Accepted |
 | [0054](0054-limits-of-a-reused-data-key.md) | The limits of a data key that is kept: how much it seals, for how long, and what lets it go | Accepted |

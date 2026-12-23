@@ -261,7 +261,7 @@ until used.
 | | |
 |---|---|
 | OpenSSL, built from source and in the Linux archives of a release | Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship. |
-| OpenSSL, in the macOS and Windows archives of a release, in every Python wheel, and (from 1.1.0 on) in the jars and NuGet packages where the system has none | Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](../releases.md#what-is-supported)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts. |
+| OpenSSL, in the macOS and Windows archives of a release, in every Python wheel, (from 1.1.0 on) in the jars and NuGet packages where the system has none, and in the Terraform provider | Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](../releases.md#what-is-supported)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts. |
 | C in this repository | No C is compiled into the library. The C here is examples, tests and the verification program; the Go binding has some C glue that cgo compiles (`bindings/go/shim.c`), and the C++ binding is a static library of C++ that a program compiles and links (`bindings/cpp`). |
 | The headers | `crates/kmipkit-ffi/include/*.h` are generated from the Rust source, and CI fails if they are not what it generates (`cargo xtask ffi --check`). |
 
@@ -334,13 +334,21 @@ SHA-256; both are in `crates/xtask/src/site.rs`
 ([the website](../website/README.md#the-versions-of-its-tools)). They make
 the site only: nothing of either is in a package.
 
+The [Terraform provider](../terraform.md) is the one package of Go with
+dependencies: HashiCorp's `terraform-plugin-framework` and
+`terraform-plugin-go`, which bring gRPC, protobuf and some twenty modules more
+(`bindings/go-terraform/go.mod`, each checked against its hash in `go.sum`).
+They are in its program, which its SBOM lists, and in no other package. The
+workflow that tests it takes Terraform and OpenTofu with the actions of
+HashiCorp and OpenTofu, pinned as the rest.
+
 ### Automated updates
 
 [Dependabot](../../.github/dependabot.yml) proposes the updates, one pull
 request a week per ecosystem: the Rust workspace and the fuzzers (cargo),
 the actions of the workflows, Maven (the Java binding and its battery), NuGet (the tests of the C# binding),
 pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and
-its battery's) and the Go module. A new version waits seven days before it
+its battery's), and the Go module and the Terraform provider's modules. A new version waits seven days before it
 is proposed. Each pull request runs every check of a change, and nothing
 merges it automatically. Dependabot's alerts and security updates, which
 come as soon as an advisory is published, are on in the repository's
