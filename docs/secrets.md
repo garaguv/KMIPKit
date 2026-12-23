@@ -94,7 +94,7 @@ So:
 - What a binding copies into its language is the program's, like any
   other secret it reads: Java, C#, C++ and Go offer to erase their
   copy (`UnreadAnswer.erase()`, `Erase()`, `erase()`, `Wipe()`), and a `String` or `str`
-  made from it (Java, C#, Python, Go) cannot be erased; Python's `bytes`
+  made from it (Java, C#, Python, Go, Node.js) cannot be erased; Python's `bytes`
   cannot either. Each language's safety page says what it has.
 - It is **capped**: the limit the program gives, and never more than
   1 MiB.

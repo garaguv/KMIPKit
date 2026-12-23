@@ -26,6 +26,7 @@ does everything on this page:
 | C++ | [cpp/post-quantum.md](cpp/post-quantum.md) | [`post_quantum.cpp`](../bindings/cpp/examples/post_quantum.cpp) |
 | Python | [python/post-quantum.md](python/post-quantum.md) | [`post_quantum.py`](../bindings/python/examples/post_quantum.py) |
 | Go | [go/post-quantum.md](go/post-quantum.md) | [`post_quantum`](../bindings/go/examples/post_quantum/main.go) |
+| Node.js | [node/post-quantum.md](node/post-quantum.md) | [`post-quantum.ts`](../bindings/node/examples/post-quantum.ts) |
 
 All of them print this:
 

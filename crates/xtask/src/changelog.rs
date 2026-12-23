@@ -68,6 +68,16 @@ const PACKAGES: &[Package] = &[
         },
     },
     Package {
+        changelog: "bindings/node/CHANGELOG.md",
+        ships: |path| {
+            path.starts_with("bindings/node/src/") || path.starts_with("bindings/node/native/")
+        },
+    },
+    Package {
+        changelog: "bindings/node-agility/CHANGELOG.md",
+        ships: |path| path.starts_with("bindings/node-agility/src/"),
+    },
+    Package {
         changelog: "bindings/java/CHANGELOG.md",
         ships: |path| path.starts_with("bindings/java/src/main/"),
     },

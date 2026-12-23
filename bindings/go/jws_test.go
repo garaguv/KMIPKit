@@ -125,6 +125,11 @@ func TestJWSWhatWouldNotVerifyIsRefused(t *testing.T) {
 	if _, err := key.Sign(client, other, []byte("a.b")); kindOf(err) != kmipkit.StatusInvalidResponse {
 		t.Errorf("the key of another pair: %v", err)
 	}
+	for _, none := range []*kmipkit.JWSKey{nil, {}} {
+		if _, err := none.Sign(client, private, []byte("a.b")); kindOf(err) != kmipkit.StatusInvalidArgument {
+			t.Errorf("a key that was not read: %v", err)
+		}
+	}
 	if jwks, err := kmipkit.JWKSet(); jwks != `{"keys":[]}` || err != nil {
 		t.Errorf("%s %v", jwks, err)
 	}

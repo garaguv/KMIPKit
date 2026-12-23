@@ -54,6 +54,7 @@ In a program it is read as any policy file:
 | [C++](../cpp/agility.md) | `Policy::from_file("pci-dss.yaml")` |
 | [Python](../python/agility.md) | `Policy.from_file("pci-dss.yaml")` |
 | [Go](../go/agility.md) | `agility.PolicyFromFile("pci-dss.yaml")` |
+| [Node.js](../node/agility.md) | `Policy.fromFile('pci-dss.yaml')` |
 
 There is no call that gives a pack by its name, on purpose: an upgrade of
 the library would then change your policy without you

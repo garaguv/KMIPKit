@@ -20,6 +20,7 @@ from typing import Any, TypeVar
 
 from . import _ffi, _library
 from ._convert import _sequence
+from ._life import received, taken
 from ._values import flag, text
 from .client import Client
 from .constants import TransferMaterial, TransferOutcome, TransferWay
@@ -180,18 +181,23 @@ def run(
         options.only.items = cast(items, type(options.only.items))
         options.only.count = len(ids)
 
-    report, error = c_void_p(), c_void_p()
-    # The same client twice is for the library to refuse.
-    with (
-        source._life.call() as s,
-        nullcontext(s) if target is source else target._life.call() as t,
-    ):
-        status = lib.kmip_transfer(s, t, name, file, byref(options), byref(report), byref(error))
-    check(status, error)
-    try:
-        return _report(lib, report)
-    finally:
-        lib.kmip_transfer_report_free(report)
+    error = c_void_p()
+    # Always in the same order, or two transfers in opposite directions would
+    # wait for each other. The same client twice is for the library to refuse.
+    first, second = sorted((source, target), key=id)
+    with received(lib.kmip_transfer_report_free) as report:
+        with (
+            first._life.call() as f,
+            nullcontext(f) if second is first else second._life.call() as s,
+        ):
+            from_, to = (f, s) if first is source else (s, f)
+            status = lib.kmip_transfer(
+                from_, to, name, file, byref(options), byref(report), byref(error)
+            )
+        check(status, error)
+        made = _report(lib, report)
+        lib.kmip_transfer_report_free(taken(report))
+    return made
 
 
 def _text(value: bytes | None) -> str | None:

@@ -1,0 +1,23 @@
+{
+  // Everything is checked; tsconfig.build.json writes the package.
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2024", "ESNext.Disposable", "ESNext.Iterator"],
+    "module": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": false,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "verbatimModuleSyntax": true,
+    // Node.js runs the sources as they are, in the tests: only types to erase.
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "tests", "examples"]
+}

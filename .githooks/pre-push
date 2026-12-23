@@ -33,7 +33,7 @@ run() {
 
 echo "pre-push: the repository rules and the generated files"
 run cargo xtask check
-for generator in codegen ffi java csharp cpp python go doc-examples operation-pages server-pages measured; do
+for generator in codegen ffi java csharp cpp python go node doc-examples operation-pages server-pages measured; do
     run cargo xtask "$generator" --check
 done
 if [ -n "$since" ]; then

@@ -113,6 +113,7 @@ public class JwsKeyTest
         JwsKey key = JwsKey.Read(client, pair.Public);
         Assert.Equal(ErrorKind.InvalidResponse,
             Assert.ThrowsAny<KmipException>(() => key.Sign(client, other.Private, "a.b"u8)).Kind);
+        Assert.Throws<ArgumentNullException>(() => JwsKey.JwkSet([key, null!]));
         Assert.Equal("{\"keys\":[]}", JwsKey.JwkSet(Enumerable.Empty<JwsKey>()));
     }
 }

@@ -48,6 +48,7 @@ asynchronous use, answering a server, profiles, the probe).
 | C++ | [cpp.md](cpp.md) | [`bindings/cpp/examples/`](../bindings/cpp/examples/README.md) | `bindings/cpp` |
 | Python | [python.md](python.md) | [`bindings/python/examples/`](../bindings/python/examples/README.md) | `bindings/python` |
 | Go | [go.md](go.md) | [`bindings/go/examples/`](../bindings/go/examples/README.md) | `bindings/go` |
+| Node.js | [node.md](node.md) | [`bindings/node/examples/`](../bindings/node/examples/README.md) | `bindings/node` |
 
 ### Every operation
 
@@ -65,6 +66,7 @@ client.
 | C++ | [operations](cpp/operations.md) | [Put, Notify, Query...](cpp/operations.md#sent-by-the-server) |
 | Python | [operations](python/operations.md) | [Put, Notify, Query...](python/operations.md#sent-by-the-server) |
 | Go | [operations](go/operations.md) | [Put, Notify, Query...](go/operations.md#sent-by-the-server) |
+| Node.js | [operations](node/operations.md) | [Put, Notify, Query...](node/operations.md#sent-by-the-server) |
 
 ### Advanced, in every language
 
@@ -87,7 +89,7 @@ guide says how its language spells it.
 | [envelope.md](envelope.md) | Envelope encryption: data sealed in the program with a key of its own that a KMS key protects; when to use it, rotating the KMS key, and [its format](envelope/format.md). |
 | [blind-index.md](blind-index.md) | Finding a row by the exact value of an encrypted column, with a second column of keyed fingerprints: what it reveals, when not to use it, its key, and how to add it or change its key without stopping. |
 | [field-encryption.md](field-encryption.md) | Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key. |
-| [config-secrets.md](config-secrets.md) | A password, a token or a certificate of the KMS in a program's configuration: Spring Boot, .NET, Python, Go, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives. |
+| [config-secrets.md](config-secrets.md) | A password, a token or a certificate of the KMS in a program's configuration: Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives. |
 | [post-quantum.md](post-quantum.md) | Post-quantum keys in the server: sign and verify with ML-DSA, share a secret with ML-KEM; what needs KMIP 3.0 and what happens with 2.x. |
 | [jwt.md](jwt.md) | Signing JSON Web Tokens with a key that never leaves the KMS, and publishing its public key as a JWK Set: which algorithm, how the key is changed, how long the set may be cached, and what each token costs. |
 | [platform-keys.md](platform-keys.md) | A key that never leaves the KMS as a private key of each platform, for its TLS stack and its certificates: what it signs with, who hashes, what does not work and what to use then. |
@@ -119,6 +121,7 @@ keeps it. The guides above say how to use them; these list everything.
 | C++ | The headers under [`bindings/cpp/include/kmipkit/`](../bindings/cpp/include/kmipkit/kmipkit.hpp) and the guide: [every operation and its method](cpp/operations.md), [every setting](cpp/settings.md) |
 | Python | The guide: [every operation and its method](python/operations.md); the package is typed, so an editor shows the rest |
 | Go | [pkg.go.dev](https://pkg.go.dev/github.com/garaguv/KMIPKit/bindings/go), for every tagged version, and `go doc` |
+| Node.js | The guide: [every operation and its method](node/operations.md); the package brings its TypeScript declarations, so an editor shows the rest |
 
 ## I want to know what a server does
 
@@ -162,7 +165,7 @@ For those who approve a dependency: security, legal, architecture, risk.
 | [adding-an-operation.md](adding-an-operation.md) | You implement or change a KMIP operation. |
 | [vendors.md](vendors.md) | You add what a vendor's product adds to KMIP. |
 | [secrets.md](secrets.md) | You add a field that can hold a key, a password or plaintext. |
-| [c-abi.md](c-abi.md), [java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md) | You change what the library exports to C, or one of the bindings: each guide says how it is made and tested. |
+| [c-abi.md](c-abi.md), [java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md), [node.md](node.md) | You change what the library exports to C, or one of the bindings: each guide says how it is made and tested. |
 | [`bindings/`](../bindings/README.md) | You want the rules every binding follows. |
 | [testing.md](testing.md) | You write or run tests; you want to know what CI does. |
 | [`fuzz/`](../fuzz/README.md) | You run a fuzzer, or one failed. |

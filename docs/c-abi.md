@@ -5,7 +5,7 @@ management servers (KMS, HSM front ends) speak. A C or C++ program uses it
 to have a server create, store, hand out and use keys, certificates and
 secrets, without knowing how the protocol is written. It is the Rust library
 of this repository behind a C header, and the door every other language
-takes: the Java, C#, C++, Python and Go bindings are built on it.
+takes: the Java, C#, C++, Python, Go and Node.js bindings are built on it.
 
 ```c
 kmip_get_request request = KMIP_GET_REQUEST_INIT;   /* a request starts from its macro, */
@@ -30,8 +30,8 @@ kmip_response_free(&response);                      /* frees what its fields poi
 | **State** | Version 1.2.0 (the first stable release was 1.0.0), ABI 1 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
 | **License** | Apache-2.0. |
 
-Using it from Rust, Java, C#, C++, Python or Go: [rust.md](rust.md),
-[java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md).
+Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](rust.md),
+[java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md), [node.md](node.md).
 
 ## Installation
 

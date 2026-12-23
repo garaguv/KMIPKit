@@ -87,7 +87,7 @@ cargo run -p kmipkit-verify -- --host kms.example.com \
 Give `--transports` those the probe found. It takes a few minutes for each
 version and transport.
 
-**To contribute the server, run the seven languages.** One command builds
+**To contribute the server, run the eight languages.** One command builds
 them all (so that none is left from before a change), runs them one after
 another and says whether they agree:
 
@@ -100,7 +100,7 @@ cargo xtask verify --host kms.example.com \
 ```
 
 It needs the tools of each language
-([what each one needs](../verifications/README.md#the-seven-at-once)); with
+([what each one needs](../verifications/README.md#the-eight-at-once)); with
 `--languages rust,c` it runs only those. The reports are in `reports/rust/`,
 `reports/c/`..., and `reports/comparison.md` says in which checks they
 differ. **They must not differ**: run the row again by itself

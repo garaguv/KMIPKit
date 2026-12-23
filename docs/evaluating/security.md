@@ -189,9 +189,9 @@ while other threads use it ([its safety](../pkcs11.md#safety)).
 
 **The bindings** reach that ABI with what each language has for it: the
 Foreign Function & Memory API in Java, `[LibraryImport]` P/Invoke in C#,
-the header itself in C++, `ctypes` in Python, cgo in Go. Java, C# and Python
+the header itself in C++, `ctypes` in Python, cgo in Go, Node-API in Node.js. Java, C# and Python
 have no native glue code of their own to audit; Go has the C of
-`bindings/go/shim.c`, and the whole C++ binding is native code, compiled into
+`bindings/go/shim.c`, Node.js that of `bindings/node/native`, and the whole C++ binding is native code, compiled into
 the program (`bindings/cpp/src` and its headers). Values are copied out of
 native memory, which lives inside one call; only connections are handles
 ([decision 0020](../decisions/0020-the-bindings.md)). A mistake in a
@@ -261,7 +261,7 @@ The rules the workflows themselves keep
 [SonarCloud](https://sonarcloud.io/project/overview?id=NeverWe1come_KMIPKit-Final2)
 also analyses the repository, outside the workflows: its automatic
 analysis reads `main` and every pull request, with no workflow and no
-token in the repository. It covers the Rust, Python and Go code and the
+token in the repository. It covers the Rust, Python, Go and TypeScript code and the
 workflows, not the Java or the C; what it does with the C# and the C++ has
 not been checked. Its quality gate is on the code that is
 new since the previous version.
@@ -273,7 +273,9 @@ reported, and the reason is written down:
   in `NOSONAR`, with the rule and the reason in a comment above it. This
   covers the weak algorithms and the test passphrase that the Python
   battery uses on purpose, to check a server's 3DES, SHA-1 and PBKDF2
-  (`verifications/python/src/kmipkit_verify/`), and the installs of the
+  (`verifications/python/src/kmipkit_verify/`), three lines of the Node.js
+  code (a file that who runs an example names, the `cargo` of the tests, an
+  object identifier taken for an address), and the installs of the
   repository's own Python packages from the checkout in `python.yml`.
 - Otherwise the rule is ignored for that one file in the project's
   settings on SonarCloud (Analysis Scope, "Ignore Issues on Multiple
@@ -290,7 +292,7 @@ reported, and the reason is written down:
 | `text:S8566`, no `go.sum` | `verifications/go/go.mod` | Its requirements are the binding and its package of crypto-agility, replaced by directories of this repository. Go keeps no checksum for a directory, so `go.sum` would be empty. |
 
 What is not checked: CodeQL analyses Rust and the workflows, and
-SonarCloud analyses Rust, Python, Go and the workflows. Neither analyses
+SonarCloud analyses Rust, Python, Go, TypeScript and the workflows. Neither analyses
 the Java or the C in the repository; CodeQL does not analyse the C# or the
 C++ either, and whether SonarCloud does has not been checked. The maintainer commits to `main`
 directly (contributions come as pull requests), so for his changes the

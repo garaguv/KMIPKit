@@ -1,0 +1,461 @@
+# Connecting
+
+Part of the [Node.js guide](../node.md).
+
+Everything about a connection is said once, in an object of the type
+`Options`. `Client.connect(options)` opens the connection, does the TLS
+handshake and agrees on a KMIP version with the server, or rejects.
+[`examples/connect.ts`](../../bindings/node/examples/connect.ts) does each
+step and asks the server what it offers: it is the first thing to run
+against a new server.
+
+```ts
+import { Client, type Options, Profile } from 'kmipkit';
+
+const settings: Options = {
+  host: 'kms.example.com', // the only setting required
+  caFile: 'ca.pem', // whom to trust: the authority that signed the server's certificate
+  certificateFile: 'client.pem', // who this client is
+  keyFile: 'client.key',
+  // Only for a product the library has a profile for: what that server needs
+  // where it reads only some of the forms KMIP allows.
+  profile: Profile.find('Cosmian KMS', '5.30.0'),
+};
+const client = await Client.connect(settings);
+try {
+  console.log(client.version); // the KMIP version agreed, a number: 0x0201 is 2.1
+} finally {
+  await client.close();
+}
+```
+
+Every setting, with its default, is in [settings.md](settings.md). An option
+that does not exist is a `TypeError`, not ignored. The TLS is OpenSSL's,
+inside the native library: `node:tls`, `NODE_EXTRA_CA_CERTS`,
+`NODE_TLS_REJECT_UNAUTHORIZED` and the certificates that Node.js carries
+play no part.
+
+| To | Read |
+|---|---|
+| Trust the server's certificate | [The server's certificate](#the-servers-certificate) |
+| Present a client certificate | [Client certificates: mutual TLS](#client-certificates-mutual-tls) |
+| Restrict TLS versions and suites | [TLS versions and cipher suites](#tls-versions-and-cipher-suites) |
+| Use HTTPS, JSON or XML | [HTTPS, JSON and XML](#https-json-and-xml) |
+| Talk to a server that reads only some forms | [A server that is not strict: its profile](#a-server-that-is-not-strict-its-profile) |
+| Send a user name and password | [Credentials](#user-names-passwords-and-other-credentials) |
+| Choose the KMIP version | [The KMIP version](#the-kmip-version) |
+| Know what the server supports | [What the server supports](#what-the-server-supports) |
+| Bound the waits; survive a lost connection | [Timeouts, retries and reconnection](#timeouts-retries-and-reconnection) |
+| Carry KMIP over something else | [Custom transports](#custom-transports) |
+
+## The server's certificate
+
+The client verifies the server's certificate against the authorities it is
+given, and that the certificate is for the host:
+
+| Option | Meaning |
+|---|---|
+| `caFile` | A PEM file with the certificates of the authorities to trust |
+| `caPem` | The same, in memory (a `Buffer` of PEM) |
+| neither | The authorities of the system, as OpenSSL finds them (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory) |
+| `serverName` | The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel |
+| `insecureSkipVerification: true` | No verification at all. Only for a test with throwaway certificates. |
+
+A KMIP server usually has a private authority: without `caFile` the
+handshake fails with a `TlsError`
+([what that looks like](troubleshooting.md#the-servers-certificate-is-not-trusted)).
+
+```ts
+import { Client } from 'kmipkit';
+
+// Connected by address, the certificate is checked against the name.
+const byAddress = await Client.connect({
+  ...options,
+  host: '192.0.2.10',
+  serverName: 'kms.example.com',
+});
+await byAddress.close();
+```
+
+## Client certificates: mutual TLS
+
+Most KMIP servers know the user by the certificate the client presents. Give
+it in one of three ways:
+
+| Options | Format |
+|---|---|
+| `certificateFile` and `keyFile` | PEM files: the certificate (followed by its chain, if the server needs it) and its private key |
+| `certificatePem` and `keyPem` | The same, in memory |
+| `pkcs12` and `pkcs12Password` | The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with both, and its password |
+
+```ts
+import { readFile } from 'node:fs/promises';
+
+import { Client, type Options } from 'kmipkit';
+
+const archive = await readFile('client.p12'); // or from a secret store
+const settings: Options = {
+  host: 'kms.example.com',
+  caFile: 'ca.pem',
+  pkcs12: archive,
+  pkcs12Password: process.env['KMIP_P12_PASSWORD'],
+};
+const client = await Client.connect(settings);
+archive.fill(0); // the library keeps none of it
+await client.close();
+```
+
+A private key in PEM encrypted with a passphrase (`BEGIN ENCRYPTED PRIVATE
+KEY`) needs it in `keyPassphrase`. Without it the connection fails with a
+`ConfigurationError` whose hint names the option: nothing asks for a
+passphrase on the terminal. The formats that work are in
+[troubleshooting](troubleshooting.md#the-certificate-or-key-cannot-be-read).
+
+The copies of `keyPem` and `pkcs12` that cross to the library are erased. A
+password is a string, which JavaScript cannot erase
+([secrets](safety.md#secrets)).
+
+### When the files are read
+
+Once, when the client opens its first connection. The connections it opens
+later, and the others of a pool, use what was read. A certificate renewed on
+disk is used by the clients and pools connected after
+([performance](../performance.md#connections)).
+
+## TLS versions and cipher suites
+
+| Option | Default | Meaning |
+|---|---|---|
+| `minimumTlsVersion` | TLS 1.2 | `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`. KMIP allows nothing older than 1.2. |
+| `maximumTlsVersion` | the newest OpenSSL has | The newest offered, to see whether a server accepts TLS 1.2. Older than the minimum is a `ConfigurationError`. |
+| `cipherList` | OpenSSL's | The TLS 1.2 suites, in OpenSSL's syntax (`'ECDHE-ECDSA-AES256-GCM-SHA384'`) |
+| `cipherSuites` | OpenSSL's | The TLS 1.3 suites (`'TLS_AES_256_GCM_SHA384'`) |
+| `groups` | OpenSSL's | The key exchange groups to offer, the first preferred, separated by colons |
+
+A list OpenSSL does not accept is a `ConfigurationError` when connecting.
+
+### Key exchange groups and post-quantum TLS
+
+A hybrid group such as `X25519MLKEM768` mixes a classical curve with ML-KEM:
+a connection recorded today stays safe even if a quantum computer can later
+break the curve. OpenSSL 3.5 and later offer it by default. To require it,
+and to see what was agreed:
+
+```ts
+import { Client, TlsVersion } from 'kmipkit';
+
+const hybrid = await Client.connect({
+  ...options,
+  groups: 'X25519MLKEM768:SecP256r1MLKEM768',
+  minimumTlsVersion: TlsVersion.TLS_1_3, // TLS 1.2 can agree without any group
+});
+console.log((await hybrid.tlsDetails())?.group); // 'X25519MLKEM768'
+await hybrid.close();
+```
+
+`client.tlsDetails()` gives a `TlsDetails` with `version`, `cipherSuite` and
+`group`, or `null` when no connection is open. The names of the groups are those of the IANA
+registry of TLS Supported Groups; a group without a name is its number
+(`'0x11ee'`), and `group` is `null` when TLS 1.2 used none. A name this
+OpenSSL does not have is a `ConfigurationError`: a hybrid group needs OpenSSL
+3.5 or later, on both sides. Over HTTPS, the details are those of the last
+connection opened.
+
+## HTTPS, JSON and XML
+
+By default the messages are TTLV, straight over TLS. A server may take KMIP
+in HTTPS requests too, usually on another port, and in JSON or XML:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `https` | `false` | Send each message in an HTTPS POST request |
+| `httpsPath` | `/kmip` | The path of those requests |
+| `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML` |
+
+```ts
+import { Client, Encoding } from 'kmipkit';
+
+const client = await Client.connect({
+  ...options,
+  port: 9998,
+  https: true,
+  encoding: Encoding.JSON,
+});
+await client.close();
+```
+
+TTLV is the encoding every KMIP server must have; the others are optional,
+and a server may take them only over HTTPS. TTLV sent to an HTTPS port, or
+the reverse, fails in ways that do not say so at once
+([troubleshooting](troubleshooting.md#nothing-answers-or-the-connection-is-closed)).
+
+## A server that is not strict: its profile
+
+By default the client writes and reads what KMIP says. Where KMIP allows two
+forms, or a server does not follow it, a setting chooses
+([settings](settings.md#server-compatibility)). What a server the library
+knows needs is its **profile**: a product at a version, given as
+`options.profile`.
+
+A program that talks to several servers gives each client its own options,
+and the code that uses them is the same:
+
+<!-- node-example: bindings/node/tests/guide.ts#two-servers -->
+```ts
+// Two servers, each with what it needs; the code that uses them is the same.
+const servers: Record<string, Options> = {
+  'a server that follows KMIP': options,
+  'Cosmian KMS 5.30.0': {
+    ...options,
+    port,
+    https: true,
+    encoding: Encoding.JSON,
+    profile: Profile.find('Cosmian KMS', '5.30.0'),
+  },
+};
+for (const [name, settings] of Object.entries(servers)) {
+  const client = await Client.connect(settings);
+  try {
+    const created = await client.createAesKey(256);
+    await client.destroy(created.uniqueIdentifier);
+    console.log(`${name}: a key made and destroyed, in KMIP ${versionName(client.version)}`);
+  } finally {
+    await client.close();
+  }
+}
+```
+
+<!-- node-output: guide#two-servers -->
+```text
+a server that follows KMIP: a key made and destroyed, in KMIP 2.1
+Cosmian KMS 5.30.0: a key made and destroyed, in KMIP 3.0
+```
+
+Four levels decide what a message uses, the most specific first: the
+[`call`](settings.md#call) (or the [`Batch`](batches.md)), the options, the
+profile, the standard.
+[`examples/profiles.ts`](../../bindings/node/examples/profiles.ts) is a whole
+program with two servers, a profile, and one request with a setting of its
+own.
+
+`Profile.find` knows only the versions a profile was prepared for: another is
+an `InvalidArgument`, whose message names the ones it knows. A version that
+is not there may need nothing, or something else: do not take the nearest
+without trying it. Which profiles exist, what each sets and why:
+[profiles.md](../profiles.md). `profile.entries()` gives the same in the
+program, with the reason of each setting.
+
+### Detecting a server's profile
+
+`client.detectProfile()` sends one *Query* and gives a `DetectedProfile`:
+what the server says it is, and the profile there is for it. **It only
+suggests**: no setting changes, and no connection asks this by itself.
+
+```ts
+import { Client, type Options } from 'kmipkit';
+
+async function withItsProfile(settings: Options): Promise<Client> {
+  const client = await Client.connect(settings);
+  const detected = await client.detectProfile();
+  console.log(String(detected)); // the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0
+  if (detected.profile === null) return client; // as KMIP says
+  await client.close();
+  return await Client.connect({ ...settings, profile: detected.profile });
+}
+```
+
+| `DetectedProfile` | |
+|---|---|
+| `vendorIdentification`, `serverName`, `productName`, `serverVersion` | What the server wrote; `null` for what it did not say |
+| `version` | The *Server Version*, when it is `major.minor.patch`; `null` otherwise |
+| `product` | The product a profile recognises in the answer, or `null` |
+| `profiles`, `profile` | The profiles for that product at that version, loaded ones first; `profile` is the first, or `null` |
+| `nearest` | When there is none for that version, the profile of the nearest **older** one, or `null`. Not a profile for this server: only the program can decide to try it. |
+| `toString()` | All of it in one sentence |
+
+`asyncPool.detectProfile()` does the same. With an answer to *Query* that the
+program already has, `Profile.identify(answer)` gives it without asking.
+How a profile recognises its product is `profile.identifies`, a
+`ProfileIdentity`, whose `versionFrom` is a member of `VersionFrom`.
+
+### Loading a profile from a file
+
+A server the library has no profile for gets one as a file, in the format of
+the built-in ones ([format](../profiles/format.md)):
+
+```ts
+import { Client, Profile } from 'kmipkit';
+
+const profile = Profile.fromFile('acme-kms.yaml', '2.4.1');
+const acme = await Client.connect({ ...options, profile });
+await acme.close();
+```
+
+| `Profile` | |
+|---|---|
+| `fromFile(path, version)`, `fromText(text, version)` | Load a profile, and give it at that version |
+| `load(path)`, `loadText(text)` | Load it, every version: `Profile.find` names it after |
+| `validate(text)` | Check the text as loading would, without loading it |
+| `all()` | Every profile, the built-in ones first |
+| `builtIn`, `source` | Whether it is built into the library, and where what it sets was measured |
+
+- **The file is checked strictly**: it may come from anyone. A refusal is an
+  `InvalidArgument` that names the file, the line, the column and the key.
+- **A loaded profile stays** for as long as the program runs, and never
+  replaces one the library has: the same product and version is refused
+  unless it says exactly the same. At most 256 files are loaded.
+- **It sets only [server compatibility](settings.md#server-compatibility)**:
+  never TLS, credentials, the host or the port.
+- These functions read the file on the thread of JavaScript, like
+  `readFileSync`: call them when the program starts.
+
+## User names, passwords and other credentials
+
+`username` and `password` make a *Username and Password* credential, sent in
+the header of every request, besides the client certificate. A trace or a
+preview shows the size of the password, not its value. Any other credential
+is a *Credential* structure:
+
+```ts
+import { CredentialType, Item, Tag } from 'kmipkit';
+
+const device = Item.structure(
+  Tag.CREDENTIAL,
+  Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
+  Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, 'SN-0042')),
+);
+await client.addCredential(device); // sent with every request from now on
+const wasThere = await client.removeCredential(device);
+```
+
+`removeCredential` removes every credential equal to the one given. A
+program does this with the ticket of a *[Login](operations/login.md)*. An
+`AsyncPool` has both methods too, for all its requests.
+
+## The KMIP version
+
+| `versions` | The client |
+|---|---|
+| not given | Asks the server (*Discover Versions*) and speaks the first of its list that the client has too |
+| several (`[Version.V2_1, Version.V2_0]`) | Agrees on the first of the server's list that is one of those |
+| one (`[Version.V2_1]`) | Speaks that one without asking: for a server that does not answer *Discover Versions* |
+
+`client.version` is the version agreed, a number (`Version.V2_1` is `0x0201`);
+`versionName(client.version)` is `'2.1'`. Every request is checked against
+that version before it is sent: what it does not have is an `InvalidRequest`
+whose `isNotInVersion` is true ([versioning](../versioning.md)). A server
+that speaks none of them rejects with `NoCommonVersion`.
+
+## What the server supports
+
+```ts
+import { QueryFunction, Tag, valueName } from 'kmipkit';
+
+const answer = await client.query({
+  queryFunctions: [QueryFunction.QUERY_OPERATIONS, QueryFunction.QUERY_OBJECTS],
+});
+for (const operation of answer.operations ?? []) {
+  console.log(valueName(Tag.OPERATION, operation));
+}
+```
+
+What a server says it supports and what it does are not always the same: the
+[verification battery](../../verifications/node/README.md) tries everything
+and writes what it found.
+
+## Timeouts, retries and reconnection
+
+| Option | Default | Meaning |
+|---|---|---|
+| `timeoutMs` | 30 000 | How long to wait for each read and write; also for the connection to open when `connectTimeoutMs` is not given. Negative: forever. |
+| `connectTimeoutMs` | `timeoutMs` | How long to wait for the connection to open |
+| `exchangeTimeoutMs` | 120 000 | The longest a whole exchange may take, against a server that answers a few bytes at a time. Negative: no bound beyond `timeoutMs`. |
+| `retry` | one more try of what only reads | When to send a request again after the connection failed |
+| `connectRetry` | one attempt | How to try again to open the first connection: for a server that is starting ([more](../connections.md#connecting-to-a-server-that-is-not-ready)) |
+| `connection` | `Connection.PERSISTENT` | One connection kept open, or one for each request (`Connection.PER_REQUEST`) |
+
+A connection that the server closed, or that failed, is opened again by the
+next request, speaking the version agreed the first time. A request that may
+have reached the server is sent again only if it only reads, unless
+`retry.also` names its operation:
+
+```ts
+import { Client, Operation } from 'kmipkit';
+
+const client = await Client.connect({
+  ...options,
+  timeoutMs: 10_000,
+  connectTimeoutMs: 2_000,
+  retry: { attempts: 3, delayMs: 100, also: [Operation.ENCRYPT, Operation.DECRYPT] },
+});
+await client.close();
+```
+
+`retry: { attempts: 0 }` never sends anything twice. How the waits add up is
+the same in every language: [connections.md](../connections.md). There is no
+`AbortSignal` for a call: the timeout is what bounds it
+([why](concurrency.md#a-call-cannot-be-interrupted)).
+
+## Closing
+
+`await client.close()` waits for the calls in progress and closes the
+connection; closing again does nothing, and a later call is a `StateError`.
+`Client` has `Symbol.asyncDispose`, so with TypeScript, or with Node.js 24
+and later, the block can be shorter:
+
+```ts
+import { Client } from 'kmipkit';
+
+{
+  await using client = await Client.connect(options);
+  await client.query();
+} // closed here, whatever happened
+```
+
+A client nobody closed is closed when it is collected, which may be never
+([safety](safety.md#closing)). An open client does not keep the process
+running; a call in progress does.
+
+## Custom transports
+
+`Client.over(transport, version)` gives a client that hands each message to
+an object of the program, to carry KMIP over something the library does not
+have (a tunnel, a message queue, a test double):
+
+```ts
+import { Client, type Transport, Version } from 'kmipkit';
+
+class Tunnel implements Transport {
+  readonly #send: (message: Buffer) => Promise<Buffer>;
+
+  constructor(send: (message: Buffer) => Promise<Buffer>) {
+    this.#send = send;
+  }
+
+  async exchange(request: Buffer): Promise<Buffer> {
+    const answer = await this.#send(request); // the whole message, in TTLV
+    request.fill(0); // it may carry a key
+    return answer;
+  }
+
+  close(): void {} // optional: called once
+}
+
+const overTunnel = await Client.over(new Tunnel(async (message) => message), Version.V2_1);
+await overTunnel.close();
+```
+
+- `exchange` gives the response message or a promise of it. What it throws
+  fails that request as a `ConnectionFailure` with the text of the error.
+- `version` is the KMIP version to speak; without it, the server is asked
+  with a first exchange.
+- Nothing is sent twice and nothing is opened again. Once an exchange
+  fails, the transport is closed and every later call is a
+  `ConnectionFailure`: a late answer must not be read as the answer to the
+  next request. Make a new client then.
+- `exchange` cannot use the client that called it: a `StateError`.
+- `request` is the whole message, key material included: the transport owns
+  it, and can erase it.
+
+`AsyncPool.over(transport, version)` is the same for a pool, whose requests
+then go one after the other.

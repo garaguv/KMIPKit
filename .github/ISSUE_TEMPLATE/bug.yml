@@ -40,7 +40,7 @@ body:
     id: platform
     attributes:
       label: System, and the language's version
-      description: The operating system and processor; the OpenSSL version (`openssl version`); and Rust, Java, .NET, C++ compiler, Python or Go's version.
+      description: The operating system and processor; the OpenSSL version (`openssl version`); and Rust, Java, .NET, C++ compiler, Python, Go or Node.js's version.
       placeholder: Ubuntu 24.04 x86-64, OpenSSL 3.0.13, Python 3.12
     validations:
       required: true

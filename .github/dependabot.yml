@@ -113,6 +113,26 @@ updates:
         patterns: ['*']
     labels: [dependencies, 'pkg: go']
 
+  # The npm packages and their battery: TypeScript, ESLint, Prettier, the
+  # headers of Node-API and the OpenTelemetry of the tests (nothing at run
+  # time).
+  - package-ecosystem: npm
+    directories: [/bindings/node, /bindings/node-agility, /verifications/node]
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      node:
+        patterns: ['*']
+    ignore:
+      # The types of the oldest Node.js supported: a newer one would let the
+      # packages use what it does not have.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    labels: [dependencies]
+
   # The Terraform provider: HashiCorp's framework, and what it brings.
   - package-ecosystem: gomod
     directory: /bindings/go-terraform

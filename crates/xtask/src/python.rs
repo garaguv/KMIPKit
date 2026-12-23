@@ -33,7 +33,7 @@ use crate::python_c::{self, Declaration, Field, Structure};
 type Member = (String, u64, Vec<String>);
 
 const OUT_DIR: &str = "bindings/python/src/kmipkit";
-const HEADER: &str = "crates/kmipkit-ffi/include/kmipkit.h";
+pub(crate) const HEADER: &str = "crates/kmipkit-ffi/include/kmipkit.h";
 const GENERATED_RS: &str = "crates/kmipkit-ffi/src/generated.rs";
 
 const NOTICE: &str =
@@ -71,7 +71,7 @@ const VERSION_METHODS: &str = r#"
 /// The numbers `kmipkit.h` defines, grouped as the Python enumerations they
 /// become: prefix of the C name, Python class, what a member that would start
 /// with a digit starts with instead, and the docstring.
-const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
+pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
     (
         "KMIP_STATUS_",
         "Status",
@@ -309,10 +309,10 @@ const PYTHON_KEYWORDS: &[&str] = &[
 
 /// A parameter of a method of the operations that is not a field of its
 /// request: name, annotation, and default (empty: none, it is required).
-struct Parameter {
-    name: &'static str,
-    annotation: &'static str,
-    default: &'static str,
+pub(crate) struct Parameter {
+    pub(crate) name: &'static str,
+    pub(crate) annotation: &'static str,
+    pub(crate) default: &'static str,
 }
 
 /// `name=`: Rust's `.name(text)`.
@@ -337,30 +337,30 @@ const USAGE: Parameter = Parameter {
 /// `.usage`. Each also is a function of the module, `<method>_request`,
 /// that returns the request without sending it (Rust's `.into_request()`).
 /// What a shortcut fills is computed by `_shortcuts.py`, written by hand.
-struct Shortcut {
+pub(crate) struct Shortcut {
     /// The method: the operation's own (`create`), or one more
     /// (`create_aes_key`).
-    method: &'static str,
+    pub(crate) method: &'static str,
     /// The operation whose request it builds (its snake name).
-    operation: &'static str,
+    pub(crate) operation: &'static str,
     /// Rust's call, which its documentation names.
-    rust: &'static str,
+    pub(crate) rust: &'static str,
     /// What its documentation says besides.
-    doc: &'static [&'static str],
+    pub(crate) doc: &'static [&'static str],
     /// Its first parameters, which are not fields (`algorithm`, `length`).
-    leading: &'static [Parameter],
+    pub(crate) leading: &'static [Parameter],
     /// The fields Rust's call takes, in its order.
-    positional: &'static [&'static str],
+    pub(crate) positional: &'static [&'static str],
     /// Its last parameters, keyword only, which are not fields.
-    trailing: &'static [Parameter],
+    pub(crate) trailing: &'static [Parameter],
     /// The fields it takes with another type than the request has.
-    accepts: &'static [(&'static str, &'static str)],
+    pub(crate) accepts: &'static [(&'static str, &'static str)],
     /// The fields the request gets from an expression instead of from the
     /// parameter of the same name.
-    fills: &'static [(&'static str, &'static str)],
+    pub(crate) fills: &'static [(&'static str, &'static str)],
     /// The fields it does not take: their value is the expression `fills`
     /// gives.
-    hidden: &'static [&'static str],
+    pub(crate) hidden: &'static [&'static str],
 }
 
 const ID: &[&str] = &["unique_identifier"];
@@ -399,7 +399,7 @@ const fn plain(
 }
 
 /// The 24 starts of docs/rust/shortcuts.md, marked "all".
-const SHORTCUTS: &[Shortcut] = &[
+pub(crate) const SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         doc: NAME_AND_USAGE_DOC,
         trailing: &[NAME, USAGE],
@@ -619,30 +619,30 @@ const SHORTCUTS: &[Shortcut] = &[
 ];
 
 /// An operation of the ABI: its number and names, and its two structures.
-struct Operation {
+pub(crate) struct Operation {
     /// `Operation.CREATE`.
-    member: String,
+    pub(crate) member: String,
     /// `Create`, the variant of `spec::Operation`.
-    variant: String,
+    pub(crate) variant: String,
     /// `Add Attribute`, the name in the specification.
-    title: String,
+    pub(crate) title: String,
     /// `create`, the module of `generated.rs` and the C names.
-    snake: String,
-    request: Payload,
-    response: Payload,
+    pub(crate) snake: String,
+    pub(crate) request: Payload,
+    pub(crate) response: Payload,
 }
 
-struct Payload {
-    docs: Vec<String>,
-    fields: Vec<PayloadField>,
+pub(crate) struct Payload {
+    pub(crate) docs: Vec<String>,
+    pub(crate) fields: Vec<PayloadField>,
 }
 
-struct PayloadField {
-    name: String,
-    docs: Vec<String>,
-    c_type: String,
+pub(crate) struct PayloadField {
+    pub(crate) name: String,
+    pub(crate) docs: Vec<String>,
+    pub(crate) c_type: String,
     /// The function of `convert.rs` that converts it (`optional_id`...).
-    crossing: String,
+    pub(crate) crossing: String,
 }
 
 /// Generates the five files, or with `check` fails if any is out of date.
@@ -696,7 +696,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
 
 /// `Cryptographic Algorithm` → `CRYPTOGRAPHIC_ALGORITHM`, as the C constants
 /// are named after their prefix.
-fn screaming(name: &str) -> String {
+pub(crate) fn screaming(name: &str) -> String {
     let words = name.split(|c: char| !c.is_ascii_alphanumeric());
     let words: Vec<String> = words
         .filter(|word| !word.is_empty())
@@ -708,7 +708,7 @@ fn screaming(name: &str) -> String {
 /// The member of a Python enumeration for an entry of a table: its C name
 /// after the prefix, unless that starts with a digit (`3DES`), which Python
 /// does not allow: then the Rust identifier, in capitals (`TRIPLE_DES`).
-fn member(table: &str, name: &str) -> Result<String, String> {
+pub(crate) fn member(table: &str, name: &str) -> Result<String, String> {
     let plain = screaming(name);
     if !plain.starts_with(|c: char| c.is_ascii_digit()) {
         return Ok(plain);
@@ -968,7 +968,7 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
 /// The functions added to the library after 1.0.0, and the release that has
 /// them: optional, so that the package still loads an older library of the
 /// same ABI, and says the function is missing only when it is called.
-fn added_after_1_0(name: &str) -> Option<&'static str> {
+pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
     match name {
         "kmip_openssl_version" | "kmip_sealed_info_free" => Some("1.1.0"),
         "kmip_envelope_rewrap_files"
@@ -1236,7 +1236,7 @@ fn python_member(name: &str) -> Result<String, String> {
 
 /// The operations, from the dispatch table of `generated.rs`, with the
 /// structures of the header and the crossing of each field.
-fn operations(
+pub(crate) fn operations(
     root: &Path,
     spec: &Spec,
     declarations: &[Declaration],
@@ -1421,7 +1421,7 @@ fn python_type(field: &PayloadField, response: bool) -> Result<(String, &'static
     })
 }
 
-fn is_secret(field: &PayloadField) -> bool {
+pub(crate) fn is_secret(field: &PayloadField) -> bool {
     matches!(
         field.crossing.as_str(),
         // The *Data* of a cryptographic operation is a secret in both
@@ -1432,7 +1432,7 @@ fn is_secret(field: &PayloadField) -> bool {
 
 /// The ABI's notion of the field: the converter of the runtime is chosen
 /// by it, and by the C type of numbers.
-fn field_kind(field: &PayloadField) -> String {
+pub(crate) fn field_kind(field: &PayloadField) -> String {
     match field.crossing.as_str() {
         "value" | "optional" => {
             let base = field
@@ -1956,7 +1956,7 @@ fn in_python_names(text: &str, names: &BTreeMap<String, String>) -> String {
 
 /// `_names.py`, and the table it holds: every name of the C ABI that has a
 /// Python one.
-fn names_module(
+pub(crate) fn names_module(
     root: &Path,
     spec: &Spec,
     declarations: &[Declaration],

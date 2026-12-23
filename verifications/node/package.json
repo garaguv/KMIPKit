@@ -1,0 +1,30 @@
+{
+  "name": "kmipkit-verify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The KMIP server verification battery of KMIPKit, on its Node.js package",
+  "license": "Apache-2.0",
+  "author": "The KMIPKit contributors",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "check": "tsc",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "dependencies": {
+    "kmipkit": "file:../../bindings/node",
+    "kmipkit-agility": "file:../../bindings/node-agility"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.7",
+    "eslint": "10.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

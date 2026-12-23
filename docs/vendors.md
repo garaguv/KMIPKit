@@ -11,7 +11,7 @@ setting, no import. The page is for a program that uses what one product
 adds. To use it, read [Sending](#sending), [Receiving](#receiving) and
 [What is included](#what-is-included), then the vendors page of your
 language, which has the code ([Rust](rust/vendors.md), [C](c/vendors.md),
-[Java](java/vendors.md), [C#](csharp/vendors.md), [C++](cpp/vendors.md), [Python](python/vendors.md), [Go](go/vendors.md));
+[Java](java/vendors.md), [C#](csharp/vendors.md), [C++](cpp/vendors.md), [Python](python/vendors.md), [Go](go/vendors.md), [Node.js](node/vendors.md));
 the rest is how it is built and how to add a vendor.
 
 ```
@@ -69,7 +69,8 @@ reference is an item in the bindings, a structure of `AttributeReference` with a
 of `VendorIdentification` and one of `AttributeName`
 ([Rust](rust/vendors.md#vendor-attributes-by-vendor-and-name), [C](c/vendors.md#vendor-attributes-by-vendor-and-name), [Java](java/vendors.md#vendor-attributes-by-vendor-and-name), [C#](csharp/vendors.md#vendor-attributes-by-vendor-and-name), [C++](cpp/vendors.md#vendor-attributes-by-vendor-and-name),
 [Python](python/vendors.md#vendor-attributes-by-vendor-and-name),
-[Go](go/vendors.md#vendor-attributes-by-vendor-and-name)).
+[Go](go/vendors.md#vendor-attributes-by-vendor-and-name),
+[Node.js](node/vendors.md#vendor-attributes-by-vendor-and-name)).
 
 ### Vendor structures by name
 
@@ -88,8 +89,9 @@ Java `io.github.kmipkit.vendors.CosmianCertificateAttributes`
 ([vendors](java/vendors.md)), C# `KmipKit.Vendors.CosmianCertificateAttributes`
 ([vendors](csharp/vendors.md#cosmian-kms-certificate-attributes)), C++ `kmipkit::vendors::cosmian::CertificateAttributes`
 ([vendors](cpp/vendors.md)), Python `kmipkit.vendors.Cosmian.CertificateAttributes`
-([vendors](python/vendors.md)) and Go `kmipkit.CosmianCertificateAttributes`
-([vendors](go/vendors.md)).
+([vendors](python/vendors.md)), Go `kmipkit.CosmianCertificateAttributes`
+([vendors](go/vendors.md)) and Node.js `Cosmian.certificateAttributes`
+([vendors](node/vendors.md)).
 
 ## Receiving
 

@@ -2,6 +2,7 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Cryptography;
 
 namespace KmipKit;
 
@@ -98,7 +99,7 @@ public sealed unsafe class BlindIndex : IDisposable
         }
         finally
         {
-            Array.Clear(utf8);
+            CryptographicOperations.ZeroMemory(utf8);
         }
     }
 

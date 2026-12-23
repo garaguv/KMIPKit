@@ -7,7 +7,7 @@ All of it is the same in every language. The settings are named as in Rust,
 as in [configuration.md](configuration.md); each language's connecting page
 shows them in its own code ([Rust](rust/connecting.md#timeouts-retries-and-reconnection),
 [C](c/connecting.md), [Java](java/connecting.md), [C#](csharp/connecting.md), [C++](cpp/connecting.md), [Python](python/connecting.md),
-[Go](go/connecting.md)). The reasons are in
+[Go](go/connecting.md), [Node.js](node/connecting.md)). The reasons are in
 [decision 0014](decisions/0014-connections-reconnect-retry-pool.md).
 
 | To know | Read |
@@ -26,7 +26,7 @@ to use the server from several threads at once, use a
 [pool](#a-pool-for-several-threads). How each language holds this is in its
 concurrency page ([Rust](rust/concurrency.md#one-client-one-connection),
 [Java](java/concurrency.md), [C#](csharp/concurrency.md), [C++](cpp/concurrency.md), [Python](python/concurrency.md),
-[Go](go/concurrency.md)); in C, the caller keeps the rule.
+[Go](go/concurrency.md), [Node.js](node/concurrency.md)); in C, the caller keeps the rule.
 
 Everything on this page is a setting of the client, said once where the
 client is made and the same for every request:
@@ -94,7 +94,7 @@ even one that cannot be read: the error says what is wrong with it, and
 the next request goes over the same transport. The same holds for a transport of your own in every
 binding (C `kmip_client_over` and `kmip_async_pool_over`, whose `close` is called then; Java and
 Python `Client.over` and `AsyncPool.over`; C# `Client.Over` and `AsyncPool.Over`; C++ `Client::over` and `AsyncPool::over`; Go `kmipkit.ClientOver` and
-`kmipkit.AsyncPoolOver`).
+`kmipkit.AsyncPoolOver`; Node.js `Client.over` and `AsyncPool.over`).
 
 ## Connecting to a server that is not ready
 
@@ -116,7 +116,7 @@ trace. A handshake refused for a certificate fails the same way every
 time, so a long `connect_retry` only delays that error: that is why it is
 not on by default. Every binding has it: `kmip_options.connect_retry` in
 C, `ClientOptions.connectRetry` in Java, `ClientOptions.ConnectRetry` in C#,
-`ClientOptions::connect_retry` in C++, `Options.connect_retry` in Python, `Options.ConnectRetry` in Go.
+`ClientOptions::connect_retry` in C++, `Options.connect_retry` in Python, `Options.ConnectRetry` in Go, `connectRetry` of the `Options` in Node.js.
 
 ## Closing
 
@@ -185,8 +185,10 @@ and `exchange_timeout_ms` of `kmip_options`, Java `ClientOptions.timeout`,
 `ConnectTimeout` and `ExchangeTimeout`, C++ `ClientOptions::timeout`,
 `connect_timeout` and `exchange_timeout`, Python `Options.timeout_ms`,
 `connect_timeout_ms` and `exchange_timeout_ms`, Go `Options.Timeout`,
-`ConnectTimeout` and `ExchangeTimeout`. In C, Python and Go, 0 is the
-default and a negative value is no bound; in Java and C#, null
+`ConnectTimeout` and `ExchangeTimeout`, Node.js `timeoutMs`, `connectTimeoutMs`
+and `exchangeTimeoutMs`. In C, Python and Go, 0 is the
+default and a negative value is no bound; in Node.js, a field left out is the
+default and a negative number no bound; in Java and C#, null
 (in C++, an empty `std::optional`) is the default and a negative duration no bound.
 
 A request that times out, `exchange_timeout` included, is a connection
@@ -216,7 +218,7 @@ past which the request fails with the kind `PoolTimeout`.
 
 Each language's page shows it in code: [Rust](rust/concurrency.md#a-pool-for-several-threads),
 [C](c/pools.md#a-pool-for-several-threads), [Java](java/concurrency.md), [C#](csharp/concurrency.md), [C++](cpp/concurrency.md),
-[Python](python/concurrency.md), [Go](go/concurrency.md).
+[Python](python/concurrency.md), [Go](go/concurrency.md), [Node.js](node/concurrency.md#a-pool-that-lends-clients).
 
 ## From asynchronous code
 
@@ -234,8 +236,9 @@ per request, the trace.
 | C++ | `AsyncPool`, whose methods return a `std::future` | [C++ concurrency](cpp/concurrency.md) |
 | Python | `AsyncPool`, whose methods are coroutines for `asyncio` | [Python concurrency](python/concurrency.md) |
 | Go | `AsyncPool`, whose requests wait on a channel, in Go, without an OS thread each | [Go concurrency](go/concurrency.md) |
+| Node.js | Every call: it gives a promise, and waits on a thread of the addon. `AsyncPool` has many in flight without a thread each. | [Node.js: pools and the event loop](node/concurrency.md) |
 
-The asynchronous pools of C, Java, C#, C++, Python and Go are the Rust
+The asynchronous pools of C, Java, C#, C++, Python, Go and Node.js are the Rust
 asynchronous pool, behind the C ABI: one thread of the library drives
 their connections. Each can be changed while it is used (its credentials,
 vendors, settings, trace and request hook) and can run over a transport of the program

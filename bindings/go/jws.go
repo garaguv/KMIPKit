@@ -100,6 +100,10 @@ func (k *JWSKey) JWK() string { return k.jwk }
 // that is not right fails with StatusInvalidResponse (the private key is of
 // another pair, or the server signs in another way).
 func (k *JWSKey) Sign(client *Client, privateKey string, signingInput []byte) ([]byte, error) {
+	// Only ReadJWSKey makes one, and not with a C library that has none to call.
+	if k == nil || k.handle == nil {
+		return nil, argumentError("no key: ReadJWSKey gives it")
+	}
 	if client == nil {
 		return nil, argumentError("no client")
 	}

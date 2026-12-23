@@ -241,6 +241,7 @@ and each manifest shows it:
 | C++ | Direct C ABI (`extern "C"` inside `.cpp` units) | None | [`bindings/cpp/CMakeLists.txt`](../../bindings/cpp/CMakeLists.txt): only C++20 STL and `kmipkit_c` | CMake 3.21+ and a C++20 compiler |
 | Python | `ctypes` | None | [`bindings/python/pyproject.toml`](../../bindings/python/pyproject.toml): `dependencies = []` | `hatchling` to build a wheel; `pytest`, `ruff`, `mypy`: exact versions with their SHA-256 in [`requirements-build.txt`](../../bindings/python/requirements-build.txt) and [`requirements-dev.txt`](../../bindings/python/requirements-dev.txt) |
 | Go | cgo | None | [`bindings/go/go.mod`](../../bindings/go/go.mod): no `require`, and no `go.sum` | A C compiler, as all cgo needs |
+| Node.js | An addon of the repository in C, through Node-API | None. `@opentelemetry/api` is an optional peer dependency; `kmipkit-agility` has `kmipkit` as its only one. | [`bindings/node/package.json`](../../bindings/node/package.json) | From the repository, a C compiler and what [`package-lock.json`](../../bindings/node/package-lock.json) pins with its SHA-512: TypeScript, ESLint, Prettier, the headers of Node-API |
 
 For Go, `go list -m all` in `bindings/go` prints one line, the module
 itself.
@@ -321,7 +322,10 @@ SHA-256. CI installs the Python test tools, the battery's `cryptography`
 and that build backend the same way, as wheels only: from
 `requirements-dev.txt`, `verifications/python/requirements.txt` and
 `requirements-build.txt`
-([Python CI](../python/install.md#where-it-is-tested)).
+([Python CI](../python/install.md#where-it-is-tested)). The packages of
+Node.js are built with TypeScript, by the version and the SHA-512 of their
+`package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm
+is in them.
 
 Not pinned in `release.yml`: the packages `dnf` installs in the Linux
 container (`gcc`, `perl`, `openssl-devel`...), whatever AlmaLinux 9 has
@@ -375,7 +379,8 @@ provider of OpenSSL from the packages of Debian, in an image named by its digest
 request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo),
 the actions of the workflows, Maven (the Java binding and its battery), NuGet (the tests of the C# binding),
 pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and
-its battery's), and the Go module and the Terraform provider's modules. A new version waits seven days before it
+its battery's), the Go module, the Terraform provider's modules and npm (the
+two packages of Node.js and their battery). A new version waits seven days before it
 is proposed. Each pull request runs every check of a change, and nothing
 merges it automatically. Dependabot's alerts and security updates, which
 come as soon as an advisory is published, are on in the repository's

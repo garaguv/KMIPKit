@@ -1,0 +1,371 @@
+// The store: policies kept outside the program, read again while it runs.
+
+import type { Version } from 'kmipkit';
+import type { Arena, Pointer } from 'kmipkit/internal';
+import {
+  fields,
+  Life,
+  list,
+  long,
+  number,
+  Owned,
+  readSized,
+  readText,
+  text,
+  withArena,
+  withArenaOff,
+} from 'kmipkit/internal';
+
+import { attempt, attemptOff } from './errors.ts';
+import * as ffi from './ffi.ts';
+import { Guard, Listening, Mode, OfStore, storedPolicies } from './guard.ts';
+import { expect, made, madeOff, optional, several } from './held.ts';
+import { lib, off } from './library.ts';
+import type { TrustedKey } from './policy.ts';
+import { lend, Policy } from './policy.ts';
+
+/** `value`, in milliseconds, for the library; none is 0, its default. */
+export function duration(value: number | null | undefined, what: string): bigint {
+  return value === undefined || value === null ? 0n : long(value, 'uint64_t', what);
+}
+
+/** How a store reaches a KMS or a central server: always mutual TLS, in TTLV. */
+export interface Connection {
+  readonly host: string;
+  /** 5696 if it is not given. */
+  readonly port?: number | undefined;
+  /** The program's certificate and its key, both required. */
+  readonly certificateFile: string;
+  readonly keyFile: string;
+  /** The authority that signed the server's certificate; the system's if it is not given. */
+  readonly caFile?: string | null | undefined;
+  /** The version of KMIP; the library's default if it is not given. */
+  readonly version?: Version | null | undefined;
+  /** The server profile's product and, if it has one, version (docs/profiles.md). */
+  readonly profile?: readonly [product: string, version?: string | null] | null | undefined;
+  /** How long a request may take, in milliseconds; 30 seconds if it is not given. */
+  readonly timeoutMs?: number | null | undefined;
+}
+
+const CONNECTION: ReadonlySet<string> = new Set([
+  'host',
+  'port',
+  'certificateFile',
+  'keyFile',
+  'caFile',
+  'version',
+  'profile',
+  'timeoutMs',
+]);
+
+function connectionToC(connection: Connection, arena: Arena): Pointer {
+  const given = fields(connection, CONNECTION, 'a Connection');
+  for (const name of ['certificateFile', 'keyFile'] as const) {
+    if (given[name] === undefined || given[name] === null) {
+      throw new TypeError(`a Connection needs ${name}: every connection is mutual TLS`);
+    }
+  }
+  const [product, version] = several(given.profile, 1, 2, 'profile');
+  return arena
+    .struct(ffi.kmip_agility_connection)
+    .set('host', arena.text(text(given.host, 'host')))
+    .set('port', number(given.port ?? 5696, 'uint16_t', 'port'))
+    .set('ca_file', optional(given.caFile, arena, 'caFile'))
+    .set('certificate_file', arena.text(text(given.certificateFile, 'certificateFile')))
+    .set('key_file', arena.text(text(given.keyFile, 'keyFile')))
+    .set('version', number(given.version ?? 0, 'uint32_t', 'version'))
+    .set('profile_product', optional(product as string, arena, 'the product of the profile'))
+    .set('profile_version', optional(version as string, arena, 'the version of the profile'))
+    .set('timeout_ms', duration(given.timeoutMs, 'timeoutMs')).address;
+}
+
+/** Loads the server profile in the file at `path` (docs/profiles/format.md) into the agility library,
+ * on this thread, so that a `Connection` may name it, as the core's `Profile.load` loads it into the
+ * core's: each library has its own profiles, and a program that needs one in both loads it in both.
+ * `AgilityError` with `INVALID_ARGUMENT` says why it is refused. */
+export function loadProfile(path: string): void {
+  const given = text(path, 'the path of a profile');
+  withArena((arena) => {
+    attempt(arena, (error) => lib().kmip_agility_profile_load_file(arena.text(given), error));
+  });
+}
+
+/** Loads a server profile from its text, as `loadProfile` does from a file. */
+export function loadProfileText(profile: string): void {
+  const given = text(profile, 'a profile');
+  withArena((arena) => {
+    attempt(arena, (error) => lib().kmip_agility_profile_load_text(arena.text(given), error));
+  });
+}
+
+/** Where a store reads its policies. A store takes it: it is used once. */
+export class Source {
+  readonly #owned: Owned;
+
+  /** @internal */
+  constructor(handle: Pointer) {
+    const free = (source: Pointer) => {
+      lib().kmip_agility_source_free(source);
+    };
+    this.#owned = new Owned(this, handle, free, 'source');
+  }
+
+  /** Every `*.yaml` / `*.yml` file of the folder `path`, one policy each. */
+  static folder(path: string): Source {
+    const given = text(path, 'the path of the folder');
+    return new Source(
+      made((arena, out, error) => lib().kmip_agility_source_folder(arena.text(given), out, error)),
+    );
+  }
+
+  /** The policies `names`, kept as Opaque Objects of that name in a KMS. */
+  static kmip(connection: Connection, names: readonly string[]): Source {
+    const given = list(names, 'the names of the policies');
+    return new Source(
+      made((arena, out, error) => {
+        const texts = given.map((name) => arena.text(text(name, 'the name of a policy')));
+        const c = connectionToC(connection, arena);
+        const array = arena.array('p', texts);
+        return lib().kmip_agility_source_kmip(c, array, texts.length, out, error);
+      }),
+    );
+  }
+
+  /** The policies a central server gives this program's certificate, pushed to it as they change
+   * (docs/agility/central-server.md). */
+  static central(connection: Connection): Source {
+    return new Source(
+      made((arena, out, error) =>
+        lib().kmip_agility_source_central(connectionToC(connection, arena), out, error),
+      ),
+    );
+  }
+
+  /** The handle, which is the caller's from now on. @internal */
+  take(): Pointer {
+    return this.#owned.take();
+  }
+
+  /** Frees it, if no store took it. */
+  dispose(): void {
+    this.#owned.dispose();
+  }
+
+  [Symbol.dispose](): void {
+    this.dispose();
+  }
+}
+
+/** What a store does while a policy cannot be had. */
+export const Unavailable = {
+  /** Keep the last valid one in force (the default). */
+  KEEP_LAST: 0,
+  /** Refuse every request of its guards until it can be had. */
+  REFUSE: 1,
+} as const;
+export type Unavailable = (typeof Unavailable)[keyof typeof Unavailable] | (number & {});
+
+/** What happened to a policy of a store. */
+export const ChangeKind = {
+  /** A new version was read, checked whole and put in force. */
+  APPLIED: 1,
+  /** A new version is invalid, or below the floor: the previous one stays. */
+  INVALID: 2,
+  /** The policy cannot be had. */
+  UNAVAILABLE: 3,
+  /** It can be had again, unchanged. */
+  AVAILABLE: 4,
+  /** A new version says `deprecated: true`: it is no longer applied. */
+  DEPRECATED: 5,
+  /** The source no longer gives it, and it is no longer applied. */
+  WITHDRAWN: 6,
+  /** The source no longer gives it, and it stays in force: with signatures, or because another needs
+   * it. */
+  KEPT: 7,
+} as const;
+export type ChangeKind = (typeof ChangeKind)[keyof typeof ChangeKind] | (number & {});
+
+/** What happened to a policy of a store, and why. */
+export interface Change {
+  /** Its name; empty for a file of the folder that does not say it. */
+  readonly policy: string;
+  readonly kind: ChangeKind;
+  readonly message: string;
+}
+
+/** A policy of a store, and the fingerprint of the text it was read from. */
+export interface Stored {
+  readonly policy: Policy;
+  readonly fingerprint: string;
+}
+
+/** What a store does besides reading its source. */
+export interface StoreOptions {
+  /** How often it reads, in milliseconds, on a thread of its own (at least 10). None or 0: never, the
+   * program calls `refresh`; a central source is pushed to. */
+  everyMs?: number | null | undefined;
+  /** What no version may be weaker than. */
+  floor?: Policy | null | undefined;
+  /** The keys every policy must be signed by. */
+  signedBy?: readonly TrustedKey[] | null | undefined;
+  /** The shortest and longest wait before connecting again to a central server, in milliseconds (1
+   * second and 5 minutes). */
+  reconnectMs?: readonly [shortest: number, longest: number] | null | undefined;
+  /** With `signedBy`, a file (JSON) where the highest serial of each policy is kept, so that none
+   * goes down across restarts. */
+  rememberSerials?: string | null | undefined;
+  /** What it does while a policy cannot be had. */
+  whenUnavailable?: Unavailable | undefined;
+}
+
+const OPTIONS: ReadonlySet<string> = new Set([
+  'everyMs',
+  'floor',
+  'signedBy',
+  'reconnectMs',
+  'rememberSerials',
+  'whenUnavailable',
+]);
+
+function changeOf(at: Pointer): Change {
+  const c = readSized(ffi.kmip_agility_change, at);
+  return {
+    policy: readText(c.get('policy')) ?? '',
+    kind: c.get('kind'),
+    message: readText(c.get('message')) ?? '',
+  };
+}
+
+/**
+ * The policies of a source, read by the first `guard()` and again on `refresh()`, every `everyMs`, or
+ * as a central server pushes them, each checked whole before it is put in force; its guards follow
+ * it, and keep it alive. Close it when done.
+ *
+ *     const store = new Store(Source.folder('policies'), { everyMs: 60_000 });
+ *     const guard = await store.guard();
+ */
+export class Store {
+  readonly #life: Life;
+  readonly #listening: Listening<Change>;
+
+  /** A store of `source`, which it takes, even if this fails. Nothing is read yet. */
+  constructor(source: Source, options: StoreOptions = {}) {
+    expect(Source, source, 'source');
+    const last: { release?: () => void } = {};
+    const handle = withArena((arena) => {
+      try {
+        const c = arena.struct(ffi.kmip_agility_store_options);
+        const given = fields(options, OPTIONS, 'the options of a store');
+        const [shortest, longest] = several(given.reconnectMs, 2, 2, 'reconnectMs');
+        c.set('every_ms', duration(given.everyMs, 'everyMs'))
+          .set('reconnect_shortest_ms', duration(shortest as number, 'reconnectMs'))
+          .set('reconnect_longest_ms', duration(longest as number, 'reconnectMs'))
+          .set('remember_serials', optional(given.rememberSerials, arena, 'rememberSerials'))
+          .set(
+            'when_unavailable',
+            number(given.whenUnavailable ?? 0, 'uint32_t', 'whenUnavailable'),
+          );
+        if (given.floor !== undefined && given.floor !== null) {
+          c.set('floor', expect(Policy, given.floor, 'floor').life.handle);
+        }
+        const keys = lend(given.signedBy, arena);
+        try {
+          c.set('signed_by', keys.array).set('signed_by_count', keys.count);
+          return made((_, out, error) =>
+            lib().kmip_agility_store_new(source.take(), c.address, out, error),
+          );
+        } finally {
+          keys.release();
+        }
+      } finally {
+        source.dispose();
+      }
+    });
+    this.#life = new Life(
+      this,
+      handle,
+      async (store) => {
+        await off().kmip_agility_store_free(store);
+        last.release?.();
+      },
+      'store',
+    );
+    this.#listening = new Listening(
+      'kmip_agility_change_listener',
+      'the listener of a store',
+      changeOf,
+      last,
+    );
+  }
+
+  /** A guard of every policy of the store, in `mode`, which follows it. The first one reads them:
+   * `AgilityError` with `UNAVAILABLE` if the source cannot give them. */
+  async guard(mode: Mode = Mode.ENFORCE): Promise<Guard> {
+    const as = number(mode, 'uint32_t', 'mode');
+    return await this.#life.use(async (store) => {
+      const handle = await madeOff((_, out, error) =>
+        off().kmip_agility_store_guard(store, as, out, error),
+      );
+      return new Guard(new OfStore(handle, this) as unknown as Policy);
+    });
+  }
+
+  /** Every policy it holds, with its fingerprint: copies. */
+  async policies(): Promise<Stored[]> {
+    const stored = await this.#life.use((store) =>
+      madeOff((_, out, error) => off().kmip_agility_store_policies(store, out, error)),
+    );
+    return storedPolicies(stored, (policy, fingerprint) => ({
+      policy,
+      fingerprint: fingerprint ?? '',
+    }));
+  }
+
+  /** Reads the source now, as it does every `everyMs`: what changed. */
+  async refresh(): Promise<Change[]> {
+    const changes = await this.#life.use((store) =>
+      madeOff((_, out, error) => off().kmip_agility_store_refresh(store, out, error)),
+    );
+    const c = lib();
+    try {
+      return Array.from({ length: c.kmip_agility_changes_count(changes) }, (_, index) =>
+        changeOf(c.kmip_agility_changes_at(changes, index)!),
+      );
+    } finally {
+      c.kmip_agility_changes_free(changes);
+    }
+  }
+
+  /** Lets a central server ask whether the KMS of `connection` can make the keys of a policy
+   * (`CentralServer.check`). The store opens the connection for each check; the server is told
+   * `name`, what the KMS says it is and what it can do. The same name again replaces it. Only a store
+   * of `Source.central` is ever asked. */
+  async checkWith(name: string, connection: Connection): Promise<void> {
+    await withArenaOff(async (arena) => {
+      const given = arena.text(text(name, 'the name of a connection'));
+      const c = connectionToC(connection, arena);
+      await this.#life.use((store) =>
+        attemptOff(arena, (error) => off().kmip_agility_store_check_with(store, given, c, error)),
+      );
+    });
+  }
+
+  /** Calls `listener` with every change from now on; null stops it. Nothing waits for it: it is told a
+   * moment after, and may use its store. What it throws is a warning of the process. */
+  onChange(listener: ((change: Change) => unknown) | null): void {
+    const store = this.#life.handle;
+    this.#listening.set(listener, (given, user, error) =>
+      lib().kmip_agility_store_on_change(store, given, user, error),
+    );
+  }
+
+  /** Stops it and frees it, once the calls in progress on it end; its listener is called no more. Its
+   * guards keep the policies they had. */
+  close(): Promise<void> {
+    return this.#life.close();
+  }
+
+  [Symbol.asyncDispose](): Promise<void> {
+    return this.close();
+  }
+}

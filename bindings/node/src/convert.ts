@@ -1,0 +1,510 @@
+// How the fields of a request or a response cross the ABI.
+//
+// Each generated payload lists its fields with the kind the ABI gives each,
+// which is the function of `crates/kmipkit-ffi/src/convert.rs` that reads it.
+// One function per direction converts any payload from it.
+
+import { Attributes } from './attributes.ts';
+import { DataKind, IdKind } from './constants.ts';
+import type { Call, Response, ResponseValues, Specification } from './core.ts';
+import {
+  CALL_FIELDS,
+  DataSource,
+  Id,
+  Request,
+  type RequestSpecification,
+  SETTINGS,
+} from './core.ts';
+import * as ffi from './ffi.ts';
+import { Item } from './item.ts';
+import type { Layout, Pointer } from './native.ts';
+import {
+  addon,
+  Arena,
+  lib,
+  library,
+  LibraryError,
+  readBytes,
+  readStruct,
+  readText,
+  Struct,
+} from './native.ts';
+import { bytes, fields, flag, kindOf, list, long, number, snake, text } from './values.ts';
+
+/** A structure whose fields are named by what is written in another place. */
+interface Loose {
+  readonly address: Pointer;
+  get(name: string): unknown;
+  set(name: string, value: number | bigint | boolean | null): Loose;
+}
+
+/** A structure as one whose fields are asked for by any name. */
+export function loose(struct: Struct<Layout>): Loose {
+  return struct;
+}
+
+/**
+ * What the structures given to the library point to until the call ends: the
+ * memory of an `Arena`, and copies of the items and of the lists of
+ * attributes, which the program may change or dispose of meanwhile.
+ */
+export class Keep extends Arena {
+  readonly #items: Pointer[] = [];
+  readonly #lists: Attributes[] = [];
+
+  /** The handle of a copy of `value`. */
+  item(value: Item): Pointer {
+    const copy = value.copied();
+    if (copy === null) throw new Error('no memory for a copy of an item');
+    this.#items.push(copy);
+    return copy;
+  }
+
+  /** The handle of a copy of `value`. */
+  attributes(value: Attributes): Pointer {
+    const copy = value.clone();
+    this.#lists.push(copy);
+    return copy.handle;
+  }
+
+  /** Erases and frees all of it. */
+  override wipe(): void {
+    super.wipe();
+    for (const item of this.#items.splice(0)) lib().kmip_item_free(item);
+    for (const each of this.#lists.splice(0)) each.dispose();
+  }
+}
+
+/** Runs `body` with what a call is given, erased after. */
+export async function keeping<T>(body: (keep: Keep) => Promise<T>): Promise<T> {
+  const keep = new Keep(true);
+  try {
+    return await body(keep);
+  } finally {
+    keep.wipe();
+  }
+}
+
+/** The same for a call on this thread. */
+export function keepingNow<T>(body: (keep: Keep) => T): T {
+  const keep = new Keep();
+  try {
+    return body(keep);
+  } finally {
+    keep.wipe();
+  }
+}
+
+/** Fails if the library is older than `release`, which added `what`: it would pass over it without
+ * a word. */
+export function needs(release: string, what: string): void {
+  if (!library().has(release)) {
+    throw new LibraryError(
+      `the library kmipkit_c is older than ${release} and would ignore ${what}: use ${release} or later`,
+      'ERR_KMIP_LIBRARY_TOO_OLD',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// JavaScript to C
+// ---------------------------------------------------------------------------
+
+function idToC(c: Loose, value: unknown, keep: Keep, what: string): void {
+  if (value === null || value === undefined) return;
+  if (typeof value === 'string') {
+    c.set('kind', IdKind.TEXT).set('text', keep.text(text(value, what)));
+    return;
+  }
+  if (!(value instanceof Id))
+    throw new TypeError(`${what} is a string or an Id, not ${kindOf(value)}`);
+  c.set('kind', number(value.kind, 'uint32_t', what));
+  c.set('number', number(value.number, 'int32_t', what));
+  if (value.text !== null) c.set('text', keep.text(text(value.text, what)));
+}
+
+function bytesToC(c: Loose, value: unknown, keep: Keep, what: string): void {
+  const given = bytes(value, what);
+  c.set('data', keep.bytes(given)).set('len', given.length);
+}
+
+function itemToC(value: unknown, keep: Keep, what: string): Pointer {
+  if (!(value instanceof Item)) throw new TypeError(`${what} is an Item, not ${kindOf(value)}`);
+  return keep.item(value);
+}
+
+/** The letter and the check of a number of C by its type. */
+function numberToC(value: unknown, type: string, what: string): number | bigint | boolean {
+  if (type === 'bool') return flag(value, what);
+  if (type === 'int64_t') return long(value, 'int64_t', what);
+  return number(value, type as 'int32_t', what);
+}
+
+const LETTERS: Readonly<Record<string, 'b' | 'l' | 'i' | 'u'>> = {
+  bool: 'b',
+  int64_t: 'l',
+  int32_t: 'i',
+  uint32_t: 'u',
+};
+
+/** Fills a list of structures of C (`items` and `count`) from an array. */
+function listToC(
+  c: Loose,
+  value: unknown,
+  layout: Layout,
+  keep: Keep,
+  what: string,
+  each: (c: Loose, value: unknown) => void,
+): void {
+  const values = list(value, what);
+  const structs = keep.structs(layout, values.length);
+  for (const [index, one] of values.entries()) each(loose(structs[index]!), one);
+  c.set('items', structs[0]!.address).set('count', values.length);
+}
+
+/** Sets the field `name` of a structure, of the kind `kind`, checked against what C makes of it;
+ * `what` names it in an error. */
+export function fieldToC(
+  c: Loose,
+  name: string,
+  kind: string,
+  value: unknown,
+  keep: Keep,
+  what: string,
+): void {
+  const inner = () => c.get(name) as Loose;
+  if (value === null || value === undefined) return;
+  const [form, type] = kind.split(':') as [string, string | undefined];
+  switch (form) {
+    case 'id':
+    case 'optional_id':
+      idToC(inner(), value, keep, what);
+      return;
+    case 'ids':
+      listToC(inner(), value, ffi.kmip_id, keep, what, (each, one) => {
+        idToC(each, one, keep, what);
+      });
+      return;
+    case 'bytes':
+    case 'optional_bytes':
+    case 'secret':
+    case 'optional_secret':
+      bytesToC(inner(), value, keep, what);
+      return;
+    case 'bytes_list':
+    case 'secrets':
+      listToC(inner(), value, ffi.kmip_bytes, keep, what, (each, one) => {
+        bytesToC(each, one, keep, what);
+      });
+      return;
+    case 'text':
+    case 'optional_text':
+      c.set(name, keep.text(text(value, what)));
+      return;
+    case 'texts': {
+      const texts = list(value, what).map((each) => keep.text(text(each, what)));
+      inner().set('items', keep.array('p', texts)).set('count', texts.length);
+      return;
+    }
+    case 'attributes':
+    case 'optional_attributes':
+      if (!(value instanceof Attributes)) {
+        throw new TypeError(`${what} is Attributes, not ${kindOf(value)}`);
+      }
+      c.set(name, keep.attributes(value));
+      return;
+    case 'attribute':
+    case 'optional_attribute':
+    case 'object':
+    case 'structure':
+    case 'optional_structure':
+      c.set(name, itemToC(value, keep, what));
+      return;
+    case 'items':
+    case 'structures': {
+      const items = list(value, what).map((each) => itemToC(each, keep, what));
+      inner().set('items', keep.array('p', items)).set('count', items.length);
+      return;
+    }
+    case 'optional_data': {
+      const data = inner();
+      if (value instanceof DataSource) {
+        data.set('kind', number(value.kind, 'uint32_t', what));
+        data.set('number', number(value.number, 'int32_t', what));
+      } else {
+        bytesToC(data, value, keep, what);
+        data.set('kind', DataKind.BYTES);
+      }
+      return;
+    }
+    case 'enumeration':
+    case 'optional_enumeration':
+      c.set(name, number(value, 'uint32_t', what));
+      return;
+    case 'enumerations':
+    case 'optional_masks': {
+      const numbers = list(value, what).map((each) => number(each, 'uint32_t', what));
+      inner().set('items', keep.array('u', numbers)).set('count', numbers.length);
+      return;
+    }
+    case 'optional_mask':
+      c.set(name, keep.cell('u').set('value', number(value, 'uint32_t', what)).address);
+      return;
+    case 'value':
+      c.set(name, numberToC(value, type!, what));
+      return;
+    case 'optional': {
+      const cell = loose(keep.cell(LETTERS[type!]!));
+      c.set(name, cell.set('value', numberToC(value, type!, what)).address);
+      return;
+    }
+    default:
+      throw new Error(`no conversion for the kind ${kind}`);
+  }
+}
+
+/** The specification of a request, or an error if it is not one. */
+export function specificationOf(request: unknown): RequestSpecification {
+  if (!(request instanceof Request)) {
+    throw new TypeError(`expected a request of an operation, not ${kindOf(request)}`);
+  }
+  return (request.constructor as typeof Request).SPECIFICATION;
+}
+
+/** The structure of a request, which points into `keep`. */
+export function requestToC(request: Request<Response>, keep: Keep): Struct<Layout> {
+  const specification = specificationOf(request);
+  const c = keep.struct(specification.struct);
+  const owner = request.constructor.name;
+  for (const [name, field, kind] of specification.fields) {
+    const value = (request as unknown as Record<string, unknown>)[name];
+    fieldToC(loose(c), field, kind, value, keep, `${owner}.${name}`);
+  }
+  return c;
+}
+
+/** Writes the fields of a response in its structure (the answer a handler gives to *Query*), or
+ * only those of `names`. */
+export function responseToC(
+  response: Response,
+  c: Struct<Layout>,
+  keep: Keep,
+  names?: ReadonlySet<string>,
+): void {
+  const { fields: known } = (response.constructor as typeof Response).SPECIFICATION;
+  const owner = response.constructor.name;
+  for (const [name, field, kind] of known) {
+    if (names !== undefined && !names.has(name)) continue;
+    const value = (response as unknown as Record<string, unknown>)[name];
+    fieldToC(loose(c), field, kind, value, keep, `${owner}.${name}`);
+  }
+  if (names === undefined) extensionsToC(loose(c), response.extensions, keep, owner);
+}
+
+function extensionsToC(c: Loose, extensions: unknown, keep: Keep, owner: string): void {
+  const what = `${owner}.extensions`;
+  const items = list(extensions ?? [], what).map((each) => itemToC(each, keep, what));
+  // None also takes away those the structure had.
+  (c.get('extensions') as Loose)
+    .set('items', items.length > 0 ? keep.array('p', items) : null)
+    .set('count', items.length);
+}
+
+/** Writes the settings of `given` in a structure that has them, each checked. */
+export function settingsToC(c: Loose, given: object, owner: string): void {
+  const of = given as Record<string, unknown>;
+  for (const name of SETTINGS) {
+    const value = of[name];
+    if (value === undefined || value === null) continue;
+    const what = `${owner}.${name}`;
+    if (name === 'keepUnreadAnswer') c.set(snake(name), long(value, 'int64_t', what));
+    else c.set(snake(name), number(value, 'uint32_t', what));
+  }
+}
+
+/** A `kmip_call`, or null. */
+export function callToC(call: Call | null | undefined, keep: Keep): Pointer | null {
+  if (call === null || call === undefined) return null;
+  const given = fields(call, CALL_FIELDS, 'Call');
+  const c = loose(keep.struct(ffi.kmip_call));
+  settingsToC(c, given, 'Call');
+  if (given.asynchronous !== undefined) {
+    c.set('asynchronous', number(given.asynchronous, 'uint32_t', 'Call.asynchronous'));
+  }
+  if (given.valuesAsGiven !== undefined) {
+    c.set('values_as_given', flag(given.valuesAsGiven, 'Call.valuesAsGiven'));
+  }
+  if (given.exchangeTimeoutMs !== undefined) {
+    c.set(
+      'exchange_timeout_ms',
+      long(given.exchangeTimeoutMs, 'int64_t', 'Call.exchangeTimeoutMs'),
+    );
+  }
+  if (given.clientCorrelationValue !== undefined && given.clientCorrelationValue !== null) {
+    needs('1.2.0', 'Call.clientCorrelationValue');
+    const value = text(given.clientCorrelationValue, 'Call.clientCorrelationValue');
+    c.set('client_correlation_value', keep.text(value));
+  }
+  extensionsToC(c, given.extensions, keep, 'Call');
+  return c.address;
+}
+
+// ---------------------------------------------------------------------------
+// C to JavaScript
+// ---------------------------------------------------------------------------
+
+function idFromC(c: Loose): string | Id | null {
+  const said = readText(c.get('text') as Pointer | null);
+  const kind = c.get('kind') as number;
+  return kind === IdKind.TEXT ? said : new Id(kind, said, c.get('number') as number);
+}
+
+function bytesFromC(c: Loose): Buffer | null {
+  return readBytes(c.get('data') as Pointer | null, c.get('len') as number);
+}
+
+/** The elements of a list of C (`items` and `count`), each of `size` bytes, or null if absent. */
+function listFromC<T>(c: Loose, layout: Layout, each: (c: Loose) => T): readonly T[] | null {
+  const at = c.get('items') as Pointer | null;
+  if (at === null) return null;
+  const count = c.get('count') as number;
+  const memory = addon().read(at, count * layout.size);
+  return Array.from({ length: count }, (_, index) => {
+    const offset = index * layout.size;
+    return each(loose(new Struct(layout, memory, offset, at + BigInt(offset))));
+  });
+}
+
+const POINTER = { size: 8, fields: { value: [0, 'p'] } } as const;
+const NUMBER = { size: 4, fields: { value: [0, 'u'] } } as const;
+
+/** Copies of a list of items. */
+export function itemsFromC(c: Loose): readonly Item[] | null {
+  return listFromC(c, POINTER, (each) => Item.copyOf(each.get('value') as Pointer)!);
+}
+
+/** The value of the field `name` of a structure. What it points to is copied: nothing returned
+ * points into the memory of the library. */
+export function fieldFromC(c: Loose, name: string, kind: string): unknown {
+  const value = c.get(name);
+  const inner = value as Loose;
+  const pointer = value as Pointer | null;
+  const [form, type] = kind.split(':') as [string, string | undefined];
+  switch (form) {
+    case 'id':
+      return idFromC(inner) ?? '';
+    case 'optional_id':
+      return idFromC(inner);
+    case 'ids':
+      return listFromC(inner, ffi.kmip_id, idFromC);
+    case 'bytes':
+    case 'secret':
+      return bytesFromC(inner) ?? Buffer.alloc(0);
+    case 'optional_bytes':
+    case 'optional_secret':
+      return bytesFromC(inner);
+    case 'bytes_list':
+    case 'secrets':
+      return listFromC(inner, ffi.kmip_bytes, (each) => bytesFromC(each) ?? Buffer.alloc(0));
+    case 'text':
+      return readText(pointer) ?? '';
+    case 'optional_text':
+      return readText(pointer);
+    case 'texts':
+      return listFromC(inner, POINTER, (each) => readText(each.get('value') as Pointer) ?? '');
+    case 'attributes':
+      return Attributes.copyOf(pointer) ?? new Attributes();
+    case 'optional_attributes':
+      return Attributes.copyOf(pointer);
+    case 'attribute':
+    case 'optional_attribute':
+    case 'object':
+    case 'structure':
+    case 'optional_structure':
+      return Item.copyOf(pointer);
+    case 'items':
+    case 'structures':
+      return itemsFromC(inner);
+    case 'optional_data': {
+      const of = inner.get('kind') as number;
+      if (of === DataKind.BYTES) return bytesFromC(inner);
+      return new DataSource(of, inner.get('number') as number);
+    }
+    case 'enumeration':
+    case 'optional_enumeration':
+    case 'value':
+      return value;
+    case 'enumerations':
+    case 'optional_masks':
+      return listFromC(inner, NUMBER, (each) => each.get('value') as number);
+    case 'optional_mask':
+      return cellFromC(pointer, 'u');
+    case 'optional':
+      return cellFromC(pointer, LETTERS[type!]!);
+    default:
+      throw new Error(`no conversion for the kind ${kind}`);
+  }
+}
+
+function cellFromC(at: Pointer | null, kind: 'b' | 'l' | 'i' | 'u'): unknown {
+  if (at === null) return null;
+  const size = { b: 1, l: 8, i: 4, u: 4 }[kind];
+  return loose(readStruct({ size, fields: { value: [0, kind] } }, at)).get('value');
+}
+
+/** The fields of a payload from its structure. */
+export function valuesFromC(
+  specification: Specification,
+  c: Struct<Layout>,
+): Record<string, unknown> {
+  const values: Record<string, unknown> = {};
+  for (const [name, field, kind] of specification.fields) {
+    values[name] = fieldFromC(loose(c), field, kind);
+  }
+  return values;
+}
+
+/** The message a response came in, in each encoding. */
+export type Raw = readonly [Buffer | null, Buffer | null, Buffer | null];
+
+/** A response from its structure; `raw`, the message it came in if it was copied already. */
+export function responseFromC<R extends Response>(
+  Class: new (values: ResponseValues) => R,
+  c: Struct<Layout>,
+  raw?: Raw,
+): R {
+  const { SPECIFICATION } = Class as unknown as { SPECIFICATION: Specification };
+  const from = loose(c);
+  // The encodings a response did not arrive in come as empty bytes with a
+  // pointer, where the header says null: both are "not this one".
+  const message = (name: string) => {
+    const found = bytesFromC(from.get(name) as Loose);
+    return found === null || found.length === 0 ? null : found;
+  };
+  const [rawTtlv, rawJson, rawXml] = raw ?? [
+    message('raw_ttlv'),
+    message('raw_json'),
+    message('raw_xml'),
+  ];
+  return new Class({
+    ...valuesFromC(SPECIFICATION, c),
+    rawTtlv,
+    rawJson,
+    rawXml,
+    extensions: itemsFromC(from.get('extensions') as Loose) ?? [],
+    unreadAttributes: itemsFromC(from.get('unread_attributes') as Loose) ?? [],
+  });
+}
+
+/** A response the library filled in `c`, which is freed. */
+export function takeResponse<R extends Response>(
+  Class: new (values: ResponseValues) => R,
+  c: Struct<Layout>,
+  raw?: Raw,
+): R {
+  try {
+    return responseFromC(Class, c, raw);
+  } finally {
+    lib().kmip_response_free(c.address);
+  }
+}

@@ -108,7 +108,7 @@ structures; `register.rs` shows a payload written by hand.
      `fuzz/fuzz_targets/payloads.rs`, so that the fuzzer reads them too
      (`cargo xtask check` fails while they are missing).
 10. **Document it.** The doc comments of the payload are what C, Java,
-    C#, C++, Python and Go show too: they are copied into the generated code. The
+    C#, C++, Python, Go and Node.js show too: they are copied into the generated code. The
     Rust guide lists the call of every operation in
     [`rust/operations.md`](rust/operations.md);
     `cargo xtask doc-examples --check` fails while a call is missing from

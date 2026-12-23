@@ -12,6 +12,7 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- Snippets for TypeScript and JavaScript, with `kmipkit` for Node.js.
 - The schema of the configuration file of `kmipkit` knows `pool` and `timeout`, which
   are for the PKCS#11 module.
 

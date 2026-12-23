@@ -24,6 +24,9 @@
 //!   `docs/codegen.md`, `docs/vendors.md` and `docs/profiles.md`).
 //! - `python [--check]`: generates the Python binding's ctypes declarations,
 //!   constants and operations from the C ABI (see `docs/python.md`).
+//! - `node [--check]`: generates the generated part of the Node.js binding
+//!   and of its package of crypto-agility: the calls of the addon, the layouts,
+//!   constants and operations (see `docs/node/internals.md`).
 //! - `go [--check]`: generates the typed layer of the Go binding (see
 //!   `docs/go.md`).
 //! - `java [--check]`: generates the generated part of the Java binding
@@ -83,6 +86,7 @@ mod hardcoded_tags;
 mod ident;
 mod java;
 mod measured;
+mod node;
 mod operation_pages;
 mod profiles;
 mod python;
@@ -100,13 +104,14 @@ mod verify;
 pub(crate) const VERSIONS: [&str; 3] = ["2.0", "2.1", "3.0"];
 
 /// The commands that write files and take only `--check`.
-const WRITERS: [&str; 9] = [
+const WRITERS: [&str; 10] = [
     "codegen",
     "go",
     "java",
     "csharp",
     "cpp",
     "python",
+    "node",
     "doc-examples",
     "operation-pages",
     "measured",
@@ -159,6 +164,7 @@ fn main() -> ExitCode {
         Some("csharp") => report(csharp::run(&repo_root(), checking)),
         Some("cpp") => report(cpp::run(&repo_root(), checking)),
         Some("python") => report(python::run(&repo_root(), checking)),
+        Some("node") => report(node::run(&repo_root(), checking)),
         Some("doc-examples") => report(doc_examples::run(&repo_root(), checking)),
         Some("operation-pages") => report(operation_pages::run(&repo_root(), checking)),
         Some("site") => report(site::run(&repo_root(), &args[1..])),
@@ -193,6 +199,7 @@ fn print_help() {
          csharp [--check]         generate the generated part of the C# binding (--check: fail if out of date)\n  \
          cpp [--check]            generate the typed layer of the C++20 binding (--check: fail if out of date)\n  \
          python [--check]         generate the Python binding's ctypes, constants and operations (--check: fail if out of date)\n  \
+         node [--check]           generate the calls, layouts, constants and operations of the Node.js binding (--check: fail if out of date)\n  \
          doc-examples [--check]   make the examples of the documentation compile (--check: fail if out of date)\n  \
          operation-pages [--check]\n                           \
          write what is the same in the pages of every operation, and their index and sidebar (--check: fail if out of date or an example is missing)\n  \

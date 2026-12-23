@@ -3,7 +3,7 @@
 The C ABI of KMIPKit: the whole Rust library behind one C header and a
 shared or static library, `kmipkit_c`. A C or C++ program uses it to have a
 KMIP server create, store, hand out and use keys, certificates and secrets;
-the Java, C#, C++, Python and Go bindings of this repository are built on it.
+the Java, C#, C++, Python, Go and Node.js bindings of this repository are built on it.
 
 ```c
 kmip_get_request request = KMIP_GET_REQUEST_INIT;   /* a request starts from its macro, */

@@ -1,0 +1,395 @@
+# Requests, responses and attributes
+
+Part of the [Node.js guide](../node.md). What a request and a response are
+made of, and how each piece of KMIP is written in TypeScript.
+
+| To | Read |
+|---|---|
+| Know what type a field takes and gives | [Fields](#fields) |
+| Name an object | [Identifiers](#identifiers) |
+| Give an object its attributes, or read them | [Attributes](#attributes) |
+| Write or read any structure of KMIP | [Items](#items) |
+| Find a tag, an enumeration value, a mask bit | [Constants](#constants) |
+| Build a request first and send it later | [Requests as objects](#requests-as-objects) |
+| Send a request with more than its fields | [More than the fields: `call`](#more-than-the-fields-call) |
+| Check and see requests without a server | [Without a server](#without-a-server) |
+
+## Fields
+
+Every operation has a request class and a response class (`CreateRequest`,
+`CreateResponse`), generated from the same tables as those of the other
+languages. The fields have the names of the specification in camel case. A
+method of the client takes them in an object.
+
+| Field of KMIP | In a request | In a response |
+|---|---|---|
+| *Unique Identifier* | `Identifier`: a `string`, or an [`Id`](#identifiers) | `string` (an `Id` only for the forms that are not text) |
+| A number, an enumeration, a mask | `number`. `0` is "not given" where KMIP has no such value. | `number` |
+| A 64-bit number | `number` or `bigint` | `bigint` |
+| A Boolean | `boolean` | `boolean` |
+| Text | `string` | `string` |
+| Bytes | `Uint8Array` (a `Buffer` is one). *Data* can also be a `DataSource` in a batch ([batches](batches.md#chaining-requests)). | `Buffer` |
+| A date | seconds since 1970-01-01 UTC, `number` or `bigint`: `Math.floor(date.getTime() / 1000)`. A `Date` is a `TypeError`. | seconds, a `bigint` |
+| *Attributes* | `Attributes` | `Attributes` |
+| A structure, or the object (*Symmetric Key*, *Certificate*...) | `Item` | `Item` |
+| Several of one | an array | an array |
+
+A field left out, `null` or `undefined` is not sent. One that did not come
+is `null`.
+
+Every response also has `rawTtlv`, `rawJson` and `rawXml` (the whole message
+as it arrived, in the encoding of the connection; the others are `null`),
+`extensions` (the fields with a vendor's tag) and `unreadAttributes` (what a
+lenient client could not read: [settings](settings.md#server-compatibility)).
+`console.log` of a response does not show the first three.
+
+What a request holds is read when it is sent. A response is a copy: it stays
+valid after the client is closed.
+
+## Identifiers
+
+Almost every identifier is the text a server returned. `Id` makes the other
+forms:
+
+| Form | Made with | Means |
+|---|---|---|
+| ID Placeholder | `Id.placeholder()` | In a batch, the object of the request before ([batches](batches.md)). `Id.placeholder(value)` gives another value of the enumeration `UniqueIdentifier`. |
+| Index | `Id.index(n)` | In a batch, the `n`th identifier of the batch |
+| Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
+| Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
+
+`id.kind` is a member of `IdKind`. A form the KMIP version of the connection
+does not have is refused before it is sent. Inside an item built by hand,
+`Item.uniqueIdentifier(tag, text, client.version)` writes an identifier as
+that version does.
+
+## Attributes
+
+`Attributes` is a list of items, each an attribute. Its `add...` methods
+check that the attribute can have that type, and return the list, so that
+they chain. Whether the version of the connection has it is checked when
+the request is sent.
+
+<!-- node-example: bindings/node/tests/guide.ts#attributes -->
+```ts
+const attributes = new Attributes()
+  .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
+  .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
+  .addUsage(CryptographicUsageMask.ENCRYPT)
+  .addName('backups')
+  .addText(Tag.OBJECT_GROUP, 'finance');
+console.log(attributes);
+console.log(attributes.length, attributes.has(Tag.OBJECT_GROUP), attributes.name);
+console.log(attributes.get(Tag.OBJECT_GROUP)?.getText());
+```
+
+<!-- node-output: guide#attributes -->
+```text
+<Attributes CryptographicAlgorithm=AES, CryptographicLength=256, CryptographicUsageMask=Encrypt, Name='backups', ObjectGroup='finance'>
+5 true backups
+finance
+```
+
+| Method | Adds |
+|---|---|
+| `addName(text, nameType?)` | the attribute *Name* (an *Uninterpreted Text String* unless `NameType` says otherwise) |
+| `addUsage(bits)` | *Cryptographic Usage Mask*, what `usage` of a shortcut adds |
+| `addInteger`, `addLongInteger`, `addMask`, `addEnumeration`, `addBoolean`, `addText`, `addBytes` | an attribute whose value is of that type: `(tag, value)` |
+| `addDateTime(tag, seconds)`, `addInterval(tag, seconds)` | a Date Time, an Interval |
+| `addItem(item)` | any item: a structure (*Cryptographic Parameters*, *Link*, a vendor's attribute) or a value built with `Item` |
+| `addRaw(item)` | any item, sent as it is and not checked: for what a server accepts that KMIP does not say |
+| `addCopies(attributes)` | a copy of each attribute of another list |
+
+`new Attributes(...items)` makes a list with copies of the items. A list is
+read with `length`, `at(index)`, iteration, `has(tag)`, `get(tag)` (the
+first with that tag, or `null`), `getAll(tag)` and `name` (the text of the
+first *Name*). What is read is a copy.
+
+## Items
+
+An `Item` is a tag, a type and a value, or a structure of items: anything
+the specification defines.
+
+<!-- node-example: bindings/node/tests/guide.ts#items -->
+```ts
+const parameters = Item.structure(
+  Tag.CRYPTOGRAPHIC_PARAMETERS,
+  Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
+  Item.integer(Tag.SALT_LENGTH, 32),
+);
+console.log(parameters.child(Tag.SALT_LENGTH)?.getInteger());
+for (const child of parameters) console.log(child.tag === Tag.PADDING_METHOD, child.value);
+console.log(parameters);
+const json = parameters.encode(Encoding.JSON); // in any of the three encodings
+console.log(json.toString());
+console.log(Item.decode(json, Encoding.JSON).equals(parameters));
+```
+
+<!-- node-output: guide#items -->
+```text
+32
+true 10
+false 32
+<Item CryptographicParameters={PaddingMethod=PSS, SaltLength=32}>
+{"tag":"CryptographicParameters","value":[{"tag":"PaddingMethod","type":"Enumeration","value":"PSS"},{"tag":"SaltLength","type":"Integer","value":32}]}
+true
+```
+
+| To build | Use |
+|---|---|
+| A structure, with copies of the items given | `Item.structure(tag, ...children)`; `item.add(...children)` adds more |
+| Integer, Long Integer, Big Integer | `Item.integer`, `Item.longInteger`, `Item.bigInteger` (a `bigint`, or the bytes of the two's complement) |
+| Enumeration, mask, Boolean | `Item.enumeration`, `Item.mask`, `Item.boolean` |
+| Text String, Byte String | `Item.text`, `Item.bytes` |
+| Date Time, Date Time Extended, Interval | `Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds) |
+| KMIP 3.0's Identifier, Reference, Name Reference | `Item.identifier`, `Item.reference`, `Item.nameReference` |
+| *Link* | `Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version |
+| *Protocol Version* | `Item.protocolVersion(version)`; read with `getProtocolVersion()` |
+| An item from TTLV, JSON or XML | `Item.decode(data, encoding?, naming?)` |
+
+| To read | Use |
+|---|---|
+| Its tag and type | `item.tag`, `item.type` (an `ItemType`) |
+| A value | `getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()`: `null` if it is not of that type. Or `value`, whatever the type. |
+| What is inside a structure | `length`, `at(index)`, iteration, `child(tag)` (the first directly inside), `children(tag)`, `find(tag)` (the first at any depth) |
+| The key of an object | `item.keyBytes(version)`: the *Key Material* of a key or a secret, in a format whose material is bytes, not wrapped. Anything else is an `InvalidArgument` whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`). |
+| It as text for a person | `item.describe()`, one item on each line; `String(item)`, all on one line |
+| It encoded | `item.encode(encoding?, naming?)`: a `Buffer` of TTLV, or of the UTF-8 text of JSON or XML |
+
+- What is read from an item is a copy: changing it does not change its
+  parent, and the reverse. `item.clone()` copies the whole.
+- `item.equals(other)` compares tag, type and value all the way down. `===`
+  compares the two objects.
+- `describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)`
+  show the size of a Byte String or a Big Integer, which may be a key, and
+  nothing of a password. `encode`, `value` and `getBytes()` give the value.
+- An item is memory of the library. It is erased and freed when the object
+  is collected, or at once with `item.dispose()`, which `Attributes` has too
+  ([what is erased](safety.md#what-is-erased)).
+- `naming` (`Naming`) says, for JSON and XML, which vendors' names are
+  understood and how enumerations are written ([vendors](../vendors.md#json-and-xml)).
+
+### Structures from named fields
+
+The structures a program builds most have a function that takes their fields
+by name and gives the item:
+
+| Function | Structure | Where it goes |
+|---|---|---|
+| `cryptographicParameters({ ... })` | *Cryptographic Parameters*, every field optional (`CryptographicParametersFields`) | `cryptographicParameters` of Encrypt, Sign, MAC...; an attribute |
+| `cryptographicDomainParameters({ recommendedCurve, qlength })` | *Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`) | an attribute of Create Key Pair |
+| `revocationReason(code, message?)` | *Revocation Reason* | `revoke` |
+| `name(text)` | *Name* | Add Attribute, Modify Attribute |
+| `keyBlock({ keyFormatType, keyMaterial, ... })` | *Key Block* in the clear (`KeyBlockFields`) | inside the objects below |
+| `symmetricKey({ ... })`, `privateKey({ ... })`, `publicKey({ ... })`, `secretData(type, { ... })` | the objects, from the same fields | `register` ([keys](keys.md#importing-and-exporting-keys)) |
+| `certificate(certificateType, value)` | *Certificate* | `register` |
+
+<!-- node-example: bindings/node/tests/guide.ts#structures -->
+```ts
+const parameters = cryptographicParameters({
+  paddingMethod: PaddingMethod.PSS,
+  hashingAlgorithm: HashingAlgorithm.SHA_256,
+  saltLength: 32,
+});
+console.log(parameters.describe());
+console.log(revocationReason(RevocationReasonCode.KEY_COMPROMISE, 'laptop lost'));
+const key = symmetricKey({
+  keyFormatType: KeyFormatType.RAW,
+  keyMaterial: Buffer.alloc(32),
+  cryptographicAlgorithm: CryptographicAlgorithm.AES,
+  cryptographicLength: 256,
+});
+console.log(key.describe()); // the key shows its size
+```
+
+<!-- node-output: guide#structures -->
+```text
+CryptographicParameters
+  PaddingMethod: PSS
+  HashingAlgorithm: SHA_256
+  SaltLength: 32
+
+<Item RevocationReason={RevocationReasonCode=KeyCompromise, RevocationMessage=laptop lost}>
+SymmetricKey
+  KeyBlock
+    KeyFormatType: Raw
+    KeyValue
+      KeyMaterial: (32 bytes, hidden)
+    CryptographicAlgorithm: AES
+    CryptographicLength: 256
+```
+
+An enumeration takes any number, a vendor's too. A value of the wrong type is
+a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`,
+`deterministic`...) makes a request of an older version fail before anything
+leaves.
+
+## Constants
+
+Every number of KMIP 2.0, 2.1 and 3.0, from the tables of the specification
+(`spec/` in the repository), named as the specification names them. They are
+plain numbers: `Tag.STATE`, `State.ACTIVE`. Each table is an object and a
+type, so `State` is also the type of a field.
+
+- `Tag`: every tag.
+- An object for each enumeration: `AdjustmentType`, `AlternativeNameType`,
+  `AsynchronousIndicator`, `AttestationType`,
+  `BatchErrorContinuationOption`, `BlockCipherMode`, `CancellationResult`,
+  `CertificateRequestType`, `CertificateType`, `ClientRegistrationMethod`,
+  `CredentialType`, `CryptographicAlgorithm`, `Data`,
+  `DeactivationReasonCode`, `DerivationMethod`, `DestroyAction`,
+  `DigitalSignatureAlgorithm`, `DrbgAlgorithm`, `EncodingOption`,
+  `EndpointRole`, `Ephemeral`, `Fips186Variation`, `HashingAlgorithm`,
+  `InteropFunction`, `ItemType`, `KemAlgorithm`, `KeyCompressionType`,
+  `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`,
+  `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`,
+  `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`,
+  `PaddingMethod`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`,
+  `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`,
+  `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`,
+  `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`,
+  `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`,
+  `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`,
+  `ValidationAuthorityType`, `ValidationType`, `ValidityIndicator`,
+  `WrappingMethod`.
+- One for each mask, whose bits are joined with `|`:
+  `CryptographicUsageMask`, `ObjectClassMask`, `ProtectionStorageMask`,
+  `StorageStatusMask`.
+- `TAG_EXTENSION_FIRST`, `TAG_EXTENSION_LAST` and
+  `ENUMERATION_EXTENSION_FIRST`: where the numbers KMIP leaves to extensions
+  start and end.
+
+The compiler does not say that a value belongs to another enumeration: a
+vendor's number, or one of a later version, may go in any. The library checks
+it when the request is sent.
+
+And the numbers of the library itself:
+
+| Table | Members | Used by |
+|---|---|---|
+| `Status` | `OK`, `CONFIGURATION`, `CONNECTION`, `TIMEOUT`, `TLS`, `INVALID_REQUEST`, `INVALID_RESPONSE`, `SERVER`, `PENDING`, `NOT_PERFORMED`, `POOL_TIMEOUT`, `NO_COMMON_VERSION`, `HTTP`, `LISTENER_CLOSED`, `REFUSED`, `INVALID_ARGUMENT`, `INTERNAL`, `INTEGRITY` | `error.kind` ([errors](errors.md)) |
+| `Version` | `V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`) | `options.versions`, `client.version` |
+| `Encoding` | `TTLV`, `JSON`, `XML` | `options.encoding`, `item.encode` |
+| `TlsVersion` | `TLS_1_2`, `TLS_1_3` | `options.minimumTlsVersion`, `options.maximumTlsVersion` |
+| `Connection` | `PERSISTENT`, `PER_REQUEST` | `options.connection` |
+| `EnumerationNames`, `ExtensionNames`, `TagNames` | `BY_NAME`, `HEXADECIMAL` | [settings](settings.md#server-compatibility) |
+| `MaskNames` | `BY_NAME`, `NUMBER` | the same |
+| `JsonNumbers` | `NUMBER`, `HEXADECIMAL` | the same |
+| `JsonDateTimes` | `TEXT`, `HEXADECIMAL` | the same |
+| `StructureTypes`, `XmlNamespace` | `OMITTED`, `WRITTEN` | the same |
+| `TextReading` | `LENIENT`, `STRICT` | the same |
+| `UnreadableAttributes` | `FAIL`, `KEEP` | the same |
+| `IdentifierCheck` | `MATCH`, `OFF` | the same |
+| `Negotiation` | `UNREADABLE_IS_REFUSAL`, `ONLY_REFUSALS` | `options.negotiation` |
+| `EventKind` | `REQUEST`, `RESPONSE`, `RECONNECTING`, `RETRYING`, `FAILED`, `CALL`, `POOL_WAITED` | `event.kind` ([diagnostics](diagnostics.md#tracing-every-exchange)) |
+| `ServeEnd` | `CLOSED`, `ROLES_RESTORED` | what `serve` gives ([answering the server](server-requests.md)) |
+| `IdKind` | `TEXT`, `REFERENCE`, `NAME`, `PLACEHOLDER`, `INDEX` | `id.kind` |
+| `DataKind` | `BYTES`, `OUTPUT_OF`, `INDEX` | `dataSource.kind` |
+
+Names at run time, from the library's tables:
+
+| Function | Gives |
+|---|---|
+| `tagName(tag)` | The name of a tag in the specification (`'Unique Identifier'`), or `null` |
+| `valueName(tag, value)` | The name of a value of the enumeration that the tag holds, or of one bit of its mask; or `null` |
+| `maskDescribe(tag, bits)` | The bits of a mask by name, joined with `' \| '` |
+| `tagInVersion(tag, version)` | Whether that version has the tag |
+| `versionName(version)` | `'2.1'` for `Version.V2_1`; of a version the library does not speak too |
+| `statusName(status)` | The name of a `Status` (`'TIMEOUT'`) |
+| `enumName(table, value)` | The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'` |
+
+`libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()`
+say which library is loaded ([installation](install.md#how-the-library-is-found)).
+A vendor's tags and values are in [vendors](vendors.md).
+
+## Requests as objects
+
+A method of the client builds the request and sends it. The request can be
+built first, to keep it, check it, show it, put it in a batch or send it
+later:
+
+```ts
+import { GetRequest, getRequest, KeyFormatType } from 'kmipkit';
+
+const request = new GetRequest({ uniqueIdentifier: key, keyFormatType: KeyFormatType.RAW });
+const same = getRequest(key, { keyFormatType: KeyFormatType.RAW }); // as the method is written
+await client.validateRequest(request); // fails as send would; sends nothing
+console.log(await client.previewRequest(same)); // the message, without its secrets; sends nothing
+const got = await client.send(request); // a GetResponse
+```
+
+| Method of `Client` | Does |
+|---|---|
+| `send(request, call?)` | Sends any `Request` and gives its `Response`: the type of one follows from the other |
+| `sendRaw(request, call?)` | Sends it and gives the payload of the response as an `Item`, without reading it: to see what a server that does not follow KMIP answered |
+| `validateRequest(request, call?)` | Every check `send` makes before sending ([diagnostics](diagnostics.md#checking-and-previewing-a-request)) |
+| `previewRequest(request, call?)` | The whole message as text, without what may be secret |
+
+`AsyncPool` has the same four. `REQUESTS` maps the number of each operation
+(`Operation.GET`) to its request class.
+
+## More than the fields: `call`
+
+`call` says what a request is sent with besides its own fields. Every method
+of an operation takes it, among the fields:
+
+```ts
+import { AsynchronousIndicator, Pending } from 'kmipkit';
+
+try {
+  await client.destroy(key, {
+    call: { asynchronous: AsynchronousIndicator.OPTIONAL, exchangeTimeoutMs: 5_000 },
+  });
+} catch (error) {
+  if (!(error instanceof Pending)) throw error;
+  await client.poll({ asynchronousCorrelationValue: error.correlationValue });
+}
+```
+
+| Field of `Call` | Default | Meaning |
+|---|---|---|
+| `asynchronous` | nothing is said, which a server takes as Prohibited | Whether the server may answer later; an answer left pending is a `Pending` error ([batches](batches.md#asynchronous-operations)) |
+| `extensions` | none | Items with a vendor's tag, sent after the fields of the request ([vendors](vendors.md)) |
+| `valuesAsGiven` | `false` | Send enumeration values as given, without checking that the KMIP version in use defines them |
+| `exchangeTimeoutMs` | the connection's | The longest the exchange of this request may take, in milliseconds |
+| `clientCorrelationValue` | none is sent | The *Client Correlation Value* of the header: a text a server may write in its logs |
+| the fields of `Settings` | the connection's | How this request is written and read ([settings](settings.md#call)) |
+
+## Without a server
+
+Over a [transport](connecting.md#custom-transports) that sends nothing,
+every request can be checked and shown in any version: for tests, and to see
+what a request will look like before a server is at hand.
+
+<!-- node-example: bindings/node/tests/guide.ts#offline -->
+```ts
+const nowhere: Transport = {
+  exchange: () => {
+    throw new Error('nothing is sent');
+  },
+};
+const client = await Client.over(nowhere, Version.V2_1);
+const request = encryptRequest('key-1', Buffer.from('the data'), {
+  cryptographicParameters: cryptographicParameters({ blockCipherMode: BlockCipherMode.GCM }),
+});
+await client.validateRequest(request);
+console.log(await client.previewRequest(request));
+await client.close();
+```
+
+<!-- node-output: guide#offline -->
+```text
+RequestMessage
+  RequestHeader
+    ProtocolVersion
+      ProtocolVersionMajor: 2
+      ProtocolVersionMinor: 1
+    BatchCount: 1
+  BatchItem
+    Operation: Encrypt
+    RequestPayload
+      UniqueIdentifier: key-1
+      CryptographicParameters
+        BlockCipherMode: GCM
+      Data: (8 bytes, hidden)
+```

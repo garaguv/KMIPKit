@@ -25,6 +25,7 @@ public sealed class KmipRsa : RSA
 {
     private readonly SigningKey _key;
     private readonly RSA _public;
+    private bool _disposed;
 
     private KmipRsa(SigningKey key, RSA publicKey)
     {
@@ -62,6 +63,16 @@ public sealed class KmipRsa : RSA
     /// <summary>The <em>Unique Identifier</em> of the private key, as <see cref="Read"/> was given it.</summary>
     public string PrivateKeyId => _key.PrivateKey;
 
+    /// <summary>The pair, for what asks the KMS: not once it is disposed of.</summary>
+    private SigningKey Key
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            return _key;
+        }
+    }
+
     private static uint Padding(RSASignaturePadding padding)
     {
         ArgumentNullException.ThrowIfNull(padding);
@@ -73,17 +84,20 @@ public sealed class KmipRsa : RSA
     public override byte[] SignHash(byte[] hash, HashAlgorithmName hashAlgorithm, RSASignaturePadding padding)
     {
         ArgumentNullException.ThrowIfNull(hash);
-        return _key.Sign(hashAlgorithm, Padding(padding), digested: true, hash);
+        return Key.Sign(hashAlgorithm, Padding(padding), digested: true, hash);
     }
 
     /// <summary>The signature of a message, which the KMS hashes. One of more than 1 MiB is hashed here.</summary>
     public override byte[] SignData(byte[] data, int offset, int count, HashAlgorithmName hashAlgorithm,
-        RSASignaturePadding padding) =>
-        _key.Sign(hashAlgorithm, Padding(padding), digested: false, new ReadOnlySpan<byte>(data, offset, count));
+        RSASignaturePadding padding)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Key.Sign(hashAlgorithm, Padding(padding), digested: false, new ReadOnlySpan<byte>(data, offset, count));
+    }
 
     /// <summary>As SignData, of what <paramref name="data"/> gives until its end.</summary>
     public override byte[] SignData(Stream data, HashAlgorithmName hashAlgorithm, RSASignaturePadding padding) =>
-        _key.Sign(hashAlgorithm, Padding(padding), data);
+        Key.Sign(hashAlgorithm, Padding(padding), data);
 
     /// <summary>As SignData, into <paramref name="destination"/>.</summary>
     public override bool TrySignData(ReadOnlySpan<byte> data, Span<byte> destination, HashAlgorithmName hashAlgorithm,
@@ -91,11 +105,11 @@ public sealed class KmipRsa : RSA
     {
         bytesWritten = 0;
         // Before the KMS signs in vain.
-        if (destination.Length < KeySize / 8)
+        if (destination.Length < (KeySize + 7) / 8)
         {
             return false;
         }
-        byte[] signature = _key.Sign(hashAlgorithm, Padding(padding), digested: false, data);
+        byte[] signature = Key.Sign(hashAlgorithm, Padding(padding), digested: false, data);
         signature.CopyTo(destination);
         bytesWritten = signature.Length;
         return true;
@@ -129,7 +143,7 @@ public sealed class KmipRsa : RSA
             "SHA512" => HashingAlgorithm.Sha512,
             _ => throw SigningKey.Refused("RSA-OAEP with another hash than SHA1, SHA256, SHA384 and SHA512"),
         };
-        using Client client = _key.Pool.Get();
+        using Client client = Key.Pool.Get();
         return client.Decrypt(new DecryptRequest()
             .WithUniqueIdentifier(_key.PrivateKey)
             .WithCryptographicParameters(new CryptographicParameters
@@ -154,6 +168,7 @@ public sealed class KmipRsa : RSA
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
+        _disposed = true;
         if (disposing)
         {
             _public.Dispose();

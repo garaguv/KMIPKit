@@ -82,7 +82,7 @@ its own line there. Everything else is searched.
 |---|---|
 | Introduction | What KMIP is, the words, the platforms: what everybody reads first. |
 | Programming with it | A guide for each language, always in the same four groups: *Introduction* (install, first program), *Basic* (what almost every program does), *Operations* (a page for each one, written by `cargo xtask operation-pages`) and *Advanced* (what a program needs when it grows, or when its server is particular), and a fifth, *Guarantees and internals* (what is safe, what is stable, how the binding is made). |
-| Advanced, in every language | What a program can do with the library beyond the basic, the same in the seven: settings, connections, diagnostics, vendor extensions, profiles, the probe, verifying a server. Features only: how the library is made is in *Others*. |
+| Advanced, in every language | What a program can do with the library beyond the basic, the same in the eight: settings, connections, diagnostics, vendor extensions, profiles, the probe, verifying a server. Features only: how the library is made is in *Others*. |
 | Tested KMS servers | A page for each server the library has been run against, with its compatibility tables (copied from its report by `cargo xtask server-pages`), its profile, and under it the report and the analysis. |
 | Others | Evaluating; *Security* (the threat model, secrets in memory, the supply chain); *How it is made* (architecture, KMIP versions, code generation); releases, contributing, and the decision records. |
 

@@ -12,7 +12,7 @@ and says it, and has one issued again when it is time:
   you revoke it.
 
 They are in the packages of [crypto-agility](agility.md) (from 1.3.0 on for Java, C#,
-C++ and Python, and from 1.2.0 on for Rust, C and Go) and in the command line (from
+C++, Python and Node.js, and from 1.2.0 on for Rust, C and Go) and in the command line (from
 1.3.0 on), and need no policy and no `Guard`: a client is enough. The private key is
 never asked for: it stays in the KMS.
 
@@ -26,6 +26,7 @@ never asked for: it stays in the KMS.
 | [C++](cpp/agility.md#certificates-that-expire-and-their-renewal) | `certificates` | `renew_certificate` |
 | [Python](python/agility.md#certificates-that-expire-and-their-renewal) | `certificates` | `renew_certificate` |
 | [Go](go/agility.md#certificates-that-expire-and-their-renewal) | `Certificates` | `RenewCertificate` |
+| [Node.js](node/agility.md#certificates-that-expire-and-their-renewal) | `certificates` | `renewCertificate` |
 
 ## Which end soon
 
