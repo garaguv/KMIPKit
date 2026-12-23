@@ -183,6 +183,7 @@ by the reader; quoting it satisfies both.
 | C++ | `Profile::from_file(path, version)`, `Profile::from_string(text, version)` | `Profile::load(path)`, `Profile::load_text(text)` | `Profile::validate(text)` |
 | Python | `Profile.from_file(path, version)`, `Profile.from_text(text, version)` | `Profile.load(path)`, `Profile.load_text(text)` | `Profile.validate(text)` |
 | Go | `kmipkit.LoadProfile(path, version)`, `kmipkit.ParseProfile(text, version)` | `kmipkit.LoadProfileFile(path)`, `kmipkit.LoadProfileText(text)` | `kmipkit.ValidateProfile(text)` |
+| Node.js | `Profile.fromFile(path, version)`, `Profile.fromText(text, version)` | `Profile.load(path)`, `Profile.loadText(text)` | `Profile.validate(text)` |
 
 A loaded profile belongs to the library for as long as the program runs:
 `find` and detection see it as they see the built-in ones. Loading the same

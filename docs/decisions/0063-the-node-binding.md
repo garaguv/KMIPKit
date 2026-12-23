@@ -3,8 +3,8 @@
 **Status:** Accepted · 2026-12-23. Applies
 [0020](0020-the-bindings.md) (a binding goes over the C ABI, and offers
 all that Rust offers) and [0042](0042-the-c-library-inside-the-packages.md)
-(the library travels inside the package) to an eighth language. The numbers between 0051 and this one are those of decisions of
-1.3.0 that are not merged yet.
+(the library travels inside the package) to an eighth language. The numbers between 0051 and this one are those of
+other decisions of 1.3.0.
 
 ## Context
 
@@ -52,7 +52,10 @@ and response classes and the methods. The rest is TypeScript.
   flavours of OpenSSL. Nothing it gives is worth breaking the rule.
 
 `kmipkit-agility` has no addon: it uses the one of `kmipkit`, which has the
-calls of both headers, to open `kmipkit_agility_c`.
+calls of both headers, to open `kmipkit_agility_c`. The way in is
+`kmipkit/internal`, which is no interface for programs, so the two packages go
+together: `kmipkit` is a peer dependency of the same minor version, and both
+libraries come from one build.
 
 ### 2. Threads
 
@@ -81,7 +84,17 @@ evaluation of a policy, the counters of a pool.
   is only told something (a trace, the logs) is told without waiting: a
   slow one does not slow the calls down.
 - *A call made again from a function that the same client waits for* would
-  wait for itself for ever: it fails with a `StateError`.
+  wait for itself for ever: it fails with a `StateError`. Which call a
+  function runs for is known by its asynchronous context
+  (`AsyncLocalStorage`), as JavaScript has no thread to ask.
+- *An open client does not keep the process running; a call in progress
+  does,* and so does a `Listener` in `accept` and a `CentralServer`: a
+  program with nothing left to do ends, and a server does not.
+- *In `kmipkit-agility`* a policy is evaluated on the thread of JavaScript:
+  it takes microseconds and never waits. `Policy.fromFile` and `loadProfile`
+  read one small file there, as `readFileSync` does. What asks a server or
+  reads a folder (the store, the central server and its commands, the keys)
+  gives a promise.
 
 ### 3. Memory, secrets and the end of things
 
@@ -97,9 +110,15 @@ evaluation of a policy, the counters of a pool.
   it now.
 - An object that is collected without having been closed has its handle
   freed then, on a thread of the addon. When that is, nobody knows, so a
-  program closes what it opens.
+  program closes what it opens. What holds memory alone has `dispose()`,
+  what holds a connection or a thread `close()`, in the two packages.
+- The library's side refers weakly to a trace or a request hook, so that one
+  that refers to its client does not keep it alive for ever. A transport of
+  the program is kept until the client is closed: without it, the client is
+  nothing.
 - `console.log`, `JSON.stringify` and the message of an error never show a
-  key, a password or the data of an operation. An error has a `cause` only
+  key, a password or the data of an operation. (An object of options is the
+  program's own, and printing it prints its password.) An error has a `cause` only
   when a function of the program threw it, which is then the program's own.
 
 ### 4. Errors
@@ -136,19 +155,36 @@ order, with the same version, and an install that breaks when a lock file
 was made on another system or when optional dependencies are left out. It
 can be changed later without changing the interface.
 
+The 35 MB are an estimate. Measured, with the libraries of 1.0.0 for Linux
+x86-64 alone (its two libraries): `kmipkit` is 8.9 MB to download and 33 MB
+installed, `kmipkit-agility` 6.9 and 22. The other platforms add one library
+each, but Linux arm64, which adds two.
+
 Runtime dependencies: none. `@opentelemetry/api` is an optional peer, used
 only by `kmipkit/telemetry`.
 
 ### 7. What is only here
 
-- Field encryption is a class without dependencies, `EncryptedField`, with a
-  recipe for Prisma, whose extensions can be asynchronous. The converters
-  of the columns of TypeORM, Drizzle and Sequelize are synchronous, and
-  sealing is not. A package for one of them, as Spring Boot and ASP.NET
-  have, would be a later piece.
-- Streams are any asynchronous iterable of bytes to read (a `Readable` of
-  Node.js, a `ReadableStream` of the web) and a `Writable` or a
-  `WritableStream` to write.
+- Field encryption is two classes without dependencies, `EncryptedString`
+  and `EncryptedBytes`, whose `seal` and `open` the program awaits around the
+  query, and no adapter for a database library. The converters of the columns
+  of TypeORM, Drizzle and Sequelize are synchronous, and sealing is not. A
+  package for one with asynchronous hooks, as Spring Boot and ASP.NET have,
+  would be a later piece.
+- Streams are any iterable of bytes to read, asynchronous or not (a
+  `Readable` of Node.js, a `ReadableStream` of the web), and a `Writable` or
+  a `WritableStream` to write. None is closed: whoever opened it closes it.
+
+### 8. The release
+
+The two packages are released as the others: a tag of each (`node-v*`,
+`node-agility-v*`), their files on GitHub with SBOM and provenance, and then
+npm by trusted publishing, with no token. npm lets a package have a trusted
+publisher only once it exists, so **the first version of each is published by
+hand**, from the file that the workflow built and attested. The alternative,
+a token in the repository for the first time, would be a secret to keep and to
+withdraw, for one use
+([releases](../releases.md#the-first-release-of-the-nodejs-packages)).
 
 ## Consequences
 

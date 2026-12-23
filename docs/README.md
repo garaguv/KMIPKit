@@ -48,6 +48,7 @@ asynchronous use, answering a server, profiles, the probe).
 | C++ | [cpp.md](cpp.md) | [`bindings/cpp/examples/`](../bindings/cpp/examples/README.md) | `bindings/cpp` |
 | Python | [python.md](python.md) | [`bindings/python/examples/`](../bindings/python/examples/README.md) | `bindings/python` |
 | Go | [go.md](go.md) | [`bindings/go/examples/`](../bindings/go/examples/README.md) | `bindings/go` |
+| Node.js | [node.md](node.md) | [`bindings/node/examples/`](../bindings/node/examples/README.md) | `bindings/node` |
 
 ### Every operation
 
@@ -65,6 +66,7 @@ client.
 | C++ | [operations](cpp/operations.md) | [Put, Notify, Query...](cpp/operations.md#sent-by-the-server) |
 | Python | [operations](python/operations.md) | [Put, Notify, Query...](python/operations.md#sent-by-the-server) |
 | Go | [operations](go/operations.md) | [Put, Notify, Query...](go/operations.md#sent-by-the-server) |
+| Node.js | [operations](node/operations.md) | [Put, Notify, Query...](node/operations.md#sent-by-the-server) |
 
 ### Advanced, in every language
 
@@ -109,6 +111,7 @@ keeps it. The guides above say how to use them; these list everything.
 | C++ | The headers under [`bindings/cpp/include/kmipkit/`](../bindings/cpp/include/kmipkit/kmipkit.hpp) and the guide: [every operation and its method](cpp/operations.md), [every setting](cpp/settings.md) |
 | Python | The guide: [every operation and its method](python/operations.md); the package is typed, so an editor shows the rest |
 | Go | [pkg.go.dev](https://pkg.go.dev/github.com/garaguv/KMIPKit/bindings/go), for every tagged version, and `go doc` |
+| Node.js | The guide: [every operation and its method](node/operations.md); the package brings its TypeScript declarations, so an editor shows the rest |
 
 ## I want to know what a server does
 
@@ -152,7 +155,7 @@ For those who approve a dependency: security, legal, architecture, risk.
 | [adding-an-operation.md](adding-an-operation.md) | You implement or change a KMIP operation. |
 | [vendors.md](vendors.md) | You add what a vendor's product adds to KMIP. |
 | [secrets.md](secrets.md) | You add a field that can hold a key, a password or plaintext. |
-| [c-abi.md](c-abi.md), [java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md) | You change what the library exports to C, or one of the bindings: each guide says how it is made and tested. |
+| [c-abi.md](c-abi.md), [java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md), [node.md](node.md) | You change what the library exports to C, or one of the bindings: each guide says how it is made and tested. |
 | [`bindings/`](../bindings/README.md) | You want the rules every binding follows. |
 | [testing.md](testing.md) | You write or run tests; you want to know what CI does. |
 | [`fuzz/`](../fuzz/README.md) | You run a fuzzer, or one failed. |

@@ -136,7 +136,7 @@ flowchart LR
 3. **The release is its last commit**, as on `main`: the version bumped
    to 0.2.0 in [the package's file](releases.md#each-package-has-its-own-version)
    and the lines of *Unreleased* moved under `## [0.2.0] - <date>` in its
-   changelog, nothing else. When CI, Java, C#, C++, Python, Go and Dependencies
+   changelog, nothing else. When CI, Java, C#, C++, Python, Go, Node and Dependencies
    have passed on it, the release workflow makes the tag `rust-v0.2.0` and
    the GitHub release, then publishes to the registry after the
    maintainer's approval ([releases](releases.md#making-a-release)).
@@ -309,7 +309,7 @@ keeps the default separator `/`, which the check needs.
 
 ## What runs where
 
-| Branch | CI, Java, C#, Cpp, Python, Go, Dependencies, Fuzz, CodeQL, zizmor | Release workflow |
+| Branch | CI, Java, C#, Cpp, Python, Go, Node, Dependencies, Fuzz, CodeQL, zizmor | Release workflow |
 |---|---|---|
 | `main` | On every push | Releases every package whose version is new |
 | `release/<package>-X.Y.Z`, `hotfix/*` | On every push | Releases the branch's package, once at the branch's version |
@@ -317,7 +317,7 @@ keeps the default separator `/`, which the check needs.
 | A pull request, into any branch | On every push to it (with no secret, from a fork too), and the check `branch names` | Never |
 | Anything else (`fix/*`, `feature/*`, `chore/*`, `doc/*`) | Only through their pull request, or by hand (`gh workflow run ci.yml --ref <branch>`) | Never (a dry run by hand: [releases](releases.md#making-a-release)) |
 
-Also on a schedule, on `main`: CI, Java, C#, C++, Python, Go, CodeQL and zizmor
+Also on a schedule, on `main`: CI, Java, C#, C++, Python, Go, Node, CodeQL and zizmor
 weekly, Dependencies and Fuzz every night, for what changes without a commit (a new compiler, a new
 advisory).
 
@@ -341,7 +341,7 @@ that the planned rules of `main` will need): `CI passed`, `Java passed`,
 `C# passed`, `C++ passed`, `Python passed`, `Go passed` (each the last job of its workflow, which
 passes only when every other job of the workflow did), `cargo-deny`
 (Dependencies), `audit the workflows` (zizmor) and `branch names`. The
-first seven are the workflows a release waits for; then the audit of the
+first eight are the workflows a release waits for; then the audit of the
 workflows themselves, and the branch model.
 
 **Repository settings**: squash and merge commits allowed, rebase merges

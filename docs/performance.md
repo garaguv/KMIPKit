@@ -117,7 +117,7 @@ connections.
 A batch pays the round trip once. **When an application has many requests
 ready at once, a batch is the cheapest way to send them**: Batches in
 [Rust](rust/batches.md), [C](c/batches.md), [Java](java/batches.md),
-[C#](csharp/batches.md), [C++](cpp/batches.md), [Python](python/batches.md) and [Go](go/batches.md). How much it gains then
+[C#](csharp/batches.md), [C++](cpp/batches.md), [Python](python/batches.md), [Go](go/batches.md) and [Node.js](node/batches.md). How much it gains then
 depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a
 batch, so beyond 10 its batches gain little.
 

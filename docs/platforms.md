@@ -37,8 +37,9 @@ Homebrew's. On Windows the build is told where OpenSSL is with
 | C++ | C++20 | CMake 3.21+ (`find_package(kmipkit-cpp)` or `pkg-config`). Zero third-party runtime dependencies. | [cpp.md](cpp.md) |
 | Python | 3.10 or later | Nothing: `ctypes`. | [python.md](python.md) |
 | Go | 1.24 or later | cgo, so a C compiler; on Windows, a MinGW-w64 GCC. | [go.md](go.md) |
+| Node.js | 22.13 or later | Nothing to use it from npm, once released. To build it: a C compiler; npm brings the headers and the tools, by its lock file. | [node.md](node.md) |
 
-C, Java, C#, C++, Python and Go load the native library `kmipkit_c`
+C, Java, C#, C++, Python, Go and Node.js load the native library `kmipkit_c`
 (`libkmipkit_c.so`, `libkmipkit_c.dylib`, `kmipkit_c.dll`), built with
 `cargo build -p kmipkit-ffi`. No binding has a dependency outside its
 language's standard library
@@ -54,6 +55,7 @@ the system:
 |---|---|---|---|
 | Python, wheel from PyPI | Inside | Inside | Inside |
 | Java and C#, the package from Maven Central or NuGet, from 1.1.0 on | The system's OpenSSL 3 if installed, else inside (the package has both libraries) | Inside | Inside |
+| Node.js, the package, from its first release on | The same as Java and C# | Inside | Inside |
 | Java, C#, C++, Go, C, with a release archive of the C library (as the command `kmipkit-library` of Go and the option `KMIPKIT_CPP_FETCH_C` of C++ fetch) | Installed: OpenSSL 3 (every supported distribution has it) | Inside | Inside |
 | Rust (the crate, compiled into the program) | Installed, with its headers, to build | Installed, with its headers, to build | Installed, with its headers, to build |
 | Any language, the library built from source | Installed, unless built with `vendored-openssl` | The same | The same |
@@ -70,7 +72,7 @@ Why:
   fix of OpenSSL needs a new release of the C library, of the Python
   package, of the probe, and (from 1.1.0 on) of the jars and the NuGet
   packages, and there is no FIPS provider.
-- **Java and C#, from 1.1.0 on: both on Linux.** The package carries the
+- **Java and C#, from 1.1.0 on, and Node.js: both on Linux.** The package carries the
   library linked to the system's OpenSSL, tried first, and one with OpenSSL
   inside, for a system without OpenSSL 3 (a minimal container image).
   `KMIPKIT_OPENSSL=system|bundled` forces one
@@ -126,12 +128,13 @@ and Windows on x86-64.
 | C++20 (`bindings/cpp`, CMake + CTest + install) | yes | yes | yes | `cpp.yml` |
 | Python 3.10 and Python 3.15 | yes | yes | yes | `python.yml` |
 | Go 1.24 and the current stable Go | yes, also with the race detector | yes | yes, with MinGW-w64 | `go.yml` |
+| Node.js 22 and 26, and 24 on Linux | yes | yes | yes | `node.yml` |
 | The fuzzers | yes | | | `fuzz.yml` |
 
 Each runner brings its own OpenSSL, so three versions are covered without
 choosing them: 3.0 on Linux, a 3.x on Windows and, on macOS, the newest
 Homebrew has. The workflows run every week too, so that a new Rust, OpenSSL,
-JDK, .NET SDK, C++ compiler, Python or Go that breaks something is seen without a commit.
+JDK, .NET SDK, C++ compiler, Python, Go or Node.js that breaks something is seen without a commit.
 
 ## What is not tested
 

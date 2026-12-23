@@ -20,7 +20,7 @@ checks that the code agrees with itself is of little value.
 | Server-to-client tests | `s2c::respond` as a pure function (unit tests in `src/s2c/tests.rs`), and the two ways requests arrive, over real connections: on the client's connection after exchanging roles, and on a listener over TLS and HTTPS in every encoding. The server's part is played by this library's own client. | `crates/kmipkit/tests/s2c.rs` |
 | Interoperability | A real server. Opt-in, because it needs one: see [interop.md](interop.md). Three [have been tested](interop/README.md). | `crates/kmipkit/tests/interop.rs` |
 | OASIS case player | The player of the OASIS test cases against a server ([oasis-player.md](oasis-player.md)), with no server: a replay double that answers what each case says passes the 592 cases that are read; one that answers anything else fails at that item; every item of every response, changed or left out, is a difference unless the Profiles permit it. | `crates/kmipkit-oasis-player/tests/replay.rs`, `src/compare.rs` there |
-| Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python and Go. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
+| Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
 
 ## Specification examples
 
@@ -270,7 +270,7 @@ server:
 
 - **`scenarios.rs`** and `scenarios/`: how a run must end against each kind
   of server, one file per case, [with its format](../crates/kmipkit-probe/tests/scenarios/README.md).
-  The tests of the probe in Rust, C, Java, C#, C++, Python and Go read the
+  The tests of the probe in Rust, C, Java, C#, C++, Python, Go and Node.js read the
   same files.
 - **`imitated.rs`**, against the server above. With the departures of
   Cosmian KMS the probe must write the built-in profile of Cosmian KMS
@@ -346,9 +346,10 @@ true. Every code block of the documentation is checked by something:
 | Java | Every block of `docs/java.md`, of `docs/java/` and of the READMEs compiles, and so does every program of `bindings/java/examples`, with every warning an error; a block marked `java-example` is the file it names; the outputs of the examples and the errors shown (`error`, `error-hint`) are what the programs and the library say; every operation, setter and kind of error is in the guide. | `GuideTest` and `ExamplesTest` in `bindings/java` ([how](java/internals.md)) |
 | C# | Every program of `bindings/csharp/examples` builds with warnings as errors; eight run against the test server, and what two of them print is what their page shows (`<!-- output: ... -->`). Every block of `docs/csharp.md`, of `docs/csharp/` and of the README compiles. | `GuideTest` and `ExamplesTest` in `bindings/csharp` ([how](csharp/internals.md#how-it-is-tested)) |
 | C++ | Every program of `bindings/cpp/examples` builds with the tests. The blocks of `docs/cpp.md`, of `docs/cpp/` and of the README compile; a block marked `cpp-example` is the file it names. | The test `guide` in `bindings/cpp/tests` ([how](cpp/internals.md#testing)) |
-| Java, C#, C++, Python and Go, crypto-agility | Every block of `docs/<language>/agility.md` and of the README of `bindings/<language>-agility` is compiled or type-checked; a block marked as an example is the file it names. | `GuideTest` (Java, C#), `test_guide` (C++), `test_guide.py` (Python) and `guide_test.go` (Go), in `bindings/<language>-agility` |
+| Java, C#, C++, Python, Go and Node.js, crypto-agility | Every block of `docs/<language>/agility.md` and of the README of `bindings/<language>-agility` is compiled or type-checked; a block marked as an example is the file it names. | `GuideTest` (Java, C#), `test_guide` (C++), `test_guide.py` (Python) and `guide_test.go` (Go), in `bindings/<language>-agility` |
 | Python | The blocks of `docs/python.md`, of `docs/python/` and of the READMEs compile and are type-checked; a block marked `python-example` is the file it names; the outputs shown (`python-output`) are what the examples and `tests/guide.py` print against the test server; every public name is in the guide. | `tests/test_docs.py` in `bindings/python` ([how](python/internals.md)) |
 | Go | The blocks of `docs/go.md`, of `docs/go/` and of the READMEs compile against the package (`go vet`); a block marked `go-example` is the file it names; the outputs (`go-output`) and errors (`go-error`, `go-error-hint`) shown are what the examples and the library say; the modules shown (`go-module`, `go-work`) build; every operation, setting and exported name is in the guide. | `docs_test.go` in `bindings/go` ([how](go/internals.md)) |
+| Node.js | The blocks of `docs/node.md`, of `docs/node/` and of the READMEs compile against the package with TypeScript; a block marked `node-example` is the file it names; the outputs shown (`node-output`) are what the examples and the library print; every operation, exported name and error is in the guide. `KMIPKIT_WRITE_DOCS=1` writes the marked blocks. | `docs.test.ts` in `bindings/node/tests` and in `bindings/node-agility/tests` ([how](node/internals.md)) |
 
 After changing a Rust example in a document, run `cargo xtask doc-examples`
 and commit what it wrote; CI runs it with `--check` and fails if the file,
@@ -364,7 +365,7 @@ CI runs it with `--check`.
 
 | Part of a page | Where it comes from |
 |---|---|
-| What the operation is for, what can go wrong, related operations | [`docs/operations.yaml`](operations.yaml), written once for the seven languages |
+| What the operation is for, what can go wrong, related operations | [`docs/operations.yaml`](operations.yaml), written once for the eight languages |
 | The call, the fields of the request and the response, the versions | The sources of the library and of the bindings |
 | The basic and the advanced example | Written by hand in the page. The command never changes them. |
 
@@ -437,6 +438,8 @@ The tests build it with cargo and are skipped where there is none.
 | Python, crypto-agility | `pytest` in `bindings/python-agility` | [python/agility.md](python/agility.md) |
 | Go | `make -C bindings/go test` | [go.md](go.md) |
 | Go, crypto-agility | `make -C bindings/go-agility test` | [go/agility.md](go/agility.md) |
+| Node.js | `npm test` in `bindings/node` | [node.md](node.md) |
+| Node.js, crypto-agility | `npm test` in `bindings/node-agility` | [node/agility.md](node/agility.md) |
 
 `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check` and `go --check`
 fail if the generated part of a binding is not what the C headers and `spec/`
@@ -466,7 +469,7 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 | `go.yml` | The generated files are up to date (`xtask go --check`); gofmt and `go vet`; the tests on the three systems, with Go 1.24 and the current one, and under the race detector on Linux; the examples and the verification program build. | Weekly; by hand |
 | `dependencies.yml` | `cargo-deny` with the policy in [`deny.toml`](../deny.toml): no known vulnerability, only the licences listed, only crates.io; for the workspace and for the fuzzers ([supply chain](evaluating/supply-chain.md#the-policy-and-who-enforces-it)). | Daily |
 | `fuzz.yml` | The fuzzers of `fuzz/`: twenty seconds each on every change, ten minutes every night, from the corpus the nightly run keeps ([fuzzing](#fuzzing)). | Nightly; by hand |
-| `interop.yml` | **The seven verification programs against Cosmian KMS 5.30.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.30.0.md#every-check)). The reports are an artifact of the run. A second job runs the examples of crypto-agility of every language against the same server (`verifications/cosmian/agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation and a migration in each, and every one must end well. | Nightly; by hand (`gh workflow run interop.yml`) |
+| `interop.yml` | **The eight verification programs against Cosmian KMS 5.30.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.30.0.md#every-check)). The reports are an artifact of the run. A second job runs the examples of crypto-agility of every language against the same server (`verifications/cosmian/agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation and a migration in each, and every one must end well. | Nightly; by hand (`gh workflow run interop.yml`) |
 | `zizmor.yml` | The workflows themselves: permissions, actions pinned to a commit, injection. | Weekly |
 | `codeql.yml` | CodeQL on the Rust code and on the workflows. | Weekly |
 | `docs.yml` | **The website** ([how it is made](website/README.md)): mdBook, at a fixed version installed with `--locked`, builds every Markdown file of the repository (`cargo xtask site`), which fails when a file is missing from the sidebar, a link leads to no page or file, or an anchor is not on the page it points to. On `main`, a second job publishes the site to GitHub Pages; it is the only job with `pages: write`. | Every change, no schedule; on `main` and by hand (`gh workflow run docs.yml`), publishes too |
@@ -477,8 +480,8 @@ every pull request: how its findings are handled is in
 [security](evaluating/security.md#sonarcloud).
 
 One more checks nothing of its own:
-[`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the seven above
-that a release waits for (CI, Java, C#, C++, Python, Go, Dependencies) have all
+[`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the eight above
+that a release waits for (CI, Java, C#, C++, Python, Go, Node, Dependencies) have all
 succeeded on a commit of `main`, `release/*` or `hotfix/*`, or by hand. It compares the C headers
 with those of the last C release (`cargo xtask ffi --since`), builds the
 files of each package to release with a Rust, a uv and a hatchling of

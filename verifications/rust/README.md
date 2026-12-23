@@ -3,11 +3,11 @@
 The verification of a KMIP server, written with the Rust library: it tries
 everything KMIP defines against the server, check by check, and writes what
 it found as a report. What a run does, every option, the report and the
-claims files are described once for the seven languages, in
+claims files are described once for the eight languages, in
 [`verifications/README.md`](../README.md). This page is what is particular
 to the Rust program.
 
-It is the first of the seven and the one the others follow: a check is
+It is the first of the eight and the one the others follow: a check is
 added here first.
 
 ## Running it
@@ -100,5 +100,5 @@ rows whose name contains the text and writes no report.
 Then add it to the programs of the other languages
 ([`c/`](../c/README.md), [`java/`](../java/README.md),
 [`csharp/`](../csharp/README.md), [`cpp/`](../cpp/README.md),
-[`python/`](../python/README.md), [`go/`](../go/README.md)): the seven must
+[`python/`](../python/README.md), [`go/`](../go/README.md), [`node/`](../node/README.md)): the eight must
 give the same counts against the same server.

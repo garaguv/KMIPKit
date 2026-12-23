@@ -1,5 +1,6 @@
 /**
- * What `kmipkit-agility` uses of this package. Not for programs: it changes in any version.
+ * What `kmipkit-agility` uses of this package. Not for programs: it changes in any version, and
+ * so `kmipkit-agility` has this package as a peer of its own minor version.
  *
  * @internal
  * @module

@@ -280,7 +280,7 @@ forgotten one is noticed
 ([decision 0020](../docs/decisions/0020-the-bindings.md)).
 
 A new row goes in the catalogue of every language: `cargo xtask check`
-fails, naming each row that differs, unless the seven catalogues
+fails, naming each row that differs, unless the eight catalogues
 (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`,
 `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) hold the same tables and the same rows in the same order.
 It compares the rows, not the checks of each row: those are code, and only

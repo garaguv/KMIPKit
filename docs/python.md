@@ -33,7 +33,7 @@ with Client(options) as client:
 | **State** | Version 1.2.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.2.0`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
 | **License** | Apache-2.0. |
 
-Using it from another language: [Rust](rust.md), [C](c-abi.md), [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Go](go.md).
+Using it from another language: [Rust](rust.md), [C](c-abi.md), [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Go](go.md), [Node.js](node.md).
 
 ## Installation
 

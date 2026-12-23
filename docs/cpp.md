@@ -40,7 +40,7 @@ kmipkit::Secret encrypt_with_new_key(
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
-[Java](java.md), [C#](csharp.md), [Python](python.md), [Go](go.md).
+[Java](java.md), [C#](csharp.md), [Python](python.md), [Go](go.md), [Node.js](node.md).
 
 ## Installation
 

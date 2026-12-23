@@ -26,6 +26,7 @@ There is no bug bounty and no fixed disclosure timetable.
 | Package | Supported |
 |---|---|
 | Each of the seven (Rust, C, Java, C#, C++, Python, Go) | Its latest release: 1.2.0 |
+| Node.js (`kmipkit` and `kmipkit-agility` of npm) | Its latest release, once it has one: it is not published yet |
 | Crypto-agility (`kmipkit-agility`, in every language) | Its latest release: 1.2.0 of Java, C#, C++ and Python, 1.1.0 of Rust, C and Go |
 | The profile probe (`kmipkit-probe`) | Its latest release: 1.0.0 |
 | The command line (`kmipkit-cli`), the Spring Boot starter, `KmipKit.AspNetCore` and the plugins of the editors | Its latest release: 1.2.0, 1.1.0 of the plugins |

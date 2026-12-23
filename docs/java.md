@@ -35,7 +35,7 @@ static byte[] encryptWithNewKey(ClientOptions options, byte[] data) {
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [C#](csharp.md),
-[C++](cpp.md), [Python](python.md), [Go](go.md).
+[C++](cpp.md), [Python](python.md), [Go](go.md), [Node.js](node.md).
 
 ## Installation
 

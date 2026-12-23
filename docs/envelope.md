@@ -105,7 +105,7 @@ opened, err := envelope.Open(client, sealed, []byte("users.iban"))
 Every language goes through the C library: the cryptography is written
 once, in Rust. Each language's page: [Rust](rust/envelope.md),
 [C](c/envelope.md), [Java](java/envelope.md), [C#](csharp/envelope.md),
-[C++](cpp/envelope.md), [Python](python/envelope.md), [Go](go/envelope.md).
+[C++](cpp/envelope.md), [Python](python/envelope.md), [Go](go/envelope.md), [Node.js](node/envelope.md).
 
 It is **synchronous only**, in every language: the asynchronous clients
 have no envelope in this version. With a pool, take a client from it for
@@ -238,7 +238,8 @@ The same in every language: [Rust](rust/envelope.md#many-files-and-a-run-that-ca
 [C#](csharp/envelope.md#many-files-and-a-run-that-can-stop),
 [C++](cpp/envelope.md#many-files-and-a-run-that-can-stop),
 [Python](python/envelope.md#many-files-and-a-run-that-can-stop),
-[Go](go/envelope.md#many-files-and-a-run-that-can-stop). From the
+[Go](go/envelope.md#many-files-and-a-run-that-can-stop),
+[Node.js](node/envelope.md#rotating-the-kms-key-rewrap). From the
 terminal, `kmipkit rewrap-all` walks folders
 ([cli.md](cli.md#kmipkit-rewrap-all-path)).
 

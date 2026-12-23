@@ -5,7 +5,7 @@ it. The settings and their defaults are the same in every language; the
 names here are the Rust ones, and each language's settings page says how
 it spells them and where each is given ([Rust](rust/settings.md),
 [C](c/options.md), [Java](java/settings.md), [C#](csharp/settings.md), [C++](cpp/settings.md), [Python](python/settings.md),
-[Go](go/settings.md)).
+[Go](go/settings.md), [Node.js](node/settings.md)).
 
 The library decides nothing for a program that the program cannot change.
 Everything that is the client's to decide (how long to wait, whether to try
@@ -45,7 +45,7 @@ and refuses a connection that sets it. Its own options are in
 
 How to use each is in each language's connecting page:
 [Rust](rust/connecting.md), [C](c/connecting.md), [Java](java/connecting.md), [C#](csharp/connecting.md), [C++](cpp/connecting.md),
-[Python](python/connecting.md), [Go](go/connecting.md).
+[Python](python/connecting.md), [Go](go/connecting.md), [Node.js](node/connecting.md).
 
 ## Timeouts
 
@@ -59,7 +59,7 @@ How to use each is in each language's connecting page:
 One call can have its own `exchange_timeout`, instead of the connection's:
 `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of
 `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout`
-in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python and `CallOptions.ExchangeTimeout` in Go. For a health check that
+in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that
 must end in two seconds on a client whose other calls may take minutes, or
 for one slow operation. A transport of the program's own cannot limit one
 exchange: a call that asks for it fails before it is sent.
@@ -166,7 +166,7 @@ its errors that its logs could reach. It is never shown by the error's
 gives it, and it is erased from memory with the error
 ([secrets.md](secrets.md#what-is-erased-and-when)). A call turns it on for
 itself (`client.get(id).keep_unread_answer(4096)`), or off over the
-connection (`.keep_unread_answer(0)`). In C, Python and Go 0 leaves it
+connection (`.keep_unread_answer(0)`). In C, Python, Go and Node.js 0 leaves it
 unset and a negative number keeps nothing; in Java and C# `null`, and in
 C++ an empty `std::optional`, leaves it unset and 0 keeps nothing ([decision 0024](decisions/0024-keeping-an-answer-that-cannot-be-read.md)).
 
@@ -178,7 +178,7 @@ listener writes to the same place
 
 | Setting | Default | What it decides |
 |---|---|---|
-| C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, the logger the program installs for the `log` facade | off | The level of the lines (`error`, `warn`, `info`, `debug`, `trace`) and where they go: a function of the program, or its language's own logging. It wins over the two variables below; called before anything else, they are not read. |
+| C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Node.js `enableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, the logger the program installs for the `log` facade | off | The level of the lines (`error`, `warn`, `info`, `debug`, `trace`) and where they go: a function of the program, or its language's own logging. It wins over the two variables below; called before anything else, they are not read. |
 | `KMIPKIT_LOG`, in the environment | off | The same level, for a program in any language but Rust that says nothing of it, and for `kmipkit-probe` and `kmipkit-verify`: the lines go to the standard error. Read once, when the C library is first used. A value that is not a level leaves the logs off and says so on the standard error. |
 | `KMIPKIT_LOG_FILE`, in the environment | the standard error | The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only. |
 | `-Dkmipkit.log`, in Java | off | As `KMIPKIT_LOG`, for one JVM, always to the standard error: it wins over both variables, `KMIPKIT_LOG_FILE` included. |
@@ -209,11 +209,11 @@ Seven of them are decisions with a default like those above:
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
-| `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` 0, Go `AcceptTimeout` 0 | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python and Go, a negative duration in Java, C# and C++) waits for as long as it takes. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
-| `ListenerConfig::handshake_timeout(Some(d))` / `None` | the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout` (0 or unset: the timeout) | How long the whole TLS handshake with a server may take, however its bytes are spread. | Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then. |
-| `ListenerConfig::message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` 0, Go `MessageTimeout` 0 | How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python and Go, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, but only in Rust can it be off: in Java, C#, C++, Python and Go a negative duration of a central server is refused, and C and its command take none. | Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer. |
-| `ListenerConfig::minimum_version(TlsVersion::...)` | TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0 | The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered. | Only TLS 1.3 is allowed. |
-| `ListenerConfig::cipher_list` / `cipher_suites` | the list of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default) | The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake. | A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out. |
+| `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` 0, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` left out | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python and Go, a negative duration in Java, C# and C++) waits for as long as it takes. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
+| `ListenerConfig::handshake_timeout(Some(d))` / `None` | the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (0 or unset: the timeout) | How long the whole TLS handshake with a server may take, however its bytes are spread. | Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then. |
+| `ListenerConfig::message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` 0, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` left out | How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python and Go, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, but only in Rust can it be off: in Java, C#, C++, Python and Go a negative duration of a central server is refused, and C and its command take none. | Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer. |
+| `ListenerConfig::minimum_version(TlsVersion::...)` | TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out | The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered. | Only TLS 1.3 is allowed. |
+| `ListenerConfig::cipher_list` / `cipher_suites` | the list of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java and Node.js `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default) | The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake. | A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out. |
 | `ListenerConfig::key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the listener's encrypted PEM key. | As for the client. |
 | `ListenerConfig::naming(Naming)` | the forms of the standard, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood ([profiles.md](profiles.md)). `Settings::naming` makes one from a client's settings. | The server reads only some forms, as for the client. |
 
@@ -243,6 +243,7 @@ ABI, as new as the binding's or newer, will do.
 |---|---|---|---|
 | Java: system property `kmipkit.library.checkAbi=false` | `true` | Whether a library of another ABI is refused when it is loaded ([Java troubleshooting](java/troubleshooting.md#the-library-has-another-abi)). | Testing a library built apart on purpose, knowing that its structures may not be the jar's. |
 | Python: `load_library(path, check_abi=False)` | `True` | The same, for Python ([Python install](python/install.md)). | The same. |
+| Node.js: `loadLibrary(path, { checkAbi: false })` | `true` | The same, for Node.js ([Node.js install](node/install.md#the-package-and-the-library)). | The same. |
 
 C# and C++ have no such setting: a library of another ABI is always refused
 ([what each does](releases.md#the-abi-of-the-c-library)). Neither has Go: it is compiled against the header, and a program
@@ -273,7 +274,10 @@ loading as it was: its wheels carry the library with OpenSSL inside
 (the `manylinux` rules do not let them link the system's); to use the
 system's OpenSSL, point `KMIPKIT_LIBRARY` at a library that links it (a
 Linux archive of a C release, or one built from source; [Python
-install](python/install.md)). Every language says which OpenSSL is in use:
+install](python/install.md)). The packages of Node.js carry the same libraries as the jars and obey
+`KMIPKIT_OPENSSL`, before the system's loader is asked
+([Node.js install](node/install.md#how-the-library-is-found)).
+Every language says which OpenSSL is in use:
 `openssl_version()` and its like ([releases](releases.md#openssl-in-the-prebuilt-libraries)).
 
 ## Envelope encryption

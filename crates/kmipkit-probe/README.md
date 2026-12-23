@@ -19,7 +19,7 @@ measured until you give them (`--product`, `--product-version`,
 `--product-vendor`): a profile is of one product at one version.
 
 It writes `<product>-<version>-profile.yaml`, which KMIPKit loads at run
-time in Rust, C, Java, C#, C++, Python and Go, and `<product>-<version>-report.md`.
+time in Rust, C, Java, C#, C++, Python, Go and Node.js, and `<product>-<version>-report.md`.
 
 The report also says what the server has and what departs from KMIP where no
 setting can help: each *Query Function*, the operations it lists and those it

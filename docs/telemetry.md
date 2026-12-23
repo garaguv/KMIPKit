@@ -20,7 +20,7 @@ It is in two parts:
 How each language does it: [Rust](rust/telemetry.md), [C](c/telemetry.md),
 [Java](java/telemetry.md), [C#](csharp/telemetry.md),
 [C++](cpp/telemetry.md), [Python](python/telemetry.md),
-[Go](go/telemetry.md). Why it is made so:
+[Go](go/telemetry.md), [Node.js](node/telemetry.md). Why it is made so:
 [decision 0047](decisions/0047-metrics-and-traces.md).
 
 ## The events
@@ -75,7 +75,7 @@ The meter and the tracer are named `kmipkit`.
 The pool's gauges are given the name the program gives the pool, so that
 several pools can be told apart: give each its own, since a backend adds up
 those of one name. A pool is reported once: observed again, under its last
-name. In Java, C#, Python and Go, what `observePool` returns
+name. In Java, C#, Python, Go and Node.js, what `observePool` returns
 stops them, to put another pool under a name; in Rust, dropping the pool
 does. They do not keep the pool open, except in
 Go, which holds it until it is closed or the function `ObservePool` returned

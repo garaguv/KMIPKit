@@ -3,7 +3,7 @@
 Eight tools, from the cheapest to the most detailed. They are the same in
 every language; each language's diagnostics page shows them in its code
 ([Rust](rust/diagnostics.md), [C](c/diagnostics.md), [Java](java/diagnostics.md), [C#](csharp/diagnostics.md), [C++](cpp/diagnostics.md), [Python](python/diagnostics.md),
-[Go](go/diagnostics.md)), and each language has a `diagnostics` example
+[Go](go/diagnostics.md), [Node.js](node/diagnostics.md)), and each language has a `diagnostics` example
 that uses them.
 
 | To find out | Use |
@@ -21,7 +21,7 @@ that uses them.
 The errors met first when starting, with what each looks like and its cure,
 are in each language's troubleshooting page
 ([Rust](rust/troubleshooting.md), [C](c/troubleshooting.md), [Java](java/troubleshooting.md), [C#](csharp/troubleshooting.md), [C++](cpp/troubleshooting.md), [Python](python/troubleshooting.md),
-[Go](go/troubleshooting.md)).
+[Go](go/troubleshooting.md), [Node.js](node/troubleshooting.md)).
 
 ## Where an error comes from
 
@@ -49,6 +49,7 @@ saying which:
 | C++ | `e.origin()` | `if (e.origin() == ErrorOrigin::Server)`, on a `kmipkit::Error` |
 | Python | `error.origin` | `except KmipServerError` and `except KmipLibraryError`, both `KmipError` |
 | Go | `e.Origin()` | `errors.Is(err, kmipkit.ErrServer)`, `errors.Is(err, kmipkit.ErrLibrary)` |
+| Node.js | `error.origin` | `error instanceof KmipServerError` and `error instanceof KmipLibraryError`, both `KmipError` |
 
 Which kind has which origin is part of the interface, as the numbers are
 ([decision 0032](decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md),
@@ -59,7 +60,7 @@ which says why each borderline kind is where it is).
 The message is for a person: what failed, in words that need no source
 code. The technical part, what OpenSSL or the operating system or a
 parser said, is apart, in the error's **detail** (Rust `detail()`, C
-`kmip_error_detail`, Java `detail()`, C# `Detail`, C++ `detail()`, Python `detail`, Go `Detail()`):
+`kmip_error_detail`, Java `detail()`, C# `Detail`, C++ `detail()`, Python `detail`, Go `Detail()`, Node.js `detail`):
 
 ```text
 message: KMIPKit: could not connect to kms.example.com:5696 (connection refused)
@@ -345,6 +346,7 @@ and nothing else of the line.
 | C++ | `kmipkit::set_logger(LogLevel::Debug, function)`, or a `ScopedLogger`, which turns them off when it ends; without a function, to the standard error. | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | Python | `kmipkit.enable_logging(logging.DEBUG)`: to the logger `kmipkit` and its children (`kmipkit.client`...). | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | Go | `kmipkit.EnableLogging(slog.LevelDebug, logger)`: to a `*slog.Logger`. | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
+| Node.js | `enableLogging('debug', ({ level, target, text }) => ...)`; without a function, to the standard error. | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | The programs [`kmipkit-probe`](probe.md) and [`kmipkit-verify`](../verifications/rust/README.md) | | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | The C library of [crypto-agility](c/agility.md), `kmipkit_agility_c` | | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when it is first used. The core's `kmip_log_set` does not reach it. |
 

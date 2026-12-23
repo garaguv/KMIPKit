@@ -179,9 +179,9 @@ risk, with the figures of the first:
 
 **The bindings** reach that ABI with what each language has for it: the
 Foreign Function & Memory API in Java, `[LibraryImport]` P/Invoke in C#,
-the header itself in C++, `ctypes` in Python, cgo in Go. Java, C# and Python
+the header itself in C++, `ctypes` in Python, cgo in Go, Node-API in Node.js. Java, C# and Python
 have no native glue code of their own to audit; Go has the C of
-`bindings/go/shim.c`, and the whole C++ binding is native code, compiled into
+`bindings/go/shim.c`, Node.js that of `bindings/node/native`, and the whole C++ binding is native code, compiled into
 the program (`bindings/cpp/src` and its headers). Values are copied out of
 native memory, which lives inside one call; only connections are handles
 ([decision 0020](../decisions/0020-the-bindings.md)). A mistake in a

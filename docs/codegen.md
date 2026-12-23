@@ -3,7 +3,7 @@
 Protocol numbers (tags, enumeration values and mask bits) are never typed by
 hand ([decision 0005](decisions/0005-no-hardcoded-protocol-constants.md)).
 They are extracted from the OASIS specification and turned into Rust, and
-from there into C, Java, C#, C++, Python and Go: one source for every language.
+from there into C, Java, C#, C++, Python, Go and Node.js: one source for every language.
 
 Everything here is run with `cargo xtask <command>`, the repository's own
 tool (`crates/xtask`); `cargo xtask help` lists the commands.
@@ -38,7 +38,7 @@ all.
 | `cargo xtask codegen` | After changing anything in `spec/` or in the generator. |
 | `cargo xtask codegen --check` | Run by CI: fails if the committed generated code is out of date. |
 | `cargo xtask ffi` | Generates the C ABI of the operations and the C headers, constants included, from the Rust source and these tables ([c-abi.md](c-abi.md#how-it-is-made)). `--check` is run by CI. |
-| `cargo xtask java`, `csharp`, `cpp`, `python`, `go` | Generate the requests, responses and constants of each binding from the C headers and these tables ([java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md)). Run the five after `cargo xtask ffi`. `--check` is run by CI. |
+| `cargo xtask java`, `csharp`, `cpp`, `python`, `go`, `node` | Generate the requests, responses and constants of each binding from the C headers and these tables ([java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md), [node.md](node.md)). Run the six after `cargo xtask ffi`. `--check` is run by CI. |
 
 ## Step 1: extraction
 

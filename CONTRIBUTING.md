@@ -64,6 +64,7 @@ real KMIP server ([testing](docs/testing.md)).
 | C++ | `cmake -S bindings/cpp -B bindings/cpp/build && cmake --build bindings/cpp/build` | `ctest --test-dir bindings/cpp/build --output-on-failure` | [C++ internals](docs/cpp/internals.md) |
 | Python | `cd bindings/python && uv venv && uv pip install --require-hashes -r requirements-dev.txt && uv pip install --build-constraints requirements-build.txt -e .` (pytest, ruff, mypy and the build backend at the versions CI uses, checked against their hashes) | `.venv/bin/pytest -q`; `.venv/bin/ruff check .`, `.venv/bin/mypy` | [Python internals](docs/python/internals.md) |
 | Go | `make -C bindings/go` | `make -C bindings/go test` | [Go internals](docs/go/internals.md) |
+| Node.js | `npm run build:addon && npm run build` in `bindings/node`, after `npm ci --ignore-scripts` | `npm test`, `npm run check && npm run lint` | [Node.js internals](docs/node/internals.md) |
 
 ## The specification is the source of truth
 
@@ -137,7 +138,7 @@ be accepted.
   needs a reason that outweighs what every user then has to review, and
   must pass [`deny.toml`](deny.toml). The bindings have none.
 - **A change says what it changes for users.** A change to a published
-  package (the crate, the C library, Java, C#, C++, Python, Go, the probe) adds its line under
+  package (the crate, the C library, Java, C#, C++, Python, Go, Node.js, the probe) adds its line under
   *Unreleased* in that package's `CHANGELOG.md`, in the same commit
   (`cargo xtask changelog --since <rev>` finds the packages whose code
   changed and whose changelog has no line added; a commit whose change needs
@@ -297,7 +298,7 @@ GitHub release, then publishes to the registries
    at that version; on a `release/` branch of another name (a release of
    several packages), every package whose version is bumped.
 
-When CI, Java, C#, C++, Python, Go and Dependencies pass on that commit,
+When CI, Java, C#, C++, Python, Go, Node and Dependencies pass on that commit,
 `release.yml` tags every package whose version is new and releases it.
 A version without its dated section is never released. Then it publishes
 the crates to crates.io, the Python package to PyPI,
@@ -319,7 +320,7 @@ is true of the repository, and something checks it.
 - **A sample that is shown is a sample that is built.** A ```` ```rust ````
   block in `README.md` or `docs/` is compiled by
   `cargo xtask doc-examples`; a whole program is shown from its file in
-  `crates/kmipkit/examples/`. The C, Java, C#, C++, Python and Go guides have the
+  `crates/kmipkit/examples/`. The C, Java, C#, C++, Python, Go and Node.js guides have the
   same kind of test ([`docs/testing.md`](docs/testing.md#the-examples-of-the-documentation)).
 - **Every operation has a page in every language**, with a basic and an
   advanced example ([how they are

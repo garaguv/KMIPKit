@@ -1073,3 +1073,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0048. No more native async in Python and Java: the asynchronous pool already is it](../decisions/0048-no-more-native-async-in-python-and-java.md)
   - [0049. Encrypted columns: an adapter over the envelope where each ecosystem converts values](../decisions/0049-field-encryption.md)
   - [0051. The OASIS case player: a crate of its own, in Rust only, over raw trees](../decisions/0051-the-oasis-case-player.md)
+  - [0063. The Node.js binding: an addon in C that loads the C library, and promises](../decisions/0063-the-node-binding.md)

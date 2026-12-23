@@ -12,6 +12,7 @@ converts values, with the envelope and the pool the program already has.
 | [C#](csharp/field-encryption.md) | Entity Framework Core: `.IsEncryptedWithKmip(...)` | [`KmipKit.AspNetCore`](csharp/aspnetcore.md) |
 | [Python](python/field-encryption.md) | SQLAlchemy: the types `EncryptedString` and `EncryptedBytes` | `kmipkit[sqlalchemy]` |
 | [Go](go/field-encryption.md) | `database/sql`: `sqlfield.Column`, with any driver | the module, package `sqlfield` |
+| [Node.js](node/field-encryption.md) | Any library: the classes `EncryptedString` and `EncryptedBytes`, whose `seal` and `open` are awaited around the query | the package `kmipkit` |
 | [Rust](rust/envelope.md#a-column-of-a-database), [C](c/envelope.md#a-column-of-a-database), [C++](cpp/envelope.md#a-column-of-a-database) | Nothing: a few lines around `seal` and `open` | the page shows them |
 
 None adds a dependency to a program that does not use it. Why it is made
@@ -46,11 +47,11 @@ context does not open there: the read fails with the kind `Integrity`.
 - **NULL is not sealed**: the database shows which rows have no value. An
   empty text is sealed as any other.
 - The length of a sealed value tells the length of the value.
-- The four languages store the same: what a Java service wrote, a Go one
+- The five languages store the same: what a Java service wrote, a Go one
   reads, with the same context and KMS key.
 - **A text is Unicode, sealed as UTF-8.** What UTF-8 cannot hold (half a
-  surrogate pair in Java, C# and Python, a Go string of other bytes) is refused
-  with an error in the four languages, before the KMS is called. Nothing is
+  surrogate pair in Java, C#, Python and Node.js, a Go string of other bytes) is refused
+  with an error in the five languages, before the KMS is called. Nothing is
   replaced in silence. Seal other bytes as bytes.
 
 ## No search, no order, no unique
@@ -96,7 +97,7 @@ not decrypted nor their context needed. For each row:
 
 Walk the table in batches by its primary key, with no transaction open while
 the KMS answers (it would keep the rows locked), and stop accepting the old
-key when a walk finds nothing to move. Java, C#, Python and Go show the
+key when a walk finds nothing to move. Java, C#, Python, Go and Node.js show the
 code in their page.
 
 ## Errors
@@ -107,12 +108,12 @@ code in their page.
 | It is under a KMS key the envelope does not accept | `Configuration` |
 | The KMS refused, or cannot be reached | Its own, as for [any call](envelope.md#errors) |
 
-No error of the adapters has the clear value, or a part of it, in the four
+No error of the adapters has the clear value, or a part of it, in the five
 languages. One of the KMS or of the pool is KMIPKit's own, and in Go it also
 says the column. A text that is not valid Unicode, when it is written or when
 what was sealed is read, is an error with the column and nothing of the text.
 
 A text column whose content is not base64 fails without a request to the KMS:
 `IllegalArgumentException` in Java, `FormatException` in C#, `binascii.Error`
-in Python and an error in Go. An ORM may wrap any of these in an exception of its
+in Python, `RangeError` in Node.js and an error in Go. An ORM may wrap any of these in an exception of its
 own: look at its cause.

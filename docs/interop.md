@@ -139,10 +139,10 @@ either way counts as compatible, and the report says which; it fails only if
 both ways fail, and then the report shows the flexible way's outcome, the
 furthest the check got, with the standard way's failure as a note.
 
-The same verification exists in C, Java, C#, C++, Python and Go, written with each
+The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each
 language's library, with the same options and the same report:
 [`verifications/`](../verifications/README.md) has them all, and
-`cargo xtask verify` with the same options runs the seven and compares them.
+`cargo xtask verify` with the same options runs the eight and compares them.
 
 With `--profile FILE`, it takes the flexible way from a profile instead
 ([how](../verifications/rust/README.md#with-a-profile)). The whole way with a
@@ -256,7 +256,7 @@ Each verified server has one page in `docs/interop/`, for Cosmian KMS
 To generate the first again (a minute or two; 619 checks in each of six
 configurations), with the server in a container
 ([`verifications/cosmian`](../verifications/cosmian/README.md)); the
-workflow `interop.yml` does the same every night, in the seven languages,
+workflow `interop.yml` does the same every night, in the eight languages,
 and fails if the summary is not the published one:
 
 ```bash
@@ -284,11 +284,12 @@ line, but for how some notes print a value.
 The bindings are checked the same way: [`verifications/java`](../verifications/java/README.md),
 [`verifications/csharp`](../verifications/csharp/README.md),
 [`verifications/cpp`](../verifications/cpp/README.md),
-[`verifications/python`](../verifications/python/README.md) and
-[`verifications/go`](../verifications/go/README.md) are the same battery
-written with each binding, with the same options and report. The reports of
-the table above were made before C# and C++ had theirs, which `interop.yml`
-now compares with the rest every night. Against Cosmian
+[`verifications/python`](../verifications/python/README.md),
+[`verifications/go`](../verifications/go/README.md) and
+[`verifications/node`](../verifications/node/README.md) are the same battery
+written with each binding, with the same options and report. The first reports
+of the table above were made before C# and C++ had theirs, and none has that of
+Node.js, which `interop.yml` compares with the rest every night. Against Cosmian
 KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six
 configurations, and the text of the C report, notes included, but for the
 values the server makes anew in each run (dates, random bytes).

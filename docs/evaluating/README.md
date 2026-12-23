@@ -24,7 +24,7 @@ reading; nothing is a plan.
 
 - **What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every
   operation, TTLV, JSON and XML, over TLS and HTTPS, from Rust, C, Java,
-  C#, C++, Python and Go. Not a server, not KMIP 1.x, no cryptography on the client
+  C#, C++, Python, Go and Node.js. Not a server, not KMIP 1.x, no cryptography on the client
   ([scope](adoption.md#what-it-is-and-what-it-is-not)).
 - **Maturity.** Complete against the specification and its 609 OASIS test
   cases; young in every other way. Version 1.2.0 (the first stable
@@ -44,7 +44,7 @@ reading; nothing is a plan.
 ### Architecture board: is it coherent with our stack, what does it bring in, does it duplicate something?
 
 - **One core.** The Rust library is the only implementation. C is the
-  same library behind a generated header; Java, C#, C++, Python and Go call that C
+  same library behind a generated header; Java, C#, C++, Python, Go and Node.js call that C
   library with their language's own mechanism. No logic is written twice
   ([diagram](adoption.md#one-core-under-every-language),
   [architecture](../architecture.md)).
@@ -53,7 +53,7 @@ reading; nothing is a plan.
   release and in every Python wheel
   ([which and why](../releases.md#openssl-in-the-prebuilt-libraries)). In
   Rust, 15 linked crates (21 with the optional asynchronous client). In
-  Java, C#, C++, Python and Go: one native library and no other package
+  Java, C#, C++, Python, Go and Node.js: one native library and no other package
   ([the tree, justified](supply-chain.md#the-dependency-tree)).
 - **What it does not bring.** No HTTP library, no logging library (its
   logs go to the `log` facade, to the logger the program chooses), no
@@ -138,7 +138,8 @@ reading; nothing is a plan.
   fixes; three of the profile probe; three of C#, C++ and crypto-agility, from
   1.0.0 on; two of the command line and the integrations with frameworks, from
   1.1.0 on; one, 1.1.0, of the plugins of the editors
-  ([releases](governance.md#releases-and-versions)).
+  ([releases](governance.md#releases-and-versions)). The two packages of
+  Node.js are written and tested, and not released yet.
 - **Telemetry.** None. It connects only to the server it is given, reads
   only the certificate and profile files it is given, writes nothing
   but its logs, if they are turned on, and the files of the probe, if it is
