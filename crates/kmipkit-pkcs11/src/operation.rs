@@ -280,12 +280,19 @@ impl Operation {
     }
 
     pub fn add(&mut self, data: &[u8]) -> Rv {
-        if self.data.len() + data.len() > MOST {
+        self.fits(data.len())?;
+        append(&mut self.data, data);
+        Ok(())
+    }
+
+    /// The length with `more` bytes, if the module takes as many.
+    pub fn fits(&self, more: usize) -> Rv<usize> {
+        let length = self.data.len().saturating_add(more);
+        if length > MOST {
             log::warn!("more than {MOST} bytes in one operation: the module takes no more");
             return Err(self.range());
         }
-        append(&mut self.data, data);
-        Ok(())
+        Ok(length)
     }
 
     /// The error of data that is not as long as it must be.
@@ -322,10 +329,7 @@ impl Operation {
     /// The result, with `last` after the data that came before. What came
     /// before stays for the call that brings more room.
     pub fn end(&self, token: &Token, last: &[u8], room: Option<usize>) -> Rv<Output> {
-        let length = self.data.len() + last.len();
-        if length > MOST {
-            return Err(self.range());
-        }
+        let length = self.fits(last.len())?;
         let (size, exact) = self.result(length)?;
         match room {
             None => return Ok(Output::Size(size)),
@@ -425,9 +429,9 @@ impl Operation {
     }
 
     /// Whether `signature` is of what came before and `last`.
-    pub fn verify(&self, last: &[u8], signature: &[u8]) -> Rv {
-        let data = [&self.data[..], last].concat();
-        let (hash, hashed) = self.hashed(&data)?;
+    pub fn verify(mut self, last: &[u8], signature: &[u8]) -> Rv {
+        self.add(last)?;
+        let (hash, hashed) = self.hashed(&self.data)?;
         if signature.len() != self.key.size() {
             return Err(CKR_SIGNATURE_LEN_RANGE);
         }

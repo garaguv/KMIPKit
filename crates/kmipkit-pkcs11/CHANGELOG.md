@@ -20,6 +20,7 @@ A change to the module adds a line under **Unreleased** in the same commit.
   P-256, P-384 and P-521 sign, with the hash made by the module's caller or not, and
   AES keys encrypt and decrypt with CBC and GCM, all of it in the KMS. Public keys and
   certificates are read. Each signature is verified before it is handed out. Nothing is
-  made, changed or destroyed.
+  made, changed or destroyed. A child of `fork` starts the module again, and its logs
+  (`KMIPKIT_LOG`) never wait for a lock of the parent.
 
 [Unreleased]: https://github.com/garaguv/KMIPKit/tree/main/crates/kmipkit-pkcs11

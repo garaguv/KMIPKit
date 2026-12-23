@@ -38,28 +38,33 @@ struct World {
     moody: Kms,
     /// `links`: one whose objects are not linked as they should be.
     links: Kms,
+    /// `young`: one that leaves *Pre-Active* what it makes.
+    young: Kms,
 }
 
 fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        let (kms, again, user, moody, links) = (
+        let (kms, again, user, moody, links, young) = (
             Kms::new("module"),
             Kms::new("module-again"),
             Kms::new("module-user"),
             Kms::new("module-moody"),
             Kms::new("module-links"),
+            Kms::new("module-young"),
         );
+        young.server.state.lock().unwrap().active_keys = false;
         again.server.state.lock().unwrap().hashes_digests_again = true;
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
             kms.settings(1),
             moody.settings(moody.server.port),
             links.settings(links.server.port),
+            young.settings(young.server.port),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -75,6 +80,7 @@ fn world() -> &'static World {
             user,
             moody,
             links,
+            young,
         }
     })
 }
@@ -151,6 +157,7 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("links", false),
         ("moody", false),
         ("user", true),
+        ("young", false),
     ];
     assert_eq!(labels, expected.map(|(label, pin)| (label.into(), pin)));
     let info = world.pkcs11.get_library_info().unwrap();
@@ -480,6 +487,25 @@ fn links_that_are_wrong_or_missing() {
     }
 }
 
+/// KMIP lets a key that is not yet *Active* do nothing. Its public key is still
+/// shown, because programs take from there what they need of the private one.
+#[test]
+fn a_public_key_verifies_once_it_is_active() {
+    let world = world();
+    let private = world.young.pair("young", CryptographicAlgorithm::Rsa, 2048);
+    let mut client = world.young.client();
+    client.activate(&*private).send().unwrap();
+    let session = world.session("young");
+    find(&session, ObjectClass::PRIVATE_KEY, "young");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "young");
+    let read = session.get_attributes(public, &[AttributeType::Verify]);
+    assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
+    assert_eq!(
+        code(session.verify(&Mechanism::Sha256RsaPkcs, public, b"data", &[0; 256])),
+        RvError::KeyFunctionNotPermitted
+    );
+}
+
 #[test]
 fn a_hash_is_made_here() {
     let session = world().session("default");
@@ -527,6 +553,11 @@ fn a_page_at_a_time_is_every_object() {
     // From a server that does not say how many there are.
     world.again.server.state.lock().unwrap().says_located_items = false;
     assert_eq!(every(), names.len());
+    // Nor gives each only once.
+    world.again.server.state.lock().unwrap().locates_twice = true;
+    let found = every();
+    world.again.server.state.lock().unwrap().locates_twice = false;
+    assert_eq!(found, names.len());
 }
 
 #[test]
@@ -550,6 +581,7 @@ fn a_signature_of_something_else_is_not_handed_out() {
 fn the_pin_is_the_password() {
     let world = world();
     world.user.aes("behind", 256);
+    world.user.pair("behind", CryptographicAlgorithm::Rsa, 2048);
     let password = ("web".to_string(), "s3cret".to_string());
     world.user.server.state.lock().unwrap().password = Some(password);
     let session = world.session("user");
@@ -563,6 +595,10 @@ fn the_pin_is_the_password() {
     let key = find(&session, ObjectClass::SECRET_KEY, "behind");
     let mechanism = Mechanism::AesCbcPad([0; 16]);
     session.encrypt(&mechanism, key, b"data").unwrap();
+    let private = find(&session, ObjectClass::PRIVATE_KEY, "behind");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "behind");
+    let sha256 = Mechanism::Sha256RsaPkcs;
+    let signature = session.sign(&sha256, private, b"data").unwrap();
     session.logout().unwrap();
     assert!(matches!(state(), SessionState::RoPublic));
     assert_eq!(
@@ -571,6 +607,11 @@ fn the_pin_is_the_password() {
     );
     assert_eq!(
         code(session.encrypt(&mechanism, key, b"data")),
+        RvError::UserNotLoggedIn
+    );
+    // Nor is there a key to verify with, though the KMS is not asked for that.
+    assert_eq!(
+        code(session.verify(&sha256, public, b"data", &signature)),
         RvError::UserNotLoggedIn
     );
     // A login is of all the sessions of the token, and ends with the last.

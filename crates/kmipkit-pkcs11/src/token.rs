@@ -1,6 +1,6 @@
 //! A token: a KMIP server, and the objects of it that PKCS#11 has a form for.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use cryptoki_sys::*;
@@ -14,7 +14,7 @@ use kmipkit::spec::{
     ObjectType, RecommendedCurve, ResultReason, State, Tag,
 };
 use openssl::asn1::Asn1Object;
-use openssl::bn::{BigNum, BigNumContext};
+use openssl::bn::{BigNum, BigNumContext, BigNumRef};
 use openssl::ec::{EcGroup, EcKey, EcPoint, PointConversionForm};
 use openssl::error::ErrorStack;
 use openssl::nid::Nid;
@@ -26,6 +26,10 @@ use crate::config::{self, Server};
 use crate::memory::{Attribute, Rv, ulong};
 use crate::module::lock;
 use crate::operation::Job;
+
+/// The most objects of a class that are listed: a server that always gives
+/// others would never end.
+const MOST: usize = 1 << 20;
 
 /// The classes of the objects of a token.
 const CLASSES: [CK_OBJECT_CLASS; 4] = [
@@ -48,6 +52,8 @@ pub struct Object {
     /// `None` if the server does not say: it will say so when the key is used.
     usage: Option<CryptographicUsageMask>,
     active: bool,
+    /// Whether it is, or was, *Active*.
+    usable: bool,
     always_sensitive: bool,
     never_extractable: bool,
 }
@@ -116,6 +122,15 @@ impl Token {
         *lock(&self.objects) = Objects::default();
     }
 
+    /// Erases what makes the connections, in a child of the process whose token
+    /// this was. The connections are the parent's, and are not closed.
+    pub fn forget(&self) {
+        // Who had the lock when the process was copied is not here to leave it.
+        if let Ok(mut access) = self.access.try_lock() {
+            access.builder = None;
+        }
+    }
+
     /// A connection, for this thread until it is dropped.
     pub fn client(&self) -> Rv<PooledClient> {
         let pool = {
@@ -143,21 +158,19 @@ impl Token {
         self.needs_pin && !self.logged_in()
     }
 
-    /// Logs the user in. A server that knows the client by its certificate asks
-    /// for no PIN, and any is taken: some programs always give one.
-    pub fn login(&self, pin: &str) -> Rv {
+    /// Asks the server whether the PIN is right, and gives the connections made
+    /// with it. A server that knows the client by its certificate asks for no
+    /// PIN, and any is taken: some programs always give one.
+    pub fn check(&self, pin: &str) -> Rv<Option<Pool>> {
         let (builder, user) = {
-            let mut access = lock(&self.access);
+            let access = lock(&self.access);
             if access.logged_in {
                 return Err(CKR_USER_ALREADY_LOGGED_IN);
             }
             let builder = access.builder.clone();
             match (builder, &access.user) {
                 (None, _) => return Err(CKR_CRYPTOKI_NOT_INITIALIZED),
-                (_, None) => {
-                    access.logged_in = true;
-                    return Ok(());
-                }
+                (_, None) => return Ok(None),
                 (Some(builder), Some(user)) => (builder, user.clone()),
             }
         };
@@ -175,11 +188,19 @@ impl Token {
                 _ => failed("Login", &self.name, &why),
             });
         }
+        Ok(Some(pool))
+    }
+
+    /// Logs the user in, with what [`Token::check`] gave.
+    pub fn enter(&self, pool: Option<Pool>) -> Rv {
         let mut access = lock(&self.access);
         if access.logged_in {
             return Err(CKR_USER_ALREADY_LOGGED_IN);
         }
-        (access.pool, access.logged_in) = (Some(pool), true);
+        if pool.is_some() {
+            access.pool = pool;
+        }
+        access.logged_in = true;
         Ok(())
     }
 
@@ -305,8 +326,7 @@ impl Search<'_> {
             CKO_CERTIFICATE => ObjectType::Certificate,
             _ => ObjectType::SymmetricKey,
         };
-        let mut all: Vec<String> = Vec::new();
-        loop {
+        every_page(|received| {
             let mut call = self
                 .client
                 .locate()
@@ -314,26 +334,15 @@ impl Search<'_> {
             if let Some(label) = label {
                 call = call.attribute(Kmip::Name(Name::new(label)));
             }
-            if !all.is_empty() {
-                call = call.offset_items(i32::try_from(all.len()).unwrap_or(i32::MAX));
+            if received > 0 {
+                call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
             }
             let answer = call
                 .send()
                 .map_err(|why| failed("Locate", &self.token.name, &why))?;
-            let before = all.len();
-            for uid in answer.unique_identifiers {
-                let uid = uid.to_string();
-                if !all.contains(&uid) {
-                    all.push(uid);
-                }
-            }
-            // Without the count of all, which a server need not give, the last
-            // page is the one that brings nothing new.
-            let located = answer.located_items.and_then(|of| usize::try_from(of).ok());
-            if all.len() == before || located.is_some_and(|located| all.len() >= located) {
-                return Ok(all);
-            }
-        }
+            let uids = answer.unique_identifiers.iter().map(ToString::to_string);
+            Ok((uids.collect(), answer.located_items))
+        })
     }
 
     /// The object `uid`, if it is one of the module's: as it was seen before,
@@ -408,11 +417,11 @@ impl Search<'_> {
                 }
             }
         };
-        let usable = match class {
-            CKO_PRIVATE_KEY | CKO_SECRET_KEY => read.usable(),
-            _ => true,
-        };
-        let Some(kind) = kind.filter(|_| usable) else {
+        let usable = read.usable();
+        // A public key is shown in any state: programs look there for the point
+        // of its private key.
+        let shown = usable || !matches!(class, CKO_PRIVATE_KEY | CKO_SECRET_KEY);
+        let Some(kind) = kind.filter(|_| shown) else {
             log::debug!("{uid} is left out: not of a kind, or in a state, the module has");
             return Ok(None);
         };
@@ -422,6 +431,7 @@ impl Search<'_> {
             kind,
             id,
             active: read.state.is_none_or(|state| state == State::Active),
+            usable,
             names: read.names,
             usage: read.usage,
             always_sensitive: read.always_sensitive,
@@ -558,6 +568,33 @@ impl Search<'_> {
     }
 }
 
+/// The identifiers of every page, each once. `page` is given how many came in
+/// the pages before, and gives the next one and, if the server says it, how
+/// many there are in all.
+fn every_page(mut page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>) -> Rv<Vec<String>> {
+    let (mut all, mut known, mut received) = (Vec::new(), HashSet::new(), 0);
+    loop {
+        let (uids, located) = page(received)?;
+        let before = all.len();
+        received += uids.len();
+        for uid in uids {
+            if known.insert(uid.clone()) {
+                all.push(uid);
+            }
+        }
+        // Without the count of all, which a server need not give, the last page
+        // is the one that brings nothing new.
+        let located = located.and_then(|of| usize::try_from(of).ok());
+        if all.len() == before || located.is_some_and(|located| received >= located) {
+            return Ok(all);
+        }
+        if all.len() > MOST {
+            log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
+            return Err(CKR_DEVICE_ERROR);
+        }
+    }
+}
+
 /// The attributes of an object, as the server says them.
 #[derive(Default)]
 struct Read {
@@ -633,7 +670,7 @@ impl Object {
 
     /// Whether the key may be used for that: its *Cryptographic Usage Mask* and
     /// its *State* say so. A key that is no longer *Active* still opens what it
-    /// sealed.
+    /// sealed; one that is not yet does nothing.
     pub fn may(&self, job: Job) -> bool {
         let (class, usage) = match job {
             Job::Sign => (CKO_PRIVATE_KEY, CryptographicUsageMask::SIGN),
@@ -643,6 +680,7 @@ impl Object {
         };
         self.class == class
             && self.usage.is_none_or(|has| has.contains(usage))
+            && self.usable
             && (self.active || matches!(job, Job::Verify | Job::Decrypt))
     }
 
@@ -674,7 +712,7 @@ impl Object {
                 CKA_ISSUER => der(certificate.issuer_name().to_der()),
                 CKA_SERIAL_NUMBER => {
                     let serial = certificate.serial_number().to_bn();
-                    der(serial.map(|serial| integer(&serial.to_vec())))
+                    der(serial.and_then(|serial| integer(&serial)))
                 }
                 _ => Attribute::Unknown,
             };
@@ -764,24 +802,41 @@ fn ec_attribute(
     })
 }
 
-/// A value of DER of fewer than 256 bytes.
+/// A value of DER.
 fn der(tag: u8, value: &[u8]) -> Vec<u8> {
-    let length = value.len() as u8;
+    let length = value.len().to_be_bytes();
+    let length = &length[value.len().leading_zeros() as usize / 8..];
     let mut all = match length {
-        0..0x80 => vec![tag, length],
-        _ => vec![tag, 0x81, length],
+        [] => vec![tag, 0],
+        [short @ 0..0x80] => vec![tag, *short],
+        // How many bytes the length has, and the length.
+        _ => [&[tag, 0x80 | length.len() as u8], length].concat(),
     };
     all.extend_from_slice(value);
     all
 }
 
-/// The INTEGER of DER with this magnitude.
-fn integer(magnitude: &[u8]) -> Vec<u8> {
-    match magnitude.first() {
-        Some(0..0x80) => der(0x02, magnitude),
-        // A number that is not negative begins with a bit that is not set.
-        _ => der(0x02, &[&[0], magnitude].concat()),
+/// The INTEGER of DER, in two's complement: old certificates have serial
+/// numbers that are negative.
+fn integer(number: &BigNumRef) -> Result<Vec<u8>, ErrorStack> {
+    let negative = number.is_negative();
+    let mut bytes = match negative {
+        false => number.to_vec(),
+        // The bits of -n are those of n - 1, each the other way.
+        true => {
+            let mut less = number.to_owned()?;
+            less.add_word(1)?;
+            less.to_vec()
+        }
+    };
+    // The first bit is the sign.
+    if bytes.first().is_none_or(|first| *first >= 0x80) {
+        bytes.insert(0, 0);
     }
+    if negative {
+        bytes.iter_mut().for_each(|byte| *byte = !*byte);
+    }
+    Ok(der(0x02, &bytes))
 }
 
 /// Whether the server says that it does not know who asks.
@@ -824,6 +879,33 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_number_is_written_in_der() {
+        let written = |number: &str| integer(&BigNum::from_dec_str(number).unwrap()).unwrap();
+        for (number, bytes) in [
+            ("0", &[2, 1, 0][..]),
+            ("127", &[2, 1, 0x7f]),
+            ("128", &[2, 2, 0, 0x80]),
+            ("-1", &[2, 1, 0xff]),
+            ("-128", &[2, 1, 0x80]),
+            ("-129", &[2, 2, 0xff, 0x7f]),
+            ("-256", &[2, 2, 0xff, 0]),
+        ] {
+            assert_eq!(written(number), bytes, "{number}");
+        }
+        let long = BigNum::from_slice(&[0xff; 255]).unwrap();
+        let long = integer(&long).unwrap();
+        assert_eq!(long[..6], [2, 0x82, 1, 0, 0, 0xff]);
+        assert_eq!(long.len(), 4 + 256);
+        assert_eq!(der(4, &[1; 200])[..4], [4, 0x81, 200, 1]);
+    }
+
+    #[test]
+    fn a_list_without_an_end_is_an_error() {
+        let endless = every_page(|received| Ok((vec![received.to_string()], None)));
+        assert_eq!(endless, Err(CKR_DEVICE_ERROR));
+    }
+
+    #[test]
     fn a_token_that_ends_keeps_no_object() {
         let token = Token::new(&Server {
             name: "one".into(),
@@ -840,6 +922,7 @@ mod tests {
             names: Vec::new(),
             usage: None,
             active: true,
+            usable: true,
             always_sensitive: true,
             never_extractable: true,
         }));

@@ -173,6 +173,17 @@ pub fn owner_only(path: &Path) -> Result<(), Problem> {
     Ok(())
 }
 
+/// The port of a server: that of its settings, or the usual one.
+pub fn port(flag: &str, https: bool, get: impl Fn(&str) -> Option<String>) -> Result<u16, Problem> {
+    match get("port") {
+        Some(text) => (text.parse().ok())
+            .filter(|port| *port != 0)
+            .ok_or_else(|| Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))),
+        None if https => Ok(9998),
+        None => Ok(5696),
+    }
+}
+
 /// The client of a server, but for its credentials. `get` gives each of
 /// [`SETTINGS`], and `flag` is what goes before their names in a problem. With
 /// `hold_files` the certificates and the key are read now and kept in memory,
@@ -238,14 +249,7 @@ pub fn builder(
             )));
         }
     };
-    let port = match get("port") {
-        Some(text) => text.parse().ok().filter(|port| *port != 0).ok_or_else(|| {
-            Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))
-        })?,
-        None if https => 9998,
-        None => 5696,
-    };
-    builder = builder.port(port);
+    builder = builder.port(port(flag, https, &get)?);
     if let Some(text) = get("kmip-version") {
         let version = Version::ALL
             .into_iter()

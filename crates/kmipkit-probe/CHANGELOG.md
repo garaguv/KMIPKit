@@ -10,6 +10,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- With `KMIPKIT_LOG`, a line is written without a lock. A process made with `fork`
+  while another thread wrote one waited for ever at its own first line.
+
 ## [1.0.0] - 2026-12-17
 
 The first stable release: from here on a change that breaks a program, or a

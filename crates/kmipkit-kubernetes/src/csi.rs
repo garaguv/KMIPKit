@@ -31,6 +31,10 @@ use crate::v1alpha1::{
 /// that of the socket the driver looks for.
 pub const NAME: &str = "kmipkit";
 
+/// The most files of a volume: as many as the keys of a KmipSyncedSecret. One
+/// provider answers all the pods of the node.
+const MOST: usize = 64;
+
 /// What the driver sends of a SecretProviderClass and of the pod.
 #[derive(Deserialize)]
 struct Attributes {
@@ -58,6 +62,9 @@ fn entries(objects: &str) -> Result<Vec<Entry>, Failure> {
     if entries.is_empty() {
         return Err(invalid("objects: there is none".into()));
     }
+    if entries.len() > MOST {
+        return Err(invalid(format!("objects: there are more than {MOST}")));
+    }
     for (index, entry) in entries.iter().enumerate() {
         // Those the driver takes: inside the volume, and written one way.
         let fine = |part: &str| !part.is_empty() && part != "." && !part.starts_with("..");
@@ -74,6 +81,18 @@ fn entries(objects: &str) -> Result<Vec<Entry>, Failure> {
             return Err(invalid(format!(
                 "objects: {:?} is written twice",
                 entry.path
+            )));
+        }
+        let inside = |file: &str, folder: &str| {
+            (file.strip_prefix(folder)).is_some_and(|rest| rest.starts_with('/'))
+        };
+        if let Some(before) = entries[..index]
+            .iter()
+            .find(|before| inside(&before.path, &entry.path) || inside(&entry.path, &before.path))
+        {
+            return Err(invalid(format!(
+                "objects: {:?} and {:?}: one is a file and the folder of the other",
+                before.path, entry.path
             )));
         }
     }
@@ -121,24 +140,30 @@ impl Provider {
                 .collect(),
         )?;
         with_kms(connection, who, move |client| {
-            let mut response = MountResponse::default();
-            for entry in entries {
-                let material = kms::fetch(
+            let fetch = |entry: Entry| {
+                kms::fetch(
                     client,
                     entry.name.as_deref(),
                     entry.unique_identifier.as_deref(),
                 )
+                .map(|material| (entry.path.clone(), material))
                 .map_err(|error| {
                     Failure::new(&error.reason, format!("{}: {}", entry.path, error.message))
-                })?;
+                })
+            };
+            // All of them before the answer, whose copies nobody erases: if one
+            // fails, there are none.
+            let fetched: Vec<_> = entries.into_iter().map(fetch).collect::<Result<_, _>>()?;
+            let mut response = MountResponse::default();
+            for (path, material) in fetched {
                 // An object of KMIP never changes its bytes: which one it is
                 // says whether the file changed.
                 response.object_version.push(ObjectVersion {
-                    id: entry.path.clone(),
+                    id: path.clone(),
                     version: material.id,
                 });
                 response.files.push(File {
-                    path: entry.path,
+                    path,
                     mode: (mode & 0o777) as i32,
                     contents: material.bytes.to_vec(),
                 });

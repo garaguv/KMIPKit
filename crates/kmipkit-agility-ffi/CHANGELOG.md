@@ -21,6 +21,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- With `KMIPKIT_LOG`, a line is written without a lock. A process made with `fork`
+  while another thread wrote one waited for ever at its own first line.
 - A policy judged a key that comes wrapped (*Register*, *Import*) by the algorithm
   of the key that wraps it too, if its *Key Wrapping Data* names one: a rule that
   allows only AES keys refused an AES key wrapped with RSA. Now a rule with

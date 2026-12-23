@@ -170,6 +170,14 @@ async fn what_cannot_be_mounted_says_why_and_no_secret() {
     let good = "[{path: a, name: database}]";
     client.mount(request(&lab, "team", good)).await.unwrap();
 
+    // Names that only begin alike are of files side by side.
+    let beside = "[{path: a, name: database}, {path: a.b/c, name: database}]";
+    client.mount(request(&lab, "team", beside)).await.unwrap();
+
+    let many: Vec<_> = (0..65)
+        .map(|number| format!("{{path: f{number}, name: database}}"))
+        .collect();
+    let many = format!("[{}]", many.join(", "));
     for (objects, says) in [
         ("[]", "there is none"),
         ("nothing", "objects"),
@@ -182,6 +190,11 @@ async fn what_cannot_be_mounted_says_why_and_no_secret() {
             "[{path: a, name: database}, {path: a, name: database}]",
             "written twice",
         ),
+        (
+            "[{path: a/b, name: database}, {path: a, name: database}]",
+            "the folder of the other",
+        ),
+        (many.as_str(), "more than 64"),
         ("[{path: a}]", "give name or uniqueIdentifier"),
         ("[{path: a, name: nobody}]", "NotFound: a: "),
         ("[{path: a, uniqueIdentifier: nobody}]", "KmipServer: a: "),

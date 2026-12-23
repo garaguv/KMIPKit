@@ -67,7 +67,8 @@ If the server has `username` and no `password-file`, the token needs a PIN: it i
 password of that user, and it is checked with the KMS. Until then the token looks
 empty. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not
 Successful*, as KMIP says. One that answers something else gives another error, and
-the log says what it answered. This has not been tried against a real KMS.
+the log says what it answered. This has not been tried against a real KMS. A
+`password-file` without `username` is an error.
 
 ## The keys
 
@@ -84,7 +85,8 @@ the log says what it answered. This has not been tried against a real KMS.
   key and its certificate, so that a program finds the three with one. For an AES
   key it is its own. In a `pkcs11:` address, `id=` followed by it.
 - A key must be *Active* to sign or encrypt. One that is *Deactivated* or
-  *Compromised* only opens what it closed. Others are not shown.
+  *Compromised* only opens what it closed. Others are not shown, but for a public
+  key, which verifies nothing until it is *Active*.
 - What a key may do is its *Cryptographic Usage Mask*.
 
 Make a pair with the [command line](cli.md):
