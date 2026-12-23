@@ -619,12 +619,22 @@ impl Journal {
             opened => opened.map_err(io)?,
         };
         if !dry_run {
-            match file.try_lock() {
-                Err(TryLockError::WouldBlock) => {
-                    return Err(failed("another run is using this journal".into()));
+            // A program that this one starts has the lock of a run that ended,
+            // for an instant, between its fork and its exec: that is not
+            // another run, and a fifth of a second tells them apart.
+            let mut tries = 0;
+            loop {
+                match file.try_lock() {
+                    Err(TryLockError::WouldBlock) if tries < 20 => {
+                        tries += 1;
+                        std::thread::sleep(std::time::Duration::from_millis(10));
+                    }
+                    Err(TryLockError::WouldBlock) => {
+                        return Err(failed("another run is using this journal".into()));
+                    }
+                    // A file system without locks: the caller has to see to it.
+                    Err(TryLockError::Error(_)) | Ok(()) => break,
                 }
-                // A file system without locks: the caller has to see to it.
-                Err(TryLockError::Error(_)) | Ok(()) => {}
             }
         }
         let mut text = Vec::new();
@@ -1253,8 +1263,11 @@ impl Run<'_> {
                 done.clone()
             }
             None => match self.find(&id)? {
-                None if started => self.find_started(&id, &its)?,
-                found => found,
+                Some(found) => Some(found),
+                None => match self.kept(&id)? {
+                    None if started => self.find_started(&id, &its)?,
+                    found => found,
+                },
             },
         };
         if let Some(to) = found {
@@ -1533,6 +1546,16 @@ impl Run<'_> {
             }
         }
         Ok(None)
+    }
+
+    /// As [`Run::find`], by the identifier, which *Import* keeps: of a target
+    /// that has the mark and whose *Locate* does not find by it.
+    fn kept(&mut self, id: &str) -> Step<Option<String>> {
+        let mark = self.mark(id);
+        let there = refused("target", attributes_of(self.target, id))?;
+        Ok(there
+            .is_ok_and(|there| there.attributes.contains(&mark))
+            .then(|| id.into()))
     }
 
     /// As [`Run::find`], of an object a run began to make and was cut at, that

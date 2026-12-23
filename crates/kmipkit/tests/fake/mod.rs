@@ -255,6 +255,9 @@ pub struct FakeServer {
     pub keeps_states: bool,
     /// Whether it then keeps an *Alternative Name*. True by default.
     pub keeps_alternative_names: bool,
+    /// Whether *Locate* finds an object by its *Alternative Name*; if not, it
+    /// finds none for one.
+    pub locates_alternative_names: bool,
     /// Whether *Register* refuses a date that is past, as KMIP lets it.
     pub refuses_past_dates: bool,
     /// The attributes it does not let a client add.
@@ -414,6 +417,7 @@ impl FakeServer {
             keeps_identifiers: true,
             keeps_states: true,
             keeps_alternative_names: true,
+            locates_alternative_names: true,
             refuses_past_dates: false,
             refuses_attributes: Vec::new(),
             archived: Vec::new(),
@@ -1071,10 +1075,11 @@ impl FakeServer {
             })
             .filter(|(_, stored)| {
                 let all = stored.all_attributes();
-                request
-                    .attributes
-                    .iter()
-                    .all(|wanted| self.locates_names.finds(&all, wanted))
+                request.attributes.iter().all(|wanted| {
+                    let by_mark = matches!(wanted, Attribute::AlternativeName(_));
+                    (self.locates_alternative_names || !by_mark)
+                        && self.locates_names.finds(&all, wanted)
+                })
             })
             .map(|(id, stored)| (stored.number, id))
             .collect();

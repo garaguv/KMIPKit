@@ -114,9 +114,10 @@ with the identifiers of what was begun and what was ended, and no key.
   `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. Use always the same name
   for the same server. Two sources into one target take two names and two journals.
 
-If the target does not keep the *Alternative Name*, or does not search by it, the journal is all there is: do not
-lose it. An object that was cut may then end as "the target does not say whether it did": look for it there, and
-do what the reason says.
+If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and
+does not search by it, an object is known without the journal only where it kept its identifier, as *Import* does.
+An object that was cut may then end as "the target does not say whether it did": look for it there, and do what
+the reason says.
 
 The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*.
 

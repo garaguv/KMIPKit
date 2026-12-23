@@ -466,6 +466,16 @@ fn without_its_journal_an_object_is_known_by_its_mark() {
         assert_eq!(pair.target(|target| target.live()), before);
         assert_eq!(of(&report, "aes").outcome, TransferOutcome::AlreadyThere);
         assert!(pair.journal().contains("{\"done\":\"aes\""));
+        // A target that has the mark and does not find by it: Import kept the
+        // identifier, and the object is known by it.
+        if moves == Moves::ExportAndImport {
+            std::fs::remove_file(&pair.journal).unwrap();
+            pair.target(|target| target.locates_alternative_names = false);
+            let report = pair.run(&options);
+            pair.target(|target| target.locates_alternative_names = true);
+            assert_eq!(pair.target(|target| target.live()), before);
+            assert_eq!(of(&report, "aes").outcome, TransferOutcome::AlreadyThere);
+        }
         // From another source, an object with the same identifier is another.
         std::fs::remove_file(&pair.journal).unwrap();
         let mut from = Client::over(pair.from.clone(), Version::V3_0);
