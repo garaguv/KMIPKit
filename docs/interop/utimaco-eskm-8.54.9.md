@@ -56,7 +56,7 @@ What this says about the library:
   | Secrets as settings (`kmip@...`), `kmipkit run`; data keys kept for a time; the blind index; files of 1100 MiB | Work |
   | [JWT](../jwt.md) and [platform keys](../platform-keys.md) | RSA with PKCS#1 v1.5 (RS256, RS384, RS512) and registered EC pairs (ES256, ES384, ES512), X.509 requests and certificates, and decrypting with RSA-OAEP work. No RSASSA-PSS ([E29](#e29-the-salt-of-rsassa-pss-is-always-the-longest)), no signature of a digest ([E5](#e5-sign-with-digested-data-hashes-again)), no Ed25519 (`NOT_FIPS_APPROVED`). So a TLS server needs an EC key: RSA in TLS 1.3 is PSS |
   | [PKCS#11](../pkcs11.md) | The mechanisms that hash (`CKM_SHA256_RSA_PKCS`, `CKM_ECDSA_SHA256`...), AES CBC and GCM, `ssh-keygen -D`, and Java's `KeyStore` and `jarsigner`, with RSA and EC. Not those that are given a digest, so not the agent of SSH |
-  | [Certificates](../certificates.md) | The list. The renewal, with the PKCS#10 request sent again (`--request`), for the same key or another: the new one takes the name and the links |
+  | [Certificates](../certificates.md) | The list. The renewal, with the PKCS#10 request sent again (`--request`), for the same key or another: the new one takes the name and is linked to the old one |
   | [Keys for a cloud](../byok.md) | No: it refuses to wrap with an RSA key ([E4](#e4-rsa-key-wrapping-is-always-pkcs1-v15)). Over 3.0 the objects made to try are left on the server, and the error says which |
   | [Moving keys](../transfer.md#what-each-server-does) | Works as the source and as the target, with `--check-use` |
   | [The packs of policies](../agility/packs.md) | The recipes of AES, HMAC and RSA make their keys, and what a pack forbids is refused before it is sent. Those of EC, ML-DSA and ML-KEM are refused by the server ([E6](#e6-no-ec-key-pair-can-be-created), [E11](#e11-create-key-pair-of-a-post-quantum-algorithm-asks-for-a-cryptographic-length)). `policy check` says *unknown* of all: the server does not say which product it is |
@@ -799,8 +799,9 @@ corrected in commit `a3973f4`.
 
 Measured on 8.50.0. On 8.54.9 the server refuses to wrap with an RSA key at
 all ([above](#from-8500-to-8549)): *Cryptographic Failure*, `CRYPTO`. Again on
-2026-12-23, over 2.1 and 3.0: an AES-256, a P-256 and an RSA-2048 key, *Active*
-or not, for [the three clouds](../byok.md). What follows is of 8.50.0.
+2026-12-23, over 2.1 and 3.0: an AES-256 key, *Active* or *Pre-Active*, a P-256
+and an RSA-2048 one, for [the three clouds](../byok.md). What follows is of
+8.50.0.
 
 *Get* with a *Key Wrapping Specification* (Wrapping Method Encrypt, an RSA
 public key, Encoding Option No Encoding) was sent with five sets of
@@ -829,8 +830,8 @@ signatures verify over the message.
 No other form of the request was found that signs a digest as it is
 (2026-12-23, KMIP 2.1): with a *Hashing Algorithm* it hashes; without one it
 answers `CRYPTO`; without *Cryptographic Parameters*, `MISSING-MANDATORY-FIELD`.
-So nothing works that is given only the digest: `SignHash` in C#, `Prehashed`
-in Python, `Sign` in Go, `CKM_RSA_PKCS` and `CKM_ECDSA` in PKCS#11 (the agent of
+So nothing works that is given only the digest: `Prehashed` in Python, `Sign` in
+Go (and, not run, `SignHash` in C# and `NONEwithECDSA` in Java), `CKM_RSA_PKCS` and `CKM_ECDSA` in PKCS#11 (the agent of
 SSH), and a message of more than 1 MiB with a [platform key](../platform-keys.md),
 which is hashed in the program. The library checks each signature and gives an
 error, not a wrong one.
