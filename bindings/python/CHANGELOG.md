@@ -31,8 +31,8 @@ A program that changes nothing sees this:
 - `kmipkit.transfer.run`: moves the keys and other objects of a KMIP server to
   another, wrapped on the way, with a rehearsal, a run that can be stopped, a report
   and the table of old and new identifiers
-  ([docs/python/transfer.md](../../docs/python/transfer.md)). It has run against no
-  real server. It needs a kmipkit_c of 1.3.0 or later.
+  ([docs/python/transfer.md](../../docs/python/transfer.md)). Of the real servers, it has run
+  on Cosmian KMS only. It needs a kmipkit_c of 1.3.0 or later.
 - `kmipkit.byok.wrap` and `kmipkit.constants.Cloud`: takes a key of the KMS to AWS
   KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS in the file that the
   cloud imports ([docs/python/byok.md](../../docs/python/byok.md)). It needs a kmipkit_c of 1.3.0 or
