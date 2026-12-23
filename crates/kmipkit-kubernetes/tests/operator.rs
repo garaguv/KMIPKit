@@ -337,15 +337,12 @@ async fn attributes_that_cannot_be_read() {
         lab.kms.state.lock().unwrap().garbles = vec![tag];
         lab.object("payments").await;
         let (ready, reason, _) = lab.ready("kmipobjects", "payments");
-        assert_eq!(
-            (ready, reason.as_str()),
-            (false, "KmipUnreadableAttributes")
-        );
+        assert_eq!((ready, reason.as_str()), (false, "KmipInvalidResponse"));
         assert_eq!(lab.live().len(), 1);
     }
     // Without the profile, which already says to keep such attributes.
-    let spec = json!({"host": "localhost", "port": lab.kms.port, "secretName": "kms-client"});
-    lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
+    let without = json!({"spec": {"profile": null}});
+    lab.apply("kmipconnections", "team", "kms", without);
     lab.kms.state.lock().unwrap().garbles = vec![Tag::CryptographicLength];
     lab.object("payments").await;
     let (ready, reason, message) = lab.ready("kmipobjects", "payments");

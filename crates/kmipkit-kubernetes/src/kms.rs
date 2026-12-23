@@ -273,7 +273,7 @@ fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> 
         (answer.unread_attributes.iter()).find(|item| needed.iter().any(|tag| item.tag == *tag));
     if let Some(item) = unread {
         return Err(Failure::new(
-            "KmipUnreadableAttributes",
+            "KmipInvalidResponse",
             format!(
                 "the KMS does not say the {} of {id} as KMIP defines it",
                 item.tag
