@@ -18,6 +18,7 @@ internal static class Program
         ["JwtExample"] = () => Task.FromResult(JwtExample.Run()),
         ["SigningKeyExample"] = () => Task.FromResult(SigningKeyExample.Run()),
         ["ByokExample"] = () => Task.FromResult(ByokExample.Run()),
+        ["TransferExample"] = () => Task.FromResult(TransferExample.Run()),
         ["PostQuantumExample"] = () => Task.FromResult(PostQuantumExample.Run()),
         ["WrapExport"] = () => Task.FromResult(WrapExport.Run()),
         ["Certificate"] = () => Task.FromResult(Certificate.Run()),

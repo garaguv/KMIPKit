@@ -873,6 +873,47 @@ internal static unsafe partial class Native
     internal static partial uint kmip_byok_wrap(nint client, nint key, uint cloud, nint wrappingKey, nuint wrappingKeyLen, nint kekId, nint wrapped, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_transfer(nint source, nint target, nint sourceName, nint journal, nint options, nint report, nint error);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_transfer_report_complete(nint report);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_transfer_report_dry_run(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_source(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_stopped(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_transfer_report_note_count(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_note(nint report, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_transfer_report_object_count(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_object(nint report, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_text(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_json(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_transfer_report_csv(nint report);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_transfer_report_free(nint report);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_probe_stop_new();
 
     [LibraryImport(LibraryName)]
@@ -1236,6 +1277,19 @@ internal static unsafe partial class Native
         "kmip_signing_key_sign",
         "kmip_signing_key_free",
         "kmip_byok_wrap",
+        "kmip_transfer",
+        "kmip_transfer_report_complete",
+        "kmip_transfer_report_dry_run",
+        "kmip_transfer_report_source",
+        "kmip_transfer_report_stopped",
+        "kmip_transfer_report_note_count",
+        "kmip_transfer_report_note",
+        "kmip_transfer_report_object_count",
+        "kmip_transfer_report_object",
+        "kmip_transfer_report_text",
+        "kmip_transfer_report_json",
+        "kmip_transfer_report_csv",
+        "kmip_transfer_report_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",
