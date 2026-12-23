@@ -10,8 +10,8 @@ using KmipKit.Spec;
 namespace KmipKit.Agility;
 
 /// <summary>
-/// Keys by name, rotation, the inventory and the migration: the library says each request and what the answers mean, and
-/// the program's client sends it (decisions 0039 and 0040).
+/// Keys by name, rotation, the inventory, the migration and the certificates: the library says each request and what the
+/// answers mean, and the program's client sends it (decisions 0039, 0040 and 0059).
 /// </summary>
 internal static unsafe class Steps
 {
@@ -68,9 +68,7 @@ internal static unsafe class Steps
         // Until the end, for its listener to be told every finding.
         using var holds = new Holds();
         holds.Pointer(guard);
-        nint steps;
-        // The arena wipes what is signed, which may be secret.
-        using (var arena = new MarshalArena())
+        return Run(send, batch, makes: kind is Rotate or RotateIfDue or Migrate, arena =>
         {
             KmipAgilityTask task = default;
             task.Size = (nuint)sizeof(KmipAgilityTask);
@@ -79,12 +77,29 @@ internal static unsafe class Steps
             task.Name = arena.WriteText(name, nameof(name));
             fill?.Invoke(arena, &task);
             AgilityException.Check(
-                AgilityNative.kmip_agility_guard_start(guard.Handle, (nint)(&task), (uint)version, out steps, out nint error),
+                AgilityNative.kmip_agility_guard_start(guard.Handle, (nint)(&task), (uint)version, out nint steps, out nint error),
                 error);
+            return steps;
+        });
+    }
+
+    /// <summary>
+    /// Does the task <paramref name="start"/> begins, which needs no guard; <paramref name="makes"/> says whether it makes an
+    /// object that must not be lost.
+    /// </summary>
+    internal static Done Run(Client client, bool makes, Func<MarshalArena, nint> start) =>
+        Run(request => client.SendRaw(request), client.Batch, makes, start);
+
+    private static Done Run(Func<Request, Item> send, Func<Batch> batch, bool makes, Func<MarshalArena, nint> start)
+    {
+        nint steps;
+        // The arena wipes what is signed, which may be secret.
+        using (var arena = new MarshalArena())
+        {
+            steps = start(arena);
         }
         try
         {
-            bool makes = kind is Rotate or RotateIfDue or Migrate;
             ExceptionDispatchInfo? failure = null;
             ExceptionDispatchInfo? stopped = null;
             while (true)
@@ -296,6 +311,15 @@ internal static unsafe class Steps
             }
             return value;
         }
+        uint Enumeration(uint tag)
+        {
+            uint? value = fields.GetValueOrDefault(tag)?.EnumerationValue;
+            if (value is not null)
+            {
+                fields.Remove(tag);
+            }
+            return value ?? 0;
+        }
         // Bytes, or what an earlier request of the message gives.
         OperationData? Data()
         {
@@ -364,6 +388,21 @@ internal static unsafe class Steps
                 CryptographicParameters = Take(Tag.CryptographicParameters),
                 Data = Data(),
                 SignatureData = Bytes(Tag.SignatureData),
+            },
+            Operation.Get => new GetRequest { UniqueIdentifier = key },
+            Operation.Certify => new CertifyRequest
+            {
+                CertificateRequestType = Enumeration(Tag.CertificateRequestType),
+                CertificateRequestValue = Bytes(Tag.CertificateRequestValue),
+                Attributes = List(Tag.Attributes),
+            }.WithUniqueIdentifier(key),
+            Operation.ReCertify => new ReCertifyRequest
+            {
+                UniqueIdentifier = key,
+                CertificateRequestType = Enumeration(Tag.CertificateRequestType),
+                CertificateRequestValue = Bytes(Tag.CertificateRequestValue),
+                Offset = offset,
+                Attributes = List(Tag.Attributes),
             },
             _ => null,
         };

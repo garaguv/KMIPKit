@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -21,14 +22,16 @@
 
 namespace kmipkit::agility::detail {
 
-// Keys by name, rotation, the inventory and the migration: the library says each request and what
-// the answers mean, and the program's client sends it (decisions 0039 and 0040).
+// Keys by name, rotation, the inventory, the migration and the certificates: the library says each
+// request and what the answers mean, and the program's client sends it (decisions 0039, 0040 and
+// 0059).
 
 /// Every request the library may ask for.
 using AnyRequest = std::variant<
     LocateRequest, GetAttributesRequest, ActivateRequest, ReKeyRequest, ReKeyKeyPairRequest,
     AddAttributeRequest, ModifyAttributeRequest, DeleteAttributeRequest, CreateRequest,
-    CreateKeyPairRequest, EncryptRequest, DecryptRequest, SignRequest, SignatureVerifyRequest>;
+    CreateKeyPairRequest, EncryptRequest, DecryptRequest, SignRequest, SignatureVerifyRequest,
+    GetRequest, CertifyRequest, ReCertifyRequest>;
 
 /// How the requests are sent: those of a client of KMIP `version`.
 struct Sender {
@@ -55,9 +58,20 @@ struct Done {
 /// was made: only then does it not end the task, and otherwise it is thrown as it is.
 Done run(const kmip_agility_guard* guard, const Sender& sender, const kmip_agility_task& task);
 
+/// Begins a task for a client of a version.
+using Start = std::function<kmip_status(
+    std::uint32_t version, kmip_agility_steps** out, kmip_agility_error** error)>;
+
+/// Does the task `start` begins, which needs no guard; `makes` says whether it makes an object
+/// that must not be lost.
+Done run(const Sender& sender, bool makes, const Start& start);
+
 /// The request of `step`, typed. A field this package does not know is an error: without it the
 /// request would ask for something else.
 AnyRequest request_of(const kmip_agility_step& step);
+
+/// The *Offset* of a new object, in seconds as an unsigned number.
+std::uint32_t c_offset(std::chrono::seconds offset);
 
 /// Bytes for C. Those of no bytes are not null, which is absent.
 kmip_bytes c_bytes(std::span<const std::uint8_t> bytes) noexcept;

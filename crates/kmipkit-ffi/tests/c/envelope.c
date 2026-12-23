@@ -448,6 +448,147 @@ static void test_pool(const char *key)
     kmip_pool_free(shared.pool);
 }
 
+/* The key part of sealed data: the same bytes when a data key was reused. */
+static int same_data_key(const kmip_buffer *a, const kmip_buffer *b)
+{
+    kmip_sealed_info *info = NULL;
+    OK(kmip_envelope_info(a->data, a->len, &info, &error));
+    size_t header = info == NULL ? 0 : (size_t)info->header_size;
+    kmip_sealed_info_free(info);
+    return header > 76 && b->len >= header &&
+           memcmp(a->data + 76, b->data + 76, header - 76) == 0;
+}
+
+/* A data key kept: up to its bytes, and after the KMS key is gone until it
+ * is cleared. Destroys `key`. */
+static void test_data_keys_kept(kmip_client *client, const char *key)
+{
+    kmip_error *error = NULL;
+    kmip_envelope *envelope = NULL;
+    OK(kmip_envelope_new(key, &envelope, &error));
+    OK(kmip_envelope_set_reuse_data_key(envelope, 100, 3600000, &error));
+    OK(kmip_envelope_set_reuse_data_key_bytes(envelope, 20, &error));
+    OK(kmip_envelope_set_cache_data_keys(envelope, 100, 3600000, &error));
+    kmip_buffer sealed[3] = {KMIP_BUFFER_INIT, KMIP_BUFFER_INIT, KMIP_BUFFER_INIT};
+    for (int i = 0; i < 3; i++) {
+        OK(kmip_envelope_seal(envelope, client, (const uint8_t *)"ten bytes!", 10, CONTEXT,
+                              CONTEXT_LEN, &sealed[i], &error));
+    }
+    CHECK(same_data_key(&sealed[0], &sealed[1]));
+    CHECK(!same_data_key(&sealed[0], &sealed[2]));
+
+    kmip_buffer opened = KMIP_BUFFER_INIT;
+    OK(kmip_envelope_open(envelope, client, sealed[0].data, sealed[0].len, CONTEXT, CONTEXT_LEN,
+                          &opened, &error));
+    kmip_buffer_free(&opened);
+    kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
+    destroy.unique_identifier.text = key;
+    kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
+    OK(kmip_destroy(client, &destroy, &destroyed, &error));
+    kmip_response_free(&destroyed);
+    OK(kmip_envelope_open(envelope, client, sealed[1].data, sealed[1].len, CONTEXT, CONTEXT_LEN,
+                          &opened, &error));
+    CHECK(opened.len == 10);
+    kmip_buffer_free(&opened);
+    OK(kmip_envelope_clear_data_keys(envelope, &error));
+    CHECK(STATUS(kmip_envelope_open(envelope, client, sealed[1].data, sealed[1].len, CONTEXT,
+                                    CONTEXT_LEN, &opened, &error)) == KMIP_STATUS_SERVER);
+    CHECK(STATUS(kmip_envelope_clear_data_keys(NULL, &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    for (int i = 0; i < 3; i++) {
+        kmip_buffer_free(&sealed[i]);
+    }
+    kmip_envelope_free(envelope);
+}
+
+/* `-` or hexadecimal digits, as bytes; gives how many. */
+static size_t from_hex(const char *text, uint8_t *bytes)
+{
+    size_t len = 0;
+    for (; text[0] != '-' && text[0] != '\0'; text += 2) {
+        const char digits[3] = {text[0], text[1], '\0'};
+        bytes[len++] = (uint8_t)strtoul(digits, NULL, 16);
+    }
+    return len;
+}
+
+/* The blind index: the vectors of docs/blind-index/vectors.txt, whose key
+ * is sealed here, a new key, and what is not one. */
+static void test_blind_index(kmip_client *client, const char *key)
+{
+    static const char KEY_CONTEXT[] = "kmipkit blind index key 1";
+    char path[4096], line[4096];
+    uint8_t context[256], value[2048];
+    kmip_envelope *envelope = NULL;
+    kmip_blind_index *index = NULL;
+    kmip_buffer sealed = KMIP_BUFFER_INIT;
+    char *fingerprint = NULL;
+    kmip_error *error = NULL;
+    int read = 0;
+    OK(kmip_envelope_new(key, &envelope, &error));
+    snprintf(path, sizeof path, "%s/../../blind-index/vectors.txt", env("KMIP_TEST_VECTORS"));
+    FILE *file = fopen(path, "r");
+    CHECK(file != NULL);
+    while (file != NULL && fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#') {
+            continue;
+        }
+        char *kind = strtok(line, " \n"), *first = strtok(NULL, " \n");
+        if (strcmp(kind, "key") == 0) {
+            size_t len = from_hex(first, value);
+            OK(kmip_envelope_seal(envelope, client, value, len, (const uint8_t *)KEY_CONTEXT,
+                                  sizeof KEY_CONTEXT - 1, &sealed, &error));
+            continue;
+        }
+        size_t context_len = from_hex(first, context);
+        size_t value_len = from_hex(strtok(NULL, " \n"), value);
+        OK(kmip_blind_index_open(envelope, client, sealed.data, sealed.len, context, context_len,
+                                 &index, &error));
+        OK(kmip_blind_index_fingerprint(index, value, value_len, &fingerprint, &error));
+        CHECK(fingerprint != NULL && strcmp(fingerprint, strtok(NULL, " \n")) == 0);
+        kmip_string_free(fingerprint);
+        fingerprint = NULL;
+        kmip_blind_index_free(index);
+        index = NULL;
+        read++;
+    }
+    if (file != NULL) {
+        fclose(file);
+    }
+    CHECK(read == 15);
+    kmip_buffer_free(&sealed);
+
+    OK(kmip_blind_index_new_key(envelope, client, &sealed, &error));
+    OK(kmip_blind_index_open(envelope, client, sealed.data, sealed.len, NULL, 0, &index, &error));
+    OK(kmip_blind_index_fingerprint(index, NULL, 0, &fingerprint, &error));
+    CHECK(fingerprint != NULL && strlen(fingerprint) == 64);
+    kmip_string_free(fingerprint);
+    CHECK(STATUS(kmip_blind_index_fingerprint(NULL, value, 1, &fingerprint, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_blind_index_fingerprint(index, NULL, 1, &fingerprint, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_blind_index_fingerprint(index, value, 1, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_blind_index_free(index);
+    index = NULL;
+    kmip_buffer_free(&sealed);
+
+    /* Nowhere to write it: the server, which has no such key, is not asked. */
+    kmip_envelope *nobody = NULL;
+    OK(kmip_envelope_new("none", &nobody, &error));
+    CHECK(STATUS(kmip_blind_index_new_key(nobody, client, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_envelope_free(nobody);
+
+    /* A value of a column is not a key. */
+    OK(kmip_envelope_seal(envelope, client, value, 32, CONTEXT, CONTEXT_LEN, &sealed, &error));
+    CHECK(STATUS(kmip_blind_index_open(envelope, client, sealed.data, sealed.len, CONTEXT,
+                                       CONTEXT_LEN, &index, &error)) == KMIP_STATUS_INTEGRITY);
+    CHECK(index == NULL);
+    kmip_buffer_free(&sealed);
+    kmip_blind_index_free(NULL);
+    kmip_envelope_free(envelope);
+}
+
 int main(void)
 {
     kmip_options opts = options();
@@ -464,6 +605,8 @@ int main(void)
     test_rewrap_files(client, key, other);
     test_vectors();
     test_pool(key);
+    test_blind_index(client, other);
+    test_data_keys_kept(client, key);
     free(key);
     free(other);
     kmip_client_free(client);

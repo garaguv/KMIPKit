@@ -1,0 +1,342 @@
+# NIST SP 800-57 Part 1 Rev. 5, as a policy: security strengths, the
+# purpose of each key, and cryptoperiods.
+#
+# Written against:
+#   NIST SP 800-57 Part 1 Revision 5, "Recommendation for Key Management:
+#     Part 1 - General", May 2020. The version in force on 2026-12-22; a
+#     draft of Revision 6 (December 2025) is not final, and is not used.
+#   NIST SP 800-131A Revision 2, March 2019, which SP 800-57 names for the
+#     approval status of each algorithm ("131A" below).
+#   FIPS 203, 204 and 205, 13 August 2024: ML-KEM, ML-DSA and SLH-DSA, which
+#     did not exist when Revision 5 was written.
+# Pack written on 2026-12-22, and every table cited was read in the NIST
+# documents. Page by page: docs/agility/packs/nist-sp-800-57.md.
+#
+# A STARTING POINT, NOT AN AUDIT. A program that passes this policy does not
+# comply with SP 800-57 by that. Not covered, because a KMS client cannot see
+# it: how keys are generated, stored, backed up, archived and destroyed; the
+# strength of the random bit generator; validated modules (FIPS 140); how much
+# data a key protects; people, roles, audit, compromise recovery. Nor the age
+# of a key that was not made by a recipe of a policy.
+#
+# SP 800-57 binds US federal agencies in part, and nobody else. Its
+# cryptoperiods are suggestions (section 5.3.6), and are yours to set.
+#
+# Refuses: a key that names no algorithm (say-the-algorithm) or no length
+#   (say-the-length, say-the-modulus); a symmetric key that is not AES or
+#   HMAC, 3DES among them (symmetric-algorithms); a pair of an algorithm NIST
+#   does not approve (key-pair-algorithms); any strength under 112 bits: a
+#   symmetric key under 112 (symmetric-112), RSA, DSA or DH under 2048
+#   (modulus-2048), an elliptic curve under 224 (ec-224, curves-224), a new
+#   signature with SHA-1 or MD5 (signature-hashes, signature-algorithms); RSA
+#   encryption with PKCS #1 v1.5 (no-pkcs1-encryption); a key with two jobs
+#   (wrapping-keys-only-wrap, mac-keys-only-mac, signing-keys-only-sign).
+# Reports, and sends: what gives 112 bits, which NIST disallows for new
+#   protection from 2031 on (symmetric-112-until-2030, modulus-until-2030,
+#   ec-until-2030, curves-until-2030, hashes-until-2030,
+#   signatures-until-2030).
+# Lets pass, and does not look at: an elliptic curve pair that names neither
+#   its length nor its curve, which cannot be checked.
+# Lets pass: the keys of the recipes; decrypting and verifying old data; a
+#   Locate for old keys.
+format: 1
+name: nist-sp-800-57
+serial: 1
+
+recipes:
+  # The cryptoperiods are in rotate_every. Table 1 (section 5.3.6) suggests
+  # them by kind of key as the time a key is used to protect (the
+  # originator-usage period). This pack takes 365 days for all, which is at or
+  # under every one of them. A SUGGESTION OF NIST AND A CHOICE OF THIS PACK:
+  # set your own.
+
+  # Table 1, item 6, symmetric data-encryption key: up to 2 years. For large
+  # volumes in a short time, "a day or a week" (section 5.3.6, item 6).
+  nist-data-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [Encrypt, Decrypt]
+
+  # Table 1, item 7, symmetric key-wrapping key: up to 2 years. 256 bits, so
+  # that it is never weaker than what it wraps (section 5.6.2).
+  nist-wrapping-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [Wrap Key, Unwrap Key]
+
+  # Table 1, item 3, symmetric authentication key: up to 2 years.
+  nist-mac-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: HMAC-SHA256
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [MAC Generate, MAC Verify]
+
+  # Table 1, item 1, private signature key: 1 to 3 years. The public key
+  # verifies for as long as the signatures matter. RSA 3072: 128 bits (Table 2).
+  nist-signing-pair:
+    object_type: Key Pair
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: RSA
+      Cryptographic Length: 3072
+    private_key_attributes:
+      Cryptographic Usage Mask: Sign
+    public_key_attributes:
+      Cryptographic Usage Mask: Verify
+
+  # Table 1, items 10 and 11, key-transport pair: up to 2 years the private
+  # key, 1 to 2 years the public one.
+  nist-key-transport-pair:
+    object_type: Key Pair
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: RSA
+      Cryptographic Length: 3072
+    private_key_attributes:
+      Cryptographic Usage Mask: Unwrap Key
+    public_key_attributes:
+      Cryptographic Usage Mask: Wrap Key
+
+rules:
+  # --- What has to be said for the other rules to see it.
+
+  # Source: none. It is not a rule of NIST: a rule cannot check what the
+  # request leaves to the server.
+  - rule: say-the-algorithm
+    operations: [Create, Create Key Pair]
+    object_types: [Symmetric Key, Private Key, Public Key]
+    field: Cryptographic Algorithm
+    require: true
+    reason: a key made with no algorithm named cannot be checked
+
+  # Source: none, as the rule above.
+  - rule: say-the-length
+    operations: [Create]
+    object_types: [Symmetric Key]
+    field: Cryptographic Length
+    require: true
+    reason: a key made with no length named cannot be checked
+
+  # Source: none, as the rule above. An elliptic curve pair may name its
+  # curve in place of its length, so it is not asked for one.
+  - rule: say-the-modulus
+    operations: [Create Key Pair]
+    when:
+      Cryptographic Algorithm: [RSA, DSA, DH]
+    field: Cryptographic Length
+    require: true
+    reason: a pair made with no length named cannot be checked
+
+  # --- Algorithms.
+
+  # Source: SP 800-57 section 4.2, block ciphers (AES) and keyed hashes
+  # (HMAC); 131A table 9, HMAC. 3DES is not in the list: 131A tables 1 and 6
+  # disallow it to encrypt and to wrap after 2023, and allow it to decrypt old
+  # data ("legacy use"). To bring an old 3DES key in only to decrypt with it,
+  # take Register and Import out of `operations`. Checked in the text.
+  - rule: symmetric-algorithms
+    operations: [Create, Register, Derive Key, Import]
+    object_types: [Symmetric Key]
+    field: Cryptographic Algorithm
+    allow: [AES, HMAC-SHA1, HMAC-SHA224, HMAC-SHA256, HMAC-SHA384, HMAC-SHA512,
+            HMAC-SHA3-224, HMAC-SHA3-256, HMAC-SHA3-384, HMAC-SHA3-512]
+    reason: not a symmetric algorithm NIST approves for new protection
+
+  # Source: SP 800-57 section 5.6.1.1, table 2 (RSA, DSA, DH, MQV, ECDSA,
+  # EdDSA); FIPS 203, 204 and 205. Checked in the text. X25519 and X448 are
+  # not named there, so they are not here. DSA is, since Revision 5 has it;
+  # FIPS 186-5 (2023) came later: whether it still takes DSA for new
+  # signatures was not checked. Take DSA out if you do not use it.
+  - rule: key-pair-algorithms
+    operations: [Create Key Pair, Register, Import]
+    object_types: [Private Key, Public Key]
+    field: Cryptographic Algorithm
+    allow: [RSA, DSA, DH, EC, ECDSA, ECDH, ECMQV, Ed25519, Ed448,
+            ML-KEM-512, ML-KEM-768, ML-KEM-1024,
+            ML-DSA-44, ML-DSA-65, ML-DSA-87,
+            SLH-DSA-SHA2-128s, SLH-DSA-SHA2-128f, SLH-DSA-SHA2-192s,
+            SLH-DSA-SHA2-192f, SLH-DSA-SHA2-256s, SLH-DSA-SHA2-256f,
+            SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-192s,
+            SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-256s, SLH-DSA-SHAKE-256f]
+    reason: not a public-key algorithm NIST approves
+
+  # --- Security strength. Table 4 (section 5.6.3): under 112 bits is
+  # disallowed to protect; 112 is acceptable through 2030 and disallowed from
+  # 2031; 128 and more is acceptable.
+
+  # Source: SP 800-57 tables 2 and 4; 131A table 9 for HMAC ("key lengths <
+  # 112 bits: disallowed"). Checked in the text.
+  - rule: symmetric-112
+    operations: [Create, Register, Derive Key, Import]
+    object_types: [Symmetric Key]
+    field: Cryptographic Length
+    allow: {at_least: 112}
+    reason: under 112 bits of security strength
+
+  # Source: SP 800-57 table 4, the column "2031 and beyond". Checked in the
+  # text. Make it a `deny` before 2031.
+  - rule: symmetric-112-until-2030
+    operations: [Create, Register, Derive Key, Import]
+    object_types: [Symmetric Key]
+    field: Cryptographic Length
+    warn: {at_least: 112, at_most: 127}
+    reason: 112 bits of strength may protect new data only through 2030
+
+  # Source: SP 800-57 table 2 (1024 gives 80 bits or less, 2048 gives 112) and
+  # table 4; 131A tables 2, 4 and 5. Checked in the text.
+  - rule: modulus-2048
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [RSA, DSA, DH]
+    field: Cryptographic Length
+    allow: {at_least: 2048}
+    reason: under 112 bits of security strength
+
+  # Source: SP 800-57 table 2 (3072 gives 128 bits) and table 4. Checked in
+  # the text. Make it a `deny` before 2031.
+  - rule: modulus-until-2030
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [RSA, DSA, DH]
+    field: Cryptographic Length
+    warn: {at_least: 2048, at_most: 3071}
+    reason: 112 bits of strength may protect new data only through 2030
+
+  # Source: SP 800-57 table 2 (160 to 223 gives 80 bits or less, 224 to 255
+  # gives 112) and table 4; 131A table 2. Checked in the text.
+  - rule: ec-224
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [EC, ECDSA, ECDH, ECMQV]
+    field: Cryptographic Length
+    allow: {at_least: 224}
+    reason: under 112 bits of security strength
+
+  # Source: SP 800-57 tables 2 and 4. Checked in the text. Make it a `deny`
+  # before 2031.
+  - rule: ec-until-2030
+    operations: [Create Key Pair, Register, Import]
+    when:
+      Cryptographic Algorithm: [EC, ECDSA, ECDH, ECMQV]
+    field: Cryptographic Length
+    warn: {at_least: 224, at_most: 255}
+    reason: 112 bits of strength may protect new data only through 2030
+
+  # Source: SP 800-57 table 2, as ec-224, for a pair that names its curve: the
+  # curves of KMIP whose order is under 224 bits. A curve that passes is not
+  # by that one NIST approves: which are is in SP 800-186, not read for this.
+  # Sizes checked in the text; the list of names is this pack's.
+  - rule: curves-224
+    operations: [Create Key Pair, Register, Import]
+    field: Recommended Curve
+    deny:
+      [P-192, K-163, B-163, BRAINPOOLP160R1, BRAINPOOLP160T1,
+       BRAINPOOLP192R1, BRAINPOOLP192T1, SECP112R1, SECP112R2, SECP128R1,
+       SECP128R2, SECP160K1, SECP160R1, SECP160R2, SECP192K1, SECT113R1,
+       SECT113R2, SECT131R1, SECT131R2, SECT163R1, SECT193R1, SECT193R2,
+       ANSIX9P192V2, ANSIX9P192V3, ANSIX9C2PNB163V1, ANSIX9C2PNB163V2,
+       ANSIX9C2PNB163V3, ANSIX9C2PNB176V1, ANSIX9C2PNB176W1,
+       ANSIX9C2PNB208W1, ANSIX9C2TNB191V1, ANSIX9C2TNB191V2,
+       ANSIX9C2TNB191V3, ANSIX9C2TNB191V4, ANSIX9C2TNB191V5]
+    reason: under 112 bits of security strength
+
+  # Source: SP 800-57 tables 2 and 4, as ec-until-2030, by the curve's name.
+  # Sizes checked in the text; the list of names is this pack's.
+  - rule: curves-until-2030
+    operations: [Create Key Pair, Register, Import]
+    field: Recommended Curve
+    warn:
+      [P-224, K-233, B-233, BRAINPOOLP224R1, BRAINPOOLP224T1, SECP224K1,
+       SECT239K1, ANSIX9P239V1, ANSIX9P239V2, ANSIX9P239V3,
+       ANSIX9C2TNB239V1, ANSIX9C2TNB239V2, ANSIX9C2TNB239V3,
+       ANSIX9C2TNB239V4, ANSIX9C2TNB239V5]
+    reason: 112 bits of strength may protect new data only through 2030
+
+  # Source: SP 800-57 section 5.6.1.2, table 3, the column of digital
+  # signatures; 131A table 8 (SHA-1 disallowed to sign, "legacy use" to
+  # verify). Only Sign: verifying an old signature passes. Checked in the
+  # text.
+  - rule: signature-hashes
+    operations: [Sign]
+    field: Hashing Algorithm
+    allow: [SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/224, SHA-512/256,
+            SHA3-224, SHA3-256, SHA3-384, SHA3-512]
+    reason: not a hash NIST approves for new signatures
+
+  # Source: as signature-hashes, for a Sign that names both at once. Checked
+  # in the text.
+  - rule: signature-algorithms
+    operations: [Sign]
+    field: Digital Signature Algorithm
+    deny: [MD2 with RSA Encryption, MD5 with RSA Encryption,
+           SHA-1 with RSA Encryption, DSA with SHA-1, ECDSA with SHA-1]
+    reason: not a hash NIST approves for new signatures
+
+  # Source: SP 800-57 table 3 (these give 112 bits) and table 4. Checked in the
+  # text. Make it a `deny` before 2031.
+  - rule: hashes-until-2030
+    operations: [Sign]
+    field: Hashing Algorithm
+    warn: [SHA-224, SHA-512/224, SHA3-224]
+    reason: 112 bits of strength may protect new data only through 2030
+
+  # Source: as hashes-until-2030. Checked in the text.
+  - rule: signatures-until-2030
+    operations: [Sign]
+    field: Digital Signature Algorithm
+    warn: [SHA-224 with RSA Encryption, DSA with SHA224, ECDSA with SHA224]
+    reason: 112 bits of strength may protect new data only through 2030
+
+  # Source: 131A section 6, table 5: RSA key transport with PKCS #1 v1.5
+  # padding is disallowed after 2023. Only Encrypt: decrypting passes. NIST
+  # says it of keys, and a KMS cannot tell a key from other data. Checked in
+  # the text.
+  - rule: no-pkcs1-encryption
+    operations: [Encrypt]
+    field: Padding Method
+    deny: PKCS1 v1.5
+    reason: disallowed by NIST after 2023; use OAEP
+
+  # --- One key, one purpose. SP 800-57 section 5.2: "a single key shall be
+  # used for only one purpose (e.g., encryption, integrity authentication, key
+  # wrapping, random bit generation, or digital signatures)".
+
+  # Source: SP 800-57 section 5.2. Checked in the text.
+  - rule: wrapping-keys-only-wrap
+    operations: [Create, Register, Import]
+    object_types: [Symmetric Key]
+    when:
+      Cryptographic Usage Mask: [Wrap Key, Unwrap Key]
+    field: Cryptographic Usage Mask
+    allow: [Wrap Key, Unwrap Key]
+    reason: a key has one purpose, and this one wraps keys
+
+  # Source: SP 800-57 section 5.2. Authenticated encryption (GCM) is one
+  # purpose by the same section, and needs no MAC usage. Checked in the text.
+  - rule: mac-keys-only-mac
+    operations: [Create, Register, Import]
+    object_types: [Symmetric Key]
+    when:
+      Cryptographic Usage Mask: [MAC Generate, MAC Verify]
+    field: Cryptographic Usage Mask
+    allow: [MAC Generate, MAC Verify]
+    reason: a key has one purpose, and this one authenticates
+
+  # Source: SP 800-57 section 5.2, which gives the pair used to sign and to
+  # transport keys as its example. Checked in the text.
+  - rule: signing-keys-only-sign
+    operations: [Create Key Pair, Register, Import]
+    object_types: [Private Key]
+    when:
+      Cryptographic Usage Mask: [Sign, Certificate Sign, CRL Sign]
+    field: Cryptographic Usage Mask
+    allow: [Sign, Certificate Sign, CRL Sign]
+    reason: a key has one purpose, and this one signs

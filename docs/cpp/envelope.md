@@ -53,6 +53,31 @@ const std::vector<std::uint8_t> stored = envelope.seal(client, data, "customers.
 const kmipkit::Secret opened = envelope.open(client, stored, "customers.iban");
 ```
 
+### Finding a row by its value
+
+From 1.3.0 on. A second column holds a fingerprint of the value, which the
+queries compare. **It shows which rows have equal values**: read
+[what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
+use it, before anything else.
+
+```cpp
+const kmipkit::Envelope envelope{key};
+// Once, and kept with the settings of every program that uses the column.
+const std::vector<std::uint8_t> sealed_key = kmipkit::BlindIndex::new_key(envelope, client);
+// When the program starts, for each column: one Decrypt.
+const kmipkit::BlindIndex ibans{envelope, client, sealed_key, "customers.iban"};
+
+// 64 hexadecimal digits, to bind as text, of a value always written the same way:
+// INSERT INTO customers (iban, iban_fingerprint) VALUES (?, ?)
+// SELECT iban FROM customers WHERE iban_fingerprint = ?
+const std::string fingerprint = ibans.fingerprint("ES9121000418450200051332");
+```
+
+A `BlindIndex` is of one column, and many threads use it at once. It does not ask
+the KMS again. A missing value is `NULL` in both columns. To add it to a column
+with data, or to change its key:
+[the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
+
 ## Settings
 
 Each returns the envelope, and waits for the calls running.
@@ -63,14 +88,21 @@ Each returns the envelope, and waits for the calls running.
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
 | `reuse_data_key(messages, time)` | One data key for up to `messages` messages and a `std::chrono::milliseconds`. | Off. |
+| `reuse_data_key_bytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
 | `cache_data_keys(entries, time)` | Keeps up to `entries` opened data keys, each for a `std::chrono::milliseconds`. | Off. |
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does
+not wait for the calls running. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```cpp
 kmipkit::Envelope envelope{key};
-envelope.reuse_data_key(1000, std::chrono::minutes(5)).cache_data_keys(100, std::chrono::minutes(5));
+envelope.reuse_data_key(1000, std::chrono::minutes(5))
+    .reuse_data_key_bytes(64 * 1024 * 1024)
+    .cache_data_keys(100, std::chrono::minutes(5));
 ```
 
 ## Streams

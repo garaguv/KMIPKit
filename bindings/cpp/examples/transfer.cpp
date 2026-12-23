@@ -1,0 +1,95 @@
+// Move a key of one KMIP server to another, wrapped on the way: first a rehearsal, which writes
+// nothing, and then the transfer, with its report and the table of old and new identifiers. From
+// 1.3.0 on.
+//
+// The source is the server of every example. KMIP_TARGET_HOST, KMIP_TARGET_PORT, KMIP_TARGET_CA,
+// KMIP_TARGET_CERT and KMIP_TARGET_KEY name the target; what is not set is as in the source.
+// KMIP_WRAPPING_KEY and KMIP_TARGET_WRAPPING_KEY are the same AES key, by its identifier in each
+// server: docs/transfer.md says how to put it in both.
+#include "common.hpp"
+
+#include <cstdint>
+#include <exception>
+#include <filesystem>
+#include <iostream>
+#include <string>
+
+namespace {
+
+using namespace kmipkit;
+using Mask = spec::CryptographicUsageMask;
+
+ClientOptions target_options() {
+    ClientOptions options = examples::options_from_env();
+    options.host = examples::env_or("KMIP_TARGET_HOST", options.host.c_str());
+    if (const auto port = examples::env_or("KMIP_TARGET_PORT"); !port.empty()) {
+        options.port = static_cast<std::uint16_t>(std::stoul(port));
+    }
+    if (const auto ca = examples::env_or("KMIP_TARGET_CA"); !ca.empty()) {
+        options.ca_file = ca;
+    }
+    if (const auto certificate = examples::env_or("KMIP_TARGET_CERT"); !certificate.empty()) {
+        options.certificate_file = certificate;
+        options.key_file = examples::env_or("KMIP_TARGET_KEY");
+    }
+    return options;
+}
+
+void retire(Client& client, const std::string& id) {
+    try {
+        client.retire(id);
+    } catch (const std::exception& error) {
+        std::cerr << "could not destroy " << examples::escaped(id) << ": "
+                  << examples::escaped(error.what()) << '\n';
+    }
+}
+
+void example(Client& source, Client& target, const std::string& key) {
+    const auto journal = std::filesystem::temp_directory_path() / ("kmipkit-example-" + key + ".journal");
+    TransferOptions options;
+    options.wrapping_key_in_source = examples::env_or("KMIP_WRAPPING_KEY");
+    options.wrapping_key_in_target = examples::env_or("KMIP_TARGET_WRAPPING_KEY");
+    options.only = {key}; // Without it, every object the client can see.
+
+    options.dry_run = true;
+    std::cout << Transfer::run(source, target, "old-kms", journal.string(), options).text << '\n';
+
+    options.dry_run = false;
+    const auto report = Transfer::run(source, target, "old-kms", journal.string(), options);
+    // report.json has all of it, for a program.
+    std::cout << report.text << '\n' << report.csv;
+
+    for (const auto& object : report.objects) {
+        if (!object.target_id.empty()) {
+            retire(target, object.target_id);
+        }
+    }
+    std::filesystem::remove(journal);
+}
+
+} // namespace
+
+int main() {
+    if (examples::env_or("KMIP_WRAPPING_KEY").empty() || examples::env_or("KMIP_TARGET_WRAPPING_KEY").empty()) {
+        std::cerr << "KMIP_WRAPPING_KEY and KMIP_TARGET_WRAPPING_KEY are not set: the key both servers have\n";
+        return 1;
+    }
+    try {
+        auto source = Client::connect(examples::options_from_env());
+        auto target = Client::connect(target_options());
+        // A key to move; yours are there already.
+        const std::string key =
+            source.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send().unique_identifier.text;
+        try {
+            example(source, target, key);
+        } catch (...) {
+            retire(source, key);
+            throw;
+        }
+        retire(source, key);
+    } catch (const std::exception& error) {
+        std::cerr << "error: " << examples::escaped(error.what()) << '\n';
+        return 1;
+    }
+    return 0;
+}

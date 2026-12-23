@@ -345,7 +345,7 @@ public final class Objects {
     }
 
     /** A Certificate object with an X.509 certificate. */
-    private static Item certificateObject(byte[] der) {
+    static Item certificateObject(byte[] der) {
         return Item.structure(Tag.CERTIFICATE, Item.enumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509),
             Item.bytes(Tag.CERTIFICATE_VALUE, der));
     }

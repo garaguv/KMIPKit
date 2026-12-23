@@ -80,6 +80,7 @@ import io.github.kmipkit.SignatureVerifyResponse;
 import io.github.kmipkit.ValidateRequest;
 import io.github.kmipkit.ValidateResponse;
 import io.github.kmipkit.spec.AdjustmentType;
+import io.github.kmipkit.spec.AlternativeNameType;
 import io.github.kmipkit.spec.CertificateRequestType;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CredentialType;
@@ -752,6 +753,51 @@ public final class Operations {
         return Kit.keyAttributes(CryptographicAlgorithm.AES, 256, Kit.CIPHER_USAGE);
     }
 
+    /** What marks an object as that of another server (docs/transfer.md). */
+    private static Item alternativeName(String value) {
+        return Item.structure(Tag.ALTERNATIVE_NAME, Item.text(Tag.ALTERNATIVE_NAME_VALUE, value),
+            Item.enumeration(Tag.ALTERNATIVE_NAME_TYPE, AlternativeNameType.UNINTERPRETED_TEXT_STRING));
+    }
+
+    private static Attributes aes256With(List<Item> given) {
+        Attributes attributes = aes256Attributes();
+        given.forEach(attributes::addItem);
+        return attributes;
+    }
+
+    /** Fails unless the object has these attributes as they were given. */
+    private static void kept(Session s, String step, String id, List<Item> given) throws Fail {
+        List<Item> found = Kit.attributes(s, id, given.stream().mapToInt(Item::tag).toArray());
+        List<String> lost = given.stream().filter(item -> !Kit.itemsContain(found, item))
+            .map(item -> Kit.tagLabel(item.tag())).toList();
+        Session.ensure(lost.isEmpty(), () -> step + " did not keep " + String.join(", ", lost));
+    }
+
+    private static void importOfAnotherServer(Session s) throws Fail {
+        String newId = s.name();
+        List<Item> given = List.of(
+            Item.enumeration(Tag.STATE, State.DEACTIVATED),
+            Item.dateTime(Tag.INITIAL_DATE, 1_500_000_000L),
+            Item.dateTime(Tag.ACTIVATION_DATE, 1_500_000_100L),
+            Item.dateTime(Tag.DEACTIVATION_DATE, 1_600_000_000L),
+            alternativeName(s.name()));
+        String stored = importObject(s, "Import", newId, seededKey(6), aes256With(given), null);
+        s.track(stored);
+        kept(s, "Import", stored, given);
+    }
+
+    private static void registerOfAnotherServer(Session s) throws Fail {
+        Item mark = alternativeName(s.name());
+        List<Item> given = List.of(
+            Item.dateTime(Tag.ACTIVATION_DATE, 1_500_000_100L),
+            Item.dateTime(Tag.ORIGINAL_CREATION_DATE, 1_500_000_000L),
+            mark);
+        String id = Kit.register(s, seededKey(7), aes256With(given));
+        kept(s, "Register", id, given);
+        List<Id> found = locate(s, new Attributes().addItem(mark));
+        Session.ensure(onlyId(found, id), () -> "Locate found " + idsLine(found) + ", expected [" + id + "]");
+    }
+
     private static void importReplaceExisting(Session s) throws Fail {
         String newId = s.name();
         String first = importObject(s, "Import", newId, seededKey(4), aes256Attributes(), null);
@@ -791,6 +837,15 @@ public final class Operations {
         s.check(OP, "Import", "Replace Existing",
             "Import (new identifier); Import again with Replace Existing and other material; Get",
             Operations::importReplaceExisting);
+        // What moving the keys of a server to another needs (docs/transfer.md).
+        s.check(OP, "Import", "a Deactivated key of another server, with its dates",
+            "Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation Date; "
+                + "Alternative Name); Get Attributes",
+            Operations::importOfAnotherServer);
+        s.check(OP, "Register", "a key of another server, with its dates and an Alternative Name",
+            "Register (AES-256; Activation Date in the past, Original Creation Date, Alternative Name); "
+                + "Get Attributes; Locate (Alternative Name)",
+            Operations::registerOfAnotherServer);
     }
 
     // ---- Attribute operations

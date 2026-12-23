@@ -18,6 +18,50 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `ReuseDataKey` and the native library of this release, a data key seals 1 GiB of
+  data at most (`Envelope.ReuseDataKeyBytes` changes it): at most one more *Encrypt* for
+  each GiB. And more than 2^32 messages count as 2^32.
+
+### Added
+
+- `Transfer`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves
+  the keys and other objects of a KMIP server to another, wrapped on the way, with a
+  rehearsal, a run that can be stopped, a report and the table of old and new
+  identifiers ([docs/go/transfer.md](../../docs/go/transfer.md)). It has run against no
+  real server. It needs a kmipkit_c of 1.3.0 or later.
+- `BYOKWrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
+  Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
+  ([docs/go/byok.md](../../docs/go/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
+- `SigningKey` and `ReadSigningKey`: a private key that stays in the KMS as a
+  `crypto.Signer` and a `crypto.MessageSigner`, for `crypto/tls` and `crypto/x509`,
+  and a `crypto.Decrypter` of RSA
+  ([docs/go/platform-keys.md](../../docs/go/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
+- `JWSKey`, `ReadJWSKey` and `JWKSet`: signing JSON Web Tokens with a private key that never leaves
+  the KMS, and publishing its public key as a JWK Set. The signature is as JWS
+  writes it and checked before it is given; the example, a module of its own, has the signer for go-jose
+  ([docs/go/jwt.md](../../docs/go/jwt.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
+- `BlindIndex`, `NewBlindIndexKey` and `OpenBlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+  `Fingerprint` of a `sqlfield.Field` gives that column to a statement
+  ([docs/go/field-encryption.md](../../docs/go/field-encryption.md#finding-a-row-by-its-value)).
+- `Envelope.ReuseDataKeyBytes`: how many bytes of data a data key reused by
+  `ReuseDataKey` seals, 1 GiB unless told otherwise. No setting makes a data key seal
+  more than 2^32 messages or be shared for more than 1 TiB.
+- `Envelope.ClearDataKeys`: erases the data keys kept by `ReuseDataKey`
+  and `CacheDataKeys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/go/envelope.md](../../docs/go/envelope.md)).
+  Both need a kmipkit_c of 1.3.0 or later.
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

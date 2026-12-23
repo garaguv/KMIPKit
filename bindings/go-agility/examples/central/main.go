@@ -81,18 +81,13 @@ func run(ctx context.Context, folder string) error {
 	// 3. Whoever administers the policies writes a new version, which also
 	//    refuses ChaCha20, in the server's folder. The server reads it
 	//    within a second and pushes it; here it is asked to now.
-	path := filepath.Join(folder, "payments.yaml")
-	text, err := os.ReadFile(path)
+	text, err := os.ReadFile(filepath.Join(folder, "payments.yaml"))
 	if err != nil {
 		return err
 	}
 	next := strings.Replace(string(text), "serial: 1", "serial: 2", 1)
 	next = strings.Replace(next, "[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]", 1)
-	temporary := filepath.Join(folder, ".payments.yaml.new")
-	if err := os.WriteFile(temporary, []byte(next), 0o600); err != nil {
-		return err
-	}
-	if err := os.Rename(temporary, path); err != nil {
+	if err := common.Write(folder, "payments.yaml", next); err != nil {
 		return err
 	}
 	pushed, err := central.Refresh()

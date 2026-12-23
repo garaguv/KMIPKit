@@ -2,7 +2,9 @@
 // database/sql and the package sqlfield.
 //
 // The context "customers.iban" binds each value to its column: copied to
-// another one it does not open. This program keeps its only row in memory,
+// another one it does not open. A second column, with a keyed fingerprint of
+// the value, finds the row: docs/blind-index.md says what it reveals. This
+// program keeps its only row in memory,
 // so that it needs no driver; yours opens its own with sql.Open.
 // docs/go/field-encryption.md says the rest.
 //
@@ -12,6 +14,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
@@ -19,24 +22,54 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/sqlfield"
 )
 
-func example(envelope *kmipkit.Envelope, pool *kmipkit.Pool) error {
+// normalised is one way to write an IBAN, to store it and to look for it.
+func normalised(iban string) string {
+	return strings.ToUpper(strings.ReplaceAll(iban, " ", ""))
+}
+
+// openIndex makes a key for the fingerprints and opens the index of a column.
+// A real program makes the key once, and keeps it, sealed as it is, with its
+// settings.
+func openIndex(ctx context.Context, envelope *kmipkit.Envelope, pool *kmipkit.Pool, column string) (*kmipkit.BlindIndex, error) {
+	client, err := pool.Acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer client.Close()
+	sealedKey, err := kmipkit.NewBlindIndexKey(envelope, client)
+	if err != nil {
+		return nil, err
+	}
+	return kmipkit.OpenBlindIndex(envelope, client, sealedKey, []byte(column))
+}
+
+func example(ctx context.Context, envelope *kmipkit.Envelope, pool *kmipkit.Pool) error {
 	db := memdb.Open()
 	defer db.Close()
 	column := sqlfield.Column{Envelope: envelope, Pool: pool, Context: "customers.iban"}
 
-	iban := "ES91 2100 0418 4502 0005 1332"
-	if _, err := db.Exec("INSERT INTO customers (iban) VALUES ($1)", column.String(&iban)); err != nil {
+	ibans, err := openIndex(ctx, envelope, pool, column.Context)
+	if err != nil {
 		return err
 	}
-	var stored, read string
-	if err := db.QueryRow("SELECT iban FROM customers").Scan(&stored); err != nil {
+	defer ibans.Close()
+
+	iban := normalised("ES91 2100 0418 4502 0005 1332")
+	field := column.String(&iban)
+	if _, err := db.Exec("INSERT INTO customers (iban, iban_fingerprint) VALUES ($1, $2)", field, field.Fingerprint(ibans)); err != nil {
+		return err
+	}
+	var stored, fingerprint, read string
+	if err := db.QueryRow("SELECT iban, iban_fingerprint FROM customers").Scan(&stored, &fingerprint); err != nil {
 		return err
 	}
 	fmt.Printf("stored: %s...\n", stored[:20])
-	if err := db.QueryRow("SELECT iban FROM customers").Scan(column.String(&read)); err != nil {
+	wanted := normalised("es9121000418450200051332")
+	if err := db.QueryRow("SELECT iban, iban_fingerprint FROM customers WHERE iban_fingerprint = $1", column.String(&wanted).Fingerprint(ibans)).
+		Scan(column.String(&read), &fingerprint); err != nil {
 		return err
 	}
-	fmt.Printf("read: %s\n", read)
+	fmt.Printf("found: %s\n", read)
 	return nil
 }
 
@@ -65,7 +98,7 @@ func run(ctx context.Context) error {
 		return err
 	}
 	defer envelope.Close()
-	return example(envelope, pool)
+	return example(ctx, envelope, pool)
 }
 
 func main() {

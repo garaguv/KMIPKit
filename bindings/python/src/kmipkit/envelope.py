@@ -9,7 +9,8 @@ from __future__ import annotations
 import os
 import threading
 import weakref
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from ctypes import (
     POINTER,
     byref,
@@ -49,17 +50,17 @@ class Writer(Protocol):
     def write(self, data: bytes, /) -> object: ...
 
 
-def _lib() -> Any:
-    lib = _library.lib()
-    # The envelope's functions came with kmip_openssl_version, in 1.1.0.
-    if not _library.has_openssl_version():
-        raise _library_too_old()
-    return lib
+def _lib(release: str = "1.1.0") -> Any:
+    """The library, if it has what `release` added to the envelope."""
+    if not _library.has_release(release):
+        raise _library_too_old(release)
+    return _library.lib()
 
 
-def _library_too_old() -> NotImplementedError:
+def _library_too_old(release: str) -> NotImplementedError:
+    what = "envelope encryption" if release == "1.1.0" else "such call of Envelope"
     return NotImplementedError(
-        "the kmipkit_c library has no envelope encryption: it needs kmipkit_c 1.1.0 or later"
+        f"the kmipkit_c library has no {what}: it needs kmipkit_c {release} or later"
     )
 
 
@@ -242,35 +243,68 @@ class Envelope(Uncopied):
 
     def reuse_data_key(self, messages: int, seconds: float) -> Envelope:
         """Seals up to `messages` messages with one data key, within
-        `seconds`. Off by default; zero for either turns it off."""
+        `seconds` and up to the bytes of `reuse_data_key_bytes`. Off by
+        default; zero for either turns it off, and more than 2**32 messages
+        count as 2**32. A KMS key revoked still seals until the time passes,
+        or `clear_data_keys`."""
         _in_range("messages", messages, 2**64 - 1)
         ms = _milliseconds(seconds)
         return self._set(
             lambda h, e: _lib().kmip_envelope_set_reuse_data_key(h, messages, ms, byref(e))
         )
 
+    def reuse_data_key_bytes(self, size: int) -> Envelope:
+        """How many bytes of data a data key reused by `reuse_data_key`
+        seals: 1 GiB by default, and more than 1 TiB counts as 1 TiB. A
+        message that would pass it gets a new data key; the size of a stream
+        counts at its end. Zero turns the reuse off. Needs kmipkit_c 1.3.0 or
+        later."""
+        _in_range("size", size, 2**64 - 1)
+        return self._set(
+            lambda h, e: _lib("1.3.0").kmip_envelope_set_reuse_data_key_bytes(h, size, byref(e))
+        )
+
     def cache_data_keys(self, entries: int, seconds: float) -> Envelope:
         """Keeps up to `entries` data keys the KMS opened, each for at most
-        `seconds`. Off by default; zero for either turns it off."""
+        `seconds`. Off by default; zero for either turns it off. A KMS key
+        revoked, or a permission withdrawn, still opens until the time
+        passes, or `clear_data_keys`; and the keys kept open for every client
+        the envelope is used with."""
         _in_range("entries", entries, 2 ** (8 * sizeof(c_size_t)) - 1)
         ms = _milliseconds(seconds)
         return self._set(
             lambda h, e: _lib().kmip_envelope_set_cache_data_keys(h, entries, ms, byref(e))
         )
 
-    def _call(self, client: Client, call: Any) -> None:
-        if not isinstance(client, Client):
-            raise TypeError(f"expected a Client, not {type(client).__name__}")
+    def clear_data_keys(self) -> None:
+        """Erases the data keys kept to seal and to open with, without
+        waiting for the calls running: the next message of each kind asks the
+        KMS. For when the KMS key was revoked or a permission withdrawn. Needs
+        kmipkit_c 1.3.0 or later."""
         error = c_void_p()
+        with self._shared() as handle:
+            status = _lib("1.3.0").kmip_envelope_clear_data_keys(handle, byref(error))
+        check(status, error)
+
+    @contextmanager
+    def _shared(self) -> Iterator[int]:
+        """The handle, for a call that others may run beside; no setting does."""
         with self._settings:
             self._calls += 1
         try:
-            with self._life.call() as handle, client._life.call() as c:
-                status = call(handle, c, error)
+            with self._life.call() as handle:
+                yield handle
         finally:
             with self._settings:
                 self._calls -= 1
                 self._settings.notify_all()
+
+    def _call(self, client: Client, call: Any) -> None:
+        if not isinstance(client, Client):
+            raise TypeError(f"expected a Client, not {type(client).__name__}")
+        error = c_void_p()
+        with self._shared() as handle, client._life.call() as c:
+            status = call(handle, c, error)
         check(status, error)
 
     def seal(

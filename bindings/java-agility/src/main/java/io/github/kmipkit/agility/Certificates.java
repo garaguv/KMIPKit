@@ -1,0 +1,109 @@
+package io.github.kmipkit.agility;
+
+import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
+import static java.lang.foreign.ValueLayout.JAVA_LONG;
+
+import io.github.kmipkit.Client;
+import io.github.kmipkit.Item;
+import io.github.kmipkit.spec.Tag;
+import java.lang.foreign.MemorySegment;
+import java.time.Duration;
+
+/**
+ * The certificates of a server: which end soon, and their renewal
+ * (docs/certificates.md). They need no {@link Guard}. From 1.3.0 on, with
+ * kmipkit_agility_c 1.2.0 or later.
+ */
+public final class Certificates {
+    private Certificates() {}
+
+    /**
+     * {@link #list(Client, Duration, int)} with pages of 500 certificates.
+     *
+     * @param client the client
+     * @param within how long before its end a certificate is marked
+     * @return the certificates
+     */
+    public static CertificateInventory list(Client client, Duration within) {
+        return list(client, within, 0);
+    }
+
+    /**
+     * The certificates {@code client} sees, and which end within {@code within}
+     * or have ended ({@link InventoryCertificate#expiring()}). It only reads: a
+     * <em>Locate</em> for each page, then two requests for each certificate,
+     * whose dates are read from the certificate itself. It fails only if they
+     * cannot be listed: one that cannot be read has its
+     * {@link InventoryCertificate#error()}, and {@code expiring} is null, of
+     * which a program that warns has to warn too.
+     *
+     * @param client the client
+     * @param within how long before its end a certificate is marked, in whole seconds
+     * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
+     * @return the certificates
+     */
+    public static CertificateInventory list(Client client, Duration within, int pageSize) {
+        if (within.isNegative()) {
+            throw new IllegalArgumentException("within is negative: " + within);
+        }
+        int size = (int) Native.count(pageSize, "pageSize");
+        int version = client.version().number();
+        return CertificateInventory.of(Steps.run(client, false, (arena, out) ->
+            Native.check(arena, error -> (int) Native.CERTIFICATES_START.invokeExact(
+                within.toSeconds(), size, version, out, error))).json());
+    }
+
+    /**
+     * {@link #renew(Client, String, RenewOptions)} for the same key, at once.
+     *
+     * @param client the client
+     * @param certificate the identifier of the certificate
+     * @return what was done
+     */
+    public static Renewed renew(Client client, String certificate) {
+        return renew(client, certificate, new RenewOptions());
+    }
+
+    /**
+     * Renews a certificate: the server issues another for the same subject,
+     * by <em>Re-certify</em> or, for another key, by <em>Certify</em>, and
+     * its names move to it. The old one is neither revoked nor destroyed.
+     *
+     * <p>Look at {@link Renewed#problems()} before you install the new one:
+     * once the server made it this does not fail. Before it, it throws
+     * {@link AgilityException}, or what the request threw: many servers do
+     * not have <em>Re-certify</em>. Call it again with the same options if it
+     * was interrupted or has problems: it goes on with the certificate made
+     * before.
+     *
+     * @param client the client
+     * @param certificate the identifier of the certificate
+     * @param options the options
+     * @return what was done
+     * @throws AgilityException {@link AgilityException#NOT_KNOWN} if the
+     *     certificate cannot be read, {@link AgilityException#SEVERAL} if it is
+     *     not known which one renews it, {@link AgilityException#REFUSED} if
+     *     what is asked cannot be done
+     */
+    public static Renewed renew(Client client, String certificate, RenewOptions options) {
+        int version = client.version().number();
+        return Renewed.of(Steps.run(client, true, (arena, out) -> {
+            MemorySegment renewal = arena.allocate(Native.RENEWAL);
+            renewal.set(JAVA_LONG, 0, Native.RENEWAL.byteSize());
+            renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "certificate"), Native.c(arena, certificate));
+            renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "public_key"),
+                Native.c(arena, options.publicKey()));
+            if (options.offset() != null) {
+                renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "offset"),
+                    arena.allocateFrom(JAVA_INT, Guard.seconds(options.offset())));
+            }
+            Steps.put(arena, renewal, Native.RENEWAL, "certificate_request", options.certificateRequest());
+            if (!options.attributes().isEmpty()) {
+                Steps.put(arena, renewal, Native.RENEWAL, "attributes",
+                    Item.structure(Tag.ATTRIBUTES, options.attributes()));
+            }
+            Native.check(arena, error -> (int) Native.RENEWAL_START.invokeExact(renewal, version, out, error));
+        }).json());
+    }
+}

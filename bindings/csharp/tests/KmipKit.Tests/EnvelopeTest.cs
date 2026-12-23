@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using KmipKit.Spec;
 using Xunit;
@@ -19,13 +20,13 @@ public sealed class EnvelopeTest
 {
     private static readonly byte[] Context = System.Text.Encoding.UTF8.GetBytes("table=users;column=iban");
 
-    private static ClientOptions Options()
+    internal static ClientOptions Options()
     {
         var server = TestServer.Get();
         return server.Options().WithPort(server.IdentityPorts[TestServer.Identities.ToList().IndexOf("acme|Acme KMS|1.0.0")]);
     }
 
-    private static string KmsKey(Client client)
+    internal static string KmsKey(Client client)
     {
         Id id = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
             .Send().UniqueIdentifier!;
@@ -82,6 +83,45 @@ public sealed class EnvelopeTest
         byte[] rewrapped = accepting.Rewrap(client, sealedData, rotated);
         Assert.Equal(rotated, Envelope.Info(rewrapped).Key);
         Assert.Equal(Bytes(40), strict.Open(client, rewrapped, Context));
+    }
+
+    /// <summary>Data that comes when the data keys are cleared, or after 10 seconds.</summary>
+    private sealed class Late : MemoryStream
+    {
+        internal readonly ManualResetEventSlim Reading = new(), Cleared = new();
+        internal bool InTime;
+
+        public override int Read(Span<byte> buffer)
+        {
+            Reading.Set();
+            InTime = Cleared.Wait(TimeSpan.FromSeconds(10));
+            return 0;
+        }
+    }
+
+    [Fact]
+    public async Task TheDataKeysAreClearedWhileOtherThreadsSeal()
+    {
+        using Pool pool = Pool.Open(Options(), 5);
+        using Client client = pool.Get();
+        using var envelope = new Envelope(KmsKey(client)).WithReuseDataKey(100, TimeSpan.FromHours(1));
+        using var late = new Late();
+        Task stream = Task.Factory.StartNew(
+            () => envelope.SealStream(client, late, System.IO.Stream.Null, Context), TaskCreationOptions.LongRunning);
+        Task[] others = Enumerable.Range(0, 4).Select(_ => Task.Factory.StartNew(
+            () =>
+            {
+                using Client own = pool.Get();
+                while (!stream.IsCompleted)
+                {
+                    envelope.Seal(own, Bytes(10), Context);
+                }
+            }, TaskCreationOptions.LongRunning)).ToArray();
+        Assert.True(late.Reading.Wait(TimeSpan.FromSeconds(30)));
+        envelope.ClearDataKeys();
+        late.Cleared.Set();
+        await Task.WhenAll([stream, .. others]);
+        Assert.True(late.InTime, "ClearDataKeys waited for the calls running");
     }
 
     private sealed class Broken : MemoryStream
@@ -195,6 +235,29 @@ public sealed class EnvelopeTest
             checkedLines++;
         }
         Assert.True(checkedLines >= 17);
+    }
+
+    /// <summary>The same bytes in two sealed values when they share a data key.</summary>
+    private static byte[] KeyPart(byte[] sealedData) => sealedData[76..(int)Envelope.Info(sealedData).HeaderSize];
+
+    [Fact]
+    public void DataKeysAreKeptUpToTheirBytesAndUntilCleared()
+    {
+        using var client = Client.Connect(Options());
+        string key = KmsKey(client);
+        using var envelope = new Envelope(key).WithReuseDataKey(100, TimeSpan.FromHours(1)).WithReuseDataKeyBytes(20)
+            .WithCacheDataKeys(100, TimeSpan.FromHours(1));
+        byte[] first = envelope.Seal(client, Bytes(10), Context), second = envelope.Seal(client, Bytes(10), Context);
+        byte[] third = envelope.Seal(client, Bytes(10), Context);
+        Assert.Equal(KeyPart(first), KeyPart(second));
+        Assert.NotEqual(KeyPart(first), KeyPart(third));
+        envelope.Open(client, first, Context);
+        client.Destroy(key).Send();
+        // The window docs/envelope.md warns of: until it is cleared.
+        Assert.Equal(Bytes(10), envelope.Open(client, second, Context));
+        envelope.ClearDataKeys();
+        var refused = Assert.ThrowsAny<KmipException>(() => envelope.Open(client, second, Context));
+        Assert.Equal(ErrorKind.Server, refused.Kind);
     }
 
     [Fact]

@@ -4,11 +4,14 @@ the C and Java examples print."""
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 from .conftest import ROOT, Server
 
@@ -40,6 +43,25 @@ def run(server: Server, name: str, *arguments: str, port: int = 0) -> list[str]:
     )
     assert done.returncode == 0, f"{name}:\n{done.stdout}{done.stderr}"
     return done.stdout.splitlines()
+
+
+def test_a_file_in_use_is_replaced_a_moment_later(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.syspath_prepend(str(EXAMPLES))
+    write = importlib.import_module("_common").write
+    replace, in_use = Path.replace, [True, True]
+
+    def replace_later(self: Path, target: Path) -> Path:
+        if in_use:
+            in_use.pop()
+            raise PermissionError(13, "Access is denied")  # What Windows says.
+        return replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", replace_later)
+    write(tmp_path, "format: 1\n")
+    assert not in_use
+    assert [file.name for file in tmp_path.iterdir()] == ["payments.yaml"]
 
 
 def test_the_policy(server: Server) -> None:
@@ -182,6 +204,16 @@ def test_the_migration(server: Server) -> None:
     assert run(server, "policy_migrate.py", port=server.pairs) == common
     needs = ["the server needs the plaintext to come to the program"]
     assert run(server, "policy_migrate.py", port=server.forgets) == common[:2] + needs + common[2:]
+
+
+def test_the_certificates(server: Server) -> None:
+    port = server.certificates()
+    expires, unknown = run(server, "certificate_expiry.py", port=port)
+    assert expires.startswith("expires: 'fake-3', 'CN=web.example.com, O=Example', at 20")
+    assert unknown.startswith("not known: 'fake-5': ")
+    renewed = run(server, "certificate_expiry.py", "fake-3", port=port)
+    assert renewed == ["renewed: 'fake-6' replaces 'fake-3'"]
+    assert len(run(server, "certificate_expiry.py", port=port)) == 1
 
 
 def test_the_central_server(server: Server) -> None:

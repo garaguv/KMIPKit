@@ -25,6 +25,7 @@
 
 #include "checks.h"
 #include "kmipkit_agility.h"
+#include "local.h"
 
 #define AREA AREA_AGILITY
 
@@ -996,6 +997,101 @@ static bool two_signatures(session *s, kmip_agility_guard *guard, const void *ar
                   "the checks are %u and %u", checked->checks[0], checked->checks[1]);
 }
 
+/* ---- Certificates (docs/certificates.md): they need no policy ----------------------- */
+
+static bool certificate_ends_soon(session *s, const void *argument)
+{
+    (void)argument;
+    kmip_bytes der;
+    const char *id = NULL;
+    if (!local_ok(s, local_certificate(s, local_rsa(), new_name(s), &der)) ||
+        !kit_register(s, certificate_object(s, der), NULL, &id) || session_client(s) == NULL) {
+        return false;
+    }
+    char *list = NULL;
+    kmip_agility_error *said = NULL;
+    const kmip_status status =
+        kmip_agility_certificates(s->client, 60 * 24 * 3600, 0, &list, &said, &s->error);
+    if (!settle(s, "the certificates", status, said)) {
+        return false;
+    }
+    keep_other(s, list, release_string);
+    if (!ensure(s, strcmp(json_text(s, json_member(list, "complete")), "true") == 0,
+                "the list is not complete")) {
+        return false;
+    }
+    const char *one = json_first(json_member(list, "certificates"));
+    while (one != NULL &&
+           strcmp(json_text(s, json_member(one, "unique_identifier")), id) != 0) {
+        one = json_next(one);
+    }
+    if (!ensure(s, one != NULL, "%s is not in the list", id)) {
+        return false;
+    }
+    const char *expiring = json_text(s, json_member(one, "expiring"));
+    const char *not_after = json_text(s, json_member(one, "not_after"));
+    return ensure(s, strcmp(expiring, "true") == 0 && strcmp(not_after, "null") != 0,
+                  "whether it ends soon: %s, its date: %s, %s", expiring, not_after,
+                  json_text(s, json_member(one, "error")));
+}
+
+static bool renew(session *s, const char *step, const kmip_agility_renewal *renewal,
+                  kmip_agility_step *renewed)
+{
+    if (session_client(s) == NULL) {
+        return false;
+    }
+    kmip_agility_error *said = NULL;
+    const kmip_status status =
+        kmip_agility_renew_certificate(s->client, renewal, renewed, &said, &s->error);
+    return settle(s, step, status, said);
+}
+
+static bool certificate_issued_again(session *s, const void *argument)
+{
+    (void)argument;
+    const char *common_name = new_name(s);
+    const char *old = NULL;
+    if (!issued(s, common_name, &old)) {
+        return false;
+    }
+    /* Whether the server activates certificates or not does not matter. */
+    if (!kit_activate(s, old)) {
+        forgive(s);
+    }
+    kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate = old;
+    kmip_agility_step *renewed = new_step(s);
+    if (!renew(s, "the renewal", &renewal, renewed)) {
+        if (!was_refused(s)) {
+            return false;
+        }
+        const outcome refusal = set_aside(s);
+        kmip_bytes request;
+        if (!local_ok(s, local_certificate_request(s, local_rsa(), common_name, &request))) {
+            return false;
+        }
+        renewal.certificate_request = request;
+        if (!renew(s, "the renewal with a certificate request", &renewal, renewed)) {
+            forgive(s);
+            return fail_again(s, refusal);
+        }
+        drop_aside(refusal);
+        note(s, "the server renews the certificate with its request sent again");
+    }
+    track_new(s, renewed);
+    /* Issued one after the other, the two can end at the same time. */
+    if (!ensure(s, (renewed->problems & ~KMIP_AGILITY_PROBLEM_DATES) == 0,
+                "the new certificate was made, with problems: %s", renewed->json)) {
+        return false;
+    }
+    const char *new_one = renewed->unique_identifier;
+    const char *by =
+        json_text(s, json_member(json_member(renewed->json, "replaced"), "replaced_by"));
+    return ensure(s, strcmp(new_one, old) != 0 && strcmp(by, new_one) == 0,
+                  "%s is replaced by %s, and the new one is %s", old, by, new_one);
+}
+
 /* A check under the policy that asks for keys of 256 bits. */
 static void check_policy(session *s, const char *row, const char *variant, const char *sent,
                          guarded_body *body, const void *argument)
@@ -1079,4 +1175,13 @@ void checks_policies(session *s)
                  "Create Key Pair (as two recipes say); Activate; Sign with both; Signature "
                  "Verify of both; the same with one altered",
                  two_signatures, NULL);
+    check(s, AREA, "Certificates: the one that ends soon",
+          "of 30 days, asked for those that end within 60",
+          "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of "
+          "every certificate",
+          certificate_ends_soon, NULL);
+    check(s, AREA, "Certificates: one issued again", "a certificate the server issued",
+          "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the "
+          "server refuses without one; Get and Get Attributes of both; their links",
+          certificate_issued_again, NULL);
 }

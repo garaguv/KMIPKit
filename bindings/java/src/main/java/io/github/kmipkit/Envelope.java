@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
@@ -102,8 +103,10 @@ public final class Envelope implements AutoCloseable {
 
     /**
      * Seals up to {@code messages} messages with one data key, within
-     * {@code time}. Off by default; zero for either turns it off. What it
-     * costs in safety: docs/envelope.md.
+     * {@code time} and up to the bytes of {@link #reuseDataKeyBytes}. Off by
+     * default; zero for either turns it off, and more than 2^32 messages
+     * count as 2^32. A KMS key revoked still seals until the time passes, or
+     * {@link #clearDataKeys}. What it costs in safety: docs/envelope.md.
      *
      * @param messages how many messages
      * @param time for how long
@@ -117,9 +120,26 @@ public final class Envelope implements AutoCloseable {
     }
 
     /**
+     * How many bytes of data a data key reused by {@link #reuseDataKey}
+     * seals: 1 GiB by default, and more than 1 TiB counts as 1 TiB. A message
+     * that would pass it gets a new data key; the size of a stream counts at
+     * its end. Zero turns the reuse off. Needs a kmipkit_c of 1.3.0 or later.
+     *
+     * @param bytes how many bytes
+     * @return this envelope
+     */
+    public Envelope reuseDataKeyBytes(long bytes) {
+        long count = Marshal.size(bytes, "bytes");
+        return setting((pointer, marshal, error) ->
+            Native.kmip_envelope_set_reuse_data_key_bytes(pointer, count, error));
+    }
+
+    /**
      * Keeps up to {@code entries} data keys the KMS opened, each for at most
-     * {@code time}. Off by default; zero for either turns it off. What it
-     * costs in safety: docs/envelope.md.
+     * {@code time}. Off by default; zero for either turns it off. A KMS key
+     * revoked, or a permission withdrawn, still opens until the time passes,
+     * or {@link #clearDataKeys}; and the keys kept open for every client the
+     * envelope is used with. What it costs in safety: docs/envelope.md.
      *
      * @param entries how many keys
      * @param time for how long each
@@ -132,30 +152,44 @@ public final class Envelope implements AutoCloseable {
             Native.kmip_envelope_set_cache_data_keys(pointer, count, ms, error));
     }
 
+    /**
+     * Erases the data keys kept to seal and to open with, without waiting for
+     * the calls running: the next message of each kind asks the KMS. For when
+     * the KMS key was revoked or a permission withdrawn. Needs a kmipkit_c of
+     * 1.3.0 or later.
+     */
+    public void clearDataKeys() {
+        change(lock.readLock(), (pointer, marshal, error) -> Native.kmip_envelope_clear_data_keys(pointer, error));
+    }
+
     @FunctionalInterface
     private interface Setting {
         int apply(MemorySegment envelope, Marshal marshal, MemorySegment error);
     }
 
     private Envelope setting(Setting setting) {
-        lock.writeLock().lock();
+        return change(lock.writeLock(), setting);
+    }
+
+    private Envelope change(Lock held, Setting setting) {
+        held.lock();
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
             KmipException.check(setting.apply(handle.get("envelope"), marshal, error), error);
             return this;
         } finally {
-            lock.writeLock().unlock();
+            held.unlock();
             Reference.reachabilityFence(this);
         }
     }
 
     @FunctionalInterface
-    private interface Body<T> {
+    interface Body<T> {
         T run(MemorySegment envelope, MemorySegment client, Marshal marshal, MemorySegment error);
     }
 
     /** A call with the envelope shared and the client held. */
-    private <T> T call(Client client, Body<T> body) {
+    <T> T call(Client client, Body<T> body) {
         Objects.requireNonNull(client, "client");
         lock.readLock().lock();
         try {

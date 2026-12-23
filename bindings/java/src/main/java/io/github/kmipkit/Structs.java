@@ -443,6 +443,38 @@ final class Structs {
         JAVA_LONG.withName("plaintext_size"));
 
     /**
+     * How a transfer is done ({@code kmip_transfer}). What is zero or null is the
+     * default.
+     */
+    static final StructLayout KMIP_TRANSFER_OPTIONS = Layouts.struct("kmip_transfer_options",
+        JAVA_LONG.withName("size"),
+        JAVA_BOOLEAN.withName("dry_run"),
+        JAVA_BOOLEAN.withName("allow_clear_material"),
+        JAVA_BOOLEAN.withName("register_only"),
+        JAVA_BOOLEAN.withName("check_use"),
+        ADDRESS.withName("wrapping_key_in_source"),
+        ADDRESS.withName("wrapping_key_in_target"),
+        Structs.KMIP_TEXT_LIST.withName("only"));
+
+    /**
+     * What became of an object of the source. The library makes it and it lives
+     * as long as its report; a later release may add fields at its end.
+     */
+    static final StructLayout KMIP_TRANSFERRED_OBJECT = Layouts.struct("kmip_transferred_object",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("source_id"),
+        ADDRESS.withName("target_id"),
+        ADDRESS.withName("object_type"),
+        ADDRESS.withName("name"),
+        JAVA_INT.withName("outcome"),
+        JAVA_INT.withName("way"),
+        JAVA_INT.withName("material"),
+        ADDRESS.withName("reason"),
+        Structs.KMIP_TEXT_LIST.withName("lost"),
+        Structs.KMIP_TEXT_LIST.withName("compared"),
+        Structs.KMIP_TEXT_LIST.withName("not_compared"));
+
+    /**
      * What a run of the probe is told. Only {@code connection} is required: what is
      * zero or null is the default.
      */

@@ -1,0 +1,185 @@
+# CNSA 2.0, as a policy: the quantum-resistant suite of the NSA for US National
+# Security Systems (NSS).
+#
+# Written against:
+#   NSA, "The Commercial National Security Algorithm Suite 2.0 and Quantum
+#     Computing FAQ", version 2.2, October 2026 (U/OO/6072712-26).
+#   FIPS 197 (AES), FIPS 180-4 (SHA-2), FIPS 203 (ML-KEM), FIPS 204 (ML-DSA).
+# HOW IT WAS CHECKED: NOT IN THE NSA'S DOCUMENT. Its sites refused to be read
+# by the tool this pack was written with. The algorithms and the dates are as
+# several public pages give them, which agree with each other and quote the
+# FAQ: docs/agility/packs/cnsa-2.0.md names them. READ THE FAQ BEFORE RELYING
+# ON THIS FILE.
+# Pack written on 2026-12-22.
+#
+# The timeline, for NSS, unless otherwise noted (CNSSP 15, as the FAQ gives
+# it). Nothing in KMIPKit reads a date: each is a change you make to this file.
+#   1 January 2027     new acquisitions are CNSA 2.0 compliant
+#   31 December 2030   what cannot support CNSA 2.0 is phased out
+#   31 December 2031   CNSA 2.0 is mandatory
+# So today the suite is not yet mandatory for a system already in use. This
+# pack is the end state: no new key outside the suite. To pass through, set
+# the guard to Warn, or make key-pair-algorithms a `warn` for the algorithms
+# you still need.
+#
+# A STARTING POINT, NOT A CERTIFICATION. A program that passes this policy is
+# not CNSA 2.0 compliant by that. Not covered, because a KMS client cannot see
+# it: the protocols (TLS, IPsec, SSH) and the TLS of the connection to the KMS
+# itself; validated products (NIAP, FIPS 140, CSfC); waivers; people and
+# procedures. Nor LMS and XMSS, which CNSA 2.0 has for signing software and
+# firmware: KMIP has no name for LMS, and does not say the parameters of XMSS.
+#
+# ML-KEM and ML-DSA are of KMIP 3.0: over 2.0 or 2.1 the two recipes of pairs
+# fail before anything is sent.
+#
+# Refuses: a key that names no algorithm (say-the-algorithm) or no length
+#   (say-the-length); a symmetric key that is not AES or HMAC with SHA-384 or
+#   SHA-512 (symmetric-algorithms); AES of 128 or 192 bits (aes-256); any pair
+#   but ML-KEM-1024 and ML-DSA-87: RSA and elliptic curves of any size,
+#   ML-KEM-768, ML-DSA-65, SLH-DSA (key-pair-algorithms); a Sign, a Hash or a
+#   MAC with a hash that is not SHA-384 or SHA-512 (hashes).
+# Reports, and sends: using a classical public key that already exists
+#   (classical-until-2031, classical-signatures-until-2031).
+# Lets pass, and does not look at: the length of an HMAC key, since no source
+#   was found that gives one for CNSA 2.0.
+# Lets pass: the keys of the recipes; decrypting and verifying old data; a
+#   Locate for old keys.
+format: 1
+name: cnsa-2.0
+serial: 1
+
+recipes:
+  # The cryptoperiods are in rotate_every. No source was found that says CNSA
+  # 2.0 gives any: 365 DAYS IS THIS PACK'S CHOICE, YOURS TO SET.
+
+  # "AES, 256-bit keys".
+  cnsa-data-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [Encrypt, Decrypt]
+
+  # A key that wraps keys, also AES-256.
+  cnsa-wrapping-key:
+    object_type: Symmetric Key
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+      Cryptographic Usage Mask: [Wrap Key, Unwrap Key]
+
+  # Signatures: ML-DSA-87. KMIP 3.0.
+  cnsa-signing-pair:
+    object_type: Key Pair
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: ML-DSA-87
+    private_key_attributes:
+      Cryptographic Usage Mask: Sign
+    public_key_attributes:
+      Cryptographic Usage Mask: Verify
+
+  # Key establishment: ML-KEM-1024. KMIP 3.0, which has no usage of its own for
+  # encapsulating: Key Agreement is the nearest (docs/post-quantum.md).
+  cnsa-key-establishment-pair:
+    object_type: Key Pair
+    rotate_every: 365 days    # yours to set
+    attributes:
+      Cryptographic Algorithm: ML-KEM-1024
+    private_key_attributes:
+      Cryptographic Usage Mask: Key Agreement
+    public_key_attributes:
+      Cryptographic Usage Mask: Key Agreement
+
+rules:
+  # --- What has to be said for the other rules to see it.
+
+  # Source: none. It is not a rule of CNSA 2.0: a rule cannot check what the
+  # request leaves to the server.
+  - rule: say-the-algorithm
+    operations: [Create, Create Key Pair]
+    object_types: [Symmetric Key, Private Key, Public Key]
+    field: Cryptographic Algorithm
+    require: true
+    reason: a key made with no algorithm named cannot be checked
+
+  # Source: none, as the rule above.
+  - rule: say-the-length
+    operations: [Create]
+    object_types: [Symmetric Key]
+    field: Cryptographic Length
+    require: true
+    reason: a key made with no length named cannot be checked
+
+  # --- New keys.
+
+  # Source: CNSA 2.0 FAQ v2.2, the table of algorithms: AES (FIPS 197) and
+  # SHA-384 or SHA-512 (FIPS 180-4). Not checked in the NSA's text. That HMAC
+  # is taken with those two hashes is this pack's reading: the table, as
+  # quoted, names no MAC.
+  - rule: symmetric-algorithms
+    operations: [Create, Register, Derive Key, Import]
+    object_types: [Symmetric Key]
+    field: Cryptographic Algorithm
+    allow: [AES, HMAC-SHA384, HMAC-SHA512]
+    reason: not in the CNSA 2.0 suite
+
+  # Source: CNSA 2.0 FAQ v2.2, the table of algorithms: AES with 256-bit keys
+  # "for all classification levels". Not checked in the NSA's text.
+  - rule: aes-256
+    operations: [Create, Register, Derive Key, Import]
+    when:
+      Cryptographic Algorithm: AES
+    field: Cryptographic Length
+    allow: 256
+    reason: CNSA 2.0 has AES with 256-bit keys only
+
+  # Source: CNSA 2.0 FAQ v2.2, the table of algorithms: ML-KEM-1024 to
+  # establish keys and ML-DSA-87 to sign, for all classification levels.
+  # Larger RSA or elliptic curve keys do not take their place; SLH-DSA,
+  # HashML-DSA and the smaller ML-KEM and ML-DSA are not in the suite. Not
+  # checked in the NSA's text. Bringing in a classical public key, even only to
+  # verify with it, is refused too: take Register and Import out if you need it.
+  - rule: key-pair-algorithms
+    operations: [Create Key Pair, Register, Import]
+    object_types: [Private Key, Public Key]
+    field: Cryptographic Algorithm
+    allow: [ML-KEM-1024, ML-DSA-87]
+    reason: not in the CNSA 2.0 suite
+
+  # --- Using keys.
+
+  # Source: CNSA 2.0 FAQ v2.2, the table of algorithms: SHA-384 or SHA-512 for
+  # all classification levels; SHA-3 only inside hardware (a boot check, for
+  # instance). Not checked in the NSA's text. Verifying is left out, so that
+  # what was signed before can be read.
+  - rule: hashes
+    operations: [Sign, Hash, MAC]
+    field: Hashing Algorithm
+    allow: [SHA-384, SHA-512]
+    reason: CNSA 2.0 has SHA-384 and SHA-512 only
+
+  # Source: CNSA 2.0 FAQ v2.2, the timeline: mandatory by 31 December 2031. Not
+  # checked in the NSA's text. Make it a `deny` when your system has to.
+  - rule: classical-until-2031
+    operations: [Sign, Encrypt]
+    field: Cryptographic Algorithm
+    warn: [RSA, DSA, DH, EC, ECDSA, ECDH, ECMQV, Ed25519, Ed448, X25519, X448]
+    reason: not in the CNSA 2.0 suite, mandatory by the end of 2031
+
+  # Source: as classical-until-2031, for a Sign that names the signature: every
+  # value KMIP has for it is RSA, DSA or ECDSA. Not checked in the NSA's text.
+  - rule: classical-signatures-until-2031
+    operations: [Sign]
+    field: Digital Signature Algorithm
+    warn:
+      [DSA with SHA-1, DSA with SHA224, DSA with SHA256, ECDSA with SHA-1,
+       ECDSA with SHA224, ECDSA with SHA256, ECDSA with SHA384,
+       ECDSA with SHA512, MD2 with RSA Encryption, MD5 with RSA Encryption,
+       RSASSA-PSS, SHA-1 with RSA Encryption, SHA-224 with RSA Encryption,
+       SHA-256 with RSA Encryption, SHA-384 with RSA Encryption,
+       SHA-512 with RSA Encryption, SHA3-256 with RSA Encryption,
+       SHA3-384 with RSA Encryption, SHA3-512 with RSA Encryption]
+    reason: not in the CNSA 2.0 suite, mandatory by the end of 2031

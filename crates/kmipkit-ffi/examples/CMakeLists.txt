@@ -30,8 +30,8 @@ else()
 endif()
 find_package(Threads REQUIRED)
 
-set(EXAMPLES quickstart connect key_lifecycle encrypt sign post_quantum wrap_export certificate pool async_pool
-    batch reencrypt envelope profiles diagnostics request_hook telemetry listener probe kmipkit_probe)
+set(EXAMPLES quickstart connect key_lifecycle encrypt sign jwt signing_key byok post_quantum wrap_export certificate pool async_pool
+    batch reencrypt envelope profiles diagnostics request_hook telemetry listener probe kmipkit_probe transfer)
 foreach(example ${EXAMPLES})
     add_executable(${example} ${example}.c common.h portable.h)
     target_include_directories(${example} PRIVATE "${KMIPKIT_INCLUDE_DIR}")

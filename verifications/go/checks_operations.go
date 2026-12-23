@@ -26,6 +26,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -847,6 +848,69 @@ func aes256Attributes() *kmipkit.Attributes {
 	return kitKeyAttributes(kmipkit.CryptographicAlgorithmAES, 256, cipherUsage)
 }
 
+// alternativeName is what marks an object as that of another server
+// (docs/transfer.md).
+func alternativeName(value string) *kmipkit.Item {
+	return kmipkit.Structure(kmipkit.TagAlternativeName,
+		kmipkit.Text(kmipkit.TagAlternativeNameValue, value),
+		kmipkit.Enumeration(kmipkit.TagAlternativeNameType, kmipkit.AlternativeNameTypeUninterpretedTextString))
+}
+
+// kept is whether the object has these attributes as they were given.
+func (s *session) kept(step, id string, given []*kmipkit.Item) bool {
+	var tags []kmipkit.Tag
+	for _, each := range given {
+		tags = append(tags, each.Tag)
+	}
+	found, ok := s.attributes(id, tags...)
+	if !ok {
+		return false
+	}
+	var lost []string
+	for _, each := range given {
+		if !itemsContain(found, each) {
+			lost = append(lost, tagLabel(each.Tag))
+		}
+	}
+	return s.ensure(len(lost) == 0, "%s did not keep %s", step, strings.Join(lost, ", "))
+}
+
+func importOfAnotherServer(s *session) bool {
+	newID := s.newName()
+	given := []*kmipkit.Item{
+		kmipkit.Enumeration(kmipkit.TagState, kmipkit.StateDeactivated),
+		kmipkit.DateTime(kmipkit.TagInitialDate, time.Unix(1_500_000_000, 0)),
+		kmipkit.DateTime(kmipkit.TagActivationDate, time.Unix(1_500_000_100, 0)),
+		kmipkit.DateTime(kmipkit.TagDeactivationDate, time.Unix(1_600_000_000, 0)),
+		alternativeName(s.newName()),
+	}
+	stored, ok := s.importObject("Import", newID, seededKey(6), aes256Attributes().Add(given...), nil)
+	if !ok {
+		return false
+	}
+	s.track(stored)
+	return s.kept("Import", stored, given)
+}
+
+func registerOfAnotherServer(s *session) bool {
+	mark := alternativeName(s.newName())
+	given := []*kmipkit.Item{
+		kmipkit.DateTime(kmipkit.TagActivationDate, time.Unix(1_500_000_100, 0)),
+		kmipkit.DateTime(kmipkit.TagOriginalCreationDate, time.Unix(1_500_000_000, 0)),
+		mark,
+	}
+	id, ok := s.register(seededKey(7), aes256Attributes().Add(given...))
+	if !ok || !s.kept("Register", id, given) {
+		return false
+	}
+	found, ok := s.locate(kmipkit.NewAttributes().Add(mark), nil, nil)
+	if !ok {
+		return false
+	}
+	return s.ensure(onlyID(found.UniqueIdentifiers, id), "Locate found %s, expected [%s]",
+		idsLine(found.UniqueIdentifiers), id)
+}
+
 func importReplaceExisting(s *session) bool {
 	newID := s.newName()
 	first, ok := s.importObject("Import", newID, seededKey(4), aes256Attributes(), nil)
@@ -899,6 +963,15 @@ func storing(s *session) {
 	s.check(areaOperation, "Import", "Replace Existing",
 		"Import (new identifier); Import again with Replace Existing and other material; Get",
 		importReplaceExisting)
+	// What moving the keys of a server to another needs (docs/transfer.md).
+	s.check(areaOperation, "Import", "a Deactivated key of another server, with its dates",
+		"Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation Date; "+
+			"Alternative Name); Get Attributes",
+		importOfAnotherServer)
+	s.check(areaOperation, "Register", "a key of another server, with its dates and an Alternative Name",
+		"Register (AES-256; Activation Date in the past, Original Creation Date, Alternative Name); "+
+			"Get Attributes; Locate (Alternative Name)",
+		registerOfAnotherServer)
 }
 
 // ---- Attribute operations -----------------------------------------------------------

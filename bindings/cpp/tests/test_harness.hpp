@@ -9,6 +9,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -400,6 +401,76 @@ inline int run_suite(
         }
     }
     return failed == 0 ? 0 : 1;
+}
+
+/// Sets a variable of the environment, for the programs run from here.
+inline void set_variable(const char* name, const std::string& value) {
+#ifdef _WIN32
+    _putenv_s(name, value.c_str());
+#else
+    setenv(name, value.c_str(), 1);
+#endif
+}
+
+/// What the program prints, which must succeed.
+inline std::string output_of(const std::string& program) {
+#ifdef _WIN32
+    // cmd takes off the first and the last quote.
+    std::FILE* const out = _popen(("\"\"" + program + "\"\"").c_str(), "r");
+#else
+    std::FILE* const out = popen(("\"" + program + "\"").c_str(), "r");
+#endif
+    KMIP_CHECK(out != nullptr);
+    std::string printed;
+    for (int next = std::fgetc(out); next != EOF; next = std::fgetc(out)) {
+        if (next != '\r') {
+            printed += static_cast<char>(next);
+        }
+    }
+#ifdef _WIN32
+    const int status = _pclose(out);
+#else
+    const int status = pclose(out);
+#endif
+    if (status != 0) {
+        throw AssertionFailed("the example failed:\n" + printed);
+    }
+    return printed;
+}
+
+/// The variables of the examples, for the server of `server` at `port`.
+inline void name_server(const TestServer& server, const std::string& port) {
+    set_variable("KMIP_HOST", "localhost");
+    set_variable("KMIP_PORT", port);
+    set_variable("KMIP_CA", (server.dir / "ca.pem").string());
+    set_variable("KMIP_CERT", (server.dir / "client.pem").string());
+    set_variable("KMIP_KEY", (server.dir / "client.key").string());
+}
+
+/// An Active pair: its private and its public key.
+inline std::pair<std::string, std::string> pair_of(
+    Client& client, spec::CryptographicAlgorithm algorithm, std::int32_t length) {
+    CreateKeyPairRequest request{};
+    request.common_attributes = Attributes{}.cryptographic_algorithm(algorithm);
+    if (length > 0) {
+        request.common_attributes->cryptographic_length(length);
+    }
+    request.private_key_attributes = Attributes{}.usage(spec::CryptographicUsageMask::Sign);
+    request.public_key_attributes = Attributes{}.usage(spec::CryptographicUsageMask::Verify);
+    const auto made = client.create_key_pair(request);
+    client.activate(made.private_key_unique_identifier).send();
+    return {made.private_key_unique_identifier.text, made.public_key_unique_identifier.text};
+}
+
+template <typename Function>
+void refused(ErrorKind kind, Function function) {
+    try {
+        function();
+    } catch (const Error& error) {
+        KMIP_CHECK(error.kind() == kind);
+        return;
+    }
+    throw AssertionFailed("it was not refused");
 }
 
 } // namespace kmipkit::test

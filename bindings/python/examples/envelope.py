@@ -3,9 +3,10 @@ that a key of the KMS protects.
 
 The KMS sees 32 bytes per message, never the data, and its key never leaves
 it. The context ("table=users;column=iban") is not stored: data opens only
-with the context it was sealed with. Then the KMS key is rotated: a folder
-of sealed files moves to a new KMS key with `rewrap_files`.
-docs/envelope.md says when to use this, and how.
+with the context it was sealed with. Many values then share a data key, for
+fewer calls to the KMS. Then the KMS key is rotated: a folder of sealed files
+moves to a new KMS key with `rewrap_files`. docs/envelope.md says when to use
+this, and how.
 
     python envelope.py
 """
@@ -18,8 +19,8 @@ from pathlib import Path
 
 from _common import create_aes_key, retire, run, unique_name
 
-from kmipkit import Client, Envelope, Integrity
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit import Client, Envelope, Event, Integrity
+from kmipkit.constants import CryptographicUsageMask, EventKind
 
 
 def example(client: Client, key: str) -> None:
@@ -45,6 +46,29 @@ def example(client: Client, key: str) -> None:
             print(f"with another context: {moved.kind.name}")
         else:
             sys.exit("sealed data opened with another context")
+
+
+def many_values(client: Client, key: str) -> None:
+    """A program that seals many values: they share a data key for up to 1000
+    values, 16 MiB or 5 minutes, and the keys it opened are kept as long. What
+    that costs in safety is in docs/envelope.md."""
+    calls = 0
+
+    def count(event: Event) -> None:
+        nonlocal calls
+        calls += event.kind == EventKind.CALL
+
+    with Envelope(key) as envelope:
+        envelope.reuse_data_key(1000, 300).reuse_data_key_bytes(16 * 1024 * 1024)
+        envelope.cache_data_keys(100, 300)
+        client.set_trace(count)
+        for row in range(100):
+            # Each value still has its own context, and a key derived for it.
+            context = f"users.iban.{row}".encode()
+            envelope.open(client, envelope.seal(client, b"ES91 2100 0418", context), context)
+        print(f"100 values sealed and opened with {calls} calls to the KMS")
+        # When the KMS key is revoked, do not wait the 5 minutes.
+        envelope.clear_data_keys()
 
 
 def rotate_files(client: Client, old: str, new: str) -> None:
@@ -84,6 +108,7 @@ def with_key(client: Client) -> None:
     key = kms_key(client, "envelope")
     try:
         example(client, key)
+        many_values(client, key)
         new = kms_key(client, "envelope-new")
         try:
             rotate_files(client, key, new)

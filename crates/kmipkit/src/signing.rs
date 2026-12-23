@@ -1,0 +1,664 @@
+//! A private key that stays in the KMS, for the libraries and the TLS stacks
+//! that sign with a key they are given.
+//!
+//! [`SigningKey`] asks the KMS for the signature, and has it as those
+//! libraries want it: RSA PKCS#1 v1.5 and PSS, ECDSA in DER, and Ed25519. It
+//! implements no trait of another crate: `examples/tls_key.rs` has the few
+//! lines that make of it the key of a rustls server, to copy.
+//!
+//! ```no_run
+//! # fn example(client: &mut kmipkit::Client, message: &[u8]) -> Result<(), kmipkit::Error> {
+//! use kmipkit::signing::SigningKey;
+//! use kmipkit::spec::{HashingAlgorithm, PaddingMethod};
+//!
+//! // When the program starts: one Get of the public key.
+//! let key = SigningKey::read(client, "the-private-key-id", "the-public-key-id")?;
+//! // For each signature: one Sign.
+//! let signature = key.sign(client, Some(HashingAlgorithm::Sha256), Some(PaddingMethod::Pss), message)?;
+//! # let _ = signature;
+//! # Ok(()) }
+//! ```
+//!
+//! [`docs/platform-keys.md`] says what each language has and what does not
+//! work. It is synchronous only.
+//!
+//! [`docs/platform-keys.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/platform-keys.md
+
+use openssl::bn::{BigNum, BigNumContext};
+use openssl::ec::{EcGroup, EcKey, EcPoint};
+use openssl::ecdsa::EcdsaSig;
+use openssl::error::ErrorStack;
+use openssl::hash::MessageDigest;
+use openssl::md::Md;
+use openssl::nid::Nid;
+use openssl::pkey::{Id, PKey, Public};
+use openssl::pkey_ctx::PkeyCtx;
+use openssl::rsa::{Padding, Rsa};
+use openssl::sign::{RsaPssSaltlen, Verifier};
+
+use crate::protocol::attributes::CryptographicParameters;
+use crate::protocol::objects::{KeyMaterial, ManagedObject};
+use crate::protocol::operations::{Data, SignRequest};
+use crate::spec::{
+    CryptographicAlgorithm, DigitalSignatureAlgorithm, HashingAlgorithm, KeyFormatType,
+    MaskGenerator, PaddingMethod, RecommendedCurve,
+};
+use crate::{Client, Error};
+
+/// The shortest RSA key that signs here: what JWS (RFC 7518 §3.3 and §3.5) and
+/// NIST SP 800-131A ask for.
+const MIN_RSA_BITS: u32 = 2048;
+
+/// The longest message that is sent whole. Of a longer one the digest is made
+/// here and sent: servers limit the size of a request.
+const WHOLE: usize = 1 << 20;
+
+/// A private key of the KMS that signs, by its name, and its public key, which
+/// checks each signature.
+///
+/// It holds no secret: many threads use one at once, each with its own client
+/// (a [`Pool`](crate::client::Pool) gives them).
+#[derive(Debug)]
+pub struct SigningKey {
+    private_key: String,
+    public: PublicKey,
+}
+
+impl SigningKey {
+    /// The pair of `private_key` and `public_key` (their *Unique
+    /// Identifiers*). The public key is read with one *Get*; nothing is asked
+    /// of the private one, which the first signature shows to be of the pair.
+    ///
+    /// Fails with [`Error::Key`] if `public_key` is not a public key, or is not
+    /// RSA of 2048 bits or more, P-256, P-384, P-521 or Ed25519.
+    pub fn read(
+        client: &mut Client,
+        private_key: &str,
+        public_key: &str,
+    ) -> Result<SigningKey, Error> {
+        let public = PublicKey::read(client, public_key)?;
+        let known = match &public.plain {
+            Some(plain) => plain.kmip == CryptographicAlgorithm::Ed25519,
+            None => public.key.id() == Id::RSA || public.curve().is_some(),
+        };
+        if !known {
+            return Err(Error::Key(
+                "the key does not sign for other libraries: it is not RSA, P-256, P-384, P-521 or \
+                 Ed25519"
+                    .into(),
+            ));
+        }
+        public.long_enough()?;
+        Ok(SigningKey {
+            private_key: private_key.to_string(),
+            public,
+        })
+    }
+
+    /// The *Unique Identifier* of the private key.
+    pub fn private_key(&self) -> &str {
+        &self.private_key
+    }
+
+    /// The public key as a DER SubjectPublicKeyInfo, which every library
+    /// reads.
+    pub fn public_key_der(&self) -> &[u8] {
+        &self.public.der
+    }
+
+    /// The signature of `message`, with one *Sign*: of RSA, as RFC 8017 says; of
+    /// ECDSA, in DER, whatever the server answers with; of Ed25519, its 64
+    /// bytes.
+    ///
+    /// `hash` is SHA-256, SHA-384 or SHA-512, and `None` for Ed25519.
+    /// `padding` is [`PaddingMethod::Pkcs1V1_5`] or [`PaddingMethod::Pss`] for
+    /// RSA, and `None` for the others. The mask of PSS uses the same hash, and
+    /// its salt is as long as it. Anything else fails with [`Error::Key`], and
+    /// nothing is sent.
+    ///
+    /// The server hashes the message. One of more than 1 MiB is hashed here,
+    /// and signed as [`sign_digest`](Self::sign_digest) does; not for Ed25519,
+    /// which has no digest.
+    ///
+    /// The signature is checked here with the public key before it is given.
+    /// One that is not right fails with [`Error::UnexpectedResponse`]: the
+    /// private key is of another pair, or the server signs in another way.
+    pub fn sign(
+        &self,
+        client: &mut Client,
+        hash: Option<HashingAlgorithm>,
+        padding: Option<PaddingMethod>,
+        message: &[u8],
+    ) -> Result<Vec<u8>, Error> {
+        let scheme = self.scheme(hash, padding)?;
+        match scheme.hash() {
+            Some(hash) if message.len() > WHOLE => {
+                let digest = openssl::hash::hash(hash.digest(), message);
+                let digest = digest.map_err(|error| crypto(&error))?;
+                self.signed(client, scheme, Input::Digest(&digest))
+            }
+            _ => self.signed(client, scheme, Input::Message(message)),
+        }
+    }
+
+    /// The signature of a message whose digest with `hash` is `digest`, sent
+    /// as *Digested Data*: for a library that hashes by itself. The rest is as
+    /// in [`sign`](Self::sign), which is better when the message is at hand:
+    /// some servers hash the digest again, and that fails here with
+    /// [`Error::UnexpectedResponse`].
+    ///
+    /// Ed25519 signs messages only.
+    pub fn sign_digest(
+        &self,
+        client: &mut Client,
+        hash: HashingAlgorithm,
+        padding: Option<PaddingMethod>,
+        digest: &[u8],
+    ) -> Result<Vec<u8>, Error> {
+        let scheme = self.scheme(Some(hash), padding)?;
+        let size = scheme.hash().map(|hash| hash.digest().size());
+        if size != Some(digest.len()) {
+            return Err(Error::Key(format!(
+                "{} bytes are not a digest of {hash:?}",
+                digest.len()
+            )));
+        }
+        self.signed(client, scheme, Input::Digest(digest))
+    }
+
+    fn signed(
+        &self,
+        client: &mut Client,
+        scheme: Scheme,
+        input: Input<'_>,
+    ) -> Result<Vec<u8>, Error> {
+        let signature =
+            self.public
+                .sign(client, &self.private_key, scheme, input, scheme.name())?;
+        match scheme {
+            Scheme::Ecdsa(_, size) => der(&signature, size).map_err(|error| crypto(&error)),
+            _ => Ok(signature),
+        }
+    }
+
+    fn scheme(
+        &self,
+        hash: Option<HashingAlgorithm>,
+        padding: Option<PaddingMethod>,
+    ) -> Result<Scheme, Error> {
+        let known = match hash {
+            Some(HashingAlgorithm::Sha256) => Some(Hash::Sha256),
+            Some(HashingAlgorithm::Sha384) => Some(Hash::Sha384),
+            Some(HashingAlgorithm::Sha512) => Some(Hash::Sha512),
+            _ => None,
+        };
+        let rsa = self.public.key.id() == Id::RSA;
+        Ok(match (known, padding, self.public.curve()) {
+            (Some(hash), None, Some((_, size))) => Scheme::Ecdsa(hash, size),
+            (Some(hash), Some(PaddingMethod::Pkcs1V1_5), None) if rsa => Scheme::Pkcs1(hash),
+            (Some(hash), Some(PaddingMethod::Pss), None) if rsa => Scheme::Pss(hash),
+            (None, None, None) if hash.is_none() && self.public.plain.is_some() => Scheme::Whole,
+            (_, _, curve) => {
+                return Err(Error::Key(format!(
+                    "the key does not sign with the hash {} and the padding {}: {}",
+                    hash.map_or("none".into(), |hash| format!("{hash:?}")),
+                    padding.map_or("none".into(), |padding| format!("{padding:?}")),
+                    match (rsa, curve) {
+                        (true, _) =>
+                            "an RSA key takes SHA-256, SHA-384 or SHA-512, and PKCS#1 v1.5 or PSS",
+                        (_, Some(_)) =>
+                            "an EC key takes SHA-256, SHA-384 or SHA-512, and no padding",
+                        _ => "an Ed25519 key takes neither, and signs messages, not digests",
+                    }
+                )));
+            }
+        })
+    }
+}
+
+/// How the signatures of an algorithm are asked for, read and checked.
+#[derive(Clone, Copy)]
+pub(crate) enum Scheme {
+    /// The size of each of its two numbers.
+    Ecdsa(Hash, i32),
+    Pkcs1(Hash),
+    Pss(Hash),
+    /// EdDSA and ML-DSA: the message itself is signed.
+    Whole,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Hash {
+    Sha256,
+    Sha384,
+    Sha512,
+}
+
+impl Hash {
+    pub(crate) fn digest(self) -> MessageDigest {
+        match self {
+            Hash::Sha256 => MessageDigest::sha256(),
+            Hash::Sha384 => MessageDigest::sha384(),
+            Hash::Sha512 => MessageDigest::sha512(),
+        }
+    }
+
+    fn md(self) -> &'static openssl::md::MdRef {
+        match self {
+            Hash::Sha256 => Md::sha256(),
+            Hash::Sha384 => Md::sha384(),
+            Hash::Sha512 => Md::sha512(),
+        }
+    }
+
+    fn kmip(self) -> HashingAlgorithm {
+        match self {
+            Hash::Sha256 => HashingAlgorithm::Sha256,
+            Hash::Sha384 => HashingAlgorithm::Sha384,
+            Hash::Sha512 => HashingAlgorithm::Sha512,
+        }
+    }
+}
+
+impl Scheme {
+    fn hash(self) -> Option<Hash> {
+        match self {
+            Scheme::Ecdsa(hash, _) | Scheme::Pkcs1(hash) | Scheme::Pss(hash) => Some(hash),
+            Scheme::Whole => None,
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Scheme::Ecdsa(..) => "ECDSA",
+            Scheme::Pkcs1(_) => "RSA PKCS#1 v1.5",
+            Scheme::Pss(_) => "RSASSA-PSS",
+            Scheme::Whole => "EdDSA",
+        }
+    }
+
+    /// What *Sign* is asked for; `None` for the keys that sign in one way.
+    fn parameters(self) -> Option<CryptographicParameters> {
+        let asked = |algorithm: CryptographicAlgorithm, hash: Hash| CryptographicParameters {
+            cryptographic_algorithm: Some(algorithm.into()),
+            hashing_algorithm: Some(hash.kmip().into()),
+            ..Default::default()
+        };
+        // INTEROP 2026-12-22, Cosmian KMS 5.30.0 and PQCToday KMIP 0.17.0
+        // (docs/interop): the first takes PKCS#1 v1.5, and any hash of ECDSA
+        // but SHA-256, only from the Digital Signature Algorithm, and the
+        // second the hash only from the Hashing Algorithm. KMIP 2.1 §4.16 has
+        // both, so both are sent and say the same. PSS has no Digital
+        // Signature Algorithm here: Utimaco ESKM 8.54.9 refuses it.
+        Some(match self {
+            Scheme::Whole => return None,
+            Scheme::Ecdsa(hash, _) => CryptographicParameters {
+                digital_signature_algorithm: Some(
+                    match hash {
+                        Hash::Sha256 => DigitalSignatureAlgorithm::EcdsaWithSha256,
+                        Hash::Sha384 => DigitalSignatureAlgorithm::EcdsaWithSha384,
+                        Hash::Sha512 => DigitalSignatureAlgorithm::EcdsaWithSha512,
+                    }
+                    .into(),
+                ),
+                ..asked(CryptographicAlgorithm::Ecdsa, hash)
+            },
+            Scheme::Pkcs1(hash) => CryptographicParameters {
+                padding_method: Some(PaddingMethod::Pkcs1V1_5.into()),
+                digital_signature_algorithm: Some(
+                    match hash {
+                        Hash::Sha256 => DigitalSignatureAlgorithm::Sha256WithRsaEncryption,
+                        Hash::Sha384 => DigitalSignatureAlgorithm::Sha384WithRsaEncryption,
+                        Hash::Sha512 => DigitalSignatureAlgorithm::Sha512WithRsaEncryption,
+                    }
+                    .into(),
+                ),
+                ..asked(CryptographicAlgorithm::Rsa, hash)
+            },
+            // RFC 7518 §3.5 fixes the mask and the salt, and what KMIP takes
+            // when they are not said is something else (SHA-1).
+            Scheme::Pss(hash) => CryptographicParameters {
+                padding_method: Some(PaddingMethod::Pss.into()),
+                salt_length: Some(hash.digest().size() as i32),
+                mask_generator: Some(MaskGenerator::Mgf1.into()),
+                mask_generator_hashing_algorithm: Some(hash.kmip().into()),
+                ..asked(CryptographicAlgorithm::Rsa, hash)
+            },
+        })
+    }
+}
+
+/// What is signed.
+#[derive(Clone, Copy)]
+pub(crate) enum Input<'a> {
+    /// The server hashes it.
+    Message(&'a [u8]),
+    /// The digest with the hash of the scheme.
+    Digest(&'a [u8]),
+}
+
+/// A public key that has been read from the KMS.
+pub(crate) struct PublicKey {
+    pub(crate) key: PKey<Public>,
+    /// Its SubjectPublicKeyInfo.
+    pub(crate) der: Vec<u8>,
+    pub(crate) plain: Option<&'static Plain>,
+}
+
+impl std::fmt::Debug for PublicKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:?} of {} bits", self.key.id(), self.key.bits())
+    }
+}
+
+impl PublicKey {
+    /// Reads the public key `id` with one *Get*.
+    pub(crate) fn read(client: &mut Client, id: &str) -> Result<PublicKey, Error> {
+        // With no Key Format Type: a server gives the format it has, and none
+        // is given by every server when asked for it (docs/jwt.md).
+        let got = client.get(id).send()?;
+        let ManagedObject::PublicKey(block) = &got.object else {
+            return Err(Error::Key(format!(
+                "the object `{id}` is a {}, not a Public Key",
+                got.object_type
+            )));
+        };
+        let format = block.key_format_type;
+        let read = match block.key_material() {
+            Some(KeyMaterial::TransparentEcPublicKey {
+                recommended_curve,
+                q_string,
+            }) => transparent_ec(recommended_curve.known(), q_string),
+            Some(KeyMaterial::TransparentRsaPublicKey {
+                modulus,
+                public_exponent,
+            }) => transparent_rsa(modulus, public_exponent),
+            Some(KeyMaterial::Bytes(bytes)) => match format.known() {
+                Some(KeyFormatType::X509 | KeyFormatType::Pkcs8) => {
+                    return Self::of_info(bytes);
+                }
+                Some(KeyFormatType::Pkcs1) => {
+                    Rsa::public_key_from_der_pkcs1(bytes).and_then(PKey::from_rsa)
+                }
+                Some(KeyFormatType::Raw) => {
+                    let kmip = block.cryptographic_algorithm.and_then(|kind| kind.known());
+                    let plain = PLAIN
+                        .iter()
+                        .find(|plain| Some(plain.kmip) == kmip && plain.size == bytes.len());
+                    if let Some(plain) = plain {
+                        return Self::of_info(&[plain.prefix, bytes].concat());
+                    }
+                    return Err(unreadable(&format.to_string()));
+                }
+                _ => return Err(unreadable(&format.to_string())),
+            },
+            _ => return Err(unreadable(&format.to_string())),
+        };
+        let key = read.map_err(|_| unreadable(&format.to_string()))?;
+        Self::of_key(key)
+    }
+
+    /// The key of a SubjectPublicKeyInfo.
+    pub(crate) fn of_info(der: &[u8]) -> Result<PublicKey, Error> {
+        let plain = PLAIN.iter().find(|plain| {
+            der.starts_with(plain.prefix) && der.len() == plain.prefix.len() + plain.size
+        });
+        let key = PKey::public_key_from_der(der).map_err(|_| match plain {
+            Some(plain) if plain.name.starts_with("ML-DSA") => Error::Key(format!(
+                "{} cannot check a signature of {}: OpenSSL 3.5 or later is needed",
+                openssl::version::version(),
+                plain.name
+            )),
+            _ => unreadable("SubjectPublicKeyInfo"),
+        })?;
+        match plain {
+            Some(_) => Ok(PublicKey {
+                key,
+                der: der.to_vec(),
+                plain,
+            }),
+            None => Self::of_key(key),
+        }
+    }
+
+    fn of_key(key: PKey<Public>) -> Result<PublicKey, Error> {
+        let der = key.public_key_to_der().map_err(|error| crypto(&error))?;
+        Ok(PublicKey {
+            key,
+            der,
+            plain: None,
+        })
+    }
+
+    /// Its curve, if it is one of the three of NIST that sign here, and the
+    /// size of each of the two numbers of its signatures.
+    pub(crate) fn curve(&self) -> Option<(Nid, i32)> {
+        let curve = self.key.ec_key().ok()?.group().curve_name()?;
+        let size = match curve {
+            Nid::X9_62_PRIME256V1 => 32,
+            Nid::SECP384R1 => 48,
+            Nid::SECP521R1 => 66,
+            _ => return None,
+        };
+        Some((curve, size))
+    }
+
+    /// Refuses an RSA key that is too short.
+    pub(crate) fn long_enough(&self) -> Result<(), Error> {
+        if self.key.id() == Id::RSA && self.key.bits() < MIN_RSA_BITS {
+            return Err(Error::Key(format!(
+                "the key is an RSA key of {} bits, and it takes one of {MIN_RSA_BITS} or more to \
+                 sign",
+                self.key.bits()
+            )));
+        }
+        Ok(())
+    }
+
+    /// One *Sign* of `input` with `private_key`, checked here: of ECDSA, R and
+    /// S, each of the size of the curve. `algorithm` is for the error.
+    pub(crate) fn sign(
+        &self,
+        client: &mut Client,
+        private_key: &str,
+        scheme: Scheme,
+        input: Input<'_>,
+        algorithm: &str,
+    ) -> Result<Vec<u8>, Error> {
+        let (data, digested_data) = match input {
+            Input::Message(message) => (Some(Data::from(message)), None),
+            Input::Digest(digest) => (None, Some(digest.to_vec())),
+        };
+        let answer = client.send(&SignRequest {
+            unique_identifier: Some(private_key.into()),
+            cryptographic_parameters: scheme.parameters(),
+            data,
+            digested_data,
+            ..Default::default()
+        })?;
+        let signature = answer.signature_data.ok_or_else(|| {
+            Error::UnexpectedResponse("the KMS's Sign has no Signature Data".into())
+        })?;
+        let read = match scheme {
+            // DER, which most servers answer with, or R and S as JWS has them.
+            Scheme::Ecdsa(_, size) => [fixed(&signature, size), Some(signature)],
+            // As long as the modulus (RFC 8017 §8): a server that writes it as a
+            // number leaves out its leading zeros.
+            Scheme::Pkcs1(_) | Scheme::Pss(_) => {
+                let missing = self.key.size().saturating_sub(signature.len());
+                [Some([vec![0; missing], signature].concat()), None]
+            }
+            _ => [Some(signature), None],
+        };
+        read.into_iter()
+            .flatten()
+            .find(|signature| self.is_valid(scheme, input, signature).unwrap_or(false))
+            .ok_or_else(|| {
+                Error::UnexpectedResponse(format!(
+                    "the signature the KMS made with the key `{private_key}` is not one of \
+                     {algorithm} of the public key: either they are not of the same pair, or the \
+                     server signs in another way{}",
+                    match input {
+                        Input::Message(_) => "",
+                        Input::Digest(_) => " (some hash the Digested Data again)",
+                    }
+                ))
+            })
+    }
+
+    /// Whether `signature`, of ECDSA as R and S, is of `input` and this key.
+    pub(crate) fn is_valid(
+        &self,
+        scheme: Scheme,
+        input: Input<'_>,
+        signature: &[u8],
+    ) -> Result<bool, ErrorStack> {
+        let digest = match (scheme.hash(), input) {
+            (Some(hash), Input::Message(message)) => {
+                openssl::hash::hash(hash.digest(), message)?.to_vec()
+            }
+            (_, Input::Message(bytes) | Input::Digest(bytes)) => bytes.to_vec(),
+        };
+        let rsa = |hash: Hash, padding: Padding| -> Result<bool, ErrorStack> {
+            let mut context = PkeyCtx::new(&self.key)?;
+            context.verify_init()?;
+            context.set_rsa_padding(padding)?;
+            context.set_signature_md(hash.md())?;
+            if padding == Padding::PKCS1_PSS {
+                context.set_rsa_mgf1_md(hash.md())?;
+                context.set_rsa_pss_saltlen(RsaPssSaltlen::DIGEST_LENGTH)?;
+            }
+            // What is not of RSA is an error of OpenSSL's, not a `false`.
+            Ok(context.verify(&digest, signature).unwrap_or(false))
+        };
+        match scheme {
+            Scheme::Ecdsa(_, size) => {
+                if signature.len() != 2 * size as usize {
+                    return Ok(false);
+                }
+                numbers(signature, size)?.verify(&digest, &*self.key.ec_key()?)
+            }
+            Scheme::Pkcs1(hash) => rsa(hash, Padding::PKCS1),
+            Scheme::Pss(hash) => rsa(hash, Padding::PKCS1_PSS),
+            Scheme::Whole => {
+                Verifier::new_without_digest(&self.key)?.verify_oneshot(signature, &digest)
+            }
+        }
+    }
+}
+
+pub(crate) fn crypto(error: &ErrorStack) -> Error {
+    Error::Key(format!("OpenSSL failed: {error}"))
+}
+
+/// R and S, each of `size` bytes.
+fn numbers(both: &[u8], size: i32) -> Result<EcdsaSig, ErrorStack> {
+    let (r, s) = both.split_at(size as usize);
+    EcdsaSig::from_private_components(BigNum::from_slice(r)?, BigNum::from_slice(s)?)
+}
+
+fn der(both: &[u8], size: i32) -> Result<Vec<u8>, ErrorStack> {
+    numbers(both, size)?.to_der()
+}
+
+/// A key whose public half is a string of bytes, which JOSE writes as it is.
+pub(crate) struct Plain {
+    kmip: CryptographicAlgorithm,
+    /// Its name in JOSE: the curve of an Ed25519 key, the algorithm of an
+    /// ML-DSA one.
+    pub(crate) name: &'static str,
+    /// What its SubjectPublicKeyInfo has before those bytes.
+    pub(crate) prefix: &'static [u8],
+    pub(crate) size: usize,
+}
+
+const PLAIN: [Plain; 5] = [
+    Plain {
+        kmip: CryptographicAlgorithm::Ed25519,
+        name: "Ed25519",
+        prefix: &[48, 42, 48, 5, 6, 3, 43, 101, 112, 3, 33, 0],
+        size: 32,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::Ed448,
+        name: "Ed448",
+        prefix: &[48, 67, 48, 5, 6, 3, 43, 101, 113, 3, 58, 0],
+        size: 57,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::MlDsa44,
+        name: "ML-DSA-44",
+        prefix: b"\x30\x82\x05\x32\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x11\x03\x82\x05\x21\x00",
+        size: 1312,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::MlDsa65,
+        name: "ML-DSA-65",
+        prefix: b"\x30\x82\x07\xb2\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x12\x03\x82\x07\xa1\x00",
+        size: 1952,
+    },
+    Plain {
+        kmip: CryptographicAlgorithm::MlDsa87,
+        name: "ML-DSA-87",
+        prefix: b"\x30\x82\x0a\x32\x30\x0b\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x13\x03\x82\x0a\x21\x00",
+        size: 2592,
+    },
+];
+
+/// R and S of an ECDSA signature in DER, each written with `size` bytes.
+fn fixed(der: &[u8], size: i32) -> Option<Vec<u8>> {
+    let signature = EcdsaSig::from_der(der).ok()?;
+    let mut both = signature.r().to_vec_padded(size).ok()?;
+    both.extend(signature.s().to_vec_padded(size).ok()?);
+    Some(both)
+}
+
+fn transparent_ec(
+    curve: Option<RecommendedCurve>,
+    point: &[u8],
+) -> Result<PKey<Public>, ErrorStack> {
+    let group = EcGroup::from_curve_name(match curve {
+        Some(RecommendedCurve::P256) => Nid::X9_62_PRIME256V1,
+        Some(RecommendedCurve::P384) => Nid::SECP384R1,
+        Some(RecommendedCurve::P521) => Nid::SECP521R1,
+        _ => Nid::UNDEF,
+    })?;
+    let point = EcPoint::from_bytes(&group, point, &mut *BigNumContext::new()?)?;
+    PKey::from_ec_key(EcKey::from_public_key(&group, &point)?)
+}
+
+fn transparent_rsa(modulus: &[u8], exponent: &[u8]) -> Result<PKey<Public>, ErrorStack> {
+    let (modulus, exponent) = (BigNum::from_slice(modulus)?, BigNum::from_slice(exponent)?);
+    PKey::from_rsa(Rsa::from_public_components(modulus, exponent)?)
+}
+
+fn unreadable(format: &str) -> Error {
+    Error::Key(format!(
+        "the public key came in the format {format}, and what it holds is not a key that signs"
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A signature in DER is R and S of the size of the curve, whatever the
+    /// size of its two numbers: a short one, and one with a zero before it.
+    #[test]
+    fn der_is_written_with_a_fixed_size() {
+        let mut short = vec![0; 31];
+        short.push(5);
+        let high = vec![0xff; 32];
+        let der = [&[0x30, 0x26, 2, 1, 5, 2, 0x21, 0][..], &high].concat();
+        assert_eq!(
+            fixed(&der, 32),
+            Some([short.clone(), high.clone()].concat())
+        );
+        let der = [&[0x30, 0x26, 2, 0x21, 0][..], &high, &[2, 1, 5]].concat();
+        assert_eq!(fixed(&der, 32), Some([high.clone(), short].concat()));
+        // A number of more bytes than the curve, and what is not DER.
+        let der = [&[0x30, 0x27, 2, 0x22, 1, 0][..], &high, &[2, 1, 5]].concat();
+        assert_eq!(fixed(&der, 32), None);
+        assert_eq!(fixed(&[7; 64], 32), None);
+    }
+}

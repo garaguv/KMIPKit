@@ -3,6 +3,7 @@
 #include "test_harness.hpp"
 
 #include <fstream>
+#include <future>
 #include <sstream>
 #include <thread>
 #include <vector>
@@ -33,7 +34,36 @@ std::string kms_key(Client& client) {
     return id.text;
 }
 
+/// The same bytes in two sealed values when they share a data key.
+std::vector<std::uint8_t> key_part(const std::vector<std::uint8_t>& sealed) {
+    return {sealed.begin() + 76,
+        sealed.begin() + static_cast<std::ptrdiff_t>(Envelope::info(sealed).header_size)};
+}
+
 constexpr std::string_view kContext = "table=users;column=iban";
+
+/// `-` or hexadecimal digits, as bytes.
+std::string from_hex(const std::string& digits) {
+    std::string out;
+    for (std::size_t i = 0; digits != "-" && i + 1 < digits.size(); i += 2) {
+        out.push_back(static_cast<char>(std::stoi(digits.substr(i, 2), nullptr, 16)));
+    }
+    return out;
+}
+
+std::vector<std::uint8_t> as_bytes(const std::string& text) { return {text.begin(), text.end()}; }
+
+/// Data that comes when the data keys are cleared, or after 10 seconds.
+struct Late : std::streambuf {
+    std::promise<void> reading;
+    std::promise<void> cleared;
+    bool in_time = false;
+    int underflow() override {
+        reading.set_value();
+        in_time = cleared.get_future().wait_for(std::chrono::seconds(10)) == std::future_status::ready;
+        return traits_type::eof();
+    }
+};
 
 /// A stream whose writes fail.
 struct Broken : std::streambuf {
@@ -198,6 +228,112 @@ int main() {
                 ++checked;
             }
             KMIP_CHECK(checked >= 17);
+        }},
+        {"the_vectors_of_the_blind_index", [&] {
+            auto client = Client::connect(options);
+            const Envelope envelope(kms_key(client));
+            std::ifstream list("docs/blind-index/vectors.txt");
+            std::string line;
+            std::vector<std::uint8_t> key;
+            int checked = 0;
+            while (std::getline(list, line)) {
+                std::istringstream fields(line);
+                std::string what, first, value, expected;
+                fields >> what >> first >> value >> expected;
+                if (what == "#") {
+                    continue;
+                }
+                if (what == "key") {
+                    key = envelope.seal(client, as_bytes(from_hex(first)), "kmipkit blind index key 1");
+                    continue;
+                }
+                const BlindIndex index(envelope, client, key, from_hex(first));
+                KMIP_CHECK_EQ(index.fingerprint(from_hex(value)), expected);
+                KMIP_CHECK_EQ(index.fingerprint(as_bytes(from_hex(value))), expected);
+                ++checked;
+            }
+            KMIP_CHECK_EQ(checked, 15);
+        }},
+        {"a_new_key_of_a_blind_index_outlives_its_kms_key_and_what_is_no_key_does_not_open", [&] {
+            auto client = Client::connect(options);
+            const std::string rotated = kms_key(client);
+            const Envelope first(kms_key(client));
+            const Envelope second(rotated);
+            const auto key = BlindIndex::new_key(first, client);
+            BlindIndex index(first, client, key, "t.c");
+            const BlindIndex moved(second, client, first.rewrap(client, key, rotated), "t.c");
+            KMIP_CHECK_EQ(moved.fingerprint("a value"), index.fingerprint("a value"));
+            const BlindIndex taken = std::move(index);
+            KMIP_CHECK_EQ(taken.fingerprint("a value"), moved.fingerprint("a value"));
+            (void)error_of<Error>([&] { (void)index.fingerprint("a value"); }, ErrorKind::InvalidArgument);
+            const auto value = first.seal(client, bytes(32), "t.c");
+            (void)error_of<IntegrityError>(
+                [&] { const BlindIndex none(first, client, value, "t.c"); }, ErrorKind::Integrity);
+        }},
+        {"data_keys_are_kept_up_to_their_bytes_and_until_cleared", [&] {
+            auto client = Client::connect(options);
+            const std::string key = kms_key(client);
+            Envelope envelope(key);
+            envelope.reuse_data_key(100, std::chrono::hours(1))
+                .reuse_data_key_bytes(20)
+                .cache_data_keys(100, std::chrono::hours(1));
+            const auto first = envelope.seal(client, bytes(10), kContext);
+            const auto second = envelope.seal(client, bytes(10), kContext);
+            const auto third = envelope.seal(client, bytes(10), kContext);
+            KMIP_CHECK(key_part(first) == key_part(second));
+            KMIP_CHECK(key_part(first) != key_part(third));
+            (void)envelope.open(client, first, kContext);
+            (void)client.destroy(key).send();
+            // The window docs/envelope.md warns of: until it is cleared.
+            KMIP_CHECK(same(envelope.open(client, second, kContext), bytes(10)));
+            envelope.clear_data_keys();
+            try {
+                (void)envelope.open(client, second, kContext);
+                KMIP_CHECK(false);
+            } catch (const Error& refused) {
+                KMIP_CHECK(refused.kind() == ErrorKind::Server);
+            }
+        }},
+        {"the_data_keys_are_cleared_while_other_threads_seal", [&] {
+            std::vector<Client> clients;
+            for (int t = 0; t < 5; ++t) {
+                clients.push_back(Client::connect(options));
+            }
+            Envelope envelope(kms_key(clients[0]));
+            envelope.reuse_data_key(100, std::chrono::hours(1));
+            Late late;
+            std::atomic<bool> done{false};
+            std::atomic<int> failures{0};
+            std::vector<std::thread> threads;
+            for (std::size_t t = 1; t < clients.size(); ++t) {
+                threads.emplace_back([&, t] {
+                    try {
+                        while (!done) {
+                            (void)envelope.seal(clients[t], bytes(10), kContext);
+                        }
+                    } catch (...) {
+                        ++failures;
+                    }
+                });
+            }
+            threads.emplace_back([&] {
+                try {
+                    std::istream in(&late);
+                    std::ostringstream out;
+                    envelope.seal_stream(clients[0], in, out, kContext);
+                } catch (...) {
+                    ++failures;
+                }
+                done = true;
+            });
+            late.reading.get_future().wait();
+            envelope.clear_data_keys();
+            late.cleared.set_value();
+            for (auto& thread : threads) {
+                thread.join();
+            }
+            KMIP_CHECK_EQ(failures.load(), 0);
+            KMIP_CHECK(late.in_time);
         }},
         {"threads_share_an_envelope_and_a_pool", [&] {
             std::string key;

@@ -67,6 +67,14 @@ from typing import Any
 
 # kmip_rewrap_report: an opaque handle, a c_void_p.
 
+# kmip_blind_index: an opaque handle, a c_void_p.
+
+# kmip_jws_key: an opaque handle, a c_void_p.
+
+# kmip_signing_key: an opaque handle, a c_void_p.
+
+# kmip_transfer_report: an opaque handle, a c_void_p.
+
 # kmip_probe_stop: an opaque handle, a c_void_p.
 
 # kmip_probe_result: an opaque handle, a c_void_p.
@@ -1988,6 +1996,36 @@ class kmip_sealed_info(Structure):
         ("plaintext_size", c_uint64),
     ]
 
+
+class kmip_transfer_options(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("dry_run", c_bool),
+        ("allow_clear_material", c_bool),
+        ("register_only", c_bool),
+        ("check_use", c_bool),
+        ("wrapping_key_in_source", c_char_p),
+        ("wrapping_key_in_target", c_char_p),
+        ("only", kmip_text_list),
+    ]
+
+
+class kmip_transferred_object(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("source_id", c_char_p),
+        ("target_id", c_char_p),
+        ("object_type", c_char_p),
+        ("name", c_char_p),
+        ("outcome", c_uint32),
+        ("way", c_uint32),
+        ("material", c_uint32),
+        ("reason", c_char_p),
+        ("lost", kmip_text_list),
+        ("compared", kmip_text_list),
+        ("not_compared", kmip_text_list),
+    ]
+
 kmip_probe_progress = CFUNCTYPE(None, c_void_p, c_uint64, c_char_p)
 
 
@@ -2301,7 +2339,9 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_envelope_accept_any_key": (c_uint32, (c_void_p, POINTER(c_void_p))),
     "kmip_envelope_set_segment_size": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
     "kmip_envelope_set_reuse_data_key": (c_uint32, (c_void_p, c_uint64, c_uint64, POINTER(c_void_p))),
+    "kmip_envelope_set_reuse_data_key_bytes": (c_uint32, (c_void_p, c_uint64, POINTER(c_void_p))),
     "kmip_envelope_set_cache_data_keys": (c_uint32, (c_void_p, c_size_t, c_uint64, POINTER(c_void_p))),
+    "kmip_envelope_clear_data_keys": (c_uint32, (c_void_p, POINTER(c_void_p))),
     "kmip_envelope_seal": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_envelope_open": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_envelope_rewrap": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_char_p, POINTER(kmip_buffer), POINTER(c_void_p))),
@@ -2320,6 +2360,35 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_envelope_info": (c_uint32, (c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_envelope_info_file": (c_uint32, (c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_sealed_info_free": (None, (POINTER(kmip_sealed_info),)),
+    "kmip_blind_index_new_key": (c_uint32, (c_void_p, c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_blind_index_open": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_blind_index_fingerprint": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_blind_index_free": (None, (c_void_p,)),
+    "kmip_jws_key_read": (c_uint32, (c_void_p, c_char_p, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_jws_key_algorithm": (c_char_p, (c_void_p,)),
+    "kmip_jws_key_kid": (c_char_p, (c_void_p,)),
+    "kmip_jws_key_jwk": (c_char_p, (c_void_p,)),
+    "kmip_jws_key_sign": (c_uint32, (c_void_p, c_void_p, c_char_p, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_jws_jwk_set": (c_uint32, (POINTER(c_void_p), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_jws_key_free": (None, (c_void_p,)),
+    "kmip_signing_key_read": (c_uint32, (c_void_p, c_char_p, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_signing_key_public_key": (POINTER(c_uint8), (c_void_p, c_void_p)),
+    "kmip_signing_key_sign": (c_uint32, (c_void_p, c_void_p, c_uint32, c_uint32, c_bool, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_signing_key_free": (None, (c_void_p,)),
+    "kmip_byok_wrap": (c_uint32, (c_void_p, c_char_p, c_uint32, c_void_p, c_size_t, c_char_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_transfer": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, POINTER(kmip_transfer_options), POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_transfer_report_complete": (c_bool, (c_void_p,)),
+    "kmip_transfer_report_dry_run": (c_bool, (c_void_p,)),
+    "kmip_transfer_report_source": (c_char_p, (c_void_p,)),
+    "kmip_transfer_report_stopped": (c_char_p, (c_void_p,)),
+    "kmip_transfer_report_note_count": (c_size_t, (c_void_p,)),
+    "kmip_transfer_report_note": (c_char_p, (c_void_p, c_size_t)),
+    "kmip_transfer_report_object_count": (c_size_t, (c_void_p,)),
+    "kmip_transfer_report_object": (POINTER(kmip_transferred_object), (c_void_p, c_size_t)),
+    "kmip_transfer_report_text": (c_char_p, (c_void_p,)),
+    "kmip_transfer_report_json": (c_char_p, (c_void_p,)),
+    "kmip_transfer_report_csv": (c_char_p, (c_void_p,)),
+    "kmip_transfer_report_free": (None, (c_void_p,)),
     "kmip_probe_stop_new": (c_void_p, ()),
     "kmip_probe_stop_now": (None, (c_void_p,)),
     "kmip_probe_stop_free": (None, (c_void_p,)),
@@ -2389,7 +2458,9 @@ OPTIONAL: dict[str, str] = {
     "kmip_envelope_accept_any_key": "1.1.0",
     "kmip_envelope_set_segment_size": "1.1.0",
     "kmip_envelope_set_reuse_data_key": "1.1.0",
+    "kmip_envelope_set_reuse_data_key_bytes": "1.3.0",
     "kmip_envelope_set_cache_data_keys": "1.1.0",
+    "kmip_envelope_clear_data_keys": "1.3.0",
     "kmip_envelope_seal": "1.1.0",
     "kmip_envelope_open": "1.1.0",
     "kmip_envelope_rewrap": "1.1.0",
@@ -2408,6 +2479,35 @@ OPTIONAL: dict[str, str] = {
     "kmip_envelope_info": "1.1.0",
     "kmip_envelope_info_file": "1.1.0",
     "kmip_sealed_info_free": "1.1.0",
+    "kmip_blind_index_new_key": "1.3.0",
+    "kmip_blind_index_open": "1.3.0",
+    "kmip_blind_index_fingerprint": "1.3.0",
+    "kmip_blind_index_free": "1.3.0",
+    "kmip_jws_key_read": "1.3.0",
+    "kmip_jws_key_algorithm": "1.3.0",
+    "kmip_jws_key_kid": "1.3.0",
+    "kmip_jws_key_jwk": "1.3.0",
+    "kmip_jws_key_sign": "1.3.0",
+    "kmip_jws_jwk_set": "1.3.0",
+    "kmip_jws_key_free": "1.3.0",
+    "kmip_signing_key_read": "1.3.0",
+    "kmip_signing_key_public_key": "1.3.0",
+    "kmip_signing_key_sign": "1.3.0",
+    "kmip_signing_key_free": "1.3.0",
+    "kmip_byok_wrap": "1.3.0",
+    "kmip_transfer": "1.3.0",
+    "kmip_transfer_report_complete": "1.3.0",
+    "kmip_transfer_report_dry_run": "1.3.0",
+    "kmip_transfer_report_source": "1.3.0",
+    "kmip_transfer_report_stopped": "1.3.0",
+    "kmip_transfer_report_note_count": "1.3.0",
+    "kmip_transfer_report_note": "1.3.0",
+    "kmip_transfer_report_object_count": "1.3.0",
+    "kmip_transfer_report_object": "1.3.0",
+    "kmip_transfer_report_text": "1.3.0",
+    "kmip_transfer_report_json": "1.3.0",
+    "kmip_transfer_report_csv": "1.3.0",
+    "kmip_transfer_report_free": "1.3.0",
     "kmip_probe_stop_new": "probe",
     "kmip_probe_stop_now": "probe",
     "kmip_probe_stop_free": "probe",
@@ -2522,6 +2622,20 @@ KMIP_TLS_DETAIL_CIPHER_SUITE = 0x2
 KMIP_TLS_DETAIL_GROUP = 0x3
 KMIP_SERVE_END_CLOSED = 0x1
 KMIP_SERVE_END_ROLES_RESTORED = 0x2
+KMIP_CLOUD_AWS = 0x1
+KMIP_CLOUD_AZURE = 0x2
+KMIP_CLOUD_GOOGLE = 0x3
+KMIP_TRANSFER_OUTCOME_MOVED = 0x1
+KMIP_TRANSFER_OUTCOME_ALREADY_THERE = 0x2
+KMIP_TRANSFER_OUTCOME_WOULD_MOVE = 0x3
+KMIP_TRANSFER_OUTCOME_DIFFERS = 0x4
+KMIP_TRANSFER_OUTCOME_NOT_MOVED = 0x5
+KMIP_TRANSFER_WAY_IMPORT = 0x1
+KMIP_TRANSFER_WAY_REGISTER = 0x2
+KMIP_TRANSFER_MATERIAL_WRAPPED = 0x1
+KMIP_TRANSFER_MATERIAL_AS_STORED = 0x2
+KMIP_TRANSFER_MATERIAL_PUBLIC = 0x3
+KMIP_TRANSFER_MATERIAL_CLEAR = 0x4
 KMIP_PROBE_TRANSPORT_TTLV_TLS = 0x1
 KMIP_PROBE_TRANSPORT_TTLV_HTTPS = 0x2
 KMIP_PROBE_TRANSPORT_JSON_HTTPS = 0x3

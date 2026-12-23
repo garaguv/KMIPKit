@@ -40,6 +40,29 @@ does not accept raises `ConfigurationError` before anything is sent.
 An envelope is used by many threads at once, each with its own client:
 `pool.get()` gives them ([threads and pools](concurrency.md)).
 
+## A blind index
+
+From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for
+the same value, for a second column that finds the rows of an encrypted one.
+**It shows which rows have equal values**: [what it reveals, and when not to use
+it](../blind-index.md). [Encrypted columns](field-encryption.md#finding-a-row-by-its-value)
+use it with a database library.
+
+```python
+from kmipkit import BlindIndex, Envelope
+
+with Envelope(key) as envelope:
+    # Once, and kept with the settings of every program that uses the column.
+    sealed_key = BlindIndex.new_key(envelope, client)
+    # When the program starts, for each column: one Decrypt.
+    ibans = BlindIndex(envelope, client, sealed_key, b"customers.iban")
+fingerprint = ibans.fingerprint("ES9121000418450200051332")  # 64 hexadecimal digits
+ibans.close()
+```
+
+It is of one column, serves many threads at once, and asks the KMS only when it is
+opened.
+
 ## Settings
 
 Each returns the envelope, and waits for the calls running.
@@ -50,15 +73,21 @@ Each returns the envelope, and waits for the calls running.
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(size)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
 | `reuse_data_key(messages, seconds)` | One data key for up to `messages` messages and `seconds`. | Off. |
+| `reuse_data_key_bytes(size)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
 | `cache_data_keys(entries, seconds)` | Keeps up to `entries` opened data keys, each for `seconds`. | Off. |
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does
+not wait for the calls running. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```python
 import kmipkit
 
 envelope = kmipkit.Envelope(key).reuse_data_key(1000, 300).cache_data_keys(100, 300)
+envelope.reuse_data_key_bytes(64 * 1024 * 1024)
 ```
 
 ## Streams

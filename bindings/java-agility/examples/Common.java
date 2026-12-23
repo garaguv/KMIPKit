@@ -12,6 +12,7 @@ import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.Tag;
 import java.io.IOException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -111,11 +112,23 @@ final class Common {
     /**
      * Puts {@code text} in {@code file} of the folder as a whole: written
      * apart, then renamed over the old one, so that nobody reads half of it.
+     * Windows refuses that while someone reads the old one, as a central
+     * server does every second: it is tried again for a second.
      */
-    static void write(Path folder, String file, String text) throws IOException {
+    static void write(Path folder, String file, String text) throws IOException, InterruptedException {
         Path temporary = folder.resolve("." + file + ".new");
         Files.writeString(temporary, text);
-        Files.move(temporary, folder.resolve(file), StandardCopyOption.REPLACE_EXISTING);
+        for (int tries = 0; ; tries++) {
+            try {
+                Files.move(temporary, folder.resolve(file), StandardCopyOption.REPLACE_EXISTING);
+                return;
+            } catch (FileSystemException inUse) {
+                if (tries == 100) {
+                    throw inUse;
+                }
+                Thread.sleep(10);
+            }
+        }
     }
 
     /** What an example does in a folder. */

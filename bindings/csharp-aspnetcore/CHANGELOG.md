@@ -10,6 +10,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `builder.Configuration.AddKmipSecrets(...)`: the settings that
+  `KmipKit:Secrets` lists get their value from the KMS, by name or by Unique
+  Identifier. The program does not start if one cannot be read, unless they are
+  `optional`; `Reload()` reads them again; `GetDebugView()` hides them
+  ([docs/csharp/aspnetcore.md](../../docs/csharp/aspnetcore.md#secrets-from-the-kms)).
+- `IsFingerprintedWithKmip`: a property of Entity Framework Core with the
+  fingerprint of an encrypted one, to find a row by its exact value
+  ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md#finding-a-row-by-its-value)).
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

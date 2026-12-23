@@ -4,6 +4,8 @@
 //! Wherever OpenSSL has the algorithm, the server's result is compared with
 //! what OpenSSL computes, in both directions.
 
+use kmipkit::byok;
+use kmipkit::jws::JwsKey;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::{
     KeyBlock, KeyInformation, KeyValue, KeyWrappingData, ManagedObject,
@@ -1185,6 +1187,9 @@ fn what_it_is(key: &PKey<Private>, data: &[u8], signature: &[u8]) -> String {
         .into()
 }
 
+/// The header and the claims of a token, as JWS signs them.
+const JWS_SIGNING_INPUT: &[u8] = b"eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ";
+
 fn signatures(s: &mut Session) {
     use DigitalSignatureAlgorithm as D;
     use HashingAlgorithm as H;
@@ -1392,6 +1397,20 @@ fn signatures(s: &mut Session) {
     );
     s.check(
         Area::Signature,
+        "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
+        "the digest computed here",
+        "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL over the message; Signature Verify (Digested Data)",
+        |s| {
+            let (private, public) = register_rsa(s)?;
+            let parameters = CryptographicParameters {
+                digital_signature_algorithm: Some(D::Sha256WithRsaEncryption.into()),
+                ..rsa(PaddingMethod::Pkcs1V1_5, H::Sha256)
+            };
+            digested(s, &private, &public, local::rsa(), &parameters, Some(RsaScheme::Pkcs1))
+        },
+    );
+    s.check(
+        Area::Signature,
         "Digested Data (ECDSA P-256, SHA-256)",
         "the digest computed here",
         "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; ECDSA, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
@@ -1417,6 +1436,55 @@ fn signatures(s: &mut Session) {
             |s| {
                 let (private, public) = kit::key_pair(s, algorithm, None, None, SIGN, VERIFY)?;
                 server_signature(s, &private, &public, None, false)
+            },
+        );
+    }
+
+    let curve = Some(RecommendedCurve::P256);
+    for (row, name, algorithm, bits, curve) in [
+        (
+            "JWS: RS256",
+            "RS256",
+            CryptographicAlgorithm::Rsa,
+            2048,
+            None,
+        ),
+        (
+            "JWS: PS256",
+            "PS256",
+            CryptographicAlgorithm::Rsa,
+            2048,
+            None,
+        ),
+        (
+            "JWS: ES256",
+            "ES256",
+            CryptographicAlgorithm::Ec,
+            256,
+            curve,
+        ),
+        (
+            "JWS: EdDSA (Ed25519)",
+            "EdDSA",
+            CryptographicAlgorithm::Ed25519,
+            256,
+            None,
+        ),
+    ] {
+        s.check(
+            Area::Signature,
+            row,
+            "a pair the server generates",
+            "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); verify with OpenSSL the signature as JWS writes it",
+            |s| {
+                let (private, public) =
+                    kit::key_pair(s, algorithm, Some(bits), curve.map(Into::into), SIGN, VERIFY)?;
+                let read = JwsKey::read(s.client()?, &public.to_string(), Some(name));
+                let key = s.keep(read).map_err(|e| Session::fail("Read the public key", e))?;
+                // The library verifies the signature before it gives it.
+                let signed = key.sign(s.client()?, &private.to_string(), JWS_SIGNING_INPUT);
+                s.keep(signed).map_err(|e| Session::fail("Sign", e))?;
+                Ok(())
             },
         );
     }
@@ -2369,6 +2437,30 @@ fn wrapping(s: &mut Session) {
             },
         );
     }
+    s.check(
+        AREA,
+        "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+        "a private key, PKCS#8; unwrap with OpenSSL",
+        "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES Key Wrap with Padding); unwrap both with OpenSSL",
+        |s| {
+            let (private, _public) = register_rsa(s)?;
+            let cloud = local::ok(local::rsa().public_key_to_der())?;
+            // The library asks for the two wrappings and reads nothing: OpenSSL opens them.
+            let result = byok::wrap(s.client()?, &private.to_string(), byok::Cloud::Aws, &cloud);
+            let wrapped = s.keep(result).map_err(|e| Session::fail("Wrap for a cloud", e))?;
+            ensure(wrapped.len() > 256, || {
+                format!("the wrapped key has only {} bytes", wrapped.len())
+            })?;
+            let (ephemeral, rest) = wrapped.split_at(256);
+            let aes = local::rsa_decrypt(local::rsa(), Some(HashingAlgorithm::Sha256), ephemeral)
+                .map_err(|_| Fail::wrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP"))?;
+            let unwrapped = local::aes_unwrap(&aes, rest, true)
+                .map_err(|_| Fail::wrong("OpenSSL cannot unwrap the rest with RFC 5649"))?;
+            let key = PKey::private_key_from_pkcs8(&unwrapped)
+                .map_err(|_| Fail::wrong("what OpenSSL unwraps is not a PKCS#8 key"))?;
+            ensure(key.public_eq(local::rsa()), || "what OpenSSL unwraps is not the key".into())
+        },
+    );
     s.check(
         AREA,
         "RSA-OAEP",

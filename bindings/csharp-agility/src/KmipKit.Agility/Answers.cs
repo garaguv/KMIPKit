@@ -257,11 +257,17 @@ public enum RotationProblemKind
 
     /// <summary>Of a migration: the replaced key has other names, which lead to it.</summary>
     OtherNames,
+
+    /// <summary>
+    /// Of a renewal: the new certificate is not for the subject, the names or the key it had to be, or the server answered
+    /// with the one to replace. Do not install it. From 1.3.0 on.
+    /// </summary>
+    NotAsReplaced,
 }
 
 /// <summary>
-/// Something that is not as it should be after a <see cref="Guard.Rotate"/> or a <see cref="Guard.Migrate"/>, although the
-/// new key was made.
+/// Something that is not as it should be after a <see cref="Guard.Rotate"/>, a <see cref="Guard.Migrate"/> or a
+/// <see cref="Certificates.Renew"/>, although the new key or certificate was made.
 /// </summary>
 /// <param name="Kind">What it is, for a program to decide by.</param>
 /// <param name="Message">
@@ -282,6 +288,7 @@ public sealed record RotationProblem(RotationProblemKind Kind, string Message)
             "not as recipe" => RotationProblemKind.NotAsRecipe,
             "not linked" => RotationProblemKind.NotLinked,
             "other names" => RotationProblemKind.OtherNames,
+            "not as replaced" => RotationProblemKind.NotAsReplaced,
             _ => RotationProblemKind.Other,
         },
         json.Word("message"));

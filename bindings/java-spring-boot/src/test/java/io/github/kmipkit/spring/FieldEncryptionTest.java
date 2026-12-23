@@ -3,12 +3,15 @@ package io.github.kmipkit.spring;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.kmipkit.BlindIndex;
+import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Envelope;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.spring.jpa.EncryptedBytesConverter;
 import io.github.kmipkit.spring.jpa.EncryptedStringConverter;
+import io.github.kmipkit.spring.jpa.KmipFieldEncryption;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Converter;
@@ -17,6 +20,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Id;
 import jakarta.persistence.PersistenceConfiguration;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -26,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import org.hibernate.annotations.Immutable;
 import org.hibernate.resource.jdbc.spi.StatementInspector;
@@ -129,7 +135,11 @@ class FieldEncryptionTest {
     }
 
     private static EntityManagerFactory factory(String name) {
-        return new PersistenceConfiguration(name).managedClass(Customer.class)
+        return factory(name, Customer.class);
+    }
+
+    private static EntityManagerFactory factory(String name, Class<?> entity) {
+        return new PersistenceConfiguration(name).managedClass(entity)
             .property(PersistenceConfiguration.JDBC_URL, "jdbc:h2:mem:" + name + ";DB_CLOSE_DELAY=-1")
             .property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "create")
             .createEntityManagerFactory();
@@ -373,6 +383,115 @@ class FieldEncryptionTest {
                 other.iban = "x";
                 em.persist(other);
             })).hasStackTraceContaining("no envelope for the encrypted columns");
+        }
+    }
+
+    /** A table whose IBAN is found by its fingerprint; the second one is of the key that takes over. */
+    @Entity(name = "Account")
+    @Table(name = "accounts")
+    public static class Account {
+        @Id
+        public Long id;
+        @Convert(converter = IbanConverter.class)
+        @Column(length = 1024)
+        public String iban;
+        @Column(length = 64, unique = true)
+        String ibanFingerprint;
+        @Column(length = 64, unique = true)
+        String ibanFingerprint2;
+        @Convert(converter = NoteConverter.class)
+        @Column(length = 1024)
+        public String note;
+        @Column(length = 64)
+        String noteFingerprint;
+
+        /** For JPA. */
+        public Account() {}
+
+        Account(long id, String iban, String note) {
+            this.id = id;
+            this.iban = iban;
+            this.note = note;
+        }
+
+        @PrePersist
+        @PreUpdate
+        void fingerprints() {
+            ibanFingerprint = KmipFieldEncryption.index("customers.iban").fingerprint(iban);
+            ibanFingerprint2 = KmipFieldEncryption.index("customers.iban", 1).fingerprint(iban);
+            noteFingerprint = KmipFieldEncryption.index("customers.note").fingerprint(note);
+        }
+    }
+
+    private static List<Long> found(EntityManagerFactory factory, String attribute, String fingerprint) {
+        return factory.callInTransaction(em -> em
+            .createQuery("select a.id from Account a where a." + attribute + " = :value", Long.class)
+            .setParameter("value", fingerprint).getResultList());
+    }
+
+    @Test
+    void aRowIsFoundByTheValueOfAnEncryptedColumn() {
+        String[] settings = new String[2];
+        runner().run(context -> {
+            Pool pool = context.getBean(Pool.class);
+            settings[0] = KmipKitAutoConfigurationTest.aesKey(pool);
+            try (Client client = pool.get(); Envelope envelope = new Envelope(settings[0])) {
+                Base64.Encoder base64 = Base64.getEncoder();
+                settings[1] = base64.encodeToString(BlindIndex.newKey(envelope, client)) + ","
+                    + base64.encodeToString(BlindIndex.newKey(envelope, client));
+            }
+        });
+        String iban = "ES9121000418450200051332";
+        try (EntityManagerFactory factory = factory("accounts", Account.class)) {
+            runner().withPropertyValues("kmipkit.envelope.key=" + settings[0], "kmipkit.envelope.index-keys=" + settings[1])
+                .run(spring -> {
+                    factory.runInTransaction(em -> {
+                        em.persist(new Account(1, iban, iban));
+                        em.persist(new Account(2, "another", null));
+                        em.persist(new Account(3, null, null));
+                        em.persist(new Account(4, null, null));
+                    });
+                    BlindIndex ibans = KmipFieldEncryption.index("customers.iban");
+                    assertThat(found(factory, "ibanFingerprint", ibans.fingerprint(iban))).containsExactly(1L);
+                    assertThat(found(factory, "ibanFingerprint", ibans.fingerprint(iban.toLowerCase(Locale.ROOT)))).isEmpty();
+
+                    factory.runInTransaction(em -> {
+                        // NULL stays NULL, two columns do not match, and no column shows the value.
+                        List<?> none = em.createNativeQuery("select ibanFingerprint from accounts where id > 2").getResultList();
+                        assertThat(none).hasSize(2).containsOnlyNulls();
+                        Object[] row = (Object[]) em.createNativeQuery("select iban, ibanFingerprint, note, noteFingerprint"
+                            + " from accounts where id = 1").getSingleResult();
+                        assertThat(row[1]).isNotEqualTo(row[3]);
+                        assertThat(row).noneMatch(value -> value.toString().contains(iban));
+                    });
+
+                    // Read and not changed, nothing is written; changed, the fingerprint follows.
+                    IbanConverter.seals = 0;
+                    factory.runInTransaction(em -> em.find(Account.class, 1L));
+                    assertThat(IbanConverter.seals).isZero();
+                    factory.runInTransaction(em -> em.find(Account.class, 2L).iban = "changed");
+                    assertThat(found(factory, "ibanFingerprint", ibans.fingerprint("another"))).isEmpty();
+                    assertThat(found(factory, "ibanFingerprint", ibans.fingerprint("changed"))).containsExactly(2L);
+
+                    // A unique index sees equal values.
+                    assertThatThrownBy(() -> factory.runInTransaction(em -> em.persist(new Account(5, iban, null))))
+                        .hasStackTraceContaining("ConstraintViolationException");
+
+                    // Another key: the rows written before it are walked, and then found with it.
+                    BlindIndex next = KmipFieldEncryption.index("customers.iban", 1);
+                    factory.runInTransaction(em -> em.createNativeQuery("update accounts set ibanFingerprint2 = null").executeUpdate());
+                    assertThat(found(factory, "ibanFingerprint2", next.fingerprint(iban))).isEmpty();
+                    factory.runInTransaction(em -> em.createQuery("from Account where iban is not null", Account.class).getResultList()
+                        .forEach(account -> account.ibanFingerprint2 = next.fingerprint(account.iban)));
+                    assertThat(found(factory, "ibanFingerprint2", next.fingerprint(iban))).containsExactly(1L);
+                    assertThat(found(factory, "ibanFingerprint", next.fingerprint(iban))).isEmpty();
+
+                    assertThatThrownBy(() -> KmipFieldEncryption.index("customers.iban", 2))
+                        .hasMessageContaining("kmipkit.envelope.index-keys");
+                });
+            runner().withPropertyValues("kmipkit.envelope.key=" + settings[0], "kmipkit.envelope.index-keys=a_b-")
+                .run(spring -> assertThat(spring).getFailure().rootCause()
+                    .hasMessageStartingWith("kmipkit.envelope.index-keys: not in base64: "));
         }
     }
 }

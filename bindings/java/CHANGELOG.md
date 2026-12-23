@@ -19,6 +19,48 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `reuseDataKey` and the native library of this release, a data key seals 1 GiB of
+  data at most (`Envelope.reuseDataKeyBytes` changes it): at most one more *Encrypt* for
+  each GiB. And more than 2^32 messages count as 2^32.
+
+### Added
+
+- `Transfer.run`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves the
+  keys and other objects of a KMIP server to another, wrapped on the way, with a
+  rehearsal, a run that can be stopped, a report and the table of old and new
+  identifiers ([docs/java/transfer.md](../../docs/java/transfer.md)). It has run against no
+  real server. It needs a kmipkit_c of 1.3.0 or later.
+- `Byok.wrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
+  Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
+  ([docs/java/byok.md](../../docs/java/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
+- `KmipKey` and `KmipProvider`: a private key that stays in the KMS as a
+  `java.security.PrivateKey`, with the provider of the JCA that signs with it and
+  a key manager for `SSLContext`
+  ([docs/java/platform-keys.md](../../docs/java/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
+- `JwsKey`: signing JSON Web Tokens with a private key that never leaves
+  the KMS, and publishing its public key as a JWK Set. The signature is as JWS
+  writes it and checked before it is given; the example has the signer for Nimbus JOSE + JWT
+  ([docs/java/jwt.md](../../docs/java/jwt.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
+- `BlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+- `Envelope.reuseDataKeyBytes`: how many bytes of data a data key reused by
+  `reuseDataKey` seals, 1 GiB unless told otherwise. No setting makes a data key seal
+  more than 2^32 messages or be shared for more than 1 TiB.
+- `Envelope.clearDataKeys`: erases the data keys kept by `reuseDataKey`
+  and `cacheDataKeys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/java/envelope.md](../../docs/java/envelope.md)).
+  Both need a kmipkit_c of 1.3.0 or later.
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

@@ -68,8 +68,11 @@ impl Shape {
 impl Answers {
     /// Answers in KMIP 2.1, the version the benchmark asks for.
     pub fn new() -> Arc<Answers> {
+        let mut server = FakeServer::new(&[Version::V2_1, Version::V3_0]);
+        // An Encrypt answers with a tag, which an envelope needs.
+        server.authenticates = true;
         Arc::new(Answers {
-            server: Mutex::new(FakeServer::new(&[Version::V2_1, Version::V3_0])),
+            server: Mutex::new(server),
             kept: RwLock::new(HashMap::new()),
         })
     }

@@ -669,6 +669,97 @@ void signatures(Session& s) {
         under_policy(two_signatures));
 }
 
+// ---- Certificates (docs/certificates.md): they need no policy
+
+void certificate_ends_soon(Session& s) {
+    const auto der = local(s, local_certificate, local_rsa(), s.name().c_str());
+    const std::string id = kit::register_object(s, certificate_object(der), {});
+    const auto list = step(s, "the certificates", [](Client& c) {
+        return agility::certificates(c, std::chrono::days{60});
+    });
+    ensure(list.complete, "the list is not complete");
+    const auto one = std::ranges::find(
+        list.certificates, id, &agility::InventoryCertificate::unique_identifier);
+    ensure(one != list.certificates.end(), [&] { return id + " is not in the list"; });
+    ensure(one->expiring == true && one->not_after.has_value(), [&] {
+        return std::format(
+            "whether it ends soon: {}, its date: {}, {}",
+            one->expiring ? (*one->expiring ? "true" : "false") : "not known",
+            one->not_after ? one->not_after->time_since_epoch().count() : 0,
+            one->error.value_or("no error"));
+    });
+}
+
+/// The renewal, and if the server refuses it, again with a PKCS#10 request made here.
+agility::Renewed renew(Session& s, const std::string& old, const std::string& common_name) {
+    try {
+        return step(
+            s, "the renewal", [&](Client& c) { return agility::renew_certificate(c, old); });
+    } catch (const Fail& refusal) {
+        if (!refusal.was_refused()) {
+            throw;
+        }
+        agility::RenewOptions options;
+        options.certificate_request =
+            local(s, local_certificate_request, local_rsa(), common_name.c_str());
+        std::optional<agility::Renewed> renewed;
+        try {
+            renewed = step(s, "the renewal with a certificate request", [&](Client& c) {
+                return agility::renew_certificate(c, old, options);
+            });
+        } catch (const Fail&) {
+            // What counts is why it was refused the first time.
+            throw Fail(refusal);
+        }
+        s.note("the server renews the certificate with its request sent again");
+        return *std::move(renewed);
+    }
+}
+
+void certificate_issued_again(Session& s) {
+    const std::string common_name = s.name();
+    const std::string old = issued(s, common_name);
+    // Whether the server activates certificates or not does not matter.
+    try {
+        kit::activate(s, old);
+    } catch (const Fail&) {
+        // Forgiven.
+    }
+    const agility::Renewed renewed = renew(s, old, common_name);
+    const std::string& made = renewed.created.unique_identifier;
+    s.track(made);
+    std::vector<std::string> kinds;
+    for (const agility::RotationProblem& problem : renewed.problems) {
+        const std::string kind{to_string(problem.kind)};
+        s.note(std::format("{}: {}", kind, problem.message));
+        // Issued one after the other, the two can end at the same time.
+        if (problem.kind != agility::RotationProblem::Kind::Dates) {
+            kinds.push_back(kind);
+        }
+    }
+    ensure(kinds.empty(), [&] {
+        return std::format("the new certificate was made, with problems: {}", kit::join(kinds));
+    });
+    const std::string by = renewed.replaced.replaced_by.value_or("none");
+    ensure(made != old && by == made, [&] {
+        return std::format("{} is replaced by {}, and the new one is {}", old, by, made);
+    });
+}
+
+void certificates(Session& s) {
+    s.check(
+        AREA, "Certificates: the one that ends soon",
+        "of 30 days, asked for those that end within 60",
+        "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of "
+        "every certificate",
+        certificate_ends_soon);
+    s.check(
+        AREA, "Certificates: one issued again", "a certificate the server issued",
+        "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the "
+        "server refuses without one; Get and Get Attributes of both; their links",
+        certificate_issued_again);
+}
+
 } // namespace
 
 } // namespace kmipkit::verify
@@ -684,4 +775,5 @@ void checks_policies(session* raw) {
     migration(s);
     encrypting_again(s);
     signatures(s);
+    certificates(s);
 }

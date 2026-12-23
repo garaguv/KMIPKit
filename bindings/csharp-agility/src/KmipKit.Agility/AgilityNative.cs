@@ -319,6 +319,12 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_guard_start(SafeHandle guard, nint task, uint version, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_certificates_start(ulong withinSeconds, uint pageSize, uint version, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_renewal_start(nint renewal, uint version, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_agility_steps_answer(nint steps, nint payload, nuint payloadLen, nint failure, [MarshalAs(UnmanagedType.U1)] bool connectionLost);
 
     [LibraryImport(LibraryName)]
@@ -518,6 +524,17 @@ internal struct KmipAgilityTask
     public nint Keys1;
     public nint Signatures0;
     public nint Signatures1;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct KmipAgilityRenewal
+{
+    public nuint Size;
+    public nint Certificate;
+    public nint Offset;
+    public nint PublicKey;
+    public KmipBytes CertificateRequest;
+    public KmipBytes Attributes;
 }
 
 [StructLayout(LayoutKind.Sequential)]

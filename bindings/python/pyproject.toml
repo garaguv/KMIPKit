@@ -36,6 +36,10 @@ otel = ["opentelemetry-api>=1.30"]
 # `kmipkit[sqlalchemy]`: what `kmipkit.sqlalchemy`, the encrypted columns,
 # needs (docs/python/field-encryption.md). From 1.2.0 on.
 sqlalchemy = ["sqlalchemy>=2.0"]
+# `kmipkit[cryptography]`: the package whose private keys those of
+# `kmipkit.cryptography` are (docs/python/platform-keys.md). From 1.3.0 on.
+# 46 is the oldest version its tests were run with.
+cryptography = ["cryptography>=46"]
 
 # The command of the probe (docs/probe.md): all of it is in the library.
 [project.scripts]
@@ -54,7 +58,15 @@ Issues = "https://github.com/garaguv/KMIPKit/issues"
 # the exact versions, with their SHA-256, of requirements-dev.txt, made from
 # this group (the command is at its top) and updated by Dependabot.
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "opentelemetry-sdk>=1.30", "sqlalchemy>=2.0"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "opentelemetry-sdk>=1.30",
+    "sqlalchemy>=2.0",
+    "pyjwt[crypto]>=2.10",
+    "cryptography>=46",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/kmipkit"]

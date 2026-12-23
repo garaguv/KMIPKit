@@ -4,8 +4,8 @@
 
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{
-    ApplicationSpecificInformation, Attribute, CryptographicParameters, Link, Name,
-    RevocationReason, UsageLimits,
+    AlternativeName, ApplicationSpecificInformation, Attribute, CryptographicParameters, Link,
+    Name, RevocationReason, UsageLimits,
 };
 use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
@@ -16,7 +16,7 @@ use kmipkit::protocol::operations::{
 };
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
-    AdjustmentType, BlockCipherMode, CertificateRequestType, CertificateType,
+    AdjustmentType, AlternativeNameType, BlockCipherMode, CertificateRequestType, CertificateType,
     CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, EXTENSION_TAGS, EndpointRole,
     Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType, PaddingMethod,
     PutFunction, QueryFunction, RevocationReasonCode, SplitKeyMethod, State, Tag, UsageLimitsUnit,
@@ -626,6 +626,26 @@ fn same_ids(found: &[Identifier], expected: &[Identifier]) -> bool {
 
 // --- Register, Get, Export, Import ----------------------------------------------
 
+/// What marks an object as that of another server (docs/transfer.md).
+fn alternative_name(value: String) -> Attribute {
+    Attribute::AlternativeName(AlternativeName {
+        value,
+        name_type: AlternativeNameType::UninterpretedTextString.into(),
+    })
+}
+
+/// Fails unless the object has these attributes as they were given.
+fn kept(s: &mut Session, step: &str, id: &Identifier, given: &[Attribute]) -> Checked {
+    let tags: Vec<Tag> = given.iter().filter_map(|a| a.tag().known()).collect();
+    let found = kit::attributes(s, id, &tags)?;
+    let lost: Vec<String> = (given.iter().filter(|a| !found.contains(a)))
+        .map(|a| a.tag().to_string())
+        .collect();
+    ensure(lost.is_empty(), || {
+        format!("{step} did not keep {}", lost.join(", "))
+    })
+}
+
 fn storing(s: &mut Session) {
     s.check(
         OP,
@@ -786,6 +806,60 @@ fn storing(s: &mut Session) {
             let got = kit::get_bytes(s, &first.unique_identifier)?;
             ensure(got == kit::bytes(5, 32), || {
                 "Get returned the material of the first Import".into()
+            })
+        },
+    );
+    // What moving the keys of a server to another needs (docs/transfer.md).
+    s.check(
+        OP,
+        "Import",
+        "a Deactivated key of another server, with its dates",
+        "Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation Date; Alternative Name); Get Attributes",
+        |s| {
+            let new_id = s.name();
+            let given = [
+                Attribute::State(State::Deactivated.into()),
+                Attribute::InitialDate(1_500_000_000),
+                Attribute::ActivationDate(1_500_000_100),
+                Attribute::DeactivationDate(1_600_000_000),
+                alternative_name(s.name()),
+            ];
+            let key = KeyBlock::raw(kit::bytes(6, 32), CryptographicAlgorithm::Aes, 256);
+            let mut attributes =
+                kit::key_attributes(CryptographicAlgorithm::Aes, 256, cipher_usage());
+            attributes.extend(given.iter().cloned());
+            let imported = s.go("Import", |c| {
+                c.import(new_id.as_str(), ManagedObject::SymmetricKey(key))
+                    .with(|request| request.attributes = attributes)
+            })?;
+            s.track(&imported.unique_identifier);
+            kept(s, "Import", &imported.unique_identifier, &given)
+        },
+    );
+    s.check(
+        OP,
+        "Register",
+        "a key of another server, with its dates and an Alternative Name",
+        "Register (AES-256; Activation Date in the past, Original Creation Date, Alternative Name); Get Attributes; Locate (Alternative Name)",
+        |s| {
+            let mark = alternative_name(s.name());
+            let given = [
+                Attribute::ActivationDate(1_500_000_100),
+                Attribute::OriginalCreationDate(1_500_000_000),
+                mark.clone(),
+            ];
+            let key = KeyBlock::raw(kit::bytes(7, 32), CryptographicAlgorithm::Aes, 256);
+            let mut attributes =
+                kit::key_attributes(CryptographicAlgorithm::Aes, 256, cipher_usage());
+            attributes.extend(given.iter().cloned());
+            let id = kit::register(s, ManagedObject::SymmetricKey(key), attributes)?;
+            kept(s, "Register", &id, &given)?;
+            let found = s.go("Locate", |c| c.locate().attribute(mark))?;
+            ensure(found.unique_identifiers == [id.clone()], || {
+                format!(
+                    "Locate found {:?}, expected [{id}]",
+                    found.unique_identifiers
+                )
             })
         },
     );

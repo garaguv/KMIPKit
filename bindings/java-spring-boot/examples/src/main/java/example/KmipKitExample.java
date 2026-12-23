@@ -8,8 +8,9 @@ import io.github.kmipkit.ProtocolVersion;
 import java.nio.charset.StandardCharsets;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.Bean;
 
 /**
@@ -26,7 +27,7 @@ public class KmipKitExample {
      * @param args the settings, --kmipkit.host=... and the others
      */
     public static void main(String[] args) {
-        SpringApplication.run(KmipKitExample.class, args).close();
+        new SpringApplicationBuilder(KmipKitExample.class).web(WebApplicationType.NONE).run(args).close();
     }
 
     @Bean

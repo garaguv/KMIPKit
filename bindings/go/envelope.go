@@ -147,15 +147,34 @@ func (e *Envelope) SetSegmentSize(bytes uint32) error {
 }
 
 // ReuseDataKey seals up to messages messages with one data key, within
-// time. Off by default; zero for either turns it off.
+// time and up to the bytes of ReuseDataKeyBytes. Off by default; zero for
+// either turns it off, and more than 2^32 messages count as 2^32. A KMS key
+// revoked still seals until the time passes, or ClearDataKeys.
 func (e *Envelope) ReuseDataKey(messages uint64, time time.Duration) error {
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_set_reuse_data_key(handle, C.uint64_t(messages), envelopeMilliseconds(time), failure)
 	})
 }
 
+// ReuseDataKeyBytes is how many bytes of data a data key reused by
+// ReuseDataKey seals: 1 GiB by default, and more than 1 TiB counts as 1 TiB.
+// A message that would pass it gets a new data key; the size of a stream
+// counts at its end. Zero turns the reuse off. Needs kmipkit_c 1.3.0 or
+// later.
+func (e *Envelope) ReuseDataKeyBytes(bytes uint64) error {
+	if C.kmipkit_go_data_keys_present() == 0 {
+		return dataKeysMissing("ReuseDataKeyBytes")
+	}
+	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
+		return C.kmipkit_go_envelope_set_reuse_data_key_bytes(handle, C.uint64_t(bytes), failure)
+	})
+}
+
 // CacheDataKeys keeps up to entries data keys the KMS opened, each for at
-// most time. Off by default; zero for either turns it off.
+// most time. Off by default; zero for either turns it off. A KMS key
+// revoked, or a permission withdrawn, still opens until the time passes, or
+// ClearDataKeys; and the keys kept open for every client the envelope is
+// used with.
 func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 	if entries < 0 {
 		return argumentError("entries is negative: %d", entries)
@@ -163,6 +182,34 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_set_cache_data_keys(handle, C.size_t(entries), envelopeMilliseconds(time), failure)
 	})
+}
+
+// ClearDataKeys erases the data keys kept to seal and to open with, without
+// waiting for the calls running: the next message of each kind asks the KMS.
+// For when the KMS key was revoked or a permission withdrawn. Needs kmipkit_c
+// 1.3.0 or later.
+func (e *Envelope) ClearDataKeys() error {
+	if C.kmipkit_go_data_keys_present() == 0 {
+		return dataKeysMissing("ClearDataKeys")
+	}
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	if e.handle == nil {
+		return errClosed("envelope")
+	}
+	var failure *C.kmip_error
+	if status := C.kmipkit_go_envelope_clear_data_keys(e.handle, &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	return nil
+}
+
+func dataKeysMissing(what string) error {
+	return &Error{
+		Kind:           StatusConfiguration,
+		Message:        libraryPrefix + "the C library has no " + what + ": it is older than kmipkit_c 1.3.0",
+		NothingWasSent: true,
+	}
 }
 
 func envelopeMilliseconds(time time.Duration) C.uint64_t {

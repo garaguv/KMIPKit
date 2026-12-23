@@ -63,6 +63,96 @@ public class PhotoConverter extends EncryptedBytesConverter {
 The example is
 [`FieldEncryptionExample.java`](../../bindings/java-spring-boot/examples/src/main/java/example/fields/FieldEncryptionExample.java).
 
+## Finding a row by its value
+
+From 1.3.0 on. A second column holds a fingerprint of the value, which the
+queries compare. **It shows which rows have equal values**: read
+[what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
+use it, before anything else.
+
+1. Make the key of the fingerprints, once, with `BlindIndex.newKey(envelope,
+   client)` or [the command line](../blind-index.md#the-key), and put it in the
+   settings in base64: `kmipkit.envelope.index-keys`.
+2. Add the column to the entity, and compute it in a callback of JPA, which runs
+   before each insert and each update of an entity that changed.
+3. Compare it in the queries.
+
+```java
+@Entity
+@Table(name = "customers")
+public class SearchableCustomer {
+    @Id
+    private Long id;
+
+    @Convert(converter = IbanConverter.class)
+    @Column(length = 512)
+    private String iban;
+
+    @Column(name = "iban_fingerprint", length = 64)
+    private String ibanFingerprint;
+
+    @PrePersist
+    @PreUpdate
+    void fingerprints() {
+        ibanFingerprint = fingerprintOf(iban);
+    }
+
+    static String fingerprintOf(String iban) {
+        // One way to write an IBAN, to store it and to look for it. Null stays null.
+        return iban == null ? null
+            : KmipFieldEncryption.index("customers.iban").fingerprint(iban.replace(" ", "").toUpperCase(Locale.ROOT));
+    }
+}
+
+List<SearchableCustomer> withIban(EntityManager entities, String iban) {
+    return entities.createQuery(
+            "select c from SearchableCustomer c where c.ibanFingerprint = :fingerprint", SearchableCustomer.class)
+        .setParameter("fingerprint", SearchableCustomer.fingerprintOf(iban))
+        .getResultList();
+}
+```
+
+`KmipFieldEncryption.index` gives the [`BlindIndex`](envelope.md#a-blind-index) of a
+column. It asks the KMS the first time for each, and never again. Without Spring,
+give the keys to `KmipFieldEncryption.use(envelope, pool, indexKeys)`.
+
+**The callbacks do not run** for an `UPDATE` in JPQL, a native query or a
+`StatelessSession`: those set both columns.
+
+### Adding it to a column with data, or changing its key
+
+[The steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key)
+are the same for both. While the key is being changed, `index-keys` has two: the
+old one first. The entity has both columns, the second with
+`KmipFieldEncryption.index("customers.iban", 1)`. The walk, with plain JDBC:
+
+```java
+void fillFingerprints(Connection database, Envelope envelope, Client client, BlindIndex index) throws SQLException {
+    byte[] column = "customers.iban".getBytes(StandardCharsets.UTF_8);
+    try (PreparedStatement select = database.prepareStatement(
+                "SELECT id, iban, iban_fingerprint_2 FROM customers WHERE iban IS NOT NULL");
+            PreparedStatement update = database.prepareStatement(
+                "UPDATE customers SET iban_fingerprint_2 = ? WHERE id = ? AND iban = ?");
+            ResultSet rows = select.executeQuery()) {
+        while (rows.next()) {
+            String stored = rows.getString("iban");
+            byte[] opened = envelope.open(client, Base64.getDecoder().decode(stored), column);
+            String iban = new String(opened, StandardCharsets.UTF_8).replace(" ", "").toUpperCase(Locale.ROOT);
+            String fingerprint = index.fingerprint(iban);
+            if (!fingerprint.equals(rows.getString("iban_fingerprint_2"))) {
+                update.setString(1, fingerprint);
+                update.setLong(2, rows.getLong("id"));
+                update.setString(3, stored);
+                update.executeUpdate();
+            }
+        }
+    }
+}
+```
+
+At the end, `index-keys` has only the new key, and the entity only the second
+column, with `KmipFieldEncryption.index("customers.iban")`.
+
 ## Fewer calls to the KMS
 
 Make the `Envelope` bean yourself, and the starter uses it
@@ -148,4 +238,6 @@ the clear value when the KMS or the pool fails.
 | `the column does not hold a sealed value: it is not base64` when a row is read | The text column holds something that is not sealed, such as a value in clear. |
 | `KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException` | The value was changed, or belongs to another column. |
 | `value too long for column` | `@Column(length = ...)` is too short for the [sealed size](../field-encryption.md#what-is-stored). |
-| A query by the column finds nothing | [Sealed values cannot be compared](../field-encryption.md#no-search-no-order-no-unique). |
+| A query by the column finds nothing | [Sealed values cannot be compared](../field-encryption.md#no-search-no-order-no-unique): [compare its fingerprint](#finding-a-row-by-its-value). |
+| A query by the fingerprint finds nothing | The value is written in another way, the key or the context is another, or the row was written [without its fingerprint](../blind-index.md#what-keeps-the-fingerprint-right). |
+| `no key number 0 for the fingerprints` | `kmipkit.envelope.index-keys` is not set. |

@@ -22,6 +22,7 @@ internal static class Program
         ["PolicyCheckExample"] = PolicyCheckExample.Run,
         ["PolicyRotateExample"] = PolicyRotateExample.Run,
         ["PolicyMigrateExample"] = PolicyMigrateExample.Run,
+        ["CertificateExpiryExample"] = CertificateExpiryExample.Run,
     };
 
     private static int Main(string[] args)

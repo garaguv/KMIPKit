@@ -65,12 +65,16 @@
 //! and [`CentralServer::check`] asks it of the KMSs each program registered
 //! ([`Store::check_with`]), before the policy is published.
 //!
+//! [`certificates`] says which certificates of a server expire soon, and
+//! [`renew_certificate`] renews one; they need no policy.
+//!
 //! The layer is a guard rail for the program, not a security boundary: a
 //! program can leave it out, and only the server can enforce anything.
 //! Without this crate, KMIPKit sends exactly what it sends today.
 
 mod admin;
 mod central;
+mod certificates;
 mod channel;
 mod check;
 mod clients;
@@ -112,6 +116,12 @@ pub use central::{
     DEFAULT_MAX_CONNECTIONS, DEFAULT_PING, Delivery, ENDED_KEPT, POLICY_DATA_TYPE, PolicyState,
     PolicyStatus, STATE_FOLDER, STATUS_FILE, Status, check_with_server,
 };
+pub use certificates::{
+    CertificateInventory, InventoryCertificate, RENEWING_SUFFIX, RenewOptions, Renewed,
+    certificates, renew_certificate,
+};
+#[cfg(feature = "tokio")]
+pub use certificates::{certificates_async, renew_certificate_async};
 pub use check::{Capability, CheckOutcome, KmsCheck, KmsReport, MeasuredOn, RecipeCheck};
 pub use dual::{KeySignature, SignWith, SignatureCheck, VerifyOptions};
 pub use inventory::{Inventory, InventoryKey, InventoryOptions, MadeUnder, RulesToday};

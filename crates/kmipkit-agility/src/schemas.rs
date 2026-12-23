@@ -167,6 +167,7 @@ fn every_sample_is_valid_for_its_schema() {
     let profile = schema("kmip-profile.schema.json");
     let mut files = Vec::new();
     yaml_files(&root.join("docs/agility/samples"), &mut files);
+    yaml_files(&root.join("docs/agility/packs"), &mut files);
     yaml_files(
         &root.join("crates/kmipkit-agility/tests/fixtures"),
         &mut files,
@@ -185,7 +186,7 @@ fn every_sample_is_valid_for_its_schema() {
             seen.0 += 1;
         }
     }
-    assert!(seen.0 >= 15 && seen.1 >= 1, "{seen:?}");
+    assert!(seen.0 >= 22 && seen.1 >= 1, "{seen:?}");
     let mut profiles = Vec::new();
     yaml_files(&root.join("profiles"), &mut profiles);
     yaml_files(

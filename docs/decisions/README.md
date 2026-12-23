@@ -59,6 +59,15 @@ under the table says so.
 | [0049](0049-field-encryption.md) | Encrypted columns: an adapter over the envelope where each ecosystem converts values | Accepted |
 | [0050](0050-terraform-provider.md) | A Terraform provider over the Go binding: one file per platform, and `destroy` destroys | Accepted |
 | [0051](0051-the-oasis-case-player.md) | The OASIS case player: a crate of its own, in Rust only, over raw trees | Accepted |
+| [0052](0052-policies-for-standards-are-files.md) | Policies for standards (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS) are files to copy, not names in the library | Accepted |
+| [0054](0054-limits-of-a-reused-data-key.md) | The limits of a data key that is kept: how much it seals, for how long, and what lets it go | Accepted |
+| [0056](0056-blind-index.md) | A blind index: an equality fingerprint with a key of its own, sealed by the envelope | Accepted |
+| [0057](0057-secrets-in-configuration.md) | Secrets in a program's configuration: named in it, read at the start, never by default without them | Accepted |
+| [0058](0058-signing-tokens.md) | Signing tokens: the signature and the JWK of a key of the KMS, not a JWT library | Accepted |
+| [0059](0059-certificates-expiry-and-renewal.md) | Certificates: read to know when they end, renewed in steps that can be repeated | Accepted |
+| [0060](0060-platform-keys.md) | A key of the KMS through the interface each platform has for keys | Accepted |
+| [0061](0061-bring-your-own-key.md) | Bring your own key: the KMS wraps it for the cloud, in one function without options | Accepted |
+| [0062](0062-moving-keys-between-servers.md) | Moving the keys of a server to another: a transfer, in one function of the core | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -145,6 +154,14 @@ deleted.
 [0051](0051-the-oasis-case-player.md) adds to
 [0016](0016-verification-is-its-own-project.md); the number 0050 is
 that of a decision of 1.3.0, not merged yet.
+[0052](0052-policies-for-standards-are-files.md) adds to
+[0036](0036-crypto-agility-a-package-of-its-own.md) and [0044](0044-the-command-line.md).
+[0054](0054-limits-of-a-reused-data-key.md) adds to
+[0043](0043-envelope-encryption.md) and [0047](0047-metrics-and-traces.md).
+[0056](0056-blind-index.md) adds to
+[0049](0049-field-encryption.md).
+[0057](0057-secrets-in-configuration.md) adds to
+[0044](0044-the-command-line.md) and [0045](0045-integrations-with-frameworks.md).
 
 ## By question
 
@@ -160,6 +177,14 @@ that of a decision of 1.3.0, not merged yet.
 | How does the client know a response is the one to its request? | [0029](0029-a-response-names-the-object-of-its-request.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
+| How much may one data key seal, and what happens to it when the KMS key is revoked? | [0054](0054-limits-of-a-reused-data-key.md) |
+| How is an encrypted column searched, and what does that reveal? | [0056](0056-blind-index.md) |
+| How does a program get its passwords from the KMS, and what if the KMS is down? | [0057](0057-secrets-in-configuration.md) |
+| How does a program sign its JWT with a key of the KMS, and who publishes the public key? | [0058](0058-signing-tokens.md) |
+| Who says that a certificate of the KMS is about to end, and how is it renewed? | [0059](0059-certificates-expiry-and-renewal.md) |
+| How does a TLS server, or a library that makes certificates, sign with a key of the KMS without knowing KMIP? | [0060](0060-platform-keys.md) |
+| How is a key of the KMS taken to AWS, Azure or Google without being in clear? | [0061](0061-bring-your-own-key.md) |
+| How are the keys of a server moved to another, and what is lost? | [0062](0062-moving-keys-between-servers.md) |
 | How does an administrator or a script manage keys and policies without writing a program? | [0044](0044-the-command-line.md) |
 | How does a Spring Boot or ASP.NET Core application get its client, its health check and its key ring sealed? | [0045](0045-integrations-with-frameworks.md) |
 | How can a program change its algorithms, or move to post-quantum ones, without changing its code? | [0036](0036-crypto-agility-a-package-of-its-own.md), [0037](0037-the-central-server-who-gets-what.md) |

@@ -89,6 +89,7 @@ add_library(kmipkit_agility_cpp STATIC
     src/guard.cpp
     src/store.cpp
     src/central.cpp
+    src/certificates.cpp
 )
 add_library(kmipkit::agility_cpp ALIAS kmipkit_agility_cpp)
 
@@ -177,7 +178,7 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/kmipkit-agility-cpp.pc"
 )
 
 # Here, for the tests that run them.
-set(KMIPKIT_AGILITY_CPP_EXAMPLES policy policy_rollout policy_signed policy_tag policy_async store policy_from_kmip central policy_targeting policy_deprecate policy_check policy_rotate policy_migrate)
+set(KMIPKIT_AGILITY_CPP_EXAMPLES policy policy_rollout policy_signed policy_tag policy_async store policy_from_kmip central policy_targeting policy_deprecate policy_check policy_rotate policy_migrate certificate_expiry)
 if(KMIPKIT_AGILITY_CPP_BUILD_EXAMPLES AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/examples/CMakeLists.txt")
     add_subdirectory(examples)
 endif()

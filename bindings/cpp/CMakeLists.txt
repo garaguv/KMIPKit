@@ -81,6 +81,7 @@ add_library(kmipkit_cpp STATIC
     src/item.cpp
     src/attributes.cpp
     src/structures.cpp
+    src/transfer.cpp
     src/options.cpp
     src/profile.cpp
     src/logs.cpp
@@ -93,6 +94,9 @@ add_library(kmipkit_cpp STATIC
     src/server_requests.cpp
     src/probe.cpp
     src/envelope.cpp
+    src/jws.cpp
+    src/byok.cpp
+    src/kmip_key.cpp
     src/generated/constants.cpp
     src/generated/operations.cpp
     src/generated/c_names.cpp

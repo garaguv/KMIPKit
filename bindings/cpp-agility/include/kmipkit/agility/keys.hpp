@@ -28,8 +28,8 @@ struct Created {
     bool operator==(const Created&) const = default;
 };
 
-/// Something that is not as it should be after a `Guard::rotate` or a `Guard::migrate`, although
-/// the new key was made.
+/// Something that is not as it should be after a `Guard::rotate`, a `Guard::migrate` or a
+/// `renew_certificate`, although the new key or certificate was made.
 struct RotationProblem {
     enum class Kind {
         /// A new key does not have the name: another program rotated the key first, or the server
@@ -56,6 +56,10 @@ struct RotationProblem {
         NotLinked,
         /// Of a migration: the replaced key has other names, which lead to it.
         OtherNames,
+        /// Of a renewal: the new certificate is not for the subject, the names or the key it had
+        /// to be, or the server answered with the one to replace. Do not install it. From 1.3.0
+        /// on.
+        NotAsReplaced,
         /// A kind of a newer library that this package does not know.
         Other,
     };

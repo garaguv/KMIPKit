@@ -39,6 +39,16 @@ impl Ran {
 
 impl Lab {
     fn new(name: &str) -> Lab {
+        Lab::with(name, |certificates| {
+            let server = servers::serve(certificates, 0);
+            let mut state = server.state.lock().unwrap();
+            (state.certifies, state.signs, state.authenticates) = (true, true, true);
+            drop(state);
+            server
+        })
+    }
+
+    fn with(name: &str, serve: fn(&certificates::Certificates) -> servers::Server) -> Lab {
         let certificates = certificates::Certificates::new();
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("cli-{name}"));
         let _ = std::fs::remove_dir_all(&dir);
@@ -50,10 +60,7 @@ impl Lab {
         )
         .unwrap();
         std::fs::write(dir.join("client.key"), certificates.client.key_pem()).unwrap();
-        let server = servers::serve(&certificates, 0);
-        let mut state = server.state.lock().unwrap();
-        (state.certifies, state.signs, state.authenticates) = (true, true, true);
-        drop(state);
+        let server = serve(&certificates);
         Lab { server, dir }
     }
 
@@ -320,6 +327,186 @@ fn the_life_of_a_key() {
         0 => assert!(pair.json()["public_key"].is_string()),
         code => assert!(code == 1 && pair.err.contains("error"), "{}", pair.err),
     }
+}
+
+#[test]
+fn a_key_wrapped_for_a_cloud() {
+    use fake::wrapping::{CLOUD_KEY, unwrap_as_cloud};
+    let lab = Lab::new("byok");
+    let (material, public) = (lab.path("raw.key"), lab.path("cloud.pem"));
+    std::fs::write(&material, [7; 32]).unwrap();
+    std::fs::write(&public, CLOUD_KEY.public_key_to_pem().unwrap()).unwrap();
+    let id = lab.ok(&["key", "import", &material, "--json"])["id"].clone();
+    let id = id.as_str().unwrap();
+    let kek = "https://v.vault.azure.net/keys/kek/1";
+    let byok = |cloud: &str, out: &str, more: &[&str]| {
+        let mut all = vec![
+            "key",
+            "byok",
+            id,
+            "--cloud",
+            cloud,
+            "--wrapping-key",
+            &public,
+        ];
+        all.extend_from_slice(&["--out", out]);
+        all.extend_from_slice(more);
+        lab.run(&all)
+    };
+
+    let aws = lab.path("aws.bin");
+    let ran = byok("aws", &aws, &["--json"]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert_eq!(ran.json()["bytes"], 384);
+    let wrapped = std::fs::read(&aws).unwrap();
+    assert_eq!(unwrap_as_cloud(false, true, &wrapped), [7; 32]);
+    let azure = lab.path("key.byok");
+    assert_eq!(byok("azure", &azure, &["--kek-id", kek]).code, 0);
+    let blob: Value = serde_json::from_slice(&std::fs::read(&azure).unwrap()).unwrap();
+    assert_eq!(blob["header"]["kid"], kek);
+    assert_eq!(byok("google", &lab.path("google.bin"), &[]).code, 0);
+
+    // What is wrong in the command line is told before the key is asked for:
+    // each of the five runs sends what connecting sends, and nothing more.
+    let asked = lab.server.state.lock().unwrap().received.len();
+    let new = lab.path("new");
+    assert_eq!(byok("azure", &new, &[]).code, 2);
+    assert_eq!(byok("aws", &new, &["--kek-id", kek]).code, 2);
+    assert_eq!(byok("oracle", &new, &[]).code, 2);
+    // Nor when the file cannot be made.
+    let nowhere = byok("aws", &lab.path("no-folder/aws.bin"), &[]);
+    assert_eq!(nowhere.code, 1);
+    let again = byok("aws", &aws, &[]);
+    assert!(
+        again.code == 1 && again.err.contains("exists"),
+        "{}",
+        again.err
+    );
+    assert_eq!(lab.server.state.lock().unwrap().received.len(), asked + 5);
+    assert_eq!(std::fs::read(&aws).unwrap(), wrapped);
+
+    // A server that cannot do it: the hint says what it lacks, and no file.
+    lab.server.state.lock().unwrap().wraps = fake::wrapping::Wraps::OnlyWithAes;
+    let refused = byok("aws", &new, &[]);
+    assert_eq!(refused.code, 1);
+    assert!(refused.err.contains("RSA public key"), "{}", refused.err);
+    assert!(!std::path::Path::new(&new).exists());
+    assert_eq!(lab.server.state.lock().unwrap().stored(), 1);
+}
+
+#[test]
+fn the_objects_of_a_server_moved_to_another() {
+    use fake::moving::Moves;
+    let lab = Lab::with("transfer", |certificates| {
+        servers::serve_transfer(certificates, Moves::ExportAndImport).0
+    });
+    let certificates = certificates::Certificates::new();
+    let new = servers::serve_transfer(&certificates, Moves::ExportAndImport).1;
+    std::fs::write(
+        lab.dir.join("new-ca.pem"),
+        certificates.authority.certificate_pem(),
+    )
+    .unwrap();
+    std::fs::write(
+        lab.dir.join("new.pem"),
+        certificates.client.certificate_pem(),
+    )
+    .unwrap();
+    std::fs::write(lab.dir.join("new.key"), certificates.client.key_pem()).unwrap();
+    let config = format!(
+        "servers:\n  old:\n    host: localhost\n    port: {}\n    ca: ~/ca.pem\n    cert: ~/client.pem\n    key: ~/client.key\n  \
+         new:\n    host: localhost\n    port: {}\n    ca: ~/new-ca.pem\n    cert: ~/new.pem\n    key: ~/new.key\n",
+        lab.server.port, new.port
+    );
+    std::fs::write(lab.dir.join("config.yaml"), config).unwrap();
+    let (config, journal, table) = (
+        lab.path("config.yaml"),
+        lab.path("old.journal"),
+        lab.path("ids.csv"),
+    );
+    let run = |more: &[&str]| {
+        let mut all = vec!["transfer", "old", "--config", &config, "--server", "old"];
+        all.extend_from_slice(&["--journal", &journal, "--table", &table]);
+        all.extend_from_slice(more);
+        lab.bare(&all, &[])
+    };
+    let held = || new.state.lock().unwrap().stored();
+    let wrapped = [
+        "--to-server",
+        "new",
+        "--wrapping-key-from",
+        "kek-source",
+        "--wrapping-key-to",
+        "kek-target",
+    ];
+    let with = |more: &[&'static str]| run(&[&wrapped, more].concat());
+
+    // What is wrong in the command line, before any server is asked.
+    let asked = lab.server.state.lock().unwrap().received.len();
+    for wrong in [
+        &[][..],
+        &["--to-server", "old"],
+        &["--to-server", "new", "--wrapping-key-to", "kek-target"],
+        &["--to-server", "new", "--only", "a,,b"],
+    ] {
+        let ran = run(wrong);
+        assert_eq!(ran.code, 2, "{wrong:?}: {}", ran.err);
+    }
+    assert_eq!(run(&["--to-server", "none"]).code, 1);
+    std::fs::write(&table, "something else").unwrap();
+    assert_eq!(with(&[]).code, 1);
+    std::fs::remove_file(&table).unwrap();
+    assert_eq!(lab.server.state.lock().unwrap().received.len(), asked);
+
+    let rehearsal = with(&["--dry-run"]);
+    assert!(
+        rehearsal.out.contains("would move"),
+        "{}{}",
+        rehearsal.out,
+        rehearsal.err
+    );
+    assert_eq!(held(), 1);
+    assert!(!std::path::Path::new(&journal).exists());
+
+    // One cannot leave its server: the others go, and the status says it.
+    let ran = with(&["--json"]);
+    assert_eq!(ran.code, 1, "{}", ran.err);
+    let report = ran.json();
+    assert_eq!(report["complete"], false);
+    let object = |id: &str| {
+        let objects = report["objects"].as_array().unwrap();
+        objects
+            .iter()
+            .find(|o| o["source_id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(object("aes")["outcome"], "moved");
+    assert_eq!(object("hsm-only")["outcome"], "not_moved");
+    let after = held();
+    let csv = std::fs::read_to_string(&table).unwrap();
+    assert!(csv.contains("\r\naes,"), "{csv}");
+
+    // Again: nothing twice, and what is asked for alone is complete.
+    let again = with(&["--only", "aes, password"]);
+    assert_eq!(again.code, 0, "{}{}", again.out, again.err);
+    assert!(again.out.contains("2 already there"), "{}", again.out);
+    assert_eq!(held(), after);
+}
+
+#[test]
+fn the_version() {
+    let lab = Lab::new("version");
+    let said = format!("kmipkit {}\n", env!("CARGO_PKG_VERSION"));
+    for args in [&["--version"][..], &["-V"], &["key", "list", "--version"]] {
+        let ran = lab.bare(args, &[]);
+        assert_eq!((ran.code, ran.out.as_str()), (0, said.as_str()));
+    }
+    // After `--` it is of the program that is run.
+    let ran = lab.bare(&["run", "--", "rustc", "--version"], &[]);
+    assert!(ran.out.starts_with("rustc "), "{}{}", ran.out, ran.err);
+    let script = lab.bare(&["completions", "bash"], &[]).out;
+    assert!(script.contains("--version") && script.contains(" transfer"));
 }
 
 #[test]
@@ -737,4 +924,206 @@ fn configuration_file_and_precedence() {
         );
         assert!(!closed.err.contains("chmod"), "{}", closed.err);
     }
+}
+
+/// Runs `kmipkit run` with `env`, in a shell that prints DB_PASSWORD.
+fn run_program(lab: &Lab, env: &[(&str, &str)], script: &str) -> Ran {
+    let port = lab.server.port.to_string();
+    let (ca, cert, key) = (
+        lab.path("ca.pem"),
+        lab.path("client.pem"),
+        lab.path("client.key"),
+    );
+    let mut all = vec![
+        ("KMIP_HOST", "localhost"),
+        ("KMIP_PORT", &port),
+        ("KMIP_CA", &ca),
+        ("KMIP_CERT", &cert),
+        ("KMIP_KEY", &key),
+        ("KMIP_PROFILE", "Cosmian KMS 5.30.0"),
+    ];
+    all.extend_from_slice(env);
+    let shell = if cfg!(windows) {
+        ["cmd", "/C"]
+    } else {
+        ["sh", "-c"]
+    };
+    lab.bare(&["run", "--", shell[0], shell[1], script], &all)
+}
+
+#[test]
+fn a_program_runs_with_the_secrets_its_environment_names() {
+    use kmipkit::protocol::objects::{KeyBlock, ManagedObject, OpaqueObject, SecretData};
+    use kmipkit::spec::SecretDataType;
+
+    let lab = Lab::new("run");
+    let print = if cfg!(windows) {
+        "echo %DB_PASSWORD%"
+    } else {
+        r#"printf %s "$DB_PASSWORD""#
+    };
+    let mut client = kmipkit::Client::builder("localhost")
+        .port(lab.server.port)
+        .tls(
+            kmipkit::transport::tls::TlsConfig::new()
+                .ca_file(lab.path("ca.pem"))
+                .identity_files(lab.path("client.pem"), lab.path("client.key")),
+        )
+        .connect()
+        .unwrap();
+    let password = |value: &[u8]| {
+        ManagedObject::SecretData(SecretData::new(
+            SecretDataType::Password,
+            KeyBlock::opaque(value.to_vec()),
+        ))
+    };
+    let mut register = |name: &str, object: ManagedObject| {
+        let made = client.register(object).name(name).send().unwrap();
+        made.unique_identifier.to_string()
+    };
+    let id = register("db", password("hunter2 é ".as_bytes()));
+    register(
+        "opaque",
+        ManagedObject::OpaqueObject(OpaqueObject {
+            opaque_data_type: 0x8000_0001,
+            opaque_data_value: b"token".to_vec().into(),
+        }),
+    );
+    register("binary", password(b"hunter\xff"));
+    register("zero", password(b"hunter\0"));
+    register("twice", password(b"a"));
+    register("twice", password(b"b"));
+    let revoked = register("revoked", password(b"old"));
+    client.activate(revoked.as_str()).send().unwrap();
+    let why = kmipkit::spec::RevocationReasonCode::CessationOfOperation;
+    client
+        .revoke(
+            revoked.as_str(),
+            kmipkit::protocol::attributes::RevocationReason::new(why),
+        )
+        .send()
+        .unwrap();
+
+    // By name and by identifier, as it is; the rest of the environment too.
+    for reference in ["kmip@name=db".to_string(), format!("kmip@{id}")] {
+        let ran = run_program(&lab, &[("DB_PASSWORD", &reference)], print);
+        assert_eq!(ran.code, 0, "{}", ran.err);
+        if cfg!(unix) {
+            assert_eq!(ran.out, "hunter2 é ");
+        } else {
+            assert!(ran.out.contains("hunter2"), "{}", ran.out);
+        }
+        assert_eq!(ran.err, "");
+    }
+    let ran = run_program(&lab, &[("DB_PASSWORD", "kmip@name=opaque")], print);
+    assert_eq!(ran.out.trim_end(), "token");
+    // The exit status is the program's; without a secret, no KMS is needed.
+    let ran = run_program(&lab, &[("KMIP_PORT", "1")], "exit 7");
+    assert_eq!(ran.code, 7, "{}", ran.err);
+
+    for (reference, why) in [
+        ("kmip@name=none", "the KMS has no such object"),
+        ("kmip@none", "the KMS has no such object"),
+        ("kmip@", "it names no object"),
+        ("kmip@name=binary", "is not text in UTF-8"),
+        ("kmip@name=zero", "zero byte"),
+        ("kmip@name=twice", "2 objects of the KMS have that name"),
+        ("kmip@name=revoked", "is Deactivated"),
+    ] {
+        let ran = run_program(&lab, &[("DB_PASSWORD", reference)], print);
+        assert_eq!((ran.code, ran.out.as_str()), (1, ""), "{reference}");
+        let said = format!("DB_PASSWORD: {reference}: ");
+        assert!(
+            ran.err.contains(&said) && ran.err.contains(why),
+            "{}",
+            ran.err
+        );
+        assert!(!ran.err.contains("hunter"), "{}", ran.err);
+    }
+    // With the KMS down the program does not start.
+    let down = [("DB_PASSWORD", "kmip@name=db"), ("KMIP_PORT", "1")];
+    let ran = run_program(&lab, &down, print);
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""));
+    assert!(ran.err.contains("could not connect"), "{}", ran.err);
+    let own = [("KMIP_PASSWORD", "kmip@name=db")];
+    let ran = run_program(&lab, &own, print);
+    assert_eq!(ran.code, 2);
+    assert!(ran.err.contains("KMIP_PASSWORD says how"), "{}", ran.err);
+    assert_eq!(lab.bare(&["run"], &[]).code, 2);
+    let none = lab.bare(&["run", "--", "no-such-program"], &[]);
+    assert_eq!(none.code, 1);
+    assert!(none.err.contains("no-such-program: "), "{}", none.err);
+}
+
+#[test]
+fn certificates_that_expire_and_their_renewal() {
+    let lab = Lab::with("certificates", servers::serve_certificates);
+    // One ends in 10 days, one in 200, and one cannot be read.
+    let found = lab.run(&["certificate", "expiring"]);
+    assert_eq!(found.code, 3, "{}{}", found.out, found.err);
+    let lines: Vec<&str> = found.out.lines().collect();
+    assert_eq!(lines.len(), 3, "{}", found.out);
+    assert!(
+        lines[0].starts_with("ends soon: fake-3  web  CN=web.example.com, O=Example  until ")
+            && lines[0].ends_with(" GMT"),
+        "{}",
+        lines[0]
+    );
+    assert!(lines[1].starts_with("not known: fake-5  broken  "));
+    assert_eq!(
+        lines[2],
+        "certificates: 3; that end within 30 days or have ended: 1; not known: 1"
+    );
+    let all = lab.run(&["certificate", "expiring", "--within", "300", "--json"]);
+    assert_eq!(all.code, 3);
+    let all = all.json();
+    assert_eq!((&all["expiring"], &all["unknown"]), (&2.into(), &1.into()));
+    assert_eq!(all["within_days"], 300);
+    assert_eq!(all["complete"], true);
+    let shop = &all["certificates"][1];
+    assert_eq!(shop["alternative_names"][0], "DNS:shop.example.com");
+    assert!(shop["not_after"].is_i64() && shop["expiring"] == true);
+    // None ends, but one could be about to: it is not a 0.
+    let unknown = lab.run(&["certificate", "expiring", "--within=5"]);
+    assert_eq!(unknown.code, 1, "{}", unknown.out);
+    let wrong = lab.run(&["certificate", "expiring", "--within", "soon"]);
+    assert_eq!(wrong.code, 2);
+
+    let renewed = lab.ok(&["certificate", "renew", "fake-3", "--json"]);
+    assert_eq!(renewed["replaced"], "fake-3");
+    assert_eq!(renewed["problems"], serde_json::json!([]));
+    assert_eq!(renewed["certificate"]["names"][0], "web");
+    let id = renewed["id"].as_str().unwrap();
+    assert_eq!(lab.run(&["certificate", "expiring"]).code, 1);
+
+    // A request of another subject: it is told, and is not a 0.
+    let key = openssl::pkey::PKey::from_ec_key(
+        openssl::ec::EcKey::generate(
+            &openssl::ec::EcGroup::from_curve_name(openssl::nid::Nid::X9_62_PRIME256V1).unwrap(),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let mut request = openssl::x509::X509Req::builder().unwrap();
+    let mut subject = openssl::x509::X509Name::builder().unwrap();
+    subject
+        .append_entry_by_text("CN", "other.example.com")
+        .unwrap();
+    request.set_subject_name(&subject.build()).unwrap();
+    request.set_pubkey(&key).unwrap();
+    request
+        .sign(&key, openssl::hash::MessageDigest::sha256())
+        .unwrap();
+    let path = lab.path("other.csr");
+    std::fs::write(&path, request.build().to_pem().unwrap()).unwrap();
+    let other = lab.run(&["certificate", "renew", id, "--request", &path]);
+    assert_eq!(other.code, 3, "{}{}", other.out, other.err);
+    assert!(other.out.contains("  problem: "), "{}", other.out);
+
+    let broken = lab.run(&["certificate", "renew", "fake-5"]);
+    assert_eq!(broken.code, 1);
+    let both = lab.run(&["certificate", "renew", id, "--request", "no-such-file"]);
+    assert_eq!(both.code, 1);
+    assert!(both.err.contains("no-such-file"), "{}", both.err);
+    assert_eq!(lab.run(&["certificate", "renew"]).code, 2);
 }

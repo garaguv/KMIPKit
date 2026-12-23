@@ -1,0 +1,216 @@
+/*
+ * The certificates of a server and their renewal from C, with the client of
+ * the core's library and no guard: run by tests/c.rs against a server that is
+ * a certificate authority, which counts what it received.
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "kmipkit_agility.h"
+
+static int failures = 0;
+
+#define CHECK(condition)                                                      \
+    do {                                                                      \
+        if (!(condition)) {                                                   \
+            fprintf(stderr, "%s:%d: CHECK failed: %s\n", __FILE__, __LINE__,  \
+                    #condition);                                              \
+            failures++;                                                       \
+        }                                                                     \
+    } while (0)
+
+static int requests = 0;
+static int refuse_from = -1;
+
+static void hook(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
+{
+    (void)user;
+    (void)message;
+    (void)len;
+    if (refuse_from >= 0 && requests >= refuse_from) {
+        kmip_verdict_refuse(verdict, "stopped by the program", NULL);
+        return;
+    }
+    requests++;
+}
+
+/* The identifier of the certificate named `name`, for the caller to free. */
+static char *found(kmip_client *client, const char *name)
+{
+    kmip_attributes *attributes = kmip_attributes_new();
+    kmip_attributes_add_name(attributes, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
+    request.attributes = attributes;
+    kmip_locate_response response = KMIP_LOCATE_RESPONSE_INIT;
+    CHECK(kmip_locate(client, &request, &response, NULL) == KMIP_STATUS_OK);
+    char *id = NULL;
+    CHECK(response.unique_identifiers.count == 1);
+    if (response.unique_identifiers.count == 1) {
+        const char *text = response.unique_identifiers.items[0].text;
+        id = malloc(strlen(text) + 1);
+        strcpy(id, text);
+    }
+    kmip_response_free(&response);
+    kmip_attributes_free(attributes);
+    return id;
+}
+
+static void listed(kmip_client *client)
+{
+    char *json = NULL;
+    kmip_agility_error *why = NULL;
+    kmip_error *error = NULL;
+    CHECK(kmip_agility_certificates(client, 30 * 86400, 0, &json, &why, &error)
+          == KMIP_STATUS_OK);
+    CHECK(strstr(json, "\"complete\":true") != NULL);
+    CHECK(strstr(json, "\"subject\":\"CN=web.example.com, O=Example\"") != NULL);
+    CHECK(strstr(json, "\"expiring\":true") != NULL);
+    CHECK(strstr(json, "\"expiring\":false") != NULL);
+    CHECK(strstr(json, "\"expiring\":null") != NULL);
+    CHECK(strstr(json, "DNS:shop.example.com") != NULL);
+    kmip_agility_string_free(json);
+
+    CHECK(kmip_agility_certificates(client, UINT64_MAX, 1, &json, &why, &error)
+          == KMIP_STATUS_OK);
+    CHECK(strstr(json, "\"expiring\":false") == NULL);
+    kmip_agility_string_free(json);
+
+    refuse_from = requests;
+    CHECK(kmip_agility_certificates(client, 0, 0, &json, &why, &error) == KMIP_STATUS_REFUSED);
+    refuse_from = -1;
+    CHECK(json == NULL && why == NULL && error != NULL);
+    kmip_error_free(error);
+    CHECK(kmip_agility_certificates(client, 0, 0, NULL, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+}
+
+static void renewed(kmip_client *client)
+{
+    kmip_agility_error *why = NULL;
+    kmip_error *error = NULL;
+    char *web = found(client, "web");
+    kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate = web;
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+
+    /* Stopped before anything was made: the error of the program. */
+    refuse_from = requests + 2;
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
+          == KMIP_STATUS_REFUSED);
+    CHECK(why == NULL && error != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    /* And after it: the new certificate, and a problem. */
+    refuse_from = requests + 3;
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
+          == KMIP_STATUS_OK);
+    refuse_from = -1;
+    CHECK(step.unique_identifier != NULL && (step.problems & KMIP_AGILITY_PROBLEM_UNREAD) != 0);
+    kmip_agility_step_free(&step);
+
+    /* The same key, with an offset that has passed. */
+    const uint32_t now = 0;
+    renewal.offset = &now;
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
+          == KMIP_STATUS_OK);
+    CHECK(step.problems == 0 && step.public_key != NULL);
+    char *new_web = found(client, "web");
+    CHECK(step.unique_identifier != NULL && strcmp(step.unique_identifier, new_web) == 0);
+    CHECK(strstr(step.json, "\"problems\":[]") != NULL);
+    kmip_agility_step_free(&step);
+
+    /* A new key, and attributes of the program: another subject, which is
+     * told and does not take the name. */
+    kmip_attributes *common = kmip_attributes_new();
+    kmip_attributes_add_enumeration(common, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                    KMIP_CRYPTOGRAPHIC_ALGORITHM_EC);
+    kmip_attributes_add_integer(common, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256);
+    kmip_create_key_pair_request pair = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
+    pair.common_attributes = common;
+    kmip_create_key_pair_response keys = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
+    CHECK(kmip_create_key_pair(client, &pair, &keys, NULL) == KMIP_STATUS_OK);
+    kmip_item *structure = kmip_item_structure(KMIP_TAG_ATTRIBUTES);
+    kmip_item_add(structure, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_CN, "other.example.com"));
+    kmip_buffer encoded = KMIP_BUFFER_INIT;
+    CHECK(kmip_item_encode(structure, KMIP_ENCODING_TTLV, &encoded, NULL) == KMIP_STATUS_OK);
+    renewal = (kmip_agility_renewal)KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate = new_web;
+    renewal.public_key = keys.public_key_unique_identifier.text;
+    renewal.attributes = (kmip_bytes){encoded.data, encoded.len};
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
+          == KMIP_STATUS_OK);
+    CHECK((step.problems & KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED) != 0);
+    CHECK(strstr(step.json, "\"kind\":\"not as replaced\"") != NULL);
+    kmip_agility_step_free(&step);
+    kmip_buffer_free(&encoded);
+    kmip_item_free(structure);
+    kmip_response_free(&keys);
+    kmip_attributes_free(common);
+
+    /* What the caller got wrong. */
+    CHECK(kmip_agility_renew_certificate(client, NULL, &step, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    renewal = (kmip_agility_renewal)KMIP_AGILITY_RENEWAL_INIT;
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    static const uint8_t junk[] = {1, 2, 3};
+    renewal.certificate = new_web;
+    renewal.attributes = (kmip_bytes){junk, sizeof junk};
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    renewal.attributes = (kmip_bytes){NULL, 0};
+    renewal.certificate_request = (kmip_bytes){junk, sizeof junk};
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
+          == KMIP_STATUS_REFUSED);
+    CHECK(error == NULL && strstr(kmip_agility_error_message(why), "PKCS#10") != NULL);
+    kmip_agility_error_free(why);
+    why = NULL;
+
+    /* A replacement that is out of use: it does not go on with it. */
+    kmip_item *reason =
+        kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_SUPERSEDED, NULL);
+    kmip_revoke_request revoke = KMIP_REVOKE_REQUEST_INIT;
+    revoke.unique_identifier.text = new_web;
+    revoke.revocation_reason = reason;
+    kmip_revoke_response revoked = KMIP_REVOKE_RESPONSE_INIT;
+    CHECK(kmip_revoke(client, &revoke, &revoked, NULL) == KMIP_STATUS_OK);
+    kmip_response_free(&revoked);
+    kmip_item_free(reason);
+    renewal = (kmip_agility_renewal)KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate = web;
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
+          == KMIP_STATUS_REFUSED);
+    CHECK(error == NULL
+          && strstr(kmip_agility_error_message(why), "Replacement Object Link") != NULL);
+    kmip_agility_error_free(why);
+    free(web);
+    free(new_web);
+}
+
+int main(void)
+{
+    kmip_options options = KMIP_OPTIONS_INIT;
+    options.host = "localhost";
+    options.port = (uint16_t)atoi(getenv("KMIP_TEST_PORT"));
+    options.ca_file = getenv("KMIP_TEST_CA");
+    options.certificate_file = getenv("KMIP_TEST_CERT");
+    options.key_file = getenv("KMIP_TEST_KEY");
+    options.request_hook = hook;
+    kmip_client *client = NULL;
+    if (kmip_connect(&options, &client, NULL) != KMIP_STATUS_OK) {
+        fprintf(stderr, "cannot connect\n");
+        return 1;
+    }
+    requests = 0; /* those of the connection itself */
+    listed(client);
+    renewed(client);
+    kmip_client_free(client);
+    if (failures != 0) {
+        fprintf(stderr, "%d checks failed\n", failures);
+        return 1;
+    }
+    printf("%d requests\n", requests);
+    return 0;
+}
