@@ -306,13 +306,18 @@ const ALSO: [(&str, &str, &str); 19] = [
 /// The poms that need a jar of this repository, the package and the
 /// artifact: with another version, Maven would take a released jar instead
 /// of the one just built.
-const NEED_JAR: [(&str, &str, &str); 5] = [
+const NEED_JAR: [(&str, &str, &str); 6] = [
     ("java", "bindings/java-agility/pom.xml", "kmipkit"),
     ("java", "verifications/java/pom.xml", "kmipkit"),
     ("java", "bindings/java-spring-boot/pom.xml", "kmipkit"),
     (
         "java-agility",
         "bindings/java-spring-boot/pom.xml",
+        "kmipkit-agility",
+    ),
+    (
+        "java-agility",
+        "verifications/java/pom.xml",
         "kmipkit-agility",
     ),
     (
@@ -1787,6 +1792,26 @@ mod tests {
         assert_eq!(own.as_deref(), Some("0.1.0"));
     }
 
+    /// Every jar of this repository that a pom needs is in `NEED_JAR`.
+    #[test]
+    fn every_jar_a_pom_needs_is_checked() {
+        for (_, file, _) in &NEED_JAR {
+            let pom = fs::read_to_string(root().join(file)).unwrap();
+            let needed = pom.split("<dependency>").skip(1).filter_map(|one| {
+                one.contains("<groupId>io.github.kmipkit</groupId>")
+                    .then(|| {
+                        one.split_once("<artifactId>")?
+                            .1
+                            .split_once("</artifactId>")
+                    })?
+            });
+            for (artifact, _) in needed {
+                let known = |(_, its, jar): &(&str, &str, &str)| its == file && *jar == artifact;
+                assert!(NEED_JAR.iter().any(known), "{file}: {artifact}");
+            }
+        }
+    }
+
     /// Every package of `PACKAGES` is in each list of the release workflow.
     #[test]
     fn the_workflow_knows_every_package() {
@@ -1833,6 +1858,18 @@ mod tests {
         for (says, wrong) in [("0.2.0", true), ("0.3.0", false)] {
             fs::write(dir.join(file), format!("__version__ = \"{says}\"\n")).unwrap();
             let said = format!("{file}: the version of python-agility is 0.2.0");
+            assert_eq!(problems(&dir).iter().any(|p| p.starts_with(&said)), wrong);
+        }
+        // The jars a pom needs.
+        let own = "<artifactId>kmipkit-agility</artifactId>\n  <version>0.3.0</version>\n";
+        let manifest = dir.join("bindings/java-agility/pom.xml");
+        fs::create_dir_all(manifest.parent().unwrap()).unwrap();
+        fs::write(manifest, own).unwrap();
+        let file = "verifications/java/pom.xml";
+        fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+        for (says, wrong) in [("0.2.0", true), ("0.3.0", false)] {
+            fs::write(dir.join(file), own.replace("0.3.0", says)).unwrap();
+            let said = format!("{file}: the version of java-agility is 0.2.0");
             assert_eq!(problems(&dir).iter().any(|p| p.starts_with(&said)), wrong);
         }
         fs::remove_dir_all(dir).unwrap();
