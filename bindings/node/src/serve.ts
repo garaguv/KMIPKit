@@ -24,7 +24,7 @@ import type { Layout, Pointer } from './native.ts';
 import { callbacks, lib, library, off, readSized, Struct, writeBytes } from './native.ts';
 import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
 import { scalarsToC } from './options.ts';
-import { bytes, callable, fields, kindOf } from './values.ts';
+import { bytes, callable, fields, kindOf, present } from './values.ts';
 
 /** Thrown by a function of a `Handler` to refuse the request, with the *Result Reason* and *Result
  * Message* to answer with. */
@@ -333,7 +333,7 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
   ] as const) {
     if (given[name]) needs('1.2.0', `ListenerOptions.${name}`);
   }
-  if (given.naming) c.set('naming', namingToC(given.naming, keep));
+  if (present(given.naming)) c.set('naming', namingToC(given.naming, keep));
   return c.address;
 }
 
@@ -341,24 +341,20 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
 export class AcceptedConnection {
   readonly #life: Life;
   readonly #turns = new Turns();
+  /** The address of the server (`'192.0.2.1:40312'`), if it can be known. */
+  readonly peer: string | null;
+  /** The certificate the server presented, in DER, or null. */
+  readonly peerCertificate: Buffer | null;
 
   /** @internal */
   constructor(handle: Pointer) {
     this.#life = new Life(this, handle, (freed) => off().kmip_connection_free(freed), 'connection');
-  }
-
-  /** The address of the server (`'192.0.2.1:40312'`), if it can be known. */
-  get peer(): string | null {
-    return takeText(lib().kmip_connection_peer(this.#life.handle));
-  }
-
-  /** The certificate the server presented, in DER, or null. */
-  get peerCertificate(): Buffer | null {
-    const handle = this.#life.handle;
+    // Read now: the library cannot be asked while `serve` has the connection.
+    this.peer = takeText(lib().kmip_connection_peer(handle));
     const found = withBuffer((out) => {
       lib().kmip_connection_peer_certificate(handle, out);
     });
-    return found.length === 0 ? null : found;
+    this.peerCertificate = found.length === 0 ? null : found;
   }
 
   /** Answers what the server sends until it closes the connection or gives the roles back: which, is

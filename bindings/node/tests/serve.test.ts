@@ -7,6 +7,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { closing, Server } from './server.ts';
 import * as k from '../src/index.ts';
+import { lib } from '../src/native.ts';
 
 const { Client, Listener, Tag, Version } = k;
 
@@ -155,6 +156,30 @@ test('a listener', async () => {
   await sendAsServer(client, puts);
   await client.close();
   assert.equal(await served, k.ServeEnd.CLOSED);
+});
+
+test('what a connection says of its server is read before it is served', async (t) => {
+  const { puts, received } = handler();
+  const listener = closing(await Listener.bind(listening()));
+  const accepting = listener.accept();
+  const client = closing(
+    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
+  );
+  const connection = closing(await accepting);
+  // A thread of the library has the connection until `serve` ends: it is for one at a time.
+  const asked = (['kmip_connection_peer', 'kmip_connection_peer_certificate'] as const).map(
+    (name) => t.mock.method(lib(), name),
+  );
+  const served = connection.serve(received);
+  assert.match(connection.peer!, /^127\.0\.0\.1:/);
+  assert.ok(connection.peerCertificate!.length > 100);
+  await sendAsServer(client, puts);
+  await client.close();
+  await served;
+  assert.deepEqual(
+    asked.map((each) => each.mock.callCount()),
+    [0, 0],
+  );
 });
 
 test('closing interrupts an accept and a serve that wait', async () => {
