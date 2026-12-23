@@ -2,13 +2,11 @@
 // from the root of the repository. They print what those of the other languages print.
 
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { promisify } from 'node:util';
 
-import { folder, keys, ROOT, Server } from './helpers.ts';
+import { folder, keys, runExample, Server } from './helpers.ts';
 
 let server: Server;
 before(async () => {
@@ -17,27 +15,8 @@ before(async () => {
 after(() => server.stop());
 
 /** The lines the example `name` prints. */
-async function run(name: string, args: string[] = [], port = server.tls): Promise<string[]> {
-  const { stdout } = await promisify(execFile)(
-    process.execPath,
-    [join(import.meta.dirname, '../examples', `${name}.ts`), ...args],
-    {
-      cwd: ROOT,
-      env: {
-        ...process.env,
-        KMIP_HOST: 'localhost',
-        KMIP_PORT: String(port),
-        KMIP_CA: server.file('ca.pem'),
-        KMIP_CERT: server.file('client.pem'),
-        KMIP_KEY: server.file('client.key'),
-        CENTRAL_CERT: server.file('server.pem'),
-        CENTRAL_KEY: server.file('server.key'),
-      },
-      timeout: 120_000,
-    },
-  );
-  return stdout.trimEnd().split(/\r?\n/);
-}
+const run = async (name: string, args: string[] = [], port = server.tls) =>
+  (await runExample(server, name, args, port)).trimEnd().split(/\r?\n/);
 
 /** Whether each line is as its pattern, a text or an expression, and there is no other. */
 function printed(lines: string[], ...patterns: (string | RegExp)[]): void {

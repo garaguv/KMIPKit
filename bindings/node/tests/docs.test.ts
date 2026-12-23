@@ -6,7 +6,7 @@ import { basename, join } from 'node:path';
 import { after, before, test } from 'node:test';
 
 import * as k from '../src/index.ts';
-import { compileFragments, keep, lostCommands, pages, read, shown } from './docs.ts';
+import { alike, compileFragments, keep, lostCommands, pages, read, shown } from './docs.ts';
 import { environment, run } from './examples.ts';
 import { GIVEN } from './given.ts';
 import { ROOT, Server } from './server.ts';
@@ -48,13 +48,6 @@ test('the commands name files that exist', () => {
   assert.deepEqual(lostCommands(PAGES, ['bindings/node', 'bindings/node/examples']), []);
 });
 
-/** What changes from one run to the next. */
-const alike = (printed: string) =>
-  printed
-    .replaceAll(/fake-\d+/g, 'fake-N')
-    .replaceAll(/\d+(\.\d+)?(ms|us|µs)/g, 'TIME')
-    .replaceAll(/kmipkit-example-([a-z]+)-\d+/g, 'kmipkit-example-$1-N');
-
 // The words of the system differ elsewhere (connection refused, a file that is not there).
 test(
   'the outputs shown are what the programs print',
@@ -77,7 +70,10 @@ test(
       PAGES,
       'node-output',
       (name) => printed.get(name),
-      (said, now) => alike(said) === alike(now),
+      // Under TLS 1.3, what comes first is what the system says: the server's word or its end.
+      (said, now) =>
+        alike(said) === alike(now) ||
+        (/^ConnectionFailure: .*closed the con/.test(said) && now.includes('certificate required')),
     );
     assert.ok(count > 25, String(count));
     assert.deepEqual(problems, []);

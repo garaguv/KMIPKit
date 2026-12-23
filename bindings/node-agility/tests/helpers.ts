@@ -1,11 +1,12 @@
 // What the tests share: the libraries and the test server of the core's tests, and a client that
 // lets a test look at each request.
 
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
+import { promisify } from 'node:util';
 
 import type { Batch, BatchResults, Options, Request, Response } from 'kmipkit';
 import {
@@ -20,7 +21,7 @@ import {
 } from 'kmipkit';
 
 import type { Server } from '../../node/tests/server.ts';
-import { built, closing, WINDOWS } from '../../node/tests/server.ts';
+import { built, closing, ROOT, WINDOWS } from '../../node/tests/server.ts';
 import type { Connection } from '../src/index.ts';
 import { AgilityError, Guard, Policy } from '../src/index.ts';
 
@@ -201,4 +202,32 @@ export async function until(is: () => boolean | Promise<boolean>): Promise<void>
     if (Date.now() > end) throw new Error('it did not happen in ten seconds');
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
+}
+
+/** What the example `name` prints, run against `server` as a reader would run it. */
+export async function runExample(
+  server: Server,
+  name: string,
+  args: string[] = [],
+  port = server.tls,
+): Promise<string> {
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    [join(import.meta.dirname, '../examples', `${name}.ts`), ...args],
+    {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        KMIP_HOST: 'localhost',
+        KMIP_PORT: String(port),
+        KMIP_CA: server.file('ca.pem'),
+        KMIP_CERT: server.file('client.pem'),
+        KMIP_KEY: server.file('client.key'),
+        CENTRAL_CERT: server.file('server.pem'),
+        CENTRAL_KEY: server.file('server.key'),
+      },
+      timeout: 120_000,
+    },
+  );
+  return stdout;
 }

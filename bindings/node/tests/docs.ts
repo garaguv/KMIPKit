@@ -172,6 +172,15 @@ export function shown(marker: string): string | undefined {
   return part === undefined ? text : partOf(text, part);
 }
 
+/** What a program printed, without what changes from one run to the next. */
+export function alike(printed: string): string {
+  return printed
+    .trimEnd()
+    .replaceAll(/fake-\d+/g, 'fake-N')
+    .replaceAll(/\d+(\.\d+)?(ms|us|µs)/g, 'TIME')
+    .replaceAll(/(kmipkit-example-[a-z]+)-\d+/g, '$1-N');
+}
+
 /** The commands that name a file that is nowhere, from the root, `folders` or the page. */
 export function lostCommands(from: string[], folders: string[]): string[] {
   const path =
