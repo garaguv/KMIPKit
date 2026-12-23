@@ -34,6 +34,10 @@ response is copied into JavaScript, the C response is freed (the library
 erases its secrets), the memory of the call is erased, and the promise is
 settled.
 
+The memory of a call on another thread is the addon's, not JavaScript's: a
+worker that is terminated during the call frees its own at once, and the call
+still writes its result. The last call of the worker that ends frees it.
+
 The addon makes a thread when a call needs one and there is none free, and a
 thread without work ends after ten seconds. They are not those of libuv: a
 slow server does not hold up the files or the DNS of the program.
@@ -62,6 +66,7 @@ them and the tests do not call cargo.
 | `tests/library.test.ts` | Loading: the order, the checks of ABI and functions, an older library, the OpenSSL that is used; every function of the headers is bound; CommonJS |
 | `tests/codec.test.ts` | Items in every type and encoding, attributes, structures, the vendors, `Version` as text |
 | `tests/client.test.ts` | Against the test servers, which every binding shares (`crates/kmipkit-test-server`): operations, refusals, batches, the settings and what they change on the wire, transports of the program, pools, hooks, secrets that are erased, closing |
+| `tests/worker.test.ts` | Workers that end during a call, with the memory they free overwritten |
 | `tests/hints.test.ts` | Every hint of the library read in JavaScript: no name of C or Rust in them |
 | `tests/jws.test.ts`, `tests/signing.test.ts` | Tokens, with every algorithm but ML-DSA, and signatures of a `KmipKey`, verified by `node:crypto` |
 | `tests/byok.test.ts` | A key wrapped for each cloud, which OpenSSL opens; a KMS that does not wrap |
@@ -70,6 +75,13 @@ them and the tests do not call cargo.
 | `tests/envelope.test.ts`, `tests/logs.test.ts`, `tests/probe.test.ts`, `tests/serve.test.ts`, `tests/telemetry.test.ts` | What their names say |
 | `tests/examples.test.ts` | The examples run as a reader would run them, and leave nothing on the server |
 | `tests/docs.test.ts` | This guide: below |
+
+The addon was run under the address and undefined-behaviour sanitizers of
+GCC, by hand and on Linux x86-64 only, on 2026-12-23: the tests of clients,
+envelopes, transfers, signatures, listeners, the probe, the logs, telemetry,
+items and workers, without a finding. The C library was not instrumented, and
+the addon was built without `RTLD_DEEPBIND`, which the sanitizer refuses. CI
+does not do it.
 
 The battery [`verifications/node`](../../verifications/node/README.md) runs
 every check of the Rust battery against a real server, with this package.

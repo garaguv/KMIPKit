@@ -48,6 +48,8 @@ interface Addon {
   callback(id: number, refuse: Pointer | null): Pointer;
   release(user: Pointer): void;
   answer(token: Pointer, result: number): void;
+  memory(size: number): ArrayBuffer | null;
+  done(memory: Uint8Array): void;
   address(memory: Uint8Array): Pointer;
   read(address: Pointer | null, length: number): Buffer;
   write(address: Pointer, memory: Uint8Array): void;
@@ -163,6 +165,10 @@ function flavours(): string[] {
   return linux ? ['system', 'bundled'] : ['bundled'];
 }
 
+/** Where one that an administrator installed is looked for, without its name. dyld would look for a
+ * name alone in the working folder too, where anybody may have put one. */
+const INSTALLED = process.platform === 'darwin' ? '/usr/local/lib/' : '';
+
 function fileNames(name: string, abi: number): string[] {
   if (process.platform === 'win32') return [`${name}.dll`];
   // An installed library is named for its ABI, which the system keeps when
@@ -200,7 +206,9 @@ export function openLibrary<F>(
       const [file] = fileNames(`${wanted.name}-${each}`, wanted.abi);
       candidates.push({ file: `${wanted.folder}${file}`, flavour: each, strict: false });
     }
-    for (const file of fileNames(wanted.name, wanted.abi)) candidates.push({ file, strict: false });
+    for (const file of fileNames(wanted.name, wanted.abi)) {
+      candidates.push({ file: `${INSTALLED}${file}`, strict: false });
+    }
   }
   const problems: string[] = [];
   for (const candidate of candidates) {
@@ -470,23 +478,39 @@ const CHUNK = 4096;
  * arena: whoever makes the call wipes it after, in a `finally`, which is what
  * keeps it until then. Every copy made here of what the program gave (keys,
  * passwords, plaintext) is erased then.
+ *
+ * For a call on a thread of the addon (`waits`) it is memory of the addon's:
+ * if this thread of JavaScript ends first, it stays until the call ends.
  */
 export class Arena {
-  #chunks: Buffer[] = [];
+  readonly #waits: boolean;
+  /** What was taken, and whether it is the addon's. */
+  #chunks: [Buffer, boolean][] = [];
   #memory: Buffer | undefined;
   #address = 0n;
   #used = CHUNK;
 
+  constructor(waits = false) {
+    this.#waits = waits;
+  }
+
+  #chunk(size: number): Buffer {
+    // shortcut: where memory of C cannot be a Buffer (Electron), a worker that ends during a call
+    // frees what the call uses: copy in and out of memory of C if Electron is ever supported.
+    const own = this.#waits ? addon().memory(size) : null;
+    const memory = own === null ? Buffer.alloc(size) : Buffer.from(own);
+    this.#chunks.push([memory, own !== null]);
+    return memory;
+  }
+
   /** `size` bytes of zeros, aligned for any type. */
   #take(size: number): { memory: Buffer; at: number; address: Pointer } {
     if (size > CHUNK / 4) {
-      const memory = Buffer.alloc(size);
-      this.#chunks.push(memory);
+      const memory = this.#chunk(size);
       return { memory, at: 0, address: addon().address(memory) };
     }
     if (this.#memory === undefined || this.#used + size > CHUNK) {
-      this.#memory = Buffer.alloc(CHUNK);
-      this.#chunks.push(this.#memory);
+      this.#memory = this.#chunk(CHUNK);
       this.#address = addon().address(this.#memory);
       this.#used = 0;
     }
@@ -548,7 +572,10 @@ export class Arena {
 
   /** Erases all of it. */
   wipe(): void {
-    for (const chunk of this.#chunks) chunk.fill(0);
+    for (const [chunk, own] of this.#chunks) {
+      if (own) addon().done(chunk);
+      else chunk.fill(0);
+    }
     this.#chunks = [];
     this.#memory = undefined;
     this.#used = CHUNK;

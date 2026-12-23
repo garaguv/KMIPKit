@@ -58,7 +58,8 @@ typedef pthread_cond_t condition;
     X(napi_add_env_cleanup_hook) X(napi_call_function)                       \
     X(napi_call_threadsafe_function) X(napi_create_array_with_length)        \
     X(napi_create_bigint_int64) X(napi_create_bigint_uint64)                 \
-    X(napi_create_buffer_copy) X(napi_create_double) X(napi_create_function) \
+    X(napi_create_buffer_copy) X(napi_create_double)                         \
+    X(napi_create_external_arraybuffer) X(napi_create_function)              \
     X(napi_create_promise) X(napi_create_reference)                          \
     X(napi_create_string_utf8) X(napi_create_threadsafe_function)            \
     X(napi_delete_reference) X(napi_fatal_exception)                         \
@@ -92,6 +93,7 @@ static bool find_node_api(void) {
 #define napi_create_bigint_uint64 p_napi_create_bigint_uint64
 #define napi_create_buffer_copy p_napi_create_buffer_copy
 #define napi_create_double p_napi_create_double
+#define napi_create_external_arraybuffer p_napi_create_external_arraybuffer
 #define napi_create_function p_napi_create_function
 #define napi_create_promise p_napi_create_promise
 #define napi_create_reference p_napi_create_reference
@@ -179,6 +181,17 @@ static int64_t ask(struct callback *callback, int kind, const char *types, int c
 
 struct message;
 
+/* The memory of a call that runs on another thread: its arguments and what it
+ * fills. It is not JavaScript's, which frees its own when it ends (a worker
+ * that is terminated) without waiting for the call. */
+struct block {
+    struct environment *owner;
+    struct block *next;
+    size_t size;
+    bool done; /* The call ended. Only the thread of JavaScript. */
+    _Alignas(16) unsigned char bytes[];
+};
+
 struct environment {
     mutex lock;
     /* Every answer to a thread that waits, and the end. */
@@ -186,6 +199,10 @@ struct environment {
     bool closed;
     /* This thread of JavaScript, and each call and callback in it. */
     int references;
+    /* The calls on other threads, and the memory that JavaScript, which is
+     * gone, left them: the last one that ends frees it. */
+    int running;
+    struct block *left;
     napi_threadsafe_function queue;
     napi_ref dispatcher;
     /* What keeps the event loop alive. Only the thread of JavaScript. */
@@ -197,6 +214,34 @@ static void release_environment(struct environment *environment) {
     bool last = --environment->references == 0;
     unlock(&environment->lock);
     if (last) free(environment);
+}
+
+static void erase(void *memory, size_t size) {
+    volatile unsigned char *bytes = memory;
+    for (size_t at = 0; at < size; at++) bytes[at] = 0;
+}
+
+static void free_block(struct block *block) {
+    struct environment *owner = block->owner;
+    erase(block->bytes, block->size);
+    free(block);
+    release_environment(owner);
+}
+
+/* JavaScript no longer has `data`: it was collected, or its thread ends. */
+static void drop_block(napi_env env, void *data, void *hint) {
+    (void)env;
+    (void)data;
+    struct block *block = hint;
+    struct environment *owner = block->owner;
+    lock(&owner->lock);
+    bool used = !block->done && owner->running > 0;
+    if (used) {
+        block->next = owner->left;
+        owner->left = block;
+    }
+    unlock(&owner->lock);
+    if (!used) free_block(block);
 }
 
 /* ---- threads ---- */
@@ -225,7 +270,10 @@ struct message {
     int count;
     value arguments[MAX_ARGUMENTS];
     bool waits;
-    bool answered, abandoned;
+    bool answered;
+    /* Who still uses it, of the thread that asks and the queue: the last one
+     * frees it. */
+    int users;
     int64_t result;
     double number; /* Of the call on whose thread this is, or 0. */
     void *copies[MAX_ARGUMENTS]; /* What a notice copied, */
@@ -256,7 +304,12 @@ static void run_job(struct job *job) {
     job->function->call(job->address, job->arguments, &job->result);
     current = 0;
     struct message *message = calloc(1, sizeof *message);
+    struct block *left = NULL;
     lock(&owner->lock);
+    if (--owner->running == 0) {
+        left = owner->left;
+        owner->left = NULL;
+    }
     /* Without memory for the message the promise never settles: there is
      * nothing left to say it with. */
     if (message != NULL && !owner->closed) {
@@ -268,6 +321,11 @@ static void run_job(struct job *job) {
     unlock(&owner->lock);
     free(message);
     free(job);
+    while (left != NULL) {
+        struct block *next = left->next;
+        free_block(left);
+        left = next;
+    }
     release_environment(owner);
 }
 
@@ -452,11 +510,18 @@ static bool from_js(napi_env env, char type, napi_value from, value *out) {
 static void free_message(struct message *message) {
     for (int i = 0; i < MAX_ARGUMENTS; i++) {
         /* A message for a transport holds keys. */
-        volatile unsigned char *copy = message->copies[i];
-        for (size_t at = 0; at < message->sizes[i]; at++) copy[at] = 0;
+        erase(message->copies[i], message->sizes[i]);
         free(message->copies[i]);
     }
     free(message);
+}
+
+/* One of its users has finished with a message: whether it was the last. */
+static bool leave_message(struct message *message) {
+    lock(&jobs_lock);
+    bool last = --message->users == 0;
+    unlock(&jobs_lock);
+    return last;
 }
 
 /* Tells JavaScript and does not wait: what is lent for the call is copied. */
@@ -538,22 +603,22 @@ static int64_t ask(struct callback *callback, int kind, const char *types, int c
     message->count = count;
     message->number = current;
     message->waits = true;
+    message->users = 1;
     for (int i = 0; i < count; i++) message->arguments[i] = arguments[i];
     int64_t result = failure;
     lock(&owner->lock);
+    /* Its own: once it has the answer, JavaScript may free the callback, and
+     * end. */
+    owner->references++;
     if (!owner->closed) {
+        message->users++;
         napi_call_threadsafe_function(owner->queue, message, napi_tsfn_nonblocking);
         while (!message->answered && !owner->closed) wait_for(&owner->answered, &owner->lock);
-        if (message->answered) {
-            result = message->result;
-        } else {
-            /* Still in the queue, or taken by a JavaScript that is gone. */
-            message->abandoned = true;
-            message = NULL;
-        }
+        if (message->answered) result = message->result;
     }
     unlock(&owner->lock);
-    free(message);
+    if (leave_message(message)) free_message(message);
+    release_environment(owner);
     return result;
 }
 
@@ -564,10 +629,12 @@ static void deliver(napi_env env, napi_value unused, void *context, void *data) 
     struct environment *owner = context;
     struct message *message = data;
     struct job *job = message->job;
+    /* A thread that waits uses it until it has the answer, or until `closed`,
+     * which only this thread sets. */
+    bool last = !message->waits || leave_message(message);
     if (env == NULL) {
-        /* A thread that waits for this one left when `closed` was set. */
         free(job);
-        free_message(message);
+        if (last) free_message(message);
         return;
     }
     if (job != NULL) {
@@ -597,7 +664,7 @@ static void deliver(napi_env env, napi_value unused, void *context, void *data) 
         napi_get_and_clear_last_exception(env, &error);
         napi_fatal_exception(env, error);
     }
-    if (!message->waits) free_message(message);
+    if (last) free_message(message);
 }
 
 /* ---- what JavaScript calls ---- */
@@ -691,8 +758,12 @@ static napi_value js_start(napi_env env, napi_callback_info info) {
     job->owner = owner;
     lock(&owner->lock);
     owner->references++;
+    owner->running++;
     unlock(&owner->lock);
     if (!start_job(job)) {
+        lock(&owner->lock);
+        owner->running--;
+        unlock(&owner->lock);
         napi_delete_reference(env, job->kept);
         free(job);
         release_environment(owner);
@@ -781,6 +852,41 @@ static napi_value js_answer(napi_env env, napi_callback_info info) {
     return NULL;
 }
 
+/* memory(size): zeros for a call on another thread, as an ArrayBuffer, until
+ * done(memory); null where memory of C cannot be one (Electron). */
+static napi_value js_memory(napi_env env, napi_callback_info info) {
+    ARGUMENTS(1);
+    double size = 0;
+    if (napi_get_value_double(env, given[0], &size) != napi_ok || !(size > 0 && size < 1e15))
+        return fail(env, "not a size");
+    struct block *block = calloc(1, sizeof *block + (size_t)size);
+    if (block == NULL) return fail(env, "out of memory");
+    block->owner = owner;
+    block->size = (size_t)size;
+    lock(&owner->lock);
+    owner->references++;
+    unlock(&owner->lock);
+    napi_value out = NULL;
+    if (napi_create_external_arraybuffer(env, block->bytes, block->size, drop_block, block,
+                                         &out) != napi_ok) {
+        free_block(block);
+        return pointer_to_js(env, NULL);
+    }
+    return out;
+}
+
+/* done(memory): the call ended; it is erased, and freed when it is collected. */
+static napi_value js_done(napi_env env, napi_callback_info info) {
+    ARGUMENTS(1);
+    void *data = NULL;
+    size_t length = 0;
+    if (!memory_of(env, given[0], &data, &length) || length == 0) return fail(env, "not memory");
+    struct block *block = (void *)((unsigned char *)data - offsetof(struct block, bytes));
+    erase(block->bytes, block->size);
+    block->done = true;
+    return NULL;
+}
+
 /* address(memory): of a Uint8Array or an ArrayBuffer. */
 static napi_value js_address(napi_env env, napi_callback_info info) {
     ARGUMENTS(1);
@@ -846,11 +952,13 @@ static napi_value js_open(napi_env env, napi_callback_info info) {
     wchar_t *name = malloc(sizeof(wchar_t) * (size_t)wide);
     if (name != NULL) {
         MultiByteToWideChar(CP_UTF8, 0, path, -1, name, wide);
-        /* With a folder, what it needs is looked for there too. */
+        /* Never in the working folder nor in PATH, where anybody may have put
+         * one: in those of the program and of the system. With a folder, what
+         * it needs is looked for there too. */
         bool folder = strchr(path, '\\') != NULL || strchr(path, '/') != NULL;
-        library = (void *)LoadLibraryExW(
-            name, NULL,
-            folder ? LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS : 0);
+        library = (void *)LoadLibraryExW(name, NULL,
+                                         LOAD_LIBRARY_SEARCH_DEFAULT_DIRS |
+                                             (folder ? LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR : 0));
         if (library == NULL)
             snprintf(problem, sizeof problem, "error %lu of Windows", GetLastError());
         free(name);
@@ -952,7 +1060,7 @@ NAPI_MODULE_INIT(/* napi_env env, napi_value exports */) {
         {"hold", js_hold},           {"drop", js_drop},         {"callback", js_callback},
         {"callbacks", js_callbacks},
         {"release", js_release},     {"answer", js_answer},     {"address", js_address},
-        {"read", js_read},           {"write", js_write},       {"text", js_text},
+        {"memory", js_memory},       {"done", js_done},         {"read", js_read},           {"write", js_write},       {"text", js_text},
     };
     for (size_t i = 0; i < sizeof functions / sizeof *functions; i++) {
         napi_value function = NULL;

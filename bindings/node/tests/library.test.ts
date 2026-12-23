@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -13,12 +13,12 @@ import { abiProblem, addon, library } from '../src/native.ts';
 import * as ffi from '../src/ffi.ts';
 
 /** Runs `code`, a module, in a process of its own, where no library is loaded. */
-function alone(code: string, environment: Record<string, string> = {}): string {
+function alone(code: string, environment: Record<string, string> = {}, cwd?: string): string {
   const index = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
   return execFileSync(
     process.execPath,
     ['--input-type=module', '-e', `const kmipkit = await import('${index}');\n${code}`],
-    { env: { ...process.env, ...environment }, encoding: 'utf8' },
+    { env: { ...process.env, ...environment }, encoding: 'utf8', cwd },
   ).trim();
 }
 
@@ -75,6 +75,18 @@ test('a library that is not there says where it was looked for', () => {
   );
   assert.match(said, /^ERR_KMIP_LIBRARY the C library kmipkit_c cannot be loaded; build it with/);
   assert.match(said, /\/nowhere\/libkmipkit_c\.so/);
+});
+
+test('a library in the working folder or in PATH is not loaded', () => {
+  // The one of the tests, under its own name.
+  const folder = dirname(library().path);
+  const said = alone(
+    `try { console.log(kmipkit.libraryPath()); } catch (error) { console.log(error.code); }`,
+    { KMIPKIT_LIBRARY: '', ...(process.platform === 'win32' ? { PATH: folder } : {}) },
+    folder,
+  );
+  // One inside the package, if it was put there, is another matter.
+  if (!said.includes('prebuilt')) assert.equal(said, 'ERR_KMIP_LIBRARY');
 });
 
 test('loadLibrary takes a path, once', () => {

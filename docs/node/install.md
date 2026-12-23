@@ -76,9 +76,12 @@ It is looked for in this order:
    updates and the FIPS settings of the system apply; the one with OpenSSL
    built in is used where the first does not load. macOS and Windows have the
    second only.
-4. The system's loader (`libkmipkit_c.so`, `libkmipkit_c.so.1`,
-   `libkmipkit_c.dylib`, `kmipkit_c.dll`): one that an administrator
-   installed.
+4. One that an administrator installed. Linux: `libkmipkit_c.so` or
+   `libkmipkit_c.so.1`, where the system's loader looks (`LD_LIBRARY_PATH`,
+   the folders of `ldconfig`). macOS: `libkmipkit_c.dylib` or
+   `libkmipkit_c.1.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next
+   to `node.exe` or in `System32`. Neither the working folder nor, on
+   Windows, `PATH` is searched.
 
 The first two name one file, and only that file is tried. When none loads,
 the `LibraryError` says each file that was tried and why it failed
@@ -184,5 +187,4 @@ A library built without its asynchronous pool and [the probe](probe.md)
 The runners are x86-64 (Linux, Windows) and arm64 (macOS). Each release also
 installs the packages in an empty project, with the oldest Node.js supported,
 on Linux x86-64 and arm64, macOS arm64 and Windows, before it publishes them.
-**Not tried**: Bun, Deno, musl, Windows on arm64, Electron, worker threads
-that end while a call is in progress.
+**Not tried**: Bun, Deno, musl, Windows on arm64, Electron.

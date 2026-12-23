@@ -77,7 +77,8 @@ evaluation of a policy, the counters of a pool.
   meanwhile wait for their turn, in order, without a thread each.
 - *`AsyncPool` is the pool of the C ABI* ([0015](0015-async-is-a-second-client.md)):
   any number of requests on one thread. `Pool` lends clients, for what needs
-  one connection during several requests.
+  one connection during several requests; who waits for one waits in
+  JavaScript, since in the library each would hold a thread.
 - *A function of the program that the library asks* (a request hook, a
   transport, a handler, a stream) runs on the thread of JavaScript while
   the thread of the call waits, so it may be asynchronous. A function that
@@ -100,7 +101,9 @@ evaluation of a policy, the counters of a pool.
 
 - What a call gives to C is copied to memory of the call and erased when it
   ends, whether it worked or not: keys, passwords, plaintext, the whole
-  message of a transport. The library erases its own.
+  message of a transport. The library erases its own. That memory is the
+  addon's when the call runs on another thread: a worker that is terminated
+  frees the memory of its JavaScript while the call still uses it.
 - What a call returns is a `Buffer` of the program, which can erase it. A
   `string` cannot be erased in JavaScript: a password given in the options
   stays until it is collected ([safety.md](../node/safety.md)).

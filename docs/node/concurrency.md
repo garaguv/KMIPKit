@@ -118,7 +118,13 @@ if (answer === null) console.log('still waiting; the request goes on');
 
 The package makes its own threads, one for each call in progress of a
 `Client`, and one for all the requests of an `AsyncPool`; a thread without
-work ends after ten seconds. They are not those of libuv
+work ends after ten seconds. Calls that wait for their turn in a client, or
+for a client of a `Pool`, have none: a list of thousands of values opened at
+once through a pool of 4 uses 4 threads. What has no such turn takes one for
+each call in progress, however many there are: the `accept()` of a listener,
+the `serve` of each connection, and `validateRequest` and `previewRequest`
+of an `AsyncPool`. A call for which the system gives no
+thread rejects, and nothing was sent. They are not those of libuv
 (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files
 or DNS.
 
@@ -128,8 +134,12 @@ and copying the answer. What asks nothing of the network is synchronous:
 
 **Worker threads.** Each loads the package for itself; the native library is
 one for the process. An object of the package cannot be sent to another
-thread: connect in each. A worker that is terminated while a call is in
-progress was not tried.
+thread: connect in each. Close what a worker opened before it ends. One that
+is terminated, or calls `process.exit()`, during a call does no harm to the
+rest of the process: the call goes on without it until it ends, a request
+hook or a transport of the worker counts as failed (a request it had not
+judged is not sent), and the connections it left open stay so until the
+process ends.
 
 **`cluster` and child processes.** Connect in the child: a connection is not
 shared.

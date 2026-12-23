@@ -77,7 +77,7 @@ export class Keep extends Arena {
 
 /** Runs `body` with what a call is given, erased after. */
 export async function keeping<T>(body: (keep: Keep) => Promise<T>): Promise<T> {
-  const keep = new Keep();
+  const keep = new Keep(true);
   try {
     return await body(keep);
   } finally {

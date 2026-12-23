@@ -518,7 +518,7 @@ export function withArena<T>(body: (arena: Arena) => T): T {
 
 /** The same for a body that waits. */
 export async function withArenaOff<T>(body: (arena: Arena) => Promise<T>): Promise<T> {
-  const arena = new Arena();
+  const arena = new Arena(true);
   try {
     return await body(arena);
   } finally {
