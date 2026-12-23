@@ -20,3 +20,8 @@ follow [Semantic Versioning](https://semver.org/) as
   a time (`InventoryCertificate.expiring`), and `renewCertificate` renews
   one, for the same key pair or for another (docs/certificates.md). Neither
   needs a `Guard`. They need `kmipkit_agility_c` 1.2.0, which the package has inside.
+- `Policy.checkAnswer` gives the report of `check` from the answer to a *Query* of
+  `Policy.CHECK_ASKS` that the program sent itself, with `sendRaw` of an `AsyncPool`
+  for example.
+- `RENEWING_SUFFIX`: what is added to the name of a certificate while
+  its renewal has a *Certify* make the new one.

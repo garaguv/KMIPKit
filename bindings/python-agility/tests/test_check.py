@@ -3,13 +3,15 @@ and through its state folder."""
 
 from __future__ import annotations
 
+import asyncio
 import time
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from kmipkit import Client, Item, Refuse, Refused, Send
-from kmipkit.constants import Version
+from kmipkit import AsyncPool, Client, Item, Refuse, Refused, Send
+from kmipkit.constants import Tag, Version
+from kmipkit.operations import QueryRequest
 
 import kmipkit_agility as agility
 from kmipkit_agility import AgilityError, Capability, CheckState, KmsReport, Policy, RecipeCheck
@@ -41,6 +43,27 @@ def check_report(report: KmsReport | None) -> None:
     found = [(recipe.recipe, recipe.can) for recipe in report.recipes]
     assert found == [("dek", Capability.UNKNOWN), ("signing", Capability.NO)]
     assert all(recipe.why for recipe in report.recipes)
+
+
+def test_an_answer_the_program_has(server: Server) -> None:
+    """The answer of a Query the program sent itself says the same."""
+
+    async def ask() -> tuple[Item, int]:
+        async with await AsyncPool.connect(options(server), 1) as pool:
+            query = QueryRequest(query_functions=Policy.CHECK_ASKS)
+            return await pool.send_raw(query), pool.version
+
+    answer, version = asyncio.run(ask())
+    with Policy.from_yaml(ASKED) as policy, Client(options(server)) as client:
+        report = policy.check_answer(answer, version)
+        check_report(report)
+        assert report == policy.check(client)
+        # The version is that of the call.
+        assert policy.check_answer(answer, Version.V3_0).version == Version.V3_0
+        with pytest.raises(AgilityError, match="not the answer of a Query"):
+            policy.check_answer(Item.text(Tag.NAME_VALUE, "x"), version)
+    with pytest.raises(ValueError, match="closed"):
+        policy.check_answer(answer, version)
 
 
 def test_whether_a_kms_can_make_the_keys(tmp_path: Path, server: Server) -> None:

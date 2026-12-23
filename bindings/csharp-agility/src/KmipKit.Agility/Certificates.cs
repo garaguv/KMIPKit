@@ -128,6 +128,11 @@ public sealed record RenewOptions
 public static unsafe class Certificates
 {
     /// <summary>
+    /// What is added to the name of a certificate while <see cref="Renew"/> has a <i>Certify</i> make the new one.
+    /// </summary>
+    public const string RenewingSuffix = "-renewing";
+
+    /// <summary>
     /// The certificates <paramref name="client"/> sees, and which end within <paramref name="within"/> or have ended
     /// (<see cref="InventoryCertificate.Expiring"/>). It only reads: a <i>Locate</i> for each page of
     /// <paramref name="pageSize"/> certificates (0 for 500), then two requests for each one, whose dates are read from the

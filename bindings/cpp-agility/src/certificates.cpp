@@ -10,6 +10,8 @@
 
 namespace kmipkit::agility {
 
+static_assert(kRenewingSuffix == KMIP_AGILITY_RENEWING_SUFFIX);
+
 namespace {
 
 using detail::Json;

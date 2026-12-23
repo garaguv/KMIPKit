@@ -206,6 +206,14 @@ func wait(d time.Duration) (C.uint64_t, error) {
 	return milliseconds(d), nil
 }
 
+// CheckAsks is what Policy.CheckAnswer reads of a Query. From 1.2.0 on.
+func CheckAsks() []kmipkit.QueryFunction {
+	return []kmipkit.QueryFunction{
+		kmipkit.QueryFunctionQueryOperations, kmipkit.QueryFunctionQueryObjects,
+		kmipkit.QueryFunctionQueryServerInformation,
+	}
+}
+
 // Check says whether the server of client can make the key of each recipe,
 // as far as can be known without making one: a Query is sent and nothing
 // else, and the policy is not applied (docs/agility.md#can-the-kms-do-it).
@@ -224,19 +232,33 @@ func (p *Policy) Check(ctx context.Context, client *kmipkit.Client) (*KMSReport,
 	policy := copyOf(pointer)
 	p.done()
 	defer policy.close()
-	answer, err := client.SendRaw(ctx, &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{
-		kmipkit.QueryFunctionQueryOperations, kmipkit.QueryFunctionQueryObjects,
-		kmipkit.QueryFunctionQueryServerInformation,
-	}}, nil)
+	answer, err := client.SendRaw(ctx, &kmipkit.QueryRequest{QueryFunctions: CheckAsks()}, nil)
 	if err != nil {
 		return nil, err
 	}
+	return policy.CheckAnswer(answer, client.Version())
+}
+
+// CheckAnswer is the report of Check from the answer of a server to a Query
+// of CheckAsks that the program sent itself, with an AsyncPool for example:
+// nothing is sent. answer is its payload, as SendRaw of a client or of a pool
+// gives it, and version that of KMIP it was asked over. An *Error if it
+// cannot be read. From 1.2.0 on.
+func (p *Policy) CheckAnswer(answer *kmipkit.Item, version kmipkit.Version) (*KMSReport, error) {
+	if answer == nil {
+		return nil, argument("the answer is nil")
+	}
+	pointer, err := p.get()
+	if err != nil {
+		return nil, err
+	}
+	defer p.done()
 	payload, err := kmipkit.Encode(answer, kmipkit.EncodingTTLV)
 	if err != nil {
 		return nil, err
 	}
 	return checked[*KMSReport](func(out **C.char, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_policy_report(policy.pointer, C.uint32_t(client.Version()),
+		return C.kmip_agility_policy_report(pointer, C.uint32_t(version),
 			(*C.uint8_t)(unsafe.SliceData(payload)), C.size_t(len(payload)), out, e)
 	})
 }

@@ -5,7 +5,9 @@ import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Encoding;
+import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.QueryRequest;
 import io.github.kmipkit.spec.QueryFunction;
 import java.lang.foreign.Arena;
@@ -22,6 +24,13 @@ import java.util.Map;
  * read; its name, version, serial and recipes are read once.
  */
 public final class Policy extends Owned {
+    /**
+     * What {@link #checkAnswer} reads of a <em>Query</em>: values of
+     * {@link QueryFunction}. From 1.3.0 on.
+     */
+    public static final List<Integer> CHECK_ASKS = List.of(
+        QueryFunction.QUERY_OPERATIONS, QueryFunction.QUERY_OBJECTS, QueryFunction.QUERY_SERVER_INFORMATION);
+
     private final String name;
     private final String version;
     private final long serial;
@@ -113,19 +122,36 @@ public final class Policy extends Owned {
      */
     public KmsReport check(Client client) {
         // Held from before the Query: nothing is sent for a policy that is closed.
-        return holding(() -> {
-            byte[] payload = client.sendRaw(new QueryRequest().queryFunctions(List.of(
-                QueryFunction.QUERY_OPERATIONS, QueryFunction.QUERY_OBJECTS,
-                QueryFunction.QUERY_SERVER_INFORMATION))).encode(Encoding.TTLV);
-            int version = client.version().number();
-            try (Arena arena = Arena.ofConfined()) {
-                MemorySegment out = arena.allocate(ADDRESS);
-                MemorySegment data = arena.allocateFrom(JAVA_BYTE, payload);
-                Native.check(arena, error -> (int) Native.POLICY_REPORT.invokeExact(
-                    pointer(), version, data, (long) payload.length, out, error));
-                return KmsReport.of((Map<?, ?>) Json.read(Native.owned(out.get(ADDRESS, 0))));
-            }
-        });
+        return holding(() -> report(
+            client.sendRaw(new QueryRequest().queryFunctions(CHECK_ASKS)), client.version()));
+    }
+
+    /**
+     * The report of {@link #check(Client)} from the answer of a server to a
+     * <em>Query</em> of {@link #CHECK_ASKS} that the program sent itself, with
+     * an asynchronous pool for example: nothing is sent. From 1.3.0 on.
+     *
+     * @param answer the payload of the answer, as a {@code sendRaw} of a
+     *     client or of a pool gives it
+     * @param version the version of KMIP it was asked over
+     * @return the report
+     * @throws AgilityException if the answer cannot be read
+     */
+    public KmsReport checkAnswer(Item answer, KmipVersion version) {
+        return holding(() -> report(answer, version));
+    }
+
+    /** What {@code answer} says of this policy, which the caller holds: it may be closed meanwhile. */
+    private KmsReport report(Item answer, KmipVersion version) {
+        byte[] payload = answer.encode(Encoding.TTLV);
+        int number = version.number();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(ADDRESS);
+            MemorySegment data = arena.allocateFrom(JAVA_BYTE, payload);
+            Native.check(arena, error -> (int) Native.POLICY_REPORT.invokeExact(
+                pointer(), number, data, (long) payload.length, out, error));
+            return KmsReport.of((Map<?, ?>) Json.read(Native.owned(out.get(ADDRESS, 0))));
+        }
     }
 
     /** A copy of the lent policy at {@code pointer}. */

@@ -154,7 +154,7 @@ client of a pool, goes through the policy before it leaves.
 
 The default mode is Off ([decision 0036](decisions/0036-crypto-agility-a-package-of-its-own.md)),
 but making a guard asks for one all the same, so that a program says what
-it is for.
+it is for. In Python and Node.js it may be left out, and is then Enforce.
 What the policy does is logged under the target `kmipkit::agility`, which
 starts with `kmipkit` like [the library's own lines](configuration.md#the-librarys-logs),
 and given to a function of the program's, if it gives one. A rule that

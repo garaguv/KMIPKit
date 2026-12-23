@@ -18,6 +18,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
   guard. For a program that sends the requests itself,
   `kmip_agility_certificates_start` and `kmip_agility_renewal_start`. A renewal
   may have a new problem, `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED`.
+- `KMIP_AGILITY_RENEWING_SUFFIX`: what is added to the name of a certificate while
+  its renewal has a *Certify* make the new one.
 
 ### Fixed
 

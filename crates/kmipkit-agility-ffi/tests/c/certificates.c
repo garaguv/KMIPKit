@@ -143,6 +143,9 @@ static void renewed(kmip_client *client)
           == KMIP_STATUS_OK);
     CHECK((step.problems & KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED) != 0);
     CHECK(strstr(step.json, "\"kind\":\"not as replaced\"") != NULL);
+    char *waiting = found(client, "web" KMIP_AGILITY_RENEWING_SUFFIX);
+    CHECK(strcmp(step.unique_identifier, waiting) == 0);
+    free(waiting);
     kmip_agility_step_free(&step);
     kmip_buffer_free(&encoded);
     kmip_item_free(structure);

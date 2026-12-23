@@ -79,6 +79,8 @@ void the_same_key_and_a_new_one() {
     KMIP_CHECK(wrong.problems.at(0).kind == RotationProblem::Kind::NotAsReplaced);
     KMIP_CHECK_EQ(to_string(wrong.problems.at(0).kind), "NOT_AS_REPLACED");
     KMIP_CHECK_EQ(wrong.created.public_key.value(), key);
+    KMIP_CHECK((wrong.created.names ==
+                std::vector<std::string>{"web" + std::string(kRenewingSuffix)}));
     KMIP_CHECK((wrong.replaced.names == std::vector<std::string>{"web"}));
 
     // Out of use, it replaces nothing: the old one warns again.

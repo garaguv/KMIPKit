@@ -6,12 +6,13 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { Client, Refused, Version } from 'kmipkit';
+import { AsyncPool, Client, Item, QueryRequest, Refused, Tag, Version } from 'kmipkit';
 
 import type { AnswerJson } from '../src/checks.ts';
 import { answersOf } from '../src/checks.ts';
 import type { KmsReport } from '../src/index.ts';
 import {
+  AgilityError,
   AgilityStatus,
   CentralServer,
   checkWithServer,
@@ -76,6 +77,24 @@ test('whether the KMS of a client can make the keys', async () => {
   checkReport(await policy.check(client));
   await assert.rejects(policy.check(client), /the policy is closed/);
   assert.equal(sent, 1);
+});
+
+test('the answer of a Query the program sent itself says the same', async () => {
+  const pool = closing(await AsyncPool.connect(options(server), 1));
+  const client = closing(await Client.connect(options(server)));
+  const policy = Policy.fromYaml(ASKED);
+  const answer = await pool.sendRaw(new QueryRequest({ queryFunctions: Policy.CHECK_ASKS }));
+  const report = policy.checkAnswer(answer, pool.version);
+  checkReport(report);
+  assert.deepEqual(report, await policy.check(client));
+  // The version is that of the call.
+  assert.equal(policy.checkAnswer(answer, Version.V3_0).version, Version.V3_0);
+  assert.throws(
+    () => policy.checkAnswer(Item.text(Tag.NAME_VALUE, 'x'), Version.V2_1),
+    AgilityError,
+  );
+  policy.dispose();
+  assert.throws(() => policy.checkAnswer(answer, Version.V2_1), /the policy is closed/);
 });
 
 test('a central server asks the programs, and so does its state folder', async () => {

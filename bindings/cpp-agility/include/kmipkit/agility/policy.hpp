@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -7,6 +8,8 @@
 #include <vector>
 
 #include <kmipkit/client.hpp>
+#include <kmipkit/generated/constants.hpp>
+#include <kmipkit/item.hpp>
 
 #include "kmipkit/agility/check.hpp"
 
@@ -83,6 +86,17 @@ public:
     /// request. If it fails, throws the client's own error, and `AgilityError` if its answer
     /// cannot be read.
     [[nodiscard]] KmsReport check(Client& client) const;
+
+    /// What `check_answer` reads of a *Query*. From 1.3.0 on.
+    static constexpr std::array kCheckAsks{
+        spec::QueryFunction::QueryOperations, spec::QueryFunction::QueryObjects,
+        spec::QueryFunction::QueryServerInformation};
+
+    /// The report of `check` from the answer of a server to a *Query* of `kCheckAsks` that the
+    /// program sent itself, with an asynchronous pool for example: nothing is sent. `answer` is its
+    /// payload, as `send_raw` of a client or of a pool gives it, and `version` that of KMIP it was
+    /// asked over. Throws `AgilityError` if it cannot be read. From 1.3.0 on.
+    [[nodiscard]] KmsReport check_answer(const Item& answer, Version version) const;
 
 private:
     friend struct detail::Access;

@@ -11,6 +11,10 @@ import (
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
+// RenewingSuffix is what is added to the name of a certificate while
+// RenewCertificate has a Certify make the new one.
+const RenewingSuffix = "-renewing"
+
 // InventoryCertificate is a certificate of a server: its attributes, and
 // what its X.509 value says. Its texts come from the server: print them with
 // %q. What is not known is nil, or "". From 1.2.0 on.

@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"reflect"
 	"testing"
 	"time"
 
@@ -36,6 +37,38 @@ func checkReport(t *testing.T, report *agility.KMSReport) {
 	if dek.Recipe != "dek" || dek.Can != agility.CapabilityUnknown || dek.Why == "" ||
 		signing.Recipe != "signing" || signing.Can != agility.CapabilityNo || signing.Why == "" {
 		t.Fatalf("recipes %+v", report.Recipes)
+	}
+}
+
+// The answer of a Query the program sent itself says the same.
+func TestAnAnswerTheProgramHas(t *testing.T) {
+	ctx, s := context.Background(), needServer(t)
+	policy := must(agility.PolicyFromYAML(asked))
+	defer policy.Close()
+	client := must(kmipkit.Connect(s.options(nil)))
+	defer client.Close()
+	pool := must(kmipkit.NewAsyncPool(s.options(nil), 1))
+	defer pool.Close()
+	answer := must(pool.SendRaw(ctx, &kmipkit.QueryRequest{QueryFunctions: agility.CheckAsks()}, nil))
+	report := must(policy.CheckAnswer(answer, pool.Version()))
+	checkReport(t, report)
+	if sent := must(policy.Check(ctx, client)); !reflect.DeepEqual(sent, report) {
+		t.Fatalf("%+v is not %+v", report, sent)
+	}
+	// The version is that of the call.
+	if newer := must(policy.CheckAnswer(answer, kmipkit.Version30)); newer.Version != kmipkit.Version30 {
+		t.Fatalf("over KMIP 3.0: %+v", newer)
+	}
+	var failure *agility.Error
+	if _, err := policy.CheckAnswer(kmipkit.Text(kmipkit.TagNameValue, "x"), kmipkit.Version21); !errors.As(err, &failure) {
+		t.Fatalf("not an answer: %v", err)
+	}
+	if _, err := policy.CheckAnswer(nil, kmipkit.Version21); !is(err, agility.StatusInvalidArgument) {
+		t.Fatalf("no answer: %v", err)
+	}
+	policy.Close()
+	if _, err := policy.CheckAnswer(answer, kmipkit.Version21); !errors.Is(err, agility.ErrClosed) {
+		t.Fatalf("a closed policy: %v", err)
 	}
 }
 
