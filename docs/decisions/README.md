@@ -62,6 +62,7 @@ under the table says so.
 | [0052](0052-policies-for-standards-are-files.md) | Policies for standards (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS) are files to copy, not names in the library | Accepted |
 | [0053](0053-kubernetes.md) | Kubernetes: an operator and a CSI provider in one Rust program, without a Secret until it is let in | Accepted |
 | [0054](0054-limits-of-a-reused-data-key.md) | The limits of a data key that is kept: how much it seals, for how long, and what lets it go | Accepted |
+| [0055](0055-pkcs11-module.md) | A PKCS#11 module over the Rust crate: it signs and encrypts in the KMS, and makes and destroys nothing | Accepted |
 | [0056](0056-blind-index.md) | A blind index: an equality fingerprint with a key of its own, sealed by the envelope | Accepted |
 | [0057](0057-secrets-in-configuration.md) | Secrets in a program's configuration: named in it, read at the start, never by default without them | Accepted |
 | [0058](0058-signing-tokens.md) | Signing tokens: the signature and the JWK of a key of the KMS, not a JWT library | Accepted |

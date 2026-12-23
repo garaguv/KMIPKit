@@ -36,6 +36,12 @@ crate = "matchit"
 allow = ["Apache-2.0 WITH LLVM-exception"]
 crate = "ar_archive_writer"
 
+# What cryptoki-sys, the types of PKCS#11, brings to the PKCS#11 module
+# (crates/kmipkit-pkcs11), which uses none of it: the linker leaves it out.
+[[licenses.exceptions]]
+allow = ["ISC"]
+crate = "libloading"
+
 # What the tests and an example run a TLS server of rustls with, whose key is
 # in the KMS (`crates/kmipkit/examples/tls_key.rs`). Never in the library.
 [[licenses.exceptions]]

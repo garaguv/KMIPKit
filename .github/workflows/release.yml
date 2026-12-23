@@ -1,9 +1,9 @@
 name: Release
 
-# The tags and GitHub releases of the twenty-four packages: the Rust crate, the
+# The tags and GitHub releases of the twenty-five packages: the Rust crate, the
 # C library, Java, C#, C++, Python, Go, Node.js, the profile probe and the command line
 # `kmipkit` (package cli), the plugins of the editors (vscode, jetbrains),
-# the Terraform provider, the image for Kubernetes, the integrations with
+# the Terraform provider, the image for Kubernetes, the PKCS#11 module, the integrations with
 # frameworks, and crypto-agility
 # in each of the eight languages (`<package>-agility`), each with its own
 # version (docs/releases.md; decisions 0021, 0033 and 0036). A package of
@@ -78,7 +78,7 @@ on:
       package:
         description: "The package to build (and release, with publish). crates: kmipkit, kmipkit-probe, kmipkit-agility and kmipkit-cli to crates.io again, once tagged"
         type: choice
-        options: [all, rust, c, java, csharp, cpp, python, go, node, probe, rust-agility, c-agility, java-agility, csharp-agility, cpp-agility, python-agility, go-agility, node-agility, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes, crates]
+        options: [all, rust, c, java, csharp, cpp, python, go, node, probe, rust-agility, c-agility, java-agility, csharp-agility, cpp-agility, python-agility, go-agility, node-agility, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes, pkcs11, crates]
         default: all
       publish:
         description: Make the tags and the GitHub releases (off, a dry run that only builds)
@@ -431,7 +431,7 @@ jobs:
           agility_release="$(release_of c-agility docs/c/agility.md)"
           # The packages released in this run, as `rust,c,...`.
           releasing="$(printf '%s' "$RELEASE" | tr -d '[]" ')"
-          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes; do
+          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
             printf '%s' "$BUILD" | grep -q "\"$package\"" || continue
             # First how to install it and where the other languages are,
             # then its changelog section.
@@ -462,6 +462,7 @@ jobs:
                 java-spring-boot|csharp-aspnetcore) echo "No C library of its own: it runs on the core's package, which carries \`kmipkit_c\`." ;;
                 terraform) echo "One file per platform, with \`kmipkit_c\` built from this commit and OpenSSL inside (docs/releases.md#openssl-in-the-prebuilt-libraries); terraform-provider-kmip-*.cdx.json say which versions." ;;
                 kubernetes) echo "OpenSSL is inside the image (docs/releases.md#openssl-in-the-prebuilt-libraries); kmipkit-kubernetes-*.cdx.json says which. How to check the image: docs/kubernetes.md#check-the-image." ;;
+                pkcs11) echo "OpenSSL is inside each file, also on Linux (docs/releases.md#openssl-in-the-prebuilt-libraries); kmipkit-pkcs11-*.cdx.json says which. How to check a download: docs/releases.md." ;;
                 probe|cli) echo "OpenSSL: the system's on Linux; built in (vendored) on macOS and Windows. How to check a download: docs/releases.md." ;;
               esac
             } >> "notes/$package.md"
@@ -1879,9 +1880,19 @@ jobs:
       contents: read
     uses: ./.github/workflows/kubernetes-build.yml
 
+  # The PKCS#11 module, a file per platform, tried, and its SBOM: as pkcs11.yml
+  # builds them for a pull request.
+  pkcs11:
+    name: PKCS#11
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.build), 'pkcs11')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pkcs11-build.yml
+
   publish:
     name: tag and release
-    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, node, try-packages, cpp, python, probe, cli, editors, terraform, kubernetes]
+    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, node, try-packages, cpp, python, probe, cli, editors, terraform, kubernetes, pkcs11]
     if: >-
       !cancelled() && needs.plan.outputs.publish == 'true' &&
       !contains(needs.*.result, 'failure')
@@ -1912,7 +1923,7 @@ jobs:
           RELEASE: ${{ needs.plan.outputs.release }}
         run: |
           set -euo pipefail
-          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes; do
+          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
             printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
             mkdir -p "files/$package"
             cp artifacts/release-*/"$package"/* "files/$package/"
@@ -1949,11 +1960,11 @@ jobs:
           declare -A prefix=([rust]=rust-v [c]=c-v [java]=java-v [csharp]=csharp-v [cpp]=cpp-v [python]=python-v [go]=bindings/go/v [node]=node-v [probe]=probe-v
             [rust-agility]=rust-agility-v [c-agility]=c-agility-v [java-agility]=java-agility-v [csharp-agility]=csharp-agility-v [cpp-agility]=cpp-agility-v [python-agility]=python-agility-v [go-agility]=bindings/go-agility/v [node-agility]=node-agility-v [cli]=cli-v
             [java-spring-boot]=java-spring-boot-v [csharp-aspnetcore]=csharp-aspnetcore-v
-            [vscode]=vscode-v [jetbrains]=jetbrains-v [terraform]=terraform-v [kubernetes]=kubernetes-v)
+            [vscode]=vscode-v [jetbrains]=jetbrains-v [terraform]=terraform-v [kubernetes]=kubernetes-v [pkcs11]=pkcs11-v)
           declare -A title=([rust]="Rust crate kmipkit" [c]="C library kmipkit_c" [java]="Java" [csharp]="C#" [cpp]="C++20 binding kmipkit-cpp" [python]="Python" [go]="Go module" [node]="Node.js" [probe]="Profile probe kmipkit-probe"
             [rust-agility]="Rust crate kmipkit-agility" [c-agility]="C library kmipkit_agility_c" [java-agility]="Java, crypto-agility" [csharp-agility]="C#, crypto-agility" [cpp-agility]="C++20 binding kmipkit-agility-cpp" [python-agility]="Python, crypto-agility" [go-agility]="Go module, crypto-agility" [node-agility]="Node.js, crypto-agility" [cli]="Command line kmipkit"
             [java-spring-boot]="Java, Spring Boot starter" [csharp-aspnetcore]="C#, ASP.NET Core"
-            [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider" [kubernetes]="Kubernetes operator and CSI provider")
+            [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider" [kubernetes]="Kubernetes operator and CSI provider" [pkcs11]="PKCS#11 module kmipkit-pkcs11")
           # The Go module bindings/go/otel has no release of its own: its tag
           # is made with the release of `go`, at the same version and commit.
           otel_tag() {
@@ -1968,7 +1979,7 @@ jobs:
             fi
           }
           released=() failed=()
-          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes; do
+          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
             printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
             version="$(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
             tag="${prefix[$package]}$version"

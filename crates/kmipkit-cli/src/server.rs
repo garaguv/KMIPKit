@@ -1,0 +1,301 @@
+//! A server of the configuration file: its settings, the reader of the file,
+//! and the client they make. The command line and the PKCS#11 module
+//! (`crates/kmipkit-pkcs11`, by `#[path]`) have this one source, so that a file
+//! means the same to both.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use kmipkit::client::ClientBuilder;
+use kmipkit::transport::Encoding;
+use kmipkit::transport::tls::TlsConfig;
+use kmipkit::{Client, Version, profiles};
+
+/// The settings of a connection, by flag name, and their variables.
+pub const SETTINGS: &[(&str, &str)] = &[
+    ("host", "KMIP_HOST"),
+    ("port", "KMIP_PORT"),
+    ("ca", "KMIP_CA"),
+    ("cert", "KMIP_CERT"),
+    ("key", "KMIP_KEY"),
+    ("server-name", "KMIP_SERVER_NAME"),
+    ("kmip-version", "KMIP_VERSION"),
+    ("profile", "KMIP_PROFILE"),
+    ("profile-file", "KMIP_PROFILE_FILE"),
+    ("transport", "KMIP_TRANSPORT"),
+    ("username", "KMIP_USERNAME"),
+    ("password-file", "KMIP_PASSWORD_FILE"),
+];
+
+/// What only the PKCS#11 module reads of a server (docs/pkcs11.md): the
+/// command line takes them and does nothing with them.
+pub const PKCS11_SETTINGS: &[&str] = &["pool", "timeout"];
+
+/// What is wrong with a setting, with a hint or, if it is badly written, none.
+pub struct Problem {
+    pub message: String,
+    pub hint: Option<String>,
+}
+
+impl Problem {
+    fn new(message: String, hint: &str) -> Problem {
+        Problem {
+            message,
+            hint: Some(hint.into()),
+        }
+    }
+
+    fn usage(message: String) -> Problem {
+        Problem {
+            message,
+            hint: None,
+        }
+    }
+}
+
+pub fn variable(name: &str) -> Option<String> {
+    std::env::var(name).ok().filter(|value| !value.is_empty())
+}
+
+/// Where the configuration file is when `--config` does not say.
+pub fn default_config() -> Option<PathBuf> {
+    if cfg!(windows) {
+        return variable("APPDATA")
+            .map(|folder| Path::new(&folder).join("kmipkit").join("config.yaml"));
+    }
+    variable("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| variable("HOME").map(|home| Path::new(&home).join(".config")))
+        .map(|folder| folder.join("kmipkit").join("config.yaml"))
+}
+
+/// A path of the file, with `~/` as the home folder.
+pub fn expand(path: &str) -> String {
+    match (path.strip_prefix("~/"), variable("HOME")) {
+        (Some(rest), Some(home)) => format!("{home}/{rest}"),
+        _ => path.to_string(),
+    }
+}
+
+/// The servers of a configuration file, by name: each its settings.
+pub type Servers = BTreeMap<String, BTreeMap<String, String>>;
+
+/// Reads the configuration file: `default: NAME` and `servers:`, each server
+/// a map of settings, two spaces deeper each level. The YAML subset the
+/// profiles use: no tabs, no flow, no anchors; a value may be quoted.
+pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
+    let mut default = None;
+    let mut servers: Servers = BTreeMap::new();
+    let mut in_servers = false;
+    let mut server: Option<String> = None;
+    for (number, line) in text.lines().enumerate() {
+        let at = |message: String| format!("line {}: {message}", number + 1);
+        let content = line.split(" #").next().unwrap_or("").trim_end();
+        if content.trim().is_empty() || content.trim_start().starts_with('#') {
+            continue;
+        }
+        if content.contains('\t') {
+            return Err(at("a tab: indent with spaces".into()));
+        }
+        let indent = content.len() - content.trim_start().len();
+        let (key, value) = content
+            .trim()
+            .split_once(':')
+            .ok_or_else(|| at(format!("`{}` is not `key: value`", content.trim())))?;
+        let value = value
+            .trim()
+            .trim_matches(|c| c == '"' || c == '\'')
+            .to_string();
+        match (indent, key) {
+            (0, "default") if !value.is_empty() => default = Some(value),
+            (0, "servers") if value.is_empty() => in_servers = true,
+            (2, name) if in_servers && value.is_empty() => {
+                if servers.insert(name.to_string(), BTreeMap::new()).is_some() {
+                    return Err(at(format!("server {name} is written twice")));
+                }
+                server = Some(name.to_string());
+            }
+            (4, "password") => {
+                return Err(at(
+                    "a password is never in this file: KMIP_PASSWORD, or password-file: a file only you can read".into(),
+                ));
+            }
+            (4, key)
+                if server.is_some()
+                    && (SETTINGS.iter().any(|(name, _)| *name == key)
+                        || key == "insecure"
+                        || PKCS11_SETTINGS.contains(&key)) =>
+            {
+                let settings = servers
+                    .get_mut(server.as_deref().unwrap_or_default())
+                    .ok_or_else(|| at("outside a server".into()))?;
+                settings.insert(key.to_string(), value);
+            }
+            _ => {
+                return Err(at(format!(
+                    "`{key}` is not expected here (docs/cli.md#the-configuration-file)"
+                )));
+            }
+        }
+    }
+    Ok((default, servers))
+}
+
+/// Refuses a file that others than its owner can read or write.
+pub fn owner_only(path: &Path) -> Result<(), Problem> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(path)
+            .map_err(|error| {
+                Problem::new(format!("{}: {error}", path.display()), "--password-file")
+            })?
+            .permissions()
+            .mode();
+        if mode & 0o077 != 0 {
+            return Err(Problem::new(
+                format!(
+                    "{}: others can read it (mode {:o})",
+                    path.display(),
+                    mode & 0o777
+                ),
+                &format!("chmod 600 {}", path.display()),
+            ));
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = path;
+    Ok(())
+}
+
+/// The client of a server, but for its credentials. `get` gives each of
+/// [`SETTINGS`], and `flag` is what goes before their names in a problem. With
+/// `hold_files` the certificates and the key are read now and kept in memory,
+/// not at the first connection.
+pub fn builder(
+    host: &str,
+    flag: &str,
+    insecure: bool,
+    hold_files: bool,
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<ClientBuilder, Problem> {
+    let mut tls = TlsConfig::new();
+    let read = |path: String| {
+        std::fs::read(&path).map_err(|error| {
+            Problem::new(
+                format!("{path}: {error}"),
+                "it must be a PEM file that can be read",
+            )
+        })
+    };
+    if let Some(ca) = get("ca") {
+        tls = match hold_files {
+            true => tls.ca_pem(read(ca)?),
+            false => tls.ca_file(ca),
+        };
+    }
+    match (get("cert"), get("key")) {
+        (Some(certificate), Some(key)) if hold_files => {
+            tls = tls.identity_pem(read(certificate)?, read(key)?);
+        }
+        (Some(certificate), Some(key)) => tls = tls.identity_files(certificate, key),
+        (None, None) => {}
+        _ => {
+            return Err(Problem::usage(format!(
+                "{flag}cert and {flag}key go together"
+            )));
+        }
+    }
+    if let Some(name) = get("server-name") {
+        tls = tls.server_name(name);
+    }
+    if insecure {
+        tls = tls.insecure_skip_verification();
+    }
+    let mut builder = Client::builder(host).tls(tls);
+    let https = match get("transport").as_deref().unwrap_or("ttlv-tls") {
+        "ttlv-tls" => false,
+        "ttlv-https" => {
+            builder = builder.https();
+            true
+        }
+        "json-https" => {
+            builder = builder.https().encoding(Encoding::Json);
+            true
+        }
+        "xml-https" => {
+            builder = builder.https().encoding(Encoding::Xml);
+            true
+        }
+        other => {
+            return Err(Problem::usage(format!(
+                "{flag}transport {other}: ttlv-tls, ttlv-https, json-https or xml-https"
+            )));
+        }
+    };
+    let port = match get("port") {
+        Some(text) => text.parse().ok().filter(|port| *port != 0).ok_or_else(|| {
+            Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))
+        })?,
+        None if https => 9998,
+        None => 5696,
+    };
+    builder = builder.port(port);
+    if let Some(text) = get("kmip-version") {
+        let version = Version::ALL
+            .into_iter()
+            .find(|version| version.to_string() == text)
+            .ok_or_else(|| Problem::usage(format!("{flag}kmip-version {text}: 2.0, 2.1 or 3.0")))?;
+        builder = builder.version(version);
+    }
+    if let Some(path) = get("profile-file") {
+        profiles::load_file(&path).map_err(|error| {
+            Problem::new(
+                format!("{flag}profile-file {path}: {error}"),
+                "docs/profiles/format.md",
+            )
+        })?;
+    }
+    if let Some(named) = get("profile") {
+        let (product, version) = named.rsplit_once(' ').unwrap_or((&named, ""));
+        let profile = profiles::find(product, version).map_err(|error| {
+            Problem::new(
+                format!("{flag}profile {named}: {error}"),
+                "kmipkit info suggests the profile of a server",
+            )
+        })?;
+        builder = builder.profile(profile);
+    } else if get("profile-file").is_some() {
+        return Err(Problem::usage(format!(
+            "{flag}profile-file is named with {flag}profile \"PRODUCT VERSION\""
+        )));
+    }
+    Ok(builder)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::read_config;
+
+    #[test]
+    fn the_configuration_file() {
+        let (default, servers) = read_config(
+            "# mine\ndefault: lab\nservers:\n  lab:\n    host: localhost\n    port: \"5696\"  # tls\n  prod:\n    host: kms\n",
+        )
+        .unwrap();
+        assert_eq!(default.as_deref(), Some("lab"));
+        assert_eq!(servers["lab"]["port"], "5696");
+        assert_eq!(servers["prod"]["host"], "kms");
+        assert!(
+            read_config("servers:\n  a:\n    password: x\n")
+                .unwrap_err()
+                .contains("never")
+        );
+        assert!(
+            read_config("servers:\n  a:\n    colour: x\n")
+                .unwrap_err()
+                .starts_with("line 3")
+        );
+        assert!(read_config("servers:\n\ta:\n").unwrap_err().contains("tab"));
+    }
+}

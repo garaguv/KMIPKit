@@ -32,6 +32,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - The archives of the release carry the policies for standards in `policies/`:
   PCI DSS v4.0.1, NIST SP 800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS, to
   copy and start from (docs/agility/packs.md). They are not a certification.
+- The configuration file may have `pool` and `timeout`, which are for the PKCS#11
+  module that reads it too (docs/pkcs11.md) and do nothing here.
 
 ### Fixed
 

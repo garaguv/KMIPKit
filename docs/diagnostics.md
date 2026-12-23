@@ -349,6 +349,7 @@ and nothing else of the line.
 | Node.js | `enableLogging('debug', ({ level, target, text }) => ...)`; without a function, to the standard error. | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | The programs [`kmipkit-probe`](probe.md) and [`kmipkit-verify`](../verifications/rust/README.md) | | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | The C library of [crypto-agility](c/agility.md), `kmipkit_agility_c` | | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when it is first used. The core's `kmip_log_set` does not reach it. |
+| The [PKCS#11 module](pkcs11.md) | | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when a program first calls it. |
 
 `KMIPKIT_LOG` takes `off`, `error`, `warn`, `info`, `debug` or `trace`,
 in any case. The native library reads it, and `KMIPKIT_LOG_FILE`, once,
