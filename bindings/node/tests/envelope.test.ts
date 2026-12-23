@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { Readable, Writable } from 'node:stream';
 import { after, before, test } from 'node:test';
 
-import { ROOT, Server } from './server.ts';
+import { closing, ROOT, Server } from './server.ts';
 import {
   Client,
   ConfigurationError,
@@ -58,7 +58,7 @@ class Sink extends Writable {
 }
 
 test('every size opens, and every change is refused', async () => {
-  await using envelope = new Envelope(await kmsKey(), { segmentSize: 16 });
+  const envelope = closing(new Envelope(await kmsKey(), { segmentSize: 16 }));
   for (const size of [0, 1, 15, 16, 17, 33, 100]) {
     const sealed = await envelope.seal(client, data(size), CONTEXT);
     assert.deepEqual(await envelope.open(client, sealed, CONTEXT), data(size));
@@ -86,11 +86,11 @@ test('every size opens, and every change is refused', async () => {
 
 test('another key is accepted only when said, and rewrap moves the data', async () => {
   const [old, rotated] = [await kmsKey(), await kmsKey()];
-  await using first = new Envelope(old);
+  const first = closing(new Envelope(old));
   const sealed = await first.seal(client, data(40), CONTEXT);
-  await using strict = new Envelope(rotated);
-  await using accepting = new Envelope(rotated, { accept: [old] });
-  await using anyone = new Envelope(rotated);
+  const strict = closing(new Envelope(rotated));
+  const accepting = closing(new Envelope(rotated, { accept: [old] }));
+  const anyone = closing(new Envelope(rotated));
   await anyone.acceptAnyKey();
   await assert.rejects(strict.open(client, sealed, CONTEXT), ConfigurationError);
   assert.deepEqual(await accepting.open(client, sealed, CONTEXT), data(40));
@@ -101,7 +101,7 @@ test('another key is accepted only when said, and rewrap moves the data', async 
 });
 
 test('streams of Node.js and of the web, and iterables', async () => {
-  await using envelope = new Envelope(await kmsKey(), { segmentSize: 64 });
+  const envelope = closing(new Envelope(await kmsKey(), { segmentSize: 64 }));
   const sealed = new Sink();
   await envelope.sealStream(client, Readable.from([data(400), data(600)]), sealed, CONTEXT);
   const plain = Buffer.concat([data(400), data(600)]);
@@ -132,7 +132,7 @@ test('streams of Node.js and of the web, and iterables', async () => {
 });
 
 test('what a stream fails with is the error, as it is', async () => {
-  await using envelope = new Envelope(await kmsKey());
+  const envelope = closing(new Envelope(await kmsKey()));
   const full = new Error('disk full');
   const broken = new Writable({
     write(_, __, done) {
@@ -163,7 +163,7 @@ test('what a stream fails with is the error, as it is', async () => {
 });
 
 test('files: whole or not at all', async () => {
-  await using envelope = new Envelope(await kmsKey());
+  const envelope = closing(new Envelope(await kmsKey()));
   const own = mkdtempSync(join(folder, 'files-'));
   const [plain, file, target] = ['plain', 'sealed', 'opened'].map((name) => join(own, name)) as [
     string,
@@ -185,11 +185,11 @@ test('files move to the new key, and a stopped run goes on', async () => {
   const [old, rotated] = [await kmsKey(), await kmsKey()];
   const own = mkdtempSync(join(folder, 'rotated-'));
   const files = [0, 1, 2].map((n) => join(own, `file${String(n)}`));
-  await using first = new Envelope(old);
+  const first = closing(new Envelope(old));
   for (const file of files) writeFileSync(file, await first.seal(client, data(40), CONTEXT));
   const broken = join(own, 'broken');
   writeFileSync(broken, 'not sealed data');
-  await using envelope = new Envelope(rotated);
+  const envelope = closing(new Envelope(rotated));
   await envelope.accept(old);
   assert.equal((await envelope.rewrapFiles(client, files.slice(0, 1))).rewrapped, 1);
   const report = await envelope.rewrapFiles(client, [files[0]!, broken, ...files.slice(1)]);
@@ -223,7 +223,7 @@ test('the vectors say what they are', () => {
 });
 
 test('many calls share an envelope and a pool, and a setting waits for them', async () => {
-  await using pool = await Pool.connect(server.options({ port: server.identity[2]! }), 3);
+  const pool = closing(await Pool.connect(server.options({ port: server.identity[2]! }), 3));
   const envelope = new Envelope(await kmsKey(), {
     reuseDataKey: { messages: 5, ms: 60_000 },
     cacheDataKeys: { entries: 5, ms: 60_000 },
@@ -247,7 +247,7 @@ test('what is given is checked before anything is sent', async () => {
   assert.throws(() => new Envelope(3 as never), TypeError);
   assert.throws(() => new Envelope(key, { nope: 1 } as never), /nope/);
   assert.throws(() => new Envelope(key, { segmentSize: 2 ** 32 + 16 }), RangeError);
-  await using envelope = new Envelope(key);
+  const envelope = closing(new Envelope(key));
   for (const wrong of [-1, 2 ** 64, 1.5]) {
     await assert.rejects(envelope.reuseDataKey(wrong, 60), RangeError);
   }
@@ -257,8 +257,8 @@ test('what is given is checked before anything is sent', async () => {
 });
 
 test('fields of a database', async () => {
-  await using pool = await Pool.connect(server.options({ port: server.identity[2]! }), 2);
-  await using envelope = new Envelope(await kmsKey());
+  const pool = closing(await Pool.connect(server.options({ port: server.identity[2]! }), 2));
+  const envelope = closing(new Envelope(await kmsKey()));
   const iban = new EncryptedString(envelope, pool, 'customers.iban');
   const stored: string = await iban.seal('ES91 2100 ñ');
   assert.match(stored, /^[A-Za-z0-9+/]+=*$/);

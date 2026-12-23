@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { PROFILE_FILE, Server } from './server.ts';
+import { closing, PROFILE_FILE, Server } from './server.ts';
 import * as k from '../src/index.ts';
 
 const { AsyncPool, Batch, Client, Encoding, Item, Pool, Profile, Tag, Version } = k;
@@ -69,12 +69,14 @@ test('the life of a key', async () => {
 
 test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
   for (const encoding of [Encoding.JSON, Encoding.XML]) {
-    await using other = await Client.connect(
+    const other = await Client.connect(
       server.options({ port: server.https, https: true, encoding, versions: [Version.V3_0] }),
     );
     assert.equal(other.version, Version.V3_0);
     const { uniqueIdentifier } = await other.createAesKey(128);
     assert.equal((await other.get(uniqueIdentifier)).object.keyBytes(other.version).length, 16);
+    // The HTTPS server of the tests serves one connection at a time.
+    await other.close();
   }
 });
 
@@ -128,14 +130,14 @@ test('every setting reaches the wire, of a call and of the connection', async ()
   ];
   const create = (of: k.Client | k.AsyncPool, more: k.Call = {}) =>
     echoed(of.createAesKey(256, { attributes, call: more }));
-  await using standard = await Client.connect(echo());
+  const standard = closing(await Client.connect(echo()));
   for (const [setting, told, usual] of cases) {
     assert.ok((await create(standard)).includes(usual));
     assert.ok((await create(standard, setting)).includes(told));
-    await using connection = await Client.connect(echo(setting));
+    const connection = closing(await Client.connect(echo(setting)));
     assert.ok((await create(connection)).includes(told));
     assert.deepEqual(await connection.settings(), setting);
-    await using pool = await AsyncPool.connect(echo(), 1);
+    const pool = closing(await AsyncPool.connect(echo(), 1));
     assert.ok((await create(pool, setting)).includes(told));
     pool.setSettings(setting);
     assert.ok((await create(pool)).includes(told));
@@ -145,7 +147,7 @@ test('every setting reaches the wire, of a call and of the connection', async ()
   assert.ok((await create(standard)).includes(told));
   // A call comes before the connection, which comes before the profile.
   const profile = Profile.find('Cosmian KMS', '5.30.0');
-  await using profiled = await Client.connect(echo({ profile }));
+  const profiled = closing(await Client.connect(echo({ profile })));
   assert.ok((await create(profiled)).includes(told));
   assert.ok((await create(profiled, { maskNames: k.MaskNames.BY_NAME })).includes(usual));
   await assert.rejects(
@@ -156,8 +158,10 @@ test('every setting reaches the wire, of a call and of the connection', async ()
 });
 
 test('an answer about another object is refused, unless told', async () => {
-  await using other = await Client.connect(
-    server.options({ port: server.otherIdentifier, versions: [Version.V2_1] }),
+  const other = closing(
+    await Client.connect(
+      server.options({ port: server.otherIdentifier, versions: [Version.V2_1] }),
+    ),
   );
   const { uniqueIdentifier } = await other.createAesKey(256);
   const id = String(uniqueIdentifier);
@@ -189,13 +193,13 @@ test('an answer that cannot be read is kept only when asked for', async () => {
     }
     return assert.fail('it was read');
   };
-  await using plain = await Client.connect(of());
+  const plain = closing(await Client.connect(of()));
   const nothing = await failure(plain);
   assert.equal(nothing.unreadAnswer, null);
   assert.match(nothing.hint!, /`keepUnreadAnswer` in `Options` or `Call`/);
   const events: k.Event[] = [];
-  await using keeping = await Client.connect(
-    of({ keepUnreadAnswer: 9, trace: (event) => events.push(event) }),
+  const keeping = closing(
+    await Client.connect(of({ keepUnreadAnswer: 9, trace: (event) => events.push(event) })),
   );
   const start = (await failure(keeping)).unreadAnswer!;
   assert.deepEqual([start.encoding, start.data.length, start.length], [Encoding.JSON, 9, 93]);
@@ -216,13 +220,13 @@ test('an answer that cannot be read is kept only when asked for', async () => {
 });
 
 test('the server says what it is, and a profile is only suggested', async () => {
-  await using known = await Client.connect(server.options({ port: server.identity[0]! }));
+  const known = closing(await Client.connect(server.options({ port: server.identity[0]! })));
   const detected = await known.detectProfile();
   assert.equal(detected.profile?.toString(), Profile.find('Cosmian KMS', '5.30.0').toString());
-  await using newer = await AsyncPool.connect(server.options({ port: server.identity[1]! }), 1);
+  const newer = closing(await AsyncPool.connect(server.options({ port: server.identity[1]! }), 1));
   assert.equal((await newer.detectProfile()).profile, null);
   Profile.load(PROFILE_FILE);
-  await using loaded = await Client.connect(server.options({ port: server.identity[3]! }));
+  const loaded = closing(await Client.connect(server.options({ port: server.identity[3]! })));
   assert.equal((await loaded.detectProfile()).profile?.builtIn, false);
   assert.throws(() => Profile.validate('nonsense: ['), k.InvalidArgument);
   assert.throws(() => Profile.find('No Such Product', '1.0.0'), k.InvalidArgument);
@@ -243,8 +247,8 @@ test('the hook sees each request, without its credentials, and judges it', async
       : 'send';
   };
   const given = server.options({ username: 'ana', password: 'secret', requestHook: noDestroy });
-  await using hooked = await Client.connect(given);
-  await using pool = await AsyncPool.connect(given, 2);
+  const hooked = closing(await Client.connect(given));
+  const pool = closing(await AsyncPool.connect(given, 2));
   for (const each of [hooked, pool]) {
     const { uniqueIdentifier } = await each.createAesKey(128);
     await assert.rejects(each.destroy(uniqueIdentifier), (error) => {
@@ -320,14 +324,16 @@ test('a call from inside a function its own call waits for is refused, not a dea
   }
   // A trace is not waited for: it may use its client.
   const told: Promise<unknown>[] = [];
-  await using traced = await Client.connect(
-    server.options({
-      trace: (event) => {
-        if (event.kind === k.EventKind.CALL && event.operation === 'Create') {
-          told.push(traced.discoverVersions());
-        }
-      },
-    }),
+  const traced = closing(
+    await Client.connect(
+      server.options({
+        trace: (event) => {
+          if (event.kind === k.EventKind.CALL && event.operation === 'Create') {
+            told.push(traced.discoverVersions());
+          }
+        },
+      }),
+    ),
   );
   await traced.createAesKey(128);
   while (told.length === 0) await sleep(5);
@@ -338,7 +344,7 @@ test('calls at once on one client take turns; on an asynchronous pool, they do n
   const { uniqueIdentifier } = await client.createAesKey(128);
   const some = await Promise.all(Array.from({ length: 20 }, () => client.get(uniqueIdentifier)));
   assert.equal(some.length, 20);
-  await using pool = await AsyncPool.connect(server.options(), 4);
+  const pool = closing(await AsyncPool.connect(server.options(), 4));
   const many = await Promise.all(Array.from({ length: 200 }, () => pool.get(uniqueIdentifier)));
   assert.equal(
     new Set(many.map((each) => each.object.keyBytes(pool.version).toString('hex'))).size,
@@ -395,16 +401,18 @@ test('what cannot be connected to says why', async () => {
   const encrypted = { keyFile: server.file('client-encrypted.key') };
   await assert.rejects(Client.connect(server.options(encrypted)), k.ConfigurationError);
   const keyPassphrase = 'kmipkit test passphrase';
-  await using opened = await Client.connect(server.options({ ...encrypted, keyPassphrase }));
+  const opened = closing(await Client.connect(server.options({ ...encrypted, keyPassphrase })));
   assert.match((await opened.tlsDetails())!.version, /TLS/);
   const pem = (name: string) => readFileSync(server.file(name));
-  await using fromMemory = await Client.connect({
-    host: 'localhost',
-    port: server.tls,
-    caPem: pem('ca.pem'),
-    certificatePem: pem('client.pem'),
-    keyPem: pem('client.key'),
-  });
+  const fromMemory = closing(
+    await Client.connect({
+      host: 'localhost',
+      port: server.tls,
+      caPem: pem('ca.pem'),
+      certificatePem: pem('client.pem'),
+      keyPem: pem('client.key'),
+    }),
+  );
   await fromMemory.discoverVersions();
 });
 

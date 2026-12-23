@@ -18,7 +18,7 @@ import {
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
 
-import { Server } from './server.ts';
+import { closing, Server } from './server.ts';
 import { AsyncPool, Pool } from '../src/index.ts';
 import { Telemetry } from '../src/telemetry.ts';
 
@@ -52,7 +52,7 @@ test('every call is a measure and a span', async () => {
   const spans = new InMemorySpanExporter();
   const tracers = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(spans)] });
   const telemetry = new Telemetry({ meterProvider: meters, tracerProvider: tracers });
-  await using pool = await Pool.connect(server.options({ trace: telemetry.trace }), 1);
+  const pool = closing(await Pool.connect(server.options({ trace: telemetry.trace }), 1));
   telemetry.observePool('kms', pool);
   await pool.use(async (client) => {
     await client.discoverVersions();
@@ -108,7 +108,7 @@ test('a pool is reported once, under its last name, until it is closed or stoppe
     });
     return seen;
   };
-  await using kept = await AsyncPool.connect(server.options(), 1);
+  const kept = closing(await AsyncPool.connect(server.options(), 1));
   const pool = await AsyncPool.connect(server.options(), 2);
   telemetry.observePool('old', pool);
   telemetry.observePool('new', pool);

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { Server } from './server.ts';
+import { closing, Server } from './server.ts';
 import * as k from '../src/index.ts';
 
 const { Client, Listener, Tag, Version } = k;
@@ -118,7 +118,7 @@ test('a transport that fails, or answers something else', async () => {
     let closed = false;
     const transport = { exchange, close: () => void (closed = true) } as never as k.Transport;
     for (const make of [Client, k.AsyncPool]) {
-      await using client = await make.over(transport, Version.V2_1);
+      const client = closing(await make.over(transport, Version.V2_1));
       await assert.rejects(client.discoverVersions(), (error) => {
         assert.ok(error instanceof k.ConnectionFailure, String(error));
         assert.match(error.message, said);
@@ -143,12 +143,12 @@ const listening = (more: Partial<k.ListenerOptions> = {}): k.ListenerOptions => 
 
 test('a listener', async () => {
   const { puts, received } = handler();
-  await using listener = await Listener.bind(listening());
+  const listener = closing(await Listener.bind(listening()));
   const accepting = listener.accept();
-  await using client = await Client.connect(
-    server.options({ port: listener.port, versions: [Version.V2_1] }),
+  const client = closing(
+    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
   );
-  await using connection = await accepting;
+  const connection = closing(await accepting);
   assert.match(connection.peer!, /^127\.0\.0\.1:/);
   assert.ok(connection.peerCertificate!.length > 100);
   const served = connection.serve(received);
@@ -160,8 +160,8 @@ test('a listener', async () => {
 test('closing interrupts an accept and a serve that wait', async () => {
   const listener = await Listener.bind(listening());
   const accepting = listener.accept();
-  await using client = await Client.connect(
-    server.options({ port: listener.port, versions: [Version.V2_1] }),
+  const client = closing(
+    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
   );
   assert.ok(!client.closed);
   const connection = await accepting;
@@ -177,7 +177,7 @@ test('closing interrupts an accept and a serve that wait', async () => {
 });
 
 test('an accept gives up when told, and the listener is still good', async () => {
-  await using listener = await Listener.bind(listening({ acceptTimeoutMs: 30 }));
+  const listener = closing(await Listener.bind(listening({ acceptTimeoutMs: 30 })));
   await assert.rejects(listener.accept(), k.TimeoutFailure);
   await assert.rejects(listener.accept(), k.TimeoutFailure);
   await assert.rejects(Listener.bind(listening({ cipherList: 'nonsense' })), k.ConfigurationError);

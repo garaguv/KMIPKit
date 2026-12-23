@@ -43,7 +43,7 @@
     "check": "tsc",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "test": "node --test --test-timeout=300000 \"tests/*.test.ts\""
+    "test": "npm run build && node --test --test-timeout=300000 \"tests/*.test.ts\""
   },
   "peerDependencies": {
     "@opentelemetry/api": "^1.9.0"

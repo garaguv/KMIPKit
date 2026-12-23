@@ -9,7 +9,7 @@ import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-import { Server } from './server.ts';
+import { closing, Server } from './server.ts';
 import type { LogLine } from '../src/index.ts';
 import * as kmipkit from '../src/index.ts';
 
@@ -22,7 +22,7 @@ before(async () => {
 after(() => server.stop());
 
 test('two classes tell the origins apart', async () => {
-  await using client = await Client.connect(server.options());
+  const client = closing(await Client.connect(server.options()));
   await assert.rejects(client.get('no-such-object'), (error) => {
     assert.ok(error instanceof kmipkit.KmipServerError);
     assert.ok(!(error instanceof kmipkit.KmipLibraryError));
@@ -80,7 +80,7 @@ test('the logs are off until turned on, and carry no secret', async () => {
   assert.equal(kmipkit.loggingLevel(), null);
   kmipkit.enableLogging('trace', (line) => lines.push(line));
   assert.equal(kmipkit.loggingLevel(), 'trace');
-  await using pool = await kmipkit.AsyncPool.connect(given, 2);
+  const pool = closing(await kmipkit.AsyncPool.connect(given, 2));
   const keys = await Promise.all([1, 2, 3, 4].map(() => cycle(pool)));
   await sleep(50);
   assert.ok(lines.every(({ target }) => /^kmipkit::\w+/.test(target)));
@@ -127,7 +127,7 @@ test('what is not a level is refused, and a function that throws harms nothing',
     kmipkit.disableLogging();
     throw new Error('mine');
   });
-  await using client = await Client.connect(server.options());
+  const client = closing(await Client.connect(server.options()));
   await client.discoverVersions();
   assert.match((await warned).message, /the function of the logs failed: .*mine/);
   assert.equal(kmipkit.loggingLevel(), null);

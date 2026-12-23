@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
+import { afterEach } from 'node:test';
+
 import type { Options } from '../src/index.ts';
 
 export const ROOT = resolve(import.meta.dirname, '../../..');
@@ -128,3 +130,15 @@ export class Server {
     rmSync(this.folder, { recursive: true, force: true });
   }
 }
+
+const open: { close(): Promise<void> }[] = [];
+
+/** Closes `each` when the test ends, the last one first: `await using`, which Node.js 22 cannot read. */
+export function closing<T extends { close(): Promise<void> }>(each: T): T {
+  open.push(each);
+  return each;
+}
+
+afterEach(async () => {
+  for (let each = open.pop(); each !== undefined; each = open.pop()) await each.close();
+});
