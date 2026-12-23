@@ -4,6 +4,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -34,6 +35,9 @@ public:
     KmipKey(const KmipKey&) = default;
     KmipKey& operator=(const KmipKey&) = default;
     ~KmipKey() = default;
+
+    /// The *Unique Identifier* of the private key, as the constructor was given it.
+    [[nodiscard]] const std::string& private_key() const noexcept;
 
     /// The public key as a DER SubjectPublicKeyInfo.
     [[nodiscard]] const std::vector<std::uint8_t>& public_key() const noexcept;

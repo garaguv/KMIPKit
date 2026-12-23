@@ -121,7 +121,8 @@ public sealed record RenewOptions
 
 /// <summary>
 /// The certificates of a server: which end soon, and their renewal (docs/certificates.md). They need no
-/// <see cref="Guard"/>. From 1.3.0 on, with kmipkit_agility_c 1.2.0 or later.
+/// <see cref="Guard"/>. From 1.3.0 on, with kmipkit_agility_c 1.2.0 or later: with an older one they throw
+/// <see cref="NotSupportedException"/>.
 /// </summary>
 public static unsafe class Certificates
 {
@@ -135,6 +136,7 @@ public static unsafe class Certificates
     /// </summary>
     public static CertificateInventory List(Client client, TimeSpan within, int pageSize = 0)
     {
+        AgilityNative.RequireCertificates();
         ArgumentNullException.ThrowIfNull(client);
         ArgumentOutOfRangeException.ThrowIfLessThan(within, TimeSpan.Zero);
         ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
@@ -169,6 +171,7 @@ public static unsafe class Certificates
     /// </exception>
     public static Renewed Renew(Client client, string certificate, RenewOptions? options = null)
     {
+        AgilityNative.RequireCertificates();
         ArgumentNullException.ThrowIfNull(client);
         options ??= new RenewOptions();
         Steps.Done done = Steps.Run(client, makes: true, arena =>

@@ -1750,7 +1750,7 @@ jobs:
     if: contains(fromJSON(needs.plan.outputs.build), 'terraform')
     permissions:
       contents: read
-    uses: ./.github/workflows/terraform-build.yml
+    uses: $/.github/workflows/terraform-build.yml
 
   # The image for Kubernetes, tried in a cluster, its manifests and its SBOM:
   # as kubernetes.yml builds them for a pull request.
@@ -1760,7 +1760,7 @@ jobs:
     if: contains(fromJSON(needs.plan.outputs.build), 'kubernetes')
     permissions:
       contents: read
-    uses: ./.github/workflows/kubernetes-build.yml
+    uses: $/.github/workflows/kubernetes-build.yml
 
   # The PKCS#11 module, a file per platform, tried, and its SBOM: as pkcs11.yml
   # builds them for a pull request.
@@ -1770,7 +1770,7 @@ jobs:
     if: contains(fromJSON(needs.plan.outputs.build), 'pkcs11')
     permissions:
       contents: read
-    uses: ./.github/workflows/pkcs11-build.yml
+    uses: $/.github/workflows/pkcs11-build.yml
 
   publish:
     name: tag and release

@@ -61,6 +61,13 @@ A program that changes nothing sees this:
   with none ([docs/rust/envelope.md](../../docs/rust/envelope.md)).
   The constants `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
 
+### Fixed
+
+- On Windows, sealing, opening or rewrapping a file does not fail at once if
+  another program (a reader, a backup, an antivirus) has the file it replaces
+  open: the replacing is tried for a second. After that it fails and leaves
+  the file as it was.
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

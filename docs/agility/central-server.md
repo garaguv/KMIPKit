@@ -272,7 +272,8 @@ policies/
   file it came from. The server reads it at start to know the last
   serial of each policy.
 - **`status.json`**: what the server knows now (below), rewritten whole
-  within a second of each change.
+  within a second of each change. On Windows it cannot be while another program
+  has it open: read it and close it.
 - **`checks/`**: the questions of the command `check` and their answers,
   for as long as they last. A question (`*.question.json`) that cannot be
   read is removed with a line in the log; any other file left there for two

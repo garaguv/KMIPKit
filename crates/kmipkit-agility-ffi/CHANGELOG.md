@@ -27,6 +27,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `operations` or `object_types`, the `when` of any rule and a `fill` look at the
   algorithm of the key only. A rule with neither still looks at both
   ([docs/agility/policy-format.md](../../docs/agility/policy-format.md#where-a-field-is-looked-for)).
+- On Windows, what `kmip_agility_deprecate`, `kmip_agility_restore`, a central
+  server (`status.json`) and `remember_serials` write does not fail at once if
+  another program (a reader, an editor, an antivirus) has the file open: the
+  replacing is tried for a second.
 
 ## [1.1.0] - 2026-12-23
 

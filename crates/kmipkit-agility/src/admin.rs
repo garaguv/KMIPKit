@@ -162,7 +162,7 @@ pub(crate) fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let written = file.write_all(bytes).and_then(|()| file.sync_all());
     drop(file);
     written
-        .and_then(|()| std::fs::rename(&temporary, path))
+        .and_then(|()| kmipkit::envelope::replace_file(temporary.as_ref(), path))
         .inspect_err(|_| {
             let _ = std::fs::remove_file(&temporary);
         })
@@ -464,10 +464,39 @@ fn mark(
     Ok(file.path.clone())
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
 
+    /// What it writes others read: `status.json`, a policy open in an editor.
+    #[cfg(windows)]
+    #[test]
+    fn a_file_somebody_reads_is_written_when_they_end() {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_READ: u32 = 1;
+        let folder = std::env::temp_dir().join(format!("kmipkit-read-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let path = folder.join("status.json");
+        std::fs::write(&path, "old").unwrap();
+        let mut options = std::fs::OpenOptions::new();
+        let reader = options
+            .read(true)
+            .share_mode(FILE_SHARE_READ)
+            .open(&path)
+            .unwrap();
+        let ends = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            drop(reader);
+        });
+        write_whole(&path, b"new").unwrap();
+        ends.join().unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "new");
+        // Nothing beside it.
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[cfg(unix)]
     #[test]
     fn a_link_planted_beside_the_file_is_not_followed() {
         let folder = std::env::temp_dir().join(format!("kmipkit-whole-{}", std::process::id()));

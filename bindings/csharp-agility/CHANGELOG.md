@@ -27,6 +27,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   algorithm of the key only. A rule with neither still looks at both
   ([docs/agility/policy-format.md](../../docs/agility/policy-format.md#where-a-field-is-looked-for)).
   With the native library of this release.
+- On Windows, what `Admin.Deprecate`, `Admin.Restore`, a central server
+  (`status.json`) and `RememberSerials` write does not fail at once if another
+  program (a reader, an editor, an antivirus) has the file open: the replacing
+  is tried for a second. With the native library of this release.
 
 ## [1.2.0] - 2026-12-23
 

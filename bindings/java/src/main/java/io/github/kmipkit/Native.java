@@ -4681,6 +4681,21 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_SIGNING_KEY_PRIVATE_KEY =
+        Library.function("kmip_signing_key_private_key", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The <em>Unique Identifier</em> of the private key, as {@code kmip_signing_key_read} was
+     * given it. Of the key: valid until it is freed.
+     */
+    static MemorySegment kmip_signing_key_private_key(MemorySegment key) {
+        try {
+            return (MemorySegment) KMIP_SIGNING_KEY_PRIVATE_KEY.invokeExact(key);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_SIGNING_KEY_PUBLIC_KEY =
         Library.function("kmip_signing_key_public_key", FunctionDescriptor.of(ADDRESS, ADDRESS, ADDRESS));
 
@@ -5933,6 +5948,7 @@ final class Native {
         "kmip_jws_jwk_set",
         "kmip_jws_key_free",
         "kmip_signing_key_read",
+        "kmip_signing_key_private_key",
         "kmip_signing_key_public_key",
         "kmip_signing_key_sign",
         "kmip_signing_key_free",

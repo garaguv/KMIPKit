@@ -100,4 +100,4 @@ jobs:
     name: programs
     permissions:
       contents: read
-    uses: ./.github/workflows/terraform-build.yml
+    uses: $/.github/workflows/terraform-build.yml

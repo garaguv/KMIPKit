@@ -142,7 +142,7 @@ def renew_certificate(
 
 def _needs(function: str) -> None:
     if not hasattr(lib(), function):
-        raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")
+        raise NotImplementedError("the kmipkit_agility_c library is older than 1.2.0")
 
 
 def _renewed(value: dict[str, Any]) -> Renewed:

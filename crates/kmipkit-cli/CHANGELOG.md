@@ -47,6 +47,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   `object_types`, the `when` of any rule and a `fill` look at the algorithm of
   the key only. A rule with neither still looks at both
   ([docs/agility/policy-format.md](../../docs/agility/policy-format.md#where-a-field-is-looked-for)).
+- On Windows, sealing, opening or rewrapping a file does not fail at once if
+  another program (a reader, a backup, an antivirus) has the file it replaces
+  open: the replacing is tried for a second. After that it fails and leaves
+  the file as it was.
 
 ## [1.2.0] - 2026-12-23
 

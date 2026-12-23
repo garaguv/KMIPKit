@@ -23,6 +23,8 @@ Use `SignData` and not `SignHash` when you can choose: the KMS hashes the messag
 [some servers](../platform-keys.md#who-hashes) do not sign a digest well. `SignHash` of
 `ECDsa` does not say which hash it is, so its length does: 32, 48 or 64 bytes.
 
+`PrivateKeyId` is the identifier of the private key.
+
 `VerifyData` and `Encrypt` are done in the program with the public key. `Decrypt` is
 a *Decrypt* of the KMS, with OAEP only. .NET has no class for Ed25519.
 

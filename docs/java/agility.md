@@ -315,7 +315,8 @@ known is not one that lasts: tell somebody of it too.
 What a renewal fails with, before there is a new certificate, is
 an `AgilityException` whose `status()` is `NOT_KNOWN` (the certificate cannot be read),
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
-or what the request threw, as it is.
+or what the request threw, as it is. With a `kmipkit_agility_c` older than 1.2.0, both
+throw `UnsupportedOperationException`, which says so.
 Once there is one it does not fail: look at the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the

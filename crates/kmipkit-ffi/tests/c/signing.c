@@ -179,6 +179,7 @@ static void every_scheme(kmip_client *client)
     }
     pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_ED25519, 0, ids);
     OK(kmip_signing_key_read(client, ids[0], ids[1], &key, &error));
+    CHECK(strcmp(kmip_signing_key_private_key(key), ids[0]) == 0);
     sign(client, key, 0, 0, NULL, 0);
     kmip_signing_key_free(key);
     free_ids(ids);
@@ -228,6 +229,7 @@ static void refusals(kmip_client *client)
 
     size_t size = 7;
     CHECK(kmip_signing_key_public_key(NULL, &size) == NULL);
+    CHECK(kmip_signing_key_private_key(NULL) == NULL);
     CHECK(size == 0);
     kmip_signing_key_free(NULL);
     free_ids(ids);
