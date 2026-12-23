@@ -170,6 +170,9 @@ struct flat {
     const size_t *texts; /* The offsets of its texts, ended by 0. */
 };
 
+/* The kind of the last message of a callback: no more follow. */
+#define RELEASED (-1)
+
 static void notice(struct callback *callback, int kind, const char *types, int count,
                    const value *arguments, const struct flat *flat);
 static int64_t ask(struct callback *callback, int kind, const char *types, int count,
@@ -835,6 +838,8 @@ static napi_value js_release(napi_env env, napi_callback_info info) {
         return fail(env, "not a callback");
     struct callback *callback = pointer;
     struct environment *of = callback->owner;
+    /* After what it was told and JavaScript has not heard yet. */
+    notice(callback, RELEASED, "", 0, NULL, NULL);
     free(callback);
     release_environment(of);
     return NULL;

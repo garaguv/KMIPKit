@@ -82,7 +82,14 @@ test('the logs are off until turned on, and carry no secret', async () => {
   assert.equal(kmipkit.loggingLevel(), 'trace');
   const pool = closing(await kmipkit.AsyncPool.connect(given, 2));
   const keys = await Promise.all([1, 2, 3, 4].map(() => cycle(pool)));
-  await sleep(50);
+  const refusals = () =>
+    lines.filter(({ level, text }) => level === 'error' && text.includes('Get refused'));
+  while (refusals().length < 4 || pool.inFlight > 0) await sleep(5);
+  // Lines are told in their order: with one of what follows, `lines` has all of its own.
+  const next: LogLine[] = [];
+  kmipkit.enableLogging('info', (line) => next.push(line));
+  await cycle(pool);
+  while (next.length === 0) await sleep(5);
   assert.ok(lines.every(({ target }) => /^kmipkit::\w+/.test(target)));
   assert.ok(lines.every(({ text }) => text.startsWith('conn=')));
   for (const level of ['error', 'info', 'debug', 'trace']) {
@@ -91,29 +98,22 @@ test('the logs are off until turned on, and carry no secret', async () => {
       `no line of ${level}`,
     );
   }
-  const refusals = lines.filter(
-    ({ level, text }) => level === 'error' && text.includes('Get refused'),
-  );
-  assert.equal(refusals.length, 4);
-  assert.match(refusals[0]!.text, /; hint: .*`Client\.locate`/);
+  assert.equal(refusals().length, 4);
+  assert.match(refusals()[0]!.text, /; hint: .*`Client\.locate`/);
   const text = lines.map((line) => line.text).join('\n');
   for (const secret of [...keys, Buffer.from(PASSWORD), PLAINTEXT]) {
     assert.ok(!text.includes(secret.toString('latin1')));
     assert.ok(!text.toLowerCase().includes(secret.toString('hex')));
     assert.ok(!text.includes(secret.toString('base64').replace(/=+$/, '')));
   }
-  kmipkit.enableLogging('info', (line) => lines.push(line));
-  lines.length = 0;
-  await cycle(pool);
-  await sleep(50);
-  assert.ok(lines.length > 0);
-  assert.ok(lines.every(({ level }) => level !== 'debug' && level !== 'trace'));
   kmipkit.disableLogging();
   assert.equal(kmipkit.loggingLevel(), null);
-  lines.length = 0;
+  // The answers of this one come after every line there was.
   await cycle(pool);
-  await sleep(50);
-  assert.equal(lines.length, 0);
+  assert.ok(next.every(({ level }) => level !== 'debug' && level !== 'trace'));
+  const said = lines.length + next.length;
+  await cycle(pool);
+  assert.equal(lines.length + next.length, said);
 });
 
 test('what is not a level is refused, and a function that throws harms nothing', async () => {

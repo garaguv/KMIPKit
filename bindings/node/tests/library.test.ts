@@ -168,6 +168,16 @@ test(
   },
 );
 
+test('an empty list of ciphers is an option that an older library lacks', async (t) => {
+  const opened = library() as { has(needs: string): boolean };
+  const { has } = opened;
+  t.after(() => (opened.has = has));
+  opened.has = (needs) => needs !== '1.2.0';
+  await assert.rejects(kmipkit.Listener.bind({ cipherList: '' } as never), {
+    code: 'ERR_KMIP_LIBRARY_TOO_OLD',
+  });
+});
+
 test('a path of the library may be relative', () => {
   const file = process.env['KMIPKIT_LIBRARY']!;
   const relative = join('..', basename(dirname(file)), basename(file));

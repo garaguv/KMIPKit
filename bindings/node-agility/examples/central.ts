@@ -87,7 +87,9 @@ await inFolder('central', async (folder) => {
     // 4. What the server knows: each program, and the state of each policy there
     //    (status.json in its state folder says the same).
     console.log('what the server knows:');
-    console.log(JSON.stringify(await central.status(), null, 2));
+    // A serial is a bigint, which JSON.stringify does not write.
+    const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? Number(each) : each);
+    console.log(JSON.stringify(await central.status(), plain, 2));
   } finally {
     await client?.close();
     await store.close();

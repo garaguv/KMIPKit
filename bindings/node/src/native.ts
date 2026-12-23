@@ -662,6 +662,11 @@ function dispatch(
   kind: number,
   ...given: unknown[]
 ): void {
+  // What the library said before it was released has been told.
+  if (kind === RELEASED) {
+    handlers.delete(id);
+    return;
+  }
   const found = handlers.get(id);
   const handler = (found instanceof WeakRef ? found.deref() : found)?.[functions[kind]![0]] as
     ((...given: unknown[]) => unknown) | undefined;
@@ -685,6 +690,9 @@ function dispatch(
 
 const withoutContext = AsyncLocalStorage.snapshot();
 
+/** The kind of the last message of a callback, in addon.c. */
+const RELEASED = -1;
+
 /** Functions of JavaScript that C can call, with the same `user`. */
 export interface Callbacks {
   /** The function of C of each callback. */
@@ -697,8 +705,15 @@ export interface Callbacks {
 
 /** Apart, so that it refers to nothing else. */
 function releaser(id: number, user: Pointer): () => void {
+  let released = false;
   return () => {
-    if (handlers.delete(id)) addon().release(user);
+    if (released) return;
+    released = true;
+    const found = handlers.get(id);
+    // Kept until what the library already said is told, which may be all that the caller is after.
+    const given = found instanceof WeakRef ? found.deref() : found;
+    if (given !== undefined) handlers.set(id, given);
+    addon().release(user);
   };
 }
 

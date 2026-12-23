@@ -704,6 +704,8 @@ fn node_name(c: &str, python: &str) -> String {
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
         "kmip_blind_index_open" => return "BlindIndex.open".into(),
         "kmip_jws_key_read" => return "JwsKey.read".into(),
+        // A constant, which Node names as Python does.
+        _ if c.starts_with("KMIP_") => return python.into(),
         _ => {}
     }
     let python = python
@@ -754,7 +756,8 @@ fn names_module(spec: &Spec, names: &BTreeMap<String, String>) -> Result<String,
          // The library writes its messages and hints for C (`kmip_locate`,\n\
          // `kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`); `errors.ts`\n\
          // puts the names of Node in their place.\n\n\
-         /** A function, structure or field of `kmipkit.h`: its name in Node. */\n\
+         /** A function, structure or field of `kmipkit.h`, or a constant whose prefix is also that of\n \
+         * others: its name in Node. */\n\
          export const NAMES: Readonly<Record<string, string>> = {{\n"
     );
     for (c, node) in names {

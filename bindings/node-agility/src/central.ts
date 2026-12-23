@@ -2,7 +2,7 @@
 
 import type { TlsVersion } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
-import { fields, hold, Life, number, readText, text } from 'kmipkit/internal';
+import { fields, hold, Life, number, present, readText, text } from 'kmipkit/internal';
 
 import type { AnswerJson, CheckAnswer } from './checks.ts';
 import { answersOf, ownedJson, wait } from './checks.ts';
@@ -88,7 +88,7 @@ function optionsToC(options: CentralOptions, arena: Arena) {
     given.messageTimeoutMs,
   ];
   // An older library would accept the TLS they forbid, without a word.
-  if (newer.some(Boolean)) {
+  if (newer.some((each) => present(each) && each !== 0)) {
     needs('1.1.0', 'minimumTlsVersion, cipherList, cipherSuites and messageTimeoutMs');
   }
   const size = (value: unknown, what: string) => number(value ?? 0, 'size_t', what);
@@ -141,9 +141,6 @@ export class CentralServer {
 
   /** @internal */
   constructor(handle: Pointer) {
-    // While it serves, the process goes on, and it is not collected (so what frees it may refer to it).
-    const drop = hold();
-    running.add(this);
     this.#life = new Life(
       this,
       handle,
@@ -157,6 +154,9 @@ export class CentralServer {
       },
       'central server',
     );
+    // While it serves, the process goes on, and it is not collected (so what frees it may refer to it).
+    const drop = hold();
+    running.add(this);
     this.address = readText(lib().kmip_agility_central_address(handle))!;
     this.port = lib().kmip_agility_central_port(handle);
   }
@@ -188,7 +188,8 @@ export class CentralServer {
   }
 
   /** What it publishes and who is connected, as `kmip_agility_central_status` says it
-   * (docs/c/agility.md). */
+   * (docs/c/agility.md). Each `serial` is a bigint, as that of a `Policy`: `JSON.stringify` needs to be
+   * told how to write it. */
   async status(): Promise<Record<string, unknown>> {
     return ownedJson(
       await this.#life.use((central) =>

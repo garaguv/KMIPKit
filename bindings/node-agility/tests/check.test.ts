@@ -144,6 +144,8 @@ test('a central server asks the programs, and so does its state folder', async (
     });
   }
   assert.deepEqual(await central.check(ASKED, 'nobody', 0), []);
+  // More than an hour is an hour.
+  assert.deepEqual(await central.check(ASKED, 'nobody', 60 * 86_400_000), []);
 
   const invalid = await failed(
     () => central.check('format: 2\n', '*', 10_000),

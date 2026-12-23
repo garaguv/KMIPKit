@@ -211,6 +211,10 @@ test('the plaintext comes only if the program says so', async () => {
   const moved = await reencrypt({ throughTheClient: true });
   assert.deepEqual(await read(client, moved!), ORDER);
   await assert.rejects(reencrypt({ through: true }), /has no field through/);
+  const wrong = { ...kept, authenticated_encryption_additional_data: SHELF };
+  await assert.rejects(guard.reencrypt(client, 'dek', 'node-through', wrong), /has no field auth/);
+  const answer = await client.encrypt(kept.uniqueIdentifier, ORDER);
+  assert.throws(() => encryptedOf(answer, { aad: SHELF } as never), /has no field aad/);
 });
 
 test('no copy of the plaintext is left', async (t) => {
@@ -315,6 +319,13 @@ test('two signatures', async () => {
     const pair = await guard.signDual(client, keys, data);
     assert.deepEqual(await guard.verifyDual(client, data, pair), [VALID, VALID]);
   }
+  // A field with another name is a mistake, and not what the key has by default.
+  const misspelt = { ...keys[1], cryptographic_parameters: sha256 };
+  await assert.rejects(guard.signDual(client, [keys[0], misspelt], text), /has no field crypto/);
+  await assert.rejects(
+    guard.verifyDual(client, text, [first, { ...second, cryptographicParameter: 1 } as never]),
+    /has no field crypto/,
+  );
   const missing = { ...second, signature: null as unknown as Buffer };
   await assert.rejects(guard.verifyDual(client, text, [first, missing]), TypeError);
   await assert.rejects(

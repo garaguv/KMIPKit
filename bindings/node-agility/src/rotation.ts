@@ -19,6 +19,7 @@ import {
   GetAttributesRequest,
   GetRequest,
   Item,
+  ItemType,
   KmipError,
   LocateRequest,
   ModifyAttributeRequest,
@@ -34,7 +35,7 @@ import {
 import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
 import { readSized, readText, reasonOf, withArena, withArenaOff } from 'kmipkit/internal';
 
-import { word } from './checks.ts';
+import { serials, word } from './checks.ts';
 import type { SignatureCheck } from './errors.ts';
 import { AgilityError, attempt, checksOf, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
@@ -383,6 +384,7 @@ export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
   const items = childrenOf([step.get('items'), step.get('items_len')]);
   const fields = new Map<number, Item>();
   for (const field of childrenOf([step.get('fields'), step.get('fields_len')])) {
+    if (fields.has(field.tag)) throw notKnown(operation);
     fields.set(field.tag, field);
   }
   const taken = (tag: number): Item | null => {
@@ -400,7 +402,9 @@ export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
   };
   const listed = (tag: number): Attributes | null => {
     const found = taken(tag);
-    return found === null ? null : new Attributes(...found);
+    if (found === null) return null;
+    if (found.type !== ItemType.STRUCTURE) throw notKnown(operation);
+    return new Attributes(...found);
   };
   const withData = () => {
     const of = fields.get(Tag.DATA)?.getEnumeration() ?? null;
@@ -418,10 +422,12 @@ export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
     authenticatedEncryptionAdditionalData: bytesOf(Tag.AUTHENTICATED_ENCRYPTION_ADDITIONAL_DATA),
   });
   const certificateRequest = () => {
-    const type = taken(Tag.CERTIFICATE_REQUEST_TYPE)?.getEnumeration() ?? null;
+    const type = taken(Tag.CERTIFICATE_REQUEST_TYPE);
+    const of = type?.getEnumeration() ?? null;
+    if (type !== null && of === null) throw notKnown(operation);
     return {
       uniqueIdentifier: key,
-      certificateRequestType: type,
+      certificateRequestType: of,
       certificateRequestValue: bytesOf(Tag.CERTIFICATE_REQUEST_VALUE),
       attributes: listed(Tag.ATTRIBUTES),
     };
@@ -549,11 +555,6 @@ interface KeyJson {
   today: { rules: string; policy?: string; rule?: string; why?: string };
   due: boolean | null;
   error: string | null;
-}
-
-/** `serial` goes up to 2^64 - 1, more than a number holds: from the text of the JSON. */
-function serials(name: string, value: unknown, context?: { source?: string }): unknown {
-  return name === 'serial' && typeof value === 'number' ? BigInt(context!.source!) : value;
 }
 
 /** The inventory the library's JSON says. */

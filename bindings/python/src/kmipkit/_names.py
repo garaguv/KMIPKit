@@ -11,8 +11,13 @@ method that calls it.
 
 from __future__ import annotations
 
-#: A function, structure or field of `kmipkit.h`: its Python name.
+#: A function, structure or field of `kmipkit.h`, or a constant whose prefix is
+#: also that of others: its Python name.
 NAMES: dict[str, str] = {
+    "KMIP_DATA_*": "DataKind.*",
+    "KMIP_DATA_BYTES": "DataKind.BYTES",
+    "KMIP_DATA_INDEX": "DataKind.INDEX",
+    "KMIP_DATA_OUTPUT_OF": "DataKind.OUTPUT_OF",
     "kmip_abi_version": "kmipkit.abi_version",
     "kmip_activate": "Client.activate",
     "kmip_add_attribute": "Client.add_attribute",

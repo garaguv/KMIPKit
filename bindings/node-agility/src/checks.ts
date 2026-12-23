@@ -2,7 +2,7 @@
 
 import type { Version } from 'kmipkit';
 import type { Pointer } from 'kmipkit/internal';
-import { number } from 'kmipkit/internal';
+import { long } from 'kmipkit/internal';
 
 import { ownedText } from './held.ts';
 
@@ -167,12 +167,17 @@ export function answersOf(value: readonly AnswerJson[]): CheckAnswer[] {
   }));
 }
 
+/** `serial` goes up to 2^64 - 1, more than a number holds: from the text of the JSON. */
+export function serials(name: string, value: unknown, context?: { source?: string }): unknown {
+  return name === 'serial' && typeof value === 'number' ? BigInt(context!.source!) : value;
+}
+
 /** The JSON the library gave at `at`, read; its text is freed. */
 export function ownedJson<T>(at: Pointer): T {
-  return JSON.parse(ownedText(at)) as T;
+  return JSON.parse(ownedText(at), serials) as T;
 }
 
 /** How long to wait for answers. */
 export function wait(value: unknown): bigint {
-  return BigInt(number(value, 'uint32_t', 'waitMs'));
+  return long(value, 'uint64_t', 'waitMs');
 }

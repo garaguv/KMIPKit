@@ -87,7 +87,7 @@ test('a transport of the program, straight into a handler', async () => {
   };
   const client = await Client.over(transport, Version.V2_1);
   await sendAsServer(client, puts);
-  await sleep(10);
+  while (messages.length === 0) await sleep(5);
   assert.deepEqual(new Set(messages), new Set([Version.V2_1]));
   const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
   await client.send(query, { clientCorrelationValue: 'order-1234' });
@@ -105,7 +105,7 @@ test('a transport of the program, straight into a handler', async () => {
   await client.addCredential(credential);
   assert.equal(await client.removeCredential(credential), true);
   await client.close();
-  await sleep(10);
+  while (closed === 0) await sleep(5);
   assert.equal(closed, 1);
 });
 
@@ -116,17 +116,17 @@ test('a transport that fails, or answers something else', async () => {
     [() => undefined, /undefined/],
   ];
   for (const [exchange, said] of cases) {
-    let closed = false;
-    const transport = { exchange, close: () => void (closed = true) } as never as k.Transport;
+    let closed = 0;
+    const transport = { exchange, close: () => void (closed += 1) } as never as k.Transport;
     for (const make of [Client, k.AsyncPool]) {
+      closed = 0;
       const client = closing(await make.over(transport, Version.V2_1));
       await assert.rejects(client.discoverVersions(), (error) => {
         assert.ok(error instanceof k.ConnectionFailure, String(error));
         assert.match(error.message, said);
         return true;
       });
-      await sleep(5);
-      assert.ok(closed);
+      while (closed === 0) await sleep(5);
       // It is not used again.
       await assert.rejects(client.discoverVersions(), k.ConnectionFailure);
     }

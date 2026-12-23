@@ -331,7 +331,7 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
     'cipherList',
     'cipherSuites',
   ] as const) {
-    if (given[name]) needs('1.2.0', `ListenerOptions.${name}`);
+    if (present(given[name]) && given[name] !== 0) needs('1.2.0', `ListenerOptions.${name}`);
   }
   if (present(given.naming)) c.set('naming', namingToC(given.naming, keep));
   return c.address;

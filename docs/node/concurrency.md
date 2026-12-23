@@ -42,7 +42,9 @@ try {
   it accepts.
 - A request waits for a connection without a limit, unless `poolWaitMs`
   says one: then it is a `PoolTimeout`.
-- `size`, `idle`, `inUse` and `inFlight` say how the pool is now.
+- `size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can
+  still count a request for a moment after its promise resolves: `close()` is
+  what waits for all of them.
 - `sendBatch`, `send`, `retire`, `detectProfile`, `validateRequest` and
   `previewRequest` are there too. `serve` is not: it needs a connection of
   its own.

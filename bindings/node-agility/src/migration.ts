@@ -4,7 +4,7 @@
 import type { EncryptResponse, Identifier } from 'kmipkit';
 import { Item } from 'kmipkit';
 import type { Arena, ByValue, Pointer, Struct } from 'kmipkit/internal';
-import { bytes, kindOf, readSized, readText, readValue, text } from 'kmipkit/internal';
+import { bytes, fields, kindOf, readSized, readText, readValue, text } from 'kmipkit/internal';
 
 import * as ffi from './ffi.ts';
 import { readItem } from './held.ts';
@@ -60,6 +60,11 @@ function copyOf(value: Uint8Array | null | undefined): Buffer | null {
   return value === null || value === undefined ? null : Buffer.from(value);
 }
 
+const MORE: ReadonlySet<string> = new Set([
+  'authenticatedEncryptionAdditionalData',
+  'cryptographicParameters',
+]);
+
 /** What *Encrypt* answered, with what an answer does not have: what `Guard.reencrypt` takes. A
  * `TypeError` if it has no data or does not name the key. */
 export function encryptedOf(
@@ -69,6 +74,11 @@ export function encryptedOf(
     'authenticatedEncryptionAdditionalData' | 'cryptographicParameters'
   > = {},
 ): Encrypted {
+  const { authenticatedEncryptionAdditionalData, cryptographicParameters } = fields(
+    more,
+    MORE,
+    'what encryptedOf is told',
+  );
   const key = identifierText(answer.uniqueIdentifier);
   if (answer.data === null || key === null) {
     throw new TypeError('the answer of Encrypt has no data, or does not name the key');
@@ -78,10 +88,25 @@ export function encryptedOf(
     data: answer.data,
     ivCounterNonce: answer.ivCounterNonce,
     authenticatedEncryptionTag: answer.authenticatedEncryptionTag,
-    authenticatedEncryptionAdditionalData: copyOf(more.authenticatedEncryptionAdditionalData),
-    cryptographicParameters: more.cryptographicParameters ?? null,
+    authenticatedEncryptionAdditionalData: copyOf(authenticatedEncryptionAdditionalData),
+    cryptographicParameters: cryptographicParameters ?? null,
   };
 }
+
+const ENCRYPTED: ReadonlySet<string> = new Set([
+  'uniqueIdentifier',
+  'data',
+  'ivCounterNonce',
+  'authenticatedEncryptionTag',
+  'authenticatedEncryptionAdditionalData',
+  'cryptographicParameters',
+]);
+const SIGN_WITH: ReadonlySet<string> = new Set(['recipe', 'name', 'cryptographicParameters']);
+const SIGNATURE: ReadonlySet<string> = new Set([
+  'publicKey',
+  'signature',
+  'cryptographicParameters',
+]);
 
 type Bytes = Struct<(typeof ffi.kmip_agility_task)['fields']['data'][1]>;
 
@@ -111,7 +136,8 @@ export function lendParameters(value: Item | null | undefined, to: Bytes, arena:
   }
 }
 
-export function encryptedToC(value: EncryptedFields, arena: Arena): Pointer {
+export function encryptedToC(given: EncryptedFields, arena: Arena): Pointer {
+  const value = fields(given, ENCRYPTED, 'an Encrypted');
   const c = arena.struct(ffi.kmip_agility_encrypted);
   c.set('unique_identifier', arena.text(text(value.uniqueIdentifier, 'uniqueIdentifier')));
   lendBytes(bytes(value.data, 'data'), c.get('data'), arena, 'data');
@@ -132,7 +158,8 @@ export function encryptedToC(value: EncryptedFields, arena: Arena): Pointer {
   return c.address;
 }
 
-export function signWithToC(value: SignWith, arena: Arena): Pointer {
+export function signWithToC(given: SignWith, arena: Arena): Pointer {
+  const value = fields(given, SIGN_WITH, 'a SignWith');
   const c = arena.struct(ffi.kmip_agility_sign_with);
   c.set('recipe', arena.text(text(value.recipe, 'the recipe')));
   c.set('name', arena.text(text(value.name, 'the name')));
@@ -140,7 +167,8 @@ export function signWithToC(value: SignWith, arena: Arena): Pointer {
   return c.address;
 }
 
-export function signatureToC(value: KeySignature, arena: Arena): Pointer {
+export function signatureToC(given: KeySignature, arena: Arena): Pointer {
+  const value = fields(given, SIGNATURE, 'a KeySignature');
   const c = arena.struct(ffi.kmip_agility_signature);
   c.set('public_key', arena.text(text(value.publicKey, 'the publicKey')));
   lendBytes(bytes(value.signature, 'the signature'), c.get('signature'), arena, 'the signature');

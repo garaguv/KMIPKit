@@ -306,7 +306,7 @@ export class Guard extends Held {
     return storedPolicies(stored, (policy) => policy);
   }
 
-  /** Calls `listener` with every finding from now on; null stops it. Nothing waits for it: it is told
+  /** Calls `listener` with every finding from now on; null stops it, once told of those before. Nothing waits for it: it is told
    * a moment after, and may use its guard. What it throws is a warning of the process. */
   onFinding(listener: ((finding: Finding) => unknown) | null): void {
     const guard = this.life.handle;

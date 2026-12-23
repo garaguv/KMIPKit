@@ -489,7 +489,8 @@ function report({ policy, rule, kind, enforced, message }: Finding): void {
 Warn mode is the program's own setting. A rule that says `warn` in the policy
 reports in every program that has it
 ([the two ways, as samples](../agility/samples/rollout/1-warn.yaml)).
-`onFinding(null)` stops the listener.
+`onFinding(null)` stops the listener, once it was told of what the guard had
+already found; so does disposing of the guard.
 
 ## Which policies a key was made under
 
@@ -997,7 +998,8 @@ try {
 // Where the program stands, once its answer is there.
 await setTimeout(500);
 console.log('what the server knows:');
-console.log(JSON.stringify(await central.status(), null, 2));
+const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? Number(each) : each);
+console.log(JSON.stringify(await central.status(), plain, 2));
 
 // Restored: the next version, as it was.
 await restore(folder, 'payments');

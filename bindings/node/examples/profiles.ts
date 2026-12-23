@@ -43,7 +43,10 @@ function servers(): Map<string, Options> {
   // A profile the library does not have, or a version it was not prepared for,
   // is an error here, before anything is sent: its message names the versions
   // the library knows.
-  const profiled = { ...standard, profile: Profile.find(named.slice(0, at), named.slice(at + 1)) };
+  const profiled = {
+    ...standard,
+    profile: Profile.find(named.slice(0, Math.max(at, 0)), named.slice(at + 1)),
+  };
   const port = variable('KMIP_PROFILE_PORT');
   if (port !== undefined) profiled.port = Number(port);
   if (variable('KMIP_PROFILE_HTTPS') !== undefined) {
