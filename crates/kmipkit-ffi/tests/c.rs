@@ -1316,3 +1316,43 @@ fn a_key_wrapped_from_c_is_opened_as_each_cloud_does() {
     let written = fs::read(ground.file("wrapping-key.pem.wrapped")).unwrap();
     assert_eq!(written.len(), 384);
 }
+
+/// The objects of a server moved to another, from C (`tests/c/transfer.c`), with
+/// each of the two ways, and the example.
+#[test]
+fn the_objects_of_a_server_are_moved_from_c() {
+    let mut ground = Ground::new("c-transfer");
+    for (way, moves) in [
+        ("import", fake::moving::Moves::ExportAndImport),
+        ("register", fake::moving::Moves::GetAndRegister),
+    ] {
+        let (source, target) = servers::serve_transfer(&ground.certificates, moves);
+        ground.server = source;
+        let journal = ground.file("old.journal");
+        let _ = fs::remove_file(&journal);
+        let journal = journal.to_str().unwrap().to_string();
+        let target_port = target.port.to_string();
+        ground.run_test_program_with(
+            "transfer",
+            &[
+                ("KMIP_TEST_TARGET_PORT", target_port.clone()),
+                ("KMIP_TEST_JOURNAL", journal),
+                ("KMIP_TEST_WAY", way.into()),
+            ],
+        );
+        // The wrapping key, and the one of the two that may leave the source.
+        assert_eq!(target.state.lock().unwrap().stored(), 2);
+
+        let printed = ground.run_example_with(
+            "transfer",
+            &[
+                ("KMIP_TARGET_PORT", target_port),
+                ("KMIP_WRAPPING_KEY", "kek-source".into()),
+                ("KMIP_TARGET_WRAPPING_KEY", "kek-target".into()),
+            ],
+        );
+        assert!(printed.contains("1 would move"), "{printed}");
+        assert!(printed.contains("1 moved"), "{printed}");
+        assert_eq!(target.state.lock().unwrap().stored(), 2);
+    }
+}

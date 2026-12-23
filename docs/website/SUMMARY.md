@@ -236,6 +236,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
     - [Signing JSON Web Tokens](../c/jwt.md)
     - [A key of the KMS as a private key](../c/platform-keys.md)
     - [Taking a key to a cloud](../c/byok.md)
+    - [Moving keys to another server](../c/transfer.md)
     - [Checking requests before they leave](../c/request-hook.md)
     - [Crypto-agility: policies](../c/agility.md)
     - [Envelope encryption](../c/envelope.md)

@@ -31,7 +31,7 @@ const MODULES: [&str; 11] = [
     "batch",
     "aio",
 ];
-const AFTER_OPERATIONS: [&str; 9] = [
+const AFTER_OPERATIONS: [&str; 10] = [
     "serve",
     "shortcuts",
     "detect",
@@ -40,6 +40,7 @@ const AFTER_OPERATIONS: [&str; 9] = [
     "jws",
     "signing",
     "byok",
+    "transfer",
     "probe",
 ];
 
@@ -581,10 +582,11 @@ fn list(out: &mut String, element: &str) {
 
 /// The structures that start with their size and that only the library
 /// makes: no `_INIT` macro for them.
-const LENT: [&str; 6] = [
+const LENT: [&str; 7] = [
     "kmip_event",
     "kmip_profile_entry",
     "kmip_probe_finding",
+    "kmip_transferred_object",
     "kmip_probe_observation",
     "kmip_probe_object",
     "kmip_probe_lost",

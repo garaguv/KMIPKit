@@ -77,7 +77,7 @@ const PAGE: i32 = 500;
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TransferOptions {
     dry_run: bool,
-    only: Vec<String>,
+    only: Option<Vec<String>>,
     wrapping_key: Option<(String, String)>,
     allow_clear_material: bool,
     register_only: bool,
@@ -98,10 +98,10 @@ impl TransferOptions {
         self
     }
 
-    /// Only these objects, by their *Unique Identifier* in the source. By
-    /// default, and with an empty list, all the client of the source can see.
+    /// Only these objects, by their *Unique Identifier* in the source; an
+    /// empty list moves none. By default, all the client of the source can see.
     pub fn only(mut self, ids: impl IntoIterator<Item = impl Into<String>>) -> TransferOptions {
-        self.only = ids.into_iter().map(Into::into).collect();
+        self.only = Some(ids.into_iter().map(Into::into).collect());
         self
     }
 
@@ -1075,9 +1075,9 @@ impl Run<'_> {
 
     /// Lists the objects of the source.
     fn list(&mut self) -> Result<(), Error> {
-        let mut ids = self.options.only.clone();
+        let mut ids = self.options.only.clone().unwrap_or_default();
         let mut archived = Vec::new();
-        if ids.is_empty() {
+        if self.options.only.is_none() {
             let (all, whole) = locate(self.source, None)?;
             if !whole {
                 self.report.notes.push(format!(

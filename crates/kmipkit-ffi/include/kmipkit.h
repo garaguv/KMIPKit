@@ -370,6 +370,12 @@ typedef struct kmip_jws_key kmip_jws_key;
  */
 typedef struct kmip_signing_key kmip_signing_key;
 
+/**
+ * What a transfer did. Freed with `kmip_transfer_report_free`; everything it
+ * gives lives as long as it does.
+ */
+typedef struct kmip_transfer_report kmip_transfer_report;
+
 #ifndef KMIP_NO_PROBE
 
 /**
@@ -5041,6 +5047,266 @@ kmip_status kmip_byok_wrap(
     const char *kek_id,
     kmip_buffer *wrapped,
     kmip_error **error);
+
+/* ---- transfer ---- */
+
+/**
+ * The object is in the target as it is in the source: this run put it there.
+ */
+#define KMIP_TRANSFER_OUTCOME_MOVED 1u
+
+/**
+ * It was there already, by an earlier run, and is as in the source.
+ */
+#define KMIP_TRANSFER_OUTCOME_ALREADY_THERE 2u
+
+/**
+ * Only in a rehearsal: it would be moved.
+ */
+#define KMIP_TRANSFER_OUTCOME_WOULD_MOVE 3u
+
+/**
+ * It is in the target, and the servers do not say the same of it.
+ */
+#define KMIP_TRANSFER_OUTCOME_DIFFERS 4u
+
+/**
+ * It is not in the target, or it is not known.
+ */
+#define KMIP_TRANSFER_OUTCOME_NOT_MOVED 5u
+
+/**
+ * Made with *Import*, which takes the state, the dates and the identifier.
+ */
+#define KMIP_TRANSFER_WAY_IMPORT 1u
+
+/**
+ * Made with *Register*, and its state rebuilt with other operations.
+ */
+#define KMIP_TRANSFER_WAY_REGISTER 2u
+
+/**
+ * Wrapped by the source with the key both servers have.
+ */
+#define KMIP_TRANSFER_MATERIAL_WRAPPED 1u
+
+/**
+ * Wrapped with another key, as the source keeps it.
+ */
+#define KMIP_TRANSFER_MATERIAL_AS_STORED 2u
+
+/**
+ * Not secret: a certificate, a public key.
+ */
+#define KMIP_TRANSFER_MATERIAL_PUBLIC 3u
+
+/**
+ * In clear through the memory of this process.
+ */
+#define KMIP_TRANSFER_MATERIAL_CLEAR 4u
+
+/**
+ * How a transfer is done (`kmip_transfer`). What is zero or null is the
+ * default.
+ */
+typedef struct kmip_transfer_options {
+    /**
+     * `sizeof(kmip_transfer_options)`: set by `KMIP_TRANSFER_OPTIONS_INIT`.
+     */
+    size_t size;
+    /**
+     * A rehearsal: asks both servers and says what would happen to each
+     * object. Nothing is changed in either, nor is the journal written.
+     */
+    bool dry_run;
+    /**
+     * Let secret material pass in clear through the memory of this process,
+     * where it cannot go wrapped. Without it, such an object is not moved.
+     */
+    bool allow_clear_material;
+    /**
+     * Use *Register* also if the target has *Import*.
+     */
+    bool register_only;
+    /**
+     * Use each key: the target encrypts or signs, and the source decrypts or
+     * verifies.
+     */
+    bool check_use;
+    /**
+     * The AES key that wraps the others on the way, by its *Unique
+     * Identifier* in the source. Null: none. With `wrapping_key_in_target`.
+     */
+    const char *wrapping_key_in_source;
+    /**
+     * The same key, by its *Unique Identifier* in the target.
+     */
+    const char *wrapping_key_in_target;
+    /**
+     * Only these objects, by their *Unique Identifier* in the source. Null
+     * `items`: every one the client can see; a list of none moves none.
+     */
+    kmip_text_list only;
+} kmip_transfer_options;
+
+/** A `kmip_transfer_options` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_TRANSFER_OPTIONS_INIT \
+    ([] { kmip_transfer_options value = kmip_transfer_options(); value.size = sizeof(kmip_transfer_options); return value; }())
+#else
+#define KMIP_TRANSFER_OPTIONS_INIT { .size = sizeof(kmip_transfer_options) }
+#endif
+
+/**
+ * What became of an object of the source. The library makes it and it lives
+ * as long as its report; a later release may add fields at its end.
+ */
+typedef struct kmip_transferred_object {
+    /**
+     * `sizeof(kmip_transferred_object)` of the library that made it.
+     */
+    size_t size;
+    /**
+     * Its *Unique Identifier* in the source.
+     */
+    const char *source_id;
+    /**
+     * That in the target; null if it is not there.
+     */
+    const char *target_id;
+    /**
+     * Its *Object Type*, by its name in KMIP; null if the source did not say.
+     */
+    const char *object_type;
+    /**
+     * Its first *Name*; null if it has none.
+     */
+    const char *name;
+    /**
+     * `KMIP_TRANSFER_OUTCOME_*`.
+     */
+    uint32_t outcome;
+    /**
+     * `KMIP_TRANSFER_WAY_*`; 0 if it was not reached.
+     */
+    uint32_t way;
+    /**
+     * `KMIP_TRANSFER_MATERIAL_*`; 0 if it was not reached.
+     */
+    uint32_t material;
+    /**
+     * Why it was not moved, or differs; null otherwise.
+     */
+    const char *reason;
+    /**
+     * What the target does not have of it, each with its reason.
+     */
+    kmip_text_list lost;
+    /**
+     * What both servers say the same of.
+     */
+    kmip_text_list compared;
+    /**
+     * What could not be compared, and why.
+     */
+    kmip_text_list not_compared;
+} kmip_transferred_object;
+
+/**
+ * Moves the objects of the server of `source` to that of `target`, which are
+ * two clients, each with its own version of KMIP and profile. The source is
+ * only read. `options` may be null: the defaults.
+ *
+ * `source_name` is a name for the source, that you choose and keep: 1 to 64
+ * letters, digits, `-`, `_` or `.`. Every object that is made has it, in an
+ * *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, by which a
+ * later run knows it. `journal` is a file with what was done, by identifiers
+ * and with no key: give the same one to run it again after a stop. It is
+ * made if it does not exist.
+ *
+ * `report` receives what became of each object. An object that cannot be
+ * moved is there with its reason, and the others go on; so is a connection
+ * that is lost once it has begun (`kmip_transfer_report_stopped`). The call
+ * fails if none can be moved: `KMIP_STATUS_CONFIGURATION` for a name, a
+ * journal or a wrapping key that cannot be used, and for a target with
+ * neither *Import* nor *Register*; or the error of listing the source.
+ */
+kmip_status kmip_transfer(
+    kmip_client *source,
+    kmip_client *target,
+    const char *source_name,
+    const char *journal,
+    const kmip_transfer_options *options,
+    kmip_transfer_report **report,
+    kmip_error **error);
+
+/**
+ * Whether the run got to its end and every object is in the target as it is
+ * in the source, or would be in a rehearsal. What was lost on the way is in
+ * each object. False for null.
+ */
+bool kmip_transfer_report_complete(const kmip_transfer_report *report);
+
+/**
+ * Whether it was a rehearsal. False for null.
+ */
+bool kmip_transfer_report_dry_run(const kmip_transfer_report *report);
+
+/**
+ * The name the source was given.
+ */
+const char *kmip_transfer_report_source(const kmip_transfer_report *report);
+
+/**
+ * Why the run stopped before its end: a connection that was lost, a journal
+ * that could not be written. Run it again. Null if it did not stop.
+ */
+const char *kmip_transfer_report_stopped(const kmip_transfer_report *report);
+
+/**
+ * How many notes there are of the run as a whole; 0 for null.
+ */
+size_t kmip_transfer_report_note_count(const kmip_transfer_report *report);
+
+/**
+ * The note at `index` (from 0); null beyond the last.
+ */
+const char *kmip_transfer_report_note(const kmip_transfer_report *report, size_t index);
+
+/**
+ * How many objects the report has; 0 for null.
+ */
+size_t kmip_transfer_report_object_count(const kmip_transfer_report *report);
+
+/**
+ * The object at `index` (from 0), in the order they were moved; null beyond
+ * the last.
+ */
+const kmip_transferred_object *kmip_transfer_report_object(
+    const kmip_transfer_report *report,
+    size_t index);
+
+/**
+ * The report for people.
+ */
+const char *kmip_transfer_report_text(const kmip_transfer_report *report);
+
+/**
+ * The report as one JSON document.
+ */
+const char *kmip_transfer_report_json(const kmip_transfer_report *report);
+
+/**
+ * The table of identifiers as CSV, `source_id,target_id,object_type,name,outcome`,
+ * with a line for each object that is in the target. A cell that a
+ * spreadsheet would run as a formula begins with `'`.
+ */
+const char *kmip_transfer_report_csv(const kmip_transfer_report *report);
+
+/**
+ * Frees a report and everything it lent. Null is accepted.
+ */
+void kmip_transfer_report_free(kmip_transfer_report *report);
 
 /* ---- probe ---- */
 

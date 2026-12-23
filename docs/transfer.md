@@ -172,7 +172,7 @@ some thousands of objects take.
 | **A key that is not *Extractable***, or one of an HSM that lets none out | No KMIP client can move it. Make a new key in the target and [migrate the data](agility.md#another-algorithm-migration), or ask both makers for their own tool |
 | A *Sensitive* key without a wrapping key | Give a wrapping key: KMIP lets it leave wrapped |
 | An *Opaque Object* without `--allow-clear-material` | KMIP cannot wrap it. Allow it for those alone, with `--only` |
-| **A target without *Import*, with a wrapping key**: the keys stay wrapped there | See whether the target uses them so. If not, `--allow-clear-material` without a wrapping key |
+| **A target without *Import*, with a wrapping key**: the keys stay wrapped there | See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key |
 | Objects your user cannot see | They are not listed, so the report cannot name them. Run it as a user who sees all |
 | Archived objects | They are told. *Recover* them in the source, and run it again |
 | Destroyed objects | There is nothing to move. Their record stays in the source |
