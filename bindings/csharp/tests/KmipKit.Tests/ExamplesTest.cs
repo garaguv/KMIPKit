@@ -11,6 +11,9 @@ using Xunit;
 
 namespace KmipKit.Tests;
 
+// One collection: these classes share the "signing" server, and ExamplesTest counts its objects before and
+// after an example. In parallel, a key pair of another class was counted (two CI runs failed so).
+[Collection("signing server")]
 public sealed class ExamplesTest
 {
     [Theory]

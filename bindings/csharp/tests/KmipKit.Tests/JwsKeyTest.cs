@@ -15,6 +15,7 @@ namespace KmipKit.Tests;
 
 /// <summary>Signing tokens (docs/jwt.md), verified by Microsoft.IdentityModel from the JWK Set alone; it has no
 /// EdDSA, which Bouncy Castle verifies.</summary>
+[Collection("signing server")] // ExamplesTest says why
 public class JwsKeyTest
 {
     private static Client Connect()
