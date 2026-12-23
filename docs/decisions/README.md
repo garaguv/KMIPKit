@@ -58,6 +58,7 @@ under the table says so.
 | [0048](0048-no-more-native-async-in-python-and-java.md) | No more native async in Python and Java: the asynchronous pool already is it | Accepted |
 | [0049](0049-field-encryption.md) | Encrypted columns: an adapter over the envelope where each ecosystem converts values | Accepted |
 | [0051](0051-the-oasis-case-player.md) | The OASIS case player: a crate of its own, in Rust only, over raw trees | Accepted |
+| [0063](0063-the-node-binding.md) | The Node.js binding: an addon in C that loads the C library, and promises | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -144,6 +145,9 @@ deleted.
 [0051](0051-the-oasis-case-player.md) adds to
 [0016](0016-verification-is-its-own-project.md); the number 0050 is
 that of a decision of 1.3.0, not merged yet.
+[0063](0063-the-node-binding.md) applies
+[0020](0020-the-bindings.md) and [0042](0042-the-c-library-inside-the-packages.md)
+to Node.js; the numbers before it are those of other decisions of 1.3.0.
 
 ## By question
 
@@ -157,6 +161,7 @@ that of a decision of 1.3.0, not merged yet.
 | How does a program find out which profile its server needs, or use one the library does not have? | [0031](0031-discovering-and-loading-server-profiles.md) |
 | What happens to a request when the connection drops? | [0014](0014-connections-reconnect-retry-pool.md) |
 | How does the client know a response is the one to its request? | [0029](0029-a-response-names-the-object-of-its-request.md) |
+| How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
 | How does an administrator or a script manage keys and policies without writing a program? | [0044](0044-the-command-line.md) |
@@ -213,7 +218,7 @@ Not changes of a decision, but things an old record could not know:
   [configuration.md](../configuration.md#timeouts)); the rest is still
   the connection's.
 - [0016](0016-verification-is-its-own-project.md) describes one
-  verification program. There are seven, one per language
+  verification program. There are eight, one per language
   ([`verifications/`](../../verifications/README.md)).
 
 ## Adding a record

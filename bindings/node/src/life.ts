@@ -1,0 +1,220 @@
+// How an object that holds a handle of the library lives and ends.
+//
+// - Closing waits until no call is in progress, and a call that starts after
+//   it fails: the handle is never freed under a call.
+// - The handle is freed once, whoever closes it, and however many times: every
+//   `close` ends when it is freed.
+// - An object that is collected without having been closed has its handle freed
+//   then, on a thread of the addon; when the process ends, the system does it.
+//   When that is, nobody knows: a program closes what it opens.
+// - A call made again from a function the library is running for the first one
+//   (a transport, a request hook, a handler) fails, instead of waiting for
+//   itself for ever.
+
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+import { StateError } from './errors.ts';
+import type { Pointer } from './native.ts';
+
+const forgotten = new FinalizationRegistry<() => unknown>((free) => {
+  free();
+});
+
+/** A handle freed on this thread, at once: of an item, a profile... */
+export class Owned {
+  #handle: Pointer | null;
+  readonly #free: (handle: Pointer) => void;
+  readonly #what: string;
+
+  constructor(owner: object, handle: Pointer, free: (handle: Pointer) => void, what: string) {
+    this.#handle = handle;
+    this.#free = free;
+    this.#what = what;
+    forgotten.register(
+      owner,
+      () => {
+        free(handle);
+      },
+      this,
+    );
+  }
+
+  /** The handle, for a call that ends before anything else runs, or that keeps the owner alive. */
+  get handle(): Pointer {
+    if (this.#handle === null) throw new StateError(`the ${this.#what} was disposed of`);
+    return this.#handle;
+  }
+
+  /** The handle, which is of whoever takes it from now on. */
+  take(): Pointer {
+    const handle = this.handle;
+    this.#handle = null;
+    forgotten.unregister(this);
+    return handle;
+  }
+
+  /** Frees it now; nothing if it was freed. */
+  dispose(): void {
+    if (this.#handle !== null) this.#free(this.take());
+  }
+}
+
+interface Inside {
+  readonly lives: ReadonlySet<Life>;
+  running: boolean;
+}
+
+/** The objects that wait for what runs: the calls in whose context (`native.ts`) it runs. */
+const inside = new AsyncLocalStorage<Inside>();
+
+/** A handle whose calls wait: of a client, a pool, a listener... */
+export class Life {
+  #handle: Pointer | null;
+  #calls = 0;
+  #closing: Promise<void> | undefined;
+  #drained: (() => void) | undefined;
+  readonly #free: (handle: Pointer) => Promise<unknown>;
+  readonly #what: string;
+
+  /** `free` frees the handle and what was given with it. It must not refer to `owner`, which
+   * would never be collected. */
+  constructor(
+    owner: object,
+    handle: Pointer,
+    free: (handle: Pointer) => Promise<unknown>,
+    what: string,
+  ) {
+    this.#handle = handle;
+    this.#free = free;
+    this.#what = what;
+    forgotten.register(owner, () => free(handle), this);
+  }
+
+  get closed(): boolean {
+    return this.#closing !== undefined;
+  }
+
+  /** The handle, for a call on this thread that never waits. */
+  get handle(): Pointer {
+    if (this.#handle === null || this.#closing !== undefined) {
+      throw new StateError(`the ${this.#what} is closed`);
+    }
+    return this.#handle;
+  }
+
+  /** Fails if this is called from a function that a call of this object is waiting for. */
+  outside(): void {
+    const now = inside.getStore();
+    if (now?.running === true && now.lives.has(this)) {
+      throw new StateError(
+        `the ${this.#what} is waiting for the function that calls it: it can be used again when ` +
+          'that function ends',
+        'ERR_KMIP_REENTRANT',
+      );
+    }
+  }
+
+  /** Runs `body`, a call that uses the handle, which is not freed until it ends. */
+  async use<T>(body: (handle: Pointer) => Promise<T>): Promise<T> {
+    this.outside();
+    const handle = this.handle;
+    const release = this.hold();
+    try {
+      return await this.during(() => body(handle));
+    } finally {
+      release();
+    }
+  }
+
+  /** The handle is not freed until what this returns is called, once. */
+  hold(): () => void {
+    this.#calls += 1;
+    return () => {
+      this.#calls -= 1;
+      if (this.#calls === 0) this.#drained?.();
+    };
+  }
+
+  /** Runs `body`, during which a function of the program may run that must not wait for this. */
+  async during<T>(body: () => T | Promise<T>): Promise<T> {
+    const outer = inside.getStore();
+    const lives = new Set<Life>(outer?.running === true ? outer.lives : []);
+    lives.add(this);
+    const now: Inside = { lives, running: true };
+    try {
+      return await inside.run(now, body);
+    } finally {
+      now.running = false;
+    }
+  }
+
+  /** Closes it once the calls in progress end. */
+  close(): Promise<void> {
+    if (this.#closing === undefined) {
+      this.outside();
+      this.#closing = this.#end();
+    }
+    return this.#closing;
+  }
+
+  async #end(): Promise<void> {
+    if (this.#calls > 0) {
+      await new Promise<void>((resolve) => {
+        this.#drained = resolve;
+      });
+    }
+    const handle = this.#handle!;
+    this.#handle = null;
+    forgotten.unregister(this);
+    await this.#free(handle);
+  }
+}
+
+/** Runs a function of the program that the library only tells something: nothing waits for it, so it
+ * may use what called it. What it throws is a warning of the process, and goes no further. */
+export function tell<A extends unknown[]>(
+  what: string,
+  body: (...given: A) => unknown,
+  ...given: A
+) {
+  const failed = (error: unknown) => {
+    process.emitWarning(`${what} failed: ${reasonOf(error)}`, {
+      type: 'KmipkitWarning',
+      detail: error instanceof Error ? (error.stack ?? '') : '',
+    });
+  };
+  try {
+    const returned = inside.exit(body, ...given);
+    if (returned instanceof Promise) returned.catch(failed);
+  } catch (error) {
+    failed(error);
+  }
+}
+
+/** The text of what was thrown, as C can have it. */
+export function reasonOf(error: unknown): string {
+  let said: string;
+  try {
+    said = error instanceof Error ? error.message || error.name : String(error);
+  } catch {
+    said = 'an error without a text';
+  }
+  return said.replaceAll('\0', ' ').toWellFormed();
+}
+
+/** One at a time, in the order they came. */
+export class Turns {
+  #last: Promise<unknown> = Promise.resolve();
+
+  async take<T>(body: () => Promise<T>): Promise<T> {
+    const before = this.#last;
+    const { promise, resolve } = Promise.withResolvers<void>();
+    this.#last = promise;
+    await before;
+    try {
+      return await body();
+    } finally {
+      resolve();
+    }
+  }
+}

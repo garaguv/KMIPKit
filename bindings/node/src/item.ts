@@ -1,0 +1,710 @@
+// Items: any structure or value of a KMIP message.
+//
+// A field of a request that is a structure (*Cryptographic Parameters*, a
+// *Key Wrapping Specification*, an object to register) is an `Item`, built
+// with its tag and the items inside it; what a response holds as a structure
+// (a key, a certificate) is an `Item` too. This is what makes the binding
+// complete: there is nothing in the protocol that cannot be written this way.
+
+import { inspect } from 'node:util';
+
+import { Encoding, ItemType, Tag } from './constants.ts';
+import type { LinkType, Version } from './constants.ts';
+import { attempt, constantName, KmipError, withArena } from './errors.ts';
+import * as ffi from './ffi.ts';
+import { Owned } from './life.ts';
+import type { Arena, Pointer, Struct } from './native.ts';
+import { lib, library, LibraryError, readBytes, readText, readValue } from './native.ts';
+import { bytes, fields, flag, kindOf, list, long, number, snake, text } from './values.ts';
+
+/** `value` as a tag. @internal */
+export function tagOf(value: unknown): number {
+  return number(value, 'uint32_t', 'the tag');
+}
+
+/** A text the library gives away, read and freed. @internal */
+export function takeText(at: Pointer | null): string | null {
+  if (at === null) return null;
+  try {
+    return readText(at);
+  } finally {
+    lib().kmip_string_free(at);
+  }
+}
+
+/** The bytes of a `kmip_buffer` the library filled, copied; its own are erased and freed.
+ * @internal */
+export function takeBuffer(buffer: Struct<typeof ffi.kmip_buffer>): Buffer {
+  try {
+    return readBytes(buffer.get('data'), buffer.get('len')) ?? Buffer.alloc(0);
+  } finally {
+    lib().kmip_buffer_free(buffer.address);
+  }
+}
+
+/** The bytes the library leaves in the `kmip_buffer` that `fill` is given. @internal */
+export function withBuffer(fill: (buffer: Pointer, arena: Arena) => void): Buffer {
+  return withArena((arena) => {
+    const buffer = arena.struct(ffi.kmip_buffer);
+    fill(buffer.address, arena);
+    return takeBuffer(buffer);
+  });
+}
+
+/** How names are written and read in JSON and XML, besides those of the specification. */
+export interface Naming {
+  /** The products (`vendorProduct`) whose names are understood when reading. */
+  vendors?: readonly string[] | undefined;
+  /** Whether their items are written by name instead of in hexadecimal. */
+  vendorNames?: boolean | undefined;
+  /** Whether the values of KMIP's enumerations are written in hexadecimal instead of by name. */
+  hexadecimalEnumerations?: boolean | undefined;
+  /** Whether KMIP's tags are written in hexadecimal instead of by name. */
+  hexadecimalTags?: boolean | undefined;
+  /** Whether masks are written as their numbers instead of the names of their bits. */
+  maskNumbers?: boolean | undefined;
+  /** JSON only: whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are
+   * written as hexadecimal strings instead of JSON numbers and booleans. */
+  hexadecimalNumbers?: boolean | undefined;
+  /** JSON only: whether Date-Time values are written in hexadecimal instead of ISO 8601 text. */
+  hexadecimalDateTimes?: boolean | undefined;
+  /** Whether structures are written with their type. */
+  structureTypes?: boolean | undefined;
+  /** XML only: whether the root element is in KMIP's namespace. */
+  xmlNamespace?: boolean | undefined;
+  /** Whether reading accepts only the forms the KMIP Profiles define, instead of also a name that
+   * differs from KMIP's only in underscores and a hexadecimal number with fewer digits than its
+   * width. */
+  strictReading?: boolean | undefined;
+}
+
+const NAMING_FLAGS = [
+  'vendorNames',
+  'hexadecimalEnumerations',
+  'hexadecimalTags',
+  'maskNumbers',
+  'hexadecimalNumbers',
+  'hexadecimalDateTimes',
+  'structureTypes',
+  'xmlNamespace',
+  'strictReading',
+] as const;
+const NAMING_FIELDS: ReadonlySet<string> = new Set(['vendors', ...NAMING_FLAGS]);
+
+/** A `kmip_naming`. @internal */
+export function namingToC(naming: Naming, arena: Arena): Pointer {
+  const given = fields(naming, NAMING_FIELDS, 'Naming');
+  const c = arena.struct(ffi.kmip_naming);
+  if (given.vendors !== undefined) {
+    const vendors = list(given.vendors, 'Naming.vendors');
+    const texts = vendors.map((each) => arena.text(text(each, 'a name of Naming.vendors')));
+    if (texts.length > 0) c.get('vendors').set('items', arena.array('p', texts));
+    c.get('vendors').set('count', texts.length);
+  }
+  for (const name of NAMING_FLAGS) {
+    const value = given[name];
+    if (value !== undefined) {
+      c.set(snake(name) as 'vendor_names', flag(value, `Naming.${name}`));
+    }
+  }
+  return c.address;
+}
+
+/** What `Item.value` gives, by the type of the item. */
+export type ItemValue = number | bigint | boolean | string | Buffer | Item[] | null;
+
+/**
+ * An item of a KMIP message: a value with its tag, or a structure of items.
+ * Built with the static methods (`Item.structure`, `Item.integer`...) and read
+ * with the properties and the `get` methods.
+ *
+ * What is read from another item (`item.at(0)`, `child`, `find`, iterating) is
+ * a copy of that part of it: changing the copy does not change the item, and
+ * changing the item does not change the copy.
+ *
+ * It is memory of the library, freed (its secrets erased) when it is no longer
+ * used: some time after. `dispose()`, or `using item = ...`, does it at once.
+ */
+export class Item {
+  readonly #owned: Owned;
+
+  private constructor(handle: Pointer) {
+    this.#owned = new Owned(
+      this,
+      handle,
+      (freed) => {
+        lib().kmip_item_free(freed);
+      },
+      'item',
+    );
+  }
+
+  /** The item of a handle the caller gives away. @internal */
+  static own(handle: Pointer | null, what = 'item'): Item {
+    if (handle === null) throw new RangeError(`the ${what} could not be made`);
+    return new Item(handle);
+  }
+
+  /** A copy of an item that belongs to something else. @internal */
+  static copyOf(handle: Pointer | null): Item | null {
+    return handle === null ? null : Item.own(lib().kmip_item_clone(handle));
+  }
+
+  /** @internal */
+  get handle(): Pointer {
+    return this.#owned.handle;
+  }
+
+  /** A copy in the library, for the caller to give away. @internal */
+  copied(): Pointer | null {
+    return lib().kmip_item_clone(this.handle);
+  }
+
+  /** Frees its memory now, and erases what is secret in it: it cannot be used any more. */
+  dispose(): void {
+    this.#owned.dispose();
+  }
+
+  [Symbol.dispose](): void {
+    this.dispose();
+  }
+
+  // ---- Building ----------------------------------------------------------
+
+  /** A structure with copies of `children`, in their order. */
+  static structure(tag: number, ...children: Item[]): Item {
+    return Item.own(lib().kmip_item_structure(tagOf(tag)), 'structure').add(...children);
+  }
+
+  /** An Integer. */
+  static integer(tag: number, value: number): Item {
+    return Item.own(lib().kmip_item_integer(tagOf(tag), number(value, 'int32_t', 'an Integer')));
+  }
+
+  /** A Long Integer. */
+  static longInteger(tag: number, value: number | bigint): Item {
+    const given = long(value, 'int64_t', 'a Long Integer');
+    return Item.own(lib().kmip_item_long_integer(tagOf(tag), given));
+  }
+
+  /** A Big Integer: the bytes of its two's complement, big endian, or a `bigint`. */
+  static bigInteger(tag: number, value: Uint8Array | bigint): Item {
+    const given = typeof value === 'bigint' ? twosComplement(value) : bytes(value, 'a Big Integer');
+    return withArena((arena) =>
+      Item.own(lib().kmip_item_big_integer(tagOf(tag), arena.bytes(given), given.length)),
+    );
+  }
+
+  /** An Enumeration. */
+  static enumeration(tag: number, value: number): Item {
+    const given = number(value, 'uint32_t', 'an Enumeration');
+    return Item.own(lib().kmip_item_enumeration(tagOf(tag), given));
+  }
+
+  /** A Boolean. */
+  static boolean(tag: number, value: boolean): Item {
+    return Item.own(lib().kmip_item_boolean(tagOf(tag), flag(value, 'a Boolean')));
+  }
+
+  /** A Text String. */
+  static text(tag: number, value: string): Item {
+    return Item.#ofText('kmip_item_text', tag, value, 'a Text String');
+  }
+
+  /** A Byte String. */
+  static bytes(tag: number, value: Uint8Array): Item {
+    const given = bytes(value, 'a Byte String');
+    return withArena((arena) =>
+      Item.own(lib().kmip_item_bytes(tagOf(tag), arena.bytes(given), given.length)),
+    );
+  }
+
+  /** A Date Time, in seconds since 1970-01-01 UTC. */
+  static dateTime(tag: number, seconds: number | bigint): Item {
+    const given = long(seconds, 'int64_t', 'a Date Time');
+    return Item.own(lib().kmip_item_date_time(tagOf(tag), given));
+  }
+
+  /** An Interval, in seconds. */
+  static interval(tag: number, seconds: number): Item {
+    const given = number(seconds, 'uint32_t', 'an Interval');
+    return Item.own(lib().kmip_item_interval(tagOf(tag), given));
+  }
+
+  /** A Date Time Extended, in microseconds since 1970-01-01 UTC. */
+  static dateTimeExtended(tag: number, microseconds: number | bigint): Item {
+    const given = long(microseconds, 'int64_t', 'a Date Time Extended');
+    return Item.own(lib().kmip_item_date_time_extended(tagOf(tag), given));
+  }
+
+  /** An Identifier (KMIP 3.0). */
+  static identifier(tag: number, value: string): Item {
+    return Item.#ofText('kmip_item_identifier', tag, value, 'an Identifier');
+  }
+
+  /** The identifier of an object inside a structure built by hand, in the type the KMIP `version`
+   * gives it (`client.version`): a Text String in 2.x, an Identifier from 3.0. */
+  static uniqueIdentifier(tag: number, value: string, version: number): Item {
+    const of = number(version, 'uint32_t', 'the version');
+    const given = text(value, 'a Unique Identifier');
+    return withArena((arena) =>
+      Item.own(lib().kmip_item_unique_identifier(tagOf(tag), arena.text(given), of)),
+    );
+  }
+
+  /** An Integer that is a bit mask (`CryptographicUsageMask`...). */
+  static mask(tag: number, bits: number): Item {
+    return Item.own(lib().kmip_item_mask(tagOf(tag), number(bits, 'uint32_t', 'a mask')));
+  }
+
+  /** A Reference (KMIP 3.0). */
+  static reference(tag: number, value: string): Item {
+    return Item.#ofText('kmip_item_reference', tag, value, 'a Reference');
+  }
+
+  /** A Name Reference (KMIP 3.0). */
+  static nameReference(tag: number, value: string): Item {
+    return Item.#ofText('kmip_item_name_reference', tag, value, 'a Name Reference');
+  }
+
+  static #ofText(
+    make:
+      | 'kmip_item_text'
+      | 'kmip_item_identifier'
+      | 'kmip_item_reference'
+      | 'kmip_item_name_reference',
+    tag: number,
+    value: string,
+    what: string,
+  ): Item {
+    const given = text(value, what);
+    return withArena((arena) => Item.own(lib()[make](tagOf(tag), arena.text(given))));
+  }
+
+  /** A *Protocol Version*: what the `protocolVersions` of a Discover Versions request hold.
+   * `version` is a `Version`, or any number 256 * major + minor. */
+  static protocolVersion(version: Version): Item {
+    const given = number(version, 'uint16_t', 'the version');
+    return Item.structure(
+      Tag.PROTOCOL_VERSION,
+      Item.integer(Tag.PROTOCOL_VERSION_MAJOR, given >> 8),
+      Item.integer(Tag.PROTOCOL_VERSION_MINOR, given & 0xff),
+    );
+  }
+
+  /** A link to the object `linkedObject` as an attribute of KMIP `version`: a *Link* of type
+   * `linkType` in 2.0 and 2.1, and in 3.0, which has an attribute for each kind of link, the one
+   * of that kind (*Replacement Object Link*...). A `RangeError` for a type 3.0 does not have. */
+  static link(linkType: LinkType, linkedObject: string, version: Version): Item {
+    const type = number(linkType, 'uint32_t', 'the link type');
+    const linked = text(linkedObject, 'the linked object');
+    const of = number(version, 'uint32_t', 'the version');
+    const made = withArena((arena) => lib().kmip_item_link(type, arena.text(linked), of));
+    if (made === null) {
+      throw new RangeError(
+        `no attribute is a link of type 0x${type.toString(16)} in KMIP ${of >> 8}.${of & 0xff}`,
+      );
+    }
+    return Item.own(made);
+  }
+
+  /** The tag of the attribute a link of `linkType` is in KMIP `version`: `Tag.LINK` in 2.0 and
+   * 2.1, and in 3.0 the one of its kind. What `Attributes.get` looks for, and what Get Attributes
+   * takes to ask for the links (in 2.x every *Link*: keep those of the type with `asLink`). 0 for
+   * a type 3.0 does not have. */
+  static linkTag(linkType: LinkType, version: Version): Tag {
+    return lib().kmip_link_tag(
+      number(linkType, 'uint32_t', 'the link type'),
+      number(version, 'uint32_t', 'the version'),
+    );
+  }
+
+  /** Reads an item from TTLV, or from the text of JSON or XML in UTF-8. */
+  static decode(data: Uint8Array, encoding: Encoding = Encoding.TTLV, naming?: Naming): Item {
+    const given = bytes(data, 'the data');
+    const as = number(encoding, 'uint32_t', 'the encoding');
+    return withArena((arena) => {
+      const out = arena.cell('p');
+      const at = arena.bytes(given);
+      attempt(arena, (error) =>
+        naming === undefined
+          ? lib().kmip_item_decode(as, at, given.length, out.address, error)
+          : lib().kmip_item_decode_naming(
+              as,
+              at,
+              given.length,
+              namingToC(naming, arena),
+              out.address,
+              error,
+            ),
+      );
+      return Item.own(out.get('value'));
+    });
+  }
+
+  /** Adds copies of `children` at the end of this structure; returns it, so that calls can be
+   * chained. */
+  add(...children: Item[]): this {
+    for (const child of children) {
+      if (!(child instanceof Item)) {
+        throw new TypeError(`a structure holds items, not ${kindOf(child)}`);
+      }
+      if (!lib().kmip_item_add(this.handle, child.copied())) {
+        throw new RangeError(`cannot add to ${inspect(this)}: it is not a structure`);
+      }
+    }
+    return this;
+  }
+
+  /** A copy, which can be changed apart. */
+  clone(): Item {
+    return Item.own(this.copied());
+  }
+
+  // ---- Reading -----------------------------------------------------------
+
+  /** Its tag (a `Tag`, or a vendor's). */
+  get tag(): Tag {
+    return lib().kmip_item_tag(this.handle);
+  }
+
+  /** Its type: Structure, Integer, Text String... */
+  get type(): ItemType {
+    return lib().kmip_item_type(this.handle);
+  }
+
+  /** How many items a structure has; 0 if it is not one. */
+  get length(): number {
+    return lib().kmip_item_count(this.handle);
+  }
+
+  /** A copy of the item at `index` of this structure, from the end if it is negative; undefined if
+   * there is none. */
+  at(index: number): Item | undefined {
+    const at = number(index, 'int32_t', 'an index');
+    const from = at < 0 ? at + this.length : at;
+    if (from < 0 || from >= this.length) return undefined;
+    return Item.copyOf(lib().kmip_item_at(this.handle, from)) ?? undefined;
+  }
+
+  *[Symbol.iterator](): IterableIterator<Item> {
+    for (let index = 0; index < this.length; index += 1) yield this.at(index)!;
+  }
+
+  /** A copy of the first item of this structure with tag `tag`, or null. */
+  child(tag: number): Item | null {
+    return Item.copyOf(lib().kmip_item_child(this.handle, tagOf(tag)));
+  }
+
+  /** The items of this structure with tag `tag`. */
+  children(tag: number): Item[] {
+    return [...this].filter((item) => item.tag === tag);
+  }
+
+  /** A copy of the first item with tag `tag` inside this one, at any depth, or null. */
+  find(tag: number): Item | null {
+    return Item.copyOf(lib().kmip_item_find(this.handle, tagOf(tag)));
+  }
+
+  /** This attribute as a link, whichever version it came in: its type (`LinkType`) and the
+   * identifier of the object it points to. Null for any other attribute, and for the links only
+   * 3.0 has (*Group Link*, *Credential Link*...). */
+  asLink(): { linkType: LinkType; linkedObject: string } | null {
+    const linkType = lib().kmip_item_link_type(this.handle);
+    if (linkType === 0) return null;
+    const linkedObject = takeText(lib().kmip_item_copy_linked_object(this.handle));
+    return linkedObject === null ? null : { linkType, linkedObject };
+  }
+
+  /** The value of an Integer, or null if it is not one. */
+  getInteger(): number | null {
+    return this.#read('i', (at) => lib().kmip_item_get_integer(this.handle, at));
+  }
+
+  /** The value of a Long Integer, or null. */
+  getLongInteger(): bigint | null {
+    return this.#read('l', (at) => lib().kmip_item_get_long_integer(this.handle, at));
+  }
+
+  /** The value of an Enumeration, or null. */
+  getEnumeration(): number | null {
+    return this.#read('u', (at) => lib().kmip_item_get_enumeration(this.handle, at));
+  }
+
+  /** The value of a Boolean, or null. */
+  getBoolean(): boolean | null {
+    return this.#read('b', (at) => lib().kmip_item_get_boolean(this.handle, at));
+  }
+
+  /** The value of a Date Time (seconds) or a Date Time Extended (microseconds), or null. */
+  getDateTime(): bigint | null {
+    return this.#read('l', (at) => lib().kmip_item_get_date_time(this.handle, at));
+  }
+
+  /** The value of an Interval, in seconds, or null. */
+  getInterval(): number | null {
+    return this.#read('u', (at) => lib().kmip_item_get_interval(this.handle, at));
+  }
+
+  #read(kind: 'i' | 'u', get: (at: Pointer) => boolean): number | null;
+  #read(kind: 'l', get: (at: Pointer) => boolean): bigint | null;
+  #read(kind: 'b', get: (at: Pointer) => boolean): boolean | null;
+  #read(kind: 'i' | 'u' | 'l' | 'b', get: (at: Pointer) => boolean): unknown {
+    return withArena((arena) => {
+      const out = arena.cell(kind);
+      return get(out.address) ? out.get('value') : null;
+    });
+  }
+
+  /** The text of a Text String, Identifier, Reference or Name Reference, or null. */
+  getText(): string | null {
+    return readValue(lib().kmip_item_get_text(this.handle))?.toString('utf8') ?? null;
+  }
+
+  /** The bytes of a Byte String or Big Integer, or null. */
+  getBytes(): Buffer | null {
+    return readValue(lib().kmip_item_get_bytes(this.handle));
+  }
+
+  /** The version a *Protocol Version* says (one of the `protocolVersions` of a Discover Versions
+   * response): `versionName` writes it. Null if the item is not one. */
+  getProtocolVersion(): Version | null {
+    return this.#read('u', (at) => lib().kmip_item_get_protocol_version(this.handle, at));
+  }
+
+  /** The value, whatever the type: a `number` (Integer, Enumeration, Interval), a `bigint` (Long
+   * Integer, Date Time), a `boolean`, a `string`, a `Buffer` (Byte String, Big Integer), or for a
+   * structure the list of its items. */
+  get value(): ItemValue {
+    if (this.type === ItemType.STRUCTURE) return [...this];
+    return (
+      this.getInteger() ??
+      this.getLongInteger() ??
+      this.getEnumeration() ??
+      this.getBoolean() ??
+      this.getDateTime() ??
+      this.getInterval() ??
+      this.getText() ??
+      this.getBytes()
+    );
+  }
+
+  /** The item as text for a person: names instead of numbers, one item per line (a line break in a
+   * text is written `\n`). What may be a secret is hidden: every Byte String and Big Integer, what
+   * a credential holds but for who it is for, and the texts and numbers that stand where a secret
+   * goes. */
+  describe(): string {
+    return takeText(lib().kmip_item_describe(this.handle)) ?? '';
+  }
+
+  /** The item in TTLV, or the text of JSON or XML in UTF-8. */
+  encode(encoding: Encoding = Encoding.TTLV, naming?: Naming): Buffer {
+    const as = number(encoding, 'uint32_t', 'the encoding');
+    return withBuffer((out, arena) => {
+      attempt(arena, (error) =>
+        naming === undefined
+          ? lib().kmip_item_encode(this.handle, as, out, error)
+          : lib().kmip_item_encode_naming(this.handle, as, namingToC(naming, arena), out, error),
+      );
+    });
+  }
+
+  /**
+   * The key (or secret) of an object as bytes: what is inside the *Key Material* of a Symmetric
+   * Key, a Secret Data, a key in PKCS #8... as long as it is not wrapped. `version` is the one of
+   * the client that got it (`client.version`).
+   *
+   * An object with no key in bytes is an `InvalidArgument`, whose message says why and whose hint
+   * what to read instead: a wrapped key, a key in a transparent format (a structure of fields), a
+   * credential; a Certificate, a Certificate Request or an Opaque Object, whose bytes are their
+   * *Certificate Value*, *Certificate Request Value* or *Opaque Data Value*
+   * (`child(Tag.CERTIFICATE_VALUE)`).
+   */
+  keyBytes(version: Version): Buffer {
+    const of = number(version, 'uint32_t', 'the version');
+    return withBuffer((out, arena) => {
+      attempt(arena, (error) => lib().kmip_object_key_bytes(this.handle, of, out, error));
+    });
+  }
+
+  /** Whether `other` is written with the same bytes. */
+  equals(other: Item): boolean {
+    if (!(other instanceof Item)) return false;
+    const written: Buffer[] = [];
+    try {
+      written.push(this.encode(), other.encode());
+      return written[0]!.equals(written[1]!);
+    } catch (error) {
+      // An item that cannot be written is equal to none.
+      if (error instanceof KmipError) return false;
+      throw error;
+    } finally {
+      // They may hold a key.
+      for (const each of written) each.fill(0);
+    }
+  }
+
+  /** The item with its value, as people read it: `<Item State=PreActive>`. Tags and values by the
+   * names KMIP gives them in JSON and XML; a Byte String or a Big Integer (a key, a digest) only
+   * by its size, and a password never. */
+  toString(): string {
+    return `<Item ${shown(this)}>`;
+  }
+
+  /** The same: not the item, which may hold a secret. `encode(Encoding.JSON)` writes it. */
+  toJSON(): string {
+    return this.toString();
+  }
+
+  [inspect.custom](): string {
+    return this.toString();
+  }
+}
+
+/** A `bigint` as the bytes of its two's complement, big endian. */
+function twosComplement(value: bigint): Buffer {
+  const magnitude = value < 0n ? -value - 1n : value;
+  const length = Math.floor(magnitude.toString(2).length / 8) + 1;
+  const written = BigInt.asUintN(length * 8, value).toString(16);
+  return Buffer.from(written.padStart(length * 2, '0'), 'hex');
+}
+
+/** One item as `Name=value`: a text in quotes, a mask by the names of its bits, a structure as its
+ * fields in braces. What is hidden is said by `describe`, which hides what may be secret.
+ * @internal */
+export function shown(item: Item): string {
+  if (item.type === ItemType.STRUCTURE) {
+    // A Name of KMIP 2.x is its text.
+    const first = item.tag === Tag.NAME ? item.at(0) : undefined;
+    if (first?.tag === Tag.NAME_VALUE && first.getText() !== null) {
+      return `Name=${inspect(first.getText())}`;
+    }
+    return shownField(item, item.describe().split('\n')[Symbol.iterator]());
+  }
+  const [head, value] = line(item.describe().replace(/\n$/, ''));
+  const said = value === '(hidden)' ? null : item.getText();
+  if (said !== null) return `${head}=${inspect(said)}`;
+  const bits = item.getInteger();
+  const mask = bits === null || bits < 0 ? null : maskDescribe(item.tag, bits);
+  return `${head}=${mask ? mask.replaceAll(' | ', '|') : value}`;
+}
+
+/** `lines` are those of `describe` from this item on, one for each: what is secret inside a
+ * structure depends on the structure, so each is not described alone. */
+function shownField(item: Item, lines: Iterator<string, undefined>): string {
+  const [head, value] = line(lines.next().value ?? '');
+  if (item.type !== ItemType.STRUCTURE) return `${head}=${value}`;
+  return `${head}={${[...item].map((each) => shownField(each, lines)).join(', ')}}`;
+}
+
+function line(of: string): [string, string] {
+  const at = of.indexOf(': ');
+  return at < 0 ? [of.trim(), ''] : [of.slice(0, at).trim(), of.slice(at + 2)];
+}
+
+// ---------------------------------------------------------------------------
+// What the library knows of KMIP
+// ---------------------------------------------------------------------------
+
+/** The name of `value` in a table of constants: `enumName(State, 2)` is `'ACTIVE'`; undefined if
+ * the table does not have it. */
+export function enumName(table: Readonly<Record<string, number>>, value: number) {
+  return constantName(table, value);
+}
+
+/** A version of KMIP as people write it: `'2.1'` for `Version.V2_1`. */
+export function versionName(version: Version): string {
+  const given = number(version, 'uint16_t', 'the version');
+  return `${given >> 8}.${given & 0xff}`;
+}
+
+/** The name of a tag in the specification (`'Unique Identifier'`), or null if the standard does not
+ * define it. */
+export function tagName(tag: number): string | null {
+  return readText(lib().kmip_tag_name(tagOf(tag)));
+}
+
+/** The name the specification gives to a value of the enumeration the tag holds (`'Active'` for
+ * `Tag.STATE` and `State.ACTIVE`), or to one bit of the mask it holds; null if it does not define
+ * it. */
+export function valueName(tag: number, value: number): string | null {
+  const given = number(value, 'uint32_t', 'the value');
+  return readText(lib().kmip_value_name(tagOf(tag), given));
+}
+
+/** The bits of a mask by their names, joined with `' | '`; null if the tag does not hold a mask. */
+export function maskDescribe(tag: number, bits: number): string | null {
+  const given = number(bits, 'uint32_t', 'the mask');
+  return takeText(lib().kmip_mask_describe(tagOf(tag), given));
+}
+
+/** Whether the specification of `version` defines the tag. */
+export function tagInVersion(tag: number, version: Version): boolean {
+  const given = number(version, 'uint32_t', 'the version');
+  return lib().kmip_tag_in_version(tagOf(tag), given);
+}
+
+/** The name of a status (`'TIMEOUT'`), or null if the number is not one. */
+export function statusName(status: number): string | null {
+  return readText(lib().kmip_status_name(number(status, 'uint32_t', 'the status')));
+}
+
+/** The version of the C library (`'1.2.0'`), for information: which release of `kmipkit_c` was
+ * loaded. Whether the package can use it is `abiVersion()`. */
+export function libraryVersion(): string {
+  return readText(lib().kmip_library_version())!;
+}
+
+/** The OpenSSL the C library runs with, as OpenSSL names itself (`'OpenSSL 3.5.4 30 Sep 2025'`):
+ * whether a vulnerability of OpenSSL reaches the program is a question of this version, and not of
+ * `process.versions.openssl`, which is the one Node.js has for itself. A `LibraryError` with a
+ * library older than kmipkit_c 1.1.0, which does not say. */
+export function opensslVersion(): string {
+  return readText(lib().kmip_openssl_version())!;
+}
+
+/** The binary interface of the C library that was loaded: the one the package was generated for, or
+ * the library would have been refused. */
+export function abiVersion(): number {
+  return lib().kmip_abi_version();
+}
+
+/** The file the C library was loaded from. */
+export function libraryPath(): string {
+  return library().path;
+}
+
+/** The full name of a product the library has the extensions of (`'Cosmian KMS'` for `'cosmian'`),
+ * or null. */
+export function vendorProduct(name: string): string | null {
+  const given = text(name, 'the name of a product');
+  return withArena((arena) => readText(lib().kmip_vendor_product(arena.text(given))));
+}
+
+/** The products the library has the extensions of. */
+export function vendorProducts(): string[] {
+  const count = lib().kmip_vendor_product_count();
+  return Array.from({ length: count }, (_, index) =>
+    readText(lib().kmip_vendor_product_at(index))!,
+  );
+}
+
+/** The number of a vendor's tag from the name of its product and the name the vendor writes it with
+ * in JSON and XML; 0 if either is not known. */
+export function vendorTag(product: string, name: string): number {
+  const of = text(product, 'the name of a product');
+  const given = text(name, 'the name of a tag');
+  return withArena((arena) => lib().kmip_vendor_tag(arena.text(of), arena.text(given)));
+}
+
+/** The number of a value a vendor adds to the enumeration of the standard tag `tag`; 0 if it is not
+ * known. */
+export function vendorValue(product: string, tag: number, name: string): number {
+  const of = text(product, 'the name of a product');
+  const given = text(name, 'the name of a value');
+  return withArena((arena) =>
+    lib().kmip_vendor_value(arena.text(of), tagOf(tag), arena.text(given)),
+  );
+}
+
+export { LibraryError };

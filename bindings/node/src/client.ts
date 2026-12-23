@@ -1,0 +1,553 @@
+// Connections to a server: `Client`.
+
+import type { ServeEnd, State } from './constants.ts';
+import { TlsDetail, Version } from './constants.ts';
+import type { Call, Request, Response, Settings } from './core.ts';
+import { SETTINGS } from './core.ts';
+import type { Batch, BatchResults } from './batch.ts';
+import { batchOf, fillBatch, readBatch } from './batch.ts';
+import type { Keep } from './convert.ts';
+import {
+  callToC,
+  keeping,
+  loose,
+  requestToC,
+  settingsToC,
+  specificationOf,
+  takeResponse,
+} from './convert.ts';
+import { attempt, attemptOff } from './errors.ts';
+import * as ffi from './ffi.ts';
+import { Item, takeText } from './item.ts';
+import { Life, reasonOf, tell, Turns } from './life.ts';
+import type { Callback, Pointer } from './native.ts';
+import { callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
+import { DestroyResponse, Operations } from './operations.ts';
+import type { Options, RequestHook, Trace, Vendor } from './options.ts';
+import { hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
+import type { DetectedProfile } from './profiles.ts';
+import { settingsFromC, takeDetected } from './profiles.ts';
+import type { Handler } from './serve.ts';
+import { serveWith } from './serve.ts';
+import { bytes, callable, fields, kindOf, number, text } from './values.ts';
+
+/** What TLS agreed on for a connection (`Client.tlsDetails`): a program checks with it that a server
+ * accepted what was asked of it, such as a post-quantum group (`Options.groups`). */
+export interface TlsDetails {
+  /** The version, as OpenSSL names it: `'TLSv1.3'`, `'TLSv1.2'`. */
+  readonly version: string;
+  /** The cipher suite, by its OpenSSL name (`'TLS_AES_256_GCM_SHA384'`). */
+  readonly cipherSuite: string | null;
+  /** The key exchange group, by its name in the IANA registry of TLS Supported Groups
+   * (`'X25519MLKEM768'`, `'x25519'`, `'secp256r1'`), the name `Options.groups` takes; a group without
+   * a name there is its number (`'0x11ee'`). Null when the key exchange used no group (TLS 1.2 with
+   * RSA key transport or finite-field Diffie-Hellman). */
+  readonly group: string | null;
+}
+
+/**
+ * A way of carrying messages of the caller's own (a tunnel, a test double), for `Client.over` and
+ * `AsyncPool.over`.
+ */
+export interface Transport {
+  /** Sends one request message (TTLV) and returns the response message, or a promise of it. What it
+   * throws says there is none; its text is the reason. One runs at a time.
+   *
+   * `request` is the whole message, key material included: the package erases its own copies of it,
+   * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
+   * same holds of what this returns. `signal` is aborted when nobody waits for the answer any more:
+   * the exchange of an `AsyncPool` ran out of time, or the pool was closed. */
+  exchange(request: Buffer, signal: AbortSignal): Uint8Array | Promise<Uint8Array>;
+  /** Called once: when the client is closed, or as soon as an exchange fails (`exchange` threw, or
+   * what it returned is not bytes), since a late answer must not be read as the answer to the next
+   * request. Bytes that come back keep the transport, even bytes that cannot be read as a
+   * response. */
+  close?(): unknown;
+}
+
+const SETTING_FIELDS: ReadonlySet<string> = new Set(SETTINGS);
+
+/** A `kmip_settings`, each value checked. */
+export function settingsStruct(settings: Settings, keep: Keep): Pointer {
+  const c = keep.struct(ffi.kmip_settings);
+  settingsToC(loose(c), fields(settings, SETTING_FIELDS, 'the settings'), 'Settings');
+  return c.address;
+}
+
+/** `credential`, or an error if it is not an item. */
+export function credentialOf(credential: unknown): Item {
+  if (!(credential instanceof Item)) {
+    throw new TypeError(`a credential is an Item, not ${kindOf(credential)}`);
+  }
+  return credential;
+}
+
+/** The arguments of `retire` as C takes them. */
+export function retireToC(
+  uniqueIdentifier: string,
+  reason: Item,
+  state: State | null | undefined,
+  keep: Keep,
+): [Pointer, Pointer, number] {
+  const identifier = text(uniqueIdentifier, 'uniqueIdentifier');
+  if (!(reason instanceof Item)) {
+    throw new TypeError(`reason is an Item (a Revocation Reason), not ${kindOf(reason)}`);
+  }
+  const known = state === undefined || state === null ? 0 : number(state, 'uint32_t', 'state');
+  if (known === 0 && typeof state === 'number') {
+    throw new RangeError('state is a State, not 0: leave it out to read it from the server');
+  }
+  return [keep.text(identifier), keep.item(reason), known];
+}
+
+/** `transport`, or an error if it cannot be one. */
+export function transportOf(transport: Transport): Transport {
+  if (typeof transport !== 'object' || transport === null) {
+    throw new TypeError(`a transport is an object, not ${kindOf(transport)}`);
+  }
+  callable(transport.exchange, 'Transport.exchange');
+  return transport;
+}
+
+/** Runs one exchange of a transport, and gives C a copy of the answer, erased after, or why there is
+ * none. */
+export async function exchangeWith(
+  transport: Transport,
+  request: Buffer,
+  signal: AbortSignal,
+  keep: Keep,
+  give: { set(at: Pointer, length: number): void; fail(reason: Pointer): void },
+): Promise<void> {
+  try {
+    const answer = bytes(
+      await transport.exchange(request, signal),
+      'what Transport.exchange returns',
+    );
+    give.set(keep.bytes(answer), answer.length);
+  } catch (error) {
+    give.fail(keep.text(reasonOf(error)));
+  }
+}
+
+/** Closes a transport: nothing waits for it. */
+export function closeTransport(transport: Transport): void {
+  if (typeof transport.close === 'function') {
+    tell('Transport.close', () => transport.close?.());
+  }
+}
+
+/**
+ * A connection to a KMIP server.
+ *
+ * Made with `Client.connect(options)`, lent by a `Pool` (`pool.get()`), or over a transport of the
+ * caller's (`Client.over(transport)`). Closed with `close()`, or at the end of the block of an `await
+ * using`:
+ *
+ *     const client = await Client.connect({ host: 'kms.example.com', caFile: 'ca.pem' });
+ *     try {
+ *       const { uniqueIdentifier } = await client.createAesKey(256);
+ *     } finally {
+ *       await client.close();
+ *     }
+ *
+ * Every operation is a method that takes the arguments of the Rust client's call first, for those it
+ * has a shortcut for (`client.get(id)`, `client.createAesKey(256)`), and the other fields of its
+ * request in an object (`client.get(id, { keyFormatType })`); `send` sends any request object. Each
+ * gives a promise of the response, or of a `KmipError`.
+ *
+ * It sends one request at a time: calls made while one is in progress wait for their turn. For
+ * several at once, an `AsyncPool` or a `Pool`. Nothing waits on the thread of JavaScript.
+ */
+export class Client extends Operations<'client'> {
+  readonly #life: Life;
+  readonly #turns = new Turns();
+  readonly #version: Version;
+  // What C calls, until the client is freed: the trace and the hook in use.
+  readonly #callbacks: Map<'trace' | 'hook', Callback>;
+
+  /** @internal */
+  constructor(
+    handle: Pointer,
+    given: {
+      callbacks?: readonly { release(): void }[];
+      free?: (handle: Pointer) => Promise<unknown>;
+    } = {},
+  ) {
+    super();
+    const callbacks = new Map<'trace' | 'hook', Callback>();
+    const made = given.callbacks ?? [];
+    const free = given.free ?? ((freed: Pointer) => off().kmip_client_free(freed));
+    this.#callbacks = callbacks;
+    this.#life = new Life(
+      this,
+      handle,
+      async (freed) => {
+        try {
+          await free(freed);
+        } finally {
+          for (const each of [...made, ...callbacks.values()]) each.release();
+        }
+      },
+      'client',
+    );
+    this.#version = lib().kmip_client_version(handle);
+  }
+
+  /** Connects to a server and agrees with it on the KMIP version. */
+  static async connect(options: Options): Promise<Client> {
+    return await keeping(async (keep) => {
+      const { address, callbacks } = optionsToC(options, keep);
+      const out = keep.cell('p');
+      try {
+        await attemptOff(keep, (error) => off().kmip_connect(address, out.address, error));
+      } catch (error) {
+        for (const each of callbacks) each.release();
+        throw error;
+      }
+      return new Client(out.get('value')!, { callbacks });
+    });
+  }
+
+  /** A client that carries its messages through `transport` instead of TLS. `version` is the KMIP
+   * version to speak, or 0 to ask the server which.
+   *
+   * The client cannot open the transport again and sends nothing twice: once an exchange has failed,
+   * the transport is closed (its `close`, if it has one) and every later call fails with
+   * `ConnectionFailure` without sending anything. Make a new client over a new transport then. */
+  static async over(transport: Transport, version: Version = 0): Promise<Client> {
+    transportOf(transport);
+    const of = number(version, 'uint32_t', 'version');
+    return await keeping(async (keep) => {
+      const c = keep.struct(ffi.kmip_transport);
+      const closed = new AbortController();
+      const called = callbacksOf({
+        'kmip_transport.exchange': (data: Pointer, length: number, reply: Pointer) =>
+          keeping(async (answer) => {
+            const request = readBytes(data, length) ?? Buffer.alloc(0);
+            await exchangeWith(transport, request, closed.signal, answer, {
+              set: (at, size) => lib().kmip_reply_set(reply, at, size),
+              fail: (reason) => lib().kmip_reply_fail(reply, reason),
+            });
+          }),
+        'kmip_transport.close': () => {
+          closed.abort();
+          closeTransport(transport);
+        },
+      });
+      c.set('user', called.user)
+        .set('exchange', called.function('kmip_transport.exchange'))
+        .set('close', called.function('kmip_transport.close'));
+      const out = keep.cell('p');
+      try {
+        await attemptOff(keep, (error) =>
+          off().kmip_client_over(c.address, of, out.address, error),
+        );
+      } catch (error) {
+        called.release();
+        throw error;
+      }
+      return new Client(out.get('value')!, { callbacks: [called] });
+    });
+  }
+
+  // ---- Life --------------------------------------------------------------
+
+  /** Closes the connection, or gives it back to its pool, after the calls in progress. Closing again
+   * does nothing more: every `close` ends when it is closed. */
+  close(): Promise<void> {
+    return this.#life.close();
+  }
+
+  [Symbol.asyncDispose](): Promise<void> {
+    return this.close();
+  }
+
+  /** Whether `close` was called. */
+  get closed(): boolean {
+    return this.#life.closed;
+  }
+
+  /** The KMIP version the client speaks: `versionName` writes it as people do (`'2.1'`). */
+  get version(): Version {
+    return this.#version;
+  }
+
+  /** @internal */
+  get life(): Life {
+    return this.#life;
+  }
+
+  /** Makes a call, once those before it have ended. */
+  async #call<T>(body: (handle: Pointer, keep: Keep) => T | Promise<T>): Promise<T> {
+    return await this.#life.use(
+      async (handle) =>
+        await this.#turns.take(async () => await keeping(async (keep) => await body(handle, keep))),
+    );
+  }
+
+  /** What TLS agreed on for the connection this client has open: the version, the cipher suite and
+   * the key exchange group. Over HTTPS, those of the last connection opened. Null when no connection
+   * is open (after a failure, until the next request opens another). */
+  tlsDetails(): Promise<TlsDetails | null> {
+    return this.#call((handle) => {
+      const [version, cipherSuite, group] = [
+        TlsDetail.VERSION,
+        TlsDetail.CIPHER_SUITE,
+        TlsDetail.GROUP,
+      ].map((detail) => takeText(lib().kmip_client_copy_tls_detail(handle, detail)));
+      return version == null
+        ? null
+        : { version, cipherSuite: cipherSuite ?? null, group: group ?? null };
+    });
+  }
+
+  // ---- Changing it -------------------------------------------------------
+
+  /** Adds a credential sent with every request from now on: a *Credential* structure (the options
+   * cover user and password; this covers the rest: device, attestation, ticket...). */
+  async addCredential(credential: Item): Promise<void> {
+    const given = credentialOf(credential).clone();
+    await this.#call((handle, keep) => {
+      attempt(keep, (error) => lib().kmip_client_add_credential(handle, given.handle, error));
+    });
+  }
+
+  /** Stops sending a credential added with `addCredential` or given in the options: every one equal
+   * to `credential` is removed. Gives whether there was one. For the ticket of a *Login* after
+   * *Logout*, or a credential that changed. */
+  async removeCredential(credential: Item): Promise<boolean> {
+    const given = credentialOf(credential).clone();
+    return this.#call((handle, keep) => {
+      const removed = keep.cell('b');
+      attempt(keep, (error) =>
+        lib().kmip_client_remove_credential(handle, given.handle, removed.address, error),
+      );
+      return removed.get('value');
+    });
+  }
+
+  /** Tells the library one more product the server is, so that a request using something its version
+   * does not have fails without being sent. From now on every exchange also writes and reads the
+   * product's names in JSON and XML, as a vendor of `Options.vendors` does from the start. */
+  addVendor(vendor: Vendor | string): Promise<void> {
+    return this.#call((handle, keep) => {
+      const c = keep.struct(ffi.kmip_vendor);
+      vendorToC(vendor, c, keep);
+      attempt(keep, (error) => lib().kmip_client_add_vendor(handle, c.address, error));
+    });
+  }
+
+  /** Changes the settings from now on: what `settings` says over what there was (the `Options`, their
+   * profile, and what was told since); what it does not say stays as it was, and a `Call` still comes
+   * first. They hold for the connections opened later too. On a client lent by a `Pool` they last
+   * until it is given back. */
+  setSettings(settings: Settings): Promise<void> {
+    return this.#call((handle, keep) => {
+      const c = settingsStruct(settings, keep);
+      attempt(keep, (error) => lib().kmip_client_set_settings(handle, c, error));
+    });
+  }
+
+  /** The settings as they are now: what was told and, where nothing was, what the profile says. What
+   * neither says is left out: it is the standard. */
+  settings(): Promise<Settings> {
+    return this.#call((handle, keep) => {
+      const c = keep.struct(ffi.kmip_settings);
+      attempt(keep, (error) => lib().kmip_client_settings(handle, c.address, error));
+      return settingsFromC(c);
+    });
+  }
+
+  /** Sets the function told what the client does from now on (null: none). A client lent by a pool
+   * gets the pool's back when it is given back. */
+  async setTrace(trace: Trace | null): Promise<void> {
+    if (trace !== null) callable(trace, 'the trace');
+    await this.#replace('trace', () => (trace === null ? null : traceCallback(trace)));
+  }
+
+  /** Sets the function asked about every request message from now on (`Options.requestHook`); null
+   * stops asking, and every request is sent as the program wrote it. A client lent by a pool gets the
+   * pool's back when it is given back. */
+  async setRequestHook(hook: RequestHook | null): Promise<void> {
+    if (hook !== null) callable(hook, 'the request hook');
+    await this.#replace('hook', () => (hook === null ? null : hookCallback(hook)));
+  }
+
+  #replace(which: 'trace' | 'hook', make: () => Callback | null): Promise<void> {
+    return this.#call((handle, keep) => {
+      const made = make();
+      const set =
+        which === 'trace' ? lib().kmip_client_set_trace : lib().kmip_client_set_request_hook;
+      try {
+        attempt(keep, (error) => set(handle, made?.function ?? null, made?.user ?? null, error));
+      } catch (error) {
+        made?.release();
+        throw error;
+      }
+      // The one before may go: this is the client's turn, so the library is
+      // not in it, and no longer has it.
+      this.#callbacks.get(which)?.release();
+      if (made === null) this.#callbacks.delete(which);
+      else this.#callbacks.set(which, made);
+    });
+  }
+
+  // ---- Sending -----------------------------------------------------------
+
+  protected override perform<R extends Response>(
+    request: Request<R>,
+    call: Call | null | undefined,
+  ): Promise<R> {
+    return this.send(request, call);
+  }
+
+  /** Sends a request and gives its response, or a `KmipError`. `call` says what it is sent with
+   * besides its fields. */
+  async send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
+    const { operation, response } = specificationOf(request);
+    // Read now, not when its turn comes: the program may change it after.
+    return await this.#given(request, call, async (handle, c, given, keep) => {
+      const Class = response() as unknown as new (values: object) => R;
+      const answer = keep.struct((Class as unknown as typeof Response).SPECIFICATION.struct);
+      await attemptOff(keep, (error) =>
+        off().kmip_send_with(handle, operation, c, given, answer.address, error),
+      );
+      return takeResponse(Class, answer);
+    });
+  }
+
+  async #given<T>(
+    request: Request<Response>,
+    call: Call | null | undefined,
+    body: (handle: Pointer, request: Pointer, call: Pointer | null, keep: Keep) => Promise<T>,
+  ): Promise<T> {
+    return await keeping(async (keep) => {
+      const c = requestToC(request, keep).address;
+      const given = callToC(call, keep);
+      return await this.#call((handle) => body(handle, c, given, keep));
+    });
+  }
+
+  /** Sends a request and gives the payload of the response as the server wrote it, as an item, without
+   * reading it: to see what a server that does not follow KMIP answered.
+   *
+   * Nothing is taken out of the payload or rewritten: `UnreadableAttributes.KEEP` does not set
+   * attributes apart here, whether the call, the connection or its profile says it; the settings of
+   * JSON and XML still say how the message is written and read. An answer that is not a message it can
+   * read is an `InvalidResponse`, as for `send`, which keeps its start in `KmipError.unreadAnswer` if
+   * `keepUnreadAnswer` says so. */
+  async sendRaw(request: Request<Response>, call?: Call | null): Promise<Item> {
+    const { operation } = specificationOf(request);
+    return await this.#given(request, call, async (handle, c, given, keep) => {
+      const payload = keep.cell('p');
+      await attemptOff(keep, (error) =>
+        off().kmip_send_raw(handle, operation, c, given, payload.address, error),
+      );
+      return Item.own(payload.get('value'));
+    });
+  }
+
+  /** Checks, without sending anything, everything about a request that needs no server: the same
+   * checks `send` makes first. Fails with the `KmipError` sending would. */
+  async validateRequest(request: Request<Response>, call?: Call | null): Promise<void> {
+    const { operation } = specificationOf(request);
+    await this.#given(request, call, (handle, c, given, keep) =>
+      attemptOff(keep, (error) => off().kmip_request_validate(handle, operation, c, given, error)),
+    );
+  }
+
+  /** The whole message `send` would send, as text without the values that may be secret. Nothing is
+   * sent. */
+  async previewRequest(request: Request<Response>, call?: Call | null): Promise<string> {
+    const { operation } = specificationOf(request);
+    return await this.#given(request, call, async (handle, c, given, keep) => {
+      const said = keep.cell('p');
+      await attemptOff(keep, (error) =>
+        off().kmip_request_preview(handle, operation, c, given, said.address, error),
+      );
+      return takeText(said.get('value')) ?? '';
+    });
+  }
+
+  /** Sends the requests of a batch in one message. Each result is read from what this gives. */
+  async sendBatch(batch: Batch): Promise<BatchResults> {
+    batchOf(batch);
+    return this.#call(async (handle, keep) => {
+      const c = lib().kmip_batch_new(handle);
+      if (c === null) throw new Error('no batch could be made for the client');
+      try {
+        const given = fillBatch(batch, c);
+        const results = keep.cell('p');
+        await attemptOff(keep, (error) => off().kmip_batch_send(c, results.address, error));
+        const answered = results.get('value')!;
+        try {
+          return readBatch(answered, given);
+        } finally {
+          lib().kmip_batch_results_free(answered);
+        }
+      } finally {
+        lib().kmip_batch_free(c);
+      }
+    });
+  }
+
+  /**
+   * Revokes the object if it is Active, then destroys it: what a program does to take an object out of
+   * use whatever state it is in. A convenience of this library over standard operations, not an
+   * operation of KMIP (Rust: `client.retire(id, reason)`).
+   *
+   * KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 6.1.15), and a
+   * Compromised one becomes Destroyed Compromised (the state model, 4.57), so an Active object must be
+   * revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0
+   * refuses it for a Pre-Active one). So it sends, in this order, each in a message of its own:
+   *
+   * 1. *Get Attributes* of the object's *State*, unless `state` gives it. Only the state is read: an
+   *    attribute of the answer that cannot be read is set aside (`UnreadableAttributes.KEEP`) whatever
+   *    the options say;
+   * 2. only if the state is *Active*, *Revoke* with `reason` (`revocationReason(code)`); in KMIP 3.0,
+   *    where *Revoke* always makes the object Compromised (6.1.51), *Deactivate* unless `reason` is a
+   *    compromise, with the message of `reason` or the name of its code;
+   * 3. *Destroy*, whose response it gives.
+   *
+   * An object whose state the server does not give is destroyed without revoking it. The first request
+   * that fails is the error, and what was done stays done: an object revoked and not destroyed is
+   * Deactivated (or Compromised, as `reason` says).
+   */
+  async retire(
+    uniqueIdentifier: string,
+    reason: Item,
+    state?: State | null,
+  ): Promise<DestroyResponse> {
+    return await keeping(async (keep) => {
+      const [identifier, given, known] = retireToC(uniqueIdentifier, reason, state, keep);
+      return this.#call(async (handle) => {
+        const answer = keep.struct(ffi.kmip_destroy_response);
+        await attemptOff(keep, (error) =>
+          off().kmip_retire(handle, identifier, given, known, answer.address, error),
+        );
+        return takeResponse(DestroyResponse, answer);
+      });
+    });
+  }
+
+  /** Asks the server what it is (*Query* with *Query Server Information*) and which profile there is
+   * for it, built in or loaded (`Profile.identify` of the answer). Only a suggestion: the connection
+   * goes on exactly as it was, and the program decides whether to make another with the profile
+   * (`Options.profile`). A refusal of *Query*, or an answer that cannot be read, is the error. */
+  detectProfile(): Promise<DetectedProfile> {
+    return this.#call(async (handle, keep) => {
+      const detected = keep.cell('p');
+      await attemptOff(keep, (error) => off().kmip_profile_detect(handle, detected.address, error));
+      return takeDetected(detected.get('value')!);
+    });
+  }
+
+  /** Exchanges roles with the server (*Set Endpoint Role*) and answers what it sends with `handler`,
+   * over this same connection, until it closes it or gives the roles back: which, is what this
+   * gives. */
+  serve(handler: Handler): Promise<ServeEnd> {
+    return this.#call((handle) =>
+      serveWith(handler, (c, how, error) => off().kmip_client_serve(handle, c, how, error)),
+    );
+  }
+}

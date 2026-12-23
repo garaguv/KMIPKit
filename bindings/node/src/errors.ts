@@ -1,0 +1,519 @@
+// The errors of KMIPKit.
+//
+// Every failure is a `KmipError`, and one of two sorts: a `KmipServerError`
+// (the server answered in KMIP, and its answer is not a success) or a
+// `KmipLibraryError` (there is no KMIP answer to act on: the library's own
+// refusal, the settings, the network, TLS, a timeout). Under them is the
+// class of its kind (`ServerError`, `TimeoutFailure`...).
+//
+// The library writes its messages and hints for C: the names of the C ABI in
+// them (`kmip_locate`, `kmip_options.timeout_ms`) are replaced with what Node
+// calls the same thing (`Client.locate`, `Options.timeoutMs`), from the table
+// `cargo xtask node` generates (`names.ts`). A name with no equivalent stays,
+// and what the server wrote (its *Result Message*) is never changed.
+//
+// A mistake of the program itself (a value of the wrong type, a client used
+// after it was closed) is a `TypeError`, a `RangeError` or a `StateError`.
+
+import { inspect } from 'node:util';
+
+import * as constants from './constants.ts';
+import { Encoding, Origin, Status } from './constants.ts';
+import * as ffi from './ffi.ts';
+import { CONSTANT_PREFIXES, NAMES } from './names.ts';
+import type { Pointer } from './native.ts';
+import { Arena, lib, readText, readValue } from './native.ts';
+import { camel } from './values.ts';
+
+/** Something was asked of an object that cannot do it now. */
+export class StateError extends Error {
+  override readonly name = 'StateError';
+  /** `ERR_KMIP_CLOSED`: it was closed. `ERR_KMIP_REENTRANT`: a function the library is running
+   * for it called it again, and would wait for itself. */
+  readonly code: 'ERR_KMIP_CLOSED' | 'ERR_KMIP_REENTRANT';
+
+  constructor(message: string, code: StateError['code'] = 'ERR_KMIP_CLOSED') {
+    super(message);
+    this.code = code;
+  }
+}
+
+/**
+ * The start of an answer that arrived whole and could not be read (TTLV that
+ * is not valid, JSON or XML that is not KMIP), exactly as the server sent it:
+ * what `KmipError.unreadAnswer` gives when the client was told to keep it
+ * (`keepUnreadAnswer`).
+ *
+ * It can hold secrets (keys, passwords, plaintext): for diagnosing a server,
+ * never for a log others read. Nothing else shows it: not the message of the
+ * error, its hint, what `console.log` writes of it, nor the trace; of this
+ * object itself, `console.log` and `JSON.stringify` give only the encoding
+ * and the sizes.
+ */
+export class UnreadAnswer {
+  /** The most bytes an error keeps: 1 MiB. A larger `keepUnreadAnswer` keeps this many. */
+  static readonly MAX: number = ffi.KMIP_UNREAD_ANSWER_MAX;
+
+  /** The encoding the answer arrived in. */
+  readonly encoding: Encoding;
+  /** The length of the whole answer, in bytes: larger than `data` if only its start was kept. */
+  readonly length: number;
+  /** The start that was kept, exactly as received. */
+  declare readonly data: Buffer;
+  /** The answer for a person: JSON and XML as they are, TTLV in hexadecimal, and, if only its
+   * start was kept, a last line that says so. */
+  declare readonly text: string;
+
+  constructor(fields: { encoding: Encoding; data: Buffer; length: number; text: string }) {
+    this.encoding = fields.encoding;
+    this.length = fields.length;
+    Object.defineProperty(this, 'data', { value: fields.data });
+    Object.defineProperty(this, 'text', { value: fields.text });
+  }
+
+  /** Whether only the start of the answer was kept. */
+  get isTruncated(): boolean {
+    return this.data.length < this.length;
+  }
+
+  toString(): string {
+    const encoding = constantName(Encoding, this.encoding) ?? String(this.encoding);
+    return (
+      `UnreadAnswer { encoding: ${encoding}, length: ${this.length}, kept: ${this.data.length}, ` +
+      'data: <redacted> }'
+    );
+  }
+
+  [inspect.custom](): string {
+    return this.toString();
+  }
+}
+
+/** The name of `value` in a table of constants (`'ACTIVE'` of `State`), or undefined. */
+export function constantName(table: Readonly<Record<string, number>>, value: number) {
+  return Object.keys(table).find((name) => table[name] === value);
+}
+
+/** What the message of every error of the library starts with. */
+const LIBRARY_PREFIX = 'KMIPKit: ';
+
+/** The kinds that are a KMIP answer of the server: `kmip_status_origin`. */
+const OF_THE_SERVER: ReadonlySet<number> = new Set([
+  Status.SERVER,
+  Status.PENDING,
+  Status.NOT_PERFORMED,
+]);
+
+/** What a `KmipError` has besides its message. */
+export interface KmipErrorFields {
+  kind?: Status;
+  hint?: string | null;
+  detail?: string | null;
+  resultStatus?: number;
+  resultReason?: number;
+  resultMessage?: string | null;
+  correlationValue?: Buffer;
+  nothingWasSent?: boolean;
+  isConnectionFailure?: boolean;
+  isNotInVersion?: boolean;
+  unreadAnswer?: UnreadAnswer | null;
+  cause?: unknown;
+}
+
+/**
+ * A call of the library failed. What is thrown is a `KmipServerError` or a
+ * `KmipLibraryError`:
+ *
+ *     try {
+ *       await client.get(key);
+ *     } catch (error) {
+ *       if (error instanceof KmipServerError) error.resultReason; // it answered, and refused
+ *       else if (error instanceof KmipLibraryError) error.code; // no KMIP answer to act on
+ *       else throw error;
+ *     }
+ *
+ * A program can make one (a test, a layer of its own): without a `kind`, it
+ * is the one of the class.
+ */
+export class KmipError extends Error {
+  /** The kind of an error a program makes without saying which. */
+  protected static readonly KIND: Status = Status.INVALID_ARGUMENT;
+
+  /** What kind of failure (`Status`), the same number in every language. */
+  readonly kind: Status;
+  /** The same by its name: `KMIP_TIMEOUT`. */
+  readonly code: string;
+  /** What may fix it, or null if the library has nothing to add. */
+  readonly hint: string | null;
+  /** The technical detail, apart from the message (what OpenSSL or the system said, where in the
+   * server's answer the problem is), or null. Never a secret. */
+  readonly detail: string | null;
+  /** The server's *Result Status* (0 if the error is not the server's). */
+  readonly resultStatus: number;
+  /** The server's *Result Reason* (`ResultReason`), or 0. */
+  readonly resultReason: number;
+  /** The server's *Result Message*, or null. */
+  readonly resultMessage: string | null;
+  /** The *Asynchronous Correlation Value* of an operation the server left pending (`Pending`), to
+   * give to Poll; empty otherwise. */
+  readonly correlationValue: Buffer;
+  /** Whether it is certain that the server received nothing, so that the request can be sent
+   * again safely. */
+  readonly nothingWasSent: boolean;
+  /** Whether the connection is what failed. */
+  readonly isConnectionFailure: boolean;
+  /** Whether the request uses something the KMIP version of the connection does not have. */
+  readonly isNotInVersion: boolean;
+  /** The start of an answer that arrived whole and could not be read (`InvalidResponse`), if the
+   * client was told to keep it (`keepUnreadAnswer`); null otherwise. It can hold secrets. */
+  declare readonly unreadAnswer: UnreadAnswer | null;
+
+  constructor(message: string, fields: KmipErrorFields = {}) {
+    super(message, 'cause' in fields ? { cause: fields.cause } : undefined);
+    const kind = fields.kind ?? new.target.KIND;
+    const known = constantName(Status, kind);
+    this.kind = known === undefined ? Status.INTERNAL : kind;
+    this.code = `KMIP_${known ?? 'INTERNAL'}`;
+    const ofTheServer = this instanceof KmipServerError;
+    if (
+      (ofTheServer || this instanceof KmipLibraryError) &&
+      ofTheServer !== OF_THE_SERVER.has(this.kind)
+    ) {
+      const whose = ofTheServer ? 'library, not of the server' : 'server, not of the library';
+      throw new RangeError(`${this.code} is an error of the ${whose}`);
+    }
+    this.hint = fields.hint ?? null;
+    this.detail = fields.detail ?? null;
+    this.resultStatus = fields.resultStatus ?? 0;
+    this.resultReason = fields.resultReason ?? 0;
+    this.resultMessage = fields.resultMessage ?? null;
+    this.correlationValue = fields.correlationValue ?? Buffer.alloc(0);
+    this.nothingWasSent = fields.nothingWasSent ?? false;
+    this.isConnectionFailure = fields.isConnectionFailure ?? false;
+    this.isNotInVersion = fields.isNotInVersion ?? false;
+    // Not among what `console.log` shows of an error.
+    Object.defineProperty(this, 'unreadAnswer', { value: fields.unreadAnswer ?? null });
+  }
+
+  /** Where the error comes from: the server, whose KMIP answer is not a success, or the library,
+   * with no KMIP answer to act on. */
+  get origin(): Origin {
+    return OF_THE_SERVER.has(this.kind) ? Origin.SERVER : Origin.LIBRARY;
+  }
+
+  /** The message, and the hint on a line of its own. */
+  override toString(): string {
+    const said = `${this.name}: ${this.message}`;
+    return this.hint === null ? said : `${said}\nhint: ${this.hint}`;
+  }
+}
+
+/**
+ * An error of the library: there is no KMIP answer to act on. Its own refusal
+ * of a request, a setting, the network, TLS, a timeout, an answer that is not
+ * valid KMIP, the pool: `kind` and the class say which. Its message starts
+ * with `KMIPKit: `.
+ */
+export class KmipLibraryError extends KmipError {}
+
+/**
+ * An error of the server: it answered in KMIP, and its answer is not a
+ * success. It refused or failed (`ServerError`, with `resultReason` and
+ * `resultMessage`), left the request pending (`Pending`), or skipped it in a
+ * batch (`NotPerformed`). Its message starts with `KMIP server: ` and names
+ * the operation, the reason and the server's own words.
+ */
+export class KmipServerError extends KmipError {
+  protected static override readonly KIND: Status = Status.SERVER;
+}
+
+/** A setting cannot be used (a file that is not there, a certificate that cannot be read). Nothing
+ * was sent. */
+export class ConfigurationError extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.CONFIGURATION;
+}
+
+/** The server cannot be reached, or the connection broke. The server may or may not have received
+ * the request. */
+export class ConnectionFailure extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.CONNECTION;
+}
+
+/**
+ * The server did not answer in time. It may have received the request.
+ *
+ * From `Listener.accept`: no server connected within
+ * `ListenerOptions.acceptTimeoutMs` (5 minutes by default). Nothing is wrong,
+ * and the listener can accept again.
+ */
+export class TimeoutFailure extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.TIMEOUT;
+}
+
+/** The TLS handshake failed. Nothing was sent. */
+export class TlsError extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.TLS;
+}
+
+/** The request is not valid KMIP in the version in use, cannot be written in the connection's
+ * encoding (XML cannot hold a control character), or uses what the declared product does not have.
+ * Nothing was sent. */
+export class InvalidRequest extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.INVALID_REQUEST;
+}
+
+/** The answer is not a valid KMIP response: not TTLV, not KMIP in the connection's JSON or XML, or
+ * with attributes not as KMIP defines them (`UnreadableAttributes.KEEP` reads the rest). The
+ * exchange worked, and the server may have done what was asked. */
+export class InvalidResponse extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.INVALID_RESPONSE;
+}
+
+/** The server refused or failed: see `resultReason`. */
+export class ServerError extends KmipServerError {}
+
+/** The server accepted the request and is doing it asynchronously: Poll with `correlationValue`.
+ * Not a failure. */
+export class Pending extends KmipServerError {
+  protected static override readonly KIND: Status = Status.PENDING;
+}
+
+/** In a batch: not done because an earlier operation failed. */
+export class NotPerformed extends KmipServerError {
+  protected static override readonly KIND: Status = Status.NOT_PERFORMED;
+}
+
+/** Every connection of the pool was in use for as long as the pool waits. */
+export class PoolTimeout extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.POOL_TIMEOUT;
+}
+
+/** The server speaks none of the KMIP versions asked for. */
+export class NoCommonVersion extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.NO_COMMON_VERSION;
+}
+
+/** The HTTPS server did not answer with a KMIP message. */
+export class HttpError extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.HTTP;
+}
+
+/** `Listener.accept` on a listener that was closed (`Listener.close`), before or while it waited.
+ * Not a failure: the end of accepting. */
+export class ListenerClosed extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.LISTENER_CLOSED;
+}
+
+/** The request hook (`Options.requestHook`) refused the request, or gave back one that changes what
+ * the program wrote. Nothing was sent; the message carries the hook's reason. */
+export class Refused extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.REFUSED;
+}
+
+/** Sealed data of an `Envelope` does not open: it was changed, or the context or the key is not the
+ * one it was sealed with, or it is not sealed data. One message for all, which does not say
+ * which. */
+export class Integrity extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.INTEGRITY;
+}
+
+/** The library was given something it cannot use. */
+export class InvalidArgument extends KmipLibraryError {}
+
+/** A defect of the library: it panicked. To report. */
+export class InternalError extends KmipLibraryError {
+  protected static override readonly KIND: Status = Status.INTERNAL;
+}
+
+const CLASSES: ReadonlyMap<number, new (message: string, fields?: KmipErrorFields) => KmipError> =
+  new Map<number, new (message: string, fields?: KmipErrorFields) => KmipError>([
+    [Status.CONFIGURATION, ConfigurationError],
+    [Status.CONNECTION, ConnectionFailure],
+    [Status.TIMEOUT, TimeoutFailure],
+    [Status.TLS, TlsError],
+    [Status.INVALID_REQUEST, InvalidRequest],
+    [Status.INVALID_RESPONSE, InvalidResponse],
+    [Status.SERVER, ServerError],
+    [Status.PENDING, Pending],
+    [Status.NOT_PERFORMED, NotPerformed],
+    [Status.POOL_TIMEOUT, PoolTimeout],
+    [Status.NO_COMMON_VERSION, NoCommonVersion],
+    [Status.HTTP, HttpError],
+    [Status.LISTENER_CLOSED, ListenerClosed],
+    [Status.REFUSED, Refused],
+    [Status.INTEGRITY, Integrity],
+    [Status.INVALID_ARGUMENT, InvalidArgument],
+    [Status.INTERNAL, InternalError],
+  ]);
+
+for (const known of [KmipError, KmipLibraryError, KmipServerError, ...CLASSES.values()]) {
+  Object.defineProperty(known.prototype, 'name', {
+    value: known.name,
+    configurable: true,
+    writable: true,
+  });
+}
+
+// A function, a structure or its field, a constant, or a group of constants
+// as the library writes one: `KMIP_ENCODING_*`, any `KMIP_ENCODING_` one.
+const C_NAME = /\bkmip_[a-z0-9_]+(?:\.[a-z0-9_]+)?|\bKMIP_[A-Z0-9_]*[A-Z0-9](?:_\*)?/g;
+const PREFIXES = Object.entries(CONSTANT_PREFIXES).sort(([a], [b]) => b.length - a.length);
+
+/** What a `kmip_error` is asked for: the field of `KmipError` of that name. */
+const ERROR_FIELDS: ReadonlySet<string> = new Set([
+  'kind',
+  'message',
+  'hint',
+  'detail',
+  'resultStatus',
+  'resultReason',
+  'resultMessage',
+  'correlationValue',
+  'nothingWasSent',
+  'isConnectionFailure',
+  'isNotInVersion',
+  'unreadAnswer',
+]);
+
+function nodeName(name: string): string {
+  const known = NAMES[name];
+  if (known !== undefined) return known;
+  if (name.startsWith('kmip_error_')) {
+    const field = camel(name.slice('kmip_error_'.length));
+    if (ERROR_FIELDS.has(field)) return `KmipError.${field}`;
+  }
+  if (name.endsWith('_*')) {
+    // Any member of the table: `Encoding.*`.
+    const table = CONSTANT_PREFIXES[name.slice(0, -1)];
+    return table === undefined ? name : `${table}.*`;
+  }
+  for (const [prefix, table] of PREFIXES) {
+    const member = name.slice(prefix.length);
+    const members = (constants as unknown as Record<string, object>)[table];
+    if (name.startsWith(prefix) && members !== undefined && member in members) {
+      return `${table}.${member}`;
+    }
+  }
+  return name;
+}
+
+// What the library says of a profile in the words of C, and in Node's: the
+// two fields of `kmip_options` are `Options.profile`, and the product and the
+// version a C program gives are what `Profile.find` is given.
+function translate(text: string): string {
+  return text
+    .replaceAll('`profile_product` and `profile_version` of `kmip_options`', '`Options.profile`')
+    .replace(/^profile_product: /, 'Options.profile: ')
+    .replace(/`"([^"`]+)"` and `"([^"`]+)"`/g, "`Profile.find('$1', '$2')`")
+    .replace(C_NAME, nodeName);
+}
+
+/** A message or hint of the library with the names Node gives to what it calls by its C name. */
+export function inNode(text: string): string {
+  if (text.startsWith(LIBRARY_PREFIX)) {
+    return LIBRARY_PREFIX + translate(text.slice(LIBRARY_PREFIX.length));
+  }
+  return translate(text);
+}
+
+function nodeText(at: Pointer | null): string | null {
+  const said = readText(at);
+  return said === null ? null : inNode(said);
+}
+
+/** The error of a failed call, read from its `kmip_error` (which is not freed here, and may be
+ * null). */
+export function errorFrom(status: number, handle: Pointer | null, cause?: unknown): KmipError {
+  // The frames of the package would leave no room for the line of the program.
+  const limit = Error.stackTraceLimit;
+  Error.stackTraceLimit = limit + 12;
+  try {
+    return readError(status, handle, cause);
+  } finally {
+    Error.stackTraceLimit = limit;
+  }
+}
+
+function readError(status: number, handle: Pointer | null, cause: unknown): KmipError {
+  const Class = CLASSES.get(status) ?? InternalError;
+  const ofTheServer = OF_THE_SERVER.has(status);
+  const because = cause === undefined ? {} : { cause };
+  const c = lib();
+  if (handle === null) {
+    const said = readText(c.kmip_status_name(status)) ?? `status ${status}`;
+    const prefix = ofTheServer ? 'KMIP server: ' : LIBRARY_PREFIX;
+    return new Class(prefix + said, because);
+  }
+  const answer = readText(c.kmip_error_unread_answer_text(handle));
+  // What is the server's is as it is: the names in it are its own.
+  const message = c.kmip_error_message(handle);
+  return new Class((ofTheServer ? readText(message) : nodeText(message)) ?? '', {
+    ...because,
+    hint: nodeText(c.kmip_error_hint(handle)),
+    detail: readText(c.kmip_error_detail(handle)),
+    resultStatus: c.kmip_error_result_status(handle),
+    resultReason: c.kmip_error_result_reason(handle),
+    resultMessage: readText(c.kmip_error_result_message(handle)),
+    correlationValue: readValue(c.kmip_error_correlation_value(handle)) ?? Buffer.alloc(0),
+    nothingWasSent: c.kmip_error_nothing_was_sent(handle),
+    isConnectionFailure: c.kmip_error_is_connection_failure(handle),
+    isNotInVersion: c.kmip_error_is_not_in_version(handle),
+    unreadAnswer:
+      answer === null
+        ? null
+        : new UnreadAnswer({
+            encoding: c.kmip_error_unread_answer_encoding(handle),
+            data: readValue(c.kmip_error_unread_answer(handle)) ?? Buffer.alloc(0),
+            length: c.kmip_error_unread_answer_length(handle),
+            text: answer,
+          }),
+  });
+}
+
+/** Throws the error of a call that did not return OK; frees `error` in any case. */
+export function check(status: number, error: Pointer | null, cause?: unknown): void {
+  try {
+    if (status !== Status.OK) throw errorFrom(status, error, cause);
+  } finally {
+    if (error !== null) lib().kmip_error_free(error);
+  }
+}
+
+/** Makes a call that says how it went, on this thread. */
+export function attempt(arena: Arena, call: (error: Pointer) => number): void {
+  const error = arena.cell('p');
+  const status = call(error.address);
+  check(status, error.get('value'));
+}
+
+/** Makes a call that says how it went, on a thread of the addon. `cause` gives what a function of
+ * the program threw during it, if that is why it failed. */
+export async function attemptOff(
+  arena: Arena,
+  call: (error: Pointer) => Promise<number>,
+  cause?: () => unknown,
+): Promise<void> {
+  const error = arena.cell('p');
+  const status = await call(error.address);
+  check(status, error.get('value'), cause?.());
+}
+
+/** Runs `body` with the memory of a call, erased after. */
+export function withArena<T>(body: (arena: Arena) => T): T {
+  const arena = new Arena();
+  try {
+    return body(arena);
+  } finally {
+    arena.wipe();
+  }
+}
+
+/** The same for a body that waits. */
+export async function withArenaOff<T>(body: (arena: Arena) => Promise<T>): Promise<T> {
+  const arena = new Arena();
+  try {
+    return await body(arena);
+  } finally {
+    arena.wipe();
+  }
+}

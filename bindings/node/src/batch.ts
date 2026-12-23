@@ -1,0 +1,259 @@
+// Batches: several operations in one message.
+
+import { inspect } from 'node:util';
+
+import type { AsynchronousIndicator, BatchErrorContinuationOption } from './constants.ts';
+import { Encoding } from './constants.ts';
+import type { Call, ResponseValues, Settings } from './core.ts';
+import { Receipt, Request, Response, withSettings } from './core.ts';
+import type { Raw } from './convert.ts';
+import { callToC, keepingNow, requestToC, specificationOf, takeResponse } from './convert.ts';
+import { attempt, errorFrom, KmipError } from './errors.ts';
+import type { Pointer } from './native.ts';
+import { lib, readValue } from './native.ts';
+import { Operations } from './operations.ts';
+import { fields, kindOf, number } from './values.ts';
+
+/** What a batch is sent with: the settings and the fields of a `Call`, but for its extensions,
+ * which each request has, and how the server goes on after a failure. */
+export interface BatchOptions extends Omit<Call, 'extensions' | 'valuesAsGiven'> {
+  /** What the server does with the rest when an operation fails; 0: the server's default. */
+  errorContinuation?: BatchErrorContinuationOption | undefined;
+  /** Whether the server may answer later; 0: nothing is said. */
+  asynchronous?: AsynchronousIndicator | undefined;
+}
+
+const OWN: ReadonlySet<string> = new Set([
+  'errorContinuation',
+  'asynchronous',
+  'exchangeTimeoutMs',
+  'clientCorrelationValue',
+  'tagNames',
+  'enumerationNames',
+  'maskNames',
+  'extensionNames',
+  'jsonNumbers',
+  'jsonDateTimes',
+  'structureTypes',
+  'xmlNamespace',
+  'textReading',
+  'unreadableAttributes',
+  'keepUnreadAnswer',
+  'identifierCheck',
+]);
+
+/**
+ * Requests to send in one message. Every operation is a method that adds its request
+ * (`batch.create(...)`) and returns its receipt; `add` adds a request object:
+ *
+ *     const batch = new Batch();
+ *     batch.activate(id);
+ *     // The object of the previous operation of the batch.
+ *     const second = batch.getAttributes(Id.placeholder());
+ *     const results = await client.sendBatch(batch);
+ *     results.get(second).attributes;
+ *
+ * A batch is only a list of requests until it is sent, by a client or by a pool, so it can be sent
+ * again. A request that the library cannot write is an error of `sendBatch`, before anything is
+ * sent.
+ */
+export class Batch extends Operations<'batch'> {
+  /** What it is sent with: can be changed until it is sent. `keepUnreadAnswer` keeps the start of an
+   * answer to the batch that cannot be read in the error of `sendBatch` (`KmipError.unreadAnswer`);
+   * it can hold secrets. With `identifierCheck` at `IdentifierCheck.MATCH` (the default), an answer
+   * to a request by `Id.placeholder()` or `Id.index(n)` must name an object an earlier request of
+   * the batch returned. */
+  options: BatchOptions;
+  readonly #requests: Request<Response>[] = [];
+  readonly #ephemeral = new Set<number>();
+
+  constructor(options: BatchOptions = {}) {
+    super();
+    this.options = { ...fields(options, OWN, 'the options of a batch') };
+  }
+
+  /** The requests added, in their order, which `add` alone changes. */
+  get requests(): readonly Request<Response>[] {
+    return [...this.#requests];
+  }
+
+  /** The indexes of those `ephemeral` marked. */
+  get ephemeralRequests(): ReadonlySet<number> {
+    return new Set(this.#ephemeral);
+  }
+
+  /** How many requests it has. */
+  get length(): number {
+    return this.#requests.length;
+  }
+
+  /** Sets what `settings` says over the batch's own settings; what it does not say stays as it
+   * was. */
+  setSettings(settings: Settings): void {
+    this.options = withSettings(this.options, settings);
+  }
+
+  /** Adds a request; returns what its result is asked for with. */
+  add<R extends Response>(request: Request<R>): Receipt<R> {
+    specificationOf(request);
+    this.#requests.push(request);
+    return new Receipt(this.#requests.length - 1, request, this);
+  }
+
+  /** Adds the request of a method. */
+  protected override perform<R extends Response>(request: Request<R>): Receipt<R> {
+    return this.add(request);
+  }
+
+  /** Asks the server not to return the *Data* output of the request `receipt` was given for
+   * (*Ephemeral*): what it makes stays on the server, for a later request of the batch to name
+   * (`DataSource.outputOf(Data.DECRYPT)`). So a key can be changed under encrypted data without the
+   * plaintext reaching the program: *Decrypt* with the old key, ephemeral, then *Encrypt* with the
+   * new one of the output of that *Decrypt*. Its response then has `data` null.
+   *
+   * KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*. A
+   * `RangeError` if `receipt` is not of a request of this batch. */
+  ephemeral(receipt: Receipt<Response>): void {
+    ofThisBatch(receipt, this);
+    this.#ephemeral.add(receipt.index);
+  }
+}
+
+function ofThisBatch(receipt: unknown, batch: object): asserts receipt is Receipt<Response> {
+  if (!(receipt instanceof Receipt))
+    throw new TypeError(`expected a receipt, not ${kindOf(receipt)}`);
+  if (receipt.batch !== batch) {
+    throw new RangeError('the receipt is not of a request of this batch');
+  }
+}
+
+/** The results of a batch that was sent: one per request, in order. */
+export class BatchResults {
+  readonly #results: readonly (Response | KmipError)[];
+  readonly #batch: object;
+  /** The whole response message as it arrived, if it was TTLV; null if not. */
+  declare readonly rawTtlv: Buffer | null;
+  /** The same, if it was JSON. */
+  declare readonly rawJson: Buffer | null;
+  /** The same, if it was XML. */
+  declare readonly rawXml: Buffer | null;
+
+  /** @internal */
+  constructor(results: readonly (Response | KmipError)[], raw: Raw, batch: object) {
+    this.#results = results;
+    this.#batch = batch;
+    Object.defineProperties(this, {
+      rawTtlv: { value: raw[0] },
+      rawJson: { value: raw[1] },
+      rawXml: { value: raw[2] },
+    });
+  }
+
+  /** The response of the request with this receipt, or the `KmipError` it failed with, thrown: as it
+   * would have failed alone, or `NotPerformed` if the server did not do it because an earlier one
+   * failed. A receipt of another batch is a `RangeError`, also for `error`. */
+  get<R extends Response>(receipt: Receipt<R>): R {
+    ofThisBatch(receipt, this.#batch);
+    const result = this.#results[receipt.index]!;
+    if (result instanceof KmipError) throw result;
+    return result as R;
+  }
+
+  /** The error of the request with this receipt, or null if it worked. */
+  error(receipt: Receipt<Response>): KmipError | null {
+    ofThisBatch(receipt, this.#batch);
+    const result = this.#results[receipt.index]!;
+    return result instanceof KmipError ? result : null;
+  }
+
+  /** How many there are. */
+  get length(): number {
+    return this.#results.length;
+  }
+
+  [inspect.custom](_depth: number, options: object): string {
+    return `BatchResults ${inspect(this.#results, options)}`;
+  }
+}
+
+/** A request that was given to C: its number there, and how its response is read. */
+export interface Given {
+  readonly batch: Batch;
+  readonly sent: readonly {
+    receipt: number;
+    operation: number;
+    response: new (values: ResponseValues) => Response;
+  }[];
+}
+
+/** Adds the requests of `batch` to the C batch `handle`. */
+export function fillBatch(batch: Batch, handle: Pointer): Given {
+  const { errorContinuation, asynchronous, ...call } = fields(
+    batch.options,
+    OWN,
+    'the options of a batch',
+  );
+  const ephemeral = batch.ephemeralRequests;
+  return keepingNow((keep) => {
+    if (errorContinuation) {
+      const option = number(errorContinuation, 'uint32_t', 'BatchOptions.errorContinuation');
+      attempt(keep, (error) => lib().kmip_batch_set_error_continuation(handle, option, error));
+    }
+    if (asynchronous) {
+      const indicator = number(asynchronous, 'uint32_t', 'BatchOptions.asynchronous');
+      attempt(keep, (error) => lib().kmip_batch_set_asynchronous(handle, indicator, error));
+    }
+    if (Object.values(call).some((value) => value)) {
+      const given = callToC(call, keep);
+      attempt(keep, (error) => lib().kmip_batch_set_call(handle, given, error));
+    }
+    const sent = batch.requests.map((request, index) => {
+      const { operation, response } = specificationOf(request);
+      const receipt = keep.cell('z');
+      const c = requestToC(request, keep);
+      attempt(keep, (error) =>
+        lib().kmip_batch_add(handle, operation, c.address, receipt.address, error),
+      );
+      if (ephemeral.has(index)) {
+        attempt(keep, (error) =>
+          lib().kmip_batch_set_ephemeral(handle, receipt.get('value'), error),
+        );
+      }
+      return { receipt: receipt.get('value'), operation, response: response() };
+    });
+    return { batch, sent };
+  });
+}
+
+/** Everything a C `kmip_batch_results` holds, copied. */
+export function readBatch(results: Pointer, { batch, sent }: Given): BatchResults {
+  const message = (encoding: Encoding) => {
+    const found = readValue(lib().kmip_batch_results_raw(results, encoding));
+    return found === null || found.length === 0 ? null : found;
+  };
+  // One copy of the message, which every response of it shares.
+  const raw: Raw = [message(Encoding.TTLV), message(Encoding.JSON), message(Encoding.XML)];
+  const count = lib().kmip_batch_results_count(results);
+  if (count !== sent.length) throw new Error(`${count} results of ${sent.length} requests`);
+  const found = sent.map(({ receipt, operation, response }) =>
+    keepingNow((keep) => {
+      const { SPECIFICATION } = response as unknown as typeof Response;
+      const c = keep.struct(SPECIFICATION.struct);
+      const error = keep.cell('p');
+      const status = lib().kmip_batch_get(results, receipt, operation, c.address, error.address);
+      const failed = error.get('value');
+      try {
+        return status === 0 ? takeResponse(response, c, raw) : errorFrom(status, failed);
+      } finally {
+        if (failed !== null) lib().kmip_error_free(failed);
+      }
+    }),
+  );
+  return new BatchResults(found, raw, batch);
+}
+
+/** `given` if it is a batch, or an error. */
+export function batchOf(given: unknown): Batch {
+  if (!(given instanceof Batch)) throw new TypeError(`expected a Batch, not ${kindOf(given)}`);
+  return given;
+}

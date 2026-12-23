@@ -1,0 +1,488 @@
+// What a server sends to the client: *Put*, *Notify* and *Query*.
+
+import type { Encoding, EndpointRole, ServeEnd, TlsVersion, Version } from './constants.ts';
+import { ResultReason, Status } from './constants.ts';
+import type { ResponseValues, Specification } from './core.ts';
+import { Request, Response } from './core.ts';
+import type { Keep } from './convert.ts';
+import {
+  keeping,
+  keepingNow,
+  Keep as Kept,
+  loose,
+  needs,
+  responseFromC,
+  responseToC,
+  valuesFromC,
+} from './convert.ts';
+import { attemptOff, ListenerClosed, StateError } from './errors.ts';
+import * as ffi from './ffi.ts';
+import type { Naming } from './item.ts';
+import { namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
+import { Life, reasonOf, tell, Turns } from './life.ts';
+import type { Layout, Pointer } from './native.ts';
+import { callbacks, lib, library, off, readSized, Struct, writeBytes } from './native.ts';
+import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
+import { scalarsToC } from './options.ts';
+import { bytes, callable, fields, kindOf } from './values.ts';
+
+/** Thrown by a function of a `Handler` to refuse the request, with the *Result Reason* and *Result
+ * Message* to answer with. */
+export class Refusal extends Error {
+  override readonly name = 'Refusal';
+  readonly reason: ResultReason;
+
+  constructor(reason: ResultReason = ResultReason.GENERAL_FAILURE, message = '') {
+    super(message);
+    this.reason = reason;
+  }
+}
+
+/**
+ * What to do with what a server sends: a function for each operation, which returns to accept the
+ * request, or throws a `Refusal`, and may be asynchronous:
+ *
+ *     await server.serve({
+ *       onPut(request) {
+ *         if (request.object?.tag !== Tag.SYMMETRIC_KEY) {
+ *           throw new Refusal(ResultReason.INVALID_FIELD, 'only symmetric keys');
+ *         }
+ *         console.log('received', request.uniqueIdentifier);
+ *       },
+ *     });
+ *
+ * What it receives is a copy: it may be kept. An operation without a function is refused as not
+ * supported (*Put* and *Notify*) or answered by the library (*Query*). Any other error refuses the
+ * request with *General Failure* and a fixed message: its text is not sent to the server, and is a
+ * warning of the process.
+ */
+export interface Handler {
+  /** A *Put*: the server gives an object. */
+  onPut?(request: PutRequest): void | Promise<void>;
+  /** A *Notify*: the server tells of a change. */
+  onNotify?(request: NotifyRequest): void | Promise<void>;
+  /** A *Query*: the server asks what the client supports, in the KMIP `version` of the connection.
+   * `response` is the library's answer; return another (`new QueryResponse({ ...response, ... })`) to
+   * change it, or nothing to give it as it is. */
+  onQuery?(
+    request: QueryRequest,
+    version: Version,
+    response: QueryResponse,
+  ): QueryResponse | null | undefined | void | Promise<QueryResponse | null | undefined | void>;
+  /** Told the KMIP `version` of each message the server sends, before the functions above are called
+   * for its requests: what they receive is written in that version. Nothing waits for it. */
+  onMessage?(version: Version): unknown;
+}
+
+// What the server is told when a handler fails with something other than a
+// `Refusal`: the error's text may say what the server should not know.
+const FAILED = 'the client failed to handle the request';
+
+/** A request that C received, copied. */
+function requestFromC<R extends Request<Response>>(
+  Class: new (values: never) => R,
+  at: Pointer,
+): R {
+  const { SPECIFICATION } = Class as unknown as { SPECIFICATION: Specification };
+  return new Class(valuesFromC(SPECIFICATION, readSized(SPECIFICATION.struct, at)) as never);
+}
+
+/** Runs `serve` with the C handler of `handler`. */
+export async function serveWith<T extends number>(
+  handler: Handler,
+  serve: (handler: Pointer, how: Pointer, error: Pointer) => Promise<number>,
+): Promise<T> {
+  if (typeof handler !== 'object' || handler === null) {
+    throw new TypeError(`a handler is an object, not ${kindOf(handler)}`);
+  }
+  const defined = {
+    on_put: handler.onPut && callable(handler.onPut, 'Handler.onPut'),
+    on_notify: handler.onNotify && callable(handler.onNotify, 'Handler.onNotify'),
+    on_query: handler.onQuery && callable(handler.onQuery, 'Handler.onQuery'),
+    on_message: handler.onMessage && callable(handler.onMessage, 'Handler.onMessage'),
+  };
+  // The last answer to Query and what it points to: the library reads it after
+  // the function returns. Kept until the next answer, or the end of serving.
+  let answered = new Kept();
+
+  const answer = async (refusal: Pointer | null, handle: () => unknown): Promise<number> => {
+    try {
+      await handle();
+      return 0;
+    } catch (error) {
+      let reason: number = ResultReason.GENERAL_FAILURE;
+      let message = FAILED;
+      if (error instanceof Refusal) {
+        if (Number.isInteger(error.reason) && error.reason > 0 && error.reason < 2 ** 32) {
+          reason = error.reason;
+        }
+        message = reasonOf(error.message);
+      } else {
+        tell('a function of a handler, and the request is refused,', () => {
+          throw error;
+        });
+      }
+      if (refusal !== null && message !== '') {
+        keepingNow((keep) => {
+          lib().kmip_refusal_set_message(refusal, keep.text(message));
+        });
+      }
+      return reason;
+    }
+  };
+
+  const called = callbacks({
+    'kmip_handler.on_put': (request: Pointer, refusal: Pointer | null) =>
+      answer(refusal, () => handler.onPut?.(requestFromC(PutRequest, request))),
+    'kmip_handler.on_notify': (request: Pointer, refusal: Pointer | null) =>
+      answer(refusal, () => handler.onNotify?.(requestFromC(NotifyRequest, request))),
+    'kmip_handler.on_message': (version: number) => {
+      tell('Handler.onMessage', () => handler.onMessage?.(version));
+    },
+    'kmip_handler.on_query': (
+      request: Pointer,
+      version: number,
+      response: Pointer,
+      refusal: Pointer | null,
+    ) =>
+      answer(refusal, async () => {
+        const c = readSized(ffi.kmip_query_response, response);
+        const proposed = responseFromC(
+          QueryResponse as unknown as new (values: ResponseValues) => QueryResponse,
+          c,
+        );
+        const said = await handler.onQuery?.(
+          requestFromC(QueryRequest, request),
+          version,
+          proposed,
+        );
+        if (said === undefined || said === null) return;
+        if (!(said instanceof QueryResponse)) {
+          throw new TypeError(`onQuery returns a QueryResponse, not ${kindOf(said)}`);
+        }
+        const keep = new Kept();
+        try {
+          // Nothing of what the library proposed stays: what the answer
+          // leaves out is not sent.
+          const written = Buffer.alloc(ffi.kmip_query_response.size);
+          const made: Struct<Layout> = new Struct(ffi.kmip_query_response, written, 0, response);
+          made.set('size', c.get('size')).set('owner', c.get('owner'));
+          responseToC(said, made, keep);
+          writeBytes(response, written.subarray(0, Math.min(c.get('size'), written.length)));
+        } catch (error) {
+          keep.wipe();
+          throw error;
+        }
+        // The previous answer has been read: this one takes its place.
+        answered.wipe();
+        answered = keep;
+      }),
+  });
+  try {
+    return await keeping(async (keep) => {
+      const c = keep.struct(ffi.kmip_handler).set('user', called.user);
+      for (const name of ['on_put', 'on_notify', 'on_query', 'on_message'] as const) {
+        if (defined[name]) c.set(name, called.function(`kmip_handler.${name}`));
+      }
+      const how = keep.cell('u');
+      await attemptOff(keep, (error) => serve(c.address, how.address, error));
+      return how.get('value') as T;
+    });
+  } finally {
+    called.release();
+    answered.wipe();
+  }
+}
+
+/** The answer to one request message of a server (TTLV), for who carries the messages on its own: the
+ * response message, and the role the client has after it. */
+export async function respond(
+  handler: Handler,
+  request: Uint8Array,
+): Promise<{ response: Buffer; role: EndpointRole }> {
+  const given = bytes(request, 'request');
+  return await keeping(async (keep) => {
+    const at = keep.struct(ffi.kmip_bytes).set('data', keep.bytes(given)).set('len', given.length);
+    const reply = keep.struct(ffi.kmip_buffer);
+    const role = await serveWith<EndpointRole>(handler, (c, how, error) =>
+      off().kmip_respond(c, at.address, reply.address, how, error),
+    );
+    return { response: takeBuffer(reply), role };
+  });
+}
+
+/** Where servers connect to. */
+export interface ListenerOptions {
+  /** The address to listen at: `'0.0.0.0:5697'`, `'127.0.0.1:0'`... */
+  address: string;
+  /** The listener's certificate (and its chain), a PEM file. */
+  certificateFile?: string | null | undefined;
+  /** Its private key, a PEM file. */
+  keyFile?: string | null | undefined;
+  /** The certificate, in memory. */
+  certificatePem?: Uint8Array | null | undefined;
+  /** The private key, in memory. */
+  keyPem?: Uint8Array | null | undefined;
+  /** Certificate and key as a PKCS #12 archive. */
+  pkcs12?: Uint8Array | null | undefined;
+  /** The password of the archive. */
+  pkcs12Password?: string | null | undefined;
+  /** The passphrase of the private key of `keyFile` or `keyPem`, if it is encrypted. Without it, an
+   * encrypted key is a `ConfigurationError` of `Listener.bind`; nothing asks for it on the
+   * terminal. */
+  keyPassphrase?: string | null | undefined;
+  /** A file with the CAs whose servers are accepted, in PEM. */
+  caFile?: string | null | undefined;
+  /** The same, in memory. */
+  caPem?: Uint8Array | null | undefined;
+  /** Accept whoever connects, with or without a certificate. For tests. */
+  insecureAcceptAnyone?: boolean | undefined;
+  /** 0: TTLV. */
+  encoding?: Encoding | undefined;
+  /** Expect the messages in HTTPS POST requests. */
+  https?: boolean | undefined;
+  /** The path of those requests. Not given: `/kmip`. Only used when `https` is true. */
+  httpsPath?: string | null | undefined;
+  /** How long to wait for a server to speak, in milliseconds, and for its whole TLS handshake. 0: the
+   * default, 30 seconds; negative: for ever. */
+  timeoutMs?: number | bigint | undefined;
+  /** How long `Listener.accept` waits for a server to connect, in milliseconds, before it fails with
+   * a `TimeoutFailure` (no other failure of `accept` is one); the listener is still usable: a loop
+   * that serves accepts again. 0, the default: 5 minutes; negative: for as long as it takes.
+   * `Listener.close` interrupts the wait either way. */
+  acceptTimeoutMs?: number | bigint | undefined;
+  /** How long the whole TLS handshake with a server that connected may take, in milliseconds, however
+   * its reads and writes are spread: past it, the handshake fails and the connection is closed. 0: the
+   * default, `timeoutMs`; negative: no bound beyond `timeoutMs` for each read and write. */
+  handshakeTimeoutMs?: number | bigint | undefined;
+  /** How long a whole message may take on a connection, from its first byte to its last, in
+   * milliseconds, however its bytes are spread: what is received, and the answer sent. Past it,
+   * `Connection.serve` fails with a `TimeoutFailure` and the connection is closed. The wait for the
+   * next message is not in it: that is `timeoutMs`, which is also the longest between two bytes. 0:
+   * the default, 120 seconds, or `timeoutMs` if that is longer or for ever; negative: no bound beyond
+   * `timeoutMs` for each read and write. It needs kmipkit_c 1.2.0: with an older one, which would
+   * ignore it, `Listener.bind` is a `LibraryError`. */
+  messageTimeoutMs?: number | bigint | undefined;
+  /** The oldest TLS accepted from whoever connects, `TlsVersion.TLS_1_2` or `TLS_1_3`: one that offers
+   * only older versions fails the handshake. 0, the default: TLS 1.2. It needs kmipkit_c 1.2.0, as
+   * `messageTimeoutMs`. */
+  minimumTlsVersion?: TlsVersion | undefined;
+  /** The TLS 1.2 ciphers accepted, in OpenSSL's syntax
+   * (`'ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256'`). Whoever connects and shares none fails the
+   * handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener.bind`. Not given:
+   * those of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or
+   * ChaCha20-Poly1305). The suites of TLS 1.3 are another setting, `cipherSuites`. It needs kmipkit_c
+   * 1.2.0, as `messageTimeoutMs`. */
+  cipherList?: string | null | undefined;
+  /** The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (`'TLS_AES_256_GCM_SHA384'`). Not given:
+   * `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. It needs kmipkit_c
+   * 1.2.0, as `messageTimeoutMs`. */
+  cipherSuites?: string | null | undefined;
+  /** The largest message accepted, in bytes. 0: the default, 16 MiB. */
+  maxMessageSize?: number | undefined;
+  /** The deepest nesting accepted. 0: the default, 64 levels. At most 128: more is taken as 128. */
+  maxDepth?: number | undefined;
+  /** How the responses are written in JSON and XML, how strictly the requests are read, and which
+   * products' names are understood. Not given: the forms of the standard, KMIP's names only. */
+  naming?: Naming | null | undefined;
+}
+
+const LISTENER = {
+  texts: [
+    'address',
+    'certificateFile',
+    'keyFile',
+    'caFile',
+    'pkcs12Password',
+    'keyPassphrase',
+    'httpsPath',
+    'cipherList',
+    'cipherSuites',
+  ],
+  bytes: ['certificatePem', 'keyPem', 'pkcs12', 'caPem'],
+  flags: ['insecureAcceptAnyone', 'https'],
+  numbers: {
+    encoding: 'uint32_t',
+    timeoutMs: 'int64_t',
+    acceptTimeoutMs: 'int64_t',
+    handshakeTimeoutMs: 'int64_t',
+    messageTimeoutMs: 'int64_t',
+    minimumTlsVersion: 'uint32_t',
+    maxMessageSize: 'size_t',
+    maxDepth: 'size_t',
+  },
+} as const;
+const LISTENER_FIELDS: ReadonlySet<string> = new Set([
+  ...LISTENER.texts,
+  ...LISTENER.bytes,
+  ...LISTENER.flags,
+  ...Object.keys(LISTENER.numbers),
+  'naming',
+]);
+
+function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
+  const given = fields(options, LISTENER_FIELDS, 'ListenerOptions');
+  const c = keep.struct(ffi.kmip_listener_options);
+  scalarsToC(loose(c), given, LISTENER, keep, 'ListenerOptions');
+  // An older library would accept the TLS they forbid, without a word.
+  for (const name of [
+    'messageTimeoutMs',
+    'minimumTlsVersion',
+    'cipherList',
+    'cipherSuites',
+  ] as const) {
+    if (given[name]) needs('1.2.0', `ListenerOptions.${name}`);
+  }
+  if (given.naming) c.set('naming', namingToC(given.naming, keep));
+  return c.address;
+}
+
+/** A server that connected to a `Listener`, made with `Listener.accept`. */
+export class Connection {
+  readonly #life: Life;
+  readonly #turns = new Turns();
+
+  /** @internal */
+  constructor(handle: Pointer) {
+    this.#life = new Life(this, handle, (freed) => off().kmip_connection_free(freed), 'connection');
+  }
+
+  /** The address of the server (`'192.0.2.1:40312'`), if it can be known. */
+  get peer(): string | null {
+    return takeText(lib().kmip_connection_peer(this.#life.handle));
+  }
+
+  /** The certificate the server presented, in DER, or null. */
+  get peerCertificate(): Buffer | null {
+    const handle = this.#life.handle;
+    const found = withBuffer((out) => {
+      lib().kmip_connection_peer_certificate(handle, out);
+    });
+    return found.length === 0 ? null : found;
+  }
+
+  /** Answers what the server sends until it closes the connection or gives the roles back: which, is
+   * what this gives. A `ConnectionFailure` if the connection is closed meanwhile (`close`), and a
+   * `TimeoutFailure` if a message takes longer than `ListenerOptions.messageTimeoutMs`. */
+  serve(handler: Handler): Promise<ServeEnd> {
+    return this.#life.use((handle) =>
+      this.#turns.take(() =>
+        serveWith(handler, (c, how, error) => off().kmip_connection_serve(handle, c, how, error)),
+      ),
+    );
+  }
+
+  /** Closes the connection. A `serve` in progress, whatever it waits for, fails with a
+   * `ConnectionFailure` at once, or as soon as the function of the handler it is in ends, and this
+   * waits for that. With a kmipkit_c older than 1.2.0 it waits until the server closes the connection
+   * or `ListenerOptions.timeoutMs` passes. */
+  async close(): Promise<void> {
+    this.#life.outside();
+    if (!this.#life.closed && library().has('1.2.0')) {
+      lib().kmip_connection_close(this.#life.handle);
+    }
+    await this.#life.close();
+  }
+
+  [Symbol.asyncDispose](): Promise<void> {
+    return this.close();
+  }
+
+  /** Whether `close` was called. */
+  get closed(): boolean {
+    return this.#life.closed;
+  }
+}
+
+/**
+ * A port servers connect to, made with `Listener.bind`.
+ *
+ * `accept` waits for `ListenerOptions.acceptTimeoutMs` (5 minutes unless told otherwise) and then
+ * fails with a `TimeoutFailure`: nothing is wrong, and a loop that serves accepts again. `close`
+ * interrupts an `accept` that waits within a few milliseconds: it fails with `ListenerClosed`, and so
+ * does every `accept` after it, which is where such a loop ends:
+ *
+ *     for (;;) {
+ *       let connection;
+ *       try {
+ *         connection = await listener.accept();
+ *       } catch (error) {
+ *         if (error instanceof TimeoutFailure) continue; // nobody connected: accept again
+ *         if (error instanceof ListenerClosed) break; // it was closed: the end
+ *         throw error;
+ *       }
+ *       await connection.serve(handler).finally(() => connection.close());
+ *     }
+ */
+export class Listener {
+  readonly #life: Life;
+  readonly #port: number;
+
+  /** @internal */
+  constructor(handle: Pointer) {
+    this.#port = lib().kmip_listener_port(handle);
+    this.#life = new Life(this, handle, (freed) => off().kmip_listener_free(freed), 'listener');
+  }
+
+  /** Listens at an address. */
+  static async bind(options: ListenerOptions): Promise<Listener> {
+    return await keeping(async (keep) => {
+      const c = listenerToC(options, keep);
+      const out = keep.cell('p');
+      await attemptOff(keep, (error) => off().kmip_listener_bind(c, out.address, error));
+      return new Listener(out.get('value')!);
+    });
+  }
+
+  /** The port it listens at (useful when the address asked for port 0). */
+  get port(): number {
+    return this.#port;
+  }
+
+  /** Waits for a server to connect and does the TLS handshake with it. */
+  async accept(): Promise<Connection> {
+    try {
+      return await this.#life.use((handle) =>
+        keeping(async (keep) => {
+          const out = keep.cell('p');
+          await attemptOff(keep, (error) => off().kmip_listener_accept(handle, out.address, error));
+          return new Connection(out.get('value')!);
+        }),
+      );
+    } catch (error) {
+      if (error instanceof StateError && error.code === 'ERR_KMIP_CLOSED') throw closedListener();
+      throw error;
+    }
+  }
+
+  /** Stops listening: the `accept` that waits is interrupted (it fails with `ListenerClosed`), this
+   * waits for it to end, and the port is released. The connections already accepted are not touched.
+   * Closing twice does nothing more. */
+  async close(): Promise<void> {
+    this.#life.outside();
+    // Interrupts the accepts in progress, so that closing, which waits for
+    // them, does not wait long.
+    if (!this.#life.closed) lib().kmip_listener_close(this.#life.handle);
+    await this.#life.close();
+  }
+
+  [Symbol.asyncDispose](): Promise<void> {
+    return this.close();
+  }
+
+  /** Whether `close` was called. */
+  get closed(): boolean {
+    return this.#life.closed;
+  }
+}
+
+/** What an accept on a closed listener fails with, as the library says it. */
+function closedListener(): ListenerClosed {
+  return new ListenerClosed('KMIPKit: the listener was closed', {
+    kind: Status.LISTENER_CLOSED,
+    hint:
+      'the listener was closed (`Listener.close`): stop accepting. To accept again, bind a new ' +
+      'listener.',
+    nothingWasSent: true,
+  });
+}
