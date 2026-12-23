@@ -58,15 +58,15 @@ All five are built the same way
 
 Each has its own version, changelog and tag (`java-vX.Y.Z`,
 `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`), released by CI. The
-latest release of each is 1.2.0 ([registries](../docs/releases.md#registries)):
+latest release of each is 1.3.0 ([registries](../docs/releases.md#registries)):
 
 | Binding | Published as | The native library |
 |---|---|---|
-| Java | `io.github.kmipkit:kmipkit:1.2.0` on Maven Central | Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), or built from source |
-| C# | `KmipKit` 1.2.0 on NuGet | Inside the package, for the same five platforms; elsewhere, an archive of the C release [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), or built from source |
-| C++ | `kmipkit-cpp-1.2.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`cpp-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0) | An archive of the C release [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), or built from source |
-| Python | `kmipkit` 1.2.0 on PyPI | Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source |
-| Go | `github.com/garaguv/KMIPKit/bindings/go@v1.2.0` | An archive of the C release, or built from source, found with pkg-config |
+| Java | `io.github.kmipkit:kmipkit:1.3.0` on Maven Central | Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0), or built from source |
+| C# | `KmipKit` 1.3.0 on NuGet | Inside the package, for the same five platforms; elsewhere, an archive of the C release [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0), or built from source |
+| C++ | `kmipkit-cpp-1.3.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`cpp-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0) | An archive of the C release [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0), or built from source |
+| Python | `kmipkit` 1.3.0 on PyPI | Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source |
+| Go | `github.com/garaguv/KMIPKit/bindings/go@v1.3.0` | An archive of the C release, or built from source, found with pkg-config |
 
 Each guide has the details: [Java](../docs/java/install.md),
 [C#](../docs/csharp/install.md), [C++](../docs/cpp/install.md), [Python](../docs/python/install.md),

@@ -11,6 +11,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
+The first release.
+
 ### Added
 
 - The provider (docs/terraform.md), for Terraform and OpenTofu 1.11.1 and
@@ -23,4 +27,5 @@ A change to the package adds a line under **Unreleased** in the same commit.
   file per platform with the C library and OpenSSL inside: Linux (x86-64
   and arm64, Alpine too), macOS (both) and Windows (x86-64).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/tree/main/bindings/go-terraform
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/terraform-v1.3.0

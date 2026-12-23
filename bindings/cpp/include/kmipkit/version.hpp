@@ -12,12 +12,12 @@
 namespace kmipkit {
 
 /// Version of the KMIPKit C++ binding.
-inline constexpr std::string_view kBindingVersion = "1.2.0";
+inline constexpr std::string_view kBindingVersion = "1.3.0";
 
 /// Expected C ABI version of `kmipkit_c` that this binding was built against.
 inline constexpr std::uint32_t kExpectedAbiVersion = 1u;
 
-/// Returns the version of the loaded `kmipkit_c` library (`"1.2.0"`), for information: whether
+/// Returns the version of the loaded `kmipkit_c` library (`"1.3.0"`), for information: whether
 /// this binding can use it is `check_abi()`.
 std::string library_version();
 

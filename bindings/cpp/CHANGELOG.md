@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 ### Changed
 
 A program that changes nothing sees this:
@@ -19,19 +21,17 @@ A program that changes nothing sees this:
   keys and other objects of a KMIP server to another, wrapped on the way, with a
   rehearsal, a run that can be stopped, a report and the table of old and new
   identifiers ([docs/cpp/transfer.md](../../docs/cpp/transfer.md)). Of the real servers, it has run
-  on Cosmian KMS only. It needs a kmipkit_c of 1.3.0 or later.
+  on Cosmian KMS and Utimaco ESKM.
 - `Byok::wrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
   Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
-  ([docs/cpp/byok.md](../../docs/cpp/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
+  ([docs/cpp/byok.md](../../docs/cpp/byok.md)).
 - `KmipKey`: a private key that stays in the KMS, for the TLS libraries that
   sign with a callback
-  ([docs/cpp/platform-keys.md](../../docs/cpp/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
-  later.
+  ([docs/cpp/platform-keys.md](../../docs/cpp/platform-keys.md)).
 - `JwsKey`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
   writes it and checked before it is given; the example writes the token by hand
-  ([docs/cpp/jwt.md](../../docs/cpp/jwt.md)). It needs a kmipkit_c of 1.3.0 or
-  later.
+  ([docs/cpp/jwt.md](../../docs/cpp/jwt.md)).
 - `BlindIndex`: finding a row by the exact value of an encrypted
   column, through a second column with a keyed fingerprint of the value
   (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
@@ -44,7 +44,9 @@ A program that changes nothing sees this:
   and `cache_data_keys`, so that a KMS key revoked stops working at
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/cpp/envelope.md](../../docs/cpp/envelope.md)).
-  Both need a kmipkit_c of 1.3.0 or later.
+- `Transfer`, `Byok`, `KmipKey`, `JwsKey`, `BlindIndex`, `Envelope::reuse_data_key_bytes` and
+  `Envelope::clear_data_keys` need a kmipkit_c of 1.3.0 or later: with an older one only they
+  fail.
 - `sign`, `signature_verify`, `mac` and `mac_verify` of a `Client` and an `AsyncPool` take an
   `OperationData` too, as `encrypt` and `decrypt`: the output of an earlier request of a
   batch ([docs/cpp/requests.md](../../docs/cpp/requests.md)).
@@ -164,7 +166,8 @@ have. It is a source package for CMake, and needs the library `kmipkit_c` 1.0.0
 - `find_package(kmipkit-cpp)`, the target `kmipkit::cpp` and a `pkg-config`
   file.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.0.0

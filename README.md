@@ -8,9 +8,9 @@ can create, find, use and retire keys that never leave the server
 One library written in Rust, and the same library from **C**, **Java**, **C#**,
 **C++**, **Python**, **Go** and **Node.js**.
 
-> **Status: version 1.2.0; the first stable release was 1.0.0.**
-> Each package (Rust, C, Java, C#, C++, Python, Go) has its own version, changelog and tag, and CI builds and
-> publishes its releases; that of Node.js is new, and not published yet ([versions and releases](docs/releases.md)). Every
+> **Status: version 1.3.0; the first stable release was 1.0.0.**
+> Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and
+> publishes its releases ([versions and releases](docs/releases.md)); 1.3.0 is the first of Node.js. Every
 > operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS
 > test cases are read and written: they cover 56 of the 64 a client sends
 > ([testing](docs/testing.md)); three real servers have been tested so far (Cosmian KMS
@@ -47,13 +47,13 @@ and TLS is OpenSSL's. [Scope, and when not to use it](docs/evaluating/adoption.m
 | Language | It needs | Install | Guide |
 |---|---|---|---|
 | Rust | Rust 1.94 or later, OpenSSL 3 with its headers | `cargo add kmipkit` ([crates.io](https://crates.io/crates/kmipkit)) | [docs/rust.md](docs/rust.md) |
-| C | A C11 compiler | A prebuilt archive of the [release `c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0) | [docs/c-abi.md](docs/c-abi.md) |
+| C | A C11 compiler | A prebuilt archive of the [release `c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0) | [docs/c-abi.md](docs/c-abi.md) |
 | Java | Java 22 or later (no JNI) | `io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside | [docs/java.md](docs/java.md) |
 | C# (.NET) | .NET 8 (LTS) or later (NativeAOT compatible) | `dotnet add package KmipKit` ([NuGet](https://www.nuget.org/packages/KmipKit)); from 1.1.0 on the C library is inside | [docs/csharp.md](docs/csharp.md) |
-| C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `cpp-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
+| C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `cpp-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
 | Python | Python 3.10 or later | `pip install kmipkit` ([PyPI](https://pypi.org/project/kmipkit/)) | [docs/python.md](docs/python.md) |
-| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.2.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
-| Node.js | Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript | **Not on npm yet**: built [from the repository](docs/node/install.md#from-a-clone) until its first release, which will be `npm install kmipkit` with the C library inside | [docs/node.md](docs/node.md) |
+| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.3.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
+| Node.js | Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript | `npm install kmipkit` (npm), new in 1.3.0; the C library is inside ([if npm does not have it yet](docs/node/install.md#from-npm)) | [docs/node.md](docs/node.md) |
 
 Every language has every operation, setting and feature of the Rust library,
 its own guide and examples, and the same verification of a server. C, Java, C#, C++, Python, Go

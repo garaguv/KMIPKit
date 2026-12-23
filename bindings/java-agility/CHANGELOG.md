@@ -11,6 +11,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 ### Added
 
 - `Certificates.list` gives the certificates of a server and says which end
@@ -110,7 +112,8 @@ carries.
   `Policy.check`, `Store.checkWith` and `CentralServer.check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-agility-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-agility-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-agility-v1.0.0

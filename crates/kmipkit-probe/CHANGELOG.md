@@ -10,6 +10,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-24
+
 ### Added
 
 - The example `probe.rs`, a whole program that measures a server and is stopped with
@@ -159,7 +161,8 @@ script that runs the command, is a MAJOR version. The breaking changes since
   program over the C library: off by default, to the standard error or to a
   file ([guide](../../docs/probe.md#running-it)).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.0.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.1.0...HEAD
+[1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v1.0.0
 [0.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v0.2.0
 [0.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/probe-v0.1.0

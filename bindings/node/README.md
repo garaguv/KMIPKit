@@ -44,8 +44,7 @@ try {
 
 ## Status
 
-The package is new: its first version is 1.3.0, and it is not on npm before
-that release. It has one maintainer. What changes is in the
+The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the
 [changelog](https://github.com/garaguv/KMIPKit/blob/main/bindings/node/CHANGELOG.md).
 Only a MAJOR version breaks a program
 ([stability](https://github.com/garaguv/KMIPKit/blob/main/docs/node/stability.md)).

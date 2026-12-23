@@ -44,7 +44,7 @@ against their releases' `SHA256SUMS`, and prints what to set
 ([the command kmipkit-library](install.md#with-the-command-kmipkit-library)):
 
 ```sh
-eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.2.0 -agility)"
+eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.3.0 -agility)"
 ```
 
 By hand, cgo finds both with pkg-config, wherever they are unpacked:

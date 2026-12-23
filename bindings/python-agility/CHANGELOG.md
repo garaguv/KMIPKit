@@ -10,6 +10,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 ### Added
 
 - `certificates` gives the certificates of a server and says which end within
@@ -25,6 +27,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- With `KMIPKIT_LOG`, a line is written without a lock. A process made with `fork` while
+  another thread wrote one waited for ever at its own first line. With the native library
+  of this release.
 - A policy judged a key that comes wrapped (*Register*, *Import*) by the algorithm
   of the key that wraps it too, if its *Key Wrapping Data* names one: a rule that
   allows only AES keys refused an AES key wrapped with RSA. Now a rule with
@@ -112,7 +117,8 @@ library.
   `Policy.check`, `Store.check_with` and `CentralServer.check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-agility-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-agility-v1.0.0

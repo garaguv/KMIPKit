@@ -10,17 +10,17 @@ is what they mean for a Go program.
 
 | | Today |
 |---|---|
-| Version | `1.2.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.2.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.2.0`: [install](install.md#the-package-with-go-get)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.2.0` today) and its ABI (`kmipkit.ABIVersion()`, `1`). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1 and 1.2.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](../releases.md#go)). |
+| Version | `1.3.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.3.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.3.0`: [install](install.md#the-package-with-go-get)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.3.0` today) and its ABI (`kmipkit.ABIVersion()`, `1`). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0 and 1.3.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](../releases.md#go)). |
 | Changelog | [`bindings/go/CHANGELOG.md`](../../bindings/go/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
 | Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing. |
 | The package and the native library | Compiled against the C headers, for their ABI (`kmipkit.ABI`, `1`). When the program starts, a library of another ABI stops it ([troubleshooting](troubleshooting.md#the-library-has-another-abi)). They work together when they have the same ABI and the library is the release of the headers or newer; an older library of the same ABI shows as a link error (a function that is not there). |
 
 A program that uses a release has its version in `go.mod`
-(`github.com/garaguv/KMIPKit/bindings/go v1.2.0`; up to 0.4.0 the path
+(`github.com/garaguv/KMIPKit/bindings/go v1.3.0`; up to 0.4.0 the path
 started with `github.com/NeverWe1come`), and runs with a
-`kmipkit_c` of its ABI: the C release its notes name (`c-v1.2.0` for
-1.2.0), or a newer one of that ABI. A program that uses a commit that is
+`kmipkit_c` of its ABI: the C release its notes name (`c-v1.3.0` for
+1.3.0), or a newer one of that ABI. A program that uses a commit that is
 not released has a pseudo-version in `go.mod` instead, and needs the
 native library built from that same commit:
 
@@ -101,7 +101,8 @@ called instead of linking it: the module still builds and runs with a
 `kmipkit_c` older than 1.1.0, and only that call returns an error (as with
 a library linked statically, where it cannot be looked up). What came later
 is referenced so that it may be missing too: with an older library the
-[envelope](envelope.md) and `RewrapFiles` return an error, and `Pool.InUse`
+[envelope](envelope.md), `RewrapFiles` and what came with 1.3.0 (transfers,
+`BYOKWrap`, the keys that sign, `BlindIndex`) return an error, and `Pool.InUse`
 and `AsyncPool.InUse`, of 1.2.0, are -1.
 
 ## Go itself
@@ -121,13 +122,13 @@ now `garaguv`. `go get -u` on the old path finds nothing newer than 0.4.0, so
 take the new one, and change the path in the imports:
 
 ```sh
-go get github.com/garaguv/KMIPKit/bindings/go@v1.2.0
+go get github.com/garaguv/KMIPKit/bindings/go@v1.3.0
 grep -rl --include='*.go' NeverWe1come/KMIPKit . |
   xargs sed -i 's|github.com/NeverWe1come/KMIPKit|github.com/garaguv/KMIPKit|'
 go mod tidy      # removes the old path from go.mod
 ```
 
-(On macOS, `sed -i ''`.) Take the native library 1.2.0 (`c-v1.2.0`) or newer
+(On macOS, `sed -i ''`.) Take the native library 1.3.0 (`c-v1.3.0`) or newer
 with it: the module calls functions the older ones do not have. What else may
 stop compiling:
 

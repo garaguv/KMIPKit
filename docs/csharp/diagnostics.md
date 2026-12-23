@@ -214,7 +214,7 @@ See [exceptions](errors.md#the-answer-that-could-not-be-read) and
 Useful helpers that require no connection (only `kmipkit_c` loaded):
 
 ```csharp
-Console.WriteLine(Kmip.LibraryVersion);                         // e.g. "1.2.0"
+Console.WriteLine(Kmip.LibraryVersion);                         // e.g. "1.3.0"
 Console.WriteLine(Kmip.LibraryPath);                            // from 1.3.0 on: the file it was loaded from
 Console.WriteLine(Kmip.AbiVersion);                             // 1
 Console.WriteLine(Kmip.OpenSslVersion);                         // from 1.1.0 on: e.g. "OpenSSL 3.5.5 27 Jan 2026"

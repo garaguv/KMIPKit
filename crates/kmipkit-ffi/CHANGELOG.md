@@ -19,6 +19,8 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 ### Changed
 
 A program that changes nothing sees this:
@@ -784,7 +786,8 @@ server, Cosmian KMS 5.30.0.
   rpath, so the program is linked with `-Wl,-rpath,<archive>/lib`
   (docs/c/building.md).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-v1.0.0

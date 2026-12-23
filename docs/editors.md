@@ -56,7 +56,7 @@ Cursor, Gitpod, Eclipse Theia).
 `vscode-vX.Y.Z`):
 
 ```bash
-code --install-extension kmipkit-1.1.0.vsix
+code --install-extension kmipkit-1.2.0.vsix
 ```
 
 or *Extensions: Install from VSIX...* in the command palette. When it is on

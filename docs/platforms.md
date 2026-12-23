@@ -37,7 +37,7 @@ Homebrew's. On Windows the build is told where OpenSSL is with
 | C++ | C++20 | CMake 3.21+ (`find_package(kmipkit-cpp)` or `pkg-config`). Zero third-party runtime dependencies. | [cpp.md](cpp.md) |
 | Python | 3.10 or later | Nothing: `ctypes`. | [python.md](python.md) |
 | Go | 1.24 or later | cgo, so a C compiler; on Windows, a MinGW-w64 GCC. | [go.md](go.md) |
-| Node.js | 22.13 or later | Nothing to use it from npm, once released. To build it: a C compiler; npm brings the headers and the tools, by its lock file. | [node.md](node.md) |
+| Node.js | 22.13 or later | Nothing to use it from npm. To build it: a C compiler; npm brings the headers and the tools, by its lock file. | [node.md](node.md) |
 
 C, Java, C#, C++, Python, Go and Node.js load the native library `kmipkit_c`
 (`libkmipkit_c.so`, `libkmipkit_c.dylib`, `kmipkit_c.dll`), built with
@@ -97,9 +97,9 @@ jars and the NuGet packages (from 1.1.0 on) that carry it, for Linux x86-64 and 
 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or
 newer) and Windows x86-64. [releases.md](releases.md#what-a-release-contains)
 has the table and which OpenSSL each uses. Every release publishes them
-(the latest, 1.2.0): the archives `kmipkit_c-1.2.0-<platform>.tar.gz`
+(the latest, 1.3.0): the archives `kmipkit_c-1.3.0-<platform>.tar.gz`
 (`.zip` on Windows) on the GitHub release
-[`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0),
+[`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0),
 and the wheels on [PyPI](https://pypi.org/project/kmipkit/). The program
 [`kmipkit-probe`](probe.md) has archives for the same five platforms on
 its own releases. A program finds out which OpenSSL it runs with by

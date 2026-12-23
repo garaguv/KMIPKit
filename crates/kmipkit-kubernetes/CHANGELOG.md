@@ -12,6 +12,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
+The first release.
+
 ### Added
 
 - The operator and the provider of the Secrets Store CSI Driver
@@ -24,4 +28,5 @@ A change to the package adds a line under **Unreleased** in the same commit.
   KMS as files. The operator reads no Secret until it is let into a namespace,
   and no key or secret is in a status, an event or a log.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/tree/main/crates/kmipkit-kubernetes
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/kubernetes-v1.3.0

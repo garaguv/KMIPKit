@@ -21,9 +21,7 @@ the package built [from a clone](#from-a-clone).
 
 ## From npm
 
-**It is not on npm yet**: 1.3.0 will be its first version
-([what is missing](../releases.md#the-first-release-of-the-nodejs-packages)).
-From then on:
+The first version is 1.3.0:
 
 ```bash
 npm install kmipkit
@@ -39,7 +37,10 @@ npm install kmipkit-agility     # only for crypto-agility; it brings nothing but
   may delete the other folders of `node_modules/kmipkit/prebuilt/`.
 - **The file of a release** can be installed as well: `npm install
   ./kmipkit-1.3.0.tgz`, downloaded from the GitHub release `node-v1.3.0`
-  ([how to check it](../releases.md#checking-a-download)).
+  ([how to check it](../releases.md#checking-a-download)). It is the same file.
+  This first version is published to npm by hand after its GitHub release:
+  while `npm install` answers `404`, take it from there
+  (`kmipkit-agility-1.3.0.tgz`, from `node-agility-v1.3.0`).
 
 ## ES modules and CommonJS
 
@@ -100,7 +101,7 @@ console.log('the library', libraryVersion());
 
 <!-- node-output: guide#library-version -->
 ```text
-the library 1.2.0
+the library 1.3.0
 ```
 
 `libraryPath()` is the file it was loaded from, and `opensslVersion()` the

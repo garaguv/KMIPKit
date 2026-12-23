@@ -39,7 +39,7 @@ pkgconfig:
 	    '' \
 	    'Name: KMIPKit agility' \
 	    'Description: Crypto-agility for KMIPKit, built in the repository' \
-	    'Version: 1.1.0' \
+	    'Version: 1.2.0' \
 	    'Libs: -L$${libdir} -lkmipkit_agility_c -Wl,-rpath,$${libdir}' \
 	    'Cflags: -I$${includedir} -I$${coreincludedir}' > $(PCDIR)/kmipkit_agility.pc
 
