@@ -1006,3 +1006,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0059. Certificates: read to know when they end, renewed in steps that can be repeated](../decisions/0059-certificates-expiry-and-renewal.md)
   - [0060. A key of the KMS through the interface each platform has for keys](../decisions/0060-platform-keys.md)
   - [0061. Bring your own key: the KMS wraps it for the cloud, in one function without options](../decisions/0061-bring-your-own-key.md)
+  - [0062. Moving the keys of a server to another: a transfer, in one function of the core](../decisions/0062-moving-keys-between-servers.md)
