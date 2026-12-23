@@ -46,6 +46,11 @@ def test_a_new_key_outlives_its_kms_key_and_what_is_no_key_does_not_open(
             assert index.fingerprint(None) is None
             with pytest.raises(TypeError):
                 index.fingerprint(7)  # type: ignore[call-overload]
+            with pytest.raises(ValueError, match="not valid Unicode") as raised:
+                index.fingerprint("ES91\ud800")
+            # An error of Unicode carries the whole value.
+            assert type(raised.value) is ValueError
+            assert raised.value.__context__ is None
             index.close()
             with pytest.raises(ValueError, match="closed"):
                 index.fingerprint("a value")

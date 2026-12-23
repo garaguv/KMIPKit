@@ -123,6 +123,11 @@ def test_rsa_decrypts_with_oaep_only(pool: Pool) -> None:
     for refused in (padding.PKCS1v15(), labelled):
         with pytest.raises(ConfigurationError):
             key.decrypt(bytes(256), refused)
+    # 256 would be as many zero bytes.
+    oaep = padding.OAEP(padding.MGF1(hashes.SHA256()), hashes.SHA256(), None)
+    for wrong in (256, None):
+        with pytest.raises(TypeError, match="ciphertext"):
+            key.decrypt(wrong, oaep)  # type: ignore[arg-type]
 
 
 def test_what_would_not_verify_is_refused(pool: Pool) -> None:
