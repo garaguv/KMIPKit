@@ -548,6 +548,7 @@ fn a_signature_of_something_else_is_not_handed_out() {
 fn the_pin_is_the_password() {
     let world = world();
     world.user.aes("behind", 256);
+    world.user.pair("behind", CryptographicAlgorithm::Rsa, 2048);
     let password = ("web".to_string(), "s3cret".to_string());
     world.user.server.state.lock().unwrap().password = Some(password);
     let session = world.session("user");
@@ -561,6 +562,10 @@ fn the_pin_is_the_password() {
     let key = find(&session, ObjectClass::SECRET_KEY, "behind");
     let mechanism = Mechanism::AesCbcPad([0; 16]);
     session.encrypt(&mechanism, key, b"data").unwrap();
+    let private = find(&session, ObjectClass::PRIVATE_KEY, "behind");
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "behind");
+    let sha256 = Mechanism::Sha256RsaPkcs;
+    let signature = session.sign(&sha256, private, b"data").unwrap();
     session.logout().unwrap();
     assert!(matches!(state(), SessionState::RoPublic));
     assert_eq!(
@@ -569,6 +574,11 @@ fn the_pin_is_the_password() {
     );
     assert_eq!(
         code(session.encrypt(&mechanism, key, b"data")),
+        RvError::UserNotLoggedIn
+    );
+    // Nor is there a key to verify with, though the KMS is not asked for that.
+    assert_eq!(
+        code(session.verify(&sha256, public, b"data", &signature)),
         RvError::UserNotLoggedIn
     );
     // A login is of all the sessions of the token, and ends with the last.

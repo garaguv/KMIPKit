@@ -425,7 +425,8 @@ unsafe extern "C" fn login(
     pin: *mut CK_UTF8CHAR,
     length: CK_ULONG,
 ) -> CK_RV {
-    within(session, |_, token| {
+    with(|module| {
+        module.session(session)?;
         match user {
             CKU_USER => {}
             // No key asks for the PIN each time it is used.
@@ -434,7 +435,8 @@ unsafe extern "C" fn login(
         }
         // SAFETY: the caller's.
         let pin = unsafe { memory::bytes(pin, length) }?;
-        token.login(std::str::from_utf8(pin).map_err(|_| CKR_PIN_INCORRECT)?)
+        let pin = std::str::from_utf8(pin).map_err(|_| CKR_PIN_INCORRECT)?;
+        module.login(session, pin)
     })
 }
 

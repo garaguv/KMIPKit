@@ -104,6 +104,20 @@ impl Module {
         &self.tokens[session.slot]
     }
 
+    /// Logs the user in, for all the sessions of the token.
+    pub fn login(&self, handle: CK_SESSION_HANDLE, pin: &str) -> Rv {
+        let session = self.session(handle)?;
+        let token = self.token_of(&session);
+        let pool = token.check(pin)?;
+        // Meanwhile the session may have been closed, or the module ended: the
+        // PIN would stay with nobody to log out.
+        let sessions = lock(&self.sessions);
+        if !sessions.open.contains_key(&handle) {
+            return Err(CKR_SESSION_CLOSED);
+        }
+        token.enter(pool)
+    }
+
     /// Closes a session, and with the last one of a token its login.
     pub fn close_session(&self, handle: CK_SESSION_HANDLE) -> Rv {
         let mut sessions = lock(&self.sessions);
@@ -171,6 +185,11 @@ impl Session {
         let mut state = lock(&self.state);
         if state.operations.contains_key(&job) {
             return Err(CKR_OPERATION_ACTIVE);
+        }
+        // The handles of before a logout are of nothing, also to verify, which
+        // does not ask the KMS.
+        if token.locked() {
+            return Err(CKR_USER_NOT_LOGGED_IN);
         }
         let key = token.object(key).ok_or(CKR_KEY_HANDLE_INVALID)?;
         let operation = Operation::new(job, mechanism, key)?;

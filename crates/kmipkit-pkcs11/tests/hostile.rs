@@ -640,6 +640,53 @@ fn a_buffer_that_is_too_small_is_asked_for_again() {
     assert_eq!(small, [0; 3]);
 }
 
+/// The PIN is asked to the KMS, and meanwhile the session that gave it, or the
+/// module, ends: nobody is logged in then.
+#[test]
+fn a_login_without_its_session_is_none() {
+    use std::sync::atomic::Ordering;
+
+    let (world, _turn) = world();
+    let kms = &world.kms;
+    let right = std::fs::read_to_string(kms.config_file()).unwrap();
+    let settings = kms.settings(kms.server.port);
+    kms.config(&format!(
+        "servers:\n  default:\n{settings}    username: web\n"
+    ));
+    let started = call!(world, C_Initialize(null_mut()));
+    kms.config(&right);
+    assert_eq!(started, CKR_OK);
+    // Gives the PIN, and does something else before the KMS answers.
+    let login = |session, meanwhile: &dyn Fn()| {
+        // The KMS cannot answer without it.
+        let held = kms.server.state.lock().unwrap();
+        let before = kms.server.connections.load(Ordering::SeqCst);
+        thread::scope(|scope| {
+            let login = scope.spawn(move || {
+                let mut pin = *b"s3cret";
+                call!(world, C_Login(session, CKU_USER, pin.as_mut_ptr(), 6))
+            });
+            while kms.server.connections.load(Ordering::SeqCst) == before {
+                thread::sleep(std::time::Duration::from_millis(5));
+            }
+            meanwhile();
+            drop(held);
+            login.join().unwrap()
+        })
+    };
+    let first = session(world);
+    let close = || assert_eq!(call!(world, C_CloseSession(first)), CKR_OK);
+    assert_eq!(login(first, &close), CKR_SESSION_CLOSED);
+    let second = session(world);
+    let mut info = CK_SESSION_INFO::default();
+    assert_eq!(call!(world, C_GetSessionInfo(second, &mut info)), CKR_OK);
+    let state = info.state;
+    assert_eq!(state, CKS_RO_PUBLIC_SESSION);
+
+    let end = || assert_eq!(call!(world, C_Finalize(null_mut())), CKR_OK);
+    assert_eq!(login(second, &end), CKR_SESSION_CLOSED);
+}
+
 #[test]
 fn it_may_end_while_others_use_it() {
     let (world, _turn) = world();

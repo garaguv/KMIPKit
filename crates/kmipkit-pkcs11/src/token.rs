@@ -143,21 +143,19 @@ impl Token {
         self.needs_pin && !self.logged_in()
     }
 
-    /// Logs the user in. A server that knows the client by its certificate asks
-    /// for no PIN, and any is taken: some programs always give one.
-    pub fn login(&self, pin: &str) -> Rv {
+    /// Asks the server whether the PIN is right, and gives the connections made
+    /// with it. A server that knows the client by its certificate asks for no
+    /// PIN, and any is taken: some programs always give one.
+    pub fn check(&self, pin: &str) -> Rv<Option<Pool>> {
         let (builder, user) = {
-            let mut access = lock(&self.access);
+            let access = lock(&self.access);
             if access.logged_in {
                 return Err(CKR_USER_ALREADY_LOGGED_IN);
             }
             let builder = access.builder.clone();
             match (builder, &access.user) {
                 (None, _) => return Err(CKR_CRYPTOKI_NOT_INITIALIZED),
-                (_, None) => {
-                    access.logged_in = true;
-                    return Ok(());
-                }
+                (_, None) => return Ok(None),
                 (Some(builder), Some(user)) => (builder, user.clone()),
             }
         };
@@ -175,11 +173,19 @@ impl Token {
                 _ => failed("Login", &self.name, &why),
             });
         }
+        Ok(Some(pool))
+    }
+
+    /// Logs the user in, with what [`Token::check`] gave.
+    pub fn enter(&self, pool: Option<Pool>) -> Rv {
         let mut access = lock(&self.access);
         if access.logged_in {
             return Err(CKR_USER_ALREADY_LOGGED_IN);
         }
-        (access.pool, access.logged_in) = (Some(pool), true);
+        if pool.is_some() {
+            access.pool = pool;
+        }
+        access.logged_in = true;
         Ok(())
     }
 
