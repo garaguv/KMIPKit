@@ -7,6 +7,8 @@ import "C"
 import (
 	"time"
 	"unsafe"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
 // CentralOptions is how a central server starts; the zero value of each
@@ -41,6 +43,29 @@ type CentralOptions struct {
 	HandshakeTimeout time.Duration
 	// MaxConnections is the connections open at once; 0: 2048.
 	MaxConnections int
+	// MinimumTLSVersion is the oldest TLS accepted from whoever connects:
+	// one that offers only older versions fails the handshake. 0, the
+	// default: TLS 1.2. From 1.1.0 on, as MessageTimeout.
+	MinimumTLSVersion kmipkit.TLSVersion
+	// CipherList are the TLS 1.2 ciphers accepted, in OpenSSL's syntax
+	// ("ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"). Whoever connects and
+	// shares none fails the handshake; a list OpenSSL does not accept is an
+	// error of kind StatusConfiguration from StartCentral. "", the default:
+	// those of Mozilla's "intermediate" configuration for servers (ECDHE and
+	// DHE with AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are
+	// another setting, CipherSuites. From 1.1.0 on, as MessageTimeout.
+	CipherList string
+	// CipherSuites are the TLS 1.3 cipher suites accepted, in OpenSSL's
+	// syntax ("TLS_AES_256_GCM_SHA384"). "", the default:
+	// TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256.
+	// From 1.1.0 on, as MessageTimeout.
+	CipherSuites string
+	// MessageTimeout is how long a whole message may take on a connection,
+	// from its first byte to its last, however its bytes are spread; 0: 120
+	// seconds. Past it the connection is closed, so that whoever sends a
+	// byte now and then cannot hold it. From 1.1.0 on: with an older
+	// kmipkit_agility_c, which would ignore it, StartCentral fails.
+	MessageTimeout time.Duration
 }
 
 // CentralServer is a central server of policies
@@ -57,6 +82,12 @@ type CentralServer struct {
 func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	if options == nil {
 		return nil, argument("the options are nil")
+	}
+	if (options.MinimumTLSVersion != 0 || options.CipherList != "" || options.CipherSuites != "" ||
+		options.MessageTimeout != 0) && !from110() {
+		return nil, &Error{Kind: StatusConfiguration,
+			Message: "the kmipkit_agility_c library is older than MinimumTLSVersion, CipherList, " +
+				"CipherSuites and MessageTimeout of a central server, and would ignore them: use 1.1.0 or later"}
 	}
 	handshakes, err := count("Handshakes", options.Handshakes)
 	if err != nil {
@@ -86,16 +117,20 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		key_file:               texts.of(options.KeyFile),
 		ca_file:                texts.of(options.CAFile),
 		address:                texts.of(options.Address),
-		every_ms:               milliseconds(options.Every),
-		ping_ms:                milliseconds(options.PingEvery),
+		every_ms:               texts.milliseconds("Every", options.Every),
+		ping_ms:                texts.milliseconds("PingEvery", options.PingEvery),
 		signed_by:              array,
 		signed_by_count:        C.size_t(len(keys)),
 		clients_file:           texts.of(options.Clients),
 		state_folder:           texts.of(options.State),
 		handshakes:             handshakes,
 		handshakes_per_address: perAddress,
-		handshake_timeout_ms:   milliseconds(options.HandshakeTimeout),
+		handshake_timeout_ms:   texts.milliseconds("HandshakeTimeout", options.HandshakeTimeout),
 		max_connections:        connections,
+		cipher_list:            texts.of(options.CipherList),
+		cipher_suites:          texts.of(options.CipherSuites),
+		minimum_tls_version:    C.uint32_t(options.MinimumTLSVersion),
+		message_timeout_ms:     texts.milliseconds("MessageTimeout", options.MessageTimeout),
 	}
 	if texts.err != nil {
 		return nil, texts.err

@@ -40,9 +40,8 @@ finally:
   (that `accept` raises `ListenerClosed` within a few milliseconds), so
   closing it does not wait for a server to connect
   ([stopping](server-requests.md#more-than-one-server-and-stopping)). A
-  `Connection` waits for the `serve` in progress, which ends when the
-  server closes the connection or `timeout_ms` of the listener passes
-  without a request.
+  `Connection` ends the `serve` in progress the same way: it raises
+  `ConnectionFailure`, once the handler's method that is running returns.
 - A `Pool` closes the clients it lent (each after the call it is in) before
   itself. An `AsyncPool` waits for every request in flight
   ([concurrency](concurrency.md#asyncio-the-asynchronous-pool)).

@@ -538,7 +538,7 @@ unsafe fn parameters_at(
 }
 
 /// The structure at `pointer`, which may not be null.
-unsafe fn one<'a, T>(pointer: *const T, what: &str) -> Result<&'a T, Failure> {
+unsafe fn one<T>(pointer: *const T, what: &str) -> Result<T, Failure> {
     // SAFETY: the caller's contract, passed on.
     unsafe { sized(pointer, what) }?.ok_or_else(|| Failure::argument(format!("{what} is null")))
 }

@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -112,6 +113,14 @@ class LoadingTest {
         String expected = "java.lang.UnsatisfiedLinkError: the system property kmipkit.library.path names "
             + file + ", which is not a file";
         assertEquals(List.of(expected, expected, "no error", expected, "failed 4, registered 0"), lines);
+    }
+
+    @Test
+    void aLibraryOlderThanTheTlsOfAListenerIsRefused() {
+        Library.requireListenerSettings();
+        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
+            () -> Library.requireListenerSettings(name -> Optional.empty()));
+        assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
     }
 
     @Test

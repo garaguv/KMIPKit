@@ -30,7 +30,7 @@ with Client(options) as client:
 | **Brings in** | No Python dependency (`dependencies = []`): the standard library's `ctypes`. One native library, which, built from source, links to the system's OpenSSL; in a wheel it has OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Typed** | Yes: the package ships `py.typed`, and CI checks it, its tests and its examples with `mypy --strict`. |
 | **Is not** | A KMIP server or proxy. A cryptography library: it computes nothing itself, the server does. Pure Python all the way down: the protocol runs in native code. |
-| **State** | Version 1.1.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.1.0`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
+| **State** | Version 1.2.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.2.0`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Go](go.md).
@@ -76,7 +76,7 @@ print("package", kmipkit.__version__, "library", kmipkit.library_version())
 
 <!-- python-output: guide#library-version -->
 ```text
-package 1.1.0 library 1.1.0
+package 1.2.0 library 1.2.0
 ```
 
 The package alone can also be installed from the repository at a commit,
@@ -358,6 +358,7 @@ of it is needed to start.
 | Mark a column of a database with SQLAlchemy, so that it is sealed on write and opened on read | [Encrypted columns](python/field-encryption.md) | [`field_encryption.py`](../bindings/python/examples/field_encryption.py) |
 | Offer a post-quantum key exchange (`X25519MLKEM768`) and see which one TLS agreed on | [Key exchange groups](python/connecting.md#key-exchange-groups-and-post-quantum-tls) | [`connect.py`](../bindings/python/examples/connect.py) |
 | See calls, latency, failures and the pool's connections in Prometheus, Grafana or any OpenTelemetry backend | [Metrics and traces](python/telemetry.md) | [`telemetry.py`](../bindings/python/examples/telemetry.py) |
+| Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0) | [Post-quantum keys](python/post-quantum.md) | [`post_quantum.py`](../bindings/python/examples/post_quantum.py) |
 | Check every request before it leaves: refuse what a rule does not allow, add a field every request must have | [Checking requests before they leave](python/request-hook.md) | [`request_hook.py`](../bindings/python/examples/request_hook.py) |
 | Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own) | [Crypto-agility in Python](python/agility.md), [the format of a policy](agility/policy-format.md) | [`policy.py`](../bindings/python-agility/examples/policy.py) |
 | Use what a product adds to KMIP | [Vendor extensions](python/vendors.md) | [`certificate.py`](../bindings/python/examples/certificate.py) |

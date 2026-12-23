@@ -164,12 +164,11 @@ class EnvelopeTest {
             }
             Path broken = directory.resolve("broken");
             Files.writeString(broken, "not sealed data");
-            Path journal = directory.resolve("journal");
             try (Envelope envelope = new Envelope(rotated).accept(old)) {
-                assertEquals(1, envelope.rewrapFiles(client, files.subList(0, 1), journal).rewrapped());
+                assertEquals(1, envelope.rewrapFiles(client, files.subList(0, 1)).rewrapped());
                 List<Path> all = new ArrayList<>(files);
                 all.add(1, broken);
-                RewrapReport report = envelope.rewrapFiles(client, all, journal);
+                RewrapReport report = envelope.rewrapFiles(client, all);
                 assertEquals(2, report.rewrapped());
                 assertEquals(1, report.already());
                 assertEquals(List.of(broken), List.copyOf(report.failed().keySet()));

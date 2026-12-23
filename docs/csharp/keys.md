@@ -58,7 +58,8 @@ client.Destroy(created).Send();
 ```
 
 - **Revoking** with `RevocationReasonCode.KeyCompromise` (or `CaCompromise`)
-  leaves the key *Compromised*; any other reason leaves it *Deactivated*.
+  leaves the key *Compromised*; any other reason leaves it *Deactivated*, but
+  in KMIP 3.0 *Compromised* too (above).
   `.WithCompromisedAt(seconds)` or `.WithCompromisedAt(DateTimeOffset)` records
   when.
 - **Destroying** erases the key material; a server may keep the attributes.

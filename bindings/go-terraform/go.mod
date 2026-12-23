@@ -3,7 +3,7 @@ module github.com/garaguv/KMIPKit/bindings/go-terraform
 go 1.26.0
 
 require (
-	github.com/garaguv/KMIPKit/bindings/go v1.1.1
+	github.com/garaguv/KMIPKit/bindings/go v1.2.0
 	github.com/hashicorp/terraform-plugin-framework v1.19.0
 	github.com/hashicorp/terraform-plugin-go v0.31.0
 )

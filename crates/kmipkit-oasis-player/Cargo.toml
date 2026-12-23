@@ -1,0 +1,21 @@
+[package]
+name = "kmipkit-oasis-player"
+description = "Plays the OASIS KMIP test cases against a server and says which pass."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+kmipkit = { path = "../kmipkit" }
+# The cases are XML files of several messages; the library reads one message.
+roxmltree = "0.21"
+
+[dev-dependencies]
+# The certificates of the tests (crates/kmipkit/tests/certificates).
+openssl = "0.10"
+
+[lints]
+workspace = true

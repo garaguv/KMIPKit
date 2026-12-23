@@ -62,7 +62,7 @@ public static class Envelopes
                 Session.Ensure(opened.AsSpan().SequenceEqual(Plaintext),
                     "the data opened after the rewrap is not the data sealed");
             });
-        s.Check(TableArea, "Envelope: rewrap of files, resumable with its journal",
+        s.Check(TableArea, "Envelope: rewrap of files, resumable",
             "three files sealed with one Active AES-256 key, moved to another",
             "Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt", s1 =>
             {
@@ -91,7 +91,7 @@ public static class Envelopes
 
     /// <summary>
     /// Seals three files with one key, rewraps them to another, and runs the
-    /// rewrap again with the same journal.
+    /// rewrap again.
     /// </summary>
     private static void RewrapFiles(Session s, string folder)
     {
@@ -107,8 +107,7 @@ public static class Envelopes
             File.WriteAllBytes(file, Seal(s, first));
             files.Add(file);
         }
-        string journal = Path.Combine(folder, "journal.txt");
-        RewrapReport report = Step(s, "Rewrap the files", c => moving.RewrapFiles(c, files, journal));
+        RewrapReport report = Step(s, "Rewrap the files", c => moving.RewrapFiles(c, files));
         if (report.Failed.Count > 0)
         {
             var one = report.Failed.First();
@@ -116,11 +115,12 @@ public static class Envelopes
         }
         Session.Ensure(report.Rewrapped == (ulong)files.Count,
             () => $"{report.Rewrapped} files rewrapped of {files.Count}");
-        RewrapReport again = Step(s, "Rewrap the files again", c => moving.RewrapFiles(c, files, journal));
+        RewrapReport again = Step(s, "Rewrap the files again", c => moving.RewrapFiles(c, files));
         Session.Ensure(again.Rewrapped == 0 && again.Failed.Count == 0,
             () => $"the second run rewrapped {again.Rewrapped} files and failed {again.Failed.Count}");
         byte[] sealedData = File.ReadAllBytes(files[0]);
-        byte[] opened = Step(s, "Open with the new key", c => moving.Open(c, sealedData, Context));
+        using var onlyNew = new Envelope(newKey);
+        byte[] opened = Step(s, "Open with the new key", c => onlyNew.Open(c, sealedData, Context));
         Session.Ensure(opened.AsSpan().SequenceEqual(Plaintext),
             "a file opened after the rewrap is not the data sealed");
     }

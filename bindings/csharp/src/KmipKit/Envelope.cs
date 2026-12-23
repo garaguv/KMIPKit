@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -21,8 +22,8 @@ namespace KmipKit;
 public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, ulong SealedSize, ulong PlaintextSize);
 
 /// <summary>What <see cref="Envelope.RewrapFiles"/> did (<c>kmip_rewrap_report</c> in C): how many files this run
-/// rewrapped, how many were already under the envelope's key or in the journal, and each file that failed with its
-/// exception (it was left as it was).</summary>
+/// rewrapped, how many were already under the envelope's key, and each file that failed with its
+/// exception (it was left as it was; one given twice is there once, with its last).</summary>
 public sealed record RewrapReport(ulong Rewrapped, ulong Already, IReadOnlyDictionary<string, KmipException> Failed);
 
 /// <summary>
@@ -378,26 +379,26 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>
     /// Moves sealed files to this envelope's key, in place: what a rotation of the KMS key needs. A file already under
     /// it is left alone; any other is rewrapped, so its key must be one the envelope accepts (<see cref="Accept"/>).
-    /// <paramref name="journal"/> is a text file of the paths done, one per line, written after each file: a second
-    /// run with it skips them, so a run that was stopped goes on where it was. A file that fails is in the report with
-    /// its exception, and the others go on. It throws only if the journal cannot be read or written, and
+    /// The header of each file is read, every time, so a run that was stopped goes on where it was when it is run
+    /// again. A file that fails is in the report with its exception, and the others go on. It throws
     /// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.2.0.
     /// </summary>
-    public RewrapReport RewrapFiles(Client client, IReadOnlyList<string> files, string journal)
+    public RewrapReport RewrapFiles(Client client, IReadOnlyList<string> files)
     {
         ArgumentNullException.ThrowIfNull(files);
-        ArgumentNullException.ThrowIfNull(journal);
         Library.Require("kmip_envelope_rewrap_files", "kmipkit_c 1.2.0");
+        // A copy: another thread may change the list, and its size is told to C.
+        string[] paths = files.ToArray();
         return Call(client, (envelope, handle, arena, error) =>
         {
-            nint* texts = arena.AllocArray<nint>(Math.Max(files.Count, 1));
-            for (int i = 0; i < files.Count; i++)
+            nint* texts = arena.AllocArray<nint>(Math.Max(paths.Length, 1));
+            for (int i = 0; i < paths.Length; i++)
             {
-                texts[i] = arena.WriteText(files[i] ?? throw new ArgumentNullException(nameof(files)), "files");
+                texts[i] = arena.WriteText(paths[i] ?? throw new ArgumentNullException(nameof(files)), "files");
             }
             nint outPtr = arena.AllocPointer();
-            KmipException.Check(Native.kmip_envelope_rewrap_files(envelope, handle, (nint)texts, (nuint)files.Count,
-                arena.WriteText(journal, "journal"), outPtr, error), error);
+            KmipException.Check(Native.kmip_envelope_rewrap_files(envelope, handle, (nint)texts, (nuint)paths.Length,
+                outPtr, error), error);
             nint report = *(nint*)outPtr;
             try
             {

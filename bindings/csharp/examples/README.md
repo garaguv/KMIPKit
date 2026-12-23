@@ -23,6 +23,7 @@ examples. The full guide is [`docs/csharp.md`](../../../docs/csharp.md).
 | [`ProbeExample.cs`](ProbeExample.cs) | Measure a server with `Probe.Run` and clean up automatically on cancellation or exit. |
 | [`RequestHookExample.cs`](RequestHookExample.cs) | One rule for every key the program has the server create: a function that sees each request before it leaves refuses those that are not AES and puts every new one in a group (`ClientOptions.RequestHook`, [the guide](../../../docs/csharp/request-hook.md)). |
 | [`TelemetryExample.cs`](TelemetryExample.cs) | Metrics and activities of every call: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry.Record`, [the guide](../../../docs/csharp/telemetry.md)). From 1.2.0 on. |
+| [`PostQuantumExample.cs`](PostQuantumExample.cs) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/csharp/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`ListenerExample.cs`](ListenerExample.cs) | Listen for inbound server-to-client connections (*Put*, *Notify*, *Query*). |
 
 ## Running them
@@ -45,6 +46,7 @@ Run without arguments to list all available examples.
 | `KMIP_CA` | PEM file of trusted CA certificates | system store |
 | `KMIP_CERT`, `KMIP_KEY` | Client certificate and private key PEM files | none |
 | `KMIP_TRACE` | Set to any non-empty value to print trace events to stderr | off |
+| `KMIP_CONNECTION` | `per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`. | `persistent` |
 | `KMIP_PROFILE` | Server profile (`"Cosmian KMS 5.30.0"`) | none |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | Second server port and HTTPS toggle for `Profiles` | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | External profile YAML file to load for `Profiles` | none |

@@ -35,6 +35,12 @@ the store tries the refused version again, and the server sends it again to
 know whether it is in force now. A *Notify* from a server makes the store
 read its set again.
 
+A version of a policy the store was not given at its last read may be new,
+or a late one of a policy taken away: the store reads its set again to know.
+If it cannot, it answers *General Failure* and does not apply it; it reads
+its set again with the server's next message, at most one `--ping` later,
+and applies then what it is given.
+
 The server also answers batches as KMIP says: a *Get* or *Get Attributes*
 without an identifier reads what the *Locate* before it found (the *ID
 Placeholder*), and a failure stops the batch unless the client asked to go
@@ -78,6 +84,9 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--ping <seconds>` | How often each store that listens is asked whether it is there | 10 |
 | `--timeout <seconds>` | How long each read and write may wait, and so a program's next request | 10 |
 | `--handshake-timeout <seconds>` | How long a whole TLS handshake may take, however its bytes are spread | 5 |
+| `--message-timeout <seconds>` | How long a whole message may take, a program's or the answer to it, from its first byte to its last, however its bytes are spread | 120, or `--timeout` if it is longer |
+| `--minimum-tls-version <1.2 or 1.3>` | The oldest TLS accepted. A program that offers only an older one fails the handshake. From 1.1.0 on | 1.2 |
+| `--cipher-list <list>`, `--cipher-suites <list>` | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. A list OpenSSL does not accept is an error, and the server does not start. From 1.1.0 on | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 |
 | `--handshakes <number>` | How many TLS handshakes are made at once, each on a thread of its own; a connection past it is closed | 64 |
 | `--handshakes-per-address <number>` | How many of them from one address | 8 |
 | `--max-connections <number>` | How many connections are kept open at once; past it, new ones wait | 2048 |
@@ -333,7 +342,8 @@ opened by the program, so that firewalls and NAT are no obstacle.
 - **A connection that says nothing is closed**: within 5 seconds if its
   TLS handshake has not ended (`--handshake-timeout`, all told, however
   its bytes are spread), within 10 if it has and sends no request
-  (`--timeout`), and when it does not answer the server's question if it
+  (`--timeout`), within 120 if it has begun one and its bytes trickle
+  (`--message-timeout`), and when it does not answer the server's question if it
   listens. At most 64 handshakes are made at once, 8 from one address; a
   connection past those is closed at once. Many addresses can still take
   them all for 5 seconds at a time: keep the port behind a firewall where

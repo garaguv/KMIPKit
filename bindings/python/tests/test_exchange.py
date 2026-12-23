@@ -35,9 +35,11 @@ PASS, HOLD, TRICKLE = "pass", "hold", "trickle"
 class Relay:
     """A TCP relay to a port of loopback. What the server answers is passed
     on as it comes (`PASS`), held back (`HOLD`) or passed a byte at a time,
-    `delay` seconds apart (`TRICKLE`); what the client sends always goes."""
+    `delay` seconds apart (`TRICKLE`); what the client sends always goes.
+    With `of_client`, the other way round."""
 
-    def __init__(self, port: int, delay: float = 0.005) -> None:
+    def __init__(self, port: int, delay: float = 0.005, *, of_client: bool = False) -> None:
+        self.of_client = of_client
         self.upstream = port
         self.delay = delay
         self.listener = socket.create_server(("127.0.0.1", 0))
@@ -67,14 +69,18 @@ class Relay:
             except OSError:
                 return
             self.sockets += [accepted, server]
-            threading.Thread(target=self._pump, args=(accepted, server, False), daemon=True).start()
-            threading.Thread(target=self._pump, args=(server, accepted, True), daemon=True).start()
+            threading.Thread(
+                target=self._pump, args=(accepted, server, self.of_client), daemon=True
+            ).start()
+            threading.Thread(
+                target=self._pump, args=(server, accepted, not self.of_client), daemon=True
+            ).start()
 
-    def _pump(self, source: socket.socket, target: socket.socket, answers: bool) -> None:
+    def _pump(self, source: socket.socket, target: socket.socket, slowed: bool) -> None:
         try:
             while data := source.recv(65536):
                 trickle = False
-                if answers:
+                if slowed:
                     with self.changed:
                         while self._mode == HOLD:
                             self.held.set()

@@ -193,6 +193,12 @@ pub struct kmip_call {
     /// with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server
     /// may still do what was asked.
     pub exchange_timeout_ms: i64,
+    /// The *Client Correlation Value* of the request's header: a text of
+    /// the program's own, such as the number of the order or of the trace
+    /// the request is made for, that a server may write in its logs and
+    /// return, so that both sides find the same request. Not a place for a
+    /// secret. Null: the header has none.
+    pub client_correlation_value: *const c_char,
 }
 
 /// What a `kmip_call` says, read.
@@ -226,6 +232,8 @@ impl Call {
         options.asynchronous = asynchronous;
         options.extensions = extensions;
         options.timeout = crate::client::wait(call.exchange_timeout_ms);
+        // SAFETY: null or C text of the caller (kmipkit.h).
+        options.client_correlation_value = unsafe { memory::text(call.client_correlation_value) }?;
         Ok(Call {
             options,
             values_as_given: call.values_as_given,

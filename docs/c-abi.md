@@ -27,7 +27,7 @@ kmip_response_free(&response);                      /* frees what its fields poi
 | **Building the library needs** | Nothing, with the archive of a release. From source: Rust 1.94 or later, OpenSSL 3.0 or later with its headers, a C compiler ([building](c/building.md#requirements)). |
 | **Systems** | Linux, macOS and Windows: CI builds the library and the examples on the three; the C tests run on Linux and macOS ([where it is tested](platforms.md#where-it-is-tested)). |
 | **Is not** | A KMIP server or proxy, a key store, or a cryptography library: it computes nothing itself; the server does. For C++ there is a [binding](cpp.md) over it; C++ can include the C header too. |
-| **State** | Version 1.1.0 (the first stable release was 1.0.0), ABI 1 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
+| **State** | Version 1.2.0 (the first stable release was 1.0.0), ABI 1 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
 | **License** | Apache-2.0. |
 
 Using it from Rust, Java, C#, C++, Python or Go: [rust.md](rust.md),
@@ -36,21 +36,21 @@ Using it from Rust, Java, C#, C++, Python or Go: [rust.md](rust.md),
 ## Installation
 
 The GitHub release of the C library,
-[`c-v1.1.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.1.0),
-has a prebuilt archive per platform: `kmipkit_c-1.1.0-<platform>.tar.gz`
+[`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0),
+has a prebuilt archive per platform: `kmipkit_c-1.2.0-<platform>.tar.gz`
 for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`,
-and `kmipkit_c-1.1.0-windows-x86_64.zip`. Each holds the three headers,
+and `kmipkit_c-1.2.0-windows-x86_64.zip`. Each holds the three headers,
 the shared and the static library and, except on Windows,
 `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs
 on](releases.md#what-a-release-contains)). No Rust is needed. On Linux
 x86-64:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.1.0/kmipkit_c-1.1.0-linux-x86_64.tar.gz
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.1.0/SHA256SUMS
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.2.0/kmipkit_c-1.2.0-linux-x86_64.tar.gz
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.2.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-tar -xzf kmipkit_c-1.1.0-linux-x86_64.tar.gz
-KMIPKIT=$PWD/kmipkit_c-1.1.0-linux-x86_64
+tar -xzf kmipkit_c-1.2.0-linux-x86_64.tar.gz
+KMIPKIT=$PWD/kmipkit_c-1.2.0-linux-x86_64
 ```
 
 A program is then built with what pkg-config says. The archive's
@@ -418,6 +418,7 @@ of it is needed to start.
 | Encrypt data, fields of a database or files here, with a key of their own that a KMS key protects; rotate the KMS key without encrypting the data again | [Envelope encryption](c/envelope.md) | [`envelope.c`](../crates/kmipkit-ffi/examples/envelope.c) |
 | Offer a post-quantum key exchange (`X25519MLKEM768`) and see which one TLS agreed on | [Key exchange groups](c/connecting.md#key-exchange-groups-and-post-quantum-tls) | [`connect.c`](../crates/kmipkit-ffi/examples/connect.c) |
 | See calls, latency, failures and the pool's connections in a metrics backend | [Metrics and traces](c/telemetry.md) | [`telemetry.c`](../crates/kmipkit-ffi/examples/telemetry.c) |
+| Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0) | [Post-quantum keys](c/post-quantum.md) | [`post_quantum.c`](../crates/kmipkit-ffi/examples/post_quantum.c) |
 | Check every request before it leaves: refuse what a rule does not allow, add a field every request must have | [Checking requests before they leave](c/request-hook.md) | [`request_hook.c`](../crates/kmipkit-ffi/examples/request_hook.c) |
 | Keep the cryptography in a policy file: make keys by recipe, refuse what the policy forbids; keep the policies in a folder, a KMIP server or a central server, up to date while the program runs; run the central server; ask whether a KMS can make the keys of a policy; find a key by its name, rotate it, and list the keys against the policy; move a key and its data to another algorithm; sign with two keys | [Crypto-agility](c/agility.md) | [`policy.c`](../crates/kmipkit-agility-ffi/examples/policy.c), [`store.c`](../crates/kmipkit-agility-ffi/examples/store.c), [`central.c`](../crates/kmipkit-agility-ffi/examples/central.c), [`policy_check.c`](../crates/kmipkit-agility-ffi/examples/policy_check.c), [`policy_rotate.c`](../crates/kmipkit-agility-ffi/examples/policy_rotate.c), [`policy_migrate.c`](../crates/kmipkit-agility-ffi/examples/policy_migrate.c) |
 | Use what a product adds to KMIP | [Vendor extensions](c/vendors.md) | [`certificate.c`](../crates/kmipkit-ffi/examples/certificate.c) |

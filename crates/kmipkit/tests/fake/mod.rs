@@ -36,6 +36,8 @@
 //! [`FakeServer::authenticates`] makes it an authenticated encryption, with
 //! an IV and a tag; and told to ([`FakeServer::signs`]), it answers Sign and
 //! Signature Verify, with a signature that anybody could make.
+//! [`FakeServer::post_quantum`] is the exception: with it, ML-DSA, ML-KEM and
+//! AES-GCM are real (`post_quantum.rs`).
 //!
 //! Its answer to Get Attributes does not follow KMIP on purpose: beside the
 //! *Cryptographic Length* of the key, it has a *Short Unique Identifier*
@@ -61,6 +63,8 @@
 //! request did: what the tests of `IdentifierCheck` (and the test server's
 //! `--other-identifier`) need.
 #![allow(dead_code)] // each test binary uses a different part
+
+pub mod post_quantum;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -154,6 +158,10 @@ pub struct FakeServer {
     pub names_certificates: bool,
     /// Whether it answers Sign and Signature Verify. False by default.
     pub signs: bool,
+    /// Whether it makes ML-DSA-65 and ML-KEM-768 key pairs and does with
+    /// them, for real, what `post_quantum.rs` says. False by default; it
+    /// needs [`post_quantum::available`].
+    pub post_quantum: bool,
     /// Whether Encrypt gives an IV and a tag, and Decrypt refuses what does
     /// not come with them, or with other additional data. False by default.
     pub authenticates: bool,
@@ -309,6 +317,7 @@ impl FakeServer {
             misnames: None,
             names_certificates: true,
             signs: false,
+            post_quantum: false,
             authenticates: false,
             encrypts_names: false,
             ignores_ephemeral: false,
@@ -451,6 +460,22 @@ impl FakeServer {
                 .filter(|field| field.tag == Tag::UniqueIdentifier)
                 .cloned()
                 .collect()),
+            Some(Operation::CreateKeyPair) if self.post_quantum => {
+                self.pq_create_key_pair(fields, version)
+            }
+            Some(Operation::Sign) if self.post_quantum => self.pq_sign(fields, version),
+            Some(Operation::SignatureVerify) if self.post_quantum => {
+                self.pq_signature_verify(fields, version)
+            }
+            Some(Operation::Encapsulate) if self.post_quantum => {
+                self.pq_encapsulate(fields, version)
+            }
+            Some(Operation::Decapsulate) if self.post_quantum => {
+                self.pq_decapsulate(fields, version)
+            }
+            Some(Operation::DeriveKey) if self.post_quantum => self.pq_derive_key(fields, version),
+            Some(Operation::Encrypt) if self.post_quantum => self.pq_encrypt(fields, version),
+            Some(Operation::Decrypt) if self.post_quantum => self.pq_decrypt(fields, version),
             Some(Operation::Sign) if self.signs => self.sign(fields, version),
             Some(Operation::SignatureVerify) if self.signs => {
                 self.signature_verify(fields, version)

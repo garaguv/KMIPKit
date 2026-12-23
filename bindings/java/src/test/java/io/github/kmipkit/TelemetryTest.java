@@ -47,7 +47,9 @@ class TelemetryTest {
             telemetry.accept(event);
         });
         try (Pool pool = Pool.open(options, 2)) {
-            telemetry.observePool("kms", pool);
+            // Observed again: under its last name only.
+            telemetry.observePool("before", pool);
+            AutoCloseable observed = telemetry.observePool("kms", pool);
             try (Client client = pool.get()) {
                 assertEquals(1, pool.inUse());
                 client.discoverVersions(new DiscoverVersionsRequest());
@@ -65,6 +67,10 @@ class TelemetryTest {
                 List<String> measured = new ArrayList<>();
                 for (HistogramPointData point : metric(metrics, "rpc.client.call.duration")
                         .getHistogramData().getPoints()) {
+                    assertEquals(18, point.getBoundaries().size(), "the bounds, in seconds");
+                    assertEquals(0.0001, point.getBoundaries().get(0));
+                    assertEquals("kmip",
+                        point.getAttributes().get(AttributeKey.stringKey("rpc.system.name")));
                     measured.add(point.getAttributes().get(AttributeKey.stringKey("rpc.method")) + " "
                         + point.getAttributes().get(AttributeKey.stringKey("error.type")) + " "
                         + point.getCount());
@@ -73,6 +79,10 @@ class TelemetryTest {
                 assertEquals(List.of("Discover Versions null 1", "Get SERVER 1"), measured);
             }
             assertEquals(0, pool.inUse());
+            // Stopped: nothing more is said of the pool.
+            observed.close();
+            assertTrue(reader.collectAllMetrics().stream()
+                .noneMatch(metric -> metric.getName().startsWith("kmip.client.connection.")));
         }
 
         // The events say the same.

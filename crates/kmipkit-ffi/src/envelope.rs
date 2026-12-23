@@ -218,6 +218,8 @@ pub unsafe extern "C" fn kmip_envelope_seal(
                 lent(context, context_len, "context")?,
             )
         };
+        // SAFETY: null or a buffer of the caller.
+        unsafe { kmip_buffer::check(sealed) }.map_err(|failure| failure.at("sealed"))?;
         let made = envelope.0.seal(client, data, context)?;
         // SAFETY: the caller's buffer.
         unsafe { kmip_buffer::give(sealed, made) }
@@ -253,6 +255,8 @@ pub unsafe extern "C" fn kmip_envelope_open(
                 lent(context, context_len, "context")?,
             )
         };
+        // SAFETY: null or a buffer of the caller.
+        unsafe { kmip_buffer::check(opened) }.map_err(|failure| failure.at("opened"))?;
         let made = envelope.0.open(client, sealed, context)?;
         // SAFETY: the caller's buffer.
         unsafe { kmip_buffer::give(opened, made.to_vec()) }
@@ -280,6 +284,8 @@ pub unsafe extern "C" fn kmip_envelope_rewrap(
         let client = unsafe { kmip_client::of(client) }?;
         let sealed = unsafe { lent(sealed, sealed_len, "sealed") }?;
         let new_key = unsafe { required_text(new_key) }.map_err(|failure| failure.at("new_key"))?;
+        // SAFETY: null or a buffer of the caller.
+        unsafe { kmip_buffer::check(rewrapped) }.map_err(|failure| failure.at("rewrapped"))?;
         let made = envelope.0.rewrap(client, sealed, &new_key)?;
         // SAFETY: the caller's buffer.
         unsafe { kmip_buffer::give(rewrapped, made) }
@@ -501,23 +507,20 @@ pub struct kmip_rewrap_report {
 /// Moves the `count` sealed files of `files` to the envelope's key, in
 /// place (`Envelope::rewrap_files` in Rust): a file already under it is
 /// left alone, any other is rewrapped, so its key must be one the envelope
-/// accepts. `journal` is a text file of the paths done, one per line,
-/// written after each file: a second run with it skips them. A file that
-/// fails is in the report with its error and the others go on; the call
-/// fails only if the journal cannot be read or written. `report` receives
-/// the report.
+/// accepts. The header of each file is read, every time, so a run that was
+/// stopped goes on where it was when it is run again. A file that fails is
+/// in the report with its error and the others go on; the call itself fails
+/// only for its arguments. `report` receives the report.
 ///
 /// # Safety
 /// `envelope` and `client` are of this library; `files` holds `count` C
-/// texts (null if `count` is 0); `journal` C text; `report` a place for a
-/// pointer.
+/// texts (null if `count` is 0); `report` a place for a pointer.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_envelope_rewrap_files(
     envelope_pointer: *mut kmip_envelope,
     client: *mut kmip_client,
     files: *const *const c_char,
     count: usize,
-    journal: *const c_char,
     report: *mut *mut kmip_rewrap_report,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
@@ -539,8 +542,10 @@ pub unsafe extern "C" fn kmip_envelope_rewrap_files(
             .map(|text| unsafe { required_text(*text) })
             .collect::<Result<Vec<_>, _>>()
             .map_err(|failure| failure.at("files"))?;
-        let journal = unsafe { required_text(journal) }.map_err(|failure| failure.at("journal"))?;
-        let done = envelope.0.rewrap_files(client, &files, journal)?;
+        // Before any file changes: a program that has nowhere to receive the
+        // report would not know which.
+        place_for(report)?;
+        let done = envelope.0.rewrap_files(client, &files);
         hand_over(
             report,
             kmip_rewrap_report {
@@ -573,8 +578,7 @@ pub unsafe extern "C" fn kmip_rewrap_report_rewrapped(report: *const kmip_rewrap
     guard_value(0, || report_of(report).map_or(0, |r| r.rewrapped))
 }
 
-/// How many files were already under the envelope's key, or in the
-/// journal; 0 for null.
+/// How many files were already under the envelope's key; 0 for null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_rewrap_report_already(report: *const kmip_rewrap_report) -> usize {
     guard_value(0, || report_of(report).map_or(0, |r| r.already))

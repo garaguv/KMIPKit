@@ -196,6 +196,83 @@ class ServeTest {
     }
 
     /**
+     * One connection from a client with {@code client} to a listener with
+     * {@code options}: whether TLS agreed. If not, both sides say so with
+     * the kind {@link ErrorKind#TLS}.
+     */
+    private static boolean handshake(ListenerOptions options, ClientOptions client) throws Exception {
+        try (Listener listener = Listener.bind(options)) {
+            CompletableFuture<KmipException> accepting = CompletableFuture.supplyAsync(() -> {
+                try (Connection connection = listener.accept()) {
+                    assertNotNull(connection.peerCertificate());
+                    return null;
+                } catch (KmipException refused) {
+                    return refused;
+                }
+            });
+            KmipException connecting = null;
+            Client server = null;
+            // One version of KMIP: connecting is the TLS handshake and no more.
+            try {
+                server = Client.connect(client.port(listener.port()).versions(KmipVersion.V2_1));
+            } catch (KmipException refused) {
+                connecting = refused;
+            }
+            // The client stays until the listener has accepted. In TLS 1.3 its
+            // handshake ends first, and a listener whose peer hangs up before
+            // it has written its session tickets says, on Windows, that the
+            // handshake failed.
+            KmipException accepted;
+            try {
+                accepted = accepting.get(30, TimeUnit.SECONDS);
+            } finally {
+                if (server != null) {
+                    server.close();
+                }
+            }
+            assertEquals(connecting == null, accepted == null);
+            if (accepted != null) {
+                assertEquals(ErrorKind.TLS, accepted.kind());
+                assertEquals(ErrorKind.TLS, connecting.kind());
+            }
+            return accepted == null;
+        }
+    }
+
+    /**
+     * The TLS a listener accepts: a client that offers an older version than
+     * its minimum, or shares no cipher suite with it, fails the handshake;
+     * one that offers enough connects. The certificates of the tests have
+     * elliptic curve keys.
+     */
+    @Test
+    void minimumTlsVersionAndCiphers() throws Exception {
+        TestServer test = TestServer.get();
+        assertTrue(handshake(listening(test), test.options().maximumTlsVersion(TlsVersion.TLS_1_2)));
+        ListenerOptions only13 = listening(test).minimumTlsVersion(TlsVersion.TLS_1_3);
+        assertTrue(only13.toString().contains("minimumTlsVersion"), only13.toString());
+        assertTrue(!handshake(only13, test.options().maximumTlsVersion(TlsVersion.TLS_1_2)));
+        assertTrue(handshake(only13, test.options()));
+
+        ListenerOptions oneCipher = listening(test).cipherList("ECDHE-ECDSA-AES256-GCM-SHA384");
+        assertTrue(!handshake(oneCipher, test.options().maximumTlsVersion(TlsVersion.TLS_1_2)
+            .cipherList("ECDHE-ECDSA-AES128-GCM-SHA256")));
+        assertTrue(handshake(oneCipher, test.options().maximumTlsVersion(TlsVersion.TLS_1_2)
+            .cipherList("ECDHE-ECDSA-AES256-GCM-SHA384")));
+
+        ListenerOptions oneSuite = listening(test).cipherSuites("TLS_AES_256_GCM_SHA384");
+        assertTrue(!handshake(oneSuite, test.options().minimumTlsVersion(TlsVersion.TLS_1_3)
+            .cipherSuites("TLS_AES_128_GCM_SHA256")));
+        assertTrue(handshake(oneSuite, test.options().minimumTlsVersion(TlsVersion.TLS_1_3)
+            .cipherSuites("TLS_AES_256_GCM_SHA384")));
+
+        // A list OpenSSL does not have is said when the listener is made.
+        KmipException unknown = assertThrows(KmipException.class,
+            () -> Listener.bind(listening(test).cipherList("NO-SUCH-CIPHER")));
+        assertEquals(ErrorKind.CONFIGURATION, unknown.kind());
+    }
+
+    /**
      * Closing the listener interrupts an accept that waits, quickly, with the
      * default accept timeout (5 minutes) and with none; every accept after it
      * says the same.
@@ -220,6 +297,109 @@ class ServeTest {
             assertEquals(ErrorKind.LISTENER_CLOSED, after.kind());
             assertTrue(after.hint().contains("stop accepting"), after.hint());
             listener.close();
+        }
+    }
+
+    /** A connection to {@code listener}, and the client that made it, at {@code port}. */
+    private static Client connected(TestServer test, Listener listener, int port, AtomicReference<Connection> accepted)
+        throws Exception {
+        CompletableFuture<Connection> accepting = CompletableFuture.supplyAsync(listener::accept);
+        Client client = Client.connect(test.options().port(port).versions(KmipVersion.V2_1).retry(Retry.of(0,
+            java.time.Duration.ofMillis(1))));
+        accepted.set(accepting.get(30, TimeUnit.SECONDS));
+        return client;
+    }
+
+    /**
+     * A client whose bytes trickle, each well within the timeout, is cut at
+     * the message timeout; one that is only slow is served.
+     */
+    @Test
+    void aMessageHasADeadlineHoweverItsBytesAreSpread() throws Exception {
+        TestServer test = TestServer.get();
+        NotifyRequest notify = new NotifyRequest().uniqueIdentifier("changed-key")
+            .attributes(new Attributes().addEnumeration(Tag.STATE, State.ACTIVE));
+        for (boolean honest : new boolean[] {false, true}) {
+            Received received = new Received();
+            ListenerOptions options = listening(test).timeout(java.time.Duration.ofSeconds(60))
+                .messageTimeout(java.time.Duration.ofSeconds(honest ? 60 : 1));
+            assertTrue(options.toString().contains("messageTimeout"), options.toString());
+            AtomicReference<Connection> accepted = new AtomicReference<>();
+            try (Listener listener = Listener.bind(options);
+                 TricklingRelay relay = new TricklingRelay(listener.port())) {
+                Client client = connected(test, listener, relay.port(), accepted);
+                try (Connection connection = accepted.get()) {
+                    relay.trickle(honest ? 1 : 100);
+                    CompletableFuture<Void> sending = CompletableFuture.runAsync(() -> client.notify(notify));
+                    if (honest) {
+                        CompletableFuture<ServeEnd> serving = CompletableFuture.supplyAsync(
+                            () -> connection.serve(received.handler()));
+                        sending.get(60, TimeUnit.SECONDS);
+                        client.close();
+                        assertEquals(ServeEnd.CLOSED, serving.get(30, TimeUnit.SECONDS));
+                        assertEquals(1, received.notifications.get());
+                    } else {
+                        long started = System.nanoTime();
+                        KmipException slow = assertThrows(KmipException.class,
+                            () -> connection.serve(received.handler()));
+                        assertTrue(System.nanoTime() - started < 15_000_000_000L);
+                        assertEquals(ErrorKind.TIMEOUT, slow.kind());
+                        assertTrue(slow.hint().contains("ListenerOptions.messageTimeout"), slow.hint());
+                        assertThrows(java.util.concurrent.ExecutionException.class,
+                            () -> sending.get(30, TimeUnit.SECONDS));
+                    }
+                } finally {
+                    client.close();
+                }
+            }
+        }
+    }
+
+    /** Closing a connection ends a serve in another thread that has no limit of its own. */
+    @Test
+    void closingAConnectionEndsAServeThatWaits() throws Exception {
+        TestServer test = TestServer.get();
+        ListenerOptions options = listening(test).timeout(java.time.Duration.ofSeconds(-1))
+            .messageTimeout(java.time.Duration.ofSeconds(-1));
+        AtomicReference<Connection> accepted = new AtomicReference<>();
+        try (Listener listener = Listener.bind(options);
+             Client client = connected(test, listener, listener.port(), accepted)) {
+            assertNotNull(client);
+            Connection connection = accepted.get();
+            CompletableFuture<KmipException> serving = CompletableFuture.supplyAsync(
+                () -> assertThrows(KmipException.class, () -> connection.serve(new Received().handler())));
+            Thread.sleep(200);
+            long closing = System.nanoTime();
+            connection.close();
+            KmipException closed = serving.get(15, TimeUnit.SECONDS);
+            assertTrue(System.nanoTime() - closing < 15_000_000_000L);
+            assertEquals(ErrorKind.CONNECTION, closed.kind());
+            assertTrue(closed.getMessage().contains("closed by this program"), closed.getMessage());
+            assertTrue(closed.hint().contains("Connection.close()"), closed.hint());
+            connection.close();
+            assertThrows(IllegalStateException.class, connection::peer);
+        }
+    }
+
+    /** The Client Correlation Value of a call, and of a batch, is in what is sent. */
+    @Test
+    void theClientCorrelationValueArrives() {
+        AtomicReference<String> sent = new AtomicReference<>();
+        Transport keeping = request -> {
+            sent.set(new String(request, java.nio.charset.StandardCharsets.ISO_8859_1));
+            return Kmip.respond(new Received().handler(), request).reply();
+        };
+        QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION));
+        try (Client client = Client.over(keeping, KmipVersion.V2_1)) {
+            client.query(query);
+            assertTrue(!sent.get().contains("order-1234"));
+            client.send(query, new Call().clientCorrelationValue("order-1234"));
+            assertTrue(sent.get().contains("order-1234"));
+            try (Batch batch = client.batch()) {
+                batch.clientCorrelationValue("order-5678").add(query);
+                batch.send();
+            }
+            assertTrue(sent.get().contains("order-5678"));
         }
     }
 

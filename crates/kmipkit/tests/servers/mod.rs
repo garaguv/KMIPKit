@@ -69,6 +69,21 @@ pub fn serve_other_identifier(certificates: &Certificates) -> Server {
     serve_rewriting(certificates, 0, crate::fake::about_another_object)
 }
 
+/// A server as [`serve`] makes, of KMIP 3.0 and with post-quantum keys
+/// ([`crate::fake::post_quantum`]), or `None` if this machine has no
+/// `openssl` that can do them.
+pub fn serve_post_quantum(certificates: &Certificates) -> Option<Server> {
+    if !crate::fake::post_quantum::available() {
+        return None;
+    }
+    let server = serve(certificates, 0);
+    let mut state = server.state.lock().unwrap();
+    state.versions = vec![Version::V3_0];
+    state.post_quantum = true;
+    drop(state);
+    Some(server)
+}
+
 /// A server as [`serve`] makes, that sends eight bytes nobody asked for
 /// after each answer.
 pub fn serve_talkative(certificates: &Certificates) -> Server {
@@ -167,7 +182,9 @@ pub enum Reply {
 /// What the server saw: the connection and `Content-Type` of each request.
 pub type Seen = Arc<Mutex<Vec<(usize, String)>>>;
 
-/// Waits until the [`Reply::Idle`] server has closed `connections` in all.
+/// Waits until the [`Reply::Idle`] server has closed `connections` in all,
+/// and a little more: that the server closed one does not mean that word of
+/// it has reached the client, which until then cannot know.
 pub fn wait_closed(seen: &Seen, connections: usize) {
     let closed = || {
         let seen = seen.lock().unwrap();
@@ -178,6 +195,7 @@ pub fn wait_closed(seen: &Seen, connections: usize) {
         assert!(started.elapsed().as_secs() < 10, "it closes nothing");
         thread::sleep(std::time::Duration::from_millis(1));
     }
+    thread::sleep(std::time::Duration::from_millis(50));
 }
 
 /// Translates a message between an encoding and TTLV.

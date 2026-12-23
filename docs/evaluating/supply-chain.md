@@ -27,7 +27,7 @@ cargo tree -p kmipkit -e normal --locked
 ```
 
 ```text
-kmipkit v1.1.0
+kmipkit v1.2.0
 ├── log v0.4.35
 ├── openssl v0.10.82
 │   ├── bitflags v2.13.2
@@ -188,7 +188,7 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 109 packages: the 10 of this workspace and 99 from
+`Cargo.lock` lists 110 packages: the 11 of this workspace and 99 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
@@ -206,6 +206,9 @@ crates.io. More than the trees above, because it also holds:
   `tokio`'s runtime and macros, and the OpenTelemetry SDK
   (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose
   exporters in memory the tests and the example of the telemetry read;
+- **nothing new for the player of the OASIS test cases**
+  (`crates/kmipkit-oasis-player`): it uses `roxmltree`, which the library
+  already lists, to find the messages of a case;
 - **the crate of crypto-agility**, `crates/kmipkit-agility`, and its C
   library, `crates/kmipkit-agility-ffi`: nothing of their own. They need
   `log` and `saphyr-parser`, which the library already lists
@@ -379,7 +382,7 @@ git rev-parse HEAD
 ```
 
 Record that commit (or check out the tag of a release, such as
-`c-v1.1.0`): it is the version you reviewed. Then, with the
+`c-v1.2.0`): it is the version you reviewed. Then, with the
 dependencies exactly as locked:
 
 ```bash
@@ -389,7 +392,7 @@ cargo build --release --locked -p kmipkit-ffi
 leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and
 `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step:
 it depends on the crate (from crates.io, whose `.crate` file is the one
-of the release `rust-v1.1.0`; or as a `git` dependency, the commit in its
+of the release `rust-v1.2.0`; or as a `git` dependency, the commit in its
 `Cargo.lock`; or on a clone by path), and cargo builds it with the
 program.
 

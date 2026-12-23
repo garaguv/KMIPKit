@@ -325,7 +325,11 @@ impl Error {
             Error::Configuration(reason) | Error::Handshake(reason) | Error::Encoding(reason) => {
                 apart(reason).1.map(str::to_string)
             }
-            Error::Io(error) if crate::client::is_closed_client(error) => None,
+            Error::Io(error)
+                if crate::client::is_closed_client(error) || listener::is_closed_here_io(error) =>
+            {
+                None
+            }
             Error::Io(error) => Some(error.to_string()),
             Error::Framing(error) => Some(error.to_string()),
             Error::DecodeText { error, .. } => Some(error.to_string()),
@@ -377,8 +381,11 @@ fn apart(reason: &str) -> (&str, Option<&str>) {
 /// A sentence for a failed connection, from the kind of its I/O error and
 /// where it was being opened to, if it says ([`Opening`]).
 fn io_summary(error: &io::Error) -> String {
-    if crate::client::is_closed_client(error) {
+    if crate::client::is_closed_client(error) || listener::is_closed_here_io(error) {
         return error.to_string();
+    }
+    if listener::is_message_too_slow(error) {
+        return "a message did not pass whole in time".to_string();
     }
     if listener::is_accept_timeout_io(error) {
         return "no server connected to the listener in time".to_string();
