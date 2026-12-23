@@ -63,6 +63,7 @@ under the table says so.
 | [0056](0056-blind-index.md) | A blind index: an equality fingerprint with a key of its own, sealed by the envelope | Accepted |
 | [0057](0057-secrets-in-configuration.md) | Secrets in a program's configuration: named in it, read at the start, never by default without them | Accepted |
 | [0058](0058-signing-tokens.md) | Signing tokens: the signature and the JWK of a key of the KMS, not a JWT library | Accepted |
+| [0059](0059-certificates-expiry-and-renewal.md) | Certificates: read to know when they end, renewed in steps that can be repeated | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -176,6 +177,7 @@ that of a decision of 1.3.0, not merged yet.
 | How is an encrypted column searched, and what does that reveal? | [0056](0056-blind-index.md) |
 | How does a program get its passwords from the KMS, and what if the KMS is down? | [0057](0057-secrets-in-configuration.md) |
 | How does a program sign its JWT with a key of the KMS, and who publishes the public key? | [0058](0058-signing-tokens.md) |
+| Who says that a certificate of the KMS is about to end, and how is it renewed? | [0059](0059-certificates-expiry-and-renewal.md) |
 | How does an administrator or a script manage keys and policies without writing a program? | [0044](0044-the-command-line.md) |
 | How does a Spring Boot or ASP.NET Core application get its client, its health check and its key ring sealed? | [0045](0045-integrations-with-frameworks.md) |
 | How can a program change its algorithms, or move to post-quantum ones, without changing its code? | [0036](0036-crypto-agility-a-package-of-its-own.md), [0037](0037-the-central-server-who-gets-what.md) |

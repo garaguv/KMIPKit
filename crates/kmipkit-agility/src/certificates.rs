@@ -1,0 +1,1008 @@
+//! The certificates of a server (decision 0059): which expire soon, and their
+//! renewal. The server is read as the inventory of keys reads it, and the
+//! name moves as a migration moves it. Nothing here revokes or destroys a
+//! certificate, and once there is a new one no later failure hides it.
+
+use std::time::Duration;
+
+use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::{Attribute, Name};
+use kmipkit::protocol::objects::ManagedObject;
+use kmipkit::protocol::operations::{
+    ActivateRequest, AddAttributeRequest, CertifyRequest, GetAttributesResponse, GetRequest,
+    ReCertifyRequest,
+};
+use kmipkit::spec::{
+    CertificateRequestType, CertificateType, Enumeration, LinkType, ObjectType, State, Tag,
+};
+use kmipkit::{Client, Error};
+use openssl::asn1::{Asn1Time, Asn1TimeRef};
+use openssl::error::ErrorStack;
+use openssl::nid::Nid;
+use openssl::pkey::{PKey, Public};
+use openssl::x509::{X509, X509NameRef, X509Req};
+
+use crate::inventory::locate;
+use crate::migration::{Half, Ready, link, links};
+use crate::rotation::{
+    AnyClient, Failed, date, names_in, now, public_key, search_all, state, today, unread,
+};
+use crate::{InventoryOptions, KeyError, RotationProblem, RotationProblemKind};
+
+/// What is added to the name of a certificate to name the one a
+/// [`renew_certificate`] asks *Certify* for, until it has the name itself. It
+/// is also how a renewal that stopped is found.
+pub const RENEWING_SUFFIX: &str = "-renewing";
+
+/// The certificates of a server, as [`certificates`] read them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct CertificateInventory {
+    /// Every certificate found, in the server's order.
+    pub certificates: Vec<InventoryCertificate>,
+    /// Whether these are all the server has, as
+    /// [`Inventory::complete`](crate::Inventory::complete).
+    pub complete: bool,
+}
+
+/// A certificate of a server: its attributes, and what its X.509 value says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct InventoryCertificate {
+    /// Its identifier.
+    pub unique_identifier: Identifier,
+    /// Its names; one that was renewed has none.
+    pub names: Vec<String>,
+    /// Its state; `None` if the server does not say.
+    pub state: Option<State>,
+    /// Its subject: `CN=web.example.com, O=Example`.
+    pub subject: Option<String>,
+    /// Its *Subject Alternative Names*: `DNS:web.example.com`, `IP:10.0.0.1`,
+    /// `email:`, `URI:`, `dirName:`; `other name` for one of another type.
+    pub alternative_names: Vec<String>,
+    /// The subject of who signed it.
+    pub issuer: Option<String>,
+    /// Its serial number, in hexadecimal.
+    pub serial_number: Option<String>,
+    /// From when it is valid, in seconds since 1970.
+    pub not_before: Option<i64>,
+    /// Until when it is valid, in seconds since 1970. It is the date in the
+    /// certificate, not the *Deactivation Date* of the object.
+    pub not_after: Option<i64>,
+    /// Its public key in the server, if it has a link to one.
+    pub public_key: Option<Identifier>,
+    /// The certificate that replaces it, by its link.
+    pub replaced_by: Option<Identifier>,
+    /// Whether somebody has to look at it: it ends within the time asked, or
+    /// has ended. `None`: not known, its date could not be read. `false` for
+    /// one that is not in use: *Deactivated*, *Compromised*, destroyed or
+    /// [replaced](InventoryCertificate::replaced_by).
+    pub expiring: Option<bool>,
+    /// Why its attributes or its value could not be read.
+    pub error: Option<String>,
+}
+
+/// How a [`renew_certificate`] is done.
+#[derive(Debug, Clone, PartialEq, Default)]
+#[non_exhaustive]
+pub struct RenewOptions {
+    /// The seconds until the new certificate is *Active* in the server
+    /// (*Offset*). `None` (the default): at once. It is about the object:
+    /// the dates in the certificate are the authority's. The name moves at
+    /// once all the same.
+    pub offset: Option<u32>,
+    /// The public key of a new pair in the server, for a certificate of
+    /// another key (*Certify*). `None`: the same key (*Re-certify*).
+    pub public_key: Option<Identifier>,
+    /// A PKCS#10 certificate request, DER or PEM, for a server that asks for
+    /// one or for a certificate with other names. If its key is that of the
+    /// certificate it is a *Re-certify*, otherwise a *Certify*.
+    pub certificate_request: Option<Vec<u8>>,
+    /// The attributes of the request. If there are none, a *Certify* of a
+    /// [`public_key`](RenewOptions::public_key) has the subject of the old
+    /// certificate, as KMIP writes it. Give them if the server wants it
+    /// another way. No *Name*: those of the old certificate move.
+    pub attributes: Vec<Attribute>,
+}
+
+impl RenewOptions {
+    /// Sets [`offset`](RenewOptions::offset), in seconds.
+    pub fn offset(mut self, seconds: u32) -> RenewOptions {
+        self.offset = Some(seconds);
+        self
+    }
+
+    /// Sets [`public_key`](RenewOptions::public_key).
+    pub fn public_key(mut self, id: impl Into<Identifier>) -> RenewOptions {
+        self.public_key = Some(id.into());
+        self
+    }
+
+    /// Sets [`certificate_request`](RenewOptions::certificate_request).
+    pub fn certificate_request(mut self, request: impl Into<Vec<u8>>) -> RenewOptions {
+        self.certificate_request = Some(request.into());
+        self
+    }
+
+    /// Adds one of the [`attributes`](RenewOptions::attributes).
+    pub fn attribute(mut self, attribute: impl Into<Attribute>) -> RenewOptions {
+        self.attributes.push(attribute.into());
+        self
+    }
+}
+
+/// What a [`renew_certificate`] did: the server has the new certificate,
+/// whatever [`problems`](Renewed::problems) says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Renewed {
+    /// The new certificate, read afterwards. Its
+    /// [`expiring`](InventoryCertificate::expiring) is whether it has expired.
+    pub created: InventoryCertificate,
+    /// The one it replaces, read afterwards. The server keeps it, to be used
+    /// until the new one is installed.
+    pub replaced: InventoryCertificate,
+    /// What is not as it should be although there is a new certificate. Empty
+    /// if nothing is.
+    pub problems: Vec<RotationProblem>,
+}
+
+/// Reads the certificates the client can see and says which end within
+/// `within`, or have ended. It changes nothing: it sends *Locate*, in pages,
+/// and a *Get Attributes* and a *Get* for each one. The dates are read from the
+/// certificate itself, since no attribute of KMIP has them.
+///
+/// It fails only if a *Locate* does. A certificate that cannot be read is
+/// listed with the [error](InventoryCertificate::error), and
+/// [`expiring`](InventoryCertificate::expiring) is `None`: a program that
+/// warns has to warn of those too.
+///
+/// It needs no policy. If the client has the hook of a
+/// [`Guard`](crate::Guard), its requests pass it as any other.
+pub fn certificates(
+    client: &mut Client,
+    within: Duration,
+    options: InventoryOptions,
+) -> Result<CertificateInventory, Error> {
+    let client = &mut AnyClient::Sync(client);
+    Ok(now(certificates_of(client, within, options))?)
+}
+
+/// [`certificates`], with the asynchronous client.
+#[cfg(feature = "tokio")]
+pub async fn certificates_async(
+    client: &mut kmipkit::aio::Client,
+    within: Duration,
+    options: InventoryOptions,
+) -> Result<CertificateInventory, Error> {
+    let client = &mut AnyClient::Async(client);
+    Ok(certificates_of(client, within, options).await?)
+}
+
+/// Renews the certificate `certificate`: the server issues another with the
+/// same subject, and its names move to it. For the same key pair, *Re-certify*;
+/// with a [`public_key`](RenewOptions::public_key) or a
+/// [`certificate_request`](RenewOptions::certificate_request) of another key,
+/// *Certify*.
+///
+/// The new certificate is read and compared with the old one, both are linked
+/// to each other (*Replacement Object Link*, *Replaced Object Link*), and the
+/// new one is left *Active*. With *Re-certify* the server moves the names in the same
+/// step; with *Certify* they move last, and only if all the rest is right.
+/// **The old certificate is neither revoked nor destroyed**: a program goes on
+/// with it until it has the new one.
+///
+/// If the old one has a *Deactivation Date* and no
+/// [`offset`](RenewOptions::offset) was given, an *Offset* of 0 is sent:
+/// without one, KMIP copies that date (2.1 §6.1.45) and the server would stop
+/// the new certificate on the day of the old one.
+///
+/// Fails before anything changes if the certificate cannot be read; if it is
+/// *Compromised* and the key is the same; if it was already replaced by one of
+/// another key than the options say; or if it has *Subject Alternative Names*
+/// and the options have neither a request nor attributes for a new key: KMIP
+/// has no attribute for them. It fails with the server's error if it does not
+/// renew: many do not have *Re-certify*. Once there is a new certificate it
+/// does not fail: what goes wrong is in [`Renewed::problems`]. **Look at
+/// them** before installing it.
+///
+/// Call it again if it was interrupted or has problems, with the same
+/// options: it goes on with the certificate made before, found by its link,
+/// by that of the public key or by its name ([`RENEWING_SUFFIX`]).
+pub fn renew_certificate(
+    client: &mut Client,
+    certificate: impl Into<Identifier>,
+    options: &RenewOptions,
+) -> Result<Renewed, KeyError> {
+    let client = &mut AnyClient::Sync(client);
+    now(renewed(client, &certificate.into(), options))
+}
+
+/// [`renew_certificate`], with the asynchronous client. A future dropped
+/// before it ends leaves the renewal where it was: call it again.
+#[cfg(feature = "tokio")]
+pub async fn renew_certificate_async(
+    client: &mut kmipkit::aio::Client,
+    certificate: impl Into<Identifier>,
+    options: &RenewOptions,
+) -> Result<Renewed, KeyError> {
+    renewed(&mut AnyClient::Async(client), &certificate.into(), options).await
+}
+
+/// What is asked of each certificate.
+const WANTED: [Tag; 9] = [
+    Tag::ObjectType,
+    Tag::State,
+    Tag::Name,
+    Tag::ActivationDate,
+    Tag::DeactivationDate,
+    Tag::Link,
+    Tag::PublicKeyLink,
+    Tag::ReplacementObjectLink,
+    Tag::ReplacedObjectLink,
+];
+
+/// An empty entry of `id`.
+fn unknown(id: &Identifier) -> InventoryCertificate {
+    InventoryCertificate {
+        unique_identifier: id.clone(),
+        names: Vec::new(),
+        state: None,
+        subject: None,
+        alternative_names: Vec::new(),
+        issuer: None,
+        serial_number: None,
+        not_before: None,
+        not_after: None,
+        public_key: None,
+        replaced_by: None,
+        expiring: None,
+        error: None,
+    }
+}
+
+/// A certificate as it was read.
+struct Read {
+    entry: InventoryCertificate,
+    attributes: GetAttributesResponse,
+    x509: Option<X509>,
+}
+
+impl Read {
+    /// `None` if it is not a certificate: the server did not look at the type
+    /// it was asked for. An error only if its attributes cannot be read.
+    async fn of(
+        client: &mut AnyClient<'_>,
+        id: &Identifier,
+        within: Duration,
+    ) -> Result<Option<Read>, Failed> {
+        let attributes = client
+            .attributes(id, WANTED.into_iter().map(Into::into))
+            .await?;
+        let other = attributes.attributes.iter().any(|attribute| {
+            matches!(attribute, Attribute::ObjectType(found) if *found != ObjectType::Certificate)
+        });
+        if other {
+            return Ok(None);
+        }
+        let mut read = Read {
+            entry: unknown(id),
+            attributes,
+            x509: None,
+        };
+        read.told();
+        let request = GetRequest {
+            unique_identifier: Some(id.clone()),
+            ..GetRequest::default()
+        };
+        let value = match client.send(&request).await {
+            Ok(got) => match got.object {
+                ManagedObject::Certificate(certificate) => {
+                    if certificate.certificate_type == CertificateType::X509 {
+                        Ok(certificate.certificate_value)
+                    } else {
+                        let kind = certificate.certificate_type;
+                        Err(format!("it is a {kind} certificate, not X.509"))
+                    }
+                }
+                other => Err(format!(
+                    "the server gave a {} for it",
+                    other.object_type().name()
+                )),
+            },
+            Err(error) if error.lost() => return Err(error),
+            Err(error) => Err(error.to_string()),
+        };
+        let parsed = value.and_then(|der| {
+            let x509 =
+                X509::from_der(&der).and_then(|x509| read.entry.describe(&x509).map(|()| x509));
+            x509.map_err(|why| {
+                format!("its value is not an X.509 certificate that can be read: {why}")
+            })
+        });
+        match parsed {
+            Ok(x509) => read.x509 = Some(x509),
+            Err(why) => read.entry.error = Some(why),
+        }
+        read.entry.judge(within);
+        Ok(Some(read))
+    }
+
+    /// Writes in the entry what the attributes say.
+    fn told(&mut self) {
+        let read = &self.attributes;
+        self.entry.names = names_in(&read.attributes);
+        self.entry.state = state(&read.attributes);
+        self.entry.public_key = public_key(&read.attributes);
+        self.entry.replaced_by = links(read, LinkType::ReplacementObjectLink)
+            .pop()
+            .map(Identifier::Id);
+    }
+
+    /// Reads its attributes again.
+    async fn again(&mut self, client: &mut AnyClient<'_>) -> Result<(), Failed> {
+        let id = &self.entry.unique_identifier;
+        let wanted = WANTED.into_iter().map(Into::into);
+        self.attributes = client.attributes(id, wanted).await?;
+        self.told();
+        self.entry.judge(Duration::ZERO);
+        Ok(())
+    }
+}
+
+impl InventoryCertificate {
+    /// Writes what `x509` says.
+    fn describe(&mut self, x509: &X509) -> Result<(), ErrorStack> {
+        self.not_before = Some(seconds(x509.not_before())?);
+        self.not_after = Some(seconds(x509.not_after())?);
+        self.subject = Some(in_words(x509.subject_name()));
+        self.issuer = Some(in_words(x509.issuer_name()));
+        self.serial_number = Some(x509.serial_number().to_bn()?.to_hex_str()?.to_string());
+        self.alternative_names = alternative_names(x509);
+        Ok(())
+    }
+
+    fn judge(&mut self, within: Duration) {
+        let used = matches!(self.state, None | Some(State::Active | State::PreActive));
+        self.expiring = if !used || self.replaced_by.is_some() {
+            Some(false)
+        } else {
+            let within = i64::try_from(within.as_secs()).unwrap_or(i64::MAX);
+            self.not_after
+                .map(|end| end <= today().saturating_add(within))
+        };
+    }
+}
+
+/// `time` in seconds since 1970.
+fn seconds(time: &Asn1TimeRef) -> Result<i64, ErrorStack> {
+    let since = Asn1Time::from_unix(0)?.diff(time)?;
+    Ok(i64::from(since.days) * 86_400 + i64::from(since.secs))
+}
+
+/// The entries of a name: what each is, and its text.
+fn entries(name: &X509NameRef) -> Vec<(Nid, String)> {
+    name.entries()
+        .map(|entry| {
+            let text = entry.data().to_string();
+            let text = text.unwrap_or_else(|_| format!("{:02x?}", entry.data().as_slice()));
+            (entry.object().nid(), text)
+        })
+        .collect()
+}
+
+fn in_words(name: &X509NameRef) -> String {
+    let entries: Vec<String> = entries(name)
+        .into_iter()
+        .map(|(nid, text)| format!("{}={text}", nid.short_name().unwrap_or("?")))
+        .collect();
+    entries.join(", ")
+}
+
+fn alternative_names(x509: &X509) -> Vec<String> {
+    let names = x509.subject_alt_names();
+    let text = |name: &openssl::x509::GeneralNameRef| {
+        let address = |bytes: &[u8]| match *bytes {
+            [a, b, c, d] => std::net::Ipv4Addr::new(a, b, c, d).to_string(),
+            _ => match <[u8; 16]>::try_from(bytes) {
+                Ok(bytes) => std::net::Ipv6Addr::from(bytes).to_string(),
+                Err(_) => format!("{bytes:02x?}"),
+            },
+        };
+        let plain = |kind: &str, text: Option<&str>| text.map(|text| format!("{kind}:{text}"));
+        plain("DNS", name.dnsname())
+            .or_else(|| plain("email", name.email()))
+            .or_else(|| plain("URI", name.uri()))
+            .or_else(|| {
+                name.ipaddress()
+                    .map(|bytes| format!("IP:{}", address(bytes)))
+            })
+            .or_else(|| {
+                name.directory_name()
+                    .map(|name| format!("dirName:{}", in_words(name)))
+            })
+            .unwrap_or_else(|| "other name".to_string())
+    };
+    names.iter().flatten().map(text).collect()
+}
+
+/// The subject of `x509` as KMIP's attributes (2.1 §4.6), or what it has that
+/// they do not.
+fn subject(x509: &X509) -> Result<Vec<Attribute>, String> {
+    let attribute = |(nid, text): (Nid, String)| {
+        Ok(match nid {
+            Nid::COMMONNAME => Attribute::CertificateSubjectCn(text),
+            Nid::ORGANIZATIONNAME => Attribute::CertificateSubjectO(text),
+            Nid::ORGANIZATIONALUNITNAME => Attribute::CertificateSubjectOu(text),
+            Nid::PKCS9_EMAILADDRESS => Attribute::CertificateSubjectEmail(text),
+            Nid::COUNTRYNAME => Attribute::CertificateSubjectC(text),
+            Nid::STATEORPROVINCENAME => Attribute::CertificateSubjectSt(text),
+            Nid::LOCALITYNAME => Attribute::CertificateSubjectL(text),
+            Nid::USERID => Attribute::CertificateSubjectUid(text),
+            Nid::SERIALNUMBER => Attribute::CertificateSubjectSerialNumber(text),
+            Nid::TITLE => Attribute::CertificateSubjectTitle(text),
+            Nid::DOMAINCOMPONENT => Attribute::CertificateSubjectDc(text),
+            Nid::DNQUALIFIER => Attribute::CertificateSubjectDnQualifier(text),
+            other => return Err(other.long_name().unwrap_or("something unknown").to_string()),
+        })
+    };
+    entries(x509.subject_name())
+        .into_iter()
+        .map(attribute)
+        .collect()
+}
+
+pub(crate) async fn certificates_of(
+    client: &mut AnyClient<'_>,
+    within: Duration,
+    options: InventoryOptions,
+) -> Result<CertificateInventory, Failed> {
+    let (found, complete) = locate(client, &[ObjectType::Certificate], options).await?;
+    let mut certificates = Vec::new();
+    // As the inventory of keys: no waiting for the same failure each time.
+    let mut lost: Option<String> = None;
+    for (_, id) in found {
+        let read = match &lost {
+            Some(why) => Err(why.clone()),
+            None => Read::of(client, &id, within).await.map_err(|error| {
+                let text = error.to_string();
+                if error.lost() {
+                    lost = Some(text.clone());
+                }
+                text
+            }),
+        };
+        match read {
+            Ok(read) => certificates.extend(read.map(|read| read.entry)),
+            Err(why) => certificates.push(InventoryCertificate {
+                error: Some(why),
+                ..unknown(&id)
+            }),
+        }
+    }
+    Ok(CertificateInventory {
+        certificates,
+        complete,
+    })
+}
+
+fn refuse(why: String) -> KeyError {
+    KeyError::Client(Error::Refused(why))
+}
+
+/// The same object: KMIP 3.0 writes a link as a *Reference*.
+fn same(one: &Identifier, other: &Identifier) -> bool {
+    one.to_string() == other.to_string()
+}
+
+/// What the new certificate has to be of.
+enum Of {
+    /// This key.
+    Key(PKey<Public>),
+    /// This public key of the server.
+    Object(Identifier),
+}
+
+pub(crate) async fn renewed(
+    client: &mut AnyClient<'_>,
+    id: &Identifier,
+    options: &RenewOptions,
+) -> Result<Renewed, KeyError> {
+    if options.public_key.is_some() && options.certificate_request.is_some() {
+        return Err(refuse(
+            "a certificate is renewed for a public key of the server or with a certificate request, not both".to_string(),
+        ));
+    }
+    if options.attributes.iter().any(|own| own.tag() == Tag::Name) {
+        return Err(refuse(
+            "a Name was given for the new certificate: those of the old one move to it".to_string(),
+        ));
+    }
+    let request = options.certificate_request.as_ref().map(|bytes| {
+        let request = X509Req::from_der(bytes).or_else(|_| X509Req::from_pem(bytes))?;
+        Ok((request.to_der()?, request.public_key()?))
+    });
+    let request = request.transpose().map_err(|why: ErrorStack| {
+        refuse(format!(
+            "the certificate request is not a PKCS#10 one: {why}"
+        ))
+    })?;
+
+    let old = Read::of(client, id, Duration::ZERO).await?;
+    let old = old.ok_or_else(|| KeyError::NotKnown(format!("{id} is not a certificate")))?;
+    let Some(x509) = &old.x509 else {
+        return Err(KeyError::NotKnown(format!(
+            "{id} is not renewed without knowing what the new one has to be: {}",
+            old.entry.error.as_deref().unwrap_or("it could not be read")
+        )));
+    };
+    let key = x509
+        .public_key()
+        .map_err(|why| KeyError::NotKnown(format!("the key of {id} could not be read: {why}")))?;
+    let another = |public: &&Identifier| {
+        old.entry
+            .public_key
+            .as_ref()
+            .is_none_or(|own| !same(own, public))
+    };
+    let of = match (options.public_key.as_ref().filter(another), &request) {
+        (Some(public), _) => Some(Of::Object(public.clone())),
+        (None, Some((_, its))) if !its.public_eq(&key) => Some(Of::Key(its.clone())),
+        _ => None,
+    };
+    let compromised = matches!(
+        old.entry.state,
+        Some(State::Compromised | State::DestroyedCompromised)
+    );
+    if of.is_none() && compromised {
+        return Err(refuse(format!(
+            "{id} is Compromised: renew it with another key"
+        )));
+    }
+
+    let made = match (&old.entry.replaced_by, &of) {
+        (Some(new), _) => Some(new.clone()),
+        (None, Some(of)) => made_before(client, &old, of).await?,
+        (None, None) => None,
+    };
+    let new = match made {
+        Some(new) => new,
+        None => {
+            issue(
+                client,
+                &old,
+                x509,
+                of.is_some(),
+                request.map(|(der, _)| der),
+                options,
+            )
+            .await?
+        }
+    };
+    let of = of.unwrap_or(Of::Key(key));
+    if old.entry.replaced_by.is_some() {
+        // Of another key: it is not the renewal that is asked for.
+        let read = Read::of(client, &new, Duration::ZERO).await?;
+        if let Some(why) = read.as_ref().and_then(|read| not_of(read, &of)) {
+            return Err(refuse(format!(
+                "{id} was already replaced by {new}, and {why}"
+            )));
+        }
+    }
+    Ok(finish(client, old, &new, &of, options).await)
+}
+
+/// The certificate an earlier renewal made and did not link to the old one.
+async fn made_before(
+    client: &mut AnyClient<'_>,
+    old: &Read,
+    of: &Of,
+) -> Result<Option<Identifier>, KeyError> {
+    let id = &old.entry.unique_identifier;
+    if let Of::Object(public) = of {
+        let wanted = [Tag::ObjectType, Tag::Link, Tag::CertificateLink].map(Into::into);
+        let read = client.attributes(public, wanted).await?;
+        let is_public = read.attributes.iter().any(|attribute| {
+            matches!(attribute, Attribute::ObjectType(found) if *found == ObjectType::PublicKey)
+        });
+        if !is_public {
+            return Err(KeyError::NotKnown(format!(
+                "the server does not say that {public} is a public key"
+            )));
+        }
+        let mut made = links(&read, LinkType::CertificateLink);
+        if let Some(one) = made.pop() {
+            if !made.is_empty() {
+                return Err(KeyError::Several(format!(
+                    "the public key {public} has several certificates already ({}, {one}): which one renews {id} is not known",
+                    made.join(", ")
+                )));
+            }
+            return Ok(Some(Identifier::Id(one)));
+        }
+    }
+    let Some(waiting) = waiting(old) else {
+        return Ok(None);
+    };
+    let mut found = Vec::new();
+    for state in [State::Active, State::PreActive] {
+        found.extend(search_all(client, &waiting, state, &[]).await?);
+    }
+    match &found[..] {
+        [] => Ok(None),
+        [(one, _)] => Ok(Some(one.clone())),
+        several => Err(KeyError::Several(format!(
+            "several objects are named {waiting:?} ({}, {}): which one renews {id} is not known",
+            several[0].0, several[1].0
+        ))),
+    }
+}
+
+/// The name of the new certificate until it has that of `old`; `None` if
+/// that has none.
+fn waiting(old: &Read) -> Option<String> {
+    let name = old.entry.names.first()?;
+    Some(format!("{name}{RENEWING_SUFFIX}"))
+}
+
+/// Asks the server for the certificate.
+async fn issue(
+    client: &mut AnyClient<'_>,
+    old: &Read,
+    x509: &X509,
+    another_key: bool,
+    request: Option<Vec<u8>>,
+    options: &RenewOptions,
+) -> Result<Identifier, KeyError> {
+    let id = &old.entry.unique_identifier;
+    let kind = request
+        .is_some()
+        .then(|| CertificateRequestType::Pkcs10.into());
+    let mut attributes = options.attributes.clone();
+    if !another_key {
+        // KMIP copies the date if there is no Offset.
+        let ends = date(&old.attributes, Tag::DeactivationDate).is_some()
+            || unread(&old.attributes, &[Tag::DeactivationDate]).is_some();
+        let request = ReCertifyRequest {
+            unique_identifier: Some(id.clone()),
+            certificate_request_type: kind,
+            certificate_request_value: request,
+            offset: options.offset.or(ends.then_some(0)),
+            attributes: (!attributes.is_empty()).then_some(attributes),
+            ..ReCertifyRequest::default()
+        };
+        return Ok(client.send(&request).await?.unique_identifier);
+    }
+    if request.is_none() {
+        if attributes.is_empty() {
+            let cannot = if old.entry.alternative_names.is_empty() {
+                subject(x509).map(|subject| attributes = subject).err()
+            } else {
+                Some("Subject Alternative Names".to_string())
+            };
+            if let Some(what) = cannot {
+                return Err(refuse(format!(
+                    "{id} has {what}, and KMIP has no attribute to ask for it in a certificate of another key: give a certificate request, or the attributes the server takes"
+                )));
+            }
+        }
+        if !attributes
+            .iter()
+            .any(|own| own.tag() == Tag::CertificateType)
+        {
+            attributes.push(Attribute::CertificateType(CertificateType::X509.into()));
+        }
+    }
+    if let Some(seconds) = options.offset.filter(|seconds| *seconds > 0) {
+        attributes.push(Attribute::ActivationDate(today() + i64::from(seconds)));
+    }
+    if let Some(waiting) = waiting(old) {
+        attributes.push(Attribute::Name(Name::new(waiting)));
+    }
+    let request = CertifyRequest {
+        unique_identifier: options.public_key.clone(),
+        certificate_request_type: kind,
+        certificate_request_value: request,
+        attributes: Some(attributes),
+        ..CertifyRequest::default()
+    };
+    Ok(client.send(&request).await?.unique_identifier)
+}
+
+/// Why `new` is not of the key it has to be, if it is not.
+fn not_of(new: &Read, of: &Of) -> Option<String> {
+    let id = &new.entry.unique_identifier;
+    match of {
+        Of::Key(key) => {
+            let its = new.x509.as_ref()?.public_key();
+            (!its.is_ok_and(|its| its.public_eq(key)))
+                .then(|| format!("{id} is not of the key it had to be"))
+        }
+        Of::Object(public) => {
+            let its = new.entry.public_key.as_ref()?;
+            (!same(its, public))
+                .then(|| format!("{id} is of the public key {its}, not of {public}"))
+        }
+    }
+}
+
+/// Compares the new certificate with the old one, activates it, and sees that
+/// the links and the names are those of a renewal.
+async fn finish(
+    client: &mut AnyClient<'_>,
+    mut old: Read,
+    id: &Identifier,
+    of: &Of,
+    options: &RenewOptions,
+) -> Renewed {
+    use RotationProblemKind::{ReplacedNotActive, Unread};
+    let mut problems = Vec::new();
+    let was_active = old.entry.state == Some(State::Active);
+    let mut new = match Read::of(client, id, Duration::ZERO).await {
+        Ok(Some(new)) => new,
+        other => {
+            let why = match other {
+                Err(why) => why.to_string(),
+                Ok(_) => "the server says it is not a certificate".to_string(),
+            };
+            problems.push(RotationProblem {
+                kind: Unread,
+                message: format!("the new certificate {id} could not be read: {why}"),
+            });
+            return Renewed {
+                created: InventoryCertificate {
+                    error: Some(why),
+                    ..unknown(id)
+                },
+                replaced: old.entry,
+                problems,
+            };
+        }
+    };
+    if let Err((kind, message)) = settle(client, &old, &mut new, of, options, &mut problems).await {
+        problems.push(RotationProblem { kind, message });
+    }
+    // To say how they were left, whatever happened.
+    for read in [&mut new, &mut old] {
+        if let Err(why) = read.again(client).await {
+            let id = &read.entry.unique_identifier;
+            problems.push(RotationProblem {
+                kind: Unread,
+                message: format!("{id} could not be read afterwards: {why}"),
+            });
+        }
+    }
+    if let Some(state) = old
+        .entry
+        .state
+        .filter(|state| was_active && *state != State::Active)
+    {
+        problems.push(RotationProblem {
+            kind: ReplacedNotActive,
+            message: format!(
+                "the server left the old certificate {} {}: install the new one now",
+                old.entry.unique_identifier,
+                state.name()
+            ),
+        });
+    }
+    Renewed {
+        created: new.entry,
+        replaced: old.entry,
+        problems,
+    }
+}
+
+/// Leaves the new certificate in the place of the old one; an error where it
+/// stops. What does not stop it goes in `problems`.
+async fn settle(
+    client: &mut AnyClient<'_>,
+    old: &Read,
+    new: &mut Read,
+    of: &Of,
+    options: &RenewOptions,
+    problems: &mut Vec<RotationProblem>,
+) -> Result<(), (RotationProblemKind, String)> {
+    use RotationProblemKind::{Dates, NameNotMoved, NotActive, NotAsReplaced, NotLinked, Unread};
+    let (old_id, id) = (
+        &old.entry.unique_identifier,
+        &new.entry.unique_identifier.clone(),
+    );
+    if same(old_id, id) {
+        let why = format!("the server answered with {id}, which is the one to replace");
+        return Err((NotAsReplaced, why));
+    }
+    let (Some(x509), Some(before)) = (&new.x509, &old.x509) else {
+        let why = new.entry.error.clone().unwrap_or_default();
+        return Err((Unread, format!("the new certificate {id}: {why}")));
+    };
+    if let Some(why) = not_of(new, of) {
+        return Err((NotAsReplaced, why));
+    }
+    // Of the same pair; or of a request, whose key is no object of the server.
+    let same_key = x509.public_key().is_ok_and(|key| {
+        let own = before.public_key();
+        own.is_ok_and(|own| own.public_eq(&key))
+    });
+    let sorted = |x509: &X509| {
+        let mut all = entries(x509.subject_name());
+        all.sort_by(|a, b| (a.0.as_raw(), &a.1).cmp(&(b.0.as_raw(), &b.1)));
+        all
+    };
+    if sorted(x509) != sorted(before) {
+        let [is, was] = [new, old].map(|read| read.entry.subject.clone().unwrap_or_default());
+        return Err((
+            NotAsReplaced,
+            format!(
+                "the subject of the new certificate {id} is {is:?}, and that of {old_id} {was:?}"
+            ),
+        ));
+    }
+    let has = &new.entry.alternative_names;
+    let names = old.entry.alternative_names.iter();
+    let missing: Vec<&String> = names.filter(|name| !has.contains(name)).collect();
+    if !missing.is_empty() {
+        let why = format!("the new certificate {id} is not for {missing:?}, as {old_id} is");
+        return Err((NotAsReplaced, why));
+    }
+    // The first of the two dates that end it.
+    let stops = date(&new.attributes, Tag::DeactivationDate);
+    let ends = new.entry.not_after.into_iter().chain(stops).min();
+    if let Some(end) = ends {
+        let whose =
+            "(seconds since 1970), by its own date or by the Deactivation Date of the object";
+        if end <= today() {
+            let why = format!("the new certificate {id} ended at {end} {whose}");
+            return Err((Dates, why));
+        }
+        // Only told: with a new key it may be what is wanted.
+        if Some(end) <= old.entry.not_after {
+            problems.push(RotationProblem {
+                kind: Dates,
+                message: format!(
+                    "the new certificate {id} does not last longer than {old_id}: it ends at {end} {whose}"
+                ),
+            });
+        }
+    }
+
+    let waits = options.offset.is_some_and(|seconds| seconds > 0);
+    let stays = waits || old.entry.state == Some(State::PreActive);
+    if new.entry.state == Some(State::PreActive) && !stays {
+        let request = ActivateRequest {
+            unique_identifier: Some(id.clone()),
+        };
+        let done = client.send(&request).await.map(drop);
+        done.map_err(|why| {
+            let why = format!("the new certificate {id} could not be activated: {why}");
+            (NotActive, why)
+        })?;
+        reread(client, new).await?;
+    }
+    match new.entry.state {
+        Some(State::Active) => {}
+        Some(State::PreActive) if stays => {}
+        state => {
+            let found = state.map_or("not said", State::name);
+            let why = format!("the state of the new certificate {id} is {found}");
+            return Err((NotActive, why));
+        }
+    }
+
+    // The link of the old one last: it is what says that it was replaced.
+    let version = client.version();
+    for (from, to, kind) in [
+        (&*new, old_id, LinkType::ReplacedObjectLink),
+        (old, id, LinkType::ReplacementObjectLink),
+    ] {
+        let from_id = &from.entry.unique_identifier;
+        let to_other = |why: String| (NotLinked, why);
+        // The old one was read before a Re-certify, which links it.
+        let wanted = [
+            Tag::Link,
+            Tag::ReplacementObjectLink,
+            Tag::ReplacedObjectLink,
+        ];
+        let read = client.attributes(from_id, wanted.map(Into::into)).await;
+        let read = read.map_err(|why| (Unread, format!("{from_id} could not be read: {why}")))?;
+        let has = links(&read, kind);
+        if has.iter().any(|linked| *linked == to.to_string()) {
+            continue;
+        }
+        if !has.is_empty() {
+            let kind = kind.name();
+            return Err(to_other(format!(
+                "the {kind} of {from_id} is {has:?}, not {to}"
+            )));
+        }
+        let request = AddAttributeRequest {
+            unique_identifier: Some(from_id.clone()),
+            new_attribute: link(kind, to, version),
+        };
+        client.send(&request).await.map_err(|why| {
+            let kind = kind.name();
+            to_other(format!(
+                "the {kind} of {from_id} could not be written: {why}"
+            ))
+        })?;
+    }
+    let public = match of {
+        Of::Object(public) => Some(public),
+        Of::Key(_) => old.entry.public_key.as_ref().filter(|_| same_key),
+    };
+    if let Some(public) = public {
+        let wanted = [Tag::Link, Tag::CertificateLink].map(Into::into);
+        let (kind, message) = match client.attributes(public, wanted).await {
+            Ok(read) if links(&read, LinkType::CertificateLink).contains(&id.to_string()) => {
+                (None, String::new())
+            }
+            Ok(_) => (
+                Some(NotLinked),
+                format!("the public key {public} has no Certificate Link to {id}"),
+            ),
+            Err(why) => (
+                Some(Unread),
+                format!("the public key {public} could not be read: {why}"),
+            ),
+        };
+        problems.extend(kind.map(|kind| RotationProblem { kind, message }));
+    }
+
+    // Those the old one had, and the one a renewal that stopped had taken.
+    let mut names = old.entry.names.clone();
+    let taken = new
+        .entry
+        .names
+        .iter()
+        .find_map(|name| name.strip_suffix(RENEWING_SUFFIX));
+    if let Some(name) = taken.filter(|name| !names.iter().any(|own| own == name)) {
+        names.insert(0, name.to_string());
+    }
+    // The first last: while the new one has it with the suffix, it is found.
+    for (index, name) in names.iter().enumerate().rev() {
+        let unknown = |why: Failed| (Unread, format!("the names could not be read: {why}"));
+        let names_of = |read: GetAttributesResponse| names_in(&read.attributes);
+        let its = client.attributes(id, [Tag::Name.into()]).await;
+        let its = its.map(names_of).map_err(unknown)?;
+        if its.contains(name) {
+            continue;
+        }
+        let olds = client.attributes(old_id, [Tag::Name.into()]).await;
+        let mut others = olds.map(names_of).map_err(unknown)?;
+        let has = others.contains(name);
+        others.retain(|other| other != name);
+        let half = Half {
+            kind: ObjectType::Certificate,
+            old: old_id.clone(),
+            new: id.clone(),
+            name: name.clone(),
+            waiting: if index == 0 {
+                format!("{name}{RENEWING_SUFFIX}")
+            } else {
+                String::new()
+            },
+        };
+        let ready = Ready {
+            old_has: has,
+            others,
+            names: its,
+            old_state: None,
+            new_state: None,
+        };
+        let moved = half.move_name(client, &ready).await;
+        moved.map_err(|why| (NameNotMoved, why))?;
+    }
+    Ok(())
+}
+
+async fn reread(
+    client: &mut AnyClient<'_>,
+    read: &mut Read,
+) -> Result<(), (RotationProblemKind, String)> {
+    let again = read.again(client).await;
+    again.map_err(|why| {
+        let id = &read.entry.unique_identifier;
+        let why = format!("the new certificate {id} could not be read: {why}");
+        (RotationProblemKind::Unread, why)
+    })
+}

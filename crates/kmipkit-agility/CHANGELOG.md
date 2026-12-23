@@ -12,6 +12,14 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `certificates` reads the certificates of a server and says which end within a
+  time (`InventoryCertificate::expiring`), and `renew_certificate` renews one:
+  for the same key pair (*Re-certify*), or for a new one or with a PKCS#10
+  request (*Certify*). The new certificate is compared with the old one before
+  it takes its names, the old one is neither revoked nor destroyed, and a
+  renewal that stopped goes on when it is called again. Neither needs a policy.
+  Also `certificates_async`, `renew_certificate_async`, `Steps::certificates`,
+  `Steps::renew_certificate` and the problem `NotAsReplaced` (docs/certificates.md).
 - Policies for standards, to copy and start from: PCI DSS v4.0.1, NIST SP
   800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS. They are files of the
   repository (docs/agility/packs.md), not a call of the crate.

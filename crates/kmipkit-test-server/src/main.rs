@@ -88,6 +88,12 @@
 //! it (`receiver/mod.rs`), for the languages with no JOSE library of their
 //! own, C and C++. Neither the set nor the token has a space.
 //!
+//! The line `certificates` starts a new server each time, like the first,
+//! that is a certificate authority and has some certificates: `web`,
+//! which ends in 10 days, `shop`, in 200, and `broken`, which is none
+//! (`fake/authority.rs`). It is answered with `certificates <port>`: what the
+//! tests of the expiry and the renewal of certificates send to.
+//!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
 //! (`crates/kmipkit-probe/tests/scenarios/README.md`). `probe <server>`
@@ -203,6 +209,7 @@ fn main() {
     }
     let mut post_quantum = None;
     let mut signing = None;
+    let mut authorities: Vec<servers::Server> = Vec::new();
     let mut scenarios: Vec<deviant::Scenario> = Vec::new();
     out.flush().unwrap();
     for line in io::stdin().lock().lines() {
@@ -249,6 +256,12 @@ fn main() {
                     signing.get_or_insert_with(|| servers::serve_signing_tokens(&certificates));
                 let stored = server.state.lock().unwrap().stored();
                 format!("signing {} {stored}", server.port)
+            }
+            _ if line == "certificates" => {
+                let server = servers::serve_certificates(&certificates);
+                let answer = format!("certificates {}", server.port);
+                authorities.push(server);
+                answer
             }
             Some(("receive", given)) => {
                 let (jwks, token) = given.split_once(' ').expect("receive <jwks> <token>");

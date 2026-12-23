@@ -477,6 +477,8 @@ static const char *const AGILITY_ROWS[] = {
     "Envelope: a changed byte or another context is refused",
     "Envelope: rewrap to another key",
     "Envelope: rewrap of files, resumable",
+    "Certificates: the one that ends soon",
+    "Certificates: one issued again",
     NULL,
 };
 

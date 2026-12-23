@@ -19,7 +19,7 @@ pub const FAILED: u8 = 1;
 /// The command line is wrong, or a confirmation is missing.
 pub const USAGE: u8 = 2;
 /// It ran, and found something: a policy that is not valid, keys that break
-/// it, a KMS that cannot do what it asks.
+/// it, a KMS that cannot do what it asks, a certificate that ends soon.
 pub const FINDINGS: u8 = 3;
 
 /// One command: its words, its operands, its own flags, what it does and an
@@ -139,6 +139,20 @@ pub const COMMANDS: &[Command] = &[
         &["algorithm", "name", "usage", "activate"],
         "Registers a symmetric key from a file of its raw bytes (AES by default).",
         "kmipkit key import payments.key --name payments-restored",
+    ),
+    command(
+        "certificate expiring",
+        "",
+        &["within"],
+        "The certificates of the server that end soon, by the date in each one. For a monitor: exit status 3 if one does, 1 if one cannot be read.",
+        "kmipkit certificate expiring --within 30",
+    ),
+    command(
+        "certificate renew",
+        "ID",
+        &["public-key", "request", "offset"],
+        "Has the server issue the certificate again, for the same key pair (Re-certify) or for that of --public-key or --request, and gives it the names of the old one, which is kept.",
+        "kmipkit certificate renew 5b2e90",
     ),
     command(
         "encrypt",
@@ -368,6 +382,26 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
     ),
     ("dry-run", "", "Say what is due, change nothing."),
     (
+        "within",
+        "DAYS",
+        "How soon a certificate has to end to be told. Default: 30.",
+    ),
+    (
+        "public-key",
+        "ID",
+        "The public key of a new pair of the server, for a certificate of another key.",
+    ),
+    (
+        "request",
+        "FILE",
+        "A PKCS#10 certificate request, DER or PEM, for the server to certify.",
+    ),
+    (
+        "offset",
+        "SECONDS",
+        "How long until the new certificate is Active in the server. Default: at once.",
+    ),
+    (
         "format",
         "FORMAT",
         "text (default), json, csv, or cbom (a CycloneDX 1.6 CBOM).",
@@ -518,7 +552,7 @@ fn help(command: Option<&Command>) -> String {
                  usage: kmipkit COMMAND [OPTIONS]   (kmipkit COMMAND --help for one)\n\nCommands:\n",
             );
             for command in COMMANDS {
-                text.push_str(&format!("  {:<18} {}\n", command.path, command.help));
+                text.push_str(&format!("  {:<20} {}\n", command.path, command.help));
             }
             text.push_str(&format!(
                 "\nGlobal options:\n{}\nExit status: 0 ok, 1 failed, 2 usage, 3 findings. \

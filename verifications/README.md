@@ -230,6 +230,22 @@ check makes its own AES keys and destroys them when it ends.
 One that does not pass says what a program that seals data cannot do on
 that server. `--only "Envelope:"` runs these rows alone.
 
+## Certificates
+
+The two rows of the table *Crypto-agility* that start with `Certificates:` use
+the list and the renewal of each language ([certificates.md](../docs/certificates.md)).
+
+- *the one that ends soon*: a certificate made here, of 30 days, is registered,
+  and the list of those that end within 60 has it, with its date. It reads
+  every certificate the client sees.
+- *one issued again*: the server certifies a key, and the certificate is
+  renewed, with nothing left to look at but its dates: two issued one after the
+  other can end at the same time. If the server refuses to do it without
+  a PKCS#10 request, it is asked again with one, and the report says so.
+
+*Server refuses* in the second means that there is no renewal through that server:
+the list is still of use. `--only "Certificates:"` runs these rows alone.
+
 ## What is tested in each version
 
 Every check runs in every version, written in the forms of that version (a

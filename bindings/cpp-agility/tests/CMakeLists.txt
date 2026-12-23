@@ -16,7 +16,8 @@ add_agility_test(test_agility)
 add_agility_test(test_check)
 add_agility_test(test_rotation)
 add_agility_test(test_migration)
-foreach(name test_agility test_check test_rotation test_migration)
+add_agility_test(test_certificates)
+foreach(name test_agility test_check test_rotation test_migration test_certificates)
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
 
@@ -40,7 +41,7 @@ add_custom_command(
 add_agility_test(test_guide "${CMAKE_CURRENT_BINARY_DIR}/guide.cpp")
 add_test(NAME test_guide COMMAND test_guide)
 
-set(_tests test_agility test_check test_rotation test_migration test_agility_windows_macros test_guide)
+set(_tests test_agility test_check test_rotation test_migration test_certificates test_agility_windows_macros test_guide)
 if(KMIPKIT_AGILITY_CPP_BUILD_EXAMPLES)
     add_agility_test(test_examples)
     add_test(NAME test_examples COMMAND test_examples "$<TARGET_FILE_DIR:agility_example_policy>")

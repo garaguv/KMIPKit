@@ -23,6 +23,7 @@ internal sealed class TestServer
     private static readonly Lazy<TestServer> Started = new(() => new TestServer());
 
     private readonly Folder _folder = new();
+    private readonly Process _process;
 
     private TestServer()
     {
@@ -42,15 +43,25 @@ internal sealed class TestServer
             process.WaitForExit(3000);
             _folder.Dispose();
         };
-        int Read(string word)
-        {
-            string? line = process.StandardOutput.ReadLine();
-            Assert.StartsWith(word + " ", line);
-            return int.Parse(line!.Split(' ')[1], CultureInfo.InvariantCulture);
-        }
+        _process = process;
         Port = Read("ready");
         Pairs = Read("identity");
         Forgets = Read("forgets-output");
+    }
+
+    private int Read(string word)
+    {
+        string? line = _process.StandardOutput.ReadLine();
+        Assert.StartsWith(word + " ", line);
+        return int.Parse(line!.Split(' ')[1], CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The port of a new one, which issues certificates and has some: "web" ends in 10 days.</summary>
+    internal int Certificates()
+    {
+        _process.StandardInput.WriteLine("certificates");
+        _process.StandardInput.Flush();
+        return Read("certificates");
     }
 
     internal int Port { get; }

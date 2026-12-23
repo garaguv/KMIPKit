@@ -184,6 +184,16 @@ def test_the_migration(server: Server) -> None:
     assert run(server, "policy_migrate.py", port=server.forgets) == common[:2] + needs + common[2:]
 
 
+def test_the_certificates(server: Server) -> None:
+    port = server.certificates()
+    expires, unknown = run(server, "certificate_expiry.py", port=port)
+    assert expires.startswith("expires: 'fake-3', 'CN=web.example.com, O=Example', at 20")
+    assert unknown.startswith("not known: 'fake-5': ")
+    renewed = run(server, "certificate_expiry.py", "fake-3", port=port)
+    assert renewed == ["renewed: 'fake-6' replaces 'fake-3'"]
+    assert len(run(server, "certificate_expiry.py", port=port)) == 1
+
+
 def test_the_central_server(server: Server) -> None:
     lines = run(server, "central.py")
     assert lines[0].startswith("the central server listens on 127.0.0.1:"), lines

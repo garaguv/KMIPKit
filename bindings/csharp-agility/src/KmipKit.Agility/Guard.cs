@@ -415,8 +415,12 @@ public sealed unsafe class Guard : NativeObject
     public Rotated? RotateIfDue(Client client, string recipe, string name, TimeSpan? offset = null) =>
         Steps.Run(this, client, Steps.RotateIfDue, recipe, name, Offset(offset)).Rotated;
 
-    /// <summary>What gives a task its <i>Offset</i>, in seconds; null for null.</summary>
-    private static Steps.Fill? Offset(TimeSpan? offset)
+    /// <summary>What gives a task its <i>Offset</i>; null for null.</summary>
+    private static Steps.Fill? Offset(TimeSpan? offset) =>
+        Seconds(offset) is { } seconds ? (arena, task) => task->Offset = arena.WriteOptionalUInt(seconds) : null;
+
+    /// <summary>An <i>Offset</i> in seconds; null for null.</summary>
+    internal static uint? Seconds(TimeSpan? offset)
     {
         if (offset is not { } given)
         {
@@ -427,7 +431,7 @@ public sealed unsafe class Guard : NativeObject
         {
             throw new ArgumentOutOfRangeException(nameof(offset), given, "it is negative or too long");
         }
-        return (arena, task) => task->Offset = arena.WriteOptionalUInt((uint)seconds);
+        return (uint)seconds;
     }
 
     /// <summary>

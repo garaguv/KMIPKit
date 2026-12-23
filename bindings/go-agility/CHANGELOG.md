@@ -10,6 +10,14 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `Certificates` gives the certificates of a server and says which end within
+  a time (`InventoryCertificate.Expiring`), and `RenewCertificate` renews one,
+  for the same key pair or for another (docs/certificates.md). Neither needs a
+  `Guard`. A renewal may have a new problem, `ProblemNotAsReplaced`. They need
+  kmipkit_agility_c 1.3.0; with an older one only they fail.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added

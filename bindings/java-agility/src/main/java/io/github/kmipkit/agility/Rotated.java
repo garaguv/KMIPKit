@@ -27,11 +27,7 @@ public record Rotated(Created created, Integer state, Integer publicState, Creat
         return new Rotated(
             key(created), Json.integer(created.get("state")), Json.integer(created.get("public_state")),
             key(replaced), Json.integer(replaced.get("state")), Json.integer(replaced.get("public_state")),
-            ((List<?>) json.get("problems")).stream()
-                .map(problem -> (Map<?, ?>) problem)
-                .map(problem -> new RotationProblem(
-                    RotationProblem.Kind.of((String) problem.get("kind")), (String) problem.get("message")))
-                .toList());
+            RotationProblem.all(json));
     }
 
     private static Created key(Map<?, ?> json) {

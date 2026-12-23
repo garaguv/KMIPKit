@@ -12,3 +12,4 @@ policy_from_kmip
 policy_tag
 policy_targeting
 policy_deprecate
+certificate_expiry

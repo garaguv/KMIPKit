@@ -34,6 +34,7 @@ type testServer struct {
 	forgets uint16
 	dir     string
 	in      io.WriteCloser
+	out     *bufio.Reader
 	cmd     *exec.Cmd
 }
 
@@ -128,7 +129,18 @@ func startServer() (started *testServer, why string) {
 	pairs, _ := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "identity ")))
 	line, _ = lines.ReadString('\n')
 	forgets, _ := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "forgets-output ")))
-	return &testServer{port: uint16(port), pairs: uint16(pairs), forgets: uint16(forgets), dir: dir, in: in, cmd: cmd}, ""
+	return &testServer{port: uint16(port), pairs: uint16(pairs), forgets: uint16(forgets), dir: dir, in: in, out: lines, cmd: cmd}, ""
+}
+
+// certificates is the port of a server that is an authority, a new one each
+// time: two certificates it signed, the first of which ends in 10 days, and
+// one that cannot be read.
+func (s *testServer) certificates(t *testing.T) uint16 {
+	t.Helper()
+	_, err := io.WriteString(s.in, "certificates\n")
+	check(t, err)
+	line := must(s.out.ReadString('\n'))
+	return uint16(must(strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(line, "certificates ")))))
 }
 
 func (s *testServer) file(name string) string { return filepath.Join(s.dir, name) }

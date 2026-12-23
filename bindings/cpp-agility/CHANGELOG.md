@@ -10,6 +10,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `certificates` gives the certificates of a server and says which end within
+  a time (`InventoryCertificate::expiring`), and `renew_certificate` renews
+  one, for the same key pair or for another (docs/certificates.md). Neither
+  needs a `Guard`. A renewal may have a new problem,
+  `RotationProblem::Kind::NotAsReplaced`. They need a C library of 1.3.0.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

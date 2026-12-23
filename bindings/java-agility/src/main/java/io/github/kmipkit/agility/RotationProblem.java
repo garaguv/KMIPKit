@@ -1,14 +1,27 @@
 package io.github.kmipkit.agility;
 
+import java.util.List;
+import java.util.Map;
+
 /**
- * Something that is not as it should be after a {@link Guard#rotate}
- * or a {@link Guard#migrate}, although the new key was made.
+ * Something that is not as it should be after a {@link Guard#rotate},
+ * a {@link Guard#migrate} or a {@link Certificates#renew}, although the new
+ * key or certificate was made.
  *
  * @param kind what it is, for a program to decide by
  * @param message the same in words, with the identifier of the key; text of
  *     a server: escape its control characters before a terminal sees it
  */
 public record RotationProblem(Kind kind, String message) {
+    /** The problems the library's JSON says. */
+    static List<RotationProblem> all(Map<?, ?> json) {
+        return ((List<?>) json.get("problems")).stream()
+            .map(problem -> (Map<?, ?>) problem)
+            .map(problem -> new RotationProblem(
+                Kind.of((String) problem.get("kind")), (String) problem.get("message")))
+            .toList();
+    }
+
     /** What a problem is. */
     public enum Kind {
         /**
@@ -44,6 +57,12 @@ public record RotationProblem(Kind kind, String message) {
         NOT_LINKED,
         /** Of a migration: the replaced key has other names, which lead to it. */
         OTHER_NAMES,
+        /**
+         * Of a renewal: the new certificate is not for the subject, the names
+         * or the key it had to be, or the server answered with the one to
+         * replace. Do not install it. From 1.3.0 on.
+         */
+        NOT_AS_REPLACED,
         /** A kind of a newer library that this package does not know. */
         OTHER;
 
@@ -58,6 +77,7 @@ public record RotationProblem(Kind kind, String message) {
                 case "not as recipe" -> NOT_AS_RECIPE;
                 case "not linked" -> NOT_LINKED;
                 case "other names" -> OTHER_NAMES;
+                case "not as replaced" -> NOT_AS_REPLACED;
                 default -> OTHER;
             };
         }

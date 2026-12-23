@@ -467,6 +467,8 @@ public static class Catalogue
         "Envelope: a changed byte or another context is refused",
         "Envelope: rewrap to another key",
         "Envelope: rewrap of files, resumable",
+        "Certificates: the one that ends soon",
+        "Certificates: one issued again",
     ];
 
     /// <summary>Every table, in the order of the report.</summary>
