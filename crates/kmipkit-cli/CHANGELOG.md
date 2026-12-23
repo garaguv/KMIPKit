@@ -16,7 +16,7 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit transfer NAME --to-server SERVER --journal FILE`: moves the keys and
   other objects of a KMIP server to another, wrapped on the way, with a rehearsal
   (`--dry-run`), a run that can be stopped, a report and the table of old and
-  new identifiers (docs/transfer.md). It has run against no real server.
+  new identifiers (docs/transfer.md). Of the real servers, it has run on Cosmian KMS only.
 - `kmipkit --version`, and `-V`.
 - `kmipkit key byok ID --cloud aws|azure|google --wrapping-key FILE --out FILE`:
   the file that AWS KMS, Azure Key Vault or Google Cloud KMS imports, with the key
@@ -37,6 +37,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `key create --algorithm EC`, `ECDSA` or `ECDH` of 256, 384 or 521 bits says the curve
+  too: P-256, P-384 or P-521. With the length alone the server chose it, and
+  Cosmian KMS 5.30.0 made a Curve25519 pair, which cannot sign.
 - `--policy`, `policy check` and `policy inventory`: a policy judged a key that
   comes wrapped (*Register*, *Import*) by the algorithm of the key that wraps it
   too, if its *Key Wrapping Data* names one: a rule that allows only AES keys

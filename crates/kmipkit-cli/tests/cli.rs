@@ -15,6 +15,8 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 use kmipkit::Version;
+use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
+use kmipkit::spec::RecommendedCurve;
 use serde_json::Value;
 
 /// A server of its own and a folder with its certificates.
@@ -320,6 +322,18 @@ fn the_life_of_a_key() {
         "Destroyed"
     );
     lab.ok(&["key", "activate", again, "--json"]);
+
+    // Of an EC pair the curve is said, not only the length.
+    let pair = lab.ok(&["key", "create", "--algorithm", "EC", "--json"]);
+    let public = pair["public_key"].as_str().unwrap();
+    let curve = Attribute::CryptographicDomainParameters(CryptographicDomainParameters::curve(
+        RecommendedCurve::P256,
+    ));
+    let live = lab.server.state.lock().unwrap().live();
+    let its = live
+        .iter()
+        .find(|its| its.starts_with(&format!("{public}: ")));
+    assert!(its.unwrap().contains(&format!("{curve:?}")), "{live:#?}");
 
     // A pair: the server's answer, or its refusal as an error.
     let pair = lab.run(&["key", "create", "--algorithm", "RSA", "--json"]);
