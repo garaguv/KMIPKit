@@ -77,6 +77,7 @@ public sealed class CertificatesTest
         });
         Assert.Equal(RotationProblemKind.NotAsReplaced, wrong.Problems[0].Kind);
         Assert.Equal(key, wrong.Created.PublicKey);
+        Assert.Equal(["web" + Certificates.RenewingSuffix], wrong.Created.Names);
         Assert.Equal(["web"], wrong.Replaced.Names);
 
         // Out of use, it replaces nothing: the old one warns again.

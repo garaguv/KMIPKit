@@ -11,6 +11,10 @@ import { lendBytes } from './migration.ts';
 import type { RotationProblem } from './rotation.ts';
 import { problemsOf, runSteps } from './rotation.ts';
 
+/** What is added to the name of a certificate while `renewCertificate` has a *Certify* make the new
+ * one. */
+export const RENEWING_SUFFIX = '-renewing';
+
 /** A certificate of a server: its attributes, and what its X.509 value says. What is not known is
  * null. Its texts come from the server: escape them before a terminal sees them. */
 export interface InventoryCertificate {

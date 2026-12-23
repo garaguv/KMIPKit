@@ -303,7 +303,7 @@ installs it; without it, nothing here exists. The Rust names, as in
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
-| `Guard::new(policy, mode)`, `store.guard(mode)` | none: the mode is asked for (`Mode::default()` is `Off`) | Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`). | Trying a policy before enforcing it: `Warn`. |
+| `Guard::new(policy, mode)`, `store.guard(mode)` | none: the mode is asked for (`Mode::default()` is `Off`); in Python and Node.js, `ENFORCE` | Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`). | Trying a policy before enforcing it: `Warn`. |
 | `guard.set_tag(tag)` | `PolicyTag::ApplicationSpecificInformation` | Where the guard writes, in each object made under its policies, which policies and versions they were ([the mark](agility.md#which-policies-each-object-was-made-under)): *Application Specific Information*, a *Vendor Attribute*, the *Description*, or nowhere (`Off`). | The server refuses the attribute. |
 | `RotateOptions::offset(seconds)`, given to `rotate` and `rotate_if_due`; `offset` in the other languages | none: the new key is *Active* at once | How long after a rotation the new key becomes *Active* ([an overlap](agility.md#rotating-a-key)). | Programs need time to learn of the new key, on a server that leaves the old one *Active*. |
 | `InventoryOptions::page_size(keys)`, given to `inventory`; the page size in the other languages | 500 | How many keys each *Locate* of the inventory asks for. | The server is slow with long answers, or has a limit on their size. |

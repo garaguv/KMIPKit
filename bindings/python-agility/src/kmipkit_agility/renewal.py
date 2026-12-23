@@ -18,6 +18,10 @@ from ._owned import c_text, made, whole
 from .migration import keeping, lent
 from .rotation import RotationProblem, problems_of, run_steps, state_of
 
+#: What is added to the name of a certificate while `renew_certificate` has a
+#: *Certify* make the new one.
+RENEWING_SUFFIX = "-renewing"
+
 
 @dataclass(frozen=True)
 class InventoryCertificate:

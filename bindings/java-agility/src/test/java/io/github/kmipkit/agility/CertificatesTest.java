@@ -88,6 +88,7 @@ class CertificatesTest {
             Renewed wrong = Certificates.renew(client, id, other);
             assertEquals(RotationProblem.Kind.NOT_AS_REPLACED, wrong.problems().get(0).kind());
             assertEquals(key, wrong.created().publicKey());
+            assertEquals(List.of("web" + Certificates.RENEWING_SUFFIX), wrong.created().names());
             assertEquals(List.of("web"), wrong.replaced().names());
 
             // Out of use, it replaces nothing: the old one warns again.

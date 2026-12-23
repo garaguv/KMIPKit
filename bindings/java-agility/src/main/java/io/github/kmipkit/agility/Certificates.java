@@ -17,6 +17,12 @@ import java.time.Duration;
  * {@link UnsupportedOperationException}.
  */
 public final class Certificates {
+    /**
+     * What is added to the name of a certificate while {@link #renew} has a
+     * <em>Certify</em> make the new one.
+     */
+    public static final String RENEWING_SUFFIX = "-renewing";
+
     private Certificates() {}
 
     /**

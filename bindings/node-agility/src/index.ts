@@ -23,7 +23,7 @@ export type {
   RenewalOptions,
   Renewed,
 } from './certificates.ts';
-export { certificates, renewCertificate } from './certificates.ts';
+export { certificates, RENEWING_SUFFIX, renewCertificate } from './certificates.ts';
 export type {
   Capability,
   CheckAnswer,

@@ -17,8 +17,15 @@ commands.
 
 It also has migration, re-encryption, two signatures and the check of what
 a KMS can make. As the C library, it does not have a recipe's contents, a
-policy put under another (`Policy::under` in Rust) nor a signer other than
-a PEM key. What crypto-agility does not do, in any language (it reads no
+policy put under another (`Policy::under` in Rust), another digest than
+SHA-256 to sign a policy with (`sign_with` in Rust; the `openssl` command
+[takes others](../agility/policy-format.md#signed-policies)), nor a central
+server's connections with the address of each (`clients` in Rust). A store
+connects to its server with TTLV over mutual TLS, with a certificate and a key
+in PEM files (in Rust, with any client), and those of a central server are PEM
+files too (in Rust, also PKCS#12 or PEM in memory).
+
+What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
 [what it is not](../agility.md#what-it-is-not).
 
@@ -304,7 +311,7 @@ policy nor a guard: a client is enough.
 | Item | What it is |
 |---|---|
 | `Certificates.list(client, within)`, `list(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
-| `Certificates.renew(client, id)`, `renew(client, id, options)` | Has the server issue it again: a `Renewed`. |
+| `Certificates.renew(client, id)`, `renew(client, id, options)` | Has the server issue it again: a `Renewed`. A new certificate made by a *Certify* is named with `Certificates.RENEWING_SUFFIX` until it takes the name. |
 | `RenewOptions` | `offset`, a `Duration`; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates()`, and whether they are `complete()`. Of each: `uniqueIdentifier()`, `names()`, `state()`, `subject()`, `alternativeNames()`, `issuer()`, `serialNumber()`, `notBefore()`, `notAfter()`, `publicKey()`, `replacedBy()`, `expiring()` (null if it is not known) and `error()`. |
 | `Renewed` | `created()` and `replaced()`, an `InventoryCertificate` each, read afterwards; and the `problems()`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
@@ -1112,6 +1119,7 @@ sent to the KMS, and the policy is not applied.
 | Item | What it is |
 |---|---|
 | `policy.check(client)` | Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own exception; if its answer cannot be read, `AgilityException`. |
+| `policy.checkAnswer(answer, version)` | The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself, with an `AsyncPool` for example: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityException` if it cannot be read. From 1.3.0 on. |
 | `store.checkWith(name, connection)` | Lets a central server check the KMS of `connection`, under `name`. The same name again replaces it. The store connects for each check. A program that registers none answers that it has none. |
 | `central.check(policy, cn, wait)` | Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `wait` (an hour at most; zero does not wait). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. `INVALID_POLICY` if the text `policy` is not valid. |
 | `Admin.checkWithServer(state, policy, cn, wait)` | Has the server that runs with the state folder `state` do it, as [the command `check`](../agility/central-server.md#asking-what-the-kmss-can-do) does. `FAILED`, and why, if the policy is not valid or no server answers. |

@@ -7,11 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipLibraryException;
 import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.QueryRequest;
 import io.github.kmipkit.Verdict;
+import io.github.kmipkit.spec.Tag;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
@@ -112,6 +116,26 @@ class CheckTest {
             assertThrows(NullPointerException.class, () -> central.check(ASKED, "*", null));
             assertThrows(IllegalArgumentException.class, () -> central.check(ASKED, "*\0", LONG));
             assertThrows(IllegalArgumentException.class, () -> store.checkWith("main\0", kms));
+        }
+    }
+
+    /** The answer of a Query the program sent itself says the same. */
+    @Test
+    void anAnswerTheProgramHas() throws Exception {
+        TestServer server = TestServer.get();
+        Policy policy = Policy.fromYaml(ASKED);
+        try (policy; Client client = Client.connect(server.options());
+             AsyncPool pool = AsyncPool.open(server.options(), 1)) {
+            Item answer = pool.sendRaw(new QueryRequest().queryFunctions(Policy.CHECK_ASKS)).join();
+            KmsReport report = policy.checkAnswer(answer, pool.version());
+            check(report);
+            assertEquals(policy.check(client), report);
+            // The version is that of the call.
+            assertEquals(KmipVersion.V3_0, policy.checkAnswer(answer, KmipVersion.V3_0).version());
+            assertThrows(AgilityException.class,
+                () -> policy.checkAnswer(Item.text(Tag.NAME_VALUE, "x"), KmipVersion.V2_1));
+            policy.close();
+            assertThrows(IllegalStateException.class, () -> policy.checkAnswer(answer, KmipVersion.V2_1));
         }
     }
 
