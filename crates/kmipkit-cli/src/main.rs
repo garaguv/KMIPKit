@@ -190,6 +190,24 @@ pub const COMMANDS: &[Command] = &[
         "kmipkit rewrap-all invoices/ --from 1f0c2a --to 7d41be",
     ),
     command(
+        "transfer",
+        "NAME",
+        &[
+            "to-server",
+            "journal",
+            "wrapping-key-from",
+            "wrapping-key-to",
+            "allow-clear-material",
+            "register-only",
+            "only",
+            "check-use",
+            "table",
+            "dry-run",
+        ],
+        "Moves the keys and other objects of the server to that of --to-server, and says what each became and what it lost. NAME is a name you give the old server, always the same. Only reads the old one. Run it again after a stop. Begin with --dry-run (docs/transfer.md).",
+        "kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal --wrapping-key-from 1f0c2a --wrapping-key-to 7d41be --dry-run",
+    ),
+    command(
         "inspect",
         "FILE",
         &[],
@@ -324,6 +342,11 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "",
         "Output as JSON, one document (docs/cli.md says each shape).",
     ),
+    (
+        "version",
+        "",
+        "The version of this program, and nothing else. Also -V.",
+    ),
     ("help", "", "This help."),
     (
         "name",
@@ -398,7 +421,52 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "ID",
         "The KMS key the files are sealed with now (rewrap-all).",
     ),
-    ("dry-run", "", "Say what is due, change nothing."),
+    ("dry-run", "", "Say what would be done, change nothing."),
+    (
+        "to-server",
+        "NAME",
+        "The server the objects go to, of the configuration file. Required.",
+    ),
+    (
+        "journal",
+        "FILE",
+        "Where the transfer writes what it did, to go on after a stop: identifiers, and no key. Required.",
+    ),
+    (
+        "wrapping-key-from",
+        "ID",
+        "The AES key that wraps the others on the way, by its identifier in the old server. With --wrapping-key-to.",
+    ),
+    (
+        "wrapping-key-to",
+        "ID",
+        "The same key, by its identifier in the new server.",
+    ),
+    (
+        "allow-clear-material",
+        "",
+        "Let secret keys pass in clear through the memory of this program. Without it, what cannot go wrapped is not moved.",
+    ),
+    (
+        "register-only",
+        "",
+        "Use Register also if the new server has Import.",
+    ),
+    (
+        "only",
+        "LIST",
+        "Only these objects: their identifiers in the old server, separated by commas.",
+    ),
+    (
+        "check-use",
+        "",
+        "Use each key once in both servers, to know that it is the same.",
+    ),
+    (
+        "table",
+        "FILE",
+        "Write the old and the new identifiers to this CSV file.",
+    ),
     (
         "within",
         "DAYS",
@@ -427,11 +495,21 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
 ];
 
 /// The global flags: every command takes them.
-pub const GLOBAL: usize = 18;
+pub const GLOBAL: usize = 19;
 
 /// The flags that take no value.
 const SWITCHES: &[&str] = &[
-    "insecure", "json", "help", "activate", "yes", "show", "dry-run",
+    "insecure",
+    "json",
+    "version",
+    "help",
+    "activate",
+    "yes",
+    "show",
+    "dry-run",
+    "allow-clear-material",
+    "register-only",
+    "check-use",
 ];
 
 /// A command line, read.
@@ -582,8 +660,8 @@ fn help(command: Option<&Command>) -> String {
     }
 }
 
-/// Reads the command line. `Ok(None)` is a request for help, already
-/// answered.
+/// Reads the command line. `Ok(None)` is a request for help or for the
+/// version, already answered.
 fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
     let mut words = Vec::new();
     let mut values = BTreeMap::new();
@@ -602,7 +680,14 @@ fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         let text = argument.trim_start_matches('-');
         let (name, inline) = match text.split_once('=') {
             Some((name, value)) => (name.to_string(), Some(value.to_string())),
-            None => (if text == "h" { "help" } else { text }.to_string(), None),
+            None => {
+                let name = match text {
+                    "h" => "help",
+                    "V" => "version",
+                    name => name,
+                };
+                (name.to_string(), None)
+            }
         };
         if !FLAGS.iter().any(|(flag, ..)| *flag == name) {
             return Err(Failure::Usage(format!(
@@ -630,6 +715,10 @@ fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         if values.insert(name.clone(), value).is_some() {
             return Err(Failure::Usage(format!("--{name} is given twice")));
         }
+    }
+    if switches.contains("version") {
+        println!("kmipkit {}", env!("CARGO_PKG_VERSION"));
+        return Ok(None);
     }
     if words.first().is_some_and(|word| word == "help") {
         words.remove(0);

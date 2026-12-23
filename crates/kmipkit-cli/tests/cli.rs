@@ -392,6 +392,121 @@ fn a_key_wrapped_for_a_cloud() {
 }
 
 #[test]
+fn the_objects_of_a_server_moved_to_another() {
+    use fake::moving::Moves;
+    let lab = Lab::with("transfer", |certificates| {
+        servers::serve_transfer(certificates, Moves::ExportAndImport).0
+    });
+    let certificates = certificates::Certificates::new();
+    let new = servers::serve_transfer(&certificates, Moves::ExportAndImport).1;
+    std::fs::write(
+        lab.dir.join("new-ca.pem"),
+        certificates.authority.certificate_pem(),
+    )
+    .unwrap();
+    std::fs::write(
+        lab.dir.join("new.pem"),
+        certificates.client.certificate_pem(),
+    )
+    .unwrap();
+    std::fs::write(lab.dir.join("new.key"), certificates.client.key_pem()).unwrap();
+    let config = format!(
+        "servers:\n  old:\n    host: localhost\n    port: {}\n    ca: ~/ca.pem\n    cert: ~/client.pem\n    key: ~/client.key\n  \
+         new:\n    host: localhost\n    port: {}\n    ca: ~/new-ca.pem\n    cert: ~/new.pem\n    key: ~/new.key\n",
+        lab.server.port, new.port
+    );
+    std::fs::write(lab.dir.join("config.yaml"), config).unwrap();
+    let (config, journal, table) = (
+        lab.path("config.yaml"),
+        lab.path("old.journal"),
+        lab.path("ids.csv"),
+    );
+    let run = |more: &[&str]| {
+        let mut all = vec!["transfer", "old", "--config", &config, "--server", "old"];
+        all.extend_from_slice(&["--journal", &journal, "--table", &table]);
+        all.extend_from_slice(more);
+        lab.bare(&all, &[])
+    };
+    let held = || new.state.lock().unwrap().stored();
+    let wrapped = [
+        "--to-server",
+        "new",
+        "--wrapping-key-from",
+        "kek-source",
+        "--wrapping-key-to",
+        "kek-target",
+    ];
+    let with = |more: &[&'static str]| run(&[&wrapped, more].concat());
+
+    // What is wrong in the command line, before any server is asked.
+    let asked = lab.server.state.lock().unwrap().received.len();
+    for wrong in [
+        &[][..],
+        &["--to-server", "old"],
+        &["--to-server", "new", "--wrapping-key-to", "kek-target"],
+        &["--to-server", "new", "--only", "a,,b"],
+    ] {
+        let ran = run(wrong);
+        assert_eq!(ran.code, 2, "{wrong:?}: {}", ran.err);
+    }
+    assert_eq!(run(&["--to-server", "none"]).code, 1);
+    std::fs::write(&table, "something else").unwrap();
+    assert_eq!(with(&[]).code, 1);
+    std::fs::remove_file(&table).unwrap();
+    assert_eq!(lab.server.state.lock().unwrap().received.len(), asked);
+
+    let rehearsal = with(&["--dry-run"]);
+    assert!(
+        rehearsal.out.contains("would move"),
+        "{}{}",
+        rehearsal.out,
+        rehearsal.err
+    );
+    assert_eq!(held(), 1);
+    assert!(!std::path::Path::new(&journal).exists());
+
+    // One cannot leave its server: the others go, and the status says it.
+    let ran = with(&["--json"]);
+    assert_eq!(ran.code, 1, "{}", ran.err);
+    let report = ran.json();
+    assert_eq!(report["complete"], false);
+    let object = |id: &str| {
+        let objects = report["objects"].as_array().unwrap();
+        objects
+            .iter()
+            .find(|o| o["source_id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(object("aes")["outcome"], "moved");
+    assert_eq!(object("hsm-only")["outcome"], "not_moved");
+    let after = held();
+    let csv = std::fs::read_to_string(&table).unwrap();
+    assert!(csv.contains("\r\naes,"), "{csv}");
+
+    // Again: nothing twice, and what is asked for alone is complete.
+    let again = with(&["--only", "aes, password"]);
+    assert_eq!(again.code, 0, "{}{}", again.out, again.err);
+    assert!(again.out.contains("2 already there"), "{}", again.out);
+    assert_eq!(held(), after);
+}
+
+#[test]
+fn the_version() {
+    let lab = Lab::new("version");
+    let said = format!("kmipkit {}\n", env!("CARGO_PKG_VERSION"));
+    for args in [&["--version"][..], &["-V"], &["key", "list", "--version"]] {
+        let ran = lab.bare(args, &[]);
+        assert_eq!((ran.code, ran.out.as_str()), (0, said.as_str()));
+    }
+    // After `--` it is of the program that is run.
+    let ran = lab.bare(&["run", "--", "rustc", "--version"], &[]);
+    assert!(ran.out.starts_with("rustc "), "{}{}", ran.out, ran.err);
+    let script = lab.bare(&["completions", "bash"], &[]).out;
+    assert!(script.contains("--version") && script.contains(" transfer"));
+}
+
+#[test]
 fn envelope_of_files() {
     let lab = Lab::new("envelope");
     let key = lab.ok(&["key", "create", "--activate", "--json"])["id"]
