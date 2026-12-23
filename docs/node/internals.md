@@ -1,0 +1,88 @@
+# How it is made and tested
+
+Part of the [Node.js guide](../node.md). For who changes the package, or has
+to decide whether to trust it. The reasons are in
+[decision 0063](../decisions/0063-the-node-binding.md).
+
+## The pieces
+
+| Piece | What it is |
+|---|---|
+| `native/addon.c` | The addon, in C over Node-API: it opens `kmipkit_c`, calls its functions on the thread of JavaScript or on threads of its own, and brings to JavaScript the functions that the library calls back. It knows nothing of KMIP. |
+| `native/calls.h`, `src/ffi.ts` | Generated from the headers of the two C libraries: how each function is called, and where each field of each structure is |
+| `src/constants.ts`, `src/names.ts`, `src/operations.ts` | Generated: tags and enumerations; the JavaScript names of what the library names in its messages; the request and response classes and the methods |
+| `src/native.ts` | Finds and loads the library and the addon, and checks the ABI and the functions |
+| `src/values.ts`, `src/convert.ts` | Check each value before it crosses, copy it to memory of the call, erase it after, and turn a C response into its class |
+| `src/life.ts` | When a native object may be freed: the calls in progress, closing, and what was collected without being closed |
+| `src/client.ts`, `src/pool.ts`, `src/batch.ts`, `src/serve.ts` | `Client`, `Pool` and `AsyncPool`, `Batch`, `Listener` and handlers |
+| `src/item.ts`, `src/attributes.ts`, `src/structures.ts` | `Item`, `Attributes`, the structures with named fields |
+| `src/errors.ts`, `src/logs.ts`, `src/telemetry.ts` | What a program is told |
+| `src/envelope.ts`, `src/encrypted.ts` | The envelope and encrypted fields |
+| `src/probe.ts`, `src/profiles.ts` | The probe and the profiles |
+
+`cargo xtask node` writes the generated files, from the headers and the
+tables every binding is generated from, and `cargo xtask node --check` fails
+in CI if one is out of date. Nothing of KMIP (a tag, a value, an operation)
+is written by hand.
+
+## How a call goes
+
+`client.get(key)` builds a `GetRequest`, checks each field and copies it to
+the memory of the call. The call waits for its turn in the client, and runs
+on a thread of the addon while JavaScript goes on. When it ends, the
+response is copied into JavaScript, the C response is freed (the library
+erases its secrets), the memory of the call is erased, and the promise is
+settled.
+
+The addon makes a thread when a call needs one and there is none free, and a
+thread without work ends after ten seconds. They are not those of libuv: a
+slow server does not hold up the files or the DNS of the program.
+
+A function of the program that the library asks (a request hook, a
+transport, a handler, a stream) runs on the thread of JavaScript, in the
+asynchronous context of the call, while the thread of the call waits for what
+it gives. One that is only told something (a trace, the logs) is told a
+moment later, and nothing waits for it.
+
+## The tests
+
+```bash
+cd bindings/node
+npm ci --ignore-scripts
+npm run build:addon      # with the C compiler of the machine
+npm test                 # builds the library and kmipkit-test-server with cargo if needed
+npm run check && npm run lint
+```
+
+With both already built, `KMIPKIT_LIBRARY` and `KMIPKIT_TEST_SERVER` name
+them and the tests do not call cargo.
+
+| File | Tests |
+|---|---|
+| `tests/library.test.ts` | Loading: the order, the checks of ABI and functions, an older library, the OpenSSL that is used; every function of the headers is bound; CommonJS |
+| `tests/codec.test.ts` | Items in every type and encoding, attributes, structures, the vendors, `Version` as text |
+| `tests/client.test.ts` | Against the test servers, which every binding shares (`crates/kmipkit-test-server`): operations, refusals, batches, the settings and what they change on the wire, transports of the program, pools, hooks, secrets that are erased, closing |
+| `tests/hints.test.ts` | Every hint of the library read in JavaScript: no name of C or Rust in them |
+| `tests/envelope.test.ts`, `tests/logs.test.ts`, `tests/probe.test.ts`, `tests/serve.test.ts`, `tests/telemetry.test.ts` | What their names say |
+| `tests/examples.test.ts` | The examples run as a reader would run them, and leave nothing on the server |
+| `tests/docs.test.ts` | This guide: below |
+
+The battery [`verifications/node`](../../verifications/node/README.md) runs
+every check of the Rust battery against a real server, with this package.
+
+## How the guide is checked
+
+`tests/docs.test.ts` reads `docs/node.md`, `docs/node/`, the README of the
+package and those of its examples and of the battery:
+
+| What | How |
+|---|---|
+| A fragment (a `ts` block without a marker) | The compiler checks it as a module of its own, with the names a page takes as given (`client`, `pool`, `key`, `data`...) declared for it |
+| A block after `<!-- node-example: path#part -->` | It is that file, or the lines of the file between `// [part]` and `// [/part]` |
+| A block after `<!-- node-output: name -->` | It is what `examples/<name>.ts`, or that part of `tests/guide.ts`, printed against the test server. Compared on Linux, without durations and long numbers |
+| A command | Every path of the repository it names exists |
+| The names | Every name the package exports, and every member of the enumerations of the library, is in the guide; every operation is in the list, and every error in [its page](errors.md) |
+
+`KMIPKIT_WRITE_DOCS=1 npm test` writes the marked blocks instead of comparing
+them. The page of crypto-agility is checked by the tests of
+`bindings/node-agility`, in the same way.

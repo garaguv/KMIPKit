@@ -1,0 +1,127 @@
+# Envelope encryption
+
+Part of the [Node.js guide](../node.md). Data is sealed in the program with a
+key of its own, used once, and the KMS encrypts only that key. When to use it
+and when not, and what each setting costs, are in
+[envelope.md](../envelope.md); the bytes, in [the format](../envelope/format.md).
+The program is [`envelope.ts`](../../bindings/node/examples/envelope.ts).
+
+```ts
+import { Envelope } from 'kmipkit';
+
+const envelope = new Envelope(key); // an Active AES key that may Encrypt and Decrypt
+const context = Buffer.from('table=users;column=iban');
+const sealed = await envelope.seal(client, data, context); // one Encrypt of 32 bytes
+const opened = await envelope.open(client, sealed, context); // one Decrypt
+opened.fill(0); // the plaintext is the program's to erase
+await envelope.close(); // erases the data keys it kept
+```
+
+- The **context** is bytes of yours, not stored, that must be the same to
+  open: it binds the data to its place.
+- Data that was changed, or a context or a key that is not the one it was
+  sealed with, is an `Integrity` error, with one message that does not say
+  which. Data sealed with a key that the envelope does not accept is a
+  `ConfigurationError`, before anything is sent.
+- One envelope serves many calls at once, each with its own client:
+  `pool.use((client) => envelope.seal(client, data, context))`. It takes a
+  `Client` and not an `AsyncPool`.
+- The encryption runs off the event loop, with the rest of the call.
+
+## Settings
+
+The second argument of `new Envelope(key, options)` (`EnvelopeOptions`), or
+the method of the same name, which waits for the calls running:
+
+| Option | What it does | Default |
+|---|---|---|
+| `accept: [key]` | Also opens data sealed with another KMS key: an older one, after a rotation | Only the envelope's key |
+| `acceptAnyKey: true` | Opens data sealed with any key the client may use | Off |
+| `segmentSize` | The size of the segments it seals, 16 bytes to 16 MiB | 64 KiB |
+| `reuseDataKey: { messages, ms }` | One data key for up to so many messages, for so long | Off |
+| `cacheDataKeys: { entries, ms }` | Keeps so many opened data keys, each for so long | Off |
+
+The last two save calls to the KMS, and what they cost in safety is in
+[envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
+
+## Large data and files
+
+```ts
+import { Envelope } from 'kmipkit';
+
+const envelope = new Envelope(key);
+const context = Buffer.from('report');
+await envelope.sealFile(client, 'report.pdf', 'report.sealed', context);
+await envelope.openFile(client, 'report.sealed', 'report.pdf', context);
+await envelope.close();
+```
+
+The target is written to a new file beside it and renamed at the end: whole
+or not at all. When opening, only its owner can read that file (on Unix), and
+a failure leaves the target as it was.
+
+### Streams
+
+`sealStream` and `openStream` read a source to its end and write a target, a
+segment at a time. **Both kinds of streams are taken**: a source is a
+`Readable` of Node.js, a `ReadableStream` of the web, or any iterable of
+bytes (`ByteSource`); a target is a `Writable` or a `WritableStream`
+(`ByteTarget`). Neither is closed.
+
+```ts
+import { createReadStream, createWriteStream } from 'node:fs';
+import { finished } from 'node:stream/promises';
+
+import { Envelope } from 'kmipkit';
+
+const envelope = new Envelope(key);
+const target = createWriteStream('backup.sealed');
+await envelope.sealStream(
+  client,
+  createReadStream('backup.tar'),
+  target,
+  Buffer.from('backup'),
+);
+target.end();
+await finished(target);
+await envelope.close();
+```
+
+**Opening a stream writes data before its end is verified.** Each segment is
+authenticated before it is written, but data cut short is found only at the
+end: when `openStream` fails, discard everything it wrote. `openFile` does
+that for you.
+
+A stream that fails, fails the call with its own error. The client is taken
+while the stream runs: use one of a pool. A stream of the program that asks
+the same client for something would wait for itself: a `StateError`.
+
+## Rotating the KMS key: rewrap
+
+`rewrap` gives the same sealed data for another KMS key: only its data key is
+encrypted again, the data is copied and the context is not needed.
+`rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to
+the envelope's own key:
+
+```ts
+import { Envelope } from 'kmipkit';
+
+const rotated = new Envelope(wrappingKey, { accept: [key] }); // the new key, and the old one
+const files = ['invoices/march.sealed', 'invoices/april.sealed'];
+const report = await rotated.rewrapFiles(client, files);
+console.log(report.rewrapped, 'rewrapped', report.already, 'already done');
+for (const [file, error] of report.failed) console.error(file, String(error));
+await rotated.close();
+```
+
+A file already under the new key is left alone, so after a stop it is run
+again and goes on. One that fails is in the report (`RewrapReport`) and the
+others still move. What to check before the old key is destroyed:
+[envelope.md](../envelope.md#rotating-the-kms-key).
+
+## What sealed data says of itself
+
+`Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without
+the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`,
+`sealedSize` and `plaintextSize`. Nothing of it is authenticated until the
+data is opened.

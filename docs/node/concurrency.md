@@ -1,0 +1,147 @@
+# Pools and the event loop
+
+Part of the [Node.js guide](../node.md).
+
+No call that waits for the server blocks the event loop: each gives a
+promise, and runs on a thread of the library. What a program chooses is how
+many connections it has.
+
+| | A `Client` | An `AsyncPool` | A `Pool` |
+|---|---|---|---|
+| Connections | 1 | up to `size` | up to `size` |
+| Many requests at once | one after the other, in the order of the calls | as many as `size` at once; the rest wait for their turn | one for each client lent |
+| For | A script, a job, a program with little to do | **A server**, and anything with many requests | Several requests that need the same connection, and the [envelope](envelope.md)'s fields |
+| Has | every operation | every operation | `get`, `tryGet` and `use`, which lend clients |
+
+## The asynchronous pool
+
+[`async-pool.ts`](../../bindings/node/examples/async-pool.ts) is a whole
+program.
+
+```ts
+import { AsyncPool } from 'kmipkit';
+
+const kms = await AsyncPool.connect(options, 8); // one for the program, made when it starts
+try {
+  const sealed = await Promise.all(
+    ['one', 'two', 'three'].map((text) => kms.encrypt(key, Buffer.from(text))),
+  );
+  console.log(sealed.length);
+} finally {
+  await kms.close(); // waits for what was sent
+}
+```
+
+- `AsyncPool.connect` opens the first connection and agrees on the version;
+  the others are opened when they are needed, and opened again when they are
+  lost.
+- A few connections serve many requests: start with 4 to 8, and look at
+  how long requests wait (`EventKind.POOL_WAITED` of the
+  [trace](diagnostics.md#tracing-every-exchange), or the
+  [metrics](telemetry.md)) before asking for more. A server limits how many
+  it accepts.
+- A request waits for a connection without a limit, unless `poolWaitMs`
+  says one: then it is a `PoolTimeout`.
+- `size`, `idle`, `inUse` and `inFlight` say how the pool is now.
+- `sendBatch`, `send`, `retire`, `detectProfile`, `validateRequest` and
+  `previewRequest` are there too. `serve` is not: it needs a connection of
+  its own.
+- In `Promise.all`, the first request that fails rejects, and the others go
+  on: `Promise.allSettled` tells the outcome of each.
+
+### Changing the asynchronous pool
+
+`setSettings`, `addCredential`, `removeCredential`, `addVendor`, `setTrace`
+and `setRequestHook` act at once, without a promise, on the requests that
+take a connection after them.
+
+### The asynchronous pool over a transport of your own
+
+`AsyncPool.over(transport, version)`, with the same `Transport` as a client
+([connecting](connecting.md#custom-transports)). It has one connection. The
+`signal` that `exchange` receives is aborted when nobody waits for the answer
+any more.
+
+## A pool that lends clients
+
+[`pool.ts`](../../bindings/node/examples/pool.ts) is a whole program.
+
+```ts
+import { CryptographicUsageMask, Pool } from 'kmipkit';
+
+const connections = await Pool.connect(options, 4);
+await connections.use(async (lent) => {
+  const made = await lent.createAesKey(256, { usage: CryptographicUsageMask.ENCRYPT });
+  await lent.activate(made.uniqueIdentifier);
+}); // given back here, also after an error
+await connections.close();
+```
+
+`pool.get()` gives a client that `close()` gives back, and `pool.tryGet()`
+gives `null` instead of waiting. A client that is never closed is never given
+back: prefer `use`. What a program changes in a lent client lasts until it is
+given back.
+
+`pool.close()` closes the clients it lent, each after the call it is in, and
+waits for them. Do not call it, nor `get`, inside a function that a call is
+waiting for (a request hook): it is a `StateError`.
+
+## One client from several places
+
+The calls of a client wait for each other, in the order they were made, so
+`Promise.all` over one client is correct and gains nothing. To change its
+[settings](settings.md#changing-a-connected-client) for some requests while
+others use it, give them in the `call` of each request.
+
+## Changing the settings of a client
+
+`await client.setSettings(...)` waits for the calls before it, and holds for
+those after it.
+
+## A call cannot be interrupted
+
+There is no `AbortSignal`: a request that was sent may be performed whatever
+the client does, and a connection with an answer on its way cannot be used
+for another request. What bounds a call is its time: `exchangeTimeoutMs`, for
+the connection or in one `call`. To stop waiting without stopping the call,
+race it:
+
+```ts
+const answer = await Promise.race([
+  asyncPool.get(key),
+  new Promise<null>((resolve) => setTimeout(resolve, 2_000, null).unref()),
+]);
+if (answer === null) console.log('still waiting; the request goes on');
+```
+
+## Threads
+
+The package makes its own threads, one for each call in progress of a
+`Client`, and one for all the requests of an `AsyncPool`; a thread without
+work ends after ten seconds. They are not those of libuv
+(`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files
+or DNS.
+
+What runs on the event loop is short: checking and copying the arguments,
+and copying the answer. What asks nothing of the network is synchronous:
+`Item`, `Attributes`, `Envelope.info`, the profiles.
+
+**Worker threads.** Each loads the package for itself; the native library is
+one for the process. An object of the package cannot be sent to another
+thread: connect in each. A worker that is terminated while a call is in
+progress was not tried.
+
+**`cluster` and child processes.** Connect in the child: a connection is not
+shared.
+
+## When the process ends
+
+An open client or pool does not keep the process running; a call in progress
+does, and so does a `Listener` that waits in `accept()`. Close the pool when the server stops, so that the
+requests in progress end:
+
+```ts
+process.once('SIGTERM', () => {
+  void asyncPool.close(); // after the HTTP server stopped taking requests
+});
+```

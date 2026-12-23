@@ -33,7 +33,9 @@ export interface Block {
 export const read = (path: string): string => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 
 export function pages(...patterns: string[]): string[] {
-  return patterns.flatMap((pattern) => globSync(pattern, { cwd: ROOT }).sort()).map((page) => join(ROOT, page));
+  return patterns
+    .flatMap((pattern) => globSync(pattern, { cwd: ROOT }).sort())
+    .map((page) => join(ROOT, page));
 }
 
 export function blocksOf(text: string, page = ''): Block[] {
@@ -172,7 +174,8 @@ export function shown(marker: string): string | undefined {
 
 /** The commands that name a file that is nowhere, from the root, `folders` or the page. */
 export function lostCommands(from: string[], folders: string[]): string[] {
-  const path = /(?<![\w$/.@-])((?:\.\.\/)*[\w.-]+(?:\/[\w.-]+)+\.(?:ts|mjs|js|md|toml|rs|json|pem))\b/g;
+  const path =
+    /(?<![\w$/.@-])((?:\.\.\/)*[\w.-]+(?:\/[\w.-]+)+\.(?:ts|mjs|js|md|toml|rs|json|pem))\b/g;
   return all(from)
     .filter((block) => ['bash', 'sh', 'console'].includes(block.language))
     .flatMap((block) =>

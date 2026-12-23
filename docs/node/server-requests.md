@@ -1,0 +1,204 @@
+# Answering the server: Put, Notify, Query
+
+Part of the [Node.js guide](../node.md).
+
+A KMIP server can send requests to a client: *Put* gives it an object,
+*Notify* tells it that attributes of an object changed, and *Query* and
+*Discover Versions* ask what it supports. The program says what to do with
+*Put* and *Notify* in a `Handler`; the library answers the rest and writes
+the responses. The requests arrive over a connection that the server opens to
+a `Listener` of the program, or over the client's own connection after the
+two exchange roles.
+
+| To | Read |
+|---|---|
+| Accept the connections a server opens | [Running a listener](#running-a-listener) |
+| Know what the functions of a handler may do | [What a handler does](#what-a-handler-does) |
+| Choose the address and certificates | [What the listener accepts](#what-the-listener-accepts) |
+| Answer on the client's own connection | [On the client's connection](#answering-on-the-clients-connection) |
+| Change the answer to *Query* | [Customising the Query answer](#customising-the-query-answer) |
+| Answer messages carried some other way | [Carrying the messages yourself](#carrying-the-messages-yourself) |
+| Know what is not done | [Limits](#limits) |
+
+## Running a listener
+
+[`examples/listener.ts`](../../bindings/node/examples/listener.ts) accepts
+the connections a server opens and prints what it is sent. A loop that serves
+several servers at once, and ends when the listener is closed:
+
+```ts
+import {
+  type AcceptedConnection,
+  Listener,
+  ListenerClosed,
+  TimeoutFailure,
+  TlsError,
+} from 'kmipkit';
+
+const listener = await Listener.bind({
+  address: '0.0.0.0:5697',
+  certificateFile: 'listener.pem',
+  keyFile: 'listener.key',
+  caFile: 'servers-ca.pem', // only servers this authority signed are accepted
+});
+process.once('SIGTERM', () => void listener.close());
+
+async function serve(connection: AcceptedConnection): Promise<void> {
+  try {
+    await connection.serve(handler); // until the server closes the connection
+  } catch (error) {
+    console.error(connection.peer, String(error)); // this connection only
+  } finally {
+    await connection.close();
+  }
+}
+
+for (;;) {
+  try {
+    void serve(await listener.accept()); // and accept the next one
+  } catch (error) {
+    if (error instanceof ListenerClosed) break; // the end of accepting
+    // Nobody connected for a while, or one that was not accepted: go on.
+    if (error instanceof TimeoutFailure || error instanceof TlsError) continue;
+    throw error;
+  }
+}
+```
+
+- `accept()` does the TLS handshake and gives an `AcceptedConnection`, with
+  `peer` (the address of the server) and `peerCertificate` (in DER).
+- `serve(handler)` gives a `ServeEnd`: the server closed the connection
+  (`CLOSED`), or gave the roles back (`ROLES_RESTORED`).
+- `listener.close()` ends the `accept` that waits, and releases the port. The
+  connections accepted before go on: `connection.close()` ends each.
+
+## What a handler does
+
+A `Handler` is an object, or an instance of a class, with a function for each
+operation to answer:
+
+| Function | Is given | To accept | To refuse |
+|---|---|---|---|
+| `onPut(request)` | a `PutRequest`: `uniqueIdentifier`, `putFunction` (`PutFunction.NEW` or `REPLACE`), `replacedUniqueIdentifier`, `object`, `attributes` | return | throw `new Refusal(reason, message)` |
+| `onNotify(request)` | a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes` | return | the same |
+| `onQuery(request, version, response)` | a `QueryRequest`, the KMIP version, and the library's answer | return nothing, or another `QueryResponse` | the same |
+| `onMessage(version)` | the KMIP version of each message, before the others | | nothing waits for it |
+
+- They may be asynchronous: the answer to the server waits for the promise.
+- A function that is not there is refused as not supported (*Put*, *Notify*)
+  or answered by the library (*Query*).
+- What they are given is a copy, key material included: it may be kept, and
+  is then the program's to erase (`request.object?.dispose()`).
+- `Refusal` answers with that *Result Reason* (`ResultReason`) and *Result
+  Message*.
+- **Any other error** is answered as *General Failure* with a fixed message.
+  Its own text is not sent, because it may tell the server what it should not
+  know. It is a warning of the process (`KmipkitWarning`).
+- They cannot use the client or the connection that is serving: a
+  `StateError`.
+
+A batch of the server stops at the first request that fails, unless it asks
+to continue; one that asks to undo is refused whole.
+
+## What the listener accepts
+
+`ListenerOptions`:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `address` | required | Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which) |
+| `certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password` | required | The certificate the listener presents |
+| `keyPassphrase` | none | The passphrase of the private key |
+| `caFile` or `caPem` | required | The authorities whose servers are accepted |
+| `insecureAcceptAnyone` | `false` | Accept whoever connects. For tests only: what arrives is key material to trust. |
+| `encoding`, `https`, `httpsPath` | TTLV over TLS | What the servers speak |
+| `timeoutMs` | 30 seconds | How long to wait for a server to speak |
+| `acceptTimeoutMs` | 5 minutes | How long `accept` waits before a `TimeoutFailure`; accept again |
+| `handshakeTimeoutMs` | `timeoutMs` | The longest a whole TLS handshake may take |
+| `messageTimeoutMs` | 120 seconds | The longest a whole message may take, so that who sends a byte now and then cannot hold a connection |
+| `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
+| `cipherList`, `cipherSuites` | Mozilla's "intermediate" list | The TLS 1.2 and TLS 1.3 suites accepted |
+| `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest and most deeply nested message accepted |
+| `naming` | the standard's forms | How the answers are written in JSON and XML ([`Naming`](settings.md#naming)) |
+
+A negative time is no limit.
+
+## Answering on the client's connection
+
+A server may ask a client for the roles to be exchanged (*Set Endpoint
+Role*), and then send its requests over the same connection.
+`client.serve(handler)` does that, and gives the `ServeEnd`. It needs a
+connection straight over TLS that stays open: over HTTPS, with
+`Connection.PER_REQUEST` or over a transport of the program, it is a
+`ConfigurationError` before anything is sent.
+
+## Customising the Query answer
+
+```ts
+import { type Handler, QueryResponse } from 'kmipkit';
+
+const described: Handler = {
+  onQuery: (_request, _version, response) =>
+    new QueryResponse({ ...response, vendorIdentification: 'payments-service 4.2' }),
+};
+```
+
+## Carrying the messages yourself
+
+`respond(handler, message)` answers one request message (TTLV) and gives
+`response`, the message to send back, and `role`, the `EndpointRole` that the
+client has after it: for a program that receives the messages in its own way.
+It also serves to test a handler, without a network:
+
+<!-- node-example: bindings/node/tests/guide.ts#handler -->
+```ts
+const received = new Map<string, Item | null>();
+const handler: Handler = {
+  onPut(request) {
+    if (request.putFunction === PutFunction.REPLACE) {
+      throw new Refusal(ResultReason.PERMISSION_DENIED, 'keys are not replaced here');
+    }
+    received.set(String(request.uniqueIdentifier), request.object ?? null); // a copy, to keep
+  },
+};
+// The server's side of it, in this process: a client whose messages the handler answers.
+const server = await Client.over(
+  { exchange: async (request) => (await respond(handler, request)).response },
+  Version.V2_1,
+);
+const object = symmetricKey({
+  keyFormatType: KeyFormatType.RAW,
+  keyMaterial: Buffer.alloc(32),
+});
+await server.put({ uniqueIdentifier: 'key-1', putFunction: PutFunction.NEW, object });
+try {
+  await server.put({
+    uniqueIdentifier: 'key-2',
+    putFunction: PutFunction.REPLACE,
+    replacedUniqueIdentifier: 'key-1',
+    object,
+  });
+} catch (error) {
+  if (!(error instanceof ServerError)) throw error;
+  console.log(valueName(Tag.RESULT_REASON, error.resultReason), error.resultMessage);
+}
+await server.close();
+console.log([...received.keys()]);
+```
+
+<!-- node-output: guide#handler -->
+```text
+Permission Denied keys are not replaced here
+[ 'key-1' ]
+```
+
+## Limits
+
+- An `AsyncPool` does not answer the server's requests: use a listener, or a
+  client of its own.
+- Credentials in the server's requests are not looked at: TLS authenticates
+  the server when the connection is opened.
+- Vendor fields in the server's requests are not kept
+  ([vendors.md](../vendors.md#limits)).
+- **Tested without a real server.** No server that sends these requests was
+  at hand: the tests play its part with the library's own client.
