@@ -246,8 +246,8 @@ fn what_the_kms_does_not_wrap_is_never_given() {
     }
 }
 
-/// The size of a private key is known by its curve when the server does not say
-/// its length.
+/// The size of a private key is known by its curve, whatever length the server
+/// says.
 #[test]
 fn too_few_bytes_are_not_a_private_key() {
     for (algorithm, curve) in [
@@ -261,6 +261,7 @@ fn too_few_bytes_are_not_a_private_key() {
         let mut call = client
             .register(ManagedObject::PrivateKey(short))
             .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
+            .attribute(Attribute::CryptographicLength(0))
             .usage(CryptographicUsageMask::SIGN);
         if let Some(curve) = curve {
             let domain = CryptographicDomainParameters {

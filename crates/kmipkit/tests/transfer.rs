@@ -986,10 +986,9 @@ fn a_key_is_used_with_its_own_parameters() {
     let object = of(&report, "rsa-private");
     assert!(object.compared.contains(&"Use".to_string()), "{object:#?}");
     let asked = pair.target(|target| {
-        let requests = target.received.iter().map(|one| &one.batch_items[0]);
+        let mut requests = target.received.iter().map(|one| &one.batch_items[0]);
         let sign = requests
-            .filter(|item| item.operation == Operation::Sign)
-            .next_back()
+            .rfind(|item| item.operation == Operation::Sign)
             .unwrap();
         SignRequest::decode(&sign.payload, Version::V2_1).unwrap()
     });
