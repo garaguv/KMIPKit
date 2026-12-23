@@ -1,0 +1,11 @@
+{
+  // What docs/node/install.md asks of a program and, for the rest, the defaults: skipLibCheck is off.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true
+  },
+  "include": ["program.ts"]
+}

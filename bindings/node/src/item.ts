@@ -22,7 +22,7 @@ export function tagOf(value: unknown): number {
   return number(value, 'uint32_t', 'the tag');
 }
 
-/** A text the library gives away, read and freed. @internal */
+/** A text the library gives away, read and freed. */
 export function takeText(at: Pointer | null): string | null {
   if (at === null) return null;
   try {
@@ -32,8 +32,7 @@ export function takeText(at: Pointer | null): string | null {
   }
 }
 
-/** The bytes of a `kmip_buffer` the library filled, copied; its own are erased and freed.
- * @internal */
+/** The bytes of a `kmip_buffer` the library filled, copied; its own are erased and freed. */
 export function takeBuffer(buffer: Struct<typeof ffi.kmip_buffer>): Buffer {
   try {
     return readBytes(buffer.get('data'), buffer.get('len')) ?? Buffer.alloc(0);
@@ -42,7 +41,7 @@ export function takeBuffer(buffer: Struct<typeof ffi.kmip_buffer>): Buffer {
   }
 }
 
-/** The bytes the library leaves in the `kmip_buffer` that `fill` is given. @internal */
+/** The bytes the library leaves in the `kmip_buffer` that `fill` is given. */
 export function withBuffer(fill: (buffer: Pointer, arena: Arena) => void): Buffer {
   return withArena((arena) => {
     const buffer = arena.struct(ffi.kmip_buffer);

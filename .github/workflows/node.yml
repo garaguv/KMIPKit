@@ -55,6 +55,10 @@ jobs:
             if [ "$each" != verifications/node ]; then (cd "$each" && npm run build); fi
             (cd "$each" && npm run check && npm run lint)
           done
+      # The compiler reads every declaration, as it does for a program that
+      # does not turn skipLibCheck on.
+      - name: A program with the two packages as they are published
+        run: cd bindings/node-agility && npm run check:package
 
   test:
     name: test / ${{ matrix.os }} / Node.js ${{ matrix.node }}

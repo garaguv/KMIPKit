@@ -180,7 +180,7 @@ A library built without its asynchronous pool and [the probe](probe.md)
 
 | Job | Systems | Node.js | What |
 |---|---|---|---|
-| `checks` | Linux | 24 | The generated modules are up to date (`cargo xtask node --check`); the compiler, ESLint and Prettier over the two packages, their tests and examples, and the battery |
+| `checks` | Linux | 24 | The generated modules are up to date (`cargo xtask node --check`); the compiler, ESLint and Prettier over the two packages, their tests and examples, and the battery; a program compiled with the declarations of the built packages |
 | `test` | Linux, macOS, Windows | 22 and 26, and 24 on Linux | The library and the addon built, and every test of the two packages, against the test servers |
 | `verifier` | Linux | 24 | The [battery](../../verifications/node/README.md): its command line, its tests, and its failure without a server |
 
