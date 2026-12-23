@@ -19,6 +19,7 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
 use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, State, Tag};
 use kmipkit_kubernetes::api::{KmipConnection, KmipObject, KmipSyncedSecret};
+use kmipkit_kubernetes::kms;
 use kmipkit_kubernetes::operator::{
     FINALIZER, Operator, reconcile_connection, reconcile_object, reconcile_synced, serve,
 };
@@ -146,6 +147,13 @@ async fn a_connection() {
     lab.apply("secrets", "team", "other", json!({"data": {}}));
     try_it().await;
     assert_eq!(lab.ready("kmipconnections", "kms").1, "InvalidSecret");
+    // With a password of nobody.
+    let nobody = json!({"data": {"tls.crt": "QQ==", "tls.key": "QQ==", "password": "QQ=="}});
+    lab.apply("secrets", "team", "other", nobody);
+    try_it().await;
+    let (_, reason, message) = lab.ready("kmipconnections", "kms");
+    assert_eq!(reason, "InvalidSecret");
+    assert!(message.contains("username"), "{message}");
     lab.cluster.lock().unwrap().forbidden = Some("/secrets/".into());
     try_it().await;
     let (_, reason, message) = lab.ready("kmipconnections", "kms");
@@ -312,6 +320,66 @@ async fn two_objects_of_one_name() {
     lab.object("payments").await;
     assert_eq!(lab.ready("kmipobjects", "payments").1, "Ambiguous");
     assert_eq!(lab.live().len(), 2);
+}
+
+/// What cannot be read is no difference, unless it is what says which object it
+/// is or whether it may be used: no other is made then.
+#[tokio::test]
+async fn attributes_that_cannot_be_read() {
+    let lab = Lab::new();
+    lab.admin()
+        .create_aes_key(256)
+        .name("payments")
+        .send()
+        .unwrap();
+    lab.declare(json!({}));
+    for tag in [Tag::Name, Tag::State, Tag::ObjectType] {
+        lab.kms.state.lock().unwrap().garbles = vec![tag];
+        lab.object("payments").await;
+        let (ready, reason, _) = lab.ready("kmipobjects", "payments");
+        assert_eq!(
+            (ready, reason.as_str()),
+            (false, "KmipUnreadableAttributes")
+        );
+        assert_eq!(lab.live().len(), 1);
+    }
+    lab.kms.state.lock().unwrap().garbles = vec![Tag::CryptographicLength];
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(ready, "{reason}: {message}");
+}
+
+/// A server that does not look at the name, and gives a few at a time: the
+/// object is there, further on.
+#[tokio::test]
+async fn an_object_is_found_on_any_page() {
+    let lab = Lab::new();
+    for number in 0..7 {
+        let name = format!("other-{number}");
+        lab.admin().create_aes_key(256).name(name).send().unwrap();
+    }
+    let password = lab.password("database", b"hunter2");
+    lab.declare(json!({}));
+    lab.object("payments").await;
+    let id = lab.id("payments");
+    {
+        let mut state = lab.kms.state.lock().unwrap();
+        state.locates_names = fake::NameSearch::Ignored;
+        state.longest_page = 3;
+    }
+    for (says, twice) in [(true, false), (false, false), (false, true)] {
+        {
+            let mut state = lab.kms.state.lock().unwrap();
+            (state.says_located_items, state.locates_twice) = (says, twice);
+        }
+        lab.object("payments").await;
+        let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+        assert!(ready, "{reason}: {message}");
+        assert_eq!(lab.id("payments"), id);
+        let found = kms::fetch(&mut lab.admin(), Some("database"), None);
+        assert_eq!(found.unwrap().id, password);
+    }
+    assert_eq!(lab.live().len(), 9);
 }
 
 #[tokio::test]

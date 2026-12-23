@@ -2,9 +2,10 @@
 //! look, closed after it. Nothing here knows of Kubernetes but the
 //! declarations of [`crate::api`], and nothing outlives the call.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
+use kmipkit::client::UnreadableAttributes;
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
@@ -94,6 +95,12 @@ impl Credentials {
                 ));
             }
         };
+        if data.contains_key("password") && !data.contains_key("username") {
+            return Err(Failure::new(
+                "InvalidSecret",
+                "the Secret of the connection has password and not username, whose it is",
+            ));
+        }
         let user = match data.get("username") {
             Some(username) => Some((
                 text("username", username)?,
@@ -231,7 +238,11 @@ pub struct Found {
 /// The attributes of an object; `None` if the server no longer has it, or
 /// only its record.
 fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> {
-    let mut call = client.get_attributes(id);
+    // One that cannot be read is as one the server does not say, but for those
+    // that say whether it is the object, and whether it may be used.
+    let mut call = client
+        .get_attributes(id)
+        .unreadable_attributes(UnreadableAttributes::Keep);
     for tag in [
         Tag::ObjectType,
         Tag::State,
@@ -257,6 +268,18 @@ fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> 
         }
         answer => answer?,
     };
+    let needed = [Tag::ObjectType, Tag::State, Tag::Name];
+    let unread =
+        (answer.unread_attributes.iter()).find(|item| needed.iter().any(|tag| item.tag == *tag));
+    if let Some(item) = unread {
+        return Err(Failure::new(
+            "KmipUnreadableAttributes",
+            format!(
+                "the KMS does not say the {} of {id} as KMIP defines it",
+                item.tag
+            ),
+        ));
+    }
     let mut found = Found {
         id: id.to_string(),
         state: None,
@@ -286,19 +309,52 @@ fn read(client: &mut Client, id: &Identifier) -> Result<Option<Found>, Failure> 
     Ok((!gone).then_some(found))
 }
 
+/// The most identifiers a *Locate* of a name may bring, page after page: a
+/// server that always gives others would never end.
+const MOST: usize = 100_000;
+
+/// What the server says has that name, and that type if it is given, however
+/// many it gives at a time.
+fn locate(
+    client: &mut Client,
+    name: &str,
+    kind: Option<ObjectType>,
+) -> Result<BTreeSet<String>, Failure> {
+    let mut all = BTreeSet::new();
+    let mut received = 0;
+    loop {
+        let mut call = client.locate().name(name);
+        if let Some(kind) = kind {
+            call = call.attribute(Attribute::ObjectType(kind.into()));
+        }
+        if received > 0 {
+            call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
+        }
+        let page = call.send()?;
+        let before = all.len();
+        received += page.unique_identifiers.len();
+        all.extend(page.unique_identifiers.iter().map(ToString::to_string));
+        // Without the count of all, which a server need not give, the last
+        // page is the one that brings nothing new.
+        let located = page.located_items.and_then(|of| usize::try_from(of).ok());
+        if all.len() == before || located.is_some_and(|located| received >= located) {
+            return Ok(all);
+        }
+        if all.len() > MOST {
+            return Err(Failure::new(
+                "TooMany",
+                format!("the KMS says that more than {MOST} objects are named {name:?}"),
+            ));
+        }
+    }
+}
+
 /// The objects that have that very name, and that type if it is given,
 /// whatever the server makes of a *Locate*.
 fn find(client: &mut Client, name: &str, kind: Option<ObjectType>) -> Result<Vec<Found>, Failure> {
-    let mut call = client.locate().name(name);
-    if let Some(kind) = kind {
-        call = call.attribute(Attribute::ObjectType(kind.into()));
-    }
-    let mut ids = call.send()?.unique_identifiers;
-    ids.sort_by_key(ToString::to_string);
-    ids.dedup();
     let mut all = Vec::new();
-    for id in &ids {
-        all.extend(read(client, id)?.filter(|found| {
+    for id in locate(client, name, kind)? {
+        all.extend(read(client, &id.into())?.filter(|found| {
             found.names.iter().any(|of| of == name)
                 && kind.is_none_or(|kind| found.kind.is_none_or(|of| of == kind))
         }));

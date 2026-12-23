@@ -193,6 +193,8 @@ exists already and is not its own is not touched (`SecretNotOurs`).
   and the status says `Restored` and when.
 - **If the KMS does not answer**, or the object was revoked, the Secret stays as
   it was and the status says why.
+- An object that is not active yet (*Pre-Active*) is given: KMIP limits what a key
+  does in that state, not reading it.
 
 The bytes are the ones the server gives: a password as it is, a symmetric key as
 raw bytes, a certificate in DER.
@@ -253,7 +255,8 @@ spec:
 
 `nodePublishSecretRef` is needed: the kubelet gives that Secret to the driver
 with each call, so the provider has no permission to read Secrets on any node.
-As in the operator, an object is given by `name` or by `uniqueIdentifier`.
+As in the operator, an object is given by `name` or by `uniqueIdentifier`. A
+volume has 64 files at most, and none of them may be the folder of another.
 
 The driver's own features work as its documentation says:
 
