@@ -926,7 +926,7 @@ fn a_name_or_a_date_that_cannot_be_read_is_told() {
         let renewed = renew_certificate(&mut client, &old, &RenewOptions::default()).unwrap();
         assert_eq!(kinds(&renewed), [RotationProblemKind::Unread], "{tag:?}");
         let why = &renewed.problems[0].message;
-        assert!(why.contains(says), "{why}");
+        assert!(why.contains(says), "{tag:?}");
     }
 }
 
