@@ -712,8 +712,9 @@ their language that has the envelope, 1.1.0 of `java` and of `csharp`:
 ### The first release of the Node.js packages
 
 `node` and `node-agility` are ready to be built and released by the
-workflow, but **npm has neither package yet**, and nothing of what follows
-exists. Only the maintainer can make it:
+workflow, but **npm has neither package yet**. The account and the
+environment (steps 1 and 2) are of 2026-12-23; the rest only the maintainer
+can do:
 
 1. **An account on [npmjs.com](https://www.npmjs.com)** with two-factor
    authentication and a verified e-mail address. The names `kmipkit` and
@@ -721,7 +722,7 @@ exists. Only the maintainer can make it:
    whoever publishes first has it.
 2. **The environment `npm`** in GitHub (*Settings > Environments*), with the
    protection of the others ([environments](#environments-and-secrets)) and
-   no secret. Without it the first release makes it, without any protection.
+   no secret. Without it a release makes it, without any protection.
    In *Settings > Rules*: the tags `node-v*` and `node-agility-v*` in the
    ruleset of the tags, and `Node passed` among the checks of the `release/`
    and `hotfix/` branches ([branching](branching.md#what-github-enforces)).
@@ -930,7 +931,7 @@ of that environment, after its approval.
 |---|---|
 | `crates-io` | None ([crates.io](#cratesio)) |
 | `pypi` | None ([PyPI](#pypi)) |
-| `npm` | None ([npm](#npm)); not made yet |
+| `npm` | None ([npm](#npm)) |
 | `maven-central` | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` ([Maven Central](#maven-central)) |
 | `nuget` | None; one variable, `NUGET_USER` ([NuGet](#nuget)) |
 | `marketplaces` | `VSCE_PAT`, `OVSX_PAT`, `JETBRAINS_MARKETPLACE_TOKEN`, each optional ([the plugins](#the-first-release-of-the-plugins-of-the-editors)) |
@@ -957,7 +958,7 @@ As last checked, on 2026-12-17, before the release of 1.0.0:
 |---|---|---|
 | crates.io | The environment `crates-io` (approval; `main`, `release/*`, `hotfix/*`) with no secret; the trusted publisher of `kmipkit`, `kmipkit-probe` and `kmipkit-agility` (`garaguv/KMIPKit`, `release.yml`, environment `crates-io`); `kmipkit` 0.1.0 to 0.4.0 published (0.1.0 to 0.3.0 with a token, deleted and revoked on 2026-12-11; 0.4.0 by trusted publishing); `kmipkit-probe` 0.1.0 (by hand) and 0.2.0 (trusted publishing). The first two trusted publishers were made again with the owner `garaguv` on 2026-12-17; that day the three went out at 1.0.0, `kmipkit-agility` with a token, deleted from GitHub after. `kmipkit-cli`: not published yet; its first publish is with a token ([how](#the-first-release-of-the-command-line)). | The token of `kmipkit-cli`'s first publish, then its trusted publisher. |
 | PyPI | The trusted publisher of `kmipkit` and that of `kmipkit-agility`, a pending one until its first upload (`garaguv/KMIPKit`, `release.yml`, environment `pypi`; both of 2026-12-17); the environment `pypi` (approval; `main`, `release/*`, `hotfix/*`); `kmipkit` 0.1.0 to 1.0.0 and `kmipkit-agility` 1.0.0 published (each a sdist and five wheels). | Nothing. |
-| npm | Nothing (2026-12-23). | [Everything](#the-first-release-of-the-nodejs-packages): the account, the environment `npm`, the first publish, the two trusted publishers. |
+| npm | The account, and the environment `npm` (approval; `main`, `release/*`, `hotfix/*`), both of 2026-12-23. | [The first publish of each package](#the-first-release-of-the-nodejs-packages), by hand, and their two trusted publishers. |
 | Maven Central | The environment `maven-central` and its four secrets; the [release key](#a-signature-from-maven-central), found on keyserver.ubuntu.com on 2026-12-10; the namespace `io.github.kmipkit`, *Verified* through the GitHub organisation `KMIPKit`; `io.github.kmipkit:kmipkit` 0.1.0 to 1.0.0 and `kmipkit-agility` 1.0.0 uploaded and validated, published by Central. | Nothing. |
 | NuGet | The environment `nuget` (approval; `main`, `release/*`, `hotfix/*`), with no secret; the account on nuget.org and its trusted publishing policy (`garaguv/KMIPKit`, `release.yml`, environment `nuget`; of 2026-12-17); the variable `NUGET_USER`; `KmipKit` and `KmipKit.Agility` 1.0.0 pushed. | Nothing. |
 | Go | Nothing is needed; proxy.golang.org serves `v0.1.0` to `v0.4.0` at the old path, and 1.0.0 of both modules at the new one. | |
