@@ -86,8 +86,9 @@ let client = Client::builder("kms.example.com")
 ```
 
 The function is given an `Event` as each thing happens: `Request`,
-`Response` (with the time it took), `Reconnecting`, `Retrying` and `Failed`
-(with the error and its hint). `to_string()` gives the event as text; a
+`Response` (with the time it took), `Reconnecting`, `Retrying`, `Failed`
+(with the error and its hint) and, from 1.2.0 on, `Call` (a call ended) and
+`PoolWaited` ([metrics and traces](telemetry.md)). `to_string()` gives the event as text; a
 program that logs the exchanges its own way calls its macro there. A trace
 is the program's, for one client; the library's own lines, for every
 client, are [its logs](#the-librarys-logs). `client.set_trace(function)` sets it on a

@@ -2,16 +2,17 @@
 //! may be added to them, none changed.
 
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use kmipkit::byok::{self, Cloud};
 use kmipkit::envelope::{self, Envelope};
-use kmipkit::protocol::attributes::{Attribute, RevocationReason};
+use kmipkit::protocol::attributes::{Attribute, DeactivationReason, RevocationReason};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
+use kmipkit::protocol::operations::DeactivateRequest;
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, QueryFunction, ResultReason,
-    RevocationReasonCode, State, Tag,
+    CryptographicAlgorithm, CryptographicUsageMask, DeactivationReasonCode, Enumeration, Mask,
+    QueryFunction, ResultReason, RevocationReasonCode, State, Tag,
 };
 use kmipkit::{Client, Secret, Version, profiles};
 use kmipkit_agility::{
@@ -559,10 +560,8 @@ fn revoke(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         "cessation" => "Cessation of Operation",
         other => other,
     };
-    let mut why = RevocationReason::new(named::<RevocationReasonCode>("reason", full)?);
-    if let Some(message) = args.value("message") {
-        why = why.message(message);
-    }
+    let code = named::<RevocationReasonCode>("reason", full)?;
+    let message = args.value("message");
     confirm(
         args,
         &format!(
@@ -570,10 +569,41 @@ fn revoke(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             line(&describe(client, &id)?).trim_end()
         ),
     )?;
-    client.revoke(&id, why).send()?;
+    // The rule of `Client::retire`: in KMIP 3.0 Revoke makes a key Compromised
+    // whatever the reason is, and that cannot be undone (3.0 6.1.51).
+    let compromise = matches!(
+        code,
+        RevocationReasonCode::KeyCompromise
+            | RevocationReasonCode::CaCompromise
+            | RevocationReasonCode::AaCompromise
+    );
+    if client.version() < Version::V3_0 || compromise {
+        let mut why = RevocationReason::new(code);
+        if let Some(message) = message {
+            why = why.message(message);
+        }
+        client.revoke(&id, why).send()?;
+    } else {
+        // KMIP has fewer reasons to deactivate: this one goes in the message.
+        let why = DeactivationReason {
+            code: DeactivationReasonCode::Unspecified.into(),
+            message: Some(message.map_or_else(|| Enumerated::from(code).to_string(), Into::into)),
+        };
+        client.send(&DeactivateRequest {
+            unique_identifier: id.clone(),
+            deactivation_reason: Some(why),
+            deactivation_date: None,
+        })?;
+    }
+    // It is done: that the state cannot be read is not a failure.
+    let state = match describe(client, &id) {
+        Ok(key) => key["state"].clone(),
+        Err(_) => Value::Null,
+    };
+    let left = state.as_str().map(|state| format!(", now {state}"));
     Ok(Done::ok(
-        json!({"id": id.to_string(), "revoked": true}),
-        format!("{id}: revoked ({reason})\n"),
+        json!({"id": id.to_string(), "revoked": true, "state": state}),
+        format!("{id}: revoked ({reason}){}\n", left.unwrap_or_default()),
     ))
 }
 
@@ -821,24 +851,34 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             ))
         })
     };
-    let (to, from, journal) = (required("to")?, required("from")?, required("journal")?);
+    let (to, from) = (required("to")?, required("from")?);
     if args.operands.is_empty() {
         return Err(Failure::Usage(
             "rewrap-all takes PATH...: the sealed files, or folders of them".into(),
         ));
     }
-    let mut files = Vec::new();
+    let (mut files, mut links) = (Vec::new(), Vec::new());
     for operand in &args.operands {
-        walk(Path::new(operand), Path::new(journal), &mut files)?;
+        walk(Path::new(operand), &mut files, &mut links)?;
     }
-    let report = Envelope::new(to)
-        .accept(from)
-        .rewrap_files(client, &files, journal)?;
+    // A link to what another PATH covers leaves nothing behind.
+    let covered: Vec<_> = args
+        .operands
+        .iter()
+        .filter_map(|operand| Path::new(operand).canonicalize().ok())
+        .collect();
+    links.retain(|link| {
+        !link
+            .canonicalize()
+            .is_ok_and(|file| covered.iter().any(|path| file.starts_with(path)))
+    });
+    let report = Envelope::new(to).accept(from).rewrap_files(client, &files);
     let mut text = format!(
-        "{} rewrapped, {} already under {to}, {} failed\n",
+        "{} rewrapped, {} already under {to}, {} failed, {} links left out\n",
         report.rewrapped,
         report.already,
-        report.failed.len()
+        report.failed.len(),
+        links.len()
     );
     let mut failed = Vec::new();
     for (file, error) in &report.failed {
@@ -848,11 +888,20 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             json!({"file": file.display().to_string(), "kind": kind, "message": error.to_string()}),
         );
     }
+    let links: Vec<_> = links
+        .iter()
+        .map(|link| link.display().to_string())
+        .collect();
+    for link in &links {
+        text.push_str(&format!(
+            "{link}: a link, left out: give what it points to as a PATH too\n"
+        ));
+    }
     Ok(Done {
-        json: json!({"to": to, "from": from, "journal": journal, "rewrapped": report.rewrapped,
-            "already": report.already, "failed": failed}),
+        json: json!({"to": to, "from": from, "rewrapped": report.rewrapped,
+            "already": report.already, "failed": failed, "links_left_out": links}),
         text,
-        code: if failed.is_empty() {
+        code: if failed.is_empty() && links.is_empty() {
             crate::OK
         } else {
             crate::FAILED
@@ -861,10 +910,9 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
 }
 
 /// The files of `path`: itself, or those of the folder, walked, sorted,
-/// without the journal nor what a stopped run left half written. Links inside
-/// a folder are left out: rewrapping in place would replace the link with a
-/// file.
-fn walk(path: &Path, journal: &Path, files: &mut Vec<std::path::PathBuf>) -> Result<(), Failure> {
+/// without what a stopped run left half written. The links inside a folder
+/// are not followed (they may lead anywhere, even back): they go to `links`.
+fn walk(path: &Path, files: &mut Vec<PathBuf>, links: &mut Vec<PathBuf>) -> Result<(), Failure> {
     if !path.is_dir() {
         files.push(path.to_path_buf());
         return Ok(());
@@ -880,8 +928,10 @@ fn walk(path: &Path, journal: &Path, files: &mut Vec<std::path::PathBuf>) -> Res
         let kind = entry.file_type().map_err(failed)?;
         let file = entry.path();
         if kind.is_dir() {
-            walk(&file, journal, files)?;
-        } else if kind.is_file() && !same_file(&file, journal) && !unfinished(&file) {
+            walk(&file, files, links)?;
+        } else if kind.is_symlink() {
+            links.push(file);
+        } else if kind.is_file() && !unfinished(&file) {
             files.push(file);
         }
     }
@@ -899,10 +949,6 @@ fn unfinished(file: &Path) -> bool {
         .is_some_and(|(_, random)| {
             random.len() == 16 && random.bytes().all(|byte| byte.is_ascii_hexdigit())
         })
-}
-
-fn same_file(a: &Path, b: &Path) -> bool {
-    matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
 }
 
 fn inspect(path: &str) -> Result<Done, Failure> {
@@ -1039,6 +1085,8 @@ fn inventory_of(guard: &Guard, client: &mut Client) -> Result<(Vec<Value>, bool,
     Ok((keys, broken, inventory.complete))
 }
 
+const NOT_COMPLETE: &str = "the server has keys that are not listed: the inventory is not complete";
+
 fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     let guard = policies(args)?;
     let format = args.value("format").unwrap_or("text");
@@ -1057,16 +1105,24 @@ fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             .keys
             .iter()
             .any(|key| matches!(key.today, RulesToday::Refused { .. }));
-        // The terminal gets LF: `plain` would show a CR as `\r`.
-        let text = if cbom {
-            inventory.cbom() + "\n"
-        } else {
-            inventory.csv().replace("\r\n", "\n")
-        };
+        let code = if broken { FINDINGS } else { crate::OK };
+        if cbom {
+            let json = serde_json::from_str(&inventory.cbom())
+                .map_err(|error| Failure::Other(error.to_string(), None))?;
+            return Ok(Done {
+                json,
+                text: String::new(),
+                code,
+            });
+        }
+        if !inventory.complete {
+            eprintln!("kmipkit: warning: {NOT_COMPLETE}");
+        }
         return Ok(Done {
             json: Value::Null,
-            text,
-            code: if broken { FINDINGS } else { crate::OK },
+            // The terminal gets LF: `plain` would show a CR as `\r`.
+            text: inventory.csv().replace("\r\n", "\n"),
+            code,
         });
     }
     let (keys, broken, complete) = inventory_of(&guard, client)?;
@@ -1098,12 +1154,9 @@ fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         ));
     }
     if !complete {
-        text.push_str("the server has keys that are not listed: the inventory is not complete\n");
+        text.push_str(&format!("{NOT_COMPLETE}\n"));
     }
     let json = json!({"keys": keys, "complete": complete, "broken": broken});
-    if format == "json" {
-        text = format!("{json:#}\n");
-    }
     Ok(Done {
         json,
         text,

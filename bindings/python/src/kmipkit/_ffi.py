@@ -410,6 +410,7 @@ class kmip_call(Structure):
         ("keep_unread_answer", c_int64),
         ("identifier_check", c_uint32),
         ("exchange_timeout_ms", c_int64),
+        ("client_correlation_value", c_char_p),
     ]
 
 kmip_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
@@ -1973,6 +1974,10 @@ class kmip_listener_options(Structure):
         ("accept_timeout_ms", c_int64),
         ("naming", POINTER(kmip_naming)),
         ("handshake_timeout_ms", c_int64),
+        ("cipher_list", c_char_p),
+        ("cipher_suites", c_char_p),
+        ("minimum_tls_version", c_uint32),
+        ("message_timeout_ms", c_int64),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)
@@ -2273,6 +2278,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_listener_accept": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_listener_close": (None, (c_void_p,)),
     "kmip_listener_free": (None, (c_void_p,)),
+    "kmip_connection_close": (None, (c_void_p,)),
     "kmip_connection_peer": (c_void_p, (c_void_p,)),
     "kmip_connection_peer_certificate": (None, (c_void_p, POINTER(kmip_buffer))),
     "kmip_connection_serve": (c_uint32, (c_void_p, POINTER(kmip_handler), c_void_p, POINTER(c_void_p))),
@@ -2312,7 +2318,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_envelope_seal_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_open_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_rewrap_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_char_p, POINTER(c_void_p))),
-    "kmip_envelope_rewrap_files": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p), c_size_t, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_envelope_rewrap_files": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_rewrap_report_rewrapped": (c_size_t, (c_void_p,)),
     "kmip_rewrap_report_already": (c_size_t, (c_void_p,)),
     "kmip_rewrap_report_failed_count": (c_size_t, (c_void_p,)),
@@ -2372,12 +2378,13 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # feature.
 OPTIONAL: dict[str, str] = {
     "kmip_openssl_version": "1.1.0",
+    "kmip_pool_in_use": "1.2.0",
     "kmip_async_pool_new": "async",
     "kmip_async_pool_version": "async",
     "kmip_async_pool_in_flight": "async",
     "kmip_async_pool_size": "async",
     "kmip_async_pool_idle": "async",
-    "kmip_async_pool_in_use": "async",
+    "kmip_async_pool_in_use": "async 1.2.0",
     "kmip_async_pool_add_credential": "async",
     "kmip_async_pool_remove_credential": "async",
     "kmip_async_pool_add_vendor": "async",
@@ -2399,6 +2406,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_detect_profile": "async",
     "kmip_async_batch_new": "async",
     "kmip_async_batch_send": "async",
+    "kmip_connection_close": "1.2.0",
     "kmip_envelope_new": "1.1.0",
     "kmip_envelope_free": "1.1.0",
     "kmip_envelope_accept": "1.1.0",

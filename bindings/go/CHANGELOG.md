@@ -50,6 +50,25 @@ its shared library: the notes of each release say which release of
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/go/envelope.md](../../docs/go/envelope.md)).
   Both need a kmipkit_c of 1.3.0 or later.
+
+## [1.2.0] - 2026-12-23
+
+### Changed
+
+A program that changes nothing sees this:
+
+- With the native library of this release, a message on a connection of a
+  listener that takes longer than 120 s from its first byte to its last ends
+  the connection, unless `ListenerOptions.MessageTimeout` says otherwise, or
+  its `Timeout` is longer or off.
+- `Connection.Close` in another thread ends a `Serve` under way at once, with
+  an error of kind connection, instead of waiting for it. With a native library
+  older than 1.2.0 it waits, as before.
+- A trace that prints every event prints one more line per call, the new
+  `EventCall`.
+
+### Added
+
 - The package `sqlfield`: columns sealed with an envelope through
   `database/sql`, with any driver. `Column.String`, `NullString` and `Bytes`
   are arguments of a statement that are sealed and destinations of `Scan`
@@ -57,15 +76,38 @@ its shared library: the notes of each release say which release of
   ([docs/go/field-encryption.md](../../docs/go/field-encryption.md)).
 - Metrics and traces: `EventCall`, once per call when it ends, and
   `EventPoolWaited`; `Event` gets `Operation`, `Duration`, `ErrorKind` and
-  `ResultReason`; `Pool.InUse` and `AsyncPool.InUse`. The module
+  `ResultReason`; `Pool.InUse` and `AsyncPool.InUse` (-1 with a
+  kmipkit_c older than 1.2.0). The module
   `github.com/garaguv/KMIPKit/bindings/go/otel` makes OpenTelemetry metrics
   and spans of them ([docs/go/telemetry.md](../../docs/go/telemetry.md)).
-
 - `Envelope.RewrapFiles`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
-  how many were rewrapped or already done, and each file that failed with
-  its error. Needs kmipkit_c 1.2.0 or later: with an older one it returns
-  an error of kind `Configuration`.
+  place; `RewrapReport` says how many were rewrapped or already done, and each
+  file that failed with its error. Needs kmipkit_c 1.2.0 or later: with an
+  older one it returns an error of kind `Configuration`. A stopped run goes on
+  when it is run again.
+- `ListenerOptions.MinimumTLSVersion`, `CipherList` and `CipherSuites`: the
+  oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
+  TLS 1.3 it accepts, as `Options` has them. Unset, a listener behaves as
+  before. They need the shared library of this release: with an older
+  one, giving them is an error of `Listen`.
+- `ListenerOptions.MessageTimeout`: the longest a whole message may take on
+  a connection of a listener, from its first byte to its last, received or
+  sent; 120 s by default, negative for no limit. With an older native
+  library, giving it is refused in the same way.
+- `CallOptions.ClientCorrelationValue` and `Batch.ClientCorrelationValue`:
+  the *Client Correlation Value* of a request header, a text a server may
+  write in its logs. An older native library ignores it.
+
+### Fixed
+
+- With the native library of this release, `Envelope.RewrapFile` over a file
+  that exists keeps its permissions, its owner and its group (on Unix), or
+  fails and leaves it as it was if the system does not let the program: the
+  file was its owner's alone afterwards, and of whoever ran the program. A
+  target that is a link is followed instead of replaced.
+- Sealing, opening and rewrapping a file write its directory to the disk after
+  the rename (on Unix), so a power cut does not undo it. With the native
+  library of this release.
 
 ## [1.1.1] - 2026-12-18
 
@@ -639,7 +681,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   Cosmian's subject structure when it names Cosmian KMS. `common.Retire`
   and `key_lifecycle` use `client.Retire`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.1.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.1.1
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.0.0

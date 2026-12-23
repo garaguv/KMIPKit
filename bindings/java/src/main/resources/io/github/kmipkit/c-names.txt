@@ -1696,6 +1696,7 @@ kmip_batch_results_raw	BatchResults.raw
 kmip_batch_send	Batch.send()
 kmip_call	Call
 kmip_call.asynchronous	Call.asynchronous
+kmip_call.client_correlation_value	Call.clientCorrelationValue
 kmip_call.enumeration_names	Call.enumerationNames
 kmip_call.exchange_timeout_ms	Call.exchangeTimeout
 kmip_call.extension_names	Call.extensionNames
@@ -1733,6 +1734,7 @@ kmip_client_set_unreadable_attributes	Client.setUnreadableAttributes
 kmip_client_settings	Client.settings()
 kmip_client_version	Client.version()
 kmip_connect	Client.connect
+kmip_connection_close	Connection.close()
 kmip_connection_peer	Connection.peer()
 kmip_connection_peer_certificate	Connection.peerCertificate()
 kmip_connection_serve	Connection.serve
@@ -1912,6 +1914,8 @@ kmip_listener_options.ca_file	ListenerOptions.caFile
 kmip_listener_options.ca_pem	ListenerOptions.caPem
 kmip_listener_options.certificate_file	ListenerOptions.certificateFile
 kmip_listener_options.certificate_pem	ListenerOptions.certificatePem
+kmip_listener_options.cipher_list	ListenerOptions.cipherList
+kmip_listener_options.cipher_suites	ListenerOptions.cipherSuites
 kmip_listener_options.encoding	ListenerOptions.encoding
 kmip_listener_options.handshake_timeout_ms	ListenerOptions.handshakeTimeout
 kmip_listener_options.https	ListenerOptions.https
@@ -1921,6 +1925,8 @@ kmip_listener_options.key_passphrase	ListenerOptions.keyPassphrase
 kmip_listener_options.key_pem	ListenerOptions.keyPem
 kmip_listener_options.max_depth	ListenerOptions.maxDepth
 kmip_listener_options.max_message_size	ListenerOptions.maxMessageSize
+kmip_listener_options.message_timeout_ms	ListenerOptions.messageTimeout
+kmip_listener_options.minimum_tls_version	ListenerOptions.minimumTlsVersion
 kmip_listener_options.naming	ListenerOptions.naming
 kmip_listener_options.pkcs12	ListenerOptions.pkcs12
 kmip_listener_options.timeout_ms	ListenerOptions.timeout

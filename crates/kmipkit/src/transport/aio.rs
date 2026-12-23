@@ -30,10 +30,10 @@ use tokio::net::TcpStream;
 use tokio_openssl::SslStream;
 use zeroize::Zeroizing;
 
-use super::encoding::document_ends;
+use super::encoding::{document_ends, grow_towards};
 use super::https::{
-    Body, DEFAULT_PATH, Head, MAX_LINE, Response, chunk_end, chunk_size, grow, interim_seen,
-    is_interim, request_head, status, text_line, too_large,
+    Body, DEFAULT_PATH, Head, MAX_LINE, Response, chunk_end, chunk_size, interim_seen, is_interim,
+    request_head, status, text_line, too_large,
 };
 use super::lines::without_query;
 use super::tls::{LOOK, LOOKS, TlsConfig, TlsDetails, with_verification};
@@ -297,6 +297,22 @@ async fn write(
     .await
 }
 
+/// [`encoding::read_growing`](super::encoding::read_growing), for an
+/// asynchronous stream: a length the server announced and did not send costs
+/// no memory.
+async fn read_growing(
+    stream: &mut (impl AsyncRead + Unpin),
+    message: &mut Zeroizing<Vec<u8>>,
+    length: usize,
+) -> io::Result<()> {
+    let end = message.len() + length;
+    while message.len() < end {
+        let range = grow_towards(message, end);
+        stream.read_exact(&mut message[range]).await?;
+    }
+    Ok(())
+}
+
 /// Reads one message in `encoding` from a stream that has nothing else to
 /// say where the message ends (TLS without HTTP): what `Encoding::read_from`
 /// does for the synchronous transport. The message, and the chunks it is
@@ -313,9 +329,9 @@ async fn read_message(
         let mut header = [0; ttlv::HEADER_LEN];
         timed(timeout, stream.read_exact(&mut header)).await?;
         let length = ttlv::message_length(&header, limits).map_err(Error::Framing)?;
-        let mut message = Zeroizing::new(vec![0; length]);
-        message[..ttlv::HEADER_LEN].copy_from_slice(&header);
-        timed(timeout, stream.read_exact(&mut message[ttlv::HEADER_LEN..])).await?;
+        let mut message = Zeroizing::new(header.to_vec());
+        let rest = length - ttlv::HEADER_LEN;
+        timed(timeout, read_growing(stream, &mut message, rest)).await?;
         return Ok((message, true));
     };
     let mut document = Zeroizing::new(Vec::new());
@@ -675,8 +691,7 @@ async fn read_response(
         head.header(&line)?;
     }
 
-    // A body that grows leaves no copy behind, and one whose length is
-    // known is reserved once.
+    // A body that grows leaves no copy behind.
     let mut body = Zeroizing::new(Vec::new());
     let mut cut = false;
     match head.body(true, limits)? {
@@ -694,13 +709,11 @@ async fn read_response(
                 }
                 break;
             }
-            let range = grow(&mut body, size);
-            timed(timeout, reader.read_exact(&mut body[range])).await?;
+            timed(timeout, read_growing(&mut reader, &mut body, size)).await?;
             chunk_end(&read_line(&mut reader, timeout).await?)?;
         },
         Body::Sized(length) => {
-            body = Zeroizing::new(vec![0; length]);
-            timed(timeout, reader.read_exact(&mut body)).await?;
+            timed(timeout, read_growing(&mut reader, &mut body, length)).await?;
         }
         Body::ToTheEnd => {
             let mut chunk = Zeroizing::new([0; 8192]);
@@ -732,4 +745,71 @@ async fn read_response(
         keep_alive: head.keep_alive && reader.buffer().is_empty(),
         cut,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::task::Context;
+
+    use super::*;
+
+    /// Gives what it has, then nothing, and keeps the most it was asked for.
+    struct Announced<'a> {
+        sent: &'a [u8],
+        most: usize,
+    }
+
+    impl AsyncRead for Announced<'_> {
+        fn poll_read(
+            mut self: Pin<&mut Self>,
+            context: &mut Context<'_>,
+            out: &mut ReadBuf<'_>,
+        ) -> Poll<io::Result<()>> {
+            self.most = self.most.max(out.remaining());
+            Pin::new(&mut self.sent).poll_read(context, out)
+        }
+    }
+
+    #[tokio::test]
+    async fn an_announced_length_reserves_nothing_before_it_arrives() {
+        let limits = Limits::default();
+        let length = limits.max_message_size;
+        let mut ttlv = vec![0x42, 0x00, 0x7B, 0x01];
+        ttlv.extend_from_slice(&u32::try_from(length - 8).unwrap().to_be_bytes());
+        let sized = format!("HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n\r\n");
+        let chunk = format!("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n{length:x}\r\n");
+        for (what, head) in [
+            ("TTLV", ttlv.as_slice()),
+            ("Content-Length", sized.as_bytes()),
+            ("chunk", chunk.as_bytes()),
+        ] {
+            for arrived in [0, 100_000] {
+                let mut sent = head.to_vec();
+                sent.resize(head.len() + arrived, 7);
+                let mut stream = Announced {
+                    sent: &sent,
+                    most: 0,
+                };
+                let failed = if what == "TTLV" {
+                    let read = read_message(&mut stream, Encoding::Ttlv, &limits, None);
+                    read.await.err()
+                } else {
+                    read_response(&mut stream, &limits, None).await.err()
+                };
+                assert!(
+                    matches!(&failed, Some(Error::Io(e)) if e.kind() == io::ErrorKind::UnexpectedEof),
+                    "{what}: {failed:?}"
+                );
+                assert!(
+                    stream.most <= arrived.max(8192) * 2,
+                    "{what}: asked for {} bytes when {arrived} had arrived",
+                    stream.most
+                );
+            }
+        }
+        // One that does arrive is read whole.
+        ttlv.resize(length, 7);
+        let read = read_message(&mut ttlv.as_slice(), Encoding::Ttlv, &limits, None).await;
+        assert_eq!(read.unwrap().0.as_slice(), ttlv);
+    }
 }

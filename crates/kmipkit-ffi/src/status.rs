@@ -230,7 +230,7 @@ impl kmip_error {
 
 /// What the library's hints call by its Rust name, and what the header
 /// calls it. The longer names come first: one may contain another.
-const NAMES_IN_C: [(&str, &str); 46] = [
+const NAMES_IN_C: [(&str, &str); 48] = [
     (
         "`.keep_unread_answer(bytes)`",
         "`keep_unread_answer` in `kmip_options` or `kmip_call`",
@@ -313,7 +313,12 @@ const NAMES_IN_C: [(&str, &str); 46] = [
         "`ListenerConfig::accept_timeout`",
         "`kmip_listener_options.accept_timeout_ms`",
     ),
+    (
+        "`ListenerConfig::message_timeout`",
+        "`kmip_listener_options.message_timeout_ms`",
+    ),
     ("`Listener::close`", "`kmip_listener_close`"),
+    ("`Closer::close`", "`kmip_connection_close`"),
     ("`TlsConfig`", "`kmip_options`"),
     ("`identity_files`", "`certificate_file` and `key_file`"),
     ("`max_delay`", "`max_delay_ms`"),
@@ -741,7 +746,7 @@ mod tests {
         );
         let json = |settings: Settings, profile| Some(Sent::new(Encoding::Json, settings, profile));
         let io = |kind: io::ErrorKind| Error::Transport(transport::Error::Io(kind.into()));
-        vec![
+        let mut errors = vec![
             refused(ResultReason::OperationNotSupported, None, None),
             refused(ResultReason::ItemNotFound, None, None),
             refused(ResultReason::AuthenticationNotSuccessful, None, None),
@@ -868,7 +873,13 @@ mod tests {
             Error::Transport(transport::Error::Encoding("x".into())),
             Error::Transport(transport::Error::Http("404".into())),
             Error::Transport(transport::Error::ListenerClosed),
-        ]
+        ];
+        errors.extend(
+            transport::listener::errors_of_a_connection()
+                .into_iter()
+                .map(Error::Transport),
+        );
+        errors
     }
 
     /// Where every hint is kept in C, for the bindings to check that they

@@ -1,5 +1,6 @@
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include "kmipkit.h"
@@ -57,6 +58,7 @@ const kmip_call* Arena::call_options(const CallOptions& call) {
         c->identifier_check = static_cast<std::uint32_t>(*call.identifier_check);
     }
     c->exchange_timeout_ms = timeout(call.exchange_timeout, "exchange_timeout");
+    c->client_correlation_value = optional_text(call.client_correlation_value);
     return c;
 }
 
@@ -215,6 +217,13 @@ kmip_options Arena::build_options(
 }
 
 kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts) {
+    if ((opts.message_timeout || opts.minimum_tls_version || opts.cipher_list || opts.cipher_suites) &&
+        older_than_1_2()) {
+        throw LibraryError(ErrorKind::Internal,
+            "the kmipkit_c library is older than message_timeout, minimum_tls_version, cipher_list "
+            "and cipher_suites of a listener, and would ignore them",
+            "use kmipkit_c 1.2.0 or later");
+    }
     kmip_listener_options c = {};
     c.size = sizeof(c);
     c.address = c_str(opts.address);
@@ -234,6 +243,12 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.timeout_ms = timeout(opts.timeout, "timeout");
     c.accept_timeout_ms = timeout(opts.accept_timeout, "accept_timeout");
     c.handshake_timeout_ms = timeout(opts.handshake_timeout, "handshake_timeout");
+    c.message_timeout_ms = timeout(opts.message_timeout, "message_timeout");
+    if (opts.minimum_tls_version) {
+        c.minimum_tls_version = static_cast<std::uint32_t>(*opts.minimum_tls_version);
+    }
+    c.cipher_list = optional_text(opts.cipher_list);
+    c.cipher_suites = optional_text(opts.cipher_suites);
     c.max_message_size = opts.max_message_size;
     c.max_depth = opts.max_depth;
     if (opts.naming.has_value()) {

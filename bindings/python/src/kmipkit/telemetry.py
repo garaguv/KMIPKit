@@ -28,6 +28,30 @@ __all__ = ["Telemetry"]
 
 _SCOPE = "kmipkit"
 
+# The bounds of the histograms' buckets, in seconds: those OpenTelemetry's
+# conventions give for rpc.client.call.duration. The SDK's own are for
+# milliseconds, and would put every call in the first bucket.
+_SECONDS = (
+    0.0001,
+    0.00025,
+    0.0005,
+    0.001,
+    0.0025,
+    0.005,
+    0.01,
+    0.025,
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    1,
+    2.5,
+    5,
+    10,
+    30,
+    60,
+)
+
 
 class Telemetry:
     """Makes OpenTelemetry metrics and spans of a client's events. It is the
@@ -46,13 +70,17 @@ class Telemetry:
             "rpc.client.call.duration",
             unit="s",
             description="How long each KMIP call took, retries included.",
+            explicit_bucket_boundaries_advisory=_SECONDS,
         )
         self._lock = threading.Lock()
+        self._making = threading.Lock()
         self._pools: list[tuple[str, weakref.ref[Any]]] = []
+        self._observing = False
         self._waits = self._meter.create_histogram(
             "kmip.client.connection.wait_time",
             unit="s",
             description="How long a call waited for a connection of a full pool.",
+            explicit_bucket_boundaries_advisory=_SECONDS,
         )
 
     def __call__(self, event: Event) -> None:
@@ -64,7 +92,10 @@ class Telemetry:
             return
         if event.kind != EventKind.CALL:
             return
-        attributes: dict[str, str] = {"rpc.system": "kmip", "rpc.method": event.operation or ""}
+        attributes: dict[str, str] = {
+            "rpc.system.name": "kmip",
+            "rpc.method": event.operation or "",
+        }
         if event.error_kind is not None:
             attributes["error.type"] = event.error_kind.name
         if event.result_reason is not None:
@@ -81,27 +112,41 @@ class Telemetry:
             span.set_status(trace.Status(trace.StatusCode.ERROR, event.error_kind.name))
         span.end(end_time=end)
 
-    def observe_pool(self, name: str, pool: Any) -> None:
+    def observe_pool(self, name: str, pool: Any) -> Callable[[], None]:
         """Reports the connections of `pool` (a `Pool` or an `aio.AsyncPool`)
         while it is alive and open, as `kmip.client.connection.count` (`used`
         and `idle`) and `kmip.client.connection.max`, with `kmip.pool.name`.
-        The gauges do not keep the pool alive."""
+        The gauges do not keep the pool alive. A kmipkit_c older than 1.2.0
+        does not say how many are used: the others are reported. A pool is
+        reported once: observed again, under its last name. Returns the
+        function that stops the reports."""
+        # The instruments are made once; each reads every pool observed. Not
+        # under the lock their callbacks take.
+        with self._making:
+            if not self._observing:
+                self._make_gauges()
+                self._observing = True
+        entry = (name, weakref.ref(pool))
         with self._lock:
-            self._pools.append((name, weakref.ref(pool)))
-            if len(self._pools) > 1:
-                return
-        # The instruments are made once; each reads every pool observed.
+            self._pools = [one for one in self._pools if one[1]() not in (None, pool)] + [entry]
+
+        def stop() -> None:
+            with self._lock:
+                self._pools = [one for one in self._pools if one is not entry]
+
+        return stop
+
+    def _make_gauges(self) -> None:
         self._meter.create_observable_up_down_counter(
             "kmip.client.connection.count",
             callbacks=[
                 self._observe(
                     lambda name, now: [
                         Observation(
-                            now[0], {"kmip.pool.name": name, "kmip.client.connection.state": "used"}
-                        ),
-                        Observation(
-                            now[1], {"kmip.pool.name": name, "kmip.client.connection.state": "idle"}
-                        ),
+                            count, {"kmip.pool.name": name, "kmip.client.connection.state": state}
+                        )
+                        for state, count in (("used", now[0]), ("idle", now[1]))
+                        if count is not None
                     ]
                 )
             ],
@@ -118,19 +163,26 @@ class Telemetry:
         )
 
     def _observe(
-        self, read: Callable[[str, tuple[int, int, int]], Iterable[Observation]]
+        self, read: Callable[[str, tuple[int | None, int, int]], Iterable[Observation]]
     ) -> Callable[[CallbackOptions], Iterable[Observation]]:
         def observe(options: CallbackOptions) -> Iterable[Observation]:
             del options
             observations: list[Observation] = []
             with self._lock:
+                self._pools = [entry for entry in self._pools if entry[1]() is not None]
                 pools = list(self._pools)
             for name, weak in pools:
                 pool = weak()
                 if pool is None:
                     continue
                 try:
-                    now = (pool.in_use, pool.idle, pool.size)
+                    used = pool.in_use
+                except NotImplementedError:  # a kmipkit_c older than 1.2.0
+                    used = None
+                except ValueError:  # closed
+                    continue
+                try:
+                    now = (used, pool.idle, pool.size)
                 except ValueError:  # closed
                     continue
                 observations.extend(read(name, now))

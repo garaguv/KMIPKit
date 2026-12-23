@@ -462,6 +462,15 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// <summary>The library's JSON of it, which <see cref="Csv"/> and <see cref="Cbom"/> write out (from 1.2.0 on).</summary>
     public string? Json { get; init; }
 
+    /// <summary>Whether they have the same keys and are as complete, as before 1.2.0: <see cref="Json"/> says the same
+    /// again, and is not compared.</summary>
+    public bool Equals(Inventory? other) =>
+        other is not null && EqualityComparer<IReadOnlyList<InventoryKey>>.Default.Equals(Keys, other.Keys)
+        && Complete == other.Complete;
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Keys, Complete);
+
     /// <summary>The inventory as CSV: a header, then a row for each key. No request is sent. From 1.2.0 on.</summary>
     /// <exception cref="InvalidOperationException">It has no <see cref="Json"/>.</exception>
     public string Csv() => Export(1);
@@ -478,9 +487,16 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
         }
 
         using var arena = new MarshalArena();
-        AgilityException.Check(
-            AgilityNative.kmip_agility_inventory_export(arena.Required(Json), format, out nint written, out nint error),
-            error);
-        return AgilityNative.Owned(written);
+        try
+        {
+            AgilityException.Check(
+                AgilityNative.kmip_agility_inventory_export(arena.Required(Json), format, out nint written, out nint error),
+                error);
+            return AgilityNative.Owned(written);
+        }
+        catch (EntryPointNotFoundException missing)
+        {
+            throw new NotSupportedException("the kmipkit_agility_c library is older than 1.1.0", missing);
+        }
     }
 }

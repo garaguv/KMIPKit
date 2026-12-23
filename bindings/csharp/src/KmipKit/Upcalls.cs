@@ -124,7 +124,7 @@ internal static unsafe class Upcalls
             {
                 Operation = NativeRead.Text(e.Operation),
                 DurationUs = e.DurationUs,
-                ErrorKind = e.ErrorKind == 0 ? null : (ErrorKind)e.ErrorKind,
+                ErrorKind = e.ErrorKind == 0 ? null : ErrorKindExtensions.FromStatus(e.ErrorKind),
                 ResultReason = NativeRead.Text(e.ResultReason),
             };
             callback(ev);

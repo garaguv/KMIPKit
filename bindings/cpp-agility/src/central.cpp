@@ -4,6 +4,7 @@
 
 #include "detail/access.hpp"
 #include "detail/call.hpp"
+#include "detail/look_up.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
 
@@ -55,6 +56,13 @@ std::string mark(
 } // namespace detail
 
 CentralServer CentralServer::start(const CentralOptions& options) {
+    if ((options.minimum_tls_version || options.cipher_list || options.cipher_suites ||
+            options.message_timeout.count() != 0) &&
+        detail::older_than_1_2()) {
+        detail::fail(Status::Configuration,
+            "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
+            "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later");
+    }
     const std::string folder = c_text(options.folder);
     const std::string certificate = c_text(options.certificate_file);
     const std::string key = c_text(options.key_file);
@@ -62,6 +70,8 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     const auto address = c_text(options.address);
     const auto clients = c_text(options.clients_file);
     const auto state = c_text(options.state_folder);
+    const auto ciphers = c_text(options.cipher_list);
+    const auto suites = c_text(options.cipher_suites);
     const auto keys = detail::c_keys(options.signed_by);
     kmip_agility_central_options given = KMIP_AGILITY_CENTRAL_OPTIONS_INIT;
     given.folder = folder.c_str();
@@ -80,6 +90,12 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.handshake_timeout_ms =
         detail::c_millis(options.handshake_timeout, "the handshake timeout");
     given.max_connections = options.max_connections;
+    given.message_timeout_ms = detail::c_millis(options.message_timeout, "the message timeout");
+    given.cipher_list = detail::c_str(ciphers);
+    given.cipher_suites = detail::c_str(suites);
+    if (options.minimum_tls_version) {
+        given.minimum_tls_version = static_cast<std::uint32_t>(*options.minimum_tls_version);
+    }
     kmip_agility_central* central = nullptr;
     call_c([&](auto error) { return kmip_agility_central_start(&given, &central, error); });
     return CentralServer(std::make_shared<detail::CentralState>(

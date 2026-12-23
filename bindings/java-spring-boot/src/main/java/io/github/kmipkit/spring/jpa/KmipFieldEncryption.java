@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * The envelope and the pool the converters of this package seal and open
@@ -22,7 +24,8 @@ public final class KmipFieldEncryption {
 
     private record Setting(Envelope envelope, Pool pool, List<byte[]> indexKeys, Map<Column, BlindIndex> indexes) {}
 
-    private static volatile Setting setting;
+    /** The last is the one used; those before it are of contexts still open. */
+    private static volatile List<Setting> settings = List.of();
 
     private KmipFieldEncryption() {}
 
@@ -46,8 +49,10 @@ public final class KmipFieldEncryption {
      * @param indexKeys what {@link BlindIndex#newKey} gave: one, or two while it is being changed
      */
     public static synchronized void use(Envelope envelope, Pool pool, List<byte[]> indexKeys) {
-        setting = new Setting(Objects.requireNonNull(envelope, "envelope"), Objects.requireNonNull(pool, "pool"),
+        Setting now = new Setting(Objects.requireNonNull(envelope, "envelope"), Objects.requireNonNull(pool, "pool"),
             List.copyOf(indexKeys), new ConcurrentHashMap<>());
+        settings = Stream.concat(settings.stream().filter(one -> one.envelope != envelope || one.pool != pool), Stream.of(now))
+            .toList();
     }
 
     /**
@@ -85,18 +90,18 @@ public final class KmipFieldEncryption {
     }
 
     /**
-     * Forgets the envelope, the pool and the keys, if they are these (the starter
-     * calls it when its context closes).
+     * Forgets this envelope and this pool, with their keys (the starter calls
+     * it when its context closes). If they were the ones used, those set before
+     * them and not forgotten are used again.
      *
      * @param envelope the envelope given to {@link #use(Envelope, Pool)}
      * @param pool the pool given to {@link #use(Envelope, Pool)}
      */
     public static synchronized void forget(Envelope envelope, Pool pool) {
-        Setting now = setting;
-        if (now != null && now.envelope == envelope && now.pool == pool) {
-            setting = null;
-            now.indexes.values().forEach(BlindIndex::close);
-        }
+        Predicate<Setting> these = one -> one.envelope == envelope && one.pool == pool;
+        List<Setting> gone = settings.stream().filter(these).toList();
+        settings = settings.stream().filter(these.negate()).toList();
+        gone.forEach(one -> one.indexes.values().forEach(BlindIndex::close));
     }
 
     static byte[] seal(byte[] value, byte[] context) {
@@ -114,11 +119,11 @@ public final class KmipFieldEncryption {
     }
 
     private static Setting setting() {
-        Setting now = setting;
-        if (now == null) {
+        List<Setting> now = settings;
+        if (now.isEmpty()) {
             throw new IllegalStateException("no envelope for the encrypted columns: set kmipkit.envelope.key, "
-                + "or call KmipFieldEncryption.use(envelope, pool)");
+                + "mark one of several Envelope or Pool beans @Primary, or call KmipFieldEncryption.use(envelope, pool)");
         }
-        return now;
+        return now.getLast();
     }
 }

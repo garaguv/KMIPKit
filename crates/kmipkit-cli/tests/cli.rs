@@ -14,6 +14,7 @@ mod servers;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
+use kmipkit::Version;
 use serde_json::Value;
 
 /// A server of its own and a folder with its certificates.
@@ -128,6 +129,23 @@ impl Lab {
 fn mode(path: &str) -> u32 {
     use std::os::unix::fs::PermissionsExt;
     std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+}
+
+/// In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is: a
+/// key out of use for another one is deactivated.
+#[test]
+fn a_key_superseded_in_3_0_is_not_compromised() {
+    let lab = Lab::new("revoke-3-0");
+    lab.server.state.lock().unwrap().versions = vec![Version::V3_0];
+    for (reason, state) in [("superseded", "Deactivated"), ("compromise", "Compromised")] {
+        let made = lab.ok(&["key", "create", "--json"]);
+        let id = made["id"].as_str().unwrap();
+        lab.run(&["key", "activate", id]);
+        let gone = lab.run(&["key", "revoke", id, "--reason", reason, "--yes"]);
+        assert_eq!(gone.code, 0, "{}", gone.err);
+        assert_eq!(gone.out, format!("{id}: revoked ({reason}), now {state}\n"));
+        assert_eq!(lab.ok(&["key", "show", id, "--json"])["state"], state);
+    }
 }
 
 #[test]
@@ -284,7 +302,7 @@ fn the_life_of_a_key() {
             .code,
         2
     );
-    lab.ok(&[
+    let revoked = lab.ok(&[
         "key",
         "revoke",
         &id,
@@ -295,6 +313,7 @@ fn the_life_of_a_key() {
         "--yes",
         "--json",
     ]);
+    assert_eq!(revoked["state"], "Deactivated");
     assert_eq!(lab.run(&["key", "destroy", &id]).code, 2);
     assert_eq!(
         lab.ok(&["key", "destroy", &id, "--yes", "--json"])["state"],
@@ -487,10 +506,8 @@ fn a_folder_moves_to_a_new_key() {
     for file in &files {
         lab.ok(&["encrypt", &plain, "--key-id", &old, "--out", file, "--json"]);
     }
-    let journal = lab.path("rewrap.journal");
     assert_eq!(
-        lab.run(&["rewrap-all", &folder, "--to", &new, "--journal", &journal])
-            .code,
+        lab.run(&["rewrap-all", &folder, "--to", &new]).code,
         2,
         "no --from"
     );
@@ -503,8 +520,6 @@ fn a_folder_moves_to_a_new_key() {
         &old,
         "--to",
         &new,
-        "--journal",
-        &journal,
         "--json",
     ]);
     assert_eq!(done["rewrapped"], 1);
@@ -519,8 +534,6 @@ fn a_folder_moves_to_a_new_key() {
         &old,
         "--to",
         &new,
-        "--journal",
-        &journal,
         "--json",
     ]);
     assert_eq!(ran.code, 1, "a file failed: {}{}", ran.out, ran.err);
@@ -540,18 +553,57 @@ fn a_folder_moves_to_a_new_key() {
         );
     }
     std::fs::remove_file(format!("{folder}/broken")).unwrap();
-    let ran = lab.run(&[
-        "rewrap-all",
-        &folder,
-        "--from",
-        &old,
-        "--to",
-        &new,
-        "--journal",
-        &journal,
-    ]);
+    let ran = lab.run(&["rewrap-all", &folder, "--from", &old, "--to", &new]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert!(ran.out.contains("0 rewrapped, 3 already"), "{}", ran.out);
+}
+
+/// What a link of the folder points to is not moved, so it is said and the
+/// exit status is not that of a rotation that is done.
+#[cfg(unix)]
+#[test]
+fn rewrap_all_says_which_links_it_left_out() {
+    let lab = Lab::new("rewrap-links");
+    let id = || {
+        lab.ok(&["key", "create", "--activate", "--json"])["id"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+    let (old, new) = (id(), id());
+    let (folder, elsewhere) = (lab.path("sealed"), lab.path("elsewhere"));
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    let plain = lab.path("plain.txt");
+    std::fs::write(&plain, "the secret plaintext").unwrap();
+    let (here, there) = (format!("{folder}/a"), format!("{elsewhere}/b"));
+    for file in [&here, &there] {
+        lab.ok(&["encrypt", &plain, "--key-id", &old, "--out", file, "--json"]);
+    }
+    let (link, inside) = (format!("{folder}/2025"), format!("{folder}/current"));
+    std::os::unix::fs::symlink(&elsewhere, &link).unwrap();
+    std::os::unix::fs::symlink("a", &inside).unwrap();
+    let rewrap = |paths: &[&str]| {
+        let mut arguments = vec!["rewrap-all"];
+        arguments.extend(paths);
+        arguments.extend(["--from", &old, "--to", &new, "--json"]);
+        lab.run(&arguments)
+    };
+    let ran = rewrap(&[&folder]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    let report = ran.json();
+    assert_eq!(report["rewrapped"], 1);
+    assert_eq!(report["links_left_out"], serde_json::json!([link]));
+    assert_eq!(report["failed"], serde_json::json!([]));
+
+    // Given too, nothing is left out; a link given is followed.
+    let ran = rewrap(&[&folder, &link]);
+    assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(ran.json()["rewrapped"], 1);
+    for file in [&here, &there] {
+        let inspected = lab.bare(&["inspect", file, "--json"], &[]).json();
+        assert_eq!(inspected["key"], new.as_str());
+    }
 }
 
 const POLICY: &str = "format: 1
@@ -634,30 +686,36 @@ fn policies() {
     lab.ok(&[
         "key", "create", "--length", "128", "--name", "weak", "--json",
     ]);
+    // A name the terminal must not get as it is, in a JSON that still is JSON.
+    let odd = "odd\u{7f}\u{9b}2J";
+    lab.ok(&["key", "create", "--name", odd, "--json"]);
     let broken = lab.run(&["policy", "inventory", &policy, "--json"]);
     assert_eq!(broken.code, 3, "{}", broken.err);
     let keys = broken.json()["keys"].as_array().unwrap().clone();
     let weak = keys.iter().find(|key| key["names"][0] == "weak").unwrap();
     assert_eq!(weak["today"], "refused");
-    assert_eq!(weak["quantum_safe"], false);
+    assert_eq!(weak["quantum_safe"], true);
 
     let csv = lab.run(&["policy", "inventory", &policy, "--format", "csv"]);
     assert_eq!(csv.code, 3, "{}", csv.err);
     assert!(csv.out.starts_with("unique_identifier,object_type,names,"));
     assert!(
-        csv.out.contains(",weak,Active,AES,128,no,")
-            || csv.out.contains(",weak,Pre-Active,AES,128,no,"),
+        csv.out.contains(",weak,Active,AES,128,yes,")
+            || csv.out.contains(",weak,Pre-Active,AES,128,yes,"),
         "{}",
         csv.out
     );
     let cbom = lab.run(&["policy", "inventory", &policy, "--format", "cbom"]);
+    assert!(!cbom.out.contains(['\u{7f}', '\u{9b}']), "{}", cbom.out);
     let cbom: Value = serde_json::from_str(&cbom.out).unwrap();
     assert_eq!(cbom["specVersion"], "1.6");
+    let names = |document: &Value| document.to_string().contains(odd);
+    assert!(names(&cbom), "{cbom}");
     let json = lab.run(&["policy", "inventory", &policy, "--format", "json"]);
-    assert_eq!(
-        serde_json::from_str::<Value>(&json.out).unwrap()["broken"],
-        true
-    );
+    assert!(!json.out.contains(['\u{7f}', '\u{9b}']), "{}", json.out);
+    let json: Value = serde_json::from_str(&json.out).unwrap();
+    assert_eq!(json["broken"], true);
+    assert!(names(&json), "{json}");
     let wrong = lab.run(&["policy", "inventory", &policy, "--format", "xml"]);
     assert_eq!(wrong.code, 2, "{}", wrong.err);
 

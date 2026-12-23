@@ -4,4 +4,4 @@ package kmipkit
 // bindings/go/v<ModuleVersion> (docs/releases.md). The C library it runs
 // with has its own, [LibraryVersion]; what must match is the binary
 // interface, [ABI].
-const ModuleVersion = "1.1.1"
+const ModuleVersion = "1.2.0"

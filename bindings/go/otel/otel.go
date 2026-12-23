@@ -23,6 +23,12 @@ import (
 // Scope is the name of the meter and of the tracer.
 const Scope = "kmipkit"
 
+// seconds are the bounds of the histograms' buckets: those OpenTelemetry's
+// conventions give for rpc.client.call.duration. The SDK's own are for
+// milliseconds, and would put every call in the first bucket.
+var seconds = metric.WithExplicitBucketBoundaries(0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1,
+	0.25, 0.5, 1, 2.5, 5, 10, 30, 60)
+
 // Pool is what ObservePool reads: *kmipkit.Pool and *kmipkit.AsyncPool.
 type Pool interface {
 	InUse() int
@@ -38,9 +44,9 @@ type Telemetry struct {
 	calls  metric.Float64Histogram
 	waits  metric.Float64Histogram
 
-	mu       sync.Mutex
-	pools    map[*observed]struct{}
-	observed bool
+	mu     sync.Mutex
+	pools  map[*observed]struct{}
+	gauges sync.Once
 }
 
 type observed struct {
@@ -65,9 +71,9 @@ func New(meters metric.MeterProvider, tracers trace.TracerProvider) *Telemetry {
 	// An instrument that cannot be made is a no-op one, which the API gives
 	// with the error: the client's calls go on unmeasured.
 	t.calls, _ = t.meter.Float64Histogram("rpc.client.call.duration", metric.WithUnit("s"),
-		metric.WithDescription("How long each KMIP call took, retries included."))
+		metric.WithDescription("How long each KMIP call took, retries included."), seconds)
 	t.waits, _ = t.meter.Float64Histogram("kmip.client.connection.wait_time", metric.WithUnit("s"),
-		metric.WithDescription("How long a call waited for a connection of a full pool."))
+		metric.WithDescription("How long a call waited for a connection of a full pool."), seconds)
 	return t
 }
 
@@ -83,7 +89,7 @@ func (t *Telemetry) Record(event kmipkit.Event) {
 		t.waits.Record(ctx, event.Duration.Seconds())
 	case kmipkit.EventCall:
 		attributes := []attribute.KeyValue{
-			attribute.String("rpc.system", "kmip"),
+			attribute.String("rpc.system.name", "kmip"),
 			attribute.String("rpc.method", event.Operation),
 		}
 		if event.ErrorKind != 0 {
@@ -107,44 +113,54 @@ func (t *Telemetry) Record(event kmipkit.Event) {
 
 // ObservePool reports the connections of pool as
 // kmip.client.connection.count (used and idle) and
-// kmip.client.connection.max, with kmip.pool.name, until stop is called.
-// A closed pool reports nothing.
+// kmip.client.connection.max, with kmip.pool.name, until stop is called or
+// the pool is closed. Until then the pool is held: a program that drops a pool
+// without closing it calls stop. A pool is reported once: observed again,
+// under its last name.
 func (t *Telemetry) ObservePool(name string, pool Pool) (stop func()) {
+	pool.Size() // a nil pool panics here, and not in the reader's goroutine
+	// Made once: each instrument reads every pool observed.
+	t.gauges.Do(t.makeGauges)
 	entry := &observed{name: name, pool: pool}
 	t.mu.Lock()
-	t.pools[entry] = struct{}{}
-	first := !t.observed
-	t.observed = true
-	t.mu.Unlock()
-	if first {
-		// Made once: each instrument reads every pool observed.
-		_, _ = t.meter.Int64ObservableUpDownCounter("kmip.client.connection.count",
-			metric.WithUnit("{connection}"),
-			metric.WithDescription("Connections of a pool, used or idle."),
-			metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
-				t.each(func(name string, inUse, idle, _ int) {
-					o.Observe(int64(inUse), metric.WithAttributes(attribute.String("kmip.pool.name", name),
-						attribute.String("kmip.client.connection.state", "used")))
-					o.Observe(int64(idle), metric.WithAttributes(attribute.String("kmip.pool.name", name),
-						attribute.String("kmip.client.connection.state", "idle")))
-				})
-				return nil
-			}))
-		_, _ = t.meter.Int64ObservableUpDownCounter("kmip.client.connection.max",
-			metric.WithUnit("{connection}"),
-			metric.WithDescription("The most connections a pool opens."),
-			metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
-				t.each(func(name string, _, _, size int) {
-					o.Observe(int64(size), metric.WithAttributes(attribute.String("kmip.pool.name", name)))
-				})
-				return nil
-			}))
+	for other := range t.pools {
+		if other.pool == pool || other.pool.Size() == 0 {
+			delete(t.pools, other)
+		}
 	}
+	t.pools[entry] = struct{}{}
+	t.mu.Unlock()
 	return func() {
 		t.mu.Lock()
 		delete(t.pools, entry)
 		t.mu.Unlock()
 	}
+}
+
+func (t *Telemetry) makeGauges() {
+	_, _ = t.meter.Int64ObservableUpDownCounter("kmip.client.connection.count",
+		metric.WithUnit("{connection}"),
+		metric.WithDescription("Connections of a pool, used or idle."),
+		metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
+			t.each(func(name string, inUse, idle, _ int) {
+				if inUse >= 0 { // a kmipkit_c older than 1.2.0 does not say it
+					o.Observe(int64(inUse), metric.WithAttributes(attribute.String("kmip.pool.name", name),
+						attribute.String("kmip.client.connection.state", "used")))
+				}
+				o.Observe(int64(idle), metric.WithAttributes(attribute.String("kmip.pool.name", name),
+					attribute.String("kmip.client.connection.state", "idle")))
+			})
+			return nil
+		}))
+	_, _ = t.meter.Int64ObservableUpDownCounter("kmip.client.connection.max",
+		metric.WithUnit("{connection}"),
+		metric.WithDescription("The most connections a pool opens."),
+		metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
+			t.each(func(name string, _, _, size int) {
+				o.Observe(int64(size), metric.WithAttributes(attribute.String("kmip.pool.name", name)))
+			})
+			return nil
+		}))
 }
 
 func (t *Telemetry) each(read func(name string, inUse, idle, size int)) {
@@ -157,6 +173,10 @@ func (t *Telemetry) each(read func(name string, inUse, idle, size int)) {
 	for _, entry := range pools {
 		if size := entry.pool.Size(); size > 0 {
 			read(entry.name, entry.pool.InUse(), entry.pool.Idle(), size)
+		} else { // closed
+			t.mu.Lock()
+			delete(t.pools, entry)
+			t.mu.Unlock()
 		}
 	}
 }

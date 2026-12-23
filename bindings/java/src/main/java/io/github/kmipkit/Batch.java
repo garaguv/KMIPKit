@@ -266,6 +266,18 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * The <em>Client Correlation Value</em> of the header of the batch, a
+     * text a server may write in its logs
+     * ({@link Call#clientCorrelationValue}).
+     *
+     * @param value the text
+     * @return this batch
+     */
+    public synchronized Batch clientCorrelationValue(String value) {
+        return with(new Call().clientCorrelationValue(Objects.requireNonNull(value, "value")));
+    }
+
+    /**
      * Sets what {@code settings} says for the message of the batch, over what
      * was set before; what it does not say stays as it was
      * ({@link Call#settings}).

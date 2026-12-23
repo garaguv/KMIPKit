@@ -137,10 +137,12 @@ pub struct InventoryKey {
     /// Its length in bits; `None` if the server does not say.
     pub length: Option<i32>,
     /// Whether it resists a quantum computer, from its algorithm and length
-    /// (from 1.2.0 on): a symmetric key of 256 bits or more does, AES-128
-    /// does not; RSA, DSA, DH and elliptic curves never do; ML-KEM, ML-DSA
-    /// and SLH-DSA do. `None`: not known, never guessed (another
-    /// algorithm, or one the server did not say).
+    /// (from 1.1.0 on): a key of a symmetric cipher of 128 bits or more
+    /// does, DES does not; RSA, DSA, DH and elliptic curves never do;
+    /// ML-KEM, ML-DSA, SLH-DSA and XMSS do. This is NIST's reading; for
+    /// CNSA 2.0, which asks for 256 bits, write a policy. `None`: not
+    /// known, never guessed (another algorithm, or one the server did not
+    /// say).
     pub quantum_safe: Option<bool>,
     /// What its mark says of the policies in force.
     pub made_under: MadeUnder,
@@ -891,8 +893,9 @@ impl Against {
 }
 
 /// Whether a key of `algorithm` and `length` bits resists a quantum
-/// computer: Grover halves a symmetric key, Shor breaks the rest but the
-/// post-quantum schemes of NIST.
+/// computer, as NIST reads it: AES-128 defines its security category 1, so
+/// a cipher of 128 bits does; Shor breaks the rest but the post-quantum
+/// schemes, and a hybrid is as strong as its post-quantum half.
 fn quantum_safe(
     algorithm: Option<Enumerated<CryptographicAlgorithm>>,
     length: Option<i32>,
@@ -900,16 +903,18 @@ fn quantum_safe(
     use CryptographicAlgorithm as A;
     let algorithm = algorithm?.known()?;
     match algorithm {
-        A::Des
-        | A::TripleDes
-        | A::Aes
+        A::Aes
         | A::Camellia
         | A::Aria
         | A::ChaCha20
+        | A::ChaCha20Poly1305
         | A::Twofish
         | A::Seed
-        | A::Sm4 => length.map(|length| length >= 256),
-        A::Rsa
+        | A::Sm4 => length.map(|length| length >= 128),
+        A::Xmss | A::X25519mlkem768 | A::Secp256r1mlkem768 => Some(true),
+        A::Des
+        | A::TripleDes
+        | A::Rsa
         | A::Dsa
         | A::Ecdsa
         | A::Dh
@@ -918,6 +923,9 @@ fn quantum_safe(
         | A::Ec
         | A::Ed25519
         | A::Ed448
+        | A::X25519
+        | A::X448
+        | A::GostR34_10_2012
         | A::Sm2 => Some(false),
         _ => {
             let name = algorithm.name();
@@ -933,12 +941,13 @@ fn quantum_safe(
 /// A cell of a CSV row: quoted if it must be, and a text that a spreadsheet
 /// would run as a formula (`=`, `+`, `-`, `@`) begins with `'`.
 fn cell(text: &str) -> String {
-    let text = if text.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+    let text = if text.starts_with(['=', '+', '-', '@', '\t', '\r', '\n']) {
         format!("'{text}")
     } else {
         text.to_string()
     };
-    if text.contains([',', '"', '\n', '\r']) {
+    // `;` too: it is the separator where the comma is the decimal point.
+    if text.contains([',', ';', '"', '\n', '\r']) {
         format!("\"{}\"", text.replace('"', "\"\""))
     } else {
         text
@@ -986,7 +995,7 @@ fn csv_of(inventory: &serde_json::Value) -> String {
             name_of::<CryptographicAlgorithm>(&key["algorithm"]),
             text(&key["length"]),
             yes_no(&key["quantum_safe"]).to_string(),
-            text(&key["made_under"]),
+            text(&key["made_under"]).replace(' ', "-"),
             text(&key["recipe"]),
             text(&key["today"]["rules"]),
             text(&key["today"]["why"]),
@@ -1015,19 +1024,19 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
             _ => "other",
         };
         let mut material = json!({ "type": kind, "id": id });
-        let state = name_of::<State>(&key["state"])
-            .to_lowercase()
-            .replace(' ', "-");
-        if [
-            "pre-active",
-            "active",
-            "deactivated",
-            "compromised",
-            "destroyed",
-        ]
-        .contains(&state.as_str())
-        {
-            material["state"] = json!(state.replace("pre-active", "pre-activation"));
+        let state = name_of::<State>(&key["state"]);
+        // The states CycloneDX has. What a key that was compromised protected
+        // is exposed, destroyed or not; the property has KMIP's state.
+        let in_cyclonedx = match state.as_str() {
+            "Pre-Active" => Some("pre-activation"),
+            "Active" => Some("active"),
+            "Deactivated" => Some("deactivated"),
+            "Compromised" | "Destroyed Compromised" => Some("compromised"),
+            "Destroyed" => Some("destroyed"),
+            _ => None,
+        };
+        if let Some(state) = in_cyclonedx {
+            material["state"] = json!(state);
         }
         if let Some(length) = key["length"].as_u64() {
             material["size"] = json!(length);
@@ -1044,19 +1053,29 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
             |name: &str, value: &str| json!({ "name": format!("kmipkit:{name}"), "value": value });
         let mut properties = vec![
             property("quantum-safe", yes_no(&key["quantum_safe"])),
-            property("made-under", key["made_under"].as_str().unwrap_or_default()),
+            property(
+                "made-under",
+                &key["made_under"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .replace(' ', "-"),
+            ),
             property(
                 "rules-today",
                 key["today"]["rules"].as_str().unwrap_or_default(),
             ),
             property("due", yes_no(&key["due"])),
         ];
+        if !state.is_empty() {
+            properties.push(property("state", &state));
+        }
         for (name, value) in [("recipe", &key["recipe"]), ("error", &key["error"])] {
             if let Some(value) = value.as_str() {
                 properties.push(property(name, value));
             }
         }
-        let name = key["names"][0].as_str().unwrap_or(id);
+        let name = key["names"][0].as_str();
+        let name = name.filter(|name| !name.is_empty()).unwrap_or(id);
         components.push(json!({
             "type": "cryptographic-asset",
             "bom-ref": format!("key:{id}"),
@@ -1097,27 +1116,30 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
 }
 
 impl Inventory {
-    /// The inventory as CSV (RFC 4180, from 1.2.0 on): a header and one
+    /// The inventory as CSV (RFC 4180, from 1.1.0 on): a header and one
     /// row for each key; names are joined by `;`, and a cell that a
     /// spreadsheet would take for a formula begins with `'`.
     pub fn csv(&self) -> String {
         csv_of(&crate::steps::inventory_json(self))
     }
 
-    /// The inventory as a CycloneDX 1.6 CBOM in JSON (from 1.2.0 on): a
+    /// The inventory as a CycloneDX 1.6 CBOM in JSON (from 1.1.0 on): a
     /// `cryptographic-asset` component for each key (its type, state, size
     /// and algorithm), one for each algorithm, and the rest of what the
     /// inventory says in `kmipkit:` properties (`quantum-safe`,
-    /// `made-under`, `rules-today`, `due`, `recipe`, `error`).
+    /// `made-under`, `rules-today`, `due`, `state`, `recipe`, `error`).
     pub fn cbom(&self) -> String {
         cbom_of(&crate::steps::inventory_json(self))
     }
 
     /// For the C ABI: the CSV (`cbom` false) or the CBOM of an inventory in
-    /// its JSON; `None` if `json` is not JSON.
+    /// its JSON; `None` if `json` is not one.
     #[doc(hidden)]
     pub fn export_json(json: &str, cbom: bool) -> Option<String> {
-        let inventory = serde_json::from_str(json).ok()?;
+        let inventory: serde_json::Value = serde_json::from_str(json).ok()?;
+        if !(inventory["keys"].is_array() && inventory["complete"].is_boolean()) {
+            return None;
+        }
         Some(if cbom {
             cbom_of(&inventory)
         } else {
@@ -1214,7 +1236,16 @@ mod tests {
         use CryptographicAlgorithm as A;
         let of = |algorithm: A, length| quantum_safe(Some(algorithm.into()), length);
         assert_eq!(of(A::Aes, Some(256)), Some(true));
-        assert_eq!(of(A::Aes, Some(128)), Some(false));
+        assert_eq!(of(A::Aes, Some(128)), Some(true));
+        assert_eq!(of(A::ChaCha20Poly1305, Some(256)), Some(true));
+        assert_eq!(of(A::Des, Some(56)), Some(false));
+        assert_eq!(of(A::TripleDes, Some(168)), Some(false));
+        assert_eq!(of(A::X25519, None), Some(false));
+        assert_eq!(of(A::X448, None), Some(false));
+        assert_eq!(of(A::GostR34_10_2012, None), Some(false));
+        assert_eq!(of(A::Xmss, None), Some(true));
+        assert_eq!(of(A::X25519mlkem768, None), Some(true));
+        assert_eq!(of(A::Secp256r1mlkem768, None), Some(true));
         assert_eq!(of(A::Aes, None), None);
         assert_eq!(of(A::Rsa, Some(4096)), Some(false));
         assert_eq!(of(A::Ecdsa, None), Some(false));
@@ -1234,15 +1265,52 @@ mod tests {
     fn a_csv_cell_is_never_a_formula() {
         assert_eq!(cell("plain"), "plain");
         assert_eq!(cell("a,b"), "\"a,b\"");
+        assert_eq!(cell("ok;=1+1"), "\"ok;=1+1\"");
         assert_eq!(cell("say \"x\""), "\"say \"\"x\"\"\"");
         assert_eq!(cell("=1+1"), "'=1+1");
         assert_eq!(cell("@x\n"), "\"'@x\n\"");
+        assert_eq!(cell("\n=1+1"), "\"'\n=1+1\"");
     }
 
     #[test]
-    fn what_is_not_json_is_not_exported() {
-        assert_eq!(Inventory::export_json("nope", true), None);
+    fn what_is_not_an_inventory_is_not_exported() {
+        for other in ["nope", "{}", "[]", "42", r#"{"keys": []}"#] {
+            assert_eq!(Inventory::export_json(other, true), None, "{other}");
+        }
         let csv = Inventory::export_json(r#"{"complete": true, "keys": []}"#, false).unwrap();
         assert_eq!(csv.lines().count(), 1);
+        let key = r#"{"complete": true, "keys": [{"made_under": "in force"}]}"#;
+        for cbom in [true, false] {
+            let written = Inventory::export_json(key, cbom).unwrap();
+            assert!(written.contains("in-force"), "{written}");
+        }
+    }
+
+    #[test]
+    fn the_cbom_says_the_state_and_a_name_of_every_key() {
+        for (state, name, expected) in [
+            (1, "Pre-Active", "pre-activation"),
+            (2, "Active", "active"),
+            (3, "Deactivated", "deactivated"),
+            (4, "Compromised", "compromised"),
+            (5, "Destroyed", "destroyed"),
+            (6, "Destroyed Compromised", "compromised"),
+        ] {
+            let json = format!(
+                r#"{{"complete": true, "keys":
+                    [{{"unique_identifier": "k1", "names": [""], "state": {state}}}]}}"#
+            );
+            let written = Inventory::export_json(&json, true).unwrap();
+            let bom: serde_json::Value = serde_json::from_str(&written).unwrap();
+            let key = &bom["components"][0];
+            let material = &key["cryptoProperties"]["relatedCryptoMaterialProperties"];
+            assert_eq!(material["state"], expected);
+            let said = serde_json::json!({ "name": "kmipkit:state", "value": name });
+            assert!(
+                key["properties"].as_array().unwrap().contains(&said),
+                "{key}"
+            );
+            assert_eq!(key["name"], "k1");
+        }
     }
 }

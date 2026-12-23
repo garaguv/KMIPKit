@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <variant>
 #include <vector>
 
@@ -162,7 +163,15 @@ struct InventoryKey {
     /// known (from 1.2.0 on).
     std::optional<bool> quantum_safe{};
 
-    bool operator==(const InventoryKey&) const = default;
+    /// `quantum_safe` follows from the algorithm and the length, and is not compared.
+    bool operator==(const InventoryKey& other) const {
+        const auto compared = [](const InventoryKey& key) {
+            return std::tie(key.unique_identifier, key.object_type, key.names, key.state,
+                key.algorithm, key.length, key.made_under, key.policies, key.recipe, key.today,
+                key.due, key.error);
+        };
+        return compared(*this) == compared(other);
+    }
 };
 
 /// Its name: `"IN_FORCE"`.
@@ -182,7 +191,10 @@ struct Inventory {
     /// The inventory as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.
     [[nodiscard]] std::string cbom() const;
 
-    bool operator==(const Inventory&) const = default;
+    /// `json` says the same as the other two again, and is not compared.
+    bool operator==(const Inventory& other) const {
+        return keys == other.keys && complete == other.complete;
+    }
 };
 
 /// Data a key encrypted, and all that *Decrypt* needs: what a program keeps, whole.

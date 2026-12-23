@@ -28,12 +28,15 @@ result reason.
 `kmipkit::cpp` checks compatibility against `kmipkit_c` via
 `kmipkit::kExpectedAbiVersion` (`1`) and `kmipkit::check_abi()`. It runs with
 the `kmipkit_c` whose headers it was built with, or a newer one of the same ABI.
-An older one may lack functions it calls, or ignore an option it does not know
-([the rules](../releases.md#the-abi-of-the-c-library)). The version
-1.1.0 needs `c-v1.1.0` or newer. `kmipkit::openssl_version()` (from 1.1.0
-on) is the exception: it looks `kmip_openssl_version` up when it is called
-instead of linking it, so the binding still builds and runs with a library
-older than 1.1.0, and only that call throws `LibraryError`.
+An older one of the same ABI may lack functions, or not know an option ([the
+rules](../releases.md#the-abi-of-the-c-library)): the TLS and the message
+timeout of a listener, of 1.2.0, then throw `LibraryError`, and any other is
+ignored. What was added
+after 1.0.0 (`openssl_version` and the envelope in 1.1.0; `rewrap_files` and
+the `in_use` of the pools in 1.2.0) is looked up when it is called instead of
+linked, so the binding still builds and runs with the older library, and only
+that call throws `LibraryError`. It cannot be looked up in a `kmipkit_c` linked
+statically.
 
 ## Supported compilers and platforms
 
