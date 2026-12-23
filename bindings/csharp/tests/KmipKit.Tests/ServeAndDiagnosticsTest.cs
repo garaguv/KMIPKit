@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using KmipKit.Spec;
@@ -36,9 +37,16 @@ public sealed class ServeAndDiagnosticsTest
             .WithCaFile(server.FilePath("ca.pem"))
             .WithAcceptTimeout(TimeSpan.FromSeconds(30)));
 
+        // Nothing public says that Accept waits; its handle is in use then. Closed before, there is nothing to interrupt.
+        const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        object handle = typeof(Listener).GetField("_lock", Hidden)!.GetValue(listener2)!;
+        FieldInfo calls = typeof(HandleLock).GetField("_calls", Hidden)!;
         var closeTask = Task.Run(async () =>
         {
-            await Task.Delay(150);
+            while ((int)calls.GetValue(handle)! == 0)
+            {
+                await Task.Delay(5);
+            }
             listener2.Dispose();
         });
         var closedEx = Assert.Throws<KmipLibraryException>(() => listener2.Accept());
