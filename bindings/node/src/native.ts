@@ -567,6 +567,18 @@ export function readText(at: Pointer | null): string | null {
   return addon().text(at);
 }
 
+/** The texts of a list of C. */
+export function readTexts(of: Struct<typeof ffi.kmip_text_list>): string[] {
+  const count = of.get('count');
+  const at = of.get('items');
+  if (at === null) return [];
+  const memory = addon().read(at, count * 8);
+  return Array.from(
+    { length: count },
+    (_, index) => readText(memory.readBigUInt64LE(index * 8)) ?? '',
+  );
+}
+
 /** A copy of the structure at `at`. */
 export function readStruct<L extends Layout>(layout: L, at: Pointer): Struct<L> {
   return new Struct(layout, addon().read(at, layout.size), 0, at);

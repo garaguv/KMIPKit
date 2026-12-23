@@ -30,7 +30,17 @@ import { attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { tell } from './life.ts';
 import type { Callback, Pointer, Struct } from './native.ts';
-import { addon, callback, lib, library, LibraryError, off, readSized, readText } from './native.ts';
+import {
+  addon,
+  callback,
+  lib,
+  library,
+  LibraryError,
+  off,
+  readSized,
+  readText,
+  readTexts,
+} from './native.ts';
 import type { Options } from './options.ts';
 import { numbersToC, optionsToC, scalarsToC } from './options.ts';
 import { callable, fields, kindOf, list, text } from './values.ts';
@@ -332,15 +342,6 @@ function numbers(of: Struct<typeof ffi.kmip_u32_list>): number[] {
   return Array.from({ length: count }, (_, index) => memory.readUInt32LE(index * 4));
 }
 
-/** The texts of a list of C. */
-function texts(of: Struct<typeof ffi.kmip_text_list>): string[] {
-  const count = of.get('count');
-  const at = of.get('items');
-  if (at === null) return [];
-  const memory = addon().read(at, count * 8);
-  return Array.from({ length: count }, (_, index) => said(memory.readBigUInt64LE(index * 8)));
-}
-
 /** A copy of a `kmip_probe_result`. */
 function read(result: Pointer): ProbeResult {
   const c = lib();
@@ -369,7 +370,7 @@ function read(result: Pointer): ProbeResult {
         why: readText(found.get('why')),
         text: said(found.get('text')),
         evidence: numbers(found.get('evidence')),
-        details: texts(found.get('details')),
+        details: readTexts(found.get('details')),
       };
     }),
     observations: each(
@@ -400,7 +401,7 @@ function read(result: Pointer): ProbeResult {
     }),
     lost: each(c.kmip_probe_result_lost_count, c.kmip_probe_result_lost_at, (at) => {
       const missing = readSized(ffi.kmip_probe_lost, at);
-      return { names: texts(missing.get('names')), why: said(missing.get('why')) };
+      return { names: readTexts(missing.get('names')), why: said(missing.get('why')) };
     }),
     profile: readText(c.kmip_probe_result_profile(result)),
     report: said(c.kmip_probe_result_report(result)),

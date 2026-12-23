@@ -320,6 +320,8 @@ export interface Functions {
 /** The functions a library may lack: the feature it was built without, or the
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
+  kmip_agility_certificates_start: '1.2.0',
+  kmip_agility_renewal_start: '1.2.0',
   kmip_agility_inventory_export: '1.1.0',
 };
 

@@ -17,6 +17,14 @@
 export type { CentralOptions, ValidateOptions } from './central.ts';
 export { CentralServer, checkWithServer, deprecate, restore, validate } from './central.ts';
 export type {
+  CertificateInventory,
+  CertificatesOptions,
+  InventoryCertificate,
+  RenewalOptions,
+  Renewed,
+} from './certificates.ts';
+export { certificates, renewCertificate } from './certificates.ts';
+export type {
   Capability,
   CheckAnswer,
   CheckOutcome,

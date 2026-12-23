@@ -60,9 +60,12 @@ export interface EnvelopeOptions {
   acceptAnyKey?: boolean | undefined;
   /** The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default. */
   segmentSize?: number | undefined;
-  /** Seals up to `messages` messages with one data key, within `ms` milliseconds. Off by default;
-   * zero for either turns it off. */
+  /** Seals up to `messages` messages with one data key, within `ms` milliseconds and up to the bytes
+   * of `reuseDataKeyBytes`. Off by default; zero for either turns it off. */
   reuseDataKey?: { messages: number | bigint; ms: number } | undefined;
+  /** How many bytes of data one data key of `reuseDataKey` seals: 1 GiB by default. It needs
+   * kmipkit_c 1.3.0. */
+  reuseDataKeyBytes?: number | bigint | undefined;
   /** Keeps up to `entries` data keys the KMS opened, each for at most `ms` milliseconds. Off by
    * default; zero for either turns it off. */
   cacheDataKeys?: { entries: number; ms: number } | undefined;
@@ -72,6 +75,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'acceptAnyKey',
   'segmentSize',
   'reuseDataKey',
+  'reuseDataKeyBytes',
   'cacheDataKeys',
 ]);
 
@@ -93,6 +97,11 @@ const reuseDataKey = (messages: number | bigint, ms: number): Setting => {
   const time = long(ms, 'uint64_t', 'ms');
   return (envelope, _, error) =>
     lib().kmip_envelope_set_reuse_data_key(envelope, count, time, error);
+};
+const reuseDataKeyBytes = (size: number | bigint): Setting => {
+  const given = long(size, 'uint64_t', 'reuseDataKeyBytes');
+  return (envelope, _, error) =>
+    lib().kmip_envelope_set_reuse_data_key_bytes(envelope, given, error);
 };
 const cacheDataKeys = (entries: number, ms: number): Setting => {
   const count = number(entries, 'size_t', 'entries');
@@ -134,6 +143,9 @@ export class Envelope {
     if (given.reuseDataKey) {
       settings.push(reuseDataKey(given.reuseDataKey.messages, given.reuseDataKey.ms));
     }
+    if (given.reuseDataKeyBytes !== undefined) {
+      settings.push(reuseDataKeyBytes(given.reuseDataKeyBytes));
+    }
     if (given.cacheDataKeys) {
       settings.push(cacheDataKeys(given.cacheDataKeys.entries, given.cacheDataKeys.ms));
     }
@@ -174,16 +186,53 @@ export class Envelope {
     await this.#set(segmentSize(size));
   }
 
-  /** Seals up to `messages` messages with one data key, within `ms` milliseconds. Off by default;
-   * zero for either turns it off. */
+  /** Seals up to `messages` messages with one data key, within `ms` milliseconds and up to the bytes
+   * of `reuseDataKeyBytes`. Off by default; zero for either turns it off, and more than 2^32 messages
+   * count as 2^32. A KMS key revoked still seals until the time passes, or `clearDataKeys`. */
   async reuseDataKey(messages: number | bigint, ms: number): Promise<void> {
     await this.#set(reuseDataKey(messages, ms));
   }
 
+  /** How many bytes of data a data key reused by `reuseDataKey` seals: 1 GiB by default, and more than
+   * 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the size of a stream
+   * counts at its end. Zero turns the reuse off. It needs kmipkit_c 1.3.0. */
+  async reuseDataKeyBytes(size: number | bigint): Promise<void> {
+    await this.#set(reuseDataKeyBytes(size));
+  }
+
   /** Keeps up to `entries` data keys the KMS opened, each for at most `ms` milliseconds. Off by
-   * default; zero for either turns it off. */
+   * default; zero for either turns it off. A KMS key revoked, or a permission withdrawn, still opens
+   * until the time passes, or `clearDataKeys`; and the keys kept open for every client the envelope is
+   * used with. */
   async cacheDataKeys(entries: number, ms: number): Promise<void> {
     await this.#set(cacheDataKeys(entries, ms));
+  }
+
+  /** Erases the data keys kept to seal and to open with, at once, without waiting for the calls
+   * running: the next message of each kind asks the KMS. For when the KMS key was revoked or a
+   * permission withdrawn. It needs kmipkit_c 1.3.0. */
+  clearDataKeys(): void {
+    const envelope = this.#life.handle;
+    keepingNow((keep) => {
+      attempt(keep, (error) => lib().kmip_envelope_clear_data_keys(envelope, error));
+    });
+  }
+
+  /** A call with an envelope and a client, for what is made over an envelope.
+   *
+   * @internal */
+  static within<T>(
+    envelope: Envelope,
+    client: Client,
+    prepare: (keep: Keep) => {
+      call: (envelope: Pointer, client: Pointer, error: Pointer) => Promise<number>;
+      read: () => T;
+    },
+  ): Promise<T> {
+    if (!(envelope instanceof Envelope)) {
+      throw new TypeError(`expected an Envelope, not ${kindOf(envelope)}`);
+    }
+    return envelope.#call(client, prepare);
   }
 
   async #call<T>(

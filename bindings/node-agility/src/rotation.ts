@@ -1,4 +1,5 @@
-// Keys by name, their rotation, the inventory and the migration
+// Keys by name, their rotation, the inventory and the migration, and what
+// runs the steps of those and of the certificates (`certificates.ts`)
 // (docs/agility.md): the library says each request and what the answers mean,
 // and the program's client sends it (decisions 0039 and 0040).
 
@@ -8,6 +9,7 @@ import {
   AddAttributeRequest,
   Attributes,
   Batch,
+  CertifyRequest,
   CreateKeyPairRequest,
   CreateRequest,
   DataSource,
@@ -15,11 +17,13 @@ import {
   DeleteAttributeRequest,
   EncryptRequest,
   GetAttributesRequest,
+  GetRequest,
   Item,
   KmipError,
   LocateRequest,
   ModifyAttributeRequest,
   Operation,
+  ReCertifyRequest,
   ReKeyKeyPairRequest,
   ReKeyRequest,
   Request,
@@ -64,6 +68,8 @@ export interface Created {
  * - `not linked`: of a migration: the links between the two keys could not be written, or one has
  *   another: another program replaces the key too. The name was not moved.
  * - `other names`: of a migration: the replaced key has other names, which lead to it.
+ * - `not as replaced`: of a renewal: the new certificate is not for the subject, the names or the key it
+ *   had to be, or the server answered with the one to replace. Do not install it.
  * - `other`: a kind of a newer library that this package does not know.
  */
 export type RotationProblemKind = (typeof PROBLEMS)[number] | 'other';
@@ -78,12 +84,13 @@ const PROBLEMS = [
   'not as recipe',
   'not linked',
   'other names',
+  'not as replaced',
 ] as const;
 
-/** Something that is not as it should be although the new key was made. */
+/** Something that is not as it should be although the new key, or the new certificate, was made. */
 export interface RotationProblem {
   readonly kind: RotationProblemKind;
-  /** What it is, with the identifier of the key. */
+  /** What it is, with its identifier. */
   readonly message: string;
 }
 
@@ -196,24 +203,31 @@ export interface Done {
 type Task = Struct<typeof ffi.kmip_agility_task>;
 type Step = Struct<typeof ffi.kmip_agility_step>;
 
-/**
- * Does a task of the library with `client`, a request at a time; `fill` sets the fields of the
- * task. Every failure of a request is told to the library, which knows whether a new key was made:
- * only then does it not end the task.
- */
+/** Does a task of a guard with `client`; `fill` sets the fields of the task. */
 export async function run(
   guard: Life,
   client: Client,
   kind: number,
   fill: (task: Task, arena: Arena) => void,
 ): Promise<Done> {
-  return await withArenaOff(async (arena) => {
+  // The guard is not needed once it is begun: a function of the client may dispose of it.
+  return await runSteps(client, (arena, out, error) => {
     const task = arena.struct(ffi.kmip_agility_task).set('kind', kind);
     fill(task, arena);
-    // From here on the guard is not needed: a function of the client may dispose of it.
-    const steps = made((_, out, error) =>
-      lib().kmip_agility_guard_start(guard.handle, task.address, client.version, out, error),
-    );
+    return lib().kmip_agility_guard_start(guard.handle, task.address, client.version, out, error);
+  });
+}
+
+/**
+ * Does with `client` the task that `start` begins, a request at a time. Every failure of a request is told to the library, which knows whether a new key was made:
+ * only then does it not end the task.
+ */
+export async function runSteps(
+  client: Client,
+  start: (arena: Arena, out: Pointer, error: Pointer) => number,
+): Promise<Done> {
+  return await withArenaOff(async (arena) => {
+    const steps = made(start);
     try {
       let failure: unknown;
       for (;;) {
@@ -382,6 +396,15 @@ export function requestOf(step: Step, secrets: Buffer[]): Request<Response> {
     ivCounterNonce: bytesOf(Tag.IV_COUNTER_NONCE),
     authenticatedEncryptionAdditionalData: bytesOf(Tag.AUTHENTICATED_ENCRYPTION_ADDITIONAL_DATA),
   });
+  const certificateRequest = () => {
+    const type = taken(Tag.CERTIFICATE_REQUEST_TYPE)?.getEnumeration() ?? null;
+    return {
+      uniqueIdentifier: key,
+      certificateRequestType: type,
+      certificateRequestValue: bytesOf(Tag.CERTIFICATE_REQUEST_VALUE),
+      attributes: listed(Tag.ATTRIBUTES),
+    };
+  };
   const offset = step.get('has_offset') ? step.get('offset') : null;
 
   const build = (): Request<Response> => {
@@ -394,6 +417,12 @@ export function requestOf(step: Step, secrets: Buffer[]): Request<Response> {
         });
       case Operation.GET_ATTRIBUTES:
         return new GetAttributesRequest({ uniqueIdentifier: key, attributeReferences: items });
+      case Operation.GET:
+        return new GetRequest({ uniqueIdentifier: key });
+      case Operation.CERTIFY:
+        return new CertifyRequest(certificateRequest());
+      case Operation.RE_CERTIFY:
+        return new ReCertifyRequest({ ...certificateRequest(), offset });
       case Operation.ACTIVATE:
         return new ActivateRequest({ uniqueIdentifier: key });
       case Operation.RE_KEY:
@@ -448,6 +477,14 @@ export function requestOf(step: Step, secrets: Buffer[]): Request<Response> {
   return request;
 }
 
+/** The problems the library's JSON says. */
+export function problemsOf(problems: { kind: string; message: string }[]): RotationProblem[] {
+  return problems.map(({ kind, message }) => ({
+    kind: word<RotationProblemKind>(kind, PROBLEMS, 'other'),
+    message,
+  }));
+}
+
 interface HalfJson {
   unique_identifier: string;
   public_key: string | null;
@@ -473,10 +510,7 @@ export function rotatedOf(json: string): Rotated {
     replaced: key(replaced),
     replacedState: replaced.state,
     replacedPublicState: replaced.public_state,
-    problems: problems.map(({ kind, message }) => ({
-      kind: word<RotationProblemKind>(kind, PROBLEMS, 'other'),
-      message,
-    })),
+    problems: problemsOf(problems),
   };
 }
 

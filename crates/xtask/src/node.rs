@@ -619,7 +619,13 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                     parameters.join(", ")
                 );
                 let later = if agility {
-                    (function.name == "kmip_agility_inventory_export").then_some("1.1.0")
+                    match function.name.as_str() {
+                        "kmip_agility_inventory_export" => Some("1.1.0"),
+                        "kmip_agility_certificates_start" | "kmip_agility_renewal_start" => {
+                            Some("1.2.0")
+                        }
+                        _ => None,
+                    }
                 } else {
                     python::added_after_1_0(&function.name)
                 };
@@ -694,6 +700,8 @@ fn node_name(c: &str, python: &str) -> String {
         "kmip_connect" => return "Client.connect".into(),
         "kmip_pool_new" => return "Pool.connect".into(),
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
+        "kmip_blind_index_open" => return "BlindIndex.open".into(),
+        "kmip_jws_key_read" => return "JwsKey.read".into(),
         _ => {}
     }
     let python = python
@@ -851,6 +859,12 @@ fn constants(
                  the library speaks, and a server may name others (1.4). `versionName`\n\
                  writes one as people do (`'2.1'`)."
             }
+            "Cloud" => "The cloud a key is wrapped for (`byok`). From 1.3.0 on.",
+            "TransferOutcome" => {
+                "What happened to an object of a transfer (`transfer`). From 1.3.0 on."
+            }
+            "TransferWay" => "How an object is made in the target (`transfer`). From 1.3.0 on.",
+            "TransferMaterial" => "How its material travels (`transfer`). From 1.3.0 on.",
             "ProbeTransport" => "A way of talking to a server that the probe measures (`probe`).",
             "TlsDetail" => {
                 "Which detail of what TLS agreed on the library gives: what\n\

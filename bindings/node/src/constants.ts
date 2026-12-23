@@ -386,7 +386,7 @@ export const IdentifierCheck = {
 } as const;
 export type IdentifierCheck = Open<typeof IdentifierCheck>;
 
-/** The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on. */
+/** The cloud a key is wrapped for (`byok`). From 1.3.0 on. */
 export const Cloud = {
   /** AWS KMS: the encrypted key material of `aws kms import-key-material`. */
   AWS: 0x1,
@@ -400,7 +400,7 @@ export const Cloud = {
 } as const;
 export type Cloud = Open<typeof Cloud>;
 
-/** What happened to an object of a transfer (`kmipkit.transfer`). From 1.3.0 on. */
+/** What happened to an object of a transfer (`transfer`). From 1.3.0 on. */
 export const TransferOutcome = {
   /** This run put the object in the target, and both servers say the same of it. */
   MOVED: 0x1,
@@ -418,7 +418,7 @@ export const TransferOutcome = {
 } as const;
 export type TransferOutcome = Open<typeof TransferOutcome>;
 
-/** How an object is made in the target (`kmipkit.transfer`). From 1.3.0 on. */
+/** How an object is made in the target (`transfer`). From 1.3.0 on. */
 export const TransferWay = {
   /** Made with *Import*, which takes the state, the dates and the identifier. */
   IMPORT: 0x1,
@@ -427,7 +427,7 @@ export const TransferWay = {
 } as const;
 export type TransferWay = Open<typeof TransferWay>;
 
-/** How its material travels (`kmipkit.transfer`). From 1.3.0 on. */
+/** How its material travels (`transfer`). From 1.3.0 on. */
 export const TransferMaterial = {
   /** Wrapped by the source with the key both servers have. */
   WRAPPED: 0x1,
