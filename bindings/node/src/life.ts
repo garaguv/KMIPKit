@@ -103,7 +103,8 @@ export class Life {
     this.#free = free;
     this.#what = what;
     // Its calls may outlast it: what waits for them does not refer to it.
-    forgotten.register(owner, () => this.close(), this);
+    // One that cannot be freed then has nobody to tell.
+    forgotten.register(owner, () => this.close().catch(() => undefined), this);
   }
 
   get closed(): boolean {
@@ -164,13 +165,12 @@ export class Life {
     }
   }
 
-  /** Closes it once the calls in progress end. */
-  close(): Promise<void> {
-    if (this.#closing === undefined) {
-      this.outside();
-      this.#closing = this.#end();
-    }
-    return this.#closing;
+  /** Closes it once the calls in progress end. From a function that one of them waits for, it
+   * rejects: it would wait for itself. */
+  async close(): Promise<void> {
+    this.outside();
+    this.#closing ??= this.#end();
+    await this.#closing;
   }
 
   async #end(): Promise<void> {

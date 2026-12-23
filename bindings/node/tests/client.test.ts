@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 
 import { closing, PROFILE_FILE, Server } from './server.ts';
 import * as k from '../src/index.ts';
+import { addon, library } from '../src/native.ts';
 
 const { AsyncPool, Batch, Client, Encoding, Item, Pool, Profile, Tag, Version } = k;
 const USAGE = k.CryptographicUsageMask.ENCRYPT | k.CryptographicUsageMask.DECRYPT;
@@ -265,6 +266,32 @@ test('the hook sees each request, without its credentials, and judges it', async
   assert.ok(seen.every((message) => message.find(Tag.CREDENTIAL) === null));
 });
 
+test('the hook a check in progress asks is kept until it ends', async (t) => {
+  const released = t.mock.method(addon(), 'release');
+  const pool = closing(await AsyncPool.connect(server.options(), 1));
+  for (const check of ['validateRequest', 'previewRequest'] as const) {
+    const asked = Promise.withResolvers<void>();
+    const answer = Promise.withResolvers<k.Verdict>();
+    pool.setRequestHook(() => {
+      asked.resolve();
+      return answer.promise;
+    });
+    const checked = pool[check](new k.DiscoverVersionsRequest({}));
+    await asked.promise;
+    released.mock.resetCalls();
+    try {
+      pool.setRequestHook(null);
+      await sleep(20);
+      assert.equal(released.mock.callCount(), 0, check);
+    } finally {
+      answer.resolve({ refuse: 'the old one says no' });
+    }
+    await assert.rejects(checked, /the old one says no/);
+    await sleep(0);
+    assert.equal(released.mock.callCount(), 1, check);
+  }
+});
+
 test('a hook may add to a request, and nothing else', async () => {
   const rebuilt = (item: k.Item, change: (item: k.Item) => k.Item): k.Item =>
     item.type === k.ItemType.STRUCTURE
@@ -427,6 +454,77 @@ test('requests of another version are refused before they are sent', async () =>
   await assert.rejects(client.sendRaw({} as never), TypeError);
   const raw = await client.sendRaw(new k.DiscoverVersionsRequest({}));
   assert.equal(raw.tag, Tag.RESPONSE_PAYLOAD);
+});
+
+test('the calls that wait for a client of a pool wait without a thread, in their order', async () => {
+  const waited: number[] = [];
+  const trace = (event: k.Event) => {
+    if (event.kind === k.EventKind.POOL_WAITED) waited.push(event.durationUs);
+  };
+  const pool = await Pool.connect(server.options({ trace }), 2);
+  const lent = [await pool.get(), await pool.get()];
+  const threads = () => (process.platform === 'linux' ? readdirSync('/proc/self/task').length : 0);
+  const before = threads();
+  const order: number[] = [];
+  const waiting = Array.from({ length: 200 }, (_, i) =>
+    pool.use(async (each) => {
+      order.push(i);
+      await each.discoverVersions();
+    }),
+  );
+  await sleep(50);
+  assert.ok(threads() - before < 10, String(threads() - before));
+  assert.equal(await pool.tryGet(), null);
+  await Promise.all(lent.map((each) => each.close()));
+  await Promise.all(waiting);
+  assert.deepEqual(
+    order,
+    order.map((_, i) => i),
+  );
+  while (waited.length < waiting.length) await sleep(5);
+  assert.ok(waited.every((us) => us >= 40_000));
+  // Closing it ends the waits.
+  const [one, two] = [await pool.get(), await pool.get()];
+  const late = [pool.get(), pool.get()].map((each) =>
+    assert.rejects(each, { code: 'ERR_KMIP_CLOSED' }),
+  );
+  await pool.close();
+  await Promise.all(late);
+  assert.ok(one.closed && two.closed);
+});
+
+test('a client that cannot be given back on a thread is given back all the same', async (t) => {
+  const pool = await Pool.connect(server.options({ poolWaitMs: 1000 }), 1);
+  const lent = await pool.get();
+  const later = library().later as { kmip_client_free: unknown };
+  const none = t.mock.method(later, 'kmip_client_free' as never, () =>
+    Promise.reject(new Error('the system gives no more threads')),
+  );
+  await lent.close();
+  none.mock.restore();
+  assert.deepEqual([pool.inUse, pool.idle], [0, 1]);
+  await (await pool.get()).close();
+  await pool.close();
+});
+
+test('closing from a function a call waits for is a promise that rejects', async () => {
+  let said: Promise<unknown> | undefined;
+  const hooked = closing(
+    await Client.connect(
+      server.options({
+        requestHook: async () => {
+          said ??= hooked.close().then(
+            () => 'closed',
+            (error: unknown) => (error as k.StateError).code,
+          );
+          await said;
+          return 'send';
+        },
+      }),
+    ),
+  );
+  await hooked.discoverVersions();
+  assert.equal(await said, 'ERR_KMIP_REENTRANT');
 });
 
 test('what is dropped without being closed is freed, and keeps nothing', () => {
