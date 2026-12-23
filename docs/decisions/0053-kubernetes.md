@@ -25,7 +25,8 @@ matters more than what they can do.
 2. **A project of its own**, `crates/kmipkit-kubernetes`, with its own
    `Cargo.lock` and Rust 1.95: `kube` and `tonic` bring some two hundred crates,
    and the library's workspace has 1.94 and few. OpenSSL is the version of the
-   library's lock, so that there is one to follow.
+   library's lock, so that there is one to follow: `cargo xtask check` compares
+   them.
 3. **One program and one image**, with a word that says which of the two it is.
    They share the connection, the way to find an object and the release. An image
    `FROM scratch`: nothing else to patch.
@@ -46,7 +47,11 @@ matters more than what they can do.
    written by hand, waits for the KMS, and touches nothing if the operator never
    saw the object as declared. This is not what [Terraform](0050-terraform-provider.md)
    does, where `destroy` is a command with a plan that warns: here a resource
-   goes with its namespace, or because a file left a repository.
+   goes with its namespace, or because a file left a repository. A namespace
+   that is deleted takes the connection, its Secret and the permission with it,
+   so a `Destroy` left in it is never done and holds the namespace: the guide
+   says to delete those resources first. A finalizer on the connection would not
+   be enough, since the Secret and the RoleBinding would go all the same.
 9. **An object that vanished is not made again.** A new key does not open what
    the old one encrypted, and making it would hide the loss.
 10. **What is there is found, compared and never changed**, except to activate

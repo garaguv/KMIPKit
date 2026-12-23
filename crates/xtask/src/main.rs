@@ -11,7 +11,8 @@
 //!   - the catalogues of the verification battery, one per language under
 //!     `verifications/`, hold the same tables and rows (`verifications.rs`);
 //!   - `docs/evaluating/supply-chain.md` states the trees, versions and
-//!     package count of `Cargo.lock` (`supply_chain.rs`);
+//!     package count of `Cargo.lock`, and the lock file of
+//!     `kmipkit-kubernetes` has the same OpenSSL (`supply_chain.rs`);
 //!   - the texts of the library and of the bindings are ASCII (`ascii.rs`).
 //! - `extract-spec <docs-dir>`: copies the specification tables into `spec/`.
 //! - `operation-pages [--check]`: writes the pages of the operations but for

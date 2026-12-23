@@ -10,6 +10,9 @@
 //!   `300.6.1+3.6.3` carries OpenSSL 3.6.3);
 //! - the sentence that counts the packages of `Cargo.lock` must count them.
 //!
+//! And the `Cargo.lock` of what runs in Kubernetes, a project of its own, has
+//! the `kmipkit` and the `openssl-src` of this one: its image says so.
+//!
 //! The other numbers of the page are prose that a person writes from the
 //! trees; the trees and versions they are written from are what is checked.
 
@@ -19,6 +22,9 @@ use std::process::Command;
 
 /// The page.
 pub const DOC: &str = "docs/evaluating/supply-chain.md";
+
+/// The other `Cargo.lock` whose OpenSSL is released.
+const NESTED: &str = "crates/kmipkit-kubernetes/Cargo.lock";
 
 /// A package of `Cargo.lock`.
 #[derive(Debug, PartialEq)]
@@ -43,7 +49,30 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
             ));
         }
     }
-    Ok(found.into_iter().map(|p| format!("{DOC}: {p}")).collect())
+    let mut found: Vec<String> = found.into_iter().map(|p| format!("{DOC}: {p}")).collect();
+    found.extend(apart(&locked, &lock(&read(NESTED)?)?));
+    Ok(found)
+}
+
+/// The packages the lock file `nested` must have at the version of `locked`,
+/// and does not.
+fn apart(locked: &[Locked], nested: &[Locked]) -> Vec<String> {
+    let version = |all: &[Locked], name: &str| {
+        let found = all.iter().find(|package| package.name == name);
+        found.map_or("none".to_string(), |package| package.version.clone())
+    };
+    ["kmipkit", "openssl-src"]
+        .into_iter()
+        .filter_map(|name| {
+            let (wanted, has) = (version(locked, name), version(nested, name));
+            (wanted != has).then(|| {
+                format!(
+                    "{NESTED}: {name} {has}, and Cargo.lock has {wanted}: raise both \
+                     (cargo update -p {name}, in each)"
+                )
+            })
+        })
+        .collect()
 }
 
 /// The packages of a `Cargo.lock`.
@@ -259,6 +288,16 @@ mod tests {
         let found = mentions(&wrong, &locked);
         assert_eq!(found.len(), 3, "{found:?}");
         assert!(found[0].contains("Cargo.lock has zeroize 1.9.2"));
+    }
+
+    #[test]
+    fn the_other_lock_has_the_same_openssl() {
+        let locked = lock(LOCK).unwrap();
+        assert_eq!(apart(&locked, &locked), Vec::<String>::new());
+        let older = lock(&LOCK.replace("300.6.1+3.6.3", "300.6.0+3.6.2")).unwrap();
+        let found = apart(&locked, &older);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("openssl-src 300.6.0+3.6.2, and Cargo.lock has 300.6.1+3.6.3"));
     }
 
     #[test]

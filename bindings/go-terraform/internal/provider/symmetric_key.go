@@ -63,7 +63,7 @@ func (r *symmetricKey) Create(ctx context.Context, request resource.CreateReques
 	}
 	created, err := r.kms.CreateSymmetricKey(ctx, kmipkit.CryptographicAlgorithm(algorithm), plan.Length.ValueInt32(), options...)
 	if err != nil {
-		fail(&response.Diagnostics, "The key was not made", err)
+		failMaking(&response.Diagnostics, "The key was not made", err)
 		return
 	}
 	plan.ID = types.StringValue(created.UniqueIdentifier.Text)

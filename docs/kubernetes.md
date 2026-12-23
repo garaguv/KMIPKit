@@ -127,12 +127,21 @@ refuses any other.
 | `Retain`, the default | The object stays in the KMS as it is |
 | `Destroy` | The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again |
 
-With `Destroy`, the resource stays until the KMS has destroyed the object, and
-so does a namespace that is being deleted. If the KMS is gone for good, set
-`Retain` and the resource goes. What is destroyed is the object in the status,
-or, if it was rotated since the last look, the one object that has the name now
-and is as declared. The ones before it, which lost the name, stay. If the
-operator never had the object as declared, nothing is destroyed.
+With `Destroy`, the resource stays until the KMS has destroyed the object. If
+the KMS is gone for good, set `Retain` and the resource goes. What is destroyed
+is the object in the status, or, if it was rotated since the last look, the one
+object that has the name now and is as declared. The ones before it, which lost
+the name, stay. If the operator never had the object as declared, nothing is
+destroyed, and nothing holds the resource.
+
+> **Before you delete a namespace, delete its resources with `Destroy`**, and
+> wait for them to go: `kubectl delete kmipobjects --all --namespace team`.
+> Kubernetes deletes the contents of a namespace in no order, so the
+> `KmipConnection`, its Secret and the RoleBinding are usually gone before the
+> operator has used them, and nothing can be created again in a namespace that
+> is being deleted. The object is then not destroyed, and the namespace stays in
+> `Terminating` until each of those resources is set to `Retain`, which leaves
+> the object in the KMS for you to destroy there.
 
 ### What it says
 
@@ -146,7 +155,7 @@ change any annotation: `kubectl annotate kmipobject payments look=1`.
 | `Created`, `Found` | True | It was made, or it was there |
 | `Rotated` | True | The name leads to another object: the status has the new identifier |
 | `Mismatch` | False | The object with that name is not as declared: another algorithm, length, usage. Nothing is changed |
-| `Revoked`, `Missing` | False | Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. Delete the resource and declare it again to have a new one |
+| `Revoked`, `Missing` | False | Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name |
 | `Ambiguous` | False | Several objects have that name. Take the name from the others |
 | `Forbidden`, `SecretNotFound`, `ConnectionNotFound`, `InvalidSecret` | False | Something is missing in the namespace. The message says what |
 | `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |

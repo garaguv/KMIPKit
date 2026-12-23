@@ -87,7 +87,7 @@ func (r *secretData) Create(ctx context.Context, request resource.CreateRequest,
 	material.Wipe()
 	secret.Wipe()
 	if err != nil {
-		fail(&response.Diagnostics, "The secret was not registered", err)
+		failMaking(&response.Diagnostics, "The secret was not registered", err)
 		return
 	}
 	plan.ID = types.StringValue(registered.UniqueIdentifier.Text)

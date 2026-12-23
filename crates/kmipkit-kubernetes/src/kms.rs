@@ -520,11 +520,21 @@ pub fn ensure(
         } else {
             format!(" (it was {})", known.join(", "))
         };
+        // Declared again, the half of a pair that is left would be found, and
+        // the other missed, for ever.
+        let first = if objects.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "{} is still there: destroy it in the KMS, or take its name from it. Then ",
+                ids(&objects)
+            )
+        };
         return Err(Failure::new(
             "Missing",
             format!(
                 "the KMS has {}{seen}. It is not made again: what it protected would still be lost. \
-                 Delete this resource and declare it again to have a new one",
+                 To have a new one: {first}delete this resource and declare it again",
                 missing.join(" and ")
             ),
         ));

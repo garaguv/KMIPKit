@@ -51,7 +51,8 @@ a repository named `terraform-provider-<name>` with signed releases.
    with the identifier of each object, for a replacement too, and
    `skip_destroy = true` only forgets the object. We did not make forgetting the
    default: `destroy` would say done, and the keys would still be there.
-   `prevent_destroy` is Terraform's, and the examples have it.
+   `prevent_destroy` is Terraform's, and the example of the key that encrypts
+   data has it. That of a secret cannot: a new value replaces the object.
 9. **No secret in the state.** The provider never asks for a key. The value of
    secret data is a write-only argument with a version next to it, and there is
    no other way to give it: an ordinary sensitive argument is in the state in

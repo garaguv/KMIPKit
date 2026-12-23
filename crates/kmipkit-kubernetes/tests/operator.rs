@@ -17,10 +17,10 @@ use std::time::Duration;
 use k8s_openapi::api::core::v1::Secret;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
-use kmipkit::spec::{CryptographicUsageMask, RevocationReasonCode, State, Tag};
+use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, State, Tag};
 use kmipkit_kubernetes::api::{KmipConnection, KmipObject, KmipSyncedSecret};
 use kmipkit_kubernetes::operator::{
-    FINALIZER, Operator, reconcile_connection, reconcile_object, reconcile_synced,
+    FINALIZER, Operator, reconcile_connection, reconcile_object, reconcile_synced, serve,
 };
 use kube::runtime::controller::Action;
 use lab::Lab;
@@ -359,6 +359,72 @@ async fn destroy_only_when_told_and_only_once_done() {
     );
 }
 
+/// A namespace that is deleted takes the connection and its Secret first, and
+/// nothing can put them back.
+#[tokio::test]
+async fn a_connection_that_is_gone_holds_only_what_there_is_to_destroy() {
+    let lab = Lab::new();
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    lab.remove("kmipconnections", "team", "kms");
+    lab.delete();
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        !ready && reason == "ConnectionNotFound" && message.contains("Retain"),
+        "{reason}: {message}"
+    );
+    let gone = || {
+        lab.get::<Value>("kmipobjects", "team", "payments")
+            .is_none()
+    };
+    assert!(!gone());
+    lab.declare(json!({"deletionPolicy": "Retain"}));
+    lab.object("payments").await;
+    assert!(gone());
+    assert_eq!(lab.live().len(), 1);
+
+    // One whose connection was never there has nothing to destroy.
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "ConnectionNotFound");
+    lab.delete();
+    lab.object("payments").await;
+    assert!(gone());
+}
+
+/// A server that never says the same words twice: the status changes with each
+/// look, and that is not a reason for another one.
+#[tokio::test]
+async fn the_status_it_writes_does_not_wake_it() {
+    let lab = Lab::new();
+    {
+        let mut state = lab.kms.state.lock().unwrap();
+        state.refuses = vec![Operation::Locate];
+        state.numbers_refusals = true;
+    }
+    lab.declare(json!({}));
+    let running = tokio::spawn(serve(lab.client(MANIFEST)));
+    let looks = || {
+        let patch =
+            "PATCH /apis/kmipkit.github.io/v1alpha1/namespaces/team/kmipobjects/payments/status";
+        let cluster = lab.cluster.lock().unwrap();
+        cluster.asked.iter().filter(|of| *of == patch).count()
+    };
+    // At the start, and when the connection says that it works. The next is
+    // five seconds after.
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let before = looks();
+    assert!((1..=2).contains(&before), "{before} looks in two seconds");
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "KmipServer");
+    // An annotation is.
+    let look = json!({"metadata": {"annotations": {"look": "now"}}});
+    lab.apply("kmipobjects", "team", "payments", look);
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    assert_eq!(looks(), before + 1);
+    running.abort();
+}
+
 #[tokio::test]
 async fn a_pair() {
     let lab = Lab::new();
@@ -395,8 +461,15 @@ async fn a_pair() {
     // Half of it gone: said, and not made again.
     lab.admin().destroy(public).send().unwrap();
     lab.object("signing").await;
-    assert_eq!(lab.ready("kmipobjects", "signing").1, "Missing");
-    assert_eq!(lab.live(), [lab.id("signing")]);
+    let (_, reason, message) = lab.ready("kmipobjects", "signing");
+    assert_eq!(reason, "Missing");
+    let left = lab.id("signing");
+    assert_eq!(lab.live(), std::slice::from_ref(&left));
+    // Declaring it again would find the other half: it says what to do first.
+    assert!(
+        message.contains(&format!("{left} is still there: destroy it")),
+        "{message}"
+    );
 }
 
 #[tokio::test]
@@ -604,6 +677,8 @@ fn the_manifests() {
         crds == kmipkit_kubernetes::api::crds(),
         "manifests/crds.yaml is old: cargo run -- crds > manifests/crds.yaml"
     );
+    // What `kms::connect` refuses, the API server refuses first.
+    assert!(crds.contains("                enum:\n                - \"2.0\"\n                - \"2.1\"\n                - \"3.0\"\n"));
     let version = format!(
         "ghcr.io/garaguv/kmipkit-kubernetes:{}\n",
         env!("CARGO_PKG_VERSION")
