@@ -62,6 +62,8 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- The hint of `KMIP_ERROR_INTEGRITY` names `kmip_envelope_accept`, and not the
+  method of Rust.
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves

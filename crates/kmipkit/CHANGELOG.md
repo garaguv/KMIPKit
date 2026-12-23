@@ -63,6 +63,10 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- `Envelope`: the refusal of data sealed with a KMS key it does not accept no longer names
+  `Envelope::accept`, which other languages call otherwise.
+- `Envelope::cache_data_keys`: a data key whose *Decrypt* took longer than the time it is
+  kept for is erased at once, not at the next message.
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves

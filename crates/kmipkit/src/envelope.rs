@@ -629,6 +629,13 @@ impl Envelope {
         Ok((key, part))
     }
 
+    /// How many opened data keys are kept, if one asked for at `at` still may
+    /// be: an answer can take longer than they are kept for.
+    fn keeps_opened(&self, at: Instant) -> Option<usize> {
+        let (entries, time) = self.cache?;
+        (at.elapsed() < time).then_some(entries)
+    }
+
     /// The keys of sealed data whose header is `header`: its data key from
     /// the cache or the KMS, checked against the commitment.
     fn opened_keys(&self, client: &mut Client, header: &Header) -> Result<Keys, Error> {
@@ -653,7 +660,7 @@ impl Envelope {
         };
         let keys = Keys::derive(&data_key, &header.fixed[BOUND..BOUND + 32], header.segment)?;
         keys.check(&header.fixed)?;
-        if let (true, Some((entries, _))) = (from_kms, self.cache) {
+        if let (true, Some(entries)) = (from_kms, self.keeps_opened(at)) {
             let mut state = self.state();
             // Another thread may have opened the same meanwhile.
             if state.cleared == cleared && state.opened.iter().all(|opened| opened.of != of) {
@@ -675,8 +682,7 @@ impl Envelope {
             return Ok(());
         }
         Err(Error::Envelope(format!(
-            "the data was sealed with the KMS key {key:?}, which this envelope does not accept \
-             (Envelope::accept)"
+            "the data was sealed with the KMS key {key:?}, which this envelope does not accept"
         )))
     }
 
@@ -1568,6 +1574,32 @@ mod tests {
         assert!(!envelope.is_spent(&kept(1, REUSE_BYTES - 1)));
         envelope.state().reused = Some(kept(1, REUSE_BYTES));
         assert!(envelope.state().reused.is_none());
+    }
+
+    #[test]
+    fn an_opened_data_key_that_came_late_is_not_kept() {
+        let minute = Duration::from_secs(60);
+        let envelope = Envelope::new("k").cache_data_keys(3, minute);
+        let now = Instant::now();
+        assert_eq!(envelope.keeps_opened(now), Some(3));
+        let brief = Envelope::new("k").cache_data_keys(3, Duration::from_nanos(1));
+        std::thread::sleep(Duration::from_millis(1));
+        assert_eq!(brief.keeps_opened(now), None);
+        assert_eq!(Envelope::new("k").keeps_opened(now), None);
+    }
+
+    /// What it reads is erased with the buffer: one that grew would leave a
+    /// copy behind.
+    #[test]
+    fn a_segment_is_read_without_the_buffer_growing() {
+        for size in [16, 100, 64 * 1024, 100_000] {
+            let mut buffer = Vec::with_capacity(size);
+            let (at, capacity) = (buffer.as_ptr(), buffer.capacity());
+            let data = vec![7; 2 * size];
+            read_up_to(&mut data.as_slice(), &mut buffer, size).unwrap();
+            assert_eq!(buffer.len(), size);
+            assert_eq!((buffer.as_ptr(), buffer.capacity()), (at, capacity));
+        }
     }
 
     #[test]
