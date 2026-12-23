@@ -110,7 +110,8 @@ and without those, no password is sent.
 `~/.config/kmipkit/config.yaml` (or `$XDG_CONFIG_HOME/kmipkit/config.yaml`;
 `%APPDATA%\kmipkit\config.yaml` on Windows), or the file `--config FILE` or
 `KMIP_CONFIG` names. It has named servers; `--server NAME` (or
-`KMIP_SERVER`) picks one, and `default:` says which when none is named.
+`KMIP_SERVER`) picks one, and `default:` says which when none is named (without
+that line, the one called `default`).
 
 ```yaml
 # ~/.config/kmipkit/config.yaml
@@ -188,6 +189,8 @@ are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0
 half: `verify`), `--group NAME` (its *Object Group*), `--activate` (a key
 is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the
 one the policy's recipe says, named `--name`.
+Of a pair, the private key is called NAME and the public key NAME`-public`, because
+a name is of one object in KMIP.
 
 ```text
 $ kmipkit key create --name payments --activate
