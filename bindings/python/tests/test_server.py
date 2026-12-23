@@ -670,7 +670,7 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
     raised: list[BaseException] = []
     with (
         Listener(listening(servers, timeout_ms=-1, message_timeout_ms=-1)) as listener,
-        connected(servers, listener, listener.port) as (_client, connection),
+        connected(servers, listener, listener.port) as (client, connection),
     ):
 
         def serve() -> None:
@@ -681,7 +681,8 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
 
         thread = threading.Thread(target=serve)
         thread.start()
-        time.sleep(0.2)
+        # Answered: it serves, and waits for the next one.
+        client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
         closing = time.monotonic()
         connection.close()
         thread.join(15)

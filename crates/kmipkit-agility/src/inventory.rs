@@ -7,7 +7,7 @@ use std::sync::Arc;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::message::RequestBatchItem;
 use kmipkit::protocol::operations::{AttributeReference, GetAttributesResponse, LocateRequest};
-use kmipkit::protocol::{Enumerated, Identifier};
+use kmipkit::protocol::{self, Enumerated, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, DigitalSignatureAlgorithm, Enumeration, HashingAlgorithm,
     MaskGenerator, ObjectType, Operation, PaddingMethod, State, Tag,
@@ -203,8 +203,12 @@ pub enum RulesToday {
     Unknown(String),
 }
 
+/// The most objects of one type taken from a server: one that gives others
+/// with each page would never end.
+const MOST: usize = 1 << 20;
+
 /// Every object of `kinds` the client can see, by type, and whether that is
-/// all.
+/// all. An error if there are more than [`MOST`] of a type.
 pub(crate) async fn locate(
     client: &mut AnyClient<'_>,
     kinds: &[ObjectType],
@@ -253,6 +257,16 @@ pub(crate) async fn locate(
             if of_kind.len() == before {
                 complete &= all(of_kind.len()).unwrap_or(false);
                 break;
+            }
+            if of_kind.len() > MOST {
+                let reason = format!(
+                    "the server lists more than {MOST} objects of the type {}, and does not end",
+                    kind.name()
+                );
+                let tag = Tag::UniqueIdentifier.into();
+                return Err(
+                    Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into(),
+                );
             }
             offset = offset.saturating_add(count);
         }

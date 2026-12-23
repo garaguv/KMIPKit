@@ -420,7 +420,8 @@ int main() {
                            != std::string::npos);
                 KMIP_CHECK(closed.hint().find("Connection::close") != std::string::npos);
             });
-            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            // Answered: it serves, and waits for the next one.
+            (void)peer.query(query_operations());
             const auto closing = std::chrono::steady_clock::now();
             connection.close();
             serving.get();

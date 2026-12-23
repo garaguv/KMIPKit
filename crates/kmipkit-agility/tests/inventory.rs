@@ -13,12 +13,14 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
     ApplicationSpecificInformation, Attribute, CryptographicParameters,
 };
+use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{AddAttributeRequest, SetAttributeRequest};
 use kmipkit::spec::{
     CryptographicAlgorithm, HashingAlgorithm, ObjectType, Operation, SecretDataType, State, Tag,
 };
 use kmipkit::transport::{self, Transport};
+use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{
     Guard, Inventory, InventoryKey, InventoryOptions, MadeUnder, Mode, Policy, RotateOptions,
@@ -561,6 +563,33 @@ fn every_page_is_read_and_a_server_without_pages_is_told() {
     shared.0.lock().unwrap().ignores_offset_items = true;
     let inventory = inventory_of(&guard, &mut client).unwrap();
     assert_eq!((inventory.keys.len(), inventory.complete), (2, false));
+}
+
+/// A server whose every page has identifiers it had not given.
+struct Endless(std::ops::Range<usize>);
+
+impl Transport for Endless {
+    fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        let ids = self.0.by_ref().take(1 << 16);
+        let ids = ids.map(|id| Ttlv::new(Tag::UniqueIdentifier, Value::TextString(id.to_string())));
+        let response = ResponseMessage {
+            header: ResponseHeader::new(Version::V2_1, 0),
+            batch_items: vec![ResponseBatchItem::success(Operation::Locate, ids.collect())],
+        };
+        Ok(ttlv::encode(&response.encode().unwrap()).unwrap())
+    }
+}
+
+#[test]
+fn a_server_whose_pages_do_not_end_is_an_error() {
+    // It does end, far past the limit, so that without one this fails.
+    let mut client = Client::over(Endless(0..3 << 20), Version::V2_1);
+    let within = std::time::Duration::ZERO;
+    let options = InventoryOptions::default();
+    let error = kmipkit_agility::certificates(&mut client, within, options).unwrap_err();
+    assert_eq!(error.kind(), kmipkit::ErrorKind::InvalidResponse);
+    let error = error.to_string();
+    assert!(error.contains("does not end"), "{error}");
 }
 
 /// A connection that does `before` something to the server when it is the
