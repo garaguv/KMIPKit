@@ -602,8 +602,9 @@ static void deliver(napi_env env, napi_value unused, void *context, void *data) 
 
 /* ---- what JavaScript calls ---- */
 
+/* One more than it takes: C has no array of none. */
 #define ARGUMENTS(count)                                                          \
-    napi_value given[count];                                                      \
+    napi_value given[count + 1];                                                  \
     size_t given_count = count;                                                   \
     struct environment *owner = NULL;                                             \
     if (napi_get_cb_info(env, info, &given_count, given, NULL, (void **)&owner) != napi_ok || \

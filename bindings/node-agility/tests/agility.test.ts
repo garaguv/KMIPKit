@@ -2,7 +2,7 @@
 // the Python ones do.
 
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { connect, createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -550,7 +550,8 @@ test('the options of a central server arrive', async () => {
     maxConnections: 8,
   });
   assert.ok(await central.status());
-  assert.ok(readFileSync(join(elsewhere, 'state', 'status.json')).length > 0);
+  // Written a moment after the server starts.
+  await until(() => existsSync(join(elsewhere, 'state', 'status.json')));
 });
 
 test('a central server chooses its minimum TLS version and its ciphers', async () => {

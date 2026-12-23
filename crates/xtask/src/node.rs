@@ -368,9 +368,17 @@ fn calls(types: &Types, headers: &[&[Declaration]]) -> Result<String, String> {
                     layout.size
                 );
                 for (field, offset, _) in &layout.fields {
+                    // For MSVC the offset of an element of an array is no constant.
+                    let place = match field.split_once('[') {
+                        Some((array, index)) => format!(
+                            "offsetof({name}, {array}) + {} * sizeof((({name} *)0)->{field})",
+                            index.trim_end_matches(']')
+                        ),
+                        None => format!("offsetof({name}, {field})"),
+                    };
                     let _ = writeln!(
                         out,
-                        "_Static_assert(offsetof({name}, {field}) == {offset}, \"{name}.{field}\");"
+                        "_Static_assert({place} == {offset}, \"{name}.{field}\");"
                     );
                 }
                 for field in &structure.fields {

@@ -2700,10 +2700,10 @@ _Static_assert(offsetof(kmip_agility_task, options) == 40, "kmip_agility_task.op
 _Static_assert(offsetof(kmip_agility_task, encrypted) == 48, "kmip_agility_task.encrypted");
 _Static_assert(offsetof(kmip_agility_task, cryptographic_parameters) == 56, "kmip_agility_task.cryptographic_parameters");
 _Static_assert(offsetof(kmip_agility_task, data) == 72, "kmip_agility_task.data");
-_Static_assert(offsetof(kmip_agility_task, keys[0]) == 88, "kmip_agility_task.keys[0]");
-_Static_assert(offsetof(kmip_agility_task, keys[1]) == 96, "kmip_agility_task.keys[1]");
-_Static_assert(offsetof(kmip_agility_task, signatures[0]) == 104, "kmip_agility_task.signatures[0]");
-_Static_assert(offsetof(kmip_agility_task, signatures[1]) == 112, "kmip_agility_task.signatures[1]");
+_Static_assert(offsetof(kmip_agility_task, keys) + 0 * sizeof(((kmip_agility_task *)0)->keys[0]) == 88, "kmip_agility_task.keys[0]");
+_Static_assert(offsetof(kmip_agility_task, keys) + 1 * sizeof(((kmip_agility_task *)0)->keys[1]) == 96, "kmip_agility_task.keys[1]");
+_Static_assert(offsetof(kmip_agility_task, signatures) + 0 * sizeof(((kmip_agility_task *)0)->signatures[0]) == 104, "kmip_agility_task.signatures[0]");
+_Static_assert(offsetof(kmip_agility_task, signatures) + 1 * sizeof(((kmip_agility_task *)0)->signatures[1]) == 112, "kmip_agility_task.signatures[1]");
 _Static_assert(sizeof(kmip_agility_step) == 160, "kmip_agility_step");
 _Static_assert(offsetof(kmip_agility_step, size) == 0, "kmip_agility_step.size");
 _Static_assert(offsetof(kmip_agility_step, operation) == 8, "kmip_agility_step.operation");
@@ -2722,12 +2722,12 @@ _Static_assert(offsetof(kmip_agility_step, fields_len) == 80, "kmip_agility_step
 _Static_assert(offsetof(kmip_agility_step, ephemeral) == 88, "kmip_agility_step.ephemeral");
 _Static_assert(offsetof(kmip_agility_step, next) == 96, "kmip_agility_step.next");
 _Static_assert(offsetof(kmip_agility_step, encrypted) == 104, "kmip_agility_step.encrypted");
-_Static_assert(offsetof(kmip_agility_step, signatures[0]) == 112, "kmip_agility_step.signatures[0]");
-_Static_assert(offsetof(kmip_agility_step, signatures[1]) == 120, "kmip_agility_step.signatures[1]");
-_Static_assert(offsetof(kmip_agility_step, checks[0]) == 128, "kmip_agility_step.checks[0]");
-_Static_assert(offsetof(kmip_agility_step, checks[1]) == 132, "kmip_agility_step.checks[1]");
-_Static_assert(offsetof(kmip_agility_step, check_whys[0]) == 136, "kmip_agility_step.check_whys[0]");
-_Static_assert(offsetof(kmip_agility_step, check_whys[1]) == 144, "kmip_agility_step.check_whys[1]");
+_Static_assert(offsetof(kmip_agility_step, signatures) + 0 * sizeof(((kmip_agility_step *)0)->signatures[0]) == 112, "kmip_agility_step.signatures[0]");
+_Static_assert(offsetof(kmip_agility_step, signatures) + 1 * sizeof(((kmip_agility_step *)0)->signatures[1]) == 120, "kmip_agility_step.signatures[1]");
+_Static_assert(offsetof(kmip_agility_step, checks) + 0 * sizeof(((kmip_agility_step *)0)->checks[0]) == 128, "kmip_agility_step.checks[0]");
+_Static_assert(offsetof(kmip_agility_step, checks) + 1 * sizeof(((kmip_agility_step *)0)->checks[1]) == 132, "kmip_agility_step.checks[1]");
+_Static_assert(offsetof(kmip_agility_step, check_whys) + 0 * sizeof(((kmip_agility_step *)0)->check_whys[0]) == 136, "kmip_agility_step.check_whys[0]");
+_Static_assert(offsetof(kmip_agility_step, check_whys) + 1 * sizeof(((kmip_agility_step *)0)->check_whys[1]) == 144, "kmip_agility_step.check_whys[1]");
 _Static_assert(offsetof(kmip_agility_step, owner) == 152, "kmip_agility_step.owner");
 static void call_kmip_agility_step_free(void *f, const value *a, value *r) {
     (void)a, (void)r;

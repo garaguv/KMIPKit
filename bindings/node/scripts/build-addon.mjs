@@ -53,9 +53,15 @@ if (process.platform === 'win32') {
     writeFileSync(
       join(work, 'build.cmd'),
       `@call "${studio}\\VC\\Auxiliary\\Build\\vcvars64.bat" >nul || exit /b 1\r\n` +
-        `@cl ${flags} ${given} "${source}" /link /out:kmipkit.node || exit /b 1\r\n`,
+        `@cl ${flags} ${given} /Fo"${join(work, 'addon.obj')}" "${source}" ` +
+        `/link /out:"${join(work, 'kmipkit.node')}" || exit /b 1\r\n`,
     );
-    execFileSync('cmd.exe', ['/d', '/c', 'build.cmd'], { cwd: work, stdio: 'inherit' });
+    // Not in `work`: a process that the compiler leaves behind keeps its
+    // folder, which then cannot be removed.
+    execFileSync('cmd.exe', ['/d', '/c', join(work, 'build.cmd')], {
+      cwd: tmpdir(),
+      stdio: 'inherit',
+    });
     copyFileSync(join(work, 'kmipkit.node'), output);
   } finally {
     rmSync(work, { recursive: true, force: true });
