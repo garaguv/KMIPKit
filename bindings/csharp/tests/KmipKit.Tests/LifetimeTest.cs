@@ -46,6 +46,18 @@ public sealed class LifetimeTest
         Assert.Equal(KmipVersion.V2_1, again.Version);
     }
 
+    /// <summary>Its finalizer runs all the same, and an exception there ends the process.</summary>
+    [Fact]
+    public void AnEnvelopeThatCouldNotBeMadeIsCollected()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            Assert.Throws<ArgumentNullException>(() => new Envelope(null!));
+        }
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference Client_(TestServer server)
     {

@@ -57,7 +57,8 @@ public sealed unsafe class Envelope : IDisposable
         _lock = new HandleLock(*(nint*)outPtr, handle => Native.kmip_envelope_free(handle), "envelope");
     }
 
-    ~Envelope() => _lock.FreeFromFinalizer(this);
+    // Null if the constructor failed.
+    ~Envelope() => _lock?.FreeFromFinalizer(this);
 
     private Envelope Set(Func<nint, MarshalArena, nint, uint> setting)
     {
