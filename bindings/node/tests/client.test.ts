@@ -246,7 +246,7 @@ test('an answer that cannot be read is kept only when asked for', async () => {
   assert.ok(start.isTruncated);
   const whole = await failure(keeping, { keepUnreadAnswer: 1000 });
   assert.ok(whole.unreadAnswer!.data.includes('hunter2'));
-  await sleep(20);
+  while (events.filter(({ kind }) => kind === k.EventKind.FAILED).length < 2) await sleep(5);
   const { inspect } = await import('node:util');
   for (const shown of [
     inspect(whole, { depth: 9 }),
@@ -325,7 +325,7 @@ test('the hook a check in progress asks is kept until it ends', async (t) => {
       answer.resolve({ refuse: 'the old one says no' });
     }
     await assert.rejects(checked, /the old one says no/);
-    await sleep(0);
+    while (released.mock.callCount() === 0) await sleep(5);
     assert.equal(released.mock.callCount(), 1, check);
   }
 });
@@ -416,7 +416,9 @@ test('calls at once on one client take turns; on an asynchronous pool, they do n
     new Set(many.map((each) => each.object.keyBytes(pool.version).toString('hex'))).size,
     1,
   );
-  assert.deepEqual([pool.size, pool.inFlight], [4, 0]);
+  // The library counts a request out a moment after its answer is given.
+  while (pool.inFlight > 0) await sleep(5);
+  assert.equal(pool.size, 4);
 });
 
 test('a pool lends its clients', async () => {

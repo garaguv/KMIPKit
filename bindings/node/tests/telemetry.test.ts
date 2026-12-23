@@ -54,6 +54,7 @@ test('every call is a measure and a span', async () => {
   const telemetry = new Telemetry({ meterProvider: meters, tracerProvider: tracers });
   const pool = closing(await Pool.connect(server.options({ trace: telemetry.trace }), 1));
   telemetry.observePool('kms', pool);
+  let waiting: Promise<unknown> | undefined;
   await pool.use(async (client) => {
     await client.discoverVersions();
     await assert.rejects(client.get('no-such-object'));
@@ -67,12 +68,11 @@ test('every call is a measure and a span', async () => {
     ]);
     assert.equal((await points('kmip.client.connection.max'))[0]!.value, 1);
     // A call that waits for the connection.
-    const waiting = pool.use((other) => other.discoverVersions());
+    waiting = pool.use((other) => other.discoverVersions());
     await new Promise((done) => setTimeout(done, 30));
-    void waiting;
   });
-  await pool.use(() => undefined);
-  await new Promise((done) => setTimeout(done, 30));
+  // What a client does is told before its answer is given.
+  await waiting;
   const calls = await points('rpc.client.call.duration');
   const failed = calls.find((point) => 'error.type' in point.attributes)!;
   assert.deepEqual(failed.attributes, {

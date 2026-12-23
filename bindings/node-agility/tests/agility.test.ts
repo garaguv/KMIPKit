@@ -8,7 +8,6 @@ import { connect, createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -294,7 +293,7 @@ test('what a guard found is told although it is replaced or disposed of at once'
   }
   guard.dispose();
   assert.deepEqual(told, []);
-  await sleep(20);
+  await until(() => told.length === 3);
   assert.deepEqual(told, ['replaced', 'stopped', 'disposed']);
 });
 
