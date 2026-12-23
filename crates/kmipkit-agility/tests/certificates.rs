@@ -4,7 +4,7 @@
 
 mod keys;
 
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use keys::fake::{Shared, authority};
 use keys::{names, sent, turns};
@@ -946,6 +946,12 @@ fn the_request_of_a_certify_is_as_kmip_says() {
     let why = renew_certificate(&mut client, &old, &twice).unwrap_err();
     assert!(why.to_string().contains("Activation Date"), "{why}");
     assert!(!sent(&shared).contains(&Operation::Certify));
+    // An Offset has to be sent with a Re-certify of one that is deactivated.
+    let web = id_of(&mut client, "web");
+    let dated = RenewOptions::default().attribute(Attribute::ActivationDate(4_000_000_000));
+    let why = renew_certificate(&mut client, &web, &dated).unwrap_err();
+    assert!(why.to_string().contains("Deactivation Date"), "{why}");
+    assert!(!sent(&shared).contains(&Operation::ReCertify));
 
     let unnamed = DeleteAttributeRequest {
         unique_identifier: Some(old.clone()),
@@ -1025,6 +1031,25 @@ fn one_that_ends_before_it_is_active_does_not_take_the_name() {
     let renewed = renew_certificate(&mut client, &old, &options).unwrap();
     assert_eq!(kinds(&renewed), [RotationProblemKind::Dates]);
     assert_eq!(renewed.replaced.names, ["web"]);
+
+    // Nor with the date among the attributes, of one that waits as the old.
+    let value = client.get(&old).send().unwrap().object;
+    let ManagedObject::Certificate(web) = value else {
+        panic!("{old} is not a certificate")
+    };
+    let idle = register(&mut client, "idle", web.certificate_value);
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+    let active = i64::try_from(now.as_secs()).unwrap() + 7 * DAY as i64;
+    let options = RenewOptions::default()
+        .certificate_request(authority::request(
+            "web.example.com",
+            &[],
+            &authority::key(),
+        ))
+        .attribute(Attribute::ActivationDate(active));
+    let renewed = renew_certificate(&mut client, &idle, &options).unwrap();
+    assert_eq!(kinds(&renewed), [RotationProblemKind::Dates]);
+    assert_eq!(renewed.replaced.names, ["idle"]);
 }
 
 /// On a server that does not delete a name it is changed to another, which is
@@ -1041,4 +1066,106 @@ fn the_name_the_old_one_was_left_with_stays() {
         assert_eq!(renewed.created.names, ["web"]);
         assert_eq!(renewed.replaced.names, [format!("web-replaced-{old}")]);
     }
+}
+
+/// On a server that lets several objects have the name of a renewal that
+/// stopped, whether one of them is its certificate is known, or it is not gone
+/// on.
+#[test]
+fn what_has_the_name_of_a_renewal_is_not_guessed() {
+    let waiting = || Attribute::Name(Name::new("web-renewing"));
+    let left = |client: &mut Client, shared: &Shared| {
+        shared.0.lock().unwrap().unique_names = false;
+        let old = id_of(client, "web");
+        for _ in 0..2 {
+            let key = new_pair(client);
+            add(client, &key, waiting());
+        }
+        let value = x509(&authority::key(), &["web.example.com"], 0, 90);
+        let made = register(client, "web-renewing", value);
+        client.activate(&made).send().unwrap();
+        (old, made)
+    };
+
+    // Two other objects do not hide it, nor does a server that gives one of
+    // them each time.
+    for page in [usize::MAX, 1] {
+        let (mut client, shared) = connected(Version::V2_1);
+        let (old, made) = left(&mut client, &shared);
+        shared.0.lock().unwrap().longest_page = page;
+        let options = RenewOptions::default().public_key(new_pair(&mut client));
+        let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+        assert_eq!(renewed.created.unique_identifier, made);
+    }
+
+    // A server that does not look at the type: what it does not say is told.
+    let (mut client, shared) = connected(Version::V2_1);
+    let (old, _) = left(&mut client, &shared);
+    let options = RenewOptions::default().public_key(new_pair(&mut client));
+    shared.0.lock().unwrap().ignores_types = true;
+    let stored = shared.0.lock().unwrap().stored();
+    let why = renew_certificate(&mut client, &old, &options).unwrap_err();
+    assert!(matches!(why, KeyError::NotKnown(_)), "{why}");
+    assert_eq!(shared.0.lock().unwrap().stored(), stored);
+}
+
+/// The names the old one was left with do not move, whatever was done to renew
+/// it again.
+#[test]
+fn a_name_that_was_left_aside_is_not_that_of_a_renewal() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    let aside = format!("api-replaced-{old}");
+    add(&mut client, &old, Attribute::Name(Name::new(aside.clone())));
+    shared.0.lock().unwrap().ignores = vec![Operation::DeleteAttribute];
+    let options = RenewOptions::default().public_key(new_pair(&mut client));
+    let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+    assert_eq!(renewed.problems, []);
+    assert_eq!(renewed.created.names, ["web"]);
+    let mut kept = renewed.replaced.names;
+    kept.sort();
+    assert_eq!(kept, [aside, format!("web-replaced-{old}")]);
+}
+
+/// A renewal that stopped with the name taken from the old one is not said to
+/// be done if the names of the new one cannot be read.
+#[test]
+fn the_names_of_the_new_one_that_cannot_be_read_are_told() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    let options = RenewOptions::default().public_key(new_pair(&mut client));
+    let new = renew_certificate(&mut client, &old, &options).unwrap();
+    let new = new.created.unique_identifier;
+    // As it was then: neither has the name.
+    add(
+        &mut client,
+        &new,
+        Attribute::Name(Name::new("web-renewing")),
+    );
+    let unnamed = DeleteAttributeRequest {
+        unique_identifier: Some(new.clone()),
+        current_attribute: Some(Attribute::Name(Name::new("web"))),
+        attribute_reference: None,
+    };
+    client.send(&unnamed).unwrap();
+
+    let its = Value::TextString(new.to_string());
+    let garbled = keys::Answers(shared, move |_, _, payload: &mut Vec<Ttlv>| {
+        if !payload.iter().any(|item| item.value == its) {
+            return;
+        }
+        for item in payload {
+            if let (true, Value::Structure(all)) = (item.tag == Tag::Attributes, &mut item.value) {
+                for name in all.iter_mut().filter(|one| one.tag == Tag::Name) {
+                    name.value = Value::LongInteger(0);
+                }
+            }
+        }
+    });
+    let mut garbled = Client::over(garbled, Version::V2_1);
+    let renewed = renew_certificate(&mut garbled, &old, &options).unwrap();
+    assert_eq!(kinds(&renewed), [RotationProblemKind::Unread]);
+    // Once they can be, the name moves.
+    let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+    is_in_place(&mut client, &renewed, &old, "web");
 }

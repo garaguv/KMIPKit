@@ -745,6 +745,38 @@ test('what is not of its class is refused before the library reads it', async ()
   }
 });
 
+test('what the program disposes of while it is asked for a value is not used', async () => {
+  const { guard, client } = await connected(server, POLICY);
+  const hooked = new Guard(Policy.fromYaml(POLICY));
+  const message = Item.text(Tag.NAME_VALUE, 'x');
+  const { encode } = message;
+  message.encode = () => {
+    hooked.dispose();
+    return encode.call(message);
+  };
+  assert.throws(() => hooked.decide(message), /the guard is closed/);
+
+  const asking = Object.create(client, {
+    version: {
+      get: () => {
+        guard.dispose();
+        return Version.V2_1;
+      },
+    },
+  }) as Client;
+  await assert.rejects(guard.key(asking, 'x'), /the guard is closed/);
+
+  const floor = Policy.fromYaml(POLICY);
+  const given = {
+    floor,
+    get signedBy() {
+      floor.dispose();
+      return [];
+    },
+  };
+  assert.throws(() => new Store(Source.folder(folder()), given), /the policy is closed/);
+});
+
 test('what a newer library says is not lost', () => {
   const arena = new Arena();
   const decision = arena.struct(ffi.kmip_agility_decision);
@@ -784,6 +816,11 @@ test('a library older than the TLS of a central server is refused', async (t) =>
       message: /would ignore it: use 1\.1\.0 or later/,
     });
   }
+  // Zero is the default, as a bigint too.
+  await failed(
+    () => started(folder(), { messageTimeoutMs: 0n as never }),
+    AgilityStatus.CONFIGURATION,
+  );
 });
 
 test('an object the program marked itself is found not marked', async () => {

@@ -670,13 +670,20 @@ pub(crate) fn names_in(attributes: &[Attribute]) -> Vec<String> {
 
 /// The keys named `name` in the state `wanted`, at most two, each with
 /// `also` of its attributes, and whether the server says there are more. A
-/// server may ignore what a *Locate* asks for, so each is looked at itself.
+/// server may ignore what a *Locate* asks for, so each is looked at itself,
+/// but for the type (`kind`; `None`: any), which is for the caller.
 pub(crate) async fn search(
     client: &mut AnyClient<'_>,
     name: &str,
     wanted: State,
+    kind: Option<ObjectType>,
     also: &[AttributeReference],
 ) -> Result<(Vec<(Identifier, GetAttributesResponse)>, bool), KeyError> {
+    let mut attributes = vec![
+        Attribute::Name(Name::new(name)),
+        Attribute::State(wanted.into()),
+    ];
+    attributes.extend(kind.map(|kind| Attribute::ObjectType(kind.into())));
     let found = client
         .send(&LocateRequest {
             maximum_items: Some(2),
@@ -684,10 +691,7 @@ pub(crate) async fn search(
             storage_status_mask: None,
             object_group_member: None,
             object_class_mask: None,
-            attributes: vec![
-                Attribute::Name(Name::new(name)),
-                Attribute::State(wanted.into()),
-            ],
+            attributes,
         })
         .await?;
     let more = found.located_items.is_some_and(|count| count > 1);
@@ -730,9 +734,10 @@ pub(crate) async fn search_all(
     client: &mut AnyClient<'_>,
     name: &str,
     wanted: State,
+    kind: Option<ObjectType>,
     also: &[AttributeReference],
 ) -> Result<Vec<(Identifier, GetAttributesResponse)>, KeyError> {
-    match search(client, name, wanted, also).await? {
+    match search(client, name, wanted, kind, also).await? {
         (keys, true) if keys.len() < 2 => Err(KeyError::Several(format!(
             "the server says that more than one {} key is named {name:?}, and gives only {}",
             wanted.name(),
@@ -748,7 +753,7 @@ pub(crate) async fn find(
     name: &str,
     also: &[AttributeReference],
 ) -> Result<(Identifier, GetAttributesResponse), KeyError> {
-    let (mut keys, more) = search(client, name, State::Active, also).await?;
+    let (mut keys, more) = search(client, name, State::Active, None, also).await?;
     if keys.len() > 1 || more {
         let ids: Vec<String> = keys.iter().map(|(id, _)| id.to_string()).collect();
         return Err(KeyError::Several(format!(
@@ -760,7 +765,7 @@ pub(crate) async fn find(
         return Ok(key);
     }
     // Only to say more: a failure here changes nothing.
-    let waiting = search(client, name, State::PreActive, &[]).await;
+    let waiting = search(client, name, State::PreActive, None, &[]).await;
     let waiting = waiting.ok().and_then(|(keys, _)| keys.into_iter().next());
     Err(KeyError::NotFound(match waiting {
         Some((id, _)) => format!(

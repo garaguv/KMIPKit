@@ -185,7 +185,14 @@ export class Policy extends Held {
    * `sendRaw` of a client or of a pool gives it, and `version` that of KMIP it was asked over. One
    * that cannot be read is an `AgilityError`. */
   checkAnswer(answer: Item, version: Version): KmsReport {
-    return report(this.life.handle, answer, version);
+    const { handle } = this.life;
+    // `answer.encode` may be the program's, which may dispose of this.
+    const release = this.life.hold();
+    try {
+      return report(handle, answer, version);
+    } finally {
+      release();
+    }
   }
 }
 

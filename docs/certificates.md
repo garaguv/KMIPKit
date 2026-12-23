@@ -203,7 +203,8 @@ Until then a renewal for that key is refused, and says this.
 would stop being usable in the KMS when the old one did. So if the old object has a
 *Deactivation Date*, KMIPKit sends an *Offset* of 0, and the server
 moves both. `offset` with another number says after how many seconds the new one
-is *Active* in the KMS; an *Activation Date* among the attributes as well is refused. Who receives the certificate looks only at the dates inside it.
+is *Active* in the KMS. An *Activation Date* among the attributes is refused if there is
+an `offset`, or if the old object has a *Deactivation Date*: give the `offset`. Who receives the certificate looks only at the dates inside it.
 
 ## A server that cannot renew
 

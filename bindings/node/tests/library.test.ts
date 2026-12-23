@@ -176,6 +176,10 @@ test('an empty list of ciphers is an option that an older library lacks', async 
   await assert.rejects(kmipkit.Listener.bind({ cipherList: '' } as never), {
     code: 'ERR_KMIP_LIBRARY_TOO_OLD',
   });
+  // Zero is the default, as a bigint too.
+  await assert.rejects(kmipkit.Listener.bind({ messageTimeoutMs: 0n } as never), {
+    message: /address is required/,
+  });
 });
 
 test('a path of the library may be relative', () => {

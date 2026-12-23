@@ -71,7 +71,7 @@
 //!
 //! The line `garbles <tag>...` has the servers of `--identity` answer *Get
 //! Attributes* with a value of another type in those attributes, by their
-//! names in KMIP (`State`), until the next such line (none after the space: as
+//! names in XML (`ObjectType`), until the next such line (none after the space: as
 //! they were), and is answered with `garbles`: what the tests of the secrets in
 //! the configuration ask.
 //!
@@ -269,7 +269,9 @@ fn main() {
             Some(("garbles", names)) => {
                 let garbled: Vec<Tag> = names
                     .split_whitespace()
-                    .map(|name| Tag::from_name(name).unwrap_or_else(|| panic!("not a tag: {name}")))
+                    .map(|name| {
+                        Tag::from_wire_name(name).unwrap_or_else(|| panic!("not a tag: {name}"))
+                    })
                     .collect();
                 for server in &identified {
                     server.state.lock().unwrap().garbles.clone_from(&garbled);

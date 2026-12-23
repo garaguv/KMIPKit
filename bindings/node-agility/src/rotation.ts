@@ -215,7 +215,8 @@ export async function run(
   return await runSteps(client, (arena, out, error) => {
     const task = arena.struct(ffi.kmip_agility_task).set('kind', kind);
     fill(task, arena);
-    return lib().kmip_agility_guard_start(guard.handle, task.address, client.version, out, error);
+    const { version } = client;
+    return lib().kmip_agility_guard_start(guard.handle, task.address, version, out, error);
   });
 }
 

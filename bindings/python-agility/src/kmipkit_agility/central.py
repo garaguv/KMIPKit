@@ -97,8 +97,9 @@ class CentralServer(Owned):
             minimum_tls_version=whole(minimum_tls_version, "minimum_tls_version", 32),
             message_timeout_ms=_ms(message_timeout),
         )
-        given = (minimum_tls_version, cipher_list, cipher_suites, message_timeout)
-        if any(given) and not hasattr(lib(), "kmip_agility_inventory_export"):
+        ciphers = cipher_list is not None or cipher_suites is not None
+        newer = ciphers or minimum_tls_version or message_timeout
+        if newer and not hasattr(lib(), "kmip_agility_inventory_export"):
             # An older library would accept the TLS they forbid, without a word.
             raise NotImplementedError(
                 "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "

@@ -39,6 +39,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The inventory of a server that gives other identifiers with each page of a
   *Locate* never ended. More than 1,048,576 objects of one type are now an error.
   With the native library of this release.
+- `CentralServer(cipher_list="")`, or an empty `cipher_suites`, with a
+  kmipkit_agility_c older than 1.1.0 is a `NotImplementedError`, as any other
+  value: the server started with the ciphers of the library, without a word.
 
 ## [1.2.0] - 2026-12-23
 

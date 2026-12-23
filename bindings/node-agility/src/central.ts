@@ -81,14 +81,14 @@ const OPTIONS: ReadonlySet<string> = new Set([
 function optionsToC(options: CentralOptions, arena: Arena) {
   const given = fields(options, OPTIONS, 'the options of a central server');
   const [total, perAddress] = several(given.handshakes, 2, 2, 'handshakes');
-  const newer = [
+  const newer: unknown[] = [
     given.minimumTlsVersion,
     given.cipherList,
     given.cipherSuites,
     given.messageTimeoutMs,
   ];
   // An older library would accept the TLS they forbid, without a word.
-  if (newer.some((each) => present(each) && each !== 0)) {
+  if (newer.some((each) => present(each) && each !== 0 && each !== 0n)) {
     needs('1.1.0', 'minimumTlsVersion, cipherList, cipherSuites and messageTimeoutMs');
   }
   const size = (value: unknown, what: string) => number(value ?? 0, 'size_t', what);

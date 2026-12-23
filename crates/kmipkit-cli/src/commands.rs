@@ -178,16 +178,19 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
     };
     candidates.sort_by_key(ToString::to_string);
     candidates.dedup();
+    let mut needed = vec![Tag::ObjectType, Tag::State];
+    // Of one given by its identifier the Name is not looked at: it may be one
+    // that cannot be read.
+    needed.extend(name.map(|_| Tag::Name));
     let mut found = Vec::new();
     for id in candidates {
-        let answer = client
+        let mut asked = client
             .get_attributes(&id)
-            .attribute(Tag::State)
-            .attribute(Tag::Name)
-            .attribute(Tag::ObjectType)
-            .unreadable_attributes(UnreadableAttributes::Keep)
-            .send();
-        let answer = match answer {
+            .unreadable_attributes(UnreadableAttributes::Keep);
+        for tag in &needed {
+            asked = asked.attribute(*tag);
+        }
+        let answer = match asked.send() {
             Err(kmipkit::Error::Server {
                 reason:
                     Some(Enumerated::Known(

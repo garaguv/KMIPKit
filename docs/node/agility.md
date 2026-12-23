@@ -998,7 +998,7 @@ try {
 // Where the program stands, once its answer is there.
 await setTimeout(500);
 console.log('what the server knows:');
-const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? Number(each) : each);
+const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? String(each) : each);
 console.log(JSON.stringify(await central.status(), plain, 2));
 
 // Restored: the next version, as it was.

@@ -99,10 +99,10 @@ async function run(): Promise<void> {
   // KMIP allows. A server that follows KMIP needs none.
   if (KMIP_PROFILE) {
     const at = KMIP_PROFILE.lastIndexOf(' ');
-    options.profile = Profile.find(
-      KMIP_PROFILE.slice(0, Math.max(at, 0)),
-      KMIP_PROFILE.slice(at + 1),
-    );
+    options.profile =
+      at < 0
+        ? Profile.find(KMIP_PROFILE, '')
+        : Profile.find(KMIP_PROFILE.slice(0, at), KMIP_PROFILE.slice(at + 1));
   }
 
   // Connecting agrees on the KMIP version the server prefers of those both

@@ -160,6 +160,8 @@ pub struct FakeServer {
     pub refuses_active: bool,
     /// What *Locate* does with the *Name* it is asked for.
     pub locates_names: NameSearch,
+    /// Whether *Locate* does not look at the *Object Type* it is asked for.
+    pub ignores_types: bool,
     /// Whether Locate gives each object twice.
     pub locates_twice: bool,
     /// Whether it refuses *Get Attributes* when the *Name* is asked for.
@@ -427,6 +429,7 @@ impl FakeServer {
             active_keys: false,
             refuses_active: false,
             locates_names: NameSearch::Exact,
+            ignores_types: false,
             locates_twice: false,
             refuses_names: false,
             certifies: false,
@@ -1185,7 +1188,9 @@ impl FakeServer {
                 let all = stored.all_attributes();
                 request.attributes.iter().all(|wanted| {
                     let by_mark = matches!(wanted, Attribute::AlternativeName(_));
+                    let by_type = matches!(wanted, Attribute::ObjectType(_));
                     (by_mark && self.ignores_alternative_names)
+                        || (by_type && self.ignores_types)
                         || (self.locates_alternative_names || !by_mark)
                             && self.locates_names.finds(&all, wanted)
                 })

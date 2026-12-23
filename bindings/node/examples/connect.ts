@@ -40,7 +40,10 @@ await main(async () => {
   const profile = process.env['KMIP_PROFILE'];
   if (profile) {
     const at = profile.lastIndexOf(' ');
-    options.profile = Profile.find(profile.slice(0, Math.max(at, 0)), profile.slice(at + 1));
+    options.profile =
+      at < 0
+        ? Profile.find(profile, '')
+        : Profile.find(profile.slice(0, at), profile.slice(at + 1));
   }
   if (process.env['KMIP_TRACE']) options.trace = trace;
 

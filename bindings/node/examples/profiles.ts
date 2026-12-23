@@ -45,7 +45,8 @@ function servers(): Map<string, Options> {
   // the library knows.
   const profiled = {
     ...standard,
-    profile: Profile.find(named.slice(0, Math.max(at, 0)), named.slice(at + 1)),
+    profile:
+      at < 0 ? Profile.find(named, '') : Profile.find(named.slice(0, at), named.slice(at + 1)),
   };
   const port = variable('KMIP_PROFILE_PORT');
   if (port !== undefined) profiled.port = Number(port);

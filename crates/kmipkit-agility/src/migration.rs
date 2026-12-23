@@ -533,7 +533,7 @@ pub(crate) async fn add_name(
 /// Whether a key that can be used, or will, has the name.
 async fn taken(client: &mut AnyClient<'_>, name: &str) -> Result<bool, KeyError> {
     for state in [State::Active, State::PreActive] {
-        if !search_all(client, name, state, &[]).await?.is_empty() {
+        if !search_all(client, name, state, None, &[]).await?.is_empty() {
             return Ok(true);
         }
     }
@@ -806,7 +806,7 @@ impl Guard {
         let waiting = format!("{name}{MIGRATING_SUFFIX}");
         let mut made = Vec::new();
         for state in [State::Active, State::PreActive] {
-            made.extend(search_all(client, &waiting, state, &wanted).await?);
+            made.extend(search_all(client, &waiting, state, None, &wanted).await?);
         }
         // The key in use may have both names, if the server added the one and
         // kept the other: nobody waits then.
@@ -938,7 +938,7 @@ impl Guard {
     ) -> Result<(), KeyError> {
         let of_public = format!("{name}{PUBLIC_SUFFIX}");
         for state in [State::Active, State::PreActive] {
-            let found = search_all(client, &of_public, state, &to_compare()).await?;
+            let found = search_all(client, &of_public, state, None, &to_compare()).await?;
             let Some((other, read)) = found
                 .iter()
                 .find(|(id, _)| id.to_string() != public.to_string())
