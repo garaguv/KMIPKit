@@ -91,22 +91,22 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
     let mut server: Option<String> = None;
     for (number, line) in text.lines().enumerate() {
         let at = |message: String| format!("line {}: {message}", number + 1);
-        let content = line.split(" #").next().unwrap_or("").trim_end();
-        if content.trim().is_empty() || content.trim_start().starts_with('#') {
+        if line.trim().is_empty() || line.trim_start().starts_with('#') {
             continue;
         }
-        if content.contains('\t') {
+        let (key, value) = line
+            .split_once(':')
+            .filter(|(key, _)| !key.contains(" #"))
+            .ok_or_else(|| {
+                let content = line.split(" #").next().unwrap_or_default().trim();
+                at(format!("`{content}` is not `key: value`"))
+            })?;
+        let value = value_of(value).map_err(at)?;
+        if key.contains('\t') || value.contains('\t') {
             return Err(at("a tab: indent with spaces".into()));
         }
-        let indent = content.len() - content.trim_start().len();
-        let (key, value) = content
-            .trim()
-            .split_once(':')
-            .ok_or_else(|| at(format!("`{}` is not `key: value`", content.trim())))?;
-        let value = value
-            .trim()
-            .trim_matches(|c| c == '"' || c == '\'')
-            .to_string();
+        let indent = key.len() - key.trim_start().len();
+        let key = key.trim();
         match (indent, key) {
             (0, "default") if !value.is_empty() => default = Some(value),
             (0, "servers") if value.is_empty() => in_servers = true,
@@ -146,6 +146,27 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
     Ok((default, servers))
 }
 
+/// What is written after `key:`, without its quotes or the comment that
+/// follows it. A `#` inside quotes is no comment.
+fn value_of(text: &str) -> Result<String, String> {
+    let text = text.trim();
+    let quote = text.chars().next().filter(|c| matches!(c, '"' | '\''));
+    let Some(quote) = quote else {
+        let comment = if text.starts_with('#') { 0 } else { text.len() };
+        let end = text.find(" #").unwrap_or(comment);
+        return Ok(text[..end].trim_end().to_string());
+    };
+    match text[1..].split_once(quote) {
+        None => Err(format!(
+            "a value that begins with {quote} has to end with it"
+        )),
+        Some((value, rest)) if rest.is_empty() || rest.trim_start().starts_with('#') => {
+            Ok(value.to_string())
+        }
+        Some(_) => Err("there is text after the closing quote of a value".into()),
+    }
+}
+
 /// Refuses a file that others than its owner can read or write.
 pub fn owner_only(path: &Path) -> Result<(), Problem> {
     #[cfg(unix)]
@@ -171,6 +192,19 @@ pub fn owner_only(path: &Path) -> Result<(), Problem> {
     #[cfg(not(unix))]
     let _ = path;
     Ok(())
+}
+
+/// The port of a server: its own, or that of its transport.
+pub fn port(flag: &str, get: impl Fn(&str) -> Option<String>) -> Result<u16, Problem> {
+    match get("port") {
+        Some(text) => {
+            text.parse().ok().filter(|port| *port != 0).ok_or_else(|| {
+                Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))
+            })
+        }
+        None if get("transport").is_some_and(|transport| transport.ends_with("-https")) => Ok(9998),
+        None => Ok(5696),
+    }
 }
 
 /// The client of a server, but for its credentials. `get` gives each of
@@ -218,34 +252,18 @@ pub fn builder(
         tls = tls.insecure_skip_verification();
     }
     let mut builder = Client::builder(host).tls(tls);
-    let https = match get("transport").as_deref().unwrap_or("ttlv-tls") {
-        "ttlv-tls" => false,
-        "ttlv-https" => {
-            builder = builder.https();
-            true
-        }
-        "json-https" => {
-            builder = builder.https().encoding(Encoding::Json);
-            true
-        }
-        "xml-https" => {
-            builder = builder.https().encoding(Encoding::Xml);
-            true
-        }
+    match get("transport").as_deref().unwrap_or("ttlv-tls") {
+        "ttlv-tls" => {}
+        "ttlv-https" => builder = builder.https(),
+        "json-https" => builder = builder.https().encoding(Encoding::Json),
+        "xml-https" => builder = builder.https().encoding(Encoding::Xml),
         other => {
             return Err(Problem::usage(format!(
                 "{flag}transport {other}: ttlv-tls, ttlv-https, json-https or xml-https"
             )));
         }
-    };
-    let port = match get("port") {
-        Some(text) => text.parse().ok().filter(|port| *port != 0).ok_or_else(|| {
-            Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))
-        })?,
-        None if https => 9998,
-        None => 5696,
-    };
-    builder = builder.port(port);
+    }
+    builder = builder.port(port(flag, &get)?);
     if let Some(text) = get("kmip-version") {
         let version = Version::ALL
             .into_iter()
@@ -302,6 +320,23 @@ mod tests {
                 .starts_with("line 3")
         );
         assert!(read_config("servers:\n\ta:\n").unwrap_err().contains("tab"));
+        // A # is a comment outside quotes only.
+        let user = |text: &str| {
+            let text = format!("servers: # mine\n  a: # one\n    username: {text}\n");
+            read_config(&text).map(|(_, servers)| servers["a"]["username"].clone())
+        };
+        for (text, value) in [
+            ("\"ops #1\"", "ops #1"),
+            ("'ops #1' # the first", "ops #1"),
+            ("ops #1", "ops"),
+            ("ops#1", "ops#1"),
+            ("\"it's\"", "it's"),
+            ("# none", ""),
+        ] {
+            assert_eq!(user(text).as_deref(), Ok(value), "{text}");
+        }
+        assert!(user("\"ops").unwrap_err().starts_with("line 3: a value"));
+        assert!(user("\"ops\" 1").unwrap_err().contains("closing quote"));
         let default = |text| read_config(text).unwrap().0;
         let named = default("servers:\n  a:\n  default:\n    host: kms\n");
         assert_eq!(named.as_deref(), Some("default"));

@@ -37,6 +37,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The configuration file: ` #` inside a value in quotes is part of it, not a comment. A
+  quote that is not closed, or text after it, is an error.
+- The password read from the terminal or a file is erased from memory after use.
 - `key create --name NAME` of a key pair calls the private key NAME and the public key
   NAME-public. Both had the same name, which KMIP does not allow, and a server that
   holds to it refused the pair (Utimaco ESKM 8.54.9, `NOT_UNIQUE`).

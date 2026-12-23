@@ -132,8 +132,8 @@ servers:
 ```
 
 It is the YAML subset of the profiles, and no more: `key: value` lines,
-two spaces deeper at each level, comments after `#`, values quoted or not; no
-tabs, lists or anchors. The keys are those of the table above. `~/` at the
+two spaces deeper at each level, comments after `#`, values quoted or not (a
+value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the
 start of a value is the home folder. A key it does not know, or a
 `password:`, is an error with its line. Its JSON Schema,
 [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json), gives an
@@ -422,7 +422,7 @@ configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` n
 | `--register-only` | *Register* also if the new server has *Import* |
 | `--only LIST` | Only these objects, by their old identifiers, separated by commas |
 | `--check-use` | Uses each key once in both servers |
-| `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not |
+| `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it |
 
 ```text
 $ kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal \

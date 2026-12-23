@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
-use kmipkit::Client;
 use kmipkit::protocol::credential::Credential;
+use kmipkit::{Client, Secret};
 use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
 use serde_json::{Value, json};
 
@@ -79,9 +79,14 @@ impl Settings {
 
     /// Whether both name one server.
     pub fn is_same_server(&self, other: &Settings) -> bool {
-        ["host", "port"]
-            .iter()
-            .all(|setting| self.get(setting) == other.get(setting))
+        self.address()
+            .is_some_and(|own| Some(own) == other.address())
+    }
+
+    /// The host and the port it connects to, if they are right.
+    fn address(&self) -> Option<(String, u16)> {
+        let port = server::port("--", |name| self.get(name).map(str::to_string));
+        Some((self.get("host")?.to_ascii_lowercase(), port.ok()?))
     }
 
     /// The settings of the command line, the environment and the file.
@@ -181,15 +186,16 @@ impl Settings {
 
     /// The password of the user name: `KMIP_PASSWORD`, the password file, or
     /// asked on a terminal.
-    fn password(&self, username: &str) -> Result<Option<String>, Failure> {
+    fn password(&self, username: &str) -> Result<Option<Secret<String>>, Failure> {
         if let Some(password) = variable("KMIP_PASSWORD").filter(|_| !self.target) {
-            return Ok(Some(password));
+            return Ok(Some(password.into()));
         }
         if let Some(path) = self.get("password-file") {
             owner_only(Path::new(path))?;
             let text = std::fs::read_to_string(path)
                 .map_err(|error| other(format!("{path}: {error}"), "--password-file"))?;
-            return Ok(Some(text.trim_end_matches(['\r', '\n']).to_string()));
+            let text = Secret::new(text);
+            return Ok(Some(text.trim_end_matches(['\r', '\n']).into()));
         }
         if std::io::stdin().is_terminal() {
             let host = self.get("host").unwrap_or_default();
@@ -211,7 +217,7 @@ impl Settings {
         if let Some(username) = self.get("username") {
             builder = builder.credential(Credential::UsernameAndPassword {
                 username: username.to_string(),
-                password: self.password(username)?.map(Into::into),
+                password: self.password(username)?,
             });
         }
         let guard = args.value("policy").map(guard).transpose()?;
@@ -246,7 +252,7 @@ pub fn guard(path: &str) -> Result<Guard, Failure> {
 }
 
 /// Asks for a line on the terminal without echoing it.
-fn ask(prompt: &str) -> Result<String, Failure> {
+fn ask(prompt: &str) -> Result<Secret<String>, Failure> {
     use std::io::{BufRead, Write};
     eprint!("{prompt}");
     let _ = std::io::stderr().flush();
@@ -264,8 +270,10 @@ fn ask(prompt: &str) -> Result<String, Failure> {
     };
     // shortcut: on Windows the password is echoed; KMIP_PASSWORD or
     // --password-file there.
-    let mut line = String::new();
+    // With room, so that it does not leave copies as it grows.
+    let mut line = String::with_capacity(1024);
     let read = std::io::stdin().lock().read_line(&mut line);
+    let line = Secret::new(line);
     #[cfg(unix)]
     if let Some(saved) = saved {
         let _ = nix::sys::termios::tcsetattr(
@@ -276,5 +284,5 @@ fn ask(prompt: &str) -> Result<String, Failure> {
     }
     eprintln!();
     read.map_err(|error| Failure::Other(error.to_string(), None))?;
-    Ok(line.trim_end_matches(['\r', '\n']).to_string())
+    Ok(line.trim_end_matches(['\r', '\n']).into())
 }
