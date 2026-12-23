@@ -63,6 +63,8 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- The hint of an error of integrity names `Envelope.accept` and not the method of Rust
+  (with the native library of this release).
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves
