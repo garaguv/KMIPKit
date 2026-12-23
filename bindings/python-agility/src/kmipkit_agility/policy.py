@@ -6,23 +6,17 @@ import os
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
 from ctypes import byref, c_void_p
+from typing import ClassVar
 
-from kmipkit import Client
-from kmipkit.constants import QueryFunction
+from kmipkit import Client, Item
+from kmipkit.constants import QueryFunction, Version
 from kmipkit.operations import QueryRequest
 
 from ._ffi import lib
-from ._owned import Owned, c_bytes, expect, made, owned_text, wipe
+from ._owned import Owned, c_bytes, expect, made, owned_text, whole, wipe
 from ._owned import c_text as _c
 from .checks import KmsReport, asked, report_of
 from .errors import check
-
-#: What the library reads of a *Query* to check a policy.
-_CHECK_ASKS = (
-    QueryFunction.QUERY_OPERATIONS,
-    QueryFunction.QUERY_OBJECTS,
-    QueryFunction.QUERY_SERVER_INFORMATION,
-)
 
 
 def _from_pem(function: Callable[..., int], pem: bytes | bytearray | memoryview) -> int:
@@ -84,6 +78,13 @@ class Policy(Owned):
     read: its `name`, `version`, `serial`, `deprecated` and `recipes` are read
     once."""
 
+    #: What `check_answer` reads of a *Query*. From 1.3.0 on.
+    CHECK_ASKS: ClassVar[tuple[QueryFunction, ...]] = (
+        QueryFunction.QUERY_OPERATIONS,
+        QueryFunction.QUERY_OBJECTS,
+        QueryFunction.QUERY_SERVER_INFORMATION,
+    )
+
     name: str
     #: The first 16 hexadecimal digits of the SHA-256 of the text it was
     #: read from, signature included.
@@ -140,13 +141,23 @@ class Policy(Owned):
         # and the client's hook may close this one without waiting for itself.
         with self._use() as handle:
             copy = Policy._copy(handle)
-        with copy, copy._use() as handle:
-            payload = client.send_raw(QueryRequest(query_functions=_CHECK_ASKS)).encode()
+        with copy:
+            answer = client.send_raw(QueryRequest(query_functions=self.CHECK_ASKS))
+            return copy.check_answer(answer, client.version)
+
+    def check_answer(self, answer: Item, version: Version | int) -> KmsReport:
+        """The report of `check` from the answer of a server to a *Query* of
+        `CHECK_ASKS` that the program sent itself, with an `AsyncPool` for
+        example: nothing is sent. `answer` is its payload, as `send_raw` of a
+        client or of a pool gives it, and `version` that of KMIP it was asked
+        over. `AgilityError` if it cannot be read. From 1.3.0 on."""
+        payload, number = answer.encode(), whole(version, "version")
+        with self._use() as handle:
             return report_of(
                 asked(
                     lib().kmip_agility_policy_report,
                     handle,
-                    client.version,
+                    number,
                     payload,
                     len(payload),
                 )

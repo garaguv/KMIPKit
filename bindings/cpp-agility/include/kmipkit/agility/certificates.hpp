@@ -18,6 +18,10 @@ namespace kmipkit::agility {
 // The certificates of a server: which end soon, and their renewal (docs/certificates.md). They
 // need no `Guard`. From 1.3.0 on, with kmipkit_agility_c 1.2.0 or later.
 
+/// What is added to the name of a certificate while `renew_certificate` has a *Certify* make the
+/// new one.
+inline constexpr std::string_view kRenewingSuffix = "-renewing";
+
 /// A certificate of a server: its attributes, and what its X.509 value says. Its texts come from
 /// the server: escape their control characters before a terminal sees them.
 struct InventoryCertificate {

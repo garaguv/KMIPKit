@@ -18,8 +18,16 @@ It has what a program uses of the Rust crate: policies, signatures, the
 guard, keys by recipe, keys by name with their rotation and the inventory,
 migration, re-encryption and two signatures, the store, the central server with its commands, and whether a KMS can make
 the keys. Not yet: a recipe's contents, `Policy::under`, `sign_with` (a
-signer other than a PEM key), and the central server's `policies` and
-`clients` (its status, as JSON, says the same).
+policy is signed with SHA-256, if its key signs a digest; the `openssl` command
+[takes others](../agility/policy-format.md#signed-policies)), and the central
+server's `policies` and `clients`: its status, as JSON, says the policies and
+the programs, but not from which address each connects, whether it listens, nor
+the *Unique Identifier* of what it was sent.
+
+A store connects to its server with TTLV over mutual TLS, with a certificate and
+a key in PEM files (`kmip_agility_connection`; in Rust, with any client), and
+those of a central server are PEM files too (`kmip_agility_central_options`; in
+Rust, also PKCS#12 or PEM in memory).
 
 What crypto-agility does not do, in any language (it reads no calendar,
 rotates nothing by itself, destroys no key):
@@ -386,7 +394,7 @@ policy nor a guard: a client is enough.
 | Item | What it is |
 |---|---|
 | `kmip_agility_certificates(client, within_seconds, page_size, &json, &agility_error, &error)` | The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
-| `kmip_agility_renew_certificate(client, &renewal, &renewed, &agility_error, &error)` | Has the server issue one again. `renewed` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new certificate, the `problems` (a bit for each kind, `KMIP_AGILITY_PROBLEM_*`; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` is only of a renewal) and the `json`. |
+| `kmip_agility_renew_certificate(client, &renewal, &renewed, &agility_error, &error)` | Has the server issue one again. `renewed` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new certificate, the `problems` (a bit for each kind, `KMIP_AGILITY_PROBLEM_*`; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` is only of a renewal) and the `json`. A new certificate made by a *Certify* is named with `KMIP_AGILITY_RENEWING_SUFFIX` until it takes the name. |
 | `kmip_agility_renewal` | From `KMIP_AGILITY_RENEWAL_INIT`: the `certificate`, and if you want them the `offset`, in seconds; the `public_key`, that of a new pair of the server; the `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes`, an *Attributes* structure in TTLV. |
 | `kmip_agility_certificates_start`, `kmip_agility_renewal_start` | The same a request at a time, for another client: go on with `kmip_agility_steps_next`. |
 

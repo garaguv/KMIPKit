@@ -17,6 +17,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
   for the same key pair or for another (docs/certificates.md). Neither needs a
   `Guard`. A renewal may have a new problem, `ProblemNotAsReplaced`. They need
   kmipkit_agility_c 1.2.0; with an older one only they fail.
+- `Policy.CheckAnswer` gives the report of `Check` from the answer to a *Query* of
+  `CheckAsks()` that the program sent itself, with `SendRaw` of an `AsyncPool`
+  for example.
+- `RenewingSuffix`: what is added to the name of a certificate while
+  its renewal has a *Certify* make the new one.
 
 ### Fixed
 

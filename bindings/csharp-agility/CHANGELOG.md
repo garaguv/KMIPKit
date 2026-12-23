@@ -17,6 +17,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
   renews one, for the same key pair or for another (docs/certificates.md).
   Neither needs a `Guard`. A renewal may have a new problem,
   `RotationProblemKind.NotAsReplaced`. They need `kmipkit_agility_c` 1.2.0.
+- `Policy.CheckAnswer` gives the report of `Check` from the answer to a *Query* of
+  `Policy.CheckAsks` that the program sent itself, with `SendRawAsync` of an `AsyncPool`
+  for example.
+- `Certificates.RenewingSuffix`: what is added to the name of a certificate while
+  its renewal has a *Certify* make the new one.
 
 ### Fixed
 

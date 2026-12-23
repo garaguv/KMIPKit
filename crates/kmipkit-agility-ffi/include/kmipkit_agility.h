@@ -126,6 +126,8 @@ uint32_t kmip_agility_abi_version(void);
 #define KMIP_AGILITY_PUBLIC_SUFFIX "-public"
 /** What is added to a name while kmip_agility_migrate makes the new key. */
 #define KMIP_AGILITY_MIGRATING_SUFFIX "-migrating"
+/** What is added to the name of a certificate while kmip_agility_renew_certificate has a Certify make the new one. */
+#define KMIP_AGILITY_RENEWING_SUFFIX "-renewing"
 
 /** The mode of a guard. Off: every request is sent as written. */
 #define KMIP_AGILITY_MODE_OFF 0u

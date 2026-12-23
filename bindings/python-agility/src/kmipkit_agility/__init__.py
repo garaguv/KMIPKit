@@ -59,6 +59,7 @@ from .guard import (
 from .migration import Encrypted, KeySignature, SignWith
 from .policy import Policy, SigningKey, TrustedKey
 from .renewal import (
+    RENEWING_SUFFIX,
     CertificateInventory,
     InventoryCertificate,
     Renewed,
@@ -106,6 +107,7 @@ __all__ = [
     "PLAINTEXT_NEEDED",
     "PUBLIC_SUFFIX",
     "REFUSED",
+    "RENEWING_SUFFIX",
     "SEVERAL",
     "SIGNATURE",
     "TAG_ATTRIBUTE",

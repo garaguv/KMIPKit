@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
+using KmipKit.Spec;
 using Xunit;
 using static KmipKit.Agility.Tests.Connected;
 
@@ -107,6 +109,27 @@ public sealed class CheckTest
         Assert.Throws<ArgumentOutOfRangeException>(() => Admin.CheckWithServer(state, Asked, "*", negative));
         Assert.ThrowsAny<KmipException>(() => central.Check(Asked, "*\0", Long));
         Assert.ThrowsAny<KmipException>(() => store.CheckWith("main\0", kms));
+    }
+
+    /// <summary>The answer of a Query the program sent itself says the same.</summary>
+    [Fact]
+    public async Task AnAnswerTheProgramHas()
+    {
+        TestServer server = TestServer.Get();
+        using Policy policy = Policy.FromYaml(Asked);
+        using Client client = Client.Connect(server.Options());
+        await using AsyncPool pool = await AsyncPool.OpenAsync(server.Options(), 1);
+        Item answer = await pool.SendRawAsync(new QueryRequest { QueryFunctions = Policy.CheckAsks });
+        KmsReport report = policy.CheckAnswer(answer, pool.Version);
+        Check(report);
+        KmsReport asked = policy.Check(client);
+        Assert.Equal(asked.Recipes, report.Recipes);
+        Assert.Equal(asked with { Recipes = report.Recipes }, report);
+        // The version is that of the call.
+        Assert.Equal(KmipVersion.V3_0, policy.CheckAnswer(answer, KmipVersion.V3_0).Version);
+        Assert.Throws<AgilityException>(() => policy.CheckAnswer(Item.Text(Tag.NameValue, "x"), KmipVersion.V2_1));
+        policy.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => policy.CheckAnswer(answer, KmipVersion.V2_1));
     }
 
     [Fact]

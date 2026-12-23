@@ -1,9 +1,9 @@
 // Policies, and the keys that sign them.
 
-import type { Client } from 'kmipkit';
+import type { Client, Item, Version } from 'kmipkit';
 import { QueryFunction, QueryRequest } from 'kmipkit';
 import type { Arena, Memory, Pointer } from 'kmipkit/internal';
-import { bytes, list, readText, text } from 'kmipkit/internal';
+import { bytes, list, number, readText, text } from 'kmipkit/internal';
 
 import type { KmsReport, ReportJson } from './checks.ts';
 import { ownedJson, reportOf } from './checks.ts';
@@ -86,6 +86,13 @@ export function lend(keys: readonly TrustedKey[] | null | undefined, arena: Aren
  * a recipe is made. It does not change once read.
  */
 export class Policy extends Held {
+  /** What `checkAnswer` reads of a *Query*. */
+  static readonly CHECK_ASKS: readonly QueryFunction[] = Object.freeze([
+    QueryFunction.QUERY_OPERATIONS,
+    QueryFunction.QUERY_OBJECTS,
+    QueryFunction.QUERY_SERVER_INFORMATION,
+  ]);
+
   readonly name: string;
   /** The first 16 hexadecimal digits of the SHA-256 of the text it was read from, signature
    * included. */
@@ -166,32 +173,38 @@ export class Policy extends Held {
     const { handle } = this.life;
     const release = this.life.hold();
     try {
-      const answer = await client.sendRaw(
-        new QueryRequest({
-          queryFunctions: [
-            QueryFunction.QUERY_OPERATIONS,
-            QueryFunction.QUERY_OBJECTS,
-            QueryFunction.QUERY_SERVER_INFORMATION,
-          ],
-        }),
-      );
-      const payload = answer.encode();
-      return reportOf(
-        ownedJson<ReportJson>(
-          made((arena, out, error) =>
-            lib().kmip_agility_policy_report(
-              handle,
-              client.version,
-              arena.bytes(payload),
-              payload.length,
-              out,
-              error,
-            ),
-          ),
-        ),
-      );
+      const answer = await client.sendRaw(new QueryRequest({ queryFunctions: Policy.CHECK_ASKS }));
+      return report(handle, answer, client.version);
     } finally {
       release();
     }
   }
+
+  /** The report of `check` from the answer of a server to a *Query* of `CHECK_ASKS` that the program
+   * sent itself, with an `AsyncPool` for example: nothing is sent. `answer` is its payload, as
+   * `sendRaw` of a client or of a pool gives it, and `version` that of KMIP it was asked over. One
+   * that cannot be read is an `AgilityError`. */
+  checkAnswer(answer: Item, version: Version): KmsReport {
+    return report(this.life.handle, answer, version);
+  }
+}
+
+/** What `answer`, the payload of a *Query*, says of the policy at `policy`. */
+function report(policy: Pointer, answer: Item, version: Version): KmsReport {
+  const payload = answer.encode();
+  const over = number(version, 'uint32_t', 'version');
+  return reportOf(
+    ownedJson<ReportJson>(
+      made((arena, out, error) =>
+        lib().kmip_agility_policy_report(
+          policy,
+          over,
+          arena.bytes(payload),
+          payload.length,
+          out,
+          error,
+        ),
+      ),
+    ),
+  );
 }

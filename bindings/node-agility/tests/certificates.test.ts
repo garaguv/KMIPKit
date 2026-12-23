@@ -20,7 +20,7 @@ import {
 } from 'kmipkit';
 
 import type { InventoryCertificate } from '../src/index.ts';
-import { AgilityStatus, certificates, renewCertificate } from '../src/index.ts';
+import { AgilityStatus, certificates, RENEWING_SUFFIX, renewCertificate } from '../src/index.ts';
 import { without } from '../../node/tests/server.ts';
 import { Between, closing, failed, options, Server } from './helpers.ts';
 
@@ -90,6 +90,7 @@ test('it is renewed for the same key and for a new one', async () => {
   });
   assert.equal(wrong.problems[0]?.kind, 'not as replaced');
   assert.equal(wrong.created.publicKey, publicKey);
+  assert.deepEqual(wrong.created.names, [`web${RENEWING_SUFFIX}`]);
   assert.deepEqual(wrong.replaced.names, ['web']);
 
   // Out of use, it replaces nothing: the old one warns again.

@@ -121,6 +121,28 @@ void whether_a_kms_can_make_the_keys() {
           [&] { store.check_with(std::string_view("main\0", 5), kms); });
 }
 
+/// The answer of a Query the program sent itself says the same.
+void an_answer_the_program_has() {
+    const auto policy = Policy::from_yaml(kAsked);
+    auto client = Client::connect(options(server().port, {}));
+    auto pool = AsyncPool::open(options(server().port, {}), 1);
+    QueryRequest query{};
+    query.query_functions.assign(Policy::kCheckAsks.begin(), Policy::kCheckAsks.end());
+    const Item answer = pool.send_raw(query).get();
+    const KmsReport report = policy.check_answer(answer, pool.version());
+    check(report);
+    KMIP_CHECK(report == policy.check(client));
+    // The version is that of the call.
+    KMIP_CHECK(policy.check_answer(answer, Version::V3_0).version == Version::V3_0);
+    bool refused = false;
+    try {
+        (void)policy.check_answer(Item::text(Tag::NameValue, "x"), Version::V2_1);
+    } catch (const AgilityError&) {
+        refused = true;
+    }
+    KMIP_CHECK(refused);
+}
+
 void what_a_newer_library_answers_is_not_lost() {
 
     const auto answers = detail::answers_of(Json::read(R"(
@@ -190,6 +212,7 @@ int main() {
     return kmipkit::test::run_suite(
         "check",
         {{"whether_a_kms_can_make_the_keys", whether_a_kms_can_make_the_keys},
+         {"an_answer_the_program_has", an_answer_the_program_has},
          {"what_a_newer_library_answers_is_not_lost", what_a_newer_library_answers_is_not_lost},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known}});
 }

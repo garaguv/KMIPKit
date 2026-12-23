@@ -19,6 +19,7 @@ from kmipkit.constants import (
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
+    RENEWING_SUFFIX,
     AgilityError,
     InventoryCertificate,
     Renewed,
@@ -91,6 +92,7 @@ def test_the_same_key_and_a_new_one(server: Server) -> None:
         )
         assert wrong.problems[0].kind is RotationProblemKind.NOT_AS_REPLACED
         assert wrong.created.public_key == key
+        assert wrong.created.names == ["web" + RENEWING_SUFFIX]
         assert wrong.replaced.names == ["web"]
 
         # Out of use, it replaces nothing: the old one warns again.

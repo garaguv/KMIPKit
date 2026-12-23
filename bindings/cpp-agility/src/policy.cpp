@@ -87,17 +87,20 @@ Policy Policy::from_signed_yaml(std::string_view text, const std::vector<Trusted
 
 KmsReport Policy::check(Client& client) const {
     // Taken before the request, whose trace may destroy or close either.
-    const auto policy = policy_;
-    const auto version = static_cast<std::uint32_t>(client.version());
+    const Policy policy = *this;
+    const Version version = client.version();
     QueryRequest query{};
-    query.query_functions = {
-        spec::QueryFunction::QueryOperations, spec::QueryFunction::QueryObjects,
-        spec::QueryFunction::QueryServerInformation};
-    const auto payload = client.send_raw(query).encode(Encoding::Ttlv);
+    query.query_functions.assign(kCheckAsks.begin(), kCheckAsks.end());
+    return policy.check_answer(client.send_raw(query), version);
+}
+
+KmsReport Policy::check_answer(const Item& answer, Version version) const {
+    const auto payload = answer.encode(Encoding::Ttlv);
     char* json = nullptr;
     call_c([&](auto error) {
         return kmip_agility_policy_report(
-            policy.get(), version, payload.data(), payload.size(), &json, error);
+            policy_.get(), static_cast<std::uint32_t>(version), payload.data(), payload.size(),
+            &json, error);
     });
     return detail::report_of(detail::Json::read(detail::owned_text(json)));
 }

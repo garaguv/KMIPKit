@@ -95,7 +95,8 @@ func TestTheSameKeyAndANewOne(t *testing.T) {
 		Attributes: []*kmipkit.Item{kmipkit.Text(kmipkit.TagCertificateSubjectCN, "web.example.com")},
 	}))
 	if len(wrong.Problems) == 0 || wrong.Problems[0].Kind != agility.ProblemNotAsReplaced ||
-		wrong.Created.PublicKey != key || !reflect.DeepEqual(wrong.Replaced.Names, []string{"web"}) {
+		wrong.Created.PublicKey != key || !reflect.DeepEqual(wrong.Created.Names, []string{"web" + agility.RenewingSuffix}) ||
+		!reflect.DeepEqual(wrong.Replaced.Names, []string{"web"}) {
 		t.Fatalf("%+v", wrong)
 	}
 

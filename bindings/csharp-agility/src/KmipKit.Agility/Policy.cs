@@ -13,6 +13,12 @@ namespace KmipKit.Agility;
 /// </summary>
 public sealed class Policy : NativeObject
 {
+    /// <summary>
+    /// What <see cref="CheckAnswer"/> reads of a <i>Query</i>: values of <see cref="QueryFunction"/>. From 1.3.0 on.
+    /// </summary>
+    public static IReadOnlyList<uint> CheckAsks { get; } = Array.AsReadOnly<uint>(
+        [QueryFunction.QueryOperations, QueryFunction.QueryObjects, QueryFunction.QueryServerInformation]);
+
     private Policy(nint pointer)
         : base(pointer, AgilityNative.kmip_agility_policy_free)
     {
@@ -100,20 +106,35 @@ public sealed class Policy : NativeObject
     public KmsReport Check(Client client)
     {
         ArgumentNullException.ThrowIfNull(client);
-        var query = new QueryRequest
-        {
-            QueryFunctions =
-                [QueryFunction.QueryOperations, QueryFunction.QueryObjects, QueryFunction.QueryServerInformation],
-        };
         // Held from before the Query: nothing is sent for a policy that is closed.
         using var holds = new Holds();
         SafeHandle policy = Handle;
         holds.Pointer(this);
+        return Report(policy, client.SendRaw(new QueryRequest { QueryFunctions = CheckAsks }), client.Version);
+    }
+
+    /// <summary>
+    /// The report of <see cref="Check"/> from the answer of a server to a <i>Query</i> of <see cref="CheckAsks"/> that the
+    /// program sent itself, with an asynchronous pool for example: nothing is sent. From 1.3.0 on.
+    /// </summary>
+    /// <param name="answer">
+    /// The payload of the answer, as <see cref="Client.SendRaw"/> or <see cref="AsyncPool.SendRawAsync"/> gives it.
+    /// </param>
+    /// <param name="version">The version of KMIP it was asked over.</param>
+    /// <exception cref="AgilityException">The answer cannot be read.</exception>
+    public KmsReport CheckAnswer(Item answer, KmipVersion version)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+        return Report(Handle, answer, version);
+    }
+
+    private static KmsReport Report(SafeHandle policy, Item answer, KmipVersion version)
+    {
         using var arena = new MarshalArena();
-        KmipBytes payload = arena.WriteBytes(client.SendRaw(query).Encode(Encoding.Ttlv));
+        KmipBytes payload = arena.WriteBytes(answer.Encode(Encoding.Ttlv));
         AgilityException.Check(
             AgilityNative.kmip_agility_policy_report(
-                policy, (uint)client.Version, payload.Data, payload.Len, out nint json, out nint error),
+                policy, (uint)version, payload.Data, payload.Len, out nint json, out nint error),
             error);
         return Json.Read(AgilityNative.Owned(json), KmsReport.Of);
     }

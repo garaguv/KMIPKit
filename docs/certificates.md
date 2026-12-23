@@ -159,9 +159,9 @@ for whoever receives it. Install the new one everywhere, and then revoke the old
 The renewal can be called again. After a cut, or a problem that was
 put right, the same call goes on with the certificate that was made, and does not
 ask for another: it finds it by the link of the old one, by that of the public key
-or by its name (`NAME-renewing`, which a *Certify* gives it until it takes
-the name of the old one; if the old one has several names, each is written so
-before it moves). An old certificate without a name that is renewed for a
+or by its name (`NAME-renewing`, with the constant `RENEWING_SUFFIX`, which a
+*Certify* gives it until it takes the name of the old one; if the old one has
+several names, each is written so before it moves). An old certificate without a name that is renewed for a
 PKCS#10 request of another key leaves nothing to find it by: see what the server
 has before you call it again. It does not go on with one that was revoked.
 
