@@ -52,8 +52,7 @@ pub fn initialize() -> Rv {
         return Err(CKR_CRYPTOKI_ALREADY_INITIALIZED);
     }
     // A child goes on with what its parent had read: by now it may be another
-    // user, with another environment, who cannot read those files. The rest of
-    // the parent's module is left alone.
+    // user, with another environment, who cannot read those files.
     let servers = match old.and_then(|old| old.module.servers()) {
         Some(servers) => servers,
         None => config::read()?,
@@ -63,7 +62,13 @@ pub fn initialize() -> Rv {
         module: Module::new(servers),
     }));
     match CURRENT.compare_exchange(before, made, Ordering::AcqRel, Ordering::Acquire) {
-        Ok(_) => Ok(()),
+        Ok(_) => {
+            // Or they would stay here after this process ends its own.
+            if let Some(old) = old {
+                old.module.forget();
+            }
+            Ok(())
+        }
         Err(_) => {
             // SAFETY: made above, and nobody else has seen it.
             drop(unsafe { Box::from_raw(made) });

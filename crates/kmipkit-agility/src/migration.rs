@@ -206,6 +206,16 @@ fn superseded((id, read): (&Identifier, &GetAttributesResponse)) -> Option<Strin
     (!by.is_empty()).then(|| format!("{id} says that {by:?} replaces it already"))
 }
 
+fn aside_suffix(old: &Identifier) -> String {
+    format!("-replaced-{old}")
+}
+
+/// Whether `name` is what `old` was left with when one of its names was taken
+/// ([`Half::aside`]).
+pub(crate) fn is_aside(name: &str, old: &Identifier) -> bool {
+    name.ends_with(&aside_suffix(old))
+}
+
 impl Half {
     fn who(&self) -> String {
         format!("the new key {}", self.new)
@@ -332,7 +342,7 @@ impl Half {
     /// The name the old key is left with where its own cannot be deleted.
     /// Names are unique on a server, so it has the identifier.
     fn aside(&self) -> String {
-        format!("{}-replaced-{}", self.name, self.old)
+        format!("{}{}", self.name, aside_suffix(&self.old))
     }
 
     /// The names of the old key, once it was asked to lose this one, and its
@@ -423,6 +433,10 @@ impl Half {
         } else {
             ready.others.clone()
         };
+        // Both had it.
+        if ready.names.contains(name) {
+            return Ok(());
+        }
         let given = if ready.names.contains(&self.waiting) {
             rename(client, new, &self.waiting, name).await
         } else {
@@ -479,7 +493,10 @@ async fn rename(
 }
 
 /// The names of `id`; an error also if one cannot be read.
-async fn names_of(client: &mut AnyClient<'_>, id: &Identifier) -> Result<Vec<String>, Failed> {
+pub(crate) async fn names_of(
+    client: &mut AnyClient<'_>,
+    id: &Identifier,
+) -> Result<Vec<String>, Failed> {
     let read = client.attributes(id, [Tag::Name.into()]).await?;
     if unread(&read, &[Tag::Name]).is_some() {
         let why = format!("the names of {id} cannot be read");
@@ -501,7 +518,11 @@ fn not_active(who: &str, state: Option<State>) -> Stopped {
     }
 }
 
-async fn add_name(client: &mut AnyClient<'_>, id: &Identifier, name: &str) -> Result<(), Failed> {
+pub(crate) async fn add_name(
+    client: &mut AnyClient<'_>,
+    id: &Identifier,
+    name: &str,
+) -> Result<(), Failed> {
     let request = AddAttributeRequest {
         unique_identifier: Some(id.clone()),
         new_attribute: name_of(name),

@@ -113,7 +113,7 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         }
         IEnumerable<string> candidates = name is null
             ? [reference]
-            : (client.Locate().WithName(name).Send().UniqueIdentifiers ?? []).Select(id => id.Text!).Distinct();
+            : (client.Locate().WithName(name).Send().UniqueIdentifiers ?? []).Select(id => id.ToString()).Distinct();
         var found = new List<(string Id, uint? State)>();
         foreach (string id in candidates)
         {
@@ -160,7 +160,12 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
                 bytes = value.Child(Tag.OpaqueDataValue)!.BytesValue!;
                 break;
             case Tag.Certificate when value.Child(Tag.CertificateType)?.EnumerationValue == CertificateType.X509:
-                return PemEncoding.WriteString("CERTIFICATE", value.Child(Tag.CertificateValue)!.BytesValue) + "\n";
+                bytes = value.Child(Tag.CertificateValue)!.BytesValue!;
+                if (bytes.Length > 0)
+                {
+                    return PemEncoding.WriteString("CERTIFICATE", bytes) + "\n";
+                }
+                break;
             default:
                 throw Refused($"{one} is a {Kmip.TagName(value.Tag)}: a setting takes a Secret Data, an Opaque Object or an X.509 certificate");
         }

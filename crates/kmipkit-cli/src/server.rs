@@ -194,15 +194,13 @@ pub fn owner_only(path: &Path) -> Result<(), Problem> {
     Ok(())
 }
 
-/// The port of a server: its own, or that of its transport.
-pub fn port(flag: &str, get: impl Fn(&str) -> Option<String>) -> Result<u16, Problem> {
+/// The port of a server: that of its settings, or the usual one.
+pub fn port(flag: &str, https: bool, get: impl Fn(&str) -> Option<String>) -> Result<u16, Problem> {
     match get("port") {
-        Some(text) => {
-            text.parse().ok().filter(|port| *port != 0).ok_or_else(|| {
-                Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))
-            })
-        }
-        None if get("transport").is_some_and(|transport| transport.ends_with("-https")) => Ok(9998),
+        Some(text) => (text.parse().ok())
+            .filter(|port| *port != 0)
+            .ok_or_else(|| Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))),
+        None if https => Ok(9998),
         None => Ok(5696),
     }
 }
@@ -252,18 +250,27 @@ pub fn builder(
         tls = tls.insecure_skip_verification();
     }
     let mut builder = Client::builder(host).tls(tls);
-    match get("transport").as_deref().unwrap_or("ttlv-tls") {
-        "ttlv-tls" => {}
-        "ttlv-https" => builder = builder.https(),
-        "json-https" => builder = builder.https().encoding(Encoding::Json),
-        "xml-https" => builder = builder.https().encoding(Encoding::Xml),
+    let https = match get("transport").as_deref().unwrap_or("ttlv-tls") {
+        "ttlv-tls" => false,
+        "ttlv-https" => {
+            builder = builder.https();
+            true
+        }
+        "json-https" => {
+            builder = builder.https().encoding(Encoding::Json);
+            true
+        }
+        "xml-https" => {
+            builder = builder.https().encoding(Encoding::Xml);
+            true
+        }
         other => {
             return Err(Problem::usage(format!(
                 "{flag}transport {other}: ttlv-tls, ttlv-https, json-https or xml-https"
             )));
         }
-    }
-    builder = builder.port(port(flag, &get)?);
+    };
+    builder = builder.port(port(flag, https, &get)?);
     if let Some(text) = get("kmip-version") {
         let version = Version::ALL
             .into_iter()

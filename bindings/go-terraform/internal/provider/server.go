@@ -146,28 +146,64 @@ func (f *facts) customValue(key string) (string, bool) {
 // those that have that very name and are not destroyed, whatever the
 // server makes of a Locate.
 func (s *server) find(ctx context.Context, name string, objectType kmipkit.ObjectType) ([]string, error) {
-	options := []kmipkit.LocateOption{kmipkit.WithName(name)}
-	if objectType != 0 {
-		options = append(options, kmipkit.WithAttribute(kmipkit.Enumeration(kmipkit.TagObjectType, objectType)))
-	}
-	located, err := s.Locate(ctx, kmipkit.NewLocateRequest(options...))
+	ids, err := everyPage(func(received int32) (*kmipkit.LocateResponse, error) {
+		options := []kmipkit.LocateOption{kmipkit.WithName(name)}
+		if objectType != 0 {
+			options = append(options, kmipkit.WithAttribute(kmipkit.Enumeration(kmipkit.TagObjectType, objectType)))
+		}
+		if received > 0 {
+			options = append(options, kmipkit.WithOffsetItems(received))
+		}
+		return s.Locate(ctx, kmipkit.NewLocateRequest(options...))
+	})
 	if err != nil {
 		return nil, err
 	}
 	var found []string
-	for _, id := range located.UniqueIdentifiers {
-		if slices.Contains(found, id.Text) {
-			continue
-		}
-		f, err := s.read(ctx, id.Text)
+	for _, id := range ids {
+		f, err := s.read(ctx, id)
 		if err != nil {
 			return nil, err
 		}
 		if f != nil && slices.Contains(f.names, name) && (objectType == 0 || f.objectType == objectType) {
-			found = append(found, id.Text)
+			found = append(found, id)
 		}
 	}
 	return found, nil
+}
+
+// most is how many identifiers a Locate of a name may bring, page after
+// page: a server that always gives others would never end.
+const most = 100_000
+
+// everyPage gives the identifiers of every page, each once. page is given
+// how many came in the pages before.
+func everyPage(page func(received int32) (*kmipkit.LocateResponse, error)) ([]string, error) {
+	var ids []string
+	known := map[string]bool{}
+	received := int32(0)
+	for {
+		located, err := page(received)
+		if err != nil {
+			return nil, err
+		}
+		before := len(ids)
+		received += int32(len(located.UniqueIdentifiers))
+		for _, id := range located.UniqueIdentifiers {
+			if !known[id.Text] {
+				known[id.Text] = true
+				ids = append(ids, id.Text)
+			}
+		}
+		// Without the count of all, which a server need not give, the last
+		// page is the one that brings nothing new.
+		if len(ids) == before || located.LocatedItems != nil && received >= *located.LocatedItems {
+			return ids, nil
+		}
+		if len(ids) > most {
+			return nil, fmt.Errorf("the server says that more than %d objects have the name", most)
+		}
+	}
 }
 
 // one is the only object with the name; an error if there is none or more.

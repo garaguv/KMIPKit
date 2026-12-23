@@ -63,6 +63,17 @@ impl Module {
         self.servers.try_lock().ok()?.clone()
     }
 
+    /// Erases the credentials in a child of the process that made it, which has
+    /// a module of its own by now. The rest is the parent's, and is left alone.
+    pub fn forget(&self) {
+        if let Ok(mut servers) = self.servers.try_lock() {
+            servers.take();
+        }
+        for token in &self.tokens {
+            token.forget();
+        }
+    }
+
     /// Closes the connections and erases the credentials.
     pub fn close(&self) {
         lock(&self.sessions).open.clear();
@@ -82,8 +93,14 @@ impl Module {
     pub fn open(&self, slot: CK_SLOT_ID, writes: bool) -> Rv<CK_SESSION_HANDLE> {
         self.token(slot)?;
         let mut sessions = lock(&self.sessions);
-        sessions.last += 1;
-        let handle = sessions.last;
+        // The numbers begin again after the last one, which a long life reaches
+        // where they have 32 bits.
+        let handle = loop {
+            sessions.last = sessions.last.wrapping_add(1);
+            if sessions.last != CK_INVALID_HANDLE && !sessions.open.contains_key(&sessions.last) {
+                break sessions.last;
+            }
+        };
         let session = Session {
             slot: slot as usize,
             writes,
@@ -102,6 +119,20 @@ impl Module {
     /// The token of a session.
     pub fn token_of(&self, session: &Session) -> &Token {
         &self.tokens[session.slot]
+    }
+
+    /// Logs the user in, for all the sessions of the token.
+    pub fn login(&self, handle: CK_SESSION_HANDLE, pin: &str) -> Rv {
+        let session = self.session(handle)?;
+        let token = self.token_of(&session);
+        let pool = token.check(pin)?;
+        // Meanwhile the session may have been closed, or the module ended: the
+        // PIN would stay with nobody to log out.
+        let sessions = lock(&self.sessions);
+        if !sessions.open.contains_key(&handle) {
+            return Err(CKR_SESSION_CLOSED);
+        }
+        token.enter(pool)
     }
 
     /// Closes a session, and with the last one of a token its login.
@@ -172,6 +203,11 @@ impl Session {
         if state.operations.contains_key(&job) {
             return Err(CKR_OPERATION_ACTIVE);
         }
+        // The handles of before a logout are of nothing, also to verify, which
+        // does not ask the KMS.
+        if token.locked() {
+            return Err(CKR_USER_NOT_LOGGED_IN);
+        }
         let key = token.object(key).ok_or(CKR_KEY_HANDLE_INVALID)?;
         let operation = Operation::new(job, mechanism, key)?;
         state.operations.insert(job, operation);
@@ -187,6 +223,14 @@ impl Session {
             state.operations.remove(&job);
         }
         added
+    }
+
+    /// Whether an operation is on, and takes so many bytes more.
+    pub fn takes(&self, job: Job, more: usize) -> Rv {
+        let state = lock(&self.state);
+        let operation = state.operations.get(&job);
+        let operation = operation.ok_or(CKR_OPERATION_NOT_INITIALIZED)?;
+        operation.fits(more).map(drop)
     }
 
     /// Ends an operation with the last of its data. It goes on if the caller
@@ -257,4 +301,40 @@ pub fn append(data: &mut Zeroizing<Vec<u8>>, more: &[u8]) {
         *data = larger;
     }
     data.extend_from_slice(more);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn module() -> Module {
+        Module::new(vec![Server {
+            name: "one".into(),
+            builder: kmipkit::Client::builder("localhost"),
+            asks_for: None,
+            pool: 1,
+            address: "localhost:5696".into(),
+        }])
+    }
+
+    #[test]
+    fn a_session_never_has_the_number_of_another() {
+        let module = module();
+        assert_eq!(module.open(0, false), Ok(1));
+        lock(&module.sessions).last = CK_SESSION_HANDLE::MAX - 1;
+        assert_eq!(module.open(0, false), Ok(CK_SESSION_HANDLE::MAX));
+        // Neither 0, which is none, nor that of the first.
+        assert_eq!(module.open(0, false), Ok(2));
+    }
+
+    #[test]
+    fn a_child_keeps_no_credentials_of_its_parent() {
+        let module = module();
+        module.forget();
+        assert!(module.servers().is_none());
+        assert_eq!(
+            module.tokens[0].client().err(),
+            Some(CKR_CRYPTOKI_NOT_INITIALIZED)
+        );
+    }
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -44,11 +45,38 @@ func attributes(own map[string]schema.Attribute) map[string]schema.Attribute {
 		"state": schema.StringAttribute{Computed: true,
 			Description: "The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."},
 		"custom_attributes": schema.MapAttribute{Optional: true, ElementType: types.StringType,
+			Validators:  []validator.Map{customKeys{}},
 			Description: "Attributes of your own, text by name. The key `name` is the attribute of the client's vendor `x`, as KMIP keeps for custom attributes; `vendor:name` is that of another vendor. Those the object has and this does not name are left alone."},
 		"skip_destroy": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false),
 			Description: "Leave the object on the server when Terraform destroys or replaces the resource, and only forget it. Apply it before the destroy: what counts is the value in the state. Default: `false`: the object is revoked and destroyed, **which cannot be undone**."},
 	})
 	return own
+}
+
+// customKeys accepts only keys that name an attribute, and each only once.
+type customKeys struct{}
+
+func (customKeys) Description(context.Context) string {
+	return "each key is the name of an attribute, or vendor:name"
+}
+
+func (c customKeys) MarkdownDescription(ctx context.Context) string { return c.Description(ctx) }
+
+func (customKeys) ValidateMap(_ context.Context, request validator.MapRequest, response *validator.MapResponse) {
+	named := map[string]string{}
+	for _, key := range slices.Sorted(maps.Keys(request.ConfigValue.Elements())) {
+		vendor, name := customName(key)
+		if vendor == "" || name == "" {
+			response.Diagnostics.AddAttributeError(request.Path, "Not the name of an attribute",
+				fmt.Sprintf("%q is not one: write name, or vendor:name.", key))
+			continue
+		}
+		if before, twice := named[vendor+":"+name]; twice {
+			response.Diagnostics.AddAttributeError(request.Path, "An attribute is given twice",
+				fmt.Sprintf("%q and %q are the same: a name alone is of the vendor %s.", before, key, customVendor))
+		}
+		named[vendor+":"+name] = key
+	}
 }
 
 // base is what every resource holds.

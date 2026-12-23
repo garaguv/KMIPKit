@@ -166,8 +166,9 @@ be, how it becomes text and how to change one:
 | `${kmip-optional@name=smtp-password:}` | Optional: what follows the first `:` is the value when the KMS does not answer or has no such object. The log says it was left out |
 
 Without `optional`, a secret that cannot be read stops the start, **also if the
-setting has a default** (`${kmip@name=x:changeme}`). Write none there: Spring asks for
-`x:changeme` first, as a name, and so it goes to the KMS and into the errors.
+setting has a default** (`${kmip@name=x:changeme}`). Write none there: `x:changeme` is
+the name then, which goes to the KMS and into the errors, and it stops the start also if
+there is an `x`.
 
 A name with a colon works without `optional` only (`${kmip@name=app:database}`): in an
 optional one, what follows the colon is the default.
@@ -182,7 +183,8 @@ application stops or is refreshed.
 (`spring-cloud-starter`), whose `/actuator/refresh` works as for any setting: the
 beans of `@ConfigurationProperties` get the new value, and those of
 `@RefreshScope` are made again. If one cannot be read, the refresh fails and all
-stay as they were. A reference that is only in the code, in an `@Value`, keeps
+stay as they were; if the KMS does not answer and every secret is optional, they stay
+too, with a warning in the log and no failure. A reference that is only in the code, in an `@Value`, keeps
 its value then, with a warning in the log. The `HikariDataSource` of Spring Boot is not refreshed (Spring
 Cloud leaves it out): restart the application for a new password of the database.
 

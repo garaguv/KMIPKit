@@ -67,6 +67,8 @@ A program that changes nothing sees this:
   undefined behaviour.
 - The hint of `KMIP_ERROR_INTEGRITY` names `kmip_envelope_accept`, and not the
   method of Rust.
+- With `KMIPKIT_LOG`, a line is written without a lock. A process made with `fork`
+  while another thread wrote one waited for ever at its own first line.
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves

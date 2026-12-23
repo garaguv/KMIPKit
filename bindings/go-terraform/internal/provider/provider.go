@@ -95,6 +95,8 @@ func (p *kmipProvider) Configure(ctx context.Context, request provider.Configure
 		return
 	}
 	options := told.options(ctx, &response.Diagnostics)
+	// The pool has a copy of its own. The texts of Terraform cannot be erased.
+	defer options.KeyPEM.Wipe()
 	if response.Diagnostics.HasError() {
 		return
 	}

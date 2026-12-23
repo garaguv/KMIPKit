@@ -203,6 +203,7 @@ fn a_wrong_configuration_is_an_error() {
         "servers:\n  default:\n    port: 1\n",
         "servers:\n  default:\n    host: localhost\n    pool: 0\n",
         "servers:\n  default:\n    host: localhost\n    ca: /nothing/here\n",
+        "servers:\n  default:\n    host: localhost\n    password-file: /nothing/here\n",
     ] {
         world.kms.config(wrong);
         assert_eq!(
@@ -232,6 +233,30 @@ fn the_server_called_default_is_the_first() {
     let mut info = CK_TOKEN_INFO::default();
     assert_eq!(call!(world, C_GetTokenInfo(0, &mut info)), CKR_OK);
     assert!(info.label.starts_with(b"default "));
+}
+
+/// Addresses in PKCS#11 may have the serial number: to write the usual port does
+/// not change it, and another one does.
+#[test]
+fn a_token_is_the_same_with_its_port_written() {
+    let (world, _turn) = world();
+    let right = std::fs::read_to_string(world.kms.config_file()).unwrap();
+    let serial = |more: &str| {
+        let config = format!("servers:\n  default:\n    host: localhost\n{more}");
+        world.kms.config(&config);
+        let started = call!(world, C_Initialize(null_mut()));
+        world.kms.config(&right);
+        assert_eq!(started, CKR_OK);
+        let mut info = CK_TOKEN_INFO::default();
+        assert_eq!(call!(world, C_GetTokenInfo(0, &mut info)), CKR_OK);
+        assert_eq!(call!(world, C_Finalize(null_mut())), CKR_OK);
+        info.serialNumber
+    };
+    let https = "    transport: json-https\n";
+    assert_eq!(serial(""), serial("    port: 5696\n"));
+    let written = format!("{https}    port: 9998\n");
+    assert_eq!(serial(https), serial(&written));
+    assert_ne!(serial(""), serial(https));
 }
 
 #[test]
@@ -638,6 +663,101 @@ fn a_buffer_that_is_too_small_is_asked_for_again() {
         CKR_BUFFER_TOO_SMALL
     );
     assert_eq!(small, [0; 3]);
+}
+
+/// One byte more than an operation takes is said at once, however it comes.
+#[test]
+fn too_much_data_is_an_error() {
+    let (world, _turn) = world();
+    assert_eq!(call!(world, C_Initialize(null_mut())), CKR_OK);
+    let session = session(world);
+    let aes = key(world, session, CKO_SECRET_KEY, CKK_AES);
+    let public = key(world, session, CKO_PUBLIC_KEY, CKK_RSA);
+    let mut much = vec![0_u8; (15 << 20) + 1];
+    let (data, size) = (much.as_mut_ptr(), much.len() as CK_ULONG);
+    let mut length = 0;
+    let mut ask = |size| {
+        call!(
+            world,
+            C_EncryptUpdate(session, data, size, null_mut(), &mut length)
+        )
+    };
+    // How long the result is, of an operation that did not begin.
+    assert_eq!(ask(16), CKR_OPERATION_NOT_INITIALIZED);
+    let mut iv = [0_u8; 16];
+    let mut cbc = CK_MECHANISM {
+        mechanism: CKM_AES_CBC_PAD,
+        pParameter: iv.as_mut_ptr().cast(),
+        ulParameterLen: 16,
+    };
+    assert_eq!(call!(world, C_EncryptInit(session, &mut cbc, aes)), CKR_OK);
+    assert_eq!(ask(16), CKR_OK);
+    assert_eq!(ask(size), CKR_DATA_LEN_RANGE);
+    assert_eq!(ask(16), CKR_OPERATION_NOT_INITIALIZED);
+
+    let mut sha256 = mechanism(CKM_SHA256_RSA_PKCS);
+    let mut signature = [0_u8; 256];
+    let signature = signature.as_mut_ptr();
+    for (size, expected) in [
+        (size, CKR_DATA_LEN_RANGE),
+        (size - 1, CKR_SIGNATURE_INVALID),
+    ] {
+        assert_eq!(
+            call!(world, C_VerifyInit(session, &mut sha256, public)),
+            CKR_OK
+        );
+        assert_eq!(
+            call!(world, C_Verify(session, data, size, signature, 256)),
+            expected
+        );
+    }
+}
+
+/// The PIN is asked to the KMS, and meanwhile the session that gave it, or the
+/// module, ends: nobody is logged in then.
+#[test]
+fn a_login_without_its_session_is_none() {
+    use std::sync::atomic::Ordering;
+
+    let (world, _turn) = world();
+    let kms = &world.kms;
+    let right = std::fs::read_to_string(kms.config_file()).unwrap();
+    let settings = kms.settings(kms.server.port);
+    kms.config(&format!(
+        "servers:\n  default:\n{settings}    username: web\n"
+    ));
+    let started = call!(world, C_Initialize(null_mut()));
+    kms.config(&right);
+    assert_eq!(started, CKR_OK);
+    // Gives the PIN, and does something else before the KMS answers.
+    let login = |session, meanwhile: &dyn Fn()| {
+        // The KMS cannot answer without it.
+        let held = kms.server.state.lock().unwrap();
+        let before = kms.server.connections.load(Ordering::SeqCst);
+        thread::scope(|scope| {
+            let login = scope.spawn(move || {
+                let mut pin = *b"s3cret";
+                call!(world, C_Login(session, CKU_USER, pin.as_mut_ptr(), 6))
+            });
+            while kms.server.connections.load(Ordering::SeqCst) == before {
+                thread::sleep(std::time::Duration::from_millis(5));
+            }
+            meanwhile();
+            drop(held);
+            login.join().unwrap()
+        })
+    };
+    let first = session(world);
+    let close = || assert_eq!(call!(world, C_CloseSession(first)), CKR_OK);
+    assert_eq!(login(first, &close), CKR_SESSION_CLOSED);
+    let second = session(world);
+    let mut info = CK_SESSION_INFO::default();
+    assert_eq!(call!(world, C_GetSessionInfo(second, &mut info)), CKR_OK);
+    let state = info.state;
+    assert_eq!(state, CKS_RO_PUBLIC_SESSION);
+
+    let end = || assert_eq!(call!(world, C_Finalize(null_mut())), CKR_OK);
+    assert_eq!(login(second, &end), CKR_SESSION_CLOSED);
 }
 
 #[test]

@@ -134,6 +134,8 @@ public sealed class KmipSecretsTest
         Assert.Contains("2 objects of the KMS have that name", Failure("name=" + twice, optional: true));
 
         Assert.Contains("a setting takes a Secret Data", Failure(AspNetCoreTest.AesKey()));
+        string empty = Register(Unique("empty"), Structures.Certificate(CertificateType.X509, []));
+        Assert.Contains($"{empty} is empty", Failure(empty));
     }
 
     [Fact]

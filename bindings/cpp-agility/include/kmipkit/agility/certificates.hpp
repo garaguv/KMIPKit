@@ -84,8 +84,9 @@ struct RenewOptions {
     /// A PKCS#10 certificate request, DER or PEM; not together with `public_key`. If its key is
     /// that of the certificate it is a *Re-certify*, otherwise a *Certify*.
     std::optional<std::vector<std::uint8_t>> certificate_request{};
-    /// The attributes of the request, without a *Name*. If there are none, a *Certify* of a
-    /// `public_key` has the subject of the old certificate.
+    /// The attributes of the request, without a *Name* and, with an `offset`, without an
+    /// *Activation Date*. If there are none, a *Certify* of a `public_key` has the subject of the
+    /// old certificate.
     Attributes attributes{};
 };
 
