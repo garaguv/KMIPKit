@@ -17,9 +17,33 @@ A change to the package adds a line under **Unreleased** in the same commit.
   renews one, for the same key pair or for another (docs/certificates.md).
   Neither needs a `Guard`. A renewal may have a new problem,
   `RotationProblemKind.NotAsReplaced`. They need a C library of 1.3.0.
+
+## [1.2.0] - 2026-12-23
+
+### Added
+
 - `InventoryKey.QuantumSafe` says whether a key resists a quantum computer,
   and `Inventory.Csv()` and `Inventory.Cbom()` write the inventory as CSV and
   as a CycloneDX 1.6 CBOM.
+  With a kmipkit_agility_c older than 1.1.0 the package still loads, and
+  those two throw `NotSupportedException`.
+- `CentralOptions.MinimumTlsVersion`, `CipherList` and `CipherSuites`: the
+  oldest TLS the central server accepts and the cipher suites of TLS 1.2 and
+  of TLS 1.3 it accepts, as `ListenerOptions` has them. Unset, it behaves as
+  before. They need the native library of this release: with an older one,
+  giving them throws `NotSupportedException`.
+- `CentralOptions.MessageTimeout`: how long a whole message may take on a
+  connection of the central server, however its bytes are spread; 120 s by
+  default. Without it, whoever sent a byte now and then held a connection
+  for ever. With an older native
+  library, giving it is refused in the same way.
+
+### Fixed
+
+- A policy taken away while an earlier push of it was still on its way from
+  the central server was applied again until the program was told of the
+  withdrawal. A push of a policy the server did not give at the last read is
+  now checked against what it gives. With the native library of this release.
 
 ## [1.1.0] - 2026-12-18
 
@@ -67,6 +91,7 @@ package carries.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.0.0

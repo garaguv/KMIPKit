@@ -377,6 +377,7 @@ internal sealed unsafe class MarshalArena : IDisposable
         ptr->KeepUnreadAnswer = call.KeepUnreadAnswerValue;
         ptr->IdentifierCheck = (uint)(call.IdentifierCheck ?? 0);
         ptr->ExchangeTimeoutMs = call.ExchangeTimeoutMs;
+        ptr->ClientCorrelationValue = WriteText(call.ClientCorrelationValue, "Call.ClientCorrelationValue");
         return (nint)ptr;
     }
 

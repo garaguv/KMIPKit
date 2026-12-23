@@ -133,21 +133,31 @@ impl kmip_buffer {
     }
 
     /// Gives `bytes` to the caller's buffer `out`, which must have room for
-    /// a pointer and a length (`size`, from `KMIP_BUFFER_INIT`); if it has
-    /// not, the bytes are erased and nothing is written.
+    /// a pointer and a length ([`check`](Self::check)); if it has not, the
+    /// bytes are erased and nothing is written.
     ///
     /// # Safety
     /// `out` is null or a `kmip_buffer` of the caller with at least `size`
     /// writable bytes.
     pub(crate) unsafe fn give(out: *mut kmip_buffer, bytes: Vec<u8>) -> Result<(), Failure> {
         // SAFETY: the caller's promise.
-        if let Err(failure) = unsafe { check_size(out, kmip_buffer::MINIMUM) } {
+        if let Err(failure) = unsafe { kmip_buffer::check(out) } {
             drop(Zeroizing::new(bytes));
             return Err(failure);
         }
         let buffer = kmip_buffer::new(bytes);
         // SAFETY: checked above: the caller's structure has room for it.
         unsafe { write_sized(out, &buffer) }
+    }
+
+    /// Whether `out` can receive bytes (`size`, from `KMIP_BUFFER_INIT`):
+    /// what a call that uses the server looks at before it does.
+    ///
+    /// # Safety
+    /// As [`give`](Self::give).
+    pub(crate) unsafe fn check(out: *const kmip_buffer) -> Result<(), Failure> {
+        // SAFETY: the caller's promise.
+        unsafe { check_size(out, kmip_buffer::MINIMUM) }.map(drop)
     }
 }
 
@@ -161,7 +171,7 @@ impl kmip_buffer {
 pub unsafe extern "C" fn kmip_buffer_free(buffer: *mut kmip_buffer) {
     guard_void(|| {
         // SAFETY: null or a buffer of the caller, which starts with its size.
-        let Ok(held) = (unsafe { sized(buffer) }) else {
+        let Ok(held) = (unsafe { sized_known(buffer) }) else {
             return;
         };
         // The library fills only a buffer with room for this.
@@ -480,13 +490,47 @@ pub(crate) unsafe fn sized_values<T>(list: &kmip_list<T>) -> Result<Vec<T>, Fail
 /// Reads a structure the caller declared with an older (shorter) or newer
 /// (longer) header: `size`, its first field, says how much of it there is.
 /// What the caller's structure does not have is zero, which in every
-/// structure of the ABI means "not given".
+/// structure of the ABI means "not given". What this library does not know
+/// must be zero too: a setting the program gave is never ignored (decision
+/// 0023).
 ///
 /// # Safety
 /// `pointer` points to a structure whose first field is its size, with at
 /// least that many readable bytes, and `T` is valid when all its bytes are
 /// zero.
 pub(crate) unsafe fn sized<T>(pointer: *const T) -> Result<T, Failure> {
+    // SAFETY: the caller's promise.
+    let value = unsafe { sized_known(pointer) }?;
+    let known = size_of::<T>();
+    // SAFETY: read above; not null.
+    let size = unsafe { pointer.cast::<usize>().read_unaligned() };
+    if size > MAX_STRUCTURE {
+        return Err(Failure::argument(
+            "the size field of the structure is not a size: start from its _INIT macro",
+        ));
+    }
+    // SAFETY: the caller's promise: `size` readable bytes.
+    if (known..size).any(|at| unsafe { pointer.cast::<u8>().add(at).read() } != 0) {
+        return Err(Failure::argument(format!(
+            "the structure sets a field this library does not know (it has {size} bytes, and \
+             the library knows {known}): the program is made for a kmipkit_c newer than this \
+             one, {}",
+            env!("CARGO_PKG_VERSION")
+        )));
+    }
+    Ok(value)
+}
+
+/// More than any structure of the ABI has: a size above it was never set.
+const MAX_STRUCTURE: usize = 1 << 16;
+
+/// As [`sized`], for a structure in which what this library does not know is
+/// no setting it would ignore: one the library filled, or a table of
+/// functions, of which it calls those it knows.
+///
+/// # Safety
+/// As [`sized`].
+pub(crate) unsafe fn sized_known<T>(pointer: *const T) -> Result<T, Failure> {
     if pointer.is_null() {
         return Err(Failure::argument("the structure is required"));
     }
@@ -528,6 +572,32 @@ mod tests {
         // SAFETY: as above.
         assert_eq!(unsafe { CStr::from_ptr(text) }, c"text");
         drop(owner);
+    }
+
+    #[test]
+    fn a_field_this_library_does_not_know_is_refused_if_it_is_set() {
+        #[repr(C)]
+        struct Known {
+            size: usize,
+            given: usize,
+        }
+        // The same structure in a later header, with a field more.
+        let mut later = [size_of::<[usize; 3]>(), 7, 0];
+        // SAFETY: as many bytes as its size says.
+        let read = |later: &[usize; 3]| unsafe { sized(later.as_ptr().cast::<Known>()) };
+        assert_eq!(read(&later).unwrap().given, 7);
+        later[2] = 1 << (usize::BITS - 1);
+        let why = format!("{:?}", read(&later).err());
+        assert!(why.contains("does not know"), "{why}");
+        // SAFETY: the same.
+        let known = unsafe { sized_known(later.as_ptr().cast::<Known>()) };
+        assert_eq!(known.unwrap().given, 7);
+        // Of an older header, what follows its size is not read.
+        later[0] = size_of::<[usize; 1]>();
+        assert_eq!(read(&later).unwrap().given, 0);
+        later[0] = usize::MAX;
+        let why = format!("{:?}", read(&later).err());
+        assert!(why.contains("_INIT"), "{why}");
     }
 
     #[test]

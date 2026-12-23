@@ -37,14 +37,14 @@ are in [`examples`](examples/README.md).
 
 ## Installing
 
-The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.1.0`
-(released as `java-v1.1.0`: [releases](../../docs/releases.md#maven-central)):
+The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.2.0`
+(released as `java-v1.2.0`: [releases](../../docs/releases.md#maven-central)):
 
 ```xml
 <dependency>
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit</artifactId>
-  <version>1.1.0</version>
+  <version>1.2.0</version>
 </dependency>
 ```
 
@@ -91,7 +91,7 @@ local repository (`mavenLocal()`), under the version of the `pom.xml`.
 The program is started with `--enable-native-access`:
 
 ```bash
-java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.1.0.jar:app.jar app.Main
+java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.2.0.jar:app.jar app.Main
 ```
 
 A library of your own, named with the system property
@@ -112,7 +112,7 @@ the module path, what to ship, the systems tested.
 | `src/test/java` | The tests: what the C ABI's own test (`crates/kmipkit-ffi/tests/c/abi.c`) does, in Java, and the checks that the examples and the guide say what the binding does. |
 | `examples` | One program per task. |
 
-Licence: Apache-2.0. Version 1.1.0 (the first stable release was 1.0.0)
+Licence: Apache-2.0. Version 1.2.0 (the first stable release was 1.0.0)
 ([stability](../../docs/java/stability.md), [changelog](CHANGELOG.md)). The
 jar needs a native library of the ABI it was generated for
 (`Abi.ABI_VERSION`, 1), and refuses one of another when it loads it.

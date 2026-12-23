@@ -41,9 +41,10 @@ def main() -> int:
                 except KmipError as expected:
                     print(f"failed as expected: {expected.kind.name}")
                 retire(client, key)
+            # With the pool open: a closed one has no connections to report.
+            data = reader.get_metrics_data()
     except KmipError as error:
         return report(error)
-    data = reader.get_metrics_data()
     for resource in data.resource_metrics if data is not None else []:
         for scope in resource.scope_metrics:
             for metric in scope.metrics:

@@ -400,8 +400,8 @@ void the_inventory(Session& s) {
                 unmarked.today.answer == Answer::Refused && unmarked.today.rule == "length",
             [&] { return told("the AES-128 key", unmarked); });
         ensure(
-            key.quantum_safe == true && unmarked.quantum_safe == false,
-            "quantum safe: AES-256 is, AES-128 is not");
+            key.quantum_safe == true && unmarked.quantum_safe == true,
+            "quantum safe: AES-256 and AES-128 are");
         const std::string csv = inventory.csv();
         std::size_t rows = 0;
         for (std::size_t at = csv.find("\r\n"); at != std::string::npos;

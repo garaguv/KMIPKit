@@ -11,7 +11,7 @@
 
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit</artifactId>
-  <version>1.1.1</version>
+  <version>1.2.0</version>
   <packaging>jar</packaging>
 
   <name>KMIPKit</name>

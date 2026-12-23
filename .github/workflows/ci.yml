@@ -47,7 +47,9 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Clippy, the library without the asynchronous client
-        run: cargo clippy -p kmipkit --all-targets --locked -- -D warnings
+        run: |
+          cargo clippy -p kmipkit --all-targets --locked -- -D warnings
+          cargo clippy -p kmipkit --features opentelemetry,tokio --all-targets --locked -- -D warnings
       # No crate of the workspace turns on the `tokio` of kmipkit-agility.
       - name: Clippy, crypto-agility with the asynchronous client
         run: cargo clippy -p kmipkit-agility --features tokio --all-targets --locked -- -D warnings
@@ -196,7 +198,9 @@ jobs:
       - name: Test
         run: cargo test --workspace --locked
       - name: Test the library without the asynchronous client
-        run: cargo test -p kmipkit --locked
+        run: |
+          cargo test -p kmipkit --locked
+          cargo test -p kmipkit --features opentelemetry,tokio --locked
       - name: Test crypto-agility with the asynchronous client
         run: cargo test -p kmipkit-agility --features tokio --locked
       # What each call uses of the stack of its caller, in the build a

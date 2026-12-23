@@ -12,6 +12,10 @@
 #include "agility_harness.hpp"
 #include "detail/state.hpp"
 
+#ifndef _WIN32
+#include "../../../crates/kmipkit-ffi/tests/c/relay.h"
+#endif
+
 using namespace kmipkit;
 using namespace kmipkit::agility;
 using namespace kmipkit::agility::test;
@@ -388,6 +392,100 @@ void the_options_of_a_central_server_arrive() {
         fails(Status::Configuration, [&] { (void)CentralServer::start(options); });
     KMIP_CHECK(contains(unsigned_policy.what(), "the policy is not signed"));
 }
+
+void a_central_server_chooses_its_minimum_tls_version_and_its_ciphers() {
+    const Folder folder;
+    put(folder.string(), version(1, "DES"));
+    write(folder.in("clients.yaml"),
+          "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+    const CentralOptions defaults{
+        .folder = folder.string(),
+        .certificate_file = file("server.pem"),
+        .key_file = file("server.key"),
+        .ca_file = file("ca.pem"),
+        .address = "127.0.0.1:0",
+    };
+    // Whether a client and a central server agree on TLS. The client agrees on a version of KMIP
+    // too, which the server answers once it has accepted the connection.
+    const auto agrees = [](const CentralOptions& listening, ClientOptions client) {
+        const auto central = CentralServer::start(listening);
+        client.port = central.port();
+        try {
+            (void)Client::connect(client);
+            return true;
+        } catch (const TlsError&) {
+            return false;
+        }
+    };
+    auto at_most_1_2 = options(0, {});
+    at_most_1_2.maximum_tls_version = TlsVersion::Tls1_2;
+    auto only_1_3 = options(0, {});
+    only_1_3.minimum_tls_version = TlsVersion::Tls1_3;
+
+    KMIP_CHECK(agrees(defaults, at_most_1_2));
+    auto minimum = defaults;
+    minimum.minimum_tls_version = TlsVersion::Tls1_3;
+    KMIP_CHECK(!agrees(minimum, at_most_1_2));
+    KMIP_CHECK(agrees(minimum, options(0, {})));
+
+    // The certificates of the tests have elliptic curve keys.
+    auto one_cipher = defaults;
+    one_cipher.cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384";
+    at_most_1_2.cipher_list = "ECDHE-ECDSA-AES128-GCM-SHA256";
+    KMIP_CHECK(!agrees(one_cipher, at_most_1_2));
+    at_most_1_2.cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384";
+    KMIP_CHECK(agrees(one_cipher, at_most_1_2));
+
+    auto one_suite = defaults;
+    one_suite.cipher_suites = "TLS_AES_256_GCM_SHA384";
+    only_1_3.cipher_suites = "TLS_AES_128_GCM_SHA256";
+    KMIP_CHECK(!agrees(one_suite, only_1_3));
+    only_1_3.cipher_suites = "TLS_AES_256_GCM_SHA384";
+    KMIP_CHECK(agrees(one_suite, only_1_3));
+
+    // A list OpenSSL does not have is said when the server starts.
+    one_cipher.cipher_list = "NO-SUCH-CIPHER";
+    fails(Status::Configuration, [&] { (void)CentralServer::start(one_cipher); });
+}
+
+#ifndef _WIN32 // the relay
+// A client whose bytes trickle is cut at the message timeout, however soon after each other they
+// come; one that is only slow is answered.
+void a_central_server_gives_a_whole_message_a_deadline() {
+    const Folder folder;
+    put(folder.string(), version(1, "DES"));
+    write(folder.in("clients.yaml"),
+          "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+    for (const bool honest : {false, true}) {
+        const auto central = CentralServer::start({
+            .folder = folder.string(),
+            .certificate_file = file("server.pem"),
+            .key_file = file("server.key"),
+            .ca_file = file("ca.pem"),
+            .address = "127.0.0.1:0",
+            .message_timeout = honest ? 0ms : 1000ms,
+        });
+        relay between;
+        KMIP_CHECK(relay_start(&between, central.port()));
+        auto given = options(between.port, {});
+        given.retry = RetryPolicy{.attempts = 0};
+        {
+            auto client = Client::connect(given);
+            relay_trickle(&between, honest ? 1 : 200);
+            const auto started = std::chrono::steady_clock::now();
+            bool cut = false;
+            try {
+                (void)client.send(DiscoverVersionsRequest{});
+            } catch (const ConnectionError&) {
+                cut = true;
+            }
+            KMIP_CHECK_EQ(cut, !honest);
+            KMIP_CHECK(std::chrono::steady_clock::now() - started < 15s);
+        }
+        relay_end(&between);
+    }
+}
+#endif
 
 void what_cannot_cross_is_refused() {
     const Folder folder;
@@ -1071,6 +1169,12 @@ int main() {
          {"a_store_reads_on_its_own_and_its_guards_keep_it",
           a_store_reads_on_its_own_and_its_guards_keep_it},
          {"the_options_of_a_central_server_arrive", the_options_of_a_central_server_arrive},
+         {"a_central_server_chooses_its_minimum_tls_version_and_its_ciphers",
+          a_central_server_chooses_its_minimum_tls_version_and_its_ciphers},
+#ifndef _WIN32
+         {"a_central_server_gives_a_whole_message_a_deadline",
+          a_central_server_gives_a_whole_message_a_deadline},
+#endif
          {"what_cannot_cross_is_refused", what_cannot_cross_is_refused},
          {"a_key_without_an_identifier_is_an_error", a_key_without_an_identifier_is_an_error},
          {"what_a_newer_library_says_is_not_lost", what_a_newer_library_says_is_not_lost},

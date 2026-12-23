@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "detail/access.hpp"
+#include "detail/look_up.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
 #include "detail/steps.hpp"
@@ -367,10 +368,15 @@ Inventory Guard::inventory(Client& client, std::uint32_t page_size) const {
 namespace {
 
 std::string exported(const std::string& json, std::uint32_t format) {
+    const auto function = detail::inventory_export();
+    if (function == nullptr) {
+        detail::fail(Status::Configuration,
+            "the kmipkit_agility_c library has no kmip_agility_inventory_export: it is older than "
+            "1.1.0, or linked statically");
+    }
     char* written = nullptr;
-    call_c([&](auto error) {
-        return kmip_agility_inventory_export(json.c_str(), format, &written, error);
-    });
+    const std::string given = detail::c_text(json);
+    call_c([&](auto error) { return function(given.c_str(), format, &written, error); });
     return detail::owned_text(written);
 }
 

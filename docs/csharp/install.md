@@ -50,7 +50,7 @@ TLS is done by OpenSSL inside the native library, not by .NET's `SslStream`,
 ## In a .NET project
 
 The NuGet package ID is **`KmipKit`**, published to NuGet by the release
-workflow with the release `csharp-vX.Y.Z` ([releases](../releases.md#nuget)). The latest is 1.1.0.
+workflow with the release `csharp-vX.Y.Z` ([releases](../releases.md#nuget)). The latest is 1.2.0.
 
 ```bash
 dotnet add package KmipKit
@@ -66,7 +66,7 @@ Or in your `.csproj`:
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="KmipKit" Version="1.1.0" />
+    <PackageReference Include="KmipKit" Version="1.2.0" />
   </ItemGroup>
 </Project>
 ```
@@ -97,9 +97,9 @@ first ([checking a download](../releases.md#checking-a-download)).
 **The native library.** From 1.1.0 on the package has it, and this is
 needed only for [a library of your own](#a-library-of-your-own) (and for
 1.0.0). It is the release the package's notes name, or a newer
-one of its ABI: with an older library, a request hook or the TLS groups fail
-with `NotSupportedException`, and any other option it does not know is ignored. For
-`KmipKit` 1.1.0 it is `c-v1.1.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on
+one of its ABI: with an older library, a request hook, the TLS groups and any
+function that came later fail with `NotSupportedException` when they are used, and so do the TLS and the message timeout of a listener; any other option it does not know is ignored. For
+`KmipKit` 1.2.0 it is `c-v1.2.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on
 Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or
 `windows-x86_64`:
 

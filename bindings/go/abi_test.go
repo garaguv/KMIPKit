@@ -60,7 +60,10 @@ var noWrapper = map[string]string{
 	"kmip_signing_key_public_key": "called by shim.c through a reference that may be null",
 	"kmip_signing_key_sign":       "called by shim.c through a reference that may be null",
 	"kmip_signing_key_free":       "called by shim.c through a reference that may be null",
-	// And the batch rewrap of files with 1.2.0.
+	// And these with 1.2.0.
+	"kmip_connection_close":           "called by shim.c through a reference that may be null",
+	"kmip_pool_in_use":                "called by shim.c through a reference that may be null",
+	"kmip_async_pool_in_use":          "called by shim.c through a reference that may be null",
 	"kmip_envelope_rewrap_files":      "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_rewrapped":    "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_already":      "called by shim.c through a reference that may be null",

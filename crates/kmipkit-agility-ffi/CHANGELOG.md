@@ -18,9 +18,45 @@ A change to the library adds a line under **Unreleased** in the same commit.
   guard. For a program that sends the requests itself,
   `kmip_agility_certificates_start` and `kmip_agility_renewal_start`. A renewal
   may have a new problem, `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED`.
+
+## [1.1.0] - 2026-12-23
+
+### Added
+
 - The inventory says whether each key resists a quantum computer
   (`quantum_safe`), and `kmip_agility_inventory_export` writes it as CSV or
   as a CycloneDX 1.6 CBOM.
+- `kmip_agility_central_options.cipher_list`, `cipher_suites` and
+  `minimum_tls_version` (at the end of the structure): the cipher suites of
+  TLS 1.2 and of TLS 1.3 the central server accepts and the oldest TLS it
+  accepts, as `kmip_listener_options` has them. Left at 0 or null, it
+  behaves as before: TLS 1.2 or later with the cipher suites of Mozilla's
+  "intermediate" configuration. The ABI is still 1; an older library
+  ignores the three fields.
+- `kmip_agility_central_options.message_timeout_ms` (at the end of the
+  structure): how long a whole message may take on a connection of the
+  central server, however its bytes are spread; 0 is 120 s. Without it,
+  whoever sent a byte now and then held a connection for ever. An older
+  library ignores it.
+
+### Changed
+
+- A structure of options larger than this library's (from a program built
+  with a newer header) is refused with `KMIP_STATUS_INVALID_ARGUMENT` if it
+  sets a field this library does not know: it was ignored without a word. One
+  that leaves it at zero works as before.
+
+### Fixed
+
+- A policy taken away while an earlier push of it was still on its way from
+  the central server was applied again until the program was told of the
+  withdrawal. A push of a policy the server did not give at the last read is
+  now checked against what it gives.
+- A structure the library reads (options, a connection, a task) from a
+  program built with an older header, smaller than the library's own, is read
+  as far as its `size` says and the rest taken as not given, as `kmipkit_c`
+  does. It would have been refused ("size is not set"), and this is the first
+  release in which one of them grows.
 
 ## [1.0.1] - 2026-12-18
 
@@ -63,6 +99,7 @@ program links `kmipkit_c` 1.0.0 (ABI 1), or a newer one of that ABI, too.
   (x86-64), with the header, the shared and the static library and
   `kmipkit_agility.pc`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.0.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-agility-v1.1.0...HEAD
+[1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.1.0
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.0.1
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/c-agility-v1.0.0

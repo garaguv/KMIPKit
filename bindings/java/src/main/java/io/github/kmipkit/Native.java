@@ -1107,7 +1107,7 @@ final class Native {
         Library.function("kmip_library_version", FunctionDescriptor.of(ADDRESS));
 
     /**
-     * The version of the library ({@code "1.1.0"}), for information: which release
+     * The version of the library ({@code "1.2.0"}), for information: which release
      * it is. Whether a program can use it is {@code kmip_abi_version()}.
      */
     static MemorySegment kmip_library_version() {
@@ -3568,7 +3568,8 @@ final class Native {
      * Closes the listener without freeing it: a {@code kmip_listener_accept} that
      * waits, in any thread, returns {@code KMIP_STATUS_LISTENER_CLOSED} within a few
      * milliseconds, and every call after it returns that at once. The
-     * connections already accepted are not touched. Closing twice does
+     * connections already accepted are not touched
+     * ({@code kmip_connection_close} ends one). Closing twice does
      * nothing; null is accepted. The port is released by {@code kmip_listener_free}.
      */
     static void kmip_listener_close(MemorySegment listenerPointer) {
@@ -3593,6 +3594,29 @@ final class Native {
     static void kmip_listener_free(MemorySegment listener) {
         try {
             KMIP_LISTENER_FREE.invokeExact(listener);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CONNECTION_CLOSE =
+        Library.function("kmip_connection_close", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Ends the connection from any thread, without freeing it: a
+     * {@code kmip_connection_serve} under way in another thread returns
+     * {@code KMIP_STATUS_CONNECTION} at once, or within a second on Windows ("the
+     * connection was closed by this program"), and so does every one after it.
+     * A function of the handler
+     * that is running is not interrupted: its answer is what is no longer
+     * sent. It is how a server stops within a limit: close the listener, close
+     * each connection, wait for the threads that serve them, and free. The
+     * connection must not be freed while this runs. Closing twice does
+     * nothing; null is accepted.
+     */
+    static void kmip_connection_close(MemorySegment connection) {
+        try {
+            KMIP_CONNECTION_CLOSE.invokeExact(connection);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4293,21 +4317,20 @@ final class Native {
     }
 
     private static final MethodHandle KMIP_ENVELOPE_REWRAP_FILES =
-        Library.function("kmip_envelope_rewrap_files", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+        Library.function("kmip_envelope_rewrap_files", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
 
     /**
      * Moves the {@code count} sealed files of {@code files} to the envelope's key, in
      * place ({@code Envelope::rewrap_files} in Rust): a file already under it is
      * left alone, any other is rewrapped, so its key must be one the envelope
-     * accepts. {@code journal} is a text file of the paths done, one per line,
-     * written after each file: a second run with it skips them. A file that
-     * fails is in the report with its error and the others go on; the call
-     * fails only if the journal cannot be read or written. {@code report} receives
-     * the report.
+     * accepts. The header of each file is read, every time, so a run that was
+     * stopped goes on where it was when it is run again. A file that fails is
+     * in the report with its error and the others go on; the call itself fails
+     * only for its arguments. {@code report} receives the report.
      */
-    static int kmip_envelope_rewrap_files(MemorySegment envelopePointer, MemorySegment client, MemorySegment files, long count, MemorySegment journal, MemorySegment report, MemorySegment error) {
+    static int kmip_envelope_rewrap_files(MemorySegment envelopePointer, MemorySegment client, MemorySegment files, long count, MemorySegment report, MemorySegment error) {
         try {
-            return (int) KMIP_ENVELOPE_REWRAP_FILES.invokeExact(envelopePointer, client, files, count, journal, report, error);
+            return (int) KMIP_ENVELOPE_REWRAP_FILES.invokeExact(envelopePointer, client, files, count, report, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4331,8 +4354,7 @@ final class Native {
         Library.function("kmip_rewrap_report_already", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
     /**
-     * How many files were already under the envelope's key, or in the
-     * journal; 0 for null.
+     * How many files were already under the envelope's key; 0 for null.
      */
     static long kmip_rewrap_report_already(MemorySegment report) {
         try {
@@ -5611,6 +5633,7 @@ final class Native {
         "kmip_listener_accept",
         "kmip_listener_close",
         "kmip_listener_free",
+        "kmip_connection_close",
         "kmip_connection_peer",
         "kmip_connection_peer_certificate",
         "kmip_connection_serve",

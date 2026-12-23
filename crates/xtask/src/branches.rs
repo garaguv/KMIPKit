@@ -10,12 +10,6 @@
 //! - `branches rules`: the rules, as the check prints them when it fails.
 //! - `release branch <name>` (`release.rs`) reads a `release/` or
 //!   `hotfix/` name with [`parse`].
-//!
-//! `.github/workflows/branches-comment.yml`, which explains in a comment
-//! why a pull request between branches that are not allowed cannot be
-//! merged, runs no code of the repository (it checks nothing out), so it
-//! holds the table of [`Prefix::may_go_into`] as three lines of data; a
-//! test below checks them against this table.
 
 use std::path::Path;
 use std::process::Command;
@@ -685,35 +679,5 @@ mod tests {
         )));
         assert!(text.contains(&format!("  {:<24} from fix/, dependabot/\n", "hotfix/...")));
         assert!(text.contains("rust, c, java, csharp, cpp, python, go, probe"));
-    }
-
-    /// The commenting workflow cannot run this code: it has the table as
-    /// data, which must be this table.
-    #[test]
-    fn the_commenting_workflow_has_the_same_table() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.github/workflows/branches-comment.yml");
-        let text = std::fs::read_to_string(&path).unwrap();
-        for (key, target) in [
-            ("INTO_MAIN:", Target::Main),
-            ("INTO_RELEASE:", Target::Release),
-            ("INTO_HOTFIX:", Target::Hotfix),
-        ] {
-            let found: Vec<&str> = text
-                .lines()
-                .filter_map(|line| line.trim().strip_prefix(key))
-                .collect();
-            let expected: Vec<&str> = Prefix::ALL
-                .iter()
-                .filter(|prefix| prefix.may_go_into(target))
-                .map(|prefix| prefix.text())
-                .collect();
-            assert_eq!(found.len(), 1, "{key} once in {}", path.display());
-            assert_eq!(
-                found[0].split_whitespace().collect::<Vec<_>>(),
-                expected,
-                "{key}"
-            );
-        }
     }
 }

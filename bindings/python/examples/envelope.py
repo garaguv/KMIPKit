@@ -4,9 +4,9 @@ that a key of the KMS protects.
 The KMS sees 32 bytes per message, never the data, and its key never leaves
 it. The context ("table=users;column=iban") is not stored: data opens only
 with the context it was sealed with. Many values then share a data key, for
-fewer calls to the KMS. Then the KMS key is rotated: a folder
-of sealed files moves to a new KMS key with `rewrap_files`, which a journal
-lets resume. docs/envelope.md says when to use this, and how.
+fewer calls to the KMS. Then the KMS key is rotated: a folder of sealed files
+moves to a new KMS key with `rewrap_files`. docs/envelope.md says when to use
+this, and how.
 
     python envelope.py
 """
@@ -82,19 +82,18 @@ def rotate_files(client: Client, old: str, new: str) -> None:
 
         # The new key seals; the old one is still accepted, to open what it sealed.
         with Envelope(new).accept(old) as envelope:
-            journal = Path(folder, "journal.txt")
-            report = envelope.rewrap_files(client, files, journal)
+            report = envelope.rewrap_files(client, files)
             print(f"rewrap_files: {report.rewrapped} rewrapped, {len(report.failed)} failed")
-            # A second run (as after a stop) skips what the journal lists.
-            again = envelope.rewrap_files(client, files, journal)
+            # A second run (as after a stop) finds by their header that they are done.
+            again = envelope.rewrap_files(client, files)
             print(f"again: {again.rewrapped} rewrapped, {again.already} already done")
 
 
-def kms_key(client: Client) -> str:
+def kms_key(client: Client, what: str) -> str:
     """An Active AES key that may Encrypt and Decrypt: a KMS key."""
     key = create_aes_key(
         client,
-        unique_name("envelope"),
+        unique_name(what),
         CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     )
     try:
@@ -106,11 +105,11 @@ def kms_key(client: Client) -> str:
 
 
 def with_key(client: Client) -> None:
-    key = kms_key(client)
+    key = kms_key(client, "envelope")
     try:
         example(client, key)
         many_values(client, key)
-        new = kms_key(client)
+        new = kms_key(client, "envelope-new")
         try:
             rotate_files(client, key, new)
         finally:

@@ -17,31 +17,45 @@
 
 namespace kmipkit::detail {
 
-/// A function of the C library, looked up, not linked: a kmipkit_c older than 1.1.0 lacks them
-/// all and one older than 1.3.0 some, and the binding still builds and runs with that library
-/// (as `openssl_version` does).
-template <typename Function>
-Function look_up(const char* name) {
+/// A function of the kmipkit_c the program runs with, by name; null if it is not there, or if the
+/// library is linked statically.
+inline void* find(const char* name) noexcept {
 #ifdef _WIN32
     HMODULE library = GetModuleHandleA("kmipkit_c.dll");
-    auto function = library != nullptr
-        ? reinterpret_cast<Function>(GetProcAddress(library, name))
-        : nullptr;
+    return library != nullptr ? reinterpret_cast<void*>(GetProcAddress(library, name)) : nullptr;
 #else
-    auto function = reinterpret_cast<Function>(dlsym(RTLD_DEFAULT, name));
+    // In the file it was loaded from: what a plugin brings is not in RTLD_DEFAULT.
+    Dl_info info{};
+    void* library = dladdr(reinterpret_cast<void*>(&::kmip_abi_version), &info) != 0
+        ? dlopen(info.dli_fname, RTLD_LAZY | RTLD_NOLOAD)
+        : nullptr;
+    void* function = dlsym(library != nullptr ? library : RTLD_DEFAULT, name);
+    if (library != nullptr) {
+        dlclose(library); // It stays: this program is linked to it.
+    }
+    return function;
 #endif
+}
+
+/// Whether the library is older than 1.2.0. One linked statically, which cannot be looked into, is
+/// that of the header.
+inline bool older_than_1_2() noexcept {
+    return find("kmip_abi_version") != nullptr && find("kmip_connection_close") == nullptr;
+}
+
+/// A function of the C library, looked up, not linked: a kmipkit_c older than the release that
+/// added it lacks it, and the binding still builds and runs with that library (as
+/// `openssl_version` does).
+template <typename Function>
+Function look_up(const char* name) {
+    auto function = reinterpret_cast<Function>(find(name));
     if (function == nullptr) {
         throw LibraryError(ErrorKind::Internal,
-            std::string("the kmipkit_c library has no ") + name,
-            "it is older than the release that added it (envelope encryption came with kmipkit_c 1.1.0, "
-            "rewrap_files with 1.2.0, reuse_data_key_bytes, clear_data_keys, BlindIndex, JwsKey and KmipKey with 1.3.0), or "
-            "linked statically: use a newer shared library");
+            std::string("the kmipkit_c library has no ") + name + ", which this call needs",
+            "it is older than this binding, or linked statically: use a newer shared library");
     }
     return function;
 }
-
-/// The function `name` of the C library, or a `LibraryError` that says it is an older one.
-#define KMIPKIT_C(name) ::kmipkit::detail::look_up<decltype(&::name)>(#name)
 
 /// Takes where the error is, not the error: an argument may be read before the call that sets it.
 inline void check(kmip_status status, kmip_error* const* error) {
@@ -51,3 +65,6 @@ inline void check(kmip_status status, kmip_error* const* error) {
 }
 
 } // namespace kmipkit::detail
+
+/// The function `name` of the C library, or a `LibraryError` that says it is an older one.
+#define KMIPKIT_C(name) ::kmipkit::detail::look_up<decltype(&::name)>(#name)

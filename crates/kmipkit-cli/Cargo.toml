@@ -6,7 +6,7 @@ keywords = ["kmip", "key-management", "kms", "cli"]
 categories = ["cryptography", "command-line-utilities"]
 # Its own version, and the `kmipkit` it needs is the one next to it
 # (docs/releases.md; `cargo xtask check` holds it).
-version = "1.1.0"
+version = "1.2.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -14,9 +14,9 @@ repository.workspace = true
 
 [dependencies]
 # `profile-files`: `--profile-file`, a profile of a server read at run time.
-kmipkit = { path = "../kmipkit", version = "1.1.0", features = ["profile-files"] }
+kmipkit = { path = "../kmipkit", version = "1.2.0", features = ["profile-files"] }
 # The policies: `--policy` and `kmipkit policy`.
-kmipkit-agility = { path = "../kmipkit-agility", version = "1.0.2" }
+kmipkit-agility = { path = "../kmipkit-agility", version = "1.1.0" }
 # `--json`.
 serde_json = "1"
 # The OpenSSL of `kmipkit`, the same crate: for `vendored-openssl`, and for

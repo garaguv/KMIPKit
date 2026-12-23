@@ -41,9 +41,10 @@ public final class TelemetryExample {
                     }
                     Common.retire(client, key);
                 }
-            }
-            for (MetricData metric : reader.collectAllMetrics()) {
-                System.out.println("metric " + metric.getName());
+                // With the pool open: a closed one has no connections to report.
+                for (MetricData metric : reader.collectAllMetrics()) {
+                    System.out.println("metric " + metric.getName());
+                }
             }
         } catch (KmipException error) {
             System.exit(Common.report(error));

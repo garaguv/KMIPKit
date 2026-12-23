@@ -126,6 +126,18 @@ class Life:
                 self._threads.discard(me)
                 self._state.notify_all()
 
+    def while_open(self, body: Callable[[int], object]) -> None:
+        """Runs `body`, which must be quick, with the handle while other
+        calls use it; nothing if it is freed, or this thread is in one of
+        those calls."""
+        with self._state:
+            if (
+                self.handle is not None
+                and self._freer is None
+                and threading.get_ident() not in self._threads
+            ):
+                body(self.handle)
+
     def hold(self) -> None:
         """Counts something that uses the handle beyond a call (a client lent
         by a pool): closing waits for `release`, the finalizer leaves it."""

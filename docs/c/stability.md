@@ -9,9 +9,9 @@ and the promises that hold for every language are in
 
 | | Today |
 |---|---|
-| Version | `1.1.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](../releases.md)). |
+| Version | `1.2.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](../releases.md)). |
 | ABI | `1`: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library. |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0 and 1.1.0, [`c-v1.1.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.1.0), all of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](../releases.md#what-a-release-contains)). The library can also be built from a clone ([building](building.md)). No package for a system. |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0 and 1.2.0, [`c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0), all of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](../releases.md#what-a-release-contains)). The library can also be built from a clone ([building](building.md)). No package for a system. |
 | Changelog | [`crates/kmipkit-ffi/CHANGELOG.md`](../../crates/kmipkit-ffi/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased*. |
 | Compatibility promise | The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](../releases.md#what-a-version-number-says)). What is deprecated is said one MINOR before it is removed. |
 
@@ -41,8 +41,8 @@ if (kmip_abi_version() != KMIP_ABI_VERSION) {
 
 A program of ABI *N* runs with a library of ABI *N* that is the release
 its header came from or newer. An older library of the same ABI may lack
-a function the program calls (the loader refuses to start it) or ignore a
-field it sets.
+a function the program calls (the loader refuses to start it) or not know a
+field it sets ([what it does then](#how-the-interface-grows-without-breaking)).
 
 The installed shared library is named for the ABI: `make install` puts
 the library in `libkmipkit_c.so.1`, which is also its soname, with
@@ -99,6 +99,17 @@ as its first field, set by its `_INIT` macro. The library
 reads only as many bytes as `size` says and takes the rest as zero, and
 zero always means "not given". So a field added at the end of one of
 these structures does not break a program compiled before it existed.
+
+The other way round, a program built with a newer header than the library
+that runs: from `kmipkit_c` 1.2.0 and `kmipkit_agility_c` 1.1.0 on, a field the library does not know and the program
+set is refused (`KMIP_STATUS_INVALID_ARGUMENT`, "... sets a field this library does
+not know"), and one left at zero costs nothing.
+**Older ones ignore it and say nothing**: a program that sets
+`minimum_tls_version`, `cipher_list`, `cipher_suites` or `message_timeout_ms`
+of a listener (`kmipkit_c` 1.2.0) or of a central server (`kmipkit_agility_c`
+1.1.0) checks first `kmip_library_version()`, or that the library has
+`kmip_agility_inventory_export` (`dlsym`), if it may be given such a library. The other
+languages' packages check it and refuse.
 
 **So do the structures the library writes into.** Every response
 (`size`, then `owner`) and `kmip_buffer` start from their `_INIT` macro

@@ -189,6 +189,7 @@ fn main() {
         let server = servers::serve(&certificates, 0);
         let mut state = server.state.lock().unwrap();
         (state.certifies, state.signs, state.authenticates) = (true, true, true);
+        state.unique_names = true;
         drop(state);
         server
     };
