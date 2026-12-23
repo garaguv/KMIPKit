@@ -111,7 +111,7 @@ program that uses TLS.
 ### The bindings
 
 No binding has a run-time dependency, so there is no other licence to
-list: Java uses the JDK, C# the libraries of .NET, and C++, Python and Go
+list: Java uses the JDK, C# the libraries of .NET, and C++, Python, Go and Node.js
 their standard libraries ([what each binding adds](supply-chain.md#what-each-binding-adds)).
 The tools that build and test them (Maven's plugins, JUnit, the .NET SDK, xUnit, CMake, hatchling,
 pytest, ruff, mypy) are not distributed with the library.

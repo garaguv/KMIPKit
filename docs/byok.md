@@ -12,7 +12,8 @@ kmipkit key byok KEY-ID --cloud aws --wrapping-key WrappingPublicKey.bin --out E
 ```
 
 The same in a program: [Rust](rust/byok.md), [C](c/byok.md), [Java](java/byok.md),
-[C#](csharp/byok.md), [C++](cpp/byok.md), [Python](python/byok.md), [Go](go/byok.md).
+[C#](csharp/byok.md), [C++](cpp/byok.md), [Python](python/byok.md), [Go](go/byok.md),
+[Node.js](node/byok.md).
 KMIPKit calls no cloud: the commands before and after are [below](#aws-kms).
 
 > **The import itself has not been tried in any cloud.** The project has no account in
@@ -162,7 +163,7 @@ PQCToday, it is read from what it answered there:
 | ML-DSA and ML-KEM keys. AWS and Azure import none; Google does it in another way (HPKE). | Google's own procedure. |
 | Google and P-521; Azure and HMAC or Ed25519; AWS and AES of 128 bits. | The cloud does not import them, whoever wraps them. |
 | Other algorithms of AWS and Google, such as those with SHA-1. | Ask the cloud for those of the table: it is chosen there. |
-| Asynchronous calls. | It is done once for each key: call it from a thread. |
+| Asynchronous calls, but in Node.js, where it gives a promise. | It is done once for each key: call it from a thread. |
 | Keeping both copies the same. A key rotated in the KMS is not rotated in the cloud, and one destroyed in the KMS is still in the cloud. | Import each new version, and delete the old one in the cloud. |
 
 ## Errors

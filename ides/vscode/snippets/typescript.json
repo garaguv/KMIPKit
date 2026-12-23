@@ -1,0 +1,72 @@
+{
+  "KMIPKit: connect to a KMIP server over TLS": {
+    "prefix": "kmip-connect",
+    "description": "KMIPKit: connect to a KMIP server over TLS",
+    "body": [
+      "const client = await Client.connect({",
+      "  host: ${1:process.env.KMIP_HOST ?? 'localhost'},",
+      "  caFile: ${2:process.env.KMIP_CA},",
+      "  certificateFile: ${3:process.env.KMIP_CERT},",
+      "  keyFile: ${4:process.env.KMIP_KEY},",
+      "});",
+      "try {",
+      "  $0",
+      "} finally {",
+      "  await client.close();",
+      "}"
+    ]
+  },
+  "KMIPKit: create a 256-bit AES key": {
+    "prefix": "kmip-create-key",
+    "description": "KMIPKit: create a 256-bit AES key",
+    "body": [
+      "const { uniqueIdentifier: key } = await client.createAesKey(256, {",
+      "  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,",
+      "});",
+      "$0"
+    ]
+  },
+  "KMIPKit: encrypt and decrypt with AES-GCM on the server": {
+    "prefix": "kmip-encrypt",
+    "description": "KMIPKit: encrypt and decrypt with AES-GCM on the server",
+    "body": [
+      "const gcm = cryptographicParameters({",
+      "  blockCipherMode: BlockCipherMode.GCM,",
+      "  cryptographicAlgorithm: CryptographicAlgorithm.AES,",
+      "});",
+      "const encrypted = await client.encrypt(${1:key}, ${2:plaintext}, {",
+      "  cryptographicParameters: gcm,",
+      "  authenticatedEncryptionAdditionalData: ${3:context},",
+      "});",
+      "const { data, ivCounterNonce, authenticatedEncryptionTag } = encrypted;",
+      "const decrypted = await client.decrypt(${1:key}, data, {",
+      "  cryptographicParameters: gcm,",
+      "  ivCounterNonce,",
+      "  authenticatedEncryptionTag,",
+      "  authenticatedEncryptionAdditionalData: ${3:context},",
+      "});",
+      "$0"
+    ]
+  },
+  "KMIPKit: envelope encryption, seal and open": {
+    "prefix": "kmip-envelope",
+    "description": "KMIPKit: envelope encryption, seal and open",
+    "body": [
+      "const envelope = new Envelope(${1:key});",
+      "const sealed = await envelope.seal(client, ${2:iban}, ${3:context});",
+      "const opened = await envelope.open(client, sealed, ${3:context});",
+      "$0"
+    ]
+  },
+  "KMIPKit: a client whose requests follow a crypto-agility policy": {
+    "prefix": "kmip-guard",
+    "description": "KMIPKit: a client whose requests follow a crypto-agility policy",
+    "body": [
+      "const policy = Policy.fromFile(${1:'docs/agility/samples/payments.yaml'});",
+      "const guard = new Guard(policy, Mode.ENFORCE);",
+      "const client = await Client.connect(${2:options}(guard.hook));",
+      "const key = await guard.createKey(client, '${3:payments-dek}', ${4:uniqueName('dek')});",
+      "$0"
+    ]
+  }
+}

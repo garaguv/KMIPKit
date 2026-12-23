@@ -678,6 +678,6 @@ mod tests {
             "release/..."
         )));
         assert!(text.contains(&format!("  {:<24} from fix/, dependabot/\n", "hotfix/...")));
-        assert!(text.contains("rust, c, java, csharp, cpp, python, go, probe"));
+        assert!(text.contains("rust, c, java, csharp, cpp, python, go, node, probe"));
     }
 }

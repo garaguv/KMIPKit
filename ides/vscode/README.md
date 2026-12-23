@@ -19,7 +19,7 @@ Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia).
 
   This needs the [YAML extension of Red Hat](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml),
   installed with this one.
-- **Snippets** for Rust, C, C++, Java, C#, Python and Go (`kmip-connect`,
+- **Snippets** for Rust, C, C++, Java, C#, Python, Go, TypeScript and JavaScript (`kmip-connect`,
   `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`) and for
   YAML (`kmip-policy`, `kmip-policy-full`), taken from the project's
   compiled examples.

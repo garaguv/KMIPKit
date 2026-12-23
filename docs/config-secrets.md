@@ -17,6 +17,7 @@ spring:
 | ASP.NET Core, or any .NET host | `builder.Configuration.AddKmipSecrets(...)` | [ASP.NET Core](csharp/aspnetcore.md#secrets-from-the-kms) |
 | Python | A function of a few lines, to copy | [Python](python/keys.md#a-secret-for-the-programs-settings) |
 | Go | A function of a few lines, to copy | [Go](go/keys.md#a-secret-for-the-programs-settings) |
+| Node.js | A function of a few lines, to copy | [Node.js](node/keys.md#a-secret-for-the-programs-settings) |
 | Any other, C, C++ and Rust too, without code | `kmipkit run -- PROGRAM`, which gives it in an environment variable | [The command line](cli.md#kmipkit-run) |
 | In Kubernetes | The operator or the CSI provider of KMIPKit give it as a Secret or as a file | [decision 0057](decisions/0057-secrets-in-configuration.md#kubernetes) |
 

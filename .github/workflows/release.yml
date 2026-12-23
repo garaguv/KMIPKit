@@ -1,18 +1,18 @@
 name: Release
 
-# The tags and GitHub releases of the twenty-three packages: the Rust crate, the C
-# library, Java, C#, C++, Python, Go, the profile probe and the command line
+# The tags and GitHub releases of the twenty-five packages: the Rust crate, the
+# C library, Java, C#, C++, Python, Go, Node.js, the profile probe and the command line
 # `kmipkit` (package cli), the plugins of the editors (vscode, jetbrains),
 # the Terraform provider, the image for Kubernetes, the PKCS#11 module, the integrations with
 # frameworks, and crypto-agility
-# in each of the seven languages (`<package>-agility`), each with its own
+# in each of the eight languages (`<package>-agility`), each with its own
 # version (docs/releases.md; decisions 0021, 0033 and 0036). A package of
 # crypto-agility is built by the job of the package of the core it runs on,
 # and is not released before the version of it that it asks for.
 #
 # By itself: when a workflow it waits for finishes on a push to main, to a
 # release/ or to a hotfix/ branch, and all of them (CI, Java, C#, Cpp, Python, Go,
-# Dependencies) have succeeded on that commit, each package whose version
+# Node, Dependencies) have succeeded on that commit, each package whose version
 # has no tag yet, and which has been released before, is built, tagged and
 # released. From main, and from a release/ branch of any other name than
 # release/<package>-X.Y.Z (a release of several packages, release/kmip-3.1),
@@ -40,6 +40,8 @@ name: Release
 #   pypi           the sdists and the wheels, to PyPI         environment pypi
 #   maven-central  the jars, signed, to Maven Central         environment maven-central
 #   nuget          the NuGet packages, to NuGet               environment nuget
+#   npm            the npm packages, to npm; the first publish of a
+#                  package is made by hand                    environment npm
 #   go-proxy       nothing to publish: asks proxy.golang.org for the new
 #                  tag, so that pkg.go.dev lists it           no environment
 #   marketplaces   the plugins of the editors, to the VS Code Marketplace,
@@ -68,7 +70,7 @@ on:
   # fork") is ignored for this file in the project's settings on SonarCloud
   # (docs/evaluating/security.md, "SonarCloud").
   workflow_run:
-    workflows: [CI, Java, C#, Cpp, Python, Go, Dependencies]
+    workflows: [CI, Java, C#, Cpp, Python, Go, Node, Dependencies]
     types: [completed]
     branches: [main, 'release/**', 'hotfix/**']
   workflow_dispatch:
@@ -76,7 +78,7 @@ on:
       package:
         description: "The package to build (and release, with publish). crates: kmipkit, kmipkit-probe, kmipkit-agility and kmipkit-cli to crates.io again, once tagged"
         type: choice
-        options: [all, rust, c, java, csharp, cpp, python, go, probe, rust-agility, c-agility, java-agility, csharp-agility, cpp-agility, python-agility, go-agility, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes, pkcs11, crates]
+        options: [all, rust, c, java, csharp, cpp, python, go, node, probe, rust-agility, c-agility, java-agility, csharp-agility, cpp-agility, python-agility, go-agility, node-agility, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes, pkcs11, crates]
         default: all
       publish:
         description: Make the tags and the GitHub releases (off, a dry run that only builds)
@@ -94,7 +96,7 @@ permissions: {}
 env:
   CARGO_TERM_COLOR: always
   # The workflows that must have succeeded on the commit, by name.
-  REQUIRED: CI Java C# Cpp Python Go Dependencies
+  REQUIRED: CI Java C# Cpp Python Go Node Dependencies
   # The Rust that builds every file of a release: a version, not "stable",
   # so that what is released does not change with a compiler nobody chose,
   # and the crates.io job packages with the compiler the `rust` job used.
@@ -339,19 +341,19 @@ jobs:
           if [ -f bindings/go/otel/go.mod ]; then
             versions+=("\"go/otel\":\"$(awk '$1 == "go" { print $2 }' versions.txt)\"")
           fi
-          # The wheels, the jars and the NuGet packages carry the C library,
+          # The wheels, the jars, the NuGet and the npm packages carry the C library,
           # and the jobs that build it build the programs of the probe and of
           # the command line, and the
           # library of crypto-agility too, on the same platforms. The wheels
-          # of crypto-agility are tried with the core's; the jars and the
-          # NuGet packages are tried core and crypto-agility together, so
-          # both C libraries are built for them.
+          # of crypto-agility are tried with the core's; the jars, the NuGet
+          # packages and the npm packages are tried core and crypto-agility
+          # together, so both C libraries are built for them.
           builds() { printf '%s\n' "${build[@]}" | grep -qxE "$1"; }
           if builds python-agility; then
             builds python || build+=(python)
             builds c-agility || build+=(c-agility)
           fi
-          if builds 'java|csharp|java-agility|csharp-agility|java-spring-boot|csharp-aspnetcore' && ! builds c-agility; then build+=(c-agility); fi
+          if builds 'java|csharp|node|java-agility|csharp-agility|node-agility|java-spring-boot|csharp-aspnetcore' && ! builds c-agility; then build+=(c-agility); fi
           if builds 'python|probe|cli|c-agility' && ! builds c; then build+=(c); fi
           json() { if [ "$#" -eq 0 ]; then echo '[]'; else printf '"%s"\n' "$@" | paste -sd, - | sed 's/^/[/;s/$/]/'; fi; }
           {
@@ -429,7 +431,7 @@ jobs:
           agility_release="$(release_of c-agility docs/c/agility.md)"
           # The packages released in this run, as `rust,c,...`.
           releasing="$(printf '%s' "$RELEASE" | tr -d '[]" ')"
-          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
+          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
             printf '%s' "$BUILD" | grep -q "\"$package\"" || continue
             # First how to install it and where the other languages are,
             # then its changelog section.
@@ -453,6 +455,8 @@ jobs:
                 c-agility) echo "Binary interface: ABI $agility_abi (\`KMIP_AGILITY_ABI_VERSION\`). Needs \`kmipkit_c\` of ABI $abi, $c_version ($c_release) or newer. OpenSSL: the system's on Linux; built in (vendored) on macOS and Windows. How to check a download: docs/releases.md." ;;
                 java-agility|csharp-agility) echo "Carries \`kmipkit_agility_c\` $agility_version (ABI $agility_abi), built from this commit, for the platforms the core's package has; it runs with the core's package of ABI $abi." ;;
                 cpp-agility|go-agility) echo "Needs \`kmipkit_agility_c\` of ABI $agility_abi, $agility_version ($agility_release) or newer, and \`kmipkit_c\` of ABI $abi, $c_version ($c_release) or newer." ;;
+                node) echo "Carries \`kmipkit_c\` $c_version (ABI $abi), built from this commit, for linux-x64, linux-arm64, darwin-arm64, darwin-x64 and win32-x64 (on Linux two: linked to the system's OpenSSL 3, and with OpenSSL built in), and the addon that reaches it (docs/node/install.md)." ;;
+                node-agility) echo "Carries \`kmipkit_agility_c\` $agility_version (ABI $agility_abi), built from this commit, for the platforms the core's package has; it runs with \`kmipkit\` of the same minor version." ;;
                 python-agility) echo "The wheels carry \`kmipkit_agility_c\` $agility_version (ABI $agility_abi), built from this commit; the sdist needs one of that ABI: $agility_release." ;;
                 vscode|jetbrains) echo "Its commands run the command line \`kmipkit\` (docs/cli.md#install); its schemas and snippets work without it." ;;
                 java-spring-boot|csharp-aspnetcore) echo "No C library of its own: it runs on the core's package, which carries \`kmipkit_c\`." ;;
@@ -567,8 +571,10 @@ jobs:
       PLATFORM: ${{ matrix.platform }}
       RUST_TARGET: ${{ matrix.rust-target }}
       WHEEL: ${{ matrix.wheel }}
-      # Whether the jars and the NuGet packages are built: they carry the libraries.
-      PACKAGES: ${{ contains(fromJSON(needs.plan.outputs.build), 'java') || contains(fromJSON(needs.plan.outputs.build), 'csharp') || contains(fromJSON(needs.plan.outputs.build), 'java-agility') || contains(fromJSON(needs.plan.outputs.build), 'csharp-agility') || contains(fromJSON(needs.plan.outputs.build), 'java-spring-boot') || contains(fromJSON(needs.plan.outputs.build), 'csharp-aspnetcore') }}
+      # Whether the npm packages are built: they carry the libraries and the addon.
+      NODE_PACKAGES: ${{ contains(fromJSON(needs.plan.outputs.build), 'node') || contains(fromJSON(needs.plan.outputs.build), 'node-agility') }}
+      # Whether the jars, the NuGet packages or the npm packages are built: they carry the libraries.
+      PACKAGES: ${{ contains(fromJSON(needs.plan.outputs.build), 'node') || contains(fromJSON(needs.plan.outputs.build), 'node-agility') || contains(fromJSON(needs.plan.outputs.build), 'java') || contains(fromJSON(needs.plan.outputs.build), 'csharp') || contains(fromJSON(needs.plan.outputs.build), 'java-agility') || contains(fromJSON(needs.plan.outputs.build), 'csharp-agility') || contains(fromJSON(needs.plan.outputs.build), 'java-spring-boot') || contains(fromJSON(needs.plan.outputs.build), 'csharp-aspnetcore') }}
       # The oldest macOS the libraries run on.
       MACOSX_DEPLOYMENT_TARGET: '11.0'
     steps:
@@ -827,7 +833,8 @@ jobs:
           ls -l out/c-agility
       # The library a wheel carries, in a directory of its module's name:
       # with OpenSSL built in, as Python's packages are (on macOS and Windows
-      # it is the one above). The jars and the NuGet packages carry it too.
+      # it is the one above). The jars, the NuGet packages
+      # and the npm packages carry it too.
       - name: "Linux: the libraries for the Python wheels"
         if: runner.os == 'Linux' && (contains(fromJSON(needs.plan.outputs.build), 'python') || env.PACKAGES == 'true')
         shell: bash
@@ -874,11 +881,11 @@ jobs:
           [ -s "$licence" ] || { echo "::error::no LICENSE.txt of openssl-src $source"; exit 1; }
           for module in wheel-lib/*/; do cp "$licence" "$module/LICENSE-OpenSSL.txt"; done
           cp "$licence" "$RUNNER_TEMP/LICENSE-OpenSSL.txt"
-      # The libraries the jars and the NuGet packages carry (the jobs java
-      # and csharp lay them out): <library>-<flavour>, with OpenSSL built in
+      # The libraries the jars, the NuGet packages and the npm packages carry
+      # (the jobs java, csharp and node lay them out): <library>-<flavour>, with OpenSSL built in
       # (bundled), and on Linux also linked to the system's (system), the
       # archives' libraries.
-      - name: The libraries for the jars and the NuGet packages
+      - name: The libraries for the jars, the NuGet packages and the npm packages
         if: env.PACKAGES == 'true'
         shell: bash
         env:
@@ -899,6 +906,22 @@ jobs:
             esac
           done
           ls -l native-lib
+      # The addon of the npm packages, written in C: built where the library
+      # is, so that it asks for no newer glibc or macOS. Node.js here only
+      # runs the script and gets the headers of Node-API.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.NODE_PACKAGES == 'true'
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: The addon for the npm packages
+        if: env.NODE_PACKAGES == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$PLATFORM" in *x86_64) arch=x64 ;; *) arch=arm64 ;; esac
+          (cd bindings/node && npm ci --ignore-scripts --no-audit --no-fund && node scripts/build-addon.mjs "$arch")
+          cp bindings/node/prebuilt/*-"$arch"/kmipkit.node native-lib/
       # The program of the profile probe, for this platform: the system's
       # OpenSSL on Linux, built in on macOS and Windows, as the library.
       - name: "Linux, macOS: build the profile probe"
@@ -1113,7 +1136,7 @@ jobs:
 
           def outside(kind, name, version=None):
               # Of a registry, and not of this repository.
-              ref = f"pkg:{kind}/{name}" + (f"@{version}" if version else "")
+              ref = f"pkg:{kind}/{name.replace('@', '%40')}" + (f"@{version}" if version else "")
               one = {"type": "library", "bom-ref": ref, "name": name, "purl": ref}
               return {**one, "version": version} if version else {**one, "scope": "optional"}
 
@@ -1150,6 +1173,10 @@ jobs:
               ("go", "golang", f"{go}/go/otel", "kmipkit-go-otel", [("golang", f"{go}/go", "go")], telemetry),
               ("go-agility", "golang", f"{go}/go-agility", "kmipkit-agility-go",
                [("golang", f"{go}/go", "go"), ("generic", "kmipkit_agility_c", "c-agility")], []),
+              ("node", "npm", "kmipkit", "kmipkit", [("generic", "kmipkit_c", "c")],
+               named("bindings/node/package.json", outside("npm", "@opentelemetry/api"))),
+              ("node-agility", "npm", "kmipkit-agility", "kmipkit-agility",
+               [("npm", "kmipkit", "node"), ("generic", "kmipkit_agility_c", "c-agility")], []),
           ]
           for package, kind, name, file, needs, others in packages:
               if package not in build or (file == "kmipkit-go-otel" and not otel):
@@ -1634,18 +1661,94 @@ jobs:
           path: out/
           if-no-files-found: error
 
+  # The two npm packages: the JavaScript and its declarations, which are the
+  # same everywhere, and for each platform the C library and the addon of
+  # the jobs c (docs/node/internals.md).
+  node:
+    name: Node.js
+    needs: [plan, c]
+    if: contains(fromJSON(needs.plan.outputs.build), 'node') || contains(fromJSON(needs.plan.outputs.build), 'node-agility')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-lib-*
+          path: native-libs
+      - name: The libraries the packages carry
+        run: |
+          set -euo pipefail
+          declare -A folder=([linux-x86_64]=linux-x64 [linux-aarch64]=linux-arm64 [macos-arm64]=darwin-arm64 [macos-x86_64]=darwin-x64 [windows-x86_64]=win32-x64)
+          for platform in "${!folder[@]}"; do
+            from="native-libs/native-lib-$platform"
+            [ -s "$from/kmipkit.node" ] || { echo "::error::no addon for $platform"; exit 1; }
+            for each in "kmipkit_c node" "kmipkit_agility_c node-agility"; do
+              read -r library package <<< "$each"
+              to="bindings/$package/prebuilt/${folder[$platform]}"
+              mkdir -p "$to"
+              cp "$from"/*"$library"-* "$to/"
+              cp "$from/LICENSE-OpenSSL.txt" "bindings/$package/prebuilt/"
+            done
+            cp "$from/kmipkit.node" "bindings/node/prebuilt/${folder[$platform]}/"
+          done
+          find bindings/node*/prebuilt -type f | sort
+      # Both, to be tried together (job try-packages); out/ has those of the
+      # release. That of crypto-agility is compiled against the core's.
+      - name: Package
+        env:
+          BUILD: ${{ needs.plan.outputs.build }}
+        run: |
+          set -euo pipefail
+          mkdir -p try
+          for each in node node-agility; do
+            (cd "bindings/$each" && npm ci --ignore-scripts --no-audit --no-fund && npm run build \
+              && npm pack --ignore-scripts --pack-destination "$GITHUB_WORKSPACE/try/")
+          done
+          for each in "node kmipkit" "node-agility kmipkit-agility"; do
+            read -r package name <<< "$each"
+            printf '%s' "$BUILD" | grep -q "\"$package\"" || continue
+            mkdir -p "out/$package"
+            cp "try/$name"-[0-9]*.tgz "out/$package/"
+          done
+          ls -l try out/*
+          # Each platform's libraries make them large: a jump says something is wrong.
+          for file in try/*.tgz; do
+            size="$(wc -c < "$file")"
+            echo "$file: $size bytes"
+            if [ "$size" -gt 104857600 ]; then echo "::error::$file is larger than 100 MiB"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-node
+          path: out/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: try-node
+          path: try/
+          if-no-files-found: error
+
   # Tags and releases: only when something is to be released.
-  # The jars and the NuGet packages just built, core and crypto-agility, in
+  # The jars, the NuGet and the npm packages just built, core and crypto-agility, in
   # an empty project with no C library on the machine: a program prints the
   # version of the library and of its OpenSSL and reads a policy (on Linux
   # also with KMIPKIT_OPENSSL=bundled). In the dry run too; the release
   # waits for it.
   try-packages:
     name: try the packages / ${{ matrix.platform }}
-    needs: [plan, java, csharp]
+    needs: [plan, java, csharp, node]
     if: >-
       !cancelled() && !contains(needs.*.result, 'failure') &&
-      (needs.java.result == 'success' || needs.csharp.result == 'success')
+      (needs.java.result == 'success' || needs.csharp.result == 'success' || needs.node.result == 'success')
     strategy:
       fail-fast: false
       matrix:
@@ -1686,6 +1789,17 @@ jobs:
         with:
           name: try-csharp
           path: ${{ runner.temp }}/csharp
+      # The oldest Node.js the packages say they run on.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: needs.node.result == 'success'
+        with:
+          node-version: '22.13.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.node.result == 'success'
+        with:
+          name: try-node
+          path: ${{ runner.temp }}/node
       - name: Java
         if: needs.java.result == 'success'
         shell: bash
@@ -1698,6 +1812,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/nupkg"
           cp "$RUNNER_TEMP"/csharp/*/*.nupkg "$RUNNER_TEMP/nupkg/"
           bash tests/packages/try.sh csharp "$RUNNER_TEMP/nupkg" "$RUNNER_TEMP/try-csharp"
+      - name: Node.js
+        if: needs.node.result == 'success'
+        shell: bash
+        run: bash tests/packages/try.sh node "$RUNNER_TEMP/node" "$RUNNER_TEMP/try-node"
 
   # The plugins of the editors: the .vsix of VS Code and the .zip of
   # JetBrains, attached to their GitHub releases; the job marketplaces
@@ -1774,7 +1892,7 @@ jobs:
 
   publish:
     name: tag and release
-    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, try-packages, cpp, python, probe, cli, editors, terraform, kubernetes, pkcs11]
+    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, node, try-packages, cpp, python, probe, cli, editors, terraform, kubernetes, pkcs11]
     if: >-
       !cancelled() && needs.plan.outputs.publish == 'true' &&
       !contains(needs.*.result, 'failure')
@@ -1805,18 +1923,18 @@ jobs:
           RELEASE: ${{ needs.plan.outputs.release }}
         run: |
           set -euo pipefail
-          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
+          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
             printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
             mkdir -p "files/$package"
             cp artifacts/release-*/"$package"/* "files/$package/"
             # The SBOM of the library inside the wheels.
-            # The SBOMs of the libraries inside the jars and the NuGet packages: both
+            # The SBOMs of the libraries inside the jars, the NuGet and the npm packages: both
             # (on Linux they carry the library linked to the system's OpenSSL too).
             case "$package" in
               python) cp artifacts/release-c-sbom/c/*-vendored-openssl.cdx.json "files/$package/" ;;
               python-agility) cp artifacts/release-c-sbom/c-agility/*-vendored-openssl.cdx.json "files/$package/" ;;
-              java | csharp) cp artifacts/release-c-sbom/c/*.cdx.json "files/$package/" ;;
-              java-agility | csharp-agility) cp artifacts/release-c-sbom/c-agility/*.cdx.json "files/$package/" ;;
+              java | csharp | node) cp artifacts/release-c-sbom/c/*.cdx.json "files/$package/" ;;
+              java-agility | csharp-agility | node-agility) cp artifacts/release-c-sbom/c-agility/*.cdx.json "files/$package/" ;;
             esac
             (cd "files/$package" && sha256sum -- * > SHA256SUMS)
           done
@@ -1839,12 +1957,12 @@ jobs:
           CHOSEN: ${{ inputs.package }}
         run: |
           set -euo pipefail
-          declare -A prefix=([rust]=rust-v [c]=c-v [java]=java-v [csharp]=csharp-v [cpp]=cpp-v [python]=python-v [go]=bindings/go/v [probe]=probe-v
-            [rust-agility]=rust-agility-v [c-agility]=c-agility-v [java-agility]=java-agility-v [csharp-agility]=csharp-agility-v [cpp-agility]=cpp-agility-v [python-agility]=python-agility-v [go-agility]=bindings/go-agility/v [cli]=cli-v
+          declare -A prefix=([rust]=rust-v [c]=c-v [java]=java-v [csharp]=csharp-v [cpp]=cpp-v [python]=python-v [go]=bindings/go/v [node]=node-v [probe]=probe-v
+            [rust-agility]=rust-agility-v [c-agility]=c-agility-v [java-agility]=java-agility-v [csharp-agility]=csharp-agility-v [cpp-agility]=cpp-agility-v [python-agility]=python-agility-v [go-agility]=bindings/go-agility/v [node-agility]=node-agility-v [cli]=cli-v
             [java-spring-boot]=java-spring-boot-v [csharp-aspnetcore]=csharp-aspnetcore-v
             [vscode]=vscode-v [jetbrains]=jetbrains-v [terraform]=terraform-v [kubernetes]=kubernetes-v [pkcs11]=pkcs11-v)
-          declare -A title=([rust]="Rust crate kmipkit" [c]="C library kmipkit_c" [java]="Java" [csharp]="C#" [cpp]="C++20 binding kmipkit-cpp" [python]="Python" [go]="Go module" [probe]="Profile probe kmipkit-probe"
-            [rust-agility]="Rust crate kmipkit-agility" [c-agility]="C library kmipkit_agility_c" [java-agility]="Java, crypto-agility" [csharp-agility]="C#, crypto-agility" [cpp-agility]="C++20 binding kmipkit-agility-cpp" [python-agility]="Python, crypto-agility" [go-agility]="Go module, crypto-agility" [cli]="Command line kmipkit"
+          declare -A title=([rust]="Rust crate kmipkit" [c]="C library kmipkit_c" [java]="Java" [csharp]="C#" [cpp]="C++20 binding kmipkit-cpp" [python]="Python" [go]="Go module" [node]="Node.js" [probe]="Profile probe kmipkit-probe"
+            [rust-agility]="Rust crate kmipkit-agility" [c-agility]="C library kmipkit_agility_c" [java-agility]="Java, crypto-agility" [csharp-agility]="C#, crypto-agility" [cpp-agility]="C++20 binding kmipkit-agility-cpp" [python-agility]="Python, crypto-agility" [go-agility]="Go module, crypto-agility" [node-agility]="Node.js, crypto-agility" [cli]="Command line kmipkit"
             [java-spring-boot]="Java, Spring Boot starter" [csharp-aspnetcore]="C#, ASP.NET Core"
             [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider" [kubernetes]="Kubernetes operator and CSI provider" [pkcs11]="PKCS#11 module kmipkit-pkcs11")
           # The Go module bindings/go/otel has no release of its own: its tag
@@ -1861,7 +1979,7 @@ jobs:
             fi
           }
           released=() failed=()
-          for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
+          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
             printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
             version="$(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
             tag="${prefix[$package]}$version"
@@ -2151,6 +2269,75 @@ jobs:
               || echo "| (PyPI's index does not list the version yet) | |"
             echo
           done < "$RUNNER_TEMP/publish.txt" >> "$GITHUB_STEP_SUMMARY"
+
+  # npm: the packages the `node` job made, with npm's trusted publishing (no
+  # password, no token), which also writes their provenance. npm cannot set
+  # a trusted publisher on a package it does not have: the first version of
+  # each is published by hand, with the file of its GitHub release
+  # (docs/releases.md, "npm"), and until then this job says so and does
+  # nothing.
+  npm:
+    name: npm
+    needs: [plan, publish]
+    if: >-
+      !cancelled() && needs.plan.outputs.publish == 'true' &&
+      (contains(fromJSON(needs.publish.outputs.released || '[]'), 'node') ||
+       contains(fromJSON(needs.publish.outputs.released || '[]'), 'node-agility'))
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/${{ contains(fromJSON(needs.publish.outputs.released || '[]'), 'node') && 'kmipkit' || 'kmipkit-agility' }}
+    permissions:
+      # Trusted publishing and the provenance.
+      id-token: write
+    env:
+      RELEASED: ${{ needs.publish.outputs.released }}
+      VERSIONS: ${{ needs.plan.outputs.versions }}
+    steps:
+      # Trusted publishing needs npm 11.5.1 or later, which this Node.js has.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-node
+          path: released
+      # The core's first: that of crypto-agility asks for it.
+      - name: Publish what npm does not have
+        run: |
+          set -euo pipefail
+          {
+            echo "## npm"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for each in "node kmipkit" "node-agility kmipkit-agility"; do
+            read -r package name <<< "$each"
+            printf '%s' "$RELEASED" | grep -q "\"$package\"" || continue
+            version="$(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
+            file="released/$package/$name-$version.tgz"
+            [ -s "$file" ]
+            code="$(curl -sS --retry 3 -o "$RUNNER_TEMP/npm.json" -w '%{http_code}' "https://registry.npmjs.org/$name")"
+            case "$code" in
+              200) ;;
+              404)
+                echo "::warning::npm has no package $name yet: its first version is published by hand (docs/releases.md, npm)"
+                echo "**$name $version was not published**: npm has no such package yet, and its first version is published by hand (docs/releases.md, \"npm\")." >> "$GITHUB_STEP_SUMMARY"
+                continue ;;
+              *) echo "::error::npm answered $code for $name"; exit 1 ;;
+            esac
+            if jq -e --arg v "$version" '.versions[$v]' "$RUNNER_TEMP/npm.json" > /dev/null; then
+              echo "$name $version is on npm already: nothing to publish." | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            # `latest` is the highest version: not a hotfix of an older line.
+            latest="$(jq -r '.["dist-tags"].latest // "0.0.0"' "$RUNNER_TEMP/npm.json")"
+            tag=latest
+            if [ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -n 1)" != "$version" ]; then tag="release-${version%.*}"; fi
+            npm publish "./$file" --access public --ignore-scripts --tag "$tag"
+            echo "Published [$name $version](https://www.npmjs.com/package/$name/v/$version) as \`$tag\` (trusted publishing, with provenance). SHA-256 of its file, the one of the release: \`$(sha256sum "$file" | cut -d ' ' -f 1)\`" >> "$GITHUB_STEP_SUMMARY"
+          done
 
   # Maven Central, through the Central Portal: the jar of the core, then that
   # of crypto-agility, each with its sources, its Javadoc and its pom, signed with the project's GPG key. Maven builds

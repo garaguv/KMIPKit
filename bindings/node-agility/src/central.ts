@@ -1,0 +1,343 @@
+// The central server of policies, and the commands of whoever runs it.
+
+import type { TlsVersion } from 'kmipkit';
+import type { Arena, Pointer } from 'kmipkit/internal';
+import { fields, hold, Life, number, readText, text } from 'kmipkit/internal';
+
+import type { AnswerJson, CheckAnswer } from './checks.ts';
+import { answersOf, ownedJson, wait } from './checks.ts';
+import * as ffi from './ffi.ts';
+import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
+import { lib, needs, off } from './library.ts';
+import type { TrustedKey } from './policy.ts';
+import { lend, SigningKey } from './policy.ts';
+import { duration } from './store.ts';
+
+/** What a central server is started with. */
+export interface CentralOptions {
+  /** The folder of the policies. */
+  folder: string;
+  /** Its certificate and its key. */
+  certificateFile: string;
+  keyFile: string;
+  /** The authority that signs the certificates of the clients it accepts. */
+  caFile: string;
+  /** Where it listens: `0.0.0.0:5696` if it is not given; port 0 is any free port. */
+  address?: string | null | undefined;
+  /** How often it reads the folder, in milliseconds (every second). */
+  everyMs?: number | null | undefined;
+  /** How often it asks each client something, in milliseconds (every 10 seconds). */
+  pingEveryMs?: number | null | undefined;
+  /** The keys every policy must be signed by. */
+  signedBy?: readonly TrustedKey[] | null | undefined;
+  /** The assignments: `clients.yaml` in the folder if it is not given. */
+  clients?: string | null | undefined;
+  /** The folder where it keeps the serials it published: `.state` in the folder if it is not
+   * given. */
+  state?: string | null | undefined;
+  /** TLS handshakes at once, in all and from one address (64 and 8). */
+  handshakes?: readonly [total: number, perAddress: number] | null | undefined;
+  /** In milliseconds (5 seconds). */
+  handshakeTimeoutMs?: number | null | undefined;
+  /** Connections open at once (2048). */
+  maxConnections?: number | null | undefined;
+  /** The oldest TLS accepted from whoever connects: one that offers only older versions fails the
+   * handshake (TLS 1.2). */
+  minimumTlsVersion?: TlsVersion | null | undefined;
+  /** The TLS 1.2 ciphers accepted, in OpenSSL's syntax: whoever connects and shares none fails the
+   * handshake, and a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. If it is
+   * not given, those of Mozilla's "intermediate" configuration for servers: ECDHE and DHE with
+   * AES-GCM or ChaCha20-Poly1305. */
+  cipherList?: string | null | undefined;
+  /** The TLS 1.3 ones, another setting. If it is not given,
+   * `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. */
+  cipherSuites?: string | null | undefined;
+  /** How long a whole message may take on a connection, from its first byte to its last, in
+   * milliseconds (120 seconds): past it the connection is closed, so that whoever sends a byte now
+   * and then cannot hold it. */
+  messageTimeoutMs?: number | null | undefined;
+}
+
+const OPTIONS: ReadonlySet<string> = new Set([
+  'folder',
+  'certificateFile',
+  'keyFile',
+  'caFile',
+  'address',
+  'everyMs',
+  'pingEveryMs',
+  'signedBy',
+  'clients',
+  'state',
+  'handshakes',
+  'handshakeTimeoutMs',
+  'maxConnections',
+  'minimumTlsVersion',
+  'cipherList',
+  'cipherSuites',
+  'messageTimeoutMs',
+]);
+
+function optionsToC(options: CentralOptions, arena: Arena) {
+  const given = fields(options, OPTIONS, 'the options of a central server');
+  const [total, perAddress] = several(given.handshakes, 2, 2, 'handshakes');
+  const newer = [
+    given.minimumTlsVersion,
+    given.cipherList,
+    given.cipherSuites,
+    given.messageTimeoutMs,
+  ];
+  // An older library would accept the TLS they forbid, without a word.
+  if (newer.some(Boolean)) {
+    needs('1.1.0', 'minimumTlsVersion, cipherList, cipherSuites and messageTimeoutMs');
+  }
+  const size = (value: unknown, what: string) => number(value ?? 0, 'size_t', what);
+  return arena
+    .struct(ffi.kmip_agility_central_options)
+    .set('folder', arena.text(text(given.folder, 'folder')))
+    .set('certificate_file', arena.text(text(given.certificateFile, 'certificateFile')))
+    .set('key_file', arena.text(text(given.keyFile, 'keyFile')))
+    .set('ca_file', arena.text(text(given.caFile, 'caFile')))
+    .set('address', optional(given.address, arena, 'address'))
+    .set('every_ms', duration(given.everyMs, 'everyMs'))
+    .set('ping_ms', duration(given.pingEveryMs, 'pingEveryMs'))
+    .set('clients_file', optional(given.clients, arena, 'clients'))
+    .set('state_folder', optional(given.state, arena, 'state'))
+    .set('handshakes', size(total, 'handshakes'))
+    .set('handshakes_per_address', size(perAddress, 'handshakes'))
+    .set('handshake_timeout_ms', duration(given.handshakeTimeoutMs, 'handshakeTimeoutMs'))
+    .set('max_connections', size(given.maxConnections, 'maxConnections'))
+    .set('cipher_list', optional(given.cipherList, arena, 'cipherList'))
+    .set('cipher_suites', optional(given.cipherSuites, arena, 'cipherSuites'))
+    .set(
+      'minimum_tls_version',
+      number(given.minimumTlsVersion ?? 0, 'uint32_t', 'minimumTlsVersion'),
+    )
+    .set('message_timeout_ms', duration(given.messageTimeoutMs, 'messageTimeoutMs'));
+}
+
+/** The servers that run: nothing else refers to one that the program does not keep, and collecting
+ * it would stop it. */
+const running = new Set<object>();
+
+/**
+ * A central server of policies (docs/agility/central-server.md): it reads a folder, and gives each
+ * client, known by the CN of its certificate, the policies `clients.yaml` assigns it, over KMIP with
+ * mutual TLS, pushing each new version. It runs, and keeps the process running, until `close()`.
+ *
+ *     const central = await CentralServer.start({
+ *       folder: 'policies',
+ *       certificateFile: 'server.pem',
+ *       keyFile: 'server.key',
+ *       caFile: 'ca.pem',
+ *     });
+ */
+export class CentralServer {
+  readonly #life: Life;
+  /** The address it listens on, as `host:port`. */
+  readonly address: string;
+  /** The port it listens on. */
+  readonly port: number;
+
+  /** @internal */
+  constructor(handle: Pointer) {
+    // While it serves, the process goes on, and it is not collected (so what frees it may refer to it).
+    const drop = hold();
+    running.add(this);
+    this.#life = new Life(
+      this,
+      handle,
+      async (central) => {
+        try {
+          await off().kmip_agility_central_free(central);
+        } finally {
+          running.delete(this);
+          drop();
+        }
+      },
+      'central server',
+    );
+    this.address = readText(lib().kmip_agility_central_address(handle))!;
+    this.port = lib().kmip_agility_central_port(handle);
+  }
+
+  /** Starts a server of the policies of `options.folder`. */
+  static async start(options: CentralOptions): Promise<CentralServer> {
+    return new CentralServer(
+      await madeOff(async (arena, out, error) => {
+        const c = optionsToC(options, arena);
+        const keys = lend(options.signedBy, arena);
+        try {
+          c.set('signed_by', keys.array).set('signed_by_count', keys.count);
+          return await off().kmip_agility_central_start(c.address, out, error);
+        } finally {
+          keys.release();
+        }
+      }),
+    );
+  }
+
+  /** Reads the folder now, as it does every `everyMs`, and pushes what changed: the names of the
+   * policies it pushed. */
+  async refresh(): Promise<string[]> {
+    return ownedTexts(
+      await this.#life.use((central) =>
+        madeOff((_, out, error) => off().kmip_agility_central_refresh(central, out, error)),
+      ),
+    );
+  }
+
+  /** What it publishes and who is connected, as `kmip_agility_central_status` says it
+   * (docs/c/agility.md). */
+  async status(): Promise<Record<string, unknown>> {
+    return ownedJson(
+      await this.#life.use((central) =>
+        madeOff((_, out, error) => off().kmip_agility_central_status(central, out, error)),
+      ),
+    );
+  }
+
+  /** Asks the programs that listen, and whose Common Name matches `cn` (where `*` stands for any
+   * text), whether the KMSs they registered with `Store.checkWith` can make the keys of `policy`: the
+   * text of a policy, which need not be published nor signed, and which no program applies. It waits
+   * for the answers at most `waitMs`, an hour at most; 0 does not wait. One answer for each program, in
+   * the order of the names. `AgilityError` with `INVALID_POLICY` if the policy is not valid. */
+  async check(policy: string, cn: string, waitMs: number): Promise<CheckAnswer[]> {
+    const [asked, of, waits] = [text(policy, 'the policy'), text(cn, 'cn'), wait(waitMs)];
+    return answersOf(
+      ownedJson<AnswerJson[]>(
+        await this.#life.use((central) =>
+          madeOff((arena, out, error) =>
+            off().kmip_agility_central_check(
+              central,
+              arena.text(asked),
+              arena.text(of),
+              waits,
+              out,
+              error,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /** Stops it: it closes its connections and stops reading. */
+  close(): Promise<void> {
+    return this.#life.close();
+  }
+
+  [Symbol.asyncDispose](): Promise<void> {
+    return this.close();
+  }
+}
+
+/** What `validate` checks besides the policies of the folder. */
+export interface ValidateOptions {
+  /** The assignments: `clients.yaml` in the folder if it is not given. */
+  clients?: string | null | undefined;
+  /** The keys each policy must be signed by. */
+  keys?: readonly TrustedKey[] | null | undefined;
+  /** The server's state folder: no serial may go down. */
+  state?: string | null | undefined;
+}
+
+const VALIDATE: ReadonlySet<string> = new Set(['clients', 'keys', 'state']);
+
+/** Checks a folder as a central server would publish it, without starting anything: each file, that
+ * no two say the same name, and the assignments. One line per mistake, as a compiler writes them;
+ * none if it can be published. */
+export async function validate(folder: string, options: ValidateOptions = {}): Promise<string[]> {
+  const where = text(folder, 'the folder');
+  const { clients, keys, state } = fields(options, VALIDATE, 'the options of validate');
+  return ownedTexts(
+    await madeOff(async (arena, out, error) => {
+      const lent = lend(keys, arena);
+      try {
+        return await off().kmip_agility_validate(
+          arena.text(where),
+          optional(clients, arena, 'clients'),
+          lent.array,
+          lent.count,
+          optional(state, arena, 'state'),
+          out,
+          error,
+        );
+      } finally {
+        lent.release();
+      }
+    }),
+  );
+}
+
+async function mark(
+  which: 'kmip_agility_deprecate' | 'kmip_agility_restore',
+  folder: string,
+  name: string,
+  signing: SigningKey | null | undefined,
+): Promise<string> {
+  const [where, of] = [text(folder, 'the folder'), text(name, 'the name of the policy')];
+  const key =
+    signing === undefined || signing === null
+      ? null
+      : expect(SigningKey, signing, 'the key that signs').life;
+  const handle = key?.handle ?? null;
+  const release = key?.hold();
+  try {
+    return ownedText(
+      await madeOff((arena, out, error) =>
+        off()[which](arena.text(where), arena.text(of), handle, out, error),
+      ),
+    );
+  } finally {
+    release?.();
+  }
+}
+
+/** Deprecates the policy `name` of `folder`: a new version of its file, with `deprecated: true` and
+ * its serial raised by one; a signed one is signed again with `signing`. Gives the file written. A
+ * policy is never deleted: deprecated, it is no longer applied. */
+export async function deprecate(
+  folder: string,
+  name: string,
+  signing?: SigningKey | null,
+): Promise<string> {
+  return await mark('kmip_agility_deprecate', folder, name, signing);
+}
+
+/** Restores the deprecated policy `name` of `folder`. Gives the file written. */
+export async function restore(
+  folder: string,
+  name: string,
+  signing?: SigningKey | null,
+): Promise<string> {
+  return await mark('kmip_agility_restore', folder, name, signing);
+}
+
+/** Has the central server that runs with the state folder `state`, in this process or another, do
+ * what `CentralServer.check` does, as the command `kmipkit-agility-server check`: the question is
+ * left in that folder, where the caller must be able to write. `AgilityError` with `FAILED` if the
+ * policy is not valid or no server answers. */
+export async function checkWithServer(
+  state: string,
+  policy: string,
+  cn: string,
+  waitMs: number,
+): Promise<CheckAnswer[]> {
+  const [where, asked, of] = [text(state, 'state'), text(policy, 'the policy'), text(cn, 'cn')];
+  const waits = wait(waitMs);
+  return answersOf(
+    ownedJson<AnswerJson[]>(
+      await madeOff((arena, out, error) =>
+        off().kmip_agility_check_with_server(
+          arena.text(where),
+          arena.text(asked),
+          arena.text(of),
+          waits,
+          out,
+          error,
+        ),
+      ),
+    ),
+  );
+}

@@ -15,7 +15,7 @@ The scope was decided at the start and has not moved
 | KMIP **2.0, 2.1 and 3.0** | One code base; the version is agreed with the server. 3.0 follows the OASIS draft. |
 | **TTLV, JSON and XML**, over **TLS** and **HTTPS** | Every combination. |
 | A **high-level interface** | An application does not need to know a tag, TTLV or a batch item. The lower layers are public too, for who needs them. |
-| **Rust, C, Java, C#, C++, Python, Go** | One implementation, in Rust; the others call it. |
+| **Rust, C, Java, C#, C++, Python, Go, Node.js** | One implementation, in Rust; the others call it. |
 
 | Out of scope | |
 |---|---|
@@ -62,7 +62,7 @@ evidence, not a certificate.
   library is a lot for that; your server's command-line tool may do.
 
 And when it fits: you talk to a KMIP 2.x or 3.0 server, perhaps to more
-than one product, from one or several of these seven languages; you want
+than one product, from one or several of these eight languages; you want
 the standard's behaviour by default and a written record of where a server
 departs from it; and you can take a prebuilt library (Linux, macOS and
 Windows on the processors the release builds for) or build from source.
@@ -82,7 +82,7 @@ It replaces a KMIP client, not a TLS stack or a cryptographic library:
   (`tokio`, optional), no logging library (its logs go to the `log` facade,
   which the program's own logger reads) and no serialization framework
   ([the dependency tree](supply-chain.md#the-dependency-tree)).
-- In Java, C#, C++, Python and Go it adds one native library and no other package.
+- In Java, C#, C++, Python, Go and Node.js it adds one native library and no other package.
 
 ## One core under every language
 
@@ -102,7 +102,7 @@ flowchart TD
 
 A request written in Go and one written in Rust are encoded, sent and
 checked by the same code. So a behaviour is fixed once, a difference with a
-server is found once, and the seven verification programs must give the
+server is found once, and the eight verification programs must give the
 same report for the same server
 ([architecture](../architecture.md), [decision 0020](../decisions/0020-the-bindings.md)).
 The cost: every language needs the native library, and through it OpenSSL,

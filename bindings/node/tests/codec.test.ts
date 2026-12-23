@@ -1,0 +1,262 @@
+// What touches no network: names, items, attributes, structures and the
+// three encodings.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { inspect } from 'node:util';
+
+import './server.ts';
+import * as k from '../src/index.ts';
+
+const { Attributes, Encoding, Item, ItemType, Tag, Version } = k;
+const USAGE = k.CryptographicUsageMask.ENCRYPT | k.CryptographicUsageMask.DECRYPT;
+
+test('names and numbers', () => {
+  assert.equal(k.tagName(Tag.UNIQUE_IDENTIFIER), 'Unique Identifier');
+  assert.equal(k.tagName(0x54ffff), null);
+  assert.equal(k.valueName(Tag.STATE, k.State.ACTIVE), 'Active');
+  assert.equal(k.valueName(Tag.STATE, 0x7777), null);
+  assert.equal(k.statusName(k.Status.TIMEOUT), 'TIMEOUT');
+  assert.equal(k.statusName(9999), null);
+  assert.equal(k.maskDescribe(Tag.CRYPTOGRAPHIC_USAGE_MASK, USAGE), 'Encrypt | Decrypt');
+  assert.equal(k.maskDescribe(Tag.STATE, 1), null);
+  assert.equal(k.tagInVersion(Tag.CERTIFICATE_LINK, Version.V3_0), true);
+  assert.equal(k.tagInVersion(Tag.CERTIFICATE_LINK, Version.V2_0), false);
+  assert.equal(k.versionName(Version.V2_1), '2.1');
+  assert.equal(k.versionName(0x104), '1.4');
+  assert.equal(k.enumName(k.State, k.State.PRE_ACTIVE), 'PRE_ACTIVE');
+  assert.deepEqual(k.vendorProducts(), ['Cosmian KMS']);
+  assert.equal(k.vendorProduct('cosmian'), k.Cosmian.PRODUCT);
+  assert.equal(k.vendorProduct('nobody'), null);
+  assert.equal(
+    k.vendorTag(k.Cosmian.PRODUCT, 'CertificateAttributes'),
+    k.Cosmian.Tag.CERTIFICATE_ATTRIBUTES,
+  );
+});
+
+test('items are built and read, and a child is a copy', () => {
+  const parameters = Item.structure(
+    Tag.CRYPTOGRAPHIC_PARAMETERS,
+    Item.enumeration(Tag.BLOCK_CIPHER_MODE, k.BlockCipherMode.GCM),
+    Item.integer(Tag.TAG_LENGTH, 16),
+  );
+  assert.equal(parameters.type, ItemType.STRUCTURE);
+  assert.equal(parameters.length, 2);
+  assert.equal(parameters.child(Tag.BLOCK_CIPHER_MODE)?.getEnumeration(), k.BlockCipherMode.GCM);
+  assert.equal(parameters.child(Tag.BLOCK_CIPHER_MODE)?.getInteger(), null);
+  assert.equal(parameters.at(-1)?.value, 16);
+  assert.equal(parameters.at(2), undefined);
+  assert.ok(parameters.find(Tag.TAG_LENGTH)?.equals(Item.integer(Tag.TAG_LENGTH, 16)));
+  assert.equal(
+    String(parameters),
+    '<Item CryptographicParameters={BlockCipherMode=GCM, TagLength=16}>',
+  );
+  assert.equal(inspect(parameters), String(parameters));
+  const outer = Item.structure(Tag.KEY_WRAPPING_SPECIFICATION, parameters);
+  const inner = outer.at(0)!;
+  inner.add(Item.integer(Tag.IV_LENGTH, 96));
+  assert.deepEqual([inner.length, outer.at(0)!.length], [3, 2]);
+  const length = Item.integer(Tag.TAG_LENGTH, 12);
+  assert.equal(Item.structure(Tag.CRYPTOGRAPHIC_PARAMETERS, length, length).length, 2);
+  assert.equal(length.value, 12);
+  assert.throws(() => length.add(Item.integer(Tag.TAG_LENGTH, 1)));
+  assert.deepEqual(
+    [...parameters].map((each) => each.tag),
+    [Tag.BLOCK_CIPHER_MODE, Tag.TAG_LENGTH],
+  );
+});
+
+test('every type of item', () => {
+  assert.equal(Item.longInteger(Tag.USAGE_LIMITS_TOTAL, 1n << 40n).getLongInteger(), 1n << 40n);
+  assert.deepEqual(Item.bigInteger(Tag.MODULUS, 65537n).getBytes(), Buffer.from([1, 0, 1]));
+  assert.deepEqual(Item.bigInteger(Tag.MODULUS, -1n).getBytes(), Buffer.from([0xff]));
+  assert.equal(Item.boolean(Tag.SENSITIVE, true).getBoolean(), true);
+  assert.equal(Item.text(Tag.OBJECT_GROUP, 'group ñ').getText(), 'group ñ');
+  assert.equal(Item.dateTime(Tag.ACTIVATION_DATE, 1798761600).getDateTime(), 1798761600n);
+  assert.equal(Item.interval(Tag.LEASE_TIME, 60).getInterval(), 60);
+  assert.equal(Item.dateTimeExtended(Tag.ACTIVATION_DATE, 5).type, ItemType.DATE_TIME_EXTENDED);
+  assert.equal(Item.reference(Tag.UNIQUE_IDENTIFIER, 'k').getText(), 'k');
+  assert.deepEqual(
+    [Version.V2_1, Version.V3_0].map(
+      (version) => Item.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, 'k', version).type,
+    ),
+    [ItemType.TEXT_STRING, ItemType.IDENTIFIER],
+  );
+  assert.equal(Item.mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, USAGE).value, USAGE);
+  assert.equal(Item.protocolVersion(Version.V2_1).getProtocolVersion(), Version.V2_1);
+  assert.equal(Item.text(Tag.NAME_VALUE, '2.1').getProtocolVersion(), null);
+  const link = Item.link(k.LinkType.REPLACEMENT_OBJECT_LINK, 'new-key', Version.V3_0);
+  assert.equal(link.tag, Tag.REPLACEMENT_OBJECT_LINK);
+  assert.deepEqual(link.asLink(), {
+    linkType: k.LinkType.REPLACEMENT_OBJECT_LINK,
+    linkedObject: 'new-key',
+  });
+});
+
+test('what does not fit is refused by its name, never cut', () => {
+  assert.throws(() => Item.structure(0x12345678), RangeError);
+  assert.throws(() => Item.integer(Tag.TAG_LENGTH, 2 ** 31), RangeError);
+  assert.throws(() => Item.integer(Tag.TAG_LENGTH, 1.5), RangeError);
+  assert.throws(() => Item.integer(Tag.TAG_LENGTH, '1' as never), TypeError);
+  assert.throws(() => Item.longInteger(Tag.USAGE_LIMITS_TOTAL, 1n << 64n), RangeError);
+  assert.throws(() => Item.boolean(Tag.SENSITIVE, 1 as never), TypeError);
+  assert.throws(() => Item.text(Tag.OBJECT_GROUP, 'zero\0byte'), RangeError);
+  assert.throws(() => Item.bytes(Tag.KEY_MATERIAL, 'text' as never), TypeError);
+  assert.throws(() => new (Item as never as new () => unknown)(), /static function/);
+  assert.throws(() => new (k.Client as never as new (o: object) => unknown)({}), /static function/);
+  // A lone surrogate would arrive as something else.
+  assert.throws(() => Item.text(Tag.OBJECT_GROUP, '\ud800'), RangeError);
+});
+
+for (const [name, encoding] of Object.entries(Encoding)) {
+  test(`items are written and read in ${name}`, () => {
+    const item = k.cryptographicParameters({
+      blockCipherMode: k.BlockCipherMode.GCM,
+      tagLength: 16,
+      randomIv: false,
+      pSource: Buffer.from([0, 1, 255]),
+    });
+    assert.ok(Item.decode(item.encode(encoding), encoding).equals(item));
+    assert.throws(() => Item.decode(Buffer.from('zz'), encoding), k.InvalidArgument);
+  });
+}
+
+test('the names of a vendor', () => {
+  const item = Item.structure(k.Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
+  assert.ok(item.encode(Encoding.JSON).includes('0x540001'));
+  const naming = { vendors: [k.Cosmian.PRODUCT], vendorNames: true };
+  const named = item.encode(Encoding.JSON, naming);
+  assert.ok(named.includes('CertificateAttributes'));
+  assert.ok(Item.decode(named, Encoding.JSON, naming).equals(item));
+  assert.throws(() => Item.decode(named, Encoding.JSON), k.KmipError);
+  assert.throws(() => item.encode(Encoding.JSON, { nope: true } as never), /nope/);
+  const attributes = k.Cosmian.certificateAttributes({
+    subjectCn: 'backup-signer',
+    subjectC: 'ES',
+  });
+  assert.equal(attributes.tag, k.Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
+  assert.equal(attributes.length, 24);
+});
+
+test('attributes', () => {
+  const attributes = new Attributes()
+    .addName('a-key')
+    .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, k.CryptographicAlgorithm.AES)
+    .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
+    .addUsage(USAGE)
+    .addLongInteger(Tag.USAGE_LIMITS_TOTAL, 5)
+    .addBoolean(Tag.SENSITIVE, true)
+    .addText(Tag.OBJECT_GROUP, 'group')
+    .addBytes(Tag.DIGEST, Buffer.from([1]))
+    .addDateTime(Tag.ACTIVATION_DATE, 1798761600)
+    .addInterval(Tag.LEASE_TIME, 60)
+    .addItem(Item.text(Tag.CONTACT_INFORMATION, 'ops'))
+    .addRaw(Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 7));
+  assert.equal(attributes.length, 12);
+  assert.equal(attributes.name, 'a-key');
+  assert.equal(attributes.get(Tag.CRYPTOGRAPHIC_LENGTH)?.value, 256);
+  assert.deepEqual(
+    attributes.getAll(Tag.CRYPTOGRAPHIC_LENGTH).map((each) => each.value),
+    [256, 7],
+  );
+  assert.deepEqual([attributes.has(Tag.SENSITIVE), attributes.has(Tag.STATE)], [true, false]);
+  assert.equal(new Attributes().name, null);
+  assert.throws(() => new Attributes().addInteger(0x12345678, 1), RangeError);
+});
+
+test('what is printed names the values and hides the secrets', () => {
+  const attributes = new Attributes(
+    k.name('line1\nline2'),
+    Item.enumeration(Tag.STATE, 0x80000001),
+    Item.integer(Tag.CRYPTOGRAPHIC_USAGE_MASK, USAGE),
+    Item.text(Tag.PASSWORD, 'hunter\n2'),
+  );
+  assert.equal(
+    String(attributes),
+    "<Attributes Name='line1\\nline2', State=0x80000001, " +
+      'CryptographicUsageMask=Encrypt|Decrypt, Password=(hidden)>',
+  );
+  const secrets = [
+    Item.bytes(Tag.KEY_MATERIAL, Buffer.from('top secret')),
+    Item.text(Tag.CREDENTIAL_VALUE, 'top secret'),
+    k.symmetricKey({ keyFormatType: k.KeyFormatType.RAW, keyMaterial: Buffer.from('top secret') }),
+    new k.EncryptRequest({ uniqueIdentifier: 'k', data: Buffer.from('top secret') }),
+    new k.RngSeedRequest({ data: Buffer.from('top secret') }),
+  ] as const;
+  for (const each of secrets) {
+    for (const shown of [inspect(each, { depth: 9 }), JSON.stringify(each)]) {
+      assert.ok(!shown.includes('top secret'), shown);
+      assert.ok(!shown.includes(Buffer.from('top secret').toString('hex')), shown);
+      assert.ok(!shown.includes('116,111,112'), shown);
+    }
+  }
+});
+
+test('structures', () => {
+  const material = Buffer.from(Array.from({ length: 16 }, (_, i) => i));
+  const block = {
+    keyFormatType: k.KeyFormatType.RAW,
+    keyMaterial: material,
+    cryptographicAlgorithm: k.CryptographicAlgorithm.AES,
+    cryptographicLength: 128,
+  };
+  const key = k.symmetricKey(block);
+  assert.ok(key.equals(Item.structure(Tag.SYMMETRIC_KEY, k.keyBlock(block))));
+  assert.deepEqual(key.keyBytes(Version.V2_1), material);
+  assert.equal(k.privateKey(block).tag, Tag.PRIVATE_KEY);
+  assert.equal(k.publicKey(block).tag, Tag.PUBLIC_KEY);
+  assert.equal(k.secretData(k.SecretDataType.PASSWORD, block).tag, Tag.SECRET_DATA);
+  const certificate = k.certificate(k.CertificateType.X_509, Buffer.from([0x30, 0]));
+  assert.throws(() => certificate.keyBytes(Version.V2_1), {
+    name: 'InvalidArgument',
+    hint: /Certificate Value/,
+  });
+  const reason = k.revocationReason(k.RevocationReasonCode.CESSATION_OF_OPERATION, 'retired');
+  assert.equal(reason.child(Tag.REVOCATION_MESSAGE)?.getText(), 'retired');
+  // Nothing given is nothing written; 0 and false are values.
+  assert.equal(k.cryptographicParameters({}).length, 0);
+  const zero = k.cryptographicParameters({ ivLength: 0, randomIv: false });
+  assert.deepEqual(
+    [...zero].map((each) => each.value),
+    [false, 0],
+  );
+  assert.throws(() => k.cryptographicParameters({ tagLength: 2 ** 40 }), /tagLength/);
+  assert.throws(() => k.cryptographicParameters({ randomIv: 1 as never }), /randomIv/);
+  assert.throws(() => k.revocationReason(0), RangeError);
+  assert.throws(() => k.keyBlock({ ...block, keyMaterial: 'k' as never }), TypeError);
+});
+
+test('identifiers', () => {
+  assert.notEqual(k.Id.placeholder().number, 0);
+  assert.equal(String(k.Id.reference('k1')), 'k1');
+  assert.equal(String(k.Id.index(2)), 'INDEX:2');
+  assert.equal(k.Id.byName('n').text, 'n');
+});
+
+test('requests say what they are given that they do not have', () => {
+  assert.throws(() => new k.GetRequest({ nope: 1 } as never), /nope/);
+  assert.equal(new k.GetRequest({ uniqueIdentifier: 'x' }).uniqueIdentifier, 'x');
+  assert.deepEqual(
+    k.withSettings(
+      { maskNames: k.MaskNames.NUMBER },
+      {
+        tagNames: k.TagNames.HEXADECIMAL,
+        maskNames: 0,
+      },
+    ),
+    { maskNames: k.MaskNames.NUMBER, tagNames: k.TagNames.HEXADECIMAL },
+  );
+});
+
+test('a large message and its many items', () => {
+  const large = Item.structure(Tag.ATTRIBUTES);
+  for (let i = 0; i < 2000; i += 1) large.add(Item.text(Tag.OBJECT_GROUP, `group ${String(i)}`));
+  const back = Item.decode(large.encode());
+  assert.equal(back.length, 2000);
+  assert.equal(back.at(1999)?.getText(), 'group 1999');
+  assert.ok(
+    Item.decode(Item.bytes(Tag.DATA, Buffer.alloc(5_000_000, 1)).encode())
+      .getBytes()!
+      .every((b) => b === 1),
+  );
+});

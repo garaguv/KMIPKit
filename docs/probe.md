@@ -42,6 +42,7 @@ codes are the same everywhere, so take it from the language you have:
 | C# | [the package](csharp/install.md#in-a-net-project) and the native library | A program of yours that calls [`Probe.Command(args)`](csharp/probe.md#the-command) | `KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the package's). |
 | C++ | [the binding](cpp/install.md#from-a-release-archive) | A program of yours that calls [`kmipkit::Probe::command(args)`](cpp/probe.md#running-the-cli-entry-point) | The C library. |
 | Go | `go install github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-probe@latest` | `kmipkit-probe` | The C library, [where Go finds it](go/probe.md#the-command). |
+| Node.js | `npm install kmipkit` ([not on npm yet](node/install.md#from-npm)) | `npx kmipkit-probe` | Nothing else: the package has the library inside. |
 | C | [the C library](c/building.md), and the example [`kmipkit_probe.c`](c/probe.md#the-command), compiled | `./kmipkit_probe` | The C library. |
 | Rust | `cargo install --locked kmipkit-probe` ([crates.io](https://crates.io/crates/kmipkit-probe)) | `kmipkit-probe` | Rust, and OpenSSL with its headers ([platforms](platforms.md)). |
 
@@ -288,7 +289,7 @@ that, and the caller learns that the run was stopped.**
 | While the probe connects, or waits for an answer | That is waited for: at most `--timeout` without hearing from the server, and at most 120 seconds for a request and its whole answer. Nothing else is measured. |
 | From the function that is told each request | That request is not sent, and the function is not called again. |
 | While the cleanup runs, the first time or again | The cleanup goes on: no Ctrl-C cuts it. The run ends as one that was stopped. |
-| When the program ends | It ends after the cleanup, if the language lets a program wait: [Java](java/probe.md#stopping-it), [C#](csharp/probe.md#stopping-it) and [Python](python/probe.md#stopping-it) do it alone; in Go, C, C++ and Rust the program waits for the call before it ends. |
+| When the program ends | It ends after the cleanup, if the language lets a program wait: [Java](java/probe.md#stopping-it), [C#](csharp/probe.md#stopping-it) and [Python](python/probe.md#stopping-it) do it alone; in Go, C, C++, Rust and Node.js the program waits for the call before it ends. |
 
 The run ends with code 1 and the report, without a profile, and the settings
 it did not reach are *not probed*. The cleanup is short: some requests for
@@ -564,6 +565,7 @@ the profile and the report as values:
 | [C++](cpp/probe.md) | `kmipkit::Probe::run` | `kmipkit::Probe::cleanup` | `ProbeStop::stop()`, from any thread |
 | [Python](python/probe.md) | `kmipkit.probe.run` | `kmipkit.probe.cleanup` | Ctrl-C (`KeyboardInterrupt`), or a `ProbeStop` |
 | [Go](go/probe.md) | `kmipkit.Probe` | `kmipkit.ProbeCleanup` | The end of the context |
+| [Node.js](node/probe.md) | `probe.run` | `probe.cleanup` | An `AbortSignal` in `signal` |
 
 In all of them:
 

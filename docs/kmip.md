@@ -121,4 +121,4 @@ is in [interop.md](interop.md#standard-first-flexible-on-request).
 - The [glossary](glossary.md).
 - A first request with KMIPKit: the [README](../README.md#a-first-request),
   then the guide of your language: [Rust](rust.md), [C](c-abi.md),
-  [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Python](python.md), [Go](go.md).
+  [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Python](python.md), [Go](go.md), [Node.js](node.md).

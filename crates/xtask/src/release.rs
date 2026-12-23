@@ -59,7 +59,7 @@ enum Source {
 }
 
 /// The published packages, in the order they are released.
-pub const PACKAGES: [Package; 23] = [
+pub const PACKAGES: [Package; 25] = [
     Package {
         name: "rust",
         tag_prefix: "rust-v",
@@ -102,6 +102,12 @@ pub const PACKAGES: [Package; 23] = [
         tag_prefix: "bindings/go/v",
         changelog: "bindings/go/CHANGELOG.md",
         source: Source::Line("bindings/go/version.go", "const ModuleVersion = "),
+    },
+    Package {
+        name: "node",
+        tag_prefix: "node-v",
+        changelog: "bindings/node/CHANGELOG.md",
+        source: Source::Line("bindings/node/package.json", "\"version\": "),
     },
     // After `rust`: its crate needs that of the library.
     Package {
@@ -155,6 +161,12 @@ pub const PACKAGES: [Package; 23] = [
         tag_prefix: "bindings/go-agility/v",
         changelog: "bindings/go-agility/CHANGELOG.md",
         source: Source::Line("bindings/go-agility/version.go", "const ModuleVersion = "),
+    },
+    Package {
+        name: "node-agility",
+        tag_prefix: "node-agility-v",
+        changelog: "bindings/node-agility/CHANGELOG.md",
+        source: Source::Line("bindings/node-agility/package.json", "\"version\": "),
     },
     // The command line: after `rust` and `rust-agility`, whose crates it needs.
     Package {
@@ -234,7 +246,7 @@ const IMAGE: &str = "image: ghcr.io/garaguv/kmipkit-kubernetes:";
 /// own, and what the packages written against it ask for. With an older
 /// number, what is published would accept a core that lacks what the
 /// package uses. (C# and the C library take it from the core's own file.)
-const ALSO: [(&str, &str, &str); 19] = [
+const ALSO: [(&str, &str, &str); 20] = [
     ("rust", "crates/kmipkit-probe/Cargo.toml", CRATE_NEEDS),
     ("rust", "crates/kmipkit-agility/Cargo.toml", CRATE_NEEDS),
     (
@@ -248,6 +260,11 @@ const ALSO: [(&str, &str, &str); 19] = [
         "set(KMIPKIT_CPP_NEEDED ",
     ),
     ("go", "bindings/go-agility/go.mod", GO_NEEDS),
+    (
+        "node",
+        "bindings/node-agility/package.json",
+        "\"kmipkit\": \"~",
+    ),
     // Released with `go`, at its version (its tag: release.yml).
     ("go", "bindings/go/otel/go.mod", GO_NEEDS),
     ("go", "verifications/go/go.mod", GO_NEEDS),
@@ -655,6 +672,14 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             )),
             guide: "docs/python/install.md",
         },
+        "node" => Install {
+            language: "Node.js",
+            registry: Some((
+                "npm",
+                format!("https://www.npmjs.com/package/kmipkit/v/{version}"),
+            )),
+            guide: "docs/node/install.md",
+        },
         "probe" => Install {
             language: "The profile probe",
             registry: Some((
@@ -777,6 +802,14 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
                 format!("https://pkg.go.dev/github.com/{repo}/bindings/go-agility@v{version}"),
             )),
             guide: "docs/go/agility.md",
+        },
+        "node-agility" => Install {
+            language: "Node.js, crypto-agility",
+            registry: Some((
+                "npm",
+                format!("https://www.npmjs.com/package/kmipkit-agility/v/{version}"),
+            )),
+            guide: "docs/node/agility.md",
         },
         _ => Install {
             language: "Go",
@@ -919,13 +952,18 @@ fn head(
             "```bash\npip install kmipkit=={version}\n```\n\nThe wheels (Linux, macOS, Windows) \
              carry the C library: nothing else to install.\n"
         )),
+        "node" => out.push_str(&format!(
+            "```bash\nnpm install kmipkit@{version}\n```\n\nThe package carries the C library for \
+             Linux, macOS and Windows: nothing else to install, and nothing is compiled. Needs \
+             Node.js 22.13 or later.\n"
+        )),
         "probe" => out.push_str(&format!(
             "Download the program of your platform below, \
              `kmipkit-probe-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
              `macos-arm64`, `macos-x86_64`) or `kmipkit-probe-{version}-windows-x86_64.zip`, \
              and run it from anywhere. Or, with Rust 1.94 or later and OpenSSL 3 with its \
              headers:\n\n```bash\ncargo install --locked kmipkit-probe@{version}\n```\n\n\
-             The same command comes with KMIPKit in Python, Java and Go.\n"
+             The same command comes with KMIPKit in Python, Java, Go and Node.js.\n"
         )),
         "vscode" => out.push_str(&format!(
             "Download `kmipkit-{version}.vsix` below and install it: `code --install-extension \
@@ -1023,6 +1061,11 @@ fn head(
              fetches the Go code only, with the core's module: they also need {both_libraries}, \
              found through pkg-config.\n"
         )),
+        "node-agility" => out.push_str(&format!(
+            "```bash\nnpm install kmipkit kmipkit-agility@{version}\n```\n\nIt needs `kmipkit` of \
+             the same minor version. Both packages carry their C library for Linux, macOS and \
+             Windows: nothing else to install.\n"
+        )),
         _ => out.push_str(&format!(
             "```bash\ngo get github.com/{repo}/bindings/go@v{version}\n```\n\n`go get` fetches \
              the Go code only: it also needs `kmipkit_c` of ABI {abi}, {c_archives}, found \
@@ -1092,7 +1135,7 @@ fn tagged(root: &Path, package: &Package) -> Result<Vec<String>, String> {
 /// The copies of the repository's LICENSE that go in what is published: a
 /// package is only what is under its own directory. (The jar takes the
 /// repository's, and the archive of the C library too.)
-const LICENSES: [&str; 16] = [
+const LICENSES: [&str; 18] = [
     "crates/kmipkit/LICENSE",
     "crates/kmipkit-probe/LICENSE",
     "crates/kmipkit-cli/LICENSE",
@@ -1100,10 +1143,12 @@ const LICENSES: [&str; 16] = [
     "bindings/python/LICENSE",
     "bindings/go/LICENSE",
     "bindings/go/otel/LICENSE",
+    "bindings/node/LICENSE",
     "crates/kmipkit-agility/LICENSE",
     "bindings/cpp-agility/LICENSE",
     "bindings/python-agility/LICENSE",
     "bindings/go-agility/LICENSE",
+    "bindings/node-agility/LICENSE",
     "ides/vscode/LICENSE",
     "ides/jetbrains/LICENSE",
     "bindings/go-terraform/LICENSE",

@@ -14,7 +14,8 @@
 # bindings/java-agility; dotnet build of
 # bindings/csharp-agility/examples; cmake of bindings/cpp-agility into
 # bindings/cpp-agility/build; make -C bindings/go-agility; the venv of
-# bindings/python-agility with both packages (its README). The central
+# bindings/python-agility with both packages (its README); npm ci and npm run
+# build of bindings/node (with its addon) and bindings/node-agility. The central
 # server's certificate is the KMS's, for localhost, signed by the same
 # authority as the client's.
 set -u
@@ -155,6 +156,14 @@ for example in async deprecate from_kmip tag targeting; do
 done
 run "go: policy_signed" "$work/go/policy_signed" "${signing[@]}"
 
+# Node.js.
+node=bindings/node-agility/examples
+for example in policy store central policy-check policy-rollout policy-rotate policy-migrate \
+    policy-async policy-deprecate policy-from-kmip policy-tag policy-targeting; do
+    run "node: $example.ts" node "$node/$example.ts"
+done
+run "node: policy-signed.ts" node "$node/policy-signed.ts" "${signing[@]}"
+
 # The envelope (docs/envelope.md) of each language: the core's, with a key of
 # this server. The examples open what they sealed, and fail with another context.
 envelope() {
@@ -178,6 +187,7 @@ run "c++: envelope" envelope "$(find "$work/cpp" -name example_envelope -type f 
 run "python: envelope.py" envelope "$python" bindings/python/examples/envelope.py
 (cd bindings/go && go build -o "$work/go/envelope" ./examples/envelope) || failed+=("go: envelope, build")
 run "go: envelope" envelope "$work/go/envelope"
+run "node: envelope.ts" envelope node bindings/node/examples/envelope.ts
 
 if [ ${#failed[@]} -ne 0 ]; then
     printf 'failed: %s\n' "${failed[@]}" >&2

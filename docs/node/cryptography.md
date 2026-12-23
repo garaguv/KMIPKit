@@ -1,0 +1,142 @@
+# Cryptography on the server
+
+Part of the [Node.js guide](../node.md). The server encrypts, decrypts, signs,
+verifies, computes MACs and hashes and makes random bytes with keys that
+never leave it. Nothing is computed in the program: it sends the data and
+gets the result. To encrypt in the program, with a key that a key of the
+server protects, use the [envelope](envelope.md). The programs are
+[`encrypt.ts`](../../bindings/node/examples/encrypt.ts) and
+[`sign.ts`](../../bindings/node/examples/sign.ts).
+
+How to compute is a *Cryptographic Parameters* structure
+([structures from named fields](requests.md#structures-from-named-fields)).
+Saying it in every request, and not relying on the defaults of the key,
+gives the same result on every server.
+
+## Encrypt and decrypt
+
+AES in GCM mode, which authenticates as well as encrypts:
+
+```ts
+import { BlockCipherMode, CryptographicAlgorithm, cryptographicParameters } from 'kmipkit';
+
+const gcm = cryptographicParameters({
+  blockCipherMode: BlockCipherMode.GCM,
+  cryptographicAlgorithm: CryptographicAlgorithm.AES,
+});
+const context = Buffer.from('customer 42'); // authenticated, not encrypted
+const encrypted = await client.encrypt(key, Buffer.from('the invoice of March'), {
+  cryptographicParameters: gcm,
+  authenticatedEncryptionAdditionalData: context,
+});
+// All three are needed to decrypt: store them together. None is secret.
+const { data: sealed, ivCounterNonce, authenticatedEncryptionTag } = encrypted;
+
+const decrypted = await client.decrypt(key, sealed, {
+  cryptographicParameters: gcm,
+  ivCounterNonce,
+  authenticatedEncryptionTag,
+  authenticatedEncryptionAdditionalData: context,
+});
+console.log(decrypted.data?.toString()); // the invoice of March
+```
+
+- The server chooses the IV unless the request gives one. A program that
+  gives its own must never repeat it with the same key.
+- Other modes are other fields: `BlockCipherMode.CBC` with
+  `paddingMethod: PaddingMethod.PKCS5`; for RSA, `PaddingMethod.OAEP` with a
+  `hashingAlgorithm`.
+- The plaintext is a `Buffer` of the program: `fill(0)` erases it when it is
+  no longer needed ([secrets](safety.md#secrets)).
+
+## Sign and verify
+
+RSASSA-PSS with SHA-256, with a pair made by `createKeyPair`:
+
+```ts
+import {
+  CryptographicAlgorithm,
+  cryptographicParameters,
+  HashingAlgorithm,
+  PaddingMethod,
+  ValidityIndicator,
+} from 'kmipkit';
+
+const pss = cryptographicParameters({
+  paddingMethod: PaddingMethod.PSS,
+  hashingAlgorithm: HashingAlgorithm.SHA_256,
+  cryptographicAlgorithm: CryptographicAlgorithm.RSA,
+});
+const signed = await client.sign(privateKey, data, { cryptographicParameters: pss });
+const verified = await client.signatureVerify(publicKey, data, signed.signatureData, {
+  cryptographicParameters: pss,
+});
+if (verified.validityIndicator !== ValidityIndicator.VALID) {
+  throw new Error('the signature is not of this data');
+}
+```
+
+**A signature that does not match is not an error**: the promise resolves,
+and `validityIndicator` says `INVALID`. Always look at it. A digest computed
+elsewhere goes in `digestedData`, with `null` in place of the data. ML-DSA
+and SLH-DSA are in [post-quantum keys](post-quantum.md).
+
+## MAC, hash and random bytes
+
+```ts
+import {
+  CryptographicAlgorithm,
+  cryptographicParameters,
+  HashingAlgorithm,
+  ValidityIndicator,
+} from 'kmipkit';
+
+const hmac = cryptographicParameters({
+  cryptographicAlgorithm: CryptographicAlgorithm.HMAC_SHA256,
+});
+const { macData } = await client.mac(key, data, { cryptographicParameters: hmac });
+const checked = await client.macVerify(key, data, macData, { cryptographicParameters: hmac });
+console.log(checked.validityIndicator === ValidityIndicator.VALID);
+
+const sha256 = cryptographicParameters({ hashingAlgorithm: HashingAlgorithm.SHA_256 });
+const digest = (await client.hash({ cryptographicParameters: sha256, data })).data;
+const random = (await client.rngRetrieve({ dataLength: 32 })).data;
+```
+
+## Data in several parts
+
+Data too large for one message is sent in parts: the first request says
+`initIndicator: true`, the server answers with a `correlationValue`, each
+part after it gives that back, and the last says `finalIndicator: true`.
+
+```ts
+import { cryptographicParameters, HashingAlgorithm } from 'kmipkit';
+
+const sha256 = cryptographicParameters({ hashingAlgorithm: HashingAlgorithm.SHA_256 });
+const parts = [Buffer.from('one '), Buffer.from('two '), Buffer.from('three')];
+let correlationValue: Buffer | null = null;
+let digest: Buffer | null = null;
+for (const [index, part] of parts.entries()) {
+  const answer = await client.hash({
+    cryptographicParameters: sha256,
+    data: part,
+    initIndicator: index === 0,
+    finalIndicator: index === parts.length - 1,
+    correlationValue,
+  });
+  correlationValue = answer.correlationValue;
+  digest = answer.data;
+}
+```
+
+*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and
+*Hash* have the three fields. Not every server offers it. A part cannot be
+repeated, so after a lost connection the library never sends one again: the
+program starts over. For large data, the
+[envelope](envelope.md#large-data-and-files) needs one small request.
+
+## In a batch
+
+In a batch, the data of a request can be what an earlier one produced, and
+its key the object an earlier one made, so that neither leaves the server
+([batches](batches.md#chaining-requests)).

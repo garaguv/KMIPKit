@@ -26,7 +26,7 @@ write a small rule by hand only to show what a hook can answer.
 How each language gives it: [Rust](rust/request-hook.md),
 [C](c/request-hook.md), [Java](java/request-hook.md),
 [C#](csharp/request-hook.md), [C++](cpp/request-hook.md), [Python](python/request-hook.md),
-[Go](go/request-hook.md).
+[Go](go/request-hook.md), [Node.js](node/request-hook.md).
 
 ## What the hook sees
 

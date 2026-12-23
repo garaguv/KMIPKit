@@ -37,10 +37,11 @@ const LIVE_TEMPLATES: &str = "ides/jetbrains/src/main/resources/liveTemplates";
 
 /// The languages of the snippets, with the context of a JetBrains live
 /// template (`None`: no template). Rider's C# templates are ReSharper's, not
-/// the platform's, so C# has none there.
+/// the platform's, so C# has none there; nor does TypeScript, whose context
+/// was not checked.
 // shortcut: the context ids are those the plugins of each language register,
 // not checked against them here; a wrong one only hides the template.
-pub const LANGUAGES: [(&str, Option<&str>); 8] = [
+pub const LANGUAGES: [(&str, Option<&str>); 9] = [
     ("rust", Some("RUST_FILE")),
     ("c", Some("OC_SOURCE")),
     ("cpp", Some("OC_SOURCE")),
@@ -48,6 +49,7 @@ pub const LANGUAGES: [(&str, Option<&str>); 8] = [
     ("csharp", None),
     ("python", Some("Python")),
     ("go", Some("GO")),
+    ("typescript", None),
     ("yaml", Some("OTHER")),
 ];
 

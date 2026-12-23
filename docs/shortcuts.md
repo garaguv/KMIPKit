@@ -15,6 +15,7 @@ things ([decision 0028](decisions/0028-shortcuts-in-every-binding.md)):
 | C++ | `client.create_aes_key(256).name("backups").usage(Encrypt \| Decrypt).send()` | [cpp/shortcuts.md](cpp/shortcuts.md) |
 | Python | `client.create_aes_key(256, name="backups", usage=ENCRYPT \| DECRYPT)` | [python/shortcuts.md](python/shortcuts.md) |
 | Go | `client.CreateAESKey(ctx, 256, kmipkit.WithName("backups"), kmipkit.WithUsage(...))` | [go/shortcuts.md](go/shortcuts.md) |
+| Node.js | `client.createAesKey(256, { name: 'backups', usage: ENCRYPT \| DECRYPT })` | [node/shortcuts.md](node/shortcuts.md) |
 | C | `kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, then `kmip_attributes_add_name`, `kmip_attributes_add_usage` | [c/shortcuts.md](c/shortcuts.md) |
 
 A shortcut builds the same request the request form builds: what it sends
@@ -34,7 +35,7 @@ arguments do not say. They are the same in every language.
 | `create_aes_key(length)` | *Create* | as `create_symmetric_key`, with the algorithm *AES* |
 | `create_key_pair(algorithm, length)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys) |
 | `register(object)` | *Register* | *Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*) |
-| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*; for a key pair, in the common attributes: both keys get it, and a server that lets a name be of one object only, as KMIP says, refuses it (Utimaco ESKM 8.54.9 does). There, give each key its own in the *Private Key Attributes* and *Public Key Attributes*. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python and Go; the argument left out in C++) is the same |
+| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*; for a key pair, in the common attributes: both keys get it, and a server that lets a name be of one object only, as KMIP says, refuses it (Utimaco ESKM 8.54.9 does). There, give each key its own in the *Private Key Attributes* and *Public Key Attributes*. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
 | `.usage(mask)` | *Create*, *Register* | the attribute *Cryptographic Usage Mask* |
 | `.usage(private, public)` | *Create Key Pair* | a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.attribute(tag)` | *Get Attributes* | an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](#a-tag-or-an-attribute-reference)) |
@@ -58,8 +59,8 @@ the Rust client and says which the bindings have.
 
 A batch is the same thing everywhere: requests added one by one, each
 giving a receipt; one message; each result asked for with its receipt.
-Rust, Java, C# and C++ start it from the client, which it then belongs to; Python
-and Go make it on its own and give it to whatever sends it (a client, a
+Rust, Java, C# and C++ start it from the client, which it then belongs to; Python, Go
+and Node.js make it on its own and give it to whatever sends it (a client, a
 pool, an asynchronous pool), since it holds only requests; C starts it from
 the client, as Rust does.
 
@@ -71,11 +72,12 @@ the client, as Rust does.
 | C++ | `client.batch()` | `batch.add(request)`, or `batch.add_<operation>(request)` | `batch.send()` | `results.get(receipt)` |
 | Python | `Batch()` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
 | Go | `kmipkit.NewBatch()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
+| Node.js | `new Batch()` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
 | C | `kmip_batch_new(client)` | `kmip_batch_add_<operation>(batch, &request, &receipt, &error)` | `kmip_batch_send(batch, &results, &error)` | `kmip_batch_get_<operation>(results, receipt, &response, &error)` |
 
 Each guide's batches page has the whole of it:
 [Rust](rust/batches.md), [Java](java/batches.md), [C#](csharp/batches.md), [C++](cpp/batches.md),
-[Python](python/batches.md), [Go](go/batches.md), [C](c/batches.md).
+[Python](python/batches.md), [Go](go/batches.md), [Node.js](node/batches.md), [C](c/batches.md).
 
 ## Retiring an object
 
@@ -111,12 +113,13 @@ and what was done stays done.
 | C++ | `client.retire(id, reason)` | `spec::State::Active` as the third argument |
 | Python | `client.retire(id, reason.to_item())` | `state=State.ACTIVE` |
 | Go | `client.Retire(ctx, kmipkit.TextID(id), reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
+| Node.js | `await client.retire(id, revocationReason(code))` | `State.ACTIVE` as the third argument |
 | C | `kmip_retire(client, id, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
 
 The reason is a *Revocation Reason*: `RevocationReason::new(code)` in
 Rust; in the bindings an item of that structure, as each makes one: Java
 `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`,
-Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`,
+Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`,
 C `kmip_item_revocation_reason`.
 
 ### Where retire is
@@ -135,6 +138,7 @@ connections, without blocking the caller.
 | C++ | `client.retire(..)`, which sends at once | `pool.get().retire(..)`: as in Rust | `pool.retire(..)`, a `std::future<DestroyResponse>` |
 | Python | `client.retire(..)` | `pool.get().retire(..)`: as in Rust | `await pool.retire(..)` |
 | Go | `client.Retire(..)` | `pool.Retire(..)`: a Go pool has the methods of a client | `pool.Retire(..)`, which waits for the answer as the pool's other methods do |
+| Node.js | `await client.retire(..)` | `await pool.use((client) => client.retire(..))`: as in Rust | `await pool.retire(..)` |
 | C | `kmip_retire` | `kmip_pool_get`, then `kmip_retire`: as in Rust | `kmip_async_retire`, whose completion receives a `kmip_destroy_response` |
 
 **Not in a batch.** A batch is one message whose requests the server
@@ -165,6 +169,7 @@ takes the same two forms:
 | C++ | `delete_attribute(id, Tag::State)`, `.attribute(Tag::State)`: a `Tag` | `delete_attribute(id, item)`, `.attribute(item)`: an `Item` |
 | Python | `delete_attribute(id, Tag.STATE)`, `attribute_references=[Tag.STATE]`: an `int` | `delete_attribute(id, item)`, `attribute_references=[item]`: an `Item` |
 | Go | `NewDeleteAttributeRequest(id, kmipkit.TagState)`, `WithAttributeReference(kmipkit.TagState)`: a `Tag` | the same with an `*Item`; both take a `kmipkit.AttributeReference` |
+| Node.js | `deleteAttribute(id, Tag.STATE)`: a number | `deleteAttribute(id, item)`, `attributeReferences: [item]`: an `Item` |
 | C | `kmip_item_attribute_reference(KMIP_TAG_STATE)` | any item, built with `kmip_item_structure` |
 
 [vendors.md](vendors.md#vendor-attributes-by-vendor-and-name) has

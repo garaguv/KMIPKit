@@ -17,7 +17,7 @@ kmipkit transfer old-hsm --server old --to-server new --journal old-hsm.journal 
 
 The same in a program: [Rust](rust/transfer.md), [C](c/transfer.md), [Java](java/transfer.md),
 [C#](csharp/transfer.md), [C++](cpp/transfer.md), [Python](python/transfer.md),
-[Go](go/transfer.md).
+[Go](go/transfer.md), [Node.js](node/transfer.md).
 
 > **Of the real servers, it has been run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only, and never from
 > one to the other**: between two connections to each, and between each and the test server of the project

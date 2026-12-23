@@ -1,6 +1,6 @@
 name: Interop
 
-# The seven verification programs (verifications/) against Cosmian KMS
+# The eight verification programs (verifications/) against Cosmian KMS
 # 5.30.0 in a container, every night and when asked: that they say the same
 # of every check (cargo xtask verify), and that the summary of the Rust
 # report is the one published in docs/interop/cosmian-kms-5.30.0.md.
@@ -27,7 +27,7 @@ env:
 
 jobs:
   cosmian:
-    name: seven batteries / Cosmian KMS 5.30.0
+    name: eight batteries / Cosmian KMS 5.30.0
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -50,6 +50,10 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
@@ -68,7 +72,7 @@ jobs:
       # By its IPv4 address: the container listens on no other, and a name
       # with an IPv6 address too would have the IPv6 check tried, which the
       # published report does not have.
-      - name: Run the seven and compare what they say
+      - name: Run the eight and compare what they say
         run: |
           certs="$RUNNER_TEMP/certs"
           cargo xtask verify --output "$RUNNER_TEMP/verify" \
@@ -123,6 +127,10 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
@@ -144,6 +152,13 @@ jobs:
           cd bindings/python-agility
           uv venv --python 3.10
           uv pip install --only-binary :all: --build-constraints ../python/requirements-build.txt --no-deps -e . -e ../python # NOSONAR
+          cd ../node
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build:addon
+          npm run build
+          cd ../node-agility
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
       - name: Run the examples
         run: verifications/cosmian/agility-examples.sh "$RUNNER_TEMP/certs"
       - name: The server's log

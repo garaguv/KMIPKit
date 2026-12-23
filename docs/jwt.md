@@ -24,11 +24,12 @@ and KMIPKit is its signer:
 | C++ | [cpp/jwt.md](cpp/jwt.md) | [`jwt.cpp`](../bindings/cpp/examples/jwt.cpp): the token by hand |
 | Python | [python/jwt.md](python/jwt.md) | [`jwt_tokens.py`](../bindings/python/examples/jwt_tokens.py): PyJWT |
 | Go | [go/jwt.md](go/jwt.md) | [`jwt`](../bindings/go/examples/jwt/main.go): go-jose |
+| Node.js | [node/jwt.md](node/jwt.md) | [`jwt.ts`](../bindings/node/examples/jwt.ts): the token by hand, verified with `node:crypto` |
 | Spring Boot | [java/spring-boot.md](java/spring-boot.md#tokens-signed-by-the-kms) | [`TokensExample.java`](../bindings/java-spring-boot/examples/src/main/java/example/tokens/TokensExample.java): Nimbus, and the address of the JWKS |
 | ASP.NET Core | [csharp/aspnetcore.md](csharp/aspnetcore.md#tokens-signed-by-the-kms) | [`Tokens`](../bindings/csharp-aspnetcore/examples/Tokens/Program.cs): Microsoft.IdentityModel, and the address of the JWKS |
 
 The signer is some twenty lines in each example, to copy. The examples in Rust,
-Java, C#, Python and Go print this; those in C and C++ print the sets and the
+Java, C#, Python, Go and Node.js print this; those in C and C++ print the sets and the
 tokens, for another library to verify:
 
 <!-- output: jwt -->
@@ -208,5 +209,6 @@ says that the signature is not one of the key. By its report, PQCToday, RSA and 
 - Encrypted tokens (JWE), and verifying a token: the JWT libraries verify with the
   JWKS alone.
 - Certificates in the set (`x5c`).
-- An asynchronous version. Signing is on the synchronous client of each language, as the
-  [envelope](envelope.md) is: run it where the program runs its other blocking calls.
+- An asynchronous version, but in Node.js, where every call gives a promise. Signing is on the
+  synchronous client of each other language, as the [envelope](envelope.md) is: run it where the
+  program runs its other blocking calls.
