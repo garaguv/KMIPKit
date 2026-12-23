@@ -185,6 +185,19 @@ impl ManagedObject {
         }
     }
 
+    /// As [`ManagedObject::key_block`], to change it.
+    pub(crate) fn key_block_mut(&mut self) -> Option<&mut KeyBlock> {
+        match self {
+            ManagedObject::PrivateKey(key_block)
+            | ManagedObject::PublicKey(key_block)
+            | ManagedObject::SymmetricKey(key_block) => Some(key_block),
+            ManagedObject::PgpKey(key) => Some(&mut key.key_block),
+            ManagedObject::SecretData(secret) => Some(&mut secret.key_block),
+            ManagedObject::SplitKey(split) => Some(&mut split.key_block),
+            _ => None,
+        }
+    }
+
     /// The key block of the object, if it is one that has it.
     pub fn key_block(&self) -> Option<&KeyBlock> {
         match self {

@@ -92,6 +92,7 @@
 //! | Read a response, a key, a certificate | [`protocol::operations`], [`ManagedObject`](protocol::objects::ManagedObject) |
 //! | Handle an error | [`Error`], [`ErrorKind`], [`Error::hint`] |
 //! | Take a key to AWS, Azure or Google | [`byok`] |
+//! | Move the keys of a server to another | [`transfer`](mod@transfer) |
 //! | Use the server from several threads | [`Pool`](client::Pool) |
 //! | Use it from `async` code | `kmipkit::aio`, with the feature `tokio` |
 //! | Send several requests in one message | [`Batch`](client::Batch) |
@@ -183,6 +184,7 @@ pub mod signing;
 pub mod spec;
 #[cfg(feature = "opentelemetry")]
 pub mod telemetry;
+pub mod transfer;
 pub mod transport;
 pub mod ttlv;
 pub mod vendors;

@@ -106,11 +106,12 @@ impl FakeServer {
             ManagedObject::PublicKey(_) => with_rsa(&key, &parameters, &plain)?,
             _ => with_aes(&key, &parameters, &plain)?,
         };
-        let (ManagedObject::SymmetricKey(block)
-        | ManagedObject::PrivateKey(block)
-        | ManagedObject::PublicKey(block)) = &mut object
-        else {
-            return Err(field("this server only wraps keys"));
+        let block = match &mut object {
+            ManagedObject::SymmetricKey(block)
+            | ManagedObject::PrivateKey(block)
+            | ManagedObject::PublicKey(block) => block,
+            ManagedObject::SecretData(secret) => &mut secret.key_block,
+            _ => return Err(field("this server only wraps keys")),
         };
         block.key_value = Some(KeyValue::Wrapped(Secret::new(bytes)));
         block.key_wrapping_data = Some(KeyWrappingData {

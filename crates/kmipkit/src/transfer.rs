@@ -1,0 +1,2103 @@
+//! Moving the keys and other objects of one KMIP server to another: a change
+//! of vendor, a consolidation, a copy for disaster recovery.
+//!
+//! [`transfer`] is the whole procedure. It reads every object of a server
+//! (the *source*), makes it in another (the *target*) with its attributes,
+//! its state and its links, and compares what both say of it. It can be
+//! rehearsed, stopped and run again, and it changes nothing in the source.
+//! Its [`TransferReport`] says what happened to each object, what was lost on
+//! the way, and the table of old and new identifiers.
+//!
+//! ```no_run
+//! # fn example(old: &mut kmipkit::Client, new: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+//! use std::path::Path;
+//!
+//! use kmipkit::transfer::{TransferOptions, transfer};
+//!
+//! // The same AES key, by its identifier in each server: what the keys are
+//! // wrapped with on the way.
+//! let options = TransferOptions::new().wrapping_key("kek-in-old", "kek-in-new");
+//! let journal = Path::new("old-hsm.journal");
+//!
+//! let rehearsal = transfer(old, new, "old-hsm", journal, &options.clone().dry_run(true))?;
+//! print!("{}", rehearsal.to_text());
+//! let report = transfer(old, new, "old-hsm", journal, &options)?;
+//! std::fs::write("identifiers.csv", report.to_csv()).expect("a file");
+//! # Ok(()) }
+//! ```
+//!
+//! It is not the *migration* of the package `kmipkit-agility`, which moves
+//! *data* from an old key to a new one under a policy, in one server. Here the
+//! keys move and the data is not touched.
+//!
+//! [`docs/transfer.md`] has how to put the wrapping key in both servers, what
+//! each way of moving an object loses, and what does not work. It is
+//! synchronous only.
+//!
+//! [`docs/transfer.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/transfer.md
+
+use std::collections::{HashMap, HashSet};
+use std::fs::{File, OpenOptions, TryLockError};
+use std::io::{self, Read, Seek, SeekFrom, Write};
+use std::path::Path;
+
+use serde_json::{Value as Json, json};
+
+use crate::client::{CallOptions, UnreadableAttributes};
+use crate::protocol::attributes::{
+    AlternativeName, Attribute, CryptographicParameters, DeactivationReason, Digest, Link,
+    RevocationReason,
+};
+use crate::protocol::objects::{KeyInformation, KeyValue, ManagedObject};
+use crate::protocol::operations::{
+    DeactivateRequest, ExportRequest, GetAttributesRequest, GetRequest, ImportRequest,
+    KeyWrappingSpecification, LocateRequest, RegisterRequest, RevokeRequest,
+};
+use crate::protocol::{Enumerated, Identifier};
+use crate::spec::{
+    AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask,
+    DeactivationReasonCode, EncodingOption, Enumeration, HashingAlgorithm, KeyWrapType, LinkType,
+    Mask, ObjectType, Operation, PaddingMethod, QueryFunction, RevocationReasonCode, State,
+    StorageStatusMask, Tag, ValidityIndicator, WrappingMethod,
+};
+use crate::ttlv::TagId;
+use crate::{Client, Error, Version};
+
+/// How an object that was moved says where it came from: this, the name of the
+/// source and the old identifier, as an *Alternative Name*.
+const MARK: &str = "kmipkit-transfer:";
+
+/// How many objects a page of *Locate* is asked for.
+const PAGE: i32 = 500;
+
+/// How [`transfer`] moves the objects. By default it moves all the client of
+/// the source can see, and no secret material: say how it may travel with
+/// [`wrapping_key`](TransferOptions::wrapping_key) or
+/// [`allow_clear_material`](TransferOptions::allow_clear_material).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TransferOptions {
+    dry_run: bool,
+    only: Vec<String>,
+    wrapping_key: Option<(String, String)>,
+    allow_clear_material: bool,
+    register_only: bool,
+    check_use: bool,
+}
+
+impl TransferOptions {
+    /// The defaults.
+    pub fn new() -> TransferOptions {
+        TransferOptions::default()
+    }
+
+    /// A rehearsal: asks both servers, says what would happen to each object
+    /// and what would be lost, and changes nothing in either, nor writes the
+    /// journal. Off by default.
+    pub fn dry_run(mut self, dry_run: bool) -> TransferOptions {
+        self.dry_run = dry_run;
+        self
+    }
+
+    /// Only these objects, by their *Unique Identifier* in the source. By
+    /// default, and with an empty list, all the client of the source can see.
+    pub fn only(mut self, ids: impl IntoIterator<Item = impl Into<String>>) -> TransferOptions {
+        self.only = ids.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// The key that wraps the others on the way: the same AES key, by its
+    /// *Unique Identifier* in the source and in the target. The source wraps
+    /// each object with it (AES Key Wrap with Padding, RFC 5649) and the
+    /// target unwraps it, so that this program never has a key in clear.
+    pub fn wrapping_key(
+        mut self,
+        in_source: impl Into<String>,
+        in_target: impl Into<String>,
+    ) -> TransferOptions {
+        self.wrapping_key = Some((in_source.into(), in_target.into()));
+        self
+    }
+
+    /// Lets secret material pass through the memory of this program in clear:
+    /// with no [`wrapping_key`](TransferOptions::wrapping_key), all of it; with
+    /// one, only what KMIP cannot wrap (*Opaque Object*). Off by default:
+    /// without it, those objects are not moved, and the report says so.
+    pub fn allow_clear_material(mut self, allow: bool) -> TransferOptions {
+        self.allow_clear_material = allow;
+        self
+    }
+
+    /// Makes the objects with *Register* also where the target has *Import*:
+    /// for a server whose *Import* does not do what KMIP says. Off by default.
+    pub fn register_only(mut self, register_only: bool) -> TransferOptions {
+        self.register_only = register_only;
+        self
+    }
+
+    /// Uses each key that was moved: what the target encrypts or signs, the
+    /// source decrypts or verifies. Only Active AES keys and RSA and EC private
+    /// keys whose *Cryptographic Usage Mask* allows it. Off by default.
+    pub fn check_use(mut self, check_use: bool) -> TransferOptions {
+        self.check_use = check_use;
+        self
+    }
+}
+
+/// What happened to an object.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+#[repr(u32)]
+pub enum TransferOutcome {
+    /// It is in the target, made by this run, and both servers say the same
+    /// of it.
+    Moved = 1,
+    /// An earlier run moved it, and both servers say the same of it.
+    AlreadyThere = 2,
+    /// The rehearsal found nothing against moving it.
+    WouldMove = 3,
+    /// It is in the target, and the target says something else of it than the
+    /// source: the reason says what.
+    Differs = 4,
+    /// It is not in the target: the reason says why.
+    NotMoved = 5,
+}
+
+impl TransferOutcome {
+    /// Its number, the same in every language.
+    pub const fn code(self) -> u32 {
+        self as u32
+    }
+
+    /// Its name in the JSON and the CSV: `moved`, `already_there`,
+    /// `would_move`, `differs` or `not_moved`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            TransferOutcome::Moved => "moved",
+            TransferOutcome::AlreadyThere => "already_there",
+            TransferOutcome::WouldMove => "would_move",
+            TransferOutcome::Differs => "differs",
+            TransferOutcome::NotMoved => "not_moved",
+        }
+    }
+}
+
+/// The operation that makes an object in the target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+#[repr(u32)]
+pub enum TransferWay {
+    /// *Import*: with its identifier, its state and its dates.
+    Import = 1,
+    /// *Register*, and then the operations that bring it to its state.
+    Register = 2,
+}
+
+impl TransferWay {
+    /// Its number, the same in every language.
+    pub const fn code(self) -> u32 {
+        self as u32
+    }
+
+    /// Its name in the JSON: `import` or `register`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            TransferWay::Import => "import",
+            TransferWay::Register => "register",
+        }
+    }
+}
+
+/// How the material of an object travels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+#[repr(u32)]
+pub enum TransferMaterial {
+    /// Wrapped by the source with the wrapping key.
+    Wrapped = 1,
+    /// Wrapped as the source stores it, with a key that is moved too.
+    AsStored = 2,
+    /// It is not secret: a certificate, a certificate request or a public key.
+    Public = 3,
+    /// In clear, through the memory of this program
+    /// ([`TransferOptions::allow_clear_material`]).
+    Clear = 4,
+}
+
+impl TransferMaterial {
+    /// Its number, the same in every language.
+    pub const fn code(self) -> u32 {
+        self as u32
+    }
+
+    /// Its name in the JSON: `wrapped`, `as_stored`, `public` or `clear`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            TransferMaterial::Wrapped => "wrapped",
+            TransferMaterial::AsStored => "as_stored",
+            TransferMaterial::Public => "public",
+            TransferMaterial::Clear => "clear",
+        }
+    }
+}
+
+/// What [`transfer`] says of one object. It never has key material.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct TransferredObject {
+    /// Its *Unique Identifier* in the source.
+    pub source_id: String,
+    /// Its *Unique Identifier* in the target, once it is there.
+    pub target_id: Option<String>,
+    /// Its *Object Type*, as KMIP writes it: `Symmetric Key`.
+    pub object_type: Option<String>,
+    /// Its first *Name*.
+    pub name: Option<String>,
+    /// What happened to it.
+    pub outcome: TransferOutcome,
+    /// Why, of what was not moved or differs.
+    pub reason: Option<String>,
+    /// The operation that made it, or would. `None` if an earlier run did, or
+    /// if it was not reached.
+    pub way: Option<TransferWay>,
+    /// How its material travelled, or would.
+    pub material: Option<TransferMaterial>,
+    /// What the target does not have of it, or would not: attributes, dates
+    /// and links, each with why when it is known.
+    pub lost: Vec<String>,
+    /// What both servers say the same of: `Cryptographic Length`, `State`,
+    /// `Digest`... and `Use`, of [`TransferOptions::check_use`].
+    pub compared: Vec<String>,
+    /// What could not be compared, and why.
+    pub not_compared: Vec<String>,
+}
+
+/// What [`transfer`] did, object by object.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct TransferReport {
+    /// The name the caller gave the source.
+    pub source: String,
+    /// Whether it was a rehearsal.
+    pub dry_run: bool,
+    /// Every object, in the order the source gave them.
+    pub objects: Vec<TransferredObject>,
+    /// What there is to know of the run and is of no object.
+    pub notes: Vec<String>,
+    /// Why the run stopped before its end, if it did: a connection that was
+    /// lost, a journal that could not be written. Run it again.
+    pub stopped: Option<String>,
+}
+
+impl TransferReport {
+    /// Whether the run got to its end and every object is in the target as it
+    /// is in the source (or would be, in a rehearsal). What was lost on the way
+    /// is in each object.
+    pub fn is_complete(&self) -> bool {
+        self.stopped.is_none()
+            && self.objects.iter().all(|object| {
+                !matches!(
+                    object.outcome,
+                    TransferOutcome::Differs | TransferOutcome::NotMoved
+                )
+            })
+    }
+
+    /// The report for people.
+    pub fn to_text(&self) -> String {
+        let mut text = format!(
+            "{} from {}: {} objects",
+            if self.dry_run {
+                "rehearsal of a transfer"
+            } else {
+                "transfer"
+            },
+            self.source,
+            self.objects.len()
+        );
+        for (outcome, words) in [
+            (TransferOutcome::Moved, "moved"),
+            (TransferOutcome::AlreadyThere, "already there"),
+            (TransferOutcome::WouldMove, "would move"),
+            (TransferOutcome::Differs, "differ"),
+            (TransferOutcome::NotMoved, "not moved"),
+        ] {
+            let count = (self.objects.iter())
+                .filter(|object| object.outcome == outcome)
+                .count();
+            if count > 0 {
+                text.push_str(&format!(", {count} {words}"));
+            }
+        }
+        text.push('\n');
+        if let Some(why) = &self.stopped {
+            text.push_str(&format!("STOPPED before the end: {why}\n"));
+        }
+        for note in &self.notes {
+            text.push_str(&format!("note: {note}\n"));
+        }
+        for object in &self.objects {
+            text.push_str(&format!("\n{}", object.source_id));
+            if let Some(id) = &object.target_id {
+                text.push_str(&format!(" -> {id}"));
+            }
+            text.push_str(&format!(": {}", object.outcome.name().replace('_', " ")));
+            let what: Vec<&str> = [&object.object_type, &object.name]
+                .into_iter()
+                .flatten()
+                .map(String::as_str)
+                .collect();
+            if !what.is_empty() {
+                text.push_str(&format!(" ({})", what.join(", ")));
+            }
+            text.push('\n');
+            if let Some(reason) = &object.reason {
+                text.push_str(&format!("  why: {reason}\n"));
+            }
+            if let Some(way) = object.way {
+                let material = object.material.map_or(String::new(), |material| {
+                    format!(", material {}", material.name().replace('_', " "))
+                });
+                text.push_str(&format!("  way: {}{material}\n", way.name()));
+            }
+            for (title, list) in [
+                ("lost", &object.lost),
+                ("the same in both", &object.compared),
+                ("not compared", &object.not_compared),
+            ] {
+                if !list.is_empty() {
+                    text.push_str(&format!("  {title}: {}\n", list.join("; ")));
+                }
+            }
+        }
+        text
+    }
+
+    /// The report as one JSON document.
+    pub fn to_json(&self) -> String {
+        let objects: Vec<Json> = (self.objects.iter())
+            .map(|object| {
+                json!({
+                    "source_id": object.source_id,
+                    "target_id": object.target_id,
+                    "object_type": object.object_type,
+                    "name": object.name,
+                    "outcome": object.outcome.name(),
+                    "reason": object.reason,
+                    "way": object.way.map(TransferWay::name),
+                    "material": object.material.map(TransferMaterial::name),
+                    "lost": object.lost,
+                    "compared": object.compared,
+                    "not_compared": object.not_compared,
+                })
+            })
+            .collect();
+        format!(
+            "{:#}\n",
+            json!({
+                "source": self.source,
+                "dry_run": self.dry_run,
+                "complete": self.is_complete(),
+                "stopped": self.stopped,
+                "notes": self.notes,
+                "objects": objects,
+            })
+        )
+    }
+
+    /// The table of identifiers, for the applications that name the keys: a CSV
+    /// with `source_id,target_id,object_type,name,outcome`, one line for each
+    /// object that is in the target.
+    ///
+    /// A cell that a spreadsheet would run as a formula begins with `'`: a
+    /// program that needs identifiers like that byte by byte reads the JSON.
+    pub fn to_csv(&self) -> String {
+        let mut csv = String::from("source_id,target_id,object_type,name,outcome\r\n");
+        for object in &self.objects {
+            let Some(target_id) = &object.target_id else {
+                continue;
+            };
+            let cells = [
+                object.source_id.as_str(),
+                target_id,
+                object.object_type.as_deref().unwrap_or_default(),
+                object.name.as_deref().unwrap_or_default(),
+                object.outcome.name(),
+            ];
+            csv.push_str(&cells.map(cell).join(","));
+            csv.push_str("\r\n");
+        }
+        csv
+    }
+}
+
+/// A cell of a CSV row, as the inventory of `kmipkit-agility` writes it.
+fn cell(text: &str) -> String {
+    let text = if text.starts_with(['=', '+', '-', '@', '\t', '\r', '\n']) {
+        format!("'{text}")
+    } else {
+        text.to_string()
+    };
+    if text.contains([',', ';', '"', '\n', '\r']) {
+        format!("\"{}\"", text.replace('"', "\"\""))
+    } else {
+        text
+    }
+}
+
+/// Moves the objects of the server of `source` to that of `target`.
+///
+/// `source_name` is a name for the source, that you choose and keep: 1 to 64
+/// letters, digits, `-`, `_` or `.`. It is written in every object that is
+/// made, as an *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`,
+/// which is how a later run knows it.
+///
+/// `journal` is a file with the identifiers of what was done, and nothing else:
+/// give the same one to run it again after a stop. It is made if it does not
+/// exist. An object that is in the target already is compared, not made again.
+///
+/// An object that cannot be moved does not stop the others: its reason is in
+/// the report. The error is of what no object can go without: a name or a
+/// journal that cannot be used ([`Error::Transfer`]), a wrapping key that is not
+/// the same Active key in both servers, a target that has neither *Import* nor
+/// *Register*, a source that cannot be listed.
+///
+/// Nothing of the source is changed. How each object is moved, and what each
+/// way loses, is in [`docs/transfer.md`].
+///
+/// [`docs/transfer.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/transfer.md
+pub fn transfer(
+    source: &mut Client,
+    target: &mut Client,
+    source_name: &str,
+    journal: &Path,
+    options: &TransferOptions,
+) -> Result<TransferReport, Error> {
+    let plain = |byte: u8| byte.is_ascii_alphanumeric() || b"-_.".contains(&byte);
+    if source_name.is_empty() || source_name.len() > 64 || !source_name.bytes().all(plain) {
+        return Err(Error::Transfer(
+            "the name of the source has to be 1 to 64 letters, digits, `-`, `_` or `.`".into(),
+        ));
+    }
+    let journal = Journal::open(journal, source_name, options.dry_run)?;
+    let source_can = Abilities::ask(source)?;
+    let target_can = Abilities::ask(target)?;
+    let way = if target_can.does(Operation::Import) && !options.register_only {
+        TransferWay::Import
+    } else if target_can.does(Operation::Register) {
+        TransferWay::Register
+    } else {
+        return Err(Error::Transfer(
+            "the target has no operation this can make an object with: its Query lists neither \
+             Import nor Register for this client"
+                .into(),
+        ));
+    };
+    let mut run = Run {
+        moved: journal.done.clone(),
+        source,
+        target,
+        source_name,
+        options,
+        source_can,
+        target_can,
+        way,
+        journal,
+        marks_work: None,
+        report: TransferReport {
+            source: source_name.into(),
+            dry_run: options.dry_run,
+            objects: Vec::new(),
+            notes: Vec::new(),
+            stopped: None,
+        },
+    };
+    run.check_wrapping_key()?;
+    run.list()?;
+    run.all();
+    Ok(run.report)
+}
+
+/// Why an object is not moved, or not finished.
+enum Why {
+    /// It is this object's.
+    No(String),
+    /// It is stored wrapped with this one, which has to go first.
+    After(String),
+    /// Nothing more can be done.
+    Stop(String),
+}
+
+type Step<T> = Result<T, Why>;
+
+/// The error of a request to `server`, of one object or of the whole run.
+fn of(server: &'static str) -> impl Fn(Error) -> Why {
+    move |error| {
+        let text = format!("{server}: {error}");
+        if error.is_connection_failure() {
+            Why::Stop(text)
+        } else {
+            Why::No(text)
+        }
+    }
+}
+
+/// As [`of`], where a refusal is an answer: its text.
+fn refused<T>(server: &'static str, result: Result<T, Error>) -> Step<Result<T, String>> {
+    match result.map_err(of(server)) {
+        Ok(value) => Ok(Ok(value)),
+        Err(Why::No(text)) => Ok(Err(text)),
+        Err(why) => Err(why),
+    }
+}
+
+/// What a server says it does, in its *Query*.
+struct Abilities {
+    operations: Option<Vec<Operation>>,
+    types: Option<Vec<ObjectType>>,
+}
+
+impl Abilities {
+    /// A server that does not answer is taken to do everything: each request
+    /// says it then.
+    fn ask(client: &mut Client) -> Result<Abilities, Error> {
+        fn known<T: Enumeration>(all: Vec<Enumerated<T>>) -> Option<Vec<T>> {
+            (!all.is_empty()).then(|| all.iter().filter_map(|one| one.known()).collect())
+        }
+        let asked = [QueryFunction::QueryOperations, QueryFunction::QueryObjects];
+        match client.query(asked).send() {
+            Ok(answer) => Ok(Abilities {
+                operations: known(answer.operations),
+                types: known(answer.object_types),
+            }),
+            Err(error) if error.is_server() => Ok(Abilities {
+                operations: None,
+                types: None,
+            }),
+            Err(error) => Err(error),
+        }
+    }
+
+    fn does(&self, operation: Operation) -> bool {
+        (self.operations.as_ref()).is_none_or(|all| all.contains(&operation))
+    }
+
+    fn keeps(&self, kind: ObjectType) -> bool {
+        self.types.as_ref().is_none_or(|all| all.contains(&kind))
+    }
+}
+
+/// The file with what was done: a JSON document a line, each written to the
+/// disk before what follows it.
+struct Journal {
+    /// `None` in a rehearsal, which writes nothing.
+    file: Option<File>,
+    /// What a run began to make and nothing says it ended.
+    started: HashSet<String>,
+    /// What was made: the old identifier and the new one.
+    done: HashMap<String, String>,
+}
+
+impl Journal {
+    fn open(path: &Path, source: &str, dry_run: bool) -> Result<Journal, Error> {
+        let failed = |what: String| Error::Transfer(format!("{}: {what}", path.display()));
+        let io = |error: io::Error| failed(format!("the journal cannot be used: {error}"));
+        let mut journal = Journal {
+            file: None,
+            started: HashSet::new(),
+            done: HashMap::new(),
+        };
+        let opened = OpenOptions::new()
+            .read(true)
+            .write(!dry_run)
+            .create(!dry_run)
+            .truncate(false)
+            .open(path);
+        let mut file = match opened {
+            Err(error) if dry_run && error.kind() == io::ErrorKind::NotFound => {
+                return Ok(journal);
+            }
+            opened => opened.map_err(io)?,
+        };
+        if !dry_run {
+            match file.try_lock() {
+                Err(TryLockError::WouldBlock) => {
+                    return Err(failed("another run is using this journal".into()));
+                }
+                // A file system without locks: the caller has to see to it.
+                Err(TryLockError::Error(_)) | Ok(()) => {}
+            }
+        }
+        let mut text = Vec::new();
+        file.read_to_end(&mut text).map_err(io)?;
+        // A line that a cut left in half is as if it had not been written.
+        let whole = (text.iter().rposition(|byte| *byte == b'\n')).map_or(0, |last| last + 1);
+        for (index, line) in text[..whole]
+            .split(|byte| *byte == b'\n')
+            .filter(|line| !line.is_empty())
+            .enumerate()
+        {
+            let line: Json = serde_json::from_slice(line).unwrap_or_default();
+            let said = |key: &str| line[key].as_str().map(str::to_string);
+            if index == 0 {
+                match said("kmipkit_transfer") {
+                    Some(of) if of == source => {}
+                    Some(of) => {
+                        return Err(failed(format!(
+                            "this journal is of the source `{of}`, not `{source}`"
+                        )));
+                    }
+                    None => return Err(failed("this file is not a journal of a transfer".into())),
+                }
+            } else if let Some(id) = said("start") {
+                journal.started.insert(id);
+            } else if let Some(id) = said("failed") {
+                journal.started.remove(&id);
+            } else if let (Some(id), Some(to)) = (said("done"), said("to")) {
+                journal.done.insert(id, to);
+            } else {
+                return Err(failed(format!("line {} cannot be read", index + 1)));
+            }
+        }
+        if !dry_run {
+            let first = json!({"kmipkit_transfer": source});
+            if whole == 0 && !format!("{first}\n").as_bytes().starts_with(&text) {
+                return Err(failed("this file is not a journal of a transfer".into()));
+            }
+            file.set_len(whole as u64).map_err(io)?;
+            file.seek(SeekFrom::End(0)).map_err(io)?;
+            journal.file = Some(file);
+            if whole == 0 {
+                (journal.write(first))
+                    .map_err(|_| failed("the journal cannot be written".into()))?;
+            }
+        }
+        Ok(journal)
+    }
+
+    fn write(&mut self, line: Json) -> Step<()> {
+        let Some(file) = &mut self.file else {
+            return Ok(());
+        };
+        (file.write_all(format!("{line}\n").as_bytes()))
+            .and_then(|()| file.sync_data())
+            .map_err(|error| Why::Stop(format!("the journal cannot be written: {error}")))
+    }
+}
+
+/// An object as its server says it is.
+struct Described {
+    attributes: Vec<Attribute>,
+    /// Attributes that came and are not as KMIP defines them.
+    unread: Vec<TagId>,
+}
+
+impl Described {
+    fn get<T>(&self, read: impl Fn(&Attribute) -> Option<T>) -> Option<T> {
+        self.attributes.iter().find_map(read)
+    }
+
+    fn state(&self) -> Option<Enumerated<State>> {
+        self.get(|attribute| match attribute {
+            Attribute::State(state) => Some(*state),
+            _ => None,
+        })
+    }
+
+    fn algorithm(&self) -> Option<CryptographicAlgorithm> {
+        self.get(|attribute| match attribute {
+            Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
+            _ => None,
+        })
+    }
+
+    /// Whether its usage mask has `usage`. One it does not say allows nothing.
+    fn may(&self, usage: CryptographicUsageMask) -> bool {
+        self.get(|attribute| match attribute {
+            Attribute::CryptographicUsageMask(mask) => Some(mask.contains(usage)),
+            _ => None,
+        })
+        .unwrap_or(false)
+    }
+
+    fn is(&self, state: State) -> bool {
+        self.state().is_some_and(|its| its == state)
+    }
+
+    fn links(&self) -> impl Iterator<Item = (&Attribute, String)> {
+        (self.attributes.iter())
+            .filter_map(|attribute| linked(attribute).map(|to| (attribute, to.to_string())))
+    }
+
+    /// The Digests of both with the same hash and of the same format: whether
+    /// one is equal. `None` if there is none to compare.
+    fn same_digest(&self, other: &Described) -> Option<bool> {
+        let digests = |of: &Described| -> Vec<Digest> {
+            (of.attributes.iter())
+                .filter_map(|attribute| match attribute {
+                    Attribute::Digest(digest) if digest.digest_value.is_some() => {
+                        Some(digest.clone())
+                    }
+                    _ => None,
+                })
+                .collect()
+        };
+        let theirs = digests(other);
+        let mut found = None;
+        for own in digests(self) {
+            for their in &theirs {
+                if own.hashing_algorithm == their.hashing_algorithm
+                    && own.key_format_type == their.key_format_type
+                {
+                    found = Some(found == Some(true) || own.digest_value == their.digest_value);
+                }
+            }
+        }
+        found
+    }
+}
+
+/// The object an attribute links to, if it is a link.
+fn linked(attribute: &Attribute) -> Option<Identifier> {
+    use Attribute as A;
+    match attribute {
+        A::CertificateRequestLink(id)
+        | A::CredentialLink(id)
+        | A::GroupLink(id)
+        | A::JoinedSplitKeyPartsLink(id)
+        | A::PasswordLink(id)
+        | A::SplitKeyBaseLink(id) => Some(id.clone()),
+        other => other.as_link().map(|link| link.linked_object),
+    }
+}
+
+/// What kind of link it is, the same in every version.
+fn kind_of_link(attribute: &Attribute) -> String {
+    match attribute.as_link() {
+        Some(link) => link.link_type.to_string(),
+        None => attribute.tag().to_string(),
+    }
+}
+
+/// The same link to `id`, as `version` writes it.
+fn relinked(attribute: &Attribute, id: &str, version: Version) -> Option<Attribute> {
+    use Attribute as A;
+    let to = Identifier::from(id);
+    let link = match attribute {
+        A::CertificateRequestLink(_) => A::CertificateRequestLink(to),
+        A::CredentialLink(_) => A::CredentialLink(to),
+        A::GroupLink(_) => A::GroupLink(to),
+        A::JoinedSplitKeyPartsLink(_) => A::JoinedSplitKeyPartsLink(to),
+        A::PasswordLink(_) => A::PasswordLink(to),
+        A::SplitKeyBaseLink(_) => A::SplitKeyBaseLink(to),
+        other => {
+            let link = Link {
+                linked_object: to,
+                ..other.as_link()?
+            };
+            link.to_attribute(version).ok()?
+        }
+    };
+    link.encode(version).is_ok().then_some(link)
+}
+
+/// Attributes that say what the server does with an object, or what is
+/// compared or given apart, and are neither sent nor missed.
+fn is_of_the_place(tag: Tag) -> bool {
+    matches!(
+        tag,
+        Tag::ObjectType
+            | Tag::UniqueIdentifier
+            | Tag::ShortUniqueIdentifier
+            | Tag::LastChangeDate
+            | Tag::LeaseTime
+            | Tag::KeyValuePresent
+            | Tag::Fresh
+    )
+}
+
+/// Attributes only the server sets (*Initially set by*: Server, in KMIP 2.1
+/// and 3.0 §4), so that *Register* cannot be given them.
+fn is_of_the_server(tag: Tag) -> bool {
+    matches!(
+        tag,
+        Tag::AlwaysSensitive
+            | Tag::ArchiveDate
+            | Tag::CompromiseDate
+            | Tag::CompromiseOccurrenceDate
+            | Tag::CertifyCounter
+            | Tag::DecryptCounter
+            | Tag::EncryptCounter
+            | Tag::SignCounter
+            | Tag::SignatureVerifyCounter
+            | Tag::CredentialType
+            | Tag::DeactivationReason
+            | Tag::DestroyDate
+            | Tag::Digest
+            | Tag::DigitalSignatureAlgorithm
+            | Tag::InitialDate
+            | Tag::KeyFormatType
+            | Tag::NeverExtractable
+            | Tag::OpaqueDataType
+            | Tag::OtpCounter
+            | Tag::ProtectionStorageMask
+            | Tag::RevocationReason
+            | Tag::RotateDate
+            | Tag::RotateGeneration
+            | Tag::RotateLatest
+            | Tag::State
+            | Tag::X509CertificateIdentifier
+            | Tag::X509CertificateIssuer
+            | Tag::X509CertificateSubject
+    ) || is_of_the_certificate(tag)
+}
+
+/// *Certificate Type*, *Certificate Length* and the *Certificate Attributes*:
+/// the server reads them in the certificate.
+fn is_of_the_certificate(tag: Tag) -> bool {
+    (tag.name().starts_with("Certificate ") && !tag.name().ends_with(" Link"))
+        || tag.name().starts_with("X.509 Certificate ")
+        || tag == Tag::DigitalSignatureAlgorithm
+}
+
+/// Attributes that a client may add once the object is made: a target that
+/// refuses one still has the object, and the report says which.
+///
+/// INTEROP 2026-12-17, Cosmian KMS 5.30.0: a request with two instances of an
+/// attribute is refused as a "duplicate field" (docs/interop, D30), so that only
+/// the first *Name* and the first *Cryptographic Parameters* go with the object,
+/// and the rest one by one. KMIP allows both ways.
+fn comes_later(attribute: &Attribute, first: bool) -> bool {
+    match attribute {
+        Attribute::Name(_) | Attribute::CryptographicParameters(_) => !first,
+        Attribute::Vendor(_)
+        | Attribute::Other(_)
+        | Attribute::AlternativeName(_)
+        | Attribute::ApplicationSpecificInformation(_)
+        | Attribute::Comment(_)
+        | Attribute::ContactInformation(_)
+        | Attribute::Description(_)
+        | Attribute::KeyValueLocation(_)
+        | Attribute::ObjectGroup(_)
+        | Attribute::Pkcs12FriendlyName(_)
+        | Attribute::ProtectionLevel(_)
+        | Attribute::ProtectionPeriod(_)
+        | Attribute::QuantumSafe(_)
+        | Attribute::RotateName(_) => true,
+        _ => false,
+    }
+}
+
+/// The dates that decide the state of an object.
+fn is_date_of_state(attribute: &Attribute) -> bool {
+    matches!(
+        attribute,
+        Attribute::ActivationDate(_)
+            | Attribute::DeactivationDate(_)
+            | Attribute::ProcessStartDate(_)
+            | Attribute::ProtectStopDate(_)
+    )
+}
+
+/// The parameters of the wrapping key: AES Key Wrap with Padding (RFC 5649),
+/// said by name because the default of a server may be another.
+fn key_wrap() -> CryptographicParameters {
+    CryptographicParameters {
+        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
+        block_cipher_mode: Some(BlockCipherMode::AESKeyWrapPadding.into()),
+        ..Default::default()
+    }
+}
+
+/// A random UUID (RFC 9562, version 4).
+fn uuid() -> Step<String> {
+    let mut bytes = [0; 16];
+    openssl::rand::rand_bytes(&mut bytes)
+        .map_err(|error| Why::Stop(format!("OpenSSL gives no random bytes: {error}")))?;
+    let number = u128::from_be_bytes(bytes) & !(0xf << 76 | 0x3 << 62) | 0x4 << 76 | 0x2 << 62;
+    let hex = format!("{number:032x}");
+    Ok(format!(
+        "{}-{}-{}-{}-{}",
+        &hex[..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..]
+    ))
+}
+
+/// Whether `id` is written as a UUID: the form a server of KMIP 3.0 has to
+/// accept from a client (§6.1.50).
+fn is_uuid(id: &str) -> bool {
+    id.len() == 36
+        && id.bytes().enumerate().all(|(at, byte)| match at {
+            8 | 13 | 18 | 23 => byte == b'-',
+            _ => byte.is_ascii_hexdigit(),
+        })
+}
+
+fn attributes_of(client: &mut Client, id: &str) -> Result<Described, Error> {
+    let request = GetAttributesRequest {
+        unique_identifier: Some(id.into()),
+        attribute_references: Vec::new(),
+    };
+    let answer = client.send_with(&request, &keep_unreadable())?;
+    Ok(Described {
+        attributes: answer.attributes,
+        unread: (answer.unread_attributes.iter())
+            .map(|item| item.tag)
+            .collect(),
+    })
+}
+
+/// An attribute that cannot be read is no reason to leave a key behind.
+fn keep_unreadable() -> CallOptions {
+    CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep)
+}
+
+/// Every object the client can see, and whether that is all the server says
+/// there are. `storage` is for those that are not on line.
+fn locate(
+    client: &mut Client,
+    storage: Option<StorageStatusMask>,
+) -> Result<(Vec<String>, bool), Error> {
+    let (mut found, mut known) = (Vec::new(), HashSet::new());
+    let (mut offset, mut total) = (0, 0);
+    loop {
+        let page = client.send(&LocateRequest {
+            maximum_items: Some(PAGE),
+            offset_items: (offset > 0).then_some(offset),
+            storage_status_mask: storage,
+            object_group_member: None,
+            object_class_mask: None,
+            attributes: Vec::new(),
+        })?;
+        total = total.max(page.located_items.unwrap_or(0));
+        offset += i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
+        let before = found.len();
+        for id in page.unique_identifiers {
+            let id = id.to_string();
+            if known.insert(id.clone()) {
+                found.push(id);
+            }
+        }
+        // A short page may be a limit of the server's: the end is a page with
+        // nothing new, which is also what one that ignores Offset Items gives.
+        if found.len() == before {
+            let all = usize::try_from(total).is_ok_and(|total| found.len() >= total);
+            return Ok((found, all));
+        }
+    }
+}
+
+struct Run<'a> {
+    source: &'a mut Client,
+    target: &'a mut Client,
+    source_name: &'a str,
+    options: &'a TransferOptions,
+    source_can: Abilities,
+    target_can: Abilities,
+    way: TransferWay,
+    journal: Journal,
+    /// The old identifiers whose object is in the target, and the new ones. In
+    /// a rehearsal, also those that would be.
+    moved: HashMap<String, String>,
+    /// Whether the target finds an object by its mark, once it is known.
+    marks_work: Option<bool>,
+    report: TransferReport,
+}
+
+impl Run<'_> {
+    /// The wrapping key has to be the same Active key in both servers.
+    fn check_wrapping_key(&mut self) -> Result<(), Error> {
+        let Some((in_source, in_target)) = &self.options.wrapping_key else {
+            return Ok(());
+        };
+        let wrong = |what: String| Err(Error::Transfer(what));
+        let read = |client: &mut Client, place: &str, id: &str| {
+            attributes_of(client, id).map_err(|error| match error.is_server() {
+                true => Error::Transfer(format!("the wrapping key `{id}` of the {place}: {error}")),
+                false => error,
+            })
+        };
+        let own = read(self.source, "source", in_source)?;
+        let other = read(self.target, "target", in_target)?;
+        for (place, id, key, usage, name) in [
+            (
+                "source",
+                in_source,
+                &own,
+                CryptographicUsageMask::WRAP_KEY,
+                "Wrap Key",
+            ),
+            (
+                "target",
+                in_target,
+                &other,
+                CryptographicUsageMask::UNWRAP_KEY,
+                "Unwrap Key",
+            ),
+        ] {
+            if key.state().is_some() && !key.is(State::Active) {
+                return wrong(format!(
+                    "the wrapping key `{id}` of the {place} is not Active"
+                ));
+            }
+            if key.algorithm() != Some(CryptographicAlgorithm::Aes) {
+                return wrong(format!(
+                    "the wrapping key `{id}` of the {place} is not an AES key"
+                ));
+            }
+            // Of a Register, the target stores what comes wrapped.
+            if !key.may(usage) && (place == "source" || self.way == TransferWay::Import) {
+                return wrong(format!(
+                    "the wrapping key `{id}` of the {place} is not for {name} (its Cryptographic \
+                     Usage Mask)"
+                ));
+            }
+        }
+        match own.same_digest(&other) {
+            Some(true) => {}
+            Some(false) => {
+                return wrong(format!(
+                    "the wrapping key `{in_source}` of the source and `{in_target}` of the target \
+                     are not the same key: their Digest differs"
+                ));
+            }
+            None => self.report.notes.push(
+                "the servers give no Digest that can be compared, so that the wrapping key is the \
+                 same in both is not known until the target unwraps an object"
+                    .into(),
+            ),
+        }
+        self.moved.insert(in_source.clone(), in_target.clone());
+        Ok(())
+    }
+
+    /// Lists the objects of the source.
+    fn list(&mut self) -> Result<(), Error> {
+        let mut ids = self.options.only.clone();
+        let mut archived = Vec::new();
+        if ids.is_empty() {
+            let (all, whole) = locate(self.source, None)?;
+            if !whole {
+                self.report.notes.push(format!(
+                    "the source says it has more objects than the {} it lists",
+                    all.len()
+                ));
+            }
+            let known: HashSet<&String> = all.iter().collect();
+            // KMIP lists only what is on line unless it is asked (2.1 §6.1.28).
+            match locate(self.source, Some(StorageStatusMask::ARCHIVAL_STORAGE)) {
+                Ok((found, _)) => {
+                    archived = (found.into_iter())
+                        .filter(|id| !known.contains(id))
+                        .collect();
+                }
+                Err(error) if error.is_connection_failure() => return Err(error),
+                Err(error) => self.report.notes.push(format!(
+                    "whether the source has archived objects is not known: source: {error}"
+                )),
+            }
+            ids = all;
+        }
+        let mut known = HashSet::new();
+        ids.retain(|id| known.insert(id.clone()));
+        let on_line = ids.into_iter().map(|id| (id, None));
+        let archived = archived.into_iter().map(|id| {
+            let why = "it is archived in the source: Recover it there first";
+            (id, Some(why.to_string()))
+        });
+        self.report.objects = on_line
+            .chain(archived)
+            .map(|(source_id, reason)| TransferredObject {
+                source_id,
+                target_id: None,
+                object_type: None,
+                name: None,
+                outcome: TransferOutcome::NotMoved,
+                reason,
+                way: None,
+                material: None,
+                lost: Vec::new(),
+                compared: Vec::new(),
+                not_compared: Vec::new(),
+            })
+            .collect();
+        Ok(())
+    }
+
+    /// Every object, those that wait for another after it, and then the links,
+    /// which need the new identifiers of all.
+    fn all(&mut self) {
+        let mut links = Vec::new();
+        let mut queue: Vec<usize> = (0..self.report.objects.len())
+            .filter(|index| self.report.objects[*index].reason.is_none())
+            .collect();
+        let mut waits = true;
+        while !queue.is_empty() && self.report.stopped.is_none() {
+            let mut later = Vec::new();
+            for index in &queue {
+                let mut object = self.report.objects[*index].clone();
+                if let Some(why) = &self.report.stopped {
+                    object.reason = Some(format!("the run stopped before it: {why}"));
+                    self.report.objects[*index] = object;
+                    continue;
+                }
+                let described = match self.object(&mut object) {
+                    Ok(described) => Some(described),
+                    Err(Why::After(_)) if waits => {
+                        later.push(*index);
+                        continue;
+                    }
+                    Err(why) => {
+                        self.failed(&mut object, why);
+                        None
+                    }
+                };
+                if self.options.dry_run && object.outcome == TransferOutcome::WouldMove {
+                    self.moved
+                        .insert(object.source_id.clone(), object.source_id.clone());
+                }
+                if let Some(id) = &object.target_id {
+                    self.moved.insert(object.source_id.clone(), id.clone());
+                }
+                if let Some(described) = described {
+                    links.push((*index, described));
+                }
+                self.report.objects[*index] = object;
+            }
+            // Two that wait for each other: neither can go first.
+            waits = later.len() < queue.len();
+            queue = later;
+        }
+        for index in queue {
+            let why = "the run stopped before it";
+            self.report.objects[index].reason = Some(why.into());
+        }
+        for (index, described) in links {
+            let mut object = self.report.objects[index].clone();
+            if self.report.stopped.is_some() {
+                if described.links().next().is_some() {
+                    let left = "its links: the run stopped before them";
+                    object.lost.push(left.into());
+                    self.report.objects[index] = object;
+                }
+                continue;
+            }
+            if let Err(why) = self.link(&mut object, &described) {
+                self.failed(&mut object, why);
+            }
+            self.report.objects[index] = object;
+        }
+    }
+
+    /// Says in `object` why it is not moved, or not finished.
+    fn failed(&mut self, object: &mut TransferredObject, why: Why) {
+        let text = match why {
+            Why::No(text) => text,
+            Why::After(id) => {
+                format!("it is stored wrapped with `{id}`, which was not moved")
+            }
+            Why::Stop(text) => {
+                self.report.stopped.get_or_insert(text.clone());
+                text
+            }
+        };
+        object.outcome = match object.target_id {
+            Some(_) => TransferOutcome::Differs,
+            None => TransferOutcome::NotMoved,
+        };
+        object.reason = Some(match object.reason.take() {
+            Some(before) => format!("{before}; {text}"),
+            None => text,
+        });
+    }
+
+    /// Moves one object, or finds it moved. Gives what the source says of it.
+    fn object(&mut self, object: &mut TransferredObject) -> Step<Described> {
+        let id = object.source_id.clone();
+        let its = attributes_of(self.source, &id).map_err(of("source"))?;
+        let kind = its.get(|attribute| match attribute {
+            Attribute::ObjectType(kind) => Some(*kind),
+            _ => None,
+        });
+        object.object_type = kind.map(|kind| kind.to_string());
+        object.name = its.get(|attribute| match attribute {
+            Attribute::Name(name) => Some(name.value.clone()),
+            _ => None,
+        });
+        if its.is(State::Destroyed) || its.is(State::DestroyedCompromised) {
+            return Err(Why::No(
+                "it is destroyed: the source has only its record".into(),
+            ));
+        }
+        if let Some((in_source, in_target)) = &self.options.wrapping_key
+            && *in_source == id
+        {
+            object.target_id = Some(in_target.clone());
+            object.outcome = TransferOutcome::AlreadyThere;
+            self.compare(object, &its)?;
+            return Ok(its);
+        }
+
+        let done = self.journal.done.get(&id).cloned();
+        let started = done.is_none() && self.journal.started.contains(&id);
+        let found = match &done {
+            Some(to) => {
+                if let Err(why) = refused("target", attributes_of(self.target, to))? {
+                    return Err(Why::No(format!(
+                        "the journal says it was moved to `{to}`, which the target does not give \
+                         now, and it is not made again: {why}"
+                    )));
+                }
+                done.clone()
+            }
+            None => match self.find(&id)? {
+                None if started => self.find_started(&id, &its)?,
+                found => found,
+            },
+        };
+        if let Some(to) = found {
+            object.target_id = Some(to.clone());
+            object.outcome = TransferOutcome::AlreadyThere;
+            // What an earlier run ended is only looked at: since then, it is the
+            // target's.
+            if started && !self.options.dry_run {
+                object.outcome = TransferOutcome::Moved;
+                self.finish(object, &its)?;
+            }
+            if done.is_none() {
+                self.journal.write(json!({"done": id, "to": to}))?;
+            }
+            self.compare(object, &its)?;
+            return Ok(its);
+        }
+
+        let kind = kind.and_then(|kind| kind.known());
+        let material = self.material(kind, &its)?;
+        object.way = Some(self.way);
+        object.material = Some(material);
+        if let Some(kind) = kind.filter(|kind| !self.target_can.keeps(*kind)) {
+            return Err(Why::No(format!(
+                "the target does not have objects of the type {}",
+                kind.name()
+            )));
+        }
+        let as_id = self.identifier(&id)?;
+        let kept = as_id.as_deref() == Some(&id);
+        if !kept {
+            object
+                .lost
+                .push(match (self.way, self.target.version() < Version::V3_0) {
+                    (TransferWay::Register, true) => {
+                        "Unique Identifier: Register gives a new one".into()
+                    }
+                    (TransferWay::Register, false) if !is_uuid(&id) => {
+                        "Unique Identifier: it is not a UUID, so that Register gives a new one"
+                            .into()
+                    }
+                    _ => "Unique Identifier: another object of the target has it".to_string(),
+                });
+        }
+        if self.options.dry_run {
+            // In clear, the material is not asked for to say what would happen.
+            if material != TransferMaterial::Clear {
+                object.material = Some(self.fetch(&id, material)?.2);
+            } else {
+                object.not_compared.push(
+                    "whether the source gives the material: it was not asked for in clear".into(),
+                );
+            }
+            self.foresee(object, &its);
+            object.outcome = TransferOutcome::WouldMove;
+            return Ok(its);
+        }
+        let (value, wrap, material) = self.fetch(&id, material)?;
+        object.material = Some(material);
+        let to = self.make(object, &its, as_id, value, wrap)?;
+        object.outcome = TransferOutcome::Moved;
+        if kept && to != id {
+            object
+                .lost
+                .push("Unique Identifier: the target gave another".into());
+        }
+        object.target_id = Some(to.clone());
+        self.finish(object, &its)?;
+        self.journal.write(json!({"done": id, "to": to}))?;
+        self.compare(object, &its)?;
+        Ok(its)
+    }
+
+    /// How the material of an object can travel, or why it cannot.
+    fn material(&self, kind: Option<ObjectType>, its: &Described) -> Step<TransferMaterial> {
+        let no = |why: &str| Err(Why::No(why.into()));
+        let has = |wanted: Attribute| its.attributes.contains(&wanted);
+        let Some(kind) = kind else {
+            return no("the source does not say its Object Type");
+        };
+        let can_wrap = match kind {
+            ObjectType::Certificate | ObjectType::CertificateRequest | ObjectType::PublicKey => {
+                return Ok(TransferMaterial::Public);
+            }
+            ObjectType::SymmetricKey
+            | ObjectType::PrivateKey
+            | ObjectType::SecretData
+            | ObjectType::SplitKey
+            | ObjectType::PgpKey => true,
+            ObjectType::OpaqueObject => false,
+            _ => {
+                return Err(Why::No(format!(
+                    "this does not move objects of the type {}",
+                    kind.name()
+                )));
+            }
+        };
+        if has(Attribute::KeyValuePresent(false)) {
+            return no("the source does not have its material (Key Value Present is false)");
+        }
+        if has(Attribute::Extractable(false)) {
+            return no("it was made to never leave the source (Extractable is false)");
+        }
+        let stored_wrapped = (its.attributes.iter())
+            .filter_map(Attribute::as_link)
+            .any(|link| link.link_type == LinkType::WrappingKeyLink);
+        if stored_wrapped {
+            return Ok(TransferMaterial::AsStored);
+        }
+        if can_wrap && self.options.wrapping_key.is_some() {
+            return Ok(TransferMaterial::Wrapped);
+        }
+        if has(Attribute::Sensitive(true)) {
+            return no(
+                "it only leaves the source wrapped (Sensitive is true): give a wrapping key",
+            );
+        }
+        if self.options.allow_clear_material {
+            return Ok(TransferMaterial::Clear);
+        }
+        if can_wrap {
+            no("it would leave the source in clear: give a wrapping key, or allow clear material")
+        } else {
+            no("KMIP cannot wrap an Opaque Object, so that it goes in clear, which is not allowed")
+        }
+    }
+
+    /// The object from the source, how it is wrapped, for the target, and how
+    /// it came.
+    fn fetch(
+        &mut self,
+        id: &str,
+        material: TransferMaterial,
+    ) -> Step<(ManagedObject, Option<KeyWrapType>, TransferMaterial)> {
+        let wrapping = (material == TransferMaterial::Wrapped)
+            .then_some(self.options.wrapping_key.as_ref())
+            .flatten();
+        let specification = wrapping.map(|(in_source, _)| KeyWrappingSpecification {
+            wrapping_method: WrappingMethod::Encrypt.into(),
+            encryption_key_information: Some(KeyInformation {
+                unique_identifier: in_source.as_str().into(),
+                cryptographic_parameters: Some(key_wrap()),
+            }),
+            mac_signature_key_information: None,
+            attribute_names: Vec::new(),
+            encoding_option: Some(EncodingOption::NoEncoding.into()),
+        });
+        let as_registered = (material == TransferMaterial::AsStored)
+            .then_some(Enumerated::Known(KeyWrapType::AsRegistered));
+        let exported = if self.source_can.does(Operation::Export) {
+            let request = ExportRequest {
+                unique_identifier: Some(id.into()),
+                key_wrap_type: as_registered,
+                key_wrapping_specification: specification.clone(),
+                ..Default::default()
+            };
+            let answer = self.source.send_with(&request, &keep_unreadable());
+            refused("source", answer)?.ok().map(|answer| answer.object)
+        } else {
+            None
+        };
+        let mut object = match exported {
+            Some(object) => object,
+            None => {
+                let request = GetRequest {
+                    unique_identifier: Some(id.into()),
+                    key_wrap_type: as_registered,
+                    key_wrapping_specification: specification,
+                    ..Default::default()
+                };
+                let answer = self.source.send_with(&request, &keep_unreadable());
+                answer.map_err(of("source"))?.object
+            }
+        };
+        let public = material == TransferMaterial::Public;
+        let Some(block) = object.key_block_mut() else {
+            return Ok((object, None, material));
+        };
+        let (Some(KeyValue::Wrapped(_)), Some(how)) =
+            (&block.key_value, &mut block.key_wrapping_data)
+        else {
+            // It is erased when it is dropped, here.
+            return match material {
+                TransferMaterial::Wrapped => Err(Why::No(
+                    "the source gave it in clear, and it was asked for wrapped: it was erased \
+                     from the memory of this program and is not sent"
+                        .into(),
+                )),
+                // A server that unwraps what it is given wrapped.
+                TransferMaterial::AsStored if self.options.wrapping_key.is_some() => {
+                    self.fetch(id, TransferMaterial::Wrapped)
+                }
+                TransferMaterial::AsStored if self.options.allow_clear_material => {
+                    Ok((object, None, TransferMaterial::Clear))
+                }
+                TransferMaterial::AsStored => Err(Why::No(
+                    "the source says it is stored wrapped and gave it in clear: it was erased \
+                     from the memory of this program and is not sent. Give a wrapping key"
+                        .into(),
+                )),
+                _ => Ok((object, None, material)),
+            };
+        };
+        if let Some((_, in_target)) = wrapping {
+            how.encryption_key_information = Some(KeyInformation {
+                unique_identifier: in_target.as_str().into(),
+                cryptographic_parameters: Some(key_wrap()),
+            });
+            return Ok((object, Some(KeyWrapType::NotWrapped), material));
+        }
+        for key in [
+            how.encryption_key_information.as_mut(),
+            how.mac_signature_key_information.as_mut(),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            let old = key.unique_identifier.to_string();
+            match self.moved.get(&old) {
+                Some(new) => key.unique_identifier = new.as_str().into(),
+                None if public => {}
+                None => return Err(Why::After(old)),
+            }
+        }
+        Ok((object, Some(KeyWrapType::AsRegistered), material))
+    }
+
+    /// The identifier to ask the target for: the old one if it is free.
+    /// `None` when *Register* gives its own.
+    fn identifier(&mut self, id: &str) -> Step<Option<String>> {
+        let kept = match self.way {
+            TransferWay::Import => true,
+            // KMIP 3.0 §6.1.50: Register takes it if it is a UUID.
+            _ => self.target.version() >= Version::V3_0 && is_uuid(id),
+        };
+        if !kept {
+            return Ok(None);
+        }
+        let taken = refused("target", attributes_of(self.target, id))?.is_ok();
+        Ok(match (taken, self.way) {
+            (false, _) => Some(id.into()),
+            (true, TransferWay::Import) => Some(uuid()?),
+            (true, _) => None,
+        })
+    }
+
+    fn mark(&self, id: &str) -> Attribute {
+        Attribute::AlternativeName(AlternativeName {
+            value: format!("{MARK}{}:{id}", self.source_name),
+            name_type: AlternativeNameType::UninterpretedTextString.into(),
+        })
+    }
+
+    /// The object of the target that says it came from `id`.
+    fn find(&mut self, id: &str) -> Step<Option<String>> {
+        let mark = self.mark(id);
+        let request = LocateRequest {
+            maximum_items: Some(10),
+            offset_items: None,
+            storage_status_mask: None,
+            object_group_member: None,
+            object_class_mask: None,
+            attributes: vec![mark.clone()],
+        };
+        let Ok(answer) = refused("target", self.target.send(&request))? else {
+            return Ok(None);
+        };
+        // A server that does not look at the Alternative Name gives others.
+        for id in answer.unique_identifiers {
+            let id = id.to_string();
+            if let Ok(described) = refused("target", attributes_of(self.target, &id))?
+                && described.attributes.contains(&mark)
+            {
+                self.marks_work = Some(true);
+                return Ok(Some(id));
+            }
+        }
+        Ok(None)
+    }
+
+    /// As [`Run::find`], of an object a run began to make and was cut at, that
+    /// is not found by its mark: it may be there and the target not say it.
+    fn find_started(&mut self, id: &str, its: &Described) -> Step<Option<String>> {
+        if self.marks_work.is_none() {
+            let one =
+                (self.journal.done.iter().next()).map(|(old, new)| (old.clone(), new.clone()));
+            if let Some((old, new)) = one {
+                self.marks_work = Some(self.find(&old)? == Some(new));
+            }
+        }
+        if self.marks_work == Some(true) {
+            return Ok(None);
+        }
+        if self.way == TransferWay::Import {
+            match refused("target", attributes_of(self.target, id))? {
+                // Import keeps the identifier: it was not made.
+                Err(_) => return Ok(None),
+                Ok(there) if its.same_digest(&there) == Some(true) => return Ok(Some(id.into())),
+                Ok(_) => {}
+            }
+        }
+        Err(Why::No(format!(
+            "a run was cut while it made this object, and the target does not say whether it did: \
+             look for it there. If it is not there, delete the line {} of the journal and run it \
+             again",
+            json!({"start": id})
+        )))
+    }
+
+    /// The attributes of the source that go with the object.
+    fn attributes(&self, its: &Described) -> Vec<Attribute> {
+        let version = self.target.version();
+        let mut firsts = HashSet::new();
+        let mut all: Vec<Attribute> = (its.attributes.iter())
+            .filter(|attribute| {
+                let first = firsts.insert(attribute.tag());
+                attribute.tag().known().is_some_and(|tag| {
+                    !is_of_the_place(tag)
+                        && (self.way == TransferWay::Import || !is_of_the_server(tag))
+                }) && linked(attribute).is_none()
+                    && !comes_later(attribute, first)
+                    && attribute.encode(version).is_ok()
+            })
+            .cloned()
+            .collect();
+        // Import is given the Initial Date itself.
+        let has_original =
+            (all.iter()).any(|attribute| matches!(attribute, Attribute::OriginalCreationDate(_)));
+        let made = its.get(|attribute| match attribute {
+            Attribute::InitialDate(date) => Some(*date),
+            _ => None,
+        });
+        if let Some(made) = made.filter(|_| self.way == TransferWay::Register && !has_original) {
+            all.push(Attribute::OriginalCreationDate(made));
+        }
+        all
+    }
+
+    /// Makes the object in the target: its new identifier.
+    fn make(
+        &mut self,
+        object: &mut TransferredObject,
+        its: &Described,
+        as_id: Option<String>,
+        value: ManagedObject,
+        wrap: Option<KeyWrapType>,
+    ) -> Step<String> {
+        let id = object.source_id.as_str();
+        let mut attributes = self.attributes(its);
+        attributes.push(self.mark(id));
+        self.journal.write(json!({"start": id}))?;
+        let made = match self.way {
+            TransferWay::Import => {
+                let request = ImportRequest {
+                    unique_identifier: as_id.unwrap_or_else(|| id.into()).into(),
+                    object_type: value.object_type().into(),
+                    replace_existing: None,
+                    key_wrap_type: wrap.map(Into::into),
+                    attributes,
+                    object: value,
+                };
+                (self.target.send(&request)).map(|made| made.unique_identifier)
+            }
+            TransferWay::Register => {
+                attributes.extend(as_id.map(|id| Attribute::UniqueIdentifier(id.into())));
+                if wrap == Some(KeyWrapType::NotWrapped) {
+                    object.not_compared.push(
+                        "whether the target can use it: Register keeps it wrapped with the \
+                         wrapping key, which has to stay there"
+                            .into(),
+                    );
+                }
+                let mut request = RegisterRequest {
+                    object_type: value.object_type().into(),
+                    attributes,
+                    object: value,
+                    protection_storage_masks: None,
+                };
+                let made = self.target.send(&request);
+                let dated = request.attributes.iter().any(is_date_of_state);
+                match made {
+                    // KMIP 2.1 §4.57: a server may refuse a date that is past.
+                    Err(error) if error.is_server() && dated => {
+                        request.attributes.retain(|a| !is_date_of_state(a));
+                        self.target.send(&request).map_err(|_| error)
+                    }
+                    made => made,
+                }
+                .map(|made| made.unique_identifier)
+            }
+        };
+        match made {
+            Ok(id) => Ok(id.to_string()),
+            Err(error) => {
+                // Only when it is certain that nothing was made.
+                if error.is_server() || error.nothing_was_sent() {
+                    self.journal.write(json!({"failed": id}))?;
+                }
+                Err(of("target")(error))
+            }
+        }
+    }
+
+    /// Brings the object of the target to the state of the source, and adds
+    /// the attributes that did not go with it.
+    fn finish(&mut self, object: &mut TransferredObject, its: &Described) -> Step<()> {
+        let Some(to) = object.target_id.clone() else {
+            return Ok(());
+        };
+        let there = attributes_of(self.target, &to).map_err(of("target"))?;
+        let mut firsts = HashSet::new();
+        for attribute in &its.attributes {
+            let first = firsts.insert(attribute.tag());
+            if !comes_later(attribute, first) || there.attributes.contains(attribute) {
+                continue;
+            }
+            let what = attribute.tag();
+            if attribute.encode(self.target.version()).is_err() {
+                continue; // compare() says it
+            }
+            let added = self
+                .target
+                .add_attribute(to.as_str(), attribute.clone())
+                .send();
+            if let Err(why) = refused("target", added)? {
+                object.lost.push(format!("{what}: {why}"));
+            }
+        }
+        if let (Some(now), Some(want)) = (there.state(), its.state())
+            && let (Some(now), Some(want)) = (now.known(), want.known())
+            && let Err(why) = self.reach(&to, its, now, want)?
+        {
+            object.lost.push(format!("State: {why}"));
+        }
+        Ok(())
+    }
+
+    /// The operations that take an object from the state `now` to `want`.
+    fn reach(
+        &mut self,
+        id: &str,
+        its: &Described,
+        now: State,
+        want: State,
+    ) -> Step<Result<(), String>> {
+        use State::{Active, Compromised, Deactivated, PreActive};
+        let reason = its.get(|attribute| match attribute {
+            Attribute::RevocationReason(reason) => Some(reason.clone()),
+            _ => None,
+        });
+        let is_compromise = |reason: &RevocationReason| {
+            reason.code == RevocationReasonCode::KeyCompromise
+                || reason.code == RevocationReasonCode::CaCompromise
+        };
+        match (now, want) {
+            (now, want) if now == want => return Ok(Ok(())),
+            (PreActive, Active) | (PreActive | Active, Deactivated) => {
+                if now == PreActive {
+                    let activated = self.target.activate(id).send();
+                    if let Err(why) = refused("target", activated)? {
+                        return Ok(Err(why));
+                    }
+                }
+                if want == Active {
+                    return Ok(Ok(()));
+                }
+            }
+            (_, Compromised) => {}
+            _ => {
+                return Ok(Err(format!(
+                    "the target made it {}, and KMIP has no way from there to {}",
+                    now.name(),
+                    want.name()
+                )));
+            }
+        }
+        // KMIP 3.0 deactivates with an operation of its own; Revoke is for a
+        // compromise (§6.1.14 and §6.1.51).
+        if want == Deactivated && self.target.version() >= Version::V3_0 {
+            let request = DeactivateRequest {
+                unique_identifier: id.into(),
+                deactivation_reason: Some(
+                    its.get(|attribute| match attribute {
+                        Attribute::DeactivationReason(reason) => Some(reason.clone()),
+                        _ => None,
+                    })
+                    .unwrap_or(DeactivationReason {
+                        code: DeactivationReasonCode::Unspecified.into(),
+                        message: None,
+                    }),
+                ),
+                deactivation_date: None,
+            };
+            return Ok(refused("target", self.target.send(&request))?.map(|_| ()));
+        }
+        let compromised = want == Compromised;
+        let other = match compromised {
+            true => RevocationReasonCode::KeyCompromise,
+            false => RevocationReasonCode::Unspecified,
+        };
+        let request = RevokeRequest {
+            unique_identifier: Some(id.into()),
+            revocation_reason: Some(
+                reason
+                    .filter(|reason| is_compromise(reason) == compromised)
+                    .unwrap_or_else(|| RevocationReason::new(other)),
+            ),
+            compromise_occurrence_date: its
+                .get(|attribute| match attribute {
+                    Attribute::CompromiseOccurrenceDate(date) => Some(*date),
+                    _ => None,
+                })
+                .filter(|_| compromised),
+        };
+        Ok(refused("target", self.target.send(&request))?.map(|_| ()))
+    }
+
+    /// Compares what both servers say of an object, and uses it if asked to.
+    fn compare(&mut self, object: &mut TransferredObject, its: &Described) -> Step<()> {
+        let Some(to) = object.target_id.clone() else {
+            return Ok(());
+        };
+        let there = attributes_of(self.target, &to).map_err(of("target"))?;
+        let mut differences = Vec::new();
+        for tag in [
+            Tag::ObjectType,
+            Tag::CryptographicAlgorithm,
+            Tag::CryptographicLength,
+            Tag::CryptographicUsageMask,
+            Tag::State,
+        ] {
+            let of = |described: &Described| described.get(|a| (a.tag() == tag).then(|| a.clone()));
+            match (of(its), of(&there)) {
+                (Some(own), Some(other)) if own == other => {
+                    object.compared.push(tag.name().into());
+                }
+                (Some(own), Some(other)) => differences.push(format!(
+                    "{}: {} in the source and {} in the target",
+                    tag.name(),
+                    shown(&own),
+                    shown(&other)
+                )),
+                (Some(_), None) => object
+                    .not_compared
+                    .push(format!("{}: the target does not say it", tag.name())),
+                (None, _) => {}
+            }
+        }
+        match its.same_digest(&there) {
+            Some(true) => object.compared.push(Tag::Digest.name().into()),
+            Some(false) => differences.push("Digest: it is not the same key".into()),
+            None => object
+                .not_compared
+                .push("the material: the servers give no Digest that can be compared".into()),
+        }
+        let version = self.target.version();
+        let mut missed = HashSet::new();
+        for attribute in &its.attributes {
+            let tag = attribute.tag();
+            let apart = tag.known().is_some_and(|tag| {
+                is_of_the_place(tag)
+                    || is_of_the_certificate(tag)
+                    || matches!(
+                        tag,
+                        Tag::CryptographicAlgorithm
+                            | Tag::CryptographicLength
+                            | Tag::CryptographicUsageMask
+                            | Tag::State
+                            | Tag::Digest
+                    )
+            });
+            let name = tag.to_string();
+            let told = (object.lost.iter()).any(|lost| lost.starts_with(&format!("{name}:")));
+            if apart
+                || told
+                || linked(attribute).is_some()
+                || there.attributes.contains(attribute)
+                || !missed.insert(name.clone())
+            {
+                continue;
+            }
+            object.lost.push(if attribute.encode(version).is_err() {
+                format!("{name}: KMIP {version} does not have it")
+            } else if (there.attributes.iter()).any(|other| other.tag() == tag) {
+                format!("{name}: the target has another value")
+            } else {
+                format!("{name}: the target does not say it")
+            });
+        }
+        self.unread(object, its);
+        if !differences.is_empty() {
+            object.outcome = TransferOutcome::Differs;
+            object.reason = Some(differences.join("; "));
+        }
+        if self.options.check_use && !self.options.dry_run {
+            match self.used(its, &there, &object.source_id, &to)? {
+                Ok(()) => object.compared.push("Use".into()),
+                Err(Unused::Skipped(why)) => object.not_compared.push(format!("Use: {why}")),
+                Err(Unused::Failed(why)) => {
+                    return Err(Why::No(format!("Use: {why}")));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Attributes that the source writes against KMIP are not sent.
+    fn unread(&self, object: &mut TransferredObject, its: &Described) {
+        for tag in &its.unread {
+            if !tag.known().is_some_and(is_of_the_place) {
+                object
+                    .lost
+                    .push(format!("{tag}: the source does not write it as KMIP says"));
+            }
+        }
+    }
+
+    /// What a rehearsal says would be lost.
+    fn foresee(&self, object: &mut TransferredObject, its: &Described) {
+        let version = self.target.version();
+        let mut missed = HashSet::new();
+        for attribute in &its.attributes {
+            let Some(tag) = attribute.tag().known() else {
+                continue;
+            };
+            let set = self.way == TransferWay::Register
+                && is_of_the_server(tag)
+                && !is_of_the_certificate(tag)
+                && !matches!(tag, Tag::State | Tag::Digest | Tag::KeyFormatType);
+            let why = if linked(attribute).is_some() || is_of_the_place(tag) {
+                continue;
+            } else if attribute.encode(version).is_err() {
+                format!("KMIP {version} does not have it")
+            } else if set {
+                "the target sets it itself".into()
+            } else if tag == Tag::UsageLimits && self.way == TransferWay::Register {
+                "the count begins again at the total".into()
+            } else {
+                continue;
+            };
+            if missed.insert(tag) {
+                object.lost.push(format!("{}: {why}", tag.name()));
+            }
+        }
+        self.unread(object, its);
+    }
+
+    /// Writes the links of an object with the new identifiers.
+    fn link(&mut self, object: &mut TransferredObject, its: &Described) -> Step<()> {
+        let version = self.target.version();
+        let there: HashSet<(String, String)> = match &object.target_id {
+            Some(to) if !self.options.dry_run && its.links().next().is_some() => {
+                let there = attributes_of(self.target, to).map_err(of("target"))?;
+                (there.links())
+                    .map(|(link, to)| (kind_of_link(link), to))
+                    .collect()
+            }
+            _ => HashSet::new(),
+        };
+        for (link, old) in its.links() {
+            let kind = kind_of_link(link);
+            let Some(new) = self.moved.get(&old) else {
+                object
+                    .lost
+                    .push(format!("{kind} to `{old}`: that object was not moved"));
+                continue;
+            };
+            let Some(link) = relinked(link, new, version) else {
+                object.lost.push(format!(
+                    "{kind} to `{old}`: KMIP {version} does not have it"
+                ));
+                continue;
+            };
+            let Some(to) = object.target_id.as_deref() else {
+                continue;
+            };
+            if self.options.dry_run || there.contains(&(kind.clone(), new.clone())) {
+                continue;
+            }
+            let added = self.target.add_attribute(to, link).send();
+            if let Err(why) = refused("target", added)? {
+                object.lost.push(format!("{kind} to `{old}`: {why}"));
+            }
+        }
+        Ok(())
+    }
+
+    /// Protects something with the key of the target and opens or verifies it
+    /// with that of the source, which its owner may still use.
+    fn used(
+        &mut self,
+        its: &Described,
+        there: &Described,
+        old: &str,
+        new: &str,
+    ) -> Step<Result<(), Unused>> {
+        let skip = |why: &str| Ok(Err(Unused::Skipped(why.into())));
+        let fail = |why: String| Ok(Err(Unused::Failed(why)));
+        if !its.is(State::Active) || !there.is(State::Active) {
+            return skip("it is not Active in both servers");
+        }
+        let kind = its.get(|attribute| match attribute {
+            Attribute::ObjectType(kind) => kind.known(),
+            _ => None,
+        });
+        let mut data = [0; 32];
+        openssl::rand::rand_bytes(&mut data)
+            .map_err(|error| Why::Stop(format!("OpenSSL gives no random bytes: {error}")))?;
+        match (kind, its.algorithm()) {
+            (Some(ObjectType::SymmetricKey), Some(CryptographicAlgorithm::Aes)) => {
+                if !there.may(CryptographicUsageMask::ENCRYPT)
+                    || !its.may(CryptographicUsageMask::DECRYPT)
+                {
+                    return skip("its Cryptographic Usage Mask is not for Encrypt and Decrypt");
+                }
+                // As the envelope does, which every server of docs/interop takes.
+                let parameters = CryptographicParameters {
+                    cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
+                    block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+                    ..Default::default()
+                };
+                let iv = data[20..].to_vec();
+                let sealed = (self.target.encrypt(new, &data[..]))
+                    .parameters(parameters.clone())
+                    .iv(iv.clone())
+                    .send();
+                let sealed = match refused("target", sealed)? {
+                    Ok(sealed) => sealed,
+                    Err(why) => return fail(why),
+                };
+                let mut open = (self.source)
+                    .decrypt(
+                        old,
+                        sealed.data.map(|data| data.to_vec()).unwrap_or_default(),
+                    )
+                    .parameters(parameters)
+                    .iv(sealed.iv_counter_nonce.unwrap_or(iv));
+                if let Some(tag) = sealed.authenticated_encryption_tag {
+                    open = open.tag(tag);
+                }
+                match refused("source", open.send())? {
+                    Ok(opened) if opened.data.as_deref().is_some_and(|got| got[..] == data) => {
+                        Ok(Ok(()))
+                    }
+                    Ok(_) => fail("the source decrypts something else".into()),
+                    Err(why) => fail(why),
+                }
+            }
+            (
+                Some(ObjectType::PrivateKey),
+                Some(
+                    algorithm @ (CryptographicAlgorithm::Rsa
+                    | CryptographicAlgorithm::Ec
+                    | CryptographicAlgorithm::Ecdsa),
+                ),
+            ) => {
+                if !there.may(CryptographicUsageMask::SIGN) {
+                    return skip("its Cryptographic Usage Mask is not for Sign");
+                }
+                let public = (its.links())
+                    .find(|(link, _)| {
+                        (link.as_link())
+                            .is_some_and(|link| link.link_type == LinkType::PublicKeyLink)
+                    })
+                    .map(|(_, id)| id);
+                let Some(public) = public else {
+                    return skip("the source does not link it to its public key");
+                };
+                let parameters = CryptographicParameters {
+                    cryptographic_algorithm: Some(match algorithm {
+                        CryptographicAlgorithm::Rsa => algorithm.into(),
+                        _ => CryptographicAlgorithm::Ecdsa.into(),
+                    }),
+                    hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+                    padding_method: (algorithm == CryptographicAlgorithm::Rsa)
+                        .then_some(PaddingMethod::Pkcs1V1_5.into()),
+                    ..Default::default()
+                };
+                let signed = (self.target.sign(new, &data[..]))
+                    .parameters(parameters.clone())
+                    .send();
+                let signature = match refused("target", signed)? {
+                    Ok(signed) => signed.signature_data.unwrap_or_default(),
+                    Err(why) => return fail(why),
+                };
+                let verified = (self.source)
+                    .signature_verify(public.as_str(), &data[..], signature)
+                    .parameters(parameters)
+                    .send();
+                match refused("source", verified)? {
+                    Ok(verified)
+                        if verified
+                            .validity_indicator
+                            .is_some_and(|it| it == ValidityIndicator::Valid) =>
+                    {
+                        Ok(Ok(()))
+                    }
+                    Ok(_) => fail("the source does not verify the signature".into()),
+                    Err(why) => fail(why),
+                }
+            }
+            _ => skip("only AES keys and private keys of RSA and EC are used"),
+        }
+    }
+}
+
+/// Why the use of a key did not go well.
+enum Unused {
+    /// It was not tried.
+    Skipped(String),
+    /// It was, and it is not the same key, or a server refused.
+    Failed(String),
+}
+
+/// The value of an attribute that is compared, for people.
+fn shown(attribute: &Attribute) -> String {
+    match attribute {
+        Attribute::ObjectType(value) => value.to_string(),
+        Attribute::State(value) => value.to_string(),
+        Attribute::CryptographicAlgorithm(value) => value.to_string(),
+        Attribute::CryptographicLength(value) => value.to_string(),
+        Attribute::CryptographicUsageMask(value) => format!("{:#x}", value.bits()),
+        other => other.tag().to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identifiers_of_import_are_uuids() {
+        let id = uuid().ok().unwrap();
+        assert!(is_uuid(&id), "{id}");
+        assert_eq!(&id[14..15], "4");
+        assert!("89ab".contains(&id[19..20]), "{id}");
+        assert!(!is_uuid("fake-1"));
+        assert_ne!(uuid().ok().unwrap(), id);
+    }
+
+    #[test]
+    fn a_cell_is_never_a_formula() {
+        assert_eq!(cell("=1+1"), "'=1+1");
+        assert_eq!(cell("a,\"b\""), "\"a,\"\"b\"\"\"");
+    }
+}
