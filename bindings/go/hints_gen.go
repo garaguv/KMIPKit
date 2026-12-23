@@ -2107,6 +2107,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_envelope", "Envelope"},
 	{"kmip_envelope_accept", "Envelope.Accept"},
 	{"kmip_envelope_accept_any_key", "Envelope.AcceptAnyKey"},
+	{"kmip_envelope_clear_data_keys", "Envelope.ClearDataKeys"},
 	{"kmip_envelope_free", "Envelope.Close"},
 	{"kmip_envelope_info", "EnvelopeInfo"},
 	{"kmip_envelope_info_file", "EnvelopeInfoFile"},

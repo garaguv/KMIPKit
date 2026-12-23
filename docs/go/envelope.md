@@ -60,9 +60,13 @@ Each waits for the calls running.
 | `AcceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `SetSegmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
 | `ReuseDataKey(messages, time)` | One data key for up to `messages` messages and a `time.Duration`. | Off. |
+| `ReuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
 | `CacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `time.Duration`. | Off. |
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```go
@@ -72,6 +76,7 @@ func busyEnvelope(key string) (*kmipkit.Envelope, error) {
 		return nil, err
 	}
 	if err := errors.Join(envelope.ReuseDataKey(1000, 5*time.Minute),
+		envelope.ReuseDataKeyBytes(64<<20),
 		envelope.CacheDataKeys(100, 5*time.Minute)); err != nil {
 		envelope.Close()
 		return nil, err

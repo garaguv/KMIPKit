@@ -2,6 +2,7 @@ package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -203,6 +205,33 @@ class EnvelopeTest {
             checked++;
         }
         assertTrue(checked >= 17);
+    }
+
+    /** The same bytes in two sealed values when they share a data key. */
+    private static byte[] keyPart(byte[] sealed) {
+        return Arrays.copyOfRange(sealed, 76, (int) Envelope.info(sealed).headerSize());
+    }
+
+    @Test
+    void dataKeysAreKeptUpToTheirBytesAndUntilCleared() {
+        try (Client client = Client.connect(options())) {
+            String key = kmsKey(client);
+            try (Envelope envelope = new Envelope(key).reuseDataKey(100, Duration.ofHours(1))
+                     .reuseDataKeyBytes(20).cacheDataKeys(100, Duration.ofHours(1))) {
+                byte[] first = envelope.seal(client, bytes(10), CONTEXT);
+                byte[] second = envelope.seal(client, bytes(10), CONTEXT);
+                byte[] third = envelope.seal(client, bytes(10), CONTEXT);
+                assertArrayEquals(keyPart(first), keyPart(second));
+                assertFalse(Arrays.equals(keyPart(first), keyPart(third)));
+                envelope.open(client, first, CONTEXT);
+                client.destroy(key).send();
+                // The window docs/envelope.md warns of: until it is cleared.
+                assertArrayEquals(bytes(10), envelope.open(client, second, CONTEXT));
+                envelope.clearDataKeys();
+                assertEquals(ErrorKind.SERVER,
+                    assertThrows(KmipException.class, () -> envelope.open(client, second, CONTEXT)).kind());
+            }
+        }
     }
 
     @Test

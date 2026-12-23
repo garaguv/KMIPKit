@@ -448,6 +448,58 @@ static void test_pool(const char *key)
     kmip_pool_free(shared.pool);
 }
 
+/* The key part of sealed data: the same bytes when a data key was reused. */
+static int same_data_key(const kmip_buffer *a, const kmip_buffer *b)
+{
+    kmip_sealed_info *info = NULL;
+    OK(kmip_envelope_info(a->data, a->len, &info, &error));
+    size_t header = info == NULL ? 0 : (size_t)info->header_size;
+    kmip_sealed_info_free(info);
+    return header > 76 && b->len >= header &&
+           memcmp(a->data + 76, b->data + 76, header - 76) == 0;
+}
+
+/* A data key kept: up to its bytes, and after the KMS key is gone until it
+ * is cleared. Destroys `key`. */
+static void test_data_keys_kept(kmip_client *client, const char *key)
+{
+    kmip_error *error = NULL;
+    kmip_envelope *envelope = NULL;
+    OK(kmip_envelope_new(key, &envelope, &error));
+    OK(kmip_envelope_set_reuse_data_key(envelope, 100, 3600000, &error));
+    OK(kmip_envelope_set_reuse_data_key_bytes(envelope, 20, &error));
+    OK(kmip_envelope_set_cache_data_keys(envelope, 100, 3600000, &error));
+    kmip_buffer sealed[3] = {KMIP_BUFFER_INIT, KMIP_BUFFER_INIT, KMIP_BUFFER_INIT};
+    for (int i = 0; i < 3; i++) {
+        OK(kmip_envelope_seal(envelope, client, (const uint8_t *)"ten bytes!", 10, CONTEXT,
+                              CONTEXT_LEN, &sealed[i], &error));
+    }
+    CHECK(same_data_key(&sealed[0], &sealed[1]));
+    CHECK(!same_data_key(&sealed[0], &sealed[2]));
+
+    kmip_buffer opened = KMIP_BUFFER_INIT;
+    OK(kmip_envelope_open(envelope, client, sealed[0].data, sealed[0].len, CONTEXT, CONTEXT_LEN,
+                          &opened, &error));
+    kmip_buffer_free(&opened);
+    kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
+    destroy.unique_identifier.text = key;
+    kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
+    OK(kmip_destroy(client, &destroy, &destroyed, &error));
+    kmip_response_free(&destroyed);
+    OK(kmip_envelope_open(envelope, client, sealed[1].data, sealed[1].len, CONTEXT, CONTEXT_LEN,
+                          &opened, &error));
+    CHECK(opened.len == 10);
+    kmip_buffer_free(&opened);
+    OK(kmip_envelope_clear_data_keys(envelope, &error));
+    CHECK(STATUS(kmip_envelope_open(envelope, client, sealed[1].data, sealed[1].len, CONTEXT,
+                                    CONTEXT_LEN, &opened, &error)) == KMIP_STATUS_SERVER);
+    CHECK(STATUS(kmip_envelope_clear_data_keys(NULL, &error)) == KMIP_STATUS_INVALID_ARGUMENT);
+    for (int i = 0; i < 3; i++) {
+        kmip_buffer_free(&sealed[i]);
+    }
+    kmip_envelope_free(envelope);
+}
+
 int main(void)
 {
     kmip_options opts = options();
@@ -464,6 +516,7 @@ int main(void)
     test_rewrap_files(client, key, other);
     test_vectors();
     test_pool(key);
+    test_data_keys_kept(client, key);
     free(key);
     free(other);
     kmip_client_free(client);

@@ -1209,6 +1209,7 @@ mod docs_rust_envelope_5 {
         let envelope = Envelope::new(new_key.to_string())
             .accept(old_key.to_string())
             .reuse_data_key(500, Duration::from_secs(300))
+            .reuse_data_key_bytes(64 * 1024 * 1024)
             .cache_data_keys(100, Duration::from_secs(300));
         Ok(())
     }

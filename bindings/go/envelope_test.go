@@ -297,6 +297,54 @@ func TestEnvelopeTheVectorsSayWhatTheyAre(t *testing.T) {
 	}
 }
 
+// keyPart is the same bytes in two sealed values when they share a data key.
+func keyPart(t *testing.T, sealed []byte) []byte {
+	t.Helper()
+	info, err := kmipkit.EnvelopeInfo(sealed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sealed[76:info.HeaderSize]
+}
+
+func TestEnvelopeDataKeysAreKeptUpToTheirBytesAndUntilCleared(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	key := kmsKey(t, client)
+	envelope := newEnvelope(t, key)
+	if err := errors.Join(envelope.ReuseDataKey(100, time.Hour), envelope.ReuseDataKeyBytes(20),
+		envelope.CacheDataKeys(100, time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	var sealed [3][]byte
+	for i := range sealed {
+		var err error
+		if sealed[i], err = envelope.Seal(client, envelopeData(10), envelopeContext); err != nil {
+			t.Fatal(err)
+		}
+	}
+	first, second, third := keyPart(t, sealed[0]), keyPart(t, sealed[1]), keyPart(t, sealed[2])
+	if !bytes.Equal(first, second) || bytes.Equal(first, third) {
+		t.Error("a data key was not reused for 20 bytes and no more")
+	}
+	if _, err := envelope.Open(client, sealed[0], envelopeContext); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Destroy(context.Background(), kmipkit.NewDestroyRequest(kmipkit.TextID(key))); err != nil {
+		t.Fatal(err)
+	}
+	// The window docs/envelope.md warns of: until it is cleared.
+	if _, err := envelope.Open(client, sealed[1], envelopeContext); err != nil {
+		t.Error(err)
+	}
+	if err := envelope.ClearDataKeys(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := envelope.Open(client, sealed[1], envelopeContext); kindOf(err) != kmipkit.StatusServer {
+		t.Errorf("after ClearDataKeys: %v", err)
+	}
+}
+
 func TestEnvelopeGoroutinesShareAnEnvelopeAndAPool(t *testing.T) {
 	s := needServer(t)
 	key := kmsKey(t, s.connect(t, acmeOptions(s)))
@@ -362,7 +410,8 @@ func TestEnvelopeTheExampleOpensWhatItSealed(t *testing.T) {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	for _, line := range []string{"under the KMS key created here", "opened: ES91 2100 0418 4502 0005 1332", "with another context: INTEGRITY",
-		"rewrap_files: 2 rewrapped, 0 failed", "again: 0 rewrapped, 2 already done"} {
+		"rewrap_files: 2 rewrapped, 0 failed", "again: 0 rewrapped, 2 already done",
+		"100 values sealed and opened with 2 calls to the KMS"} {
 		if !strings.Contains(string(out), line) {
 			t.Errorf("%q is not in:\n%s", line, out)
 		}

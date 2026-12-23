@@ -653,6 +653,7 @@ struct-sized kmip_encrypt_response
 opaque kmip_envelope
 function kmip_envelope_accept(kmip_envelope *, const char *, kmip_error **) -> kmip_status
 function kmip_envelope_accept_any_key(kmip_envelope *, kmip_error **) -> kmip_status
+function kmip_envelope_clear_data_keys(kmip_envelope *, kmip_error **) -> kmip_status
 function kmip_envelope_free(kmip_envelope *) -> void
 function kmip_envelope_info(const uint8_t *, size_t, kmip_sealed_info **, kmip_error **) -> kmip_status
 function kmip_envelope_info_file(const char *, kmip_sealed_info **, kmip_error **) -> kmip_status
@@ -668,6 +669,7 @@ function kmip_envelope_seal_file(kmip_envelope *, kmip_client *, const char *, c
 function kmip_envelope_seal_stream(kmip_envelope *, kmip_client *, kmip_read_function, void *, kmip_write_function, void *, const uint8_t *, size_t, kmip_error **) -> kmip_status
 function kmip_envelope_set_cache_data_keys(kmip_envelope *, size_t, uint64_t, kmip_error **) -> kmip_status
 function kmip_envelope_set_reuse_data_key(kmip_envelope *, uint64_t, uint64_t, kmip_error **) -> kmip_status
+function kmip_envelope_set_reuse_data_key_bytes(kmip_envelope *, uint64_t, kmip_error **) -> kmip_status
 function kmip_envelope_set_segment_size(kmip_envelope *, uint32_t, kmip_error **) -> kmip_status
 opaque kmip_error
 function kmip_error_clone(const kmip_error *) -> kmip_error *

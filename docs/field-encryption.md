@@ -67,7 +67,9 @@ another column. There is no deterministic mode.
 One *Encrypt* for each value written and one *Decrypt* for each value read:
 a list of 100 customers is 100 calls. For more than a few, let the envelope
 [reuse a data key and cache the opened ones](envelope.md#reusing-a-data-key-and-caching-opened-ones);
-each page shows it. Select the encrypted column only where it is needed,
+each page shows it. A revoked KMS key then still works for the time you
+give it, and rewrapped values are one call each again, the first time.
+Select the encrypted column only where it is needed,
 and remember that with the KMS out of reach those columns are neither
 written nor read.
 

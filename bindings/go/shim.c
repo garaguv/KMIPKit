@@ -291,7 +291,9 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_envelope_accept_any_key
 #pragma weak kmip_envelope_set_segment_size
 #pragma weak kmip_envelope_set_reuse_data_key
+#pragma weak kmip_envelope_set_reuse_data_key_bytes
 #pragma weak kmip_envelope_set_cache_data_keys
+#pragma weak kmip_envelope_clear_data_keys
 #pragma weak kmip_envelope_seal
 #pragma weak kmip_envelope_open
 #pragma weak kmip_envelope_rewrap
@@ -353,6 +355,24 @@ kmip_status kmipkit_go_envelope_set_reuse_data_key(kmip_envelope *envelope, uint
                                                    uint64_t time_ms, kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_envelope_set_reuse_data_key)(envelope, messages, time_ms, error);
+}
+
+/* The bytes of a reused data key and clearing them came with 1.3.0. */
+int kmipkit_go_data_keys_present(void)
+{
+    return KMIPKIT_GO_C(kmip_envelope_set_reuse_data_key_bytes) != NULL &&
+           KMIPKIT_GO_C(kmip_envelope_clear_data_keys) != NULL;
+}
+
+kmip_status kmipkit_go_envelope_set_reuse_data_key_bytes(kmip_envelope *envelope, uint64_t bytes,
+                                                         kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_envelope_set_reuse_data_key_bytes)(envelope, bytes, error);
+}
+
+kmip_status kmipkit_go_envelope_clear_data_keys(kmip_envelope *envelope, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_envelope_clear_data_keys)(envelope, error);
 }
 
 kmip_status kmipkit_go_envelope_set_cache_data_keys(kmip_envelope *envelope, size_t entries,

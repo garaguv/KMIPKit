@@ -137,7 +137,10 @@ pub unsafe extern "C" fn kmip_envelope_set_segment_size(
 }
 
 /// Seals up to `messages` messages with one data key, for at most
-/// `time_ms` milliseconds. Off by default; zero for either turns it off.
+/// `time_ms` milliseconds and up to the bytes of
+/// `kmip_envelope_set_reuse_data_key_bytes`. Off by default; zero for either
+/// turns it off, and more than 2^32 messages count as 2^32. A KMS key revoked
+/// still seals until the time passes, or `kmip_envelope_clear_data_keys`.
 /// docs/envelope.md says what it costs in safety.
 ///
 /// # Safety
@@ -156,9 +159,30 @@ pub unsafe extern "C" fn kmip_envelope_set_reuse_data_key(
     })
 }
 
+/// How many bytes of data a data key reused by
+/// `kmip_envelope_set_reuse_data_key` seals: 1 GiB by default, and more than
+/// 1 TiB (2^40) counts as 1 TiB. A message that would pass it gets a new data
+/// key; the size of a stream counts at its end. Zero turns the reuse off.
+///
+/// # Safety
+/// `envelope` is an envelope of this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_envelope_set_reuse_data_key_bytes(
+    envelope: *mut kmip_envelope,
+    bytes: u64,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        set(envelope, |envelope| envelope.reuse_data_key_bytes(bytes))
+    })
+}
+
 /// Keeps up to `entries` data keys the KMS opened, each for at most
-/// `time_ms` milliseconds. Off by default; zero for either turns it off.
-/// docs/envelope.md says what it costs in safety.
+/// `time_ms` milliseconds. Off by default; zero for either turns it off. A
+/// KMS key revoked, or a permission withdrawn, still opens until the time
+/// passes, or `kmip_envelope_clear_data_keys`; and the keys kept open for
+/// every client the envelope is used with. docs/envelope.md says what it
+/// costs in safety.
 ///
 /// # Safety
 /// `envelope` is an envelope of this library.
@@ -173,6 +197,24 @@ pub unsafe extern "C" fn kmip_envelope_set_cache_data_keys(
         set(envelope, |envelope| {
             envelope.cache_data_keys(entries, Duration::from_millis(time_ms))
         })
+    })
+}
+
+/// Erases the data keys the envelope kept to seal and to open with, those
+/// of calls in course too: the next message of each kind asks the KMS. For
+/// when the KMS key was revoked or a permission withdrawn. Unlike a setting,
+/// it may be called while other threads use the envelope.
+///
+/// # Safety
+/// `envelope` is an envelope of this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_envelope_clear_data_keys(
+    envelope_pointer: *mut kmip_envelope,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        envelope(envelope_pointer)?.0.clear_data_keys();
+        Ok(())
     })
 }
 

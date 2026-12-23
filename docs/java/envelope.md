@@ -46,14 +46,19 @@ Each returns the envelope, and waits for the calls running.
 | `acceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `segmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
 | `reuseDataKey(messages, time)` | One data key for up to `messages` messages and a `Duration`. | Off. |
+| `reuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
 | `cacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `Duration`. | Off. |
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```java
 try (Envelope envelope = new Envelope(key)
         .reuseDataKey(1000, Duration.ofMinutes(5))
+        .reuseDataKeyBytes(64 * 1024 * 1024)
         .cacheDataKeys(100, Duration.ofMinutes(5))) {
     envelope.seal(client, data, new byte[0]);
 }

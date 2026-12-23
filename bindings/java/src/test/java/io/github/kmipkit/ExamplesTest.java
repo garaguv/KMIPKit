@@ -210,6 +210,7 @@ class ExamplesTest {
         assertTrue(output.contains("with another context: INTEGRITY"), output);
         assertTrue(output.contains("rewrap_files: 2 rewrapped, 0 failed"), output);
         assertTrue(output.contains("again: 0 rewrapped, 2 already done"), output);
+        assertTrue(output.contains("100 values sealed and opened with 2 calls to the KMS"), output);
     }
 
     /** Two servers: the TLS port of the test server, and its HTTPS port with the profile of Cosmian KMS. */

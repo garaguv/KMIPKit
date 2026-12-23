@@ -33,6 +33,12 @@ std::string kms_key(Client& client) {
     return id.text;
 }
 
+/// The same bytes in two sealed values when they share a data key.
+std::vector<std::uint8_t> key_part(const std::vector<std::uint8_t>& sealed) {
+    return {sealed.begin() + 76,
+        sealed.begin() + static_cast<std::ptrdiff_t>(Envelope::info(sealed).header_size)};
+}
+
 constexpr std::string_view kContext = "table=users;column=iban";
 
 /// A stream whose writes fail.
@@ -198,6 +204,30 @@ int main() {
                 ++checked;
             }
             KMIP_CHECK(checked >= 17);
+        }},
+        {"data_keys_are_kept_up_to_their_bytes_and_until_cleared", [&] {
+            auto client = Client::connect(options);
+            const std::string key = kms_key(client);
+            Envelope envelope(key);
+            envelope.reuse_data_key(100, std::chrono::hours(1))
+                .reuse_data_key_bytes(20)
+                .cache_data_keys(100, std::chrono::hours(1));
+            const auto first = envelope.seal(client, bytes(10), kContext);
+            const auto second = envelope.seal(client, bytes(10), kContext);
+            const auto third = envelope.seal(client, bytes(10), kContext);
+            KMIP_CHECK(key_part(first) == key_part(second));
+            KMIP_CHECK(key_part(first) != key_part(third));
+            (void)envelope.open(client, first, kContext);
+            (void)client.destroy(key).send();
+            // The window docs/envelope.md warns of: until it is cleared.
+            KMIP_CHECK(same(envelope.open(client, second, kContext), bytes(10)));
+            envelope.clear_data_keys();
+            try {
+                (void)envelope.open(client, second, kContext);
+                KMIP_CHECK(false);
+            } catch (const Error& refused) {
+                KMIP_CHECK(refused.kind() == ErrorKind::Server);
+            }
         }},
         {"threads_share_an_envelope_and_a_pool", [&] {
             std::string key;

@@ -4516,7 +4516,10 @@ kmip_status kmip_envelope_set_segment_size(
 
 /**
  * Seals up to `messages` messages with one data key, for at most
- * `time_ms` milliseconds. Off by default; zero for either turns it off.
+ * `time_ms` milliseconds and up to the bytes of
+ * `kmip_envelope_set_reuse_data_key_bytes`. Off by default; zero for either
+ * turns it off, and more than 2^32 messages count as 2^32. A KMS key revoked
+ * still seals until the time passes, or `kmip_envelope_clear_data_keys`.
  * docs/envelope.md says what it costs in safety.
  */
 kmip_status kmip_envelope_set_reuse_data_key(
@@ -4526,15 +4529,37 @@ kmip_status kmip_envelope_set_reuse_data_key(
     kmip_error **error);
 
 /**
+ * How many bytes of data a data key reused by
+ * `kmip_envelope_set_reuse_data_key` seals: 1 GiB by default, and more than
+ * 1 TiB (2^40) counts as 1 TiB. A message that would pass it gets a new data
+ * key; the size of a stream counts at its end. Zero turns the reuse off.
+ */
+kmip_status kmip_envelope_set_reuse_data_key_bytes(
+    kmip_envelope *envelope,
+    uint64_t bytes,
+    kmip_error **error);
+
+/**
  * Keeps up to `entries` data keys the KMS opened, each for at most
- * `time_ms` milliseconds. Off by default; zero for either turns it off.
- * docs/envelope.md says what it costs in safety.
+ * `time_ms` milliseconds. Off by default; zero for either turns it off. A
+ * KMS key revoked, or a permission withdrawn, still opens until the time
+ * passes, or `kmip_envelope_clear_data_keys`; and the keys kept open for
+ * every client the envelope is used with. docs/envelope.md says what it
+ * costs in safety.
  */
 kmip_status kmip_envelope_set_cache_data_keys(
     kmip_envelope *envelope,
     size_t entries,
     uint64_t time_ms,
     kmip_error **error);
+
+/**
+ * Erases the data keys the envelope kept to seal and to open with, those
+ * of calls in course too: the next message of each kind asks the KMS. For
+ * when the KMS key was revoked or a permission withdrawn. Unlike a setting,
+ * it may be called while other threads use the envelope.
+ */
+kmip_status kmip_envelope_clear_data_keys(kmip_envelope *envelope_pointer, kmip_error **error);
 
 /**
  * Seals the `data_len` bytes of `data`, bound to the `context_len` bytes

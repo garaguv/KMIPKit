@@ -142,6 +142,10 @@ kmip_status kmipkit_go_envelope_set_segment_size(kmip_envelope *envelope, uint32
                                                  kmip_error **error);
 kmip_status kmipkit_go_envelope_set_reuse_data_key(kmip_envelope *envelope, uint64_t messages,
                                                    uint64_t time_ms, kmip_error **error);
+int kmipkit_go_data_keys_present(void);
+kmip_status kmipkit_go_envelope_set_reuse_data_key_bytes(kmip_envelope *envelope, uint64_t bytes,
+                                                         kmip_error **error);
+kmip_status kmipkit_go_envelope_clear_data_keys(kmip_envelope *envelope, kmip_error **error);
 kmip_status kmipkit_go_envelope_set_cache_data_keys(kmip_envelope *envelope, size_t entries,
                                                     uint64_t time_ms, kmip_error **error);
 kmip_status kmipkit_go_envelope_seal(kmip_envelope *envelope, kmip_client *client,
