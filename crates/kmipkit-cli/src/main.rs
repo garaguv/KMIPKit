@@ -5,6 +5,7 @@
 
 mod commands;
 mod connection;
+mod server;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, IsTerminal, Write};

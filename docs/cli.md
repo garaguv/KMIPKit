@@ -136,7 +136,9 @@ tabs, lists or anchors. The keys are those of the table above. `~/` at the
 start of a value is the home folder. A key it does not know, or a
 `password:`, is an error with its line. Its JSON Schema,
 [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json), gives an
-editor the keys and their meaning ([editors](editors.md)).
+editor the keys and their meaning ([editors](editors.md)). From 1.3.0 on, the
+[PKCS#11 module](pkcs11.md#configure) reads this file too, and `pool` and
+`timeout`, which are for it alone.
 
 ### `kmipkit config check`
 

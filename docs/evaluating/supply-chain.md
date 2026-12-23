@@ -188,7 +188,7 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 143 packages: the 11 of this workspace and 132 from
+`Cargo.lock` lists 148 packages: the 12 of this workspace and 136 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
@@ -217,6 +217,8 @@ crates.io. More than the trees above, because it also holds:
   `log` and `saphyr-parser`, which the library already lists
   (`saphyr-parser` behind the library's feature `profile-files`), and a
   program that does not use them gets neither;
+- **what only the [PKCS#11 module](#what-is-in-the-pkcs11-module) and its tests
+  use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;
 - **what only other systems use**: `windows-sys`, `wasi`;
 - **what only the build with OpenSSL inside uses**: `openssl-src`
   ([above](#the-native-library-of-the-other-languages)).
@@ -262,7 +264,7 @@ until used.
 | | |
 |---|---|
 | OpenSSL, built from source and in the Linux archives of a release | Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship. |
-| OpenSSL, in the macOS and Windows archives of a release, in every Python wheel, (from 1.1.0 on) in the jars and NuGet packages where the system has none, in the Terraform provider and in the image for Kubernetes | Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](../releases.md#what-is-supported)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts. |
+| OpenSSL, in the macOS and Windows archives of a release, in every Python wheel, (from 1.1.0 on) in the jars and NuGet packages where the system has none, in the Terraform provider, in the image for Kubernetes and in the PKCS#11 module | Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](../releases.md#what-is-supported)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts. |
 | C in this repository | No C is compiled into the library. The C here is examples, tests and the verification program; the Go binding has some C glue that cgo compiles (`bindings/go/shim.c`), and the C++ binding is a static library of C++ that a program compiles and links (`bindings/cpp`). |
 | The headers | `crates/kmipkit-ffi/include/*.h` are generated from the Rust source, and CI fails if they are not what it generates (`cargo xtask ffi --check`). |
 
@@ -357,6 +359,15 @@ and one that only builds (`ar_archive_writer`). The image starts from nothing
 (`FROM scratch`), and is packed by a BuildKit named by its digest. The Secrets Store
 CSI Driver it is tested with is taken by its version from the project's Helm
 repository, and is in no package.
+
+### What is in the PKCS#11 module
+
+The [module](../pkcs11.md) has the library, OpenSSL and one crate more, `cryptoki-sys`:
+the types and numbers of PKCS#11, generated from its headers, with `libloading` (ISC, an exception of the
+policy), which the module does not use and the linker leaves out. Its tests use `cryptoki`, a client of PKCS#11 modules by the same authors
+(the project Parallaxsecond). They are in the workspace's `Cargo.lock` and in no other
+package. The workflow that tries it takes `pkcs11-tool`, nginx, SSH, Java and the
+provider of OpenSSL from the packages of Debian, in an image named by its digest.
 
 ### Automated updates
 

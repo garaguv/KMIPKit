@@ -44,6 +44,7 @@ library handles the versions *of KMIP* is another page:
 | `jetbrains` | The [plugin for JetBrains IDEs](editors.md#jetbrains-ides), `io.github.kmipkit` (from 1.1.0 on) | [`ides/jetbrains/build.gradle.kts`](../ides/jetbrains/build.gradle.kts) (`version = `) | `jetbrains-vX.Y.Z` | [CHANGELOG](../ides/jetbrains/CHANGELOG.md) |
 | `terraform` | The [Terraform provider](terraform.md), `kmipkit/kmip` (from 1.3.0 on) | [`bindings/go-terraform/main.go`](../bindings/go-terraform/main.go) (`version`) | `terraform-vX.Y.Z` | [CHANGELOG](../bindings/go-terraform/CHANGELOG.md) |
 | `kubernetes` | The [operator and the CSI provider for Kubernetes](kubernetes.md), the image `kmipkit-kubernetes` (from 1.3.0 on) | [`crates/kmipkit-kubernetes/Cargo.toml`](../crates/kmipkit-kubernetes/Cargo.toml) (`version`), its `Cargo.lock` and the `image:` of two of its [manifests](../crates/kmipkit-kubernetes/manifests) | `kubernetes-vX.Y.Z` | [CHANGELOG](../crates/kmipkit-kubernetes/CHANGELOG.md) |
+| `pkcs11` | The [PKCS#11 module](pkcs11.md), `kmipkit-pkcs11` (from 1.3.0 on) | [`crates/kmipkit-pkcs11/Cargo.toml`](../crates/kmipkit-pkcs11/Cargo.toml) (`version`) | `pkcs11-vX.Y.Z` | [CHANGELOG](../crates/kmipkit-pkcs11/CHANGELOG.md) |
 
 The Go tag has the module's directory in front because Go requires it of a
 module that is not at the root of its repository:
@@ -79,6 +80,7 @@ ask for the version next to it.
 | `go-agility`, and the module `.../bindings/go/otel` | `.../bindings/go vX.Y.Z` | Its `go.mod` (and `verifications/go/go.mod`). The `replace` next to it is for this repository: Go ignores it in a module that a program depends on |
 | `terraform` | `.../bindings/go vX.Y.Z` | Its `go.mod`, as `go-agility`. It is built from this repository, with the Go package and the C library of its commit, and waits for the release of neither |
 | `kubernetes` | No version | It is built with the `kmipkit` of its commit, by its path, and waits for no release |
+| `pkcs11` | No version | As `kubernetes` |
 | `c-agility` | `kmipkit_c`, that version or a newer one of its ABI | Nothing to write: `make dist` puts it in `kmipkit_agility.pc`, from the `Cargo.toml` of `kmipkit-ffi` |
 
 `cargo xtask check` holds each of them to the version in this repository, and
@@ -237,6 +239,7 @@ binding is a PATCH of Java alone. Three cases need a second package:
   with `kubernetes`. Its `Cargo.lock` is its own, and names the OpenSSL of the
   other: raise both (`cargo xtask check` compares them, and the version of
   `kmipkit`).
+- **The PKCS#11 module** has both inside too: the same, with `pkcs11`.
 
 The jars, the NuGet packages, the C++ sources and the Go modules do not carry the library: a fix of
 the library alone reaches their users through the C release.
@@ -280,6 +283,7 @@ SHA-256, as are `wheel` and `auditwheel`
 | `jetbrains` | `kmipkit-jetbrains-X.Y.Z.zip`, built and tested with its Gradle wrapper. |
 | `terraform` | One zip per platform, `terraform-provider-kmip_X.Y.Z_<os>_<arch>.zip`, named as the Terraform Registry wants: the program, one file with `kmipkit_c` and OpenSSL inside, `LICENSE`, `LICENSE-OpenSSL.txt` and `CHANGELOG.md`; two SBOMs, `terraform-provider-kmip-X.Y.Z.cdx.json` (its Go modules) and `-kmipkit_c.cdx.json` (the library inside). |
 | `kubernetes` | `kmipkit-kubernetes-X.Y.Z-image.tar`, the image for `linux/amd64` and `linux/arm64` (an OCI archive), the one [`ghcr.io`](#the-first-release-of-the-image-for-kubernetes) serves; `crds.yaml`, `operator.yaml` and `csi-provider.yaml`, which name it by its digest; `kmipkit-kubernetes-X.Y.Z.cdx.json`, its SBOM. |
+| `pkcs11` | One archive per platform with the module, `kmipkit-pkcs11-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows): `libkmipkit_pkcs11.so`, `libkmipkit_pkcs11.dylib` or `kmipkit_pkcs11.dll`, with OpenSSL inside, its `README.md`, `CHANGELOG.md`, `LICENSE` and `LICENSE-OpenSSL.txt`; an SBOM, `kmipkit-pkcs11-X.Y.Z.cdx.json`. |
 | `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`, and, from 1.3.0 on, the [policies for standards](agility/packs.md) in `policies/`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample and of each of those policies, `completions bash`. |
 
 From 1.2.0 on, every package published to a registry also has an SBOM of
@@ -336,6 +340,12 @@ The image for Kubernetes
 linked to musl, whole. The one for amd64 runs its examples in a cluster made with
 kind before anything is tagged; that for arm64 only says its version.
 
+The PKCS#11 module ([`pkcs11-build.yml`](../.github/workflows/pkcs11-build.yml)) is for
+the five platforms of the C library, with the same oldest systems. Each file is checked
+to need no library but the system's, and all but `macos-x86_64` are driven through their
+functions. With the one for Linux on x86-64, the programs of its
+[guide](pkcs11.md#programs) run before anything is tagged.
+
 Each C build is tried before it is kept: a C program is compiled against
 the archive with its `kmipkit.pc` and run (Windows: the DLL is loaded and
 asked its ABI; macOS x86-64: run only where the runner has Rosetta, built
@@ -373,6 +383,7 @@ a prebuilt library has to take it from somewhere:
 | macOS and Windows archives, of `c`, `c-agility` and `probe` | Built into the library or the program (feature `vendored-openssl`, the OpenSSL that `Cargo.lock` pins in `openssl-src`) | Neither system has an OpenSSL a library can link. A library that depends on Homebrew's or on an installer's would not load elsewhere. | A vulnerability of OpenSSL is fixed only by a new release of `kmipkit_c`, `kmipkit_agility_c` and `kmipkit-probe` (a PATCH, built with the fixed `openssl-src`). No FIPS provider. |
 | Terraform provider, from 1.3.0 on, every platform | Built in | A provider is one file, and Terraform's own image has no OpenSSL. | As above, for the provider. It does not find the system's authorities by itself: `ca` says which. |
 | Image for Kubernetes, from 1.3.0 on | Built in | The image has one file and no system. | As above, for the image. |
+| PKCS#11 module, from 1.3.0 on, every platform | Built in | The OpenSSL of the program may be the one that calls the module, which then would call itself ([decision 0055](decisions/0055-pkcs11-module.md)). | As above, for the module. Without `ca` it does not find the system's authorities. |
 | Python wheels, every platform | Built in | What Python's packaging expects of a wheel (the `manylinux` rules do not allow linking `libssl`), and what other wheels that use OpenSSL do. | The same as above, for the Python packages too. |
 | Jars and NuGet packages, from 1.1.0 on, Linux | Both: `system`, the archive's library, linked to `libssl.so.3`, tried first; `bundled`, OpenSSL built in, when the first does not load | The system's where there is one, for its updates and FIPS; a program still runs where there is none. `KMIPKIT_OPENSSL=system` or `bundled` forces one ([configuration](configuration.md#the-library-inside-the-packages)). | Two libraries per Linux platform in the package. When the `bundled` one is used, as above. |
 | Jars and NuGet packages, from 1.1.0 on, macOS and Windows | Built in (`bundled`), the archive's library | As the archives. | As above, for the jars and NuGet packages too. |
@@ -754,6 +765,12 @@ is there. The maintainer does this once:
 A tag that is there is never written again: the job compares it with the release
 and fails if it is another.
 
+### The first release of the PKCS#11 module
+
+`pkcs11` needs no other package, no registry and nothing set up. Once its changelog
+has `## [1.3.0] - YYYY-MM-DD`, it is released alone or with the rest:
+`gh workflow run release.yml --ref main -f package=pkcs11 -f publish=true`.
+
 ## Registries
 
 When a package is released, the release workflow publishes it to its
@@ -779,6 +796,7 @@ described below ([what is set up](#what-is-set-up)). The reasons are in [decisio
 | `jetbrains` | JetBrains Marketplace | `io.github.kmipkit` | `marketplaces` | `marketplaces` | A token as a secret, `JETBRAINS_MARKETPLACE_TOKEN`; the first upload by hand ([how](#the-first-release-of-the-plugins-of-the-editors)) |
 | `terraform` | Terraform Registry, OpenTofu registry | `kmipkit/kmip` | `terraform-registry` | `terraform-registry` | A signing key and a token of the repository the registries read, as secrets; without them, nothing is published ([how](#the-first-release-of-the-terraform-provider)) |
 | `kubernetes` | GitHub container registry | `ghcr.io/garaguv/kmipkit-kubernetes` | `ghcr` | `ghcr` | The token of the job; the package is made public by hand once ([how](#the-first-release-of-the-image-for-kubernetes)) |
+| `pkcs11` | none | | | | The GitHub release is the publication |
 | `go`, `go-agility` | none: proxy.golang.org reads the tag | `github.com/garaguv/KMIPKit/bindings/go`, `.../bindings/go/otel`, `.../bindings/go-agility` | `go-proxy` | none | None ([Go](#go)) |
 | `cpp`, `cpp-agility` | none | | | | The GitHub release is the publication |
 | `c`, `c-agility` | none | | | | The GitHub release is the publication ([C](#c)) |
@@ -793,7 +811,7 @@ anywhere (cargo takes no `.crate` file from a URL).
 
 ```mermaid
 flowchart LR
-  build["build: rust, c, java, csharp, cpp, python, each with its -agility, probe, cli, terraform and kubernetes"] --> publish["publish: tags, GitHub releases"]
+  build["build: rust, c, java, csharp, cpp, python, each with its -agility, probe, cli, terraform, kubernetes and pkcs11"] --> publish["publish: tags, GitHub releases"]
   publish -->|rust, probe, rust-agility or cli released| crates["crates-io"]
   publish -->|python released| pypi["pypi"]
   publish -->|java released| maven["maven-central"]
@@ -1142,7 +1160,7 @@ C package manager (Conan, vcpkg) has it.
   ([branching](branching.md#a-fix-of-an-older-minor)), for the maintainer to
   use when a fix warrants it.
 - **A security fix** (of KMIPKit, or of the OpenSSL built into the macOS,
-  Windows, Python and Terraform files and into the image for Kubernetes) is released as soon as it is ready, as a PATCH
+  Windows, Python, Terraform and PKCS#11 files and into the image for Kubernetes) is released as soon as it is ready, as a PATCH
   of every package that carries it.
 - **Compatibility**: a PATCH and a MINOR never break; a MAJOR may, and its
   changelog says how. What is deprecated is said one MINOR before it is

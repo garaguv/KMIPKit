@@ -31,6 +31,7 @@ There is no bug bounty and no fixed disclosure timetable.
 | The command line (`kmipkit-cli`), the Spring Boot starter, `KmipKit.AspNetCore` and the plugins of the editors | Its latest release: 1.2.0, 1.1.0 of the plugins |
 | The Terraform provider | Its latest release, from 1.3.0 on |
 | The image for Kubernetes | Its latest release, from 1.3.0 on |
+| The PKCS#11 module | Its latest release, from 1.3.0 on |
 
 Earlier releases, every 0.x among them, get no fixes: upgrade to the latest.
 

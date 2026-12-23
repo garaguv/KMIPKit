@@ -116,6 +116,16 @@ const PACKAGES: &[Package] = &[
         },
     },
     Package {
+        changelog: "crates/kmipkit-pkcs11/CHANGELOG.md",
+        // With the sources of others that it compiles as its own.
+        ships: |path| {
+            path.starts_with("crates/kmipkit-pkcs11/src/")
+                || path.starts_with("crates/kmipkit-probe/src/logs/")
+                || path == "crates/kmipkit-ffi/src/stack.rs"
+                || path == "crates/kmipkit-cli/src/server.rs"
+        },
+    },
+    Package {
         changelog: "bindings/csharp-aspnetcore/CHANGELOG.md",
         ships: |path| path.starts_with("bindings/csharp-aspnetcore/src/"),
     },
@@ -238,6 +248,18 @@ mod tests {
         );
         let changed = paths(&["crates/kmipkit/src/lib.rs", "crates/kmipkit/CHANGELOG.md"]);
         assert!(missing(&changed, &changed).is_empty());
+    }
+
+    #[test]
+    fn a_source_of_two_packages_is_in_both_changelogs() {
+        let changed = paths(&["crates/kmipkit-cli/src/server.rs"]);
+        assert_eq!(
+            missing(&changed, &changed),
+            [
+                "crates/kmipkit-cli/CHANGELOG.md",
+                "crates/kmipkit-pkcs11/CHANGELOG.md"
+            ]
+        );
     }
 
     #[test]

@@ -1,0 +1,242 @@
+name: PKCS#11 module, files
+
+# The PKCS#11 module (crates/kmipkit-pkcs11), one self-contained library per
+# platform, each driven through its functions before it is kept, and the one of
+# Linux by real programs. Called by pkcs11.yml, for a pull request, and by
+# release.yml, so that what is released is built as what was tested.
+# docs/pkcs11.md.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # The commit of the run, as release.yml works it out: no caller names one.
+  commit:
+    name: the commit
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - id: commit
+        env:
+          EVENT: ${{ github.event_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = workflow_run ]; then SHA="$RUN_SHA"; fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build / ${{ matrix.platform }}
+    needs: commit
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux builds inside AlmaLinux 9 (glibc 2.34), as the C library of
+        # release.yml, whose image and rustup these are.
+        include:
+          - platform: linux-x86_64
+            runs-on: ubuntu-24.04
+            container: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+          - platform: linux-aarch64
+            runs-on: ubuntu-24.04-arm
+            container: almalinux:9@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+          - platform: macos-arm64
+            runs-on: macos-15
+            rust-target: aarch64-apple-darwin
+          - platform: macos-x86_64
+            runs-on: macos-15
+            rust-target: x86_64-apple-darwin
+          - platform: windows-x86_64
+            runs-on: windows-2025
+            rust-target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.runs-on }}
+    container: ${{ matrix.container }}
+    permissions:
+      contents: read
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      RUST_TARGET: ${{ matrix.rust-target }}
+      # The oldest macOS the library runs on.
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: "Linux: what the build needs"
+        if: runner.os == 'Linux'
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            gcc make perl openssl-devel pkgconf-pkg-config tar gzip findutils binutils
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          set -euo pipefail
+          of_release() { sed -n "s/^ *$1: '\{0,1\}\([^']*\)'\{0,1\}\$/\1/p" .github/workflows/release.yml | head -n 1; }
+          toolchain="$(of_release RUST_TOOLCHAIN)"
+          if [ "$RUNNER_OS" = Linux ]; then
+            # rustup's installer, checked: its version and its hashes are those
+            # release.yml has.
+            processor="$(uname -m)"
+            sha256="$(of_release "RUSTUP_SHA256_${processor^^}")"
+            installer="$RUNNER_TEMP/rustup-init"
+            curl --proto '=https' --tlsv1.2 -sSf -o "$installer" \
+              "https://static.rust-lang.org/rustup/archive/$(of_release RUSTUP_VERSION)/$processor-unknown-linux-gnu/rustup-init"
+            echo "$sha256  $installer" | sha256sum --check --strict -
+            chmod +x "$installer"
+            "$installer" -y --profile minimal --default-toolchain "$toolchain"
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            echo "RUST_TARGET=$processor-unknown-linux-gnu" >> "$GITHUB_ENV"
+          else
+            rustup toolchain install "$toolchain" --profile minimal --target "$RUST_TARGET"
+            rustup default "$toolchain"
+          fi
+      - name: Build
+        env:
+          # The perl OpenSSL's build needs is Strawberry's, not Git's.
+          OPENSSL_SRC_PERL: ${{ runner.os == 'Windows' && 'C:\Strawberry\perl\bin\perl.exe' || 'perl' }}
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p kmipkit-pkcs11 --features vendored-openssl --target "$RUST_TARGET"
+          case "$PLATFORM" in
+            linux-*) file=libkmipkit_pkcs11.so ;;
+            macos-*) file=libkmipkit_pkcs11.dylib ;;
+            windows-*) file=kmipkit_pkcs11.dll ;;
+          esac
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' crates/kmipkit-pkcs11/Cargo.toml | head -n 1)"
+          name="kmipkit-pkcs11-$version-$PLATFORM"
+          mkdir -p "dist/$name"
+          cp "target/$RUST_TARGET/release/$file" "dist/$name/"
+          {
+            echo "NAME=$name"
+            echo "MODULE=dist/$name/$file"
+          } >> "$GITHUB_ENV"
+      # Nothing but the libraries every system of the platform has.
+      - name: It needs no other file
+        run: |
+          set -euo pipefail
+          case "$PLATFORM" in
+            linux-*)
+              readelf -d "$MODULE" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | tee "$RUNNER_TEMP/needs"
+              if grep -v '^\(libc\|libm\|libdl\|libpthread\|libgcc_s\|ld-linux.*\)\.so' "$RUNNER_TEMP/needs"; then exit 1; fi ;;
+            macos-*)
+              otool -L "$MODULE" | tail -n +3 | tee "$RUNNER_TEMP/needs"
+              if grep -v '^\s*\(/usr/lib/\|/System/Library/\)' "$RUNNER_TEMP/needs"; then exit 1; fi ;;
+            windows-*)
+              python -c "import ctypes, sys; ctypes.CDLL(sys.argv[1]).C_GetFunctionList" "$PWD/$MODULE" ;;
+          esac
+      # The file as it is released, through its functions. (macOS x86-64 has no
+      # runner of its own.)
+      - name: Try it
+        if: matrix.platform != 'macos-x86_64'
+        env:
+          OPENSSL_SRC_PERL: ${{ runner.os == 'Windows' && 'C:\Strawberry\perl\bin\perl.exe' || 'perl' }}
+        run: |
+          set -euo pipefail
+          export KMIPKIT_PKCS11_MODULE="$PWD/$MODULE"
+          cargo test --release --locked -p kmipkit-pkcs11 --features vendored-openssl --target "$RUST_TARGET" \
+            --test module --test hostile
+      - name: The archive
+        run: |
+          set -euo pipefail
+          source="$(sed -n 's/^version = "\(300\.[0-9.]*+.*\)"$/\1/p' Cargo.lock | head -n 1)"
+          licence="$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path "*/openssl-src-$source/openssl/LICENSE.txt" | head -n 1)"
+          [ -s "$licence" ] || { echo "::error::no LICENSE.txt of openssl-src $source"; exit 1; }
+          cp "$licence" "dist/$NAME/LICENSE-OpenSSL.txt"
+          cp crates/kmipkit-pkcs11/{README.md,CHANGELOG.md,LICENSE} "dist/$NAME/"
+          mkdir -p out/pkcs11
+          if [ "$RUNNER_OS" = Windows ]; then
+            (cd dist && 7z a -tzip "../out/pkcs11/$NAME.zip" "$NAME" > /dev/null)
+          else
+            tar -C dist -czf "out/pkcs11/$NAME.tar.gz" "$NAME"
+          fi
+          ls -l out/pkcs11
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-pkcs11-${{ matrix.platform }}
+          path: out/
+          if-no-files-found: error
+
+  # The programs of docs/pkcs11.md, from the packages of Debian 13, with the
+  # file for Linux as it is released. The tests are built here and run there.
+  programs:
+    name: real programs
+    needs: [commit, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      IMAGE: debian:13@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-pkcs11-linux-x86_64
+          path: built
+      - name: Build the tests
+        run: |
+          set -euo pipefail
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" .github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup default "$toolchain"
+          mkdir unpacked
+          tar -C unpacked --strip-components 1 -xzf built/pkcs11/*.tar.gz
+          cargo test --locked -p kmipkit-pkcs11 --test programs --no-run --message-format=json \
+            | jq -r 'select(.target.name? == "programs") | .executable // empty' > programs.path
+          [ -x "$(cat programs.path)" ]
+      - name: Try them
+        run: |
+          set -euo pipefail
+          docker run --rm --volume "$PWD:$PWD" --workdir "$PWD/crates/kmipkit-pkcs11" \
+            --env KMIPKIT_PKCS11_MODULE="$PWD/unpacked/libkmipkit_pkcs11.so" \
+            --env KMIPKIT_PKCS11_PROGRAMS=all \
+            --env PROGRAMS="$(cat programs.path)" "$IMAGE" bash -euc '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends \
+                opensc openssl pkcs11-provider nginx openssh-client openssh-server default-jdk-headless > /dev/null
+              dpkg-query -W opensc openssl pkcs11-provider nginx openssh-client openssh-server default-jdk-headless
+              mkdir -p /run/sshd
+              "$PROGRAMS" --nocapture --test-threads=1'
+
+  # What is in the module, as cargo resolves it, with OpenSSL (CycloneDX).
+  sbom:
+    name: SBOM
+    needs: commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - name: SBOM
+        run: |
+          set -euo pipefail
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" .github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup default "$toolchain"
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' crates/kmipkit-pkcs11/Cargo.toml | head -n 1)"
+          mkdir -p out/pkcs11
+          cargo install cargo-cyclonedx --version 0.5.10 --locked
+          cargo cyclonedx --manifest-path crates/kmipkit-pkcs11/Cargo.toml --format json --spec-version 1.5 \
+            --features vendored-openssl --target all --override-filename "kmipkit-pkcs11-$version.cdx"
+          cp "crates/kmipkit-pkcs11/kmipkit-pkcs11-$version.cdx.json" out/pkcs11/
+          ls -l out/pkcs11
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-pkcs11-sbom
+          path: out/
+          if-no-files-found: error

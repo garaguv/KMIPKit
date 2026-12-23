@@ -13,7 +13,7 @@ every change. To report a vulnerability, see
 | Has it been audited? | No. No external security audit, no penetration test, no bug bounty. |
 | What does it parse from the network? | KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's. |
 | Is that fuzzed? | Yes, all that `kmipkit` reads: eleven fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night. |
-| `unsafe` code | Forbidden in the Rust library by the compiler. Allowed in two crates, the C ABIs of the library and of crypto-agility, which are `unsafe` by nature. |
+| `unsafe` code | Forbidden in the Rust library by the compiler. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature. |
 | Secrets in memory | Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed. |
 | Secrets in logs | The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](../diagnostics.md#the-librarys-logs)). |
 | TLS defaults | TLS 1.2 or later; the server's certificate and name are verified. Turning verification off is a method with `insecure` in its name. |
@@ -177,6 +177,15 @@ risk, with the figures of the first:
   compiled with every warning as an error and with the address and
   undefined-behaviour sanitizers, and run against a server on every change;
   on Linux a leak is a failure ([testing.md](../testing.md#the-c-abi)).
+
+**The PKCS#11 module** (`crates/kmipkit-pkcs11`, from 1.3.0 on) is the third crate
+that allows it: PKCS#11 is an interface of C too. The pointers of a program are
+followed in one file, `src/memory.rs`, which checks each for null and each length
+before, and what comes out are values of Rust; the functions of C and the pointer to the
+module of the process are the other two places. No panic crosses either. The program
+is trusted no more than its pointers have to be: `tests/hostile.rs` gives the module
+null pointers, lengths that lie, handles of nothing and calls out of order, and ends it
+while other threads use it ([its safety](../pkcs11.md#safety)).
 
 **The bindings** reach that ABI with what each language has for it: the
 Foreign Function & Memory API in Java, `[LibraryImport]` P/Invoke in C#,

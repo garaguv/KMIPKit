@@ -59,7 +59,7 @@ enum Source {
 }
 
 /// The published packages, in the order they are released.
-pub const PACKAGES: [Package; 22] = [
+pub const PACKAGES: [Package; 23] = [
     Package {
         name: "rust",
         tag_prefix: "rust-v",
@@ -210,6 +210,13 @@ pub const PACKAGES: [Package; 22] = [
         tag_prefix: "kubernetes-v",
         changelog: "crates/kmipkit-kubernetes/CHANGELOG.md",
         source: Source::Toml("crates/kmipkit-kubernetes/Cargo.toml", "[package]"),
+    },
+    // The PKCS#11 module: it has the library inside, of the same commit.
+    Package {
+        name: "pkcs11",
+        tag_prefix: "pkcs11-v",
+        changelog: "crates/kmipkit-pkcs11/CHANGELOG.md",
+        source: Source::Toml("crates/kmipkit-pkcs11/Cargo.toml", "[package]"),
     },
 ];
 
@@ -683,6 +690,11 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             )),
             guide: "docs/kubernetes.md",
         },
+        "pkcs11" => Install {
+            language: "PKCS#11",
+            registry: None,
+            guide: "docs/pkcs11.md",
+        },
         "cli" => Install {
             language: "The command line",
             registry: Some((
@@ -941,6 +953,15 @@ fn head(
                  Secret until it is let into a namespace.\n"
             ));
         }
+        "pkcs11" => out.push_str(&format!(
+            "Download the module of your platform below, \
+             `kmipkit-pkcs11-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
+             `macos-arm64`, `macos-x86_64`; `windows-x86_64` is a `.zip`), and give its path to \
+             the program that is to use it: `pkcs11-tool --module \
+             ./libkmipkit_pkcs11.so --list-objects`. The KMS is that of the configuration file \
+             of `kmipkit`, or of the one `KMIP_CONFIG` names. It carries OpenSSL: nothing else \
+             to install, but on Windows the Visual C++ runtime.\n"
+        )),
         "cli" => out.push_str(&format!(
             "Download the program `kmipkit` of your platform below, \
              `kmipkit-cli-{version}-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, \
@@ -1066,7 +1087,7 @@ fn tagged(root: &Path, package: &Package) -> Result<Vec<String>, String> {
 /// The copies of the repository's LICENSE that go in what is published: a
 /// package is only what is under its own directory. (The jar takes the
 /// repository's, and the archive of the C library too.)
-const LICENSES: [&str; 15] = [
+const LICENSES: [&str; 16] = [
     "crates/kmipkit/LICENSE",
     "crates/kmipkit-probe/LICENSE",
     "crates/kmipkit-cli/LICENSE",
@@ -1082,6 +1103,7 @@ const LICENSES: [&str; 15] = [
     "ides/jetbrains/LICENSE",
     "bindings/go-terraform/LICENSE",
     "crates/kmipkit-kubernetes/LICENSE",
+    "crates/kmipkit-pkcs11/LICENSE",
 ];
 
 /// What is wrong with the copies of the licence, one line each.

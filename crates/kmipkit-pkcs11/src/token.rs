@@ -1,0 +1,850 @@
+//! A token: a KMIP server, and the objects of it that PKCS#11 has a form for.
+
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+
+use cryptoki_sys::*;
+use kmipkit::Error;
+use kmipkit::client::{ClientBuilder, ErrorKind, Pool, PooledClient, UnreadableAttributes};
+use kmipkit::protocol::Enumerated;
+use kmipkit::protocol::attributes::{Attribute as Kmip, Link, Name};
+use kmipkit::protocol::objects::{KeyMaterial, KeyValue, ManagedObject};
+use kmipkit::spec::{
+    CryptographicAlgorithm, CryptographicUsageMask, Enumeration, KeyFormatType, LinkType, Mask,
+    ObjectType, RecommendedCurve, ResultReason, State, Tag,
+};
+use openssl::asn1::Asn1Object;
+use openssl::bn::{BigNum, BigNumContext};
+use openssl::ec::{EcGroup, EcKey, EcPoint, PointConversionForm};
+use openssl::error::ErrorStack;
+use openssl::nid::Nid;
+use openssl::pkey::{PKey, Public};
+use openssl::rsa::Rsa;
+use openssl::x509::X509;
+
+use crate::config::{self, Server};
+use crate::memory::{Attribute, Rv, ulong};
+use crate::module::lock;
+use crate::operation::Job;
+
+/// The classes of the objects of a token.
+const CLASSES: [CK_OBJECT_CLASS; 4] = [
+    CKO_PRIVATE_KEY,
+    CKO_PUBLIC_KEY,
+    CKO_CERTIFICATE,
+    CKO_SECRET_KEY,
+];
+
+/// An object of the KMS, as it was when it was first seen.
+pub struct Object {
+    /// Its *Unique Identifier*.
+    pub uid: String,
+    pub class: CK_OBJECT_CLASS,
+    pub kind: Kind,
+    /// The *Unique Identifier* of the private key of a pair, for the three
+    /// objects of it; for any other, its own: what `CKA_ID` is.
+    id: String,
+    names: Vec<String>,
+    /// `None` if the server does not say: it will say so when the key is used.
+    usage: Option<CryptographicUsageMask>,
+    active: bool,
+    always_sensitive: bool,
+    never_extractable: bool,
+}
+
+/// What is known of a key, or a certificate, without its secret.
+pub enum Kind {
+    Rsa(PKey<Public>),
+    /// With its curve.
+    Ec(PKey<Public>, Nid),
+    /// With its length in bytes.
+    Aes(usize),
+    Certificate(X509),
+}
+
+/// A server, the connections to it and the objects it showed.
+pub struct Token {
+    pub name: String,
+    pub address: String,
+    /// Whether the PIN is the password of the user, and is needed.
+    pub needs_pin: bool,
+    pool: usize,
+    access: Mutex<Access>,
+    objects: Mutex<Objects>,
+}
+
+struct Access {
+    /// What makes the connections, with its credentials; `None` once the module
+    /// ends.
+    builder: Option<ClientBuilder>,
+    user: Option<String>,
+    /// The connections, once there is one, or a PIN that is right.
+    pool: Option<Pool>,
+    logged_in: bool,
+}
+
+/// The objects by handle, which is their place here and one more. They keep it
+/// until the module ends.
+#[derive(Default)]
+struct Objects {
+    all: Vec<Arc<Object>>,
+    places: HashMap<String, usize>,
+}
+
+impl Token {
+    pub fn new(server: &Server) -> Token {
+        Token {
+            name: server.name.clone(),
+            address: server.address.clone(),
+            needs_pin: server.asks_for.is_some(),
+            pool: server.pool,
+            access: Mutex::new(Access {
+                builder: Some(server.builder.clone()),
+                user: server.asks_for.clone(),
+                pool: None,
+                logged_in: false,
+            }),
+            objects: Mutex::default(),
+        }
+    }
+
+    /// Closes the connections, erases the credentials and forgets the objects:
+    /// the token itself is never freed (`process.rs`).
+    pub fn close(&self) {
+        let mut access = lock(&self.access);
+        (access.builder, access.pool) = (None, None);
+        *lock(&self.objects) = Objects::default();
+    }
+
+    /// A connection, for this thread until it is dropped.
+    pub fn client(&self) -> Rv<PooledClient> {
+        let pool = {
+            let mut access = lock(&self.access);
+            if self.needs_pin && access.pool.is_none() {
+                return Err(CKR_USER_NOT_LOGGED_IN);
+            }
+            if access.pool.is_none() {
+                let builder = access.builder.clone();
+                let builder = builder.ok_or(CKR_CRYPTOKI_NOT_INITIALIZED)?;
+                access.pool = Some(builder.pool(self.pool));
+            }
+            access.pool.clone().ok_or(CKR_FUNCTION_FAILED)?
+        };
+        pool.get()
+            .map_err(|why| failed("Connect", &self.name, &why))
+    }
+
+    pub fn logged_in(&self) -> bool {
+        lock(&self.access).logged_in
+    }
+
+    /// Whether it shows nothing: it needs a PIN, and has none, or no longer.
+    pub fn locked(&self) -> bool {
+        self.needs_pin && !self.logged_in()
+    }
+
+    /// Logs the user in. A server that knows the client by its certificate asks
+    /// for no PIN, and any is taken: some programs always give one.
+    pub fn login(&self, pin: &str) -> Rv {
+        let (builder, user) = {
+            let mut access = lock(&self.access);
+            if access.logged_in {
+                return Err(CKR_USER_ALREADY_LOGGED_IN);
+            }
+            let builder = access.builder.clone();
+            match (builder, &access.user) {
+                (None, _) => return Err(CKR_CRYPTOKI_NOT_INITIALIZED),
+                (_, None) => {
+                    access.logged_in = true;
+                    return Ok(());
+                }
+                (Some(builder), Some(user)) => (builder, user.clone()),
+            }
+        };
+        // The server says whether it is right, to the least that can be asked.
+        let pool = builder.credential(config::user(&user, pin)).pool(self.pool);
+        let tried = pool
+            .get()
+            .and_then(|mut client| client.locate().maximum_items(1).send());
+        if let Err(why) = tried {
+            return Err(match why.kind() {
+                ErrorKind::Server if refused_to_know(&why) => {
+                    log::warn!("{}: the server does not take the PIN of {user}", self.name);
+                    CKR_PIN_INCORRECT
+                }
+                _ => failed("Login", &self.name, &why),
+            });
+        }
+        let mut access = lock(&self.access);
+        if access.logged_in {
+            return Err(CKR_USER_ALREADY_LOGGED_IN);
+        }
+        (access.pool, access.logged_in) = (Some(pool), true);
+        Ok(())
+    }
+
+    /// Whether somebody was logged in.
+    pub fn logout(&self) -> bool {
+        let mut access = lock(&self.access);
+        if self.needs_pin {
+            access.pool = None;
+        }
+        std::mem::take(&mut access.logged_in)
+    }
+
+    pub fn object(&self, handle: CK_OBJECT_HANDLE) -> Option<Arc<Object>> {
+        let place = usize::try_from(handle).ok()?.checked_sub(1)?;
+        lock(&self.objects).all.get(place).cloned()
+    }
+
+    fn known(&self, uid: &str) -> Option<(CK_OBJECT_HANDLE, Arc<Object>)> {
+        let objects = lock(&self.objects);
+        let place = *objects.places.get(uid)?;
+        Some((ulong(place + 1), objects.all[place].clone()))
+    }
+
+    /// The handles of the objects with every attribute of `template`.
+    pub fn find(&self, template: &[(CK_ATTRIBUTE_TYPE, Vec<u8>)]) -> Rv<Vec<CK_OBJECT_HANDLE>> {
+        let wanted = |kind| {
+            let mut all = template.iter();
+            all.find(|(one, _)| *one == kind)
+                .map(|(_, value)| value.as_slice())
+        };
+        // Nothing is public here: before the login there is nothing to see.
+        if self.locked() {
+            return Ok(Vec::new());
+        }
+        let (label, id) = match (
+            wanted(CKA_LABEL).map(std::str::from_utf8).transpose(),
+            wanted(CKA_ID).map(std::str::from_utf8).transpose(),
+        ) {
+            (Ok(label), Ok(id)) if id != Some("") => (label.filter(|label| !label.is_empty()), id),
+            _ => return Ok(Vec::new()),
+        };
+        let mut search = Search {
+            token: self,
+            client: self.client()?,
+            privates: None,
+        };
+        let mut found = Vec::new();
+        for class in CLASSES {
+            if wanted(CKA_CLASS).is_some_and(|value| value != class.to_ne_bytes()) {
+                continue;
+            }
+            for (handle, object) in search.all(class, label, id)? {
+                let has = |(kind, value): &(_, Vec<u8>)| {
+                    matches!((*kind, object.attribute(*kind)), (_, Attribute::Value(is)) if is == *value)
+                        // An object may have several names.
+                        || (*kind == CKA_LABEL
+                            && object.names.iter().any(|name| name.as_bytes() == value))
+                };
+                if template.iter().all(has) {
+                    found.push(handle);
+                }
+            }
+        }
+        Ok(found)
+    }
+}
+
+/// A search on a connection.
+struct Search<'a> {
+    token: &'a Token,
+    client: PooledClient,
+    /// The private keys, once a certificate without links asked for them.
+    privates: Option<Vec<Found>>,
+}
+
+type Found = (CK_OBJECT_HANDLE, Arc<Object>);
+
+impl Search<'_> {
+    /// The objects of a class that may have that label and that `CKA_ID`.
+    fn all(
+        &mut self,
+        class: CK_OBJECT_CLASS,
+        label: Option<&str>,
+        id: Option<&str>,
+    ) -> Rv<Vec<Found>> {
+        let uids = match (class, id) {
+            // The identifier of the object itself.
+            (CKO_PRIVATE_KEY | CKO_SECRET_KEY, Some(id)) => vec![id.to_string()],
+            // That of its private key, or its own.
+            (CKO_PUBLIC_KEY, Some(id)) => {
+                let read = self.attributes(id);
+                let half = self.unless_lost(id, read)?.and_then(|read| read.public);
+                vec![half.unwrap_or_else(|| id.to_string())]
+            }
+            _ => self.locate(class, label)?,
+        };
+        let mut all = Vec::new();
+        for uid in uids {
+            all.extend(self.object(class, &uid, label)?);
+        }
+        Ok(all)
+    }
+
+    /// What one object of many answers: an answer of the server that is an
+    /// error is of that object, and leaves it out. Any other is of all.
+    fn unless_lost<T>(&self, uid: &str, answer: Result<T, Error>) -> Rv<Option<T>> {
+        match answer {
+            Ok(answer) => Ok(Some(answer)),
+            Err(why) if matches!(why.kind(), ErrorKind::Server | ErrorKind::InvalidResponse) => {
+                log::warn!("{uid} is left out: {why}");
+                Ok(None)
+            }
+            Err(why) => Err(failed("Find", &self.token.name, &why)),
+        }
+    }
+
+    /// The identifiers of the objects of a class, with a name if it is given,
+    /// however many the server gives at a time.
+    fn locate(&mut self, class: CK_OBJECT_CLASS, label: Option<&str>) -> Rv<Vec<String>> {
+        let kind = match class {
+            CKO_PRIVATE_KEY => ObjectType::PrivateKey,
+            CKO_PUBLIC_KEY => ObjectType::PublicKey,
+            CKO_CERTIFICATE => ObjectType::Certificate,
+            _ => ObjectType::SymmetricKey,
+        };
+        let mut all: Vec<String> = Vec::new();
+        loop {
+            let mut call = self
+                .client
+                .locate()
+                .attribute(Kmip::ObjectType(kind.into()));
+            if let Some(label) = label {
+                call = call.attribute(Kmip::Name(Name::new(label)));
+            }
+            if !all.is_empty() {
+                call = call.offset_items(i32::try_from(all.len()).unwrap_or(i32::MAX));
+            }
+            let answer = call
+                .send()
+                .map_err(|why| failed("Locate", &self.token.name, &why))?;
+            let before = all.len();
+            for uid in answer.unique_identifiers {
+                let uid = uid.to_string();
+                if !all.contains(&uid) {
+                    all.push(uid);
+                }
+            }
+            // Without the count of all, which a server need not give, the last
+            // page is the one that brings nothing new.
+            let located = answer.located_items.and_then(|of| usize::try_from(of).ok());
+            if all.len() == before || located.is_some_and(|located| all.len() >= located) {
+                return Ok(all);
+            }
+        }
+    }
+
+    /// The object `uid`, if it is one of the module's: as it was seen before,
+    /// or read now. One that is said to have the name `label` and had not is
+    /// read again.
+    fn object(
+        &mut self,
+        class: CK_OBJECT_CLASS,
+        uid: &str,
+        label: Option<&str>,
+    ) -> Rv<Option<Found>> {
+        if let Some((handle, object)) = self.token.known(uid)
+            && label.is_none_or(|label| object.names.iter().any(|name| name == label))
+        {
+            return Ok((object.class == class).then_some((handle, object)));
+        }
+        let Some(object) = self.read(class, uid)? else {
+            return Ok(None);
+        };
+        let object = Arc::new(object);
+        let mut objects = lock(&self.token.objects);
+        let objects = &mut *objects;
+        let next = objects.all.len();
+        let place = *objects.places.entry(uid.to_string()).or_insert(next);
+        match place == next {
+            true => objects.all.push(object.clone()),
+            false => objects.all[place] = object.clone(),
+        }
+        Ok(Some((ulong(place + 1), object)))
+    }
+
+    fn read(&mut self, class: CK_OBJECT_CLASS, uid: &str) -> Rv<Option<Object>> {
+        let read = self.attributes(uid);
+        let read = self.unless_lost(uid, read)?;
+        let Some(read) = read.filter(|read| read.class == Some(class)) else {
+            return Ok(None);
+        };
+        let mut id = uid.to_string();
+        let kind = match class {
+            CKO_SECRET_KEY => match (read.algorithm, read.length) {
+                (Some(CryptographicAlgorithm::Aes), Some(bits @ (128 | 192 | 256))) => {
+                    Some(Kind::Aes(bits as usize / 8))
+                }
+                _ => None,
+            },
+            // The modulus or the point is asked of every private key, and is in
+            // the public one. A link may be wrong: only a public key is asked
+            // for whole.
+            CKO_PRIVATE_KEY => match &read.public {
+                Some(public) => self.read(CKO_PUBLIC_KEY, public)?.map(|public| public.kind),
+                None => {
+                    log::warn!("{uid} is left out: the server knows no public key of it");
+                    None
+                }
+            },
+            CKO_PUBLIC_KEY => {
+                id = read.private.clone().unwrap_or(id);
+                let key = self.public(uid);
+                self.unless_lost(uid, key)?.flatten()
+            }
+            _ => {
+                let got = self.client.get(uid).send();
+                match self.unless_lost(uid, got)?.map(|got| got.object) {
+                    Some(ManagedObject::Certificate(certificate)) => {
+                        let certificate = X509::from_der(&certificate.certificate_value).ok();
+                        if let Some(certificate) = &certificate {
+                            id = self.private_of(&read, certificate)?.unwrap_or(id);
+                        }
+                        certificate.map(Kind::Certificate)
+                    }
+                    _ => None,
+                }
+            }
+        };
+        let usable = match class {
+            CKO_PRIVATE_KEY | CKO_SECRET_KEY => read.usable(),
+            _ => true,
+        };
+        let Some(kind) = kind.filter(|_| usable) else {
+            log::debug!("{uid} is left out: not of a kind, or in a state, the module has");
+            return Ok(None);
+        };
+        Ok(Some(Object {
+            uid: uid.to_string(),
+            class,
+            kind,
+            id,
+            active: read.state.is_none_or(|state| state == State::Active),
+            names: read.names,
+            usage: read.usage,
+            always_sensitive: read.always_sensitive,
+            never_extractable: read.never_extractable,
+        }))
+    }
+
+    /// The private key of a certificate: that of its links or, since many
+    /// certificates are registered without them, the one with its public key.
+    fn private_of(&mut self, read: &Read, certificate: &X509) -> Rv<Option<String>> {
+        if read.private.is_some() {
+            return Ok(read.private.clone());
+        }
+        if let Some(public) = &read.public {
+            let read = self.attributes(public);
+            let read = self.unless_lost(public, read)?;
+            if let Some(private) = read.and_then(|read| read.private) {
+                return Ok(Some(private));
+            }
+        }
+        let Ok(public) = certificate.public_key() else {
+            return Ok(None);
+        };
+        let privates = match self.privates.take() {
+            Some(privates) => privates,
+            None => self.all(CKO_PRIVATE_KEY, None, None)?,
+        };
+        let mut every = privates.iter();
+        let private = every.find(|(_, private)| match &private.kind {
+            Kind::Rsa(own) | Kind::Ec(own, _) => own.public_eq(&public),
+            _ => false,
+        });
+        let private = private.map(|(_, private)| private.uid.clone());
+        self.privates = Some(privates);
+        Ok(private)
+    }
+
+    /// The public key `uid`, of a kind the module has.
+    fn public(&mut self, uid: &str) -> Result<Option<Kind>, Error> {
+        if let Some((_, known)) = self.token.known(uid) {
+            match &known.kind {
+                Kind::Rsa(key) => return Ok(Some(Kind::Rsa(key.clone()))),
+                Kind::Ec(key, curve) => return Ok(Some(Kind::Ec(key.clone(), *curve))),
+                _ => {}
+            }
+        }
+        // INTEROP 2026-12-22 -- Utimaco ESKM 8.54.9 gives a public key in the
+        // format it was registered in and refuses others it cannot make
+        // (docs/interop/utimaco-eskm-8.54.9.md, E8). KMIP lets a server refuse
+        // a Key Format Type: then it is asked for as the server has it.
+        let asked = self.client.get(uid).key_format(KeyFormatType::X509).send();
+        let got = match asked {
+            Err(Error::Server { .. }) => self.client.get(uid).send()?,
+            asked => asked?,
+        };
+        let key = match &got.object {
+            ManagedObject::PublicKey(block) => match &block.key_value {
+                Some(KeyValue::Plain { key_material, .. }) => public_key(key_material),
+                _ => None,
+            },
+            _ => None,
+        };
+        Ok(key.and_then(|key| {
+            if key.rsa().is_ok() {
+                return Some(Kind::Rsa(key));
+            }
+            let curve = key.ec_key().ok()?.group().curve_name()?;
+            [Nid::X9_62_PRIME256V1, Nid::SECP384R1, Nid::SECP521R1]
+                .contains(&curve)
+                .then_some(Kind::Ec(key, curve))
+        }))
+    }
+
+    fn attributes(&mut self, uid: &str) -> Result<Read, Error> {
+        let version = self.client.version();
+        let mut call = self.client.get_attributes(uid);
+        for tag in [
+            Tag::ObjectType,
+            Tag::State,
+            Tag::Name,
+            Tag::CryptographicAlgorithm,
+            Tag::CryptographicLength,
+            Tag::CryptographicUsageMask,
+            Tag::AlwaysSensitive,
+            Tag::NeverExtractable,
+        ] {
+            if tag.is_defined_in(version) {
+                call = call.attribute(tag);
+            }
+        }
+        // KMIP 2.x has one attribute for every link, and 3.0 one for each.
+        let mut links = vec![Link::tag(LinkType::PrivateKeyLink, version)];
+        links.push(Link::tag(LinkType::PublicKeyLink, version));
+        links.dedup();
+        for tag in links.into_iter().flatten() {
+            call = call.attribute(tag);
+        }
+        // An attribute that is not as it should be is not one of the module's.
+        let answer = call
+            .unreadable_attributes(UnreadableAttributes::Keep)
+            .send()?;
+        let mut read = Read::default();
+        for attribute in answer.attributes {
+            if let Some(link) = attribute.as_link() {
+                let to = Some(link.linked_object.to_string());
+                match link.link_type.known() {
+                    Some(LinkType::PrivateKeyLink) => read.private = to,
+                    Some(LinkType::PublicKeyLink) => read.public = to,
+                    _ => {}
+                }
+                continue;
+            }
+            match attribute {
+                Kmip::ObjectType(kind) => {
+                    read.class = match kind.known() {
+                        Some(ObjectType::PrivateKey) => Some(CKO_PRIVATE_KEY),
+                        Some(ObjectType::PublicKey) => Some(CKO_PUBLIC_KEY),
+                        Some(ObjectType::Certificate) => Some(CKO_CERTIFICATE),
+                        Some(ObjectType::SymmetricKey) => Some(CKO_SECRET_KEY),
+                        _ => None,
+                    }
+                }
+                Kmip::State(state) => read.state = Some(state),
+                Kmip::Name(name) => read.names.push(name.value),
+                Kmip::CryptographicAlgorithm(algorithm) => read.algorithm = algorithm.known(),
+                Kmip::CryptographicLength(length) => read.length = Some(length),
+                Kmip::CryptographicUsageMask(usage) => read.usage = Some(usage),
+                Kmip::AlwaysSensitive(always) => read.always_sensitive = always,
+                Kmip::NeverExtractable(never) => read.never_extractable = never,
+                _ => {}
+            }
+        }
+        Ok(read)
+    }
+}
+
+/// The attributes of an object, as the server says them.
+#[derive(Default)]
+struct Read {
+    class: Option<CK_OBJECT_CLASS>,
+    state: Option<Enumerated<State>>,
+    names: Vec<String>,
+    algorithm: Option<CryptographicAlgorithm>,
+    length: Option<i32>,
+    usage: Option<CryptographicUsageMask>,
+    always_sensitive: bool,
+    never_extractable: bool,
+    /// The other half of the pair.
+    private: Option<String>,
+    public: Option<String>,
+}
+
+impl Read {
+    /// Whether KMIP lets the key be used, for all or only for what was made with
+    /// it before.
+    fn usable(&self) -> bool {
+        let states = [State::Active, State::Deactivated, State::Compromised];
+        self.state
+            .is_none_or(|state| states.iter().any(|of| state == *of))
+    }
+}
+
+/// A public key from what a server may have given for it.
+fn public_key(material: &KeyMaterial) -> Option<PKey<Public>> {
+    let rsa = |modulus: &[u8], exponent: &[u8]| -> Result<_, ErrorStack> {
+        let (modulus, exponent) = (BigNum::from_slice(modulus)?, BigNum::from_slice(exponent)?);
+        PKey::from_rsa(Rsa::from_public_components(modulus, exponent)?)
+    };
+    let ec = |curve: Nid, point: &[u8]| -> Result<_, ErrorStack> {
+        let group = EcGroup::from_curve_name(curve)?;
+        let point = EcPoint::from_bytes(&group, point, &mut *BigNumContext::new()?)?;
+        PKey::from_ec_key(EcKey::from_public_key(&group, &point)?)
+    };
+    match material {
+        // X.509, which some call PKCS#8, or PKCS#1.
+        KeyMaterial::Bytes(der) => PKey::public_key_from_der(der)
+            .or_else(|_| Rsa::public_key_from_der_pkcs1(der).and_then(PKey::from_rsa))
+            .ok(),
+        KeyMaterial::TransparentRsaPublicKey {
+            modulus,
+            public_exponent,
+        } => rsa(modulus, public_exponent).ok(),
+        KeyMaterial::TransparentEcPublicKey {
+            recommended_curve,
+            q_string,
+        } => {
+            let curve = match recommended_curve.known()? {
+                RecommendedCurve::P256 => Nid::X9_62_PRIME256V1,
+                RecommendedCurve::P384 => Nid::SECP384R1,
+                RecommendedCurve::P521 => Nid::SECP521R1,
+                _ => return None,
+            };
+            ec(curve, q_string).ok()
+        }
+        _ => None,
+    }
+}
+
+impl Object {
+    /// The length of a signature: that of the modulus, or of `r` and `s`.
+    pub fn size(&self) -> usize {
+        match &self.kind {
+            Kind::Rsa(key) => key.size(),
+            Kind::Ec(key, _) => 2 * (key.bits() as usize).div_ceil(8),
+            Kind::Aes(length) => *length,
+            Kind::Certificate(_) => 0,
+        }
+    }
+
+    /// Whether the key may be used for that: its *Cryptographic Usage Mask* and
+    /// its *State* say so. A key that is no longer *Active* still opens what it
+    /// sealed.
+    pub fn may(&self, job: Job) -> bool {
+        let (class, usage) = match job {
+            Job::Sign => (CKO_PRIVATE_KEY, CryptographicUsageMask::SIGN),
+            Job::Verify => (CKO_PUBLIC_KEY, CryptographicUsageMask::VERIFY),
+            Job::Encrypt => (CKO_SECRET_KEY, CryptographicUsageMask::ENCRYPT),
+            Job::Decrypt => (CKO_SECRET_KEY, CryptographicUsageMask::DECRYPT),
+        };
+        self.class == class
+            && self.usage.is_none_or(|has| has.contains(usage))
+            && (self.active || matches!(job, Job::Verify | Job::Decrypt))
+    }
+
+    /// An attribute of the object. Those of other classes it does not have.
+    pub fn attribute(&self, kind: CK_ATTRIBUTE_TYPE) -> Attribute {
+        let flag = |is: bool| Attribute::Value(vec![if is { CK_TRUE } else { CK_FALSE }]);
+        let number = |is: CK_ULONG| Attribute::Value(is.to_ne_bytes().to_vec());
+        let secret = matches!(self.class, CKO_PRIVATE_KEY | CKO_SECRET_KEY);
+        match kind {
+            CKA_CLASS => return number(self.class),
+            CKA_ID => return Attribute::Value(self.id.clone().into_bytes()),
+            CKA_LABEL => {
+                let name = self.names.first().cloned();
+                return Attribute::Value(name.unwrap_or_default().into_bytes());
+            }
+            CKA_TOKEN => return flag(true),
+            CKA_PRIVATE => return flag(secret),
+            CKA_MODIFIABLE | CKA_COPYABLE | CKA_DESTROYABLE => return flag(false),
+            _ => {}
+        }
+        if let Kind::Certificate(certificate) = &self.kind {
+            let der =
+                |der: Result<Vec<u8>, ErrorStack>| der.map_or(Attribute::Unknown, Attribute::Value);
+            return match kind {
+                CKA_CERTIFICATE_TYPE => number(CKC_X_509),
+                CKA_TRUSTED => flag(false),
+                CKA_VALUE => der(certificate.to_der()),
+                CKA_SUBJECT => der(certificate.subject_name().to_der()),
+                CKA_ISSUER => der(certificate.issuer_name().to_der()),
+                CKA_SERIAL_NUMBER => {
+                    let serial = certificate.serial_number().to_bn();
+                    der(serial.map(|serial| integer(&serial.to_vec())))
+                }
+                _ => Attribute::Unknown,
+            };
+        }
+        match kind {
+            CKA_KEY_TYPE => {
+                return number(match self.kind {
+                    Kind::Rsa(_) => CKK_RSA,
+                    Kind::Ec(..) => CKK_EC,
+                    _ => CKK_AES,
+                });
+            }
+            CKA_SIGN if self.class != CKO_PUBLIC_KEY => return flag(self.may(Job::Sign)),
+            CKA_VERIFY if self.class != CKO_PRIVATE_KEY => return flag(self.may(Job::Verify)),
+            CKA_ENCRYPT if self.class != CKO_PRIVATE_KEY => return flag(self.may(Job::Encrypt)),
+            CKA_DECRYPT if self.class != CKO_PUBLIC_KEY => return flag(self.may(Job::Decrypt)),
+            // What the module does not do with a key.
+            CKA_DERIVE => return flag(false),
+            CKA_WRAP | CKA_VERIFY_RECOVER if self.class != CKO_PRIVATE_KEY => return flag(false),
+            CKA_UNWRAP | CKA_SIGN_RECOVER if self.class != CKO_PUBLIC_KEY => return flag(false),
+            _ => {}
+        }
+        if secret {
+            match kind {
+                CKA_SENSITIVE => return flag(true),
+                CKA_EXTRACTABLE => return flag(false),
+                CKA_ALWAYS_SENSITIVE => return flag(self.always_sensitive),
+                CKA_NEVER_EXTRACTABLE => return flag(self.never_extractable),
+                CKA_ALWAYS_AUTHENTICATE if self.class == CKO_PRIVATE_KEY => return flag(false),
+                CKA_VALUE | CKA_PRIVATE_EXPONENT | CKA_PRIME_1 | CKA_PRIME_2 | CKA_EXPONENT_1
+                | CKA_EXPONENT_2 | CKA_COEFFICIENT => return Attribute::Sensitive,
+                _ => {}
+            }
+        }
+        let public = match &self.kind {
+            Kind::Aes(length) if kind == CKA_VALUE_LEN => return number(ulong(*length)),
+            Kind::Rsa(key) => rsa_attribute(key, kind),
+            Kind::Ec(key, curve) => match (kind, self.class) {
+                // The point is of the public key alone.
+                (CKA_EC_POINT, CKO_PRIVATE_KEY) => Ok(None),
+                _ => ec_attribute(key, *curve, kind),
+            },
+            _ => Ok(None),
+        };
+        match public {
+            Ok(Some(value)) => Attribute::Value(value),
+            _ => Attribute::Unknown,
+        }
+    }
+}
+
+fn rsa_attribute(
+    key: &PKey<Public>,
+    kind: CK_ATTRIBUTE_TYPE,
+) -> Result<Option<Vec<u8>>, ErrorStack> {
+    let rsa = key.rsa()?;
+    Ok(match kind {
+        CKA_MODULUS => Some(rsa.n().to_vec()),
+        CKA_PUBLIC_EXPONENT => Some(rsa.e().to_vec()),
+        CKA_MODULUS_BITS => Some(ulong(key.bits() as usize).to_ne_bytes().to_vec()),
+        CKA_PUBLIC_KEY_INFO => Some(key.public_key_to_der()?),
+        _ => None,
+    })
+}
+
+fn ec_attribute(
+    key: &PKey<Public>,
+    curve: Nid,
+    kind: CK_ATTRIBUTE_TYPE,
+) -> Result<Option<Vec<u8>>, ErrorStack> {
+    Ok(match kind {
+        // The curve by its name, an OBJECT IDENTIFIER.
+        CKA_EC_PARAMS => Some(der(
+            0x06,
+            Asn1Object::from_str(curve.short_name()?)?.as_slice(),
+        )),
+        // The point in an OCTET STRING.
+        CKA_EC_POINT => {
+            let ec = key.ec_key()?;
+            let form = PointConversionForm::UNCOMPRESSED;
+            let mut context = BigNumContext::new()?;
+            let point = ec.public_key().to_bytes(ec.group(), form, &mut context)?;
+            Some(der(0x04, &point))
+        }
+        CKA_PUBLIC_KEY_INFO => Some(key.public_key_to_der()?),
+        _ => None,
+    })
+}
+
+/// A value of DER of fewer than 256 bytes.
+fn der(tag: u8, value: &[u8]) -> Vec<u8> {
+    let length = value.len() as u8;
+    let mut all = match length {
+        0..0x80 => vec![tag, length],
+        _ => vec![tag, 0x81, length],
+    };
+    all.extend_from_slice(value);
+    all
+}
+
+/// The INTEGER of DER with this magnitude.
+fn integer(magnitude: &[u8]) -> Vec<u8> {
+    match magnitude.first() {
+        Some(0..0x80) => der(0x02, magnitude),
+        // A number that is not negative begins with a bit that is not set.
+        _ => der(0x02, &[&[0], magnitude].concat()),
+    }
+}
+
+/// Whether the server says that it does not know who asks.
+fn refused_to_know(why: &Error) -> bool {
+    matches!(why, Error::Server { reason: Some(reason), .. }
+        if *reason == ResultReason::AuthenticationNotSuccessful)
+}
+
+/// The number of PKCS#11 for an error of the library or of the server, which
+/// goes to the logs: a program is told no more than that number.
+pub fn failed(what: &str, whom: &str, why: &Error) -> CK_RV {
+    log::error!("{what}, {whom}: {why}");
+    match why {
+        Error::Server {
+            reason: Some(Enumerated::Known(reason)),
+            ..
+        } => match reason {
+            ResultReason::PermissionDenied
+            | ResultReason::WrongKeyLifecycleState
+            | ResultReason::IncompatibleCryptographicUsageMask => CKR_KEY_FUNCTION_NOT_PERMITTED,
+            ResultReason::ItemNotFound
+            | ResultReason::ObjectNotFound
+            | ResultReason::ObjectDestroyed => CKR_KEY_HANDLE_INVALID,
+            ResultReason::CryptographicFailure if what == "Decrypt" => CKR_ENCRYPTED_DATA_INVALID,
+            _ => CKR_FUNCTION_FAILED,
+        },
+        _ => match why.kind() {
+            ErrorKind::Connection
+            | ErrorKind::Timeout
+            | ErrorKind::Tls
+            | ErrorKind::Http
+            | ErrorKind::PoolTimeout => CKR_DEVICE_ERROR,
+            _ => CKR_FUNCTION_FAILED,
+        },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_token_that_ends_keeps_no_object() {
+        let token = Token::new(&Server {
+            name: "one".into(),
+            builder: kmipkit::Client::builder("localhost"),
+            asks_for: None,
+            pool: 1,
+            address: "localhost:5696".into(),
+        });
+        lock(&token.objects).all.push(Arc::new(Object {
+            uid: "1".into(),
+            class: CKO_SECRET_KEY,
+            kind: Kind::Aes(32),
+            id: "1".into(),
+            names: Vec::new(),
+            usage: None,
+            active: true,
+            always_sensitive: true,
+            never_extractable: true,
+        }));
+        assert!(token.object(1).is_some());
+        token.close();
+        assert!(token.object(1).is_none());
+    }
+}
