@@ -2,8 +2,12 @@
 #include "kmipkit/kmipkit.hpp"
 #include "test_harness.hpp"
 
+#include <chrono>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
+#include <future>
+#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -104,6 +108,30 @@ int main(int argc, char** argv) {
             options.wrapping_key_in_target = "kek-target";
             refused(ErrorKind::Configuration,
                 [&] { (void)Transfer::run(source, target, "old", journal, options); });
+        }},
+        {"transfers_in_opposite_directions_do_not_wait_for_each_other", [&] {
+            const auto [from, to] = servers("import");
+            auto a = connected(from);
+            auto b = connected(to);
+            const std::string journal = (server.dir / "opposite.journal").string();
+            const auto often = [&](Client& source, Client& target) {
+                for (int time = 0; time < 5000; time++) {
+                    // A name that is refused, before anything is asked.
+                    refused(ErrorKind::Configuration,
+                        [&] { (void)Transfer::run(source, target, "a b", journal); });
+                }
+            };
+            std::future<void> both[] = {
+                std::async(std::launch::async, [&] { often(a, b); }),
+                std::async(std::launch::async, [&] { often(b, a); }),
+            };
+            for (auto& one : both) {
+                if (one.wait_for(std::chrono::minutes(1)) != std::future_status::ready) {
+                    std::cerr << "the transfers wait for each other\n";
+                    std::_Exit(1); // Whatever waits for them waits for ever.
+                }
+                one.get();
+            }
         }},
         {"the_example_moves_a_key", [&] {
             const auto [from, to] = servers("import");

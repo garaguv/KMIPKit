@@ -8,6 +8,7 @@
 // server: docs/transfer.md says how to put it in both.
 #include "common.hpp"
 
+#include <chrono>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
@@ -45,7 +46,10 @@ void retire(Client& client, const std::string& id) {
 }
 
 void example(Client& source, Client& target, const std::string& key) {
-    const auto journal = std::filesystem::temp_directory_path() / ("kmipkit-example-" + key + ".journal");
+    // Yours: a name that you choose, in a place that stays.
+    const auto now = std::chrono::system_clock::now().time_since_epoch().count();
+    const auto journal =
+        std::filesystem::temp_directory_path() / ("kmipkit-example-" + std::to_string(now) + ".journal");
     TransferOptions options;
     options.wrapping_key_in_source = examples::env_or("KMIP_WRAPPING_KEY");
     options.wrapping_key_in_target = examples::env_or("KMIP_TARGET_WRAPPING_KEY");
