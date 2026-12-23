@@ -97,7 +97,8 @@ always moved.
 **A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That
 key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it
 stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked
-for wrapped with the wrapping key. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the
+for wrapped with the wrapping key, or, without one and with `--allow-clear-material`, in clear. A *Sensitive* key is
+never sent in clear, nor asked for in clear. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the
 object is told as not moved.
 
 ## The rehearsal
