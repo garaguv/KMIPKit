@@ -1,0 +1,93 @@
+# The provider of the Secrets Store CSI Driver (docs/kubernetes.md#files-in-a-pod),
+# on every node. Apply crds.yaml first; the driver is installed apart.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kmipkit-csi
+  labels:
+    # The socket is in a directory of the node, which only this level allows.
+    pod-security.kubernetes.io/enforce: privileged
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kmipkit-csi-provider
+  namespace: kmipkit-csi
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kmipkit-csi-provider
+rules:
+  # The KmipConnection a volume names, in which there is no secret. No Secret:
+  # the driver sends the one of the volume (nodePublishSecretRef).
+  - apiGroups: [kmipkit.github.io]
+    resources: [kmipconnections]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kmipkit-csi-provider
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kmipkit-csi-provider
+subjects:
+  - kind: ServiceAccount
+    name: kmipkit-csi-provider
+    namespace: kmipkit-csi
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: kmipkit-csi-provider
+  namespace: kmipkit-csi
+  labels:
+    app.kubernetes.io/name: kmipkit-csi-provider
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kmipkit-csi-provider
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kmipkit-csi-provider
+    spec:
+      serviceAccountName: kmipkit-csi-provider
+      nodeSelector:
+        kubernetes.io/os: linux
+      # Wherever the driver is.
+      tolerations:
+        - operator: Exists
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: provider
+          image: ghcr.io/garaguv/kmipkit-kubernetes:1.3.0
+          args: [csi-provider, /providers/kmipkit.sock]
+          securityContext:
+            # The directory of the node is root's, and so is the driver.
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+              # Its logs, which the node rotates: it writes no other file.
+              ephemeral-storage: 256Mi
+          volumeMounts:
+            - name: providers
+              mountPath: /providers
+      volumes:
+        - name: providers
+          hostPath:
+            # linux.providersDir of the driver's chart.
+            path: /var/run/secrets-store-csi-providers
+            type: DirectoryOrCreate

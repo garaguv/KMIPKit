@@ -1,0 +1,13 @@
+# A key the KMS must have. It never leaves it, and deleting this leaves it
+# there.
+apiVersion: kmipkit.github.io/v1alpha1
+kind: KmipObject
+metadata:
+  name: payments
+spec:
+  connection: kms
+  name: payments
+  symmetricKey:
+    algorithm: AES
+    length: 256
+    usage: [Encrypt, Decrypt]

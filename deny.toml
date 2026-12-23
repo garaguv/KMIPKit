@@ -20,6 +20,22 @@ confidence-threshold = 0.93
 allow = ["NCSA"]
 crate = "libfuzzer-sys"
 
+# What kube and tonic bring to the image for Kubernetes
+# (crates/kmipkit-kubernetes), and to nothing else: BSD wants its text with
+# the program, and LICENSE-third-party.txt of the image has it. The last one
+# only builds.
+[[licenses.exceptions]]
+allow = ["BSD-3-Clause"]
+crate = "encoding_rs"
+
+[[licenses.exceptions]]
+allow = ["BSD-3-Clause"]
+crate = "matchit"
+
+[[licenses.exceptions]]
+allow = ["Apache-2.0 WITH LLVM-exception"]
+crate = "ar_archive_writer"
+
 # What the tests and an example run a TLS server of rustls with, whose key is
 # in the KMS (`crates/kmipkit/examples/tls_key.rs`). Never in the library.
 [[licenses.exceptions]]

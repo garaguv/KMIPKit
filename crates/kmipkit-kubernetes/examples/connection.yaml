@@ -1,0 +1,12 @@
+# The KMS, for this namespace. The Secret has the certificate and the key the
+# KMS knows this team by:
+#
+#   kubectl create secret generic kms-client \
+#     --from-file=tls.crt=client.pem --from-file=tls.key=client.key --from-file=ca.crt=ca.pem
+apiVersion: kmipkit.github.io/v1alpha1
+kind: KmipConnection
+metadata:
+  name: kms
+spec:
+  host: kms.example.com
+  secretName: kms-client

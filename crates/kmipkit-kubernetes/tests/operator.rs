@@ -1,0 +1,752 @@
+//! The reconcilers against a fake API server and the fake KMIP server
+//! (`lab/mod.rs`): each is called with an object as a watch gives it, and
+//! what is looked at is what both servers have after.
+#![allow(missing_docs)]
+
+#[path = "../../kmipkit/tests/certificates/mod.rs"]
+mod certificates;
+#[path = "../../kmipkit/tests/fake/mod.rs"]
+mod fake;
+mod lab;
+#[path = "../../kmipkit/tests/servers/mod.rs"]
+mod servers;
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use k8s_openapi::api::core::v1::Secret;
+use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
+use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, State, Tag};
+use kmipkit_kubernetes::api::{KmipConnection, KmipObject, KmipSyncedSecret};
+use kmipkit_kubernetes::operator::{
+    FINALIZER, Operator, reconcile_connection, reconcile_object, reconcile_synced, serve,
+};
+use kube::runtime::controller::Action;
+use lab::Lab;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+
+const MANIFEST: &str = include_str!("../manifests/operator.yaml");
+const HOUR: Duration = Duration::from_secs(3600);
+
+impl Lab {
+    fn operator(&self) -> Arc<Operator> {
+        Arc::new(Operator {
+            client: self.client(MANIFEST),
+        })
+    }
+
+    async fn object(&self, name: &str) -> Action {
+        let one: KmipObject = self.get("kmipobjects", "team", name).unwrap();
+        reconcile_object(Arc::new(one), self.operator())
+            .await
+            .unwrap()
+    }
+
+    async fn synced(&self, name: &str) -> Action {
+        let one: KmipSyncedSecret = self.get("kmipsyncedsecrets", "team", name).unwrap();
+        reconcile_synced(Arc::new(one), self.operator())
+            .await
+            .unwrap()
+    }
+
+    /// Declares the AES key `payments`.
+    fn declare(&self, more: Value) {
+        self.apply("kmipobjects", "team", "payments", json!({"spec": {
+            "connection": "kms", "name": "payments",
+            "symmetricKey": {"algorithm": "AES", "length": 256, "usage": ["Encrypt", "Decrypt"]},
+        }}));
+        self.apply("kmipobjects", "team", "payments", json!({"spec": more}));
+    }
+
+    fn status(&self, kind: &str, name: &str) -> Value {
+        self.get::<Value>(kind, "team", name).unwrap()["status"].clone()
+    }
+
+    fn id(&self, name: &str) -> String {
+        self.status("kmipobjects", name)["uniqueIdentifier"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    }
+
+    /// The identifiers of what the KMS has.
+    fn live(&self) -> Vec<String> {
+        let all = self.kms.state.lock().unwrap().live();
+        all.iter()
+            .map(|one| one.split(':').next().unwrap().to_string())
+            .collect()
+    }
+
+    /// The bytes of the key `password` of the Secret `db`.
+    fn db(&self) -> Option<Vec<u8>> {
+        let secret: Secret = self.get("secrets", "team", "db")?;
+        Some(secret.data?.remove("password")?.0)
+    }
+
+    /// Asks for the deletion of `payments`.
+    fn delete(&self) {
+        let now = json!({"metadata": {"deletionTimestamp": "2026-01-01T00:00:00Z"}});
+        self.apply("kmipobjects", "team", "payments", now);
+    }
+}
+
+#[tokio::test]
+async fn a_connection() {
+    let lab = Lab::new();
+    let try_it = async || {
+        let one = Arc::new(lab.get("kmipconnections", "team", "kms").unwrap());
+        reconcile_connection(one, lab.operator()).await.unwrap()
+    };
+    assert_eq!(try_it().await, Action::requeue(HOUR));
+    assert_eq!(lab.ready("kmipconnections", "kms").1, "Connected");
+    assert_eq!(lab.status("kmipconnections", "kms")["kmipVersion"], "2.1");
+    // Nothing changed: nothing is written, or its own writes would wake it.
+    try_it().await;
+    let written = || {
+        lab.cluster
+            .lock()
+            .unwrap()
+            .asked
+            .iter()
+            .filter(|of| of.starts_with("PATCH"))
+            .count()
+    };
+    assert_eq!(written(), 1);
+
+    for (spec, reason) in [
+        (json!({"kmipVersion": "1.4"}), "InvalidSpec"),
+        (
+            json!({"kmipVersion": null, "profile": "Nobody 1.0.0"}),
+            "InvalidSpec",
+        ),
+        (
+            json!({"profile": null, "vendors": ["Nobody"]}),
+            "InvalidSpec",
+        ),
+        (
+            json!({"vendors": ["Cosmian KMS 5.30.0"], "serverName": "other"}),
+            "KmipTls",
+        ),
+        (
+            json!({"serverName": null, "secretName": "other"}),
+            "SecretNotFound",
+        ),
+    ] {
+        lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
+        assert_eq!(try_it().await, Action::requeue(Duration::from_secs(5)));
+        let (ready, said, message) = lab.ready("kmipconnections", "kms");
+        assert_eq!((ready, said.as_str()), (false, reason), "{message}");
+    }
+    assert!(lab.status("kmipconnections", "kms")["kmipVersion"].is_null());
+
+    // A Secret without the key, and an operator that may not read it.
+    lab.apply("secrets", "team", "other", json!({"data": {}}));
+    try_it().await;
+    assert_eq!(lab.ready("kmipconnections", "kms").1, "InvalidSecret");
+    lab.cluster.lock().unwrap().forbidden = Some("/secrets/".into());
+    try_it().await;
+    let (_, reason, message) = lab.ready("kmipconnections", "kms");
+    assert_eq!(reason, "Forbidden");
+    assert!(message.contains("kmipkit-secrets"), "{message}");
+}
+
+#[tokio::test]
+async fn a_key_is_made_once_and_kept() {
+    let lab = Lab::new();
+    lab.declare(json!({}));
+    assert_eq!(lab.object("payments").await, Action::requeue(HOUR));
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "Created");
+    let id = lab.id("payments");
+    assert_eq!(lab.status("kmipobjects", "payments")["state"], "Active");
+    lab.object("payments").await;
+    assert_eq!(lab.live(), std::slice::from_ref(&id));
+
+    // Deleting the resource leaves the key: that is the default, and nothing
+    // holds the resource.
+    let one: KmipObject = lab.get("kmipobjects", "team", "payments").unwrap();
+    assert_eq!(
+        one.metadata.finalizers.unwrap_or_default(),
+        Vec::<String>::new()
+    );
+    lab.delete();
+    lab.object("payments").await;
+    assert_eq!(lab.live(), std::slice::from_ref(&id));
+
+    // Declared again, it is found.
+    lab.remove("kmipobjects", "team", "payments");
+    lab.declare(json!({}));
+    lab.object("payments").await;
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "Found");
+    assert_eq!(lab.id("payments"), id);
+}
+
+#[tokio::test]
+async fn a_key_is_not_activated_unless_told() {
+    let lab = Lab::new();
+    lab.declare(json!({"activate": false}));
+    lab.object("payments").await;
+    assert_eq!(lab.status("kmipobjects", "payments")["state"], "Pre-Active");
+    lab.declare(json!({"activate": true}));
+    lab.object("payments").await;
+    assert_eq!(lab.status("kmipobjects", "payments")["state"], "Active");
+}
+
+#[tokio::test]
+async fn drift_is_said_and_no_key_is_made_in_place_of_another() {
+    let lab = Lab::new();
+    lab.declare(json!({}));
+    lab.object("payments").await;
+    let id = lab.id("payments");
+    let mut admin = lab.admin();
+
+    // Rotated: the name leads to another key.
+    let new = admin
+        .re_key(id.as_str())
+        .send()
+        .unwrap()
+        .unique_identifier
+        .to_string();
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        ready && reason == "Rotated" && message.contains(&id),
+        "{reason}: {message}"
+    );
+    assert_eq!(lab.id("payments"), new);
+
+    // It may do more than was declared.
+    let more = CryptographicUsageMask::ENCRYPT
+        | CryptographicUsageMask::DECRYPT
+        | CryptographicUsageMask::WRAP_KEY;
+    admin
+        .set_attribute(new.as_str(), Attribute::CryptographicUsageMask(more))
+        .send()
+        .unwrap();
+    lab.object("payments").await;
+    assert_eq!(
+        lab.status("kmipobjects", "payments")["extraUsage"],
+        json!(["Wrap Key"])
+    );
+    // And less.
+    let less = CryptographicUsageMask::DECRYPT;
+    admin
+        .set_attribute(new.as_str(), Attribute::CryptographicUsageMask(less))
+        .send()
+        .unwrap();
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        !ready && reason == "Mismatch" && message.contains("Encrypt"),
+        "{reason}: {message}"
+    );
+    let all = CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT;
+    admin
+        .set_attribute(new.as_str(), Attribute::CryptographicUsageMask(all))
+        .send()
+        .unwrap();
+    lab.object("payments").await;
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "AsDeclared");
+
+    // Revoked, and then destroyed: nothing is made again.
+    let why = RevocationReason::new(RevocationReasonCode::KeyCompromise);
+    admin.revoke(new.as_str(), why).send().unwrap();
+    lab.object("payments").await;
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "Revoked");
+    admin.destroy(new.as_str()).send().unwrap();
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        !ready && reason == "Missing" && message.contains(&new),
+        "{reason}: {message}"
+    );
+    assert_eq!(lab.live(), [id]);
+}
+
+#[tokio::test]
+async fn an_object_that_is_not_the_one_declared() {
+    let lab = Lab::new();
+    let mut admin = lab.admin();
+    let usage = Attribute::CryptographicUsageMask(
+        CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT,
+    );
+    let theirs = admin
+        .create_aes_key(128)
+        .name("payments")
+        .attribute(usage)
+        .send()
+        .unwrap()
+        .unique_identifier;
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        !ready && reason == "Mismatch" && message.contains("128"),
+        "{reason}: {message}"
+    );
+    // It was never this resource's: deleting it, with Destroy, leaves the key.
+    lab.delete();
+    lab.object("payments").await;
+    assert_eq!(lab.live(), [theirs.to_string()]);
+    assert!(
+        lab.get::<Value>("kmipobjects", "team", "payments")
+            .is_none(),
+        "nothing holds it"
+    );
+}
+
+#[tokio::test]
+async fn two_objects_of_one_name() {
+    let lab = Lab::new();
+    lab.kms.state.lock().unwrap().unique_names = false;
+    for _ in 0..2 {
+        lab.admin()
+            .create_aes_key(256)
+            .name("payments")
+            .send()
+            .unwrap();
+    }
+    lab.declare(json!({}));
+    lab.object("payments").await;
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "Ambiguous");
+    assert_eq!(lab.live().len(), 2);
+}
+
+#[tokio::test]
+async fn destroy_only_when_told_and_only_once_done() {
+    let lab = Lab::new();
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    let held = || {
+        lab.get::<KmipObject>("kmipobjects", "team", "payments")
+            .unwrap()
+            .metadata
+            .finalizers
+    };
+    assert_eq!(held(), Some(vec![FINALIZER.to_string()]));
+    // Back to Retain, nothing holds it; and Destroy again.
+    lab.declare(json!({"deletionPolicy": "Retain"}));
+    lab.object("payments").await;
+    assert_eq!(held().unwrap_or_default(), Vec::<String>::new());
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+
+    // While the KMS cannot be asked, the resource stays and says why.
+    lab.delete();
+    let secret: Value = lab.get("secrets", "team", "kms-client").unwrap();
+    lab.remove("secrets", "team", "kms-client");
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        !ready && reason == "SecretNotFound" && message.contains("Retain"),
+        "{reason}: {message}"
+    );
+    assert_eq!(lab.live().len(), 1);
+
+    lab.apply(
+        "secrets",
+        "team",
+        "kms-client",
+        json!({"data": secret["data"]}),
+    );
+    lab.object("payments").await;
+    assert_eq!(lab.live(), Vec::<String>::new());
+    assert!(
+        lab.get::<Value>("kmipobjects", "team", "payments")
+            .is_none()
+    );
+}
+
+/// A namespace that is deleted takes the connection and its Secret first, and
+/// nothing can put them back.
+#[tokio::test]
+async fn a_connection_that_is_gone_holds_only_what_there_is_to_destroy() {
+    let lab = Lab::new();
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    lab.remove("kmipconnections", "team", "kms");
+    lab.delete();
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        !ready && reason == "ConnectionNotFound" && message.contains("Retain"),
+        "{reason}: {message}"
+    );
+    let gone = || {
+        lab.get::<Value>("kmipobjects", "team", "payments")
+            .is_none()
+    };
+    assert!(!gone());
+    lab.declare(json!({"deletionPolicy": "Retain"}));
+    lab.object("payments").await;
+    assert!(gone());
+    assert_eq!(lab.live().len(), 1);
+
+    // One whose connection was never there has nothing to destroy.
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "ConnectionNotFound");
+    lab.delete();
+    lab.object("payments").await;
+    assert!(gone());
+}
+
+/// A server that never says the same words twice: the status changes with each
+/// look, and that is not a reason for another one.
+#[tokio::test]
+async fn the_status_it_writes_does_not_wake_it() {
+    let lab = Lab::new();
+    {
+        let mut state = lab.kms.state.lock().unwrap();
+        state.refuses = vec![Operation::Locate];
+        state.numbers_refusals = true;
+    }
+    lab.declare(json!({}));
+    let running = tokio::spawn(serve(lab.client(MANIFEST)));
+    let looks = || {
+        let patch =
+            "PATCH /apis/kmipkit.github.io/v1alpha1/namespaces/team/kmipobjects/payments/status";
+        let cluster = lab.cluster.lock().unwrap();
+        cluster.asked.iter().filter(|of| *of == patch).count()
+    };
+    // At the start, and when the connection says that it works. The next is
+    // five seconds after.
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let before = looks();
+    assert!((1..=2).contains(&before), "{before} looks in two seconds");
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "KmipServer");
+    // An annotation is.
+    let look = json!({"metadata": {"annotations": {"look": "now"}}});
+    lab.apply("kmipobjects", "team", "payments", look);
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    assert_eq!(looks(), before + 1);
+    running.abort();
+}
+
+#[tokio::test]
+async fn a_pair() {
+    let lab = Lab::new();
+    lab.apply(
+        "kmipobjects",
+        "team",
+        "signing",
+        json!({"spec": {
+            "connection": "kms", "name": "signing", "deletionPolicy": "Destroy",
+            "keyPair": {"algorithm": "EC", "curve": "P-256", "publicKeyName": "signing-public",
+                "privateKeyUsage": ["Sign"], "publicKeyUsage": ["Verify"]},
+        }}),
+    );
+    lab.object("signing").await;
+    let status = lab.status("kmipobjects", "signing");
+    assert_eq!(lab.ready("kmipobjects", "signing").1, "Created", "{status}");
+    let public = status["publicKeyUniqueIdentifier"].as_str().unwrap();
+    let read = lab
+        .admin()
+        .get_attributes(public)
+        .attribute(Tag::Name)
+        .attribute(Tag::State)
+        .send()
+        .unwrap();
+    assert!(
+        read.attributes
+            .contains(&Attribute::Name(Name::new("signing-public")))
+    );
+    assert!(
+        read.attributes
+            .contains(&Attribute::State(State::Active.into()))
+    );
+
+    // Half of it gone: said, and not made again.
+    lab.admin().destroy(public).send().unwrap();
+    lab.object("signing").await;
+    let (_, reason, message) = lab.ready("kmipobjects", "signing");
+    assert_eq!(reason, "Missing");
+    let left = lab.id("signing");
+    assert_eq!(lab.live(), std::slice::from_ref(&left));
+    // Declaring it again would find the other half: it says what to do first.
+    assert!(
+        message.contains(&format!("{left} is still there: destroy it")),
+        "{message}"
+    );
+}
+
+#[tokio::test]
+async fn a_secret_is_registered_from_a_secret() {
+    let lab = Lab::new();
+    lab.apply(
+        "kmipobjects",
+        "team",
+        "db",
+        json!({"spec": {
+            "connection": "kms", "name": "database",
+            "secretData": {"valueFrom": {"secretName": "initial", "key": "password"}},
+        }}),
+    );
+    lab.object("db").await;
+    assert_eq!(lab.ready("kmipobjects", "db").1, "SecretNotFound");
+    lab.secret(
+        "team",
+        "initial",
+        &[("password", b"hunter2".to_vec()), ("other", b"x".to_vec())],
+    );
+    lab.object("db").await;
+    assert_eq!(lab.ready("kmipobjects", "db").1, "Created");
+    let got = lab.admin().get(lab.id("db").as_str()).send().unwrap();
+    assert_eq!(got.object.key_bytes(), Some(&b"hunter2"[..]));
+
+    // Once it is there, its value is not asked for again.
+    lab.remove("secrets", "team", "initial");
+    lab.object("db").await;
+    assert!(lab.ready("kmipobjects", "db").0);
+    assert!(!lab.told().contains("hunter2"));
+}
+
+/// Declares the Secret `db` with the object named `database`.
+fn declare_db(lab: &Lab) {
+    lab.apply(
+        "kmipsyncedsecrets",
+        "team",
+        "db",
+        json!({"spec": {
+            "connection": "kms", "secretName": "db", "refreshSeconds": 60,
+            "data": [{"key": "password", "name": "database"}],
+        }}),
+    );
+}
+
+#[tokio::test]
+async fn a_secret_kept_in_step() {
+    let lab = Lab::new();
+    declare_db(&lab);
+    lab.synced("db").await;
+    assert_eq!(lab.ready("kmipsyncedsecrets", "db").1, "NotFound");
+    assert!(lab.db().is_none());
+
+    let first = lab.password("database", b"hunter2");
+    assert_eq!(
+        lab.synced("db").await,
+        Action::requeue(Duration::from_secs(60))
+    );
+    assert_eq!(lab.ready("kmipsyncedsecrets", "db").1, "Synced");
+    assert_eq!(lab.db().unwrap(), b"hunter2");
+    // It goes with the resource, whose it says it is.
+    let secret: Secret = lab.get("secrets", "team", "db").unwrap();
+    let owner = &secret.metadata.owner_references.unwrap()[0];
+    assert_eq!(
+        (owner.kind.as_str(), owner.name.as_str()),
+        ("KmipSyncedSecret", "db")
+    );
+
+    // Nothing changed: the Secret is not written.
+    let version = secret.metadata.resource_version;
+    lab.synced("db").await;
+    let written: Secret = lab.get("secrets", "team", "db").unwrap();
+    assert_eq!(written.metadata.resource_version, version);
+    assert!(lab.status("kmipsyncedsecrets", "db")["lastDriftTime"].is_null());
+
+    // Rotated: another object has the name now.
+    let mut admin = lab.admin();
+    admin
+        .modify_attribute(first.as_str(), Attribute::Name(Name::new("database-old")))
+        .replacing(Attribute::Name(Name::new("database")))
+        .send()
+        .unwrap();
+    let second = lab.password("database", b"correct horse");
+    lab.synced("db").await;
+    assert_eq!(lab.db().unwrap(), b"correct horse");
+    assert_eq!(
+        lab.status("kmipsyncedsecrets", "db")["objects"][0]["uniqueIdentifier"],
+        second
+    );
+    assert!(lab.status("kmipsyncedsecrets", "db")["lastDriftTime"].is_null());
+
+    // Changed by hand, and deleted: put back, and said.
+    lab.secret(
+        "team",
+        "db",
+        &[("password", b"wrong".to_vec()), ("more", b"x".to_vec())],
+    );
+    lab.synced("db").await;
+    assert_eq!(lab.db().unwrap(), b"correct horse");
+    assert_eq!(
+        lab.get::<Secret>("secrets", "team", "db")
+            .unwrap()
+            .data
+            .unwrap()
+            .len(),
+        1
+    );
+    assert_eq!(lab.ready("kmipsyncedsecrets", "db").1, "Restored");
+    assert!(lab.status("kmipsyncedsecrets", "db")["lastDriftTime"].is_string());
+    lab.remove("secrets", "team", "db");
+    lab.synced("db").await;
+    assert_eq!(lab.db().unwrap(), b"correct horse");
+
+    // Revoked: a name gives it no more, and the Secret stays as it was.
+    let why = RevocationReason::new(RevocationReasonCode::KeyCompromise);
+    admin.revoke(second.as_str(), why).send().unwrap();
+    lab.synced("db").await;
+    assert_eq!(lab.ready("kmipsyncedsecrets", "db").1, "Revoked");
+    assert_eq!(lab.db().unwrap(), b"correct horse");
+    let told = lab.told();
+    assert!(
+        !told.contains("hunter2") && !told.contains("horse") && !told.contains("PRIVATE"),
+        "{told}"
+    );
+}
+
+#[tokio::test]
+async fn a_secret_of_somebody_else_is_not_touched() {
+    let lab = Lab::new();
+    lab.password("database", b"hunter2");
+    lab.secret("team", "db", &[("password", b"theirs".to_vec())]);
+    declare_db(&lab);
+    lab.synced("db").await;
+    assert_eq!(lab.ready("kmipsyncedsecrets", "db").1, "SecretNotOurs");
+    assert_eq!(lab.db().unwrap(), b"theirs");
+}
+
+#[tokio::test]
+async fn a_key_and_an_identifier_in_a_secret() {
+    let lab = Lab::new();
+    lab.declare(json!({}));
+    lab.object("payments").await;
+    let id = lab.id("payments");
+    lab.apply("kmipsyncedsecrets", "team", "keys", json!({"spec": {
+        "connection": "kms", "secretName": "keys",
+        "data": [{"key": "by-name", "name": "payments"}, {"key": "by-id", "uniqueIdentifier": id}],
+    }}));
+    lab.synced("keys").await;
+    lab.admin().re_key(id.as_str()).send().unwrap();
+    lab.synced("keys").await;
+    let data = lab
+        .get::<Secret>("secrets", "team", "keys")
+        .unwrap()
+        .data
+        .unwrap();
+    let got = lab
+        .admin()
+        .get(Identifier::from(id.as_str()))
+        .send()
+        .unwrap();
+    assert_eq!(Some(data["by-id"].0.as_slice()), got.object.key_bytes());
+    assert_ne!(data["by-id"], data["by-name"]);
+    assert_eq!(data["by-name"].0.len(), 32);
+}
+
+/// A connection is of its namespace: one of the same name elsewhere is not
+/// looked for, whatever the resource says.
+#[tokio::test]
+async fn a_namespace_has_only_its_own() {
+    let lab = Lab::new();
+    lab.apply(
+        "kmipobjects",
+        "other",
+        "payments",
+        json!({"spec": {
+            "connection": "kms", "name": "payments",
+            "symmetricKey": {"algorithm": "AES", "length": 256, "usage": ["Encrypt"]},
+        }}),
+    );
+    lab.cluster.lock().unwrap().asked.clear();
+    let one: KmipObject = lab.get("kmipobjects", "other", "payments").unwrap();
+    reconcile_object(Arc::new(one), lab.operator())
+        .await
+        .unwrap();
+    let after: Value = lab.get("kmipobjects", "other", "payments").unwrap();
+    assert_eq!(
+        after["status"]["conditions"][0]["reason"],
+        "ConnectionNotFound"
+    );
+    let asked = lab.cluster.lock().unwrap().asked.clone();
+    assert!(
+        asked.iter().all(|path| path.contains("/namespaces/other/")),
+        "{asked:?}"
+    );
+    assert!(lab.live().is_empty());
+}
+
+/// The manifests: the CRDs are those of the code, and the image is that of
+/// this version.
+#[test]
+fn the_manifests() {
+    let crds = include_str!("../manifests/crds.yaml");
+    assert!(
+        crds == kmipkit_kubernetes::api::crds(),
+        "manifests/crds.yaml is old: cargo run -- crds > manifests/crds.yaml"
+    );
+    // What `kms::connect` refuses, the API server refuses first.
+    assert!(crds.contains("                enum:\n                - \"2.0\"\n                - \"2.1\"\n                - \"3.0\"\n"));
+    let version = format!(
+        "ghcr.io/garaguv/kmipkit-kubernetes:{}\n",
+        env!("CARGO_PKG_VERSION")
+    );
+    for manifest in [MANIFEST, include_str!("../manifests/csi-provider.yaml")] {
+        assert_eq!(manifest.matches("image: ").count(), 1);
+        assert!(
+            manifest.contains(&version),
+            "the image of a manifest is not of this version"
+        );
+        assert!(
+            !manifest.contains("'*'") && !manifest.contains("\"*\""),
+            "no wildcard in a role"
+        );
+    }
+}
+
+/// The examples, and those of the guide and of the README, have only fields
+/// the resources have: what is read of each is all it says.
+#[test]
+fn the_examples() {
+    /// Whether `read` has all that `text` says.
+    fn has(read: &Value, text: &Value) -> bool {
+        match (read, text) {
+            (Value::Object(read), Value::Object(text)) => text
+                .iter()
+                .all(|(key, text)| read.get(key).is_some_and(|read| has(read, text))),
+            (Value::Array(read), Value::Array(text)) => {
+                read.len() == text.len()
+                    && read.iter().zip(text).all(|(read, text)| has(read, text))
+            }
+            _ => read == text,
+        }
+    }
+    fn whole<K: DeserializeOwned + Serialize>(text: &Value) {
+        let read: K =
+            serde_json::from_value(text.clone()).unwrap_or_else(|e| panic!("{e}: {text}"));
+        assert!(
+            has(&serde_json::to_value(read).unwrap(), text),
+            "a field that is not there: {text}"
+        );
+    }
+    let guides = [
+        include_str!("../../../docs/kubernetes.md"),
+        include_str!("../README.md"),
+    ];
+    let blocks = guides
+        .iter()
+        .flat_map(|page| page.split("```yaml\n").skip(1))
+        .map(|rest| rest.split("```").next().unwrap());
+    let files = [
+        include_str!("../examples/connection.yaml"),
+        include_str!("../examples/key.yaml"),
+        include_str!("../examples/key-pair.yaml"),
+        include_str!("../examples/secret-data.yaml"),
+        include_str!("../examples/synced-secret.yaml"),
+    ];
+    let mut seen = 0;
+    for text in blocks.chain(files) {
+        for one in serde_saphyr::from_multiple::<Value>(text).unwrap() {
+            match one["kind"].as_str().unwrap() {
+                "KmipConnection" => whole::<KmipConnection>(&one),
+                "KmipObject" => whole::<KmipObject>(&one),
+                "KmipSyncedSecret" => whole::<KmipSyncedSecret>(&one),
+                _ => continue,
+            }
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, 9);
+}

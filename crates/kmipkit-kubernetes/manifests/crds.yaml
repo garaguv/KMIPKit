@@ -1,0 +1,961 @@
+# Made from src/api.rs by `kmipkit-kubernetes crds`: do not edit.
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: kmipconnections.kmipkit.github.io
+spec:
+  group: kmipkit.github.io
+  names:
+    kind: KmipConnection
+    plural: kmipconnections
+    singular: kmipconnection
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Reason
+      type: string
+    - jsonPath: .spec.host
+      name: Host
+      type: string
+    - jsonPath: .status.kmipVersion
+      name: KMIP
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: >-
+          A connection to a KMIP server, for the resources and the volumes of its own
+          namespace and no other.
+        properties:
+          spec:
+            description: |-
+              A connection to a KMIP server, for the resources and the volumes of its
+              own namespace and no other.
+            properties:
+              ca:
+                description: |-
+                  The authority that signed the certificate of the server, in PEM.
+                  Default: `ca.crt` of the Secret. One of the two is needed.
+                nullable: true
+                type: string
+              host:
+                description: "The server: a host name or an address."
+                maxLength: 253
+                minLength: 1
+                type: string
+              kmipVersion:
+                description: |-
+                  The KMIP version to speak: `2.0`, `2.1` or `3.0`. Default: what the
+                  server and KMIPKit agree on.
+                enum:
+                - "2.0"
+                - "2.1"
+                - "3.0"
+                type: string
+              port:
+                description: "Its port. Default: 5696, or 9998 over HTTPS."
+                format: uint16
+                maximum: 65535.0
+                minimum: 1.0
+                nullable: true
+                type: integer
+              profile:
+                description: |-
+                  The profile of a server with habits of its own, `PRODUCT VERSION`:
+                  `Cosmian KMS 5.30.0`. Default: standard KMIP.
+                nullable: true
+                type: string
+              refreshSeconds:
+                default: 3600
+                description: How often the connection is tried again, in seconds.
+                format: uint32
+                minimum: 10.0
+                type: integer
+              secretName:
+                description: |-
+                  The Secret of this namespace that says who the client is: `tls.crt`
+                  and `tls.key`, its certificate and private key in PEM, as cert-manager
+                  and the type `kubernetes.io/tls` write them; `ca.crt`, the authority
+                  that signed the certificate of the server, unless `ca` has it; and
+                  `username` and `password`, for a server that asks for them.
+                maxLength: 253
+                minLength: 1
+                type: string
+              serverName:
+                description: The name the certificate of the server has, if it is not `host`.
+                nullable: true
+                type: string
+              transport:
+                default: ttlv-tls
+                description: "How KMIP travels. Default: `ttlv-tls`."
+                enum:
+                - ttlv-tls
+                - ttlv-https
+                - json-https
+                - xml-https
+                type: string
+              vendors:
+                default: []
+                description: |-
+                  Products whose extensions the server speaks, `PRODUCT` or
+                  `PRODUCT VERSION`. A profile already says its own.
+                items:
+                  type: string
+                type: array
+            required:
+            - host
+            - secretName
+            type: object
+          status:
+            description: What the operator last saw of the connection.
+            nullable: true
+            properties:
+              conditions:
+                default: []
+                description: "`Ready`: whether the server answered, and why not."
+                items:
+                  description: >-
+                    Condition contains details for one aspect of the current state of this API
+                    Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: >-
+                        lastTransitionTime is the last time the condition transitioned from one status
+                        to another. This should be when the underlying condition changed.  If that is not
+                        known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: >-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      type: string
+                    observedGeneration:
+                      description: >-
+                        observedGeneration represents the .metadata.generation that the condition was
+                        set based upon. For instance, if .metadata.generation is currently 12, but the
+                        .status.conditions[x].observedGeneration is 9, the condition is out of date with
+                        respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: >-
+                        reason contains a programmatic identifier indicating the reason for the
+                        condition's last transition. Producers of specific condition types may define expected
+                        values and meanings for this field, and whether the values are considered a
+                        guaranteed API. The value should be a CamelCase string. This field may not be empty.
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+              kmipVersion:
+                description: The KMIP version agreed with the server.
+                nullable: true
+                type: string
+            type: object
+        required:
+        - spec
+        title: KmipConnection
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: kmipobjects.kmipkit.github.io
+spec:
+  group: kmipkit.github.io
+  names:
+    kind: KmipObject
+    plural: kmipobjects
+    singular: kmipobject
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Reason
+      type: string
+    - jsonPath: .status.state
+      name: State
+      type: string
+    - jsonPath: .status.uniqueIdentifier
+      name: Identifier
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: "A key or a secret that must exist in the KMS: found by its name, made if it is not there."
+        properties:
+          spec:
+            description: |-
+              A key or a secret that must exist in the KMS: found by its name, made if
+              it is not there.
+            properties:
+              activate:
+                default: true
+                description: |-
+                  Whether a *Pre-Active* object is activated. An object is used once it
+                  is Active.
+                type: boolean
+              connection:
+                description: The KmipConnection of this namespace to use.
+                maxLength: 253
+                minLength: 1
+                type: string
+                x-kubernetes-validations:
+                - message: "the connection cannot change: declare another object"
+                  rule: self == oldSelf
+              deletionPolicy:
+                default: Retain
+                description: |-
+                  What happens to the object of the KMS when this resource is deleted.
+                  `Retain`, the default, leaves it as it is; `Destroy` revokes and
+                  destroys it, for ever.
+                enum:
+                - Retain
+                - Destroy
+                type: string
+              keyPair:
+                description: A private key and its public key, made by the server.
+                nullable: true
+                properties:
+                  algorithm:
+                    description: "The *Cryptographic Algorithm*, as KMIP names it: `RSA`, `EC`."
+                    enum:
+                    - DES
+                    - 3DES
+                    - AES
+                    - RSA
+                    - DSA
+                    - ECDSA
+                    - HMAC-SHA1
+                    - HMAC-SHA224
+                    - HMAC-SHA256
+                    - HMAC-SHA384
+                    - HMAC-SHA512
+                    - HMAC-MD5
+                    - DH
+                    - ECDH
+                    - ECMQV
+                    - Blowfish
+                    - Camellia
+                    - CAST5
+                    - IDEA
+                    - MARS
+                    - RC2
+                    - RC4
+                    - RC5
+                    - SKIPJACK
+                    - Twofish
+                    - EC
+                    - One Time Pad
+                    - ChaCha20
+                    - Poly1305
+                    - ChaCha20Poly1305
+                    - SHA3-224
+                    - SHA3-256
+                    - SHA3-384
+                    - SHA3-512
+                    - HMAC-SHA3-224
+                    - HMAC-SHA3-256
+                    - HMAC-SHA3-384
+                    - HMAC-SHA3-512
+                    - SHAKE-128
+                    - SHAKE-256
+                    - ARIA
+                    - SEED
+                    - SM2
+                    - SM3
+                    - SM4
+                    - GOST R 34.10-2012
+                    - GOST R 34.11-2012
+                    - GOST R 34.13-2015
+                    - GOST 28147-89
+                    - XMSS
+                    - SPHINCS-256
+                    - McEliece
+                    - McEliece-6960119
+                    - McEliece-8192128
+                    - Ed25519
+                    - Ed448
+                    - ML-KEM-512
+                    - ML-KEM-768
+                    - ML-KEM-1024
+                    - ML-DSA-44
+                    - ML-DSA-65
+                    - ML-DSA-87
+                    - SLH-DSA-SHA2-128s
+                    - SLH-DSA-SHA2-128f
+                    - SLH-DSA-SHA2-192s
+                    - SLH-DSA-SHA2-192f
+                    - SLH-DSA-SHA2-256s
+                    - SLH-DSA-SHA2-256f
+                    - SLH-DSA-SHAKE-128s
+                    - SLH-DSA-SHAKE-128f
+                    - SLH-DSA-SHAKE-192s
+                    - SLH-DSA-SHAKE-192f
+                    - SLH-DSA-SHAKE-256s
+                    - SLH-DSA-SHAKE-256f
+                    - Hash-SLH-DSA-SHA2-128s-with-SHA256
+                    - Hash-SLH-DSA-SHA2-128f-with-SHA256
+                    - Hash-SLH-DSA-SHA2-192s-with-SHA512
+                    - Hash-SLH-DSA-SHA2-192f-with-SHA512
+                    - Hash-SLH-DSA-SHA2-256s-with-SHA512
+                    - Hash-SLH-DSA-SHA2-256f-with-SHA512
+                    - Hash-SLH-DSA-SHAKE-128s-with-SHAKE128
+                    - Hash-SLH-DSA-SHAKE-128f-with-SHAKE128
+                    - Hash-SLH-DSA-SHAKE-192s-with-SHAKE256
+                    - Hash-SLH-DSA-SHAKE-192f-with-SHAKE256
+                    - Hash-SLH-DSA-SHAKE-256s-with-SHAKE256
+                    - Hash-SLH-DSA-SHAKE-256f-with-SHAKE256
+                    - Hash-ML-DSA-44-with-SHA512
+                    - Hash-ML-DSA-65-with-SHA512
+                    - Hash-ML-DSA-87-with-SHA512
+                    - X25519
+                    - X448
+                    - X25519MLKEM768
+                    - SECP256R1MLKEM768
+                    type: string
+                  curve:
+                    description: "The *Recommended Curve* of an elliptic curve pair: `P-256`."
+                    enum:
+                    - P-192
+                    - K-163
+                    - B-163
+                    - P-224
+                    - K-233
+                    - B-233
+                    - P-256
+                    - K-283
+                    - B-283
+                    - P-384
+                    - K-409
+                    - B-409
+                    - P-521
+                    - K-571
+                    - B-571
+                    - SECP112R1
+                    - SECP112R2
+                    - SECP128R1
+                    - SECP128R2
+                    - SECP160K1
+                    - SECP160R1
+                    - SECP160R2
+                    - SECP192K1
+                    - SECP224K1
+                    - SECP256K1
+                    - SECT113R1
+                    - SECT113R2
+                    - SECT131R1
+                    - SECT131R2
+                    - SECT163R1
+                    - SECT193R1
+                    - SECT193R2
+                    - SECT239K1
+                    - ANSIX9P192V2
+                    - ANSIX9P192V3
+                    - ANSIX9P239V1
+                    - ANSIX9P239V2
+                    - ANSIX9P239V3
+                    - ANSIX9C2PNB163V1
+                    - ANSIX9C2PNB163V2
+                    - ANSIX9C2PNB163V3
+                    - ANSIX9C2PNB176V1
+                    - ANSIX9C2TNB191V1
+                    - ANSIX9C2TNB191V2
+                    - ANSIX9C2TNB191V3
+                    - ANSIX9C2PNB208W1
+                    - ANSIX9C2TNB239V1
+                    - ANSIX9C2TNB239V2
+                    - ANSIX9C2TNB239V3
+                    - ANSIX9C2PNB272W1
+                    - ANSIX9C2PNB304W1
+                    - ANSIX9C2TNB359V1
+                    - ANSIX9C2PNB368W1
+                    - ANSIX9C2TNB431R1
+                    - BRAINPOOLP160R1
+                    - BRAINPOOLP160T1
+                    - BRAINPOOLP192R1
+                    - BRAINPOOLP192T1
+                    - BRAINPOOLP224R1
+                    - BRAINPOOLP224T1
+                    - BRAINPOOLP256R1
+                    - BRAINPOOLP256T1
+                    - BRAINPOOLP320R1
+                    - BRAINPOOLP320T1
+                    - BRAINPOOLP384R1
+                    - BRAINPOOLP384T1
+                    - BRAINPOOLP512R1
+                    - BRAINPOOLP512T1
+                    - CURVE25519
+                    - CURVE448
+                    - ANSIX9C2PNB176W1
+                    - ANSIX9C2TNB191V4
+                    - ANSIX9C2TNB191V5
+                    - ANSIX9C2TNB239V4
+                    - ANSIX9C2TNB239V5
+                    - CURVE25519PH
+                    - CURVE448PH
+                    - OpenPGP Ed25519
+                    - OpenPGP Curve25519
+                    type: string
+                  length:
+                    description: The length in bits, where neither the algorithm nor the curve says it.
+                    format: int32
+                    minimum: 1.0
+                    nullable: true
+                    type: integer
+                  privateKeyUsage:
+                    description: "What the private key may do: `Sign`."
+                    items:
+                      enum:
+                      - Sign
+                      - Verify
+                      - Encrypt
+                      - Decrypt
+                      - Wrap Key
+                      - Unwrap Key
+                      - MAC Generate
+                      - MAC Verify
+                      - Derive Key
+                      - Key Agreement
+                      - Certificate Sign
+                      - CRL Sign
+                      - Authenticate
+                      - Unrestricted
+                      - FPE Encrypt
+                      - FPE Decrypt
+                      type: string
+                    maxItems: 16
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: set
+                  publicKeyName:
+                    description: The *Name* of the public key; that of the private key is `name`.
+                    maxLength: 1024
+                    minLength: 1
+                    type: string
+                  publicKeyUsage:
+                    description: "What the public key may do: `Verify`."
+                    items:
+                      enum:
+                      - Sign
+                      - Verify
+                      - Encrypt
+                      - Decrypt
+                      - Wrap Key
+                      - Unwrap Key
+                      - MAC Generate
+                      - MAC Verify
+                      - Derive Key
+                      - Key Agreement
+                      - Certificate Sign
+                      - CRL Sign
+                      - Authenticate
+                      - Unrestricted
+                      - FPE Encrypt
+                      - FPE Decrypt
+                      type: string
+                    maxItems: 16
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: set
+                required:
+                - algorithm
+                - privateKeyUsage
+                - publicKeyName
+                - publicKeyUsage
+                type: object
+                x-kubernetes-validations:
+                - message: "KMIP cannot change a key: declare another"
+                  rule: self == oldSelf
+              name:
+                description: The *Name* of the object in the KMS (of the private key, for a pair).
+                maxLength: 1024
+                minLength: 1
+                type: string
+                x-kubernetes-validations:
+                - message: "the name cannot change: declare another object"
+                  rule: self == oldSelf
+              refreshSeconds:
+                default: 3600
+                description: How often the object is looked at again, in seconds.
+                format: uint32
+                minimum: 10.0
+                type: integer
+              secretData:
+                description: A secret of yours, registered on the server from a Secret.
+                nullable: true
+                properties:
+                  type:
+                    default: Password
+                    description: "Its *Secret Data Type*, as KMIP names it. Default: `Password`."
+                    enum:
+                    - Password
+                    - Seed
+                    type: string
+                  valueFrom:
+                    description: "Where its value is. Read once, to register it: the Secret may go then."
+                    properties:
+                      key:
+                        description: Its key.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                      secretName:
+                        description: The Secret.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                    required:
+                    - key
+                    - secretName
+                    type: object
+                required:
+                - valueFrom
+                type: object
+                x-kubernetes-validations:
+                - message: "KMIP cannot change a secret: declare another"
+                  rule: self == oldSelf
+              symmetricKey:
+                description: A symmetric key the server makes.
+                nullable: true
+                properties:
+                  algorithm:
+                    description: "Its *Cryptographic Algorithm*, as KMIP names it: `AES`."
+                    enum:
+                    - DES
+                    - 3DES
+                    - AES
+                    - RSA
+                    - DSA
+                    - ECDSA
+                    - HMAC-SHA1
+                    - HMAC-SHA224
+                    - HMAC-SHA256
+                    - HMAC-SHA384
+                    - HMAC-SHA512
+                    - HMAC-MD5
+                    - DH
+                    - ECDH
+                    - ECMQV
+                    - Blowfish
+                    - Camellia
+                    - CAST5
+                    - IDEA
+                    - MARS
+                    - RC2
+                    - RC4
+                    - RC5
+                    - SKIPJACK
+                    - Twofish
+                    - EC
+                    - One Time Pad
+                    - ChaCha20
+                    - Poly1305
+                    - ChaCha20Poly1305
+                    - SHA3-224
+                    - SHA3-256
+                    - SHA3-384
+                    - SHA3-512
+                    - HMAC-SHA3-224
+                    - HMAC-SHA3-256
+                    - HMAC-SHA3-384
+                    - HMAC-SHA3-512
+                    - SHAKE-128
+                    - SHAKE-256
+                    - ARIA
+                    - SEED
+                    - SM2
+                    - SM3
+                    - SM4
+                    - GOST R 34.10-2012
+                    - GOST R 34.11-2012
+                    - GOST R 34.13-2015
+                    - GOST 28147-89
+                    - XMSS
+                    - SPHINCS-256
+                    - McEliece
+                    - McEliece-6960119
+                    - McEliece-8192128
+                    - Ed25519
+                    - Ed448
+                    - ML-KEM-512
+                    - ML-KEM-768
+                    - ML-KEM-1024
+                    - ML-DSA-44
+                    - ML-DSA-65
+                    - ML-DSA-87
+                    - SLH-DSA-SHA2-128s
+                    - SLH-DSA-SHA2-128f
+                    - SLH-DSA-SHA2-192s
+                    - SLH-DSA-SHA2-192f
+                    - SLH-DSA-SHA2-256s
+                    - SLH-DSA-SHA2-256f
+                    - SLH-DSA-SHAKE-128s
+                    - SLH-DSA-SHAKE-128f
+                    - SLH-DSA-SHAKE-192s
+                    - SLH-DSA-SHAKE-192f
+                    - SLH-DSA-SHAKE-256s
+                    - SLH-DSA-SHAKE-256f
+                    - Hash-SLH-DSA-SHA2-128s-with-SHA256
+                    - Hash-SLH-DSA-SHA2-128f-with-SHA256
+                    - Hash-SLH-DSA-SHA2-192s-with-SHA512
+                    - Hash-SLH-DSA-SHA2-192f-with-SHA512
+                    - Hash-SLH-DSA-SHA2-256s-with-SHA512
+                    - Hash-SLH-DSA-SHA2-256f-with-SHA512
+                    - Hash-SLH-DSA-SHAKE-128s-with-SHAKE128
+                    - Hash-SLH-DSA-SHAKE-128f-with-SHAKE128
+                    - Hash-SLH-DSA-SHAKE-192s-with-SHAKE256
+                    - Hash-SLH-DSA-SHAKE-192f-with-SHAKE256
+                    - Hash-SLH-DSA-SHAKE-256s-with-SHAKE256
+                    - Hash-SLH-DSA-SHAKE-256f-with-SHAKE256
+                    - Hash-ML-DSA-44-with-SHA512
+                    - Hash-ML-DSA-65-with-SHA512
+                    - Hash-ML-DSA-87-with-SHA512
+                    - X25519
+                    - X448
+                    - X25519MLKEM768
+                    - SECP256R1MLKEM768
+                    type: string
+                  length:
+                    description: "Its length in bits: 256."
+                    format: int32
+                    minimum: 1.0
+                    type: integer
+                  usage:
+                    description: |-
+                      What it may do, its *Cryptographic Usage Mask*, as KMIP names it:
+                      `Encrypt`, `Decrypt`.
+                    items:
+                      enum:
+                      - Sign
+                      - Verify
+                      - Encrypt
+                      - Decrypt
+                      - Wrap Key
+                      - Unwrap Key
+                      - MAC Generate
+                      - MAC Verify
+                      - Derive Key
+                      - Key Agreement
+                      - Certificate Sign
+                      - CRL Sign
+                      - Authenticate
+                      - Unrestricted
+                      - FPE Encrypt
+                      - FPE Decrypt
+                      type: string
+                    maxItems: 16
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: set
+                required:
+                - algorithm
+                - length
+                - usage
+                type: object
+                x-kubernetes-validations:
+                - message: "KMIP cannot change a key: declare another"
+                  rule: self == oldSelf
+            required:
+            - connection
+            - name
+            type: object
+            x-kubernetes-validations:
+            - message: give one of symmetricKey, keyPair and secretData
+              rule: "[has(self.symmetricKey), has(self.keyPair), has(self.secretData)].exists_one(x, x)"
+            - message: "what the object is cannot change: declare another"
+              rule: >-
+                has(self.symmetricKey) == has(oldSelf.symmetricKey) && has(self.keyPair) ==
+                has(oldSelf.keyPair)
+          status:
+            description: What the operator last saw of the object.
+            nullable: true
+            properties:
+              conditions:
+                default: []
+                description: |-
+                  `Ready`: whether the KMS has the object as it is declared, and why
+                  not.
+                items:
+                  description: >-
+                    Condition contains details for one aspect of the current state of this API
+                    Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: >-
+                        lastTransitionTime is the last time the condition transitioned from one status
+                        to another. This should be when the underlying condition changed.  If that is not
+                        known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: >-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      type: string
+                    observedGeneration:
+                      description: >-
+                        observedGeneration represents the .metadata.generation that the condition was
+                        set based upon. For instance, if .metadata.generation is currently 12, but the
+                        .status.conditions[x].observedGeneration is 9, the condition is out of date with
+                        respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: >-
+                        reason contains a programmatic identifier indicating the reason for the
+                        condition's last transition. Producers of specific condition types may define expected
+                        values and meanings for this field, and whether the values are considered a
+                        guaranteed API. The value should be a CamelCase string. This field may not be empty.
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+              extraUsage:
+                default: []
+                description: What the object may do that was not declared, as KMIP names it.
+                items:
+                  type: string
+                type: array
+              publicKeyUniqueIdentifier:
+                description: That of the public key of a pair.
+                nullable: true
+                type: string
+              state:
+                description: Its *State*, as KMIP names it.
+                nullable: true
+                type: string
+              uniqueIdentifier:
+                description: Its *Unique Identifier* (of the private key, for a pair).
+                nullable: true
+                type: string
+            type: object
+        required:
+        - spec
+        title: KmipObject
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: kmipsyncedsecrets.kmipkit.github.io
+spec:
+  group: kmipkit.github.io
+  names:
+    kind: KmipSyncedSecret
+    plural: kmipsyncedsecrets
+    singular: kmipsyncedsecret
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: Ready
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].reason
+      name: Reason
+      type: string
+    - jsonPath: .spec.secretName
+      name: Secret
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: A Secret kept in step with objects of the KMS.
+        properties:
+          spec:
+            description: A Secret kept in step with objects of the KMS.
+            properties:
+              connection:
+                description: The KmipConnection of this namespace to use.
+                maxLength: 253
+                minLength: 1
+                type: string
+              data:
+                description: What the Secret has, all of it.
+                items:
+                  description: An object of the KMS, and the key of the Secret its bytes go to.
+                  properties:
+                    key:
+                      description: The key of the Secret.
+                      maxLength: 253
+                      minLength: 1
+                      pattern: ^[-._a-zA-Z0-9]+$
+                      type: string
+                    name:
+                      description: |-
+                        The *Name* of the object in use: when it is rotated, the name leads to
+                        the new one.
+                      maxLength: 1024
+                      minLength: 1
+                      nullable: true
+                      type: string
+                    uniqueIdentifier:
+                      description: Or the *Unique Identifier* of one object, always that one.
+                      maxLength: 1024
+                      minLength: 1
+                      nullable: true
+                      type: string
+                  required:
+                  - key
+                  type: object
+                  x-kubernetes-validations:
+                  - message: give name or uniqueIdentifier
+                    rule: has(self.name) != has(self.uniqueIdentifier)
+                maxItems: 64
+                minItems: 1
+                type: array
+                x-kubernetes-list-map-keys:
+                - key
+                x-kubernetes-list-type: map
+              refreshSeconds:
+                default: 3600
+                description: How often the KMS is asked again, in seconds.
+                format: uint32
+                minimum: 10.0
+                type: integer
+              secretName:
+                description: |-
+                  The Secret to write, in this namespace. It is made, belongs to this
+                  resource and goes with it: one that exists already is not touched.
+                maxLength: 253
+                minLength: 1
+                type: string
+                x-kubernetes-validations:
+                - message: "the Secret cannot change: declare another"
+                  rule: self == oldSelf
+            required:
+            - connection
+            - data
+            - secretName
+            type: object
+          status:
+            description: |-
+              What the operator last did with the Secret. Never a value, nor anything
+              computed from one.
+            nullable: true
+            properties:
+              conditions:
+                default: []
+                description: "`Ready`: whether the Secret has what the KMS has, and why not."
+                items:
+                  description: >-
+                    Condition contains details for one aspect of the current state of this API
+                    Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: >-
+                        lastTransitionTime is the last time the condition transitioned from one status
+                        to another. This should be when the underlying condition changed.  If that is not
+                        known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: >-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      type: string
+                    observedGeneration:
+                      description: >-
+                        observedGeneration represents the .metadata.generation that the condition was
+                        set based upon. For instance, if .metadata.generation is currently 12, but the
+                        .status.conditions[x].observedGeneration is 9, the condition is out of date with
+                        respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: >-
+                        reason contains a programmatic identifier indicating the reason for the
+                        condition's last transition. Producers of specific condition types may define expected
+                        values and meanings for this field, and whether the values are considered a
+                        guaranteed API. The value should be a CamelCase string. This field may not be empty.
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+              lastDriftTime:
+                description: |-
+                  When the operator last put the Secret back, because somebody else had
+                  changed or deleted it.
+                format: date-time
+                nullable: true
+                type: string
+              objects:
+                default: []
+                description: The object each key of the Secret has now.
+                items:
+                  description: Where a key of the Secret came from.
+                  properties:
+                    key:
+                      description: The key of the Secret.
+                      type: string
+                    uniqueIdentifier:
+                      description: The *Unique Identifier* of the object whose bytes it has.
+                      type: string
+                  required:
+                  - key
+                  - uniqueIdentifier
+                  type: object
+                type: array
+              secretResourceVersion:
+                description: The `resourceVersion` of the Secret as the operator left it.
+                nullable: true
+                type: string
+            type: object
+        required:
+        - spec
+        title: KmipSyncedSecret
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

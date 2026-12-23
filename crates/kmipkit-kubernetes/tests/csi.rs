@@ -1,0 +1,218 @@
+//! The provider called as the Secrets Store CSI Driver calls it: through its
+//! gRPC interface, on its Unix socket, with what the driver sends.
+#![allow(missing_docs)]
+
+#[path = "../../kmipkit/tests/certificates/mod.rs"]
+mod certificates;
+#[path = "../../kmipkit/tests/fake/mod.rs"]
+mod fake;
+mod lab;
+#[path = "../../kmipkit/tests/servers/mod.rs"]
+mod servers;
+
+use std::collections::BTreeMap;
+use std::os::unix::fs::PermissionsExt;
+use std::path::PathBuf;
+use std::time::Duration;
+
+use kmipkit::protocol::attributes::{Attribute, Name};
+use kmipkit_kubernetes::csi;
+use kmipkit_kubernetes::v1alpha1::csi_driver_provider_client::CsiDriverProviderClient;
+use kmipkit_kubernetes::v1alpha1::{MountRequest, MountResponse, VersionRequest};
+use lab::Lab;
+use serde_json::{Value, json};
+use tonic::transport::Channel;
+use tonic::{Code, Status};
+
+/// The provider of `lab` on a socket of its own, and a client of it.
+async fn provider(lab: &Lab, name: &str) -> (CsiDriverProviderClient<Channel>, PathBuf) {
+    // Short: the path of a socket has at most 107 bytes.
+    let socket =
+        std::env::temp_dir().join(format!("kmipkit-csi-{}-{name}.sock", std::process::id()));
+    // One left by a provider that ended without cleaning.
+    std::fs::write(&socket, "").unwrap();
+    let (client, path) = (
+        lab.client(include_str!("../manifests/csi-provider.yaml")),
+        socket.clone(),
+    );
+    tokio::spawn(async move { csi::serve(client, &path).await.unwrap() });
+    for _ in 0..100 {
+        if let Ok(client) =
+            CsiDriverProviderClient::connect(format!("unix://{}", socket.display())).await
+        {
+            return (client, socket);
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the provider does not answer");
+}
+
+/// What the driver sends for a pod of `namespace`: its nodeserver.go.
+fn request(lab: &Lab, namespace: &str, objects: &str) -> MountRequest {
+    let attributes = json!({
+        "connection": "kms", "objects": objects,
+        "secretProviderClass": "db", "csi.storage.k8s.io/pod.name": "web",
+        "csi.storage.k8s.io/pod.namespace": namespace, "csi.storage.k8s.io/ephemeral": "true",
+    });
+    let secrets: BTreeMap<&str, String> = lab
+        .identity()
+        .into_iter()
+        .map(|(key, value)| (key, String::from_utf8(value).unwrap()))
+        .collect();
+    MountRequest {
+        attributes: attributes.to_string(),
+        secrets: json!(secrets).to_string(),
+        target_path: "/var/lib/kubelet/pods/x/mount".into(),
+        permission: "420".into(),
+        current_object_version: Vec::new(),
+    }
+}
+
+fn refused(answer: Result<tonic::Response<MountResponse>, Status>) -> String {
+    let status = answer.unwrap_err();
+    assert_eq!(status.code(), Code::FailedPrecondition);
+    status.message().to_string()
+}
+
+#[tokio::test]
+async fn a_pod_mounts_objects_as_files() {
+    let lab = Lab::new();
+    let first = lab.password("database", b"hunter2");
+    let (mut client, socket) = provider(&lab, "files").await;
+    assert_eq!(
+        std::fs::metadata(&socket).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    let version = client
+        .version(VersionRequest {
+            version: "v1alpha1".into(),
+        })
+        .await
+        .unwrap()
+        .into_inner();
+    assert_eq!(
+        (version.version.as_str(), version.runtime_name.as_str()),
+        ("v1alpha1", "kmipkit")
+    );
+    assert_eq!(version.runtime_version, env!("CARGO_PKG_VERSION"));
+
+    let objects = format!(
+        "- path: db/password\n  name: database\n- path: always\n  uniqueIdentifier: {first}\n"
+    );
+    let mounted = client
+        .mount(request(&lab, "team", &objects))
+        .await
+        .unwrap()
+        .into_inner();
+    let files = |answer: &MountResponse| {
+        answer
+            .files
+            .iter()
+            .map(|file| (file.path.clone(), file.mode, file.contents.clone()))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        files(&mounted),
+        [
+            ("db/password".into(), 0o644, b"hunter2".to_vec()),
+            ("always".into(), 0o644, b"hunter2".to_vec())
+        ]
+    );
+    let versions = |answer: &MountResponse| {
+        answer
+            .object_version
+            .iter()
+            .map(|of| (of.id.clone(), of.version.clone()))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        versions(&mounted),
+        [
+            ("db/password".into(), first.clone()),
+            ("always".into(), first.clone())
+        ]
+    );
+
+    // The driver asks again, and the name leads to another object: another
+    // version, which is how the driver knows. The identifier does not move.
+    lab.admin()
+        .modify_attribute(first.as_str(), Attribute::Name(Name::new("database-old")))
+        .replacing(Attribute::Name(Name::new("database")))
+        .send()
+        .unwrap();
+    let second = lab.password("database", b"correct horse");
+    let mut again = request(&lab, "team", &objects);
+    again.current_object_version = mounted.object_version;
+    let mounted = client.mount(again).await.unwrap().into_inner();
+    assert_eq!(files(&mounted)[0].2, b"correct horse");
+    assert_eq!(
+        versions(&mounted),
+        [("db/password".into(), second), ("always".into(), first)]
+    );
+
+    // It asked the API server for the connection, and for no Secret.
+    let asked = lab.cluster.lock().unwrap().asked.clone();
+    assert!(
+        !asked.is_empty()
+            && asked
+                .iter()
+                .all(|path| path.ends_with("/namespaces/team/kmipconnections/kms")),
+        "{asked:?}"
+    );
+    let _ = std::fs::remove_file(socket);
+}
+
+#[tokio::test]
+async fn what_cannot_be_mounted_says_why_and_no_secret() {
+    let lab = Lab::new();
+    lab.password("database", b"hunter2");
+    let (mut client, socket) = provider(&lab, "refused").await;
+    let good = "[{path: a, name: database}]";
+    client.mount(request(&lab, "team", good)).await.unwrap();
+
+    for (objects, says) in [
+        ("[]", "there is none"),
+        ("nothing", "objects"),
+        ("[{path: a, name: database, colour: red}]", "colour"),
+        ("[{path: /etc/passwd, name: database}]", "not a path inside"),
+        ("[{path: a/../../b, name: database}]", "not a path inside"),
+        ("[{path: ..data, name: database}]", "not a path inside"),
+        ("[{path: a//b, name: database}]", "not a path inside"),
+        (
+            "[{path: a, name: database}, {path: a, name: database}]",
+            "written twice",
+        ),
+        ("[{path: a}]", "give name or uniqueIdentifier"),
+        ("[{path: a, name: nobody}]", "NotFound: a: "),
+        ("[{path: a, uniqueIdentifier: nobody}]", "KmipServer: a: "),
+    ] {
+        let message = refused(client.mount(request(&lab, "team", objects)).await);
+        assert!(message.contains(says), "{objects}: {message}");
+    }
+
+    // The namespace is the pod's: the connection of another is not there.
+    let message = refused(client.mount(request(&lab, "other", good)).await);
+    assert!(message.starts_with("ConnectionNotFound"), "{message}");
+
+    // Without the Secret, or with one that is not of a client.
+    for (secrets, says) in [
+        ("null", "nodePublishSecretRef: it must name \"kms-client\""),
+        ("{}", "nodePublishSecretRef"),
+        ("{\"password\": \"hunter2\"}", "InvalidSecret"),
+        ("\"hunter2\"", "not a map of texts"),
+    ] {
+        let mut without = request(&lab, "team", good);
+        without.secrets = secrets.into();
+        let message = refused(client.mount(without).await);
+        assert!(
+            message.contains(says) && !message.contains("hunter2"),
+            "{message}"
+        );
+    }
+    let mut without = request(&lab, "team", good);
+    let mut attributes: Value = serde_json::from_str(&without.attributes).unwrap();
+    attributes.as_object_mut().unwrap().remove("connection");
+    without.attributes = attributes.to_string();
+    assert!(refused(client.mount(without).await).contains("parameters.connection"));
+    let _ = std::fs::remove_file(socket);
+}

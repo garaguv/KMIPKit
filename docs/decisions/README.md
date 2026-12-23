@@ -60,6 +60,7 @@ under the table says so.
 | [0050](0050-terraform-provider.md) | A Terraform provider over the Go binding: one file per platform, and `destroy` destroys | Accepted |
 | [0051](0051-the-oasis-case-player.md) | The OASIS case player: a crate of its own, in Rust only, over raw trees | Accepted |
 | [0052](0052-policies-for-standards-are-files.md) | Policies for standards (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS) are files to copy, not names in the library | Accepted |
+| [0053](0053-kubernetes.md) | Kubernetes: an operator and a CSI provider in one Rust program, without a Secret until it is let in | Accepted |
 | [0054](0054-limits-of-a-reused-data-key.md) | The limits of a data key that is kept: how much it seals, for how long, and what lets it go | Accepted |
 | [0056](0056-blind-index.md) | A blind index: an equality fingerprint with a key of its own, sealed by the envelope | Accepted |
 | [0057](0057-secrets-in-configuration.md) | Secrets in a program's configuration: named in it, read at the start, never by default without them | Accepted |
