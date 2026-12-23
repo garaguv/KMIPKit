@@ -43,7 +43,7 @@ import {
 } from './native.ts';
 import type { Options } from './options.ts';
 import { numbersToC, optionsToC, scalarsToC } from './options.ts';
-import { callable, fields, kindOf, list, text } from './values.ts';
+import { callable, fields, kindOf, list, present, text } from './values.ts';
 
 /** What a run of the probe is told. Only `connection` is required: what is 0, empty or not given is
  * the default. */
@@ -305,7 +305,7 @@ async function measure(
         const c = keep.struct(ffi.kmip_probe_options).set('connection', address).set('stop', stop);
         scalarsToC(loose(c), given, SCALARS, keep, 'ProbeOptions');
         numbersToC(loose(c.get('transports')), given.transports, keep, 'ProbeOptions.transports');
-        if (given.progress) {
+        if (present(given.progress)) {
           const told = progressCallback(callable(given.progress, 'ProbeOptions.progress'));
           callbacks.push(told);
           c.set('progress', told.function).set('progress_user', told.user);

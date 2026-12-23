@@ -50,7 +50,8 @@ console.log(results.get(created).uniqueIdentifier, results.length);
 | `results.error(receipt)` | Its error, or `null` |
 | `results.rawTtlv`, `rawJson`, `rawXml` | The response message as it arrived |
 
-A receipt of another batch is a `RangeError`.
+A receipt of another batch, or of a request added after the batch was sent, is
+a `RangeError`.
 
 ## Each request has its own outcome
 

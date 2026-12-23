@@ -100,6 +100,19 @@ test('what would not verify is refused', async () => {
   assert.equal(jwkSet([]), '{"keys":[]}');
 });
 
+test('the copy of what is signed is erased', async (t) => {
+  const [privateKey, publicKey] = await activePair(client, EC, 256);
+  const key = await JwsKey.read(client, publicKey);
+  const from = t.mock.method(Buffer, 'from');
+  const input = new TextEncoder().encode('a.token');
+  await key.sign(client, privateKey, input);
+  const copies = from.mock.calls.filter((call) => call.arguments[0] === (input as never));
+  assert.deepEqual(
+    copies.map(({ result }) => result),
+    [Buffer.alloc(input.length)],
+  );
+});
+
 test('many tokens are signed at once with one key', async () => {
   const [privateKey, publicKey] = await activePair(client, EC, 256);
   const key = await JwsKey.read(client, publicKey);

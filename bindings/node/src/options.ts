@@ -31,6 +31,7 @@ import {
   list,
   long,
   number,
+  present,
   snake,
   text,
 } from './values.ts';
@@ -406,12 +407,14 @@ export function optionsToC(
       struct.get('vendors').set('items', structs[0]!.address).set('count', vendors.length);
     }
   }
-  if (given.retry) c.set('retry', retryToC(given.retry, keep, 'Options.retry'));
-  if (given.connectRetry) {
+  if (present(given.retry)) c.set('retry', retryToC(given.retry, keep, 'Options.retry'));
+  if (present(given.connectRetry)) {
     c.set('connect_retry', retryToC(given.connectRetry, keep, 'Options.connectRetry'));
   }
-  const trace = given.trace ? callable(given.trace, 'Options.trace') : null;
-  const hook = given.requestHook ? callable(given.requestHook, 'Options.requestHook') : null;
+  const trace = present(given.trace) ? callable(given.trace, 'Options.trace') : null;
+  const hook = present(given.requestHook)
+    ? callable(given.requestHook, 'Options.requestHook')
+    : null;
   // Last: nothing above, which may fail, has to release them.
   const callbacks: Callback[] = [];
   if (trace !== null) {

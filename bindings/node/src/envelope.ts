@@ -15,7 +15,7 @@ import { takeBuffer } from './item.ts';
 import { Life } from './life.ts';
 import type { Pointer } from './native.ts';
 import { callbacks, lib, off, readBytes, readStruct, readText, writeBytes } from './native.ts';
-import { bytes, fields, flag, kindOf, list, long, number, text } from './values.ts';
+import { bytes, fields, flag, kindOf, list, long, number, present, text } from './values.ts';
 
 /** What sealed data says of itself, read without the KMS. Nothing of it is authenticated until the
  * data is opened. */
@@ -133,20 +133,20 @@ export class Envelope {
   constructor(key: string, options: EnvelopeOptions = {}) {
     const given = fields(options, OPTIONS, 'EnvelopeOptions');
     const settings: Setting[] = [];
-    if (given.accept) {
+    if (present(given.accept)) {
       for (const each of list(given.accept, 'accept')) settings.push(accept(each as string));
     }
     if (given.acceptAnyKey !== undefined && flag(given.acceptAnyKey, 'acceptAnyKey')) {
       settings.push(acceptAnyKey());
     }
     if (given.segmentSize !== undefined) settings.push(segmentSize(given.segmentSize));
-    if (given.reuseDataKey) {
+    if (present(given.reuseDataKey)) {
       settings.push(reuseDataKey(given.reuseDataKey.messages, given.reuseDataKey.ms));
     }
     if (given.reuseDataKeyBytes !== undefined) {
       settings.push(reuseDataKeyBytes(given.reuseDataKeyBytes));
     }
-    if (given.cacheDataKeys) {
+    if (present(given.cacheDataKeys)) {
       settings.push(cacheDataKeys(given.cacheDataKeys.entries, given.cacheDataKeys.ms));
     }
     const of = text(key, 'key');
@@ -357,8 +357,14 @@ export class Envelope {
     name: 'kmip_envelope_seal_stream' | 'kmip_envelope_open_stream',
   ): Promise<void> {
     const bound = bytes(context, 'context');
-    const reader = readerOf(source);
     const writer = writerOf(target);
+    let reader: ReturnType<typeof readerOf>;
+    try {
+      reader = readerOf(source);
+    } catch (error) {
+      writer.release();
+      throw error;
+    }
     let failure: { error: unknown } | undefined;
     // What a stream fails with is thrown once C returns.
     const guarded = async (body: () => Promise<void>): Promise<number> => {

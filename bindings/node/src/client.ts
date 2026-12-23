@@ -318,9 +318,13 @@ export class Client extends Operations<'client'> {
    * cover user and password; this covers the rest: device, attestation, ticket...). */
   async addCredential(credential: Item): Promise<void> {
     const given = credentialOf(credential).clone();
-    await this.#call((handle, keep) => {
-      attempt(keep, (error) => lib().kmip_client_add_credential(handle, given.handle, error));
-    });
+    try {
+      await this.#call((handle, keep) => {
+        attempt(keep, (error) => lib().kmip_client_add_credential(handle, given.handle, error));
+      });
+    } finally {
+      given.dispose();
+    }
   }
 
   /** Stops sending a credential added with `addCredential` or given in the options: every one equal
@@ -328,13 +332,17 @@ export class Client extends Operations<'client'> {
    * *Logout*, or a credential that changed. */
   async removeCredential(credential: Item): Promise<boolean> {
     const given = credentialOf(credential).clone();
-    return this.#call((handle, keep) => {
-      const removed = keep.cell('b');
-      attempt(keep, (error) =>
-        lib().kmip_client_remove_credential(handle, given.handle, removed.address, error),
-      );
-      return removed.get('value');
-    });
+    try {
+      return await this.#call((handle, keep) => {
+        const removed = keep.cell('b');
+        attempt(keep, (error) =>
+          lib().kmip_client_remove_credential(handle, given.handle, removed.address, error),
+        );
+        return removed.get('value');
+      });
+    } finally {
+      given.dispose();
+    }
   }
 
   /** Tells the library one more product the server is, so that a request using something its version

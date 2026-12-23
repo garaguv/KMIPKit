@@ -15,7 +15,7 @@ import { attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import type { Pointer } from './native.ts';
 import { lib, off, readSized, readText, readTexts } from './native.ts';
-import { fields, flag, list, text } from './values.ts';
+import { fields, flag, list, present, text } from './values.ts';
 
 /** How a transfer is done. */
 export interface TransferOptions {
@@ -139,12 +139,12 @@ export async function run(
       .set('allow_clear_material', flag(given.allowClearMaterial ?? false, 'allowClearMaterial'))
       .set('register_only', flag(given.registerOnly ?? false, 'registerOnly'))
       .set('check_use', flag(given.checkUse ?? false, 'checkUse'));
-    if (given.wrappingKey) {
+    if (present(given.wrappingKey)) {
       const wrapping = fields(given.wrappingKey, WRAPPING_KEY, 'wrappingKey');
       c.set('wrapping_key_in_source', keep.text(text(wrapping.source, 'wrappingKey.source')));
       c.set('wrapping_key_in_target', keep.text(text(wrapping.target, 'wrappingKey.target')));
     }
-    if (given.only !== undefined && given.only !== null) {
+    if (present(given.only)) {
       const ids = list(given.only, 'only').map((each) => keep.text(text(each, 'only')));
       // With none it is still an array: none of them, not all of them.
       c.get('only').set('items', keep.array('p', ids)).set('count', ids.length);

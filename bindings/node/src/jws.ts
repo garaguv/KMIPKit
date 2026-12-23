@@ -75,16 +75,20 @@ export class JwsKey {
       text(privateKey, 'privateKey'),
       Buffer.from(bytes(signingInput, 'signingInput')),
     ];
-    return await this.#life.use((key) =>
-      Client.within(client, async (of, keep) => {
-        const out = keep.struct(ffi.kmip_buffer);
-        const [k, d, dl] = [keep.text(named), keep.bytes(given), given.length];
-        await attemptOff(keep, (error) =>
-          off().kmip_jws_key_sign(key, of, k, d, dl, out.address, error),
-        );
-        return takeBuffer(out);
-      }),
-    );
+    try {
+      return await this.#life.use((key) =>
+        Client.within(client, async (of, keep) => {
+          const out = keep.struct(ffi.kmip_buffer);
+          const [k, d, dl] = [keep.text(named), keep.bytes(given), given.length];
+          await attemptOff(keep, (error) =>
+            off().kmip_jws_key_sign(key, of, k, d, dl, out.address, error),
+          );
+          return takeBuffer(out);
+        }),
+      );
+    } finally {
+      given.fill(0);
+    }
   }
 
   /** @internal */

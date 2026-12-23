@@ -151,6 +151,7 @@ test('what cannot be is refused, before anything is sent', async () => {
   await assert.rejects(run({ ...options, transports: [99] }), InvalidArgument);
   await assert.rejects(run({ ...options, nope: 1 } as never), /nope/);
   await assert.rejects(run({ ...options, signal: 'stop' as never }), TypeError);
+  await assert.rejects(run({ ...options, progress: false as never }), TypeError);
   assert.match(await server.say(`state ${String(tls)}`, 'state'), /^untouched 0 0\s*$/);
 });
 

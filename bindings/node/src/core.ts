@@ -22,7 +22,7 @@ import { DataKind, IdKind, UniqueIdentifier } from './constants.ts';
 import { constantName } from './errors.ts';
 import type { Item } from './item.ts';
 import type { Layout } from './native.ts';
-import { fields as only, number, text } from './values.ts';
+import { fields as only, number, present, text } from './values.ts';
 
 /**
  * A *Unique Identifier* in one of the forms other than plain text.
@@ -194,7 +194,7 @@ export const CALL_FIELDS: ReadonlySet<string> = new Set([
  * settings; what `settings` does not say stays as it was. */
 export function withSettings<T extends Settings>(given: T, settings: Settings): T {
   const of = only(settings, SETTING_FIELDS, 'the settings');
-  const said = Object.entries(of).filter(([, value]) => value !== undefined && value !== 0);
+  const said = Object.entries(of).filter(([, value]) => present(value) && value !== 0);
   return { ...given, ...(Object.fromEntries(said) as Settings) };
 }
 

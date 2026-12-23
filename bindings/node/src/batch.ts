@@ -12,7 +12,7 @@ import { attempt, errorFrom, KmipError } from './errors.ts';
 import type { Pointer } from './native.ts';
 import { lib, readValue } from './native.ts';
 import { Operations } from './operations.ts';
-import { fields, kindOf, number } from './values.ts';
+import { fields, kindOf, number, present } from './values.ts';
 
 /** What a batch is sent with: the settings and the fields of a `Call`, but for its extensions,
  * which each request has, and how the server goes on after a failure. */
@@ -149,20 +149,28 @@ export class BatchResults {
     });
   }
 
+  #of(receipt: Receipt<Response>): Response | KmipError {
+    ofThisBatch(receipt, this.#batch);
+    const result = this.#results[receipt.index];
+    if (result === undefined) {
+      throw new RangeError('the request was added to the batch after it was sent');
+    }
+    return result;
+  }
+
   /** The response of the request with this receipt, or the `KmipError` it failed with, thrown: as it
    * would have failed alone, or `NotPerformed` if the server did not do it because an earlier one
-   * failed. A receipt of another batch is a `RangeError`, also for `error`. */
+   * failed. A receipt of another batch, or of a request added after this was sent, is a
+   * `RangeError`, also for `error`. */
   get<R extends Response>(receipt: Receipt<R>): R {
-    ofThisBatch(receipt, this.#batch);
-    const result = this.#results[receipt.index]!;
+    const result = this.#of(receipt);
     if (result instanceof KmipError) throw result;
     return result as R;
   }
 
   /** The error of the request with this receipt, or null if it worked. */
   error(receipt: Receipt<Response>): KmipError | null {
-    ofThisBatch(receipt, this.#batch);
-    const result = this.#results[receipt.index]!;
+    const result = this.#of(receipt);
     return result instanceof KmipError ? result : null;
   }
 
@@ -195,15 +203,16 @@ export function fillBatch(batch: Batch, handle: Pointer): Given {
   );
   const ephemeral = batch.ephemeralRequests;
   return keepingNow((keep) => {
-    if (errorContinuation) {
+    // 0 is what is not said, as in the settings.
+    if (present(errorContinuation) && errorContinuation !== 0) {
       const option = number(errorContinuation, 'uint32_t', 'BatchOptions.errorContinuation');
       attempt(keep, (error) => lib().kmip_batch_set_error_continuation(handle, option, error));
     }
-    if (asynchronous) {
+    if (present(asynchronous) && asynchronous !== 0) {
       const indicator = number(asynchronous, 'uint32_t', 'BatchOptions.asynchronous');
       attempt(keep, (error) => lib().kmip_batch_set_asynchronous(handle, indicator, error));
     }
-    if (Object.values(call).some((value) => value)) {
+    if (Object.values(call).some(present)) {
       const given = callToC(call, keep);
       attempt(keep, (error) => lib().kmip_batch_set_call(handle, given, error));
     }

@@ -159,6 +159,11 @@ test('what a stream fails with is the error, as it is', async () => {
   );
   await assert.rejects(envelope.sealStream(client, 3 as never, new Sink(), CONTEXT), TypeError);
   await assert.rejects(envelope.sealStream(client, [], 3 as never, CONTEXT), TypeError);
+  // Neither stream is left taken for what is wrong with the other.
+  const [web, sink] = [new ReadableStream(), new WritableStream()];
+  await assert.rejects(envelope.sealStream(client, web, 3 as never, CONTEXT), TypeError);
+  await assert.rejects(envelope.sealStream(client, 3 as never, sink, CONTEXT), TypeError);
+  assert.deepEqual([web.locked, sink.locked], [false, false]);
   // The client is still good.
   await envelope.seal(client, data(1), CONTEXT);
 });
@@ -266,6 +271,9 @@ test('what is given is checked before anything is sent', async () => {
   const key = await kmsKey();
   assert.throws(() => new Envelope(3 as never), TypeError);
   assert.throws(() => new Envelope(key, { nope: 1 } as never), /nope/);
+  for (const name of ['accept', 'reuseDataKey', 'cacheDataKeys']) {
+    assert.throws(() => new Envelope(key, { [name]: false }), TypeError);
+  }
   assert.throws(() => new Envelope(key, { segmentSize: 2 ** 32 + 16 }), RangeError);
   const envelope = closing(new Envelope(key));
   for (const wrong of [-1, 2 ** 64, 1.5]) {

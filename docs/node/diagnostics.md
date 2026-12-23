@@ -117,7 +117,10 @@ disableLogging();
 A line (`LogLine`) starts with `conn=N call=M`, so that the lines of one
 request can be told from the others. It never has a secret; it does have host
 names and the names and identifiers of objects. What the program sets wins
-over the environment, which is read once. `LogLevel` has the numbers that the
+over the environment, which is read once. The logs are of the whole process:
+a worker thread that turns them on takes them from the function they had, and
+once it ends their lines go nowhere until another thread turns them on. Do it
+on the thread that lasts. `LogLevel` has the numbers that the
 C library gives the levels; no function here takes them. More:
 [the library's logs](../diagnostics.md#the-librarys-logs).
 

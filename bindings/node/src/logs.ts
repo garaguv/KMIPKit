@@ -67,7 +67,8 @@ function set(level: LogLevel, log: ((line: LogLine) => void) | null): void {
  *
  * The logs are off by default. Without changing the program, the environment variable
  * `KMIPKIT_LOG=debug` turns them on to the standard error, and `KMIPKIT_LOG_FILE` to a file; what
- * this function sets wins over both. Nothing waits for `log`.
+ * this function sets wins over both. Nothing waits for `log`. They are of the whole process: once the
+ * worker thread that turned them on ends, their lines go nowhere.
  */
 export function enableLogging(level: Level = 'debug', log?: (line: LogLine) => void): void {
   const number =

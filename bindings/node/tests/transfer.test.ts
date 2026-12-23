@@ -100,6 +100,8 @@ test('what no object can go without is an error', async () => {
     transfer.run(source, target, 'old', journal, { dry_run: true } as never),
     TypeError,
   );
+  const wrappingKey = '' as never;
+  await assert.rejects(transfer.run(source, target, 'old', journal, { wrappingKey }), TypeError);
   const closed = await connected(to);
   await closed.close();
   await assert.rejects(transfer.run(source, closed, 'old', journal), StateError);

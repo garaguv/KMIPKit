@@ -89,6 +89,12 @@ export function list(value: unknown, what: string): readonly unknown[] {
   return [...(value as unknown[])];
 }
 
+/** Whether an option was given. Any other value that JavaScript takes for false is checked as every
+ * value is: `requestHook: false` is a mistake, not a client without a hook. */
+export function present<T>(value: T | null | undefined): value is T {
+  return value !== undefined && value !== null;
+}
+
 /** `value` as a function. */
 export function callable<T>(value: T, what: string): T {
   if (typeof value !== 'function')

@@ -96,6 +96,44 @@ test('a batch: its receipts, and an error of one request', async () => {
   const other = new Batch();
   assert.throws(() => results.get(other.discoverVersions()), /batch/);
   await assert.rejects(client.sendBatch(other.requests as never), TypeError);
+  // A batch may be added to after it was sent: what was sent has no result of it.
+  const later = batch.get('no-such-object');
+  for (const ask of ['get', 'error'] as const) {
+    assert.throws(() => results[ask](later), /added to the batch after it was sent/);
+  }
+  // A setting that is null says nothing, as in the options.
+  const set = new Batch({ tagNames: k.TagNames.HEXADECIMAL });
+  set.setSettings({ tagNames: null } as never);
+  assert.equal(set.options.tagNames, k.TagNames.HEXADECIMAL);
+  for (const wrong of [{ errorContinuation: '' }, { asynchronous: false }]) {
+    await assert.rejects(client.sendBatch(new Batch(wrong as never)), TypeError);
+  }
+});
+
+test('what JavaScript takes for false is not an option that was not given', async () => {
+  for (const name of ['requestHook', 'trace', 'retry', 'connectRetry']) {
+    for (const wrong of [false, '', 0]) {
+      await assert.rejects(Client.connect(server.options({ [name]: wrong })), TypeError);
+    }
+  }
+});
+
+test('the copy of a credential is erased', async (t) => {
+  const of = closing(await Client.connect(server.options()));
+  const clone = t.mock.method(k.Item.prototype, 'clone');
+  const credential = k.Item.structure(
+    Tag.CREDENTIAL,
+    k.Item.enumeration(Tag.CREDENTIAL_TYPE, k.CredentialType.USERNAME_AND_PASSWORD),
+    k.Item.structure(
+      Tag.CREDENTIAL_VALUE,
+      k.Item.text(Tag.USERNAME, 'someone'),
+      k.Item.text(Tag.PASSWORD, 'of the test'),
+    ),
+  );
+  await of.addCredential(credential);
+  assert.equal(await of.removeCredential(credential), true);
+  assert.equal(clone.mock.callCount(), 2);
+  for (const { result } of clone.mock.calls) assert.throws(() => result!.tag, k.StateError);
 });
 
 test('every setting reaches the wire, of a call and of the connection', async () => {
@@ -461,8 +499,9 @@ test('the calls that wait for a client of a pool wait without a thread, in their
   const trace = (event: k.Event) => {
     if (event.kind === k.EventKind.POOL_WAITED) waited.push(event.durationUs);
   };
-  const pool = await Pool.connect(server.options({ trace }), 2);
-  const lent = [await pool.get(), await pool.get()];
+  const pool = await Pool.connect(server.options({ trace }), 1);
+  // One, so that the calls also begin in the order of their turns.
+  const lent = await pool.get();
   const threads = () => (process.platform === 'linux' ? readdirSync('/proc/self/task').length : 0);
   const before = threads();
   const order: number[] = [];
@@ -475,7 +514,7 @@ test('the calls that wait for a client of a pool wait without a thread, in their
   await sleep(50);
   assert.ok(threads() - before < 10, String(threads() - before));
   assert.equal(await pool.tryGet(), null);
-  await Promise.all(lent.map((each) => each.close()));
+  await lent.close();
   await Promise.all(waiting);
   assert.deepEqual(
     order,
@@ -484,13 +523,13 @@ test('the calls that wait for a client of a pool wait without a thread, in their
   while (waited.length < waiting.length) await sleep(5);
   assert.ok(waited.every((us) => us >= 40_000));
   // Closing it ends the waits.
-  const [one, two] = [await pool.get(), await pool.get()];
+  const last = await pool.get();
   const late = [pool.get(), pool.get()].map((each) =>
     assert.rejects(each, { code: 'ERR_KMIP_CLOSED' }),
   );
   await pool.close();
   await Promise.all(late);
-  assert.ok(one.closed && two.closed);
+  assert.ok(last.closed);
 });
 
 test('a client that cannot be given back on a thread is given back all the same', async (t) => {
