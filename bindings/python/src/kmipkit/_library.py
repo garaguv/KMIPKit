@@ -53,10 +53,11 @@ def _file_names() -> list[str]:
 
 def _open(path: str) -> ctypes.CDLL:
     if sys.platform == "win32":
-        # The DLLs it needs (OpenSSL's) are looked for next to it too.
-        directory = os.path.dirname(os.path.abspath(path))
+        # The DLLs it needs (OpenSSL's) are looked for next to it too. A bare
+        # name has no directory: the working one is not searched for it.
+        directory = os.path.dirname(path)
         if os.path.isdir(directory):
-            os.add_dll_directory(directory)
+            os.add_dll_directory(os.path.abspath(directory))
     return ctypes.CDLL(path)
 
 

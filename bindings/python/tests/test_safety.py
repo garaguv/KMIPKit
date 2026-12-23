@@ -45,6 +45,7 @@ from kmipkit import (
     Pool,
     Refusal,
     _convert,
+    _library,
     aio,
     byok,
     jwk_set,
@@ -1629,3 +1630,18 @@ def test_an_order_to_stop_in_the_hook_of_an_async_pool_refuses(servers: Servers)
                 await pool.create_aes_key(256)
 
     asyncio.run(main())
+
+
+@pytest.mark.parametrize(
+    ("path", "added"),
+    [("kmipkit_c.dll", []), (os.path.join(".", "kmipkit_c.dll"), [os.getcwd()])],
+)
+def test_a_bare_name_is_not_looked_for_in_the_working_directory_on_windows(
+    monkeypatch: pytest.MonkeyPatch, path: str, added: list[str]
+) -> None:
+    searched: list[str] = []
+    monkeypatch.setattr("sys.platform", "win32")
+    monkeypatch.setattr("os.add_dll_directory", searched.append, raising=False)
+    monkeypatch.setattr("ctypes.CDLL", lambda name: name)
+    _library._open(path)
+    assert searched == added

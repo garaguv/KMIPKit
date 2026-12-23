@@ -222,7 +222,8 @@ both are at `1.2.0`; they are released apart and need not be.
 
 On Windows, the directory of the library is added to the DLL search path
 (`os.add_dll_directory`) before it is loaded, so that DLLs next to it
-(OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any
+(OpenSSL's) are found. A bare name (`kmipkit_c.dll`) has none, and it is not
+looked for in the working directory: give a path for that (`.\kmipkit_c.dll`). On Linux and macOS the library finds OpenSSL as any
 program does.
 
 ## Wheels
