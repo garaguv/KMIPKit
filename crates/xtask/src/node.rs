@@ -516,11 +516,13 @@ fn callback(
             if name == "kmip_request_hook" {
                 let _ = writeln!(
                     out,
-                    "    /* Nothing leaves without having been judged. */\n    \
+                    "    /* Read before: the callback may be released once it was answered. */\n    \
+                     kmip_status (*refuse)(kmip_verdict *, const char *, kmip_error **) =\n        \
+                     (kmip_status (*)(kmip_verdict *, const char *, kmip_error **))((struct callback \
+                     *)user)->refuse;\n    \
+                     /* Nothing leaves without having been judged. */\n    \
                      if ({call} == {failure})\n        \
-                     ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))((struct callback \
-                     *)user)->refuse)(\n            \
-                     a2, \"the program that judges the requests has ended\", NULL);"
+                     refuse(a2, \"the program that judges the requests has ended\", NULL);"
                 );
             } else if returns == "void" {
                 let _ = writeln!(out, "    {call};");

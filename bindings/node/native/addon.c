@@ -314,9 +314,11 @@ static void run_job(struct job *job) {
      * nothing left to say it with. */
     if (message != NULL && !owner->closed) {
         message->job = job;
-        napi_call_threadsafe_function(owner->queue, message, napi_tsfn_nonblocking);
-        job = NULL;
-        message = NULL;
+        if (napi_call_threadsafe_function(owner->queue, message, napi_tsfn_nonblocking) ==
+            napi_ok) {
+            job = NULL;
+            message = NULL;
+        }
     }
     unlock(&owner->lock);
     free(message);
@@ -581,10 +583,9 @@ static void notice(struct callback *callback, int kind, const char *types, int c
         message->arguments[i].p = copy;
     }
     lock(&owner->lock);
-    if (copied && !owner->closed) {
-        napi_call_threadsafe_function(owner->queue, message, napi_tsfn_nonblocking);
+    if (copied && !owner->closed &&
+        napi_call_threadsafe_function(owner->queue, message, napi_tsfn_nonblocking) == napi_ok)
         message = NULL;
-    }
     unlock(&owner->lock);
     if (message != NULL) free_message(message);
 }
@@ -612,9 +613,13 @@ static int64_t ask(struct callback *callback, int kind, const char *types, int c
     owner->references++;
     if (!owner->closed) {
         message->users++;
-        napi_call_threadsafe_function(owner->queue, message, napi_tsfn_nonblocking);
-        while (!message->answered && !owner->closed) wait_for(&owner->answered, &owner->lock);
-        if (message->answered) result = message->result;
+        if (napi_call_threadsafe_function(owner->queue, message, napi_tsfn_nonblocking) ==
+            napi_ok) {
+            while (!message->answered && !owner->closed) wait_for(&owner->answered, &owner->lock);
+            if (message->answered) result = message->result;
+        } else {
+            message->users--;
+        }
     }
     unlock(&owner->lock);
     if (leave_message(message)) free_message(message);

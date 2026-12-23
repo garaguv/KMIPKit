@@ -3532,10 +3532,12 @@ static void back_kmip_trace_function(void *user, const kmip_event *a0) {
 }
 static void back_kmip_request_hook(void *user, const uint8_t *a0, size_t a1, kmip_verdict *a2) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}};
+    /* Read before: the callback may be released once it was answered. */
+    kmip_status (*refuse)(kmip_verdict *, const char *, kmip_error **) =
+        (kmip_status (*)(kmip_verdict *, const char *, kmip_error **))((struct callback *)user)->refuse;
     /* Nothing leaves without having been judged. */
     if (ask(user, 2, "pzp", 3, given, -1) == -1)
-        ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))((struct callback *)user)->refuse)(
-            a2, "the program that judges the requests has ended", NULL);
+        refuse(a2, "the program that judges the requests has ended", NULL);
 }
 static void back_kmip_transport_exchange(void *user, const uint8_t *a0, size_t a1, kmip_reply *a2) {
     const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}};
