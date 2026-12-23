@@ -70,7 +70,9 @@ children, and one of which may be the very OpenSSL it needs itself.
     itself: here twice does no harm but a count in the *Usage Limits*, and the program
     does not know what a connection is.
 13. **The data of an operation in parts is kept and sent at once**, up to 15 MiB. KMIP
-    can take it in parts, but a server need not, and each part would be a request.
+    can take it in parts, but a server need not, and each part would be a request. A
+    program whose buffer for the last part is of a fixed size cannot have a longer
+    result: `pkcs11-tool` seems to be one, with 1 KiB, and the guide says so.
 14. **OpenSSL is inside the released files, also on Linux**, unlike in the
     [C library](../releases.md#openssl-in-the-prebuilt-libraries), and reads no
     configuration. The OpenSSL of the program has the provider that calls this module.
@@ -87,6 +89,14 @@ children, and one of which may be the very OpenSSL it needs itself.
 - The objects are kept as they were first seen. A new name, a new state, or a pair of
   keys that changes its links are seen when the program starts again; the KMS is
   what refuses.
+- The first search for every object reads each of them, and a certificate that is asked
+  for by its `CKA_ID`, the identifier of another object, is looked for among all. Later
+  searches are a *Locate* and what is new. Without *Located Items*, which neither
+  Cosmian KMS 5.30.0 nor Utimaco ESKM 8.54.9 sends, one *Locate* more says that there
+  are no others.
+- PKCS#11 waits for each answer, and so does the program: a server with one thread for
+  many clients, as nginx, stops with the KMS. A short `timeout` is what there is. To
+  fail at once for a while after a failure would be a state to explain and to tune.
 - SSH, which signs a hash, does not work with a server that hashes it again
   (Utimaco ESKM 8.54.9).
 - The distribution's updates of OpenSSL and its FIPS provider do not reach the

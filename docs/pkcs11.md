@@ -22,7 +22,9 @@ Take the file of your platform from the
 | `macos-arm64`, `macos-x86_64` | `libkmipkit_pkcs11.dylib`, for macOS 11 or later |
 | `windows-x86_64` | `kmipkit_pkcs11.dll` |
 
-It is one file, with OpenSSL inside. Put it anywhere: `/usr/local/lib` in what
+It is one file, with OpenSSL inside. On Windows it also needs the Visual C++ runtime
+(`vcruntime140.dll`), which many programs bring: if the module does not load, install
+Microsoft's *Visual C++ Redistributable*. Put the file anywhere: `/usr/local/lib` in what
 follows. From a clone, `cargo build --release -p kmipkit-pkcs11` makes the same with
 the OpenSSL of the system, and `--features vendored-openssl` with it inside.
 
@@ -63,7 +65,9 @@ takes any from a program that always sends one.
 
 If the server has `username` and no `password-file`, the token needs a PIN: it is the
 password of that user, and it is checked with the KMS. Until then the token looks
-empty.
+empty. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not
+Successful*, as KMIP says. One that answers something else gives another error, and
+the log says what it answered. This has not been tried against a real KMS.
 
 ## The keys
 
@@ -99,6 +103,10 @@ too. The example
 you have and its certificate, linked. For a certificate that is registered without
 links, the module looks for the private key with the same public key.
 
+A program that lists every object, as `--list-objects` and Java's `KeyStore` do, makes
+the module read each one the first time, with up to four requests for each. With
+thousands of objects, give the client a certificate that sees only its own.
+
 The module makes, changes and destroys nothing: a program that asks for it gets
 `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the
 program ends. A key made later is found. One that was revoked is refused by the KMS
@@ -126,6 +134,11 @@ tool --encrypt --mechanism AES-CBC-PAD --iv 000102030405060708090a0b0c0d0e0f \
 The `ID` of each key is in the list. Give that one: the tool takes the first key it
 finds if it has only a `--label`. It is part of OpenSC, and the way to see whether the
 module works before you give it to another program.
+
+Give `--encrypt` and `--decrypt` a file of less than 1 KiB. The tool sends a longer one
+in parts and, as far as we know, has a buffer of 1 KiB for the last of the result. The
+module gives the whole result there ([why](#functions-and-mechanisms)), so it answers
+`CKR_BUFFER_TOO_SMALL`. The tool itself has not been tried with a longer file.
 
 ### OpenSSL
 
@@ -200,8 +213,15 @@ The configuration and its certificates are read when nginx starts, as root, and 
 workers go on with what was read: they do not need to be able to read them. After a
 change, restart nginx.
 
-Each handshake that is not resumed is a signature of the KMS. While the KMS does not
-answer, there are no new ones.
+Each handshake that is not resumed is a signature of the KMS, and the worker of nginx
+that asks for it waits and does nothing else meanwhile: not even for the connections it
+already has. If the KMS does not answer, that is up to twice the `timeout`, 30 seconds
+by default, for each handshake. Give the server of the KMS a short one:
+
+```yaml
+# /etc/kmipkit/config.yaml, in the server
+    timeout: 3
+```
 
 ### SSH
 
@@ -223,6 +243,10 @@ eval "$(ssh-agent -P '/usr/local/lib/*')"
 ssh-add -s /usr/local/lib/libkmipkit_pkcs11.so         # any PIN, or none
 ssh-keygen -Y sign -n file -f key.pub document         # key.pub: a line of ssh-keygen -D
 ```
+
+If the token asks for a [PIN](#the-pin), use the agent: `ssh-add` gives the PIN before
+it looks for the keys. `ssh-keygen -D` does not, and finds none. `ssh` without the
+agent has not been tried with such a token.
 
 SSH makes the hash itself and has it signed. A server that hashes it again cannot
 serve it: Utimaco ESKM 8.54.9
@@ -286,7 +310,10 @@ Any other, `C_DigestKey` and the ones with `Recover` among them, answers
 
 Any other is `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` signs the *DigestInfo* of
 SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512 and nothing else, since KMIP signs a
-hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it.
+hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it. For the same reason
+`CKM_ECDSA` takes only what is as long as one of those hashes (20, 28, 32, 48 or 64
+bytes), and `CKM_RSA_PKCS_PSS` only the length of the hash in its parameters. Anything
+else is `CKR_DATA_LEN_RANGE`.
 
 An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is
 kept until the last one, and comes out then.
@@ -295,7 +322,8 @@ kept until the last one, and comes out then.
 
 - **Each signature is verified** with the public key before a program gets it. One
   that is not right, from a server that understood something else, is
-  `CKR_FUNCTION_FAILED`.
+  `CKR_FUNCTION_FAILED`. So is what the KMS says it encrypted with an IV that is not
+  the one of the program.
 - **No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard
   error or in the file of `KMIPKIT_LOG_FILE` ([logs](diagnostics.md#the-librarys-logs)).
   PKCS#11 has only numbers for errors, so look there first.

@@ -351,6 +351,8 @@ fn nginx() {
         return;
     };
     let kms = with_certificate("nginx", rsa());
+    let settings = kms.settings(kms.server.port);
+    kms.config(&format!("servers:\n  default:\n{settings}    timeout: 3\n"));
     let Some((_, openssl)) = openssl_with_provider(&kms) else {
         return;
     };

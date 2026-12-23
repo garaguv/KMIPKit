@@ -960,7 +960,7 @@ fn head(
              the program that is to use it: `pkcs11-tool --module \
              ./libkmipkit_pkcs11.so --list-objects`. The KMS is that of the configuration file \
              of `kmipkit`, or of the one `KMIP_CONFIG` names. It carries OpenSSL: nothing else \
-             to install.\n"
+             to install, but on Windows the Visual C++ runtime.\n"
         )),
         "cli" => out.push_str(&format!(
             "Download the program `kmipkit` of your platform below, \
