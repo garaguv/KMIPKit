@@ -163,6 +163,10 @@ func (r *keyPair) Read(ctx context.Context, request resource.ReadRequest, respon
 		state.PublicKeyState = types.StringValue(kmipkit.StateDestroyed.String())
 	} else {
 		state.PublicKeyState = stateName(g.state)
+		if f.state == kmipkit.StateActive && g.state == kmipkit.StatePreActive {
+			// The pair is Active when both are: the next apply activates it.
+			state.Activate = types.BoolValue(false)
+		}
 		state.PublicKeyName = refreshName(state.PublicKeyName, g)
 		state.PublicKeyUsage = refreshUsage(state.PublicKeyUsage, g.usage)
 	}

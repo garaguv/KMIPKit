@@ -25,6 +25,8 @@ func TestSettingsThatAreWrong(t *testing.T) {
 		"The setting profile is not valid":       {"host": "h", "profile": "Nobody 1.0.0"},
 		"The setting profile_file is not valid":  {"host": "h", "profile_file": "no-such-file.yaml"},
 		`"Nobody 1.0.0" is not a product`:        {"host": "h", "vendors": []string{"Nobody 1.0.0"}},
+		`"Cosmian KMS 5.70000.0": 70000 is not`:  {"host": "h", "vendors": []string{"Cosmian KMS 5.70000.0"}},
+		"no-such-file.pem":                       {"host": "h", "cert": "no-such-file.pem", "key": "-----BEGIN PRIVATE KEY-----"},
 		"A setting of the connection is not kno": {"host": tftypes.NewValue(tftypes.String, tftypes.UnknownValue)},
 	} {
 		says(t, newCore(t).configure(settings), wanted)
@@ -48,13 +50,15 @@ func TestSettingsFromTheEnvironment(t *testing.T) {
 
 func TestCertificatesInTheConfiguration(t *testing.T) {
 	kms := startFake(t)
-	settings := kms.settings(kms.tls)
-	for _, name := range []string{"ca", "cert", "key"} {
-		settings[name] = string(must(os.ReadFile(settings[name].(string)))(t))
+	for _, names := range [][]string{{"ca", "cert", "key"}, {"cert"}, {"key"}} {
+		settings := kms.settings(kms.tls)
+		for _, name := range names {
+			settings[name] = string(must(os.ReadFile(settings[name].(string)))(t))
+		}
+		c := newCore(t)
+		none(t, c.configure(settings))
+		c.destroy(symmetric, c.make(symmetric, aes("pem")))
 	}
-	c := newCore(t)
-	none(t, c.configure(settings))
-	c.destroy(symmetric, c.make(symmetric, aes("pem")))
 }
 
 func TestOptions(t *testing.T) {

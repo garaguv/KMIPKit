@@ -78,15 +78,23 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 	if (cert == "") != (key == "") {
 		wrong("cert", "cert and key go together, and one of them is not set.")
 	}
-	if isPEM(cert) {
-		options.CertificatePEM = []byte(cert)
-	} else {
-		options.CertificateFile = cert
+	// The library takes both from files or both from memory: if one of them is a
+	// text, the file of the other is read here.
+	texts := isPEM(cert) || isPEM(key)
+	contents := func(name, said string) []byte {
+		if isPEM(said) || said == "" {
+			return []byte(said)
+		}
+		read, err := os.ReadFile(said)
+		if err != nil {
+			wrong(name, err.Error())
+		}
+		return read
 	}
-	if isPEM(key) {
-		options.KeyPEM = kmipkit.Secret(key)
+	if texts {
+		options.CertificatePEM, options.KeyPEM = contents("cert", cert), contents("key", key)
 	} else {
-		options.KeyFile = key
+		options.CertificateFile, options.KeyFile = cert, key
 	}
 
 	switch transport := text(s.Transport, "KMIP_TRANSPORT"); transport {
@@ -155,7 +163,10 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 		}
 		vendor := kmipkit.Vendor{Product: parts[1], Versioned: parts[2] != ""}
 		for n, part := range []*uint16{&vendor.Major, &vendor.Minor, &vendor.Patch} {
-			number, _ := strconv.ParseUint("0"+parts[n+2], 10, 16)
+			number, err := strconv.ParseUint("0"+parts[n+2], 10, 16)
+			if err != nil {
+				wrong("vendors", fmt.Sprintf("%q: %s is not a number of a version.", named, parts[n+2]))
+			}
 			*part = uint16(number)
 		}
 		if _, known := kmipkit.VendorProduct(vendor.Product); !known {

@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
@@ -66,6 +67,35 @@ func startFake(t *testing.T) *fake {
 		t.Fatalf("the fake server did not start: %v", err)
 	}
 	return f
+}
+
+// A server that gives some at a time, and its count of all or not.
+func TestEveryPage(t *testing.T) {
+	all := []string{"a", "a", "b", "b", "c", "d", "e"}
+	total := int32(len(all))
+	for _, count := range []*int32{nil, &total} {
+		asked := 0
+		ids, err := everyPage(func(received int32) (*kmipkit.LocateResponse, error) {
+			asked++
+			page := &kmipkit.LocateResponse{LocatedItems: count}
+			for _, id := range all[received:min(received+2, total)] {
+				page.UniqueIdentifiers = append(page.UniqueIdentifiers, kmipkit.TextID(id))
+			}
+			return page, nil
+		})
+		if err != nil || !slices.Equal(ids, []string{"a", "b", "c", "d", "e"}) {
+			t.Fatalf("%v, %v", ids, err)
+		}
+		if count != nil && asked != 4 {
+			t.Fatalf("asked %d times", asked)
+		}
+	}
+	_, err := everyPage(func(received int32) (*kmipkit.LocateResponse, error) {
+		return &kmipkit.LocateResponse{UniqueIdentifiers: []kmipkit.ID{kmipkit.TextID(fmt.Sprint(received))}}, nil
+	})
+	if err == nil {
+		t.Fatal("a list without an end")
+	}
 }
 
 // stored is how many objects the server over TLS has.

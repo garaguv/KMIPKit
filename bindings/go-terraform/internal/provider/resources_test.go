@@ -263,6 +263,41 @@ func TestKeyPair(t *testing.T) {
 	}
 }
 
+// A pair whose public key somebody left Pre-Active is not all Active, and is
+// activated in place.
+func TestHalfActivePair(t *testing.T) {
+	kms := startFake(t)
+	c, other := kms.core(t, kms.pairs), kms.client(t, kms.pairs)
+	config := values{"private_key_name": "half", "public_key_name": "half-public", "activate": false,
+		"algorithm": "EC", "recommended_curve": "P-256",
+		"private_key_usage": []string{"Sign"}, "public_key_usage": []string{"Verify"}}
+	state := c.make(pair, config)
+	private, public := state.text(t, "id"), state.text(t, "public_key_id")
+	must(other.Activate(t.Context(), kmipkit.NewActivateRequest(kmipkit.TextID(private))))(t)
+	adopted, diagnostics := c.adopt(pair, private)
+	none(t, diagnostics)
+	equal(t, "state", adopted.text(t, "state"), "Active")
+	equal(t, "activate", adopted.text(t, "activate"), "false")
+	state = c.change(pair, adopted, with(config, values{"activate": true}))
+	equal(t, "public_key_state", state.text(t, "public_key_state"), "Active")
+	if f := factsAt(t, other, public); f.state != kmipkit.StateActive {
+		t.Fatalf("the public key is %s", f.state)
+	}
+}
+
+func TestCustomAttributesThatAreWrong(t *testing.T) {
+	c := newCore(t)
+	for wanted, custom := range map[string]map[string]string{
+		`"team" and "x:team" are the same`: {"team": "a", "x:team": "b"},
+		`":team" is not one`:               {":team": "a"},
+		`"team:" is not one`:               {"team:": "a"},
+		`"" is not one`:                    {"": "a"},
+	} {
+		to := c.plan(symmetric, c.null(symmetric), with(aes("wrong"), values{"custom_attributes": custom}))
+		says(t, to.diagnostics, wanted)
+	}
+}
+
 func TestSecretData(t *testing.T) {
 	kms := startFake(t)
 	c, other := kms.core(t, kms.tls), kms.client(t, kms.tls)
