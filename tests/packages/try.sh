@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# The jars or the NuGet packages of a release, in an empty project, with no
+# The jars, the NuGet or the npm packages of a release, in an empty project, with no
 # C library on the system nor named: a program that prints the version of
 # the library and of its OpenSSL and reads a policy with crypto-agility.
 #
 #   tests/packages/try.sh java <directory with the two jars> <work directory>
 #   tests/packages/try.sh csharp <directory with the two .nupkg> <work directory>
+#   tests/packages/try.sh node <directory with the two .tgz> <work directory>
 #
 # On Linux it runs twice: as it comes (the system's OpenSSL, or the one
 # inside if the system has none) and with KMIPKIT_OPENSSL=bundled. The
@@ -62,7 +63,17 @@ XML
     dotnet build "$(native "$work/Try.csproj")" -c Release -o "$(native "$work/bin")" --nologo -v quiet
     run() { dotnet "$(native "$work/bin/Try.dll")"; }
     ;;
-  *) echo "try.sh: java or csharp, not $language" >&2; exit 2 ;;
+  node)
+    # Only the packages here: npm fetches nothing.
+    files=()
+    while read -r file; do files+=("$(native "$file")"); done < <(find "$packages" -maxdepth 1 -name 'kmipkit*.tgz' | sort)
+    echo '{ "private": true }' > "$work/package.json"
+    cp "$here/try.cjs" "$here/try.mjs" "$work/"
+    (cd "$work" && npm install --offline --ignore-scripts --no-audit --no-fund "${files[@]}")
+    # As an ES module, and from CommonJS.
+    run() { (cd "$work" && node try.mjs && node try.cjs); }
+    ;;
+  *) echo "try.sh: java, csharp or node, not $language" >&2; exit 2 ;;
 esac
 
 output="$(run)"

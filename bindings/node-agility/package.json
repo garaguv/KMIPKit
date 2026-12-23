@@ -4,7 +4,7 @@
   "description": "Crypto-agility for KMIPKit: policies kept outside the program and applied to every KMIP request, keys by recipe, their rotation and migration.",
   "license": "Apache-2.0",
   "author": "The KMIPKit contributors",
-  "homepage": "https://github.com/garaguv/KMIPKit/blob/node-agility-v1.3.0/docs/node/agility.md",
+  "homepage": "https://github.com/garaguv/KMIPKit/blob/main/docs/node/agility.md",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/garaguv/KMIPKit.git",

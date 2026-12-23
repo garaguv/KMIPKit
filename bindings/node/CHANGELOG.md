@@ -5,7 +5,7 @@ format is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the versions follow [Semantic Versioning](https://semver.org/) as
 [docs/releases.md](../../docs/releases.md) says.
 
-## Unreleased
+## [Unreleased]
 
 ### Added
 

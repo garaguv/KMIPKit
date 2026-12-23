@@ -6,7 +6,7 @@ What changed in the npm package `kmipkit-agility`, released as
 follow [Semantic Versioning](https://semver.org/) as
 [docs/releases.md](../../docs/releases.md) says.
 
-## Unreleased
+## [Unreleased]
 
 ### Added
 

@@ -4,7 +4,7 @@
   "description": "A KMIP 2.0, 2.1 and 3.0 client: every operation, over TLS or HTTPS, in TTLV, JSON or XML (the KMIPKit C library through Node-API).",
   "license": "Apache-2.0",
   "author": "The KMIPKit contributors",
-  "homepage": "https://github.com/garaguv/KMIPKit/blob/node-v1.3.0/docs/node.md",
+  "homepage": "https://github.com/garaguv/KMIPKit/blob/main/docs/node.md",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/garaguv/KMIPKit.git",
