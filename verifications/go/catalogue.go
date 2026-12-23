@@ -324,6 +324,7 @@ var wrappingRows = []string{
 	"RSA-OAEP",
 	"RSA PKCS#1 v1.5",
 	"RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
+	"Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
 	"ECIES (NIST curves)",
 	"Salsa sealed box (X25519)",
 	"Encoding Option: TTLV Encoding",

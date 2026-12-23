@@ -85,7 +85,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(22, sources.size(), sources::toString);
+        assertEquals(23, sources.size(), sources::toString);
     }
 
     @Test
@@ -222,6 +222,17 @@ class ExamplesTest {
         String shown = page.split("<!-- output: tls_key -->\n```text\n")[1].split("```")[0];
         assertEquals(shown, output("TlsKeyExample", java("TlsKeyExample", variables)));
         assertEquals(String.join(" ", before), test.ask("signing"), "it leaves nothing");
+    }
+
+    /** Against a server that wraps for real, with the public key of a cloud. */
+    @Test
+    void theKeyIsWrappedForAws() throws Exception {
+        TestServer test = TestServer.get();
+        Map<String, String> variables = new java.util.HashMap<>(server(test));
+        variables.put("KMIP_PORT", String.valueOf(ByokTest.server("well")));
+        variables.put("WRAPPING_KEY", test.file("wrapping-key.pem").toString());
+        assertEquals("wrote 384 bytes for AWS KMS\n", output("ByokExample", java("ByokExample", variables)));
+        assertEquals(384, Files.size(test.file("EncryptedKeyMaterial.bin")));
     }
 
     /** Against a server of the test server that authenticates its Encrypt (it says it is Acme KMS). */

@@ -1275,3 +1275,44 @@ fn the_parts_of_a_document_are_found() {
         "port #, 32 bytes, KMIP 2.1, pid #"
     );
 }
+
+/// A key of the KMS wrapped for each cloud, from C (`tests/c/byok.c`) and in its
+/// example: OpenSSL opens it as the cloud does.
+#[test]
+fn a_key_wrapped_from_c_is_opened_as_each_cloud_does() {
+    let ground = Ground::new("c-byok");
+    let public = ground.file("wrapping-key.pem");
+    let key = &fake::wrapping::CLOUD_KEY;
+    fs::write(&public, key.public_key_to_pem().unwrap()).unwrap();
+    let public = public.to_str().unwrap().to_string();
+    let refusing = servers::serve(&ground.certificates, 0);
+    refusing.state.lock().unwrap().wraps = fake::wrapping::Wraps::OnlyWithAes;
+    let printed = ground.run_test_program_with(
+        "byok",
+        &[
+            ("KMIP_TEST_WRAPPING_KEY", public.clone()),
+            ("KMIP_TEST_REFUSING_PORT", refusing.port.to_string()),
+        ],
+    );
+    let state = ground.server.state.lock().unwrap();
+    let mut clouds = Vec::new();
+    for line in printed.lines() {
+        let [cloud, id, wrapped] = line.split(' ').collect::<Vec<_>>()[..] else {
+            panic!("{line}");
+        };
+        let byte = |at| u8::from_str_radix(&wrapped[at..at + 2], 16).unwrap();
+        let wrapped: Vec<u8> = (0..wrapped.len()).step_by(2).map(byte).collect();
+        assert!(state.cloud_opens(cloud, id, &wrapped), "{line}");
+        clouds.push(cloud);
+    }
+    assert_eq!(clouds, ["aws", "azure", "google"]);
+    // Only the key that was wrapped is left in each.
+    assert_eq!(state.stored(), 1);
+    assert_eq!(refusing.state.lock().unwrap().stored(), 1);
+    drop(state);
+
+    let printed = ground.run_example_with("byok", &[("WRAPPING_KEY", public)]);
+    assert_eq!(printed, "wrote 384 bytes for AWS KMS\n");
+    let written = fs::read(ground.file("wrapping-key.pem.wrapped")).unwrap();
+    assert_eq!(written.len(), 384);
+}

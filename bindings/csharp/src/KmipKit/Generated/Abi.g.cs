@@ -377,6 +377,22 @@ public static class Abi
     public const uint ServeEndRolesRestored = 2u;
 
     /// <summary>
+    /// AWS KMS: the encrypted key material of <c>aws kms import-key-material</c>.
+    /// </summary>
+    public const uint CloudAws = 1u;
+
+    /// <summary>
+    /// Azure Key Vault and Managed HSM: the key transfer blob of
+    /// <c>az keyvault key import --byok-file</c>.
+    /// </summary>
+    public const uint CloudAzure = 2u;
+
+    /// <summary>
+    /// Google Cloud KMS: the wrapped key of <c>gcloud kms keys versions import</c>.
+    /// </summary>
+    public const uint CloudGoogle = 3u;
+
+    /// <summary>
     /// KMIP over TLS, in TTLV.
     /// </summary>
     public const uint ProbeTransportTtlvTls = 1u;

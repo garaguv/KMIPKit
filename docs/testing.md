@@ -231,6 +231,15 @@ the signature, for the tests of [keys of the platform](platform-keys.md) in C an
 which have nothing else to do it with. To `digests` it answers `digests <n>`: how many
 digests that server has been asked to sign, and not messages.
 
+To the line `wraps <how>` it answers `wraps <port>`: the port of a new server whose Gets
+wrap for real, and it writes `wrapping-key.pem`, the public key of a cloud, beside the
+certificates. `well` is a server that wraps as KMIP says; `in-clear` gives the key without
+wrapping it; `only-with-aes` refuses to wrap with a public key. To
+`opens <port> <cloud> <id> <hex>` it answers `opens yes <n>` or `opens no <n>`: whether the
+cloud (`aws`, `azure` or `google`) finds the key `id` of that server in what was wrapped, and
+how many objects the server holds. They are for the tests of
+[taking a key to a cloud](byok.md) of every language.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`

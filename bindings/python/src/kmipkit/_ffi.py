@@ -2343,6 +2343,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_signing_key_public_key": (POINTER(c_uint8), (c_void_p, c_void_p)),
     "kmip_signing_key_sign": (c_uint32, (c_void_p, c_void_p, c_uint32, c_uint32, c_bool, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_signing_key_free": (None, (c_void_p,)),
+    "kmip_byok_wrap": (c_uint32, (c_void_p, c_char_p, c_uint32, c_void_p, c_size_t, c_char_p, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_probe_stop_new": (c_void_p, ()),
     "kmip_probe_stop_now": (None, (c_void_p,)),
     "kmip_probe_stop_free": (None, (c_void_p,)),
@@ -2448,6 +2449,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_signing_key_public_key": "1.3.0",
     "kmip_signing_key_sign": "1.3.0",
     "kmip_signing_key_free": "1.3.0",
+    "kmip_byok_wrap": "1.3.0",
     "kmip_probe_stop_new": "probe",
     "kmip_probe_stop_now": "probe",
     "kmip_probe_stop_free": "probe",
@@ -2562,6 +2564,9 @@ KMIP_TLS_DETAIL_CIPHER_SUITE = 0x2
 KMIP_TLS_DETAIL_GROUP = 0x3
 KMIP_SERVE_END_CLOSED = 0x1
 KMIP_SERVE_END_ROLES_RESTORED = 0x2
+KMIP_CLOUD_AWS = 0x1
+KMIP_CLOUD_AZURE = 0x2
+KMIP_CLOUD_GOOGLE = 0x3
 KMIP_PROBE_TRANSPORT_TTLV_TLS = 0x1
 KMIP_PROBE_TRANSPORT_TTLV_HTTPS = 0x2
 KMIP_PROBE_TRANSPORT_JSON_HTTPS = 0x3

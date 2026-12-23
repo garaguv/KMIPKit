@@ -38,7 +38,8 @@
 //! Signature Verify, with a signature that anybody could make.
 //! [`FakeServer::post_quantum`] is the exception: with it, ML-DSA, ML-KEM and
 //! AES-GCM are real (`post_quantum.rs`); and so is [`FakeServer::signs_tokens`],
-//! with it RSA, ECDSA and EdDSA are (`jose.rs`). [`FakeServer::issues`] makes
+//! with it RSA, ECDSA and EdDSA are (`jose.rs`). A Get that asks for the key
+//! wrapped is always answered for real (`wrapping.rs`). [`FakeServer::issues`] makes
 //! it a certificate authority, for Certify and Re-certify (`authority.rs`).
 //!
 //! Its answer to Get Attributes does not follow KMIP on purpose: beside the
@@ -69,6 +70,7 @@
 pub mod authority;
 pub mod jose;
 pub mod post_quantum;
+pub mod wrapping;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -143,6 +145,8 @@ pub struct FakeServer {
     /// before it is revoked (*Wrong Key Lifecycle State*). False by
     /// default.
     pub active_keys: bool,
+    /// Whether Activate refuses a key that is *Active* already, as KMIP says.
+    pub refuses_active: bool,
     /// What *Locate* does with the *Name* it is asked for.
     pub locates_names: NameSearch,
     /// Whether Locate gives each object twice.
@@ -184,6 +188,8 @@ pub struct FakeServer {
     pub hashes_digests_again: bool,
     /// How many *Digested Data* it has signed.
     pub digests_signed: usize,
+    /// How it answers a Get that asks for the key wrapped (`wrapping.rs`).
+    pub wraps: wrapping::Wraps,
     /// Whether Encrypt gives an IV and a tag, and Decrypt refuses what does
     /// not come with them, or with other additional data. False by default.
     pub authenticates: bool,
@@ -317,6 +323,15 @@ impl Stored {
             Attribute::State(self.state.into()),
         ];
         all.extend(self.attributes.iter().cloned());
+        // As KMIP says, that of the Key Block when Register did not say it. Not
+        // of a pair: the tests that sign with two say themselves what is known.
+        if let ManagedObject::SymmetricKey(block) = &self.object
+            && let Some(algorithm) = block.cryptographic_algorithm
+            && !(self.attributes.iter())
+                .any(|attribute| matches!(attribute, Attribute::CryptographicAlgorithm(_)))
+        {
+            all.push(Attribute::CryptographicAlgorithm(algorithm));
+        }
         all
     }
 }
@@ -334,6 +349,7 @@ impl FakeServer {
             levels: 0,
             keeps_records: false,
             active_keys: false,
+            refuses_active: false,
             locates_names: NameSearch::Exact,
             locates_twice: false,
             refuses_names: false,
@@ -350,6 +366,7 @@ impl FakeServer {
             hashes_again: false,
             hashes_digests_again: false,
             digests_signed: 0,
+            wraps: wrapping::Wraps::Well,
             authenticates: false,
             encrypts_names: false,
             ignores_ephemeral: false,
@@ -864,11 +881,21 @@ impl FakeServer {
         if stored.state == State::Destroyed {
             return Err(destroyed(&id));
         }
-        let object = &stored.object;
+        let mut object = stored.object.clone();
+        if let Some(wrapping) = request.key_wrapping_specification {
+            let its = object.key_block().map(|block| block.key_format_type);
+            if request.key_format_type.is_some() && request.key_format_type != its {
+                return Err((
+                    ResultReason::KeyFormatTypeNotSupported,
+                    format!("{id} is not in that format"),
+                ));
+            }
+            object = self.wrapped(&id, object, wrapping, version)?;
+        }
         let response = GetResponse {
             object_type: object.object_type().into(),
             unique_identifier: id.into(),
-            object: object.clone(),
+            object,
             raw_ttlv: Default::default(),
             raw_json: Default::default(),
             raw_xml: Default::default(),
@@ -892,9 +919,13 @@ impl FakeServer {
             ));
         }
         let length = stored.object.key_bytes().map_or(0, |key| key.len() * 8);
-        let mut attributes = vec![Attribute::CryptographicLength(
-            i32::try_from(length).unwrap_or(i32::MAX),
-        )];
+        let length = i32::try_from(length).unwrap_or(i32::MAX);
+        // The bytes of a private key are not only the key.
+        let length = match &stored.object {
+            ManagedObject::PrivateKey(_) => length_of(&stored.attributes).unwrap_or(length),
+            _ => length,
+        };
+        let mut attributes = vec![Attribute::CryptographicLength(length)];
         if self.sends_unreadable_attribute {
             attributes.push(Attribute::Other(unreadable_attribute(&id)));
         }
@@ -1029,7 +1060,13 @@ impl FakeServer {
     fn activate(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = ActivateRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
-        self.object_mut(&id)?.state = State::Active;
+        let refuses = self.refuses_active;
+        let stored = self.object_mut(&id)?;
+        if refuses && stored.state == State::Active {
+            let reason = ResultReason::WrongKeyLifecycleState;
+            return Err((reason, format!("{id} is active")));
+        }
+        stored.state = State::Active;
         let response = ActivateResponse {
             unique_identifier: id.into(),
             raw_ttlv: Default::default(),

@@ -132,6 +132,16 @@ enum class IdentifierCheck : std::uint32_t {
     Off = 2u,
 };
 
+/// The cloud a key is wrapped for (`Byok`). From 1.3.0 on.
+enum class Cloud : std::uint32_t {
+    /// AWS KMS: the encrypted key material of `aws kms import-key-material`.
+    Aws = 1u,
+    /// Azure Key Vault and Managed HSM: the key transfer blob of `az keyvault key import --byok-file`.
+    Azure = 2u,
+    /// Google Cloud KMS: the wrapped key of `gcloud kms keys versions import`.
+    Google = 3u,
+};
+
 /// How a server-request loop ended.
 enum class ServeEnd : std::uint32_t {
     Closed = 1u,

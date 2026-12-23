@@ -205,6 +205,12 @@ const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "Whether a response must be about the object its request named.",
     ),
     (
+        "KMIP_CLOUD_",
+        "Cloud",
+        "",
+        "The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on.",
+    ),
+    (
         "KMIP_CONNECTION_",
         "Connection",
         "",
@@ -955,6 +961,7 @@ fn added_after_1_0(name: &str) -> Option<&'static str> {
         _ if name.starts_with("kmip_blind_index_") => Some("1.3.0"),
         _ if name.starts_with("kmip_jws_") => Some("1.3.0"),
         _ if name.starts_with("kmip_signing_key_") => Some("1.3.0"),
+        _ if name.starts_with("kmip_byok_") => Some("1.3.0"),
         _ if name.starts_with("kmip_rewrap_report_") => Some("1.2.0"),
         _ if name.starts_with("kmip_envelope_") => Some("1.1.0"),
         _ => None,

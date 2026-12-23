@@ -11,6 +11,9 @@ using Xunit;
 
 namespace KmipKit.Tests;
 
+// One collection: these classes share the "signing" server, and ExamplesTest counts its objects before and
+// after an example. In parallel, a key pair of another class was counted (two CI runs failed so).
+[Collection("signing server")]
 public sealed class ExamplesTest
 {
     [Theory]
@@ -76,6 +79,17 @@ public sealed class ExamplesTest
         static string Lines(string output) => output.Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Equal(Lines(shown.Groups[1].Value), Lines(Run("SigningKeyExample", ("KMIP_PORT", before.Split(' ')[1]))));
         Assert.Equal(before, TestServer.Get().Ask("signing"));
+    }
+
+    /// <summary>Against a server that wraps for real, with the public key of a cloud.</summary>
+    [Fact]
+    public void WrapsAKeyForAws()
+    {
+        string port = ByokTest.Server("well").ToString(CultureInfo.InvariantCulture);
+        string file = TestServer.Get().FilePath("wrapping-key.pem");
+        string printed = Run("ByokExample", ("KMIP_PORT", port), ("WRAPPING_KEY", file));
+        Assert.Equal("wrote 384 bytes for AWS KMS", printed.Trim());
+        Assert.Equal(384, new FileInfo(TestServer.Get().FilePath("EncryptedKeyMaterial.bin")).Length);
     }
 
     /// <summary>

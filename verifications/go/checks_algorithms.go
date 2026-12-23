@@ -2241,6 +2241,39 @@ func rsaGetWrapped(wanted rsaWrapping) checkBody {
 	}
 }
 
+// wrappedForACloud is a private key wrapped through the library, which asks for
+// the two wrappings and reads nothing: OpenSSL opens them.
+func wrappedForACloud(s *session) bool {
+	private, _, ok := s.registerRSA()
+	if !ok {
+		return false
+	}
+	cloud, could := localPublicKeyToDER(localRSA())
+	if !s.localOK(could) {
+		return false
+	}
+	key, could := localPrivateKeyToPKCS8(localRSA())
+	if !s.localOK(could) || s.connection() == nil {
+		return false
+	}
+	wrapped, err := kmipkit.BYOKWrap(s.client, private, kmipkit.CloudAWS, cloud, "")
+	if !s.settle("Wrap for a cloud", err) ||
+		!s.ensure(len(wrapped) > 256, "the wrapped key has only %d bytes", len(wrapped)) {
+		return false
+	}
+	aes, could := localRSADecrypt(localRSA(), kmipkit.HashingAlgorithmSHA256, wrapped[:256])
+	clearOpenSSLErrors()
+	if !could {
+		return s.failWrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP")
+	}
+	unwrapped, could := localAESUnwrap(aes, wrapped[256:], true)
+	clearOpenSSLErrors()
+	if !could {
+		return s.failWrong("OpenSSL cannot unwrap the rest with RFC 5649")
+	}
+	return s.ensure(sameBytes(unwrapped, key), "what OpenSSL unwraps is not the key")
+}
+
 func rsaRegisterWrapped(s *session) bool {
 	private, _, ok := s.registerRSA()
 	if !ok {
@@ -2424,6 +2457,12 @@ func wrapping(s *session) {
 				"unwrap with OpenSSL",
 			rsaGetWrapped(wanted))
 	}
+	s.check(areaWrapping, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+		"a private key, PKCS#8; unwrap with OpenSSL",
+		"Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "+
+			"key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "+
+			"Key Wrap with Padding); unwrap both with OpenSSL",
+		wrappedForACloud)
 	s.check(areaWrapping, "RSA-OAEP",
 		"Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",
 		"Register an RSA-2048 pair made here; wrap a key with OpenSSL (RSA-OAEP, SHA-256); "+

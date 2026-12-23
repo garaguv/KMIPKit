@@ -2346,6 +2346,44 @@ static bool rsa_get_wrapped(session *s, const void *argument)
     return ensure(s, same_bytes(unwrapped, key_material), "what OpenSSL unwraps is not the key");
 }
 
+/* A private key wrapped through the library, which asks for the two wrappings
+ * and reads nothing: OpenSSL opens them. */
+static bool wrapped_for_a_cloud(session *s, const void *argument)
+{
+    (void)argument;
+    const char *private = NULL, *public = NULL;
+    kmip_bytes cloud, key, aes, unwrapped;
+    if (!register_rsa(s, &private, &public) ||
+        !local_ok(s, local_public_key_to_der(s, local_rsa(), &cloud)) ||
+        !local_ok(s, local_private_key_to_pkcs8(s, local_rsa(), &key)) ||
+        session_client(s) == NULL) {
+        return false;
+    }
+    kmip_buffer buffer = KMIP_BUFFER_INIT;
+    if (!session_settle(s, "Wrap for a cloud",
+                        kmip_byok_wrap(s->client, private, KMIP_CLOUD_AWS, cloud.data, cloud.len,
+                                       NULL, &buffer, &s->error),
+                        NULL)) {
+        return false;
+    }
+    const kmip_bytes wrapped = keep_buffer(s, buffer);
+    if (!ensure(s, wrapped.len > 256, "the wrapped key has only %zu bytes", wrapped.len)) {
+        return false;
+    }
+    bool could = local_rsa_decrypt(s, local_rsa(), KMIP_HASHING_ALGORITHM_SHA_256,
+                                   slice(wrapped, 0, 256), &aes);
+    ERR_clear_error();
+    if (!could) {
+        return fail_wrong(s, "OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP");
+    }
+    could = local_aes_unwrap(s, aes, slice(wrapped, 256, wrapped.len - 256), true, &unwrapped);
+    ERR_clear_error();
+    if (!could) {
+        return fail_wrong(s, "OpenSSL cannot unwrap the rest with RFC 5649");
+    }
+    return ensure(s, same_bytes(unwrapped, key), "what OpenSSL unwraps is not the key");
+}
+
 static bool rsa_register_wrapped(session *s, const void *argument)
 {
     (void)argument;
@@ -2559,6 +2597,12 @@ static void wrapping(session *s)
               rsa_get_wrapped, &RSA_WRAPPING[i]);
         free(variant);
     }
+    check(s, AREA_WRAPPING, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+          "a private key, PKCS#8; unwrap with OpenSSL",
+          "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
+          "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
+          "Key Wrap with Padding); unwrap both with OpenSSL",
+          wrapped_for_a_cloud, NULL);
     check(s, AREA_WRAPPING, "RSA-OAEP",
           "Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",
           "Register an RSA-2048 pair made here; wrap a key with OpenSSL (RSA-OAEP, SHA-256); "

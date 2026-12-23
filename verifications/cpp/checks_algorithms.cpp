@@ -2162,6 +2162,28 @@ void rsa_get_wrapped(Session& s, const RsaWrapping& wanted) {
     ensure(same(unwrapped, key_material), "what OpenSSL unwraps is not the key");
 }
 
+/// A private key wrapped through the library, which asks for the two wrappings and reads nothing:
+/// OpenSSL opens them.
+void wrapped_for_a_cloud(Session& s) {
+    const kit::Pair pair = register_rsa(s);
+    const auto cloud = local(s, local_public_key_to_der, local_rsa());
+    const auto key = local(s, local_private_key_to_pkcs8, local_rsa());
+    Client& client = s.client();
+    const Bytes wrapped = s.settle("Wrap for a cloud", [&] {
+        return Byok::wrap(client, pair.private_id, Cloud::Aws, cloud);
+    });
+    ensure(wrapped.size() > 256, [&] {
+        return std::format("the wrapped key has only {} bytes", wrapped.size());
+    });
+    const Bytes aes = unwrapped_or(
+        attempt(s, local_rsa_decrypt, local_rsa(), HashingAlgorithm::SHA256, slice(wrapped, 0, 256)),
+        "OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP");
+    const Bytes unwrapped = unwrapped_or(
+        attempt(s, local_aes_unwrap, aes, slice(wrapped, 256, wrapped.size() - 256), true),
+        "OpenSSL cannot unwrap the rest with RFC 5649");
+    ensure(same(unwrapped, key), "what OpenSSL unwraps is not the key");
+}
+
 void rsa_register_wrapped(Session& s) {
     const kit::Pair pair = register_rsa(s);
     const auto key_material = kit::bytes(88, 32);
@@ -2339,6 +2361,13 @@ void wrapping(Session& s) {
             "with OpenSSL",
             [&](Session& x) { rsa_get_wrapped(x, wanted); });
     }
+    s.check(
+        AREA_WRAPPING, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+        "a private key, PKCS#8; unwrap with OpenSSL",
+        "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
+        "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
+        "Key Wrap with Padding); unwrap both with OpenSSL",
+        wrapped_for_a_cloud);
     s.check(
         AREA_WRAPPING, "RSA-OAEP",
         "Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",

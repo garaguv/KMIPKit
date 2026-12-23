@@ -37,6 +37,7 @@ field has, and says when to use it.
 | [`PostQuantumExample.java`](PostQuantumExample.java) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/java/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`JwtExample.java`](JwtExample.java) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Nimbus JOSE + JWT, which it needs on the class path (`com.nimbusds:nimbus-jose-jwt`) ([the guide](../../../docs/java/jwt.md)). From 1.3.0 on |
 | [`TlsKeyExample.java`](TlsKeyExample.java) | A TLS server whose private key never leaves the KMS, with `SSLContext`; its certificate is made with Bouncy Castle, which it needs on the class path (`org.bouncycastle:bcpkix-jdk18on`) ([the guide](../../../docs/java/platform-keys.md)). From 1.3.0 on |
+| [`ByokExample.java`](ByokExample.java) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/java/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
 | [`ListenerExample.java`](ListenerExample.java) | The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](#the-listener). |
 
 (Six names end with `Example` so that they do not hide the classes of the

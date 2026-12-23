@@ -4,6 +4,7 @@
 //! Wherever OpenSSL has the algorithm, the server's result is compared with
 //! what OpenSSL computes, in both directions.
 
+use kmipkit::byok;
 use kmipkit::jws::JwsKey;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::{
@@ -2436,6 +2437,30 @@ fn wrapping(s: &mut Session) {
             },
         );
     }
+    s.check(
+        AREA,
+        "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+        "a private key, PKCS#8; unwrap with OpenSSL",
+        "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES Key Wrap with Padding); unwrap both with OpenSSL",
+        |s| {
+            let (private, _public) = register_rsa(s)?;
+            let cloud = local::ok(local::rsa().public_key_to_der())?;
+            // The library asks for the two wrappings and reads nothing: OpenSSL opens them.
+            let result = byok::wrap(s.client()?, &private.to_string(), byok::Cloud::Aws, &cloud);
+            let wrapped = s.keep(result).map_err(|e| Session::fail("Wrap for a cloud", e))?;
+            ensure(wrapped.len() > 256, || {
+                format!("the wrapped key has only {} bytes", wrapped.len())
+            })?;
+            let (ephemeral, rest) = wrapped.split_at(256);
+            let aes = local::rsa_decrypt(local::rsa(), Some(HashingAlgorithm::Sha256), ephemeral)
+                .map_err(|_| Fail::wrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP"))?;
+            let unwrapped = local::aes_unwrap(&aes, rest, true)
+                .map_err(|_| Fail::wrong("OpenSSL cannot unwrap the rest with RFC 5649"))?;
+            let key = PKey::private_key_from_pkcs8(&unwrapped)
+                .map_err(|_| Fail::wrong("what OpenSSL unwraps is not a PKCS#8 key"))?;
+            ensure(key.public_eq(local::rsa()), || "what OpenSSL unwraps is not the key".into())
+        },
+    );
     s.check(
         AREA,
         "RSA-OAEP",

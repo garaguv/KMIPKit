@@ -27,6 +27,7 @@ __all__ = [
     "CertificateRequestType",
     "CertificateType",
     "ClientRegistrationMethod",
+    "Cloud",
     "Connection",
     "CredentialType",
     "CryptographicAlgorithm",
@@ -435,6 +436,17 @@ class IdentifierCheck(IntEnum):
     #: The identifier of a response is not compared, for a server known to
     #: write identifiers in a form of its own.
     OFF = 0x2
+
+class Cloud(IntEnum):
+    """The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on."""
+
+    #: AWS KMS: the encrypted key material of `aws kms import-key-material`.
+    AWS = 0x1
+    #: Azure Key Vault and Managed HSM: the key transfer blob of
+    #: `az keyvault key import --byok-file`.
+    AZURE = 0x2
+    #: Google Cloud KMS: the wrapped key of `gcloud kms keys versions import`.
+    GOOGLE = 0x3
 
 class Connection(IntEnum):
     """When a client opens its connection."""

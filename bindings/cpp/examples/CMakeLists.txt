@@ -8,6 +8,7 @@ set(KMIPKIT_CPP_EXAMPLES
     sign
     jwt
     signing_key
+    byok
     post_quantum
     wrap_export
     certificate

@@ -1325,6 +1325,7 @@ fn generate_c_names_cpp(
         ("kmip_signing_key_public_key", "KmipKey::public_key"),
         ("kmip_signing_key_sign", "KmipKey::sign"),
         ("kmip_signing_key_free", "~KmipKey"),
+        ("kmip_byok_wrap", "Byok::wrap"),
         ("kmip_envelope", "Envelope"),
         ("kmip_envelope_new", "Envelope::Envelope"),
         ("kmip_envelope_free", "~Envelope"),
@@ -1549,6 +1550,9 @@ fn generate_c_names_cpp(
         ),
         ("KMIP_IDENTIFIER_CHECK_MATCH", "IdentifierCheck::Match"),
         ("KMIP_IDENTIFIER_CHECK_OFF", "IdentifierCheck::Off"),
+        ("KMIP_CLOUD_AWS", "Cloud::Aws"),
+        ("KMIP_CLOUD_AZURE", "Cloud::Azure"),
+        ("KMIP_CLOUD_GOOGLE", "Cloud::Google"),
     ];
     for &(c, cpp) in core_entries {
         map.insert(c.into(), cpp.into());

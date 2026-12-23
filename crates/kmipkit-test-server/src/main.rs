@@ -93,6 +93,15 @@
 //! is answered with `digests <n>`: how many *Digested Data* the server of
 //! `signing` has signed.
 //!
+//! The line `wraps <how>` starts a new server each time, like the first, and
+//! writes in the directory `wrapping-key.pem`, the public key of a cloud. `<how>`
+//! is `well`, `in-clear` or `only-with-aes` (`fake/wrapping.rs`): how it answers a
+//! Get that asks for the key wrapped. It is answered with `wraps <port>`.
+//! `opens <port> <cloud> <id> <wrapped>`, the last in hexadecimal, is answered
+//! with `opens yes <n>` or `opens no <n>`: whether `<cloud>` (`aws`, `azure` or
+//! `google`) finds in `<wrapped>` the key `<id>` of the server of `<port>`, as
+//! OpenSSL says, and how many objects that server holds.
+//!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
 //! which ends in 10 days, `shop`, in 200, and `broken`, which is none
@@ -131,6 +140,7 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::{env, fs, io};
 
+use fake::wrapping::{CLOUD_KEY, Wraps};
 use kmipkit_probe::options;
 
 fn main() {
@@ -214,6 +224,7 @@ fn main() {
     }
     let mut post_quantum = None;
     let mut signing = None;
+    let mut wrapping: Vec<servers::Server> = Vec::new();
     let mut authorities: Vec<servers::Server> = Vec::new();
     let mut scenarios: Vec<deviant::Scenario> = Vec::new();
     out.flush().unwrap();
@@ -267,6 +278,35 @@ fn main() {
                 let answer = format!("certificates {}", server.port);
                 authorities.push(server);
                 answer
+            }
+            Some(("wraps", how)) => {
+                let server = servers::serve(&certificates, 0);
+                server.state.lock().unwrap().wraps = match how {
+                    "well" => Wraps::Well,
+                    "in-clear" => Wraps::InClear,
+                    "only-with-aes" => Wraps::OnlyWithAes,
+                    _ => panic!("wraps well, in-clear or only-with-aes, not {how}"),
+                };
+                write("wrapping-key.pem", CLOUD_KEY.public_key_to_pem().unwrap());
+                let answer = format!("wraps {}", server.port);
+                wrapping.push(server);
+                answer
+            }
+            Some(("opens", given)) => {
+                let words: Vec<&str> = given.split(' ').collect();
+                let [port, cloud, id, wrapped] = words[..] else {
+                    panic!("opens <port> <cloud> <id> <wrapped>");
+                };
+                let byte = |at| u8::from_str_radix(&wrapped[at..at + 2], 16).unwrap();
+                let wrapped: Vec<u8> = (0..wrapped.len()).step_by(2).map(byte).collect();
+                let server = wrapping
+                    .iter()
+                    .find(|server| server.port.to_string() == port)
+                    .unwrap_or_else(|| panic!("no server at {port}"));
+                let state = server.state.lock().unwrap();
+                let opens = state.cloud_opens(cloud, id, &wrapped);
+                let answer = if opens { "yes" } else { "no" };
+                format!("opens {answer} {}", state.stored())
             }
             Some(("receive", given)) => {
                 let (jwks, token) = given.split_once(' ').expect("receive <jwks> <token>");

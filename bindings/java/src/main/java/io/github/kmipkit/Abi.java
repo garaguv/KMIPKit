@@ -378,6 +378,22 @@ public final class Abi {
     public static final int SERVE_END_ROLES_RESTORED = 2;
 
     /**
+     * AWS KMS: the encrypted key material of {@code aws kms import-key-material}.
+     */
+    public static final int CLOUD_AWS = 1;
+
+    /**
+     * Azure Key Vault and Managed HSM: the key transfer blob of
+     * {@code az keyvault key import --byok-file}.
+     */
+    public static final int CLOUD_AZURE = 2;
+
+    /**
+     * Google Cloud KMS: the wrapped key of {@code gcloud kms keys versions import}.
+     */
+    public static final int CLOUD_GOOGLE = 3;
+
+    /**
      * KMIP over TLS, in TTLV.
      */
     public static final int PROBE_TRANSPORT_TTLV_TLS = 1;

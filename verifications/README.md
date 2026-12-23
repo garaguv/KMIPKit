@@ -193,6 +193,12 @@ not hash it again. It is what a [key of the KMS as a private key of the
 platform](../docs/platform-keys.md) needs with the libraries that give it a digest;
 with those that give the message, the rows `JWS:` have the same request.
 
+The row `Wrapped for a cloud` says whether the server can wrap a private key as [taking a
+key to a cloud](../docs/byok.md) needs: a new AES key under an RSA public key of another,
+and the private key, in PKCS#8, under that AES key. The rows `RSA-OAEP` have the
+other form, of a symmetric key under the RSA key alone. *Wrong result* means the server
+wrapped something else than the key, or gave it in clear.
+
 ## The package of crypto-agility
 
 The rows of the table *Crypto-agility* that start with `Policy:` use the

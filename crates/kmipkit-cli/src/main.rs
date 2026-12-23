@@ -134,6 +134,13 @@ pub const COMMANDS: &[Command] = &[
         "kmipkit key export 1f0c2a --out payments.key",
     ),
     command(
+        "key byok",
+        "ID",
+        &["cloud", "wrapping-key", "kek-id", "out"],
+        "Takes a key to a cloud: the server wraps it with the public key the cloud gave, and the file is the one the cloud's command line imports. The key is never in clear here (docs/byok.md).",
+        "kmipkit key byok 1f0c2a --cloud aws --wrapping-key WrappingPublicKey.bin --out EncryptedKeyMaterial.bin",
+    ),
+    command(
         "key import",
         "FILE",
         &["algorithm", "name", "usage", "activate"],
@@ -367,6 +374,17 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "show",
         "",
         "Print the key or the plaintext on standard output.",
+    ),
+    ("cloud", "NAME", "aws, azure or google. Required."),
+    (
+        "wrapping-key",
+        "FILE",
+        "The public key the cloud gave to wrap with, PEM or DER. Required.",
+    ),
+    (
+        "kek-id",
+        "URL",
+        "Azure's identifier of that key, its `kid`, with the version. Required for azure.",
     ),
     ("key-id", "ID", "The KMS key, by its Unique Identifier."),
     (

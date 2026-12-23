@@ -12,6 +12,7 @@ using Xunit;
 namespace KmipKit.Tests;
 
 /// <summary>The keys of the KMS as .NET wants one (docs/csharp/platform-keys.md), verified by .NET itself.</summary>
+[Collection("signing server")] // ExamplesTest says why
 public sealed class SigningKeyTest : IDisposable
 {
     private static readonly HashAlgorithmName[] Hashes =

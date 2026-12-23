@@ -1,5 +1,7 @@
 package io.github.kmipkit.verify.checks;
 
+import io.github.kmipkit.Byok;
+import io.github.kmipkit.Cloud;
 import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.DecryptResponse;
 import io.github.kmipkit.DeriveKeyRequest;
@@ -1836,6 +1838,32 @@ public final class Algorithms {
         Session.ensure(same(unwrapped, keyMaterial), "what OpenSSL unwraps is not the key");
     }
 
+    /**
+     * A private key wrapped through the library, which asks for the two wrappings and reads nothing: they are opened
+     * here.
+     */
+    private static void wrappedForACloud(Session s) throws Fail {
+        Kit.Pair pair = Objects.registerRsa(s);
+        byte[] cloud = Local.publicKeyToDer(Local.rsa().getPublic());
+        byte[] wrapped =
+            Envelopes.step(s, "Wrap for a cloud", c -> Byok.wrap(c, pair.privateId(), Cloud.AWS, cloud));
+        Session.ensure(wrapped.length > 256, () -> "the wrapped key has only " + wrapped.length + " bytes");
+        byte[] aes;
+        try {
+            aes = Local.rsaDecrypt(Local.rsa().getPrivate(), HashingAlgorithm.SHA_256, slice(wrapped, 0, 256));
+        } catch (Fail f) {
+            throw Fail.wrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP");
+        }
+        byte[] unwrapped;
+        try {
+            unwrapped = Local.aesUnwrap(aes, slice(wrapped, 256, wrapped.length - 256), true);
+        } catch (Fail f) {
+            throw Fail.wrong("OpenSSL cannot unwrap the rest with RFC 5649");
+        }
+        Session.ensure(same(unwrapped, Local.privateKeyToPkcs8(Local.rsa().getPrivate())),
+            "what OpenSSL unwraps is not the key");
+    }
+
     private static void rsaRegisterWrapped(Session s) throws Fail {
         Kit.Pair pair = Objects.registerRsa(s);
         byte[] keyMaterial = Kit.bytes(88, 32);
@@ -1977,6 +2005,11 @@ public final class Algorithms {
                     + "Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
                 x -> rsaGetWrapped(x, wanted));
         }
+        s.check(Area.WRAPPING, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)", "a private key, PKCS#8; unwrap with OpenSSL",
+            "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
+                + "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
+                + "Key Wrap with Padding); unwrap both with OpenSSL",
+            Algorithms::wrappedForACloud);
         s.check(Area.WRAPPING, "RSA-OAEP", "Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",
             "Register an RSA-2048 pair made here; wrap a key with OpenSSL (RSA-OAEP, SHA-256); Register (the wrapped "
                 + "bytes; Key Wrapping Data naming the private key); Get (Key Wrap Type Not Wrapped)",

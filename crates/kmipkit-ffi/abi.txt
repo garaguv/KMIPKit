@@ -4,6 +4,9 @@
 # says which changes need another KMIP_ABI_VERSION.
 
 abi 1
+number KMIP_CLOUD_AWS 1
+number KMIP_CLOUD_AZURE 2
+number KMIP_CLOUD_GOOGLE 3
 number KMIP_CONNECTION_PERSISTENT 1
 number KMIP_CONNECTION_PER_REQUEST 2
 number KMIP_DATA_BYTES 0
@@ -239,6 +242,7 @@ struct-sized kmip_buffer
     uint8_t * data
     size_t len
 function kmip_buffer_free(kmip_buffer *) -> void
+function kmip_byok_wrap(kmip_client *, const char *, uint32_t, const uint8_t *, size_t, const char *, kmip_buffer *, kmip_error **) -> kmip_status
 struct kmip_bytes
     const uint8_t * data
     size_t len

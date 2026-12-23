@@ -38,7 +38,7 @@ use openssl::sha::sha256;
 use crate::signing::{Hash, Input, PublicKey, Scheme, crypto};
 use crate::{Client, Error};
 
-fn base64url(bytes: &[u8]) -> String {
+pub(crate) fn base64url(bytes: &[u8]) -> String {
     base64::encode_block(bytes)
         .trim_end_matches('=')
         .replace('+', "-")
