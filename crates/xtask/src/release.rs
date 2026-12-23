@@ -11,8 +11,8 @@
 //!   package's changelog for its version (with `--or-unreleased`, the
 //!   *Unreleased* one if there is none: for a run that publishes nothing).
 //! - `release head <package> --repo <owner/name> [--releasing <p,...>]`: what
-//!   the notes start with: how to install the package, and a table of the
-//!   other languages' releases (those of `--releasing`, made in the same
+//!   the notes start with: how to install the package, and the list of the
+//!   releases of every package (those of `--releasing`, made in the same
 //!   run, at their version; the others at their last tag).
 //! - `release branch <name>`: what a branch releases by its name under the
 //!   branch model (`docs/branching.md`; decisions 0026 and 0027), checked
@@ -615,11 +615,29 @@ fn notes(root: &Path, package: &Package, or_unreleased: bool) -> Result<String, 
     ))
 }
 
+/// The list of packages in the notes, in order: the libraries, by language.
+const LIBRARIES: [(&str, &[&str]); 8] = [
+    ("Rust", &["rust", "rust-agility"]),
+    ("C", &["c", "c-agility"]),
+    ("Java", &["java", "java-agility", "java-spring-boot"]),
+    ("C#", &["csharp", "csharp-agility", "csharp-aspnetcore"]),
+    ("C++", &["cpp", "cpp-agility"]),
+    ("Python", &["python", "python-agility"]),
+    ("Go", &["go", "go-agility"]),
+    ("Node.js", &["node", "node-agility"]),
+];
+/// And then what is not a library.
+const OTHERS: [(&str, &[&str]); 3] = [
+    ("CLI", &["cli", "probe"]),
+    ("IDE plugins", &["vscode", "jetbrains"]),
+    ("Integrations", &["pkcs11", "kubernetes", "terraform"]),
+];
+
 /// Where a package's version is published, and how to install it, for the
 /// head of release notes. `repo` is `owner/name` on GitHub.
 struct Install {
-    /// The language's name, as a reader looks for it.
-    language: &'static str,
+    /// Its name in the list of packages.
+    name: &'static str,
     /// The registry's page of the version, or none (C: the GitHub release).
     registry: Option<(&'static str, String)>,
     /// The guide that says how to install it, from the root.
@@ -629,7 +647,7 @@ struct Install {
 fn install(package: &str, version: &str, repo: &str) -> Install {
     match package {
         "rust" => Install {
-            language: "Rust",
+            name: "Library",
             registry: Some((
                 "crates.io",
                 format!("https://crates.io/crates/kmipkit/{version}"),
@@ -637,12 +655,12 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/rust.md#installation",
         },
         "c" => Install {
-            language: "C",
+            name: "Library",
             registry: None,
             guide: "docs/c/building.md#from-a-release-archive",
         },
         "java" => Install {
-            language: "Java",
+            name: "Library",
             registry: Some((
                 "Maven Central",
                 format!(
@@ -652,7 +670,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/java/install.md",
         },
         "csharp" => Install {
-            language: "C#",
+            name: "Library",
             registry: Some((
                 "NuGet",
                 format!("https://www.nuget.org/packages/KmipKit/{version}"),
@@ -660,12 +678,12 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/csharp/install.md",
         },
         "cpp" => Install {
-            language: "C++",
+            name: "Library",
             registry: None,
             guide: "docs/cpp/install.md",
         },
         "python" => Install {
-            language: "Python",
+            name: "Library",
             registry: Some((
                 "PyPI",
                 format!("https://pypi.org/project/kmipkit/{version}/"),
@@ -673,7 +691,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/python/install.md",
         },
         "node" => Install {
-            language: "Node.js",
+            name: "Library",
             registry: Some((
                 "npm",
                 format!("https://www.npmjs.com/package/kmipkit/v/{version}"),
@@ -681,7 +699,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/node/install.md",
         },
         "probe" => Install {
-            language: "The profile probe",
+            name: "Profile probe",
             registry: Some((
                 "crates.io",
                 format!("https://crates.io/crates/kmipkit-probe/{version}"),
@@ -689,31 +707,31 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/probe.md#installing-it",
         },
         "vscode" => Install {
-            language: "VS Code",
+            name: "VS Code",
             registry: Some((
-                "the Visual Studio Marketplace",
+                "Visual Studio Marketplace",
                 "https://marketplace.visualstudio.com/items?itemName=kmipkit.kmipkit".to_string(),
             )),
             guide: "docs/editors.md#vs-code",
         },
         "jetbrains" => Install {
-            language: "JetBrains IDEs",
+            name: "JetBrains IDEs",
             registry: Some((
-                "the JetBrains Marketplace",
+                "JetBrains Marketplace",
                 "https://plugins.jetbrains.com/plugin/io.github.kmipkit".to_string(),
             )),
             guide: "docs/editors.md#jetbrains-ides",
         },
         "terraform" => Install {
-            language: "Terraform",
+            name: "Terraform",
             registry: Some((
-                "the Terraform Registry",
+                "Terraform Registry",
                 format!("https://registry.terraform.io/providers/kmipkit/kmip/{version}"),
             )),
             guide: "docs/terraform.md",
         },
         "kubernetes" => Install {
-            language: "Kubernetes",
+            name: "Kubernetes",
             registry: Some((
                 "ghcr.io",
                 "https://github.com/garaguv/KMIPKit/pkgs/container/kmipkit-kubernetes".to_string(),
@@ -721,12 +739,12 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/kubernetes.md",
         },
         "pkcs11" => Install {
-            language: "PKCS#11",
+            name: "PKCS#11",
             registry: None,
             guide: "docs/pkcs11.md",
         },
         "cli" => Install {
-            language: "The command line",
+            name: "Command line",
             registry: Some((
                 "crates.io",
                 format!("https://crates.io/crates/kmipkit-cli/{version}"),
@@ -734,7 +752,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/cli.md#install",
         },
         "rust-agility" => Install {
-            language: "Rust, crypto-agility",
+            name: "Crypto-agility",
             registry: Some((
                 "crates.io",
                 format!("https://crates.io/crates/kmipkit-agility/{version}"),
@@ -742,12 +760,12 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/rust/agility.md",
         },
         "c-agility" => Install {
-            language: "C, crypto-agility",
+            name: "Crypto-agility",
             registry: None,
             guide: "docs/c/agility.md",
         },
         "java-agility" => Install {
-            language: "Java, crypto-agility",
+            name: "Crypto-agility",
             registry: Some((
                 "Maven Central",
                 format!(
@@ -757,7 +775,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/java/agility.md",
         },
         "java-spring-boot" => Install {
-            language: "Java, Spring Boot",
+            name: "Spring Boot",
             registry: Some((
                 "Maven Central",
                 format!(
@@ -767,7 +785,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/java/spring-boot.md",
         },
         "csharp-aspnetcore" => Install {
-            language: "C#, ASP.NET Core",
+            name: "ASP.NET Core",
             registry: Some((
                 "NuGet",
                 format!("https://www.nuget.org/packages/KmipKit.AspNetCore/{version}"),
@@ -775,7 +793,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/csharp/aspnetcore.md",
         },
         "csharp-agility" => Install {
-            language: "C#, crypto-agility",
+            name: "Crypto-agility",
             registry: Some((
                 "NuGet",
                 format!("https://www.nuget.org/packages/KmipKit.Agility/{version}"),
@@ -783,12 +801,12 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/csharp/agility.md",
         },
         "cpp-agility" => Install {
-            language: "C++, crypto-agility",
+            name: "Crypto-agility",
             registry: None,
             guide: "docs/cpp/agility.md",
         },
         "python-agility" => Install {
-            language: "Python, crypto-agility",
+            name: "Crypto-agility",
             registry: Some((
                 "PyPI",
                 format!("https://pypi.org/project/kmipkit-agility/{version}/"),
@@ -796,7 +814,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/python/agility.md",
         },
         "go-agility" => Install {
-            language: "Go, crypto-agility",
+            name: "Crypto-agility",
             registry: Some((
                 "pkg.go.dev",
                 format!("https://pkg.go.dev/github.com/{repo}/bindings/go-agility@v{version}"),
@@ -804,7 +822,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/go/agility.md",
         },
         "node-agility" => Install {
-            language: "Node.js, crypto-agility",
+            name: "Crypto-agility",
             registry: Some((
                 "npm",
                 format!("https://www.npmjs.com/package/kmipkit-agility/v/{version}"),
@@ -812,7 +830,7 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
             guide: "docs/node/agility.md",
         },
         _ => Install {
-            language: "Go",
+            name: "Library",
             registry: Some((
                 "pkg.go.dev",
                 format!("https://pkg.go.dev/github.com/{repo}/bindings/go@v{version}"),
@@ -824,8 +842,9 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
 
 /// The release of each package to link from the notes of `package`'s:
 /// the one made with it (named in `releasing`, or its version already
-/// tagged), else the last one tagged, or none. `known` has each package
-/// with its version and its tags, oldest first. Gives the other packages,
+/// tagged), else the last one tagged, or none; of `package` itself, the one
+/// the notes are of. `known` has each package with its version and its tags,
+/// oldest first. Gives the packages,
 /// and the C library's release that Java and Go load, linked alike (whoever
 /// asks leaves that one out if its interface is another, `same_interface`).
 fn linked_releases(
@@ -833,11 +852,11 @@ fn linked_releases(
     known: &[(&'static str, String, Vec<String>)],
     releasing: &[String],
 ) -> (Vec<(&'static str, Option<String>)>, Option<String>) {
-    let mut others = Vec::new();
+    let mut packages = Vec::new();
     let mut c = None;
     for (name, current, tags) in known {
         let made = releasing.iter().any(|r| r == name) || tags.contains(current);
-        let linked = if made {
+        let linked = if made || *name == package {
             Some(current.clone())
         } else {
             tags.last().cloned()
@@ -845,11 +864,9 @@ fn linked_releases(
         if *name == "c" {
             c.clone_from(&linked);
         }
-        if *name != package {
-            others.push((*name, linked));
-        }
+        packages.push((*name, linked));
     }
-    (others, c)
+    (packages, c)
 }
 
 /// Whether the C library released under `tag` has the interface of this
@@ -868,16 +885,16 @@ fn same_interface(root: &Path, tag: &str, file: &str) -> bool {
 }
 
 /// The head of the notes of the release of `package` at `version`: how to
-/// install it, and where the other languages' releases are. `others` has
-/// each other package with the version of its release to link (the one
-/// made with this one, or the last), or none if it has none; `c` is the C
+/// install it, and where the release of every package is. `packages` has each
+/// with the version of its release to link (the one made with this one, or the
+/// last), or none if it has none; `c` is the C
 /// library's release that Java and Go load (and the sdist of Python
 /// builds against); `c_agility` is that of the C library of crypto-agility,
 /// which its bindings load too; and then the binary interface of each.
 fn head(
     package: &str,
     version: &str,
-    others: &[(&str, Option<String>)],
+    packages: &[(&str, Option<String>)],
     c: Option<&str>,
     c_agility: Option<&str>,
     [abi, agility_abi]: [&str; 2],
@@ -920,7 +937,7 @@ fn head(
             "docs/c/agility.md"
         )
     );
-    let mut out = String::from("### Install\n\n");
+    let mut out = String::from("## Install\n\n");
     match package {
         "rust" => out.push_str(&format!(
             "```bash\ncargo add kmipkit@{version}\n```\n\nNeeds Rust 1.94 or later and OpenSSL 3 \
@@ -1073,38 +1090,38 @@ fn head(
         )),
     }
     out.push_str(&format!(
-        "\nThe whole of it: [{}]({}).\n\n### The other packages\n\n\
-         | Package | Release | Registry |\n|---|---|---|\n",
+        "\nThe whole of it: [{}]({}).\n\n## Libraries\n",
         this.guide.split('#').next().unwrap_or(this.guide),
         blob(this.guide)
     ));
-    for (name, released) in others {
-        let package = PACKAGES
-            .iter()
-            .find(|p| p.name == *name)
-            .expect("a package of PACKAGES");
-        let row = match released {
-            Some(version) => {
-                let other = install(name, version, repo);
-                let tag = package.tag(version);
-                let registry = other.registry.map_or_else(
-                    || "none: the GitHub release".to_string(),
-                    |(registry, url)| format!("[{registry}]({url})"),
-                );
-                format!(
-                    "| {} | [{tag}]({releases}/tag/{tag}) | {registry} |",
-                    other.language
-                )
-            }
-            None => format!(
-                "| {} | not released yet | |",
-                install(name, "", repo).language
-            ),
-        };
-        out.push_str(&row);
-        out.push('\n');
+    let libraries = LIBRARIES.iter().map(|part| ("###", part));
+    for (level, (title, names)) in libraries.chain(OTHERS.iter().map(|part| ("##", part))) {
+        out.push_str(&format!(
+            "\n{level} {title}\n\n| Package | Release | Registry |\n|---|---|---|\n"
+        ));
+        for name in *names {
+            let Some((_, released)) = packages.iter().find(|(its, _)| its == name) else {
+                continue;
+            };
+            let its = install(name, released.as_deref().unwrap_or(""), repo);
+            out.push_str(&match released {
+                Some(version) => {
+                    let package = PACKAGES.iter().find(|p| p.name == *name);
+                    let tag = package.expect("a package of PACKAGES").tag(version);
+                    let registry = its.registry.map_or_else(
+                        || "none: the GitHub release".to_string(),
+                        |(registry, url)| format!("[{registry}]({url})"),
+                    );
+                    format!(
+                        "| {} | [{tag}]({releases}/tag/{tag}) | {registry} |\n",
+                        its.name
+                    )
+                }
+                None => format!("| {} | not released yet | |\n", its.name),
+            });
+        }
     }
-    out.push_str("\n---\n\n");
+    out.push_str("\n## What changed\n\n");
     out
 }
 
@@ -1299,7 +1316,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
             for other in &PACKAGES {
                 known.push((other.name, other.version(root)?, tagged(root, other)?));
             }
-            let (others, c) = linked_releases(package.name, &known, &releasing);
+            let (packages, c) = linked_releases(package.name, &known, &releasing);
             let usable = |name: &str, version: Option<String>, file: &str| {
                 let package = PACKAGES.iter().find(|p| p.name == name)?;
                 version.filter(|version| {
@@ -1308,7 +1325,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
                 })
             };
             let c = usable("c", c, "crates/kmipkit-ffi/abi.txt");
-            let c_agility = others.iter().find(|(name, _)| *name == "c-agility");
+            let c_agility = packages.iter().find(|(name, _)| *name == "c-agility");
             let c_agility = usable(
                 "c-agility",
                 c_agility.and_then(|(_, version)| version.clone()),
@@ -1320,7 +1337,7 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
                 head(
                     package.name,
                     &version,
-                    &others,
+                    &packages,
                     c.as_deref(),
                     c_agility.as_deref(),
                     [&abi, &agility_abi],
@@ -1382,23 +1399,25 @@ mod tests {
     }
 
     #[test]
-    fn the_head_of_notes_says_how_to_install_and_links_the_others() {
-        let others = [
+    fn the_head_of_notes_says_how_to_install_and_lists_every_package() {
+        let packages = [
             ("rust", Some("0.2.0".to_string())),
             ("c", Some("0.1.1".to_string())),
             ("java", Some("0.1.0".to_string())),
             ("python", None),
+            ("java-agility", Some("0.3.0".to_string())),
+            ("cli", Some("0.4.0".to_string())),
         ];
         let go = head(
             "go",
             "0.1.2",
-            &others,
+            &packages,
             Some("0.1.1"),
             None,
             ["1", "7"],
             "o/r",
         );
-        assert!(go.starts_with("### Install\n"));
+        assert!(go.starts_with("## Install\n"));
         assert!(go.contains("go get github.com/o/r/bindings/go@v0.1.2"));
         assert!(go.contains("[c-v0.1.1](https://github.com/o/r/releases/tag/c-v0.1.1)"));
         assert!(go.contains(
@@ -1407,25 +1426,32 @@ mod tests {
         ));
         assert!(go.contains("https://github.com/o/r/blob/bindings/go/v0.1.2/docs/go/install.md"));
         assert!(go.contains(
-            "| Rust | [rust-v0.2.0](https://github.com/o/r/releases/tag/rust-v0.2.0) | \
+            "## Libraries\n\n### Rust\n\n| Package | Release | Registry |\n|---|---|---|\n\
+             | Library | [rust-v0.2.0](https://github.com/o/r/releases/tag/rust-v0.2.0) | \
              [crates.io](https://crates.io/crates/kmipkit/0.2.0) |"
         ));
-        assert!(
-            go.contains("| C | [c-v0.1.1](https://github.com/o/r/releases/tag/c-v0.1.1) | none")
-        );
-        assert!(go.contains("| Python | not released yet | |"));
-        assert!(go.ends_with("\n---\n\n"));
-        let java = head("java", "0.1.0", &others, None, None, ["1", "7"], "o/r");
+        assert!(go.contains(
+            "| Library | [c-v0.1.1](https://github.com/o/r/releases/tag/c-v0.1.1) | none"
+        ));
+        assert!(go.contains("### Python\n\n| Package | Release | Registry |\n|---|---|---|\n| Library | not released yet | |\n"));
+        // A language's packages are together, and what is no library is apart.
+        let java = &go[go.find("\n### Java\n").unwrap()..go.find("\n### C#\n").unwrap()];
+        assert!(java.contains("| Library | [java-v0.1.0]"));
+        assert!(java.contains("| Crypto-agility | [java-agility-v0.3.0]"));
+        let cli = &go[go.find("\n## CLI\n").unwrap()..go.find("\n## IDE plugins\n").unwrap()];
+        assert!(cli.contains("| Command line | [cli-v0.4.0]"));
+        assert!(go.ends_with("\n## What changed\n\n"));
+        let java = head("java", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
         assert!(java.contains("<version>0.1.0</version>"));
         assert!(java.contains("a build of it from the source"));
-        let csharp = head("csharp", "0.1.0", &others, None, None, ["1", "7"], "o/r");
+        let csharp = head("csharp", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
         assert!(csharp.contains("dotnet add package KmipKit --version 0.1.0"));
-        let python = head("python", "0.1.0", &others, None, None, ["1", "7"], "o/r");
+        let python = head("python", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
         assert!(python.contains("pip install kmipkit==0.1.0"));
         let c = head(
             "c",
             "0.1.1",
-            &others,
+            &packages,
             Some("0.1.1"),
             None,
             ["1", "7"],
@@ -1433,12 +1459,12 @@ mod tests {
         );
         assert!(c.contains("kmipkit_c-0.1.1-windows-x86_64.zip"));
         assert!(c.contains("ABI 1"));
-        let rust = head("rust", "0.2.0", &others, None, None, ["1", "7"], "o/r");
+        let rust = head("rust", "0.2.0", &packages, None, None, ["1", "7"], "o/r");
         assert!(rust.contains("cargo add kmipkit@0.2.0"));
         let cpp = head(
             "cpp",
             "0.1.0",
-            &others,
+            &packages,
             Some("0.1.1"),
             None,
             ["1", "7"],
@@ -1450,7 +1476,7 @@ mod tests {
             head(
                 "java-agility",
                 "1.0.0",
-                &others,
+                &packages,
                 Some("0.1.1"),
                 c_agility,
                 ["1", "7"],
@@ -1467,12 +1493,19 @@ mod tests {
                 .contains("/download/c-agility-v1.0.1/kmipkit_agility_c-1.0.1-linux-x86_64.tar.gz")
         );
         assert!(java(None).contains("a build of it from the source (docs/c/agility.md)"));
-        // Each package says how to install itself, and not how Go is.
+        // Each package says how to install itself, and not how Go is; and is
+        // in the list once.
         for package in &PACKAGES {
+            let listed = LIBRARIES
+                .iter()
+                .chain(&OTHERS)
+                .flat_map(|(_, names)| *names);
+            let times = listed.filter(|name| **name == package.name).count();
+            assert_eq!(times, 1, "{}", package.name);
             let own = head(
                 package.name,
                 "1.0.0",
-                &others,
+                &packages,
                 None,
                 None,
                 ["1", "7"],
@@ -1485,7 +1518,7 @@ mod tests {
 
     /// The C library linked from a release of Java or Go alone is its last
     /// release when its version is bumped but not released yet: the same as
-    /// the table of the other languages says.
+    /// the list of packages says.
     #[test]
     fn a_release_alone_links_the_last_release_of_the_c_library() {
         let known = |c: &str| {
@@ -1505,11 +1538,12 @@ mod tests {
             ]
         };
         let java = vec!["java".to_string()];
-        let (others, c) = linked_releases("java", &known("0.2.1"), &java);
+        let (packages, c) = linked_releases("java", &known("0.2.1"), &java);
         assert_eq!(c.as_deref(), Some("0.2.0"));
-        assert!(others.contains(&("c", Some("0.2.0".into()))));
-        assert!(others.contains(&("python", None)));
-        assert!(!others.iter().any(|(name, _)| *name == "java"));
+        assert!(packages.contains(&("c", Some("0.2.0".into()))));
+        assert!(packages.contains(&("python", None)));
+        // The package itself is in the list too, at the version of the notes.
+        assert!(packages.contains(&("java", Some("0.2.1".into()))));
         // Released together, or already released: that version.
         let both = vec!["java".to_string(), "c".to_string()];
         assert_eq!(

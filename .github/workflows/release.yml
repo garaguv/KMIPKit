@@ -1961,10 +1961,11 @@ jobs:
             [rust-agility]=rust-agility-v [c-agility]=c-agility-v [java-agility]=java-agility-v [csharp-agility]=csharp-agility-v [cpp-agility]=cpp-agility-v [python-agility]=python-agility-v [go-agility]=bindings/go-agility/v [node-agility]=node-agility-v [cli]=cli-v
             [java-spring-boot]=java-spring-boot-v [csharp-aspnetcore]=csharp-aspnetcore-v
             [vscode]=vscode-v [jetbrains]=jetbrains-v [terraform]=terraform-v [kubernetes]=kubernetes-v [pkcs11]=pkcs11-v)
-          declare -A title=([rust]="Rust crate kmipkit" [c]="C library kmipkit_c" [java]="Java" [csharp]="C#" [cpp]="C++20 binding kmipkit-cpp" [python]="Python" [go]="Go module" [node]="Node.js" [probe]="Profile probe kmipkit-probe"
-            [rust-agility]="Rust crate kmipkit-agility" [c-agility]="C library kmipkit_agility_c" [java-agility]="Java, crypto-agility" [csharp-agility]="C#, crypto-agility" [cpp-agility]="C++20 binding kmipkit-agility-cpp" [python-agility]="Python, crypto-agility" [go-agility]="Go module, crypto-agility" [node-agility]="Node.js, crypto-agility" [cli]="Command line kmipkit"
-            [java-spring-boot]="Java, Spring Boot starter" [csharp-aspnetcore]="C#, ASP.NET Core"
-            [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider" [kubernetes]="Kubernetes operator and CSI provider" [pkcs11]="PKCS#11 module kmipkit-pkcs11")
+          # A release is called `KMIPKit <version>: <this>`.
+          declare -A title=([rust]="Rust" [c]="C" [java]="Java" [csharp]="C#" [cpp]="C++" [python]="Python" [go]="Go" [node]="Node.js" [probe]="Profile probe"
+            [rust-agility]="Rust, crypto-agility" [c-agility]="C, crypto-agility" [java-agility]="Java, crypto-agility" [csharp-agility]="C#, crypto-agility" [cpp-agility]="C++, crypto-agility" [python-agility]="Python, crypto-agility" [go-agility]="Go, crypto-agility" [node-agility]="Node.js, crypto-agility" [cli]="Command line"
+            [java-spring-boot]="Java, Spring Boot" [csharp-aspnetcore]="C#, ASP.NET Core"
+            [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider" [kubernetes]="Kubernetes operator and CSI provider" [pkcs11]="PKCS#11 module")
           # The Go module bindings/go/otel has no release of its own: its tag
           # is made with the release of `go`, at the same version and commit.
           otel_tag() {
@@ -2019,7 +2020,7 @@ jobs:
               && [ "$(printf '%s\n' "${tags//refs\/tags\/rust-v/}" "$version" | sort -V | tail -n 1)" = "$version" ]; then
               latest=(--latest)
             fi
-            if gh release create "$tag" --target "$SHA" --title "${title[$package]} $version" \
+            if gh release create "$tag" --target "$SHA" --title "KMIPKit $version: ${title[$package]}" \
               "${latest[@]}" --notes-file "artifacts/notes/$package.md" "${files[@]}"; then
               echo "$tag: released" | tee -a "$GITHUB_STEP_SUMMARY"
               released+=("$package")
