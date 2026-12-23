@@ -29,6 +29,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
@@ -493,5 +494,22 @@ class FieldEncryptionTest {
                 .run(spring -> assertThat(spring).getFailure().rootCause()
                     .hasMessageStartingWith("kmipkit.envelope.index-keys: not in base64: "));
         }
+    }
+
+    @Test
+    void theKeysOfTheFingerprintsAreCopied() {
+        runner().run(context -> {
+            Pool pool = context.getBean(Pool.class);
+            try (Client client = pool.get(); Envelope envelope = new Envelope(KmipKitAutoConfigurationTest.aesKey(pool))) {
+                byte[] key = BlindIndex.newKey(envelope, client);
+                KmipFieldEncryption.use(envelope, pool, List.of(key));
+                try {
+                    Arrays.fill(key, (byte) 0);
+                    assertThat(KmipFieldEncryption.index("customers.iban").fingerprint("x")).hasSize(64);
+                } finally {
+                    KmipFieldEncryption.forget(envelope, pool);
+                }
+            }
+        });
     }
 }
