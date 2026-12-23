@@ -1,0 +1,318 @@
+package io.github.kmipkit.spring;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import io.github.kmipkit.Client;
+import io.github.kmipkit.ClientOptions;
+import io.github.kmipkit.Item;
+import io.github.kmipkit.Profile;
+import io.github.kmipkit.Structures;
+import io.github.kmipkit.spec.CertificateType;
+import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.RevocationReasonCode;
+import io.github.kmipkit.spec.SecretDataType;
+import io.github.kmipkit.spec.Tag;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Stream;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.actuate.context.properties.ConfigurationPropertiesReportEndpoint;
+import org.springframework.boot.actuate.endpoint.SanitizingFunction;
+import org.springframework.boot.actuate.endpoint.Show;
+import org.springframework.boot.actuate.env.EnvironmentEndpoint;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+import org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAutoConfiguration;
+import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
+import org.springframework.cloud.context.refresh.ContextRefresher;
+import org.springframework.context.ConfigurableApplicationContext;
+
+/** Secrets of the KMS in the application.yml of a whole application, against the fake server. */
+class KmipSecretsTest {
+    /** What it reads its settings with; public, or /configprops could not show it. */
+    @ConfigurationProperties("mail")
+    public static class Mail {
+        private String password;
+
+        public String getPassword() { return password; }
+
+        public void setPassword(String password) { this.password = password; }
+    }
+
+    @SpringBootConfiguration
+    @EnableConfigurationProperties(Mail.class)
+    @ImportAutoConfiguration(KmipKitAutoConfiguration.class)
+    static class Application {}
+
+    @SpringBootConfiguration
+    @ImportAutoConfiguration({KmipKitAutoConfiguration.class, DataSourceAutoConfiguration.class})
+    static class Database {}
+
+    @SpringBootConfiguration
+    @EnableConfigurationProperties(Mail.class)
+    @ImportAutoConfiguration({KmipKitAutoConfiguration.class, RefreshAutoConfiguration.class,
+        ConfigurationPropertiesRebinderAutoConfiguration.class})
+    static class Refreshed {}
+
+    @TempDir
+    private Path folder;
+
+    /** The application, with {@code yaml} as its application.yml. */
+    private ConfigurableApplicationContext start(Class<?> application, String yaml, String... more) throws Exception {
+        Files.writeString(folder.resolve("application.yml"), yaml);
+        List<String> settings = new ArrayList<>(TestServer.get().properties());
+        settings.add("spring.config.location=" + folder.toUri());
+        // The fake server answers Get Attributes as this one does.
+        settings.add("kmipkit.profile=Cosmian KMS 5.30.0");
+        // Those of the test win.
+        Map<String, String> arguments = new LinkedHashMap<>();
+        Stream.concat(settings.stream().map(setting -> "--" + setting), Stream.of(more))
+            .forEach(argument -> arguments.put(argument.split("=", 2)[0], argument));
+        return new SpringApplicationBuilder(application).web(WebApplicationType.NONE)
+            .run(arguments.values().toArray(String[]::new));
+    }
+
+    private static Client client() {
+        TestServer server = TestServer.get();
+        return Client.connect(new ClientOptions().host("localhost").port(server.port)
+            .caFile(server.directory.resolve("ca.pem")).certificateFile(server.directory.resolve("client.pem"))
+            .keyFile(server.directory.resolve("client.key")).profile(Profile.find("Cosmian KMS", "5.30.0")));
+    }
+
+    private static Item secretData(byte[] value) {
+        return Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, value));
+    }
+
+    private static String register(String name, Item object) {
+        try (Client client = client()) {
+            return client.register(object).name(name).send().uniqueIdentifier().text();
+        }
+    }
+
+    private static String register(String name, String value) {
+        return register(name, secretData(value.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    /** A name, and a value, that no other test has. */
+    private static String unique(String what) {
+        return what + "-" + UUID.randomUUID();
+    }
+
+    private static String mail(String reference) {
+        return "mail:\n  password: '${" + reference + "}'\n";
+    }
+
+    private String password(String reference) throws Exception {
+        try (ConfigurableApplicationContext context = start(Application.class, mail(reference))) {
+            return context.getBean(Mail.class).getPassword();
+        }
+    }
+
+    /** All that the failure of a start says, causes included. */
+    private String failure(String reference, String... more) {
+        StringWriter all = new StringWriter();
+        assertThatThrownBy(() -> start(Application.class, mail(reference), more).close())
+            .satisfies(failure -> failure.printStackTrace(new PrintWriter(all, true)));
+        return all.toString();
+    }
+
+    @Test
+    void theDataSourceTakesItsPasswordFromTheKms() throws Exception {
+        String name = unique("database");
+        String value = unique("pass");
+        String url = "jdbc:h2:mem:" + name;
+        register(name, value);
+        // The database is there first, with that password: another one is refused.
+        try (Connection first = DriverManager.getConnection(url, "app", value);
+                ConfigurableApplicationContext context = start(Database.class, """
+                    spring:
+                      datasource:
+                        url: %s
+                        username: app
+                        password: ${kmip@name=%s}
+                    """.formatted(url, name));
+                Connection connection = context.getBean(DataSource.class).getConnection()) {
+            assertThat(first.isValid(1)).isTrue();
+            assertThat(connection.getMetaData().getUserName()).isEqualToIgnoringCase("app");
+        }
+    }
+
+    @Test
+    void byNameOrByIdentifierAndAsItIs() throws Exception {
+        String name = unique("a:name");
+        // Nothing trimmed, and nothing Spring would take for its own.
+        String value = " ${mail.host} \\${x}:y\u00e9\u20ac\n";
+        String id = register(name, value);
+        assertThat(password("kmip@name=" + name)).isEqualTo(value);
+        assertThat(password("kmip@" + id)).isEqualTo(value);
+        String opaque = unique("opaque");
+        register(opaque, Item.structure(Tag.OPAQUE_OBJECT, Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
+            Item.bytes(Tag.OPAQUE_DATA_VALUE, "token".getBytes(StandardCharsets.UTF_8))));
+        assertThat(password("kmip@name=" + opaque)).isEqualTo("token");
+    }
+
+    @Test
+    void aCertificateIsPem() throws Exception {
+        CertificateFactory factory = CertificateFactory.getInstance("X.509");
+        X509Certificate certificate;
+        try (var in = Files.newInputStream(TestServer.get().directory.resolve("client.pem"))) {
+            certificate = (X509Certificate) factory.generateCertificate(in);
+        }
+        String name = unique("certificate");
+        register(name, Structures.certificate(CertificateType.X_509, certificate.getEncoded()));
+        String pem = password("kmip@name=" + name);
+        assertThat(factory.generateCertificate(new java.io.ByteArrayInputStream(pem.getBytes(StandardCharsets.US_ASCII))))
+            .isEqualTo(certificate);
+    }
+
+    @Test
+    void whatCannotBeASettingStopsTheStart() {
+        String missing = unique("missing");
+        assertThat(failure("kmip@name=" + missing)).contains("kmip@name=" + missing + ": the KMS has no such object");
+        assertThat(failure("kmip@no-such-id")).contains("kmip@no-such-id: the KMS has no such object");
+        assertThat(failure("kmip@")).contains("it names no object");
+        // A default does not make it optional: with the KMS down, the application would start with it.
+        assertThat(failure("kmip@name=" + missing + ":changeme")).contains(missing + ": the KMS has no such object");
+
+        String binary = unique("binary");
+        String id = register(binary, secretData(new byte[] {'h', 'u', 'n', 't', 'e', 'r', (byte) 0xff}));
+        assertThat(failure("kmip@name=" + binary)).contains(id + " is not text in UTF-8").doesNotContain("hunter");
+
+        String twice = unique("twice");
+        register(twice, "one");
+        register(twice, "two");
+        assertThat(failure("kmip@name=" + twice)).contains("2 objects of the KMS have that name");
+
+        String key = unique("key");
+        register(key, Structures.symmetricKey(Structures.keyBlock(KeyFormatType.RAW, new byte[32],
+            CryptographicAlgorithm.AES, 256)));
+        assertThat(failure("kmip@name=" + key)).contains("a setting takes a Secret Data");
+    }
+
+    @Test
+    void aRevokedOrDestroyedSecretIsRefused() {
+        String name = unique("revoked");
+        String id = register(name, "old");
+        try (Client client = client()) {
+            client.activate(id).send();
+            client.revoke(id, Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION, "")).send();
+            assertThat(failure("kmip@name=" + name)).contains(id + " is Deactivated");
+            assertThat(failure("kmip@" + id)).contains(id + " is Deactivated");
+            client.destroy(id).send();
+        }
+        assertThat(failure("kmip@" + id)).contains("the KMS has no such object");
+    }
+
+    @Test
+    void withTheKmsDown() throws Exception {
+        assertThat(failure("kmip@name=any", "--kmipkit.port=1")).contains("kmip@name=any: ").contains("could not connect");
+        assertThat(failure("kmip@name=any:changeme", "--kmipkit.port=1")).contains("could not connect");
+        assertThat(failure("kmip@name=any", "--kmipkit.host=")).contains("kmipkit.host: not set");
+        // Said to be optional: its default, or the start fails as with any setting that is missing.
+        try (var context = start(Application.class, mail("kmip-optional@name=any:none"), "--kmipkit.port=1")) {
+            assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("none");
+        }
+        assertThat(password("kmip-optional@name=" + unique("missing") + ":")).isEmpty();
+        assertThat(failure("kmip-optional@name=any", "--kmipkit.port=1")).contains("it could not be read, and has no default");
+        // An application that names no secret starts without the KMS.
+        start(Application.class, "mail:\n  password: x\n", "--kmipkit.port=1").close();
+    }
+
+    @Test
+    void theConnectionItselfCannotComeFromTheKms() {
+        assertThat(failure("kmip@name=any", "--kmipkit.username=me", "--kmipkit.password=${kmip@name=kms}"))
+            .contains("the settings kmipkit.* say how to reach the KMS, so none of them can come from it");
+    }
+
+    @Test
+    void aRefreshReadsThemAgainAndAFailedOneChangesNothing() throws Exception {
+        String name = unique("rotated");
+        String old = register(name, "first");
+        try (ConfigurableApplicationContext context = start(Refreshed.class, mail("kmip@name=" + name))) {
+            Mail mail = context.getBean(Mail.class);
+            assertThat(mail.getPassword()).isEqualTo("first");
+            try (Client client = client()) {
+                client.destroy(old).send();
+            }
+            // Between the old one and the new one.
+            ContextRefresher refresher = context.getBean(ContextRefresher.class);
+            assertThatThrownBy(refresher::refresh).hasMessageContaining("the KMS has no such object");
+            assertThat(mail.getPassword()).isEqualTo("first");
+            assertThat(context.getEnvironment().getProperty("mail.password")).isEqualTo("first");
+
+            register(name, "second");
+            assertThat(context.getEnvironment().getProperty("mail.password")).isEqualTo("first");
+            refresher.refresh();
+            assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("second");
+            assertThat(context.getEnvironment().getProperty("mail.password")).isEqualTo("second");
+
+            // Another secret in application.yml: the one before is no longer needed.
+            try (Client client = client()) {
+                client.destroy(client.locate().name(name).send().uniqueIdentifiers().get(0)).send();
+            }
+            String other = unique("other");
+            register(other, "third");
+            Files.writeString(folder.resolve("application.yml"), mail("kmip@name=" + other));
+            refresher.refresh();
+            assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("third");
+        }
+    }
+
+    @Test
+    void theValueIsNowhereItShouldNotBe() throws Exception {
+        String name = unique("hidden");
+        String value = unique("needle") + "${x}";
+        register(name, value);
+        PrintStream console = System.out;
+        ByteArrayOutputStream logs = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(logs, true, StandardCharsets.UTF_8));
+        try (ConfigurableApplicationContext context = start(Application.class, mail("kmip@name=" + name),
+                "--logging.level.root=TRACE")) {
+            assertThat(context.getBean(Mail.class).getPassword()).isEqualTo(value);
+            List<SanitizingFunction> functions = context.getBeansOfType(SanitizingFunction.class).values().stream().toList();
+            // Even for an operator who asked Actuator to show the values.
+            EnvironmentEndpoint env = new EnvironmentEndpoint(context.getEnvironment(), functions, Show.ALWAYS);
+            StringBuilder said = new StringBuilder();
+            env.environment(null).getPropertySources().forEach(source -> source.getProperties()
+                .forEach((key, each) -> said.append(source.getName()).append(key).append(each.getValue()).append('\n')));
+            assertThat(said.toString()).contains("mail.password******").doesNotContain("needle");
+            assertThat(env.environmentEntry("mail.password").getProperty().getValue()).isEqualTo("******");
+            // Nor can it be asked for a secret by its name.
+            assertThat(env.environmentEntry("kmip@name=" + name).getProperty()).isNull();
+            ConfigurationPropertiesReportEndpoint properties =
+                new ConfigurationPropertiesReportEndpoint(functions, Show.ALWAYS);
+            properties.setApplicationContext(context);
+            var bean = properties.configurationProperties().getContexts().values().iterator().next().getBeans().values()
+                .stream().filter(each -> each.getPrefix().equals("mail")).findFirst().orElseThrow();
+            assertThat(bean.getProperties()).containsEntry("password", "******");
+            assertThat(bean.getInputs().toString()).doesNotContain("needle");
+            assertThat(context.getEnvironment().toString()).doesNotContain("needle");
+        } finally {
+            System.setOut(console);
+        }
+        assertThat(logs.toString(StandardCharsets.UTF_8)).contains("TRACE").doesNotContain("needle");
+    }
+}

@@ -14,7 +14,9 @@ sets KMIPKit up in a Spring Boot application from `application.yml`:
   is on the class path;
 - [metrics and spans](telemetry.md#spring-boot) of the calls and of the pool,
   with OpenTelemetry, when `kmipkit.telemetry` is `true` (from 1.2.0 on);
-- a health indicator for Actuator.
+- a health indicator for Actuator;
+- [secrets of the KMS](#secrets-from-the-kms) in any setting of the
+  application (from 1.3.0 on).
 
 Each bean is made only when the application has none of its own of that
 type, and a `KmipKitOptionsCustomizer` bean changes the options in code. The
@@ -132,6 +134,57 @@ An application that declares its own `ClientOptions`, `Pool` or `Envelope`
 bean gets it instead of the starter's. Spring's SSL bundles are not read:
 the files are given to the library as they are.
 
+## Secrets from the KMS
+
+From 1.3.0 on. Any setting can take its value from the KMS, by the name of the
+object or by its Unique Identifier:
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:postgresql://db.example.com/app
+    username: app
+    password: ${kmip@name=database-password}
+kmipkit:
+  host: kms.example.com
+  ca: /etc/kmip/ca.pem
+  cert: /etc/kmip/client.pem
+  key: /etc/kmip/client.key
+```
+
+It works wherever Spring resolves `${...}`: `application.yml` and its profiles,
+environment variables (`SPRING_DATASOURCE_PASSWORD='${kmip@name=...}'`), the
+command line, `@Value`. It does not in what says which files are read
+(`spring.config.*`, `spring.profiles.*`), nor in `kmipkit.*`. What an object may
+be, how it becomes text and how to change one:
+[secrets in a program's configuration](../config-secrets.md).
+
+| | |
+|---|---|
+| `${kmip@name=database-password}` | By *Name* |
+| `${kmip@7f0c1c9e-...}` | By Unique Identifier |
+| `${kmip-optional@name=smtp-password:}` | Optional: what follows the last `:` is the value when the KMS does not answer or has no such object. The log says it was left out |
+
+Without `optional`, a secret that cannot be read stops the start, **also if the
+setting has a default** (`${kmip@name=x:changeme}`).
+
+**When it is read**: the first time something asks for the setting, with a
+connection of its own to the KMS, before the pool of the starter exists. A
+`KmipKitOptionsCustomizer`, or a `ClientOptions` bean, does not reach that
+connection: it is made of `kmipkit.*` alone. The value is kept until the
+application stops or is refreshed.
+
+**To read them again** without a restart, the application needs Spring Cloud
+(`spring-cloud-starter`), whose `/actuator/refresh` works as for any setting: the
+beans of `@ConfigurationProperties` get the new value, and those of
+`@RefreshScope` are made again. If one cannot be read, the refresh fails and all
+stay as they were. A reference that is only in the code, in an `@Value`, keeps
+its value then, with a warning in the log. The `HikariDataSource` of Spring Boot is not refreshed (Spring
+Cloud leaves it out): restart the application for a new password of the database.
+
+**Actuator does not show them**: in `/env` and `/configprops` a setting with a
+value of the KMS is `******`, also with `show-values: always`.
+
 ## Health
 
 With Actuator, the indicator `kmipkit` takes a connection of the pool and
@@ -174,6 +227,9 @@ tests use `ApplicationContextRunner` against the repository's test server
 | The start fails with `kmipkit.host: not set` (or another setting) | That setting is missing or wrong: the message names it and says why. |
 | `kmipkit.pool.connect-at-start: cannot connect to ...` | The server cannot be reached, or the TLS settings are wrong, and you asked to know at the start. |
 | `UnsatisfiedLinkError` at the first use | No C library: a jar before 1.1.0, or `-Dkmipkit.library.path` pointing nowhere ([install](install.md)). |
+| `kmip@name=...: the KMS has no such object, or shows none to this client` | No object has that name, it was destroyed, or the certificate of `kmipkit.cert` may not see it. |
+| `kmip@name=...: could not connect to ...` | The KMS does not answer, and that secret is not `kmip-optional@`. |
+| `kmip-optional@...: it could not be read, and has no default` | An optional secret that is not there, in a setting without a default: end it with `:`. |
 | No `Envelope` bean | `kmipkit.envelope.key` is not set. |
 | No `Guard` bean | `kmipkit-agility` is not on the class path, or `kmipkit.agility.policy` is not set. |
 | `kmipkit.telemetry: true` measures nothing | `io.opentelemetry:opentelemetry-api` is not on the class path; the application has no `OpenTelemetry` bean and no global one; the application's own `ClientOptions` bean, or a customizer that sets a trace, replaced it. |

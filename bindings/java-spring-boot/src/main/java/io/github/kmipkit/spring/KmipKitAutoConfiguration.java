@@ -17,7 +17,9 @@ import jakarta.persistence.EntityManagerFactory;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Locale;
+import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.actuate.endpoint.SanitizingFunction;
 import org.springframework.boot.autoconfigure.AbstractDependsOnBeanFactoryPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -25,10 +27,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.health.autoconfigure.contributor.ConditionalOnEnabledHealthIndicator;
+import org.springframework.cloud.context.environment.EnvironmentChangeEvent;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.ConfigurableEnvironment;
 
 /**
  * The beans of KMIPKit, each only when the program has none of its own: the
@@ -210,6 +215,45 @@ public class KmipKitAutoConfiguration {
         KmipKitHealthIndicator kmipkitHealthIndicator(Pool pool, KmipKitProperties properties) {
             return new KmipKitHealthIndicator(pool, properties.getHealth().getTimeout());
         }
+    }
+
+    /** Actuator's /env and /configprops, also with show-values, hide every value that came from the KMS. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "org.springframework.boot.actuate.endpoint.SanitizingFunction")
+    static class SecretsSanitizingConfiguration {
+        @Bean
+        SanitizingFunction kmipKitSecretsSanitizer(ConfigurableEnvironment environment) {
+            return data -> secrets(environment)
+                .filter(secrets -> data.getValue() != null && secrets.isIn(data.getValue().toString())).isPresent()
+                ? data.withSanitizedValue() : data;
+        }
+    }
+
+    /** A refresh of Spring Cloud reads the secrets again, before the beans that use them are made again. */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "org.springframework.cloud.context.environment.EnvironmentChangeEvent")
+    static class SecretsRefreshConfiguration {
+        private final ConfigurableEnvironment environment;
+        private final Optional<KmipSecrets> secrets;
+
+        SecretsRefreshConfiguration(ConfigurableEnvironment environment) {
+            this.environment = environment;
+            this.secrets = secrets(environment);
+        }
+
+        @EventListener
+        @Order(Ordered.HIGHEST_PRECEDENCE)
+        void refresh(EnvironmentChangeEvent event) {
+            secrets.ifPresent(original -> {
+                // The refresh has put another in its place, that knows no value and reads a copy of the settings.
+                environment.getPropertySources().replace(KmipSecrets.NAME, original);
+                original.refresh();
+            });
+        }
+    }
+
+    private static Optional<KmipSecrets> secrets(ConfigurableEnvironment environment) {
+        return Optional.ofNullable((KmipSecrets) environment.getPropertySources().get(KmipSecrets.NAME));
     }
 
     static ClientOptions options(KmipKitProperties properties) {

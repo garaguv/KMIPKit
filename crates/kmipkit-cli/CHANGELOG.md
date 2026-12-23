@@ -13,6 +13,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `kmipkit run -- PROGRAM [ARGUMENT...]`: runs a program with the secrets its
+  environment names. A variable whose value is `kmip@name=NAME`, or `kmip@ID`,
+  gets the value of that object of the KMS; if one cannot be read the program does
+  not run (docs/cli.md).
 - The archives of the release carry the policies for standards in `policies/`:
   PCI DSS v4.0.1, NIST SP 800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS, to
   copy and start from (docs/agility/packs.md). They are not a certification.

@@ -386,7 +386,7 @@ func buildExamples(t *testing.T) string {
 	dir := t.TempDir()
 	build := goCommand(t, ".", "", "build", "-o", dir+string(filepath.Separator),
 		"./examples/quickstart", "./examples/batch", "./examples/profiles", "./examples/listener",
-		"./examples/request_hook", "./examples/reencrypt")
+		"./examples/request_hook", "./examples/reencrypt", "./examples/config_secret")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("the examples do not build:\n%s", out)
 	}
@@ -441,6 +441,14 @@ func TestDocumentationOutputs(t *testing.T) {
 		if steady(shown.text) != steady(strings.ReplaceAll(string(out), "\r\n", "\n")) {
 			t.Errorf("%s is not what %s prints:\n%s", shown.where(), name, out)
 		}
+	}
+
+	// The test server answers Get Attributes as Cosmian KMS does.
+	out, err := example(dir, "config_secret", append(append([]string{}, server...),
+		"KMIP_PROFILE=Cosmian KMS 5.30.0")...).Output()
+	if err != nil || !strings.Contains(string(out), "a password of 13 characters") ||
+		!strings.Contains(string(out), "would not start") {
+		t.Errorf("config_secret: %v\n%s", err, out)
 	}
 
 	// The listener, in a process of its own; this test plays the server

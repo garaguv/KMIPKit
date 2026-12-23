@@ -11,9 +11,9 @@ use kmipkit::protocol::operations::DeactivateRequest;
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, DeactivationReasonCode, Enumeration, Mask,
-    QueryFunction, RevocationReasonCode, State, Tag,
+    QueryFunction, ResultReason, RevocationReasonCode, State, Tag,
 };
-use kmipkit::{Client, Version, profiles};
+use kmipkit::{Client, Secret, Version, profiles};
 use kmipkit_agility::{
     Capability, Guard, InventoryOptions, MadeUnder, Policy, RotateOptions, RulesToday,
 };
@@ -34,6 +34,9 @@ pub fn run(args: &Args) -> Result<Done, Failure> {
     let settings = Settings::read(args)?;
     if args.command.path == "config check" {
         return config_check(args, &settings);
+    }
+    if args.command.path == "run" {
+        return run_program(args, &settings);
     }
     let (mut client, guard) = settings.connect(args)?;
     let client = &mut client;
@@ -80,6 +83,155 @@ pub fn run(args: &Args) -> Result<Done, Failure> {
         "policy inventory" => inventory(args, client),
         "policy rotate" => rotate_due(args, client),
         other => unreachable!("{other} has no function"),
+    }
+}
+
+/// What a variable of `kmipkit run` begins with when it names a secret.
+const SECRET: &str = "kmip@";
+
+/// Becomes the program of the command line, with the values of the secrets
+/// its environment names in their place (docs/decisions/0057).
+fn run_program(args: &Args, settings: &Settings) -> Result<Done, Failure> {
+    let [program, arguments @ ..] = args.operands.as_slice() else {
+        return Err(Failure::Usage(
+            "run needs a program: kmipkit run -- PROGRAM [ARGUMENT...]".into(),
+        ));
+    };
+    let mut command = std::process::Command::new(program);
+    command.args(arguments);
+    let named: Vec<(String, String)> = std::env::vars_os()
+        .filter_map(|(variable, value)| {
+            let reference = value.to_str()?.strip_prefix(SECRET)?.to_string();
+            Some((variable.to_string_lossy().into_owned(), reference))
+        })
+        .collect();
+    if let Some((variable, _)) = named.iter().find(|(name, _)| name.starts_with("KMIP_")) {
+        return Err(Failure::Usage(format!(
+            "{variable} says how to reach the KMS, so it cannot come from it"
+        )));
+    }
+    if !named.is_empty() {
+        let (mut client, _) = settings.connect(args)?;
+        for (variable, reference) in named {
+            let at = |why: String, hint| {
+                Failure::Other(format!("{variable}: {SECRET}{reference}: {why}"), hint)
+            };
+            let value = secret(&mut client, &reference).map_err(|failure| match failure {
+                Failure::Kmip(error) => {
+                    at(error.to_string(), error.hint().map(|hint| hint.to_string()))
+                }
+                Failure::Usage(why) | Failure::Other(why, _) => at(why, None),
+            })?;
+            if value.contains('\0') {
+                return Err(at("a variable cannot have a zero byte".into(), None));
+            }
+            command.env(&variable, value.as_str());
+        }
+    }
+    let failed = |error: std::io::Error| Failure::Other(format!("{program}: {error}"), None);
+    // In place of this program, so that signals and the exit status are its own.
+    #[cfg(unix)]
+    return Err(failed(std::os::unix::process::CommandExt::exec(
+        &mut command,
+    )));
+    #[cfg(not(unix))]
+    std::process::exit(command.status().map_err(failed)?.code().unwrap_or(1));
+}
+
+/// The text of the one object `reference` leads to: `name=NAME`, or its
+/// Unique Identifier.
+fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failure> {
+    let refused = |why: String| Failure::Other(why, None);
+    let name = reference.strip_prefix("name=");
+    if name.unwrap_or(reference).is_empty() {
+        return Err(refused("it names no object: name=NAME or an ID".into()));
+    }
+    let mut candidates = match name {
+        Some(name) => client.locate().name(name).send()?.unique_identifiers,
+        None => vec![Identifier::from(reference)],
+    };
+    candidates.sort_by_key(ToString::to_string);
+    candidates.dedup();
+    let mut found = Vec::new();
+    for id in candidates {
+        let answer = client
+            .get_attributes(&id)
+            .attribute(Tag::State)
+            .attribute(Tag::Name)
+            .send();
+        let attributes = match answer {
+            Err(kmipkit::Error::Server {
+                reason:
+                    Some(Enumerated::Known(
+                        ResultReason::ItemNotFound
+                        | ResultReason::ObjectNotFound
+                        | ResultReason::ObjectDestroyed,
+                    )),
+                ..
+            }) => continue,
+            answer => answer?.attributes,
+        };
+        let state = attributes.iter().find_map(|attribute| match attribute {
+            Attribute::State(state) => Some(*state),
+            _ => None,
+        });
+        let is = |of: State| state.is_some_and(|state| state == of);
+        // A server may find more than was asked for.
+        let has_name = name.is_none_or(|name| {
+            attributes
+                .iter()
+                .any(|attribute| matches!(attribute, Attribute::Name(of) if of.value == name))
+        });
+        if has_name && !is(State::Destroyed) && !is(State::DestroyedCompromised) {
+            let revoked = is(State::Deactivated) || is(State::Compromised);
+            found.push((id, state.filter(|_| revoked)));
+        }
+    }
+    let id = match found.as_slice() {
+        [] => {
+            return Err(refused(
+                "the KMS has no such object, or shows none to this client".into(),
+            ));
+        }
+        [(id, Some(state))] => {
+            return Err(refused(format!(
+                "{id} is {state}: it is not to be used any more"
+            )));
+        }
+        [(id, None)] => id,
+        several => {
+            let ids: Vec<String> = several.iter().map(|(id, _)| id.to_string()).collect();
+            return Err(refused(format!(
+                "{} objects of the KMS have that name: {}",
+                ids.len(),
+                ids.join(", ")
+            )));
+        }
+    };
+    let object = client.get(id).send()?.object;
+    let pem;
+    let bytes: &[u8] = match &object {
+        ManagedObject::SecretData(_) => object
+            .key_bytes()
+            .ok_or_else(|| refused(format!("{id}: the server gave no value in the clear")))?,
+        ManagedObject::OpaqueObject(opaque) => &opaque.opaque_data_value,
+        ManagedObject::Certificate(certificate) => {
+            pem = openssl::x509::X509::from_der(&certificate.certificate_value)
+                .and_then(|certificate| certificate.to_pem())
+                .map_err(|_| refused(format!("{id} is a certificate that is not X.509")))?;
+            &pem
+        }
+        other => {
+            return Err(refused(format!(
+                "{id} is a {}: a variable takes a Secret Data, an Opaque Object or a certificate",
+                other.object_type().name()
+            )));
+        }
+    };
+    match std::str::from_utf8(bytes) {
+        Ok("") => Err(refused(format!("{id} is empty"))),
+        Ok(text) => Ok(Secret::new(text.to_string())),
+        Err(_) => Err(refused(format!("{id} is not text in UTF-8"))),
     }
 }
 

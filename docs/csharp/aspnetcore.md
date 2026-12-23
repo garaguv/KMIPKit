@@ -13,7 +13,10 @@ generic host:
   `KmipKit:Envelope:Key`;
 - `AddHealthChecks().AddKmip()`: a health check of the server;
 - `AddDataProtection().ProtectKeysWithKmip()`: the key ring of Data
-  Protection sealed with a KMS key.
+  Protection sealed with a KMS key;
+- `Configuration.AddKmipSecrets(...)`:
+  [secrets of the KMS](#secrets-from-the-kms) as settings of the program
+  (from 1.3.0 on).
 
 Each service is added only when the program has not added its own before.
 The package is thin: it uses the public API of `KmipKit`, and the rest is in
@@ -94,6 +97,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:PoolSize` | 4 | The most connections at once. |
 | `KmipKit:Telemetry` | `false` | `true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](telemetry.md)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on. |
 | `KmipKit:ConnectAtStart` | `false` | Connect when the host starts, and fail the start if that fails. |
+| `KmipKit:Secrets:...` | none | The settings of the program that take their value [from the KMS](#secrets-from-the-kms), with `AddKmipSecrets`. From 1.3.0 on. |
 | `KmipKit:Envelope:Key` | none | The KMS key of the `Envelope` and of Data Protection. |
 | `KmipKit:Envelope:Accept` | none | Other KMS keys whose sealed data is opened too: the former keys (`Accept:0`, `Accept:1`). |
 
@@ -112,6 +116,59 @@ builder.Services.AddKmipKit(builder.Configuration.GetSection("KmipKit"), setting
 A program that adds its own `ClientOptions`, `Pool` or `Envelope` before
 `AddKmipKit` gets it instead. `KmipKitOptions.ToString()` never shows the
 password.
+
+## Secrets from the KMS
+
+From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by
+the name of the object or by its Unique Identifier:
+
+```json
+{
+  "Database": { "User": "app" },
+  "KmipKit": {
+    "Host": "kms.example.com",
+    "Ca": "/etc/kmip/ca.pem",
+    "Cert": "/etc/kmip/client.pem",
+    "Key": "/etc/kmip/client.key",
+    "Secrets": {
+      "Database:Password": "name=database-password",
+      "Smtp:Password": "7f0c1c9e-3c55-4a0e-9d0a-6a1f0f2b8a11"
+    }
+  }
+}
+```
+
+```csharp
+builder.Configuration.AddKmipSecrets(builder.Configuration.GetSection("KmipKit"));
+string? password = builder.Configuration["Database:Password"];
+```
+
+Call it after the other sources, and before what reads the settings: the secrets
+are read there, and win over a setting of the same name. What an object may be,
+how it becomes text and how to change one:
+[secrets in a program's configuration](../config-secrets.md).
+
+A secret that cannot be read is an exception, and the program does not start. With
+`optional: true` it starts without the ones the KMS does not have, or without any
+if it does not answer. To have some optional and others not, call it twice, with
+two sections, each with its connection:
+
+```csharp
+builder.Configuration.AddKmipSecrets(builder.Configuration.GetSection("KmipKit"), optional: true);
+```
+
+**To read them again**, reload the configuration. Its reload token fires, and
+`IOptionsMonitor<T>` and `IOptionsSnapshot<T>` have the new value; `IOptions<T>`
+keeps the first. If one cannot be read, `Reload` throws and all stay as they
+were. Nothing calls it by itself:
+
+```csharp
+WebApplication app = builder.Build();
+app.MapPost("/reload", () => ((IConfigurationRoot)app.Configuration).Reload()).RequireAuthorization();
+```
+
+`GetDebugView()` shows `(hidden)` in place of these values. What the program reads
+itself has them: the indexer, `AsEnumerable()`.
 
 ## Health
 
@@ -177,6 +234,8 @@ key ring on disk
 |---|---|
 | The host does not start: `KmipKit:Host: not set` (or another setting) | That setting is missing or wrong: the message names it and says why. |
 | `KmipKit:ConnectAtStart: cannot connect to ...` | The server cannot be reached, or the TLS settings are wrong, and you asked to know at the start. |
+| `KmipKit:Secrets:Database:Password: name=...: the KMS has no such object, or shows none to this client` | No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it. |
+| `KmipKit:Secrets: ... could not connect to ...` | The KMS does not answer, and the secrets are not `optional`. |
 | `KmipKit:Envelope:Key: not set` | The envelope, or Data Protection with `ProtectKeysWithKmip`, without a key. |
 | Data Protection cannot read a key after a change of the KMS key | The former key is not in `KmipKit:Envelope:Accept`. |
 | Unhealthy: a timeout | The server is slow or does not answer; the pool may also be busy (`PoolSize`). |

@@ -1,0 +1,262 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography.X509Certificates;
+using System.Threading.Tasks;
+using KmipKit.Spec;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
+using Xunit;
+
+namespace KmipKit.AspNetCore.Tests;
+
+// Here, or KmipKit's own would win.
+using Encoding = System.Text.Encoding;
+using LogLevel = Microsoft.Extensions.Logging.LogLevel;
+
+/// <summary>Secrets of the KMS in the configuration of a host, against the fake server.</summary>
+public sealed class KmipSecretsTest
+{
+    public sealed class Mail
+    {
+        public string? User { get; set; }
+
+        public string? Password { get; set; }
+    }
+
+    /// <summary>A host whose appsettings.json has <c>Mail:Password</c> among the secrets.</summary>
+    private static HostApplicationBuilder Builder(
+        string reference, bool optional = false, Dictionary<string, string?>? changes = null)
+    {
+        Dictionary<string, string?> settings = TestServer.Get().Settings();
+        // The fake server answers Get Attributes as this one does.
+        settings["KmipKit:Profile"] = "Cosmian KMS 5.30.0";
+        settings["KmipKit:Secrets:Mail:Password"] = reference;
+        settings["Mail:User"] = "app";
+        foreach (KeyValuePair<string, string?> change in changes ?? new())
+        {
+            settings[change.Key] = change.Value;
+        }
+        HostApplicationBuilder builder = Host.CreateEmptyApplicationBuilder(new());
+        builder.Configuration.AddInMemoryCollection(settings);
+        builder.Configuration.AddKmipSecrets(builder.Configuration.GetSection("KmipKit"), optional);
+        builder.Services.Configure<Mail>(builder.Configuration.GetSection("Mail"));
+        return builder;
+    }
+
+    private static string? Password(string reference)
+    {
+        using IHost host = Builder(reference).Build();
+        return host.Services.GetRequiredService<IOptions<Mail>>().Value.Password;
+    }
+
+    private static string Failure(string reference, bool optional = false, Dictionary<string, string?>? changes = null) =>
+        Assert.Throws<InvalidOperationException>(() => Builder(reference, optional, changes)).ToString();
+
+    private static Client Connect()
+    {
+        Dictionary<string, string?> settings = TestServer.Get().Settings();
+        return Client.Connect(new ClientOptions
+        {
+            Host = "localhost",
+            Port = (ushort)TestServer.Get().Port,
+            CaFile = settings["KmipKit:Ca"],
+            CertificateFile = settings["KmipKit:Cert"],
+            KeyFile = settings["KmipKit:Key"],
+            Profile = Profile.Find("Cosmian KMS", "5.30.0"),
+        });
+    }
+
+    private static Item SecretData(byte[] value) =>
+        Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, value));
+
+    private static string Register(string name, Item value)
+    {
+        using Client client = Connect();
+        return client.Register(value).WithName(name).Send().UniqueIdentifier!.Text!;
+    }
+
+    private static string Register(string name, string value) => Register(name, SecretData(Encoding.UTF8.GetBytes(value)));
+
+    /// <summary>A name, or a value, that no other test has.</summary>
+    private static string Unique(string what) => $"{what}-{Guid.NewGuid()}";
+
+    private static readonly Dictionary<string, string?> Down = new() { ["KmipKit:Port"] = "1" };
+
+    [Fact]
+    public void ByNameOrByIdentifierAndAsItIs()
+    {
+        string name = Unique("a:name");
+        const string value = " p\u00e9\u20ac;x=\"1\"\n";
+        string id = Register(name, value);
+        Assert.Equal(value, Password("name=" + name));
+        Assert.Equal(value, Password(id));
+
+        string opaque = Unique("opaque");
+        Register(opaque, Item.Structure(Tag.OpaqueObject,
+            Item.Enumeration(Tag.OpaqueDataType, 0x80000001), Item.Bytes(Tag.OpaqueDataValue, "token"u8.ToArray())));
+        Assert.Equal("token", Password("name=" + opaque));
+
+        using var certificate = X509Certificate2.CreateFromPem(File.ReadAllText(TestServer.Get().Settings()["KmipKit:Cert"]!));
+        string named = Unique("certificate");
+        Register(named, Structures.Certificate(CertificateType.X509, certificate.RawData));
+        using var read = X509Certificate2.CreateFromPem(Password("name=" + named));
+        Assert.Equal(certificate.RawData, read.RawData);
+    }
+
+    [Fact]
+    public void WhatCannotBeASettingStopsTheStart()
+    {
+        string missing = "name=" + Unique("missing");
+        Assert.Contains($"KmipKit:Secrets:Mail:Password: {missing}: the KMS has no such object", Failure(missing));
+        Assert.Contains("the KMS has no such object", Failure("no-such-id"));
+        Assert.Contains("it names no object", Failure("name="));
+
+        string binary = Unique("binary");
+        string id = Register(binary, SecretData([.. "hunter"u8, 0xff]));
+        string said = Failure("name=" + binary);
+        Assert.Contains($"{id} is not text in UTF-8", said);
+        Assert.DoesNotContain("hunter", said);
+        Assert.DoesNotContain("FF", said);
+
+        string twice = Unique("twice");
+        Register(twice, "one");
+        Register(twice, "two");
+        Assert.Contains("2 objects of the KMS have that name", Failure("name=" + twice));
+        // Optional says that it may not be there, not that anything goes.
+        Assert.Contains("2 objects of the KMS have that name", Failure("name=" + twice, optional: true));
+
+        Assert.Contains("a setting takes a Secret Data", Failure(AspNetCoreTest.AesKey()));
+    }
+
+    [Fact]
+    public void ARevokedOrDestroyedSecretIsRefused()
+    {
+        string name = Unique("revoked");
+        string id = Register(name, "old");
+        using Client client = Connect();
+        client.Activate(id).Send();
+        client.Revoke(id, Structures.RevocationReason(RevocationReasonCode.CessationOfOperation)).Send();
+        Assert.Contains($"{id} is Deactivated", Failure("name=" + name));
+        Assert.Contains($"{id} is Deactivated", Failure(id));
+        client.Destroy(id).Send();
+        Assert.Contains("the KMS has no such object", Failure(id));
+    }
+
+    [Fact]
+    public void WithTheKmsDown()
+    {
+        Assert.Contains("could not connect", Failure("name=any", changes: Down));
+        Assert.Contains("KmipKit:Host: not set", Failure("name=any", changes: new() { ["KmipKit:Host"] = "" }));
+        // Said to be optional: the setting is not there.
+        using (IHost host = Builder("name=any", optional: true, Down).Build())
+        {
+            Assert.Null(host.Services.GetRequiredService<IOptions<Mail>>().Value.Password);
+        }
+        using (IHost host = Builder("name=" + Unique("missing"), optional: true).Build())
+        {
+            Assert.Null(host.Services.GetRequiredService<IConfiguration>()["Mail:Password"]);
+        }
+        // A program that names no secret starts without the KMS.
+        Builder("x", changes: new(Down) { ["KmipKit:Secrets:Mail:Password"] = null }).Build().Dispose();
+    }
+
+    [Fact]
+    public void TheConnectionItselfCannotComeFromTheKms() =>
+        Assert.Contains("none of them can come from it", Failure("name=any", changes: new()
+        {
+            ["KmipKit:Secrets:KmipKit:Password"] = "name=any",
+        }));
+
+    [Fact]
+    public async Task AReloadReadsThemAgainAndAFailedOneChangesNothing()
+    {
+        string name = Unique("rotated");
+        string old = Register(name, "first");
+        using IHost host = Builder("name=" + name).Build();
+        await host.StartAsync();
+        var configuration = (IConfigurationRoot)host.Services.GetRequiredService<IConfiguration>();
+        IOptionsMonitor<Mail> mail = host.Services.GetRequiredService<IOptionsMonitor<Mail>>();
+        Assert.Equal("first", mail.CurrentValue.Password);
+        int changes = 0;
+        using IDisposable watching = ChangeToken.OnChange(configuration.GetReloadToken, () => changes++);
+        using (Client client = Connect())
+        {
+            client.Destroy(old).Send();
+        }
+        // Between the old one and the new one.
+        Assert.Throws<InvalidOperationException>(configuration.Reload);
+        Assert.Equal("first", mail.CurrentValue.Password);
+
+        Register(name, "second");
+        Assert.Equal("first", mail.CurrentValue.Password);
+        configuration.Reload();
+        Assert.True(changes > 0);
+        Assert.Equal("second", mail.CurrentValue.Password);
+        Assert.Equal("second", configuration["Mail:Password"]);
+        await host.StopAsync();
+    }
+
+    [Fact]
+    public async Task TheValueIsNowhereItShouldNotBe()
+    {
+        string name = Unique("hidden");
+        string value = Unique("needle");
+        Register(name, value);
+        var logs = new StringWriter();
+        HostApplicationBuilder builder = Builder("name=" + name);
+        builder.Logging.AddProvider(new Writes(logs)).SetMinimumLevel(LogLevel.Trace);
+        builder.Services.AddKmipKit(builder.Configuration.GetSection("KmipKit"));
+        using IHost host = builder.Build();
+        await host.StartAsync();
+        var configuration = (IConfigurationRoot)host.Services.GetRequiredService<IConfiguration>();
+        Assert.Equal(value, configuration["Mail:Password"]);
+        Assert.Equal(value, configuration.GetSection("Mail").Get<Mail>()!.Password);
+
+        string view = configuration.GetDebugView();
+        Assert.Contains("Password=(hidden) (KmipSecretsProvider)", view);
+        Assert.DoesNotContain("needle", view);
+        Assert.DoesNotContain("needle", configuration.GetDebugView(context => context.Value ?? ""));
+        // Also for a configuration built the other way.
+        IConfigurationRoot root = new ConfigurationBuilder()
+            .AddKmipSecrets(configuration.GetSection("KmipKit")).Build();
+        Assert.Equal(value, root["Mail:Password"]);
+        Assert.DoesNotContain("needle", root.GetDebugView());
+
+        Assert.All(configuration.Providers, provider => Assert.DoesNotContain("needle", provider.ToString()));
+        await host.StopAsync();
+        Assert.NotEmpty(logs.ToString());
+        Assert.DoesNotContain("needle", logs.ToString());
+    }
+
+    /// <summary>Every line of the log of the host.</summary>
+    private sealed class Writes(StringWriter to) : ILoggerProvider, ILogger
+    {
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            lock (to)
+            {
+                to.WriteLine(formatter(state, exception) + exception);
+            }
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+}
