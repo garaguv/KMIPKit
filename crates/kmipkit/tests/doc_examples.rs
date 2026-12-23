@@ -6200,6 +6200,48 @@ mod docs_rust_operations_5 {
     }
 }
 
+/// `docs/rust/platform-keys.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_platform_keys_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let public_key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::signing::SigningKey;
+
+        let key = SigningKey::read(&mut client, "the-private-key-id", "the-public-key-id")?;
+        let public_key: &[u8] = key.public_key_der(); // a SubjectPublicKeyInfo
+        Ok(())
+    }
+}
+
+/// `docs/rust/platform-keys.md`, example 2.
+#[rustfmt::skip]
+mod docs_rust_platform_keys_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let signature: Vec<u8> = todo!();
+        use kmipkit::signing::SigningKey;
+        use kmipkit::spec::{HashingAlgorithm, PaddingMethod};
+
+        fn signature(
+            client: &mut kmipkit::Client,
+            key: &SigningKey,
+            message: &[u8],
+        ) -> Result<Vec<u8>, kmipkit::Error> {
+            // RSA. An EC key has no padding, and Ed25519 neither of the two.
+            key.sign(client, Some(HashingAlgorithm::Sha256), Some(PaddingMethod::Pss), message)
+        }
+        Ok(())
+    }
+}
+
 /// `docs/rust/post-quantum.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_post_quantum_1 {

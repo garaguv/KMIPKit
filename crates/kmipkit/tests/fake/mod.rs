@@ -179,6 +179,11 @@ pub struct FakeServer {
     /// Whether those signatures are of the SHA-256 of the *Data*, not of the
     /// *Data*: a server that hashes once more.
     pub hashes_again: bool,
+    /// Whether those signatures of a *Digested Data* are of its SHA-256: a
+    /// server that hashes what is a digest already.
+    pub hashes_digests_again: bool,
+    /// How many *Digested Data* it has signed.
+    pub digests_signed: usize,
     /// Whether Encrypt gives an IV and a tag, and Decrypt refuses what does
     /// not come with them, or with other additional data. False by default.
     pub authenticates: bool,
@@ -343,6 +348,8 @@ impl FakeServer {
             signs_tokens: false,
             ecdsa_as_two_numbers: false,
             hashes_again: false,
+            hashes_digests_again: false,
+            digests_signed: 0,
             authenticates: false,
             encrypts_names: false,
             ignores_ephemeral: false,
@@ -489,6 +496,7 @@ impl FakeServer {
                 self.jose_create_key_pair(fields, version)
             }
             Some(Operation::Sign) if self.signs_tokens => self.jose_sign(fields, version),
+            Some(Operation::Decrypt) if self.signs_tokens => self.jose_decrypt(fields, version),
             Some(Operation::CreateKeyPair) if self.post_quantum => {
                 self.pq_create_key_pair(fields, version)
             }

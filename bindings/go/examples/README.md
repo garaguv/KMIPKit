@@ -34,6 +34,7 @@ the package is [`docs/go.md`](../../../docs/go.md).
 | [`telemetry`](telemetry/main.go) | Metrics of every call from the events of the trace, and the connections a pool has lent; the module `bindings/go/otel` makes OpenTelemetry metrics and spans of them ([the guide](../../../docs/go/telemetry.md)). From 1.2.0 on. |
 | [`post_quantum`](post_quantum/main.go) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/go/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`jwt`](jwt/main.go) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with go-jose, so it is a module of its own (`cd examples/jwt && go run .`) ([the guide](../../../docs/go/jwt.md)). From 1.3.0 on |
+| [`tls_key`](tls_key/main.go) | A TLS server whose private key never leaves the KMS, with `crypto/tls`, and its certificate, with `crypto/x509` ([the guide](../../../docs/go/platform-keys.md)). From 1.3.0 on |
 | [`listener`](listener/main.go) | Be the end a server connects to: accept its connections and answer its *Put* and *Notify*. Runs until stopped (five minutes with no server is `StatusTimeout`, and it accepts again; `StatusListenerClosed` ends it); uses nothing of the others. |
 
 ## Building them

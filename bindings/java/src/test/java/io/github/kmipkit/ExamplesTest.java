@@ -85,7 +85,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(21, sources.size(), sources::toString);
+        assertEquals(22, sources.size(), sources::toString);
     }
 
     @Test
@@ -208,6 +208,19 @@ class ExamplesTest {
         String page = Docs.read("docs/jwt.md").replace("\r\n", "\n");
         String shown = page.split("<!-- output: jwt -->\n```text\n")[1].split("```")[0];
         assertEquals(shown, output("JwtExample", java("JwtExample", variables)));
+        assertEquals(String.join(" ", before), test.ask("signing"), "it leaves nothing");
+    }
+
+    /** A TLS server whose key is in the server whose signatures are real. */
+    @Test
+    void theTlsServerSignsWithTheKms() throws Exception {
+        TestServer test = TestServer.get();
+        String[] before = test.ask("signing").split(" ");
+        Map<String, String> variables = new java.util.HashMap<>(server(test));
+        variables.put("KMIP_PORT", before[1]);
+        String page = Docs.read("docs/platform-keys.md").replace("\r\n", "\n");
+        String shown = page.split("<!-- output: tls_key -->\n```text\n")[1].split("```")[0];
+        assertEquals(shown, output("TlsKeyExample", java("TlsKeyExample", variables)));
         assertEquals(String.join(" ", before), test.ask("signing"), "it leaves nothing");
     }
 

@@ -1033,6 +1033,14 @@ public final class Algorithms {
         digested(s, pair, Local.rsa(), rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_256), Local.RsaScheme.PSS);
     }
 
+    private static void digestedRsaPkcs1(Session s) throws Fail {
+        Kit.Pair pair = Objects.registerRsa(s);
+        Item parameters = new Kit.Parameters().padding(PaddingMethod.PKCS1_V1_5).hash(HashingAlgorithm.SHA_256)
+            .signature(DigitalSignatureAlgorithm.SHA_256_WITH_RSA_ENCRYPTION).algorithm(CryptographicAlgorithm.RSA)
+            .item();
+        digested(s, pair, Local.rsa(), parameters, Local.RsaScheme.PKCS1);
+    }
+
     private static void digestedEc(Session s) throws Fail {
         Kit.Pair pair = Objects.registerEc(s, Ec.Curve.P256);
         digested(s, pair, Local.ec(Ec.Curve.P256),
@@ -1069,6 +1077,11 @@ public final class Algorithms {
             "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, SHA-256); verify "
                 + "with OpenSSL over the message; Signature Verify (Digested Data)",
             Algorithms::digestedRsa);
+        s.check(Area.SIGNATURE, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
+            "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
+                + "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
+                + "over the message; Signature Verify (Digested Data)",
+            Algorithms::digestedRsaPkcs1);
         s.check(Area.SIGNATURE, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
             "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; ECDSA, SHA-256); "
                 + "verify with OpenSSL over the message; Signature Verify (Digested Data)",

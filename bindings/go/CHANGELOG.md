@@ -20,6 +20,11 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `SigningKey` and `ReadSigningKey`: a private key that stays in the KMS as a
+  `crypto.Signer` and a `crypto.MessageSigner`, for `crypto/tls` and `crypto/x509`,
+  and a `crypto.Decrypter` of RSA
+  ([docs/go/platform-keys.md](../../docs/go/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
 - `JWSKey`, `ReadJWSKey` and `JWKSet`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
   writes it and checked before it is given; the example, a module of its own, has the signer for go-jose

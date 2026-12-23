@@ -96,6 +96,35 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
     server
 }
 
+/// Runs an example of the crate as a reader does, against the server of
+/// `port`, and gives what it prints.
+pub fn run_example(name: &str, certificates: &Certificates, port: u16) -> String {
+    let folder = std::env::temp_dir().join(format!("kmipkit-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let write = |name: &str, contents: Vec<u8>| {
+        std::fs::write(folder.join(name), contents).unwrap();
+        folder.join(name)
+    };
+    let ca = write("ca.pem", certificates.authority.certificate_pem());
+    let certificate = write("client.pem", certificates.client.certificate_pem());
+    let key = write("client.key", certificates.client.key_pem());
+    let output = std::process::Command::new(env!("CARGO"))
+        .args(["run", "-q", "-p", "kmipkit", "--example", name])
+        .env("KMIP_HOST", "localhost")
+        .env("KMIP_PORT", port.to_string())
+        .env("KMIP_CA", ca)
+        .env("KMIP_CERT", certificate)
+        .env("KMIP_KEY", key)
+        .env_remove("KMIP_PROFILE")
+        .env_remove("KMIP_CONNECTION")
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&folder).unwrap();
+    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).replace("\r\n", "\n");
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    text(&output.stdout)
+}
+
 /// A server as [`serve`] makes that is a certificate
 /// authority and has some certificates ([`crate::fake::authority`]): what the
 /// tests of their expiry and renewal send to.

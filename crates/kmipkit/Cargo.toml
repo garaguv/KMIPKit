@@ -48,6 +48,9 @@ opentelemetry = ["dep:opentelemetry"]
 [dev-dependencies]
 # The JOSE library the example plugs the signer in, and that verifies its tokens.
 josekit = "0.11"
+# The TLS stack whose key is in the KMS, in the example `tls_key` and in
+# tests/signing.rs. Never of the library: docs/decisions/0060-platform-keys.md.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 opentelemetry_sdk = { version = "0.33", default-features = false, features = ["metrics", "trace", "testing"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "io-util", "sync"] }
 

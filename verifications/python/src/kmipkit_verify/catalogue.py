@@ -302,6 +302,7 @@ SIGNATURE_ROWS = (
     "Ed25519",
     "Ed448",
     "Digested Data (RSASSA-PSS, SHA-256)",
+    "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
     "Digested Data (ECDSA P-256, SHA-256)",
     "ML-DSA-65",
     "JWS: RS256",

@@ -87,6 +87,11 @@
 //! is, or `receive refused` if no key of the JWK Set signed it: josekit says
 //! it (`receiver/mod.rs`), for the languages with no JOSE library of their
 //! own, C and C++. Neither the set nor the token has a space.
+//! `verify <hash> <padding> <public key> <message> <signature>`, the last three
+//! in hexadecimal, is answered with `verify yes` or `verify no`, as OpenSSL
+//! says, for the languages that have no cryptography of their own. `digests`
+//! is answered with `digests <n>`: how many *Digested Data* the server of
+//! `signing` has signed.
 //!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
@@ -267,6 +272,25 @@ fn main() {
                 let (jwks, token) = given.split_once(' ').expect("receive <jwks> <token>");
                 let subject = receiver::subject(jwks, token);
                 format!("receive {}", subject.as_deref().unwrap_or("refused"))
+            }
+            Some(("verify", given)) => {
+                let words: Vec<&str> = given.split(' ').collect();
+                let [hash, padding, public, message, signature] = words[..] else {
+                    panic!("verify <hash> <padding> <public key> <message> <signature>");
+                };
+                let [public, message, signature] = [public, message, signature].map(|text| {
+                    let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).unwrap();
+                    (0..text.len()).step_by(2).map(byte).collect::<Vec<u8>>()
+                });
+                let valid = receiver::verifies(hash, padding, &public, &message, &signature);
+                format!("verify {}", if valid { "yes" } else { "no" })
+            }
+            _ if line == "digests" => {
+                let signed = signing.as_ref().map_or(0, |server| {
+                    let state = server.state.lock().unwrap();
+                    state.digests_signed
+                });
+                format!("digests {signed}")
             }
             _ => format!("stored {}", server.state.lock().unwrap().stored()),
         };

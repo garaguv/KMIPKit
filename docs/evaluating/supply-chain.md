@@ -188,7 +188,7 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 125 packages: the 11 of this workspace and 114 from
+`Cargo.lock` lists 143 packages: the 11 of this workspace and 132 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
@@ -207,7 +207,8 @@ crates.io. More than the trees above, because it also holds:
   (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose
   exporters in memory the tests and the example of the telemetry read,
   and `josekit` with what it brings, which verifies the tokens of the tests
-  and of the example of [signing tokens](../jwt.md);
+  and of the example of [signing tokens](../jwt.md), and `rustls` with *ring*, for the
+  example of a [TLS server whose key is in the KMS](../platform-keys.md);
 - **nothing new for the player of the OASIS test cases**
   (`crates/kmipkit-oasis-player`): it uses `roxmltree`, which the library
   already lists, to find the messages of a case;

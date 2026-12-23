@@ -71,6 +71,8 @@ from typing import Any
 
 # kmip_jws_key: an opaque handle, a c_void_p.
 
+# kmip_signing_key: an opaque handle, a c_void_p.
+
 # kmip_probe_stop: an opaque handle, a c_void_p.
 
 # kmip_probe_result: an opaque handle, a c_void_p.
@@ -2337,6 +2339,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_jws_key_sign": (c_uint32, (c_void_p, c_void_p, c_char_p, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_jws_jwk_set": (c_uint32, (POINTER(c_void_p), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_jws_key_free": (None, (c_void_p,)),
+    "kmip_signing_key_read": (c_uint32, (c_void_p, c_char_p, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_signing_key_public_key": (POINTER(c_uint8), (c_void_p, c_void_p)),
+    "kmip_signing_key_sign": (c_uint32, (c_void_p, c_void_p, c_uint32, c_uint32, c_bool, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_signing_key_free": (None, (c_void_p,)),
     "kmip_probe_stop_new": (c_void_p, ()),
     "kmip_probe_stop_now": (None, (c_void_p,)),
     "kmip_probe_stop_free": (None, (c_void_p,)),
@@ -2438,6 +2444,10 @@ OPTIONAL: dict[str, str] = {
     "kmip_jws_key_sign": "1.3.0",
     "kmip_jws_jwk_set": "1.3.0",
     "kmip_jws_key_free": "1.3.0",
+    "kmip_signing_key_read": "1.3.0",
+    "kmip_signing_key_public_key": "1.3.0",
+    "kmip_signing_key_sign": "1.3.0",
+    "kmip_signing_key_free": "1.3.0",
     "kmip_probe_stop_new": "probe",
     "kmip_probe_stop_now": "probe",
     "kmip_probe_stop_free": "probe",

@@ -1,0 +1,145 @@
+# A key of the KMS as a private key of the platform
+
+From 1.3.0 on. Each language has an interface for private keys, and its TLS stack and
+its certificate library sign through it. KMIPKit gives a key of that interface whose
+private half stays in the KMS: the library that uses it does not know that
+KMIP is there, and **each signature is one *Sign***.
+
+| Language | What you get | TLS with it |
+|---|---|---|
+| [Rust](rust/platform-keys.md) | `SigningKey`, and an example with the traits of rustls to copy | Yes: rustls |
+| [C](c/platform-keys.md) | `kmip_signing_key`, for the libraries that sign with a callback | With GnuTLS, Mbed TLS, BoringSSL, AWS-LC or s2n; OpenSSL, with [PKCS#11](#openssl-and-what-uses-it) |
+| [Java](java/platform-keys.md) | A `PrivateKey`, a JCA provider and a `KeyManager` | Yes: `SSLContext` |
+| [C#](csharp/platform-keys.md) | `KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa` | **No**: `SslStream` does not take it on any system |
+| [C++](cpp/platform-keys.md) | `KmipKey`, as in C | As in C |
+| [Python](python/platform-keys.md) | The private keys of `cryptography`, with `kmipkit[cryptography]` | **No**: `ssl` does not take it |
+| [Go](go/platform-keys.md) | A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter` | Yes: `crypto/tls` |
+
+In all of them certificates, certificate requests and revocation lists can be signed,
+if there is a library that makes them. The examples of Rust, Java and Go are a TLS
+server, and print this:
+
+<!-- output: tls_key -->
+```text
+TLSv1.3, and the server says: hello, signed by the KMS
+```
+
+For JSON Web Tokens there is [another type](jwt.md), which also writes the public key as
+a JWK. Why it is made so: [decision 0060](decisions/0060-platform-keys.md).
+
+## What it signs with
+
+The same in every language:
+
+| Key | Hash | Signature |
+|---|---|---|
+| RSA, 2048 bits or more, PKCS#1 v1.5 | SHA-256, SHA-384, SHA-512 | As RFC 8017 says |
+| RSA, 2048 bits or more, PSS | The same, also for the mask (MGF1), and the salt as long as the hash | As RFC 8017 says |
+| EC P-256, P-384, P-521 | SHA-256, SHA-384, SHA-512 | DER; in C#, R and S, which is what `ECDsa` has |
+| Ed25519 (not in C#, which has no class for it) | None | 64 bytes |
+
+That is what TLS 1.2 and 1.3 and today's certificates use. Anything else is
+refused before it is sent: SHA-1, another salt, secp256k1, Ed448, ML-DSA. For those, use
+*Sign* itself, which has all that KMIP has.
+
+## Who hashes
+
+**The KMS, whenever the library gives the message**: TLS in every language above,
+and the certificates of Java, C#, Python and Go (from Go 1.25 on). A message of more than
+1 MiB is hashed in the program, because servers limit the size of a request.
+
+**The program, when the library gives only the digest**: `SignHash` in C#,
+`Prehashed` in Python, `Sign` in Go. It is sent as *Digested Data*, which means "do not hash
+this again". Not every server heeds it: Utimaco ESKM 8.54.9 hashes it again
+([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)).
+
+**Every signature is checked in the program with the public key before it is given.** So
+a digest hashed twice, a private key of another pair or another salt are an error
+where they happen, and never a wrong signature. It costs no call.
+
+## The key
+
+It is made of two identifiers, that of the private key and that of the public one,
+which is read once with one *Get*. The private key has to be *Active*, with *Sign*
+in its *Cryptographic Usage Mask*. Nothing asks for its material, so it can be, and
+should be, *Sensitive* and not *Extractable*.
+
+A certificate is not needed to make the key. To have one, sign a request
+(PKCS#10) with it and send that to your authority, or have
+[the KMS issue it](certificates.md#renewing-one).
+
+## Threads, pools and time
+
+In Java, C#, Python and Go the key has a pool, and each signature takes a client of it:
+any number of threads sign at once, and wait if every connection is in use. In Rust,
+C and C++ the call takes a client. The key does not change and has nothing to close (in
+C it is freed); **the pool is yours, and has to outlive it**.
+
+A TLS server makes **one *Sign* for each full handshake**, not for each request nor for
+a resumed session. So:
+
+- the size of the pool is how many handshakes are signed at once: a few are enough
+  for hundreds a second if the KMS answers in milliseconds;
+- [the timeouts](configuration.md) of the pool should be shorter than what a client of
+  the server waits for;
+- while the KMS does not answer there are no new handshakes. The connections that
+  are open go on.
+
+A *Sign* whose answer was lost is not sent again by itself, as any operation that is not
+only a read. It changes nothing in the server, so a program may allow it:
+[the policy of retries](configuration.md), with *Sign* in it.
+
+It is synchronous only.
+
+## Decrypting
+
+An RSA key also decrypts in C#, Python and Go, whose interface for keys has it: **with
+OAEP only**, with one *Decrypt*. In the other languages use *Decrypt* itself.
+
+PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what
+others encrypted, one question at a time, and a KMS says whether it failed. TLS
+only needs it for the RSA key exchange of TLS 1.2, which you should have turned off.
+OAEP with a label is refused too.
+
+## What does not work, and what to use then
+
+### OpenSSL, and what uses it
+
+OpenSSL takes no key from a program: its keys come from a *provider*. Everything over
+it is the same: the module `ssl` of Python and pyOpenSSL, `SslStream` of .NET on
+Linux, nginx, Node.js, a server in C with `SSL_CTX_use_PrivateKey`.
+
+The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`, from 1.3.0 on) with the
+[provider of PKCS#11 for OpenSSL](https://github.com/latchset/pkcs11-provider). The key
+is an address, `pkcs11:token=default;object=web;type=private`, and also a PEM file that
+has that address, which any program that reads its key from a file takes without
+knowing. It has RSA and EC keys, and not Ed25519. It is all configuration, and works on
+the systems that have the provider: on Linux it is a package of the distribution.
+
+### What needs the key itself
+
+- **Exporting it**, in any form: PEM, PKCS#8, PKCS#12, a `KeyStore` file, `pickle`.
+- **.NET, to join it to a certificate** (`CopyWithPrivateKey`): it copies the parameters
+  of the private key. [What to do](csharp/platform-keys.md#tls).
+- **ECDH and the RSA key exchange**: these keys sign.
+
+If TLS has no way in your language, end it in front of the program, in a proxy that
+takes the key by PKCS#11, such as nginx.
+
+## Errors
+
+| What | Kind |
+|---|---|
+| Not a public key, or one that is not in the table above; a hash, a padding or a salt that is not either; the material of the key | `Configuration`: nothing was sent |
+| The signature is not of the public key: the private key is of another pair, or the server signs in another way | `InvalidResponse` |
+| The KMS refused (the key is not *Active*, or may not sign), or cannot be reached | Its own, as for [any call](diagnostics.md#error-kinds) |
+
+Each platform wraps them in its own way: Java, in a `SignatureException` whose cause is
+the `KmipException`; TLS stacks, in the error of the handshake, and the other side sees
+only that it failed. In C#, asking for the material is a `CryptographicException`, as
+with any key that cannot be exported.
+
+## Your server
+
+[The verifications](../verifications/README.md#tokens) say whether yours works: the rows
+`JWS:` for a message, and the rows `Digested Data` for a digest.

@@ -1172,6 +1172,19 @@ func digestedRSA(s *session) bool {
 		rsaPSS)
 }
 
+func digestedRSAPKCS1(s *session) bool {
+	private, public, ok := s.registerRSA()
+	if !ok {
+		return false
+	}
+	return digested(s, private, public, localRSA(), makeParameters(&cryptoParameters{
+		PaddingMethod:             kmipkit.PaddingMethodPKCS1V1_5,
+		HashingAlgorithm:          kmipkit.HashingAlgorithmSHA256,
+		DigitalSignatureAlgorithm: kmipkit.DigitalSignatureAlgorithmSHA256WithRSAEncryption,
+		CryptographicAlgorithm:    kmipkit.CryptographicAlgorithmRSA,
+	}), rsaPKCS1)
+}
+
 func digestedEC(s *session) bool {
 	curve := "prime256v1"
 	private, public, ok := s.registerEC(curve)
@@ -1212,6 +1225,11 @@ func signatures(s *session) {
 		"Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, "+
 			"SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
 		digestedRSA)
+	s.check(areaSignature, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
+		"Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "+
+			"PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "+
+			"over the message; Signature Verify (Digested Data)",
+		digestedRSAPKCS1)
 	s.check(areaSignature, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
 		"Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; "+
 			"ECDSA, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested "+

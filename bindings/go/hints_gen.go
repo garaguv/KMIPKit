@@ -2929,6 +2929,8 @@ var goNamesTable = [...][2]string{
 	{"kmip_signature_verify_response.unique_identifier", "SignatureVerifyResponse.UniqueIdentifier"},
 	{"kmip_signature_verify_response.unread_attributes", "SignatureVerifyResponse.UnreadAttributes"},
 	{"kmip_signature_verify_response.validity_indicator", "SignatureVerifyResponse.ValidityIndicator"},
+	{"kmip_signing_key", "SigningKey"},
+	{"kmip_signing_key_sign", "SigningKey.Sign"},
 	{"kmip_status_name", "Status.String"},
 	{"kmip_tag_in_version", "Tag.InVersion"},
 	{"kmip_tag_name", "Tag.String"},

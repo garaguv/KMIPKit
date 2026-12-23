@@ -1,6 +1,8 @@
 //! Who receives the tokens signed with a key of the KMS: josekit, a library
 //! that knows nothing of KMIPKit, with the JWK Set alone.
 
+#![allow(dead_code)] // each test binary uses a different part
+
 use josekit::jwk::{Jwk, JwkSet};
 use josekit::jws::{self as jose, JwsVerifier};
 
@@ -29,4 +31,35 @@ fn verifier(jwk: &Jwk) -> Box<dyn JwsVerifier> {
         "EdDSA" => Box::new(jose::EdDSA.verifier_from_jwk(jwk).unwrap()),
         other => panic!("{other}"),
     }
+}
+
+/// Whether `signature` is of `message`, as OpenSSL says with the public key
+/// alone (a DER SubjectPublicKeyInfo). `hash` is `SHA-256`, `SHA-384`,
+/// `SHA-512` or `none`; `padding` is `pss`, whose salt is as long as the hash,
+/// or anything else.
+pub fn verifies(
+    hash: &str,
+    padding: &str,
+    public: &[u8],
+    message: &[u8],
+    signature: &[u8],
+) -> bool {
+    use openssl::hash::MessageDigest;
+    use openssl::sign::{RsaPssSaltlen, Verifier};
+    let public = openssl::pkey::PKey::public_key_from_der(public).unwrap();
+    let mut verifier = match hash {
+        "SHA-256" => Verifier::new(MessageDigest::sha256(), &public),
+        "SHA-384" => Verifier::new(MessageDigest::sha384(), &public),
+        "SHA-512" => Verifier::new(MessageDigest::sha512(), &public),
+        "none" => Verifier::new_without_digest(&public),
+        other => panic!("no test signs with {other}"),
+    }
+    .unwrap();
+    if padding == "pss" {
+        let pss = openssl::rsa::Padding::PKCS1_PSS;
+        verifier.set_rsa_padding(pss).unwrap();
+        let salt = RsaPssSaltlen::DIGEST_LENGTH;
+        verifier.set_rsa_pss_saltlen(salt).unwrap();
+    }
+    verifier.verify_oneshot(signature, message).unwrap_or(false)
 }

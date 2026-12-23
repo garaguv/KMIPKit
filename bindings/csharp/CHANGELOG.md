@@ -17,6 +17,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `KmipRsa` and `KmipECDsa`: a private key that stays in the KMS as an `RSA` or an
+  `ECDsa`, for certificates, requests and whatever takes one to sign. `SslStream`
+  does not: the page says why, and what to use
+  ([docs/csharp/platform-keys.md](../../docs/csharp/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
 - `JwsKey`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
   writes it and checked before it is given; the example has the signer for Microsoft.IdentityModel

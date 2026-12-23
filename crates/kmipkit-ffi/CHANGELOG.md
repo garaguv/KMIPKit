@@ -21,6 +21,10 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_signing_key_read`, `kmip_signing_key_public_key`,
+  `kmip_signing_key_sign` and `kmip_signing_key_free`: a private key that stays in
+  the KMS, for the TLS libraries that sign with a callback
+  ([docs/c/platform-keys.md](../../docs/c/platform-keys.md)).
 - `kmip_jws_key_read`, `kmip_jws_key_algorithm`, `kmip_jws_key_kid`,
   `kmip_jws_key_jwk`, `kmip_jws_key_sign`, `kmip_jws_key_free` and
   `kmip_jws_jwk_set`: signing JSON Web Tokens with a private key that never

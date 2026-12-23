@@ -1703,6 +1703,11 @@ struct-sized kmip_signature_verify_response
     kmip_bytes raw_xml
     kmip_item_list extensions
     kmip_item_list unread_attributes
+opaque kmip_signing_key
+function kmip_signing_key_free(kmip_signing_key *) -> void
+function kmip_signing_key_public_key(const kmip_signing_key *, size_t *) -> const uint8_t *
+function kmip_signing_key_read(kmip_client *, const char *, const char *, kmip_signing_key **, kmip_error **) -> kmip_status
+function kmip_signing_key_sign(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, bool, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 alias kmip_status = uint32_t
 function kmip_status_name(kmip_status) -> const char *
 function kmip_status_origin(kmip_status) -> uint32_t

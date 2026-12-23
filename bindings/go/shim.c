@@ -323,6 +323,10 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_jws_key_sign
 #pragma weak kmip_jws_jwk_set
 #pragma weak kmip_jws_key_free
+#pragma weak kmip_signing_key_read
+#pragma weak kmip_signing_key_public_key
+#pragma weak kmip_signing_key_sign
+#pragma weak kmip_signing_key_free
 #pragma weak kmip_pool_in_use
 #pragma weak kmip_connection_close
 #ifndef KMIP_NO_ASYNC
@@ -464,6 +468,38 @@ kmip_status kmipkit_go_jws_jwk_set(const kmip_jws_key *const *keys, size_t count
 void kmipkit_go_jws_key_free(kmip_jws_key *key)
 {
     KMIPKIT_GO_C(kmip_jws_key_free)(key);
+}
+
+/* And the keys that sign for other packages. */
+int kmipkit_go_signing_key_present(void)
+{
+    return KMIPKIT_GO_C(kmip_signing_key_read) != NULL;
+}
+
+kmip_status kmipkit_go_signing_key_read(kmip_client *client, const char *private_key,
+                                        const char *public_key, kmip_signing_key **key,
+                                        kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_signing_key_read)(client, private_key, public_key, key, error);
+}
+
+const uint8_t *kmipkit_go_signing_key_public_key(const kmip_signing_key *key, size_t *length)
+{
+    return KMIPKIT_GO_C(kmip_signing_key_public_key)(key, length);
+}
+
+kmip_status kmipkit_go_signing_key_sign(const kmip_signing_key *key, kmip_client *client,
+                                        uint32_t hashing_algorithm, uint32_t padding_method,
+                                        bool digested, const uint8_t *data, size_t data_len,
+                                        kmip_buffer *signature, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_signing_key_sign)(key, client, hashing_algorithm, padding_method,
+                                               digested, data, data_len, signature, error);
+}
+
+void kmipkit_go_signing_key_free(kmip_signing_key *key)
+{
+    KMIPKIT_GO_C(kmip_signing_key_free)(key);
 }
 
 kmip_status kmipkit_go_envelope_set_cache_data_keys(kmip_envelope *envelope, size_t entries,

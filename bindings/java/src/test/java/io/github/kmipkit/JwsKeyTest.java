@@ -25,7 +25,7 @@ class JwsKeyTest {
     }
 
     /** An Active pair: its private and its public key. */
-    private static String[] pair(Client client, int algorithm, int length) {
+    static String[] pair(Client client, int algorithm, int length) {
         Attributes common = new Attributes().addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm);
         if (length > 0) {
             common.addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
