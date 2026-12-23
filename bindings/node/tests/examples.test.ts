@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { Profile } from '../src/index.ts';
+import { Client, KeyFormatType, Profile, secretData, SecretDataType } from '../src/index.ts';
 import { environment, run, runListener } from './examples.ts';
-import { ROOT, Server } from './server.ts';
+import { closing, ROOT, Server } from './server.ts';
 
 const ACME = 2;
 let server: Server;
@@ -85,6 +85,27 @@ for (const [name, port, wanted] of PRINTED) {
     assert.deepEqual(await server.tell('stored', 'stored'), [0], 'it leaves objects behind');
   });
 }
+
+test('the secret to copy refuses an empty one and what is not text', async () => {
+  const env = { ...environment(server, server.tls), KMIP_PROFILE: 'Cosmian KMS 5.30.0' };
+  Object.assign(process.env, env);
+  // The example runs when it is imported, and gives its function.
+  const { secret } = await import('../examples/config-secret.ts');
+  const profile = Profile.find('Cosmian KMS', '5.30.0');
+  const client = closing(await Client.connect(server.options({ profile })));
+  for (const [value, refused] of [
+    [Buffer.alloc(0), /it is empty/],
+    [Buffer.of(0xff), /it is not text in UTF-8/],
+  ] as const) {
+    const password = secretData(SecretDataType.PASSWORD, {
+      keyFormatType: KeyFormatType.OPAQUE,
+      keyMaterial: value,
+    });
+    const { uniqueIdentifier } = await client.register(password);
+    await assert.rejects(secret(client as never, String(uniqueIdentifier)), refused);
+    await client.destroy(uniqueIdentifier);
+  }
+});
 
 test('the example profiles talks to two servers', async () => {
   const printed = await run('examples/profiles.ts', {

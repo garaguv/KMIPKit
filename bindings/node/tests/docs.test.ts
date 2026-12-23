@@ -84,7 +84,13 @@ test('the guide has every name of the package', () => {
   const types = [
     ...read(join(PACKAGE, 'src/index.ts')).matchAll(/export type \{([^}]*)\}/g),
   ].flatMap(([, names]) => names!.split(',').map((name) => name.trim()));
-  const names = [...Object.keys(k), ...types, ...Object.keys(k.probe)].filter(
+  const names = [
+    ...Object.keys(k),
+    ...types,
+    ...Object.keys(k.probe),
+    ...Object.keys(k.byok),
+    ...Object.keys(k.transfer),
+  ].filter(
     // The classes and functions of the operations have a page each.
     (name) => name !== '' && !/(Request|Response)$/.test(name),
   );

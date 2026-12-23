@@ -43,6 +43,7 @@ it is built from the repository, as its
 | `Finding`, `FindingKind` | What a rule did or found: `policy`, `rule`, `kind` (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`), `operation`, `message`, `enforced`. |
 | `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. |
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `ChangeKind`, `Stored`, `Unavailable` | [Policies kept outside the program](#policies-kept-outside-the-program-the-store). |
+| `certificates`, `renewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). |
 | `CentralServer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `checkWithServer` | [The central server](#a-central-server), and its commands. |
 | `loadProfile(path)`, `loadProfileText(text)` | Load a [server profile](../profiles/format.md) for the `profile` of a `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here. |
 | `AgilityError`, `AgilityStatus` | What went wrong: `status`, the same as text in `code` (`KMIP_AGILITY_INVALID_POLICY`), and for a policy that cannot be read, its `line`, `column` and `key` (`AgilityErrorFields`). What the server or the connection says is a `KmipError` of the core. |
@@ -236,6 +237,67 @@ console.log(`the CBOM is CycloneDX 1.6: ${String(cyclonedx16)}`);
 ```
 
 These methods take a `Client`, which a `Pool` lends, and not an `AsyncPool`.
+
+## Certificates that expire, and their renewal
+
+What each does, what the server is asked and what to do with each
+problem, in every language: [Certificates](../certificates.md). Neither needs a
+policy nor a guard: a client is enough.
+
+| Item | What it is |
+|---|---|
+| `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500). |
+| `renewCertificate(client, certificate, options?)` | Has the server issue it again: a `Renewed`. `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request, an array of `Item`. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `uniqueIdentifier`, `names`, `state`, `subject`, `alternativeNames`, `issuer`, `serialNumber`, `notBefore`, `notAfter`, `publicKey`, `replacedBy`, `expiring` and `error`. What is not known is `null`. |
+| `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `'not as replaced'` is only of a renewal. |
+
+The list fails only if the certificates cannot be listed. One whose dates are not
+known (`expiring` is `null`) is not one that lasts: tell somebody of it too.
+
+What a renewal fails with, before there is a new certificate, is
+an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate cannot be read),
+`SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
+or what the request failed with, as it is.
+Once there is one it does not fail: look at the problems before you install it. Both need a
+`kmipkit_agility_c` of 1.2.0 or later: with an older one they are a `LibraryError`.
+
+The texts come from the server: escape them before they go to a terminal, as the
+example does with `inspect` of `node:util`
+([`certificate-expiry.ts`](../../bindings/node-agility/examples/certificate-expiry.ts)). Without
+an argument it lists, and with an identifier it renews that certificate:
+
+<!-- node-example: bindings/node-agility/examples/certificate-expiry.ts#expiring -->
+```ts
+async function expiring(client: Client): Promise<void> {
+  const month = 30 * 24 * 60 * 60 * 1000;
+  const found = await certificates(client, month);
+  if (!found.complete) console.log('the server did not give every certificate it says it has');
+  for (const one of found.certificates) {
+    // `inspect` escapes the server's text.
+    const [id, subject] = [inspect(one.uniqueIdentifier), inspect(one.subject)];
+    if (one.expiring === null) {
+      // Not a no: somebody has to look at it.
+      console.log(`not known: ${id}: ${inspect(one.error)}`);
+    } else if (one.expiring) {
+      console.log(`expires: ${id}, ${subject}, at ${one.notAfter!.toISOString()}`);
+    }
+  }
+}
+```
+
+<!-- node-example: bindings/node-agility/examples/certificate-expiry.ts#renew -->
+```ts
+async function renew(client: Client, identifier: string): Promise<void> {
+  // Of a new key: with its publicKey, or a certificateRequest.
+  const { created, problems } = await renewCertificate(client, identifier);
+  console.log(`renewed: ${inspect(created.uniqueIdentifier)} replaces ${inspect(identifier)}`);
+  for (const { kind, message } of problems) {
+    console.log(`look at it before you install it: ${kind}: ${inspect(message)}`);
+  }
+  // The old one is still in the server, and Active: revoke it once the new one
+  // is installed everywhere.
+}
+```
 
 ## Migration, re-encryption and two signatures
 
@@ -694,7 +756,7 @@ signature, refused for its serial
 <!-- node-example: bindings/node-agility/examples/policy-signed.ts#signed -->
 ```ts
 // 1. The policy, signed: its last line is the signature.
-write(folder, signing.sign(first));
+await write(folder, signing.sign(first));
 
 // 2. A store that takes only what the trusted key signed.
 const store = new Store(Source.folder(folder), { signedBy: [trusted] });
@@ -709,7 +771,7 @@ try {
   // 3. Someone changes the file without the private key, to let 128-bit AES
   //    keys in: refused, and the signed version stays.
   const signed = readFileSync(join(folder, 'payments.yaml'), 'utf8');
-  write(folder, signed.replace('at_least: 256', 'at_least: 128'));
+  await write(folder, signed.replace('at_least: 256', 'at_least: 128'));
   const [change] = await store.refresh();
   if (change?.kind !== ChangeKind.INVALID) throw new Error('an unsigned change is in force');
   console.log(`the store says: ${change.message}`);
@@ -727,14 +789,14 @@ try {
   const following = first
     .replace('serial: 1', 'serial: 2')
     .replace('[DES, 3DES, RC4]', '[DES, 3DES, RC4, ChaCha20]');
-  write(folder, signing.sign(following));
+  await write(folder, signing.sign(following));
   for (const { kind } of await store.refresh()) {
     console.log(`the store says of the new signed version: ${kindName(kind)}`);
   }
 
   // 5. The first version again, as whoever took the folder over would put it
   //    back: its signature is good, its serial is not higher. Refused.
-  write(folder, signing.sign(first));
+  await write(folder, signing.sign(first));
   for (const { message } of await store.refresh()) {
     console.log(`the store says of the older signed version: ${message}`);
   }
@@ -828,7 +890,7 @@ A new version, pushed:
 const following = readFileSync(join(folder, 'payments.yaml'), 'utf8')
   .replace('serial: 1', 'serial: 2')
   .replace('[DES, 3DES, RC4]', '[DES, 3DES, RC4, ChaCha20]');
-write(folder, following);
+await write(folder, following);
 console.log(`the server pushed ${String((await central.refresh()).length)} new version(s)`);
 // The program takes it as it arrives; a refresh makes sure it has.
 await store.refresh();
@@ -845,7 +907,7 @@ writes the assignments:
 ```ts
 /** The assignments: the programs whose Common Name starts with `pay-` are given `pay`; every other
  * program, `others`. The first line that matches decides. */
-function assign(folder: string, pay: string, others: string): void {
+async function assign(folder: string, pay: string, others: string): Promise<void> {
   const text = `format: 1
 clients:
   - cn: pay-*
@@ -853,7 +915,7 @@ clients:
   - cn: "*"
     policies: [${others}]
 `;
-  write(folder, text, 'clients.yaml');
+  await write(folder, text, 'clients.yaml');
 }
 ```
 
@@ -875,13 +937,13 @@ try {
   await waitListening(central);
 
   // Every program is given orders too: the server sends it.
-  assign(folder, 'payments, orders', 'payments, orders');
+  await assign(folder, 'payments, orders', 'payments, orders');
   told(await expect(changes, ChangeKind.APPLIED));
   given(guard);
 
   // And then no longer: the server tells the program, which reads its set
   // again, and stops applying it.
-  assign(folder, 'payments, orders', 'payments');
+  await assign(folder, 'payments, orders', 'payments');
   told(await expect(changes, ChangeKind.WITHDRAWN));
   given(guard);
 } finally {

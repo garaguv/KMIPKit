@@ -39,10 +39,29 @@ the method of the same name, which waits for the calls running:
 | `acceptAnyKey: true` | Opens data sealed with any key the client may use | Off |
 | `segmentSize` | The size of the segments it seals, 16 bytes to 16 MiB | 64 KiB |
 | `reuseDataKey: { messages, ms }` | One data key for up to so many messages, for so long | Off |
+| `reuseDataKeyBytes` | How many bytes that data key seals, up to 1 TiB | 1 GiB |
 | `cacheDataKeys: { entries, ms }` | Keeps so many opened data keys, each for so long | Off |
 
-The last two save calls to the KMS, and what they cost in safety is in
+Reusing and caching save calls to the KMS.
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.clearDataKeys()`
+erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does
+not wait for the calls running. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
+
+```ts
+import { Envelope } from 'kmipkit';
+
+const envelope = new Envelope(key, {
+  reuseDataKey: { messages: 1_000, ms: 60_000 },
+  reuseDataKeyBytes: 64 * 1024 * 1024,
+  cacheDataKeys: { entries: 1_000, ms: 60_000 },
+});
+process.on('SIGHUP', () => {
+  envelope.clearDataKeys(); // the KMS key was revoked: do not wait the minute
+});
+```
 
 ## Large data and files
 
@@ -118,6 +137,30 @@ A file already under the new key is left alone, so after a stop it is run
 again and goes on. One that fails is in the report (`RewrapReport`) and the
 others still move. What to check before the old key is destroyed:
 [envelope.md](../envelope.md#rotating-the-kms-key).
+
+## A blind index
+
+`BlindIndex` gives a keyed fingerprint of a value, always the same for
+the same value, for a second column that finds the rows of an encrypted one.
+**It shows which rows have equal values**: [what it reveals, and when not to use
+it](../blind-index.md). [Encrypted fields](field-encryption.md#finding-a-row-by-its-value)
+has it with a table.
+
+```ts
+import { BlindIndex, Envelope } from 'kmipkit';
+
+const envelope = new Envelope(key);
+// Once, and kept with the settings of every program that uses the column.
+const sealedKey = await BlindIndex.newKey(envelope, client);
+// When the program starts, for each column: one Decrypt.
+const context = Buffer.from('customers.iban');
+const ibans = await BlindIndex.open(envelope, client, sealedKey, context);
+const fingerprint = ibans.fingerprint('ES9121000418450200051332'); // 64 hexadecimal digits
+ibans.dispose(); // erases its key
+await envelope.close();
+```
+
+It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous.
 
 ## What sealed data says of itself
 

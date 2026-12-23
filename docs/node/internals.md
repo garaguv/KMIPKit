@@ -63,6 +63,10 @@ them and the tests do not call cargo.
 | `tests/codec.test.ts` | Items in every type and encoding, attributes, structures, the vendors, `Version` as text |
 | `tests/client.test.ts` | Against the test servers, which every binding shares (`crates/kmipkit-test-server`): operations, refusals, batches, the settings and what they change on the wire, transports of the program, pools, hooks, secrets that are erased, closing |
 | `tests/hints.test.ts` | Every hint of the library read in JavaScript: no name of C or Rust in them |
+| `tests/jws.test.ts`, `tests/signing.test.ts` | Tokens, with every algorithm but ML-DSA, and signatures of a `KmipKey`, verified by `node:crypto` |
+| `tests/byok.test.ts` | A key wrapped for each cloud, which OpenSSL opens; a KMS that does not wrap |
+| `tests/transfer.test.ts` | Objects moved between two servers, the rehearsal, a second run; two transfers in opposite ways |
+| `tests/blind_index.test.ts` | The vectors every language checks; the key moved to another KMS key |
 | `tests/envelope.test.ts`, `tests/logs.test.ts`, `tests/probe.test.ts`, `tests/serve.test.ts`, `tests/telemetry.test.ts` | What their names say |
 | `tests/examples.test.ts` | The examples run as a reader would run them, and leave nothing on the server |
 | `tests/docs.test.ts` | This guide: below |

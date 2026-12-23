@@ -279,7 +279,13 @@ sends](node/operations.md), and the ones
 | Check every request before it leaves | [Checking requests before they leave](node/request-hook.md) | [`request-hook.ts`](../bindings/node/examples/request-hook.ts) |
 | Change algorithms without changing the program: policies, rotation, migration, a central server (a package of its own) | [Crypto-agility](node/agility.md) | [`policy.ts`](../bindings/node-agility/examples/policy.ts) |
 | Encrypt data and files here, with a key that a KMS key protects | [Envelope encryption](node/envelope.md) | [`envelope.ts`](../bindings/node/examples/envelope.ts) |
-| Encrypt fields of a database | [Encrypted fields](node/field-encryption.md) | [`field-encryption.ts`](../bindings/node/examples/field-encryption.ts) |
+| Encrypt fields of a database; find a row by its exact value | [Encrypted fields](node/field-encryption.md) | [`field-encryption.ts`](../bindings/node/examples/field-encryption.ts) |
+| Take a password of the program's settings from the KMS | [A secret for the program's settings](node/keys.md#a-secret-for-the-programs-settings) | [`config-secret.ts`](../bindings/node/examples/config-secret.ts) |
+| Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set | [Signing JSON Web Tokens](node/jwt.md) | [`jwt.ts`](../bindings/node/examples/jwt.ts) |
+| Sign with a private key that stays in the KMS, for a library that asks for the signature | [A key of the KMS that signs](node/platform-keys.md) | [`signing-key.ts`](../bindings/node/examples/signing-key.ts) |
+| Take a key of the KMS to AWS, Azure or Google, wrapped for their import | [Taking a key to a cloud](node/byok.md) | [`byok.ts`](../bindings/node/examples/byok.ts) |
+| Move the keys of a server to another | [Moving keys to another server](node/transfer.md) | [`transfer.ts`](../bindings/node/examples/transfer.ts) |
+| Know which certificates of the KMS end soon, and have them issued again | [Certificates that expire, and their renewal](node/agility.md#certificates-that-expire-and-their-renewal) | [`certificate-expiry.ts`](../bindings/node-agility/examples/certificate-expiry.ts) |
 
 ### Guarantees and internals
 
@@ -299,6 +305,8 @@ field: an editor shows them. There is no reference published apart from them.
 | A synchronous call to the server | It would stop the whole program | `await`; at the top level of an ES module too |
 | A `Client` for many requests at once | A connection has one request in flight: the others wait for their turn | `AsyncPool` ([pools](node/concurrency.md)) |
 | `sync` transformers of an ORM (the converters of TypeORM, Drizzle and Sequelize) with [encrypted fields](node/field-encryption.md) | Sealing asks the KMS, and gives a promise | Seal before the write and open after the read; Prisma's extensions may be asynchronous |
+| `node:tls` and `node:https` with a private key that stays in the KMS | They have no option for a function that signs | A proxy in front that ends TLS, with the PKCS#11 module ([TLS](node/platform-keys.md#tls)) |
+| `jose` and `jsonwebtoken` signing with a key of the KMS | They take the key itself | [`JwsKey`](node/jwt.md) signs, in a few lines; the library verifies |
 | The browser, and runtimes without Node-API addons (edge functions) | There is no native code there | A service of yours, in Node.js, between them |
 | Bun and Deno | They have Node-API, but **the package was not tried on them** | Node.js |
 | Alpine and other systems with musl; Windows on arm64 | The release builds no library for them | A `glibc` image, or [build it](node/install.md#from-a-clone) |

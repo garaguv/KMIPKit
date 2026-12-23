@@ -30,7 +30,7 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 | Client | Blocking, and asynchronous on tokio. Reconnects, repeats only requests that only read, pools of connections, batches. |
 | Envelope encryption | From 1.1.0 on: bytes, fields of a database and files sealed in the program with a key of their own that a KMS key protects, bound to a context; the KMS key rotated without encrypting the data again. From 1.2.0 on, [columns of a database](docs/field-encryption.md) sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`; from 1.3.0 on, their rows [found by an exact value](docs/blind-index.md), and what that reveals. A documented format with test vectors ([envelope encryption](docs/envelope.md)). |
 | Post-quantum keys | Over KMIP 3.0: sign with ML-DSA and share a secret with ML-KEM, the private keys never leaving the server, with [an example in every language](docs/post-quantum.md). |
-| JSON Web Tokens | From 1.3.0 on: signed with a key that never leaves the KMS, through the JWT library the program already has, and the public keys as a JWK Set, with [an example in every language](docs/jwt.md). |
+| JSON Web Tokens | From 1.3.0 on: signed with a key that never leaves the KMS, through the JWT library the program already has where it takes a signer, and the public keys as a JWK Set, with [an example in every language](docs/jwt.md). |
 | Keys for TLS and certificates | From 1.3.0 on: a private key that never leaves the KMS, as the platform wants one: `crypto.Signer` in Go, a JCA provider in Java, `RSA` and `ECDsa` in C#, `cryptography` in Python, and [how in every language](docs/platform-keys.md), with what does not work. |
 | Keys for a cloud | From 1.3.0 on: a key of the KMS wrapped by the KMS itself in the form that AWS KMS, Azure Key Vault and Google Cloud KMS import ([bring your own key](docs/byok.md)). The import itself has not been tried in any of them. |
 | Another server | From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](docs/transfer.md)). It has not been run between real servers. |
@@ -104,8 +104,8 @@ let encrypted = client.encrypt(&key, b"the data to protect").send()?;
 
 No tags, no TTLV, no batch items: every operation of the specification has
 a call of this shape. A first program in [C](docs/c-abi.md),
-[Java](docs/java.md), [C#](docs/csharp.md), [C++](docs/cpp.md), [Python](docs/python.md) and [Go](docs/go.md) is at
-the top of each guide.
+[Java](docs/java.md), [C#](docs/csharp.md), [C++](docs/cpp.md), [Python](docs/python.md), [Go](docs/go.md)
+and [Node.js](docs/node.md) is at the top of each guide.
 
 ### Try it now, without a KMIP server
 
@@ -182,7 +182,7 @@ From there:
 | Manage the keys of a KMS as infrastructure | [Terraform](docs/terraform.md): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server |
 | Give pods keys and secrets of a KMS, or declare its keys in a cluster | [Kubernetes](docs/kubernetes.md): an operator, and a provider for the Secrets Store CSI Driver |
 | Write policies and code with help in the editor | [Editors](docs/editors.md): JSON Schemas for any editor, plugins for VS Code and the JetBrains IDEs |
-| Take a password, a token or a certificate of the configuration from the KMS | [Secrets in a program's configuration](docs/config-secrets.md): Spring Boot, .NET, Python, Go, or any program with `kmipkit run` |
+| Take a password, a token or a certificate of the configuration from the KMS | [Secrets in a program's configuration](docs/config-secrets.md): Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run` |
 | Manage keys, encrypt files or check policies from a terminal or a script | [`kmipkit`](docs/cli.md), the command line: `kmipkit key create --name k --activate`, `--json` for scripts |
 | Have a server KMIPKit has no profile for | [`kmipkit-probe`](docs/probe.md): measures what it needs and writes its profile. A command and a function, in every language |
 | Want to change KMIPKit | [CONTRIBUTING.md](CONTRIBUTING.md), [docs/architecture.md](docs/architecture.md) and [docs/branching.md](docs/branching.md); everyone follows the [code of conduct](CODE_OF_CONDUCT.md) |

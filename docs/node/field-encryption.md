@@ -5,7 +5,8 @@ written and opened after it is read, so that the database, its backups and
 its administrators see only sealed bytes. What is stored, what cannot be done
 with it and how the key is rotated are the same in every language:
 [field-encryption.md](../field-encryption.md). Read there **why a search by
-an encrypted column finds nothing**.
+an encrypted column finds nothing**; to look for a value, give the table
+[a column with its fingerprint](#finding-a-row-by-its-value).
 
 ```ts
 import { EncryptedString, Envelope, Pool } from 'kmipkit';
@@ -67,6 +68,87 @@ async function ibansOf(database: Database, iban: EncryptedString, city: string) 
 A library whose hooks may be asynchronous can have the two calls there: the
 query extensions of Prisma, the hooks of Knex. Those were not tried with this
 package.
+
+## Finding a row by its value
+
+A second column holds a fingerprint of the value, which the
+queries compare. **It shows which rows have equal values**: read
+[what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
+use it, before anything else.
+
+```ts
+import type { BlindIndex, EncryptedString } from 'kmipkit';
+
+interface Database {
+  query(sql: string, values: unknown[]): Promise<{ rows: { id: string; iban: string }[] }>;
+}
+
+/** One way to write an IBAN, to store it and to look for it. */
+const normalised = (iban: string): string => iban.replaceAll(' ', '').toUpperCase();
+
+async function setIban(db: Database, iban: EncryptedString, ibans: BlindIndex, id: string, to: string) {
+  const clear = normalised(to);
+  // Always both columns: a row without its fingerprint is not found.
+  await db.query('update customers set iban = $1, iban_fingerprint = $2 where id = $3', [
+    await iban.seal(clear),
+    ibans.fingerprint(clear),
+    id,
+  ]);
+}
+
+async function customerOf(db: Database, ibans: BlindIndex, looked: string) {
+  const { rows } = await db.query('select id, iban from customers where iban_fingerprint = $1', [
+    ibans.fingerprint(normalised(looked)),
+  ]);
+  return rows;
+}
+```
+
+- The key of the fingerprints is made once, with `BlindIndex.newKey(envelope,
+  client)` or [the command line](../blind-index.md#the-key), and kept with the
+  settings of the program.
+- `BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the
+  program starts. `fingerprint` asks nothing, gives `null` for `null`, and is
+  synchronous, so the hook or the transformer of any library can call it.
+- `dispose()` erases its key, once nothing uses it.
+
+### Adding it to a column with data, or changing its key
+
+[The steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key)
+are the same for both. Another key is another column. The walk:
+
+```ts
+import type { BlindIndex, EncryptedString } from 'kmipkit';
+
+interface Row {
+  id: string;
+  iban: string;
+  iban_fingerprint_2: string | null;
+}
+interface Database {
+  query(sql: string, values?: unknown[]): Promise<{ rows: Row[] }>;
+}
+
+async function fillFingerprints(db: Database, iban: EncryptedString, ibans: BlindIndex) {
+  const { rows } = await db.query(
+    'select id, iban, iban_fingerprint_2 from customers where iban is not null',
+  );
+  for (const row of rows) {
+    const fingerprint = ibans.fingerprint(await iban.open(row.iban));
+    if (fingerprint === row.iban_fingerprint_2) continue;
+    // Only if the value is still the one that was read.
+    await db.query('update customers set iban_fingerprint_2 = $1 where id = $2 and iban = $3', [
+      fingerprint,
+      row.id,
+      row.iban,
+    ]);
+  }
+}
+```
+
+The values here were normalised before they were sealed; if yours were not,
+normalise each one before its fingerprint. Read a large table in batches, by its
+primary key.
 
 ## Rotating the KMS key
 

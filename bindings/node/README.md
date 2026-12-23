@@ -85,7 +85,13 @@ your own: [install](https://github.com/garaguv/KMIPKit/blob/main/docs/node/insta
 - [Envelope encryption](https://github.com/garaguv/KMIPKit/blob/main/docs/node/envelope.md):
   `Envelope` seals data in the program, files and streams too, with a key of
   its own that a KMS key protects, and rotates the KMS key without encrypting
-  the data again.
+  the data again; `BlindIndex` finds a row by the exact value of an encrypted column.
+- Keys that stay in the KMS and sign:
+  [JSON Web Tokens](https://github.com/garaguv/KMIPKit/blob/main/docs/node/jwt.md) and
+  [anything that asks for a signature](https://github.com/garaguv/KMIPKit/blob/main/docs/node/platform-keys.md).
+  Keys that leave it wrapped:
+  [to AWS, Azure or Google](https://github.com/garaguv/KMIPKit/blob/main/docs/node/byok.md),
+  or [to another KMIP server](https://github.com/garaguv/KMIPKit/blob/main/docs/node/transfer.md).
 - [The examples](https://github.com/garaguv/KMIPKit/blob/main/bindings/node/examples/README.md):
   one complete program per task.
 

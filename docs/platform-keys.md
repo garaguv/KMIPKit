@@ -1,6 +1,6 @@
 # A key of the KMS as a private key of the platform
 
-From 1.3.0 on. Each language has an interface for private keys, and its TLS stack and
+From 1.3.0 on. Most languages have an interface for private keys, and its TLS stack and
 its certificate library sign through it. KMIPKit gives a key of that interface whose
 private half stays in the KMS: the library that uses it does not know that
 KMIP is there, and **each signature is one *Sign***.
@@ -14,6 +14,7 @@ KMIP is there, and **each signature is one *Sign***.
 | [C++](cpp/platform-keys.md) | `KmipKey`, as in C | As in C |
 | [Python](python/platform-keys.md) | The private keys of `cryptography`, with `kmipkit[cryptography]` | **No**: `ssl` does not take it |
 | [Go](go/platform-keys.md) | A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter` | Yes: `crypto/tls` |
+| [Node.js](node/platform-keys.md) | `KmipKey`, a type of its own with a function that signs: Node.js has no interface for such a key | **No**: `node:tls` does not take it |
 
 In all of them certificates, certificate requests and revocation lists can be signed,
 if there is a library that makes them. The examples of Rust, Java and Go are a TLS
@@ -49,7 +50,7 @@ from Go 1.26 on), and the certificates of Java, C#, Python and Go (from Go 1.25 
 1 MiB is hashed in the program, because servers limit the size of a request.
 
 **The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA`
-and the like in Java, `Prehashed` in Python, `Sign` in Go. It is sent as *Digested Data*,
+and the like in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. It is sent as *Digested Data*,
 which means "do not hash this again". Not every server heeds it: Utimaco ESKM 8.54.9 hashes
 it again
 ([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)).
@@ -71,8 +72,8 @@ A certificate is not needed to make the key. To have one, sign a request
 
 ## Threads, pools and time
 
-In Java, C#, Python and Go the key has a pool, and each signature takes a client of it:
-any number of threads sign at once, and wait if every connection is in use. In Rust,
+In Java, C#, Python, Go and Node.js the key has a pool, and each signature takes a client of it:
+any number of threads, or of calls in Node.js, sign at once, and wait if every connection is in use. In Rust,
 C and C++ the call takes a client. The key does not change and has nothing to close (in
 C it is freed); **the pool is yours, and has to outlive it**.
 
@@ -90,7 +91,7 @@ A *Sign* whose answer was lost is not sent again by itself, as any operation tha
 only a read. It changes nothing in the server, so a program may allow it:
 [the policy of retries](configuration.md), with *Sign* in it.
 
-It is synchronous only.
+It is synchronous, but in Node.js, where `sign` gives a promise.
 
 ## Decrypting
 

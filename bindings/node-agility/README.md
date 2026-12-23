@@ -52,6 +52,7 @@ which Node.js runs as they are:
 | `policy-check.ts` | Whether the KMSs can make the keys of a policy. |
 | `policy-rotate.ts` | A key by its name, its rotation and the inventory. |
 | `policy-migrate.ts` | A key of another length, its data encrypted again, and two signatures. |
+| `certificate-expiry.ts` | The certificates that expire soon, and their renewal. |
 
 ## Developing
 

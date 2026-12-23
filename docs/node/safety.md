@@ -8,7 +8,8 @@ erases, and what the program has to do.
 | Object | Closed with | If it is not |
 |---|---|---|
 | `Client`, `Pool`, `AsyncPool`, `Listener`, `AcceptedConnection`, `Envelope` | `await object.close()`, or `await using` | Freed when it is collected, which may be never. The system closes what is left when the process ends. |
-| `Item`, `Attributes` | `object.dispose()`, or `using`: erased and freed now | The same: normal for what has no secret |
+| `Item`, `Attributes`, `BlindIndex` | `object.dispose()`, or `using`: erased and freed now | The same: normal for what has no secret |
+| `JwsKey`, `KmipKey` | Nothing: they hold a public key and a name | Freed when they are collected |
 
 - `close()` waits for the calls in progress; calls made after it are a
   `StateError`. Closing again does nothing.

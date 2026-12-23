@@ -17,7 +17,7 @@ kmipkit transfer old-hsm --server old --to-server new --journal old-hsm.journal 
 
 The same in a program: [Rust](rust/transfer.md), [C](c/transfer.md), [Java](java/transfer.md),
 [C#](csharp/transfer.md), [C++](cpp/transfer.md), [Python](python/transfer.md),
-[Go](go/transfer.md).
+[Go](go/transfer.md), [Node.js](node/transfer.md).
 
 > **This has not been run against any real server.** It is tested between two servers of the project that do
 > what the specification says. Begin with a rehearsal, then move two or three keys that protect nothing

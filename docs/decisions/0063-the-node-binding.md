@@ -171,6 +171,17 @@ only by `kmipkit/telemetry`.
   of TypeORM, Drizzle and Sequelize are synchronous, and sealing is not. A
   package for one with asynchronous hooks, as Spring Boot and ASP.NET have,
   would be a later piece.
+- A key of the KMS that signs is `KmipKey`, a type of its own with a function that
+  signs, as in C and C++ ([0060](0060-platform-keys.md)). Node.js has no interface
+  for a private key that is somewhere else: `node:crypto` and `node:tls` take the
+  key itself, or the name of an engine of OpenSSL, which is deprecated.
+  The name is that of Java and C++, because `SigningKey` is in `kmipkit-agility` the
+  key that signs policies.
+- The example of JSON Web Tokens writes the token itself ([0058](0058-signing-tokens.md)):
+  `jose` and `jsonwebtoken` take the key and no function that signs. It
+  verifies with `node:crypto`, so that it needs no dependency.
+- A transfer between two servers takes the turn of both clients at once, and not one
+  after the other: two transfers in opposite ways would wait for each other for ever.
 - Streams are any iterable of bytes to read, asynchronous or not (a
   `Readable` of Node.js, a `ReadableStream` of the web), and a `Writable` or
   a `WritableStream` to write. None is closed: whoever opened it closes it.

@@ -13,6 +13,7 @@ below use a connected `client` ([connecting](connecting.md)).
 | Make a key pair or derive a key | [Other key types](#other-key-types) |
 | Read, set, change and delete attributes | [Attributes](#attributes) |
 | Find objects by what they are | [Locate](#locate) |
+| Read a password when the program starts | [A secret for the program's settings](#a-secret-for-the-programs-settings) |
 | Bring a key you have; take one out, in the clear or wrapped | [Importing and exporting keys](#importing-and-exporting-keys) |
 | Have a key pair certified | [Certificates](#certificates) |
 
@@ -251,6 +252,65 @@ const bytes = wrapped.object?.find(Tag.KEY_VALUE)?.getBytes(); // 40 bytes for a
 
 *[Export](operations/export.md)* and *[Import](operations/import.md)* do the
 same with the attributes of the object.
+
+## A secret for the program's settings
+
+A password or a token that lives in the KMS, read when the program starts:
+the configuration has its name (`name=database-password`) or its Unique
+Identifier. The rules it follows, and how to change a secret, are in
+[secrets in a program's configuration](../config-secrets.md). It takes a
+*Secret Data*, and no other object of that page. Copy this
+function, from
+[`config-secret.ts`](../../bindings/node/examples/config-secret.ts):
+
+<!-- node-example: bindings/node/examples/config-secret.ts#secret -->
+```ts
+/** The text of the secret `reference` names: `name=NAME`, or a Unique Identifier. It fails if there is
+ * not exactly one, if it was revoked, if it is empty or if it is not text; no message has the
+ * value. */
+export async function secret(client: Client, reference: string): Promise<string> {
+  let ids = [reference];
+  if (reference.startsWith('name=')) {
+    const found = await client.locate({ name: reference.slice('name='.length) });
+    ids = (found.uniqueIdentifiers ?? []).map(String);
+  }
+  if (ids.length !== 1) {
+    throw new Error(`${reference}: the KMS has ${String(ids.length)} objects with that name`);
+  }
+  const { attributes } = await client.getAttributes(ids[0]!, { attributeReferences: [Tag.STATE] });
+  const state = attributes?.get(Tag.STATE)?.getEnumeration();
+  if (state !== undefined && state !== State.PRE_ACTIVE && state !== State.ACTIVE) {
+    throw new Error(`${reference}: it was revoked or destroyed`);
+  }
+  const { object } = await client.get(ids[0]!);
+  if (object.tag !== Tag.SECRET_DATA) throw new Error(`${reference}: it is not a Secret Data`);
+  const value = object.keyBytes(client.version);
+  try {
+    if (value.length === 0) throw new Error(`${reference}: it is empty`);
+    if (!isUtf8(value)) throw new Error(`${reference}: it is not text in UTF-8`);
+    return value.toString();
+  } finally {
+    value.fill(0);
+  }
+}
+```
+
+It gives a `string`, which any library takes: the `password` of a `Pool` of `pg`, or the
+value of a schema after `dotenv` or `convict` read the rest. In an ES module, read it at the top
+level, before the server listens:
+
+```ts
+declare function secret(client: import('kmipkit').Client, reference: string): Promise<string>;
+
+const settings = {
+  user: process.env['DB_USER'],
+  password: await secret(client, process.env['DB_PASSWORD_REF'] ?? 'name=database-password'),
+};
+```
+
+If the secret cannot be read it throws, and the program does not start: do not
+replace the error with an empty password. For a new value, restart the program.
+`console.log(settings)` prints the password: do not log the settings whole.
 
 ## Certificates
 
