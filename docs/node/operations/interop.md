@@ -1,0 +1,105 @@
+# Interop (Node.js)
+
+<!-- generated: about -->
+
+Part of the [Node.js guide](../../node.md): [every operation](../operations.md).
+
+For the interoperability tests of OASIS: the server puts itself in a
+known state before each case. A server in production must not have it.
+
+| | |
+|---|---|
+| KMIP | 2.0, 2.1, 3.0 |
+| Call | `client.interop` |
+| Request | `InteropRequest` |
+| Response | `InteropResponse` |
+
+<!-- /generated -->
+
+## Basic example
+
+Marks the start and the end of a test case. The server of a test session
+writes down what comes between them.
+
+```ts
+import { InteropFunction } from 'kmipkit';
+
+const which = 'SKLC-M-1-21';
+await client.interop({
+  interopFunction: InteropFunction.BEGIN,
+  interopIdentifier: which,
+});
+const created = await client.createAesKey(256);
+await client.interop({
+  interopFunction: InteropFunction.END,
+  interopIdentifier: which,
+});
+console.log(which, 'done with', created.uniqueIdentifier);
+```
+
+A server in production does not have this operation.
+
+## Advanced example
+
+A small program that runs several cases. Before each one it puts the server
+back as it was, and it sends the end of the case even if the case fails.
+
+```ts
+import { Client, InteropFunction, KmipError } from 'kmipkit';
+
+/** Runs each case between its *Begin* and its *End*, and says how it went. */
+async function run(
+  server: Client,
+  cases: Record<string, (server: Client) => Promise<unknown>>,
+): Promise<Record<string, string>> {
+  const results: Record<string, string> = {};
+  for (const [interopIdentifier, body] of Object.entries(cases)) {
+    const tell = (interopFunction: InteropFunction) =>
+      server.interop({ interopFunction, interopIdentifier });
+    try {
+      await tell(InteropFunction.RESET);
+      await tell(InteropFunction.BEGIN);
+      try {
+        await body(server);
+      } finally {
+        await tell(InteropFunction.END);
+      }
+      results[interopIdentifier] = 'passed';
+    } catch (error) {
+      if (!(error instanceof KmipError)) throw error;
+      results[interopIdentifier] = `failed: ${error.message}`;
+    }
+  }
+  return results;
+}
+
+const results = await run(client, {
+  'SKLC-M-1-21': async (server) =>
+    server.destroy((await server.createAesKey(256)).uniqueIdentifier),
+});
+for (const [name, result] of Object.entries(results)) console.log(name, result);
+```
+
+<!-- generated: reference -->
+
+## The request
+
+| Field | Type | What it is |
+|---|---|---|
+| `interopFunction` | `InteropFunction` | **Required.** *Interop Function*: begin, end or reset. Values of `InteropFunction`. |
+| `interopIdentifier` | `string` | **Required.** *Interop Identifier*: the name of the test case. |
+
+## The response
+
+No fields.
+
+## What can go wrong
+
+- **The server refuses it**: that is how it should be outside a test.
+- ***Reset* may empty the server**: never send it to one with keys that matter.
+
+## Related
+
+[Query](query.md), [Log](log.md).
+
+<!-- /generated -->

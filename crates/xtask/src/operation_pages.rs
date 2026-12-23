@@ -2,7 +2,7 @@
 //! (`docs/<language>/operations/<operation>.md`).
 //!
 //! The examples of a page are written by hand, in the page. Everything else
-//! is the same in the five languages but for the names, and is written here
+//! is the same in every language but for the names, and is written here
 //! between two comments:
 //!
 //! ```text
@@ -14,7 +14,7 @@
 //! What an operation is for and what can go wrong come from
 //! `docs/operations.yaml`; the KMIP versions, from `spec/`; the fields, their
 //! types and what each is, from the sources `cargo xtask ffi`, `java`,
-//! `python` and `go` generate, which are what a program is compiled against.
+//! `python`, `go` and `node` generate, which are what a program is compiled against.
 //! The index of each language (`docs/<language>/operations.md`) and its part
 //! of the sidebar (`docs/website/SUMMARY.md`) are written too.
 //!
@@ -31,7 +31,7 @@ use saphyr_parser::{Event, Parser};
 
 use crate::codegen::Spec;
 use crate::ffi::{self, Operation, Payload};
-use crate::{VERSIONS, cpp, go, java, python};
+use crate::{VERSIONS, cpp, go, java, node, python};
 
 const TEXTS: &str = "docs/operations.yaml";
 const SUMMARY: &str = "docs/website/SUMMARY.md";
@@ -52,9 +52,10 @@ enum Language {
     Cpp,
     Python,
     Go,
+    Node,
 }
 
-const LANGUAGES: [Language; 7] = [
+const LANGUAGES: [Language; 8] = [
     Language::Rust,
     Language::C,
     Language::Java,
@@ -62,6 +63,7 @@ const LANGUAGES: [Language; 7] = [
     Language::Cpp,
     Language::Python,
     Language::Go,
+    Language::Node,
 ];
 
 impl Language {
@@ -74,6 +76,7 @@ impl Language {
             Language::Cpp => "cpp",
             Language::Python => "python",
             Language::Go => "go",
+            Language::Node => "node",
         }
     }
 
@@ -86,6 +89,7 @@ impl Language {
             Language::Cpp => "C++",
             Language::Python => "Python",
             Language::Go => "Go",
+            Language::Node => "Node.js",
         }
     }
 
@@ -99,6 +103,7 @@ impl Language {
             Language::Cpp => "cpp.md",
             Language::Python => "python.md",
             Language::Go => "go.md",
+            Language::Node => "node.md",
         }
     }
 }
@@ -630,6 +635,7 @@ impl Sources {
                 python_types(&read(root, "bindings/python/src/kmipkit/operations.py")?)
             }
             Language::Go => go_types(&read(root, "bindings/go/operations_gen.go")?),
+            Language::Node => node_types(&read(root, "bindings/node/src/operations.ts")?),
         };
         Ok(Sources {
             language,
@@ -676,6 +682,11 @@ impl Sources {
                 format!("{go}Request"),
                 format!("{go}Response"),
             ),
+            Language::Node => (
+                format!("client.{}", node::camel(snake)),
+                format!("{}Request", java::upper_camel(snake)),
+                format!("{}Response", java::upper_camel(snake)),
+            ),
         };
         let request = self.fields(&operation.request, &request_type, snake, "request")?;
         let response = self.fields(&operation.response, &response_type, snake, "response")?;
@@ -704,6 +715,7 @@ impl Sources {
                     Language::Rust | Language::C | Language::Python => field.name.clone(),
                     Language::Cpp => cpp::member(&field.name).to_string(),
                     Language::Java => java::lower_camel(&field.name),
+                    Language::Node => node::camel(&field.name),
                     Language::CSharp => java::upper_camel(&field.name),
                     Language::Go => go::field_name(&field.name),
                 };
@@ -846,6 +858,39 @@ fn python_types(source: &str) -> BTreeMap<String, Vec<(String, String)>> {
                 .entry(class.clone())
                 .or_default()
                 .push((name.to_string(), kind.to_string()));
+        }
+    }
+    types
+}
+
+/// The interfaces of `operations.ts`: `  name?: type;`. The fields of a
+/// request are those of `XFields`, which its constructor takes: any that is
+/// not required may be left out, `null` or `undefined`, so its type does not
+/// say so.
+fn node_types(source: &str) -> BTreeMap<String, Vec<(String, String)>> {
+    let mut types: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    let mut interface: Option<String> = None;
+    for line in source.lines() {
+        if let Some(rest) = line.strip_prefix("export interface ") {
+            interface = rest.strip_suffix(" {").map(|name| {
+                name.strip_suffix("Fields").map_or_else(
+                    || name.to_string(),
+                    |operation| format!("{operation}Request"),
+                )
+            });
+        } else if line == "}" {
+            interface = None;
+        } else if let Some(name) = &interface
+            && let Some((field, kind)) = line
+                .strip_prefix("  ")
+                .and_then(|line| line.strip_suffix(';'))
+                .and_then(|line| line.split_once(": "))
+        {
+            let field = field.trim_start_matches("readonly ").trim_end_matches('?');
+            types
+                .entry(name.clone())
+                .or_default()
+                .push((field.to_string(), kind.replace(" | null | undefined", "")));
         }
     }
     types
@@ -1173,6 +1218,19 @@ mod tests {
         assert_eq!(
             go["EncryptRequest"],
             [("IVCounterNonce".to_string(), "[]byte".to_string())]
+        );
+        let node = node_types(
+            "export interface EncryptFields {\n  /** *Data*. */\n  data?: Data;\n}\n\
+             export interface EncryptRequest extends EncryptFields {}\n\
+             export interface EncryptResponse {\n  readonly data: Buffer | undefined;\n}\n",
+        );
+        assert_eq!(
+            node["EncryptRequest"],
+            [("data".to_string(), "Data".to_string())]
+        );
+        assert_eq!(
+            node["EncryptResponse"],
+            [("data".to_string(), "Buffer | undefined".to_string())]
         );
         let (types, texts) = c_structures(
             "typedef struct kmip_x_request {\n    /**\n     * *Data*.\n     * Null if absent.\n     \
