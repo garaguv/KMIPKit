@@ -172,6 +172,18 @@ final class Native {
         }
     }
 
+    /** Fails if the library is from before 1.2.0: it has no certificates. */
+    static void requireCertificates() {
+        requireCertificates(LOOKUP);
+    }
+
+    static void requireCertificates(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_agility_certificates_start").isEmpty()) {
+            throw new UnsupportedOperationException("the certificates need kmipkit_agility_c 1.2.0 or later, and the "
+                + "library loaded is older");
+        }
+    }
+
     private static MethodHandle function(String name, FunctionDescriptor descriptor) {
         if (LOOKUP == null) {
             return failing(descriptor, FAILURE);

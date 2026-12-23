@@ -48,6 +48,18 @@ internal static unsafe partial class AgilityNative
         }
     }
 
+    /// <summary>Fails if the library is from before 1.2.0: it has no certificates.</summary>
+    internal static void RequireCertificates() => RequireCertificates(Loaded.Value);
+
+    internal static void RequireCertificates(nint library)
+    {
+        if (!NativeLibrary.TryGetExport(library, "kmip_agility_certificates_start", out _))
+        {
+            throw new NotSupportedException(
+                "the certificates need kmipkit_agility_c 1.2.0 or later, and the library loaded is older");
+        }
+    }
+
     private static nint Load()
     {
         string? forced = Library.ForcedOpenSsl();

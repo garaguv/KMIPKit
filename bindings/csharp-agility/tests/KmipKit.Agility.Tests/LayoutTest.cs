@@ -74,6 +74,16 @@ public sealed class LayoutTest
         Assert.StartsWith("has ABI 99 of the kmipkit-agility library, and this package needs ABI 1:", AgilityNative.AbiProblem(99), StringComparison.Ordinal);
     }
 
+    /// <summary>The program itself is a library without the certificates, as an older one is.</summary>
+    [Fact]
+    public void ALibraryOlderThanTheCertificatesSaysWhichIsNeeded()
+    {
+        AgilityNative.RequireCertificates();
+        NotSupportedException refused = Assert.Throws<NotSupportedException>(
+            () => AgilityNative.RequireCertificates(NativeLibrary.GetMainProgramHandle()));
+        Assert.Contains("kmipkit_agility_c 1.2.0 or later", refused.Message, StringComparison.Ordinal);
+    }
+
     /// <summary>Every function of the header is there; but two that Guard.Policies does not need.</summary>
     [Fact]
     public void EveryFunctionIsDeclared()

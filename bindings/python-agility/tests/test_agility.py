@@ -532,7 +532,7 @@ def test_a_library_older_than_the_certificates_loads_and_only_they_fail(
         lambda: agility.certificates(nobody, timedelta(days=30)),
         lambda: agility.renew_certificate(nobody, "certificate"),
     ):
-        with pytest.raises(NotImplementedError, match=r"older than 1\.3\.0"):
+        with pytest.raises(NotImplementedError, match=r"older than 1\.2\.0"):
             call()
 
 
