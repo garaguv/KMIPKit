@@ -36,6 +36,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
+use std::thread;
 use std::time::{Duration, Instant};
 
 use openssl::md::Md;
@@ -1247,7 +1248,7 @@ impl Partial {
         self.file
             .sync_all()
             .map_err(|error| failed(error, &self.path))?;
-        fs::rename(&self.path, &self.target).map_err(|error| failed(error, &self.target))?;
+        replace_file(&self.path, &self.target).map_err(|error| failed(error, &self.target))?;
         self.done = true;
         // The rename is durable once the directory is written. A system that
         // cannot open or sync one (Windows, some network disks) is let be.
@@ -1271,6 +1272,23 @@ impl Partial {
     }
 }
 
+/// Renames `from` to `to`, over the file that is there. Windows refuses it while
+/// another program has one of the two open (who reads it, a backup, an antivirus):
+/// there it is tried for a second. For `kmipkit-agility` too; not part of the API.
+#[doc(hidden)]
+pub fn replace_file(from: &Path, to: &Path) -> io::Result<()> {
+    for _ in 0..100 {
+        match fs::rename(from, to) {
+            // ERROR_ACCESS_DENIED and ERROR_SHARING_VIOLATION.
+            Err(error) if cfg!(windows) && matches!(error.raw_os_error(), Some(5 | 32)) => {
+                thread::sleep(Duration::from_millis(10));
+            }
+            done => return done,
+        }
+    }
+    fs::rename(from, to)
+}
+
 impl Drop for Partial {
     fn drop(&mut self) {
         if !self.done {
@@ -1282,6 +1300,38 @@ impl Drop for Partial {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A program that did not let others delete the file, as most do not.
+    #[cfg(windows)]
+    #[test]
+    fn a_file_another_program_reads_is_replaced_when_it_ends() {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_READ: u32 = 1;
+        let folder = std::env::temp_dir().join(format!("kmipkit-replace-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let (new, target) = (folder.join("new"), folder.join("target"));
+        fs::write(&new, "new").unwrap();
+        fs::write(&target, "old").unwrap();
+        let open = || {
+            let mut options = OpenOptions::new();
+            options.read(true).share_mode(FILE_SHARE_READ);
+            options.open(&target).unwrap()
+        };
+        let reader = open();
+        assert!(replace_file(&new, &target).is_err());
+        drop(reader);
+        assert_eq!(fs::read_to_string(&target).unwrap(), "old");
+
+        let reader = open();
+        let ends = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(200));
+            drop(reader);
+        });
+        replace_file(&new, &target).unwrap();
+        ends.join().unwrap();
+        assert_eq!(fs::read_to_string(&target).unwrap(), "new");
+        fs::remove_dir_all(&folder).unwrap();
+    }
 
     #[cfg(unix)]
     #[test]

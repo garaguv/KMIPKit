@@ -37,9 +37,10 @@ A program that changes nothing sees this:
 - `kmip_byok_wrap` and `KMIP_CLOUD_AWS`, `KMIP_CLOUD_AZURE`, `KMIP_CLOUD_GOOGLE`:
   takes a key of the KMS to a cloud, wrapped by the KMS in the file that the cloud
   imports ([docs/c/byok.md](../../docs/c/byok.md)).
-- `kmip_signing_key_read`, `kmip_signing_key_public_key`,
-  `kmip_signing_key_sign` and `kmip_signing_key_free`: a private key that stays in
-  the KMS, for the TLS libraries that sign with a callback
+- `kmip_signing_key_read`, `kmip_signing_key_private_key`,
+  `kmip_signing_key_public_key`, `kmip_signing_key_sign` and
+  `kmip_signing_key_free`: a private key that stays in the KMS, for the TLS
+  libraries that sign with a callback
   ([docs/c/platform-keys.md](../../docs/c/platform-keys.md)).
 - `kmip_jws_key_read`, `kmip_jws_key_algorithm`, `kmip_jws_key_kid`,
   `kmip_jws_key_jwk`, `kmip_jws_key_sign`, `kmip_jws_key_free` and
@@ -58,6 +59,13 @@ A program that changes nothing sees this:
   and `kmip_envelope_set_cache_data_keys`, so that a KMS key revoked stops working at
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/c/envelope.md](../../docs/c/envelope.md)).
+
+### Fixed
+
+- On Windows, sealing, opening or rewrapping a file does not fail at once if
+  another program (a reader, a backup, an antivirus) has the file it replaces
+  open: the replacing is tried for a second. After that it fails and leaves
+  the file as it was.
 
 ## [1.2.0] - 2026-12-23
 
