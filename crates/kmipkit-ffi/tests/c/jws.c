@@ -217,6 +217,9 @@ static void refusals(kmip_client *client)
     CHECK(signature.data == NULL);
     CHECK(STATUS(kmip_jws_key_sign(NULL, client, ids[0], input, 3, &signature, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
+    /* Nowhere to write it: the server, which has no such key, is not asked. */
+    CHECK(STATUS(kmip_jws_key_sign(key, client, "none", input, 3, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(STATUS(kmip_jws_key_sign(key, client, ids[0], NULL, 3, &signature, &error)) ==
           KMIP_STATUS_INVALID_ARGUMENT);
     kmip_jws_key_free(key);

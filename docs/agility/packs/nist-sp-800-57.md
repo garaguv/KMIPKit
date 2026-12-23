@@ -77,7 +77,11 @@ one of them.
 **Not checked**, and said in the file: whether FIPS 186-5 (2023) still takes
 DSA for new signatures (Revision 5 of SP 800-57, older, has it); and which
 curves SP 800-186 approves, so a curve that passes for its size may not be a
-NIST one. X25519 and X448 are refused because SP 800-57 does not name them.
+NIST one. X25519 and X448 are refused because SP 800-57 does not name them. Take
+DSA out of `key-pair-algorithms` if you do not use it.
+
+An elliptic curve pair that names neither its length nor its curve passes: no rule
+can ask for one or the other.
 
 ## What is yours to decide
 

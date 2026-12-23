@@ -394,12 +394,12 @@ public final class Abi {
     public static final int CLOUD_GOOGLE = 3;
 
     /**
-     * The object is in the target as it is in the source: this run put it there.
+     * This run put the object in the target, and both servers say the same of it.
      */
     public static final int TRANSFER_OUTCOME_MOVED = 1;
 
     /**
-     * It was there already, by an earlier run, and is as in the source.
+     * It was there already, by an earlier run, and both servers say the same of it.
      */
     public static final int TRANSFER_OUTCOME_ALREADY_THERE = 2;
 
@@ -409,7 +409,8 @@ public final class Abi {
     public static final int TRANSFER_OUTCOME_WOULD_MOVE = 3;
 
     /**
-     * It is in the target, and the servers do not say the same of it.
+     * It is in the target, and the servers do not say the same of it or it could not
+     * be compared: the reason says which.
      */
     public static final int TRANSFER_OUTCOME_DIFFERS = 4;
 

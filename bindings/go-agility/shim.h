@@ -20,7 +20,7 @@ kmip_status kmipkit_agility_go_on_change(const kmip_agility_store *store, uintpt
                                          kmip_agility_error **error);
 
 /*
- * The certificates (certificates.go) came with kmipkit_agility_c 1.3.0: not
+ * The certificates (certificates.go) came with kmipkit_agility_c 1.2.0: not
  * linked as the others are, so that the package still loads an older library
  * (as those of shim.h of the core's module). They may be called only if
  * kmipkit_agility_go_certificates_present is not 0.

@@ -11,7 +11,7 @@ func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 	options := &kmipkit.TransferOptions{
 		WrappingKeyInSource: "kek-in-old",
 		WrappingKeyInTarget: "kek-in-new",
-		DryRun:              true, // A rehearsal: it changes nothing.
+		DryRun:              true, // A rehearsal: it writes nothing.
 	}
 	rehearsal, err := kmipkit.Transfer(oldKMS, newKMS, "old-kms", "old-kms.journal", options)
 	if err != nil {
@@ -30,7 +30,7 @@ func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 		}
 	}
 	if report.Stopped != "" {
-		fmt.Println("run it again:", report.Stopped)
+		fmt.Println("stopped:", report.Stopped)
 	}
 	return nil
 }
@@ -38,7 +38,7 @@ func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 
 | `TransferOptions` | Default | |
 |---|---|---|
-| `DryRun` | `false` | A rehearsal: nothing is changed in either server, nor is the journal written |
+| `DryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
 | `Only` | `nil`: all the client can see | Only these objects, by their identifier in the source. An empty list that is not `nil` moves none |
 | `WrappingKeyInSource`, `WrappingKeyInTarget` | `""` | The AES key, in both servers, that wraps the others on the way |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |

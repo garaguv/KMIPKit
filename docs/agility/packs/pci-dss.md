@@ -61,6 +61,13 @@ where they are named.
 | `curves-256-recommended` | The same, by the curve's name | As `ec-256-recommended`; the names are the pack's | Yes |
 | `wrapping-keys-256` | A key that wraps keys has 256 bits | 3.6.1, 3.6.1.2: "at least as strong as the data-encrypting keys they protect" | Yes |
 
+**Not checked**: whether FIPS 186-5 (2023) still takes DSA for new signatures.
+DSA is in the list because Revision 5 of SP 800-57, which is older, has it: take it
+out if you do not use it.
+
+An elliptic curve pair that names neither its length nor its curve passes: no rule
+can ask for one or the other.
+
 A rule sees one key at a time and cannot compare two, so `wrapping-keys-256`
 asks for the most: if all your data keys have 128 bits, 128 is enough for PCI
 DSS. A pair that wraps keys is not looked at: RSA 3072 has 128 bits of

@@ -40,6 +40,8 @@
 #   MAC with a hash that is not SHA-384 or SHA-512 (hashes).
 # Reports, and sends: using a classical public key that already exists
 #   (classical-until-2031, classical-signatures-until-2031).
+# Lets pass, and does not look at: the length of an HMAC key, since no source
+#   was found that gives one for CNSA 2.0.
 # Lets pass: the keys of the recipes; decrypting and verifying old data; a
 #   Locate for old keys.
 format: 1

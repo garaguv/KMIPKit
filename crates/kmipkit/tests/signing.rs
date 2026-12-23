@@ -228,6 +228,26 @@ fn a_key_that_does_not_sign_is_refused_when_it_is_read() {
     refused(&mut client, &ed448, "it is not RSA, P-256");
 }
 
+/// A signature of RSA is as long as the key (RFC 8017 §8), also from a server
+/// that writes it as a number, without its leading zeros: one in 256.
+#[test]
+fn a_short_signature_of_rsa_has_its_zeros() {
+    let (mut client, shared) = connected();
+    shared.0.lock().unwrap().strips_zeros = true;
+    let rsa = key(&mut client, A::Rsa, 2048, None);
+    for padding in [Pkcs1V1_5, Pss] {
+        shared.0.lock().unwrap().stripped = 0;
+        for number in 0_u32.. {
+            let message = number.to_be_bytes();
+            let signature = rsa.sign(&mut client, Some(Sha256), Some(padding), &message);
+            assert_eq!(signature.unwrap().len(), 256);
+            if shared.0.lock().unwrap().stripped > 0 {
+                break;
+            }
+        }
+    }
+}
+
 /// Neither the key of another pair nor a server that hashes twice gives a
 /// signature: an error, here.
 #[test]

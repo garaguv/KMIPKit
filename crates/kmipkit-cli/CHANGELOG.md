@@ -33,6 +33,16 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   PCI DSS v4.0.1, NIST SP 800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS, to
   copy and start from (docs/agility/packs.md). They are not a certification.
 
+### Fixed
+
+- `--policy`, `policy check` and `policy inventory`: a policy judged a key that
+  comes wrapped (*Register*, *Import*) by the algorithm of the key that wraps it
+  too, if its *Key Wrapping Data* names one: a rule that allows only AES keys
+  refused an AES key wrapped with RSA. Now a rule with `operations` or
+  `object_types`, the `when` of any rule and a `fill` look at the algorithm of
+  the key only. A rule with neither still looks at both
+  ([docs/agility/policy-format.md](../../docs/agility/policy-format.md#where-a-field-is-looked-for)).
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

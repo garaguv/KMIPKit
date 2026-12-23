@@ -324,6 +324,9 @@ program's, with a client of its own.
 From 1.3.0 on. What each does, what the server is asked and what to do with each
 problem, in every language: [Certificates](../certificates.md). Neither needs a
 policy nor a guard: a client is enough.
+A program that calls either needs a `kmipkit_agility_c` of 1.3.0 or later: with an older
+one the system ends it, when it starts or at the call. One that calls neither runs with
+both.
 
 | Item | What it is |
 |---|---|

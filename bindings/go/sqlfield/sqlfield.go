@@ -151,6 +151,12 @@ func (f fingerprint) Value() (driver.Value, error) {
 	if !valid {
 		return nil, nil
 	}
+	if f.field.text {
+		defer clear(data) // a copy of the variable's
+	}
+	if f.index == nil {
+		return nil, f.field.failed(errors.New("Fingerprint needs the BlindIndex of the column"))
+	}
 	made, err := f.index.Fingerprint(data)
 	if err != nil {
 		return nil, f.field.failed(err)

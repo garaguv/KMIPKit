@@ -4,7 +4,7 @@
 //! [`transfer`] is the whole procedure. It reads every object of a server
 //! (the *source*), makes it in another (the *target*) with its attributes,
 //! its state and its links, and compares what both say of it. It can be
-//! rehearsed, stopped and run again, and it changes nothing in the source.
+//! rehearsed, stopped and run again, and it writes nothing in the source.
 //! Its [`TransferReport`] says what happened to each object, what was lost on
 //! the way, and the table of old and new identifiers.
 //!
@@ -44,11 +44,12 @@ use std::path::Path;
 use serde_json::{Value as Json, json};
 
 use crate::client::{CallOptions, UnreadableAttributes};
+use crate::codec::OneLine;
 use crate::protocol::attributes::{
     AlternativeName, Attribute, CryptographicParameters, DeactivationReason, Digest, Link,
     RevocationReason,
 };
-use crate::protocol::objects::{KeyInformation, KeyValue, ManagedObject};
+use crate::protocol::objects::{KeyBlock, KeyInformation, KeyValue, ManagedObject};
 use crate::protocol::operations::{
     DeactivateRequest, ExportRequest, GetAttributesRequest, GetRequest, ImportRequest,
     KeyWrappingSpecification, LocateRequest, RegisterRequest, RevokeRequest,
@@ -57,11 +58,11 @@ use crate::protocol::{Enumerated, Identifier};
 use crate::spec::{
     AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask,
     DeactivationReasonCode, EncodingOption, Enumeration, HashingAlgorithm, KeyWrapType, LinkType,
-    Mask, ObjectType, Operation, PaddingMethod, QueryFunction, RevocationReasonCode, State,
-    StorageStatusMask, Tag, ValidityIndicator, WrappingMethod,
+    Mask, ObjectType, Operation, PaddingMethod, QueryFunction, ResultReason, RevocationReasonCode,
+    State, StorageStatusMask, Tag, ValidityIndicator, WrappingMethod,
 };
 use crate::ttlv::TagId;
-use crate::{Client, Error, Version};
+use crate::{Client, Error, Version, transport};
 
 /// How an object that was moved says where it came from: this, the name of the
 /// source and the old identifier, as an *Alternative Name*.
@@ -91,7 +92,7 @@ impl TransferOptions {
     }
 
     /// A rehearsal: asks both servers, says what would happen to each object
-    /// and what would be lost, and changes nothing in either, nor writes the
+    /// and what would be lost, and writes nothing in either, nor writes the
     /// journal. Off by default.
     pub fn dry_run(mut self, dry_run: bool) -> TransferOptions {
         self.dry_run = dry_run;
@@ -156,7 +157,7 @@ pub enum TransferOutcome {
     /// The rehearsal found nothing against moving it.
     WouldMove = 3,
     /// It is in the target, and the target says something else of it than the
-    /// source: the reason says what.
+    /// source, or it could not be compared: the reason says what.
     Differs = 4,
     /// It is not in the target: the reason says why.
     NotMoved = 5,
@@ -265,7 +266,8 @@ pub struct TransferredObject {
     /// and links, each with why when it is known.
     pub lost: Vec<String>,
     /// What both servers say the same of: `Cryptographic Length`, `State`,
-    /// `Digest`... and `Use`, of [`TransferOptions::check_use`].
+    /// `Digest`... and `Use`, of [`TransferOptions::check_use`]. Only the last
+    /// two say that it is the same key.
     pub compared: Vec<String>,
     /// What could not be compared, and why.
     pub not_compared: Vec<String>,
@@ -284,14 +286,16 @@ pub struct TransferReport {
     /// What there is to know of the run and is of no object.
     pub notes: Vec<String>,
     /// Why the run stopped before its end, if it did: a connection that was
-    /// lost, a journal that could not be written. Run it again.
+    /// lost or a journal that could not be written, and then run it again; a
+    /// source that gave in clear a key it was asked for wrapped, or that does
+    /// not list all of its objects.
     pub stopped: Option<String>,
 }
 
 impl TransferReport {
-    /// Whether the run got to its end and every object is in the target as it
-    /// is in the source (or would be, in a rehearsal). What was lost on the way
-    /// is in each object.
+    /// Whether the run got to its end, every object is in the target (or would
+    /// be, in a rehearsal) and the servers say nothing different of any. What was
+    /// lost on the way, and what could not be compared, is in each object.
     pub fn is_complete(&self) -> bool {
         self.stopped.is_none()
             && self.objects.iter().all(|object| {
@@ -304,6 +308,8 @@ impl TransferReport {
 
     /// The report for people.
     pub fn to_text(&self) -> String {
+        // What the servers say cannot pass for a line of the report.
+        let line = |text: String| format!("{}\n", OneLine(text));
         let mut text = format!(
             "{} from {}: {} objects",
             if self.dry_run {
@@ -330,28 +336,28 @@ impl TransferReport {
         }
         text.push('\n');
         if let Some(why) = &self.stopped {
-            text.push_str(&format!("STOPPED before the end: {why}\n"));
+            text.push_str(&line(format!("STOPPED before the end: {why}")));
         }
         for note in &self.notes {
-            text.push_str(&format!("note: {note}\n"));
+            text.push_str(&line(format!("note: {note}")));
         }
         for object in &self.objects {
-            text.push_str(&format!("\n{}", object.source_id));
+            let mut title = object.source_id.clone();
             if let Some(id) = &object.target_id {
-                text.push_str(&format!(" -> {id}"));
+                title.push_str(&format!(" -> {id}"));
             }
-            text.push_str(&format!(": {}", object.outcome.name().replace('_', " ")));
+            title.push_str(&format!(": {}", object.outcome.name().replace('_', " ")));
             let what: Vec<&str> = [&object.object_type, &object.name]
                 .into_iter()
                 .flatten()
                 .map(String::as_str)
                 .collect();
             if !what.is_empty() {
-                text.push_str(&format!(" ({})", what.join(", ")));
+                title.push_str(&format!(" ({})", what.join(", ")));
             }
-            text.push('\n');
+            text.push_str(&format!("\n{}", line(title)));
             if let Some(reason) = &object.reason {
-                text.push_str(&format!("  why: {reason}\n"));
+                text.push_str(&line(format!("  why: {reason}")));
             }
             if let Some(way) = object.way {
                 let material = object.material.map_or(String::new(), |material| {
@@ -365,7 +371,7 @@ impl TransferReport {
                 ("not compared", &object.not_compared),
             ] {
                 if !list.is_empty() {
-                    text.push_str(&format!("  {title}: {}\n", list.join("; ")));
+                    text.push_str(&line(format!("  {title}: {}", list.join("; "))));
                 }
             }
         }
@@ -453,7 +459,8 @@ fn cell(text: &str) -> String {
 ///
 /// `journal` is a file with the identifiers of what was done, and nothing else:
 /// give the same one to run it again after a stop. It is made if it does not
-/// exist. An object that is in the target already is compared, not made again.
+/// exist, for its owner alone on Unix. An object that is in the target already
+/// is compared, not made again. Each target has its own.
 ///
 /// An object that cannot be moved does not stop the others: its reason is in
 /// the report. The error is of what no object can go without: a name or a
@@ -461,7 +468,8 @@ fn cell(text: &str) -> String {
 /// the same Active key in both servers, a target that has neither *Import* nor
 /// *Register*, a source that cannot be listed.
 ///
-/// Nothing of the source is changed. How each object is moved, and what each
+/// Nothing is written in the source; a *Get* there makes a key not *Fresh*, as
+/// any other. How each object is moved, and what each
 /// way loses, is in [`docs/transfer.md`].
 ///
 /// [`docs/transfer.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/transfer.md
@@ -503,6 +511,8 @@ pub fn transfer(
         way,
         journal,
         marks_work: None,
+        marks: None,
+        source_unwraps: false,
         report: TransferReport {
             source: source_name.into(),
             dry_run: options.dry_run,
@@ -512,8 +522,11 @@ pub fn transfer(
         },
     };
     run.check_wrapping_key()?;
-    run.list()?;
+    let unlisted = run.list()?;
     run.all();
+    if let Some(why) = unlisted {
+        run.report.stopped.get_or_insert(why);
+    }
     Ok(run.report)
 }
 
@@ -533,11 +546,31 @@ type Step<T> = Result<T, Why>;
 fn of(server: &'static str) -> impl Fn(Error) -> Why {
     move |error| {
         let text = format!("{server}: {error}");
-        if error.is_connection_failure() {
-            Why::Stop(text)
-        } else {
-            Why::No(text)
+        match error {
+            // Every other object would fail in the same way.
+            Error::Transport(
+                transport::Error::Io(_)
+                | transport::Error::Handshake(_)
+                | transport::Error::Http(_),
+            ) => Why::Stop(text),
+            _ => Why::No(text),
         }
+    }
+}
+
+/// Whether the server refused the request: it did nothing.
+fn is_refusal(error: &Error) -> bool {
+    matches!(error, Error::Server { .. })
+}
+
+/// As [`refused`], of a question whose refusal is taken for a no: whether an
+/// object is there. One that was not answered, or only for now, is not.
+fn asked<T>(server: &'static str, result: Result<T, Error>) -> Step<Result<T, String>> {
+    let later = |reason: Enumerated<ResultReason>| reason == ResultReason::ServerLimitExceeded;
+    match result {
+        Ok(value) => Ok(Ok(value)),
+        Err(Error::Server { reason, .. }) if !reason.is_some_and(later) => refused(server, result),
+        Err(error) => Err(of(server)(error)),
     }
 }
 
@@ -595,6 +628,8 @@ struct Journal {
     started: HashSet<String>,
     /// What was made: the old identifier and the new one.
     done: HashMap<String, String>,
+    /// Those of them, by the old identifier, that the target kept the mark of.
+    marked: HashSet<String>,
 }
 
 impl Journal {
@@ -605,14 +640,15 @@ impl Journal {
             file: None,
             started: HashSet::new(),
             done: HashMap::new(),
+            marked: HashSet::new(),
         };
-        let opened = OpenOptions::new()
-            .read(true)
-            .write(!dry_run)
+        let mut opening = OpenOptions::new();
+        (opening.read(true).write(!dry_run))
             .create(!dry_run)
-            .truncate(false)
-            .open(path);
-        let mut file = match opened {
+            .truncate(false);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut opening, 0o600);
+        let mut file = match opening.open(path) {
             Err(error) if dry_run && error.kind() == io::ErrorKind::NotFound => {
                 return Ok(journal);
             }
@@ -663,6 +699,9 @@ impl Journal {
             } else if let Some(id) = said("failed") {
                 journal.started.remove(&id);
             } else if let (Some(id), Some(to)) = (said("done"), said("to")) {
+                if line["marked"] == true {
+                    journal.marked.insert(id.clone());
+                }
                 journal.done.insert(id, to);
             } else {
                 return Err(failed(format!("line {} cannot be read", index + 1)));
@@ -821,7 +860,6 @@ fn is_of_the_place(tag: Tag) -> bool {
             | Tag::LastChangeDate
             | Tag::LeaseTime
             | Tag::KeyValuePresent
-            | Tag::Fresh
     )
 }
 
@@ -964,12 +1002,12 @@ fn keep_unreadable() -> CallOptions {
     CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep)
 }
 
-/// Every object the client can see, and whether that is all the server says
-/// there are. `storage` is for those that are not on line.
+/// Every object the client can see and, if they are not all, how that is known.
+/// `storage` is for those that are not on line.
 fn locate(
     client: &mut Client,
     storage: Option<StorageStatusMask>,
-) -> Result<(Vec<String>, bool), Error> {
+) -> Result<(Vec<String>, Option<String>), Error> {
     let (mut found, mut known) = (Vec::new(), HashSet::new());
     let (mut offset, mut total) = (0, 0);
     loop {
@@ -983,7 +1021,7 @@ fn locate(
         })?;
         total = total.max(page.located_items.unwrap_or(0));
         offset += i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
-        let before = found.len();
+        let (before, is_empty) = (found.len(), page.unique_identifiers.is_empty());
         for id in page.unique_identifiers {
             let id = id.to_string();
             if known.insert(id.clone()) {
@@ -993,8 +1031,17 @@ fn locate(
         // A short page may be a limit of the server's: the end is a page with
         // nothing new, which is also what one that ignores Offset Items gives.
         if found.len() == before {
-            let all = usize::try_from(total).is_ok_and(|total| found.len() >= total);
-            return Ok((found, all));
+            let more = if usize::try_from(total).is_ok_and(|total| before < total) {
+                Some(format!("says it has {total} objects, and lists {before}"))
+            } else if !is_empty && before >= PAGE as usize {
+                Some(format!(
+                    "gave the same {before} again when it was asked for those after them \
+                     (Offset Items), and may have more"
+                ))
+            } else {
+                None
+            };
+            return Ok((found, more));
         }
     }
 }
@@ -1013,6 +1060,12 @@ struct Run<'a> {
     moved: HashMap<String, String>,
     /// Whether the target finds an object by its mark, once it is known.
     marks_work: Option<bool>,
+    /// The Alternative Names of the target and whose they are, of one whose
+    /// Locate does not look at them, and whether they are all.
+    marks: Option<(Vec<(Attribute, String)>, bool)>,
+    /// Whether the source gave in clear a key that it stores wrapped, and there
+    /// is a wrapping key to ask for the others with.
+    source_unwraps: bool,
     report: TransferReport,
 }
 
@@ -1065,6 +1118,16 @@ impl Run<'_> {
                 ));
             }
         }
+        let length = own.get(|attribute| match attribute {
+            Attribute::CryptographicLength(bits) => Some(*bits),
+            _ => None,
+        });
+        if let Some(bits) = length.filter(|bits| *bits < 256) {
+            self.report.notes.push(format!(
+                "the wrapping key is of {bits} bits: a longer key is no better protected on the \
+                 way than by it"
+            ));
+        }
         match own.same_digest(&other) {
             Some(true) => {}
             Some(false) => {
@@ -1083,22 +1146,18 @@ impl Run<'_> {
         Ok(())
     }
 
-    /// Lists the objects of the source.
-    fn list(&mut self) -> Result<(), Error> {
+    /// Lists the objects of the source. Gives why they are not all, if so.
+    fn list(&mut self) -> Result<Option<String>, Error> {
         let mut ids = self.options.only.clone().unwrap_or_default();
-        let mut archived = Vec::new();
+        let (mut archived, mut unlisted) = (Vec::new(), None);
         if self.options.only.is_none() {
-            let (all, whole) = locate(self.source, None)?;
-            if !whole {
-                self.report.notes.push(format!(
-                    "the source says it has more objects than the {} it lists",
-                    all.len()
-                ));
-            }
+            let (all, more) = locate(self.source, None)?;
+            unlisted = more;
             let known: HashSet<&String> = all.iter().collect();
             // KMIP lists only what is on line unless it is asked (2.1 §6.1.28).
             match locate(self.source, Some(StorageStatusMask::ARCHIVAL_STORAGE)) {
-                Ok((found, _)) => {
+                Ok((found, more)) => {
+                    unlisted = unlisted.or(more);
                     archived = (found.into_iter())
                         .filter(|id| !known.contains(id))
                         .collect();
@@ -1133,7 +1192,9 @@ impl Run<'_> {
                 not_compared: Vec::new(),
             })
             .collect();
-        Ok(())
+        Ok(unlisted.map(|why| {
+            format!("the source {why}: move those that are missing by their identifiers")
+        }))
     }
 
     /// Every object, those that wait for another after it, and then the links,
@@ -1149,7 +1210,8 @@ impl Run<'_> {
             for index in &queue {
                 let mut object = self.report.objects[*index].clone();
                 if let Some(why) = &self.report.stopped {
-                    object.reason = Some(format!("the run stopped before it: {why}"));
+                    let why = Why::No(format!("the run stopped before it: {why}"));
+                    self.failed(&mut object, why);
                     self.report.objects[*index] = object;
                     continue;
                 }
@@ -1181,8 +1243,9 @@ impl Run<'_> {
             queue = later;
         }
         for index in queue {
-            let why = "the run stopped before it";
-            self.report.objects[index].reason = Some(why.into());
+            let mut object = self.report.objects[index].clone();
+            self.failed(&mut object, Why::No("the run stopped before it".into()));
+            self.report.objects[index] = object;
         }
         for (index, described) in links {
             let mut object = self.report.objects[index].clone();
@@ -1213,6 +1276,10 @@ impl Run<'_> {
                 text
             }
         };
+        // What an earlier run moved is there, though this one did not see it.
+        if object.target_id.is_none() {
+            object.target_id = self.moved.get(&object.source_id).cloned();
+        }
         object.outcome = match object.target_id {
             Some(_) => TransferOutcome::Differs,
             None => TransferOutcome::NotMoved,
@@ -1246,7 +1313,7 @@ impl Run<'_> {
         {
             object.target_id = Some(in_target.clone());
             object.outcome = TransferOutcome::AlreadyThere;
-            self.compare(object, &its)?;
+            self.compare(object, &its);
             return Ok(its);
         }
 
@@ -1254,10 +1321,26 @@ impl Run<'_> {
         let started = done.is_none() && self.journal.started.contains(&id);
         let found = match &done {
             Some(to) => {
-                if let Err(why) = refused("target", attributes_of(self.target, to))? {
+                let wrong = match asked("target", attributes_of(self.target, to))? {
+                    Err(why) => Some(format!(
+                        "which the target does not give now, and it is not made again: {why}"
+                    )),
+                    Ok(there)
+                        if self.journal.marked.contains(&id)
+                            && !there.attributes.contains(&self.mark(&id)) =>
+                    {
+                        Some(
+                            "and that object of the target does not have its Alternative Name: \
+                             the journal is of another target, or the name was deleted"
+                                .into(),
+                        )
+                    }
+                    Ok(_) => None,
+                };
+                if let Some(wrong) = wrong {
+                    self.moved.remove(&id);
                     return Err(Why::No(format!(
-                        "the journal says it was moved to `{to}`, which the target does not give \
-                         now, and it is not made again: {why}"
+                        "the journal says it was moved to `{to}`, {wrong}"
                     )));
                 }
                 done.clone()
@@ -1275,14 +1358,16 @@ impl Run<'_> {
             object.outcome = TransferOutcome::AlreadyThere;
             // What an earlier run ended is only looked at: since then, it is the
             // target's.
+            let mut marked = true;
             if started && !self.options.dry_run {
                 object.outcome = TransferOutcome::Moved;
-                self.finish(object, &its)?;
+                marked = self.finish(object, &its)?;
             }
             if done.is_none() {
-                self.journal.write(json!({"done": id, "to": to}))?;
+                let line = json!({"done": id, "to": to, "marked": marked});
+                self.journal.write(line)?;
             }
-            self.compare(object, &its)?;
+            self.compare(object, &its);
             return Ok(its);
         }
 
@@ -1335,9 +1420,9 @@ impl Run<'_> {
                 .push("Unique Identifier: the target gave another".into());
         }
         object.target_id = Some(to.clone());
-        self.finish(object, &its)?;
-        self.journal.write(json!({"done": id, "to": to}))?;
-        self.compare(object, &its)?;
+        let marked = self.finish(object, &its)?;
+        (self.journal).write(json!({"done": id, "to": to, "marked": marked}))?;
+        self.compare(object, &its);
         Ok(its)
     }
 
@@ -1374,7 +1459,7 @@ impl Run<'_> {
         let stored_wrapped = (its.attributes.iter())
             .filter_map(Attribute::as_link)
             .any(|link| link.link_type == LinkType::WrappingKeyLink);
-        if stored_wrapped {
+        if can_wrap && stored_wrapped {
             return Ok(TransferMaterial::AsStored);
         }
         if can_wrap && self.options.wrapping_key.is_some() {
@@ -1402,6 +1487,10 @@ impl Run<'_> {
         id: &str,
         material: TransferMaterial,
     ) -> Step<(ManagedObject, Option<KeyWrapType>, TransferMaterial)> {
+        let material = match material {
+            TransferMaterial::AsStored if self.source_unwraps => TransferMaterial::Wrapped,
+            material => material,
+        };
         let wrapping = (material == TransferMaterial::Wrapped)
             .then_some(self.options.wrapping_key.as_ref())
             .flatten();
@@ -1443,31 +1532,35 @@ impl Run<'_> {
             }
         };
         let public = material == TransferMaterial::Public;
-        let Some(block) = object.key_block_mut() else {
-            return Ok((object, None, material));
+        let how = match object.key_block_mut() {
+            Some(KeyBlock {
+                key_value: Some(KeyValue::Wrapped(_)),
+                key_wrapping_data: Some(how),
+                ..
+            }) if how.wrapping_method != WrappingMethod::MacSign => Some(how),
+            _ => None,
         };
-        let (Some(KeyValue::Wrapped(_)), Some(how)) =
-            (&block.key_value, &mut block.key_wrapping_data)
-        else {
-            // It is erased when it is dropped, here.
+        let Some(how) = how else {
+            // It is erased when it is dropped, here. What the source did with one
+            // it does with all, and they are not asked for.
             return match material {
-                TransferMaterial::Wrapped => Err(Why::No(
-                    "the source gave it in clear, and it was asked for wrapped: it was erased \
-                     from the memory of this program and is not sent"
-                        .into(),
-                )),
+                TransferMaterial::Wrapped => Err(Why::Stop(format!(
+                    "the source gave `{id}` in clear, and it was asked for wrapped: it was erased \
+                     from the memory of this program and is not sent, and no other is asked for"
+                ))),
                 // A server that unwraps what it is given wrapped.
                 TransferMaterial::AsStored if self.options.wrapping_key.is_some() => {
+                    self.source_unwraps = true;
                     self.fetch(id, TransferMaterial::Wrapped)
                 }
                 TransferMaterial::AsStored if self.options.allow_clear_material => {
                     Ok((object, None, TransferMaterial::Clear))
                 }
-                TransferMaterial::AsStored => Err(Why::No(
-                    "the source says it is stored wrapped and gave it in clear: it was erased \
-                     from the memory of this program and is not sent. Give a wrapping key"
-                        .into(),
-                )),
+                TransferMaterial::AsStored => Err(Why::Stop(format!(
+                    "the source says that `{id}` is stored wrapped and gave it in clear: it was \
+                     erased from the memory of this program and is not sent, and no other is asked \
+                     for. Give a wrapping key"
+                ))),
                 _ => Ok((object, None, material)),
             };
         };
@@ -1506,7 +1599,7 @@ impl Run<'_> {
         if !kept {
             return Ok(None);
         }
-        let taken = refused("target", attributes_of(self.target, id))?.is_ok();
+        let taken = asked("target", attributes_of(self.target, id))?.is_ok();
         Ok(match (taken, self.way) {
             (false, _) => Some(id.into()),
             (true, TransferWay::Import) => Some(uuid()?),
@@ -1524,35 +1617,75 @@ impl Run<'_> {
     /// The object of the target that says it came from `id`.
     fn find(&mut self, id: &str) -> Step<Option<String>> {
         let mark = self.mark(id);
+        if self.marks.is_some() {
+            return self.find_in_all(&mark);
+        }
         let request = LocateRequest {
-            maximum_items: Some(10),
+            maximum_items: Some(2),
             offset_items: None,
             storage_status_mask: None,
             object_group_member: None,
             object_class_mask: None,
             attributes: vec![mark.clone()],
         };
-        let Ok(answer) = refused("target", self.target.send(&request))? else {
+        let Ok(answer) = asked("target", self.target.send(&request))? else {
             return Ok(None);
         };
-        // A server that does not look at the Alternative Name gives others.
-        for id in answer.unique_identifiers {
-            let id = id.to_string();
-            if let Ok(described) = refused("target", attributes_of(self.target, &id))?
-                && described.attributes.contains(&mark)
-            {
-                self.marks_work = Some(true);
-                return Ok(Some(id));
+        match &answer.unique_identifiers[..] {
+            [] => return Ok(None),
+            [id] => {
+                let id = id.to_string();
+                if let Ok(described) = asked("target", attributes_of(self.target, &id))?
+                    && described.attributes.contains(&mark)
+                {
+                    self.marks_work = Some(true);
+                    return Ok(Some(id));
+                }
             }
+            _ => {}
         }
-        Ok(None)
+        // INTEROP 2026-12-23, Cosmian KMS 5.30.0 (docs/interop): its Locate does
+        // not look at the Alternative Name and gives any objects, where KMIP
+        // gives those that have it (2.1 §6.1.28). That the object is not among
+        // them says nothing, so the marks are read in all the objects, once.
+        self.find_in_all(&mark)
+    }
+
+    /// The object with `mark`, among all of the target.
+    fn find_in_all(&mut self, mark: &Attribute) -> Step<Option<String>> {
+        if self.marks.is_none() {
+            let (all, more) = locate(self.target, None).map_err(of("target"))?;
+            let mut marks = Vec::new();
+            for id in all {
+                if let Ok(described) = asked("target", attributes_of(self.target, &id))? {
+                    let its = described.attributes.into_iter();
+                    let is_name = |its: &Attribute| matches!(its, Attribute::AlternativeName(_));
+                    marks.extend(its.filter(is_name).map(|name| (name, id.clone())));
+                }
+            }
+            if let Some(why) = &more {
+                self.report.notes.push(format!(
+                    "the target does not find by Alternative Name, and {why}: without the journal, \
+                     what an earlier run moved may not be found, and is moved again"
+                ));
+            }
+            self.marks = Some((marks, more.is_none()));
+        }
+        let (marks, whole) = self.marks.as_ref().expect("just read");
+        let found = (marks.iter()).find_map(|(its, id)| (its == mark).then(|| id.clone()));
+        if !whole {
+            self.marks_work = Some(false);
+        } else if found.is_some() {
+            self.marks_work = Some(true);
+        }
+        Ok(found)
     }
 
     /// As [`Run::find`], by the identifier, which *Import* keeps: of a target
     /// that has the mark and whose *Locate* does not find by it.
     fn kept(&mut self, id: &str) -> Step<Option<String>> {
         let mark = self.mark(id);
-        let there = refused("target", attributes_of(self.target, id))?;
+        let there = asked("target", attributes_of(self.target, id))?;
         Ok(there
             .is_ok_and(|there| there.attributes.contains(&mark))
             .then(|| id.into()))
@@ -1565,14 +1698,17 @@ impl Run<'_> {
             let one =
                 (self.journal.done.iter().next()).map(|(old, new)| (old.clone(), new.clone()));
             if let Some((old, new)) = one {
-                self.marks_work = Some(self.find(&old)? == Some(new));
+                // What finds it says whether that is known of all.
+                if self.find(&old)? != Some(new) {
+                    self.marks_work = Some(false);
+                }
             }
         }
         if self.marks_work == Some(true) {
             return Ok(None);
         }
         if self.way == TransferWay::Import {
-            match refused("target", attributes_of(self.target, id))? {
+            match asked("target", attributes_of(self.target, id))? {
                 // Import keeps the identifier: it was not made.
                 Err(_) => return Ok(None),
                 Ok(there) if its.same_digest(&there) == Some(true) => return Ok(Some(id.into())),
@@ -1595,9 +1731,14 @@ impl Run<'_> {
             .filter(|attribute| {
                 let first = firsts.insert(attribute.tag());
                 attribute.tag().known().is_some_and(|tag| {
+                    // Import would keep the Digest of the source, and the target's own
+                    // is what says that the key is the same.
                     !is_of_the_place(tag)
+                        && tag != Tag::Digest
                         && (self.way == TransferWay::Import || !is_of_the_server(tag))
                 }) && linked(attribute).is_none()
+                    // True is what a new object is; what was served is not.
+                    && **attribute != Attribute::Fresh(true)
                     && !comes_later(attribute, first)
                     && attribute.encode(version).is_ok()
             })
@@ -1656,24 +1797,31 @@ impl Run<'_> {
                     object: value,
                     protection_storage_masks: None,
                 };
-                let made = self.target.send(&request);
-                let dated = request.attributes.iter().any(is_date_of_state);
-                match made {
-                    // KMIP 2.1 §4.57: a server may refuse a date that is past.
-                    Err(error) if error.is_server() && dated => {
-                        request.attributes.retain(|a| !is_date_of_state(a));
-                        self.target.send(&request).map_err(|_| error)
+                let mut made = self.target.send(&request);
+                // KMIP lets a server refuse a date that is past (2.1 §4.57), and
+                // has it take Fresh (§4.24), which one may not.
+                let is_fresh = |attribute: &Attribute| matches!(attribute, Attribute::Fresh(_));
+                for is_refusable in [is_fresh, is_date_of_state] {
+                    if !made.as_ref().is_err_and(is_refusal)
+                        || !request.attributes.iter().any(is_refusable)
+                    {
+                        continue;
                     }
-                    made => made,
+                    request.attributes.retain(|its| !is_refusable(its));
+                    made = match (made, self.target.send(&request)) {
+                        (Err(first), Err(again)) if is_refusal(&again) => Err(first),
+                        // What is not a refusal may have made it, and is told.
+                        (_, again) => again,
+                    };
                 }
-                .map(|made| made.unique_identifier)
+                made.map(|made| made.unique_identifier)
             }
         };
         match made {
             Ok(id) => Ok(id.to_string()),
             Err(error) => {
                 // Only when it is certain that nothing was made.
-                if error.is_server() || error.nothing_was_sent() {
+                if is_refusal(&error) || error.nothing_was_sent() {
                     self.journal.write(json!({"failed": id}))?;
                 }
                 Err(of("target")(error))
@@ -1682,10 +1830,10 @@ impl Run<'_> {
     }
 
     /// Brings the object of the target to the state of the source, and adds
-    /// the attributes that did not go with it.
-    fn finish(&mut self, object: &mut TransferredObject, its: &Described) -> Step<()> {
+    /// the attributes that did not go with it. Gives whether it has the mark.
+    fn finish(&mut self, object: &mut TransferredObject, its: &Described) -> Step<bool> {
         let Some(to) = object.target_id.clone() else {
-            return Ok(());
+            return Ok(false);
         };
         let there = attributes_of(self.target, &to).map_err(of("target"))?;
         let mut firsts = HashSet::new();
@@ -1712,7 +1860,7 @@ impl Run<'_> {
         {
             object.lost.push(format!("State: {why}"));
         }
-        Ok(())
+        Ok(there.attributes.contains(&self.mark(&object.source_id)))
     }
 
     /// The operations that take an object from the state `now` to `want`.
@@ -1796,7 +1944,14 @@ impl Run<'_> {
     }
 
     /// Compares what both servers say of an object, and uses it if asked to.
-    fn compare(&mut self, object: &mut TransferredObject, its: &Described) -> Step<()> {
+    /// One that cannot be compared is there, and its links are written.
+    fn compare(&mut self, object: &mut TransferredObject, its: &Described) {
+        if let Err(why) = self.differences(object, its) {
+            self.failed(object, why);
+        }
+    }
+
+    fn differences(&mut self, object: &mut TransferredObject, its: &Described) -> Step<()> {
         let Some(to) = object.target_id.clone() else {
             return Ok(());
         };
@@ -1807,6 +1962,8 @@ impl Run<'_> {
             Tag::CryptographicAlgorithm,
             Tag::CryptographicLength,
             Tag::CryptographicUsageMask,
+            Tag::Sensitive,
+            Tag::Extractable,
             Tag::State,
         ] {
             let of = |described: &Described| described.get(|a| (a.tag() == tag).then(|| a.clone()));
@@ -1845,6 +2002,8 @@ impl Run<'_> {
                         Tag::CryptographicAlgorithm
                             | Tag::CryptographicLength
                             | Tag::CryptographicUsageMask
+                            | Tag::Sensitive
+                            | Tag::Extractable
                             | Tag::State
                             | Tag::Digest
                     )
@@ -1983,6 +2142,7 @@ impl Run<'_> {
             Attribute::ObjectType(kind) => kind.known(),
             _ => None,
         });
+        let not_tried = "the target refused to use it, which does not say that it is another key";
         let mut data = [0; 32];
         openssl::rand::rand_bytes(&mut data)
             .map_err(|error| Why::Stop(format!("OpenSSL gives no random bytes: {error}")))?;
@@ -2006,7 +2166,7 @@ impl Run<'_> {
                     .send();
                 let sealed = match refused("target", sealed)? {
                     Ok(sealed) => sealed,
-                    Err(why) => return fail(why),
+                    Err(why) => return fail(format!("{not_tried}: {why}")),
                 };
                 let mut open = (self.source)
                     .decrypt(
@@ -2061,7 +2221,7 @@ impl Run<'_> {
                     .send();
                 let signature = match refused("target", signed)? {
                     Ok(signed) => signed.signature_data.unwrap_or_default(),
-                    Err(why) => return fail(why),
+                    Err(why) => return fail(format!("{not_tried}: {why}")),
                 };
                 let verified = (self.source)
                     .signature_verify(public.as_str(), &data[..], signature)
@@ -2099,6 +2259,7 @@ fn shown(attribute: &Attribute) -> String {
         Attribute::State(value) => value.to_string(),
         Attribute::CryptographicAlgorithm(value) => value.to_string(),
         Attribute::CryptographicLength(value) => value.to_string(),
+        Attribute::Sensitive(value) | Attribute::Extractable(value) => value.to_string(),
         Attribute::CryptographicUsageMask(value) => format!("{:#x}", value.bits()),
         other => other.tag().to_string(),
     }

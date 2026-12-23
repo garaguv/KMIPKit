@@ -35,7 +35,7 @@ public final class TransferOptions {
 
     /**
      * A rehearsal: asks both servers and says what would happen to each object.
-     * Nothing is changed in either, nor is the journal written. Default: false.
+     * Nothing is written in either, nor is the journal written. Default: false.
      *
      * @param dryRun whether it is a rehearsal
      * @return this

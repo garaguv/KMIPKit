@@ -28,7 +28,8 @@ language. The inventory left certificates out, and nothing read a date.
    The *Deactivation Date* is a date of the object, and trusting it would be a false calm.
 4. **Three answers, never two.** One that cannot be read is *not known*, and the command
    ends with a status other than 0. A replaced or revoked one is a no: a monitor that
-   repeats what was solved is not read.
+   repeats what was solved is not read. Replaced is by one that is in use: if that one was
+   revoked or destroyed, the old one is judged by its date again.
 5. **`renew_certificate` picks the operation from what it is given**: nothing, *Re-certify*; a
    public key of the server, *Certify*; a PKCS#10 request, the one its key asks for.
    No *Query* first: the error of the server says it, and before it nothing has changed.
@@ -37,9 +38,15 @@ language. The inventory left certificates out, and nothing read a date.
    new one: a renewal that is refused then would leave the service without either.
 7. **The new certificate is compared with the old one before it takes its place**: subject,
    alternative names, key, dates. An authority can issue something else, and it is seen
-   here or by the clients of the service. If it differs, the names stay where they were.
+   here or by the clients of the service. If it differs, with *Certify* the names stay where
+   they were. With *Re-certify* they do not: KMIP has the server move them, and write the
+   links, in the operation (2.1 §6.1.45), before there is anything to compare. The problem
+   says so, and [the page](../certificates.md#when-the-new-certificate-is-not-to-be-used) how
+   it is undone. KMIPKit does not undo it: it would change the server twice more
+   on a guess, and a cut in between would leave the name with nobody.
 8. **Once there is a certificate it does not fail**, as the rotation. What is wrong is in
-   `problems`, and the same call goes on from there.
+   `problems`, and the same call goes on from there. It does not go on with a certificate that
+   was revoked or destroyed since: it says what to take away first.
 9. **An *Offset* of 0 if the old object has a *Deactivation Date***. Without it KMIP copies
    the date (2.1 §6.1.45), and the new certificate would be out of use when the old one is.
 10. **Nothing is revoked.** Only the program knows when the last machine has the new one.

@@ -98,6 +98,20 @@ func TestTheSameKeyAndANewOne(t *testing.T) {
 		wrong.Created.PublicKey != key || !reflect.DeepEqual(wrong.Replaced.Names, []string{"web"}) {
 		t.Fatalf("%+v", wrong)
 	}
+
+	// Out of use, it replaces nothing: the old one warns again.
+	must(client.Revoke(ctx, &kmipkit.RevokeRequest{
+		UniqueIdentifier: kmipkit.TextID(id),
+		RevocationReason: kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}.Item(),
+	}))
+	for _, one := range must(agility.Certificates(ctx, client, month, nil)).Certificates {
+		if one.UniqueIdentifier == old && (one.Expiring == nil || !*one.Expiring) {
+			t.Errorf("%+v", one)
+		}
+	}
+	if _, err := agility.RenewCertificate(ctx, client, old, nil); !is(err, agility.StatusRefused) {
+		t.Errorf("replaced by one out of use: %v", err)
+	}
 }
 
 func TestWhatCannotBeRenewed(t *testing.T) {

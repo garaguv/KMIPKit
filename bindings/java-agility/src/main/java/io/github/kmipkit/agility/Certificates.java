@@ -12,8 +12,8 @@ import java.time.Duration;
 
 /**
  * The certificates of a server: which end soon, and their renewal
- * (docs/certificates.md). They need no {@link Guard}. From 1.3.0 on, with a
- * C library of 1.3.0 or later.
+ * (docs/certificates.md). They need no {@link Guard}. From 1.3.0 on, with
+ * kmipkit_agility_c 1.2.0 or later.
  */
 public final class Certificates {
     private Certificates() {}

@@ -9,7 +9,8 @@ from __future__ import annotations
 import os
 import threading
 import weakref
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from ctypes import (
     POINTER,
     byref,
@@ -276,25 +277,34 @@ class Envelope(Uncopied):
         )
 
     def clear_data_keys(self) -> None:
-        """Erases the data keys kept to seal and to open with, after the
-        calls running: the next message of each kind asks the KMS. For when
-        the KMS key was revoked or a permission withdrawn. Needs kmipkit_c
-        1.3.0 or later."""
-        self._set(lambda h, e: _lib("1.3.0").kmip_envelope_clear_data_keys(h, byref(e)))
+        """Erases the data keys kept to seal and to open with, without
+        waiting for the calls running: the next message of each kind asks the
+        KMS. For when the KMS key was revoked or a permission withdrawn. Needs
+        kmipkit_c 1.3.0 or later."""
+        error = c_void_p()
+        with self._shared() as handle:
+            status = _lib("1.3.0").kmip_envelope_clear_data_keys(handle, byref(error))
+        check(status, error)
+
+    @contextmanager
+    def _shared(self) -> Iterator[int]:
+        """The handle, for a call that others may run beside; no setting does."""
+        with self._settings:
+            self._calls += 1
+        try:
+            with self._life.call() as handle:
+                yield handle
+        finally:
+            with self._settings:
+                self._calls -= 1
+                self._settings.notify_all()
 
     def _call(self, client: Client, call: Any) -> None:
         if not isinstance(client, Client):
             raise TypeError(f"expected a Client, not {type(client).__name__}")
         error = c_void_p()
-        with self._settings:
-            self._calls += 1
-        try:
-            with self._life.call() as handle, client._life.call() as c:
-                status = call(handle, c, error)
-        finally:
-            with self._settings:
-                self._calls -= 1
-                self._settings.notify_all()
+        with self._shared() as handle, client._life.call() as c:
+            status = call(handle, c, error)
         check(status, error)
 
     def seal(

@@ -13,7 +13,7 @@ namespace kmipkit {
 /// How a `Transfer` is done. By default it moves all that the client of the source can see, and no
 /// secret material: say how it may travel with the wrapping key or `allow_clear_material`.
 struct TransferOptions {
-    /// A rehearsal: asks both servers and says what would happen to each object. Nothing is changed in
+    /// A rehearsal: asks both servers and says what would happen to each object. Nothing is written in
     /// either, nor is the journal written.
     bool dry_run{false};
     /// Only these objects, by their *Unique Identifier* in the source; an empty list moves none.
@@ -53,7 +53,7 @@ struct TransferredObject {
     std::optional<TransferMaterial> material{};
     /// What the target does not have of it, each with its reason.
     std::vector<std::string> lost{};
-    /// What both servers say the same of.
+    /// What both servers say the same of. Only `Digest` and `Use` say that it is the same key.
     std::vector<std::string> compared{};
     /// What could not be compared, and why.
     std::vector<std::string> not_compared{};
@@ -61,10 +61,13 @@ struct TransferredObject {
 
 /// What `Transfer::run` did.
 struct TransferReport {
-    /// Whether the run got to its end and every object is in the target as it is in the source, or
-    /// would be in a rehearsal. What was lost on the way is in each object.
+    /// Whether the run got to its end, every object is in the target (or would be, in a rehearsal)
+    /// and the servers say nothing different of any. What was lost on the way, and what could not be
+    /// compared, is in each object.
     bool complete{false};
-    /// Why the run stopped before its end; empty if it did not. Run it again.
+    /// Why the run stopped before its end; empty if it did not. A connection that was lost or a
+    /// journal that could not be written, and then run it again; a source that gave in clear a key
+    /// it was asked for wrapped, or that does not list all of its objects.
     std::string stopped{};
     /// Whether it was a rehearsal.
     bool dry_run{false};
@@ -94,8 +97,8 @@ class Transfer {
 public:
     Transfer() = delete;
 
-    /// Moves the objects of the server of `source` to that of `target`. The source is only read.
-    /// Neither client answers another thread meanwhile.
+    /// Moves the objects of the server of `source` to that of `target`. Nothing is written in the
+    /// source. Neither client answers another thread meanwhile.
     ///
     /// `source_name` is a name for the source, that you choose and keep: 1 to 64 letters, digits, `-`,
     /// `_` or `.`. Every object that is made has it in an *Alternative Name*, by which a later run

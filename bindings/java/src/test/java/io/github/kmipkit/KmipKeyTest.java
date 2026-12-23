@@ -17,6 +17,7 @@ import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.KeyPairGenerator;
 import java.security.KeyStore;
+import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.Security;
 import java.security.Signature;
@@ -34,10 +35,14 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.TrustManagerFactory;
+import org.bouncycastle.asn1.DERNull;
 import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
+import org.bouncycastle.asn1.x509.DigestInfo;
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.operator.DefaultDigestAlgorithmIdentifierFinder;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.bouncycastle.operator.jcajce.JcaContentVerifierProviderBuilder;
 import org.bouncycastle.pkcs.PKCS10CertificationRequest;
@@ -113,6 +118,87 @@ class KmipKeyTest {
         KmipKey ed25519 = key(CryptographicAlgorithm.ED25519, 0);
         signs(ed25519, "Ed25519", null);
         signs(ed25519, "EdDSA", null);
+    }
+
+    /** Signs {@code given}, a message or its digest, with the KMS. */
+    private static byte[] sign(KmipKey key, String algorithm, PSSParameterSpec pss, byte[] given) throws Exception {
+        Signature signer = Signature.getInstance(algorithm);
+        signer.initSign(key.privateKey());
+        if (pss != null) {
+            signer.setParameter(pss);
+        }
+        signer.update(given);
+        byte[] signature = signer.sign();
+        assertEquals("KMIPKit", signer.getProvider().getName());
+        return signature;
+    }
+
+    private static boolean verifies(KmipKey key, String algorithm, PSSParameterSpec pss, byte[] given,
+        byte[] signature) throws Exception {
+        Signature verifier = Signature.getInstance(algorithm);
+        verifier.initVerify(key.publicKey());
+        if (pss != null) {
+            verifier.setParameter(pss);
+        }
+        verifier.update(given);
+        return verifier.verify(signature);
+    }
+
+    @Test
+    void aDigestIsSignedAndEcdsaIsAlsoRAndS() throws Exception {
+        KmipKey rsa = key(CryptographicAlgorithm.RSA, 2048);
+        List<KmipKey> curves = List.of(key(CryptographicAlgorithm.EC, 256), key(CryptographicAlgorithm.EC, 384),
+            key(CryptographicAlgorithm.EC, 521));
+        for (int bits : new int[] {256, 384, 512}) {
+            String hash = "SHA" + bits;
+            byte[] message = "a message".getBytes();
+            byte[] digest = MessageDigest.getInstance("SHA-" + bits).digest(message);
+            // As the JDK has NONEwithRSA: what is padded, which is the DigestInfo.
+            byte[] info = new DigestInfo(new AlgorithmIdentifier(
+                new DefaultDigestAlgorithmIdentifierFinder().find("SHA-" + bits).getAlgorithm(), DERNull.INSTANCE),
+                digest).getEncoded();
+            byte[] signature = sign(rsa, "NONEwithRSA", null, info);
+            assertTrue(verifies(rsa, hash + "withRSA", null, message, signature));
+            assertTrue(verifies(rsa, "NONEwithRSA", null, info, signature));
+            signature = sign(rsa, "NONEwithRSAandMGF1", pss(bits), digest);
+            assertTrue(verifies(rsa, "RSASSA-PSS", pss(bits), message, signature));
+            for (KmipKey curve : curves) {
+                signature = sign(curve, "NONEwithECDSA", null, digest);
+                assertTrue(verifies(curve, hash + "withECDSA", null, message, signature));
+                signature = sign(curve, "NONEwithECDSAinP1363Format", null, digest);
+                assertTrue(verifies(curve, hash + "withECDSAinP1363Format", null, message, signature));
+            }
+        }
+        // R and S are short once in 128 times or so.
+        for (KmipKey curve : curves) {
+            for (byte number = 0; number < 100; number++) {
+                byte[] message = {number};
+                byte[] signature = sign(curve, "SHA256withECDSAinP1363Format", null, message);
+                assertTrue(verifies(curve, "SHA256withECDSAinP1363Format", null, message, signature));
+            }
+        }
+        // What is not a digest of one of the three hashes.
+        for (int size : new int[] {0, 20, 32, 51}) {
+            assertThrows(SignatureException.class, () -> sign(rsa, "NONEwithRSA", null, new byte[size]));
+        }
+        assertThrows(SignatureException.class, () -> sign(rsa, "NONEwithRSAandMGF1", pss(256), new byte[48]));
+        assertThrows(SignatureException.class, () -> sign(curves.get(0), "NONEwithECDSA", null, new byte[20]));
+    }
+
+    /** As TLS needs it, which makes of a SignatureException the alert of the handshake. */
+    @Test
+    void aClosedPoolIsASignatureException() throws Exception {
+        KmipKey key;
+        TestServer server = TestServer.get();
+        try (Pool closed = Pool.open(
+                server.options().port(Integer.parseInt(server.ask("signing").split(" ")[1])), 2);
+             Client client = closed.get()) {
+            String[] pair = JwsKeyTest.pair(client, CryptographicAlgorithm.EC, 256);
+            key = KmipKey.read(closed, pair[0], pair[1]);
+        }
+        SignatureException failed = assertThrows(SignatureException.class,
+            () -> sign(key, "SHA256withECDSA", null, new byte[] {1}));
+        assertEquals("the pool is closed", failed.getMessage());
     }
 
     @Test

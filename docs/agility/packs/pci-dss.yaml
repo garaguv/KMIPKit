@@ -38,6 +38,8 @@
 # Reports, and sends: 112 bits of strength, since 128 is only recommended
 #   (symmetric-128-recommended, modulus-3072-recommended, ec-256-recommended,
 #   curves-256-recommended).
+# Lets pass, and does not look at: an elliptic curve pair that names neither
+#   its length nor its curve, which cannot be checked.
 # Lets pass: the keys of the recipes; a Decrypt with any key; a Locate for old
 #   keys.
 format: 1
@@ -120,6 +122,8 @@ rules:
 
   # Source: as symmetric-algorithms; the list is of SP 800-57 table 2 and of
   # FIPS 203, 204 and 205. Checked in the texts.
+  # FIPS 186-5 (2023) came after SP 800-57 Revision 5: whether it still takes
+  # DSA for new signatures was not checked. Take DSA out if you do not use it.
   - rule: key-pair-algorithms
     operations: [Create Key Pair, Register, Import]
     object_types: [Private Key, Public Key]

@@ -14,13 +14,14 @@ use crate::client::{hand_over, kmip_client, place_for};
 use crate::memory::{self, kmip_list, kmip_owner, required_text, text};
 use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
 
-/// The object is in the target as it is in the source: this run put it there.
+/// This run put the object in the target, and both servers say the same of it.
 pub const KMIP_TRANSFER_OUTCOME_MOVED: u32 = 1;
-/// It was there already, by an earlier run, and is as in the source.
+/// It was there already, by an earlier run, and both servers say the same of it.
 pub const KMIP_TRANSFER_OUTCOME_ALREADY_THERE: u32 = 2;
 /// Only in a rehearsal: it would be moved.
 pub const KMIP_TRANSFER_OUTCOME_WOULD_MOVE: u32 = 3;
-/// It is in the target, and the servers do not say the same of it.
+/// It is in the target, and the servers do not say the same of it or it could not
+/// be compared: the reason says which.
 pub const KMIP_TRANSFER_OUTCOME_DIFFERS: u32 = 4;
 /// It is not in the target, or it is not known.
 pub const KMIP_TRANSFER_OUTCOME_NOT_MOVED: u32 = 5;
@@ -47,7 +48,7 @@ pub struct kmip_transfer_options {
     /// `sizeof(kmip_transfer_options)`: set by `KMIP_TRANSFER_OPTIONS_INIT`.
     pub size: usize,
     /// A rehearsal: asks both servers and says what would happen to each
-    /// object. Nothing is changed in either, nor is the journal written.
+    /// object. Nothing is written in either, nor is the journal written.
     pub dry_run: bool,
     /// Let secret material pass in clear through the memory of this process,
     /// where it cannot go wrapped. Without it, such an object is not moved.
@@ -92,7 +93,8 @@ pub struct kmip_transferred_object {
     pub reason: *const c_char,
     /// What the target does not have of it, each with its reason.
     pub lost: kmip_list<*const c_char>,
-    /// What both servers say the same of.
+    /// What both servers say the same of. Only `Digest` and `Use` say that it is
+    /// the same key.
     pub compared: kmip_list<*const c_char>,
     /// What could not be compared, and why.
     pub not_compared: kmip_list<*const c_char>,
@@ -266,9 +268,9 @@ fn report_of<'a>(report: *const kmip_transfer_report) -> Option<&'a kmip_transfe
     unsafe { report.as_ref() }
 }
 
-/// Whether the run got to its end and every object is in the target as it is
-/// in the source, or would be in a rehearsal. What was lost on the way is in
-/// each object. False for null.
+/// Whether the run got to its end, every object is in the target (or would be,
+/// in a rehearsal) and the servers say nothing different of any. What was lost on
+/// the way, and what could not be compared, is in each object. False for null.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_transfer_report_complete(
     report: *const kmip_transfer_report,
@@ -292,8 +294,10 @@ pub unsafe extern "C" fn kmip_transfer_report_source(
     })
 }
 
-/// Why the run stopped before its end: a connection that was lost, a journal
-/// that could not be written. Run it again. Null if it did not stop.
+/// Why the run stopped before its end: a connection that was lost or a journal
+/// that could not be written, and then run it again; a source that gave in clear a
+/// key it was asked for wrapped, or that does not list all of its objects. Null if
+/// it did not stop.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_transfer_report_stopped(
     report: *const kmip_transfer_report,

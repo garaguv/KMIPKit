@@ -18,6 +18,14 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `ReuseDataKey` and the native library of this release, a data key seals 1 GiB of
+  data at most (`Envelope.ReuseDataKeyBytes` changes it): at most one more *Encrypt* for
+  each GiB. And more than 2^32 messages count as 2^32.
+
 ### Added
 
 - `Transfer`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves
@@ -46,10 +54,8 @@ its shared library: the notes of each release say which release of
   `Fingerprint` of a `sqlfield.Field` gives that column to a statement
   ([docs/go/field-encryption.md](../../docs/go/field-encryption.md#finding-a-row-by-its-value)).
 - `Envelope.ReuseDataKeyBytes`: how many bytes of data a data key reused by
-  `ReuseDataKey` seals, 1 GiB unless told otherwise. It applies to
-  programs that already reuse data keys: at most one more *Encrypt* for each
-  GiB. No setting makes a data key seal more than 2^32 messages or be shared
-  for more than 1 TiB.
+  `ReuseDataKey` seals, 1 GiB unless told otherwise. No setting makes a data key seal
+  more than 2^32 messages or be shared for more than 1 TiB.
 - `Envelope.ClearDataKeys`: erases the data keys kept by `ReuseDataKey`
   and `CacheDataKeys`, so that a KMS key revoked stops working at
   once instead of when their time passes. A process made with `fork` starts

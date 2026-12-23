@@ -184,7 +184,7 @@ Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::millisecon
 
 void Envelope::clear_data_keys() {
     auto function = KMIPKIT_C(kmip_envelope_clear_data_keys);
-    const std::unique_lock lock(live(state_).mutex);
+    const std::shared_lock lock(live(state_).mutex);
     kmip_error* error = nullptr;
     check(function(open_handle(state_), &error), &error);
 }

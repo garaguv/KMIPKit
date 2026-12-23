@@ -39,7 +39,7 @@ for the asynchronous client.
 | `guard.rotate(&mut client, recipe, name, options)` | Gives the key in use new material, and returns `Rotated` ([below](#keys-by-name-rotation-and-the-inventory)). `RotateOptions::default()`, or `.offset(seconds)` for an overlap. |
 | `guard.rotate_if_due(&mut client, recipe, name, options)` | The same if the key is older than the recipe's `rotate_every` (`recipe.rotate_every()`); `None` if it is not due. |
 | `guard.inventory(&mut client, options)` | Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`. |
-| `certificates(&mut client, within, options)`, `renew_certificate(&mut client, id, &options)` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). They need no guard (from 1.3.0 on). |
+| `certificates(&mut client, within, options)`, `renew_certificate(&mut client, id, &options)` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). They need no guard (from 1.2.0 on). |
 | `guard.key_request(recipe, name, version)` | The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything. |
 | `guard.on_finding(function)` | Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. |
 | `guard.set_policy(policy)`, `guard.set_mode(mode)` | Change the policy (one, alone) or the mode for the requests sent from now on. |
@@ -634,7 +634,7 @@ fn example(
 
 ## Certificates that expire, and their renewal
 
-From 1.3.0 on. What each does, what the server is asked and what to do with each
+From 1.2.0 on. What each does, what the server is asked and what to do with each
 problem, in every language: [Certificates](../certificates.md). Neither needs a
 policy nor a guard: a client is enough.
 

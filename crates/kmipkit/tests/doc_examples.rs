@@ -6999,7 +6999,7 @@ mod docs_rust_transfer_2 {
                 }
             }
             if let Some(why) = &report.stopped {
-                println!("run it again: {why}");
+                println!("stopped: {why}");
             }
         }
         Ok(())

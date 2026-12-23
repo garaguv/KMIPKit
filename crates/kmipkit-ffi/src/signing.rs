@@ -91,8 +91,8 @@ pub unsafe extern "C" fn kmip_signing_key_public_key(
 /// `..._SHA_512`, and 0 for Ed25519. `padding_method` is
 /// `KMIP_PADDING_METHOD_PKCS1_V1_5` or `KMIP_PADDING_METHOD_PSS` for RSA, and 0
 /// for the others. The mask of PSS uses the same hash, and its salt is as long
-/// as it. Anything else fails with `KMIP_STATUS_CONFIGURATION`, and nothing is
-/// sent.
+/// as it. Another value of KMIP fails with `KMIP_STATUS_CONFIGURATION`, and a
+/// number that is none with `KMIP_STATUS_INVALID_ARGUMENT`; nothing is sent.
 ///
 /// With `digested` false, `data` is the message, and the server hashes it; one
 /// of more than 1 MiB is hashed here. With `digested` true, `data` is the digest
@@ -120,6 +120,8 @@ pub unsafe extern "C" fn kmip_signing_key_sign(
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
+        // SAFETY: the caller's buffer, looked at before the server is asked.
+        unsafe { kmip_buffer::check(signature) }?;
         let key = &known(key)
             .ok_or_else(|| Failure::argument("key is required"))?
             .key;

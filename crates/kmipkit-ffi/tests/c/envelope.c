@@ -572,6 +572,13 @@ static void test_blind_index(kmip_client *client, const char *key)
     index = NULL;
     kmip_buffer_free(&sealed);
 
+    /* Nowhere to write it: the server, which has no such key, is not asked. */
+    kmip_envelope *nobody = NULL;
+    OK(kmip_envelope_new("none", &nobody, &error));
+    CHECK(STATUS(kmip_blind_index_new_key(nobody, client, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_envelope_free(nobody);
+
     /* A value of a column is not a key. */
     OK(kmip_envelope_seal(envelope, client, value, 32, CONTEXT, CONTEXT_LEN, &sealed, &error));
     CHECK(STATUS(kmip_blind_index_open(envelope, client, sealed.data, sealed.len, CONTEXT,

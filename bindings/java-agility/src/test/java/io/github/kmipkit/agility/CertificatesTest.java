@@ -13,6 +13,7 @@ import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.Operation;
+import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import java.nio.charset.StandardCharsets;
@@ -88,6 +89,14 @@ class CertificatesTest {
             assertEquals(RotationProblem.Kind.NOT_AS_REPLACED, wrong.problems().get(0).kind());
             assertEquals(key, wrong.created().publicKey());
             assertEquals(List.of("web"), wrong.replaced().names());
+
+            // Out of use, it replaces nothing: the old one warns again.
+            client.revoke(id, Item.structure(Tag.REVOCATION_REASON,
+                Item.enumeration(Tag.REVOCATION_REASON_CODE, RevocationReasonCode.SUPERSEDED))).send();
+            assertEquals(List.of(true), Certificates.list(client, MONTH).certificates().stream()
+                .filter(one -> one.uniqueIdentifier().equals(old)).map(InventoryCertificate::expiring).toList());
+            AgilityException why = assertThrows(AgilityException.class, () -> Certificates.renew(client, old));
+            assertEquals(AgilityException.REFUSED, why.status());
         }
     }
 

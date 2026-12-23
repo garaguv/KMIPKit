@@ -175,6 +175,23 @@ public sealed class KmipSecretsTest
             ["KmipKit:Secrets:KmipKit:Password"] = "name=any",
         }));
 
+    [Theory]
+    [InlineData("Host")]
+    [InlineData("envelope:Key")]
+    [InlineData("Secrets:Mail:Password")]
+    public void NorWithoutASectionOfItsOwn(string setting)
+    {
+        var configuration = new ConfigurationManager();
+        foreach (IConfigurationSection each in Builder("x", changes: new(Down) { ["KmipKit:Secrets:Mail:Password"] = null })
+            .Configuration.GetSection("KmipKit").GetChildren())
+        {
+            configuration[each.Key] = each.Value;
+        }
+        configuration["Secrets:" + setting] = "name=any";
+        string said = Assert.Throws<InvalidOperationException>(() => configuration.AddKmipSecrets(configuration)).Message;
+        Assert.Contains($"{setting}: the settings of the connection say how to reach the KMS", said, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public async Task AReloadReadsThemAgainAndAFailedOneChangesNothing()
     {

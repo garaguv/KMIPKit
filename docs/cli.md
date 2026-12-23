@@ -312,7 +312,12 @@ request of another key. The new one gets the names of the old one, which stays
 in the server, neither revoked nor destroyed. `--offset SECONDS`: it is
 *Active* in the server only after that time. If something is not as it should
 be (a `problem:` line), the exit status is 3: look at it before you install
-the certificate. Many servers do not have *Re-certify*:
+the certificate. Who has the names then depends on the operation. With
+*Certify* they move last, and stay with the old one if the new one is in doubt:
+not what it had to be, with no link to the public key asked for, or not valid
+yet. With *Re-certify* the server moves them itself, before the new one can be
+compared: it has them whatever the problem is
+([more](certificates.md#what-it-does-in-this-order)). Many servers do not have *Re-certify*:
 [what to do then](certificates.md#a-server-that-cannot-renew).
 
 ```text
@@ -394,7 +399,7 @@ The whole rotation, without stopping the programs that use the key:
 
 From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says
 what each became and what it lost. [Its page](transfer.md) has what is moved, how to put the wrapping
-key in both servers and what does not work. The old server is only read.
+key in both servers and what does not work. Nothing is written in the old server.
 
 `NAME` is a name you give the old server, and always the same one: it is how a later run knows what it
 made. The old server is that of [the connection](#the-connection). The new one is a server of the
@@ -425,7 +430,9 @@ transfer from old-kms: 2 objects, 1 moved, 1 not moved
 ```
 
 The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before
-the end; the report is printed all the same. Run it again to go on.
+the end; the report is printed all the same. Run it again to go on: after a connection
+that was lost it goes on where it was; a source that gave a key in clear, or that does
+not list all of its objects, stops it again until that is mended.
 
 ### `kmipkit inspect FILE`
 

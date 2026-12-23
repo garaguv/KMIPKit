@@ -1512,7 +1512,8 @@ mod tests {
         assert!(!envelope.is_spent(&kept((1 << 32) - 1, (1 << 40) - 1)));
         assert!(envelope.is_spent(&kept(1 << 32, 0)));
         assert!(envelope.is_spent(&kept(1, 1 << 40)));
-        // 1 GiB by default, and what is spent is erased at the next call.
+        // 1 GiB by default, and what is spent is erased at the next seal
+        // or open.
         let envelope = Envelope::new("k").reuse_data_key(10, hour);
         assert!(!envelope.is_spent(&kept(1, REUSE_BYTES - 1)));
         envelope.state().reused = Some(kept(1, REUSE_BYTES));

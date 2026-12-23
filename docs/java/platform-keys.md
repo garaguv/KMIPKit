@@ -38,11 +38,20 @@ key, so nothing else changes in the program.
 | `SHA256withRSA`, `SHA384withRSA`, `SHA512withRSA` | RSA |
 | `RSASSA-PSS`, with a `PSSParameterSpec` whose salt is as long as the hash and whose mask uses the same hash | RSA |
 | `SHA256withRSAandMGF1` and those of 384 and 512, as Bouncy Castle calls PSS | RSA |
-| `SHA256withECDSA`, `SHA384withECDSA`, `SHA512withECDSA` | EC |
+| `SHA256withECDSA`, `SHA384withECDSA`, `SHA512withECDSA`; with `inP1363Format` after the name, R and S instead of DER | EC |
 | `Ed25519`, `EdDSA` | Ed25519 |
+| `NONEwithECDSA`, `NONEwithECDSAinP1363Format`: of a digest | EC |
+| `NONEwithRSA`: of a `DigestInfo` | RSA |
+| `NONEwithRSAandMGF1`, with a `PSSParameterSpec`: of a digest | RSA |
 
-With `RSASSA-PSS`, call `initSign` before `setParameter`: until it has a key, Java does
-not know which provider it is for.
+**The `NONEwith...` are for who has only the digest**, of SHA-256, SHA-384 or SHA-512. The
+length of the digest says which one to `NONEwithECDSA`. `NONEwithRSA` takes what PKCS#1
+pads, as that of the JDK: the `DigestInfo`, which is the digest with the name of its hash.
+When you can choose, use the others: the KMS hashes the message, and
+[some servers](../platform-keys.md#who-hashes) do not sign a digest well.
+
+With `RSASSA-PSS` and `NONEwithRSAandMGF1`, call `initSign` before `setParameter`: until it
+has a key, Java does not know which provider it is for.
 
 ## TLS
 
@@ -85,7 +94,7 @@ and serves TLS.
 ## Errors
 
 A `SignatureException` whose cause is the `KmipException`, which says the
-[kind](errors.md). In TLS, the `SSLException` of the handshake has it among its causes.
+[kind](errors.md); if the pool is closed, its cause is an `IllegalStateException`. In TLS, the `SSLException` of the handshake has it among its causes.
 
 There is no `Cipher`: the JDK of Oracle loads one only from a provider signed by a
 certificate of theirs. To decrypt, use [*Decrypt*](operations/decrypt.md).

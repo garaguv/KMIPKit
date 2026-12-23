@@ -11,11 +11,13 @@ import java.util.List;
 /**
  * What {@link Transfer#run} did: a copy, with nothing to close. Since 1.3.0.
  *
- * @param complete whether the run got to its end and every object is in the
- *     target as it is in the source, or would be in a rehearsal; what was lost
- *     on the way is in each object
- * @param stopped why the run stopped before its end, or null if it did not:
- *     run it again
+ * @param complete whether the run got to its end, every object is in the target
+ *     (or would be, in a rehearsal) and the servers say nothing different of any;
+ *     what was lost on the way, and what could not be compared, is in each object
+ * @param stopped why the run stopped before its end, or null if it did not: a
+ *     connection that was lost or a journal that could not be written, and then
+ *     run it again; a source that gave in clear a key it was asked for wrapped,
+ *     or that does not list all of its objects
  * @param dryRun whether it was a rehearsal
  * @param source the name the source was given
  * @param notes what there is to say of the run as a whole

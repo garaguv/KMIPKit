@@ -220,6 +220,11 @@ static void refusals(kmip_client *client)
     CHECK(STATUS(kmip_signing_key_sign(key, client, hash, 0, false, NULL, 7, &signature,
                                        &error)) == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_signing_key_free(key);
+    /* Nowhere to write it: the server, which has no such key, is not asked. */
+    OK(kmip_signing_key_read(client, "none", ids[1], &key, &error));
+    CHECK(STATUS(kmip_signing_key_sign(key, client, hash, 0, false, data, 7, NULL, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_signing_key_free(key);
 
     size_t size = 7;
     CHECK(kmip_signing_key_public_key(NULL, &size) == NULL);

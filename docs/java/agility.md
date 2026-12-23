@@ -975,12 +975,10 @@ A new version, pushed:
 // 3. Whoever administers the policies writes a new version, which
 //    also refuses ChaCha20, in the server's folder. The server
 //    reads it within a second and pushes it; here it is asked to now.
-Path path = folder.resolve("payments.yaml");
-String next = Files.readString(path).replace("serial: 1", "serial: 2")
+String next = Files.readString(folder.resolve("payments.yaml")).replace("serial: 1", "serial: 2")
     .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-Path temporary = folder.resolve(".payments.yaml.new");
-Files.writeString(temporary, next);
-Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
+// Written apart and renamed over the old one, so that nobody reads half of it.
+Common.write(folder, "payments.yaml", next);
 System.out.println("the server pushed " + central.refresh().size() + " new version(s)");
 // The program takes it as it arrives; a refresh makes sure it has.
 store.refresh();
@@ -1001,7 +999,7 @@ writes the assignments:
  * {@code pay-} are given {@code pay}; every other program,
  * {@code others}. The first line that matches decides.
  */
-static void assign(Path folder, String pay, String others) throws IOException {
+static void assign(Path folder, String pay, String others) throws IOException, InterruptedException {
     Common.write(folder, "clients.yaml", """
         format: 1
         clients:

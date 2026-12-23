@@ -198,7 +198,8 @@ class _RSA(_Remote, rsa.RSAPrivateKey):
     def sign(self, data: Any, padding: object, algorithm: object) -> bytes:
         """One *Sign*. With `Prehashed` the KMS is sent the digest, which some
         servers hash again: that raises `InvalidResponse`."""
-        if algorithm is None or isinstance(algorithm, utils.NoDigestInfo):
+        # NoDigestInfo is newer than the oldest cryptography the extra allows.
+        if algorithm is None or isinstance(algorithm, getattr(utils, "NoDigestInfo", ())):
             raise _refused("a signature of RSA without a hash")
         return self._held.sign(data, algorithm, _padding(padding), padding)
 

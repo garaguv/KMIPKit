@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.IO;
 using System.Security.Cryptography;
 using KmipKit.Spec;
 
@@ -73,6 +74,27 @@ internal sealed unsafe class SigningKey
             GC.KeepAlive(this);
             return signature;
         }
+    }
+
+    /// <summary>The signature of the message a stream gives. One longer than what is sent whole is not kept: it is hashed
+    /// here, as the C library does with one in memory.</summary>
+    internal byte[] Sign(HashAlgorithmName hash, uint padding, Stream data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        Hash(hash); // Before it is read.
+        const int Whole = 1 << 20;
+        byte[] part = new byte[Whole + 1];
+        int length = data.ReadAtLeast(part, part.Length, throwOnEndOfStream: false);
+        if (length <= Whole)
+        {
+            return Sign(hash, padding, digested: false, part.AsSpan(0, length));
+        }
+        using IncrementalHash digest = IncrementalHash.CreateHash(hash);
+        for (; length > 0; length = data.Read(part))
+        {
+            digest.AppendData(part, 0, length);
+        }
+        return Sign(hash, padding, digested: true, digest.GetHashAndReset());
     }
 
     private static uint Hash(HashAlgorithmName hash) => hash.Name switch

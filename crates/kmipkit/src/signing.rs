@@ -482,6 +482,12 @@ impl PublicKey {
         let read = match scheme {
             // DER, which most servers answer with, or R and S as JWS has them.
             Scheme::Ecdsa(_, size) => [fixed(&signature, size), Some(signature)],
+            // As long as the modulus (RFC 8017 §8): a server that writes it as a
+            // number leaves out its leading zeros.
+            Scheme::Pkcs1(_) | Scheme::Pss(_) => {
+                let missing = self.key.size().saturating_sub(signature.len());
+                [Some([vec![0; missing], signature].concat()), None]
+            }
             _ => [Some(signature), None],
         };
         read.into_iter()

@@ -112,13 +112,19 @@ func Sample() string {
 }
 
 // Write puts the file name in the folder as a whole: written apart, then
-// renamed over the old one.
+// renamed over the old one. Windows does not replace a file while somebody
+// reads it: it is tried for a second.
 func Write(folder, name, text string) error {
 	temporary := filepath.Join(folder, "."+name+".new")
 	if err := os.WriteFile(temporary, []byte(text), 0o600); err != nil {
 		return err
 	}
-	return os.Rename(temporary, filepath.Join(folder, name))
+	err := os.Rename(temporary, filepath.Join(folder, name))
+	for tries := 1; err != nil && tries < 100; tries++ {
+		time.Sleep(10 * time.Millisecond)
+		err = os.Rename(temporary, filepath.Join(folder, name))
+	}
+	return err
 }
 
 // InFolder runs example with a new folder that has the sample policy, and

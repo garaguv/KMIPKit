@@ -3,6 +3,7 @@
 #include "test_harness.hpp"
 
 #include <fstream>
+#include <future>
 #include <sstream>
 #include <thread>
 #include <vector>
@@ -51,6 +52,18 @@ std::string from_hex(const std::string& digits) {
 }
 
 std::vector<std::uint8_t> as_bytes(const std::string& text) { return {text.begin(), text.end()}; }
+
+/// Data that comes when the data keys are cleared, or after 10 seconds.
+struct Late : std::streambuf {
+    std::promise<void> reading;
+    std::promise<void> cleared;
+    bool in_time = false;
+    int underflow() override {
+        reading.set_value();
+        in_time = cleared.get_future().wait_for(std::chrono::seconds(10)) == std::future_status::ready;
+        return traits_type::eof();
+    }
+};
 
 /// A stream whose writes fail.
 struct Broken : std::streambuf {
@@ -280,6 +293,47 @@ int main() {
             } catch (const Error& refused) {
                 KMIP_CHECK(refused.kind() == ErrorKind::Server);
             }
+        }},
+        {"the_data_keys_are_cleared_while_other_threads_seal", [&] {
+            std::vector<Client> clients;
+            for (int t = 0; t < 5; ++t) {
+                clients.push_back(Client::connect(options));
+            }
+            Envelope envelope(kms_key(clients[0]));
+            envelope.reuse_data_key(100, std::chrono::hours(1));
+            Late late;
+            std::atomic<bool> done{false};
+            std::atomic<int> failures{0};
+            std::vector<std::thread> threads;
+            for (std::size_t t = 1; t < clients.size(); ++t) {
+                threads.emplace_back([&, t] {
+                    try {
+                        while (!done) {
+                            (void)envelope.seal(clients[t], bytes(10), kContext);
+                        }
+                    } catch (...) {
+                        ++failures;
+                    }
+                });
+            }
+            threads.emplace_back([&] {
+                try {
+                    std::istream in(&late);
+                    std::ostringstream out;
+                    envelope.seal_stream(clients[0], in, out, kContext);
+                } catch (...) {
+                    ++failures;
+                }
+                done = true;
+            });
+            late.reading.get_future().wait();
+            envelope.clear_data_keys();
+            late.cleared.set_value();
+            for (auto& thread : threads) {
+                thread.join();
+            }
+            KMIP_CHECK_EQ(failures.load(), 0);
+            KMIP_CHECK(late.in_time);
         }},
         {"threads_share_an_envelope_and_a_pool", [&] {
             std::string key;

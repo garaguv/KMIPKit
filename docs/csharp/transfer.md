@@ -25,13 +25,13 @@ foreach (TransferredObject moved in report.Objects)
 }
 if (report.Stopped is not null)
 {
-    Console.WriteLine($"run it again: {report.Stopped}");
+    Console.WriteLine($"stopped: {report.Stopped}");
 }
 ```
 
 | `TransferOptions` | Default | |
 |---|---|---|
-| `DryRun` | `false` | A rehearsal: nothing is changed in either server, nor is the journal written |
+| `DryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
 | `Only` | `null`: all the client can see | Only these objects, by their identifier in the source. An empty list moves none |
 | `WrappingKeyInSource`, `WrappingKeyInTarget` | `null` | The AES key, in both servers, that wraps the others on the way (`WithWrappingKey`) |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |

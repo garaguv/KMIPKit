@@ -122,7 +122,10 @@ key. After importing a symmetric key, make it the primary version with
 1. *Get Attributes*: what the key is. If the cloud does not import it, it ends here.
 2. *Register* of the public key of the cloud, to wrap with it, and *Activate*.
 3. For RSA AES key wrap, *Create* of an AES key of 256 bits that can only leave
-   wrapped (*Sensitive*), and *Activate*.
+   wrapped (*Sensitive*), and *Activate*. A KMS that makes its keys *Active* may refuse
+   this one: with the reason *Wrong Key Lifecycle State*, as KMIP has it, that is no obstacle; with any
+   other the function stops there, says so, and takes away what it made. No real server
+   has been tried yet.
 4. One *Get* of your key wrapped, or two: the AES key wrapped by the public key, and your key
    by the AES key.
 5. *Revoke* and *Destroy* of what was made, **also after an error**.

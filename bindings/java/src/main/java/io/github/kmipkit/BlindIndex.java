@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import java.lang.foreign.MemorySegment;
+import java.lang.ref.Reference;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Objects;
@@ -121,6 +122,8 @@ public final class BlindIndex implements AutoCloseable {
             return Read.ownedText(out.get(ADDRESS, 0));
         } finally {
             lock.readLock().unlock();
+            // Until here the cleaner must not free what the call uses.
+            Reference.reachabilityFence(this);
         }
     }
 

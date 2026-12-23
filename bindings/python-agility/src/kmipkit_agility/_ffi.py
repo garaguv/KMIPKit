@@ -341,9 +341,15 @@ def _file_names() -> list[str]:
     return ["libkmipkit_agility_c.so", f"libkmipkit_agility_c.so.{ABI}"]
 
 
-#: The functions added after 1.0.0, in 1.1.0: an older library lacks them, and
-#: only their calls fail.
-LATER = frozenset({"kmip_agility_inventory_export"})
+#: The functions added after 1.0.0, in 1.1.0 and in 1.3.0: an older library
+#: lacks them, and only their calls fail.
+LATER = frozenset(
+    {
+        "kmip_agility_inventory_export",
+        "kmip_agility_certificates_start",
+        "kmip_agility_renewal_start",
+    }
+)
 
 
 def _check_abi(library: ctypes.CDLL) -> None:

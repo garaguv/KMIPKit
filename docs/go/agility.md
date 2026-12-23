@@ -90,7 +90,7 @@ replace github.com/garaguv/KMIPKit/bindings/go-agility => ../KMIPKit/bindings/go
 | `Finding`, `FindingKind` | What a rule did or found: the policy, the rule, its kind (`FindingRefused`, `FindingWarned`, `FindingFilled`, `FindingUnavailable`, `FindingNotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; 0 or another number is a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
-| `Certificates`, `RenewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
+| `Certificates`, `RenewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.2.0 on). |
 | `Source` (`SourceFolder`, `SourceKMIP`, `SourceCentral`), `Connection`, `NewStore`, `Store`, `StoreOptions`, `Unavailable` (`KeepLast`, `RefuseAll`), `Change`, `ChangeKind` (`ChangeApplied`, `ChangeInvalid`, `ChangeUnavailable`, `ChangeAvailable`, `ChangeDeprecated`, `ChangeWithdrawn`, `ChangeKept`), `Stored` | Policies kept outside the program, kept up to date. |
 | `StartCentral`, `CentralServer`, `CentralOptions`, `Validate`, `Deprecate`, `Restore`, `CheckWithServer` | The central server, and its commands. |
 | `KMSReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
@@ -344,7 +344,7 @@ lent by a `Pool` (`Acquire`) is one; a `Pool` itself or an `AsyncPool` is not.
 
 ## Certificates that expire, and their renewal
 
-From 1.3.0 on. What each does, what the server is asked and what to do with each
+From 1.2.0 on. What each does, what the server is asked and what to do with each
 problem, in every language: [Certificates](../certificates.md). Neither needs a
 policy nor a guard: a client is enough.
 
@@ -362,7 +362,7 @@ known is not one that lasts: tell somebody of it too.
 What a renewal fails with, before there is a new certificate, is
 an `*agility.Error` whose `Kind` is `StatusNotKnown` (the certificate cannot be read),
 `StatusSeveral` (it is not known which one renews it) or `StatusRefused` (what is asked cannot
-be done); or the error of the request, as it is. With a kmipkit_agility_c older than 1.3.0,
+be done); or the error of the request, as it is. With a kmipkit_agility_c older than 1.2.0,
 both give `StatusConfiguration`.
 Once there is one it does not fail: look at the problems before you install it.
 
@@ -1184,25 +1184,22 @@ defer client.Close()
 fmt.Println("the central server listens on", central.Address())
 ```
 
-A new version, pushed:
+A new version, pushed. `common.Write` puts it
+[whole](../agility/central-server.md#writing-policies), from
+[`common.go`](../../bindings/go-agility/examples/internal/common/common.go):
 
 <!-- go-example: bindings/go-agility/examples/central/main.go#push -->
 ```go
 // 3. Whoever administers the policies writes a new version, which also
 //    refuses ChaCha20, in the server's folder. The server reads it
 //    within a second and pushes it; here it is asked to now.
-path := filepath.Join(folder, "payments.yaml")
-text, err := os.ReadFile(path)
+text, err := os.ReadFile(filepath.Join(folder, "payments.yaml"))
 if err != nil {
 	return err
 }
 next := strings.Replace(string(text), "serial: 1", "serial: 2", 1)
 next = strings.Replace(next, "[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]", 1)
-temporary := filepath.Join(folder, ".payments.yaml.new")
-if err := os.WriteFile(temporary, []byte(next), 0o600); err != nil {
-	return err
-}
-if err := os.Rename(temporary, path); err != nil {
+if err := common.Write(folder, "payments.yaml", next); err != nil {
 	return err
 }
 pushed, err := central.Refresh()

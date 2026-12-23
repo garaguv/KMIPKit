@@ -21,7 +21,8 @@ What the specification gives (2.0, 2.1 and 3.0 were read on 2026-12-23):
 | An identifier that exists | An error, unless *Replace Existing* is true | An error in 3.0 |
 
 Neither has a *key check value*: that is not in KMIP. What says that two servers have the same key
-without giving it is *Digest* (2.1 §4.21, 3.0 §4.24), of the same hash and *Key Format Type*.
+without giving it is *Digest* (2.1 §4.21, 3.0 §4.24), of the same hash and *Key Format Type*, if each
+server made its own.
 
 ## Decision
 
@@ -44,7 +45,8 @@ without giving it is *Digest* (2.1 §4.21, 3.0 §4.24), of the same hash and *Ke
    same AES key in both servers, the source wraps (AES Key Wrap with Padding, RFC 5649, *No
    Encoding*), its identifier is changed for that of the target, and *Import* with *Not Wrapped* unwraps it.
    Without it nothing secret is moved unless `allow_clear_material`. An answer that came in clear when it was
-   asked for wrapped is erased and is not sent, also with that option. With a wrapping key, what goes in clear, if
+   asked for wrapped is erased and is not sent, also with that option, and the run stops: the source would do the same
+   with the others. With a wrapping key, what goes in clear, if
    allowed, is what KMIP cannot wrap: an *Opaque Object* has no *Key Block*.
 6. **Every object that is made says where it came from**: an *Alternative Name*
    (`kmipkit-transfer:NAME:OLD-IDENTIFIER`), which the specification defines as what is "used to identify and
@@ -56,7 +58,8 @@ without giving it is *Digest* (2.1 §4.21, 3.0 §4.24), of the same hash and *Ke
 7. **The journal has a line before each object is made and one after it is as in the source**, each
    written to the disk before going on. It has identifiers and nothing else. A run that finds the first
    without the second looks for the object by its mark, and finishes it. If the target is not known to keep marks,
-   it says that it does not know, instead of making a second one.
+   it says that it does not know, instead of making a second one. Of a target whose *Locate* does not look at the mark
+   and gives other objects, as Cosmian KMS 5.30.0, the marks are read in all of its objects, once in each run.
 8. **What an earlier run ended is only compared**, never changed: from then on it belongs to the target,
    where it may be in use. Links that are missing are the exception, since the object they point to may
    have been moved later.
@@ -65,9 +68,13 @@ without giving it is *Digest* (2.1 §4.21, 3.0 §4.24), of the same hash and *Ke
    wrapped with.
 10. **The attributes that say something and decide nothing are added afterwards, one by one** (contact,
     comments, groups, the second *Name*...). A server that refuses one then keeps the object, and the report
-    names the attribute. Those that protect the key (*Sensitive*, *Extractable*, the usage mask) go with it.
+    names the attribute. Those that protect the key (*Sensitive*, *Extractable*, the usage mask) go with it, and one
+    that is another in the target makes the object differ, where any other is only told as lost.
 11. **What is lost is what is seen**: after each object both servers are asked, and what the target does not
-    say is in the report. Only the rehearsal deduces it from the specification.
+    say is in the report. Only the rehearsal deduces it from the specification. **The *Digest* of the source is
+    never sent**, though *Import* would take it as any other attribute: the target would keep it, and comparing it
+    would compare the source with itself. When the target gives no *Digest* of its own that can be compared,
+    the report says that the material was not, and only the check of use tells.
 12. **The check of use does not touch the target's data nor needs the source's key to protect
     anything**: the target encrypts or signs, and the source decrypts or verifies, which is what an old key
     may still do. Only if asked.

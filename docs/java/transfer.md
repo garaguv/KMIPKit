@@ -31,7 +31,7 @@ class ToNewKms {
             }
         }
         if (report.stopped() != null) {
-            System.out.println("run it again: " + report.stopped());
+            System.out.println("stopped: " + report.stopped());
         }
     }
 }
@@ -39,7 +39,7 @@ class ToNewKms {
 
 | `TransferOptions` | Default | |
 |---|---|---|
-| `dryRun(boolean)` | `false` | A rehearsal: nothing is changed in either server, nor is the journal written |
+| `dryRun(boolean)` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
 | `only(List<String>)` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none |
 | `wrappingKey(inSource, inTarget)` | None | The AES key, in both servers, that wraps the others on the way |
 | `allowClearMaterial(boolean)` | `false` | Secret material may pass through the memory of this process in clear |

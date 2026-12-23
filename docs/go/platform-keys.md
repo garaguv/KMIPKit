@@ -30,9 +30,10 @@ cd bindings/go && go run ./examples/tls_key
 ## The message or the digest
 
 `Sign` is given a digest, as the interface says. `SignMessage` is given the message, and
-the KMS hashes it: that is `crypto.MessageSigner`, which `crypto/tls` and `crypto/x509`
-use **from Go 1.25 on**. So with an older Go they send digests, which
-[some servers](../platform-keys.md#who-hashes) do not sign well.
+the KMS hashes it: that is `crypto.MessageSigner`, which `crypto/x509` uses **from Go 1.25
+on** and `crypto/tls` **from Go 1.26 on**. With an older Go they send digests, which
+[some servers](../platform-keys.md#who-hashes) do not sign well: with those, serve TLS with
+a program built with Go 1.26 or later.
 
 With `*rsa.PSSOptions`, set `SaltLength` to `rsa.PSSSaltLengthEqualsHash`. Its zero value is
 the longest salt there is, and is refused.

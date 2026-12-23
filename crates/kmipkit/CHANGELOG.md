@@ -14,6 +14,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `reuse_data_key`, a data key seals 1 GiB of data at most
+  (`Envelope::reuse_data_key_bytes` changes it): at most one more
+  *Encrypt* for each GiB. And more than 2^32 messages count as 2^32.
+
 ### Added
 
 - `transfer::transfer`: moves the keys and other objects of a KMIP server to
@@ -45,9 +53,7 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   in memory: no call to the KMS for each value. Read first
   [what it reveals](../../docs/blind-index.md#what-it-reveals).
 - `Envelope::reuse_data_key_bytes`: how many bytes of data a data key reused by
-  `reuse_data_key` seals, 1 GiB unless told otherwise. It applies to
-  programs that already reuse data keys: at most one more *Encrypt* for each
-  GiB. No setting makes a data key seal more than 2^32 messages or be shared
+  `reuse_data_key` seals, 1 GiB unless told otherwise. No setting makes a data key seal more than 2^32 messages or be shared
   for more than 1 TiB.
 - `Envelope::clear_data_keys`: erases the data keys kept by `reuse_data_key`
   and `cache_data_keys`, so that a KMS key revoked stops working at

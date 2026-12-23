@@ -21,8 +21,8 @@ import (
 )
 
 // secret is the text of the secret that reference names: name=NAME, or a
-// Unique Identifier. It fails if there is not exactly one, if it was revoked
-// or if it is not text; no error has the value.
+// Unique Identifier. It fails if there is not exactly one, if it was revoked,
+// if it is empty or if it is not text; no error has the value.
 func secret(ctx context.Context, client *kmipkit.Client, reference string) (string, error) {
 	id := kmipkit.TextID(reference)
 	if name, ok := strings.CutPrefix(reference, "name="); ok {
@@ -57,6 +57,9 @@ func secret(ctx context.Context, client *kmipkit.Client, reference string) (stri
 		return "", fmt.Errorf("%s: %w", reference, err)
 	}
 	defer value.Wipe()
+	if len(value) == 0 {
+		return "", fmt.Errorf("%s: it is empty", reference)
+	}
 	if !utf8.Valid(value) {
 		return "", fmt.Errorf("%s: it is not text in UTF-8", reference)
 	}

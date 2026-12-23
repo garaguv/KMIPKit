@@ -35,7 +35,7 @@ The same in every language:
 |---|---|---|
 | RSA, 2048 bits or more, PKCS#1 v1.5 | SHA-256, SHA-384, SHA-512 | As RFC 8017 says |
 | RSA, 2048 bits or more, PSS | The same, also for the mask (MGF1), and the salt as long as the hash | As RFC 8017 says |
-| EC P-256, P-384, P-521 | SHA-256, SHA-384, SHA-512 | DER; in C#, R and S, which is what `ECDsa` has |
+| EC P-256, P-384, P-521 | SHA-256, SHA-384, SHA-512 | DER; in C#, R and S, which is what `ECDsa` has; in Java, either |
 | Ed25519 (not in C#, which has no class for it) | None | 64 bytes |
 
 That is what TLS 1.2 and 1.3 and today's certificates use. Anything else is
@@ -44,13 +44,14 @@ refused before it is sent: SHA-1, another salt, secp256k1, Ed448, ML-DSA. For th
 
 ## Who hashes
 
-**The KMS, whenever the library gives the message**: TLS in every language above,
-and the certificates of Java, C#, Python and Go (from Go 1.25 on). A message of more than
+**The KMS, whenever the library gives the message**: TLS in every language above (in Go,
+from Go 1.26 on), and the certificates of Java, C#, Python and Go (from Go 1.25 on). A message of more than
 1 MiB is hashed in the program, because servers limit the size of a request.
 
-**The program, when the library gives only the digest**: `SignHash` in C#,
-`Prehashed` in Python, `Sign` in Go. It is sent as *Digested Data*, which means "do not hash
-this again". Not every server heeds it: Utimaco ESKM 8.54.9 hashes it again
+**The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA`
+and the like in Java, `Prehashed` in Python, `Sign` in Go. It is sent as *Digested Data*,
+which means "do not hash this again". Not every server heeds it: Utimaco ESKM 8.54.9 hashes
+it again
 ([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)).
 
 **Every signature is checked in the program with the public key before it is given.** So

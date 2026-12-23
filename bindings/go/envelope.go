@@ -184,17 +184,24 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 	})
 }
 
-// ClearDataKeys erases the data keys kept to seal and to open with, after
-// the calls running: the next message of each kind asks the KMS. For when
-// the KMS key was revoked or a permission withdrawn. Needs kmipkit_c 1.3.0
-// or later.
+// ClearDataKeys erases the data keys kept to seal and to open with, without
+// waiting for the calls running: the next message of each kind asks the KMS.
+// For when the KMS key was revoked or a permission withdrawn. Needs kmipkit_c
+// 1.3.0 or later.
 func (e *Envelope) ClearDataKeys() error {
 	if C.kmipkit_go_data_keys_present() == 0 {
 		return dataKeysMissing("ClearDataKeys")
 	}
-	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_clear_data_keys(handle, failure)
-	})
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	if e.handle == nil {
+		return errClosed("envelope")
+	}
+	var failure *C.kmip_error
+	if status := C.kmipkit_go_envelope_clear_data_keys(e.handle, &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	return nil
 }
 
 func dataKeysMissing(what string) error {

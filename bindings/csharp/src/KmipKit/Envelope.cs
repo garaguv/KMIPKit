@@ -64,19 +64,24 @@ public sealed unsafe class Envelope : IDisposable
         _settings.EnterWriteLock();
         try
         {
-            _lock.Use(handle =>
-            {
-                using var arena = new MarshalArena();
-                nint errPtr = arena.AllocPointer();
-                KmipException.Check(setting(handle, arena, errPtr), errPtr);
-                return 0;
-            });
-            return this;
+            return Change(setting);
         }
         finally
         {
             _settings.ExitWriteLock();
         }
+    }
+
+    private Envelope Change(Func<nint, MarshalArena, nint, uint> change)
+    {
+        _lock.Use(handle =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(change(handle, arena, errPtr), errPtr);
+            return 0;
+        });
+        return this;
     }
 
     /// <summary>Also opens (and rewraps) data sealed with the KMS key <paramref name="key"/>: an older one.</summary>
@@ -130,14 +135,22 @@ public sealed unsafe class Envelope : IDisposable
     }
 
     /// <summary>
-    /// Erases the data keys kept to seal and to open with, after the calls running: the next message of each kind asks
-    /// the KMS. For when the KMS key was revoked or a permission withdrawn. It throws
+    /// Erases the data keys kept to seal and to open with, without waiting for the calls running: the next message of
+    /// each kind asks the KMS. For when the KMS key was revoked or a permission withdrawn. It throws
     /// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
     /// </summary>
     public void ClearDataKeys()
     {
         Library.Require("kmip_envelope_clear_data_keys", "kmipkit_c 1.3.0");
-        Set((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error));
+        _settings.EnterReadLock();
+        try
+        {
+            Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error));
+        }
+        finally
+        {
+            _settings.ExitReadLock();
+        }
     }
 
     private static ulong Milliseconds(TimeSpan time)

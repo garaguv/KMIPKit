@@ -6,8 +6,8 @@ mod certificates;
 mod fake;
 mod servers;
 
-use fake::Shared;
 use fake::wrapping::{CLOUD_KEY, Wraps, ciphertext, unwrap_as_cloud};
+use fake::{KeepsKeys, Shared};
 use kmipkit::byok::{self, Cloud};
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
@@ -214,6 +214,7 @@ fn what_the_kms_does_not_wrap_is_never_given() {
         (Wraps::WithoutEncodingOption, "No Encoding"),
         (Wraps::InStructure, "bytes are not a key of this length"),
         (Wraps::OnlyWithAes, "RSA public key"),
+        (Wraps::WithAnotherKey, "with the key `another`"),
     ];
     for (wraps, says) in cases {
         for cloud in [Cloud::Aws, AZURE] {
@@ -265,6 +266,30 @@ fn a_key_that_may_not_leave_is_an_error_that_says_why() {
 
     let error = byok::wrap(&mut client, "none", Cloud::Aws, &wrapping_key()).unwrap_err();
     assert!(error.is_server(), "{error}");
+}
+
+/// The AES key that is used once is asked for *Extractable*, and if the KMS
+/// lets it out no more for that, the error does not blame the user's key.
+#[test]
+fn a_kms_that_keeps_the_keys_it_makes() {
+    for (keeps_keys, works) in [(KeepsKeys::ByDefault, true), (KeepsKeys::Always, false)] {
+        let (mut client, shared) = connected(Version::V2_1);
+        let (id, bytes) = aes(&mut client);
+        shared.0.lock().unwrap().keeps_keys = keeps_keys;
+        match byok::wrap(&mut client, &id, AZURE, &wrapping_key()) {
+            Ok(blob) => {
+                assert!(works);
+                assert_eq!(unwrap_as_cloud(true, false, &ciphertext(&blob)), bytes);
+            }
+            Err(error) => {
+                let hint = error.hint().unwrap();
+                assert!(!works, "{error} {hint}");
+                assert!(hint.contains("used once"), "{hint}");
+                assert!(!hint.contains("make another key"), "{hint}");
+            }
+        }
+        assert_eq!(shared.0.lock().unwrap().stored(), 1);
+    }
 }
 
 /// Whatever operation fails, what was made is destroyed, unless destroying it

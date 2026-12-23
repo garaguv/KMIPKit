@@ -163,10 +163,14 @@ be, how it becomes text and how to change one:
 |---|---|
 | `${kmip@name=database-password}` | By *Name* |
 | `${kmip@7f0c1c9e-...}` | By Unique Identifier |
-| `${kmip-optional@name=smtp-password:}` | Optional: what follows the last `:` is the value when the KMS does not answer or has no such object. The log says it was left out |
+| `${kmip-optional@name=smtp-password:}` | Optional: what follows the first `:` is the value when the KMS does not answer or has no such object. The log says it was left out |
 
 Without `optional`, a secret that cannot be read stops the start, **also if the
-setting has a default** (`${kmip@name=x:changeme}`).
+setting has a default** (`${kmip@name=x:changeme}`). Write none there: Spring asks for
+`x:changeme` first, as a name, and so it goes to the KMS and into the errors.
+
+A name with a colon works without `optional` only (`${kmip@name=app:database}`): in an
+optional one, what follows the colon is the default.
 
 **When it is read**: the first time something asks for the setting, with a
 connection of its own to the KMS, before the pool of the starter exists. A

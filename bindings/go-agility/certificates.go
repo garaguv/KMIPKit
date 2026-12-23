@@ -13,7 +13,7 @@ import (
 
 // InventoryCertificate is a certificate of a server: its attributes, and
 // what its X.509 value says. Its texts come from the server: print them with
-// %q. What is not known is nil, or "". From 1.3.0 on.
+// %q. What is not known is nil, or "". From 1.2.0 on.
 type InventoryCertificate struct {
 	UniqueIdentifier string `json:"unique_identifier"`
 	// Names is empty in one that was renewed.
@@ -68,7 +68,7 @@ func (c *InventoryCertificate) UnmarshalJSON(text []byte) error {
 }
 
 // CertificateInventory is the certificates a client sees (Certificates).
-// From 1.3.0 on.
+// From 1.2.0 on.
 type CertificateInventory struct {
 	Certificates []InventoryCertificate `json:"certificates"`
 	// Complete is false if the server did not give every certificate it says
@@ -77,7 +77,7 @@ type CertificateInventory struct {
 }
 
 // Renewed is what RenewCertificate did: the server has the new certificate,
-// whatever the problems are. From 1.3.0 on.
+// whatever the problems are. From 1.2.0 on.
 type Renewed struct {
 	// Created is the new certificate, read afterwards.
 	Created InventoryCertificate `json:"created"`
@@ -88,7 +88,7 @@ type Renewed struct {
 	Problems []RotationProblem `json:"problems"`
 }
 
-// RenewOptions are the options of RenewCertificate. From 1.3.0 on.
+// RenewOptions are the options of RenewCertificate. From 1.2.0 on.
 type RenewOptions struct {
 	// Offset is after how long the new certificate is Active in the server,
 	// in whole seconds. nil: at once.
@@ -107,7 +107,7 @@ type RenewOptions struct {
 
 func certificatesMissing() error {
 	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: the certificates need " +
-		"kmipkit_agility_c 1.3.0 or later, and the library loaded is older"}
+		"kmipkit_agility_c 1.2.0 or later, and the library loaded is older"}
 }
 
 // Certificates is the certificates client sees, and which end within that
@@ -116,7 +116,7 @@ func certificatesMissing() error {
 // dates are read from the certificate itself. It fails only if they cannot
 // be listed or ctx ends first: one that cannot be read has its Failure, and
 // a nil Expiring, of which a program that warns has to warn too. options may
-// be nil. From 1.3.0 on (docs/certificates.md).
+// be nil. From 1.2.0 on (docs/certificates.md).
 func Certificates(ctx context.Context, client *kmipkit.Client, within time.Duration, options *InventoryOptions) (*CertificateInventory, error) {
 	if C.kmipkit_agility_go_certificates_present() == 0 {
 		return nil, certificatesMissing()
@@ -143,7 +143,7 @@ func Certificates(ctx context.Context, client *kmipkit.Client, within time.Durat
 // RenewCertificate renews a certificate: the server issues another for the
 // same subject, by Re-certify or, for another key, by Certify, and its names
 // move to it. The old one is neither revoked nor destroyed. It needs no
-// Guard. options may be nil. From 1.3.0 on (docs/certificates.md).
+// Guard. options may be nil. From 1.2.0 on (docs/certificates.md).
 //
 // Look at Problems before you install the new one: once the server made it
 // this does not fail. Before it, the error is the request's (many servers do

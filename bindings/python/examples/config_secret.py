@@ -22,8 +22,8 @@ from kmipkit.constants import KeyFormatType, SecretDataType, State, Tag
 # [secret]
 def secret(client: Client, reference: str) -> str:
     """The text of the secret `reference` names: `name=NAME`, or a Unique
-    Identifier. Raises if there is not exactly one, if it was revoked or if it
-    is not text; no message has the value."""
+    Identifier. Raises if there is not exactly one, if it was revoked, if it is
+    empty or if it is not text; no message has the value."""
     if reference.startswith("name="):
         found = client.locate(name=reference.removeprefix("name=")).unique_identifiers
         ids = [str(each) for each in found or ()]
@@ -39,9 +39,12 @@ def secret(client: Client, reference: str) -> str:
     if value.tag != Tag.SECRET_DATA:
         raise LookupError(f"{reference}: it is not a Secret Data")
     try:
-        return value.key_bytes(client.version).decode("utf-8")
+        text = value.key_bytes(client.version).decode("utf-8")
     except UnicodeDecodeError:
         raise ValueError(f"{reference}: it is not text in UTF-8") from None
+    if not text:
+        raise ValueError(f"{reference}: it is empty")
+    return text
     # [/secret]
 
 

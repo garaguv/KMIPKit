@@ -166,6 +166,25 @@ static void renewed(kmip_client *client)
           == KMIP_STATUS_REFUSED);
     CHECK(error == NULL && strstr(kmip_agility_error_message(why), "PKCS#10") != NULL);
     kmip_agility_error_free(why);
+    why = NULL;
+
+    /* A replacement that is out of use: it does not go on with it. */
+    kmip_item *reason =
+        kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_SUPERSEDED, NULL);
+    kmip_revoke_request revoke = KMIP_REVOKE_REQUEST_INIT;
+    revoke.unique_identifier.text = new_web;
+    revoke.revocation_reason = reason;
+    kmip_revoke_response revoked = KMIP_REVOKE_RESPONSE_INIT;
+    CHECK(kmip_revoke(client, &revoke, &revoked, NULL) == KMIP_STATUS_OK);
+    kmip_response_free(&revoked);
+    kmip_item_free(reason);
+    renewal = (kmip_agility_renewal)KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate = web;
+    CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
+          == KMIP_STATUS_REFUSED);
+    CHECK(error == NULL
+          && strstr(kmip_agility_error_message(why), "Replacement Object Link") != NULL);
+    kmip_agility_error_free(why);
     free(web);
     free(new_web);
 }

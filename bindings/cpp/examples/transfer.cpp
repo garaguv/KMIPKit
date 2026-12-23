@@ -1,4 +1,4 @@
-// Move a key of one KMIP server to another, wrapped on the way: first a rehearsal, which changes
+// Move a key of one KMIP server to another, wrapped on the way: first a rehearsal, which writes
 // nothing, and then the transfer, with its report and the table of old and new identifiers. From
 // 1.3.0 on.
 //

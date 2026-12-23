@@ -367,19 +367,22 @@ fn a_key_wrapped_for_a_cloud() {
     assert_eq!(byok("google", &lab.path("google.bin"), &[]).code, 0);
 
     // What is wrong in the command line is told before the key is asked for:
-    // each of the four runs sends what connecting sends, and nothing more.
+    // each of the five runs sends what connecting sends, and nothing more.
     let asked = lab.server.state.lock().unwrap().received.len();
     let new = lab.path("new");
     assert_eq!(byok("azure", &new, &[]).code, 2);
     assert_eq!(byok("aws", &new, &["--kek-id", kek]).code, 2);
     assert_eq!(byok("oracle", &new, &[]).code, 2);
+    // Nor when the file cannot be made.
+    let nowhere = byok("aws", &lab.path("no-folder/aws.bin"), &[]);
+    assert_eq!(nowhere.code, 1);
     let again = byok("aws", &aws, &[]);
     assert!(
         again.code == 1 && again.err.contains("exists"),
         "{}",
         again.err
     );
-    assert_eq!(lab.server.state.lock().unwrap().received.len(), asked + 4);
+    assert_eq!(lab.server.state.lock().unwrap().received.len(), asked + 5);
     assert_eq!(std::fs::read(&aws).unwrap(), wrapped);
 
     // A server that cannot do it: the hint says what it lacks, and no file.

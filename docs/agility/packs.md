@@ -1,9 +1,9 @@
 # Policies for standards: PCI DSS, NIST SP 800-57, CNSA 2.0 and ENS
 
 Four [policies](policy-format.md) written against known standards, to start
-from a file and not from a blank page (from 1.3.0 on). Each rule says in a
-comment which clause, table or section it comes from, and whether that was
-checked in the standard's own text.
+from a file and not from a blank page. Each rule says in a comment which clause,
+table or section it comes from, and whether that was checked in the standard's
+own text.
 
 > **A starting point, not a certification.** A program that passes one of
 > these does not comply with the standard by that. Most of each standard is
@@ -24,7 +24,7 @@ A pack is a policy like any other: a file. Copy it, make it yours, and give
 it to the program, the central server or the command line.
 
 1. **Get the file.** It is in `policies/`, next to the program, in each
-   [release of the command line](../cli.md#install), or here:
+   [release of the command line](../cli.md#install) from 1.3.0 on, or here:
 
    ```bash
    curl -fsSLO https://raw.githubusercontent.com/garaguv/KMIPKit/main/docs/agility/packs/pci-dss.yaml
@@ -71,6 +71,9 @@ the library would then change your policy without you
 - **What a request does not say is not seen.** An *Encrypt* names a key, not
   its algorithm; a *Sign* with no hash is not refused for its hash
   ([what a rule cannot see](policy-format.md#the-scope)).
+- **A key that comes wrapped is judged by its own algorithm**, not by that of the
+  key that wraps it, which no rule of these looks at
+  ([where a field is looked for](policy-format.md#where-a-field-is-looked-for)).
 - **In the inventory, a key can be "unknown"**: an elliptic curve key whose
   curve the server does not say, for instance.
 - **Do not put the four in one folder.** They would be applied together, and

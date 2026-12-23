@@ -15,6 +15,14 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `WithReuseDataKey` and the native library of this release, a data key seals 1 GiB
+  of data at most (`Envelope.WithReuseDataKeyBytes` changes it): at most one more
+  *Encrypt* for each GiB. And more than 2^32 messages count as 2^32.
+
 ### Added
 
 - `Transfer.Run`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves the
@@ -41,10 +49,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   in memory: no call to the KMS for each value. Read first
   [what it reveals](../../docs/blind-index.md#what-it-reveals).
 - `Envelope.WithReuseDataKeyBytes`: how many bytes of data a data key reused by
-  `WithReuseDataKey` seals, 1 GiB unless told otherwise. It applies to
-  programs that already reuse data keys: at most one more *Encrypt* for each
-  GiB. No setting makes a data key seal more than 2^32 messages or be shared
-  for more than 1 TiB.
+  `WithReuseDataKey` seals, 1 GiB unless told otherwise. No setting makes a data key
+  seal more than 2^32 messages or be shared for more than 1 TiB.
 - `Envelope.ClearDataKeys`: erases the data keys kept by `WithReuseDataKey`
   and `WithCacheDataKeys`, so that a KMS key revoked stops working at
   once instead of when their time passes. A process made with `fork` starts

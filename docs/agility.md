@@ -45,7 +45,7 @@ rules:
 [Sample policies](agility/samples.md) go from this one to a company's
 baseline, each with what it refuses and what it lets pass.
 [Policies for standards](agility/packs.md) (PCI DSS, NIST SP 800-57, CNSA 2.0
-and Spain's ENS, from 1.3.0 on) are to start from, each rule with the clause
+and Spain's ENS) are to start from, each rule with the clause
 it comes from.
 
 ## The whole path
@@ -380,7 +380,7 @@ Both are written by the library from the inventory already read: no new
 request is sent.
 
 Certificates have a list of their own, with the date each one ends, and are
-renewed in another way: [Certificates](certificates.md) (from 1.3.0 on).
+renewed in another way: [Certificates](certificates.md), which says from which version.
 
 #### From the terminal
 

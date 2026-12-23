@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using KmipKit.Spec;
 using Xunit;
@@ -82,6 +83,45 @@ public sealed class EnvelopeTest
         byte[] rewrapped = accepting.Rewrap(client, sealedData, rotated);
         Assert.Equal(rotated, Envelope.Info(rewrapped).Key);
         Assert.Equal(Bytes(40), strict.Open(client, rewrapped, Context));
+    }
+
+    /// <summary>Data that comes when the data keys are cleared, or after 10 seconds.</summary>
+    private sealed class Late : MemoryStream
+    {
+        internal readonly ManualResetEventSlim Reading = new(), Cleared = new();
+        internal bool InTime;
+
+        public override int Read(Span<byte> buffer)
+        {
+            Reading.Set();
+            InTime = Cleared.Wait(TimeSpan.FromSeconds(10));
+            return 0;
+        }
+    }
+
+    [Fact]
+    public async Task TheDataKeysAreClearedWhileOtherThreadsSeal()
+    {
+        using Pool pool = Pool.Open(Options(), 5);
+        using Client client = pool.Get();
+        using var envelope = new Envelope(KmsKey(client)).WithReuseDataKey(100, TimeSpan.FromHours(1));
+        using var late = new Late();
+        Task stream = Task.Factory.StartNew(
+            () => envelope.SealStream(client, late, System.IO.Stream.Null, Context), TaskCreationOptions.LongRunning);
+        Task[] others = Enumerable.Range(0, 4).Select(_ => Task.Factory.StartNew(
+            () =>
+            {
+                using Client own = pool.Get();
+                while (!stream.IsCompleted)
+                {
+                    envelope.Seal(own, Bytes(10), Context);
+                }
+            }, TaskCreationOptions.LongRunning)).ToArray();
+        Assert.True(late.Reading.Wait(TimeSpan.FromSeconds(30)));
+        envelope.ClearDataKeys();
+        late.Cleared.Set();
+        await Task.WhenAll([stream, .. others]);
+        Assert.True(late.InTime, "ClearDataKeys waited for the calls running");
     }
 
     private sealed class Broken : MemoryStream

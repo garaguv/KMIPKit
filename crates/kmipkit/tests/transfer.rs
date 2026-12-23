@@ -6,6 +6,7 @@ mod certificates;
 mod fake;
 mod servers;
 
+use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -15,28 +16,51 @@ use fake::{FakeServer, Shared};
 use kmipkit::protocol::attributes::{
     AlternativeName, Attribute, CryptographicParameters, Link, Name,
 };
-use kmipkit::protocol::message::RequestMessage;
+use kmipkit::protocol::message::{
+    RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
+};
 use kmipkit::protocol::objects::{
-    KeyBlock, KeyInformation, KeyValue, KeyWrappingData, ManagedObject,
+    KeyBlock, KeyInformation, KeyValue, KeyWrappingData, ManagedObject, OpaqueObject,
 };
 use kmipkit::spec::{
     AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, EncodingOption, KeyFormatType,
-    LinkType, Operation, State, Tag, WrappingMethod,
+    LinkType, ObjectType, Operation, ResultReason, ResultStatus, State, Tag, WrappingMethod,
 };
 use kmipkit::transfer::{
     TransferMaterial, TransferOptions, TransferOutcome, TransferReport, TransferWay,
     TransferredObject, transfer,
 };
 use kmipkit::transport::{self, Transport};
-use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
+use kmipkit::{Client, Error, Version, ttlv};
 
 /// A server, all that travels to and from it, and where it is cut.
 #[derive(Clone)]
 struct Line {
     server: Shared,
     travelled: Arc<Mutex<Vec<u8>>>,
-    /// The operation whose next request fails, and whether it is done first.
-    cut: Arc<Mutex<Option<(Operation, bool)>>>,
+    cut: Arc<Mutex<Option<Cut>>>,
+}
+
+/// What happens to one request of an operation, once `spare` of them went well.
+#[derive(Clone, Copy)]
+struct Cut {
+    at: Operation,
+    spare: usize,
+    how: How,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum How {
+    /// The connection is lost, and the server does it.
+    LostAfter,
+    /// The connection is lost before the server has it.
+    LostBefore,
+    /// A gateway answers that the server is not available.
+    Unavailable,
+    /// The server does it, and says that it is not done yet.
+    Pending,
+    /// The server refuses it for now: *Server Limit Exceeded*.
+    Limited,
 }
 
 impl Transport for Line {
@@ -44,14 +68,46 @@ impl Transport for Line {
         let message = RequestMessage::decode(&ttlv::decode(request).unwrap()).unwrap();
         let operation = message.batch_items[0].operation.known().unwrap();
         let mut cut = self.cut.lock().unwrap();
-        let broken = || transport::Error::Io(std::io::ErrorKind::ConnectionReset.into());
-        let is_cut = cut.is_some_and(|(at, _)| at == operation);
-        if is_cut && cut.take().is_some_and(|(_, done)| !done) {
-            return Err(broken());
+        let how = match &mut *cut {
+            Some(cut) if cut.at == operation && cut.spare > 0 => {
+                cut.spare -= 1;
+                None
+            }
+            Some(at) if at.at == operation => cut.take().map(|cut| cut.how),
+            _ => None,
+        };
+        let answered = |item| {
+            let header = ResponseHeader::new(message.header.version, fake::NOW);
+            let batch_items = vec![item];
+            let answer = ResponseMessage {
+                header,
+                batch_items,
+            };
+            Ok(ttlv::encode(&answer.encode().unwrap()).unwrap())
+        };
+        let reason = ResultReason::ServerLimitExceeded;
+        let refusal = fake::failure(Some(operation), (reason, "later".into()));
+        match how {
+            Some(How::LostBefore) => {
+                return Err(transport::Error::Io(ErrorKind::ConnectionReset.into()));
+            }
+            Some(How::Unavailable) => return Err(transport::Error::Http("status 503".into())),
+            Some(How::Limited) => return answered(refusal),
+            _ => {}
         }
         let answer = self.server.exchange(request)?;
-        if is_cut {
-            return Err(broken());
+        match how {
+            Some(How::Pending) => {
+                return answered(ResponseBatchItem {
+                    result_status: ResultStatus::OperationPending.into(),
+                    result_reason: None,
+                    result_message: None,
+                    asynchronous_correlation_value: Some(vec![1]),
+                    ..refusal
+                });
+            }
+            Some(_) => return Err(transport::Error::Io(ErrorKind::ConnectionReset.into())),
+            None => {}
         }
         let mut travelled = self.travelled.lock().unwrap();
         travelled.extend_from_slice(request);
@@ -108,6 +164,11 @@ impl Pair {
 
     fn source<T>(&self, look: impl FnOnce(&mut FakeServer) -> T) -> T {
         look(&mut self.from.server.0.lock().unwrap())
+    }
+
+    /// Cuts the target at the next request of `at`, after `spare` of them.
+    fn cut(&self, at: Operation, spare: usize, how: How) {
+        *self.to.cut.lock().unwrap() = Some(Cut { at, spare, how });
     }
 
     fn journal(&self) -> String {
@@ -373,14 +434,14 @@ fn a_run_that_is_cut_goes_on_and_makes_nothing_twice() {
         (Moves::GetAndRegister, O::Revoke),
         (Moves::GetAndRegister, O::AddAttribute),
     ] {
-        for done in [true, false] {
-            let case = format!("{at:?}, done {done}");
+        for how in [How::LostAfter, How::LostBefore] {
+            let case = format!("{at:?}, {how:?}");
             let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
             pair.target(|target| target.refuses_past_dates = true);
             let options = TransferOptions::new().allow_clear_material(true);
             // Something is moved already: the target is known to find by mark.
             pair.run(&options.clone().only(["opaque"]));
-            *pair.to.cut.lock().unwrap() = Some((at, done));
+            pair.cut(at, 0, how);
             let stopped = pair.run(&options);
             let why = stopped.stopped.as_deref().unwrap_or_default();
             assert!(why.starts_with("target: "), "{case}: {stopped:#?}");
@@ -425,6 +486,69 @@ fn a_run_that_is_cut_goes_on_and_makes_nothing_twice() {
             assert_eq!(pair.target(|target| target.live()), before, "{case}");
             let of_first = |its: &TransferredObject| its.outcome == TransferOutcome::Moved;
             assert!(!third.objects.iter().any(of_first), "{case}: {third:#?}");
+        }
+    }
+}
+
+/// The journal says `failed` only of what is certain: the target may have made
+/// the object of an answer that did not come, or that says to wait.
+#[test]
+fn what_the_target_may_have_made_is_not_said_to_have_failed() {
+    use Operation as O;
+    for (moves, at, spare, how) in [
+        // The second Register is the one without the dates that were refused.
+        (Moves::GetAndRegister, O::Register, 1, How::LostAfter),
+        (Moves::GetAndRegister, O::Register, 1, How::Pending),
+        (Moves::GetAndRegister, O::Register, 0, How::Pending),
+        (Moves::ExportAndImport, O::Import, 0, How::Pending),
+    ] {
+        let case = format!("{at:?} {spare} {how:?}");
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        pair.target(|target| target.refuses_past_dates = spare > 0);
+        let options = TransferOptions::new().allow_clear_material(true);
+        pair.run(&options.clone().only(["opaque"]));
+        pair.cut(at, spare, how);
+        let options = options.only(["aes"]);
+        let cut = pair.run(&options);
+        assert_eq!(cut.stopped.is_some(), how == How::LostAfter, "{cut:#?}");
+        assert_eq!(of(&cut, "aes").outcome, TransferOutcome::NotMoved, "{case}");
+        assert!(!pair.journal().contains("failed"), "{}", pair.journal());
+        let report = pair.run(&options);
+        let aes = of(&report, "aes");
+        assert_eq!(aes.outcome, TransferOutcome::Moved, "{case}: {aes:#?}");
+        assert_eq!(pair.moved("aes").len(), 1, "{case}");
+        let new = aes.target_id.as_deref().unwrap();
+        let (its, state, _) = pair.target(|target| target.look(new).unwrap());
+        assert_eq!(state, State::Active, "{case}");
+        assert!(its.contains(&Attribute::Name(Name::new("payments-2026"))));
+    }
+}
+
+/// A question about an object that the target does not answer is not a no.
+#[test]
+fn an_object_that_could_not_be_looked_for_is_not_made() {
+    use Operation as O;
+    let ids = ["aes", "password"];
+    for (at, spare) in [(O::Locate, 0), (O::GetAttributes, 0), (O::GetAttributes, 1)] {
+        for how in [How::Unavailable, How::Limited] {
+            let case = format!("{at:?} {spare} {how:?}");
+            let moves = Moves::ExportAndImport;
+            let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+            let options = TransferOptions::new().allow_clear_material(true).only(ids);
+            pair.run(&options);
+            std::fs::remove_file(&pair.journal).unwrap();
+            // Get Attributes alone tells that it is there.
+            pair.target(|target| target.locates_alternative_names = at == O::Locate);
+            let before = pair.target(|target| target.stored());
+            pair.cut(at, spare, how);
+            let report = pair.run(&options);
+            assert_eq!(pair.target(|target| target.stored()), before, "{case}");
+            // A server that cannot be reached stops the run; a refusal, the object.
+            let stops = how == How::Unavailable;
+            assert_eq!(report.stopped.is_some(), stops, "{case}: {report:#?}");
+            let (aes, password) = (of(&report, "aes"), of(&report, "password"));
+            assert!(aes.reason.is_some(), "{case}: {aes:#?}");
+            assert_eq!(password.reason.is_some(), stops, "{case}: {password:#?}");
         }
     }
 }
@@ -489,6 +613,96 @@ fn without_its_journal_an_object_is_known_by_its_mark() {
     }
 }
 
+/// *Locate* by the mark gives other objects first: more than one answer has.
+#[test]
+fn a_target_that_does_not_look_at_the_mark_is_not_given_an_object_twice() {
+    let versions = (Version::V2_1, Version::V2_1);
+    let options = TransferOptions::new()
+        .allow_clear_material(true)
+        .only(["aes", "opaque"]);
+    let new = || {
+        // Register gives new identifiers: only the mark tells.
+        let pair = Pair::new(versions, Moves::GetAndRegister, Moves::GetAndRegister);
+        pair.target(|target| target.ignores_alternative_names = true);
+        pair.run(&options.clone().only(["opaque"]));
+        pair.target(|target| {
+            for index in 0..12 {
+                let key = KeyBlock::raw(vec![index; 32], CryptographicAlgorithm::Aes, 256);
+                let key = ManagedObject::SymmetricKey(key);
+                target.place(&format!("other-{index}"), key, State::Active, Vec::new());
+            }
+        });
+        pair
+    };
+    // Without the journal.
+    let pair = new();
+    assert!(pair.run(&options).stopped.is_none());
+    std::fs::remove_file(&pair.journal).unwrap();
+    let before = pair.target(|target| target.live());
+    let report = pair.run(&options);
+    for id in ["aes", "opaque"] {
+        let outcome = of(&report, id).outcome;
+        assert_eq!(outcome, TransferOutcome::AlreadyThere, "{report:#?}");
+    }
+    assert_eq!(pair.target(|target| target.live()), before);
+
+    // After a cut.
+    let pair = new();
+    pair.cut(Operation::Register, 0, How::LostAfter);
+    assert!(pair.run(&options).stopped.is_some());
+    let aes = of(&pair.run(&options), "aes").clone();
+    assert_eq!(aes.outcome, TransferOutcome::Moved, "{aes:#?}");
+    assert_eq!(pair.moved("aes").len(), 1);
+
+    // If it does not list them all either, whether it was made is not known.
+    let pair = new();
+    pair.cut(Operation::Register, 0, How::LostAfter);
+    assert!(pair.run(&options).stopped.is_some());
+    pair.target(|target| target.furthest = 11);
+    let report = pair.run(&options);
+    let aes = of(&report, "aes");
+    assert_eq!(aes.outcome, TransferOutcome::NotMoved, "{aes:#?}");
+    assert!(reason(aes).contains("does not say whether"), "{aes:#?}");
+    assert!(report.notes.iter().any(|note| note.contains("the target")));
+    assert_eq!(pair.moved("aes").len(), 1);
+}
+
+/// A run that could not see all of the source is not complete.
+#[test]
+fn a_source_that_does_not_list_all_leaves_the_run_incomplete() {
+    let versions = (Version::V2_1, Version::V2_1);
+    let moves = Moves::ExportAndImport;
+    let list = |source: fn(&mut FakeServer)| {
+        let pair = Pair::new(versions, moves, moves);
+        pair.source(|server| {
+            for index in 0..500 {
+                let made = OpaqueObject {
+                    opaque_data_type: 0,
+                    opaque_data_value: vec![1].into(),
+                };
+                let made = ManagedObject::OpaqueObject(made);
+                server.place(&format!("o-{index}"), made, State::PreActive, Vec::new());
+            }
+            source(server);
+        });
+        pair.run(&TransferOptions::new().dry_run(true))
+    };
+    // It says how many there are.
+    let report = list(|source| source.furthest = 100);
+    assert_eq!(report.objects.len(), 100);
+    let why = report.stopped.unwrap();
+    assert!(why.contains("509 objects") && why.contains("100"), "{why}");
+    // It gives the same page again, and says nothing.
+    let report = list(|source| source.ignores_offset_items = true);
+    assert_eq!(report.objects.len(), 500);
+    assert!(!report.is_complete());
+    let why = report.stopped.unwrap();
+    assert!(why.contains("the same 500 again"), "{why}");
+    // And one that gives them all.
+    let report = list(|source| source.longest_page = 100);
+    assert_eq!((report.objects.len(), report.stopped), (509, None));
+}
+
 #[test]
 fn a_target_that_keeps_no_mark_is_not_given_an_object_twice() {
     let versions = (Version::V2_1, Version::V2_1);
@@ -498,7 +712,7 @@ fn a_target_that_keeps_no_mark_is_not_given_an_object_twice() {
     // Import keeps the identifier: the object is known by it, and by its Digest.
     let pair = Pair::new(versions, Moves::ExportAndImport, Moves::ExportAndImport);
     pair.target(|target| target.keeps_alternative_names = false);
-    *pair.to.cut.lock().unwrap() = Some((Operation::Import, true));
+    pair.cut(Operation::Import, 0, How::LostAfter);
     assert!(pair.run(&options).stopped.is_some());
     let report = pair.run(&options);
     assert_eq!(
@@ -507,10 +721,13 @@ fn a_target_that_keeps_no_mark_is_not_given_an_object_twice() {
         "{report:#?}"
     );
     assert_eq!(pair.target(|target| target.stored()), 2);
+    // Its journal is believed.
+    let again = pair.run(&options);
+    assert_eq!(of(&again, "aes").outcome, TransferOutcome::AlreadyThere);
     // Register does not: the user has to look.
     let pair = Pair::new(versions, Moves::GetAndRegister, Moves::GetAndRegister);
     pair.target(|target| target.keeps_alternative_names = false);
-    *pair.to.cut.lock().unwrap() = Some((Operation::Register, true));
+    pair.cut(Operation::Register, 0, How::LostAfter);
     assert!(pair.run(&options).stopped.is_some());
     let report = pair.run(&options);
     let aes = of(&report, "aes");
@@ -604,13 +821,74 @@ fn secret_material_is_in_clear_only_if_it_is_allowed() {
     assert!(pair.run(&wrapped().only(["aes"])).is_complete());
     assert!(!contains(&pair.from.travelled.lock().unwrap(), &AES));
 
-    // A source that gives it in clear when it is asked for wrapped.
+    // A source that gives it in clear when it is asked for wrapped: no other
+    // secret is asked for, in a rehearsal neither.
+    for dry_run in [true, false] {
+        let pair = Pair::new(both, Moves::ExportAndImport, Moves::ExportAndImport);
+        pair.source(|source| source.wraps = Wraps::InClear);
+        let options = wrapped().allow_clear_material(true).dry_run(dry_run);
+        let report = pair.run(&options.only(["aes", "password"]));
+        assert!(report.stopped.is_some(), "{report:#?}");
+        let aes = of(&report, "aes");
+        assert_eq!(aes.outcome, TransferOutcome::NotMoved);
+        assert!(reason(aes).contains("was erased"), "{aes:#?}");
+        let password = of(&report, "password");
+        assert_eq!(password.outcome, TransferOutcome::NotMoved);
+        assert!(!contains(&pair.from.travelled.lock().unwrap(), PASSWORD));
+        assert!(!contains(&pair.to.travelled.lock().unwrap(), &AES));
+        assert!(!pair.journal().contains("start"));
+    }
+}
+
+/// A source that unwraps what it is given wrapped, as ESKM 8.54.9 does: the
+/// first that comes in clear is the last that is asked for as it is stored. And
+/// one that answers with an object that has no key to be wrapped.
+#[test]
+fn a_source_that_unwraps_what_it_stores_is_asked_once() {
+    let both = (Version::V2_1, Version::V2_1);
+    let new = || {
+        let pair = Pair::new(both, Moves::ExportAndImport, Moves::ExportAndImport);
+        pair.source(|source| {
+            let link = Link::new(LinkType::WrappingKeyLink, "gone");
+            for (id, bytes) in [("one", [21; 32]), ("two", [22; 32])] {
+                let key = KeyBlock::raw(bytes.to_vec(), CryptographicAlgorithm::Aes, 256);
+                let its = vec![link.to_attribute(both.0).unwrap()];
+                source.place(id, ManagedObject::SymmetricKey(key), State::Active, its);
+            }
+        });
+        pair
+    };
+    let pair = new();
+    let report = pair.run(&wrapped().only(["one", "two"]));
+    for id in ["one", "two"] {
+        let object = of(&report, id);
+        assert_eq!(object.material, Some(TransferMaterial::Wrapped));
+        assert!(object.target_id.is_some(), "{object:#?}");
+    }
+    assert!(!contains(&pair.from.travelled.lock().unwrap(), &[22; 32]));
+    // Without a wrapping key there is nothing else to ask for.
+    let pair = new();
+    let report = pair.run(&TransferOptions::new().only(["one", "two"]));
+    assert!(report.stopped.is_some(), "{report:#?}");
+    assert!(!contains(&pair.from.travelled.lock().unwrap(), &[22; 32]));
+
+    // It says that it is a key, and gives an Opaque Object.
     let pair = Pair::new(both, Moves::ExportAndImport, Moves::ExportAndImport);
-    pair.source(|source| source.wraps = Wraps::InClear);
-    let report = pair.run(&wrapped().allow_clear_material(true).only(["aes"]));
-    let aes = of(&report, "aes");
-    assert_eq!(aes.outcome, TransferOutcome::NotMoved);
-    assert!(reason(aes).contains("was erased"), "{aes:#?}");
+    pair.source(|source| {
+        source.wraps = Wraps::InClear;
+        source.place(
+            "odd",
+            ManagedObject::OpaqueObject(OpaqueObject {
+                opaque_data_type: 0,
+                opaque_data_value: AES.to_vec().into(),
+            }),
+            State::PreActive,
+            vec![Attribute::ObjectType(ObjectType::SymmetricKey.into())],
+        );
+    });
+    let report = pair.run(&wrapped().only(["odd"]));
+    let odd = of(&report, "odd");
+    assert!(reason(odd).contains("was erased"), "{odd:#?}");
     assert!(!contains(&pair.to.travelled.lock().unwrap(), &AES));
 }
 
@@ -705,6 +983,41 @@ fn an_object_that_is_not_the_same_differs() {
         "{password:#?}"
     );
     assert_eq!(pair.target(|target| target.stored()), 1);
+}
+
+/// The *Digest* that is compared is the target's own: the source's is not sent,
+/// since *Import* keeps what it is given and it would be compared with itself.
+#[test]
+fn a_target_that_stores_other_bytes_is_never_said_to_have_the_same_key() {
+    for digests in [true, false] {
+        for check_use in [true, false] {
+            let pair = Pair::new(
+                (Version::V2_1, Version::V2_1),
+                Moves::ExportAndImport,
+                Moves::ExportAndImport,
+            );
+            pair.target(|target| {
+                target.imports_wrapped_bytes = true;
+                target.digests = digests;
+            });
+            let report = pair.run(&wrapped().only(["aes"]).check_use(check_use));
+            let (its, _, bytes) = pair.target(|target| target.look("aes").unwrap());
+            assert_ne!(bytes.as_deref(), Some(&AES[..]));
+            let aes = of(&report, "aes");
+            assert!(!aes.compared.contains(&"Digest".to_string()), "{aes:#?}");
+            assert!(!aes.compared.contains(&"Use".to_string()), "{aes:#?}");
+            let told = |list: &[String]| list.iter().any(|it| it.starts_with("the material: "));
+            assert_eq!(told(&aes.not_compared), !digests, "{aes:#?}");
+            assert_eq!(
+                aes.outcome == TransferOutcome::Differs,
+                digests || check_use,
+                "{aes:#?}"
+            );
+            assert_eq!(reason(aes).contains("Digest: "), digests, "{aes:#?}");
+            assert_eq!(reason(aes).contains("Use: "), check_use, "{aes:#?}");
+            assert!(!its.iter().any(|its| matches!(its, Attribute::Digest(_))));
+        }
+    }
 }
 
 #[test]
@@ -884,7 +1197,7 @@ fn what_no_object_can_go_without_is_an_error() {
     let refused = |pair: &Pair, options: TransferOptions, why: &str| {
         let error = pair.try_run(&options).unwrap_err();
         assert!(matches!(error, Error::Transfer(_)), "{error:?}");
-        assert_eq!(error.kind(), ErrorKind::Configuration);
+        assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
         assert!(error.to_string().contains(why), "{error}");
         assert_eq!(pair.target(|target| target.stored()), 1);
     };
@@ -944,6 +1257,187 @@ fn what_no_object_can_go_without_is_an_error() {
     let held = std::fs::File::open(&pair.journal).unwrap();
     held.lock().unwrap();
     refused(&pair, TransferOptions::new(), "another run is using");
+}
+
+/// The attribute `extra`, in the object `id` of a server, instead of its own.
+fn say(server: &mut FakeServer, id: &str, extra: Attribute) {
+    let (mut its, state, bytes) = server.look(id).unwrap();
+    its.retain(|attribute| attribute.tag() != extra.tag());
+    its.push(extra);
+    let key = KeyBlock::raw(bytes.unwrap(), CryptographicAlgorithm::Aes, 256);
+    server.place(id, ManagedObject::SymmetricKey(key), state, its);
+}
+
+/// A key that was served is not new in the target (KMIP 2.1 §4.24).
+#[test]
+fn a_key_that_is_not_fresh_does_not_become_so() {
+    for (moves, refuses) in [
+        (Moves::ExportAndImport, false),
+        (Moves::GetAndRegister, false),
+        (Moves::GetAndRegister, true),
+    ] {
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        pair.source(|source| {
+            say(source, "aes", Attribute::Fresh(false));
+            say(source, "aes-old", Attribute::Fresh(true));
+        });
+        if refuses {
+            pair.target(|target| target.refuses_attributes = vec![Tag::Fresh]);
+        }
+        let options = TransferOptions::new().allow_clear_material(true);
+        let report = pair.run(&options.only(["aes", "aes-old"]));
+        let its = |id: &str| {
+            let new = of(&report, id).target_id.clone().unwrap();
+            pair.target(|target| target.look(&new).unwrap().0)
+        };
+        let aes = of(&report, "aes");
+        assert_eq!(aes.outcome, TransferOutcome::Moved, "{aes:#?}");
+        assert_eq!(its("aes").contains(&Attribute::Fresh(false)), !refuses);
+        assert_eq!(lost(aes, "Fresh: "), refuses, "{aes:#?}");
+        // What is refused for it does not cost the dates.
+        assert!(its("aes").contains(&Attribute::ActivationDate(MADE + 10)));
+        // True is what a server says of a new object by itself; this one does not.
+        assert!(!its("aes-old").contains(&Attribute::Fresh(true)));
+        assert!(lost(of(&report, "aes-old"), "Fresh: "), "{report:#?}");
+    }
+}
+
+#[test]
+fn a_journal_of_another_target_is_not_believed() {
+    let versions = (Version::V2_1, Version::V2_1);
+    let new = || Pair::new(versions, Moves::GetAndRegister, Moves::GetAndRegister);
+    let options = TransferOptions::new()
+        .allow_clear_material(true)
+        .only(["aes", "aes-old"]);
+    let (one, other) = (new(), new());
+    let report = one.run(&options);
+    other.target(|target| {
+        for id in ["aes", "aes-old"] {
+            let id = of(&report, id).target_id.as_deref().unwrap();
+            let key = KeyBlock::raw(vec![1; 32], CryptographicAlgorithm::Aes, 256);
+            let key = ManagedObject::SymmetricKey(key);
+            target.place(id, key, State::Active, Vec::new());
+        }
+    });
+    std::fs::copy(&one.journal, &other.journal).unwrap();
+    let before = other.target(|target| target.live());
+    let report = other.run(&options);
+    for object in &report.objects {
+        assert_eq!(object.outcome, TransferOutcome::NotMoved, "{object:#?}");
+        assert_eq!(object.target_id, None);
+        assert!(reason(object).contains("another target"), "{object:#?}");
+    }
+    assert_eq!(other.target(|target| target.live()), before);
+}
+
+/// What protects the key is compared, and is not only a loss.
+#[test]
+fn a_key_that_is_less_protected_in_the_target_differs() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    for (kept, weaker, why) in [
+        (
+            Attribute::Sensitive(true),
+            Attribute::Sensitive(false),
+            "Sensitive: true",
+        ),
+        (
+            Attribute::Extractable(true),
+            Attribute::Extractable(false),
+            "Extractable: true",
+        ),
+    ] {
+        pair.source(|source| say(source, "aes", kept));
+        pair.run(&wrapped().only(["aes"]));
+        pair.target(|target| say(target, "aes", weaker));
+        let report = pair.run(&wrapped().only(["aes"]));
+        let aes = of(&report, "aes");
+        assert_eq!(aes.outcome, TransferOutcome::Differs, "{aes:#?}");
+        assert!(reason(aes).contains(why), "{aes:#?}");
+    }
+}
+
+/// A target that refuses the test of the key has its links all the same, and the
+/// reason says that it is a refusal.
+#[test]
+fn an_object_that_is_not_compared_has_its_links() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.target(|target| target.refuses = vec![Operation::Encrypt]);
+    let report = pair.run(&wrapped().only(["aes", "aes-old"]).check_use(true));
+    let aes = of(&report, "aes");
+    assert_eq!(aes.outcome, TransferOutcome::Differs);
+    assert!(
+        reason(aes).contains("does not say that it is another key"),
+        "{aes:#?}"
+    );
+    let (its, ..) = pair.target(|target| target.look("aes").unwrap());
+    let links: Vec<Link> = its.iter().filter_map(Attribute::as_link).collect();
+    assert_eq!(links, [Link::new(LinkType::ReplacedObjectLink, "aes-old")]);
+}
+
+/// The table of a run that stopped has what the journal knows, since it is
+/// written over that of the run before.
+#[test]
+fn the_table_of_a_run_that_stopped_has_what_was_moved_before() {
+    let moves = Moves::GetAndRegister;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    let options = TransferOptions::new()
+        .allow_clear_material(true)
+        .only(["aes", "aes-old", "password"]);
+    let identifiers = |report: &TransferReport| -> Vec<_> {
+        (report.objects.iter())
+            .map(|object| object.target_id.clone().unwrap())
+            .collect()
+    };
+    let all = identifiers(&pair.run(&options));
+    pair.cut(Operation::GetAttributes, 0, How::LostBefore);
+    let stopped = pair.run(&options);
+    assert!(stopped.stopped.is_some());
+    assert_eq!(identifiers(&stopped), all);
+    assert!(stopped.objects.iter().all(|object| object.reason.is_some()));
+    assert_eq!(stopped.to_csv().lines().count(), 4);
+    // Also of what was destroyed in the source since then.
+    let mut from = Client::over(pair.from.clone(), Version::V2_1);
+    from.destroy("password").send().unwrap();
+    assert_eq!(identifiers(&pair.run(&options)), all);
+}
+
+#[test]
+fn a_name_does_not_forge_a_line_of_the_report() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    let forged = Attribute::Name(Name::new("x)\n\nabc -> def: moved"));
+    pair.source(|source| say(source, "aes", forged));
+    let text = pair.run(&wrapped().only(["aes"])).to_text();
+    assert!(!text.lines().any(|line| line.starts_with("abc")), "{text}");
+    assert!(text.contains("x)\\n\\nabc -> def: moved"), "{text}");
+}
+
+#[test]
+fn a_short_wrapping_key_is_told() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    let told = |report: &TransferReport| report.notes.iter().any(|note| note.contains("128 bits"));
+    let options = wrapped().only(["aes"]).dry_run(true);
+    assert!(!told(&pair.run(&options)));
+    pair.source(|source| say(source, "kek-source", Attribute::CryptographicLength(128)));
+    assert!(told(&pair.run(&options)));
+}
+
+/// It has no key, and it has the identifiers of all of them.
+#[cfg(unix)]
+#[test]
+fn only_its_owner_reads_the_journal() {
+    use std::os::unix::fs::PermissionsExt;
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.run(&wrapped().only(["aes"]));
+    let mode = std::fs::metadata(&pair.journal)
+        .unwrap()
+        .permissions()
+        .mode();
+    assert_eq!(mode & 0o777, 0o600);
 }
 
 #[test]

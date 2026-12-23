@@ -4971,8 +4971,8 @@ const uint8_t *kmip_signing_key_public_key(const kmip_signing_key *key, size_t *
  * `..._SHA_512`, and 0 for Ed25519. `padding_method` is
  * `KMIP_PADDING_METHOD_PKCS1_V1_5` or `KMIP_PADDING_METHOD_PSS` for RSA, and 0
  * for the others. The mask of PSS uses the same hash, and its salt is as long
- * as it. Anything else fails with `KMIP_STATUS_CONFIGURATION`, and nothing is
- * sent.
+ * as it. Another value of KMIP fails with `KMIP_STATUS_CONFIGURATION`, and a
+ * number that is none with `KMIP_STATUS_INVALID_ARGUMENT`; nothing is sent.
  *
  * With `digested` false, `data` is the message, and the server hashes it; one
  * of more than 1 MiB is hashed here. With `digested` true, `data` is the digest
@@ -5051,12 +5051,12 @@ kmip_status kmip_byok_wrap(
 /* ---- transfer ---- */
 
 /**
- * The object is in the target as it is in the source: this run put it there.
+ * This run put the object in the target, and both servers say the same of it.
  */
 #define KMIP_TRANSFER_OUTCOME_MOVED 1u
 
 /**
- * It was there already, by an earlier run, and is as in the source.
+ * It was there already, by an earlier run, and both servers say the same of it.
  */
 #define KMIP_TRANSFER_OUTCOME_ALREADY_THERE 2u
 
@@ -5066,7 +5066,8 @@ kmip_status kmip_byok_wrap(
 #define KMIP_TRANSFER_OUTCOME_WOULD_MOVE 3u
 
 /**
- * It is in the target, and the servers do not say the same of it.
+ * It is in the target, and the servers do not say the same of it or it could not
+ * be compared: the reason says which.
  */
 #define KMIP_TRANSFER_OUTCOME_DIFFERS 4u
 
@@ -5116,7 +5117,7 @@ typedef struct kmip_transfer_options {
     size_t size;
     /**
      * A rehearsal: asks both servers and says what would happen to each
-     * object. Nothing is changed in either, nor is the journal written.
+     * object. Nothing is written in either, nor is the journal written.
      */
     bool dry_run;
     /**
@@ -5203,7 +5204,8 @@ typedef struct kmip_transferred_object {
      */
     kmip_text_list lost;
     /**
-     * What both servers say the same of.
+     * What both servers say the same of. Only `Digest` and `Use` say that it is
+     * the same key.
      */
     kmip_text_list compared;
     /**
@@ -5241,9 +5243,9 @@ kmip_status kmip_transfer(
     kmip_error **error);
 
 /**
- * Whether the run got to its end and every object is in the target as it is
- * in the source, or would be in a rehearsal. What was lost on the way is in
- * each object. False for null.
+ * Whether the run got to its end, every object is in the target (or would be,
+ * in a rehearsal) and the servers say nothing different of any. What was lost on
+ * the way, and what could not be compared, is in each object. False for null.
  */
 bool kmip_transfer_report_complete(const kmip_transfer_report *report);
 
@@ -5258,8 +5260,10 @@ bool kmip_transfer_report_dry_run(const kmip_transfer_report *report);
 const char *kmip_transfer_report_source(const kmip_transfer_report *report);
 
 /**
- * Why the run stopped before its end: a connection that was lost, a journal
- * that could not be written. Run it again. Null if it did not stop.
+ * Why the run stopped before its end: a connection that was lost or a journal
+ * that could not be written, and then run it again; a source that gave in clear a
+ * key it was asked for wrapped, or that does not list all of its objects. Null if
+ * it did not stop.
  */
 const char *kmip_transfer_report_stopped(const kmip_transfer_report *report);
 

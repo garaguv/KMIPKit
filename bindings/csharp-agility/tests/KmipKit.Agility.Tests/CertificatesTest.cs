@@ -78,6 +78,11 @@ public sealed class CertificatesTest
         Assert.Equal(RotationProblemKind.NotAsReplaced, wrong.Problems[0].Kind);
         Assert.Equal(key, wrong.Created.PublicKey);
         Assert.Equal(["web"], wrong.Replaced.Names);
+
+        // Out of use, it replaces nothing: the old one warns again.
+        client.Revoke(id, Structures.RevocationReason(RevocationReasonCode.Superseded)).Send();
+        Assert.True(Assert.Single(Certificates.List(client, Month).Certificates, one => one.UniqueIdentifier == old).Expiring);
+        Fails(AgilityStatus.Refused, () => Certificates.Renew(client, old));
     }
 
     [Fact]

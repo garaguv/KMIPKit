@@ -4708,8 +4708,8 @@ final class Native {
      * {@code ..._SHA_512}, and 0 for Ed25519. {@code padding_method} is
      * {@code KMIP_PADDING_METHOD_PKCS1_V1_5} or {@code KMIP_PADDING_METHOD_PSS} for RSA, and 0
      * for the others. The mask of PSS uses the same hash, and its salt is as long
-     * as it. Anything else fails with {@code KMIP_STATUS_CONFIGURATION}, and nothing is
-     * sent.
+     * as it. Another value of KMIP fails with {@code KMIP_STATUS_CONFIGURATION}, and a
+     * number that is none with {@code KMIP_STATUS_INVALID_ARGUMENT}; nothing is sent.
      *
      * With {@code digested} false, {@code data} is the message, and the server hashes it; one
      * of more than 1 MiB is hashed here. With {@code digested} true, {@code data} is the digest
@@ -4808,9 +4808,9 @@ final class Native {
         Library.function("kmip_transfer_report_complete", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
     /**
-     * Whether the run got to its end and every object is in the target as it is
-     * in the source, or would be in a rehearsal. What was lost on the way is in
-     * each object. False for null.
+     * Whether the run got to its end, every object is in the target (or would be,
+     * in a rehearsal) and the servers say nothing different of any. What was lost on
+     * the way, and what could not be compared, is in each object. False for null.
      */
     static boolean kmip_transfer_report_complete(MemorySegment report) {
         try {
@@ -4852,8 +4852,10 @@ final class Native {
         Library.function("kmip_transfer_report_stopped", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
     /**
-     * Why the run stopped before its end: a connection that was lost, a journal
-     * that could not be written. Run it again. Null if it did not stop.
+     * Why the run stopped before its end: a connection that was lost or a journal
+     * that could not be written, and then run it again; a source that gave in clear a
+     * key it was asked for wrapped, or that does not list all of its objects. Null if
+     * it did not stop.
      */
     static MemorySegment kmip_transfer_report_stopped(MemorySegment report) {
         try {
