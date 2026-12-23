@@ -144,13 +144,14 @@ enum class Cloud : std::uint32_t {
 
 /// What happened to an object of a `Transfer`. From 1.3.0 on, as the two after it.
 enum class TransferOutcome : std::uint32_t {
-    /// The object is in the target as it is in the source: this run put it there.
+    /// This run put the object in the target, and both servers say the same of it.
     Moved = 1u,
-    /// It was there already, by an earlier run, and is as in the source.
+    /// It was there already, by an earlier run, and both servers say the same of it.
     AlreadyThere = 2u,
     /// Only in a rehearsal: it would be moved.
     WouldMove = 3u,
-    /// It is in the target, and the servers do not say the same of it.
+    /// It is in the target, and the servers do not say the same of it or it could not be compared:
+    /// the reason says which.
     Differs = 4u,
     /// It is not in the target, or it is not known.
     NotMoved = 5u,

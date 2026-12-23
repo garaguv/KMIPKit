@@ -6,7 +6,7 @@ another (the *target*), with its attributes, its state and its links. The end is
 table of old and new identifiers that your applications need.
 
 ```sh
-# Changes nothing in either server: says what would happen to each object, and what would be lost.
+# Writes nothing in either server: says what would happen to each object, and what would be lost.
 kmipkit transfer old-hsm --server old --to-server new --journal old-hsm.journal \
     --wrapping-key-from KEK-IN-OLD --wrapping-key-to KEK-IN-NEW --dry-run
 
@@ -41,7 +41,9 @@ For each object of the source that your user can see:
 5. *Get Attributes* in the target: both servers are compared.
 
 At the end, the links between objects (public and private key, certificate, replaced and replacement,
-wrapping key...) are written with the new identifiers. In the source, everything it does only reads.
+wrapping key...) are written with the new identifiers. In the source, everything it does only reads. One thing the
+source changes by itself: *Get*, asked of a source without *Export* and in a rehearsal too, makes the *Fresh* of a key
+false, as any *Get* does. A key that was not *Fresh* in the source is made so in the target.
 
 ## The two ways
 
@@ -70,7 +72,7 @@ source wraps each object with it (AES Key Wrap with Padding, RFC 5649) and the t
 | | In the source | In the target |
 |---|---|---|
 | Operations | *Get* or *Export* with a *Key Wrapping Specification* | *Import* with *Key Wrap Type* *Not Wrapped* |
-| The key | AES, Active, for *Wrap Key* | The same, Active, for *Unwrap Key* |
+| The key | AES, of 256 bits if it wraps any so long, Active, for *Wrap Key* | The same, Active, for *Unwrap Key* |
 | Its *Cryptographic Parameters* | *Block Cipher Mode* `AESKeyWrapPadding`: the server refuses what the key does not say | The same |
 
 To have the same key in both:
@@ -90,12 +92,14 @@ each side. They are erased after use, and are never in the journal, the report, 
 on a machine you would trust with all of your keys. Certificates and public keys are not secret, and are
 always moved.
 
-A server that answers with a key in clear when it was asked for it wrapped is told in the report. That key is
-erased and is not sent, but it did travel in clear inside TLS.
+**A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That
+key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it
+stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked
+for wrapped with the wrapping key.
 
 ## The rehearsal
 
-`--dry-run` asks both servers and changes nothing: neither has a new object nor attribute, and no
+`--dry-run` asks both servers and writes nothing: neither has a new object nor attribute, and no
 journal is written. It asks for the material of what goes wrapped, so that a refusal is known. Of what
 would go in clear it does not, and says so.
 
@@ -104,7 +108,7 @@ It cannot know whether the target will take each object: only making it tells th
 ## Stopping and going on
 
 Stop it as you like, also with the machine: run the same command again. The journal is a text file
-with the identifiers of what was begun and what was ended, and no key.
+with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it.
 
 - What was ended is compared and **not changed**, since it may be in use. Only the links to objects that were moved
   later are added.
@@ -112,10 +116,15 @@ with the identifiers of what was begun and what was ended, and no key.
 - What somebody destroyed in the target is not made again.
 - **Without the journal**, an object is known by its *Alternative Name*,
   `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. Use always the same name
-  for the same server. Two sources into one target take two names and two journals.
+  for the same server. Two sources into one target take two names and two journals; one source into two targets,
+  two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved.
 
 If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and
-does not search by it, an object is known without the journal only where it kept its identifier, as *Import* does.
+does not search by it, it depends on what it answers:
+
+- Other objects: every object of the target is read once in each run, a request for each, to find the marks.
+- None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does.
+
 An object that was cut may then end as "the target does not say whether it did": look for it there, and do what
 the reason says.
 
@@ -128,20 +137,28 @@ As text, as JSON (`--json`), and the table as CSV (`--table FILE`). Of each obje
 | | |
 |---|---|
 | `source_id`, `target_id` | The old and the new identifier |
-| `outcome` | `moved`; `already_there`, by an earlier run; `would_move`, in a rehearsal; `differs`: it is there and the servers say different things of it; `not_moved` |
+| `outcome` | `moved`; `already_there`, by an earlier run; `would_move`, in a rehearsal; `differs`: it is there, and the servers say different things of it or it could not be compared; `not_moved` |
 | `reason` | Of the last two, why |
 | `way`, `material` | `import` or `register`; `wrapped`, `as_stored` (the source keeps it wrapped), `public` or `clear` |
 | `lost` | What the target does not have of it, each with its reason |
-| `compared` | What both say the same of: type, algorithm, length, usage, state and *Digest* |
-| `not_compared` | What could not be compared. Without a common *Digest*, **nothing says that it is the same key** but its use |
+| `compared` | What both say the same of: type, algorithm, length, usage, *Sensitive*, *Extractable*, state and *Digest* |
+| `not_compared` | What could not be compared, and why |
+
+**What says that it is the same key** is *Digest* under `compared`, or `Use`; the rest are attributes, which
+the target may only repeat as they were given to it. The *Digest* compared is the one the target makes: that of the source is never
+sent. If the target gives none, or none of the same hash and *Key Format Type*, `not_compared` has
+`the material`, and the object is `moved` all the same: then only `--check-use` shows that the key is the same,
+and of the keys it does not take, nothing does.
 
 `--check-use` (`check_use`) uses each key: the target encrypts and the source decrypts, or the target signs
 and the source verifies. It takes Active AES keys and RSA and EC private keys whose usage allows it, and
-says of the others why not. It counts as a use of the key in both servers.
+says of the others why not. It counts as a use of the key in both servers. If the target refuses, the object
+`differs` and the reason says so: that is not proof of another key.
 
 ## Afterwards
 
-Keep the source until your applications work with the new identifiers. Then, with what there is:
+Keep the source until your applications work with the new identifiers, and until every key you need has *Digest* or
+`Use` under `compared`, or was tried by hand. Then, with what there is:
 
 1. Revoke the keys in the source, so that nothing uses them there: `kmipkit key revoke ID --reason
    superseded`. What still fails in some application is what was forgotten.
@@ -158,9 +175,9 @@ Read from what each one answered in [its report](interop/README.md). A transfer 
 
 | Server | As the source | As the target |
 |---|---|---|
-| Cosmian KMS 5.30.0 (KMIP 2.x) | *Export*, *Get* and wrapping with RFC 5649 work. It refuses *Get* of a deactivated key and not *Export*, which is asked first | *Import* works, also of wrapped keys. It searches by *Alternative Name* |
+| Cosmian KMS 5.30.0 (KMIP 2.x) | *Export*, *Get* and wrapping with RFC 5649 work. It refuses *Get* of a deactivated key and not *Export*, which is asked first | *Import* works, also of wrapped keys. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once |
 | Utimaco ESKM 8.54.9 | *Export* works, and wrapping with AES. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way | **Use `--register-only`**: its *Import* gives another identifier, and what it makes can never be revoked nor destroyed. It unwraps a key that is registered wrapped. It refuses *Object Group*; and *Deactivate*, so speak KMIP 2.1 to it, where a key is deactivated with *Revoke* |
-| PQCToday KMIP 0.17.0 (KMIP 3.0) | *Export* works. What it wraps with AES is not the key: only in clear. Its own private keys do not leave it | *Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear |
+| PQCToday KMIP 0.17.0 (KMIP 3.0) | *Export* works. What it wraps with AES is not the key: only in clear. Its own private keys do not leave it | *Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name* |
 
 For another server, or another version, run [the verifications](../verifications/README.md#moving-keys-from-another-server)
 against a test one: they say what it does of what a transfer needs.
@@ -178,6 +195,7 @@ some thousands of objects take.
 | An *Opaque Object* without `--allow-clear-material` | KMIP cannot wrap it. Allow it for those alone, with `--only` |
 | **A target without *Import*, with a wrapping key**: the keys stay wrapped there | See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key |
 | Objects your user cannot see | They are not listed, so the report cannot name them. Run it as a user who sees all |
+| A source that does not list all of its objects: it says that it has more, or gives the same page again | What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only` |
 | Archived objects | They are told. *Recover* them in the source, and run it again |
 | Destroyed objects | There is nothing to move. Their record stays in the source |
 | Users, groups and credentials of KMIP 3.0 | They are told, and not moved: make them in the target |

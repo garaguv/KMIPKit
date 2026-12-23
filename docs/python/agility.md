@@ -312,7 +312,8 @@ What a renewal fails with, before there is a new certificate, is
 an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate cannot be read),
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
 or what the request raised, as it is. What Ctrl+C raises once the certificate was made has
-the `Renewed` in its attribute `renewed`, as a rotation does.
+the `Renewed` in its attribute `renewed`, as a rotation does. With a
+`kmipkit_agility_c` older than 1.3.0, both raise `NotImplementedError`.
 Once there is one it does not fail: look at the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the
@@ -939,22 +940,21 @@ with (
     print(f"the central server listens on {central.address}")
 ```
 
-A new version, pushed:
+A new version, pushed. `write` puts it [whole](../agility/central-server.md#writing-policies), from
+[`_common.py`](../../bindings/python-agility/examples/_common.py):
 
 <!-- python-example: bindings/python-agility/examples/central.py#push -->
 ```python
 # 3. Whoever administers the policies writes a new version, which
 #    also refuses ChaCha20, in the server's folder. The server reads
 #    it within a second and pushes it; here it is asked to now.
-path = folder / "payments.yaml"
 following = (
-    path.read_text()
+    (folder / "payments.yaml")
+    .read_text()
     .replace("serial: 1", "serial: 2")
     .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]")
 )
-temporary = folder / ".payments.yaml.new"
-temporary.write_text(following)
-temporary.replace(path)
+write(folder, following)
 print(f"the server pushed {len(central.refresh())} new version(s)")
 # The program takes it as it arrives; a refresh makes sure it has.
 store.refresh()

@@ -454,13 +454,14 @@ class Cloud(IntEnum):
 class TransferOutcome(IntEnum):
     """What happened to an object of a transfer (`kmipkit.transfer`). From 1.3.0 on."""
 
-    #: The object is in the target as it is in the source: this run put it there.
+    #: This run put the object in the target, and both servers say the same of it.
     MOVED = 0x1
-    #: It was there already, by an earlier run, and is as in the source.
+    #: It was there already, by an earlier run, and both servers say the same of it.
     ALREADY_THERE = 0x2
     #: Only in a rehearsal: it would be moved.
     WOULD_MOVE = 0x3
-    #: It is in the target, and the servers do not say the same of it.
+    #: It is in the target, and the servers do not say the same of it or it could not
+    #: be compared: the reason says which.
     DIFFERS = 0x4
     #: It is not in the target, or it is not known.
     NOT_MOVED = 0x5

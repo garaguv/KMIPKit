@@ -101,8 +101,10 @@ public static class KmipFieldEncryption
     {
         byte[] bound = Bound(envelope, pool, context);
         ArgumentNullException.ThrowIfNull(indexKey);
-        // One that holds what was read, a fingerprint, would be written as the fingerprint of a fingerprint.
-        if (property.Metadata.PropertyInfo is not { } info || info.DeclaringType?.GetField(
+        // One that holds what was read, a fingerprint, would be written as the fingerprint of a fingerprint. EF Core
+        // writes in the field it finds, such as _ibanSearch, without the setter.
+        if (property.Metadata.PropertyInfo is not { } info || property.Metadata.FieldInfo is not null
+            || info.DeclaringType?.GetField(
                 $"<{info.Name}>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic) is not null)
         {
             throw new ArgumentException(

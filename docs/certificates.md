@@ -1,10 +1,9 @@
 # Certificates: which end soon, and their renewal
 
-From 1.3.0 on. A KMS that keeps certificates does not say when one is about to
-end: KMIP has no attribute with the dates of an X.509 certificate, and the
-*Deactivation Date* of the object is another thing, which many servers leave
-empty. KMIPKit reads each certificate and says it, and has one issued again
-when it is time:
+A KMS that keeps certificates does not say when one is about to end: KMIP has no
+attribute with the dates of an X.509 certificate, and the *Deactivation Date* of the
+object is another thing, which many servers leave empty. KMIPKit reads each certificate
+and says it, and has one issued again when it is time:
 
 - **the list**: every certificate the client sees, with its subject, its dates
   and whether it ends within the time you ask for;
@@ -12,9 +11,10 @@ when it is time:
   the names and the links KMIP gives a replacement, and the old one kept until
   you revoke it.
 
-They are in the packages of [crypto-agility](agility.md), and need no policy and
-no `Guard`: a client is enough. The private key is never asked for: it stays in
-the KMS.
+They are in the packages of [crypto-agility](agility.md) (from 1.3.0 on for Java, C#,
+C++ and Python, and from 1.2.0 on for Rust, C and Go) and in the command line (from
+1.3.0 on), and need no policy and no `Guard`: a client is enough. The private key is
+never asked for: it stays in the KMS.
 
 | Language | The list | The renewal |
 |---|---|---|
@@ -38,8 +38,15 @@ Every certificate has one of three answers:
 | `expiring` | What it means |
 |---|---|
 | yes | It ends within that time, or has ended already. |
-| no | It lasts longer; or nobody uses it: it was revoked or destroyed, or another one replaces it. |
+| no | It lasts longer; or it is out of use in the KMS: it was revoked, its *Deactivation Date* has passed, or another one that is in use replaces it. |
 | not known | Its value or its dates could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too. |
+
+The answer is about the KMS, which does not know where a certificate is
+installed. One whose *Deactivation Date* passed is a no although the certificate
+inside may last longer and still be on a server: look at `state` and `not_after`
+for those. And while the one that replaces it is in use, the old one is a no: if a
+renewal went wrong, [revoke the new one](#when-the-new-certificate-is-not-to-be-used)
+and the old one warns again.
 
 The list is not complete if the server gave fewer certificates than it says it
 has, which it also says (`complete`).
@@ -73,11 +80,13 @@ its node exporter:
 ```python
 import json, os, subprocess
 
-told = subprocess.run(["kmipkit", "certificate", "expiring", "--json"], stdout=subprocess.PIPE)
+# Within so many days that every one in use ends: those out of use are left out.
+command = ["kmipkit", "certificate", "expiring", "--within", "4000000", "--json"]
+told = subprocess.run(command, stdout=subprocess.PIPE)
 listed = json.loads(told.stdout)  # it stops here if there is no list, and the last file stays
 with open("kms.prom.new", "w") as file:
     for one in listed["certificates"]:
-        if one["not_after"] is not None and one["replaced_by"] is None:
+        if one["expiring"]:
             labels = f"id={json.dumps(one['id'])}"
             file.write(f"kms_certificate_not_after_seconds{{{labels}}} {one['not_after']}\n")
 os.replace("kms.prom.new", "/var/lib/node_exporter/kms.prom")
@@ -119,7 +128,8 @@ copies them.
 2. It asks the server for the new one. **Until here an error is an error**, and
    nothing has changed.
 3. It reads the new one, and compares it: the same subject, at least the same
-   alternative names, the key it had to be of, and not ended already.
+   alternative names, the key it had to be of, valid now (or once `offset` has
+   passed) and not ended already.
 4. It activates it if the server did not, and it does not have to wait (`offset`).
 5. It writes the links KMIP gives a replacement (*Replacement Object Link*,
    *Replaced Object Link*) if the server did not, and moves the names of the old
@@ -129,7 +139,18 @@ copies them.
 
 From step 3 on it does not fail: the server has a certificate, and its identifier
 is what matters. What is not right is in `problems`, and a problem that
-leaves the new certificate in doubt stops there: the names stay with the old one.
+leaves the new certificate in doubt stops there. Who has the names then depends on
+the operation:
+
+- With *Certify*, **the old one**: the names move last, in step 5.
+- With *Re-certify*, **the new one**. KMIP has the server move the names, write the
+  links and lead the public key to the new certificate in the operation itself (2.1
+  §6.1.45), before anybody can compare anything. KMIPKit cannot prevent it; the
+  problem says it, and [this is how it is undone](#when-the-new-certificate-is-not-to-be-used).
+
+If a program takes its certificate from the KMS by name, and what the authority
+issues may differ, renew with *Certify*: a new pair, or a PKCS#10 request of
+another key.
 
 **The old certificate is neither revoked nor destroyed**, and it is still valid
 for whoever receives it. Install the new one everywhere, and then revoke the old one.
@@ -140,19 +161,37 @@ ask for another: it finds it by the link of the old one, by that of the public k
 or by its name (`NAME-renewing`, which a *Certify* gives it until it takes
 the name of the old one). An old certificate without a name that is renewed for a
 PKCS#10 request of another key leaves nothing to find it by: see what the server
-has before you call it again.
+has before you call it again. It does not go on with one that was revoked.
 
 ### What to do with each problem
 
 | Problem | What it is | What to do |
 |---|---|---|
-| Not as replaced | The new one is for another subject, lacks an alternative name, or is of another key; or the server answered with the old one. | Do not install it. Revoke it, and see what the authority behind the KMS issues. |
-| Dates | It has ended already, or does not last longer than the old one: many authorities end a certificate when they end themselves. | Look at `not_after`. If it had not ended, the renewal went on. |
+| Not as replaced | The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one. | Do not install it. See what the authority behind the KMS issues, and [undo it](#when-the-new-certificate-is-not-to-be-used). |
+| Dates | It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves. | Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, [undo it](#when-the-new-certificate-is-not-to-be-used). If it only ends too soon, the renewal went on. |
 | Not active | It could not be activated. | Put the cause right and call it again. |
 | Not linked | A link could not be written, or leads to another certificate; or the server did not link the public key to the new one. | If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again. |
 | Name not moved | The new one does not have the names. | Who looks for it by name still finds the old one: call it again. |
 | Replaced not active | The server took the old one out of use at once. | Install the new one now. |
 | Unread | Something could not be read, so it is not known to be right. | Call it again. |
+
+### When the new certificate is not to be used
+
+Revoking it is not enough: names are unique in a server, and it has one. With its
+identifier, `NEW`, and that of the old one, `OLD`, from any of the
+[languages](README.md) (the command line has nothing for attributes):
+
+1. *Delete Attribute* of each *Name* of `NEW`: after a *Certify*, `NAME-renewing`;
+   after a *Re-certify*, those of `OLD`.
+2. After a *Re-certify*, *Add Attribute* of those names to `OLD`: programs that look for
+   it by name find it again.
+3. *Revoke* `NEW`. From now on the list warns of `OLD` again, by its date.
+4. After a *Re-certify*, *Delete Attribute* of the *Replacement Object Link* of `OLD` (in KMIP
+   2.x, the *Link* of that type). Until then a renewal of `OLD` is refused, and says
+   this: that link says it was renewed.
+
+Then renew `OLD` again. If you destroy `NEW` and it was for a new public key, the
+key may keep a *Certificate Link* to it: take that away too, or make another pair.
 
 ### The dates of the object are not those of the certificate
 

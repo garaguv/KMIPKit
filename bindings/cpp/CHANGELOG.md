@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `reuse_data_key` and the native library of this release, a data key seals 1 GiB
+  of data at most (`Envelope::reuse_data_key_bytes` changes it): at most one more
+  *Encrypt* for each GiB. And more than 2^32 messages count as 2^32.
+
 ### Added
 
 - `Transfer::run`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves the
@@ -30,10 +38,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   in memory: no call to the KMS for each value. Read first
   [what it reveals](../../docs/blind-index.md#what-it-reveals).
 - `Envelope::reuse_data_key_bytes`: how many bytes of data a data key reused by
-  `reuse_data_key` seals, 1 GiB unless told otherwise. It applies to
-  programs that already reuse data keys: at most one more *Encrypt* for each
-  GiB. No setting makes a data key seal more than 2^32 messages or be shared
-  for more than 1 TiB.
+  `reuse_data_key` seals, 1 GiB unless told otherwise. No setting makes a data key seal
+  more than 2^32 messages or be shared for more than 1 TiB.
 - `Envelope::clear_data_keys`: erases the data keys kept by `reuse_data_key`
   and `cache_data_keys`, so that a KMS key revoked stops working at
   once instead of when their time passes. A process made with `fork` starts

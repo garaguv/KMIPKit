@@ -36,6 +36,10 @@ autorizados por el CCN", and the guide says which:
 | mp.si.2, media | Levels MEDIO and ALTO; backups, R2, ALTO |
 | mp.info.3, electronic signature | R2, or a national or European scheme: levels MEDIO and ALTO |
 
+**Not checked**: whether R1 of mp.com.2 is asked for by the category of the system,
+as this table says, or by a level (MEDIO, ALTO), as the measures below it. No rule of
+the pack depends on it.
+
 So in category BASICA this pack asks for more than op.exp.10 does.
 
 ## Recommended and Legacy
@@ -89,6 +93,9 @@ there, or only in a summary of the edition of May 2022.
 | `legacy-signatures` | Reports a classical signature, by its name | As `legacy-public-key` | Seen |
 | `no-ecb` | Refuses *Encrypt* in ECB | Guide, section 3.2; the modes, May 2022 | No |
 | `unauthenticated-modes` | Reports CBC, CTR, CFB and OFB | Guide, sections 3.2, 3.7.1 and 3.8 | Seen |
+
+An elliptic curve pair that names neither its length nor its curve is reported by
+`legacy-public-key` and passes: no rule can ask for one or the other.
 
 Trust service providers have annex 1 of the guide, which lets them sign with
 RSA of 1900 to 3000 bits until 31 December 2026: `modulus-3072` refuses those

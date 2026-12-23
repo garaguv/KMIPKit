@@ -210,8 +210,10 @@ uint32_t kmip_agility_abi_version(void);
 #define KMIP_AGILITY_PROBLEM_OTHER_NAMES 256u
 /**
  * Of a renewal: the new certificate is not for the subject, the names or the
- * key it had to be, or the server answered with the one to replace. The names
- * were not moved to it: do not install it. From 1.3.0 on.
+ * key it had to be, or the server answered with the one to replace. Do not
+ * install it. After a Certify the names are still those of the old one; after a
+ * Re-certify the server has moved them to it (docs/certificates.md). From 1.2.0
+ * on.
  */
 #define KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED 512u
 /* Any other bit: a kind of a later library. */
@@ -848,7 +850,7 @@ static inline kmip_status kmip_agility_create_key(
  *                             not known
  *       "error"               why it could not be read, or null
  *
- * The certificates of a server (from 1.3.0 on) are an object:
+ * The certificates of a server (from 1.2.0 on) are an object:
  *
  *     "complete"              as in an inventory
  *     "certificates"          an array of objects:
@@ -864,8 +866,9 @@ static inline kmip_status kmip_agility_create_key(
  *       "public_key"          the identifier of its public key, or null
  *       "replaced_by"         that of the one that replaces it, or null
  *       "expiring"            whether it ends within the time asked, or has
- *                             ended; false if it is not in use; null: not
- *                             known, which is not a no
+ *                             ended; false if it is not in use, or one that
+ *                             is replaces it; null: not known, which is not
+ *                             a no
  *       "error"               why it could not be read, or null
  *
  * A renewal is an object: "created" and "replaced", each one of those
@@ -994,7 +997,7 @@ typedef struct kmip_agility_task {
 #define KMIP_AGILITY_TASK_INIT { .size = sizeof(kmip_agility_task) }
 #endif
 
-/** How kmip_agility_renew_certificate renews one. From 1.3.0 on. */
+/** How kmip_agility_renew_certificate renews one. From 1.2.0 on. */
 typedef struct kmip_agility_renewal {
     /** sizeof(kmip_agility_renewal): set by its _INIT macro. */
     size_t size;
@@ -1142,7 +1145,7 @@ kmip_status kmip_agility_guard_start(
 /**
  * The same, to read the certificates of a server; `within_seconds` and
  * `page_size` are those of kmip_agility_certificates. It needs no guard.
- * From 1.3.0 on.
+ * From 1.2.0 on.
  */
 kmip_status kmip_agility_certificates_start(
     uint64_t within_seconds,
@@ -1153,7 +1156,7 @@ kmip_status kmip_agility_certificates_start(
 
 /**
  * The same, to renew a certificate (kmip_agility_renew_certificate). What
- * `renewal` points to is copied. It needs no guard. From 1.3.0 on.
+ * `renewal` points to is copied. It needs no guard. From 1.2.0 on.
  */
 kmip_status kmip_agility_renewal_start(
     const kmip_agility_renewal *renewal,
@@ -1844,7 +1847,7 @@ static inline kmip_status kmip_agility_inventory(
  * kmip_agility_inventory. Nothing is changed on the server, and no guard is
  * needed (docs/certificates.md). Fails as kmip_agility_inventory, and only if
  * the certificates cannot be listed: one that cannot be read has its "error"
- * and an "expiring" of null, of which a monitor has to warn too. From 1.3.0 on.
+ * and an "expiring" of null, of which a monitor has to warn too. From 1.2.0 on.
  */
 static inline kmip_status kmip_agility_certificates(
     kmip_client *client,
@@ -1882,7 +1885,7 @@ static inline kmip_status kmip_agility_certificates(
  * same options: it goes on with the certificate made before. Otherwise it
  * fails as kmip_agility_run; KMIP_AGILITY_STATUS_NOT_KNOWN if the certificate
  * could not be read, and KMIP_STATUS_REFUSED if what is asked cannot be done
- * (docs/certificates.md). From 1.3.0 on.
+ * (docs/certificates.md). From 1.2.0 on.
  */
 static inline kmip_status kmip_agility_renew_certificate(
     kmip_client *client,

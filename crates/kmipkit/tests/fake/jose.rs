@@ -223,6 +223,11 @@ impl FakeServer {
             signature = der.r().to_vec_padded(size).map_err(refused)?;
             signature.extend(der.s().to_vec_padded(size).map_err(refused)?);
         }
+        if self.strips_zeros && key.id() == Id::RSA {
+            let zeros = signature.iter().take_while(|byte| **byte == 0).count();
+            self.stripped += usize::from(zeros > 0);
+            signature.drain(..zeros);
+        }
         let response = SignResponse {
             signature_data: Some(signature),
             unique_identifier: Some(id.into()),

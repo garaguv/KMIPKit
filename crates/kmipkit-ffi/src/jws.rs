@@ -131,6 +131,8 @@ pub unsafe extern "C" fn kmip_jws_key_sign(
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
+        // SAFETY: the caller's buffer, looked at before the server is asked.
+        unsafe { kmip_buffer::check(signature) }?;
         let key = known(key).ok_or_else(|| Failure::argument("key is required"))?;
         // SAFETY: the caller's promises.
         let client = unsafe { kmip_client::of(client) }?;

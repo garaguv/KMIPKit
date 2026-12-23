@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -342,6 +343,71 @@ func TestEnvelopeDataKeysAreKeptUpToTheirBytesAndUntilCleared(t *testing.T) {
 	}
 	if _, err := envelope.Open(client, sealed[1], envelopeContext); kindOf(err) != kmipkit.StatusServer {
 		t.Errorf("after ClearDataKeys: %v", err)
+	}
+}
+
+// lateReader is data that comes when the data keys are cleared, or after 10
+// seconds.
+type lateReader struct {
+	once             sync.Once
+	reading, cleared chan struct{}
+	inTime           bool
+}
+
+func (r *lateReader) Read([]byte) (int, error) {
+	r.once.Do(func() { close(r.reading) })
+	select {
+	case <-r.cleared:
+		r.inTime = true
+	case <-time.After(10 * time.Second):
+	}
+	return 0, io.EOF
+}
+
+func TestEnvelopeTheDataKeysAreClearedWhileOtherGoroutinesSeal(t *testing.T) {
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	envelope := newEnvelope(t, kmsKey(t, client))
+	if err := envelope.ReuseDataKey(100, time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	late := &lateReader{reading: make(chan struct{}), cleared: make(chan struct{})}
+	done := make(chan struct{})
+	var group sync.WaitGroup
+	for range 4 {
+		other := s.connect(t, acmeOptions(s))
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			for {
+				select {
+				case <-done:
+					return
+				default:
+				}
+				if _, err := envelope.Seal(other, envelopeData(10), envelopeContext); err != nil {
+					t.Error(err)
+					return
+				}
+			}
+		}()
+	}
+	group.Add(1)
+	go func() {
+		defer group.Done()
+		defer close(done)
+		if err := envelope.SealStream(client, late, io.Discard, envelopeContext); err != nil {
+			t.Error(err)
+		}
+	}()
+	<-late.reading
+	if err := envelope.ClearDataKeys(); err != nil {
+		t.Error(err)
+	}
+	close(late.cleared)
+	group.Wait()
+	if !late.inTime {
+		t.Error("ClearDataKeys waited for the calls running")
 	}
 }
 

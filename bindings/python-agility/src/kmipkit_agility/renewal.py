@@ -1,6 +1,6 @@
 """The certificates of a server: which end soon, and their renewal
-(docs/certificates.md). They need no `Guard`. From 1.3.0 on, with a C library
-of 1.3.0 or later."""
+(docs/certificates.md). They need no `Guard`. From 1.3.0 on, with
+kmipkit_agility_c 1.2.0 or later."""
 
 from __future__ import annotations
 
@@ -78,6 +78,7 @@ def certificates(client: Client, within: timedelta, page_size: int = 500) -> Cer
     itself. It fails only if they cannot be listed: one that cannot be read
     has its `error`, and an `expiring` of None, of which a program that warns
     has to warn too."""
+    _needs("kmip_agility_certificates_start")
     seconds = whole(within // timedelta(seconds=1), "within", 64)
     size = whole(page_size, "page_size")
     answer = run_steps(
@@ -119,6 +120,7 @@ def renew_certificate(
     again with the same options if it was interrupted or has problems: it goes
     on with the certificate made before. An order to stop, as Ctrl+C, that
     comes once it was made has the `Renewed` in its attribute `renewed`."""
+    _needs("kmip_agility_renewal_start")
     after = None if offset is None else pointer(c_uint32(whole(offset, "offset")))
     wanted = Item.structure(Tag.ATTRIBUTES, *attributes).encode() if attributes else None
     with keeping() as keep:
@@ -136,6 +138,11 @@ def renew_certificate(
             ("renewed", _renewed),
         )
     return _renewed(done.answer)
+
+
+def _needs(function: str) -> None:
+    if not hasattr(lib(), function):
+        raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")
 
 
 def _renewed(value: dict[str, Any]) -> Renewed:

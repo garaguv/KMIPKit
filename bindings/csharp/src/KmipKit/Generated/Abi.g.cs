@@ -393,12 +393,12 @@ public static class Abi
     public const uint CloudGoogle = 3u;
 
     /// <summary>
-    /// The object is in the target as it is in the source: this run put it there.
+    /// This run put the object in the target, and both servers say the same of it.
     /// </summary>
     public const uint TransferOutcomeMoved = 1u;
 
     /// <summary>
-    /// It was there already, by an earlier run, and is as in the source.
+    /// It was there already, by an earlier run, and both servers say the same of it.
     /// </summary>
     public const uint TransferOutcomeAlreadyThere = 2u;
 
@@ -408,7 +408,8 @@ public static class Abi
     public const uint TransferOutcomeWouldMove = 3u;
 
     /// <summary>
-    /// It is in the target, and the servers do not say the same of it.
+    /// It is in the target, and the servers do not say the same of it or it could not
+    /// be compared: the reason says which.
     /// </summary>
     public const uint TransferOutcomeDiffers = 4u;
 

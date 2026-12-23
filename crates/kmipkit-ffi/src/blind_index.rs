@@ -35,6 +35,8 @@ pub unsafe extern "C" fn kmip_blind_index_new_key(
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
+        // SAFETY: the caller's buffer, looked at before the server is asked.
+        unsafe { kmip_buffer::check(sealed_key) }?;
         let envelope = envelope(envelope_pointer)?;
         // SAFETY: the caller's promises.
         let client = unsafe { kmip_client::of(client) }?;

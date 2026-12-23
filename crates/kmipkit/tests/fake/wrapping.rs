@@ -36,6 +36,8 @@ pub enum Wraps {
     WithoutEncodingOption,
     /// It says so, and wraps the *Key Value* structure.
     InStructure,
+    /// With another key than the one it was asked for, which it says.
+    WithAnotherKey,
     /// Only with an AES key: it refuses an RSA one, as ESKM 8.54.9 does.
     OnlyWithAes,
 }
@@ -114,9 +116,13 @@ impl FakeServer {
             _ => return Err(field("this server only wraps keys")),
         };
         block.key_value = Some(KeyValue::Wrapped(Secret::new(bytes)));
+        let mut with = asked.encryption_key_information;
+        if let (Wraps::WithAnotherKey, Some(with)) = (self.wraps, &mut with) {
+            with.unique_identifier = "another".into();
+        }
         block.key_wrapping_data = Some(KeyWrappingData {
             wrapping_method: asked.wrapping_method,
-            encryption_key_information: asked.encryption_key_information,
+            encryption_key_information: with,
             mac_signature_key_information: None,
             mac_signature: None,
             iv_counter_nonce: None,

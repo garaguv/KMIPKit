@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
@@ -152,13 +153,13 @@ public final class Envelope implements AutoCloseable {
     }
 
     /**
-     * Erases the data keys kept to seal and to open with, after the calls
-     * running: the next message of each kind asks the KMS. For when the KMS
-     * key was revoked or a permission withdrawn. Needs a kmipkit_c of 1.3.0
-     * or later.
+     * Erases the data keys kept to seal and to open with, without waiting for
+     * the calls running: the next message of each kind asks the KMS. For when
+     * the KMS key was revoked or a permission withdrawn. Needs a kmipkit_c of
+     * 1.3.0 or later.
      */
     public void clearDataKeys() {
-        setting((pointer, marshal, error) -> Native.kmip_envelope_clear_data_keys(pointer, error));
+        change(lock.readLock(), (pointer, marshal, error) -> Native.kmip_envelope_clear_data_keys(pointer, error));
     }
 
     @FunctionalInterface
@@ -167,13 +168,17 @@ public final class Envelope implements AutoCloseable {
     }
 
     private Envelope setting(Setting setting) {
-        lock.writeLock().lock();
+        return change(lock.writeLock(), setting);
+    }
+
+    private Envelope change(Lock held, Setting setting) {
+        held.lock();
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
             KmipException.check(setting.apply(handle.get("envelope"), marshal, error), error);
             return this;
         } finally {
-            lock.writeLock().unlock();
+            held.unlock();
             Reference.reachabilityFence(this);
         }
     }

@@ -2,6 +2,7 @@
 
 using System;
 using System.Formats.Asn1;
+using System.IO;
 using System.Security.Cryptography;
 
 namespace KmipKit;
@@ -79,29 +80,46 @@ public sealed class KmipECDsa : ECDsa
     public override byte[] SignData(byte[] data, int offset, int count, HashAlgorithmName hashAlgorithm) =>
         Fixed(_key.Sign(hashAlgorithm, 0, digested: false, new ReadOnlySpan<byte>(data, offset, count)));
 
+    /// <summary>As SignData, of what <paramref name="data"/> gives until its end.</summary>
+    public override byte[] SignData(Stream data, HashAlgorithmName hashAlgorithm) =>
+        Fixed(_key.Sign(hashAlgorithm, 0, data));
+
     /// <summary>As SignData, into <paramref name="destination"/>.</summary>
     public override bool TrySignData(ReadOnlySpan<byte> data, Span<byte> destination, HashAlgorithmName hashAlgorithm,
-        out int bytesWritten)
+        out int bytesWritten) =>
+        TrySignDataCore(data, destination, hashAlgorithm, DSASignatureFormat.IeeeP1363FixedFieldConcatenation, out bytesWritten);
+
+    /// <summary>SignData with a format.</summary>
+    protected override byte[] SignDataCore(ReadOnlySpan<byte> data, HashAlgorithmName hashAlgorithm,
+        DSASignatureFormat signatureFormat) =>
+        In(signatureFormat, _key.Sign(hashAlgorithm, 0, digested: false, data));
+
+    /// <summary>SignData of a stream with a format.</summary>
+    protected override byte[] SignDataCore(Stream data, HashAlgorithmName hashAlgorithm,
+        DSASignatureFormat signatureFormat) =>
+        In(signatureFormat, _key.Sign(hashAlgorithm, 0, data));
+
+    /// <summary>TrySignData with a format, and SignData into a span.</summary>
+    protected override bool TrySignDataCore(ReadOnlySpan<byte> data, Span<byte> destination, HashAlgorithmName hashAlgorithm,
+        DSASignatureFormat signatureFormat, out int bytesWritten)
     {
         bytesWritten = 0;
-        // Before the KMS signs in vain.
-        if (destination.Length < 2 * ((KeySize + 7) / 8))
+        // Before the KMS signs in vain; the size of the ASN.1 is known only after.
+        if (signatureFormat != DSASignatureFormat.Rfc3279DerSequence && destination.Length < 2 * ((KeySize + 7) / 8))
         {
             return false;
         }
-        byte[] signature = Fixed(_key.Sign(hashAlgorithm, 0, digested: false, data));
-        signature.CopyTo(destination);
+        byte[] signature = SignDataCore(data, hashAlgorithm, signatureFormat);
+        if (!signature.AsSpan().TryCopyTo(destination))
+        {
+            return false;
+        }
         bytesWritten = signature.Length;
         return true;
     }
 
-    /// <summary>SignData with a format.</summary>
-    protected override byte[] SignDataCore(ReadOnlySpan<byte> data, HashAlgorithmName hashAlgorithm,
-        DSASignatureFormat signatureFormat)
-    {
-        byte[] signature = _key.Sign(hashAlgorithm, 0, digested: false, data);
-        return signatureFormat == DSASignatureFormat.Rfc3279DerSequence ? signature : Fixed(signature);
-    }
+    private byte[] In(DSASignatureFormat format, byte[] der) =>
+        format == DSASignatureFormat.Rfc3279DerSequence ? der : Fixed(der);
 
     /// <summary>Whether a signature is right, which is seen here with the public key.</summary>
     public override bool VerifyHash(byte[] hash, byte[] signature) => _public.VerifyHash(hash, signature);

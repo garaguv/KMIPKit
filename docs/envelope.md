@@ -332,8 +332,8 @@ Details that matter sometimes:
   of its own.
 - **Erasing.** A data key is overwritten in memory when it is let go: replaced,
   pushed out, cleared, or the envelope freed. One past a limit is let go at the
-  next call to the envelope, whatever it is: an idle program that must not hold
-  it calls `clear_data_keys()`.
+  next seal or open with the envelope: a program that does neither for a while
+  and must not hold it calls `clear_data_keys()`.
 - **Sleep.** On Linux and macOS the time does not run while the machine is
   suspended.
 - **Rewrapping** always asks the KMS. Values that shared a data key each get a

@@ -121,7 +121,7 @@ public sealed record RenewOptions
 
 /// <summary>
 /// The certificates of a server: which end soon, and their renewal (docs/certificates.md). They need no
-/// <see cref="Guard"/>. From 1.3.0 on, with a C library of 1.3.0 or later.
+/// <see cref="Guard"/>. From 1.3.0 on, with kmipkit_agility_c 1.2.0 or later.
 /// </summary>
 public static unsafe class Certificates
 {

@@ -1,7 +1,10 @@
 #nullable enable
 
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -113,6 +116,90 @@ public sealed class SigningKeyTest : IDisposable
             }
             Assert.False(key.TrySignData([1], new byte[10], HashAlgorithmName.SHA256, out _));
         }
+    }
+
+    /// <summary>Some servers hash a digest again: every way .NET has to sign a message sends the message.</summary>
+    [Fact]
+    public void EverySignDataSendsTheMessage()
+    {
+        var ofEC = Pair(CryptographicAlgorithm.Ec, 256);
+        var ofRsa = Pair(CryptographicAlgorithm.Rsa, 2048);
+        var sent = new ConcurrentQueue<string>();
+        TestServer server = TestServer.Get();
+        int port = int.Parse(server.Ask("signing").Split(' ')[1], CultureInfo.InvariantCulture);
+        using Pool pool = Pool.Open(
+            server.Options().WithPort(port).WithTrace(each =>
+            {
+                if (each.Kind == EventKind.Request)
+                {
+                    sent.Enqueue(each.Text!);
+                }
+            }), 1);
+        using KmipECDsa ec = KmipECDsa.Read(pool, ofEC.Private, ofEC.Public);
+        using KmipRsa rsa = KmipRsa.Read(pool, ofRsa.Private, ofRsa.Public);
+        HashAlgorithmName hash = HashAlgorithmName.SHA256;
+        byte[] data = [1, 2, 3];
+        byte[] into = new byte[256];
+        byte[] Written(int length) => into[..length];
+        byte[] Tried(bool done, int length) => done ? into[..length] : [];
+        RSASignaturePadding pss = RSASignaturePadding.Pss;
+        var ways = new List<(string Way, Func<byte[]> Sign, Func<byte[], byte[], bool> Verify)>();
+        foreach (DSASignatureFormat format in Enum.GetValues<DSASignatureFormat>())
+        {
+            bool Verify(byte[] message, byte[] signature) => ec.VerifyData(message, signature, hash, format);
+            ways.Add(($"bytes, {format}", () => ec.SignData(data, hash, format), Verify));
+            ways.Add(($"part, {format}", () => ec.SignData(data, 0, 3, hash, format), Verify));
+            ways.Add(($"span, {format}", () => ec.SignData(data.AsSpan(), hash, format), Verify));
+            ways.Add(($"into, {format}", () => Written(ec.SignData(data, into, hash, format)), Verify));
+            ways.Add(($"try, {format}", () => Tried(ec.TrySignData(data, into, hash, format, out int n), n), Verify));
+            ways.Add(($"stream, {format}", () => ec.SignData(new MemoryStream(data), hash, format), Verify));
+        }
+        bool OfEC(byte[] message, byte[] signature) => ec.VerifyData(message, signature, hash);
+        ways.Add(("bytes", () => ec.SignData(data, hash), OfEC));
+        ways.Add(("span", () => ec.SignData(data.AsSpan(), hash), OfEC));
+        ways.Add(("into", () => Written(ec.SignData(data, into, hash)), OfEC));
+        ways.Add(("try", () => Tried(ec.TrySignData(data, into, hash, out int n), n), OfEC));
+        ways.Add(("stream", () => ec.SignData(new MemoryStream(data), hash), OfEC));
+        bool OfRsa(byte[] message, byte[] signature) => rsa.VerifyData(message, signature, hash, pss);
+        ways.Add(("RSA, bytes", () => rsa.SignData(data, hash, pss), OfRsa));
+        ways.Add(("RSA, part", () => rsa.SignData(data, 0, 3, hash, pss), OfRsa));
+        ways.Add(("RSA, span", () => rsa.SignData(data.AsSpan(), hash, pss), OfRsa));
+        ways.Add(("RSA, into", () => Written(rsa.SignData(data, into, hash, pss)), OfRsa));
+        ways.Add(("RSA, try", () => Tried(rsa.TrySignData(data, into, hash, pss, out int n), n), OfRsa));
+        ways.Add(("RSA, stream", () => rsa.SignData(new MemoryStream(data), hash, pss), OfRsa));
+
+        var digests = new List<string>();
+        foreach ((string way, Func<byte[]> sign, Func<byte[], byte[], bool> verify) in ways)
+        {
+            sent.Clear();
+            Assert.True(verify(data, sign()), way);
+            string request = Assert.Single(sent);
+            if (request.Contains("DigestedData", StringComparison.Ordinal))
+            {
+                digests.Add(way);
+            }
+        }
+        Assert.Empty(digests);
+        sent.Clear();
+        ec.SignHash(Digest(hash, data));
+        Assert.Contains("DigestedData", Assert.Single(sent), StringComparison.Ordinal);
+        Assert.False(ec.TrySignData(data, new byte[63], hash, DSASignatureFormat.Rfc3279DerSequence, out _));
+    }
+
+    /// <summary>A stream of more than 1 MiB is not kept: its digest is sent.</summary>
+    [Fact]
+    public void ALongStreamIsSigned()
+    {
+        using KmipECDsa ec = EC(256);
+        using KmipRsa rsa = Rsa();
+        foreach (int size in new[] { 0, 1 << 20, (1 << 20) + 1, 3 << 20 })
+        {
+            byte[] data = new byte[size];
+            Assert.True(ec.VerifyData(data, ec.SignData(new MemoryStream(data), HashAlgorithmName.SHA384), HashAlgorithmName.SHA384));
+            Assert.True(rsa.VerifyData(data, rsa.SignData(new MemoryStream(data), HashAlgorithmName.SHA512, RSASignaturePadding.Pkcs1),
+                HashAlgorithmName.SHA512, RSASignaturePadding.Pkcs1));
+        }
+        Assert.Equal(ErrorKind.Configuration, Kind(() => ec.SignData(new MemoryStream(), HashAlgorithmName.SHA1)));
     }
 
     [Fact]

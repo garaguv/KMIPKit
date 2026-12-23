@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.IO;
 using System.Security.Cryptography;
 using KmipKit.Spec;
 
@@ -76,6 +77,10 @@ public sealed class KmipRsa : RSA
     public override byte[] SignData(byte[] data, int offset, int count, HashAlgorithmName hashAlgorithm,
         RSASignaturePadding padding) =>
         _key.Sign(hashAlgorithm, Padding(padding), digested: false, new ReadOnlySpan<byte>(data, offset, count));
+
+    /// <summary>As SignData, of what <paramref name="data"/> gives until its end.</summary>
+    public override byte[] SignData(Stream data, HashAlgorithmName hashAlgorithm, RSASignaturePadding padding) =>
+        _key.Sign(hashAlgorithm, Padding(padding), data);
 
     /// <summary>As SignData, into <paramref name="destination"/>.</summary>
     public override bool TrySignData(ReadOnlySpan<byte> data, Span<byte> destination, HashAlgorithmName hashAlgorithm,

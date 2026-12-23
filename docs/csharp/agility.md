@@ -1004,12 +1004,10 @@ A new version, pushed:
 // 3. Whoever administers the policies writes a new version, which also
 //    refuses ChaCha20, in the server's folder. The server reads it
 //    within a second and pushes it; here it is asked to now.
-string path = Path.Combine(folder, "payments.yaml");
-string next = File.ReadAllText(path).Replace("serial: 1", "serial: 2")
+string next = File.ReadAllText(Path.Combine(folder, "payments.yaml")).Replace("serial: 1", "serial: 2")
     .Replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-string temporary = Path.Combine(folder, ".payments.yaml.new");
-File.WriteAllText(temporary, next);
-File.Move(temporary, path, overwrite: true);
+// Written apart and renamed over the old one, so that nobody reads half of it.
+Common.Write(folder, next);
 Console.WriteLine($"the server pushed {central.Refresh().Count} new version(s)");
 // The program takes it as it arrives; a refresh makes sure it has.
 store.Refresh();

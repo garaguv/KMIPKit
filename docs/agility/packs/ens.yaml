@@ -48,6 +48,8 @@
 #   under 128 bits of strength (legacy-hashes); RSA with PKCS #1 v1.5
 #   (legacy-padding); a classical signature (legacy-signatures); an Encrypt
 #   whose mode does not authenticate (unauthenticated-modes).
+# Lets pass, and does not look at: an elliptic curve pair that names neither
+#   its length nor its curve, which cannot be checked.
 # Lets pass: the keys of the recipes; decrypting and verifying old data; a
 #   Locate for old keys.
 format: 1

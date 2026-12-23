@@ -11,7 +11,7 @@ void move_keys(kmipkit::Client& old_kms, kmipkit::Client& new_kms) {
     kmipkit::TransferOptions options;
     options.wrapping_key_in_source = "kek-in-old";
     options.wrapping_key_in_target = "kek-in-new";
-    options.dry_run = true; // A rehearsal: it changes nothing.
+    options.dry_run = true; // A rehearsal: it writes nothing.
     std::cout << kmipkit::Transfer::run(old_kms, new_kms, "old-kms", "old-kms.journal", options).text;
 
     options.dry_run = false;
@@ -22,14 +22,14 @@ void move_keys(kmipkit::Client& old_kms, kmipkit::Client& new_kms) {
         }
     }
     if (!report.stopped.empty()) {
-        std::cout << "run it again: " << report.stopped << '\n';
+        std::cout << "stopped: " << report.stopped << '\n';
     }
 }
 ```
 
 | `TransferOptions` | Default | |
 |---|---|---|
-| `dry_run` | `false` | A rehearsal: nothing is changed in either server, nor is the journal written |
+| `dry_run` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
 | `only` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none |
 | `wrapping_key_in_source`, `wrapping_key_in_target` | None | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material` | `false` | Secret material may pass through the memory of this process in clear |

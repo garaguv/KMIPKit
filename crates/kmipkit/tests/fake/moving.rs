@@ -90,7 +90,9 @@ impl FakeServer {
                 _ => return Ok(all),
             },
         };
-        if self.digests {
+        // *Import* keeps the one it is given (KMIP 2.1 §6.1.25).
+        let has_digest = |attribute: &Attribute| matches!(attribute, Attribute::Digest(_));
+        if self.digests && !all.iter().any(has_digest) {
             all.push(Attribute::Digest(Digest {
                 hashing_algorithm: HashingAlgorithm::Sha256.into(),
                 digest_value: Some(openssl::sha::sha256(bytes).to_vec()),
@@ -216,6 +218,12 @@ impl FakeServer {
                 return Err((ResultReason::ObjectAlreadyExists, format!("{id} exists")));
             }
         }
+        if let Some(tag) = (self.refuses_attributes.iter())
+            .find(|tag| attributes.iter().any(|attribute| attribute.tag() == **tag))
+        {
+            let reason = ResultReason::ReadOnlyAttribute;
+            return Err((reason, format!("{tag:?} is the server's")));
+        }
         self.free(&attributes)?;
         let now = today();
         let mut state = State::PreActive;
@@ -269,6 +277,11 @@ impl FakeServer {
             let Some(KeyValue::Wrapped(wrapped)) = &block.key_value else {
                 return Err(field("it is not wrapped"));
             };
+            if self.imports_wrapped_bytes {
+                let bytes = wrapped.to_vec();
+                block.key_value = KeyBlock::new(block.key_format_type, bytes).key_value;
+                return Ok(());
+            }
             // Of the pair that puts the wrapping key in both servers.
             if let Some(private) = private {
                 let open = || -> Result<Vec<u8>, openssl::error::ErrorStack> {

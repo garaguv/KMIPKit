@@ -190,6 +190,17 @@ at: the header of the message (*Maximum Response Size*, the credentials), and
 of a batch item its *Ephemeral*, its identifier and its extensions. A rule on
 one of those never applies.
 
+**The algorithm of the key that wraps another is not that of the key.** A *Register*
+or an *Import* of a wrapped key may say, in its *Key Wrapping Data*, the
+*Cryptographic Algorithm* of the key that wraps it. A rule with `operations` or
+`object_types` judges the key itself and does not look at that one, and neither does
+any rule's `when`, nor a `fill`. A rule with neither is about all that the request
+says, and does look at it: to refuse what is wrapped with 3DES, deny 3DES in a rule
+without `operations`. Up to 1.1.0 of the crate, the C library and the Go module, and
+up to 1.2.0 of the other packages, every rule looked at it. The rest of the *Key
+Wrapping Data* (its *Block Cipher Mode*, its *Padding Method*) is looked at by every
+rule, as any field.
+
 A value that may be a secret (a *Password*, any bytes) is compared all the
 same, and what a rule says of it has `(hidden)` in its place.
 

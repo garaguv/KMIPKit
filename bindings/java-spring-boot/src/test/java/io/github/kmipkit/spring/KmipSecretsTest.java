@@ -242,6 +242,27 @@ class KmipSecretsTest {
     }
 
     @Test
+    void theDefaultStartsAtTheFirstColonAndDoesNotLeaveTheProgram() throws Exception {
+        String name = unique("short");
+        register(name + ":of another", "another");
+        assertThat(password("kmip-optional@name=" + name + ":of another")).isEqualTo("of another");
+        assertThat(password("kmip-optional@name=" + name + ":of another:one")).isEqualTo("of another:one");
+        register(name, "its own");
+        assertThat(password("kmip-optional@name=" + name + ":of another")).isEqualTo("its own");
+
+        PrintStream console = System.out;
+        ByteArrayOutputStream logs = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(logs, true, StandardCharsets.UTF_8));
+        try (var context = start(Application.class, mail("kmip-optional@name=any:devpassword"), "--kmipkit.port=1")) {
+            assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("devpassword");
+        } finally {
+            System.setOut(console);
+        }
+        assertThat(logs.toString(StandardCharsets.UTF_8)).contains("kmip-optional@name=any: left out: ")
+            .doesNotContain("devpassword");
+    }
+
+    @Test
     void theConnectionItselfCannotComeFromTheKms() {
         assertThat(failure("kmip@name=any", "--kmipkit.username=me", "--kmipkit.password=${kmip@name=kms}"))
             .contains("the settings kmipkit.* say how to reach the KMS, so none of them can come from it");

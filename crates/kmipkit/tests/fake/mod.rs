@@ -192,6 +192,14 @@ pub struct FakeServer {
     pub hashes_digests_again: bool,
     /// How many *Digested Data* it has signed.
     pub digests_signed: usize,
+    /// Whether those signatures of RSA come without their leading zeros, as a
+    /// number.
+    pub strips_zeros: bool,
+    /// How many of them were shorter for it.
+    pub stripped: usize,
+    /// Whether Create makes keys that are not *Extractable*: unless it is told
+    /// otherwise, or always.
+    pub keeps_keys: KeepsKeys,
     /// How it answers a Get that asks for the key wrapped (`wrapping.rs`).
     pub wraps: wrapping::Wraps,
     /// Whether Encrypt gives an IV and a tag, and Decrypt refuses what does
@@ -245,8 +253,12 @@ pub struct FakeServer {
     pub says_states: bool,
     /// Whether objects are moved from it or to it (`moving.rs`). No by default.
     pub moves: moving::Moves,
-    /// Whether it then gives the *Digest*. True by default.
+    /// Whether it then makes the *Digest* of an object that was not given one.
+    /// True by default.
     pub digests: bool,
+    /// Whether *Import* takes the bytes of a wrapped key as the key, as PQCToday
+    /// 0.17.0 does.
+    pub imports_wrapped_bytes: bool,
     /// Whether *Import* keeps the identifier. True by default; ESKM 8.54.9
     /// gives its own.
     pub keeps_identifiers: bool,
@@ -258,6 +270,9 @@ pub struct FakeServer {
     /// Whether *Locate* finds an object by its *Alternative Name*; if not, it
     /// finds none for one.
     pub locates_alternative_names: bool,
+    /// Whether *Locate* does not look at an *Alternative Name* and gives those
+    /// that do not have it, as Cosmian KMS 5.30.0 does.
+    pub ignores_alternative_names: bool,
     /// Whether *Register* refuses a date that is past, as KMIP lets it.
     pub refuses_past_dates: bool,
     /// The attributes it does not let a client add.
@@ -296,6 +311,15 @@ fn omit(ephemeral: EphemeralSetting, payload: &mut Vec<Ttlv>) {
         },
         _ => payload.retain(keep(Tag::Data)),
     }
+}
+
+/// Whether Create makes keys that never leave the server.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KeepsKeys {
+    No,
+    /// Unless the request says *Extractable*.
+    ByDefault,
+    Always,
 }
 
 /// Which objects *Locate* finds for a *Name*.
@@ -347,6 +371,11 @@ impl Stored {
             Attribute::ObjectType(self.object.object_type().into()),
             Attribute::State(self.state.into()),
         ];
+        // A test may have it say that it is of another type.
+        let is_type = |attribute: &Attribute| matches!(attribute, Attribute::ObjectType(_));
+        if self.attributes.iter().any(is_type) {
+            all.remove(0);
+        }
         all.extend(self.attributes.iter().cloned());
         // As KMIP says, that of the Key Block when Register did not say it. Not
         // of a pair: the tests that sign with two say themselves what is known.
@@ -391,6 +420,9 @@ impl FakeServer {
             hashes_again: false,
             hashes_digests_again: false,
             digests_signed: 0,
+            strips_zeros: false,
+            stripped: 0,
+            keeps_keys: KeepsKeys::No,
             wraps: wrapping::Wraps::Well,
             authenticates: false,
             encrypts_names: false,
@@ -414,10 +446,12 @@ impl FakeServer {
             says_states: true,
             moves: moving::Moves::No,
             digests: true,
+            imports_wrapped_bytes: false,
             keeps_identifiers: true,
             keeps_states: true,
             keeps_alternative_names: true,
             locates_alternative_names: true,
+            ignores_alternative_names: false,
             refuses_past_dates: false,
             refuses_attributes: Vec::new(),
             archived: Vec::new(),
@@ -624,7 +658,15 @@ impl FakeServer {
         let length = self.makes_length.unwrap_or(length);
         let key = vec![(self.created + 1).to_le_bytes()[0]; length as usize / 8];
         let key = KeyBlock::raw(key, CryptographicAlgorithm::Aes, length);
-        let id = self.store(ManagedObject::SymmetricKey(key), request.attributes);
+        let mut attributes = request.attributes;
+        let says = |attribute: &Attribute| matches!(attribute, Attribute::Extractable(_));
+        if self.keeps_keys == KeepsKeys::Always {
+            attributes.retain(|attribute| !says(attribute));
+        }
+        if self.keeps_keys != KeepsKeys::No && !attributes.iter().any(says) {
+            attributes.push(Attribute::Extractable(false));
+        }
+        let id = self.store(ManagedObject::SymmetricKey(key), attributes);
         let id = self.named_for(Operation::Create, id);
         let response = CreateResponse {
             object_type: request.object_type,
@@ -1077,8 +1119,9 @@ impl FakeServer {
                 let all = stored.all_attributes();
                 request.attributes.iter().all(|wanted| {
                     let by_mark = matches!(wanted, Attribute::AlternativeName(_));
-                    (self.locates_alternative_names || !by_mark)
-                        && self.locates_names.finds(&all, wanted)
+                    (by_mark && self.ignores_alternative_names)
+                        || (self.locates_alternative_names || !by_mark)
+                            && self.locates_names.finds(&all, wanted)
                 })
             })
             .map(|(id, stored)| (stored.number, id))

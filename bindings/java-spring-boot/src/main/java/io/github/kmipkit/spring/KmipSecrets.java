@@ -44,6 +44,8 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     private final ConfigurableEnvironment environment;
     /** By property; empty for one the KMS does not have and that may be missing. */
     private final Map<String, Optional<String>> values = new HashMap<>();
+    /** The optional ones that a setting names with a default. */
+    private final Set<String> withDefault = new HashSet<>();
     /** Every value given, also those since replaced: a bean may still have them. */
     private final Set<String> given = new HashSet<>();
     private boolean connecting;
@@ -62,6 +64,12 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     public synchronized Object getProperty(String property) {
         boolean optional = property.startsWith(OPTIONAL);
         if (!optional && !property.startsWith(REQUIRED)) {
+            return null;
+        }
+        int colon = property.indexOf(':');
+        if (optional && colon >= 0) {
+            // Spring asks first with the default, as part of the name. The default is not for the KMS, nor for the log.
+            withDefault.add(property.substring(0, colon));
             return null;
         }
         if (connecting) {
@@ -83,10 +91,8 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             }
             keep(Map.of(property, value));
         }
-        // Spring asks first with the default, as part of the name. Without one, Spring Boot would leave
-        // the text of the placeholder itself as the password.
-        if (optional && value.isEmpty() && !property.contains(":")
-            && values.keySet().stream().noneMatch(asked -> asked.startsWith(property + ":"))) {
+        // Without a default, Spring Boot would leave the text of the placeholder itself as the password.
+        if (optional && value.isEmpty() && !withDefault.contains(property)) {
             throw new IllegalStateException(property + ": it could not be read, and has no default: end it with a colon, ${"
                 + property + ":}, for an empty one");
         }

@@ -91,8 +91,8 @@ public:
     /// until the time passes, or `clear_data_keys`; and the keys kept open for every client the
     /// envelope is used with.
     Envelope& cache_data_keys(std::size_t entries, std::chrono::milliseconds time);
-    /// Erases the data keys kept to seal and to open with, after the calls running: the next
-    /// message of each kind asks the KMS. For when the KMS key was revoked or a permission
+    /// Erases the data keys kept to seal and to open with, without waiting for the calls running:
+    /// the next message of each kind asks the KMS. For when the KMS key was revoked or a permission
     /// withdrawn. Needs a kmipkit_c of 1.3.0 or later.
     void clear_data_keys();
 

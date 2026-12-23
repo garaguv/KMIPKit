@@ -39,7 +39,8 @@ use crate::spec::{
 };
 use crate::{Client, Error};
 
-/// The cloud a key is wrapped for.
+/// The cloud a key is wrapped for. A later version may have more.
+#[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cloud<'a> {
     /// AWS KMS: the encrypted key material of `aws kms import-key-material`.
@@ -436,7 +437,7 @@ impl Run<'_> {
     }
 
     /// Creates the AES key that is used once and activates it. It may leave the
-    /// KMS wrapped only (*Sensitive*).
+    /// KMS (*Extractable*), wrapped only (*Sensitive*).
     fn create(&mut self, suffix: u64) -> Result<Identifier, Error> {
         let name = format!("kmipkit-byok-{suffix:016x}-aes");
         let made = self
@@ -446,6 +447,7 @@ impl Run<'_> {
             .usage(CryptographicUsageMask::WRAP_KEY)
             .attribute(Attribute::CryptographicParameters(key_wrap()))
             .attribute(Attribute::Sensitive(true))
+            .attribute(Attribute::Extractable(true))
             .send()
             .map(|made| made.unique_identifier);
         self.keep(made, "creating the AES key that is used once", &name)
@@ -509,7 +511,22 @@ impl Run<'_> {
             .wrapped_with(specification)
             .send()
             .map_err(|error| {
-                let hint = refusal(&error, needs);
+                let hint = match error {
+                    Error::Server {
+                        reason: Some(reason),
+                        ..
+                    } if reason == ResultReason::NotExtractable
+                        && self.made.iter().any(|made| made.to_string() == id) =>
+                    {
+                        Some(
+                            "this KMS does not let the AES key that is used once leave it, not \
+                             even wrapped, though it was created Extractable: your key has \
+                             nothing to do with it (docs/byok.md)"
+                                .into(),
+                        )
+                    }
+                    _ => refusal(&error, needs),
+                };
                 stopped(doing, hint, error)
             })?;
         let wrong = |what: String| {
@@ -540,6 +557,19 @@ impl Run<'_> {
                  Encoding Option No Encoding)"
                     .into(),
             ));
+        }
+        // Wrapped with another, only the cloud would find out.
+        let used = how.encryption_key_information.as_ref();
+        if used.is_none_or(|used| used.unique_identifier != *with) {
+            return Err(wrong(match used {
+                Some(used) => format!(
+                    "the KMS says that it wrapped it with the key `{}`, not with `{with}`",
+                    used.unique_identifier
+                ),
+                None => "the KMS does not say with which key it wrapped it (Encryption Key \
+                         Information)"
+                    .into(),
+            }));
         }
         if block.key_format_type != format {
             return Err(wrong(format!(

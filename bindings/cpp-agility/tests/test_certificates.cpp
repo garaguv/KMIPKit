@@ -80,6 +80,15 @@ void the_same_key_and_a_new_one() {
     KMIP_CHECK_EQ(to_string(wrong.problems.at(0).kind), "NOT_AS_REPLACED");
     KMIP_CHECK_EQ(wrong.created.public_key.value(), key);
     KMIP_CHECK((wrong.replaced.names == std::vector<std::string>{"web"}));
+
+    // Out of use, it replaces nothing: the old one warns again.
+    (void)client
+        .revoke(id, Structures::revocation_reason(spec::RevocationReasonCode::Superseded))
+        .send();
+    for (const auto& one : certificates(client, kMonth).certificates) {
+        KMIP_CHECK(one.unique_identifier != old || one.expiring == true);
+    }
+    fails(Status::Refused, [&] { renew_certificate(client, old); });
 }
 
 void what_cannot_be_renewed() {

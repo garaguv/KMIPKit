@@ -205,6 +205,9 @@ for a store of a folder:
 - **Write a new version whole**: to another file in the folder, whose
   name does not end in `.yaml` or `.yml` (`.payments.yaml.new`), then
   renamed over the old one. A file read half written is invalid at best.
+  So too with `clients.yaml`. On Windows the rename fails with "access denied" if
+  it falls on the moment the server reads the file: try again a moment later,
+  as the examples do, for up to a second.
 - **Each new version is checked** before it is published: an invalid file
   is logged once and left out, and the version published stays. With
   `--trusted`, an unsigned one too.

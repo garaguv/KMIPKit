@@ -81,6 +81,9 @@ make them.
 | `classical-until-2031` | Reports using a classical public key | FAQ v2.2, timeline | Not in the NSA's text |
 | `classical-signatures-until-2031` | The same, by the signature's name | FAQ v2.2, timeline | Not in the NSA's text |
 
+The length of an HMAC key is not looked at, however short: no source was found
+that gives one for CNSA 2.0. If you make them, add a rule with yours.
+
 `key-pair-algorithms` also refuses registering somebody else's classical public
 key. To verify old signatures with one, take *Register* and *Import* out of it.
 

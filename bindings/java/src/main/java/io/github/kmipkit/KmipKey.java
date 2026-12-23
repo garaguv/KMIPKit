@@ -127,8 +127,11 @@ public final class KmipKey {
         return new Manager(privateKey, chain.clone());
     }
 
-    /** The signature of {@code message}: {@code hash} and {@code padding} are of KMIP, 0 for none. */
-    byte[] sign(int hash, int padding, byte[] message) {
+    /**
+     * The signature of a message, or of its digest if {@code digested}: {@code hash} and {@code padding} are of
+     * KMIP, 0 for none.
+     */
+    byte[] sign(int hash, int padding, boolean digested, byte[] data) {
         try (Client client = pool.get()) {
             return client.with(() -> {
                 try (Marshal marshal = new Marshal()) {
@@ -136,7 +139,7 @@ public final class KmipKey {
                     MemorySegment error = marshal.pointer();
                     try {
                         KmipException.check(Native.kmip_signing_key_sign(handle.get("key"), client.pointer(), hash,
-                            padding, false, marshal.cBytes(message), message.length, buffer, error), error);
+                            padding, digested, marshal.cBytes(data), data.length, buffer, error), error);
                         return Read.buffer(buffer);
                     } finally {
                         Native.kmip_buffer_free(buffer);

@@ -15,7 +15,8 @@ import java.util.List;
  * @param way how it is made in the target, or null if it did not get there
  * @param material how its material travels, or null if it did not get there
  * @param lost what the target does not have of it, each with its reason
- * @param compared what both servers say the same of
+ * @param compared what both servers say the same of; only {@code Digest} and
+ *     {@code Use} say that it is the same key
  * @param notCompared what could not be compared, and why
  */
 public record TransferredObject(String sourceId, String targetId, String objectType, String name,

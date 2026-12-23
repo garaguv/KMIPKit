@@ -336,7 +336,8 @@ takes them. The whole program, with the checks, is
 A password or a token that lives in the KMS, read when the program starts:
 the configuration has its name (`name=database-password`) or its Unique
 Identifier. The rules it follows, and how to change a secret, are in
-[secrets in a program's configuration](../config-secrets.md). Copy this
+[secrets in a program's configuration](../config-secrets.md). It takes a
+*Secret Data*, and no other object of that page. Copy this
 function, from
 [`config_secret.py`](../../bindings/python/examples/config_secret.py):
 
@@ -344,8 +345,8 @@ function, from
 ```python
 def secret(client: Client, reference: str) -> str:
     """The text of the secret `reference` names: `name=NAME`, or a Unique
-    Identifier. Raises if there is not exactly one, if it was revoked or if it
-    is not text; no message has the value."""
+    Identifier. Raises if there is not exactly one, if it was revoked, if it is
+    empty or if it is not text; no message has the value."""
     if reference.startswith("name="):
         found = client.locate(name=reference.removeprefix("name=")).unique_identifiers
         ids = [str(each) for each in found or ()]
@@ -361,9 +362,12 @@ def secret(client: Client, reference: str) -> str:
     if value.tag != Tag.SECRET_DATA:
         raise LookupError(f"{reference}: it is not a Secret Data")
     try:
-        return value.key_bytes(client.version).decode("utf-8")
+        text = value.key_bytes(client.version).decode("utf-8")
     except UnicodeDecodeError:
         raise ValueError(f"{reference}: it is not text in UTF-8") from None
+    if not text:
+        raise ValueError(f"{reference}: it is empty")
+    return text
 ```
 
 It gives a `str`, which any library of settings takes:

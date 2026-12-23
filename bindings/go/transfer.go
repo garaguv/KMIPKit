@@ -17,16 +17,16 @@ type TransferOutcome uint32
 
 // The outcomes.
 const (
-	// TransferMoved: the object is in the target as it is in the source; this
-	// run put it there.
+	// TransferMoved: this run put the object in the target, and both servers say
+	// the same of it.
 	TransferMoved TransferOutcome = C.KMIP_TRANSFER_OUTCOME_MOVED
-	// TransferAlreadyThere: it was there already, by an earlier run, and is as
-	// in the source.
+	// TransferAlreadyThere: it was there already, by an earlier run, and both
+	// servers say the same of it.
 	TransferAlreadyThere TransferOutcome = C.KMIP_TRANSFER_OUTCOME_ALREADY_THERE
 	// TransferWouldMove: only in a rehearsal; it would be moved.
 	TransferWouldMove TransferOutcome = C.KMIP_TRANSFER_OUTCOME_WOULD_MOVE
 	// TransferDiffers: it is in the target, and the servers do not say the same
-	// of it.
+	// of it or it could not be compared; the reason says which.
 	TransferDiffers TransferOutcome = C.KMIP_TRANSFER_OUTCOME_DIFFERS
 	// TransferNotMoved: it is not in the target, or it is not known.
 	TransferNotMoved TransferOutcome = C.KMIP_TRANSFER_OUTCOME_NOT_MOVED
@@ -95,7 +95,7 @@ func named[T ~uint32](value T, names map[T]string) string {
 // material: say how it may travel with the wrapping key or AllowClearMaterial.
 type TransferOptions struct {
 	// DryRun is a rehearsal: it asks both servers and says what would happen to
-	// each object. Nothing is changed in either, nor is the journal written.
+	// each object. Nothing is written in either, nor is the journal written.
 	DryRun bool
 	// Only these objects, by their Unique Identifier in the source; an empty
 	// list that is not nil moves none. Nil: all that the client can see.
@@ -140,7 +140,8 @@ type TransferredObject struct {
 	Material TransferMaterial
 	// Lost is what the target does not have of it, each with its reason.
 	Lost []string
-	// Compared is what both servers say the same of.
+	// Compared is what both servers say the same of. Only Digest and Use say that
+	// it is the same key.
 	Compared []string
 	// NotCompared is what could not be compared, and why.
 	NotCompared []string
@@ -148,12 +149,14 @@ type TransferredObject struct {
 
 // TransferReport is what [Transfer] did (kmip_transfer_report in C).
 type TransferReport struct {
-	// Complete is whether the run got to its end and every object is in the
-	// target as it is in the source, or would be in a rehearsal. What was lost
-	// on the way is in each object.
+	// Complete is whether the run got to its end, every object is in the target
+	// (or would be, in a rehearsal) and the servers say nothing different of any.
+	// What was lost on the way, and what could not be compared, is in each object.
 	Complete bool
-	// Stopped is why the run stopped before its end; "" if it did not. Run it
-	// again.
+	// Stopped is why the run stopped before its end; "" if it did not. A
+	// connection that was lost or a journal that could not be written, and then
+	// run it again; a source that gave in clear a key it was asked for wrapped, or
+	// that does not list all of its objects.
 	Stopped string
 	// DryRun is whether it was a rehearsal.
 	DryRun bool
@@ -175,9 +178,10 @@ type TransferReport struct {
 }
 
 // Transfer moves the keys and other objects of the server of source to that of
-// target (kmip_transfer in C), with their attributes, state and links. The source
-// is only read. Neither client answers another goroutine meanwhile. It is not the
-// migration of crypto-agility, which moves data to a new key in one server.
+// target (kmip_transfer in C), with their attributes, state and links. Nothing is
+// written in the source. Neither client answers another goroutine meanwhile. It
+// is not the migration of crypto-agility, which moves data to a new key in one
+// server.
 //
 // sourceName is a name for the source, that you choose and keep: 1 to 64 letters,
 // digits, "-", "_" or ".". Every object that is made has it in an Alternative

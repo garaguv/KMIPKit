@@ -735,14 +735,11 @@ fn byok(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     let public = std::fs::read(wrapping_key)
         .map_err(|error| Failure::Other(format!("{wrapping_key}: {error}"), None))?;
     // Before the server does anything.
-    if Path::new(out).exists() {
-        return Err(Failure::Other(
-            format!("{out}: it exists already"),
-            Some("--out names a file that does not exist yet".into()),
-        ));
-    }
-    let wrapped = byok::wrap(client, id, cloud, &public)?;
-    fill(owner_file(out)?, out, &wrapped)?;
+    let file = owner_file(out)?;
+    let wrapped = byok::wrap(client, id, cloud, &public).inspect_err(|_| {
+        let _ = std::fs::remove_file(out);
+    })?;
+    fill(file, out, &wrapped)?;
     Ok(Done::ok(
         json!({"id": id, "cloud": name, "file": out, "bytes": wrapped.len()}),
         format!("{id}: wrapped for {name} in {out}\n"),

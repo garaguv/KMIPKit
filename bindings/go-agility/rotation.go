@@ -84,7 +84,7 @@ const (
 	ProblemOtherNames RotationProblemKind = "other names"
 	// ProblemNotAsReplaced, of a renewal: the new certificate is not for the
 	// subject, the names or the key it had to be, or the server answered with
-	// the one to replace. Do not install it. From 1.3.0 on.
+	// the one to replace. Do not install it. From 1.2.0 on.
 	ProblemNotAsReplaced RotationProblemKind = "not as replaced"
 	// ProblemOther: a kind of a newer library that this package does not
 	// know.

@@ -379,7 +379,7 @@ procedure, and the identifier of the new key is not lost.
 
 ## Certificates that expire, and their renewal
 
-From 1.3.0 on. What each does, what the server is asked and what to do with each
+From 1.2.0 on. What each does, what the server is asked and what to do with each
 problem, in every language: [Certificates](../certificates.md). Neither needs a
 policy nor a guard: a client is enough.
 

@@ -19,7 +19,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
@@ -27,14 +26,9 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go-agility/examples/internal/common"
 )
 
-// write puts a new version in the folder as a whole: written apart, then
-// renamed over the old one.
+// write puts a new version in the folder as a whole.
 func write(folder, text string) error {
-	temporary := filepath.Join(folder, ".payments.yaml.new")
-	if err := os.WriteFile(temporary, []byte(text), 0o600); err != nil {
-		return err
-	}
-	return os.Rename(temporary, filepath.Join(folder, "payments.yaml"))
+	return common.Write(folder, "payments.yaml", text)
 }
 
 // publish signs a version and puts it in the folder.

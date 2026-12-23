@@ -46,7 +46,8 @@ class TransferredObject:
         way: How it is made in the target; None if it did not get there.
         material: How its material travels; None if it did not get there.
         lost: What the target does not have of it, each with its reason.
-        compared: What both servers say the same of.
+        compared: What both servers say the same of. Only `Digest` and `Use`
+            say that it is the same key.
         not_compared: What could not be compared, and why.
     """
 
@@ -68,11 +69,14 @@ class TransferReport:
     """What `run` did.
 
     Attributes:
-        complete: Whether the run got to its end and every object is in the
-            target as it is in the source, or would be in a rehearsal. What
-            was lost on the way is in each object.
-        stopped: Why the run stopped before its end, or None if it did not.
-            Run it again.
+        complete: Whether the run got to its end, every object is in the
+            target (or would be, in a rehearsal) and the servers say nothing
+            different of any. What was lost on the way, and what could not be
+            compared, is in each object.
+        stopped: Why the run stopped before its end, or None if it did not. A
+            connection that was lost or a journal that could not be written,
+            and then run it again; a source that gave in clear a key it was
+            asked for wrapped, or that does not list all of its objects.
         dry_run: Whether it was a rehearsal.
         source: The name the source was given.
         notes: What there is to say of the run as a whole.
@@ -109,9 +113,9 @@ def run(
     register_only: bool = False,
     check_use: bool = False,
 ) -> TransferReport:
-    """Moves the objects of the server of `source` to that of `target`. The
-    source is only read. Neither client answers another thread meanwhile, and
-    Ctrl-C is not seen until the end.
+    """Moves the objects of the server of `source` to that of `target`.
+    Nothing is written in the source. Neither client answers another thread
+    meanwhile, and Ctrl-C is not seen until the end.
 
     An object that cannot be moved is in the report with its reason, and the
     others go on; so is a connection that is lost once it has begun
@@ -127,7 +131,7 @@ def run(
             the same one to run it again after a stop. It is made if it does
             not exist.
         dry_run: A rehearsal: asks both servers and says what would happen to
-            each object. Nothing is changed in either, nor is the journal
+            each object. Nothing is written in either, nor is the journal
             written.
         only: Only these objects, by their *Unique Identifier* in the source;
             an empty list moves none. None: all that `source` can see.

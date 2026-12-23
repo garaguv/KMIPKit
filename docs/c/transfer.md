@@ -33,7 +33,7 @@ static kmip_status move_keys(kmip_client *old_kms, kmip_client *new_kms, kmip_er
 
 | Option | Default | |
 |---|---|---|
-| `dry_run` | `false` | A rehearsal: nothing is changed in either server, nor is the journal written |
+| `dry_run` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
 | `only` | `NULL` items: all the client can see | Only these objects, by their identifier in the source. A list of none moves none |
 | `wrapping_key_in_source`, `wrapping_key_in_target` | `NULL` | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material` | `false` | Secret material may pass through the memory of this process in clear |
@@ -42,8 +42,8 @@ static kmip_status move_keys(kmip_client *old_kms, kmip_client *new_kms, kmip_er
 
 | Of the report | |
 |---|---|
-| `kmip_transfer_report_complete` | Whether it got to its end and every object is in the target as it is in the source |
-| `kmip_transfer_report_stopped` | Why it stopped before the end, or `NULL`. Run it again |
+| `kmip_transfer_report_complete` | Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object |
+| `kmip_transfer_report_stopped` | Why it stopped before the end, or `NULL`. After a connection that was lost or a journal that could not be written, run it again. A source that gave in clear a key it was asked for wrapped, or that does not list all of its objects, stops it too |
 | `kmip_transfer_report_object_count`, `kmip_transfer_report_object` | Each object: `source_id`, `target_id`, `outcome`, `reason`, `way`, `material`, `lost`... |
 | `kmip_transfer_report_note_count`, `kmip_transfer_report_note` | What there is to say of the run as a whole |
 | `kmip_transfer_report_text`, `kmip_transfer_report_json`, `kmip_transfer_report_csv` | The report for people and for a program, and the table of identifiers |

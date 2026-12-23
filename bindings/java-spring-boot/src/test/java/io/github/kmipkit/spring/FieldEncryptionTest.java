@@ -489,6 +489,9 @@ class FieldEncryptionTest {
                     assertThatThrownBy(() -> KmipFieldEncryption.index("customers.iban", 2))
                         .hasMessageContaining("kmipkit.envelope.index-keys");
                 });
+            runner().withPropertyValues("kmipkit.envelope.key=" + settings[0], "kmipkit.envelope.index-keys=a_b-")
+                .run(spring -> assertThat(spring).getFailure().rootCause()
+                    .hasMessageStartingWith("kmipkit.envelope.index-keys: not in base64: "));
         }
     }
 }

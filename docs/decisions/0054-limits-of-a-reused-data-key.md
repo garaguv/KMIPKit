@@ -103,7 +103,7 @@ the same messages.
   programs that have it for streams since 1.1.0. A stream counts at its end;
   the nonces do not depend on it, since the number of messages is exact.
 - **A thread that erases data keys when their time comes.** The library starts
-  no threads. They are erased at the next call to the envelope, or by
+  no threads. They are erased at the next seal or open, or by
   `clear_data_keys`.
 - **Emptying the cache when the KMS refuses a call.** A program with data keys
   for everything it does makes no call that could be refused, so it would only

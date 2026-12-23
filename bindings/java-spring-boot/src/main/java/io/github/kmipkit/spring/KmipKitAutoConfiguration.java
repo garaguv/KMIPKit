@@ -16,6 +16,7 @@ import io.opentelemetry.api.OpenTelemetry;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.beans.factory.ObjectProvider;
@@ -131,8 +132,13 @@ public class KmipKitAutoConfiguration {
             if (pool == null) {
                 return () -> { };
             }
-            KmipFieldEncryption.use(chosen, pool,
-                properties.getEnvelope().getIndexKeys().stream().map(Base64.getDecoder()::decode).toList());
+            List<byte[]> indexKeys;
+            try {
+                indexKeys = properties.getEnvelope().getIndexKeys().stream().map(Base64.getDecoder()::decode).toList();
+            } catch (IllegalArgumentException failure) {
+                throw wrong("kmipkit.envelope.index-keys", "not in base64: " + failure.getMessage());
+            }
+            KmipFieldEncryption.use(chosen, pool, indexKeys);
             return () -> KmipFieldEncryption.forget(chosen, pool);
         }
 

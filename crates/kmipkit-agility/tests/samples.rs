@@ -930,6 +930,8 @@ fn pack_cases(file: &str) -> Vec<Case> {
             signing(Passes, "RSA", "3072"),
             signing(Passes, "ECDSA", "256"),
             signing(Passes, "Ed25519", ""),
+            // No rule can ask for a length or a curve.
+            signing(Passes, "ECDSA", ""),
             curve(Passes, "P-256"),
             uses(Passes, "Hash", HASH, "SHA-1"),
             uses(Passes, "Sign", SIGNATURE, "ECDSA with SHA256"),
@@ -979,6 +981,7 @@ fn pack_cases(file: &str) -> Vec<Case> {
         ],
         "cnsa-2.0.yaml" => vec![
             sym(Refuses("symmetric-algorithms"), "HMAC-SHA256", "256"),
+            sym(Passes, "HMAC-SHA384", "64"),
             sym(Refuses("aes-256"), "AES", "128"),
             sym(Refuses("aes-256"), "AES", "192"),
             signing(Refuses("key-pair-algorithms"), "RSA", "15360"),
@@ -1023,6 +1026,7 @@ fn pack_cases(file: &str) -> Vec<Case> {
             ),
             uses(Refuses("no-ecb"), "Encrypt", "Block Cipher Mode", "ECB"),
             signing(Reports("legacy-public-key"), "RSA", "3072"),
+            signing(Reports("legacy-public-key"), "ECDSA", ""),
             curve(Reports("legacy-public-key"), "P-256"),
             uses(Reports("legacy-hashes"), "Sign", HASH, "SHA-224"),
             uses(
@@ -1066,6 +1070,109 @@ fn every_pack_does_what_its_comments_say() {
     assert_eq!(files, PACKS.map(|pack| format!("{pack}.yaml")));
     for file in &files {
         does_what_its_comments_say(&packs(), file, pack_cases(file));
+    }
+}
+
+/// A key that comes wrapped names, in its *Key Wrapping Data*, the algorithm
+/// of the key that wraps it: no pack judges the key by it, and each still
+/// judges it by its own.
+#[test]
+fn a_wrapped_key_is_not_judged_by_the_algorithm_of_its_wrapping() {
+    // The key, by its type, algorithm and length, and what wraps it.
+    let wrapped = |says, operation, object_type: &str, of: (&str, &str), by: &str| {
+        let own = |mut more: Vec<Ttlv>| {
+            more.push(f("Cryptographic Algorithm", of.0));
+            if !of.1.is_empty() {
+                more.push(f("Cryptographic Length", of.1));
+            }
+            more
+        };
+        let parameters = s(
+            "Cryptographic Parameters",
+            vec![f("Cryptographic Algorithm", by)],
+        );
+        let wrapping = s(
+            "Key Wrapping Data",
+            vec![
+                f("Wrapping Method", "Encrypt"),
+                s(
+                    "Encryption Key Information",
+                    vec![f("Unique Identifier", "kek"), parameters],
+                ),
+            ],
+        );
+        let block = s("Key Block", own(vec![wrapping]));
+        let payload = vec![
+            f("Object Type", object_type),
+            s("Attributes", own(Vec::new())),
+            s(object_type, vec![block]),
+        ];
+        (says, Version::V3_0, operation, payload)
+    };
+    for pack in PACKS {
+        let policy = Policy::from_file(packs().join(format!("{pack}.yaml"))).unwrap();
+        let mut cases = Vec::new();
+        for operation in ["Register", "Import"] {
+            let aes =
+                |says, length, by| wrapped(says, operation, "Symmetric Key", ("AES", length), by);
+            for by in ["RSA", "ECDH", "3DES", "AES"] {
+                cases.push(aes(Passes, "256", by));
+                cases.push(wrapped(
+                    Passes,
+                    operation,
+                    "Private Key",
+                    ("ML-DSA-87", ""),
+                    by,
+                ));
+            }
+            // By its own algorithm, whatever wraps it.
+            for by in ["RSA", "AES"] {
+                let des = ("3DES", "168");
+                let rule = "symmetric-algorithms";
+                cases.push(wrapped(Refuses(rule), operation, "Symmetric Key", des, by));
+                let (rule, length) = match pack {
+                    "cnsa-2.0" => ("key-pair-algorithms", "4096"),
+                    "ens" => ("modulus-3072", "2048"),
+                    _ => ("modulus-2048", "1024"),
+                };
+                let rsa = ("RSA", length);
+                cases.push(wrapped(Refuses(rule), operation, "Private Key", rsa, by));
+            }
+        }
+        prove(pack, policy, cases);
+    }
+
+    // A rule that is not limited to an operation nor to a type is about all
+    // the request says, but its scope is still that of the key; and the
+    // algorithm of the wrapping is not one the key already has.
+    let rule = |text: &str| Policy::from_yaml(&format!("format: 1\nname: x\nrules:\n{text}"));
+    let policy = rule(
+        "  - rule: no-3des\n    field: Cryptographic Algorithm\n    deny: 3DES
+  - rule: rsa-2048\n    when: {Cryptographic Algorithm: RSA}
+    field: Cryptographic Length\n    allow: {at_least: 2048}\n",
+    );
+    let aes = |says, by| wrapped(says, "Register", "Symmetric Key", ("AES", "256"), by);
+    let cases = vec![aes(Refuses("no-3des"), "3DES"), aes(Passes, "RSA")];
+    prove("not limited", policy.unwrap(), cases);
+    let policy = rule(
+        "  - rule: say-it\n    operations: Register\n    field: Cryptographic Algorithm\n    require: true\n",
+    );
+    let silent = |says, by| {
+        let mut case = aes(says, by);
+        case.3.iter_mut().for_each(strip);
+        case
+    };
+    let cases = vec![silent(Refuses("say-it"), "AES"), aes(Passes, "AES")];
+    prove("required", policy.unwrap(), cases);
+}
+
+/// Takes the *Cryptographic Algorithm* out of `item`, but not out of its *Key
+/// Wrapping Data*.
+fn strip(item: &mut Ttlv) {
+    if let Value::Structure(children) = &mut item.value {
+        children.retain(|child| child.tag.known() != Some(Tag::CryptographicAlgorithm));
+        let own = |child: &&mut Ttlv| child.tag.known() != Some(Tag::KeyWrappingData);
+        children.iter_mut().filter(own).for_each(strip);
     }
 }
 

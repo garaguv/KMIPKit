@@ -9,13 +9,14 @@ namespace KmipKit;
 /// <summary>What happened to an object of a <see cref="Transfer"/>.</summary>
 public enum TransferOutcome : uint
 {
-    /// <summary>The object is in the target as it is in the source: this run put it there.</summary>
+    /// <summary>This run put the object in the target, and both servers say the same of it.</summary>
     Moved = Abi.TransferOutcomeMoved,
-    /// <summary>It was there already, by an earlier run, and is as in the source.</summary>
+    /// <summary>It was there already, by an earlier run, and both servers say the same of it.</summary>
     AlreadyThere = Abi.TransferOutcomeAlreadyThere,
     /// <summary>Only in a rehearsal: it would be moved.</summary>
     WouldMove = Abi.TransferOutcomeWouldMove,
-    /// <summary>It is in the target, and the servers do not say the same of it.</summary>
+    /// <summary>It is in the target, and the servers do not say the same of it or it could not be compared: the reason says
+    /// which.</summary>
     Differs = Abi.TransferOutcomeDiffers,
     /// <summary>It is not in the target, or it is not known.</summary>
     NotMoved = Abi.TransferOutcomeNotMoved,
@@ -53,7 +54,8 @@ public enum TransferMaterial : uint
 /// <param name="Way">How it is made in the target; null if it did not get there.</param>
 /// <param name="Material">How its material travels; null if it did not get there.</param>
 /// <param name="Lost">What the target does not have of it, each with its reason.</param>
-/// <param name="Compared">What both servers say the same of.</param>
+/// <param name="Compared">What both servers say the same of. Only <c>Digest</c> and <c>Use</c> say that it is the same
+/// key.</param>
 /// <param name="NotCompared">What could not be compared, and why.</param>
 public sealed record TransferredObject(
     string SourceId,
@@ -69,9 +71,12 @@ public sealed record TransferredObject(
     IReadOnlyList<string> NotCompared);
 
 /// <summary>What <see cref="Transfer.Run"/> did: a copy, with nothing to dispose.</summary>
-/// <param name="Complete">Whether the run got to its end and every object is in the target as it is in the source, or
-/// would be in a rehearsal. What was lost on the way is in each object.</param>
-/// <param name="Stopped">Why the run stopped before its end; null if it did not. Run it again.</param>
+/// <param name="Complete">Whether the run got to its end, every object is in the target (or would be, in a rehearsal) and
+/// the servers say nothing different of any. What was lost on the way, and what could not be compared, is in each
+/// object.</param>
+/// <param name="Stopped">Why the run stopped before its end; null if it did not. A connection that was lost or a journal
+/// that could not be written, and then run it again; a source that gave in clear a key it was asked for wrapped, or that
+/// does not list all of its objects.</param>
 /// <param name="DryRun">Whether it was a rehearsal.</param>
 /// <param name="Source">The name the source was given.</param>
 /// <param name="Notes">What there is to say of the run as a whole.</param>
@@ -136,7 +141,7 @@ public sealed record TransferReport(
 /// </summary>
 public sealed class TransferOptions
 {
-    /// <summary>A rehearsal: asks both servers and says what would happen to each object. Nothing is changed in either,
+    /// <summary>A rehearsal: asks both servers and says what would happen to each object. Nothing is written in either,
     /// nor is the journal written. Default: false.</summary>
     public bool DryRun { get; set; }
 

@@ -12,7 +12,7 @@ from kmipkit import Client, transfer
 
 def move_keys(old_kms: Client, new_kms: Client) -> None:
     kek = ("kek-in-old", "kek-in-new")
-    # A rehearsal: it changes nothing.
+    # A rehearsal: it writes nothing.
     rehearsal = transfer.run(
         old_kms, new_kms, "old-kms", "old-kms.journal", wrapping_key=kek, dry_run=True
     )
@@ -23,12 +23,12 @@ def move_keys(old_kms: Client, new_kms: Client) -> None:
         if moved.reason is not None:
             print(f"{moved.source_id}: {moved.reason}")
     if report.stopped is not None:
-        print(f"run it again: {report.stopped}")
+        print(f"stopped: {report.stopped}")
 ```
 
 | Argument | Default | |
 |---|---|---|
-| `dry_run` | `False` | A rehearsal: nothing is changed in either server, nor is the journal written |
+| `dry_run` | `False` | A rehearsal: nothing is written in either server, nor in the journal |
 | `only` | `None`: all the client can see | Only these objects, by their identifier in the source. An empty list moves none |
 | `wrapping_key` | `None` | The AES key, in both servers, that wraps the others on the way: its identifier in the source and that in the target |
 | `allow_clear_material` | `False` | Secret material may pass through the memory of this process in clear |

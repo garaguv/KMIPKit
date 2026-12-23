@@ -35,6 +35,8 @@
 #   protection from 2031 on (symmetric-112-until-2030, modulus-until-2030,
 #   ec-until-2030, curves-until-2030, hashes-until-2030,
 #   signatures-until-2030).
+# Lets pass, and does not look at: an elliptic curve pair that names neither
+#   its length nor its curve, which cannot be checked.
 # Lets pass: the keys of the recipes; decrypting and verifying old data; a
 #   Locate for old keys.
 format: 1

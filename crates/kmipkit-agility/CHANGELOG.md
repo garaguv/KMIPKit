@@ -15,14 +15,24 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `certificates` reads the certificates of a server and says which end within a
   time (`InventoryCertificate::expiring`), and `renew_certificate` renews one:
   for the same key pair (*Re-certify*), or for a new one or with a PKCS#10
-  request (*Certify*). The new certificate is compared with the old one before
-  it takes its names, the old one is neither revoked nor destroyed, and a
+  request (*Certify*). The new certificate is compared with the old one
+  (before it takes its names with *Certify*; with *Re-certify* the server has
+  moved them by then), the old one is neither revoked nor destroyed, and a
   renewal that stopped goes on when it is called again. Neither needs a policy.
   Also `certificates_async`, `renew_certificate_async`, `Steps::certificates`,
   `Steps::renew_certificate` and the problem `NotAsReplaced` (docs/certificates.md).
 - Policies for standards, to copy and start from: PCI DSS v4.0.1, NIST SP
   800-57 Part 1 Rev. 5, CNSA 2.0 and Spain's ENS. They are files of the
   repository (docs/agility/packs.md), not a call of the crate.
+
+### Fixed
+
+- A policy judged a key that comes wrapped (*Register*, *Import*) by the algorithm
+  of the key that wraps it too, if its *Key Wrapping Data* names one: a rule that
+  allows only AES keys refused an AES key wrapped with RSA. Now a rule with
+  `operations` or `object_types`, the `when` of any rule and a `fill` look at the
+  algorithm of the key only. A rule with neither still looks at both
+  ([docs/agility/policy-format.md](../../docs/agility/policy-format.md#where-a-field-is-looked-for)).
 
 ## [1.1.0] - 2026-12-23
 

@@ -324,5 +324,30 @@ public sealed class FieldEncryptionTest
             .IsFingerprintedWithKmip(envelope, pool, [], "wrong.search"));
         Assert.Throws<ArgumentException>(() => model.Entity<Wrong>().Property<string>("Shadow")
             .IsFingerprintedWithKmip(envelope, pool, [], "wrong.search"));
+        // EF Core finds the field by its name, and would write in it.
+        using var context = new ByHandContext(envelope, pool);
+        Assert.Contains("must return the encrypted one", Assert.Throws<ArgumentException>(() => context.Model).Message);
+    }
+
+    private sealed class ByHand
+    {
+        private string? _search;
+
+        public int Id { get; set; }
+
+        public string? Search
+        {
+            get => _search;
+            set => _search = value;
+        }
+    }
+
+    private sealed class ByHandContext(Envelope envelope, Pool pool) : DbContext
+    {
+        protected override void OnConfiguring(DbContextOptionsBuilder options) => options.UseSqlite("Data Source=:memory:");
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+            modelBuilder.Entity<ByHand>().Property(each => each.Search)
+                .IsFingerprintedWithKmip(envelope, pool, [], "by_hand.search");
     }
 }

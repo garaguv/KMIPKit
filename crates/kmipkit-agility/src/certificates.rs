@@ -3,6 +3,7 @@
 //! name moves as a migration moves it. Nothing here revokes or destroys a
 //! certificate, and once there is a new one no later failure hides it.
 
+use std::collections::HashMap;
 use std::time::Duration;
 
 use kmipkit::protocol::Identifier;
@@ -33,6 +34,10 @@ use crate::{InventoryOptions, KeyError, RotationProblem, RotationProblemKind};
 /// [`renew_certificate`] asks *Certify* for, until it has the name itself. It
 /// is also how a renewal that stopped is found.
 pub const RENEWING_SUFFIX: &str = "-renewing";
+
+/// How far, in seconds, the clock of an authority may be ahead of this one: a
+/// certificate just issued begins now for it.
+const CLOCKS_APART: i64 = 300;
 
 /// The certificates of a server, as [`certificates`] read them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -76,7 +81,9 @@ pub struct InventoryCertificate {
     /// Whether somebody has to look at it: it ends within the time asked, or
     /// has ended. `None`: not known, its date could not be read. `false` for
     /// one that is not in use: *Deactivated*, *Compromised*, destroyed or
-    /// [replaced](InventoryCertificate::replaced_by).
+    /// [replaced](InventoryCertificate::replaced_by) by one that is. If that
+    /// one is out of use, or [`certificates`] does not find it, it is as if
+    /// nothing replaced this.
     pub expiring: Option<bool>,
     /// Why its attributes or its value could not be read.
     pub error: Option<String>,
@@ -187,8 +194,11 @@ pub async fn certificates_async(
 ///
 /// The new certificate is read and compared with the old one, both are linked
 /// to each other (*Replacement Object Link*, *Replaced Object Link*), and the
-/// new one is left *Active*. With *Re-certify* the server moves the names in the same
-/// step; with *Certify* they move last, and only if all the rest is right.
+/// new one is left *Active*. With *Certify* the names move last, and only if
+/// all the rest is right. **With *Re-certify* the server moves them, and writes
+/// the links, before anybody can look at the new certificate** (KMIP 2.1
+/// §6.1.45): if it is not what it had to be, it has the names already, and the
+/// problem says it.
 /// **The old certificate is neither revoked nor destroyed**: a program goes on
 /// with it until it has the new one.
 ///
@@ -199,9 +209,9 @@ pub async fn certificates_async(
 ///
 /// Fails before anything changes if the certificate cannot be read; if it is
 /// *Compromised* and the key is the same; if it was already replaced by one of
-/// another key than the options say; or if it has *Subject Alternative Names*
-/// and the options have neither a request nor attributes for a new key: KMIP
-/// has no attribute for them. It fails with the server's error if it does not
+/// another key than the options say, or by one that is out of use; or if it has
+/// *Subject Alternative Names* and the options have neither a request nor
+/// attributes for a new key: KMIP has no attribute for them. It fails with the server's error if it does not
 /// renew: many do not have *Re-certify*. Once there is a new certificate it
 /// does not fail: what goes wrong is in [`Renewed::problems`]. **Look at
 /// them** before installing it.
@@ -324,7 +334,7 @@ impl Read {
             Ok(x509) => read.x509 = Some(x509),
             Err(why) => read.entry.error = Some(why),
         }
-        read.entry.judge(within);
+        read.entry.judge(within, read.entry.replaced_by.is_some());
         Ok(Some(read))
     }
 
@@ -345,9 +355,15 @@ impl Read {
         let wanted = WANTED.into_iter().map(Into::into);
         self.attributes = client.attributes(id, wanted).await?;
         self.told();
-        self.entry.judge(Duration::ZERO);
+        let replaced = self.entry.replaced_by.is_some();
+        self.entry.judge(Duration::ZERO, replaced);
         Ok(())
     }
+}
+
+/// Whether an object in `state` may be used: one that is not known is not a no.
+fn in_use(state: Option<State>) -> bool {
+    matches!(state, None | Some(State::Active | State::PreActive))
 }
 
 impl InventoryCertificate {
@@ -362,9 +378,8 @@ impl InventoryCertificate {
         Ok(())
     }
 
-    fn judge(&mut self, within: Duration) {
-        let used = matches!(self.state, None | Some(State::Active | State::PreActive));
-        self.expiring = if !used || self.replaced_by.is_some() {
+    fn judge(&mut self, within: Duration, replaced: bool) {
+        self.expiring = if !in_use(self.state) || replaced {
             Some(false)
         } else {
             let within = i64::try_from(within.as_secs()).unwrap_or(i64::MAX);
@@ -480,10 +495,43 @@ pub(crate) async fn certificates_of(
             }),
         }
     }
+    // One whose replacement is out of use warns again.
+    let known: HashMap<String, (bool, Option<String>)> = certificates
+        .iter()
+        .map(|one| {
+            let next = one.replaced_by.as_ref().map(Identifier::to_string);
+            (one.unique_identifier.to_string(), (in_use(one.state), next))
+        })
+        .collect();
+    for one in &mut certificates {
+        if one.replaced_by.is_some() {
+            let replaced = is_replaced(&known, &one.unique_identifier.to_string());
+            one.judge(within, replaced);
+        }
+    }
     Ok(CertificateInventory {
         certificates,
         complete,
     })
+}
+
+/// Whether what replaces `id`, or what replaces that one, is in use, of the
+/// certificates `known`: whether each is, and what replaces it. One destroyed
+/// is not among them.
+fn is_replaced(known: &HashMap<String, (bool, Option<String>)>, id: &str) -> bool {
+    let after = |id: &str| known.get(id).and_then(|(_, next)| next.as_deref());
+    let mut next = after(id);
+    // No further than there are certificates: the links may go round.
+    for _ in 0..known.len() {
+        match next {
+            Some(one) if one != id => match known.get(one) {
+                Some((true, _)) => return true,
+                _ => next = after(one),
+            },
+            _ => return false,
+        }
+    }
+    false
 }
 
 fn refuse(why: String) -> KeyError {
@@ -581,12 +629,28 @@ pub(crate) async fn renewed(
     };
     let of = of.unwrap_or(Of::Key(key));
     if old.entry.replaced_by.is_some() {
-        // Of another key: it is not the renewal that is asked for.
-        let read = Read::of(client, &new, Duration::ZERO).await?;
-        if let Some(why) = read.as_ref().and_then(|read| not_of(read, &of)) {
-            return Err(refuse(format!(
-                "{id} was already replaced by {new}, and {why}"
-            )));
+        let out_of_use = |how: String| {
+            refuse(format!(
+                "{id} was replaced by {new}, which {how}. If {new} took its place, renew {new}. If it never did, take the Replacement Object Link of {id} away, and the names that {new} took from it back to it, and call it again"
+            ))
+        };
+        match Read::of(client, &new, Duration::ZERO).await {
+            Err(why) if !why.lost() => {
+                return Err(out_of_use(format!("could not be read ({why})")));
+            }
+            Err(why) => return Err(why.into()),
+            Ok(Some(read)) => {
+                if let Some(state) = read.entry.state.filter(|state| !in_use(Some(*state))) {
+                    return Err(out_of_use(format!("is {}", state.name())));
+                }
+                // Of another key: it is not the renewal that is asked for.
+                if let Some(why) = not_of(client, &read, &of).await {
+                    return Err(refuse(format!(
+                        "{id} was already replaced by {new}, and {why}"
+                    )));
+                }
+            }
+            Ok(None) => {}
         }
     }
     Ok(finish(client, old, &new, &of, options).await)
@@ -610,7 +674,17 @@ async fn made_before(
                 "the server does not say that {public} is a public key"
             )));
         }
-        let mut made = links(&read, LinkType::CertificateLink);
+        // One revoked since is not gone on with, as when it is found by name.
+        let mut made = Vec::new();
+        for one in links(&read, LinkType::CertificateLink) {
+            let its = Identifier::Id(one.clone());
+            let read = client.attributes(&its, [Tag::State.into()]).await;
+            match read.map(|read| state(&read.attributes)) {
+                Err(why) if why.lost() => return Err(why.into()),
+                Ok(state) if !in_use(state) => {}
+                _ => made.push(one),
+            }
+        }
         if let Some(one) = made.pop() {
             if !made.is_empty() {
                 return Err(KeyError::Several(format!(
@@ -710,7 +784,7 @@ async fn issue(
 }
 
 /// Why `new` is not of the key it has to be, if it is not.
-fn not_of(new: &Read, of: &Of) -> Option<String> {
+async fn not_of(client: &mut AnyClient<'_>, new: &Read, of: &Of) -> Option<String> {
     let id = &new.entry.unique_identifier;
     match of {
         Of::Key(key) => {
@@ -719,7 +793,16 @@ fn not_of(new: &Read, of: &Of) -> Option<String> {
                 .then(|| format!("{id} is not of the key it had to be"))
         }
         Of::Object(public) => {
-            let its = new.entry.public_key.as_ref()?;
+            let Some(its) = &new.entry.public_key else {
+                // The server has to write both links: the other one will do.
+                let wanted = [Tag::Link, Tag::CertificateLink].map(Into::into);
+                let read = client.attributes(public, wanted).await;
+                let linked = read.is_ok_and(|read| {
+                    links(&read, LinkType::CertificateLink).contains(&id.to_string())
+                });
+                return (!linked)
+                    .then(|| format!("no link says that {id} is of the public key {public}"));
+            };
             (!same(its, public))
                 .then(|| format!("{id} is of the public key {its}, not of {public}"))
         }
@@ -735,7 +818,7 @@ async fn finish(
     of: &Of,
     options: &RenewOptions,
 ) -> Renewed {
-    use RotationProblemKind::{ReplacedNotActive, Unread};
+    use RotationProblemKind::{Dates, NotAsReplaced, ReplacedNotActive, Unread};
     let mut problems = Vec::new();
     let was_active = old.entry.state == Some(State::Active);
     let mut new = match Read::of(client, id, Duration::ZERO).await {
@@ -759,7 +842,18 @@ async fn finish(
             };
         }
     };
-    if let Err((kind, message)) = settle(client, &old, &mut new, of, options, &mut problems).await {
+    if let Err((kind, mut message)) =
+        settle(client, &old, &mut new, of, options, &mut problems).await
+    {
+        let mut names = new.entry.names.iter();
+        let taken = names.any(|name| !name.ends_with(RENEWING_SUFFIX));
+        if matches!(kind, NotAsReplaced | Dates) && taken && !same(&old.entry.unique_identifier, id)
+        {
+            message.push_str(&format!(
+                "; {id} already has the names of the certificate ({:?}): Re-certify moves them in the server",
+                new.entry.names
+            ));
+        }
         problems.push(RotationProblem { kind, message });
     }
     // To say how they were left, whatever happened.
@@ -816,7 +910,7 @@ async fn settle(
         let why = new.entry.error.clone().unwrap_or_default();
         return Err((Unread, format!("the new certificate {id}: {why}")));
     };
-    if let Some(why) = not_of(new, of) {
+    if let Some(why) = not_of(client, new, of).await {
         return Err((NotAsReplaced, why));
     }
     // Of the same pair; or of a request, whose key is no object of the server.
@@ -845,6 +939,14 @@ async fn settle(
         let why = format!("the new certificate {id} is not for {missing:?}, as {old_id} is");
         return Err((NotAsReplaced, why));
     }
+    let waits = options.offset.unwrap_or(0);
+    let begins = new.entry.not_before;
+    if let Some(begin) = begins.filter(|it| *it > today() + i64::from(waits) + CLOCKS_APART) {
+        let why = format!(
+            "the new certificate {id} is not valid until {begin} (seconds since 1970): call it again then"
+        );
+        return Err((Dates, why));
+    }
     // The first of the two dates that end it.
     let stops = date(&new.attributes, Tag::DeactivationDate);
     let ends = new.entry.not_after.into_iter().chain(stops).min();
@@ -866,8 +968,7 @@ async fn settle(
         }
     }
 
-    let waits = options.offset.is_some_and(|seconds| seconds > 0);
-    let stays = waits || old.entry.state == Some(State::PreActive);
+    let stays = waits > 0 || old.entry.state == Some(State::PreActive);
     if new.entry.state == Some(State::PreActive) && !stays {
         let request = ActivateRequest {
             unique_identifier: Some(id.clone()),

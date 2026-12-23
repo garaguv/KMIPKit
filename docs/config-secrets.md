@@ -94,7 +94,9 @@ dump of that memory. It is where the program puts it.
 
 KMIPKit writes it in no log and no error, and hides it where the frameworks show
 the configuration: `/actuator/env` and `/actuator/configprops`, also with
-`show-values: always`, and `GetDebugView()`. Two things are out of its reach:
+`show-values: always`, and `GetDebugView()`
+([not known with NativeAOT](csharp/aspnetcore.md#secrets-from-the-kms)). Two things are
+out of its reach:
 
 - a secret given to a setting that is not text, such as a port: the error of the
   framework may quote the value it could not convert;

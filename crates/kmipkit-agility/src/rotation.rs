@@ -127,7 +127,7 @@ pub enum RotationProblemKind {
     /// Of a migration: the replaced key has other names, which still lead
     /// to it.
     OtherNames,
-    /// Of a renewal (from 1.3.0 on): the new certificate is not for the
+    /// Of a renewal (from 1.2.0 on): the new certificate is not for the
     /// subject, the names or the key it had to be, or the server answered
     /// with the one to replace. Do not install it.
     NotAsReplaced,

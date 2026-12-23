@@ -19,9 +19,12 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -232,6 +235,63 @@ class EnvelopeTest {
                     assertThrows(KmipException.class, () -> envelope.open(client, second, CONTEXT)).kind());
             }
         }
+    }
+
+    @Test
+    void theDataKeysAreClearedWhileOtherThreadsSeal() throws Exception {
+        String key;
+        try (Client client = Client.connect(options())) {
+            key = kmsKey(client);
+        }
+        CountDownLatch reading = new CountDownLatch(1);
+        CountDownLatch cleared = new CountDownLatch(1);
+        AtomicBoolean inTime = new AtomicBoolean();
+        AtomicBoolean done = new AtomicBoolean();
+        // Data that comes when the data keys are cleared, or after 10 seconds.
+        InputStream late = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                reading.countDown();
+                try {
+                    inTime.set(cleared.await(10, TimeUnit.SECONDS));
+                } catch (InterruptedException interrupted) {
+                    throw new IOException(interrupted);
+                }
+                return -1;
+            }
+        };
+        ExecutorService threads = Executors.newFixedThreadPool(5);
+        try (Pool pool = Pool.open(options(), 5);
+             Envelope envelope = new Envelope(key).reuseDataKey(100, Duration.ofHours(1))) {
+            List<Future<?>> calls = new ArrayList<>();
+            for (int t = 0; t < 4; t++) {
+                calls.add(threads.submit(() -> {
+                    try (Client client = pool.get()) {
+                        while (!done.get()) {
+                            envelope.seal(client, bytes(10), CONTEXT);
+                        }
+                    }
+                }));
+            }
+            calls.add(threads.submit(() -> {
+                try (Client client = pool.get()) {
+                    envelope.sealStream(client, late, OutputStream.nullOutputStream(), CONTEXT);
+                } finally {
+                    done.set(true);
+                    reading.countDown();
+                }
+                return null;
+            }));
+            reading.await();
+            envelope.clearDataKeys();
+            cleared.countDown();
+            for (Future<?> call : calls) {
+                call.get();
+            }
+        } finally {
+            threads.shutdownNow();
+        }
+        assertTrue(inTime.get(), "clearDataKeys waited for the calls running");
     }
 
     @Test

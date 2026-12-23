@@ -27,7 +27,7 @@ std::fs::write("identifiers.csv", report.to_csv())?;
 
 | Option | Default | |
 |---|---|---|
-| `dry_run(bool)` | `false` | A rehearsal: nothing is changed in either server, nor is the journal written |
+| `dry_run(bool)` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
 | `only(ids)` | All the client can see | Only these objects, by their identifier in the source |
 | `wrapping_key(in_source, in_target)` | None | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material(bool)` | `false` | Secret material may pass through the memory of this program in clear |
@@ -47,7 +47,7 @@ fn missing(report: &TransferReport) {
         }
     }
     if let Some(why) = &report.stopped {
-        println!("run it again: {why}");
+        println!("stopped: {why}");
     }
 }
 ```

@@ -45,11 +45,15 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         if (wanted.Length > 0)
         {
             string? own = (section as IConfigurationSection)?.Path;
+            // Of the whole configuration, only those that are of the connection.
+            string[] mine = own is null
+                ? [.. typeof(KmipKitOptions).GetProperties().Select(each => each.Name), "Secrets"]
+                : [own];
             foreach ((string key, _) in wanted)
             {
-                if (own is not null && (key + ":").StartsWith(own + ":", StringComparison.OrdinalIgnoreCase))
+                if (mine.Any(each => (key + ":").StartsWith(each + ":", StringComparison.OrdinalIgnoreCase)))
                 {
-                    throw Wrong(key, $"the settings of {own} say how to reach the KMS, so none of them can come from it");
+                    throw Wrong(key, $"the settings of {own ?? "the connection"} say how to reach the KMS, so none of them can come from it");
                 }
             }
             ClientOptions options = KmipKitServiceCollectionExtensions.Build(section.Get<KmipKitOptions>() ?? new());

@@ -9,6 +9,8 @@ From 1.3.0 on. What it signs with, who hashes and what does not work are on the
 pip install 'kmipkit[cryptography]'
 ```
 
+That brings `cryptography` 46 or later.
+
 `private_key` gives an `RSAPrivateKey`, an `EllipticCurvePrivateKey` or an
 `Ed25519PrivateKey` of the package [cryptography](https://cryptography.io/), whichever the
 key is, and its private half stays in the KMS:

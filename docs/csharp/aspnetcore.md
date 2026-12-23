@@ -168,7 +168,9 @@ app.MapPost("/reload", () => ((IConfigurationRoot)app.Configuration).Reload()).R
 ```
 
 `GetDebugView()` shows `(hidden)` in place of these values. What the program reads
-itself has them: the indexer, `AsEnumerable()`.
+itself has them: the indexer, `AsEnumerable()`. What tells the two apart is the
+stack of the call, which a program published with NativeAOT, or trimmed, may not
+have: that was not tried. Do not print `GetDebugView()` in one.
 
 ## Health
 

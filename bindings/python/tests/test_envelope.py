@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -228,6 +229,46 @@ def test_data_keys_are_kept_up_to_their_bytes_and_until_cleared(servers: Servers
             envelope.clear_data_keys()
             with pytest.raises(ServerError):
                 envelope.open(client, second, CONTEXT)
+
+
+def test_the_data_keys_are_cleared_while_other_threads_seal(servers: Servers) -> None:
+    with Client(options(servers)) as client:
+        key = kms_key(client)
+    reading, cleared, done = threading.Event(), threading.Event(), threading.Event()
+    in_time: list[bool] = []
+
+    class Late(io.BytesIO):
+        """Data that comes when the data keys are cleared, or after 10 seconds."""
+
+        def read(self, size: int | None = -1) -> bytes:
+            reading.set()
+            in_time.append(cleared.wait(10))
+            done.set()
+            return super().read(size)
+
+    with Envelope(key) as envelope, Pool(options(servers), 5) as pool:
+        envelope.reuse_data_key(100, 3600)
+
+        def seal_on() -> None:
+            with pool.get() as lent:
+                while not done.is_set():
+                    envelope.seal(lent, data(10), CONTEXT)
+
+        def seal_late() -> None:
+            try:
+                with pool.get() as lent:
+                    envelope.seal_stream(lent, Late(data(10)), io.BytesIO(), CONTEXT)
+            finally:
+                done.set()
+
+        with ThreadPoolExecutor(5) as threads:
+            calls = [threads.submit(seal_on) for _ in range(4)] + [threads.submit(seal_late)]
+            assert reading.wait(30)
+            envelope.clear_data_keys()
+            cleared.set()
+            for call in calls:
+                call.result()
+    assert in_time[0], "clear_data_keys waited for the calls running"
 
 
 def test_an_older_library_says_which_release_it_needs(monkeypatch: pytest.MonkeyPatch) -> None:

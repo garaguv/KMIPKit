@@ -69,7 +69,8 @@ Each returns the envelope, and waits for the calls running.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on)
-erases the data keys kept, so that the next call asks the KMS. What
+erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does
+not wait for the calls running. What
 else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 

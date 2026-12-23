@@ -202,6 +202,15 @@ def test_many_threads_sign_with_one_key(pool: Pool) -> None:
         list(threads.map(sign, range(60)))
 
 
+def test_rsa_signs_with_a_cryptography_without_no_digest_info(
+    pool: Pool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delattr(utils, "NoDigestInfo", raising=False)
+    key = rsa_key(pool)
+    signature = key.sign(b"a message", padding.PKCS1v15(), hashes.SHA256())
+    key.public_key().verify(signature, b"a message", padding.PKCS1v15(), hashes.SHA256())
+
+
 def test_an_older_library_says_so(pool: Pool, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(kmipkit._library, "_missing", {"1.3.0"})
     with pytest.raises(NotImplementedError, match=r"1\.3\.0"):

@@ -99,9 +99,10 @@ func (k *SigningKey) Public() crypto.PublicKey { return k.public }
 // digest: of ECDSA, in ASN.1. The KMS is sent the digest. For Ed25519,
 // opts.HashFunc() is 0 and digest is the message, as crypto/ed25519 has it.
 //
-// SignMessage is better, and what crypto/tls and crypto/x509 call from Go 1.25
-// on: some servers hash the digest again, and that fails here with
-// StatusInvalidResponse. random is not used: the KMS has its own.
+// SignMessage is better, and what crypto/x509 calls from Go 1.25 on and
+// crypto/tls from Go 1.26 on: some servers hash the digest again, and that
+// fails here with StatusInvalidResponse. random is not used: the KMS has its
+// own.
 //
 // Another hash, and an *rsa.PSSOptions whose SaltLength is not
 // rsa.PSSSaltLengthEqualsHash, or that number, fail with StatusConfiguration, and
