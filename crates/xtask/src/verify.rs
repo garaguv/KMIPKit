@@ -1,7 +1,7 @@
 //! `cargo xtask verify`: the verification of a server with the programs of
 //! every language, one after another, and whether they say the same.
 //!
-//! The seven programs of `verifications/` are built each time, the libraries
+//! The eight programs of `verifications/` are built each time, the libraries
 //! they load first: a program or a library left from before a change would
 //! measure something else, and the report would not say it. What is built
 //! already takes seconds.
@@ -25,7 +25,7 @@ usage: cargo xtask verify [--languages LIST] [--build-only] [--output DIR] OPTIO
 Builds the verification programs, runs them one after another against a KMIP
 server, and compares what they say.
 
-  --languages LIST  which, separated by commas: rust, c, java, csharp, cpp, python, go. Default: all
+  --languages LIST  which, separated by commas: rust, c, java, csharp, cpp, python, go, node. Default: all
   --build-only      build them, and run nothing
   --output DIR      where the reports go, each in a directory with the name of its
                     language, next to comparison.md. Default: target/verify
@@ -56,10 +56,11 @@ enum Language {
     Cpp,
     Python,
     Go,
+    Node,
 }
 
 impl Language {
-    const ALL: [Language; 7] = [
+    const ALL: [Language; 8] = [
         Language::Rust,
         Language::C,
         Language::Java,
@@ -67,6 +68,7 @@ impl Language {
         Language::Cpp,
         Language::Python,
         Language::Go,
+        Language::Node,
     ];
 
     fn key(self) -> &'static str {
@@ -78,6 +80,7 @@ impl Language {
             Language::Cpp => "cpp",
             Language::Python => "python",
             Language::Go => "go",
+            Language::Node => "node",
         }
     }
 }
@@ -205,7 +208,7 @@ fn asked(arguments: &[String]) -> Result<Asked, String> {
                         .find(|language| language.key() == key)
                         .ok_or_else(|| {
                             format!(
-                                "--languages {key}: it is one of rust, c, java, csharp, cpp, python, go"
+                                "--languages {key}: it is one of rust, c, java, csharp, cpp, python, go, node"
                             )
                         })?;
                     if !asked.languages.contains(&language) {
@@ -437,6 +440,34 @@ impl Tools<'_> {
                 }
                 let mut command = Command::new(program);
                 command
+                    .env("KMIPKIT_LIBRARY", self.library_file())
+                    .env("KMIPKIT_AGILITY_LIBRARY", self.agility_library_file());
+                Ok(command)
+            }
+            Language::Node => {
+                // The battery takes the two packages from their folders.
+                let npm = tool("NPM", if cfg!(windows) { "npm.cmd" } else { "npm" });
+                for package in ["bindings/node", "bindings/node-agility"] {
+                    for step in [
+                        &["ci", "--ignore-scripts"][..],
+                        &["run", "build"],
+                        &["run", "build:addon"],
+                    ] {
+                        build(
+                            Command::new(&npm)
+                                .current_dir(root.join(package))
+                                .args(step),
+                        )?;
+                    }
+                }
+                build(
+                    Command::new(&npm)
+                        .current_dir(&project)
+                        .args(["ci", "--ignore-scripts"]),
+                )?;
+                let mut command = Command::new(tool("NODE", "node"));
+                command
+                    .arg(project.join("src/main.ts"))
                     .env("KMIPKIT_LIBRARY", self.library_file())
                     .env("KMIPKIT_AGILITY_LIBRARY", self.agility_library_file());
                 Ok(command)
