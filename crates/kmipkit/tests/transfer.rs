@@ -886,13 +886,39 @@ fn a_source_that_unwraps_what_it_stores_is_asked_once() {
     // And if they may go in clear, a rehearsal does not ask for the others.
     let pair = new();
     let clear = TransferOptions::new().allow_clear_material(true);
-    let report = pair.run(&clear.only(["one", "two"]).dry_run(true));
+    let report = pair.run(&clear.clone().only(["one", "two"]).dry_run(true));
     for id in ["one", "two"] {
         let object = of(&report, id);
         assert_eq!(object.material, Some(TransferMaterial::Clear));
         assert_eq!(object.outcome, TransferOutcome::WouldMove, "{object:#?}");
     }
     assert!(!contains(&pair.from.travelled.lock().unwrap(), &[22; 32]));
+
+    // But a Sensitive one, never: neither the one that shows that the source
+    // unwraps nor those after it, which are not asked for. The same if what it
+    // says of Sensitive cannot be read.
+    for (dry_run, unread) in [(false, false), (true, false), (false, true), (true, true)] {
+        let pair = new();
+        pair.source(|source| {
+            source.gives_sensitive = true;
+            if unread {
+                source.garbles = vec![Tag::Sensitive];
+            }
+            for id in ["one", "two"] {
+                say(source, id, Attribute::Sensitive(true));
+            }
+        });
+        let report = pair.run(&clear.clone().only(["one", "two"]).dry_run(dry_run));
+        for id in ["one", "two"] {
+            let object = of(&report, id);
+            assert_eq!(object.outcome, TransferOutcome::NotMoved, "{object:#?}");
+            assert!(reason(object).contains("only leaves the source wrapped"));
+        }
+        assert!(reason(of(&report, "one")).contains("was erased"));
+        assert!(!contains(&pair.from.travelled.lock().unwrap(), &[22; 32]));
+        assert!(!contains(&pair.to.travelled.lock().unwrap(), &[21; 32]));
+        assert!(!pair.journal().contains("start"));
+    }
 
     // It says that it is a key, and gives an Opaque Object.
     let pair = Pair::new(both, Moves::ExportAndImport, Moves::ExportAndImport);
@@ -1074,7 +1100,33 @@ fn the_reason_of_a_revocation_is_kept() {
     use RevocationReasonCode as Code;
     let aa = "AA Compromise";
     let hold = "Certificate Hold";
+    let withdrawn = "Privilege Withdrawn";
     for (to, id, code, message, wanted, says) in [
+        // Compromised, for a reason that is not a compromise.
+        (
+            Version::V3_0,
+            "aes-leaked",
+            Code::PrivilegeWithdrawn,
+            Some("former admin"),
+            Code::KeyCompromise,
+            Some("former admin"),
+        ),
+        (
+            Version::V3_0,
+            "aes-leaked",
+            Code::PrivilegeWithdrawn,
+            None,
+            Code::KeyCompromise,
+            Some(withdrawn),
+        ),
+        (
+            Version::V2_1,
+            "aes-leaked",
+            Code::Unspecified,
+            Some("lost laptop"),
+            Code::KeyCompromise,
+            Some("lost laptop"),
+        ),
         (
             Version::V3_0,
             "aes-leaked",

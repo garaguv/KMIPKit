@@ -76,7 +76,7 @@ impl FakeServer {
             let reason = ResultReason::NotExtractable;
             return Err((reason, format!("{id} is not extractable")));
         }
-        if !wrapped && its.contains(&Attribute::Sensitive(true)) {
+        if !wrapped && !self.gives_sensitive && its.contains(&Attribute::Sensitive(true)) {
             return Err((ResultReason::Sensitive, format!("{id} is sensitive")));
         }
         Ok(())

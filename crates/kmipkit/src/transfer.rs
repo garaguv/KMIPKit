@@ -760,6 +760,13 @@ impl Described {
         })
     }
 
+    fn kind(&self) -> Option<Enumerated<ObjectType>> {
+        self.get(|attribute| match attribute {
+            Attribute::ObjectType(kind) => Some(*kind),
+            _ => None,
+        })
+    }
+
     fn algorithm(&self) -> Option<CryptographicAlgorithm> {
         self.get(|attribute| match attribute {
             Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
@@ -1099,8 +1106,7 @@ struct Run<'a> {
     /// The Alternative Names of the target and whose they are, of one whose
     /// Locate does not look at them, and whether they are all.
     marks: Option<(Vec<(Attribute, String)>, bool)>,
-    /// Whether the source gave in clear a key that it stores wrapped, and there
-    /// is a wrapping key to ask for the others with.
+    /// Whether the source gave in clear a key that it stores wrapped.
     source_unwraps: bool,
     report: TransferReport,
 }
@@ -1358,10 +1364,7 @@ impl Run<'_> {
     fn object(&mut self, object: &mut TransferredObject) -> Step<Described> {
         let id = object.source_id.clone();
         let its = attributes_of(self.source, &id).map_err(of("source"))?;
-        let kind = its.get(|attribute| match attribute {
-            Attribute::ObjectType(kind) => Some(*kind),
-            _ => None,
-        });
+        let kind = its.kind();
         object.object_type = kind.map(|kind| kind.to_string());
         object.name = its.get(|attribute| match attribute {
             Attribute::Name(name) => Some(name.value.clone()),
@@ -1436,15 +1439,7 @@ impl Run<'_> {
         }
 
         let kind = kind.and_then(|kind| kind.known());
-        let mut material = self.material(kind, &its)?;
-        if self.options.dry_run
-            && material == TransferMaterial::AsStored
-            && self.source_unwraps
-            && self.options.wrapping_key.is_none()
-        {
-            // The first came in clear: the others would.
-            material = TransferMaterial::Clear;
-        }
+        let material = self.material(&its)?;
         object.way = Some(self.way);
         object.material = Some(material);
         if let Some(kind) = kind.filter(|kind| !self.target_can.keeps(*kind)) {
@@ -1504,11 +1499,12 @@ impl Run<'_> {
         Ok(its)
     }
 
-    /// How the material of an object can travel, or why it cannot.
-    fn material(&self, kind: Option<ObjectType>, its: &Described) -> Step<TransferMaterial> {
+    /// How the material of an object can travel, or why it cannot. Nothing else
+    /// says that it may go in clear.
+    fn material(&self, its: &Described) -> Step<TransferMaterial> {
         let no = |why: &str| Err(Why::No(why.into()));
         let has = |wanted: Attribute| its.attributes.contains(&wanted);
-        let Some(kind) = kind else {
+        let Some(kind) = its.kind().and_then(|kind| kind.known()) else {
             return no("the source does not say its Object Type");
         };
         let can_wrap = match kind {
@@ -1537,7 +1533,8 @@ impl Run<'_> {
         let stored_wrapped = (its.attributes.iter())
             .filter_map(Attribute::as_link)
             .any(|link| link.link_type == LinkType::WrappingKeyLink);
-        if can_wrap && stored_wrapped {
+        // What the source unwraps is as if it were not stored wrapped.
+        if can_wrap && stored_wrapped && !self.source_unwraps {
             return Ok(TransferMaterial::AsStored);
         }
         if can_wrap && self.options.wrapping_key.is_some() {
@@ -1546,6 +1543,12 @@ impl Run<'_> {
         if has(Attribute::Sensitive(true)) {
             return no(
                 "it only leaves the source wrapped (Sensitive is true): give a wrapping key",
+            );
+        }
+        if its.unread.iter().any(|tag| *tag == Tag::Sensitive) {
+            return no(
+                "it may be one that only leaves the source wrapped, which does not write Sensitive \
+                 as KMIP says: give a wrapping key",
             );
         }
         if self.options.allow_clear_material {
@@ -1566,10 +1569,6 @@ impl Run<'_> {
         its: &Described,
         material: TransferMaterial,
     ) -> Step<(ManagedObject, Option<KeyWrapType>, TransferMaterial)> {
-        let material = match material {
-            TransferMaterial::AsStored if self.source_unwraps => TransferMaterial::Wrapped,
-            material => material,
-        };
         let wrapping = (material == TransferMaterial::Wrapped)
             .then_some(self.options.wrapping_key.as_ref())
             .flatten();
@@ -1647,20 +1646,26 @@ impl Run<'_> {
                     "the source gave `{id}` in clear, and it was asked for wrapped: it was erased \
                      from the memory of this program and is not sent, and no other is asked for"
                 ))),
-                // A server that unwraps what it is given wrapped.
-                TransferMaterial::AsStored if self.options.wrapping_key.is_some() => {
+                TransferMaterial::AsStored => {
+                    // A server that unwraps what it is given wrapped.
                     self.source_unwraps = true;
-                    self.fetch(id, its, TransferMaterial::Wrapped)
+                    let came = format!(
+                        "the source says that `{id}` is stored wrapped and gave it in clear: it \
+                         was erased from the memory of this program and is not sent"
+                    );
+                    match self.material(its) {
+                        Ok(TransferMaterial::Wrapped) => {
+                            self.fetch(id, its, TransferMaterial::Wrapped)
+                        }
+                        Ok(material) => Ok((object, None, material)),
+                        Err(Why::No(why)) if self.options.allow_clear_material => {
+                            Err(Why::No(format!("{came}: {why}")))
+                        }
+                        Err(_) => Err(Why::Stop(format!(
+                            "{came}, and no other is asked for. Give a wrapping key"
+                        ))),
+                    }
                 }
-                TransferMaterial::AsStored if self.options.allow_clear_material => {
-                    self.source_unwraps |= self.options.dry_run;
-                    Ok((object, None, TransferMaterial::Clear))
-                }
-                TransferMaterial::AsStored => Err(Why::Stop(format!(
-                    "the source says that `{id}` is stored wrapped and gave it in clear: it was \
-                     erased from the memory of this program and is not sent, and no other is asked \
-                     for. Give a wrapping key"
-                ))),
                 _ => Ok((object, None, material)),
             };
         };
@@ -1699,6 +1704,11 @@ impl Run<'_> {
                 None => return Err(Why::After(old)),
             }
         }
+        // Also one that was asked for in clear.
+        let material = match public {
+            true => material,
+            false => TransferMaterial::AsStored,
+        };
         Ok((object, Some(KeyWrapType::AsRegistered), material))
     }
 
@@ -2040,8 +2050,8 @@ impl Run<'_> {
                 )));
             }
         }
-        // A reason that the version of the target has no code for goes in the
-        // message, as in `Client::retire`.
+        // A reason that cannot go as a code goes in the message, as in
+        // `Client::retire`.
         let words = |message: Option<String>, code: String| {
             message.or((code != RevocationReasonCode::Unspecified.name()).then_some(code))
         };
@@ -2069,13 +2079,23 @@ impl Run<'_> {
             true => RevocationReasonCode::KeyCompromise,
             false => RevocationReasonCode::Unspecified,
         };
-        let mut reason = reason
-            .filter(|reason| is_compromise(reason) == compromised)
-            .unwrap_or_else(|| RevocationReason {
+        // INTEROP 2026-12-23, Utimaco ESKM 8.54.9 and PQCToday 0.17.0: over KMIP
+        // 3.0 too, a Revoke whose reason is not a compromise deactivates
+        // (docs/interop, Revoke). The standard says both things: any Revoke makes
+        // the object Compromised (3.0 §6.1.51), and one with the reason of a
+        // compromise does (3.0 §4.67). A reason of a compromise is right for all.
+        let mut reason = match reason {
+            Some(reason) if is_compromise(&reason) == compromised => reason,
+            Some(reason) if compromised => RevocationReason {
+                code: other.into(),
+                message: words(reason.message, reason.code.to_string()),
+            },
+            _ => RevocationReason {
                 code: other.into(),
                 message: (deactivation.filter(|_| !compromised))
                     .and_then(|reason| words(reason.message, reason.code.to_string())),
-            });
+            },
+        };
         if (reason.code.known()).is_some_and(|code| !code.is_defined_in(version)) {
             reason.message = words(reason.message, reason.code.to_string());
             reason.code = other.into();

@@ -260,6 +260,9 @@ pub struct FakeServer {
     /// The most objects *Locate* lets a client reach, whatever *Offset
     /// Items* says.
     pub furthest: usize,
+    /// Whether it gives a key that is *Sensitive* in clear, against KMIP. False
+    /// by default.
+    pub gives_sensitive: bool,
     /// Whether it says the *State* of an object. True by default.
     pub says_states: bool,
     /// Whether its cryptography is real (see the module). False by default.
@@ -464,6 +467,7 @@ impl FakeServer {
             ignores_offset_items: false,
             says_located_items: true,
             furthest: usize::MAX,
+            gives_sensitive: false,
             says_states: true,
             computes: false,
             own_iv: None,

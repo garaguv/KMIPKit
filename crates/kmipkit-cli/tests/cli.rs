@@ -1161,6 +1161,12 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
         assert_eq!((ran.code, ran.out.as_str()), (1, ""));
         assert!(ran.err.contains("is a Symmetric Key: a"), "{}", ran.err);
     }
+    // Nor one whose type cannot be read.
+    lab.server.state.lock().unwrap().garbles = vec![Tag::ObjectType];
+    let ran = run_program(&lab, &[("DB_PASSWORD", &reference)], print);
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""));
+    assert!(ran.err.contains("the Object Type, the"), "{}", ran.err);
+    lab.server.state.lock().unwrap().garbles.clear();
     let gets = (lab.server.state.lock().unwrap().received[asked..].iter())
         .filter(|one| one.batch_items[0].operation == Operation::Get)
         .count();
