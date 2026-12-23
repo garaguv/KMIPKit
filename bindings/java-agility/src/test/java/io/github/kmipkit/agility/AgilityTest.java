@@ -1133,6 +1133,14 @@ class AgilityTest {
     }
 
     @Test
+    void aLibraryOlderThanTheCertificatesSaysWhichIsNeeded() {
+        Native.requireCertificates();
+        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
+            () -> Native.requireCertificates(name -> Optional.empty()));
+        assertTrue(refused.getMessage().contains("kmipkit_agility_c 1.2.0 or later"), refused.getMessage());
+    }
+
+    @Test
     void whatHoldsBytesIsComparedByThem() {
         KeySignature one = new KeySignature("k", new byte[] {1}, null);
         assertEquals(one, new KeySignature("k", new byte[] {1}, null));

@@ -71,10 +71,11 @@ var noWrapper = map[string]string{
 	"kmip_transfer_report_csv":          "called by shim.c through a reference that may be null",
 	"kmip_transfer_report_free":         "called by shim.c through a reference that may be null",
 	// And the keys that sign for other packages.
-	"kmip_signing_key_read":       "called by shim.c through a reference that may be null",
-	"kmip_signing_key_public_key": "called by shim.c through a reference that may be null",
-	"kmip_signing_key_sign":       "called by shim.c through a reference that may be null",
-	"kmip_signing_key_free":       "called by shim.c through a reference that may be null",
+	"kmip_signing_key_read":        "called by shim.c through a reference that may be null",
+	"kmip_signing_key_public_key":  "called by shim.c through a reference that may be null",
+	"kmip_signing_key_sign":        "called by shim.c through a reference that may be null",
+	"kmip_signing_key_free":        "called by shim.c through a reference that may be null",
+	"kmip_signing_key_private_key": "SigningKey.PrivateKeyID gives what ReadSigningKey was given",
 	// And these with 1.2.0.
 	"kmip_connection_close":           "called by shim.c through a reference that may be null",
 	"kmip_pool_in_use":                "called by shim.c through a reference that may be null",

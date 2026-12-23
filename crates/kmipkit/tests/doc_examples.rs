@@ -6259,10 +6259,12 @@ mod docs_rust_platform_keys_1 {
         let id: kmipkit::protocol::Identifier = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let public_key: kmipkit::protocol::Identifier = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::signing::SigningKey;
 
         let key = SigningKey::read(&mut client, "the-private-key-id", "the-public-key-id")?;
         let public_key: &[u8] = key.public_key_der(); // a SubjectPublicKeyInfo
+        let private_key: &str = key.private_key(); // "the-private-key-id"
         Ok(())
     }
 }

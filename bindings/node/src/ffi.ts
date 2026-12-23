@@ -2445,6 +2445,7 @@ export interface Functions {
   kmip_jws_jwk_set(keys: Memory, count: number, jwkSet: Memory, error: Memory): number;
   kmip_jws_key_free(key: Memory): undefined;
   kmip_signing_key_read(client: Memory, privateKey: Memory, publicKey: Memory, key: Memory, error: Memory): number;
+  kmip_signing_key_private_key(key: Memory): Pointer | null;
   kmip_signing_key_public_key(key: Memory, length: Memory): Pointer | null;
   kmip_signing_key_sign(key: Memory, client: Memory, hashingAlgorithm: number, paddingMethod: number, digested: boolean, data: Memory, dataLen: number, signature: Memory, error: Memory): number;
   kmip_signing_key_free(key: Memory): undefined;
@@ -2564,6 +2565,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_jws_jwk_set: '1.3.0',
   kmip_jws_key_free: '1.3.0',
   kmip_signing_key_read: '1.3.0',
+  kmip_signing_key_private_key: '1.3.0',
   kmip_signing_key_public_key: '1.3.0',
   kmip_signing_key_sign: '1.3.0',
   kmip_signing_key_free: '1.3.0',

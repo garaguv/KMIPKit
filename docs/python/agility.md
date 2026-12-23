@@ -313,7 +313,7 @@ an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate cannot be read)
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
 or what the request raised, as it is. What Ctrl+C raises once the certificate was made has
 the `Renewed` in its attribute `renewed`, as a rotation does. With a
-`kmipkit_agility_c` older than 1.3.0, both raise `NotImplementedError`.
+`kmipkit_agility_c` older than 1.2.0, both raise `NotImplementedError`.
 Once there is one it does not fail: look at the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the

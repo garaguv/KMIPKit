@@ -23,6 +23,7 @@ console.log(verify('sha256', message, signer.publicKey, signed)); // true
 ```
 
 `publicKey` is a `KeyObject`: `signer.publicKey.export({ format: 'pem', type: 'spki' })` is its PEM.
+`signer.privateKeyId` is the identifier of the private key.
 The options of `sign` (`SignOptions`):
 
 | Option | |

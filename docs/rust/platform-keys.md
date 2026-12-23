@@ -12,6 +12,7 @@ use kmipkit::signing::SigningKey;
 
 let key = SigningKey::read(&mut client, "the-private-key-id", "the-public-key-id")?;
 let public_key: &[u8] = key.public_key_der(); // a SubjectPublicKeyInfo
+let private_key: &str = key.private_key(); // "the-private-key-id"
 ```
 
 `sign` takes the message, and says the signature with the hash and the padding of KMIP:

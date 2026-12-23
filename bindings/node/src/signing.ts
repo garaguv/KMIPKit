@@ -43,13 +43,16 @@ const OPTIONS: ReadonlySet<string> = new Set(['hashingAlgorithm', 'paddingMethod
 export class KmipKey {
   readonly #life: Life;
   readonly #pool: Pool;
+  /** The *Unique Identifier* of the private key, as `read` was given it. */
+  readonly privateKeyId: string;
   /** The public key, for `node:crypto`. */
   readonly publicKey: KeyObject;
 
   /** @internal */
-  constructor(handle: Pointer, pool: Pool) {
+  constructor(handle: Pointer, pool: Pool, privateKeyId: string) {
     this.#life = new Life(this, handle, (freed) => off().kmip_signing_key_free(freed), 'key');
     this.#pool = pool;
+    this.privateKeyId = privateKeyId;
     const der = withArena((arena) => {
       const length = arena.cell('z');
       const at = lib().kmip_signing_key_public_key(handle, length.address);
@@ -71,7 +74,7 @@ export class KmipKey {
         await attemptOff(keep, (error) =>
           off().kmip_signing_key_read(of, a, b, out.address, error),
         );
-        return new KmipKey(out.get('value')!, pool);
+        return new KmipKey(out.get('value')!, pool, ofPrivate);
       }),
     );
   }

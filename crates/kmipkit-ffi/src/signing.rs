@@ -6,20 +6,21 @@
 //! docs/c/platform-keys.md says what to use with it. A key is read once, when
 //! the program starts, and used by any number of threads at once.
 
-use std::ffi::c_char;
+use std::ffi::{CString, c_char};
 
 use kmipkit::signing::SigningKey;
 use kmipkit::spec::{Enumeration, HashingAlgorithm, PaddingMethod};
 
 use crate::client::{hand_over, kmip_client, place_for};
 use crate::envelope::lent;
-use crate::memory::{kmip_buffer, required_text};
+use crate::memory::{c_string, kmip_buffer, required_text};
 use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
 
 /// A private key of the KMS that signs, by its name, and its public key. Freed
 /// with `kmip_signing_key_free`.
 pub struct kmip_signing_key {
     key: SigningKey,
+    private_key: CString,
 }
 
 fn known<'a>(key: *const kmip_signing_key) -> Option<&'a kmip_signing_key> {
@@ -56,7 +57,28 @@ pub unsafe extern "C" fn kmip_signing_key_read(
             )
         };
         let read = SigningKey::read(client, &private_key, &public_key)?;
-        hand_over(key, kmip_signing_key { key: read })
+        let private_key = c_string(read.private_key());
+        hand_over(
+            key,
+            kmip_signing_key {
+                key: read,
+                private_key,
+            },
+        )
+    })
+}
+
+/// The *Unique Identifier* of the private key, as `kmip_signing_key_read` was
+/// given it. Of the key: valid until it is freed.
+///
+/// # Safety
+/// `key` is null or of this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_signing_key_private_key(
+    key: *const kmip_signing_key,
+) -> *const c_char {
+    guard_value(std::ptr::null(), || {
+        known(key).map_or(std::ptr::null(), |key| key.private_key.as_ptr())
     })
 }
 

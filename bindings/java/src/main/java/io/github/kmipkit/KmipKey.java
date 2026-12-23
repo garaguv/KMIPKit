@@ -54,12 +54,14 @@ import javax.net.ssl.X509ExtendedKeyManager;
 public final class KmipKey {
     private final Handle handle;
     private final Pool pool;
+    private final String privateKeyId;
     private final PublicKey publicKey;
     private final PrivateKey privateKey;
 
-    private KmipKey(Pool pool, MemorySegment key) {
+    private KmipKey(Pool pool, String privateKeyId, MemorySegment key) {
         this.handle = new Handle(this, key, Native::kmip_signing_key_free, null);
         this.pool = pool;
+        this.privateKeyId = privateKeyId;
         this.publicKey = publicKey(key);
         this.privateKey = switch (publicKey) {
             case RSAPublicKey rsa -> new Rsa(this, rsa.getModulus(), rsa.getParams());
@@ -93,7 +95,7 @@ public final class KmipKey {
                     KmipException.check(Native.kmip_signing_key_read(client.pointer(),
                         marshal.cText(privateKey, "privateKey"), marshal.cText(publicKey, "publicKey"), out, error),
                         error);
-                    return new KmipKey(pool, out.get(ADDRESS, 0));
+                    return new KmipKey(pool, privateKey, out.get(ADDRESS, 0));
                 }
             });
         }
@@ -105,6 +107,11 @@ public final class KmipKey {
      */
     public PrivateKey privateKey() {
         return privateKey;
+    }
+
+    /** {@return the <em>Unique Identifier</em> of the private key, as {@link #read} was given it} */
+    public String privateKeyId() {
+        return privateKeyId;
     }
 
     /** {@return the public key} */

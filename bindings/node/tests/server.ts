@@ -3,9 +3,9 @@
 
 import type { ChildProcess } from 'node:child_process';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
 import { afterEach } from 'node:test';
@@ -25,6 +25,23 @@ export function built(name: string, crate: string, variable: string): string {
     execFileSync('cargo', ['build', '--locked', '-p', crate], options); // NOSONAR
   }
   return file;
+}
+
+/** Gives `use` a copy of `library` without its function `name`, as an older one is: its name is
+ * another in the table of names. */
+export function without(library: string, name: string, use: (file: string) => void): void {
+  const folder = mkdtempSync(join(dirname(library), 'older-'));
+  try {
+    const older = readFileSync(library);
+    const entry = Buffer.from(`\0${name}\0`);
+    for (let at = older.indexOf(entry); at >= 0; at = older.indexOf(entry, at + 1))
+      older[at + 1] = 0x4b;
+    const file = join(folder, basename(library));
+    writeFileSync(file, older);
+    use(file);
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 }
 
 const LIBRARY = WINDOWS

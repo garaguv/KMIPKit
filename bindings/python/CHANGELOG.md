@@ -64,6 +64,13 @@ A program that changes nothing sees this:
   with none ([docs/python/envelope.md](../../docs/python/envelope.md)).
   Both need a kmipkit_c of 1.3.0 or later.
 
+### Fixed
+
+- On Windows, sealing, opening or rewrapping a file does not fail at once if
+  another program (a reader, a backup, an antivirus) has the file it replaces
+  open: the replacing is tried for a second. After that it fails and leaves
+  the file as it was. With the native library of this release.
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

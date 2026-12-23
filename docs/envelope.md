@@ -144,6 +144,8 @@ paths, and stream: memory stays at two segments whatever the size.
   Unix; on Windows it gets those of its directory) and renames it only
   once the last segment is verified. A failure removes it and leaves the
   target as it was: no plaintext is left behind.
+- Windows does not replace a file that another program has open: from 1.3.0 on it is
+  tried for a second, and then the call fails.
 - Sealing writes its new file for its owner only too: a target that others
   could read is the owner's alone afterwards (`chmod` it again if a group
   must read the sealed file).

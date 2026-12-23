@@ -43,6 +43,17 @@ const pair = (algorithm: number, length = 0) =>
 const read = async (algorithm: number, length = 0) =>
   KmipKey.read(pool, ...(await pair(algorithm, length)));
 
+test('a key says the identifier of the private one', async () => {
+  for (const [algorithm, length] of [
+    [RSA, 2048],
+    [EC, 256],
+    [ED25519, 0],
+  ] as const) {
+    const [privateKey, publicKey] = await pair(algorithm, length);
+    assert.equal((await KmipKey.read(pool, privateKey, publicKey)).privateKeyId, privateKey);
+  }
+});
+
 test('an RSA key signs with PKCS #1 v1.5 and PSS', async () => {
   const key = await read(RSA, 2048);
   assert.equal(key.publicKey.asymmetricKeyType, 'rsa');

@@ -4957,6 +4957,12 @@ kmip_status kmip_signing_key_read(
     kmip_error **error);
 
 /**
+ * The *Unique Identifier* of the private key, as `kmip_signing_key_read` was
+ * given it. Of the key: valid until it is freed.
+ */
+const char *kmip_signing_key_private_key(const kmip_signing_key *key);
+
+/**
  * The public key as a DER SubjectPublicKeyInfo, and in `length` how many
  * bytes it has. Of the key: valid until it is freed.
  */

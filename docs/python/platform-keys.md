@@ -39,6 +39,8 @@ certificates, requests and revocation lists, and PKCS#7. With PSS, give
 [some servers](../platform-keys.md#who-hashes) do not sign a digest well. `decrypt` of an RSA
 key is a *Decrypt* of the KMS, with OAEP only.
 
+`key.private_key_id` is the identifier of the private key.
+
 A library that calls `private_bytes`, or that writes the key somewhere, cannot use it: it
 raises `ConfigurationError`.
 

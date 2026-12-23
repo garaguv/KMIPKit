@@ -13,7 +13,8 @@ import java.time.Duration;
 /**
  * The certificates of a server: which end soon, and their renewal
  * (docs/certificates.md). They need no {@link Guard}. From 1.3.0 on, with
- * kmipkit_agility_c 1.2.0 or later.
+ * kmipkit_agility_c 1.2.0 or later: with an older one they throw
+ * {@link UnsupportedOperationException}.
  */
 public final class Certificates {
     private Certificates() {}
@@ -44,6 +45,7 @@ public final class Certificates {
      * @return the certificates
      */
     public static CertificateInventory list(Client client, Duration within, int pageSize) {
+        Native.requireCertificates();
         if (within.isNegative()) {
             throw new IllegalArgumentException("within is negative: " + within);
         }
@@ -87,6 +89,7 @@ public final class Certificates {
      *     what is asked cannot be done
      */
     public static Renewed renew(Client client, String certificate, RenewOptions options) {
+        Native.requireCertificates();
         int version = client.version().number();
         return Renewed.of(Steps.run(client, true, (arena, out) -> {
             MemorySegment renewal = arena.allocate(Native.RENEWAL);
