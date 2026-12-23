@@ -119,6 +119,8 @@ public class KmipKitAutoConfiguration {
      */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "jakarta.persistence.AttributeConverter")
+    // Its own, for the index keys: this class is also used without the one around it.
+    @EnableConfigurationProperties(KmipKitProperties.class)
     static class FieldEncryptionConfiguration {
         @Bean
         AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, ObjectProvider<Pool> pools,
