@@ -30,7 +30,7 @@ A program that changes nothing sees this:
   `allow_clear_material` says so. It can be rehearsed (`dry_run`), stopped and run
   again, and its report has what was lost of each object and the table of old
   and new identifiers ([docs/transfer.md](../../docs/transfer.md)).
-  `Error::Transfer`, for what cannot begin. Of the real servers, it has run on Cosmian KMS only.
+  `Error::Transfer`, for what cannot begin. Of the real servers, it has run on Cosmian KMS and Utimaco ESKM.
 - `byok::wrap`: takes a key of the KMS to AWS KMS, Azure Key Vault or Google
   Cloud KMS. The KMS wraps it with the public key the cloud gives, and the
   result is the file its command line imports; the key is never in clear outside

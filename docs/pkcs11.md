@@ -93,6 +93,9 @@ Make a pair with the [command line](cli.md):
 kmipkit key create --name web --algorithm RSA --length 2048 --activate
 ```
 
+The private key is called `web`, and the public key `web-public`: in KMIP a name is of one
+object, and some servers hold to it.
+
 Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521.
 With another tool, name the curve: of the length alone, Cosmian KMS 5.30.0 makes a key of
 X25519, which the module does not show.
@@ -100,7 +103,7 @@ X25519, which the module does not show.
 A program that wants a certificate next to its key, as Java does, needs it in the KMS
 too. The example
 [`register.rs`](../crates/kmipkit-pkcs11/examples/register.rs) registers a key that
-you have and its certificate, linked. For a certificate that is registered without
+you have and its certificate, linked, as `web`, `web-public` and `web-certificate`. For a certificate that is registered without
 links, the module looks for the private key with the same public key.
 
 A program that lists every object, as `--list-objects` and Java's `KeyStore` do, makes
@@ -252,7 +255,8 @@ SSH makes the hash itself and has it signed. A server that hashes it again canno
 serve it: Utimaco ESKM 8.54.9
 ([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)). The module notices, and fails instead of
 giving a wrong signature. The programs that send the whole message, such as Java,
-work with such a server.
+work with such a server. PSS works on that one only for a program that asks for the longest
+salt, which Java does not ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)).
 
 ### Java
 
@@ -269,18 +273,19 @@ slotListIndex = 0
 Provider kms = Security.getProvider("SunPKCS11").configure("/etc/kmipkit/java.cfg");
 KeyStore keys = KeyStore.getInstance("PKCS11", kms);
 keys.load(null, null);
-PrivateKey key = (PrivateKey) keys.getKey("web", null);
+PrivateKey key = (PrivateKey) keys.getKey("web-certificate", null);
 Signature signer = Signature.getInstance("SHA256withRSA", kms);
 ```
 
-An RSA or EC key is in the `KeyStore` only if its certificate is in the KMS.
+An RSA or EC key is in the `KeyStore` only if its certificate is in the KMS, and its
+alias there is the *Name* of the certificate.
 [`Token.java`](../crates/kmipkit-pkcs11/tests/Token.java) is a whole program: it signs
 with RSA (PKCS#1 v1.5 and PSS) and encrypts with AES (CBC and GCM). And
 `jarsigner` signs code:
 
 ```sh
 jarsigner -keystore NONE -storetype PKCS11 -storepass none \
-  -addprovider SunPKCS11 -providerArg /etc/kmipkit/java.cfg application.jar web
+  -addprovider SunPKCS11 -providerArg /etc/kmipkit/java.cfg application.jar web-certificate
 ```
 
 ## Functions and mechanisms
@@ -369,5 +374,8 @@ packages of Debian 13.
 
 On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES,
 with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says
-(`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). `pkcs11-tool`, OpenSSL, nginx and a token with
+(`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over
+KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the
+`KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them,
+nor PSS but with the longest salt. `pkcs11-tool`, OpenSSL, nginx and a token with
 PIN have not been tried against a real KMS.

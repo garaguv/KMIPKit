@@ -144,13 +144,13 @@ can be found if the program is killed halfway.
   taken anywhere, wrapped or not, and that cannot be changed later: make another. *Sensitive* is no
   obstacle in KMIP, which only asks that it leaves wrapped.
 
-Of the servers with [a report](interop/README.md). This function was run on Cosmian KMS; of the other two, it is
-read from what they answered there:
+Of the servers with [a report](interop/README.md). This function was run on Cosmian KMS and Utimaco ESKM; of
+PQCToday, it is read from what it answered there:
 
 | Server | Able? |
 |---|---|
 | Cosmian KMS 5.30.0 | **Yes**, tried on 2026-12-23 for the three clouds with registered keys of AES, HMAC, RSA, P-256, P-384, P-521, secp256k1 and Ed25519, and for AWS with pairs the server made. Each file was opened here with the private key of the "cloud" and had the same key. It refuses a *Deactivated* key (*Permission Denied*). |
-| Utimaco ESKM 8.54.9 | **No**: it refuses to wrap with an RSA public key. |
+| Utimaco ESKM 8.54.9 | **No**, tried on 2026-12-23 for the three clouds with AES, P-256 and RSA keys: it refuses to wrap with an RSA public key (*Cryptographic Failure*, `CRYPTO`). Over KMIP 3.0 it also refuses *Deactivate*, so what was made to wrap stays there: the error names it, and over KMIP 2.1 `kmipkit key revoke` and `kmipkit key destroy` remove it. |
 | PQCToday KMIP 0.17.0 | **No**: it refuses to wrap with an RSA public key. |
 
 ## What does not work, and what to use then

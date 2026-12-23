@@ -82,7 +82,8 @@ pub type Servers = BTreeMap<String, BTreeMap<String, String>>;
 
 /// Reads the configuration file: `default: NAME` and `servers:`, each server
 /// a map of settings, two spaces deeper each level. The YAML subset the
-/// profiles use: no tabs, no flow, no anchors; a value may be quoted.
+/// profiles use: no tabs, no flow, no anchors; a value may be quoted. Without
+/// `default:`, it is the server called `default`, if there is one.
 pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
     let mut default = None;
     let mut servers: Servers = BTreeMap::new();
@@ -138,6 +139,10 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
             }
         }
     }
+    let default = default.or_else(|| {
+        let name = "default".to_string();
+        servers.contains_key(&name).then_some(name)
+    });
     Ok((default, servers))
 }
 
@@ -297,5 +302,9 @@ mod tests {
                 .starts_with("line 3")
         );
         assert!(read_config("servers:\n\ta:\n").unwrap_err().contains("tab"));
+        let default = |text| read_config(text).unwrap().0;
+        let named = default("servers:\n  a:\n  default:\n    host: kms\n");
+        assert_eq!(named.as_deref(), Some("default"));
+        assert_eq!(default("servers:\n  a:\n    host: kms\n"), None);
     }
 }

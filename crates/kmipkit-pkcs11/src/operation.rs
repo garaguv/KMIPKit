@@ -373,7 +373,8 @@ impl Operation {
         // Padding Method says PKCS#1 v1.5, and with SHA-256 if only the Hashing
         // Algorithm says the hash of ECDSA (docs/interop/cosmian-kms-5.30.0.md,
         // D10 and D11). KMIP 2.1, Cryptographic Parameters, has both fields, and
-        // here they agree.
+        // here they agree. PSS has no name here: Utimaco ESKM 8.54.9 refuses it
+        // (2026-12-23).
         parameters = match &self.parameter {
             Parameter::Pss(pss) => {
                 let mask = pss.mgf;
@@ -381,7 +382,6 @@ impl Operation {
                 parameters
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
-                    .digital_signature_algorithm(DigitalSignatureAlgorithm::RsassaPss)
                     .mask_generator(MaskGenerator::Mgf1)
                     .mask_generator_hashing_algorithm(mask.map_or(hash.name, |mask| mask.name))
                     .salt_length(pss.sLen as i32)

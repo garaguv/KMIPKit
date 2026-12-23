@@ -15,7 +15,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 - The module (docs/pkcs11.md), PKCS#11 2.40, one file per platform (Linux and macOS on
   x86-64 and ARM64, Windows on x86-64) with OpenSSL inside. Each server of the
-  configuration file of `kmipkit` is a token. Private keys of RSA and of the curves
+  configuration file of `kmipkit` is a token, first the one of its `default:` (without
+  that line, the one called `default`). Private keys of RSA and of the curves
   P-256, P-384 and P-521 sign, with the hash made by the module's caller or not, and
   AES keys encrypt and decrypt with CBC and GCM, all of it in the KMS. Public keys and
   certificates are read. Each signature is verified before it is handed out. Nothing is

@@ -391,10 +391,12 @@ fn a_certificate_is_tied_to_its_key() {
     .unwrap();
     let id = Attribute::Id(id.to_string().into_bytes());
     let session = world.session("default");
+    // Names are unique in a server: each of the three has its own.
+    find(&session, ObjectClass::PUBLIC_KEY, "tied-public");
     // By its identifier, the three.
     let found = session.find_objects(std::slice::from_ref(&id)).unwrap();
     assert_eq!(found.len(), 3);
-    let certificate = find(&session, ObjectClass::CERTIFICATE, "tied");
+    let certificate = find(&session, ObjectClass::CERTIFICATE, "tied-certificate");
     assert!(found.contains(&certificate));
     let read = session
         .get_attributes(certificate, &[AttributeType::Value, AttributeType::Id])

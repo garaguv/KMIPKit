@@ -1466,6 +1466,8 @@ impl Run<'_> {
             self.marks_work = Some(true);
         }
         (self.journal).write(json!({"done": id, "to": to, "marked": marked}))?;
+        // What this run moves shows it too, for one that was cut (find_started).
+        self.journal.done.insert(id, to);
         self.compare(object, &its);
         Ok(its)
     }
