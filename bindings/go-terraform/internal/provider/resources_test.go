@@ -361,6 +361,48 @@ func TestFailures(t *testing.T) {
 	says(t, diagnostics, "The key pair was not made", "KMIP server: ")
 }
 
+// What a connection that drops in the middle leaves: a key that was made is
+// said to be perhaps there, and half a pair destroyed stays in the state, with
+// its private key, for the next destroy.
+func TestAnswersThatAreLost(t *testing.T) {
+	kms := startFake(t)
+	other := kms.client(t, kms.pairs)
+	named := func(name string) bool {
+		found, err := other.find(t.Context(), name, 0)
+		return err != nil || len(found) != 0
+	}
+	// Connected before the others: the server ends one handshake at a time.
+	if named("lost") {
+		t.Fatal("there before it is made")
+	}
+	made := kms.core(t, kms.until(t, kms.pairs, func() bool { return named("lost") }))
+	to := made.plan(symmetric, made.null(symmetric), aes("lost"))
+	none(t, to.diagnostics)
+	state, diagnostics := made.apply(symmetric, made.null(symmetric), to, aes("lost"))
+	says(t, diagnostics, "or its answer was lost", "terraform import", "name=NAME")
+	if !state.IsNull() || !named("lost") {
+		t.Fatalf("in the state: %s", state)
+	}
+
+	c := kms.core(t, kms.pairs)
+	state = c.make(pair, values{"private_key_name": "half", "public_key_name": "half-public",
+		"algorithm": "EC", "recommended_curve": "P-256",
+		"private_key_usage": []string{"Sign"}, "public_key_usage": []string{"Verify"}})
+	cut := kms.core(t, kms.until(t, kms.pairs, func() bool { return !named("half") || !named("half-public") }))
+	to = cut.plan(pair, state, nil)
+	_, diagnostics = cut.apply(pair, state, to, nil)
+	says(t, diagnostics, "was not destroyed")
+	state, diagnostics = c.read(pair, state)
+	says(t, diagnostics, "The public key ")
+	if state.IsNull() || !named("half") || named("half-public") {
+		t.Fatalf("the public key first, and the pair in the state: %s", state)
+	}
+	c.destroy(pair, state)
+	if named("half") {
+		t.Fatal("destroyed, and still on the server")
+	}
+}
+
 // factsAt are the attributes another client reads of an object that is there.
 func factsAt(t *testing.T, other *server, id string, custom ...string) *facts {
 	t.Helper()

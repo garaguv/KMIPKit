@@ -337,3 +337,17 @@ func explain(err error) string {
 func fail(diagnostics *diag.Diagnostics, summary string, err error) {
 	diagnostics.AddError(summary, explain(err))
 }
+
+// failMaking adds the error of a request that makes an object. If the
+// server may have received it and its answer did not come, the object may be
+// there, and nothing in the state says so.
+func failMaking(diagnostics *diag.Diagnostics, summary string, err error) {
+	var failure *kmipkit.Error
+	if errors.As(err, &failure) && (failure.NothingWasSent || failure.Origin() == kmipkit.OriginServer) {
+		fail(diagnostics, summary, err)
+		return
+	}
+	diagnostics.AddError(summary+", or its answer was lost", explain(err)+
+		"\n\nThe request may have reached the server, which may have made the object: another apply would make a second one "+
+		"with the same name. Look for it by its name on the server before. If it is there, adopt it with terraform import and the identifier name=NAME.")
+}
