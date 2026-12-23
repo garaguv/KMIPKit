@@ -20,6 +20,11 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `Transfer`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves
+  the keys and other objects of a KMIP server to another, wrapped on the way, with a
+  rehearsal, a run that can be stopped, a report and the table of old and new
+  identifiers ([docs/go/transfer.md](../../docs/go/transfer.md)). It has run against no
+  real server. It needs a kmipkit_c of 1.3.0 or later.
 - `BYOKWrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
   Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
   ([docs/go/byok.md](../../docs/go/byok.md)). It needs a kmipkit_c of 1.3.0 or later.

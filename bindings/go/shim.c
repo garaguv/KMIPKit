@@ -324,6 +324,19 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_jws_jwk_set
 #pragma weak kmip_jws_key_free
 #pragma weak kmip_byok_wrap
+#pragma weak kmip_transfer
+#pragma weak kmip_transfer_report_complete
+#pragma weak kmip_transfer_report_dry_run
+#pragma weak kmip_transfer_report_source
+#pragma weak kmip_transfer_report_stopped
+#pragma weak kmip_transfer_report_note_count
+#pragma weak kmip_transfer_report_note
+#pragma weak kmip_transfer_report_object_count
+#pragma weak kmip_transfer_report_object
+#pragma weak kmip_transfer_report_text
+#pragma weak kmip_transfer_report_json
+#pragma weak kmip_transfer_report_csv
+#pragma weak kmip_transfer_report_free
 #pragma weak kmip_signing_key_read
 #pragma weak kmip_signing_key_public_key
 #pragma weak kmip_signing_key_sign
@@ -483,6 +496,81 @@ kmip_status kmipkit_go_byok_wrap(kmip_client *client, const char *key, uint32_t 
 {
     return KMIPKIT_GO_C(kmip_byok_wrap)(client, key, cloud, wrapping_key, wrapping_key_len, kek_id,
                                         wrapped, error);
+}
+
+/* And the objects of a server moved to another. */
+int kmipkit_go_transfer_present(void)
+{
+    return KMIPKIT_GO_C(kmip_transfer) != NULL && KMIPKIT_GO_C(kmip_transfer_report_free) != NULL;
+}
+
+kmip_status kmipkit_go_transfer(kmip_client *source, kmip_client *target, const char *source_name,
+                                const char *journal, const kmip_transfer_options *options,
+                                kmip_transfer_report **report, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_transfer)(source, target, source_name, journal, options, report,
+                                       error);
+}
+
+bool kmipkit_go_transfer_report_complete(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_complete)(report);
+}
+
+bool kmipkit_go_transfer_report_dry_run(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_dry_run)(report);
+}
+
+const char *kmipkit_go_transfer_report_source(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_source)(report);
+}
+
+const char *kmipkit_go_transfer_report_stopped(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_stopped)(report);
+}
+
+size_t kmipkit_go_transfer_report_note_count(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_note_count)(report);
+}
+
+const char *kmipkit_go_transfer_report_note(const kmip_transfer_report *report, size_t index)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_note)(report, index);
+}
+
+size_t kmipkit_go_transfer_report_object_count(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_object_count)(report);
+}
+
+const kmip_transferred_object *kmipkit_go_transfer_report_object(const kmip_transfer_report *report,
+    size_t index)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_object)(report, index);
+}
+
+const char *kmipkit_go_transfer_report_text(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_text)(report);
+}
+
+const char *kmipkit_go_transfer_report_json(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_json)(report);
+}
+
+const char *kmipkit_go_transfer_report_csv(const kmip_transfer_report *report)
+{
+    return KMIPKIT_GO_C(kmip_transfer_report_csv)(report);
+}
+
+void kmipkit_go_transfer_report_free(kmip_transfer_report *report)
+{
+    KMIPKIT_GO_C(kmip_transfer_report_free)(report);
 }
 
 /* And the keys that sign for other packages. */

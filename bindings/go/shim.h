@@ -174,6 +174,23 @@ int kmipkit_go_byok_present(void);
 kmip_status kmipkit_go_byok_wrap(kmip_client *client, const char *key, uint32_t cloud,
                                  const uint8_t *wrapping_key, size_t wrapping_key_len,
                                  const char *kek_id, kmip_buffer *wrapped, kmip_error **error);
+int kmipkit_go_transfer_present(void);
+kmip_status kmipkit_go_transfer(kmip_client *source, kmip_client *target, const char *source_name,
+                                const char *journal, const kmip_transfer_options *options,
+                                kmip_transfer_report **report, kmip_error **error);
+bool kmipkit_go_transfer_report_complete(const kmip_transfer_report *report);
+bool kmipkit_go_transfer_report_dry_run(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_source(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_stopped(const kmip_transfer_report *report);
+size_t kmipkit_go_transfer_report_note_count(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_note(const kmip_transfer_report *report, size_t index);
+size_t kmipkit_go_transfer_report_object_count(const kmip_transfer_report *report);
+const kmip_transferred_object *kmipkit_go_transfer_report_object(const kmip_transfer_report *report,
+    size_t index);
+const char *kmipkit_go_transfer_report_text(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_json(const kmip_transfer_report *report);
+const char *kmipkit_go_transfer_report_csv(const kmip_transfer_report *report);
+void kmipkit_go_transfer_report_free(kmip_transfer_report *report);
 int kmipkit_go_signing_key_present(void);
 kmip_status kmipkit_go_signing_key_read(kmip_client *client, const char *private_key,
                                         const char *public_key, kmip_signing_key **key,
