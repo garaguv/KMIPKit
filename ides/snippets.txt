@@ -421,6 +421,61 @@ defer client.Close()
 key, err := guard.CreateKey(ctx, client, "${3:payments-dek}", ${4:common.UniqueName("dek")})
 $0
 
+=== typescript kmip-connect | KMIPKit: connect to a KMIP server over TLS
+from: bindings/node/examples/quickstart.ts
+const client = await Client.connect({
+  host: ${1:process.env.KMIP_HOST ?? 'localhost'},
+  caFile: ${2:process.env.KMIP_CA},
+  certificateFile: ${3:process.env.KMIP_CERT},
+  keyFile: ${4:process.env.KMIP_KEY},
+});
+try {
+  $0
+} finally {
+  await client.close();
+}
+
+=== typescript kmip-create-key | KMIPKit: create a 256-bit AES key
+from: bindings/node/examples/quickstart.ts
+const { uniqueIdentifier: key } = await client.createAesKey(256, {
+  usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
+});
+$0
+
+=== typescript kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
+from: bindings/node/examples/encrypt.ts
+const gcm = cryptographicParameters({
+  blockCipherMode: BlockCipherMode.GCM,
+  cryptographicAlgorithm: CryptographicAlgorithm.AES,
+});
+const encrypted = await client.encrypt(${1:key}, ${2:plaintext}, {
+  cryptographicParameters: gcm,
+  authenticatedEncryptionAdditionalData: ${3:context},
+});
+const { data, ivCounterNonce, authenticatedEncryptionTag } = encrypted;
+const decrypted = await client.decrypt(${1:key}, data, {
+  cryptographicParameters: gcm,
+  ivCounterNonce,
+  authenticatedEncryptionTag,
+  authenticatedEncryptionAdditionalData: ${3:context},
+});
+$0
+
+=== typescript kmip-envelope | KMIPKit: envelope encryption, seal and open
+from: bindings/node/examples/envelope.ts
+const envelope = new Envelope(${1:key});
+const sealed = await envelope.seal(client, ${2:iban}, ${3:context});
+const opened = await envelope.open(client, sealed, ${3:context});
+$0
+
+=== typescript kmip-guard | KMIPKit: a client whose requests follow a crypto-agility policy
+from: bindings/node-agility/examples/policy.ts
+const policy = Policy.fromFile(${1:'docs/agility/samples/payments.yaml'});
+const guard = new Guard(policy, Mode.ENFORCE);
+const client = await Client.connect(${2:options}(guard.hook));
+const key = await guard.createKey(client, '${3:payments-dek}', ${4:uniqueName('dek')});
+$0
+
 === yaml kmip-policy | KMIPKit: a crypto-agility policy with one rule
 from: docs/agility/samples/01-first-policy.yaml, docs/agility/policy-format.md
 # yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-policy.schema.json

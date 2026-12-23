@@ -10,6 +10,10 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- Snippets for TypeScript and JavaScript, with `kmipkit` for Node.js.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

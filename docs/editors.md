@@ -8,8 +8,8 @@ KMIPKit helps in the editor in two ways, from 1.1.0 on:
   documentation of each key, and a mark on a key the format does not have.
 - **Plugins** for [VS Code](#vs-code) (and the editors that take its
   extensions) and for the [JetBrains IDEs](#jetbrains-ides): the schemas
-  applied by file name, snippets in Rust, C, C++, Java, C#, Python, Go and
-  YAML, and the checks of the [command line `kmipkit`](cli.md) on a policy.
+  applied by file name, snippets in Rust, C, C++, Java, C#, Python, Go,
+  YAML and (VS Code only) TypeScript and JavaScript, and the checks of the [command line `kmipkit`](cli.md) on a policy.
 
 The plugins are thin: what they check, the tool checks, and the tool is
 what decides ([decision 0046](decisions/0046-help-in-the-editor.md)).
@@ -118,7 +118,7 @@ Disk...*. When it is on the JetBrains Marketplace, it is found there as
   is mapped in *Settings | Languages & Frameworks | Schemas and DTDs | JSON
   Schema Mappings*, with the schema's address.
 - Live templates, the same as the snippets of VS Code (one source for
-  both), but for C#: Rider's C# templates are ReSharper's, which a plugin
+  both), but for C# and TypeScript: Rider's C# templates are ReSharper's, which a plugin
   of the platform does not give.
 - *Tools | KMIPKit: Validate This Policy* (also in the editor's menu): it
   saves the file and runs `kmipkit policy validate FILE --json`. The
