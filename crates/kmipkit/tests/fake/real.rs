@@ -130,7 +130,11 @@ pub fn sign(der: &[u8], request: &SignRequest, hashes_again: bool) -> Result<Vec
         let named = parameters
             .digital_signature_algorithm
             .and_then(|of| of.known());
-        if named.is_some_and(|of| pss != (of == DigitalSignatureAlgorithm::RsassaPss)) {
+        // As Utimaco ESKM 8.54.9, which takes PSS only by its parts.
+        if named == Some(DigitalSignatureAlgorithm::RsassaPss) {
+            return Err(wrong("NOT_SUPPORTED"));
+        }
+        if pss && named.is_some() {
             return Err(wrong("two signature schemes"));
         }
         context

@@ -53,6 +53,10 @@ and the like in Java, `Prehashed` in Python, `Sign` in Go. It is sent as *Digest
 which means "do not hash this again". Not every server heeds it: Utimaco ESKM 8.54.9 hashes
 it again
 ([E5](interop/utimaco-eskm-8.54.9.md#e5-sign-with-digested-data-hashes-again)).
+So with it neither those work nor a message of more than 1 MiB. Nor does PSS, whose salt it
+makes of another size ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)):
+for TLS, whose version 1.3 signs with PSS if the key is RSA, give it an EC key, which has to be
+registered. Tried on 2026-12-23 in Rust, Python and Go.
 Cosmian KMS 5.30.0 heeds it, with RSA, P-256, P-384 and P-521 and the three hashes.
 
 **Every signature is checked in the program with the public key before it is given.** So

@@ -653,7 +653,7 @@ fn jarsigner() {
             .arg(java_config(&kms))
             .args(["-storepass", "none"])
             .arg(file("signed.jar"))
-            .arg("web"),
+            .arg("web-certificate"),
     );
     let verified = run(
         &kms,
