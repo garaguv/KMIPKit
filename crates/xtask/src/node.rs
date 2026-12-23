@@ -678,6 +678,11 @@ fn node_name(c: &str, python: &str) -> String {
     };
     // How each is made, where Python calls the class.
     match c {
+        "kmip_probe_options.stop" => return "ProbeOptions.signal".into(),
+        "kmip_probe_stop" | "kmip_probe_stop_new" | "kmip_probe_stop_free" => {
+            return "AbortController".into();
+        }
+        "kmip_probe_stop_now" => return "AbortController.abort".into(),
         "kmip_connect" => return "Client.connect".into(),
         "kmip_pool_new" => return "Pool.connect".into(),
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
@@ -691,8 +696,17 @@ fn node_name(c: &str, python: &str) -> String {
         Some((class, member)) => (class, Some(member.trim_end_matches('_'))),
         None => (python, None),
     };
+    // `Connection` is an enumeration of KMIP here, exported beside it.
+    let class = if c.starts_with("kmip_connection") {
+        "AcceptedConnection"
+    } else if class == "AsyncTransport" {
+        "Transport"
+    } else {
+        class
+    };
     if BUILT.contains(&class) {
         let made = first_lower(class);
+        let member = member.filter(|member| *member != "to_item");
         return member.map_or(made.clone(), |member| camel(&format!("{made}.{member}")));
     }
     match member {

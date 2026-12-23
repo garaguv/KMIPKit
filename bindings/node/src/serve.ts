@@ -257,7 +257,7 @@ export interface ListenerOptions {
   handshakeTimeoutMs?: number | bigint | undefined;
   /** How long a whole message may take on a connection, from its first byte to its last, in
    * milliseconds, however its bytes are spread: what is received, and the answer sent. Past it,
-   * `Connection.serve` fails with a `TimeoutFailure` and the connection is closed. The wait for the
+   * `AcceptedConnection.serve` fails with a `TimeoutFailure` and the connection is closed. The wait for the
    * next message is not in it: that is `timeoutMs`, which is also the longest between two bytes. 0:
    * the default, 120 seconds, or `timeoutMs` if that is longer or for ever; negative: no bound beyond
    * `timeoutMs` for each read and write. It needs kmipkit_c 1.2.0: with an older one, which would
@@ -338,7 +338,7 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
 }
 
 /** A server that connected to a `Listener`, made with `Listener.accept`. */
-export class Connection {
+export class AcceptedConnection {
   readonly #life: Life;
   readonly #turns = new Turns();
 
@@ -440,13 +440,13 @@ export class Listener {
   }
 
   /** Waits for a server to connect and does the TLS handshake with it. */
-  async accept(): Promise<Connection> {
+  async accept(): Promise<AcceptedConnection> {
     try {
       return await this.#life.use((handle) =>
         keeping(async (keep) => {
           const out = keep.cell('p');
           await attemptOff(keep, (error) => off().kmip_listener_accept(handle, out.address, error));
-          return new Connection(out.get('value')!);
+          return new AcceptedConnection(out.get('value')!);
         }),
       );
     } catch (error) {

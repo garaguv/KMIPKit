@@ -13,7 +13,7 @@ import type { Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { Keep } from './convert.ts';
 import { loose, settingsToC } from './convert.ts';
-import { attempt, inNode, withArena } from './errors.ts';
+import { attempt, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Life } from './life.ts';
@@ -108,7 +108,9 @@ export type Verdict = 'send' | { readonly refuse: string } | { readonly fill: It
 
 /** A function asked about every request message before it leaves: given the message (without the
  * credentials of its header), it returns a `Verdict`, or a promise of one. The call waits for it. */
-export type RequestHook = (message: Item) => Verdict | Promise<Verdict>;
+// TypeScript infers `Promise<string>`, not `Promise<'send'>`, for an async function that returns
+// 'send'; any other string refuses, as said above.
+export type RequestHook = (message: Item) => Verdict | Promise<string | Exclude<Verdict, string>>;
 
 /** Everything that can be said of a connection. Only `host` is required: what is 0, empty or not
  * given is the default of the library (docs/configuration.md and docs/node/settings.md in the
@@ -430,78 +432,88 @@ export function optionsToC(
 function eventText(said: string): string {
   return said
     .split('\n')
-    .map((line) => (line.startsWith('kmip: hint:') ? inNode(line) : line))
+    .map((line) => (line.startsWith('kmip: hint:') ? hintInNode(line) : line))
     .join('\n');
 }
 
 /** The function of C of a trace. */
 export function traceCallback(trace: Trace): Callback {
-  return callback('kmip_trace_function', (at: Pointer) => {
-    // A library older than 1.2.0 makes a smaller event: what it lacks is zero.
-    const c = readStruct(ffi.kmip_event, at);
-    const hint = readText(c.get('hint'));
-    const errorKind = c.get('error_kind');
-    const known = Object.values(Status).some((each) => each === errorKind);
-    tell('the trace function', trace, {
-      kind: c.get('kind'),
-      text: eventText(readText(c.get('text')) ?? ''),
-      message: readText(c.get('message')),
-      elapsedUs: Number(c.get('elapsed_us')),
-      host: readText(c.get('host')),
-      port: c.get('port'),
-      attempt: c.get('attempt'),
-      attempts: c.get('attempts'),
-      error: readText(c.get('error')),
-      // The hint is the library's own words, written for C.
-      hint: hint === null ? null : inNode(hint),
-      operation: readText(c.get('operation')),
-      durationUs: Number(c.get('duration_us')),
-      errorKind: errorKind === 0 ? null : known ? errorKind : Status.INTERNAL,
-      resultReason: readText(c.get('result_reason')),
-    });
-  });
+  return callback(
+    'kmip_trace_function',
+    (at: Pointer) => {
+      // A library older than 1.2.0 makes a smaller event: what it lacks is zero.
+      const c = readStruct(ffi.kmip_event, at);
+      const hint = readText(c.get('hint'));
+      const errorKind = c.get('error_kind');
+      const known = Object.values(Status).some((each) => each === errorKind);
+      tell('the trace function', trace, {
+        kind: c.get('kind'),
+        text: eventText(readText(c.get('text')) ?? ''),
+        message: readText(c.get('message')),
+        elapsedUs: Number(c.get('elapsed_us')),
+        host: readText(c.get('host')),
+        port: c.get('port'),
+        attempt: c.get('attempt'),
+        attempts: c.get('attempts'),
+        error: readText(c.get('error')),
+        // The hint is the library's own words, written for C.
+        hint: hint === null ? null : hintInNode(hint),
+        operation: readText(c.get('operation')),
+        durationUs: Number(c.get('duration_us')),
+        errorKind: errorKind === 0 ? null : known ? errorKind : Status.INTERNAL,
+        resultReason: readText(c.get('result_reason')),
+      });
+    },
+    true,
+  );
 }
 
 /** The function of C of a request hook. `life`, if its thread is one of the library's own: what
  * waits for the hook there. */
 export function hookCallback(hook: RequestHook, life?: () => Life | undefined): Callback {
-  return callback('kmip_request_hook', async (data: Pointer, length: number, verdict: Pointer) => {
-    const refuse = (reason: string) => {
-      withArena((arena) => {
-        lib().kmip_verdict_refuse(verdict, arena.text(reason.replaceAll('\0', ' ')), null);
-      });
-    };
-    try {
-      const message = decodeAt(data, length);
-      const waiting = life?.();
-      const said: unknown = await (waiting === undefined
-        ? hook(message)
-        : waiting.during(() => hook(message)));
-      if (said === 'send') return;
-      const { refuse: reason, fill } = (said ?? {}) as {
-        refuse?: unknown;
-        fill?: unknown;
+  return callback(
+    'kmip_request_hook',
+    async (data: Pointer, length: number, verdict: Pointer) => {
+      const refuse = (reason: string) => {
+        withArena((arena) => {
+          lib().kmip_verdict_refuse(verdict, arena.text(reason.replaceAll('\0', ' ')), null);
+        });
       };
-      if (reason !== undefined) {
-        refuse(typeof reason === 'string' ? reason.toWellFormed() : 'refused by the request hook');
-      } else if (fill instanceof Item) {
-        const written = fill.encode();
-        try {
-          withArena((arena) => {
-            attempt(arena, (error) =>
-              lib().kmip_verdict_fill(verdict, arena.bytes(written), written.length, error),
-            );
-          });
-        } finally {
-          written.fill(0);
+      try {
+        const message = decodeAt(data, length);
+        const waiting = life?.();
+        const said: unknown = await (waiting === undefined
+          ? hook(message)
+          : waiting.during(() => hook(message)));
+        if (said === 'send') return;
+        const { refuse: reason, fill } = (said ?? {}) as {
+          refuse?: unknown;
+          fill?: unknown;
+        };
+        if (reason !== undefined) {
+          refuse(
+            typeof reason === 'string' ? reason.toWellFormed() : 'refused by the request hook',
+          );
+        } else if (fill instanceof Item) {
+          const written = fill.encode();
+          try {
+            withArena((arena) => {
+              attempt(arena, (error) =>
+                lib().kmip_verdict_fill(verdict, arena.bytes(written), written.length, error),
+              );
+            });
+          } finally {
+            written.fill(0);
+          }
+        } else {
+          refuse(`the request hook returned ${kindOf(said)}, not a Verdict`);
         }
-      } else {
-        refuse(`the request hook returned ${kindOf(said)}, not a Verdict`);
+      } catch (error) {
+        refuse(`the request hook failed: ${reasonOf(error)}`);
       }
-    } catch (error) {
-      refuse(`the request hook failed: ${reasonOf(error)}`);
-    }
-  });
+    },
+    true,
+  );
 }
 
 /** The item of a TTLV message that is in memory of the library. */

@@ -20,6 +20,15 @@ const forgotten = new FinalizationRegistry<() => unknown>((free) => {
   free();
 });
 
+/** Refuses what a program in JavaScript gives to `new` of a class it does not make so. */
+function ofLibrary(handle: unknown, what: string): void {
+  if (typeof handle !== 'bigint') {
+    throw new TypeError(
+      `the ${what} is not made with new, but with a static function of its class`,
+    );
+  }
+}
+
 /** A handle freed on this thread, at once: of an item, a profile... */
 export class Owned {
   #handle: Pointer | null;
@@ -27,6 +36,7 @@ export class Owned {
   readonly #what: string;
 
   constructor(owner: object, handle: Pointer, free: (handle: Pointer) => void, what: string) {
+    ofLibrary(handle, what);
     this.#handle = handle;
     this.#free = free;
     this.#what = what;
@@ -67,6 +77,10 @@ interface Inside {
 /** The objects that wait for what runs: the calls in whose context (`native.ts`) it runs. */
 const inside = new AsyncLocalStorage<Inside>();
 
+/** The functions the library calls for an object, which live as long as it does although they refer
+ * to it: the library's side does not keep them. */
+export const keptBy = new WeakMap<object, unknown>();
+
 /** A handle whose calls wait: of a client, a pool, a listener... */
 export class Life {
   #handle: Pointer | null;
@@ -84,10 +98,12 @@ export class Life {
     free: (handle: Pointer) => Promise<unknown>,
     what: string,
   ) {
+    ofLibrary(handle, what);
     this.#handle = handle;
     this.#free = free;
     this.#what = what;
-    forgotten.register(owner, () => free(handle), this);
+    // Its calls may outlast it: what waits for them does not refer to it.
+    forgotten.register(owner, () => this.close(), this);
   }
 
   get closed(): boolean {

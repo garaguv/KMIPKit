@@ -594,8 +594,10 @@ export function writeBytes(at: Pointer, bytes: Uint8Array): void {
 
 type Handler = (...given: never[]) => unknown;
 
+type Handlers = Readonly<Record<string, Handler>>;
+
 /** The functions of JavaScript of each `user` given to C, by the callback of the headers. */
-const handlers = new Map<number, Readonly<Record<string, Handler>>>();
+const handlers = new Map<number, Handlers | WeakRef<Handlers>>();
 let lastId = 0;
 let functions: [string, Pointer][] = [];
 
@@ -612,7 +614,8 @@ function dispatch(
   kind: number,
   ...given: unknown[]
 ): void {
-  const handler = handlers.get(id)?.[functions[kind]![0]] as
+  const found = handlers.get(id);
+  const handler = (found instanceof WeakRef ? found.deref() : found)?.[functions[kind]![0]] as
     ((...given: unknown[]) => unknown) | undefined;
   const run = contexts.get(call) ?? withoutContext;
   if (token === null) {
@@ -622,7 +625,8 @@ function dispatch(
   // The handlers that are asked never fail: each turns what the function of
   // the program throws into the answer its callback has for it.
   void (async () => {
-    let result: unknown = 0;
+    // For a function that is gone, what is no answer: a hook that is gone refuses.
+    let result: unknown = -1;
     try {
       if (handler !== undefined) result = await run(handler, ...given);
     } finally {
@@ -638,25 +642,33 @@ export interface Callbacks {
   /** The function of C of each callback. */
   function(kind: string): Pointer;
   readonly user: Pointer;
-  /** The library does not call them any more. */
-  release(): void;
+  /** The library does not call them any more. It does not keep the functions. */
+  readonly release: () => void;
+  readonly handlers: Handlers;
+}
+
+/** Apart, so that it refers to nothing else. */
+function releaser(id: number, user: Pointer): () => void {
+  return () => {
+    if (handlers.delete(id)) addon().release(user);
+  };
 }
 
 /** Functions of JavaScript as the callbacks of the headers of those names. They are kept until they
- * are released. */
-export function callbacks(given: Readonly<Record<string, Handler>>): Callbacks {
+ * are released or, with `weak`, as long as what this returns: a trace may refer to its client, which
+ * must still be collected. */
+export function callbacks(given: Handlers, weak = false): Callbacks {
   if (functions.length === 0) functions = addon().callbacks();
   lastId += 1;
   const id = lastId;
   const refuse = 'kmip_request_hook' in given ? library().address('kmip_verdict_refuse') : null;
   const user = addon().callback(id, refuse);
-  handlers.set(id, given);
+  handlers.set(id, weak ? new WeakRef(given) : given);
   return {
     function: (kind) => functions.find(([name]) => name === kind)![1],
     user,
-    release() {
-      if (handlers.delete(id)) addon().release(user);
-    },
+    release: releaser(id, user),
+    handlers: given,
   };
 }
 
@@ -664,14 +676,15 @@ export function callbacks(given: Readonly<Record<string, Handler>>): Callbacks {
 export interface Callback {
   readonly function: Pointer;
   readonly user: Pointer;
-  /** The library does not call it any more. */
-  release(): void;
+  /** The library does not call it any more. It does not keep the function. */
+  readonly release: () => void;
+  readonly handlers: Handlers;
 }
 
 /** A function of JavaScript as the callback `kind` of the headers. */
-export function callback(kind: string, handler: Handler): Callback {
-  const made = callbacks({ [kind]: handler });
-  return { function: made.function(kind), user: made.user, release: made.release };
+export function callback(kind: string, handler: Handler, weak = false): Callback {
+  const { user, release, handlers, ...made } = callbacks({ [kind]: handler }, weak);
+  return { function: made.function(kind), user, release, handlers };
 }
 
 /** The event loop goes on until what this returns is called. */

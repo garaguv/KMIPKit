@@ -28,7 +28,7 @@ import {
 import { attempt, attemptOff, errorFrom, StateError } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeText } from './item.ts';
-import { Life } from './life.ts';
+import { keptBy, Life } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
 import {
   callback,
@@ -65,12 +65,14 @@ export class Pool {
 
   /** @internal */
   constructor(handle: Pointer, callbacks: readonly Callback[]) {
+    keptBy.set(this, callbacks);
+    const releases = callbacks?.map((each) => each.release);
     this.#life = new Life(
       this,
       handle,
       async (freed) => {
         await off().kmip_pool_free(freed);
-        for (const each of callbacks) each.release();
+        for (const release of releases) release();
       },
       'pool',
     );
@@ -212,19 +214,27 @@ export class AsyncPool extends Operations<'client'> {
   readonly #life: Life;
   readonly #version: Version;
   readonly #inFlight = new Set<Promise<unknown>>();
-  readonly #callbacks: Map<'trace' | 'hook', Callback>;
+  // As in `Client`.
+  readonly #callbacks = new Map<'trace' | 'hook', Callback>();
+  readonly #releases: Map<'trace' | 'hook', () => void>;
 
   /** @internal */
-  constructor(handle: Pointer, given: { release(): void }[], life: { current?: Life | undefined }) {
+  constructor(
+    handle: Pointer,
+    given: readonly { readonly release: () => void }[],
+    life: { current?: Life | undefined },
+  ) {
     super();
-    const callbacks = new Map<'trace' | 'hook', Callback>();
-    this.#callbacks = callbacks;
+    const releases = new Map<'trace' | 'hook', () => void>();
+    const first = given?.map((each) => each.release);
+    keptBy.set(this, given);
+    this.#releases = releases;
     this.#life = new Life(
       this,
       handle,
       async (freed) => {
         await off().kmip_async_pool_free(freed);
-        for (const each of [...given, ...callbacks.values()]) each.release();
+        for (const release of [...first, ...releases.values()]) release();
       },
       'pool',
     );
@@ -451,8 +461,13 @@ export class AsyncPool extends Operations<'client'> {
         throw error;
       }
       const before = this.#callbacks.get(which);
-      if (made === null) this.#callbacks.delete(which);
-      else this.#callbacks.set(which, made);
+      if (made === null) {
+        this.#callbacks.delete(which);
+        this.#releases.delete(which);
+      } else {
+        this.#callbacks.set(which, made);
+        this.#releases.set(which, made.release);
+      }
       // The requests sent before may still call it. (Those the pool was made
       // with are let go when it is freed.)
       if (before !== undefined) {

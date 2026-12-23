@@ -19,7 +19,7 @@ import {
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeText } from './item.ts';
-import { Life, reasonOf, tell, Turns } from './life.ts';
+import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
 import { callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
 import { DestroyResponse, Operations } from './operations.ts';
@@ -162,22 +162,25 @@ export class Client extends Operations<'client'> {
   readonly #life: Life;
   readonly #turns = new Turns();
   readonly #version: Version;
-  // What C calls, until the client is freed: the trace and the hook in use.
-  readonly #callbacks: Map<'trace' | 'hook', Callback>;
+  // The trace and the hook set since it was made.
+  readonly #callbacks = new Map<'trace' | 'hook', Callback>();
+  readonly #releases: Map<'trace' | 'hook', () => void>;
 
   /** @internal */
   constructor(
     handle: Pointer,
     given: {
-      callbacks?: readonly { release(): void }[];
+      callbacks?: readonly { readonly release: () => void }[];
       free?: (handle: Pointer) => Promise<unknown>;
     } = {},
   ) {
     super();
-    const callbacks = new Map<'trace' | 'hook', Callback>();
     const made = given.callbacks ?? [];
+    const releases = new Map<'trace' | 'hook', () => void>();
+    const first = made.map((each) => each.release);
     const free = given.free ?? ((freed: Pointer) => off().kmip_client_free(freed));
-    this.#callbacks = callbacks;
+    keptBy.set(this, made);
+    this.#releases = releases;
     this.#life = new Life(
       this,
       handle,
@@ -185,7 +188,7 @@ export class Client extends Operations<'client'> {
         try {
           await free(freed);
         } finally {
-          for (const each of [...made, ...callbacks.values()]) each.release();
+          for (const release of [...first, ...releases.values()]) release();
         }
       },
       'client',
@@ -402,9 +405,14 @@ export class Client extends Operations<'client'> {
       }
       // The one before may go: this is the client's turn, so the library is
       // not in it, and no longer has it.
-      this.#callbacks.get(which)?.release();
-      if (made === null) this.#callbacks.delete(which);
-      else this.#callbacks.set(which, made);
+      this.#releases.get(which)?.();
+      if (made === null) {
+        this.#callbacks.delete(which);
+        this.#releases.delete(which);
+      } else {
+        this.#callbacks.set(which, made);
+        this.#releases.set(which, made.release);
+      }
     });
   }
 

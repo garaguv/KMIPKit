@@ -416,9 +416,16 @@ export function inNode(text: string): string {
   return translate(text);
 }
 
-function nodeText(at: Pointer | null): string | null {
-  const said = readText(at);
-  return said === null ? null : inNode(said);
+/** A hint in the names of Node: the settings and fields it writes as C does (`trace_x = X`) too. Only
+ * a hint has no text of others in its code. */
+export function hintInNode(text: string): string {
+  return inNode(text).replace(/`[^`]+`/g, (code) =>
+    code
+      .replace(/^`([a-z_0-9]+) = /, '`$1: ')
+      .replace(/"[^"]*"|(?<![\w-])[a-z][a-z0-9]*(?:_[a-z0-9]+)+(?![\w-])/g, (word) =>
+        word.startsWith('"') ? word : camel(word),
+      ),
+  );
 }
 
 /** The error of a failed call, read from its `kmip_error` (which is not freed here, and may be
@@ -446,10 +453,11 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
   }
   const answer = readText(c.kmip_error_unread_answer_text(handle));
   // What is the server's is as it is: the names in it are its own.
-  const message = c.kmip_error_message(handle);
-  return new Class((ofTheServer ? readText(message) : nodeText(message)) ?? '', {
+  const said = readText(c.kmip_error_message(handle)) ?? '';
+  const hint = readText(c.kmip_error_hint(handle));
+  return new Class(ofTheServer ? said : inNode(said), {
     ...because,
-    hint: nodeText(c.kmip_error_hint(handle)),
+    hint: hint === null ? null : hintInNode(hint),
     detail: readText(c.kmip_error_detail(handle)),
     resultStatus: c.kmip_error_result_status(handle),
     resultReason: c.kmip_error_result_reason(handle),

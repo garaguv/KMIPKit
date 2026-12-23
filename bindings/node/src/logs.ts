@@ -1,7 +1,7 @@
 // The library's logs, given to a function of the program.
 
 import { LogLevel } from './constants.ts';
-import { check, constantName, inNode } from './errors.ts';
+import { check, constantName, hintInNode } from './errors.ts';
 import { tell } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
 import { callback, lib, readText } from './native.ts';
@@ -34,7 +34,7 @@ const named = (level: number): Level =>
  * of the server. */
 function lineText(level: number, text: string): string {
   const at = level === LogLevel.ERROR ? text.indexOf(HINT) : -1;
-  return at < 0 ? text : text.slice(0, at) + HINT + inNode(text.slice(at + HINT.length));
+  return at < 0 ? text : text.slice(0, at) + HINT + hintInNode(text.slice(at + HINT.length));
 }
 
 function set(level: LogLevel, log: ((line: LogLine) => void) | null): void {

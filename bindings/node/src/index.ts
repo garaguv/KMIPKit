@@ -93,6 +93,6 @@ export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';
 export { Listener, Refusal, respond } from './serve.ts';
-export type { Handler, ListenerOptions } from './serve.ts';
+export type { AcceptedConnection, Handler, ListenerOptions } from './serve.ts';
 export * from './structures.ts';
 export * from './vendors.ts';
