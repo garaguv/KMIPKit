@@ -274,7 +274,8 @@ void kmipkit_go_probe_progress(void *user, uint64_t number, const char *what)
 }
 #endif
 
-/* Envelope encryption: shim.h says why its functions are not linked. */
+/* Envelope encryption, and what came after it: shim.h says why these
+ * functions are not linked. */
 #ifdef _WIN32
 #include <windows.h>
 static void *kmipkit_go_symbol(const char *name)
@@ -322,6 +323,11 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_jws_key_sign
 #pragma weak kmip_jws_jwk_set
 #pragma weak kmip_jws_key_free
+#pragma weak kmip_pool_in_use
+#pragma weak kmip_connection_close
+#ifndef KMIP_NO_ASYNC
+#pragma weak kmip_async_pool_in_use
+#endif
 #define KMIPKIT_GO_C(name) (&name)
 #endif
 
@@ -555,7 +561,34 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info)
     KMIPKIT_GO_C(kmip_sealed_info_free)(info);
 }
 
-/* kmip_envelope_rewrap_files and its report came with 1.2.0. */
+/* These came with 1.2.0. */
+int kmipkit_go_connection_close_present(void)
+{
+    return KMIPKIT_GO_C(kmip_connection_close) != NULL;
+}
+
+void kmipkit_go_connection_close(const kmip_connection *connection)
+{
+    __typeof__(&kmip_connection_close) close = KMIPKIT_GO_C(kmip_connection_close);
+    if (close != NULL) {
+        close(connection);
+    }
+}
+
+int64_t kmipkit_go_pool_in_use(const kmip_pool *pool)
+{
+    __typeof__(&kmip_pool_in_use) in_use = KMIPKIT_GO_C(kmip_pool_in_use);
+    return in_use != NULL ? (int64_t)in_use(pool) : -1;
+}
+
+#ifndef KMIP_NO_ASYNC
+int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool)
+{
+    __typeof__(&kmip_async_pool_in_use) in_use = KMIPKIT_GO_C(kmip_async_pool_in_use);
+    return in_use != NULL ? (int64_t)in_use(pool) : -1;
+}
+#endif
+
 int kmipkit_go_rewrap_files_present(void)
 {
     return KMIPKIT_GO_C(kmip_envelope_rewrap_files) != NULL &&
@@ -564,11 +597,10 @@ int kmipkit_go_rewrap_files_present(void)
 
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,
                                              const char *const *files, size_t count,
-                                             const char *journal, kmip_rewrap_report **report,
-                                             kmip_error **error)
+                                             kmip_rewrap_report **report, kmip_error **error)
 {
-    return KMIPKIT_GO_C(kmip_envelope_rewrap_files)(envelope, client, files, count, journal,
-                                                    report, error);
+    return KMIPKIT_GO_C(kmip_envelope_rewrap_files)(envelope, client, files, count, report,
+                                                    error);
 }
 
 size_t kmipkit_go_rewrap_report_rewrapped(const kmip_rewrap_report *report)

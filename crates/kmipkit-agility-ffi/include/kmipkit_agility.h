@@ -829,7 +829,7 @@ static inline kmip_status kmip_agility_create_key(
  *       "algorithm"           number or null
  *       "length"              number or null
  *       "quantum_safe"        whether it resists a quantum computer, from
- *                             its algorithm and length (from 1.2.0 on);
+ *                             its algorithm and length (from 1.1.0 on);
  *                             null: not known
  *       "made_under"          "in force", "other", "unmarked" or "unknown"
  *       "policies"            the mark: an array of {"name", "version":
@@ -1698,9 +1698,9 @@ static inline kmip_status kmip_agility_inventory(
  * The inventory `inventory` (the JSON kmip_agility_inventory gave) written
  * as `format`, KMIP_AGILITY_EXPORT_CSV or KMIP_AGILITY_EXPORT_CBOM
  * (docs/agility.md, "The inventory"), in `out`, to be freed with
- * kmip_agility_string_free. No request is sent. From 1.2.0 on.
- * KMIP_STATUS_INVALID_ARGUMENT if `inventory` is not JSON or `format` is
- * another number.
+ * kmip_agility_string_free. No request is sent. From 1.1.0 on.
+ * KMIP_STATUS_INVALID_ARGUMENT if `inventory` is not that JSON or `format`
+ * is another number.
  */
 kmip_status kmip_agility_inventory_export(
     const char *inventory,
@@ -2302,6 +2302,28 @@ typedef struct kmip_agility_central_options {
     uint64_t handshake_timeout_ms;
     /** Connections open at once; 0: 2048. */
     size_t max_connections;
+    /**
+     * The TLS 1.2 ciphers accepted, in OpenSSL's syntax. Null: those of
+     * Mozilla's "intermediate" configuration for servers (ECDHE and DHE
+     * with AES-GCM or ChaCha20-Poly1305). Whoever connects and shares none
+     * fails the handshake; a list OpenSSL does not accept fails
+     * kmip_agility_central_start with KMIP_STATUS_CONFIGURATION.
+     */
+    const char *cipher_list;
+    /**
+     * The TLS 1.3 cipher suites accepted, in OpenSSL's syntax. Null:
+     * TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256.
+     */
+    const char *cipher_suites;
+    /** The oldest TLS accepted: KMIP_TLS_1_2 or KMIP_TLS_1_3; 0: TLS 1.2. */
+    uint32_t minimum_tls_version;
+    /**
+     * How long a whole message may take on a connection, in milliseconds,
+     * however its bytes are spread, a client's or the server's to it: past
+     * it, the connection is closed, so that whoever sends a byte now and
+     * then cannot hold it. 0: 120 seconds.
+     */
+    uint64_t message_timeout_ms;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */

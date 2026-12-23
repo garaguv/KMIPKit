@@ -146,11 +146,12 @@ For each row:
 
 ```go
 func rewrapIBAN(db *sql.DB, client *kmipkit.Client, envelope *kmipkit.Envelope, newKey string, id int64) error {
-	var stored string
-	if err := db.QueryRow("SELECT iban FROM customers WHERE id = $1", id).Scan(&stored); err != nil {
+	var stored sql.NullString
+	err := db.QueryRow("SELECT iban FROM customers WHERE id = $1", id).Scan(&stored)
+	if err != nil || !stored.Valid {
 		return err
 	}
-	sealed, err := base64.StdEncoding.DecodeString(stored)
+	sealed, err := base64.StdEncoding.DecodeString(stored.String)
 	if err != nil {
 		return err
 	}
@@ -163,7 +164,7 @@ func rewrapIBAN(db *sql.DB, client *kmipkit.Client, envelope *kmipkit.Envelope, 
 		return err
 	}
 	_, err = db.Exec("UPDATE customers SET iban = $1 WHERE id = $2 AND iban = $3",
-		base64.StdEncoding.EncodeToString(moved), id, stored)
+		base64.StdEncoding.EncodeToString(moved), id, stored.String)
 	return err
 }
 ```
@@ -173,3 +174,8 @@ func rewrapIBAN(db *sql.DB, client *kmipkit.Client, envelope *kmipkit.Envelope, 
 An error says which column it is about (`encrypted column customers.iban:
 ...`) and wraps the `*kmipkit.Error`, which `errors.As` finds: its `Kind` is
 `StatusIntegrity` when the value was changed or belongs to another column.
+It never has the clear value, also when the KMS or the pool fails.
+
+A `String` or `NullString` that is not valid UTF-8 is refused, when it is
+written and when it is read: `the text is not valid UTF-8`. For any bytes, use
+`Bytes` and a binary column.

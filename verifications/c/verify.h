@@ -197,8 +197,8 @@ const char *ipv6_address(void);
  * since 3.5. If not, it is said once. */
 bool hybrid_group_available(void);
 const char *https_path(void);
-/* The whole of a file, for the caller to free(); ends the program if it
- * cannot be read. */
+/* The whole of a file, for the caller to free(); NULL if it cannot be
+ * read. */
 uint8_t *read_file(const char *path, size_t *length);
 
 /* ---- Outcomes and records (harness.c) ----------------------------------- */

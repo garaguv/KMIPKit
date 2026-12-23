@@ -15,6 +15,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"unicode/utf8"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -49,6 +50,13 @@ var (
 	_ driver.Valuer = (*Field)(nil)
 	_ sql.Scanner   = (*Field)(nil)
 )
+
+// The other languages read a text column as UTF-8, and refuse what is not.
+var errNotUTF8 = errors.New("the text is not valid UTF-8: use Bytes, and a binary column")
+
+// Not base64's own error, which says where the character is: the column may
+// hold the clear value.
+var errNotBase64 = errors.New("the column does not hold a sealed value: it is not base64")
 
 // String is a text, sealed in base64 in a text column. A NULL does not scan
 // into it: NullString takes one.
@@ -100,7 +108,13 @@ func (f *Field) Value() (driver.Value, error) {
 	if !valid {
 		return nil, nil
 	}
-	client, err := f.column.Pool.Acquire(context.Background())
+	if f.text {
+		defer clear(data) // a copy of the variable's
+	}
+	if f.text && !utf8.Valid(data) {
+		return nil, f.failed(errNotUTF8)
+	}
+	client, err := f.client()
 	if err != nil {
 		return nil, f.failed(err)
 	}
@@ -163,11 +177,11 @@ func (f *Field) Scan(src any) error {
 	if f.text {
 		decoded, err := base64.StdEncoding.DecodeString(string(sealed))
 		if err != nil {
-			return f.failed(err)
+			return f.failed(errNotBase64)
 		}
 		sealed = decoded
 	}
-	client, err := f.column.Pool.Acquire(context.Background())
+	client, err := f.client()
 	if err != nil {
 		return f.failed(err)
 	}
@@ -176,7 +190,20 @@ func (f *Field) Scan(src any) error {
 	if err != nil {
 		return f.failed(err)
 	}
+	if f.text {
+		defer opened.Wipe() // the variable has a copy
+	}
+	if f.text && !utf8.Valid(opened) {
+		return f.failed(errNotUTF8)
+	}
 	return f.set(opened, true)
+}
+
+func (f *Field) client() (*kmipkit.Client, error) {
+	if f.column.Envelope == nil || f.column.Pool == nil {
+		return nil, errors.New("the Column needs an Envelope and a Pool")
+	}
+	return f.column.Pool.Acquire(context.Background())
 }
 
 func (f *Field) failed(err error) error {

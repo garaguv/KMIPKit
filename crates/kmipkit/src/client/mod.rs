@@ -819,6 +819,14 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
              (`ListenerConfig::accept_timeout`, 5 minutes by default). Nothing is wrong and the \
              listener is still usable: accept again."
         }
+        transport::Error::Io(_) if listener::is_closed_here(error) => {
+            "the program closed the connection (`Closer::close`): nothing is wrong."
+        }
+        transport::Error::Io(error) if listener::is_message_too_slow(error) => {
+            "whoever connected sent its message, or took the answer, too slowly, and the \
+             connection was closed. `ListenerConfig::message_timeout` sets how long a whole \
+             message may take (120 seconds unless told otherwise)."
+        }
         transport::Error::Io(error) if core::is_connection_lost(error) => {
             "an earlier call failed and closed the connection, and a client made over a \
              transport (`Client::over`) cannot open another: make a new client over a new \

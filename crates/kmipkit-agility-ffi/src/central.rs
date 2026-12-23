@@ -8,6 +8,7 @@ use std::ptr;
 use std::time::Duration;
 
 use kmipkit::transport::listener::ListenerConfig;
+use kmipkit::transport::tls::TlsVersion;
 use kmipkit_agility::{CentralServer, CheckAnswer, SigningKey};
 
 use crate::store::optional;
@@ -18,6 +19,10 @@ use crate::{
 
 /// What `_deprecate`, `_restore` and `_check_with_server` could not do.
 const FAILED: kmip_status = 124;
+
+/// The core's `KMIP_TLS_1_2` and `KMIP_TLS_1_3` (`kmipkit.h`).
+const TLS_1_2: u32 = 12;
+const TLS_1_3: u32 = 13;
 
 /// A list of texts (`kmip_agility_strings`).
 pub struct kmip_agility_strings {
@@ -253,6 +258,19 @@ pub struct kmip_agility_central_options {
     pub handshake_timeout_ms: u64,
     /// Connections open at once; 0: 2048.
     pub max_connections: usize,
+    /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax; null: those of
+    /// Mozilla's "intermediate" configuration for servers.
+    pub cipher_list: *const c_char,
+    /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax; null: the
+    /// default three.
+    pub cipher_suites: *const c_char,
+    /// The oldest TLS accepted: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`; 0: TLS 1.2.
+    pub minimum_tls_version: u32,
+    /// How long a whole message may take, in milliseconds; 0: 120 seconds.
+    ///
+    /// A library older than 1.1.0 ignores this field, `cipher_list`,
+    /// `cipher_suites` and `minimum_tls_version`, and says nothing.
+    pub message_timeout_ms: u64,
 }
 
 /// A central server, running (`kmip_agility_central`).
@@ -294,9 +312,36 @@ pub unsafe extern "C" fn kmip_agility_central_start(
                 trusted(options.signed_by, options.signed_by_count)?,
             )
         };
-        let listener = ListenerConfig::new()
+        // SAFETY: the same.
+        let (list, suites) = unsafe {
+            (
+                optional(options.cipher_list, "options.cipher_list")?,
+                optional(options.cipher_suites, "options.cipher_suites")?,
+            )
+        };
+        let mut listener = ListenerConfig::new()
             .identity_files(certificate, key)
             .ca_file(ca);
+        if let Some(list) = list {
+            listener = listener.cipher_list(list);
+        }
+        if let Some(suites) = suites {
+            listener = listener.cipher_suites(suites);
+        }
+        listener = match options.minimum_tls_version {
+            0 => listener,
+            TLS_1_2 => listener.minimum_version(TlsVersion::Tls12),
+            TLS_1_3 => listener.minimum_version(TlsVersion::Tls13),
+            _ => {
+                return Err(Failure::argument(
+                    "options.minimum_tls_version is not one of KMIP_TLS_*",
+                ));
+            }
+        };
+        if options.message_timeout_ms != 0 {
+            listener =
+                listener.message_timeout(Some(Duration::from_millis(options.message_timeout_ms)));
+        }
         let mut builder = CentralServer::builder(folder, listener);
         if let Some(address) = address {
             builder = builder.address(address);

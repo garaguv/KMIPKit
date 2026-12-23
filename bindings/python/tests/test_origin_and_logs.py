@@ -407,8 +407,13 @@ options = kmipkit.Options(host="localhost", port={servers.tls_port}, ca_file={st
 left = kmipkit.Client(options)
 def work():
     client = kmipkit.Client(options)
-    while True:
-        client.locate()
+    try:
+        while True:
+            client.locate()
+    except Exception:
+        # Closed at the exit. A thread that prints its error then is what
+        # Python 3.10 aborts for, whatever the library does.
+        pass
 threading.Thread(target=work, daemon=True).start()
 time.sleep(0.3)
 print("done")

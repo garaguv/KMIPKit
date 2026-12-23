@@ -591,7 +591,7 @@ A check that is the evidence for two tables (for example, *Query Server Informat
 | Envelope: seal and open | ✅ | 1/1 |  |  |
 | Envelope: a changed byte or another context is refused | ✅ | 1/1 |  |  |
 | Envelope: rewrap to another key | ✅ | 1/1 |  |  |
-| Envelope: rewrap of files, resumable with its journal | ✅ | 1/1 |  |  |
+| Envelope: rewrap of files, resumable | ✅ | 1/1 |  |  |
 
 <!-- End of the tables of the report. -->
 
@@ -2354,7 +2354,7 @@ One line per check: what was sent and, when the check noted something, what the 
     - *an Active AES-256 key*: pass. Sent: Create; Activate; Encrypt; Decrypt (twice).
 - <a id="check-18-envelope-rewrap-to-another-key"></a>**Envelope: rewrap to another key**
     - *two Active AES-256 keys*: pass. Sent: Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt.
-- <a id="check-18-envelope-rewrap-of-files-resumable-with-its-journal"></a>**Envelope: rewrap of files, resumable with its journal**
+- <a id="check-18-envelope-rewrap-of-files-resumable"></a>**Envelope: rewrap of files, resumable**
     - *three files sealed with one Active AES-256 key, moved to another*: pass. Sent: Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt.
 
 <!-- End of the list of the report. -->

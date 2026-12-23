@@ -92,6 +92,9 @@ Two functions wait without limit unless told otherwise: `kmip_pool_get`
 negative is forever), and `kmip_listener_close` or `kmip_listener_free`
 from another thread interrupts it within a few milliseconds
 ([stopping](server-requests.md#what-the-listener-accepts)).
+`kmip_connection_serve` waits `timeout_ms` for each message and
+`message_timeout_ms` for the whole of one; `kmip_connection_close` from
+another thread ends it at once.
 
 A request that is in flight cannot be cancelled, with either pool.
 

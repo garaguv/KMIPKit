@@ -219,7 +219,15 @@ throws `KmipLibraryException` with `ErrorKind.ListenerClosed`, and every
 subsequent `Accept()` throws the same. `Dispose()` waits for `Accept()` to
 return and releases the listening socket. Already-accepted `Connection`s are
 unaffected; `ListenerOptions.Timeout` (30 s default) bounds how long
-`connection.Serve` waits for the next request.
+`connection.Serve` waits for the next request, and
+`ListenerOptions.MessageTimeout` (120 s) a whole message, however its bytes are
+spread.
+
+To end a connection another thread serves, call `connection.Dispose()`: its
+`Serve` fails with `ErrorKind.Connection` at once (or when the handler's
+function it is in returns), and `Dispose()` waits for that. With a `kmipkit_c`
+older than 1.2.0 it waits for the server to close the connection, or for the
+`Timeout`.
 
 ## Answering on the client's connection
 

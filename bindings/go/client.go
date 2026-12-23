@@ -104,6 +104,12 @@ type CallOptions struct {
 	// StatusTimeout and the connection is closed; the server may still do
 	// what was asked. Under a millisecond counts as one.
 	ExchangeTimeout time.Duration
+	// ClientCorrelationValue is the Client Correlation Value of the request
+	// header: a text of the program's own, which a server may write in its
+	// logs, to find there what this call did. Not the correlation value of
+	// an asynchronous operation. "": none is sent. From 1.2.0 on; an older
+	// kmipkit_c ignores it.
+	ClientCorrelationValue string
 }
 
 // callSettings are the settings a call and a batch share, as the fields of
@@ -122,16 +128,18 @@ type callSettings struct {
 	keepUnreadAnswer     int
 	identifierCheck      IdentifierCheck
 	exchangeTimeout      time.Duration
+	clientCorrelation    string
 }
 
 func (o *CallOptions) settings() callSettings {
 	return callSettings{o.TagNames, o.EnumerationNames, o.MaskNames, o.ExtensionNames,
 		o.JSONNumbers, o.JSONDateTimes, o.StructureTypes, o.XMLNamespace, o.TextReading,
-		o.UnreadableAttributes, o.KeepUnreadAnswer, o.IdentifierCheck, o.ExchangeTimeout}
+		o.UnreadableAttributes, o.KeepUnreadAnswer, o.IdentifierCheck, o.ExchangeTimeout,
+		o.ClientCorrelationValue}
 }
 
 // write puts the settings in c.
-func (s callSettings) write(c *C.kmip_call) {
+func (s callSettings) write(a *arena, c *C.kmip_call) {
 	c.tag_names = C.uint32_t(s.tagNames)
 	c.enumeration_names = C.uint32_t(s.enumerationNames)
 	c.mask_names = C.uint32_t(s.maskNames)
@@ -145,6 +153,7 @@ func (s callSettings) write(c *C.kmip_call) {
 	c.keep_unread_answer = C.int64_t(s.keepUnreadAnswer)
 	c.identifier_check = C.uint32_t(s.identifierCheck)
 	c.exchange_timeout_ms = milliseconds(s.exchangeTimeout)
+	c.client_correlation_value = a.cTextOrNil(s.clientCorrelation)
 }
 
 func (a *arena) call(options *CallOptions) *C.kmip_call {
@@ -156,7 +165,7 @@ func (a *arena) call(options *CallOptions) *C.kmip_call {
 	c.asynchronous = C.uint32_t(options.Asynchronous)
 	c.extensions = a.items(options.Extensions)
 	c.values_as_given = C.bool(options.ValuesAsGiven)
-	options.settings().write(c)
+	options.settings().write(a, c)
 	return c
 }
 
@@ -392,7 +401,7 @@ type turn struct {
 // same object, named what, is calling.
 func (t *turn) take(what string) error {
 	if !t.mu.TryLock() {
-		if t.thread.Load() == uintptr(C.kmipkit_go_thread()) {
+		if t.here() {
 			return argumentError("the %s is in a call on this goroutine: a function it calls (a trace, a request hook, a transport, a handler) cannot use or close it", what)
 		}
 		t.mu.Lock()
@@ -402,6 +411,10 @@ func (t *turn) take(what string) error {
 	t.thread.Store(uintptr(C.kmipkit_go_thread()))
 	return nil
 }
+
+// here is whether this goroutine has the turn: it is then in a function
+// that its call calls.
+func (t *turn) here() bool { return t.thread.Load() == uintptr(C.kmipkit_go_thread()) }
 
 func (t *turn) leave() {
 	t.thread.Store(0)

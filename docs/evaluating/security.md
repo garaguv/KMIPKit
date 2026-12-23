@@ -224,10 +224,9 @@ The rules the workflows themselves keep
   (and the repository's settings refuse an action that is not);
 - `permissions` are `contents: read`, or nothing; only the two analysis
   jobs may write, and only security findings; in the release workflow,
-  only the job that makes the tags and releases writes them;
-  `branches-comment.yml` may comment on pull requests
-  (`pull-requests: write`); and `deploy` of `docs.yml` may publish the
-  website (`pages: write`, below), nothing else;
+  only the job that makes the tags and releases writes them; and `deploy`
+  of `docs.yml` may publish the website (`pages: write`, below), nothing
+  else;
 - `id-token: write`, which lets a job ask GitHub for an OpenID Connect
   token that names the workflow and the commit, is given to five jobs:
   four of the release workflow, `publish` (the build provenance
@@ -245,13 +244,7 @@ The rules the workflows themselves keep
   ([releases](../releases.md#environments-and-secrets));
 - a pull request, from a fork too, runs with a read-only token and no
   secret (`pull_request`), and the first one of a new contributor waits
-  for the maintainer's approval. One workflow runs on
-  `pull_request_target`, [`branches-comment.yml`](../../.github/workflows/branches-comment.yml),
-  to explain on a pull request between branches that are not allowed why
-  it cannot be merged: it checks nothing out, runs no code of the pull
-  request, has no secret, and reads only the two branch names, through the
-  environment
-  ([branching](../branching.md#what-checks-the-names));
+  for the maintainer's approval. No workflow runs on `pull_request_target`;
 - cargo runs with `--locked`.
 
 ### SonarCloud

@@ -602,7 +602,8 @@ fn the_largest_serial_cannot_be_raised() {
     assert!(error.contains("the largest there is"), "{error}");
 }
 
-/// The lines logged, but those of debugging, by any test of this binary.
+/// The lines logged, but those of debugging, by any test of this binary, each
+/// after the thread that logged it.
 static LOGGED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 struct Logged;
@@ -614,7 +615,8 @@ impl log::Log for Logged {
 
     fn log(&self, record: &log::Record<'_>) {
         if self.enabled(record.metadata()) {
-            LOGGED.lock().unwrap().push(record.args().to_string());
+            let line = format!("{:?} {}", std::thread::current().id(), record.args());
+            LOGGED.lock().unwrap().push(line);
         }
     }
 
@@ -655,26 +657,29 @@ fn a_store_that_forgets_the_serials_of_signed_policies_says_so() {
     let folder = folder("forgotten-serials");
     let text = signing.sign(&policy("payments", 1, "DES")).unwrap();
     write(&folder, "payments", &text);
+    // Other tests make such stores at the same time, on their own threads.
+    let this = format!("{:?} ", std::thread::current().id());
     let warned = || {
         let logged = LOGGED.lock().unwrap();
         logged
             .iter()
-            .filter(|line| line.contains("remember_serials"))
+            .filter(|line| line.starts_with(&this) && line.contains("remember_serials"))
             .count()
     };
+    let before = warned();
     let remembers = Store::builder(Source::folder(&folder))
         .signed_by(trusted.clone())
         .remember_serials(folder.join("serials.json"))
         .build();
     remembers.guard(Mode::Enforce).unwrap();
-    assert_eq!(warned(), 0);
+    assert_eq!(warned(), before);
     let forgets = Store::builder(Source::folder(&folder))
         .signed_by(trusted)
         .build();
     for _ in 0..2 {
         forgets.guard(Mode::Enforce).unwrap();
     }
-    assert_eq!(warned(), 1);
+    assert_eq!(warned(), before + 1);
 }
 
 #[test]
@@ -941,7 +946,10 @@ fn the_program_serves_with_each_of_its_options() {
                 "3",
             ])
             .args(["--handshakes", "4", "--handshakes-per-address", "2"])
-            .args(["--max-connections", "8"])
+            .args(["--max-connections", "8", "--message-timeout", "7"])
+            .args(["--minimum-tls-version", "1.3"])
+            .args(["--cipher-list", "ECDHE+AESGCM"])
+            .args(["--cipher-suites", "TLS_AES_256_GCM_SHA384"])
             .env("KMIPKIT_LOG", "info")
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())
@@ -959,6 +967,12 @@ fn the_program_serves_with_each_of_its_options() {
         .parse()
         .unwrap();
     let config = certificates.config();
+    // The TLS the options ask for, and no other.
+    use kmipkit::transport::tls::{TlsTransport, TlsVersion};
+    let accepted = TlsTransport::connect("localhost", port, &config).unwrap();
+    assert_eq!(accepted.cipher_suite(), Some("TLS_AES_256_GCM_SHA384"));
+    let older = config.clone().maximum_version(TlsVersion::Tls12);
+    assert!(TlsTransport::connect("localhost", port, &older).is_err());
     let store = kmipkit_agility::Store::builder(kmipkit_agility::Source::central(move || {
         kmipkit::Client::builder("localhost")
             .port(port)
@@ -1045,6 +1059,7 @@ fn the_program_says_what_is_wrong_with_its_options() {
         (&["--every", "0"], "not a number of seconds above 0"),
         (&["--ping", "soon"], "not a number of seconds above 0"),
         (&["--handshakes", "0"], "not a whole number above 0"),
+        (&["--minimum-tls-version", "1.1"], "is not 1.2 or 1.3"),
         (&["--max-connections", "1.5"], "not a whole number above 0"),
         (&["status"], "--state or --folder is required"),
         (&["validate"], "--folder is required"),

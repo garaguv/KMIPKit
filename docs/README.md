@@ -8,9 +8,9 @@ pages, with a sidebar and search, are on the website:
 These pages describe the branch `main`, which can be ahead of the last
 release: the changelog of each package says, under *Unreleased*, what is not
 in a release yet. For the pages of a release, open its tag on GitHub
-(`rust-v1.1.0`, `c-v1.1.0`, `java-v1.1.1`, `csharp-v1.1.0`, `cpp-v1.1.0`,
-`python-v1.1.0`, `bindings/go/v1.1.1`, `probe-v1.0.0`, `cli-v1.1.0`; for crypto-agility,
-`rust-agility-v1.0.2` and so on).
+(`rust-v1.2.0`, `c-v1.2.0`, `java-v1.2.0`, `csharp-v1.2.0`, `cpp-v1.2.0`,
+`python-v1.2.0`, `bindings/go/v1.2.0`, `probe-v1.0.0`, `cli-v1.2.0`; for crypto-agility,
+`rust-agility-v1.1.0` and so on).
 
 The website has the same order: **Introduction**, a guide for each language
 (with its own introduction, the **basic** tasks, a page for each
@@ -119,6 +119,7 @@ keeps it. The guides above say how to use them; these list everything.
 |---|---|
 | [adding-a-server.md](adding-a-server.md) | The whole way, if it is a server KMIPKit does not know: preparing it, the probe, the verification, reading what they say. |
 | [`verifications/`](../verifications/README.md) | The program that tries everything KMIP defines against a server and writes a report. One command. |
+| [oasis-player.md](oasis-player.md) | The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in. |
 | [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Cosmian KMS 5.30.0](interop/cosmian-kms-5.30.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) and [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md): what works with it, table by table, its profile, and the analysis of every difference. |
 | [interop.md](interop.md) | Quick tests of the library against a real server, and the record of each server tested. |
 

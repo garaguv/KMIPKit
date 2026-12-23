@@ -26,7 +26,7 @@ from typing import Any, TypeAlias, TypeVar
 
 from . import _convert, _ffi, _library
 from ._core import CALL_SETTINGS, Receipt, Request, Response, Settings, _given
-from ._values import number, set_field
+from ._values import number, set_field, text
 from .constants import Encoding
 from .errors import KmipError, check, error_from
 from .operations import BatchOperations
@@ -55,6 +55,8 @@ class Batch(BatchOperations):
             (`AsynchronousIndicator`); 0: nothing is said.
         exchange_timeout_ms: The longest the exchange of the batch may
             take, in milliseconds: that of `Call`.
+        client_correlation_value: The *Client Correlation Value* of the
+            header of the batch: that of `Call`.
 
     The settings `tag_names`, `enumeration_names`, `mask_names`,
     `extension_names`, `json_numbers`, `json_date_times`, `structure_types`,
@@ -89,6 +91,7 @@ class Batch(BatchOperations):
         keep_unread_answer: int = 0,
         identifier_check: int = 0,
         exchange_timeout_ms: int = 0,
+        client_correlation_value: str | None = None,
     ) -> None:
         self._requests: list[Request[Any]] = []
         self._ephemeral: set[int] = set()
@@ -109,6 +112,7 @@ class Batch(BatchOperations):
         self.keep_unread_answer = keep_unread_answer
         self.identifier_check = identifier_check
         self.exchange_timeout_ms = exchange_timeout_ms
+        self.client_correlation_value = client_correlation_value
 
     @property
     def requests(self) -> tuple[Request[Any], ...]:
@@ -214,7 +218,11 @@ def _fill(batch: Batch, handle: int) -> _Sent:
     call.size = sizeof(_ffi.kmip_call)
     for name, value in settings.items():
         set_field(call, name, value, f"Batch.{name}")
-    if any(settings.values()):
+    correlation = batch.client_correlation_value
+    if correlation is not None:
+        # ctypes keeps the bytes while `call` lives.
+        call.client_correlation_value = text(correlation, "Batch.client_correlation_value")
+    if any(settings.values()) or correlation is not None:
         error = c_void_p()
         check(c.kmip_batch_set_call(handle, byref(call), byref(error)), error)
     for index, request in enumerate(batch.requests):

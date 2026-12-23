@@ -3,7 +3,7 @@ name = "kmipkit-ffi"
 description = "The C ABI of KMIPKit: the whole library behind a C header."
 # The version of the C library, released as `c-vX.Y.Z` (docs/releases.md).
 # Its ABI has a number of its own: KMIP_ABI_VERSION in src/item.rs.
-version = "1.1.0"
+version = "1.2.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

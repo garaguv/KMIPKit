@@ -47,9 +47,8 @@ libraries have a place for exactly this: a converter of a column.
    a call that blocks inside an `async` query. Sealing before `bind` is one
    line. C and C++ have no usual ORM.
 7. **Rotation uses `rewrap`, value by value**, and the pages show the
-   code: the header of each value says if it is done, so no journal is
-   needed, and the update checks the old value, so the program can keep
-   writing. `rewrap_files` is for files.
+   code: the header of each value says if it is done, and the update checks
+   the old value, so the program can keep writing. `rewrap_files` is for files.
 
 ## Consequences
 
