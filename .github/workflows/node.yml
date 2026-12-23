@@ -1,0 +1,171 @@
+name: Node
+
+# The npm packages (bindings/node, bindings/node-agility) and the battery
+# written with them (verifications/node). docs/node/internals.md says how they
+# are made and tested.
+
+on:
+  push:
+    # main, and the branches releases are made from (docs/branching.md).
+    branches: [main, 'release/**', 'hotfix/**']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Mondays: a new Node.js, Rust or OpenSSL on the runners can break what no
+    # commit touched.
+    - cron: '7 5 * * 1'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+# What npm installs is what each package-lock.json says, checked against its
+# SHA-512 there (Dependabot proposes the updates), and no script of a package
+# runs (`--ignore-scripts`). They are tools: the packages depend on nothing.
+jobs:
+  checks:
+    name: generated code, tsc, ESLint, Prettier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: The generated modules are up to date
+        run: cargo xtask node --check
+      # In this order: each uses the declarations of those before it.
+      - name: The packages and the battery
+        run: |
+          for each in bindings/node bindings/node-agility verifications/node; do
+            echo "== $each"
+            (cd "$each" && npm ci --ignore-scripts --no-audit --no-fund)
+            if [ "$each" != verifications/node ]; then (cd "$each" && npm run build); fi
+            (cd "$each" && npm run check && npm run lint)
+          done
+
+  test:
+    name: test / ${{ matrix.os }} / Node.js ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        # The oldest Node.js the packages support and the newest, and the
+        # one between them on Linux.
+        node: ['22', '26']
+        include:
+          - os: ubuntu-latest
+            node: '24'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Point the build at the runner's OpenSSL
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          echo 'OPENSSL_LIB_DIR=C:\Program Files\OpenSSL\lib\VC\x64\MD' >> "$GITHUB_ENV"
+          echo 'OPENSSL_INCLUDE_DIR=C:\Program Files\OpenSSL\include' >> "$GITHUB_ENV"
+      # The tests start the fake servers of the Rust tests with
+      # kmipkit-test-server.
+      - name: Build the libraries and the test server
+        run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
+      # The addon looks for what a library needs in the library's folder.
+      - name: Put OpenSSL next to the library
+        if: runner.os == 'Windows'
+        shell: bash
+        run: cp "/c/Program Files/OpenSSL/bin/"libcrypto-3-x64.dll "/c/Program Files/OpenSSL/bin/"libssl-3-x64.dll target/debug/
+      - name: Test the package
+        working-directory: bindings/node
+        shell: bash
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build:addon
+          npm test
+      - name: Test the package of crypto-agility
+        working-directory: bindings/node-agility
+        shell: bash
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+
+  verifier:
+    name: battery (Node.js) / Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - name: Build the libraries
+        run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi --locked
+      # There is no KMIP server here: the battery's own tests run, its
+      # command line and its claims file are read, and it fails as it must
+      # when the server cannot be reached.
+      - name: Install, test and start the battery
+        run: |
+          export KMIPKIT_LIBRARY="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so"
+          export KMIPKIT_AGILITY_LIBRARY="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so"
+          for each in bindings/node bindings/node-agility verifications/node; do
+            (cd "$each" && npm ci --ignore-scripts --no-audit --no-fund)
+            case "$each" in
+              bindings/node) (cd "$each" && npm run build:addon && npm run build) ;;
+              bindings/node-agility) (cd "$each" && npm run build) ;;
+            esac
+          done
+          cd verifications/node
+          npm test
+          node src/main.ts --help
+          if node src/main.ts --host 127.0.0.1 --tls-port 1 \
+              --claims ../claims/cosmian-kms-5.30.0.claims; then
+            echo "the battery says it ran without a server" >&2
+            exit 1
+          fi
+          ../check-options.sh node src/main.ts
+
+  # One check that stands for every job above: the one the rulesets
+  # require (docs/branching.md), so that a job added, renamed or with
+  # another matrix needs no change there. A job skipped counts as passed.
+  passed:
+    name: Node passed
+    needs: [checks, test, verifier]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every job succeeded or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in success | skipped) ;; *) exit 1 ;; esac
+          done

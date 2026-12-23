@@ -341,8 +341,11 @@ that the planned rules of `main` will need): `CI passed`, `Java passed`,
 `C# passed`, `C++ passed`, `Python passed`, `Go passed` (each the last job of its workflow, which
 passes only when every other job of the workflow did), `cargo-deny`
 (Dependencies), `audit the workflows` (zizmor) and `branch names`. The
-first eight are the workflows a release waits for; then the audit of the
-workflows themselves, and the branch model.
+first seven are the workflows a release waits for; then the audit of the
+workflows themselves, and the branch model. The release waits for `Node` too,
+whose check, `Node passed`, is to be added to them, and its tags (`node-v*`,
+`node-agility-v*`) to the rule above, before the first release of Node.js
+([releases](releases.md#the-first-release-of-the-nodejs-packages)).
 
 **Repository settings**: squash and merge commits allowed, rebase merges
 not; branches deleted after their pull request is merged (not the

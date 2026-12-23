@@ -675,6 +675,9 @@ exists. Only the maintainer can make it:
 2. **The environment `npm`** in GitHub (*Settings > Environments*), with the
    protection of the others ([environments](#environments-and-secrets)) and
    no secret. Without it the first release makes it, without any protection.
+   In *Settings > Rules*: the tags `node-v*` and `node-agility-v*` in the
+   ruleset of the tags, and `Node passed` among the checks of the `release/`
+   and `hotfix/` branches ([branching](branching.md#what-github-enforces)).
 3. The release commit: each changelog gets `## [1.3.0] - YYYY-MM-DD`, and
    `kmipkit-agility` asks for that version of `kmipkit` (`cargo xtask check`
    holds it).
