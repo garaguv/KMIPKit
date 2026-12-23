@@ -437,13 +437,16 @@ impl Comparison<'_> {
         // shortcut: more versions are permitted only "if the request has
         // not specified a list", and no case specifies one; look at the
         // request when one does.
-        let others = [
-            Operation::Query,
-            Operation::GetAttributeList,
-            Operation::DiscoverVersions,
-        ];
-        let others =
-            tag == Tag::ResponsePayload && others.iter().any(|of| operation == Some(of.value()));
+        let payload_of = |of: &[Operation]| {
+            tag == Tag::ResponsePayload && of.iter().any(|of| operation == Some(of.value()))
+        };
+        // The names of Get Attribute List have no order to keep: the cases
+        // themselves give the same 26 in one order in SKFF-M-9-30 and in
+        // another in SKFF-M-10-30, 11 and 12.
+        if payload_of(&[Operation::GetAttributeList]) {
+            return (true, true);
+        }
+        let others = payload_of(&[Operation::Query, Operation::DiscoverVersions]);
         (others, false)
     }
 }
@@ -618,6 +621,19 @@ mod tests {
         items(&mut answer, &PAYLOAD).insert(1, extension);
         assert_eq!(compare(&answer), Ok(()));
         items(&mut answer, &PAYLOAD).swap(0, 2);
+        assert!(compare(&answer).is_err());
+
+        // Get Attribute List: the names in another order, and one more; but
+        // every name of the case.
+        let (mut answer, compare) = step("SKFF-M-9-21", 9);
+        let names = items(&mut answer, &PAYLOAD);
+        assert!(names.len() > 3);
+        names[1..].reverse();
+        let last = names.len() - 1;
+        let more = Ttlv::new(names[last].tag, Value::Enumeration(0x8000_0001));
+        names.push(more);
+        assert_eq!(compare(&answer), Ok(()));
+        items(&mut answer, &PAYLOAD).remove(last);
         assert!(compare(&answer).is_err());
     }
 
