@@ -1326,7 +1326,7 @@ fn generate_c_names_cpp(
         ("kmip_signing_key_sign", "KmipKey::sign"),
         ("kmip_signing_key_free", "~KmipKey"),
         ("kmip_byok_wrap", "Byok::wrap"),
-        ("kmip_transfer", "transfer"),
+        ("kmip_transfer", "Transfer::run"),
         ("kmip_transfer_options", "TransferOptions"),
         ("kmip_transfer_report", "TransferReport"),
         ("kmip_envelope", "Envelope"),

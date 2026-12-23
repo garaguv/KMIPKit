@@ -42,6 +42,7 @@ each answer). `listener.cpp` reads only `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY` and
 | `jwt.cpp` | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own; any JOSE library verifies them ([the guide](../../../docs/cpp/jwt.md)). From 1.3.0 on |
 | `signing_key.cpp` | The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool ([the guide](../../../docs/cpp/platform-keys.md)). From 1.3.0 on |
 | `byok.cpp` | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/cpp/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
+| `transfer.cpp` | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/cpp/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
 | `profiles.cpp` | Built-in server compatibility profiles, detection, and per-call overrides |
 | `diagnostics.cpp` | Native logging (`ScopedLogger`), trace callbacks, previews, `UnreadAnswer` |
 | `probe.cpp` | Running `Probe::run` against a server |

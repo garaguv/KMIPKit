@@ -239,6 +239,7 @@ private:
     friend class Byok;
     friend class JwsKey;
     friend class KmipKey;
+    friend class Transfer;
     friend class detail::Bound<Client>;
 
     explicit Client(std::shared_ptr<detail::ClientState> state) noexcept;
