@@ -20,8 +20,8 @@ public class Token {
         keys.load(null, null);
         byte[] message = "what is signed".getBytes();
 
-        PrivateKey key = (PrivateKey) keys.getKey("web", null);
-        Certificate certificate = keys.getCertificate("web");
+        PrivateKey key = (PrivateKey) keys.getKey("web-certificate", null);
+        Certificate certificate = keys.getCertificate("web-certificate");
         for (String algorithm : new String[] {"SHA256withRSA", "SHA512withRSA", "RSASSA-PSS"}) {
             // Verified by the JDK, which does not have the key.
             Signature signer = Signature.getInstance(algorithm, kms);

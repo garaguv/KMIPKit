@@ -18,7 +18,7 @@ from ._life import Uncopied, received, taken
 from ._values import buffer, text
 from .client import Client
 from .errors import check
-from .item import _new_buffer, _take_buffer, _take_string
+from .item import _received_buffer, _take_buffer, _take_string
 
 __all__ = ["JwsKey", "jwk_set"]
 
@@ -97,13 +97,14 @@ class JwsKey(Uncopied):
         lib = _lib()
         data, length = buffer(signing_input, "signing_input")
         named = text(private_key, "private_key")
-        out, error = _new_buffer(), c_void_p()
-        with client._life.call() as c:
-            status = lib.kmip_jws_key_sign(
-                self._handle, c, named, data, length, byref(out), byref(error)
-            )
-        check(status, error)
-        return _take_buffer(out)
+        error = c_void_p()
+        with _received_buffer() as out:
+            with client._life.call() as c:
+                status = lib.kmip_jws_key_sign(
+                    self._handle, c, named, data, length, byref(out), byref(error)
+                )
+            check(status, error)
+            return _take_buffer(out)
 
 
 def jwk_set(keys: Iterable[JwsKey]) -> str:
@@ -114,8 +115,9 @@ def jwk_set(keys: Iterable[JwsKey]) -> str:
     lib = _lib()
     held = list(keys)
     handles = (c_void_p * len(held))(*[key._handle for key in held])
-    out, error = c_void_p(), c_void_p()
-    check(lib.kmip_jws_jwk_set(handles, len(held), byref(out), byref(error)), error)
-    made = _take_string(out.value)
+    error = c_void_p()
+    with received(lib.kmip_string_free) as out:
+        check(lib.kmip_jws_jwk_set(handles, len(held), byref(out), byref(error)), error)
+        made = _take_string(taken(out))
     assert made is not None
     return made

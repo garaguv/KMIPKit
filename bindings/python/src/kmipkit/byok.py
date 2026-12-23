@@ -8,14 +8,14 @@ KMS has to support, and what does not work.
 
 from __future__ import annotations
 
-from ctypes import byref, c_void_p
+from ctypes import byref, c_uint32, c_void_p
 
 from . import _library
-from ._values import buffer, text
+from ._values import buffer, number, text
 from .client import Client
 from .constants import Cloud
 from .errors import check
-from .item import _new_buffer, _take_buffer
+from .item import _received_buffer, _take_buffer
 
 __all__ = ["wrap"]
 
@@ -52,10 +52,14 @@ def wrap(
         )
     lib = _library.lib()
     named = text(key, "key")
+    which = number(cloud, c_uint32, "cloud")
     kek = None if kek_id is None else text(kek_id, "kek_id")
     public, length = buffer(wrapping_key, "wrapping_key")
-    out, error = _new_buffer(), c_void_p()
-    with client._life.call() as c:
-        status = lib.kmip_byok_wrap(c, named, cloud, public, length, kek, byref(out), byref(error))
-    check(status, error)
-    return _take_buffer(out)
+    error = c_void_p()
+    with _received_buffer() as out:
+        with client._life.call() as c:
+            status = lib.kmip_byok_wrap(
+                c, named, which, public, length, kek, byref(out), byref(error)
+            )
+        check(status, error)
+        return _take_buffer(out)

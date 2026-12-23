@@ -33,7 +33,7 @@ A program that changes nothing sees this:
   and its functions `kmip_transfer_report_*`: moves the keys and other objects of a
   KMIP server to another, wrapped on the way, with a rehearsal, a run that can be
   stopped, a report and the table of old and new identifiers
-  ([docs/c/transfer.md](../../docs/c/transfer.md)). Of the real servers, it has run on Cosmian KMS only.
+  ([docs/c/transfer.md](../../docs/c/transfer.md)). Of the real servers, it has run on Cosmian KMS and Utimaco ESKM.
 - `kmip_byok_wrap` and `KMIP_CLOUD_AWS`, `KMIP_CLOUD_AZURE`, `KMIP_CLOUD_GOOGLE`:
   takes a key of the KMS to a cloud, wrapped by the KMS in the file that the cloud
   imports ([docs/c/byok.md](../../docs/c/byok.md)).

@@ -19,8 +19,8 @@ use kmipkit::spec::{
 use kmipkit::transfer::{TransferOptions, transfer};
 use kmipkit::{Client, Secret, Version, profiles};
 use kmipkit_agility::{
-    Capability, Guard, InventoryCertificate, InventoryOptions, KeyError, MadeUnder, Policy,
-    RenewOptions, RotateOptions, RulesToday, certificates, renew_certificate,
+    Capability, Guard, InventoryCertificate, InventoryOptions, KeyError, MadeUnder, PUBLIC_SUFFIX,
+    Policy, RenewOptions, RotateOptions, RulesToday, certificates, renew_certificate,
 };
 use serde_json::{Value, json};
 
@@ -375,11 +375,7 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
         let pair = is_pair(algorithm);
         let (own, public) = usage(args, if pair { "sign" } else { "encrypt,decrypt" })?;
         let mut common = Vec::new();
-        if let Some(name) = args.value("name") {
-            common.push(Attribute::Name(kmipkit::protocol::attributes::Name::new(
-                name,
-            )));
-        }
+        let name = |name: String| Attribute::Name(kmipkit::protocol::attributes::Name::new(name));
         if let Some(group) = args.value("group") {
             common.push(Attribute::ObjectGroup(group.into()));
         }
@@ -392,6 +388,13 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
             for attribute in common {
                 call = call.attribute(attribute);
             }
+            // Names are unique in a server (KMIP 2.1 §4.32), so each key has its
+            // own: those that a recipe gives.
+            if let Some(own) = args.value("name") {
+                call = call
+                    .private_key_attribute(name(own.into()))
+                    .public_key_attribute(name(format!("{own}{PUBLIC_SUFFIX}")));
+            }
             let made = call.send()?;
             (
                 vec![
@@ -402,6 +405,9 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
             )
         } else {
             let mut call = client.create_symmetric_key(algorithm, length).usage(own);
+            if let Some(own) = args.value("name") {
+                call = call.attribute(name(own.into()));
+            }
             for attribute in common {
                 call = call.attribute(attribute);
             }

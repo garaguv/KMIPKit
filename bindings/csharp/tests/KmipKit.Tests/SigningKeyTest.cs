@@ -232,6 +232,38 @@ public sealed class SigningKeyTest : IDisposable
         Assert.Equal(ErrorKind.Configuration, Kind(() => wrong.SignHash(new byte[20])));
     }
 
+    /// <summary>As every RSA and ECDsa of .NET, which the KMS is not asked for then.</summary>
+    [Fact]
+    public void WhatIsDisposedOfDoesNotSignAndNoDataIsNotEmptyData()
+    {
+        KmipRsa rsa = Rsa();
+        KmipECDsa ec = EC(256);
+        HashAlgorithmName hash = HashAlgorithmName.SHA256;
+        RSASignaturePadding pss = RSASignaturePadding.Pss;
+        Assert.Throws<ArgumentNullException>(() => rsa.SignData(null!, 0, 0, hash, pss));
+        Assert.Throws<ArgumentNullException>(() => ec.SignData(null!, 0, 0, hash));
+        byte[] sealedKey = rsa.Encrypt([1], RSAEncryptionPadding.OaepSHA256);
+        rsa.Dispose();
+        ec.Dispose();
+        byte[] into = new byte[256];
+        foreach (Action use in new Action[]
+        {
+            () => rsa.SignHash(new byte[32], hash, pss),
+            () => rsa.SignData([1], hash, pss),
+            () => rsa.SignData(new MemoryStream([1]), hash, pss),
+            () => rsa.TrySignData([1], into, hash, pss, out _),
+            () => rsa.Decrypt(sealedKey, RSAEncryptionPadding.OaepSHA256),
+            () => ec.SignHash(new byte[32]),
+            () => ec.SignData([1], hash),
+            () => ec.SignData(new MemoryStream([1]), hash),
+            () => ec.SignData([1], hash, DSASignatureFormat.Rfc3279DerSequence),
+            () => ec.TrySignData([1], into, hash, out _),
+        })
+        {
+            Assert.Throws<ObjectDisposedException>(use);
+        }
+    }
+
     /// <summary>Requests and certificates, which is what works.</summary>
     [Fact]
     public void RequestsAndCertificatesAreSignedByTheKms()

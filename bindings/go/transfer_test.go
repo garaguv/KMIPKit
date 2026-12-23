@@ -2,12 +2,14 @@ package kmipkit_test
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -130,6 +132,37 @@ func TestWhatNoObjectCanGoWithoutIsAnError(t *testing.T) {
 		report, err := kmipkit.Transfer(source, wrong.target, wrong.name, journal, wrong.options)
 		if kind := kindOf(err); kind != wrong.kind || report != nil {
 			t.Errorf("%v: %v", err, kind)
+		}
+	}
+}
+
+// TestTransfersInOppositeDirections: two at once do not wait for each other.
+func TestTransfersInOppositeDirections(t *testing.T) {
+	s, from, to := transferServers(t, "import")
+	a, b := connectTo(t, s, from), connectTo(t, s, to)
+	done := make(chan error)
+	for _, clients := range [][2]*kmipkit.Client{{a, b}, {b, a}} {
+		go func() {
+			for range 5000 {
+				// A name that is refused, before anything is asked.
+				if _, err := kmipkit.Transfer(clients[0], clients[1], "a b", "old.journal", nil); kindOf(err) != kmipkit.StatusConfiguration {
+					done <- err
+					return
+				}
+			}
+			done <- nil
+		}()
+	}
+	for range 2 {
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Error(err)
+			}
+		case <-time.After(time.Minute):
+			// And not a failure: the cleanups close the clients, which would wait too.
+			fmt.Fprintln(os.Stderr, "the transfers wait for each other")
+			os.Exit(1)
 		}
 	}
 }

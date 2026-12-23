@@ -94,6 +94,17 @@ def _new_buffer() -> _ffi.kmip_buffer:
     return buffer
 
 
+@contextmanager
+def _received_buffer() -> Iterator[_ffi.kmip_buffer]:
+    """An empty `kmip_buffer`, freed (erased) at the end whatever comes: what a
+    signal raises (Ctrl+C) comes as soon as C returns."""
+    buffer = _new_buffer()
+    try:
+        yield buffer
+    finally:
+        _lib().kmip_buffer_free(byref(buffer))
+
+
 def _take_buffer(buffer: _ffi.kmip_buffer) -> bytes:
     """The bytes of a `kmip_buffer`, copied and freed (erased)."""
     try:

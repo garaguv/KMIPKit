@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 import kmipkit._library
 from kmipkit import Client, ConfigurationError, InvalidArgument, transfer
+from kmipkit._life import Life
 from kmipkit.constants import TransferMaterial, TransferOutcome, TransferWay
 
 from .conftest import Servers
@@ -78,6 +80,28 @@ def test_what_no_object_can_go_without_is_an_error(servers: Servers, tmp_path: P
             transfer.run(source, target, "old", journal, wrapping_key=("aes", "kek-target"))
         with pytest.raises(TypeError, match="only"):
             transfer.run(source, target, "old", journal, only="aes")
+
+
+def test_both_directions_take_the_clients_in_the_same_order(
+    servers: Servers, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Or two threads, each in one direction, would wait for each other."""
+    from_port, to_port = servers.transfer("import")
+    taken: list[Life] = []
+    call = Life.call
+
+    def noted(life: Life) -> Any:
+        taken.append(life)
+        return call(life)
+
+    with connected(servers, from_port) as a, connected(servers, to_port) as b:
+        monkeypatch.setattr(Life, "call", noted)
+        for source, target in ((a, b), (b, a)):
+            with pytest.raises(ConfigurationError):
+                transfer.run(source, target, "a b", tmp_path / "old.journal")
+        monkeypatch.undo()
+    assert len(set(taken)) == 2
+    assert taken[:2] == taken[2:]
 
 
 def test_an_older_library_says_so(servers: Servers, monkeypatch: pytest.MonkeyPatch) -> None:

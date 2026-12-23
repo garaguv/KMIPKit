@@ -170,6 +170,15 @@ func TestSigningKeyWhatWouldNotVerifyIsRefused(t *testing.T) {
 		"the longest salt": func() ([]byte, error) {
 			return key.Sign(nil, make([]byte, 32), &rsa.PSSOptions{Hash: crypto.SHA256})
 		},
+		"PSS without a hash": func() ([]byte, error) { return key.Sign(nil, make([]byte, 32), &rsa.PSSOptions{}) },
+		"a message, PSS without a hash": func() ([]byte, error) {
+			return key.SignMessage(nil, []byte("m"), &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash})
+		},
+		"nil options of PSS":     func() ([]byte, error) { return key.Sign(nil, make([]byte, 32), (*rsa.PSSOptions)(nil)) },
+		"nil options of Ed25519": func() ([]byte, error) { return ed.SignMessage(nil, nil, (*ed25519.Options)(nil)) },
+		"nil options of OAEP": func() ([]byte, error) {
+			return decrypter.Decrypt(nil, make([]byte, 256), (*rsa.OAEPOptions)(nil))
+		},
 		"Ed25519ph":        func() ([]byte, error) { return ed.Sign(nil, make([]byte, 64), crypto.SHA512) },
 		"Ed25519ctx":       func() ([]byte, error) { return ed.Sign(nil, nil, &ed25519.Options{Context: "c"}) },
 		"PKCS#1 v1.5":      func() ([]byte, error) { return decrypter.Decrypt(nil, make([]byte, 256), nil) },
