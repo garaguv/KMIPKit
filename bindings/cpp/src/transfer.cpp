@@ -3,6 +3,7 @@
 #include "detail/convert.hpp"
 #include "detail/state.hpp"
 
+#include <functional>
 #include <memory>
 
 #include "kmipkit.h"
@@ -46,8 +47,12 @@ TransferReport Transfer::run(Client& source, Client& target, std::string_view so
             given.only.items = kNone; // None of them, which is not all of them.
         }
     }
-    const detail::Use from(source.state_);
-    const detail::Use to(target.state_);
+    // Always in the same order, or two transfers in opposite directions would wait for each other.
+    const bool source_first = std::less<>()(source.state_.get(), target.state_.get());
+    const detail::Use first(source_first ? source.state_ : target.state_);
+    const detail::Use second(source_first ? target.state_ : source.state_);
+    const auto& from = source_first ? first : second;
+    const auto& to = source_first ? second : first;
     kmip_transfer_report* report = nullptr;
     kmip_error* error = nullptr;
     detail::check(function(from.handle(), to.handle(), arena.c_str(source_name), arena.c_str(journal),

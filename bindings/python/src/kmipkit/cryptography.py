@@ -24,7 +24,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa,
 
 from . import _library
 from ._life import Uncopied, received, taken
-from ._values import buffer, text
+from ._values import BYTES, buffer, text
 from .client import Pool
 from .constants import (
     CryptographicAlgorithm,
@@ -33,7 +33,7 @@ from .constants import (
     PaddingMethod,
 )
 from .errors import ConfigurationError, InvalidResponse, check
-from .item import _new_buffer, _take_buffer
+from .item import _received_buffer, _take_buffer
 from .operations import DecryptRequest
 from .structures import CryptographicParameters
 
@@ -127,21 +127,22 @@ class _Held(Uncopied):
             _checked(salt, hashing)
         lib = _library.lib()
         given, length = buffer(data, "data")
-        out, error = _new_buffer(), c_void_p()
-        with self.pool.get() as client, client._life.call() as c:
-            status = lib.kmip_signing_key_sign(
-                self._handle,
-                c,
-                known,
-                padding_method,
-                digested,
-                given,
-                length,
-                byref(out),
-                byref(error),
-            )
-        check(status, error)
-        return _take_buffer(out)
+        error = c_void_p()
+        with _received_buffer() as out:
+            with self.pool.get() as client, client._life.call() as c:
+                status = lib.kmip_signing_key_sign(
+                    self._handle,
+                    c,
+                    known,
+                    padding_method,
+                    digested,
+                    given,
+                    length,
+                    byref(out),
+                    byref(error),
+                )
+            check(status, error)
+            return _take_buffer(out)
 
 
 def _hash(algorithm: object, known: Mapping[str, int], what: str) -> int:
@@ -214,12 +215,14 @@ class _RSA(_Remote, rsa.RSAPrivateKey):
         """One *Decrypt*, with OAEP only: who can see whether PKCS#1 v1.5 failed
         can find what others encrypted."""
         parameters = _oaep(padding)
+        if not isinstance(ciphertext, BYTES):
+            raise TypeError(f"ciphertext is bytes, not {type(ciphertext).__name__}")
         with self._held.pool.get() as client:
             answer = client.send(
                 DecryptRequest(
                     unique_identifier=self._held.private_key,
                     cryptographic_parameters=parameters.to_item(),
-                    data=bytes(ciphertext),
+                    data=ciphertext,
                 )
             )
         if answer.data is None:

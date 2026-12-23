@@ -20,31 +20,43 @@ import textwrap
 import threading
 import time
 import weakref
+from pathlib import Path
 from typing import Any
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.hashes import SHA256
 
 import kmipkit
 from kmipkit import (
     AsyncPool,
     Attributes,
     Batch,
+    BlindIndex,
     Call,
     Client,
+    Envelope,
     Handler,
     Id,
     Item,
+    JwsKey,
     Naming,
     Options,
     Pool,
     Refusal,
     _convert,
     aio,
+    byok,
+    jwk_set,
     operations,
+    transfer,
 )
 from kmipkit._core import Request, Response
 from kmipkit._life import Life
 from kmipkit.constants import (
+    Cloud,
+    CryptographicAlgorithm,
+    CryptographicUsageMask,
     Encoding,
     ObjectType,
     Operation,
@@ -52,8 +64,10 @@ from kmipkit.constants import (
     Tag,
     Version,
 )
+from kmipkit.cryptography import private_key
 
 from .conftest import Servers
+from .test_envelope import ACME, kms_key
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -1376,6 +1390,62 @@ def test_an_interruption_does_not_lose_what_c_gave(
         monkeypatch.undo()
     item = function == "kmip_send_raw"
     assert library.freed == ["kmip_item_free" if item else "kmip_client_free"]
+
+
+def test_an_interruption_does_not_lose_what_1_3_0_gives(
+    servers: Servers, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    given = options(servers)
+    given.port = servers.signing()[0]
+    wraps = options(servers)
+    wraps.port = servers.wraps("well")
+    sealing = options(servers)
+    sealing.port = servers.identity_ports[ACME]
+    from_port, to_port = servers.transfer("import")
+    source, target = options(servers), options(servers)
+    source.port, target.port = from_port, to_port
+    public = (servers.ca.parent / "wrapping-key.pem").read_bytes()
+    with (
+        Pool(given, 1) as pool,
+        Client(given) as signs,
+        Client(wraps) as cloud,
+        Client(sealing) as seals,
+        Client(source) as old,
+        Client(target) as new,
+        Envelope(kms_key(seals)) as envelope,
+    ):
+        made = signs.create_key_pair(
+            CryptographicAlgorithm.EC,
+            256,
+            usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
+        )
+        ids = str(made.private_key_unique_identifier), str(made.public_key_unique_identifier)
+        signs.activate(ids[0])
+        token, key = JwsKey(signs, ids[1]), private_key(pool, *ids)
+        assert isinstance(key, ec.EllipticCurvePrivateKey)
+        wrapped = str(cloud.create_aes_key(256).unique_identifier)
+        index = BlindIndex(envelope, seals, BlindIndex.new_key(envelope, seals), b"t.c")
+        buffer, text = "kmip_buffer_free", "kmip_string_free"
+        journal = tmp_path / "old.journal"
+        calls: list[tuple[str, str, Any]] = [
+            ("kmip_blind_index_new_key", buffer, lambda: BlindIndex.new_key(envelope, seals)),
+            ("kmip_blind_index_fingerprint", text, lambda: index.fingerprint("a value")),
+            ("kmip_jws_key_sign", buffer, lambda: token.sign(signs, ids[0], b"a.b")),
+            ("kmip_jws_jwk_set", text, lambda: jwk_set([token])),
+            ("kmip_signing_key_sign", buffer, lambda: key.sign(b"m", ec.ECDSA(SHA256()))),
+            ("kmip_byok_wrap", buffer, lambda: byok.wrap(cloud, wrapped, Cloud.AWS, public)),
+            (
+                "kmip_transfer",
+                "kmip_transfer_report_free",
+                lambda: transfer.run(old, new, "old", journal, dry_run=True),
+            ),
+        ]
+        for function, freed, call in calls:
+            library = _Interrupted(function)
+            with monkeypatch.context() as patched, pytest.raises(KeyboardInterrupt):
+                patched.setattr(kmipkit._library, "lib", lambda library=library: library)
+                call()
+            assert freed in library.freed, function
 
 
 def test_an_interrupted_change_keeps_the_function_c_has(

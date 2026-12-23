@@ -47,6 +47,11 @@ def test_each_cloud_opens_the_key(servers: Servers) -> None:
             byok.wrap(client, key, Cloud.AWS, public, KEK_ID)
         with pytest.raises(ConfigurationError, match="not a public key"):
             byok.wrap(client, key, Cloud.GOOGLE, b"\x01")
+        for number in (2**32 + Cloud.AWS, -1):
+            with pytest.raises(ValueError, match="cloud"):
+                byok.wrap(client, key, number, public)
+        with pytest.raises(TypeError, match="cloud"):
+            byok.wrap(client, key, True, public)
 
 
 @pytest.mark.parametrize(

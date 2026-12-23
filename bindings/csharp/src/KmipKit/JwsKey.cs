@@ -114,7 +114,8 @@ public sealed unsafe class JwsKey
         nint* pointers = arena.AllocArray<nint>(all.Length);
         for (int index = 0; index < all.Length; index++)
         {
-            pointers[index] = all[index]._handle;
+            JwsKey key = all[index] ?? throw new ArgumentNullException(nameof(keys), "a key of the set is null");
+            pointers[index] = key._handle;
         }
         nint outPtr = arena.AllocPointer(), error = arena.AllocPointer();
         KmipException.Check(Native.kmip_jws_jwk_set((nint)pointers, (nuint)all.Length, outPtr, error), error);

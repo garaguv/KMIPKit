@@ -33,3 +33,17 @@ func TestAnswerAndEndOfContextTogether(t *testing.T) {
 		t.Fatal("an abandoned Pending was written")
 	}
 }
+
+// TestThePlaintextOfAKeyIsGivenOnce: the message the plaintext came in, which has
+// it too, is erased, and the plaintext is not.
+func TestThePlaintextOfAKeyIsGivenOnce(t *testing.T) {
+	message := Secret("TTLV with a data key")
+	answer := &DecryptResponse{Data: Secret("a data key"), ResponseInfo: ResponseInfo{RawTTLV: message}}
+	plain, err := plaintextOf(answer)
+	if err != nil || string(plain) != "a data key" {
+		t.Errorf("%q %v", plain, err)
+	}
+	if string(message) != string(make([]byte, len(message))) {
+		t.Error("the message is still there")
+	}
+}

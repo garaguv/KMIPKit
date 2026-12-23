@@ -15,7 +15,7 @@ from ._values import buffer, wipe
 from .client import Client
 from .envelope import Envelope
 from .errors import check
-from .item import _new_buffer, _take_buffer, _take_string
+from .item import _received_buffer, _take_buffer, _take_string
 
 __all__ = ["BlindIndex"]
 
@@ -26,6 +26,16 @@ def _lib() -> Any:
             "the kmipkit_c library has no blind index: it needs kmipkit_c 1.3.0 or later"
         )
     return _library.lib()
+
+
+def _utf8(value: str) -> bytes:
+    try:
+        return value.encode()
+    except UnicodeEncodeError:
+        pass
+    # Out of the `except`, so that the error is not kept as the context: it
+    # carries the whole value.
+    raise ValueError("value: it is not valid Unicode text")
 
 
 class BlindIndex(Uncopied):
@@ -76,11 +86,12 @@ class BlindIndex(Uncopied):
         must be computed again. `Envelope.rewrap` moves it to another KMS key,
         and the fingerprints do not change."""
         lib = _lib()
-        out = _new_buffer()
-        envelope._call(
-            client, lambda h, cl_, e: lib.kmip_blind_index_new_key(h, cl_, byref(out), byref(e))
-        )
-        return _take_buffer(out)
+        with _received_buffer() as out:
+            envelope._call(
+                client,
+                lambda h, cl_, e: lib.kmip_blind_index_new_key(h, cl_, byref(out), byref(e)),
+            )
+            return _take_buffer(out)
 
     @overload
     def fingerprint(self, value: None) -> None: ...
@@ -93,15 +104,16 @@ class BlindIndex(Uncopied):
         and when it is looked for."""
         if value is None:
             return None
-        v, vl = buffer(value.encode() if isinstance(value, str) else value, "value")
-        out, error = c_void_p(), c_void_p()
+        v, vl = buffer(_utf8(value) if isinstance(value, str) else value, "value")
+        lib, error = _lib(), c_void_p()
         try:
-            with self._life.call() as handle:
-                status = _lib().kmip_blind_index_fingerprint(
-                    handle, v, vl, byref(out), byref(error)
-                )
-            check(status, error)
-            return _take_string(out.value)
+            with received(lib.kmip_string_free) as out:
+                with self._life.call() as handle:
+                    status = lib.kmip_blind_index_fingerprint(
+                        handle, v, vl, byref(out), byref(error)
+                    )
+                check(status, error)
+                return _take_string(taken(out))
         finally:
             wipe(v)
 

@@ -128,6 +128,10 @@ public final class KmipKey {
      * @throws IllegalArgumentException if the first certificate is not of this key
      */
     public X509ExtendedKeyManager keyManager(X509Certificate... chain) {
+        Objects.requireNonNull(chain, "chain");
+        for (X509Certificate each : chain) {
+            Objects.requireNonNull(each, "a certificate of chain");
+        }
         if (chain.length == 0 || !chain[0].getPublicKey().equals(publicKey)) {
             throw new IllegalArgumentException("the first certificate is not of this key");
         }
@@ -292,9 +296,13 @@ public final class KmipKey {
             this.chain = chain;
         }
 
+        /** Without a type there is none, as in the key managers of Java. */
         private String alias(String... keyTypes) {
+            if (keyTypes == null) {
+                return null;
+            }
             for (String type : keyTypes) {
-                if (type.equals(key.getAlgorithm())) {
+                if (key.getAlgorithm().equals(type)) {
                     return ALIAS;
                 }
             }

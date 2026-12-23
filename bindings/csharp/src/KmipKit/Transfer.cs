@@ -202,7 +202,12 @@ public sealed class TransferOptions
         o->WrappingKeyInSource = arena.WriteText(WrappingKeyInSource, "TransferOptions.WrappingKeyInSource");
         o->WrappingKeyInTarget = arena.WriteText(WrappingKeyInTarget, "TransferOptions.WrappingKeyInTarget");
         // A copy: another thread may change the list, and its size is told to C.
-        o->Only = arena.WriteTexts(Only?.ToArray(), "TransferOptions.Only");
+        string[]? only = Only?.ToArray();
+        if (only is not null && Array.IndexOf(only, null) >= 0)
+        {
+            throw new ArgumentNullException(nameof(Only), "an identifier of TransferOptions.Only is null");
+        }
+        o->Only = arena.WriteTexts(only, "TransferOptions.Only");
         return (nint)o;
     }
 }
@@ -250,24 +255,29 @@ public static unsafe class Transfer
         {
             throw KmipException.OfBinding(ErrorKind.InvalidArgument, "source and target are the same client");
         }
-        return source.WithHandle(from => target.WithHandle(to =>
+        // Always in the same order, or two transfers in opposite directions would wait for each other.
+        return source.Order < target.Order
+            ? source.WithHandle(from => target.WithHandle(to => Move(from, to, sourceName, journal, options)))
+            : target.WithHandle(to => source.WithHandle(from => Move(from, to, sourceName, journal, options)));
+    }
+
+    private static TransferReport Move(nint from, nint to, string sourceName, string journal, TransferOptions? options)
+    {
+        using var arena = new MarshalArena();
+        nint outPtr = arena.AllocPointer();
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_transfer(from, to, arena.WriteText(sourceName, "sourceName"),
+                arena.WriteText(journal, "journal"), options?.Write(arena) ?? 0, outPtr, error),
+            error);
+        nint report = *(nint*)outPtr;
+        try
         {
-            using var arena = new MarshalArena();
-            nint outPtr = arena.AllocPointer();
-            nint error = arena.AllocPointer();
-            KmipException.Check(
-                Native.kmip_transfer(from, to, arena.WriteText(sourceName, "sourceName"),
-                    arena.WriteText(journal, "journal"), options?.Write(arena) ?? 0, outPtr, error),
-                error);
-            nint report = *(nint*)outPtr;
-            try
-            {
-                return TransferReport.Read(report);
-            }
-            finally
-            {
-                Native.kmip_transfer_report_free(report);
-            }
-        }));
+            return TransferReport.Read(report);
+        }
+        finally
+        {
+            Native.kmip_transfer_report_free(report);
+        }
     }
 }

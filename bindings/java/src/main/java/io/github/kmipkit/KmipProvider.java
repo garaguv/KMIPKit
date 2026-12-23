@@ -9,6 +9,7 @@ import java.security.GeneralSecurityException;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.InvalidParameterException;
+import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.Provider;
 import java.security.ProviderException;
@@ -22,6 +23,7 @@ import java.security.spec.PSSParameterSpec;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -93,8 +95,13 @@ public final class KmipProvider extends Provider {
         });
     }
 
-    /** One signature. It keeps the message, which the KMS hashes, or its digest. */
+    /**
+     * One signature. It keeps the message, which the KMS hashes, or its digest: a message longer than what is sent
+     * whole is hashed here as it comes, as the C library does with one in memory.
+     */
     private static final class Signer extends SignatureSpi {
+        private static final int WHOLE = 1 << 20;
+
         private final Class<? extends KmipKey.Remote> keys;
         private final int padding;
         /** It is given the digest, not the message. */
@@ -106,7 +113,9 @@ public final class KmipProvider extends Provider {
         private final boolean named;
         private PSSParameterSpec pss;
         private KmipKey key;
-        private final ByteArrayOutputStream message = new ByteArrayOutputStream();
+        private ByteArrayOutputStream message = new ByteArrayOutputStream();
+        /** Of a message longer than {@link #WHOLE}, of which nothing is kept; null for another. */
+        private MessageDigest digest;
 
         Signer(String algorithm, Class<? extends KmipKey.Remote> keys, int hash, int padding) {
             this.digested = algorithm.startsWith("NONEwith");
@@ -116,13 +125,20 @@ public final class KmipProvider extends Provider {
             this.named = hash != 0;
             this.padding = padding;
             if (named && padding == PaddingMethod.PSS) {
-                HASHES.forEach((name, value) -> {
-                    if (value == hash) {
-                        String digest = "SHA-" + name.substring(3);
-                        this.pss = new PSSParameterSpec(digest, "MGF1", new MGF1ParameterSpec(digest), bytes(name), 1);
-                    }
-                });
+                String name = name(hash);
+                this.pss = new PSSParameterSpec(name, "MGF1", new MGF1ParameterSpec(name),
+                    bytes(name.replace("-", "")), 1);
             }
+        }
+
+        /** As {@link MessageDigest} has it: SHA-256. */
+        private static String name(int hash) {
+            for (Map.Entry<String, Integer> each : HASHES.entrySet()) {
+                if (each.getValue() == hash) {
+                    return "SHA-" + each.getKey().substring(3);
+                }
+            }
+            throw new IllegalArgumentException("not a hash of HASHES: " + hash);
         }
 
         private static int bytes(String name) {
@@ -140,17 +156,35 @@ public final class KmipProvider extends Provider {
                 throw new InvalidKeyException("not a private key of a KmipKey of this algorithm");
             }
             key = ((KmipKey.Remote) privateKey).key;
-            message.reset();
+            forget();
+        }
+
+        private void forget() {
+            message = new ByteArrayOutputStream();
+            digest = null;
         }
 
         @Override
-        protected void engineUpdate(byte b) {
-            message.write(b);
+        protected void engineUpdate(byte b) throws SignatureException {
+            engineUpdate(new byte[] {b}, 0, 1);
         }
 
         @Override
-        protected void engineUpdate(byte[] bytes, int offset, int length) {
-            message.write(bytes, offset, length);
+        protected void engineUpdate(byte[] bytes, int offset, int length) throws SignatureException {
+            if (digest == null && hash != 0 && !digested && length > WHOLE - message.size()) {
+                try {
+                    digest = MessageDigest.getInstance(name(hash));
+                } catch (GeneralSecurityException error) {
+                    throw new SignatureException("Java has no " + name(hash), error);
+                }
+                digest.update(message.toByteArray());
+                message = new ByteArrayOutputStream();
+            }
+            if (digest != null) {
+                digest.update(bytes, offset, length);
+            } else {
+                message.write(bytes, offset, length);
+            }
         }
 
         @Override
@@ -158,12 +192,13 @@ public final class KmipProvider extends Provider {
             if (padding == PaddingMethod.PSS && pss == null) {
                 throw new SignatureException("RSASSA-PSS needs its PSSParameterSpec: call setParameter");
             }
-            byte[] whole = message.toByteArray();
-            message.reset();
+            boolean hashed = digested || digest != null;
+            byte[] whole = digest == null ? message.toByteArray() : digest.digest();
+            forget();
             try {
                 byte[] signature;
                 if (!digested || padding == PaddingMethod.PSS) {
-                    signature = key.sign(hash, padding, digested, whole);
+                    signature = key.sign(hash, padding, hashed, whole);
                 } else if (padding == PaddingMethod.PKCS1_V1_5) {
                     signature = signInfo(whole);
                 } else {
@@ -230,23 +265,32 @@ public final class KmipProvider extends Provider {
             if (!(params instanceof PSSParameterSpec asked)) {
                 throw new InvalidAlgorithmParameterException("RSASSA-PSS needs a PSSParameterSpec");
             }
-            String digest = asked.getDigestAlgorithm().replace("-", "");
-            Integer known = HASHES.get(digest);
+            String asks = plain(asked.getDigestAlgorithm());
+            Integer known = HASHES.get(asks);
             if (known == null) {
                 throw new InvalidAlgorithmParameterException("only SHA-256, SHA-384 and SHA-512");
             }
             if (named && known != hash) {
                 throw new InvalidAlgorithmParameterException("the hash is not that of the name of the algorithm");
             }
-            if (!(asked.getMGFParameters() instanceof MGF1ParameterSpec mask)
-                || !mask.getDigestAlgorithm().replace("-", "").equals(digest)) {
+            if (digest != null && known != hash) {
+                throw new InvalidAlgorithmParameterException("the message has begun, with another hash");
+            }
+            if (!"MGF1".equalsIgnoreCase(asked.getMGFAlgorithm())
+                || !(asked.getMGFParameters() instanceof MGF1ParameterSpec mask)
+                || !plain(mask.getDigestAlgorithm()).equals(asks)) {
                 throw new InvalidAlgorithmParameterException("the mask of PSS has to be MGF1 with the same hash");
             }
-            if (asked.getSaltLength() != bytes(digest) || asked.getTrailerField() != 1) {
+            if (asked.getSaltLength() != bytes(asks) || asked.getTrailerField() != 1) {
                 throw new InvalidAlgorithmParameterException("the salt of PSS has to be as long as the hash");
             }
             hash = known;
             pss = asked;
+        }
+
+        /** The name of a hash, which Java takes in any case, as {@link #HASHES} has it. */
+        private static String plain(String digest) {
+            return digest.replace("-", "").toUpperCase(Locale.ROOT);
         }
 
         @Override
