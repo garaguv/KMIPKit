@@ -475,6 +475,13 @@ public sealed class Call
     public UnreadableAttributes? UnreadableAttributes { get; set; }
     public IdentifierCheck? IdentifierCheck { get; set; }
 
+    /// <summary>
+    /// The <em>Client Correlation Value</em> of the request header: a text of the program's own, which a server may
+    /// write in its logs, to find there what this call did. Not the correlation value of an asynchronous operation.
+    /// Null, the default: none is sent. From 1.2.0 on; an older kmipkit_c ignores it.
+    /// </summary>
+    public string? ClientCorrelationValue { get; set; }
+
     internal long KeepUnreadAnswerValue =>
         _keepUnreadAnswerDisabled ? -1 : (_keepUnreadAnswer ?? 0);
 
@@ -494,6 +501,7 @@ public sealed class Call
     public Call WithTextReading(TextReading v) { TextReading = v; return this; }
     public Call WithUnreadableAttributes(UnreadableAttributes v) { UnreadableAttributes = v; return this; }
     public Call WithIdentifierCheck(IdentifierCheck v) { IdentifierCheck = v; return this; }
+    public Call WithClientCorrelationValue(string? v) { ClientCorrelationValue = v; return this; }
 
     public Call WithKeepUnreadAnswer(int? bytes)
     {

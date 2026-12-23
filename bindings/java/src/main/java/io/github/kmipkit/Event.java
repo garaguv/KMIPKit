@@ -101,7 +101,7 @@ public record Event(
     static Event read(MemorySegment pointer) {
         MemorySegment event = pointer.reinterpret(Structs.KMIP_EVENT.byteSize());
         // A library older than 1.2.0 made a smaller event: what it lacks is not read.
-        boolean call = event.get(JAVA_LONG, SIZE) >= Structs.KMIP_EVENT.byteSize();
+        boolean call = event.get(JAVA_LONG, SIZE) >= RESULT_REASON + ADDRESS.byteSize();
         int errorKind = call ? event.get(JAVA_INT, ERROR_KIND) : 0;
         return new Event(
             kind(event.get(JAVA_INT, KIND)),

@@ -488,7 +488,7 @@ AGILITY_ROWS = (
     "Envelope: seal and open",
     "Envelope: a changed byte or another context is refused",
     "Envelope: rewrap to another key",
-    "Envelope: rewrap of files, resumable with its journal",
+    "Envelope: rewrap of files, resumable",
 )
 
 # Every table, in the order of the report.

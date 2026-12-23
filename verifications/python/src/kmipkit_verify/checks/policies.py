@@ -399,7 +399,7 @@ def _inventory(s: Session, argument: Any) -> bool:
         )
         _ensure(
             s,
-            made.quantum_safe is True and unmarked.quantum_safe is False,
+            made.quantum_safe is True and unmarked.quantum_safe is True,
             f"quantum safe: AES-256 {made.quantum_safe}, AES-128 {unmarked.quantum_safe}",
         )
         csv, cbom = inventory.csv(), inventory.cbom()

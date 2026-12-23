@@ -574,7 +574,7 @@ taken without `defer client.Close()`.
 |---|---|---|
 | Cancelling the context does not stop a request of a `Client` or a `Pool` | The goroutine is in C ([what a context does](concurrency.md#what-a-context-does)). | Bound the wait with `Options.ExchangeTimeout` (a whole exchange) and `Options.Timeout` (each read and write), or use the `AsyncPool`. |
 | `Pool.Acquire` ignores the context's deadline | It waits in C; only `PoolWait` bounds it. | Set `PoolWait`, or put a semaphore in front of the pool ([what blocks in C](concurrency.md#what-blocks-in-c)). |
-| `Close` of a client or a connection does not return | It waits for the call another goroutine is making with it. | Bound that call with `Options.ExchangeTimeout` and `Options.Timeout`. A listener's `Close` does not wait for a server: it interrupts the `Accept` in a few milliseconds ([stopping](server-requests.md#stopping)). |
+| `Close` of a client does not return | It waits for the call another goroutine is making with it. | Bound that call with `Options.ExchangeTimeout` and `Options.Timeout`. A listener's `Close` does not wait for a server: it interrupts the `Accept` in a few milliseconds ([stopping](server-requests.md#stopping)). |
 | Thousands of OS threads, `runtime: program exceeds 10000-thread limit` | Each goroutine waiting in C holds a thread. | A semaphore the size of the pool, or the `AsyncPool` ([what blocks in C](concurrency.md#what-blocks-in-c)). |
 | `client.Serve(...)` returns with the kind `TIMEOUT` | The server sent nothing for as long as the timeout. | `Timeout: -1` on that client ([answering the server](server-requests.md#answering-on-the-clients-connection)). |
 
@@ -603,7 +603,7 @@ The issue tracker of the repository is where to report. Say:
   and `kmipkit.ABIVersion()`; where the library came from (the archive of
   a C release, with its platform, or the commit it was built from:
   `git rev-parse HEAD` in the clone); and the module's version as `go.mod`
-  has it (`v1.1.0`, or a pseudo-version for a commit not released).
+  has it (`v1.2.0`, or a pseudo-version for a commit not released).
 - `go version`, `go env CGO_ENABLED CC`, the system and processor, and the
   OpenSSL the library loaded (`openssl version` on the machine).
 - The server, its version, and the KMIP version of the connection

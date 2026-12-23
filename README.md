@@ -8,7 +8,7 @@ can create, find, use and retire keys that never leave the server
 One library written in Rust, and the same library from **C**, **Java**, **C#**,
 **C++**, **Python** and **Go**.
 
-> **Status: version 1.1.0; the first stable release was 1.0.0.**
+> **Status: version 1.2.0; the first stable release was 1.0.0.**
 > Each package (Rust, C, Java, C#, C++, Python, Go) has its own version, changelog and tag, and CI builds and
 > publishes its releases ([versions and releases](docs/releases.md)). Every
 > operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS
@@ -29,6 +29,7 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 | Transports | TLS on port 5696, and HTTPS. TLS is OpenSSL's: TLS 1.2 and 1.3, mutual TLS, PEM and PKCS#12. |
 | Client | Blocking, and asynchronous on tokio. Reconnects, repeats only requests that only read, pools of connections, batches. |
 | Envelope encryption | From 1.1.0 on: bytes, fields of a database and files sealed in the program with a key of their own that a KMS key protects, bound to a context; the KMS key rotated without encrypting the data again. From 1.2.0 on, [columns of a database](docs/field-encryption.md) sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`. A documented format with test vectors ([envelope encryption](docs/envelope.md)). |
+| Post-quantum keys | Over KMIP 3.0: sign with ML-DSA and share a secret with ML-KEM, the private keys never leaving the server, with [an example in every language](docs/post-quantum.md). |
 | When it fails | Every error says whether the server refused (`KMIP server: ...`) or the library had no answer to act on (`KMIPKit: ...`), its kind and, when the library can tell, a hint of what to check. Requests can be validated and previewed before they are sent; traces show every message without its secrets; the library's logs, off by default, show what it does ([diagnostics](docs/diagnostics.md)). |
 | Servers that are not strict | The default is what KMIP says. What a particular server needs beyond that is a setting, off unless asked for, of the connection or of one call; a server's **profile** (`profiles::cosmian_kms("5.30.0")`) sets those one product at one version needs; `client.detect_profile()` asks the server which profile it needs, without applying it, and a profile for a server the library does not have can be loaded from a file ([profiles](docs/profiles.md), [the format](docs/profiles/format.md)). Each vendor's additions are tables of their own. |
 
@@ -41,12 +42,12 @@ and TLS is OpenSSL's. [Scope, and when not to use it](docs/evaluating/adoption.m
 | Language | It needs | Install | Guide |
 |---|---|---|---|
 | Rust | Rust 1.94 or later, OpenSSL 3 with its headers | `cargo add kmipkit` ([crates.io](https://crates.io/crates/kmipkit)) | [docs/rust.md](docs/rust.md) |
-| C | A C11 compiler | A prebuilt archive of the [release `c-v1.1.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.1.0) | [docs/c-abi.md](docs/c-abi.md) |
+| C | A C11 compiler | A prebuilt archive of the [release `c-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.2.0) | [docs/c-abi.md](docs/c-abi.md) |
 | Java | Java 22 or later (no JNI) | `io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside | [docs/java.md](docs/java.md) |
 | C# (.NET) | .NET 8 (LTS) or later (NativeAOT compatible) | `dotnet add package KmipKit` ([NuGet](https://www.nuget.org/packages/KmipKit)); from 1.1.0 on the C library is inside | [docs/csharp.md](docs/csharp.md) |
-| C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `cpp-v1.1.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.1.0), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
+| C++ | A C++20 compiler, CMake 3.21+ | The sources of the [release `cpp-v1.2.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.2.0), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on) | [docs/cpp.md](docs/cpp.md) |
 | Python | Python 3.10 or later | `pip install kmipkit` ([PyPI](https://pypi.org/project/kmipkit/)) | [docs/python.md](docs/python.md) |
-| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.1.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
+| Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.2.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
 
 Every language has every operation, setting and feature of the Rust library,
 its own guide and examples, and the same verification of a server. C, Java, C#, C++, Python and
@@ -199,6 +200,7 @@ whole documentation, with a sidebar and search, is also a website:
 | `tests/vectors/oasis/` | The 609 test cases OASIS publishes with KMIP, unchanged. |
 | `crates/xtask`, `crates/kmipkit-test-server` | The repository's tooling (code generation, checks) and the server of the tests. |
 | `crates/kmipkit-bench` | How fast the library is: the program behind [docs/performance.md](docs/performance.md). |
+| `crates/kmipkit-oasis-player` | Plays the OASIS test cases against a server and says which pass ([docs/oasis-player.md](docs/oasis-player.md)). |
 | `docs/` | The guides, the pages for evaluators, the developer documentation and the decision records; `docs/website/`, how they become [the website](https://garaguv.github.io/KMIPKit/). |
 
 To build and test everything Rust in it (Rust 1.94 or later, OpenSSL):

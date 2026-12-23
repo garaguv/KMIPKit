@@ -6,9 +6,7 @@ name: Branches
 # hotfix/ branch only from the names each accepts. The job `branch names`
 # is the check the rulesets of main, release/ and hotfix/ require; the
 # rules are written once, in crates/xtask/src/branches.rs, and this job
-# runs them: `cargo xtask branches check`. branches-comment.yml explains, in
-# one comment on the pull request, why branches that are not allowed cannot
-# be merged and how to go on; it closes nothing.
+# runs them: `cargo xtask branches check`, which prints them when it fails.
 
 on:
   pull_request:

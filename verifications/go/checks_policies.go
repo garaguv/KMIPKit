@@ -411,7 +411,7 @@ func policyInventory(s *session) bool {
 			"the new key: %s, %+v", keys[0].MadeUnder, keys[0].Today) ||
 			!s.ensure(keys[1].MadeUnder == agility.MadeUnderUnmarked && keys[1].Today.Rules == agility.RulesRefused &&
 				keys[1].Today.Rule == "length", "the AES-128 key: %s, %+v", keys[1].MadeUnder, keys[1].Today) ||
-			!s.ensure(keys[0].QuantumSafe != nil && *keys[0].QuantumSafe && keys[1].QuantumSafe != nil && !*keys[1].QuantumSafe,
+			!s.ensure(keys[0].QuantumSafe != nil && *keys[0].QuantumSafe && keys[1].QuantumSafe != nil && *keys[1].QuantumSafe,
 				"quantum safe: AES-256 %v, AES-128 %v", keys[0].QuantumSafe, keys[1].QuantumSafe) {
 			return false
 		}

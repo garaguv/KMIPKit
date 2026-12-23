@@ -3,7 +3,9 @@ package io.github.kmipkit.spring.jpa;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Envelope;
 import io.github.kmipkit.Pool;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * The envelope and the pool the converters of this package seal and open
@@ -15,7 +17,8 @@ import java.util.Objects;
 public final class KmipFieldEncryption {
     private record Setting(Envelope envelope, Pool pool) {}
 
-    private static volatile Setting setting;
+    /** The last is the one used; those before it are of contexts still open. */
+    private static volatile List<Setting> settings = List.of();
 
     private KmipFieldEncryption() {}
 
@@ -27,21 +30,20 @@ public final class KmipFieldEncryption {
      * @param pool the pool each value takes a client from
      */
     public static synchronized void use(Envelope envelope, Pool pool) {
-        setting = new Setting(Objects.requireNonNull(envelope, "envelope"), Objects.requireNonNull(pool, "pool"));
+        Setting now = new Setting(Objects.requireNonNull(envelope, "envelope"), Objects.requireNonNull(pool, "pool"));
+        settings = Stream.concat(settings.stream().filter(one -> !one.equals(now)), Stream.of(now)).toList();
     }
 
     /**
-     * Forgets the envelope and the pool, if they are these (the starter
-     * calls it when its context closes).
+     * Forgets this envelope and this pool (the starter calls it when its
+     * context closes). If they were the ones used, those set before them and
+     * not forgotten are used again.
      *
      * @param envelope the envelope given to {@link #use(Envelope, Pool)}
      * @param pool the pool given to {@link #use(Envelope, Pool)}
      */
     public static synchronized void forget(Envelope envelope, Pool pool) {
-        Setting now = setting;
-        if (now != null && now.envelope == envelope && now.pool == pool) {
-            setting = null;
-        }
+        settings = settings.stream().filter(one -> one.envelope != envelope || one.pool != pool).toList();
     }
 
     static byte[] seal(byte[] value, byte[] context) {
@@ -59,11 +61,11 @@ public final class KmipFieldEncryption {
     }
 
     private static Setting setting() {
-        Setting now = setting;
-        if (now == null) {
+        List<Setting> now = settings;
+        if (now.isEmpty()) {
             throw new IllegalStateException("no envelope for the encrypted columns: set kmipkit.envelope.key, "
-                + "or call KmipFieldEncryption.use(envelope, pool)");
+                + "mark one of several Envelope or Pool beans @Primary, or call KmipFieldEncryption.use(envelope, pool)");
         }
-        return now;
+        return now.getLast();
     }
 }

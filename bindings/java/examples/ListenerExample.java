@@ -24,7 +24,7 @@ import java.util.Arrays;
  *
  * <pre>
  * KMIP_LISTEN=0.0.0.0:5696 KMIP_CERT=client.pem KMIP_KEY=client.key KMIP_CA=kms-ca.pem \
- *     java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.1.1.jar ListenerExample.java
+ *     java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.2.0.jar ListenerExample.java
  * </pre>
  *
  * <pre>

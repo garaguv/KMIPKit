@@ -43,6 +43,10 @@ class CentralServer(Owned):
         handshakes: tuple[int, int] | None = None,
         handshake_timeout: timedelta | None = None,
         max_connections: int = 0,
+        minimum_tls_version: int = 0,
+        cipher_list: str | None = None,
+        cipher_suites: str | None = None,
+        message_timeout: timedelta | None = None,
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -54,7 +58,23 @@ class CentralServer(Owned):
         serials it published (None: `.state` in the folder); `handshakes`:
         TLS handshakes at once, in all and from one address (None: 64 and
         8); `handshake_timeout` (None: 5 seconds); `max_connections`, open
-        at once (0: 2048)."""
+        at once (0: 2048); `minimum_tls_version`: the oldest TLS accepted
+        from whoever connects, `kmipkit.constants.TlsVersion.TLS_1_2` or `TLS_1_3`:
+        one that offers only older versions fails the handshake (0: TLS
+        1.2); `cipher_list`: the TLS 1.2 ciphers accepted, in OpenSSL's
+        syntax: whoever connects and shares none fails the handshake, and a
+        list OpenSSL does not accept is an `AgilityError` with
+        `CONFIGURATION` (None: those of Mozilla's "intermediate"
+        configuration for servers, ECDHE and DHE with AES-GCM or
+        ChaCha20-Poly1305); `cipher_suites`: the TLS 1.3 ones, another
+        setting (None:
+        `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`);
+        `message_timeout`: how long a whole message may take on a
+        connection, from its first byte to its last, however its bytes are
+        spread (None: 120 seconds): past it the connection is closed, so
+        that whoever sends a byte now and then cannot hold it. The last four
+        are from 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, it
+        raises `NotImplementedError`."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
         options = _ffi.CentralOptions(
@@ -72,7 +92,18 @@ class CentralServer(Owned):
             handshakes_per_address=whole(per_address, "handshakes per address", size_t),
             handshake_timeout_ms=_ms(handshake_timeout),
             max_connections=whole(max_connections, "max_connections", size_t),
+            cipher_list=_c(cipher_list),
+            cipher_suites=_c(cipher_suites),
+            minimum_tls_version=whole(minimum_tls_version, "minimum_tls_version", 32),
+            message_timeout_ms=_ms(message_timeout),
         )
+        given = (minimum_tls_version, cipher_list, cipher_suites, message_timeout)
+        if any(given) and not hasattr(lib(), "kmip_agility_inventory_export"):
+            # An older library would accept the TLS they forbid, without a word.
+            raise NotImplementedError(
+                "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
+                "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later"
+            )
         with keys_array(signed_by) as (options.signed_by, options.signed_by_count):
             super().__init__(
                 made(lib().kmip_agility_central_start, byref(options)), "kmip_agility_central_free"

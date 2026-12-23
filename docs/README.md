@@ -8,9 +8,9 @@ pages, with a sidebar and search, are on the website:
 These pages describe the branch `main`, which can be ahead of the last
 release: the changelog of each package says, under *Unreleased*, what is not
 in a release yet. For the pages of a release, open its tag on GitHub
-(`rust-v1.1.0`, `c-v1.1.0`, `java-v1.1.1`, `csharp-v1.1.0`, `cpp-v1.1.0`,
-`python-v1.1.0`, `bindings/go/v1.1.1`, `probe-v1.0.0`, `cli-v1.1.0`; for crypto-agility,
-`rust-agility-v1.0.2` and so on).
+(`rust-v1.2.0`, `c-v1.2.0`, `java-v1.2.0`, `csharp-v1.2.0`, `cpp-v1.2.0`,
+`python-v1.2.0`, `bindings/go/v1.2.0`, `probe-v1.0.0`, `cli-v1.2.0`; for crypto-agility,
+`rust-agility-v1.1.0` and so on).
 
 The website has the same order: **Introduction**, a guide for each language
 (with its own introduction, the **basic** tasks, a page for each
@@ -86,6 +86,7 @@ guide says how its language spells it.
 | [profiles/format.md](profiles/format.md) | The format of a profile file (YAML), what a reader refuses, and its JSON Schema. |
 | [envelope.md](envelope.md) | Envelope encryption: data sealed in the program with a key of its own that a KMS key protects; when to use it, rotating the KMS key, and [its format](envelope/format.md). |
 | [field-encryption.md](field-encryption.md) | Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key. |
+| [post-quantum.md](post-quantum.md) | Post-quantum keys in the server: sign and verify with ML-DSA, share a secret with ML-KEM; what needs KMIP 3.0 and what happens with 2.x. |
 | [agility.md](agility.md) | Crypto-agility: policies outside the program that say how keys are made and what is refused, in every language. |
 | [java/spring-boot.md](java/spring-boot.md), [csharp/aspnetcore.md](csharp/aspnetcore.md) | KMIPKit in Spring Boot (settings in `application.yml`, a pool, health, the envelope, policies) and in ASP.NET Core (`AddKmipKit`, health, the key ring of Data Protection sealed with a KMS key). |
 | [terraform.md](terraform.md) | The Terraform provider `kmipkit/kmip`: symmetric keys, key pairs and secrets as resources; what `destroy` does and how to avoid it, drift, import, and what is in the state. |
@@ -116,6 +117,7 @@ keeps it. The guides above say how to use them; these list everything.
 |---|---|
 | [adding-a-server.md](adding-a-server.md) | The whole way, if it is a server KMIPKit does not know: preparing it, the probe, the verification, reading what they say. |
 | [`verifications/`](../verifications/README.md) | The program that tries everything KMIP defines against a server and writes a report. One command. |
+| [oasis-player.md](oasis-player.md) | The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in. |
 | [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Cosmian KMS 5.30.0](interop/cosmian-kms-5.30.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) and [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md): what works with it, table by table, its profile, and the analysis of every difference. |
 | [interop.md](interop.md) | Quick tests of the library against a real server, and the record of each server tested. |
 

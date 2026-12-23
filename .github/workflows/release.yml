@@ -331,6 +331,11 @@ jobs:
             fi
             echo "| $package | $version | \`$tag\` | ${last:-none} | $what |" >> "$GITHUB_STEP_SUMMARY"
           done < versions.txt
+          # Released with `go`, at its version. The tree says whether there is
+          # one: this file is main's, and a hotfix of 1.1 or before has none.
+          if [ -f bindings/go/otel/go.mod ]; then
+            versions+=("\"go/otel\":\"$(awk '$1 == "go" { print $2 }' versions.txt)\"")
+          fi
           # The wheels, the jars and the NuGet packages carry the C library,
           # and the jobs that build it build the programs of the probe and of
           # the command line, and the
@@ -1070,47 +1075,79 @@ jobs:
       BUILD: ${{ needs.plan.outputs.build }}
       VERSIONS: ${{ needs.plan.outputs.versions }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          persist-credentials: false
       - name: SBOM
         run: |
           set -euo pipefail
+          # Made here: a release of none of these packages writes nothing.
+          mkdir -p out
           python3 - <<'PY'
-          import json, os, time, uuid
+          import json, os, re, time, uuid
 
           build = json.loads(os.environ["BUILD"])
           versions = json.loads(os.environ["VERSIONS"])
           go = "github.com/garaguv/KMIPKit/bindings"
 
           def purl(kind, name, package):
-              # A Go module's version has a v.
+              # A Go module's version has a v,
               at = ("v" if kind == "golang" else "") + versions[package]
+              # and the purl of its path is in lower case.
+              name = name.lower() if kind == "golang" else name
               return f"pkg:{kind}/{name}@{at}"
 
           def library(kind, name, package):
               ref = purl(kind, name, package)
               return {"type": "library", "bom-ref": ref, "name": name, "version": versions[package], "purl": ref}
 
-          # The package: its purl type, name and file, and what it needs.
-          packages = {
-              "csharp": ("nuget", "KmipKit", "KmipKit", [("generic", "kmipkit_c", "c")]),
-              "csharp-agility": ("nuget", "KmipKit.Agility", "KmipKit.Agility",
-                                 [("nuget", "KmipKit", "csharp"), ("generic", "kmipkit_agility_c", "c-agility")]),
-              "csharp-aspnetcore": ("nuget", "KmipKit.AspNetCore", "KmipKit.AspNetCore", [("nuget", "KmipKit", "csharp")]),
-              "cpp": ("generic", "kmipkit-cpp", "kmipkit-cpp", [("generic", "kmipkit_c", "c")]),
-              "cpp-agility": ("generic", "kmipkit-agility-cpp", "kmipkit-agility-cpp",
-                              [("generic", "kmipkit-cpp", "cpp"), ("generic", "kmipkit_agility_c", "c-agility")]),
-              "python": ("pypi", "kmipkit", "kmipkit", [("generic", "kmipkit_c", "c")]),
-              "python-agility": ("pypi", "kmipkit-agility", "kmipkit-agility",
-                                 [("pypi", "kmipkit", "python"), ("generic", "kmipkit_agility_c", "c-agility")]),
-              "go": ("golang", f"{go}/go", "kmipkit-go", [("generic", "kmipkit_c", "c")]),
-              "go-agility": ("golang", f"{go}/go-agility", "kmipkit-agility-go",
-                             [("golang", f"{go}/go", "go"), ("generic", "kmipkit_agility_c", "c-agility")]),
-          }
-          for package, (kind, name, file, needs) in packages.items():
-              if package not in build:
+          def outside(kind, name, version=None):
+              # Of a registry, and not of this repository.
+              ref = f"pkg:{kind}/{name}" + (f"@{version}" if version else "")
+              one = {"type": "library", "bom-ref": ref, "name": name, "purl": ref}
+              return {**one, "version": version} if version else {**one, "scope": "optional"}
+
+          def named(manifest, *others):
+              # Those the package asks for at this commit: a hotfix of an
+              # older line may not ask for them, nor have the package.
+              text = open(manifest).read() if os.path.exists(manifest) else ""
+              return [one for one in others if one["name"] in text]
+
+          # What the go.mod of the OpenTelemetry module asks for, if there is one.
+          otel = "go/otel" in versions
+          required = re.findall(r"^\t(\S+) (v\S+)", open("bindings/go/otel/go.mod").read(), re.M) if otel else []
+          telemetry = [outside("golang", name.lower(), version) for name, version in required if not name.startswith(go)]
+
+          # The package, its purl type, name and file, what it needs of this
+          # repository, and of others. What an extra or the program brings
+          # is optional, and has no version here.
+          packages = [
+              ("csharp", "nuget", "KmipKit", "KmipKit", [("generic", "kmipkit_c", "c")], []),
+              ("csharp-agility", "nuget", "KmipKit.Agility", "KmipKit.Agility",
+               [("nuget", "KmipKit", "csharp"), ("generic", "kmipkit_agility_c", "c-agility")], []),
+              ("csharp-aspnetcore", "nuget", "KmipKit.AspNetCore", "KmipKit.AspNetCore", [("nuget", "KmipKit", "csharp")],
+               named("bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj",
+                     outside("nuget", "Microsoft.EntityFrameworkCore"))),
+              ("cpp", "generic", "kmipkit-cpp", "kmipkit-cpp", [("generic", "kmipkit_c", "c")], []),
+              ("cpp-agility", "generic", "kmipkit-agility-cpp", "kmipkit-agility-cpp",
+               [("generic", "kmipkit-cpp", "cpp"), ("generic", "kmipkit_agility_c", "c-agility")], []),
+              ("python", "pypi", "kmipkit", "kmipkit", [("generic", "kmipkit_c", "c")],
+               named("bindings/python/pyproject.toml", outside("pypi", "opentelemetry-api"), outside("pypi", "sqlalchemy"))),
+              ("python-agility", "pypi", "kmipkit-agility", "kmipkit-agility",
+               [("pypi", "kmipkit", "python"), ("generic", "kmipkit_agility_c", "c-agility")], []),
+              ("go", "golang", f"{go}/go", "kmipkit-go", [("generic", "kmipkit_c", "c")], []),
+              # Released with `go`, at its version.
+              ("go", "golang", f"{go}/go/otel", "kmipkit-go-otel", [("golang", f"{go}/go", "go")], telemetry),
+              ("go-agility", "golang", f"{go}/go-agility", "kmipkit-agility-go",
+               [("golang", f"{go}/go", "go"), ("generic", "kmipkit_agility_c", "c-agility")], []),
+          ]
+          for package, kind, name, file, needs, others in packages:
+              if package not in build or (file == "kmipkit-go-otel" and not otel):
                   continue
               component = library(kind, name, package)
               component["licenses"] = [{"license": {"id": "Apache-2.0"}}]
-              components = [library(*need) for need in needs]
+              components = [library(*need) for need in needs] + others
               bom = {
                   "bomFormat": "CycloneDX",
                   "specVersion": "1.6",
@@ -1781,6 +1818,19 @@ jobs:
             [rust-agility]="Rust crate kmipkit-agility" [c-agility]="C library kmipkit_agility_c" [java-agility]="Java, crypto-agility" [csharp-agility]="C#, crypto-agility" [cpp-agility]="C++20 binding kmipkit-agility-cpp" [python-agility]="Python, crypto-agility" [go-agility]="Go module, crypto-agility" [cli]="Command line kmipkit"
             [java-spring-boot]="Java, Spring Boot starter" [csharp-aspnetcore]="C#, ASP.NET Core"
             [vscode]="VS Code extension" [jetbrains]="JetBrains plugin" [terraform]="Terraform provider")
+          # The Go module bindings/go/otel has no release of its own: its tag
+          # is made with the release of `go`, at the same version and commit.
+          otel_tag() {
+            if [ "$package" != go ] || ! jq -e 'has("go/otel")' <<< "$VERSIONS" > /dev/null; then return 0; fi
+            local otel="bindings/go/otel/v$version"
+            if gh api "repos/$GH_REPO/git/ref/tags/$otel" > /dev/null 2>&1; then return 0; fi
+            if gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$otel" -f sha="$SHA" > /dev/null; then
+              echo "$otel: tagged" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::$otel: the tag could not be made; run this again"
+              failed+=("$otel")
+            fi
+          }
           released=() failed=()
           for package in rust c java csharp cpp python go probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform; do
             printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
@@ -1798,6 +1848,7 @@ jobs:
               fi
               echo "$tag: released already" | tee -a "$GITHUB_STEP_SUMMARY"
               released+=("$package")
+              if [ "$CHOSEN" != crates ]; then otel_tag; fi
               continue
             fi
             if [ "$CHOSEN" = crates ]; then
@@ -1825,6 +1876,7 @@ jobs:
               "${latest[@]}" --notes-file "artifacts/notes/$package.md" "${files[@]}"; then
               echo "$tag: released" | tee -a "$GITHUB_STEP_SUMMARY"
               released+=("$package")
+              otel_tag
             else
               echo "::error::$tag: the release could not be made; no registry gets $package"
               echo "$tag: **not released**" >> "$GITHUB_STEP_SUMMARY"
@@ -2214,9 +2266,10 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           set -euo pipefail
-          for each in "go go" "go-agility go-agility"; do
+          for each in "go go" "go go/otel" "go-agility go-agility"; do
             read -r package name <<< "$each"
             printf '%s' "$RELEASED" | grep -q "\"$package\"" || continue
+            jq -e --arg n "$name" 'has($n)' <<< "$VERSIONS" > /dev/null || continue
             echo "$package $name $(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
           done > "$RUNNER_TEMP/publish.txt"
           while read -r _ name version; do

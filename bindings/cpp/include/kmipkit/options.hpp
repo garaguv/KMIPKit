@@ -151,6 +151,28 @@ struct ListenerOptions {
     std::size_t max_message_size{0};
     std::size_t max_depth{0};
     std::optional<Naming> naming{};
+    /// How long a whole message may take on a connection, from its first byte to its last,
+    /// however its bytes are spread: what is received, and the answer sent. Past it,
+    /// `Connection::serve` throws a `TimeoutError` and the connection is closed. The wait for the
+    /// next message is not in it: that is `timeout`. None: 120 seconds, or `timeout` if that is
+    /// longer or for ever; negative: no bound beyond `timeout` for each read and
+    /// write. From 1.2.0 on: with an older kmipkit_c, which would ignore it, `Listener::bind`
+    /// throws a `LibraryError`.
+    std::optional<std::chrono::milliseconds> message_timeout{};
+    /// The oldest TLS accepted from whoever connects: one that offers only older versions fails
+    /// the handshake. None: TLS 1.2. From 1.2.0 on, as `message_timeout`.
+    std::optional<TlsVersion> minimum_tls_version{};
+    /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax
+    /// (`"ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256"`). Whoever connects and shares none fails the
+    /// handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`.
+    /// None: those of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with
+    /// AES-GCM or ChaCha20-Poly1305). The suites of TLS 1.3 are another setting, `cipher_suites`.
+    /// From 1.2.0 on, as `message_timeout`.
+    std::optional<std::string> cipher_list{};
+    /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (`"TLS_AES_256_GCM_SHA384"`). None:
+    /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. From 1.2.0
+    /// on, as `message_timeout`.
+    std::optional<std::string> cipher_suites{};
 
     void wipe() noexcept {
         key_pem.wipe();

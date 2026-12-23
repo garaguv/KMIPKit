@@ -347,8 +347,7 @@ func (e *Envelope) RewrapFile(client *Client, source, target, newKey string) err
 type RewrapReport struct {
 	// Rewrapped is how many files this run rewrapped.
 	Rewrapped uint64
-	// Already is how many were already under the envelope's key, or in the
-	// journal.
+	// Already is how many were already under the envelope's key.
 	Already uint64
 	// Failed is each file that failed, in order, with its error; it was
 	// left as it was.
@@ -364,12 +363,12 @@ type RewrapFailure struct {
 // RewrapFiles moves the sealed files to this envelope's key, in place: what
 // a rotation of the KMS key needs. A file already under it is left alone;
 // any other is rewrapped, so its key must be one the envelope accepts.
-// journal is a text file of the paths done, one per line, written after
-// each file: a second run with it skips them, so a run that was stopped goes
-// on where it was. A file that fails is in the report with its error, and
-// the others go on. It fails only if the journal cannot be read or written.
+// The header of each file is read, every time, so a run that was stopped goes
+// on where it was when it is run again. A file that fails is in the report
+// with its error, and the others go on; the error returned is for the call
+// itself: a closed client or envelope, a path no C text can hold.
 // Needs kmipkit_c 1.2.0 or later.
-func (e *Envelope) RewrapFiles(client *Client, files []string, journal string) (RewrapReport, error) {
+func (e *Envelope) RewrapFiles(client *Client, files []string) (RewrapReport, error) {
 	if C.kmipkit_go_rewrap_files_present() == 0 {
 		return RewrapReport{}, &Error{
 			Kind:           StatusConfiguration,
@@ -379,12 +378,12 @@ func (e *Envelope) RewrapFiles(client *Client, files []string, journal string) (
 	}
 	var out RewrapReport
 	err := e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
-		list, path := a.texts(files), a.cText(journal)
+		list := a.texts(files)
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}
 		var report *C.kmip_rewrap_report
-		status := C.kmipkit_go_envelope_rewrap_files(handle, c, list.items, list.count, path, &report, failure)
+		status := C.kmipkit_go_envelope_rewrap_files(handle, c, list.items, list.count, &report, failure)
 		if status != C.KMIP_STATUS_OK {
 			return status
 		}

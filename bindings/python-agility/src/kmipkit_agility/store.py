@@ -23,9 +23,12 @@ from .policy import Policy, TrustedKey, keys_array
 
 
 def _ms(duration: timedelta | None) -> int:
-    """Milliseconds for the library; None and zero are 0, its default."""
-    if duration is None or duration <= timedelta(0):
+    """Milliseconds for the library; None and zero are 0, its default. A
+    negative duration is a `ValueError`."""
+    if not duration:
         return 0
+    if duration < timedelta(0):
+        raise ValueError(f"a duration is negative: {duration}")
     return max(1, int(duration.total_seconds() * 1000))
 
 

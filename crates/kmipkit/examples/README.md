@@ -23,6 +23,7 @@ any knowledge of the protocol. The guide that explains them is
 | [`diagnostics.rs`](diagnostics.rs) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`). |
 | [`request_hook.rs`](request_hook.rs) | One rule for every key the program has the server create, in one place: a function that sees each request before it leaves refuses those that are not AES and puts every new key in a group ([the guide](../../../docs/rust/request-hook.md)). |
 | [`telemetry.rs`](telemetry.rs) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool ([the guide](../../../docs/rust/telemetry.md)). Run it with `--features opentelemetry`. From 1.2.0 on. |
+| [`post_quantum.rs`](post_quantum.rs) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/rust/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`listener.rs`](listener.rs) | The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](#the-listener). |
 
 ## Running them
@@ -36,6 +37,7 @@ The server is named with environment variables:
 | `KMIP_CA` | PEM file with the authority that signed the server's certificate. | the system's authorities |
 | `KMIP_CERT`, `KMIP_KEY` | PEM files with the client certificate and its private key. | no client certificate |
 | `KMIP_TRACE` | Set to anything to print every message exchanged, without its secrets. | off |
+| `KMIP_CONNECTION` | `per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`. | `persistent` |
 | `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/rust/connecting.md)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none. | none, standard KMIP (`profiles.rs`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.rs`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.rs`, built with the feature `profile-files`: a profile to load first, from a file in [the format of a profile](../../../docs/profiles/format.md), which `KMIP_PROFILE` can then name. | none |

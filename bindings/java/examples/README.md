@@ -34,6 +34,7 @@ field has, and says when to use it.
 | [`ProbeExample.java`](ProbeExample.java) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/java/probe.md)); nothing is left on the server, also after Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables. The jar with `java -jar` is the same as a command. |
 | [`RequestHookExample.java`](RequestHookExample.java) | One rule for every key the program has the server create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts every new key in a group (`ClientOptions.requestHook`, [the guide](../../../docs/java/request-hook.md)). |
 | [`TelemetryExample.java`](TelemetryExample.java) | Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`io.github.kmipkit.telemetry.Telemetry`, [the guide](../../../docs/java/telemetry.md)). It needs `opentelemetry-sdk` and `opentelemetry-sdk-testing` on the class path. From 1.2.0 on. |
+| [`PostQuantumExample.java`](PostQuantumExample.java) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/java/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`ListenerExample.java`](ListenerExample.java) | The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](#the-listener). |
 
 (Six names end with `Example` so that they do not hide the classes of the
@@ -46,7 +47,7 @@ The C library and the binding, from the root of the repository (Rust, Java
 
 ```bash
 cargo build -p kmipkit-ffi                                   # leaves target/debug/libkmipkit_c.so
-mvn -q -f bindings/java/pom.xml install -DskipTests          # leaves bindings/java/target/kmipkit-1.1.1.jar
+mvn -q -f bindings/java/pom.xml install -DskipTests          # leaves bindings/java/target/kmipkit-1.2.0.jar
 cd bindings/java
 ```
 
@@ -56,7 +57,7 @@ memory, and `Common.java` next to it when it uses it.
 ```bash
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/Connect.java
+     -cp target/kmipkit-1.2.0.jar examples/Connect.java
 ```
 
 `-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on
@@ -76,6 +77,7 @@ Rust and C examples:
 | `KMIP_CA` | PEM file with the authority that signed the server's certificate. | the system's authorities |
 | `KMIP_CERT`, `KMIP_KEY` | PEM files with the client certificate and its private key. | no client certificate |
 | `KMIP_TRACE` | Set to anything to print every message exchanged, without its secrets. | off |
+| `KMIP_CONNECTION` | `per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`. | `persistent` |
 | `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/java/connecting.md#a-servers-profile)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none. | none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `Profiles.java`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `Profiles.java`: a profile to load first, from its file ([loading a profile](../../../docs/java/connecting.md#loading-a-profile-from-a-file)), which `KMIP_PROFILE` can then name. | none |
@@ -83,7 +85,7 @@ Rust and C examples:
 ```bash
 export KMIP_HOST=kms.example.com KMIP_CA=ca.pem KMIP_CERT=client.pem KMIP_KEY=client.key
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/KeyLifecycle.java
+     -cp target/kmipkit-1.2.0.jar examples/KeyLifecycle.java
 ```
 
 Every example removes what it creates. When one fails it prints the kind of
@@ -120,7 +122,7 @@ export KMIP_PORT=38797
 export KMIP_CA=/tmp/kmipkit-certs/ca.pem
 export KMIP_CERT=/tmp/kmipkit-certs/client.pem KMIP_KEY=/tmp/kmipkit-certs/client.key
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/Quickstart.java
+     -cp target/kmipkit-1.2.0.jar examples/Quickstart.java
 ```
 
 What `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`
@@ -135,7 +137,7 @@ For `Profiles`, the second server is the HTTPS port of the same test server:
 ```bash
 KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1 \
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/Profiles.java
+     -cp target/kmipkit-1.2.0.jar examples/Profiles.java
 ```
 
 ### The listener
@@ -152,7 +154,7 @@ send to a client, so it reads other variables:
 ```bash
 export KMIP_LISTEN=0.0.0.0:5696 KMIP_CERT=listener.pem KMIP_KEY=listener.key KMIP_CA=ca.pem
 java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
-     -cp target/kmipkit-1.1.1.jar examples/ListenerExample.java
+     -cp target/kmipkit-1.2.0.jar examples/ListenerExample.java
 ```
 
 It runs until it is stopped: five minutes with no server is an accept

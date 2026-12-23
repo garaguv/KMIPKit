@@ -331,6 +331,7 @@ internal unsafe struct KmipCall
     public long KeepUnreadAnswer;
     public uint IdentifierCheck;
     public long ExchangeTimeoutMs;
+    public nint ClientCorrelationValue;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -377,6 +378,10 @@ internal unsafe struct KmipListenerOptions
     public long AcceptTimeoutMs;
     public nint Naming;
     public long HandshakeTimeoutMs;
+    public nint CipherList;
+    public nint CipherSuites;
+    public uint MinimumTlsVersion;
+    public long MessageTimeoutMs;
 }
 
 [StructLayout(LayoutKind.Sequential)]

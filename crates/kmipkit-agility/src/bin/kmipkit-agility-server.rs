@@ -7,6 +7,7 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use kmipkit::transport::listener::ListenerConfig;
+use kmipkit::transport::tls::TlsVersion;
 use kmipkit_agility::{
     CentralServer, DEFAULT_EVERY, DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES,
     DEFAULT_HANDSHAKES_PER_ADDRESS, DEFAULT_MAX_CONNECTIONS, DEFAULT_PING, TrustedKey,
@@ -53,6 +54,12 @@ Options:
   --state <folder>          the server's own folder: history, journal.jsonl, status.json
                             (default <folder>/.state); it must be writable
   --timeout <seconds>       how long each read and write may wait (default 10)
+  --message-timeout <s>     how long a whole message may take, however its bytes are spread
+                            (default 120, or --timeout if it is longer)
+  --minimum-tls-version <v> the oldest TLS accepted, 1.2 or 1.3 (default 1.2)
+  --cipher-list <list>      the TLS 1.2 cipher suites accepted, in OpenSSL's syntax
+                            (default Mozilla's \"intermediate\" list)
+  --cipher-suites <list>    the TLS 1.3 cipher suites accepted, in OpenSSL's syntax
   --handshake-timeout <s>   how long a whole TLS handshake may take (default 5)
   --handshakes <number>     how many TLS handshakes are made at once (default 64)
   --handshakes-per-address <number>
@@ -94,6 +101,10 @@ struct Settings {
     every: Duration,
     ping: Duration,
     timeout: Duration,
+    message_timeout: Option<Duration>,
+    minimum_tls_version: Option<TlsVersion>,
+    cipher_list: Option<String>,
+    cipher_suites: Option<String>,
     clients: Option<String>,
     state: Option<String>,
     handshake_timeout: Duration,
@@ -125,6 +136,8 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
     let mut address = "0.0.0.0:5696".to_string();
     let (mut every, mut ping) = (DEFAULT_EVERY, DEFAULT_PING);
     let mut timeout = Duration::from_secs(10);
+    let mut message_timeout = None;
+    let (mut minimum_tls_version, mut cipher_list, mut cipher_suites) = (None, None, None);
     let (mut handshakes, mut max_connections) = (DEFAULT_HANDSHAKES, DEFAULT_MAX_CONNECTIONS);
     let (mut handshake_timeout, mut handshakes_per_address) =
         (DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES_PER_ADDRESS);
@@ -148,6 +161,16 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
             "--every" => every = seconds(flag, &value)?,
             "--ping" => ping = seconds(flag, &value)?,
             "--timeout" => timeout = seconds(flag, &value)?,
+            "--message-timeout" => message_timeout = Some(seconds(flag, &value)?),
+            "--minimum-tls-version" => {
+                minimum_tls_version = Some(match value.as_str() {
+                    "1.2" => TlsVersion::Tls12,
+                    "1.3" => TlsVersion::Tls13,
+                    _ => return Err(format!("{flag}: {value:?} is not 1.2 or 1.3")),
+                });
+            }
+            "--cipher-list" => cipher_list = Some(value),
+            "--cipher-suites" => cipher_suites = Some(value),
             "--clients" => clients = Some(value),
             "--state" => state = Some(value),
             "--handshake-timeout" => handshake_timeout = seconds(flag, &value)?,
@@ -168,6 +191,10 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
         every,
         ping,
         timeout,
+        message_timeout,
+        minimum_tls_version,
+        cipher_list,
+        cipher_suites,
         clients,
         state,
         handshake_timeout,
@@ -179,10 +206,22 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
 }
 
 fn run(settings: Settings) -> Result<CentralServer, String> {
-    let listener = ListenerConfig::new()
+    let mut listener = ListenerConfig::new()
         .identity_files(&settings.certificate, &settings.key)
         .ca_file(&settings.ca)
         .timeout(Some(settings.timeout));
+    if settings.message_timeout.is_some() {
+        listener = listener.message_timeout(settings.message_timeout);
+    }
+    if let Some(version) = settings.minimum_tls_version {
+        listener = listener.minimum_version(version);
+    }
+    if let Some(list) = settings.cipher_list {
+        listener = listener.cipher_list(list);
+    }
+    if let Some(suites) = settings.cipher_suites {
+        listener = listener.cipher_suites(suites);
+    }
     let mut builder = CentralServer::builder(&settings.folder, listener)
         .address(settings.address)
         .every(settings.every)

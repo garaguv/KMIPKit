@@ -583,6 +583,9 @@ pub struct CallOptions {
     /// connection's ([`Call::timeout`](super::Call::timeout)). `None`: the
     /// connection's; `Some(None)`: no limit.
     pub timeout: Option<Option<Duration>>,
+    /// The *Client Correlation Value* of the request's header
+    /// ([`Call::client_correlation_value`](super::Call::client_correlation_value)).
+    pub client_correlation_value: Option<String>,
 }
 
 impl CallOptions {
@@ -606,6 +609,12 @@ impl CallOptions {
     /// Sets [`timeout`](CallOptions::timeout): `None` is no limit.
     pub fn timeout(mut self, timeout: Option<Duration>) -> CallOptions {
         self.timeout = Some(timeout);
+        self
+    }
+
+    /// Sets [`client_correlation_value`](CallOptions::client_correlation_value).
+    pub fn client_correlation_value(mut self, value: impl Into<String>) -> CallOptions {
+        self.client_correlation_value = Some(value.into());
         self
     }
 }

@@ -322,6 +322,7 @@ void the_inventory() {
     KMIP_CHECK(whole.cbom().find("\"specVersion\": \"1.6\"") != std::string::npos);
     KMIP_CHECK(whole.cbom().find("\"bom-ref\": \"key:" + mine + "\"") != std::string::npos);
     fails(Status::InvalidArgument, [] { (void)Inventory{}.csv(); });
+    KMIP_CHECK((Inventory{.keys = whole.keys, .complete = true} == whole));
     KMIP_CHECK(key.today == RulesToday{.answer = RulesToday::Answer::Allowed});
     KMIP_CHECK_EQ(key.policies.at(0).name, "orders");
     KMIP_CHECK_EQ(key.policies.at(0).serial, 1u);

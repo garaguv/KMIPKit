@@ -15,19 +15,59 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Changed
+
+A program that changes nothing sees this:
+
+- With the native library of this release, a message on a connection of a
+  listener that takes longer than 120 s from its first byte to its last ends
+  the connection, unless `ListenerOptions.MessageTimeout` says otherwise, or
+  its `Timeout` is longer or off.
+- `Connection.Dispose` in another thread ends a `Serve` under way at once, with
+  an error of kind connection, instead of waiting for it. With a native library
+  older than 1.2.0 it waits, as before.
+- A trace that prints every event prints one more line per call, the new
+  `Call`.
+
 ### Added
 
 - Metrics and traces: `EventKind.Call`, once per call when it ends, and
-  `EventKind.PoolWaited`; `Event` gets `Operation`, `DurationUs`,
+  `EventKind.PoolWaited` (a trace receives them: a `switch` over `Kind` needs a
+  `default`); `Event` gets `Operation`, `DurationUs`,
   `ErrorKind` and `ResultReason`; `Pool.InUse` and `AsyncPool.InUse`.
   `Telemetry` makes metrics and activities of them with
   `System.Diagnostics`, named `kmipkit`, which OpenTelemetry for .NET
   exports ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)).
-
 - `Envelope.RewrapFiles`: moves sealed files to the envelope's KMS key in
-  place, with a journal so that a stopped run goes on; `RewrapReport` says
-  how many were rewrapped or already done, and each file that failed with
-  its exception.
+  place; `RewrapReport` says how many were rewrapped or already done, and each
+  file that failed with its exception. A stopped run goes on when it is run
+  again.
+- `ListenerOptions.MinimumTlsVersion`, `CipherList` and `CipherSuites`
+  (`WithMinimumTlsVersion`, `WithCipherList`, `WithCipherSuites`): the
+  oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
+  TLS 1.3 it accepts, as `ClientOptions` has them. Unset, a listener
+  behaves as before. They need the native library of this release: with
+  an older one, giving them throws `NotSupportedException`.
+- `ListenerOptions.MessageTimeout`: the longest a whole message may take on
+  a connection of a listener, from its first byte to its last, received or
+  sent; 120 s by default, negative for no limit. With an older native
+  library, giving it is refused in the same way.
+- `Call.ClientCorrelationValue` and `Batch.WithClientCorrelationValue`: the
+  *Client Correlation Value* of a request header, a text a server may write
+  in its logs. An older native library ignores it.
+
+### Fixed
+
+- With the native library of this release, `Envelope.RewrapFile` over a file
+  that exists keeps its permissions, its owner and its group (on Unix), or
+  fails and leaves it as it was if the system does not let the program: the
+  file was its owner's alone afterwards, and of whoever ran the program. A
+  target that is a link is followed instead of replaced.
+- Sealing, opening and rewrapping a file write its directory to the disk after
+  the rename (on Unix), so a power cut does not undo it. With the native
+  library of this release.
 
 ## [1.1.0] - 2026-12-18
 
@@ -87,6 +127,7 @@ or a newer one of that ABI, which the package does not carry
 - No dependency on another package, and nothing that keeps a program from
   native AOT.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.0.0
