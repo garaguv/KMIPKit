@@ -109,7 +109,8 @@ def renew_certificate(
     certificate of another key; None for the same key. `certificate_request`:
     a PKCS#10 request, DER or PEM, not together with `public_key`; if its key
     is that of the certificate it is a *Re-certify*, otherwise a *Certify*.
-    `attributes`: those of the request, without a *Name*; if there are none, a
+    `attributes`: those of the request, without a *Name* and, with an `offset`,
+    without an *Activation Date*; if there are none, a
     *Certify* of a `public_key` has the subject of the old certificate.
 
     Look at `Renewed.problems` before you install the new one: once the server

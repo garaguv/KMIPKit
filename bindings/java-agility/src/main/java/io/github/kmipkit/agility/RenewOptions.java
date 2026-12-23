@@ -16,7 +16,8 @@ import java.util.List;
  * @param certificateRequest a PKCS#10 certificate request, DER or PEM, or
  *     null; not together with {@code publicKey}. If its key is that of the
  *     certificate it is a <em>Re-certify</em>, otherwise a <em>Certify</em>
- * @param attributes the attributes of the request, without a <em>Name</em>.
+ * @param attributes the attributes of the request, without a <em>Name</em>
+ *     and, with an {@code offset}, without an <em>Activation Date</em>.
  *     If there are none, a <em>Certify</em> of a {@code publicKey} has the
  *     subject of the old certificate
  */

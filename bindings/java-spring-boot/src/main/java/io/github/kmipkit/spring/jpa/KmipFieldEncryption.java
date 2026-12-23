@@ -50,7 +50,7 @@ public final class KmipFieldEncryption {
      */
     public static synchronized void use(Envelope envelope, Pool pool, List<byte[]> indexKeys) {
         Setting now = new Setting(Objects.requireNonNull(envelope, "envelope"), Objects.requireNonNull(pool, "pool"),
-            List.copyOf(indexKeys), new ConcurrentHashMap<>());
+            indexKeys.stream().map(byte[]::clone).toList(), new ConcurrentHashMap<>());
         settings = Stream.concat(settings.stream().filter(one -> one.envelope != envelope || one.pool != pool), Stream.of(now))
             .toList();
     }

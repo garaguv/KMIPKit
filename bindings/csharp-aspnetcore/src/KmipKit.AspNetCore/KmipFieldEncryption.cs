@@ -99,8 +99,10 @@ public static class KmipFieldEncryption
     private static Lazy<BlindIndex> Index(
         PropertyBuilder property, Envelope envelope, Pool pool, byte[] indexKey, string context)
     {
+        ArgumentNullException.ThrowIfNull(property);
         byte[] bound = Bound(envelope, pool, context);
         ArgumentNullException.ThrowIfNull(indexKey);
+        byte[] key = [.. indexKey];
         // One that holds what was read, a fingerprint, would be written as the fingerprint of a fingerprint. EF Core
         // writes in the field it finds, such as _ibanSearch, without the setter.
         if (property.Metadata.PropertyInfo is not { } info || property.Metadata.FieldInfo is not null
@@ -111,12 +113,13 @@ public static class KmipFieldEncryption
                 $"the property {property.Metadata.Name} must return the encrypted one and hold nothing: "
                 + $"{property.Metadata.Name} {{ get => ...; private set {{ }} }}", nameof(property));
         }
-        // A KMS that does not answer is asked again with the next value.
+        // A KMS that does not answer is asked again with the next value. Of several opened at once, the finalizer frees
+        // those that are not kept.
         return new Lazy<BlindIndex>(
             () =>
             {
                 using Client client = pool.Get();
-                return new BlindIndex(envelope, client, indexKey, bound);
+                return new BlindIndex(envelope, client, key, bound);
             },
             LazyThreadSafetyMode.PublicationOnly);
     }

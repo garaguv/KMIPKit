@@ -49,6 +49,7 @@ import org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAu
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
 import org.springframework.cloud.context.refresh.ContextRefresher;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.MapPropertySource;
 
 /** Secrets of the KMS in the application.yml of a whole application, against the fake server. */
 class KmipSecretsTest {
@@ -168,6 +169,11 @@ class KmipSecretsTest {
         String id = register(name, value);
         assertThat(password("kmip@name=" + name)).isEqualTo(value);
         assertThat(password("kmip@" + id)).isEqualTo(value);
+        // Of a setting that is there, and with backslashes before it.
+        String placeholders = "${kmipkit.host} \\${kmipkit.host} \\\\${kmipkit.host} \\\\\\${no:one} ${a:${kmipkit.host}} \\\\";
+        String odd = unique("odd");
+        register(odd, placeholders);
+        assertThat(password("kmip@name=" + odd)).isEqualTo(placeholders);
         String opaque = unique("opaque");
         register(opaque, Item.structure(Tag.OPAQUE_OBJECT, Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
             Item.bytes(Tag.OPAQUE_DATA_VALUE, "token".getBytes(StandardCharsets.UTF_8))));
@@ -195,7 +201,12 @@ class KmipSecretsTest {
         assertThat(failure("kmip@no-such-id")).contains("kmip@no-such-id: the KMS has no such object");
         assertThat(failure("kmip@")).contains("it names no object");
         // A default does not make it optional: with the KMS down, the application would start with it.
-        assertThat(failure("kmip@name=" + missing + ":changeme")).contains(missing + ": the KMS has no such object");
+        assertThat(failure("kmip@name=" + missing + ":changeme"))
+            .contains(missing + ":changeme: the KMS has no such object");
+        // Nor is it another object, whose name is what is before the colon.
+        String part = unique("part");
+        register(part, "of another");
+        assertThat(failure("kmip@name=" + part + ":password")).contains(part + ":password: the KMS has no such object");
 
         String binary = unique("binary");
         String id = register(binary, secretData(new byte[] {'h', 'u', 'n', 't', 'e', 'r', (byte) 0xff}));
@@ -210,6 +221,10 @@ class KmipSecretsTest {
         register(key, Structures.symmetricKey(Structures.keyBlock(KeyFormatType.RAW, new byte[32],
             CryptographicAlgorithm.AES, 256)));
         assertThat(failure("kmip@name=" + key)).contains("a setting takes a Secret Data");
+
+        String empty = unique("empty");
+        id = register(empty, Structures.certificate(CertificateType.X_509, new byte[0]));
+        assertThat(failure("kmip@name=" + empty)).contains(id + " is empty");
     }
 
     @Test
@@ -299,6 +314,30 @@ class KmipSecretsTest {
             Files.writeString(folder.resolve("application.yml"), mail("kmip@name=" + other));
             refresher.refresh();
             assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("third");
+        }
+    }
+
+    @Test
+    void aRefreshWithTheKmsDownLeavesTheOptionalOnesAsTheyWere() throws Exception {
+        String name = unique("optional");
+        register(name, "first");
+        String required = unique("required");
+        register(required, "needed");
+        for (boolean both : new boolean[] {false, true}) {
+            String yaml = mail("kmip-optional@name=" + name + ":none") + (both ? "other: '${kmip@name=" + required + "}'\n" : "");
+            try (ConfigurableApplicationContext context = start(Refreshed.class, yaml)) {
+                assertThat(context.getEnvironment().getProperty("other")).isEqualTo(both ? "needed" : null);
+                // From here on the KMS does not answer.
+                context.getEnvironment().getPropertySources().addFirst(
+                    new MapPropertySource("down", Map.of("kmipkit.port", "1")));
+                KmipSecrets secrets = (KmipSecrets) context.getEnvironment().getPropertySources().get(KmipSecrets.NAME);
+                if (both) {
+                    assertThatThrownBy(secrets::refresh).hasMessageContaining("could not connect");
+                } else {
+                    secrets.refresh();
+                }
+                assertThat(context.getEnvironment().getProperty("mail.password")).isEqualTo("first");
+            }
         }
     }
 

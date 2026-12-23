@@ -100,8 +100,9 @@ type RenewOptions struct {
 	// nil; not together with PublicKey. If its key is that of the
 	// certificate it is a Re-certify, otherwise a Certify.
 	CertificateRequest []byte
-	// Attributes are those of the request, without a Name. If there are
-	// none, a Certify of a PublicKey has the subject of the old certificate.
+	// Attributes are those of the request, without a Name and, with an
+	// Offset, without an Activation Date. If there are none, a Certify of a
+	// PublicKey has the subject of the old certificate.
 	Attributes []*kmipkit.Item
 }
 

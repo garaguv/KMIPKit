@@ -1022,7 +1022,8 @@ typedef struct kmip_agility_renewal {
     /**
      * The attributes of the request, an Attributes structure in TTLV
      * (kmip_item_encode); null: those KMIP has for the subject of the old
-     * certificate, if a Certify needs them. No Name.
+     * certificate, if a Certify needs them. No Name and, with an `offset`, no
+     * Activation Date.
      */
     kmip_bytes attributes;
 } kmip_agility_renewal;

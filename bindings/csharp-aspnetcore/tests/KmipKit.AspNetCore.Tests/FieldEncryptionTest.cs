@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -250,6 +251,8 @@ public sealed class FieldEncryptionTest
         In(bank =>
         {
             bank.Database.EnsureCreated();
+            // The model has its own copy.
+            Array.Clear(host.Services.GetRequiredService<IndexKeys>().First);
             bank.Accounts.AddRange(new Account { Id = 1, Iban = iban, Document = same },
                 new Account { Id = 2, Iban = "another" }, new Account { Id = 3 }, new Account { Id = 4 });
             return bank.SaveChanges();
@@ -322,6 +325,8 @@ public sealed class FieldEncryptionTest
         Pool pool = host.Services.GetRequiredService<Pool>();
         Assert.Throws<ArgumentException>(() => model.Entity<Wrong>().Property(each => each.Search)
             .IsFingerprintedWithKmip(envelope, pool, [], "wrong.search"));
+        Assert.Throws<ArgumentNullException>(() =>
+            ((PropertyBuilder<string>)null!).IsFingerprintedWithKmip(envelope, pool, [], "wrong.search"));
         Assert.Throws<ArgumentException>(() => model.Entity<Wrong>().Property<string>("Shadow")
             .IsFingerprintedWithKmip(envelope, pool, [], "wrong.search"));
         // EF Core finds the field by its name, and would write in it.
