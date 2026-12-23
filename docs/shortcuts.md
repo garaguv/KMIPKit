@@ -177,8 +177,8 @@ the structure; each binding's vendors page shows it in its language.
 
 ## Where the shortcuts are tested
 
-Each binding checks that the request every shortcut builds is the one the
-request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++
+Each binding but that of Node.js checks that the request every shortcut
+builds is the one the request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++
 (some of them), `tests/test_shortcuts.py` in
 Python, `shortcuts_test.go` in Go, and the C tests of `crates/kmipkit-ffi`
 (`tests/c/abi.c`). Then it sends to the test server of the repository
@@ -186,7 +186,8 @@ those of the operations that server carries out
 ([testing](testing.md#the-fake-server)). A shortcut of an operation it
 does not carry out (*Certify*, *Sign*, *MAC*...) is compared with the
 request form only, or sent and refused as not supported, which shows that
-the message went through.
+the message went through. The tests of Node.js send some of them to that
+server, and compare none.
 
 A shortcut is the same in every binding: it takes the arguments the Rust
 call takes, all of them required, and fills the same defaults. Where a

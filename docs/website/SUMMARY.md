@@ -114,6 +114,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
     - [Batches and asynchronous operations](../rust/batches.md)
     - [Threads, pools and asynchronous code](../rust/concurrency.md)
     - [Answering the server](../rust/server-requests.md)
+    - [The probe](../rust/probe.md)
     - [Vendor extensions](../rust/vendors.md)
     - [Diagnostics](../rust/diagnostics.md)
     - [Metrics and traces](../rust/telemetry.md)

@@ -43,7 +43,10 @@ logs:
 
 [The guide](https://github.com/garaguv/KMIPKit/blob/main/docs/probe.md)
 has every option, what the account needs, how each setting is measured and
-how to read the report. The crate is also a library: `kmipkit_probe::run`.
+how to read the report. The crate is also a library, `kmipkit_probe::run`:
+[the probe from Rust](https://github.com/garaguv/KMIPKit/blob/main/docs/rust/probe.md),
+with a whole program,
+[`examples/probe.rs`](https://github.com/garaguv/KMIPKit/blob/main/crates/kmipkit-probe/examples/probe.rs).
 
 The crate needs Rust 1.94 or later and OpenSSL with its headers, as
 `kmipkit` does; with the feature `vendored-openssl` it compiles an OpenSSL

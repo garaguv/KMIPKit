@@ -222,7 +222,7 @@ some thousands of objects take.
 | A link to an object that was not moved | It is told. It is written if a later run moves that object |
 | Attributes of a KMIP version the target does not speak | They are told as lost. Between 2.x and 3.0 the links and the names are translated |
 | Two servers used at once, with keys that change in both | It copies what is missing, and does not follow changes |
-| Asynchronous calls | It is run once by an operator: call it from a thread |
+| Asynchronous calls, but in Node.js, where it gives a promise | It is run once by an operator: call it from a thread |
 
 ## Errors
 

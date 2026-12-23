@@ -107,6 +107,9 @@ Additional KMIP credentials (such as a ticket from *Login* or a
 connection with `client.add_credential(item)` and removed with
 `client.remove_credential(item)`. An `AsyncPool` has both too, for every thread
 that shares it ([changing the pool](concurrency.md#changing-the-asynchronous-pool)).
+`ClientOptions` takes only the user name and the password: with a `Pool`, add
+any other credential to each client it lends, where it lasts until the client is
+returned.
 
 `Structures::username_password_credential` copies the password into an `Item`,
 which erases it when destroyed.

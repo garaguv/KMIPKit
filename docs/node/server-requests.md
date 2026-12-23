@@ -10,6 +10,11 @@ the responses. The requests arrive over a connection that the server opens to
 a `Listener` of the program, or over the client's own connection after the
 two exchange roles.
 
+A server may put a *Message Extension*, what a vendor adds to KMIP, in a
+request. The library ignores them, unless one is marked critical: then the
+whole message is refused with *Unknown Message Extension*, as KMIP asks,
+and nothing of it is performed.
+
 | To | Read |
 |---|---|
 | Accept the connections a server opens | [Running a listener](#running-a-listener) |

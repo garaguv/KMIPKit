@@ -10,6 +10,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The example `probe.rs`, a whole program that measures a server and is stopped with
+  Ctrl-C, and [the page of the probe from Rust](../../docs/rust/probe.md).
+
 ### Fixed
 
 - With `KMIPKIT_LOG`, a line is written without a lock. A process made with `fork`

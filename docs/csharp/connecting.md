@@ -381,9 +381,9 @@ var withPassword = new ClientOptions("kms.example.com")
     .WithCredential("ana", "the password");
 ```
 
-Other KMIP credential types (device, attestation, one-time password, hashed
-password, ticket) are built as `Item` structures and added to a connected
-client:
+`ClientOptions` takes only these two. Other KMIP credential types (device,
+attestation, one-time password, hashed password, ticket) are built as `Item`
+structures and added to a connected client:
 
 ```csharp
 Item ticket = client.Login(new LoginRequest()).Ticket!;
@@ -396,7 +396,9 @@ client.AddCredential(cred);
 `client.RemoveCredential(cred)` stops sending it and returns `true` if at least
 one matching credential was removed (for example after `Logout`). An `AsyncPool`
 has both methods too, for every thread that shares it
-([changing the pool](concurrency.md#changing-the-asynchronous-pool)).
+([changing the pool](concurrency.md#changing-the-asynchronous-pool)). With a
+`Pool`, add it to each client it lends, where it lasts until the client is
+returned.
 
 `ClientOptions.ToString()` prints `Password=<set>`, and no preview or trace ever
 prints a *Password*.

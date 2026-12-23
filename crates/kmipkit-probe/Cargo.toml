@@ -45,5 +45,9 @@ name = "kmipkit-probe"
 path = "src/main.rs"
 required-features = ["command"]
 
+[[example]]
+name = "probe"
+required-features = ["command"]
+
 [lints]
 workspace = true

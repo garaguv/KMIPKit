@@ -292,7 +292,7 @@ of it is needed to start.
 | Use the server from several threads | [Threads, pools and asynchronous code](rust/concurrency.md#a-pool-for-several-threads) | [`pool.rs`](../crates/kmipkit/examples/pool.rs) |
 | Use it from `async` code | [Asynchronous code](rust/concurrency.md#asynchronous-code) | [`async_pool.rs`](../crates/kmipkit/examples/async_pool.rs) |
 | Receive what a server sends: *Put*, *Notify*, *Query*; listen, and stop listening | [Answering the server](rust/server-requests.md), [stopping a listener](rust/server-requests.md#stopping) | [`listener.rs`](../crates/kmipkit/examples/listener.rs) |
-| Measure what a server needs beyond the standard, and write its profile: the crate and the command `kmipkit-probe` | [The probe](probe.md), [from Rust](probe.md#from-rust) | [in that page](probe.md#from-rust) |
+| Measure what a server needs beyond the standard, and write its profile: the crate and the command `kmipkit-probe` | [The probe](probe.md), [from Rust](rust/probe.md) | [`probe.rs`](../crates/kmipkit-probe/examples/probe.rs) |
 | Change the key under encrypted data without the plaintext reaching the program | [Keeping an output on the server](rust/batches.md#keeping-an-output-on-the-server-ephemeral) | [`reencrypt.rs`](../crates/kmipkit/examples/reencrypt.rs) |
 | Encrypt data, fields of a database or files here, with a key of their own that a KMS key protects; rotate the KMS key without encrypting the data again | [Envelope encryption](rust/envelope.md) | [`envelope.rs`](../crates/kmipkit/examples/envelope.rs) |
 | Offer a post-quantum key exchange (`X25519MLKEM768`) and see which one TLS agreed on | [Key exchange groups](rust/connecting.md#key-exchange-groups-and-post-quantum-tls) | [`connect.rs`](../crates/kmipkit/examples/connect.rs) |
