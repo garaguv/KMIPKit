@@ -384,6 +384,13 @@ fn servers_that_differ_are_no_obstacle() {
     let wrapped = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap();
     assert_eq!(unwrap_as_cloud(false, false, &wrapped), bytes);
     assert_eq!(shared.0.lock().unwrap().stored(), 1);
+
+    // One of KMIP 3.0 that names the wrapping key with a Reference.
+    let (mut client, shared) = connected(Version::V3_0);
+    let (id, bytes) = aes(&mut client);
+    shared.0.lock().unwrap().wraps = Wraps::SaysReference;
+    let wrapped = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap();
+    assert_eq!(unwrap_as_cloud(false, true, &wrapped), bytes);
 }
 
 #[test]

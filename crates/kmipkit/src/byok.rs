@@ -576,7 +576,7 @@ impl Run<'_> {
         }
         // Wrapped with another, only the cloud would find out.
         let used = how.encryption_key_information.as_ref();
-        if used.is_none_or(|used| used.unique_identifier != *with) {
+        if used.is_none_or(|used| !used.unique_identifier.is(&with.to_string())) {
             return Err(wrong(match used {
                 Some(used) => format!(
                     "the KMS says that it wrapped it with the key `{}`, not with `{with}`",
