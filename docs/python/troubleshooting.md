@@ -105,8 +105,9 @@ for`.
 Either way, use a library of the package's ABI, the release the package
 was generated against or newer
 ([releases](../releases.md#the-abi-of-the-c-library)), or rebuild it from
-the same checkout as the package. `kmipkit.abi_version()` and
-`kmipkit.library_version()` say what was loaded.
+the same checkout as the package. `kmipkit.abi_version()`,
+`kmipkit.library_version()` and, from 1.3.0 on, `kmipkit.library_path()` say
+what was loaded.
 
 ## The server's certificate is not trusted
 

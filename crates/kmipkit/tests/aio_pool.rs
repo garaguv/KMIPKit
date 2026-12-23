@@ -182,6 +182,17 @@ async fn the_trace_of_the_pool_is_replaced_and_the_old_one_dropped() {
         (old.load(Ordering::SeqCst), new.load(Ordering::SeqCst)),
         (3, 6)
     );
+
+    // Cleared, on a client and on the pool: dropped, and called no more.
+    let mut lent = pool.get().await.unwrap();
+    pool.clear_trace();
+    assert_eq!(Arc::strong_count(&new), 2);
+    lent.clear_trace();
+    assert_eq!(Arc::strong_count(&new), 1);
+    lent.send(&discover()).await.unwrap();
+    drop(lent);
+    pool.get().await.unwrap().send(&discover()).await.unwrap();
+    assert_eq!(new.load(Ordering::SeqCst), 6);
 }
 
 /// A hook that refuses with `reason`, or sends if there is none, and counts

@@ -573,6 +573,11 @@ class AsyncPool(_Changeable, AsyncOperations):
 
     # ---- Life ------------------------------------------------------------
 
+    @property
+    def closed(self) -> bool:
+        """Whether `close` was called (or `aclose`). From 1.3.0 on."""
+        return self._life.closed
+
     def close(self) -> None:
         """Waits until every request has been answered, closes the
         connections and stops the thread. It blocks while it waits: in a

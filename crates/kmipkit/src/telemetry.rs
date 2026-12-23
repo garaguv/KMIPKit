@@ -4,8 +4,9 @@
 //! [`Telemetry`] turns the events of a client's trace
 //! ([`ClientBuilder::trace`](crate::client::ClientBuilder::trace)) into
 //! OpenTelemetry metrics and spans, made with the global providers the
-//! program installed (`opentelemetry::global`). Without a provider they go
-//! nowhere and cost almost nothing. The names are in docs/telemetry.md.
+//! program installed (`opentelemetry::global`), or with those it gives to
+//! [`Telemetry::with_providers`]. Without a provider they go nowhere and cost
+//! almost nothing. The names are in docs/telemetry.md.
 //!
 //! ```no_run
 //! # fn example() -> Result<(), kmipkit::Error> {
@@ -24,8 +25,8 @@
 use std::sync::{Arc, Mutex, MutexGuard, Once, PoisonError};
 use std::time::SystemTime;
 
-use opentelemetry::global::{self, BoxedTracer};
-use opentelemetry::metrics::{Histogram, Meter};
+use opentelemetry::global::{self, BoxedTracer, ObjectSafeTracerProvider};
+use opentelemetry::metrics::{Histogram, Meter, MeterProvider};
 use opentelemetry::trace::{Span, SpanKind, Status, Tracer, TracerProvider};
 use opentelemetry::{InstrumentationScope, KeyValue};
 
@@ -42,6 +43,13 @@ const SECONDS: [f64; 18] = [
     5.0, 10.0, 30.0, 60.0,
 ];
 
+/// What the library's meter and tracer are told apart by.
+fn scope() -> InstrumentationScope {
+    InstrumentationScope::builder(SCOPE)
+        .with_version(env!("CARGO_PKG_VERSION"))
+        .build()
+}
+
 /// Makes OpenTelemetry metrics and spans of a client's events; see the
 /// [module](self).
 pub struct Telemetry {
@@ -56,10 +64,36 @@ pub struct Telemetry {
 impl Telemetry {
     /// The instruments, made with the global meter and tracer providers.
     pub fn new() -> Telemetry {
-        let scope = InstrumentationScope::builder(SCOPE)
-            .with_version(env!("CARGO_PKG_VERSION"))
-            .build();
-        let meter = global::meter_with_scope(scope.clone());
+        Telemetry::of(
+            global::meter_with_scope(scope()),
+            global::tracer_provider().tracer_with_scope(scope()),
+        )
+    }
+
+    /// The instruments, made with the providers of the program instead of
+    /// the global ones. From 1.3.0 on.
+    ///
+    /// ```no_run
+    /// # fn example<M, T>(meters: M, tracers: T)
+    /// # where
+    /// #     M: opentelemetry::metrics::MeterProvider,
+    /// #     T: opentelemetry::global::ObjectSafeTracerProvider,
+    /// # {
+    /// // An `SdkMeterProvider` and an `SdkTracerProvider`, for example.
+    /// let telemetry = kmipkit::telemetry::Telemetry::with_providers(&meters, &tracers);
+    /// # }
+    /// ```
+    pub fn with_providers(
+        meters: &dyn MeterProvider,
+        tracers: &dyn ObjectSafeTracerProvider,
+    ) -> Telemetry {
+        Telemetry::of(
+            meters.meter_with_scope(scope()),
+            BoxedTracer::new(tracers.boxed_tracer(scope())),
+        )
+    }
+
+    fn of(meter: Meter, tracer: BoxedTracer) -> Telemetry {
         let calls = meter
             .f64_histogram("rpc.client.call.duration")
             .with_unit("s")
@@ -73,8 +107,8 @@ impl Telemetry {
             .with_boundaries(SECONDS.to_vec())
             .build();
         Telemetry {
-            tracer: global::tracer_provider().tracer_with_scope(scope),
             meter,
+            tracer,
             calls,
             waits,
             pools: Arc::default(),

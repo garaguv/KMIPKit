@@ -44,7 +44,9 @@ auto by_index = kmipkit::Id::at_index(0);
 
 In the same way, the data of a cryptographic operation in a batch can be what
 an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or
-`OperationData::output_of(index)` for the nth data of the batch. To keep that
+`OperationData::output_of(index)` for the nth data of the batch. The shortcuts
+`encrypt` and `decrypt` take one in place of the bytes, and from 1.3.0 on
+`sign`, `signature_verify`, `mac` and `mac_verify` too. To keep that
 output on the server too, mark the earlier request ephemeral
 ([batches](batches.md#keeping-an-output-on-the-server-ephemeral)).
 

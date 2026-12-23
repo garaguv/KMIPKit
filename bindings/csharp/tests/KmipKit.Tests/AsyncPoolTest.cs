@@ -70,6 +70,20 @@ public sealed class AsyncPoolTest
         using var cts = new CancellationTokenSource();
         cts.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.PingAsync(new PingRequest(), cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.CreateAesKey(256).Send(cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.Retire(
+            "k", Structures.RevocationReason(RevocationReasonCode.CessationOfOperation)).Send(cts.Token));
+
+        // A batch that was not sent has its requests yet.
+        using var batch = pool.Batch();
+        var kept = batch.Add(pool.CreateAesKey(256).Request);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => batch.SendAsync(cts.Token));
+        using var live = new CancellationTokenSource();
+        Id created = (await batch.SendAsync(live.Token)).Get(kept).UniqueIdentifier!;
+        await pool.Destroy(created).Send(live.Token);
+        Id retired = (await pool.CreateAesKey(256).Send(live.Token)).UniqueIdentifier!;
+        await pool.Retire(retired, Structures.RevocationReason(RevocationReasonCode.CessationOfOperation))
+            .Send(live.Token);
 
         pool.Dispose();
         Assert.True(pool.IsClosed);

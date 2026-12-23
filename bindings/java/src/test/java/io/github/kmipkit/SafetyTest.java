@@ -385,4 +385,24 @@ class SafetyTest {
             assertEquals(owned, own.get(), "the second borrower's trace outlived it");
         }
     }
+
+    /** Every object that is closed says whether it is; a connection, in ServeTest. */
+    @Test
+    void whatIsClosedSaysSo() {
+        TestServer server = TestServer.get();
+        Pool pool = Pool.open(server.options(), 1);
+        AsyncPool async = AsyncPool.open(server.options(), 1);
+        Envelope envelope = new Envelope("a-key");
+        Listener listener = Listener.bind(new ListenerOptions("127.0.0.1:0")
+            .certificateFile(server.file("server.pem")).keyFile(server.file("server.key"))
+            .insecureAcceptAnyone(true));
+        assertFalse(pool.isClosed() || async.isClosed() || envelope.isClosed() || listener.isClosed());
+        for (int times = 0; times < 2; times++) {
+            pool.close();
+            async.close();
+            envelope.close();
+            listener.close();
+            assertTrue(pool.isClosed() && async.isClosed() && envelope.isClosed() && listener.isClosed());
+        }
+    }
 }

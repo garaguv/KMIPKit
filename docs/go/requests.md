@@ -198,6 +198,7 @@ method (or the function that builds the item) which type its value has:
 | `AddInteger`, `AddLongInteger` | an Integer, a Long Integer | *Cryptographic Length* |
 | `AddEnumeration` | an Enumeration from a `uint32` | values without a typed constant |
 | `AddMask` | a mask from a `uint32` | the same, for masks |
+| `AddUsage` | the *Cryptographic Usage Mask*, from its typed bits | what `WithUsage` of a shortcut adds; from 1.3.0 on |
 | `AddBoolean` | a Boolean | *Sensitive*, *Extractable* |
 | `AddText` | a Text String | *Object Group*, *Contact Information* |
 | `AddBytes` | a Byte String | |
@@ -511,5 +512,5 @@ KMIP is written by hand in the package:
 At run time, `ValueName(tag, value)` names a value of the enumeration (or a
 bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit,
 both from a number. `LibraryVersion()` is the version of the native library
-(`1.2.0`), `ABIVersion()` its binary interface (`1`, which must be
-`ABI`), and `ModuleVersion` the version of this module.
+(`1.2.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
+interface (`1`, which must be `ABI`), and `ModuleVersion` the version of this module.

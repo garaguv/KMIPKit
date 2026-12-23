@@ -1632,6 +1632,12 @@ impl Client {
         self.core.tracer = Some(Tracer::new(function));
     }
 
+    /// Stops the trace: no function is given the exchanges from now on.
+    /// From 1.3.0 on.
+    pub fn clear_trace(&mut self) {
+        self.core.tracer = None;
+    }
+
     /// Asks `function` about every request message from now on, before it
     /// leaves: see [`ClientBuilder::request_hook`].
     pub fn set_request_hook(

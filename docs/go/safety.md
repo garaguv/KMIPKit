@@ -62,7 +62,7 @@ Each is closed with `defer x.Close()` where it is made. `Close` returns an
 `AsyncPool` is closed from inside one of [its own
 functions](#functions-the-library-calls) or from a handler of the
 [library's logs](diagnostics.md#the-librarys-logs). Closing twice does
-nothing; using an object after `Close` fails with `StatusInvalidArgument`
+nothing, and `Closed()`, from 1.3.0 on, says whether it is closed; using an object after `Close` fails with `StatusInvalidArgument`
 (`the client is closed`, `the pool is closed`, `the asynchronous pool is
 closed`...), except `Accept` on a closed listener, which fails with
 `StatusListenerClosed`, the end of accepting.

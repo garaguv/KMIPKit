@@ -345,6 +345,7 @@ loaded (`1`), the number that must match the package's
 ([releases](../releases.md#the-abi-of-the-c-library)), and
 `kmipkit.openssl_version()` (from 1.1.0 on) the OpenSSL it runs with
 ([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).
-`kmipkit.__file__` is where the package was imported from;
-`KMIPKIT_LIBRARY` and [how the library is found](install.md#how-the-library-is-found)
-say which native library it loaded.
+`kmipkit.__file__` is where the package was imported from, and
+`kmipkit.library_path()` (from 1.3.0 on) the native library it loaded
+([how the library is found](install.md#how-the-library-is-found)); only its
+name when the system's loader found it, since it does not say where.

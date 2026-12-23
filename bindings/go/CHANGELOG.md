@@ -61,6 +61,9 @@ A program that changes nothing sees this:
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/go/envelope.md](../../docs/go/envelope.md)).
   Both need a kmipkit_c of 1.3.0 or later.
+- `Closed` of `Client`, `Pool`, `AsyncPool`, `Listener`, `Connection` and `Envelope`.
+- `LibraryPath`: the file the native library was loaded from.
+- `Attributes.AddUsage`: the *Cryptographic Usage Mask*, as `WithUsage` adds it.
 
 ### Fixed
 

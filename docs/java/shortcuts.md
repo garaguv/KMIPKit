@@ -24,8 +24,7 @@ CreateResponse created = client.create(new CreateRequest()
         .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
         .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
         .addName("backups")
-        .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK,
-            CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)));
+        .addUsage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)));
 System.out.println("created " + created.uniqueIdentifier());
 ```
 
@@ -104,6 +103,11 @@ take it anyway. A variable that may be null has its type, and chooses:
 | `mac(id, data)` | `client.mac(id, data)` | `MacCall<MacResponse>` |
 | `mac_verify(id, data, mac)` | `client.macVerify(id, data, mac)` | `MacVerifyCall<MacVerifyResponse>` |
 
+The data of the six cryptographic calls is a `byte[]` or, from 1.3.0 on, an
+`OperationData`: in a [batch](batches.md), `OperationData.outputOf(...)`,
+what an earlier request produced
+(`batch.add(client.encrypt(newKey, OperationData.outputOf(Data.DECRYPT)).request())`).
+
 `register` reads the *Object Type* from the object, and refuses an item
 that is not a managed object (`INVALID_ARGUMENT`) before anything is sent.
 `deleteAttribute` and `.attribute(...)` of *Get Attributes* take the
@@ -151,7 +155,7 @@ it, and nowhere else.
 | `.attribute(tag)` | `.attribute(attributeTag)`, or `.attribute(reference)` with an *Attribute Reference* item: one more *Attribute Reference* | `GetAttributesCall` |
 | `.compromised_at(seconds)` | `.compromisedAt(seconds)`, or `.compromisedAt(instant)` | `RevokeCall` |
 | `.replacing(current)` | `.replacing(item)`: *Current Attribute* | `ModifyAttributeCall` |
-| `.parameters(parameters)` | `.parameters(item)`: *Cryptographic Parameters*, from `new CryptographicParameters()...item()` | the six cryptographic calls |
+| `.parameters(parameters)` | `.parameters(parameters)`: *Cryptographic Parameters*, a `new CryptographicParameters()...` (from 1.3.0 on) or its `item()` | the six cryptographic calls |
 | `.iv(bytes)` | `.iv(bytes)`: *IV/Counter/Nonce* | `EncryptCall`, `DecryptCall` |
 | `.additional_data(bytes)` | `.additionalData(bytes)`: *Authenticated Encryption Additional Data* | `EncryptCall`, `DecryptCall` |
 | `.tag(bytes)` | `.tag(bytes)`: *Authenticated Encryption Tag* | `DecryptCall` |

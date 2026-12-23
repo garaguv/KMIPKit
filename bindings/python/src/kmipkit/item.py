@@ -769,6 +769,13 @@ def library_version() -> str:
     return bytes(_lib().kmip_library_version()).decode("utf-8")
 
 
+def library_path() -> str:
+    """The file the C library was loaded from, to know which of several it was.
+    Only its name (`"libkmipkit_c.so"`) when the system's loader found it, since
+    it does not say where. From 1.3.0 on."""
+    return str(_lib()._name)
+
+
 def openssl_version() -> str:
     """The OpenSSL the C library runs with, as OpenSSL names itself
     (`"OpenSSL 3.5.4 30 Sep 2025"`): whether a vulnerability of OpenSSL

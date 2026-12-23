@@ -368,8 +368,9 @@ The jar is generated for one binary interface of the C library, its ABI
 it its ABI (`kmip_abi_version()`) and refuses one of another, unless the
 system property `kmipkit.library.checkAbi` is `false`
 ([troubleshooting](troubleshooting.md#the-library-has-another-abi)).
-`Kmip.abiVersion()` gives the ABI of the library loaded, and
-`Kmip.libraryVersion()` its version, for information.
+`Kmip.abiVersion()` gives the ABI of the library loaded,
+`Kmip.libraryVersion()` its version, and `Kmip.libraryPath()` (from 1.3.0 on)
+its file ([diagnostics](diagnostics.md#without-a-server)), for information.
 
 A jar and a library work together when they have the same ABI and the
 library is the release the jar was generated against, or a newer one

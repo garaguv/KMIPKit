@@ -149,29 +149,29 @@ final class Starts {
         return new CertifyRequest().uniqueIdentifier(required(id));
     }
 
-    static EncryptRequest encrypt(Id id, byte[] data) {
-        return new EncryptRequest().uniqueIdentifier(required(id)).data(data(data));
+    static EncryptRequest encrypt(Id id, OperationData data) {
+        return new EncryptRequest().uniqueIdentifier(required(id)).data(Objects.requireNonNull(data, "data"));
     }
 
-    static DecryptRequest decrypt(Id id, byte[] data) {
-        return new DecryptRequest().uniqueIdentifier(required(id)).data(data(data));
+    static DecryptRequest decrypt(Id id, OperationData data) {
+        return new DecryptRequest().uniqueIdentifier(required(id)).data(Objects.requireNonNull(data, "data"));
     }
 
-    static SignRequest sign(Id id, byte[] data) {
-        return new SignRequest().uniqueIdentifier(required(id)).data(data(data));
+    static SignRequest sign(Id id, OperationData data) {
+        return new SignRequest().uniqueIdentifier(required(id)).data(Objects.requireNonNull(data, "data"));
     }
 
-    static SignatureVerifyRequest signatureVerify(Id id, byte[] data, byte[] signature) {
-        return new SignatureVerifyRequest().uniqueIdentifier(required(id)).data(data(data))
+    static SignatureVerifyRequest signatureVerify(Id id, OperationData data, byte[] signature) {
+        return new SignatureVerifyRequest().uniqueIdentifier(required(id)).data(Objects.requireNonNull(data, "data"))
             .signatureData(Objects.requireNonNull(signature, "signature"));
     }
 
-    static MacRequest mac(Id id, byte[] data) {
-        return new MacRequest().uniqueIdentifier(required(id)).data(data(data));
+    static MacRequest mac(Id id, OperationData data) {
+        return new MacRequest().uniqueIdentifier(required(id)).data(Objects.requireNonNull(data, "data"));
     }
 
-    static MacVerifyRequest macVerify(Id id, byte[] data, byte[] mac) {
-        return new MacVerifyRequest().uniqueIdentifier(required(id)).data(data(data))
+    static MacVerifyRequest macVerify(Id id, OperationData data, byte[] mac) {
+        return new MacVerifyRequest().uniqueIdentifier(required(id)).data(Objects.requireNonNull(data, "data"))
             .macData(Objects.requireNonNull(mac, "mac"));
     }
 
@@ -179,7 +179,8 @@ final class Starts {
         return Objects.requireNonNull(id, "id");
     }
 
-    private static byte[] data(byte[] data) {
-        return Objects.requireNonNull(data, "data");
+    /** The bytes a shortcut was given, as its request takes them. */
+    static OperationData data(byte[] data) {
+        return OperationData.of(Objects.requireNonNull(data, "data"));
     }
 }

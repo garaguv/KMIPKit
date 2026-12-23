@@ -542,6 +542,11 @@ class Envelope(Uncopied):
         )
         return _info(out)
 
+    @property
+    def closed(self) -> bool:
+        """Whether `close` was called. From 1.3.0 on."""
+        return self._life.closed
+
     def close(self) -> None:
         """Frees the envelope and the data keys it kept. Waits for the calls
         running."""

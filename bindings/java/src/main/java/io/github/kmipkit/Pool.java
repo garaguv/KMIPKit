@@ -199,6 +199,15 @@ public final class Pool implements AutoCloseable {
     }
 
     /**
+     * Whether it is closed, or being closed. From 1.3.0 on.
+     *
+     * @return whether it is closed
+     */
+    public boolean isClosed() {
+        return closing;
+    }
+
+    /**
      * Closes the clients it lent (waiting for a call one of them is making),
      * then the pool. A {@link #get} that waits in another thread throws
      * {@link IllegalStateException}. Closing twice does nothing.

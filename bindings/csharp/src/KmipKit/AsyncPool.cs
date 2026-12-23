@@ -527,7 +527,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
         });
     }
 
-    /// <summary>Starts a new empty <see cref="Batch"/> to send through this pool with <see cref="Batch.SendAsync"/>.</summary>
+    /// <summary>Starts a new empty <see cref="Batch"/> to send through this pool with <see cref="Batch.SendAsync()"/>.</summary>
     public Batch Batch()
     {
         return _lock.Use(h =>

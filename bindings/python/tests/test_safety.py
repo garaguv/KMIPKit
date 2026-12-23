@@ -393,6 +393,24 @@ def test_closing_a_listener_interrupts_and_waits_for_an_accept_in_progress(
     assert lines[2] == "after: KMIPKit: the listener was closed"
 
 
+def test_what_is_closed_says_so(servers: Servers) -> None:
+    listener = kmipkit.Listener(
+        kmipkit.ListenerOptions(
+            address="127.0.0.1:0",
+            certificate_file=servers.certificate,
+            key_file=servers.key,
+            ca_file=servers.ca,
+        )
+    )
+    options = kmipkit.Options(host="localhost")
+    for held in (kmipkit.Pool(options, 1), kmipkit.Envelope("a-key"), listener):
+        assert not held.closed
+        held.close()
+        assert held.closed
+        held.close()
+        assert held.closed
+
+
 def test_a_life_waits_for_its_calls() -> None:
     freed: list[int] = []
     life = Life(7, freed.append, "thing")

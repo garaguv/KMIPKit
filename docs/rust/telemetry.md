@@ -34,14 +34,17 @@ connections it has lent with `in_use()`, next to `idle()` and `size()`
 
 The feature `opentelemetry` adds `kmipkit::telemetry::Telemetry`, which
 uses the crate `opentelemetry` (the API, 0.33) and the global providers the
-program installs:
+program installs, or its own:
 
 ```toml
 kmipkit = { version = "1.2", features = ["opentelemetry"] }
 ```
 
 - `Telemetry::new()` makes the instruments, with the global meter and
-  tracer providers.
+  tracer providers. `Telemetry::with_providers(&meters, &tracers)`, from
+  1.3.0 on, makes them with those the program gives, such as an
+  `SdkMeterProvider` and an `SdkTracerProvider`, and leaves the global ones
+  alone.
 - `record(&event)` is what the trace calls: a `Call` becomes a measure and
   a span, a `PoolWaited` a measure; the other events are not used.
 - `observe_pool(name, &pool)` and, with `tokio`, `observe_async_pool`

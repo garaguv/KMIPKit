@@ -131,6 +131,15 @@ public final class Listener implements AutoCloseable {
     }
 
     /**
+     * Whether it is closed. From 1.3.0 on.
+     *
+     * @return whether it is closed
+     */
+    public boolean isClosed() {
+        return handle.isClosed();
+    }
+
+    /**
      * Stops listening: an {@link #accept()} that waits, in any thread, is
      * interrupted within a few milliseconds (it throws a
      * {@link KmipException} of kind {@link ErrorKind#LISTENER_CLOSED}), this

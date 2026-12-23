@@ -454,6 +454,30 @@ public sealed interface Shortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default EncryptCall<EncryptResponse> encrypt(Id id, byte[] data) {
+        return encrypt(id, Starts.data(data));
+    }
+
+    /**
+     * {@link #encrypt(String, byte[])} of the data an earlier request of a batch
+     * produced ({@link OperationData#outputOf(int)}), or of bytes
+     * ({@link OperationData#of(byte[])}). From 1.3.0 on.
+     *
+     * @param id the identifier of the object, as the server gave it
+     * @param data the plaintext
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default EncryptCall<EncryptResponse> encrypt(String id, OperationData data) {
+        return encrypt(Id.of(id), data);
+    }
+
+    /**
+     * {@link #encrypt(String, OperationData)} with an {@link Id}. From 1.3.0 on.
+     *
+     * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
+     * @param data the plaintext
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default EncryptCall<EncryptResponse> encrypt(Id id, OperationData data) {
         return new EncryptCall<>(Starts.encrypt(id, data), via());
     }
 
@@ -477,6 +501,30 @@ public sealed interface Shortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default DecryptCall<DecryptResponse> decrypt(Id id, byte[] data) {
+        return decrypt(id, Starts.data(data));
+    }
+
+    /**
+     * {@link #decrypt(String, byte[])} of the data an earlier request of a batch
+     * produced ({@link OperationData#outputOf(int)}), or of bytes
+     * ({@link OperationData#of(byte[])}). From 1.3.0 on.
+     *
+     * @param id the identifier of the object, as the server gave it
+     * @param data the ciphertext
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default DecryptCall<DecryptResponse> decrypt(String id, OperationData data) {
+        return decrypt(Id.of(id), data);
+    }
+
+    /**
+     * {@link #decrypt(String, OperationData)} with an {@link Id}. From 1.3.0 on.
+     *
+     * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
+     * @param data the ciphertext
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default DecryptCall<DecryptResponse> decrypt(Id id, OperationData data) {
         return new DecryptCall<>(Starts.decrypt(id, data), via());
     }
 
@@ -500,6 +548,30 @@ public sealed interface Shortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default SignCall<SignResponse> sign(Id id, byte[] data) {
+        return sign(id, Starts.data(data));
+    }
+
+    /**
+     * {@link #sign(String, byte[])} of the data an earlier request of a batch
+     * produced ({@link OperationData#outputOf(int)}), or of bytes
+     * ({@link OperationData#of(byte[])}). From 1.3.0 on.
+     *
+     * @param id the identifier of the object, as the server gave it
+     * @param data the data to sign
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default SignCall<SignResponse> sign(String id, OperationData data) {
+        return sign(Id.of(id), data);
+    }
+
+    /**
+     * {@link #sign(String, OperationData)} with an {@link Id}. From 1.3.0 on.
+     *
+     * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
+     * @param data the data to sign
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default SignCall<SignResponse> sign(Id id, OperationData data) {
         return new SignCall<>(Starts.sign(id, data), via());
     }
 
@@ -526,6 +598,32 @@ public sealed interface Shortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default SignatureVerifyCall<SignatureVerifyResponse> signatureVerify(Id id, byte[] data, byte[] signature) {
+        return signatureVerify(id, Starts.data(data), signature);
+    }
+
+    /**
+     * {@link #signatureVerify(String, byte[], byte[])} of the data an earlier request of a batch
+     * produced ({@link OperationData#outputOf(int)}), or of bytes
+     * ({@link OperationData#of(byte[])}). From 1.3.0 on.
+     *
+     * @param id the identifier of the object, as the server gave it
+     * @param data the data that was signed
+     * @param signature the signature
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default SignatureVerifyCall<SignatureVerifyResponse> signatureVerify(String id, OperationData data, byte[] signature) {
+        return signatureVerify(Id.of(id), data, signature);
+    }
+
+    /**
+     * {@link #signatureVerify(String, OperationData, byte[])} with an {@link Id}. From 1.3.0 on.
+     *
+     * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
+     * @param data the data that was signed
+     * @param signature the signature
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default SignatureVerifyCall<SignatureVerifyResponse> signatureVerify(Id id, OperationData data, byte[] signature) {
         return new SignatureVerifyCall<>(Starts.signatureVerify(id, data, signature), via());
     }
 
@@ -550,6 +648,30 @@ public sealed interface Shortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default MacCall<MacResponse> mac(Id id, byte[] data) {
+        return mac(id, Starts.data(data));
+    }
+
+    /**
+     * {@link #mac(String, byte[])} of the data an earlier request of a batch
+     * produced ({@link OperationData#outputOf(int)}), or of bytes
+     * ({@link OperationData#of(byte[])}). From 1.3.0 on.
+     *
+     * @param id the identifier of the object, as the server gave it
+     * @param data the data
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default MacCall<MacResponse> mac(String id, OperationData data) {
+        return mac(Id.of(id), data);
+    }
+
+    /**
+     * {@link #mac(String, OperationData)} with an {@link Id}. From 1.3.0 on.
+     *
+     * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
+     * @param data the data
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default MacCall<MacResponse> mac(Id id, OperationData data) {
         return new MacCall<>(Starts.mac(id, data), via());
     }
 
@@ -576,6 +698,32 @@ public sealed interface Shortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default MacVerifyCall<MacVerifyResponse> macVerify(Id id, byte[] data, byte[] mac) {
+        return macVerify(id, Starts.data(data), mac);
+    }
+
+    /**
+     * {@link #macVerify(String, byte[], byte[])} of the data an earlier request of a batch
+     * produced ({@link OperationData#outputOf(int)}), or of bytes
+     * ({@link OperationData#of(byte[])}). From 1.3.0 on.
+     *
+     * @param id the identifier of the object, as the server gave it
+     * @param data the data
+     * @param mac the code to check
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default MacVerifyCall<MacVerifyResponse> macVerify(String id, OperationData data, byte[] mac) {
+        return macVerify(Id.of(id), data, mac);
+    }
+
+    /**
+     * {@link #macVerify(String, OperationData, byte[])} with an {@link Id}. From 1.3.0 on.
+     *
+     * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
+     * @param data the data
+     * @param mac the code to check
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default MacVerifyCall<MacVerifyResponse> macVerify(Id id, OperationData data, byte[] mac) {
         return new MacVerifyCall<>(Starts.macVerify(id, data, mac), via());
     }
 

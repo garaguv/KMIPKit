@@ -1,6 +1,7 @@
 package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -369,8 +370,11 @@ class ServeTest {
                 () -> assertThrows(KmipException.class, () -> connection.serve(new Received().handler())));
             // Answered: it serves, and waits for the next one.
             client.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+            // Without waiting for what it is doing.
+            assertFalse(connection.isClosed());
             long closing = System.nanoTime();
             connection.close();
+            assertTrue(connection.isClosed());
             KmipException closed = serving.get(15, TimeUnit.SECONDS);
             assertTrue(System.nanoTime() - closing < 15_000_000_000L);
             assertEquals(ErrorKind.CONNECTION, closed.kind());

@@ -92,15 +92,24 @@ func init() {
 	}
 }
 
-// libraryFile names the shared library the program loaded, or says that it
-// is linked into the program.
-func libraryFile() string {
+// LibraryPath is the file the C library was loaded from, to know which of
+// several it was; "" when it is linked into the program. From 1.3.0 on.
+func LibraryPath() string {
 	file := C.kmipkit_go_library_file()
 	if file == nil {
-		return "linked into the program"
+		return ""
 	}
 	defer C.free(unsafe.Pointer(file))
 	return C.GoString(file)
+}
+
+// libraryFile names the shared library the program loaded, or says that it
+// is linked into the program.
+func libraryFile() string {
+	if file := LibraryPath(); file != "" {
+		return file
+	}
+	return "linked into the program"
 }
 
 // abiProblem is why a library of ABI found cannot be used by a package

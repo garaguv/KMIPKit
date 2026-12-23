@@ -138,48 +138,55 @@ internal static class ShortcutStarts
     internal static CertifyRequest Certify(Id id) =>
         new CertifyRequest().WithUniqueIdentifier(RequireId(id));
 
-    internal static EncryptRequest Encrypt(Id id, byte[] data)
+    internal static EncryptRequest Encrypt(Id id, OperationData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return new EncryptRequest().WithUniqueIdentifier(RequireId(id)).WithData(OperationData.Of(data));
+        return new EncryptRequest().WithUniqueIdentifier(RequireId(id)).WithData(data);
     }
 
-    internal static DecryptRequest Decrypt(Id id, byte[] data)
+    internal static DecryptRequest Decrypt(Id id, OperationData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return new DecryptRequest().WithUniqueIdentifier(RequireId(id)).WithData(OperationData.Of(data));
+        return new DecryptRequest().WithUniqueIdentifier(RequireId(id)).WithData(data);
     }
 
-    internal static SignRequest Sign(Id id, byte[] data)
+    internal static SignRequest Sign(Id id, OperationData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return new SignRequest().WithUniqueIdentifier(RequireId(id)).WithData(OperationData.Of(data));
+        return new SignRequest().WithUniqueIdentifier(RequireId(id)).WithData(data);
     }
 
-    internal static SignatureVerifyRequest SignatureVerify(Id id, byte[] data, byte[] signature)
+    internal static SignatureVerifyRequest SignatureVerify(Id id, OperationData data, byte[] signature)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(signature);
         return new SignatureVerifyRequest()
             .WithUniqueIdentifier(RequireId(id))
-            .WithData(OperationData.Of(data))
+            .WithData(data)
             .WithSignatureData(signature);
     }
 
-    internal static MacRequest Mac(Id id, byte[] data)
+    internal static MacRequest Mac(Id id, OperationData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return new MacRequest().WithUniqueIdentifier(RequireId(id)).WithData(OperationData.Of(data));
+        return new MacRequest().WithUniqueIdentifier(RequireId(id)).WithData(data);
     }
 
-    internal static MacVerifyRequest MacVerify(Id id, byte[] data, byte[] mac)
+    internal static MacVerifyRequest MacVerify(Id id, OperationData data, byte[] mac)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(mac);
         return new MacVerifyRequest()
             .WithUniqueIdentifier(RequireId(id))
-            .WithData(OperationData.Of(data))
+            .WithData(data)
             .WithMacData(mac);
+    }
+
+    /// <summary>The bytes a shortcut was given, as its request takes them.</summary>
+    internal static OperationData Data(byte[] data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return OperationData.Of(data);
     }
 
     private static Id RequireId(Id id)
@@ -718,6 +725,38 @@ public sealed class RetireCall<TResult>
     public override string ToString() => Show.Structure("RetireCall", "Id", _id, "State", _state == 0 ? null : _state);
 }
 
+/// <summary>Sending the shortcuts of an <see cref="AsyncPool"/> with a <see cref="CancellationToken"/>.</summary>
+public static class AsyncShortcutExtensions
+{
+    /// <summary>
+    /// <c>Send()</c>, unless <paramref name="cancellationToken"/> is cancelled already: then the task is cancelled and
+    /// nothing is sent. Once sent, it is not looked at. From 1.3.0 on.
+    /// </summary>
+    public static Task<TResponse> Send<TRequest, TResponse, TSelf>(
+        this Shortcut<TRequest, Task<TResponse>, TSelf> call, CancellationToken cancellationToken)
+        where TRequest : Request
+        where TSelf : Shortcut<TRequest, Task<TResponse>, TSelf>
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        return cancellationToken.IsCancellationRequested
+            ? Task.FromCanceled<TResponse>(cancellationToken)
+            : call.Send();
+    }
+
+    /// <summary>
+    /// <see cref="RetireCall{TResult}.Send"/>, unless <paramref name="cancellationToken"/> is cancelled already: then
+    /// the task is cancelled and nothing is sent. Once started, all its requests are sent. From 1.3.0 on.
+    /// </summary>
+    public static Task<DestroyResponse> Send(
+        this RetireCall<Task<DestroyResponse>> call, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        return cancellationToken.IsCancellationRequested
+            ? Task.FromCanceled<DestroyResponse>(cancellationToken)
+            : call.Send();
+    }
+}
+
 /// <summary>Fluent shortcuts implemented by <see cref="Client"/>.</summary>
 public interface IShortcuts
 {
@@ -755,16 +794,82 @@ public interface IShortcuts
     CertifyCall<CertifyResponse> Certify(Id id);
     EncryptCall<EncryptResponse> Encrypt(string id, byte[] data);
     EncryptCall<EncryptResponse> Encrypt(Id id, byte[] data);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    EncryptCall<EncryptResponse> Encrypt(string id, OperationData data) => Encrypt(Id.Of(id), data);
+
+    /// <inheritdoc cref="Encrypt(string, OperationData)"/>
+    EncryptCall<EncryptResponse> Encrypt(Id id, OperationData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Encrypt(id, Array.Empty<byte>()).With(request => request.Data = data);
+    }
+
     DecryptCall<DecryptResponse> Decrypt(string id, byte[] data);
     DecryptCall<DecryptResponse> Decrypt(Id id, byte[] data);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    DecryptCall<DecryptResponse> Decrypt(string id, OperationData data) => Decrypt(Id.Of(id), data);
+
+    /// <inheritdoc cref="Decrypt(string, OperationData)"/>
+    DecryptCall<DecryptResponse> Decrypt(Id id, OperationData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Decrypt(id, Array.Empty<byte>()).With(request => request.Data = data);
+    }
+
     SignCall<SignResponse> Sign(string id, byte[] data);
     SignCall<SignResponse> Sign(Id id, byte[] data);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    SignCall<SignResponse> Sign(string id, OperationData data) => Sign(Id.Of(id), data);
+
+    /// <inheritdoc cref="Sign(string, OperationData)"/>
+    SignCall<SignResponse> Sign(Id id, OperationData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Sign(id, Array.Empty<byte>()).With(request => request.Data = data);
+    }
+
     SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(string id, byte[] data, byte[] signature);
     SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(Id id, byte[] data, byte[] signature);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(string id, OperationData data, byte[] signature) => SignatureVerify(Id.Of(id), data, signature);
+
+    /// <inheritdoc cref="SignatureVerify(string, OperationData, byte[])"/>
+    SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(Id id, OperationData data, byte[] signature)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return SignatureVerify(id, Array.Empty<byte>(), signature).With(request => request.Data = data);
+    }
+
     MacCall<MacResponse> Mac(string id, byte[] data);
     MacCall<MacResponse> Mac(Id id, byte[] data);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    MacCall<MacResponse> Mac(string id, OperationData data) => Mac(Id.Of(id), data);
+
+    /// <inheritdoc cref="Mac(string, OperationData)"/>
+    MacCall<MacResponse> Mac(Id id, OperationData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Mac(id, Array.Empty<byte>()).With(request => request.Data = data);
+    }
+
     MacVerifyCall<MacVerifyResponse> MacVerify(string id, byte[] data, byte[] mac);
     MacVerifyCall<MacVerifyResponse> MacVerify(Id id, byte[] data, byte[] mac);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    MacVerifyCall<MacVerifyResponse> MacVerify(string id, OperationData data, byte[] mac) => MacVerify(Id.Of(id), data, mac);
+
+    /// <inheritdoc cref="MacVerify(string, OperationData, byte[])"/>
+    MacVerifyCall<MacVerifyResponse> MacVerify(Id id, OperationData data, byte[] mac)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return MacVerify(id, Array.Empty<byte>(), mac).With(request => request.Data = data);
+    }
+
 }
 
 /// <summary>Fluent asynchronous shortcuts implemented by <see cref="AsyncPool"/>.</summary>
@@ -804,16 +909,82 @@ public interface IAsyncShortcuts
     CertifyCall<Task<CertifyResponse>> Certify(Id id);
     EncryptCall<Task<EncryptResponse>> Encrypt(string id, byte[] data);
     EncryptCall<Task<EncryptResponse>> Encrypt(Id id, byte[] data);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    EncryptCall<Task<EncryptResponse>> Encrypt(string id, OperationData data) => Encrypt(Id.Of(id), data);
+
+    /// <inheritdoc cref="Encrypt(string, OperationData)"/>
+    EncryptCall<Task<EncryptResponse>> Encrypt(Id id, OperationData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Encrypt(id, Array.Empty<byte>()).With(request => request.Data = data);
+    }
+
     DecryptCall<Task<DecryptResponse>> Decrypt(string id, byte[] data);
     DecryptCall<Task<DecryptResponse>> Decrypt(Id id, byte[] data);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    DecryptCall<Task<DecryptResponse>> Decrypt(string id, OperationData data) => Decrypt(Id.Of(id), data);
+
+    /// <inheritdoc cref="Decrypt(string, OperationData)"/>
+    DecryptCall<Task<DecryptResponse>> Decrypt(Id id, OperationData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Decrypt(id, Array.Empty<byte>()).With(request => request.Data = data);
+    }
+
     SignCall<Task<SignResponse>> Sign(string id, byte[] data);
     SignCall<Task<SignResponse>> Sign(Id id, byte[] data);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    SignCall<Task<SignResponse>> Sign(string id, OperationData data) => Sign(Id.Of(id), data);
+
+    /// <inheritdoc cref="Sign(string, OperationData)"/>
+    SignCall<Task<SignResponse>> Sign(Id id, OperationData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Sign(id, Array.Empty<byte>()).With(request => request.Data = data);
+    }
+
     SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(string id, byte[] data, byte[] signature);
     SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(Id id, byte[] data, byte[] signature);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(string id, OperationData data, byte[] signature) => SignatureVerify(Id.Of(id), data, signature);
+
+    /// <inheritdoc cref="SignatureVerify(string, OperationData, byte[])"/>
+    SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(Id id, OperationData data, byte[] signature)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return SignatureVerify(id, Array.Empty<byte>(), signature).With(request => request.Data = data);
+    }
+
     MacCall<Task<MacResponse>> Mac(string id, byte[] data);
     MacCall<Task<MacResponse>> Mac(Id id, byte[] data);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    MacCall<Task<MacResponse>> Mac(string id, OperationData data) => Mac(Id.Of(id), data);
+
+    /// <inheritdoc cref="Mac(string, OperationData)"/>
+    MacCall<Task<MacResponse>> Mac(Id id, OperationData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return Mac(id, Array.Empty<byte>()).With(request => request.Data = data);
+    }
+
     MacVerifyCall<Task<MacVerifyResponse>> MacVerify(string id, byte[] data, byte[] mac);
     MacVerifyCall<Task<MacVerifyResponse>> MacVerify(Id id, byte[] data, byte[] mac);
+
+    /// <summary>The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>). From 1.3.0 on.</summary>
+    MacVerifyCall<Task<MacVerifyResponse>> MacVerify(string id, OperationData data, byte[] mac) => MacVerify(Id.Of(id), data, mac);
+
+    /// <inheritdoc cref="MacVerify(string, OperationData, byte[])"/>
+    MacVerifyCall<Task<MacVerifyResponse>> MacVerify(Id id, OperationData data, byte[] mac)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return MacVerify(id, Array.Empty<byte>(), mac).With(request => request.Data = data);
+    }
+
 }
 
 public sealed partial class Client
@@ -895,27 +1066,81 @@ public sealed partial class Client
         new(ShortcutStarts.Certify(id), SyncVia<CertifyRequest, CertifyResponse, CertifyCall<CertifyResponse>>());
 
     public EncryptCall<EncryptResponse> Encrypt(string id, byte[] data) => Encrypt(Id.Of(id), data);
-    public EncryptCall<EncryptResponse> Encrypt(Id id, byte[] data) =>
+    public EncryptCall<EncryptResponse> Encrypt(Id id, byte[] data) => Encrypt(id, ShortcutStarts.Data(data));
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public EncryptCall<EncryptResponse> Encrypt(string id, OperationData data) => Encrypt(Id.Of(id), data);
+
+    /// <inheritdoc cref="Encrypt(string, OperationData)"/>
+    public EncryptCall<EncryptResponse> Encrypt(Id id, OperationData data) =>
         new(ShortcutStarts.Encrypt(id, data), SyncVia<EncryptRequest, EncryptResponse, EncryptCall<EncryptResponse>>());
 
     public DecryptCall<DecryptResponse> Decrypt(string id, byte[] data) => Decrypt(Id.Of(id), data);
-    public DecryptCall<DecryptResponse> Decrypt(Id id, byte[] data) =>
+    public DecryptCall<DecryptResponse> Decrypt(Id id, byte[] data) => Decrypt(id, ShortcutStarts.Data(data));
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public DecryptCall<DecryptResponse> Decrypt(string id, OperationData data) => Decrypt(Id.Of(id), data);
+
+    /// <inheritdoc cref="Decrypt(string, OperationData)"/>
+    public DecryptCall<DecryptResponse> Decrypt(Id id, OperationData data) =>
         new(ShortcutStarts.Decrypt(id, data), SyncVia<DecryptRequest, DecryptResponse, DecryptCall<DecryptResponse>>());
 
     public SignCall<SignResponse> Sign(string id, byte[] data) => Sign(Id.Of(id), data);
-    public SignCall<SignResponse> Sign(Id id, byte[] data) =>
+    public SignCall<SignResponse> Sign(Id id, byte[] data) => Sign(id, ShortcutStarts.Data(data));
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public SignCall<SignResponse> Sign(string id, OperationData data) => Sign(Id.Of(id), data);
+
+    /// <inheritdoc cref="Sign(string, OperationData)"/>
+    public SignCall<SignResponse> Sign(Id id, OperationData data) =>
         new(ShortcutStarts.Sign(id, data), SyncVia<SignRequest, SignResponse, SignCall<SignResponse>>());
 
     public SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(string id, byte[] data, byte[] signature) => SignatureVerify(Id.Of(id), data, signature);
-    public SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(Id id, byte[] data, byte[] signature) =>
+    public SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(Id id, byte[] data, byte[] signature) => SignatureVerify(id, ShortcutStarts.Data(data), signature);
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(string id, OperationData data, byte[] signature) => SignatureVerify(Id.Of(id), data, signature);
+
+    /// <inheritdoc cref="SignatureVerify(string, OperationData, byte[])"/>
+    public SignatureVerifyCall<SignatureVerifyResponse> SignatureVerify(Id id, OperationData data, byte[] signature) =>
         new(ShortcutStarts.SignatureVerify(id, data, signature), SyncVia<SignatureVerifyRequest, SignatureVerifyResponse, SignatureVerifyCall<SignatureVerifyResponse>>());
 
     public MacCall<MacResponse> Mac(string id, byte[] data) => Mac(Id.Of(id), data);
-    public MacCall<MacResponse> Mac(Id id, byte[] data) =>
+    public MacCall<MacResponse> Mac(Id id, byte[] data) => Mac(id, ShortcutStarts.Data(data));
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public MacCall<MacResponse> Mac(string id, OperationData data) => Mac(Id.Of(id), data);
+
+    /// <inheritdoc cref="Mac(string, OperationData)"/>
+    public MacCall<MacResponse> Mac(Id id, OperationData data) =>
         new(ShortcutStarts.Mac(id, data), SyncVia<MacRequest, MacResponse, MacCall<MacResponse>>());
 
     public MacVerifyCall<MacVerifyResponse> MacVerify(string id, byte[] data, byte[] mac) => MacVerify(Id.Of(id), data, mac);
-    public MacVerifyCall<MacVerifyResponse> MacVerify(Id id, byte[] data, byte[] mac) =>
+    public MacVerifyCall<MacVerifyResponse> MacVerify(Id id, byte[] data, byte[] mac) => MacVerify(id, ShortcutStarts.Data(data), mac);
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public MacVerifyCall<MacVerifyResponse> MacVerify(string id, OperationData data, byte[] mac) => MacVerify(Id.Of(id), data, mac);
+
+    /// <inheritdoc cref="MacVerify(string, OperationData, byte[])"/>
+    public MacVerifyCall<MacVerifyResponse> MacVerify(Id id, OperationData data, byte[] mac) =>
         new(ShortcutStarts.MacVerify(id, data, mac), SyncVia<MacVerifyRequest, MacVerifyResponse, MacVerifyCall<MacVerifyResponse>>());
 }
 
@@ -998,26 +1223,80 @@ public sealed partial class AsyncPool
         new(ShortcutStarts.Certify(id), AsyncVia<CertifyRequest, CertifyResponse, CertifyCall<Task<CertifyResponse>>>());
 
     public EncryptCall<Task<EncryptResponse>> Encrypt(string id, byte[] data) => Encrypt(Id.Of(id), data);
-    public EncryptCall<Task<EncryptResponse>> Encrypt(Id id, byte[] data) =>
+    public EncryptCall<Task<EncryptResponse>> Encrypt(Id id, byte[] data) => Encrypt(id, ShortcutStarts.Data(data));
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public EncryptCall<Task<EncryptResponse>> Encrypt(string id, OperationData data) => Encrypt(Id.Of(id), data);
+
+    /// <inheritdoc cref="Encrypt(string, OperationData)"/>
+    public EncryptCall<Task<EncryptResponse>> Encrypt(Id id, OperationData data) =>
         new(ShortcutStarts.Encrypt(id, data), AsyncVia<EncryptRequest, EncryptResponse, EncryptCall<Task<EncryptResponse>>>());
 
     public DecryptCall<Task<DecryptResponse>> Decrypt(string id, byte[] data) => Decrypt(Id.Of(id), data);
-    public DecryptCall<Task<DecryptResponse>> Decrypt(Id id, byte[] data) =>
+    public DecryptCall<Task<DecryptResponse>> Decrypt(Id id, byte[] data) => Decrypt(id, ShortcutStarts.Data(data));
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public DecryptCall<Task<DecryptResponse>> Decrypt(string id, OperationData data) => Decrypt(Id.Of(id), data);
+
+    /// <inheritdoc cref="Decrypt(string, OperationData)"/>
+    public DecryptCall<Task<DecryptResponse>> Decrypt(Id id, OperationData data) =>
         new(ShortcutStarts.Decrypt(id, data), AsyncVia<DecryptRequest, DecryptResponse, DecryptCall<Task<DecryptResponse>>>());
 
     public SignCall<Task<SignResponse>> Sign(string id, byte[] data) => Sign(Id.Of(id), data);
-    public SignCall<Task<SignResponse>> Sign(Id id, byte[] data) =>
+    public SignCall<Task<SignResponse>> Sign(Id id, byte[] data) => Sign(id, ShortcutStarts.Data(data));
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public SignCall<Task<SignResponse>> Sign(string id, OperationData data) => Sign(Id.Of(id), data);
+
+    /// <inheritdoc cref="Sign(string, OperationData)"/>
+    public SignCall<Task<SignResponse>> Sign(Id id, OperationData data) =>
         new(ShortcutStarts.Sign(id, data), AsyncVia<SignRequest, SignResponse, SignCall<Task<SignResponse>>>());
 
     public SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(string id, byte[] data, byte[] signature) => SignatureVerify(Id.Of(id), data, signature);
-    public SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(Id id, byte[] data, byte[] signature) =>
+    public SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(Id id, byte[] data, byte[] signature) => SignatureVerify(id, ShortcutStarts.Data(data), signature);
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(string id, OperationData data, byte[] signature) => SignatureVerify(Id.Of(id), data, signature);
+
+    /// <inheritdoc cref="SignatureVerify(string, OperationData, byte[])"/>
+    public SignatureVerifyCall<Task<SignatureVerifyResponse>> SignatureVerify(Id id, OperationData data, byte[] signature) =>
         new(ShortcutStarts.SignatureVerify(id, data, signature), AsyncVia<SignatureVerifyRequest, SignatureVerifyResponse, SignatureVerifyCall<Task<SignatureVerifyResponse>>>());
 
     public MacCall<Task<MacResponse>> Mac(string id, byte[] data) => Mac(Id.Of(id), data);
-    public MacCall<Task<MacResponse>> Mac(Id id, byte[] data) =>
+    public MacCall<Task<MacResponse>> Mac(Id id, byte[] data) => Mac(id, ShortcutStarts.Data(data));
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public MacCall<Task<MacResponse>> Mac(string id, OperationData data) => Mac(Id.Of(id), data);
+
+    /// <inheritdoc cref="Mac(string, OperationData)"/>
+    public MacCall<Task<MacResponse>> Mac(Id id, OperationData data) =>
         new(ShortcutStarts.Mac(id, data), AsyncVia<MacRequest, MacResponse, MacCall<Task<MacResponse>>>());
 
     public MacVerifyCall<Task<MacVerifyResponse>> MacVerify(string id, byte[] data, byte[] mac) => MacVerify(Id.Of(id), data, mac);
-    public MacVerifyCall<Task<MacVerifyResponse>> MacVerify(Id id, byte[] data, byte[] mac) =>
+    public MacVerifyCall<Task<MacVerifyResponse>> MacVerify(Id id, byte[] data, byte[] mac) => MacVerify(id, ShortcutStarts.Data(data), mac);
+
+    /// <summary>
+    /// The same, of the data an earlier request of a batch produced (<see cref="OperationData.OutputOf"/>).
+    /// From 1.3.0 on.
+    /// </summary>
+    public MacVerifyCall<Task<MacVerifyResponse>> MacVerify(string id, OperationData data, byte[] mac) => MacVerify(Id.Of(id), data, mac);
+
+    /// <inheritdoc cref="MacVerify(string, OperationData, byte[])"/>
+    public MacVerifyCall<Task<MacVerifyResponse>> MacVerify(Id id, OperationData data, byte[] mac) =>
         new(ShortcutStarts.MacVerify(id, data, mac), AsyncVia<MacVerifyRequest, MacVerifyResponse, MacVerifyCall<Task<MacVerifyResponse>>>());
 }

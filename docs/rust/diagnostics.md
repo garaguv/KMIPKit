@@ -92,7 +92,8 @@ The function is given an `Event` as each thing happens: `Request`,
 program that logs the exchanges its own way calls its macro there. A trace
 is the program's, for one client; the library's own lines, for every
 client, are [its logs](#the-librarys-logs). `client.set_trace(function)` sets it on a
-client already connected, and `set_trace` of an `aio::Pool` on the pool.
+client already connected, and `set_trace` of an `aio::Pool` on the pool;
+`clear_trace()`, from 1.3.0 on, stops it on either.
 
 The function must be `Send + Sync`: it is called on the thread that makes
 the call, by every client of a pool, so it can be called from several

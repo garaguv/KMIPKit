@@ -89,6 +89,18 @@ public final class Attributes implements Iterable<Item> {
     }
 
     /**
+     * Adds a <em>Cryptographic Usage Mask</em>: what a key may be used for.
+     * From 1.3.0 on.
+     *
+     * @param bits the bits of
+     *     {@link io.github.kmipkit.spec.CryptographicUsageMask}
+     * @return this list
+     */
+    public Attributes addUsage(int bits) {
+        return addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, bits);
+    }
+
+    /**
      * Adds an attribute whose value is a Long Integer.
      *
      * @param tag the attribute

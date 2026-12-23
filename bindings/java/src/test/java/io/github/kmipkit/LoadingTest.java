@@ -1,6 +1,7 @@
 package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -143,6 +144,9 @@ class LoadingTest {
         assertEquals(Abi.ABI_VERSION, Kmip.abiVersion());
         assertTrue(Kmip.libraryVersion().matches("\\d+\\.\\d+\\.\\d+"), Kmip.libraryVersion());
         assertTrue(Kmip.openSslVersion().startsWith("OpenSSL "), Kmip.openSslVersion());
+        assertTrue(java.nio.file.Path.of(Kmip.libraryPath()).getFileName().toString().contains("kmipkit_c"),
+            Kmip.libraryPath());
+        assertFalse(Kmip.libraryPath().contains("("), Kmip.libraryPath());
         assertNull(Library.abiProblem("libkmipkit_c.so", 1, 1));
         assertEquals("the KMIPKit library /opt/lib/libkmipkit_c.so.2 has ABI 2, and this jar needs "
                 + "ABI 1: use a release of kmipkit_c with ABI 1 (docs/releases.md), or "

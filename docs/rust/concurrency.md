@@ -109,8 +109,9 @@ fn renew(pool: &kmipkit::aio::Pool, old_ticket: &Credential, new_ticket: Credent
 }
 ```
 
-`add_vendor`, `set_unreadable_attributes`, `set_request_hook` and
-`clear_request_hook` ([checking requests](request-hook.md)) are there too, and
+`add_vendor`, `set_unreadable_attributes`, `clear_trace` (from 1.3.0 on),
+`set_request_hook` and `clear_request_hook`
+([checking requests](request-hook.md)) are there too, and
 `settings` says what the pool has now. They take `&self` and can be called from any
 task. A change holds for every client taken after it, over a connection that
 was already open or a new one, in every clone of the pool, and for the pool's

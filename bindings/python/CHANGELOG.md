@@ -63,6 +63,8 @@ A program that changes nothing sees this:
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/python/envelope.md](../../docs/python/envelope.md)).
   Both need a kmipkit_c of 1.3.0 or later.
+- `closed` of `Pool`, `AsyncPool`, `Listener`, `Connection` and `Envelope`, as `Client` has it.
+- `library_path`: the file the native library was loaded from.
 
 ### Fixed
 

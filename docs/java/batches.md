@@ -48,7 +48,8 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   Placeholder*: the object of the last request of the batch that had one.
   The server keeps it; the client never sees the identifier in between.
 - **Data, too.** `OperationData.outputOf(Data.ENCRYPT)` in place of the
-  bytes of `.data(...)` is the output of an earlier *Encrypt* of the batch
+  bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from
+  1.3.0 on), is the output of an earlier *Encrypt* of the batch
   (`io.github.kmipkit.spec.Data` has the others), and
   `OperationData.index(n)` is the nth data of the batch.
 - **A batch is for one thread at a time.**

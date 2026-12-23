@@ -1670,6 +1670,11 @@ class Pool(Uncopied):
             in_use: int = _library.lib_1_2_0().kmip_pool_in_use(pool)
         return in_use
 
+    @property
+    def closed(self) -> bool:
+        """Whether `close` was called. From 1.3.0 on."""
+        return self._life.closed
+
     def close(self) -> None:
         """Closes the pool. Calls that start from now on raise `ValueError`;
         the clients it lent are given back (each after the call it is in),

@@ -145,7 +145,8 @@ def test_the_library_is_loaded_with_every_function() -> None:
     assert re.fullmatch(r"\d+\.\d+\.\d+", kmipkit.library_version())
     assert kmipkit.openssl_version().startswith("OpenSSL ")
     assert kmipkit.abi_version() == _library.ABI == _ffi.KMIP_ABI_VERSION
-    assert _library.library_path() is not None
+    # "/.../libkmipkit_c.so.1.2.0", "libkmipkit_c.1.dylib", "kmipkit_c-system.dll"
+    assert "kmipkit_c" in Path(kmipkit.library_path()).name
     with pytest.raises(RuntimeError):
         kmipkit.load_library("/nowhere/libkmipkit_c.so")
 

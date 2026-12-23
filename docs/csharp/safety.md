@@ -38,7 +38,8 @@ implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 
 How `HandleLock` guards every handle:
 
-- **Disposing twice is a no-op.**
+- **Disposing twice is a no-op.** `IsClosed` says whether it is disposed (not on
+  `Batch`).
 - **Use-after-dispose is impossible in native code:** once `Dispose()` starts,
   `HandleLock` rejects new calls with `ObjectDisposedException` before touching
   native code (for `Listener.Accept()`, it throws `KmipLibraryException` with

@@ -300,9 +300,17 @@ SignCall<SignResponse> Client::sign(std::string_view id, std::span<const std::ui
 }
 
 SignCall<SignResponse> Client::sign(Id id, std::span<const std::uint8_t> data) {
+    return sign(std::move(id), OperationData::of(data));
+}
+
+SignCall<SignResponse> Client::sign(std::string_view id, OperationData data) {
+    return sign(Id::of(std::string(id)), std::move(data));
+}
+
+SignCall<SignResponse> Client::sign(Id id, OperationData data) {
     SignRequest req{};
     req.unique_identifier = std::move(id);
-    req.data = OperationData::of(data);
+    req.data = std::move(data);
     return make_sync_call<SignCall<SignResponse>>(*this, std::move(req));
 }
 
@@ -315,9 +323,19 @@ SignatureVerifyCall<SignatureVerifyResponse> Client::signature_verify(
 
 SignatureVerifyCall<SignatureVerifyResponse> Client::signature_verify(
     Id id, std::span<const std::uint8_t> data, std::span<const std::uint8_t> signature) {
+    return signature_verify(std::move(id), OperationData::of(data), signature);
+}
+
+SignatureVerifyCall<SignatureVerifyResponse> Client::signature_verify(
+    std::string_view id, OperationData data, std::span<const std::uint8_t> signature) {
+    return signature_verify(Id::of(std::string(id)), std::move(data), signature);
+}
+
+SignatureVerifyCall<SignatureVerifyResponse> Client::signature_verify(
+    Id id, OperationData data, std::span<const std::uint8_t> signature) {
     SignatureVerifyRequest req{};
     req.unique_identifier = std::move(id);
-    req.data = OperationData::of(data);
+    req.data = std::move(data);
     req.signature_data = std::vector<std::uint8_t>(signature.begin(), signature.end());
     return make_sync_call<SignatureVerifyCall<SignatureVerifyResponse>>(*this, std::move(req));
 }
@@ -327,9 +345,17 @@ MacCall<MACResponse> Client::mac(std::string_view id, std::span<const std::uint8
 }
 
 MacCall<MACResponse> Client::mac(Id id, std::span<const std::uint8_t> data) {
+    return mac(std::move(id), OperationData::of(data));
+}
+
+MacCall<MACResponse> Client::mac(std::string_view id, OperationData data) {
+    return mac(Id::of(std::string(id)), std::move(data));
+}
+
+MacCall<MACResponse> Client::mac(Id id, OperationData data) {
     MACRequest req{};
     req.unique_identifier = std::move(id);
-    req.data = OperationData::of(data);
+    req.data = std::move(data);
     return make_sync_call<MacCall<MACResponse>>(*this, std::move(req));
 }
 
@@ -342,9 +368,19 @@ MacVerifyCall<MACVerifyResponse> Client::mac_verify(
 
 MacVerifyCall<MACVerifyResponse> Client::mac_verify(
     Id id, std::span<const std::uint8_t> data, std::span<const std::uint8_t> mac_data) {
+    return mac_verify(std::move(id), OperationData::of(data), mac_data);
+}
+
+MacVerifyCall<MACVerifyResponse> Client::mac_verify(
+    std::string_view id, OperationData data, std::span<const std::uint8_t> mac_data) {
+    return mac_verify(Id::of(std::string(id)), std::move(data), mac_data);
+}
+
+MacVerifyCall<MACVerifyResponse> Client::mac_verify(
+    Id id, OperationData data, std::span<const std::uint8_t> mac_data) {
     MACVerifyRequest req{};
     req.unique_identifier = std::move(id);
-    req.data = OperationData::of(data);
+    req.data = std::move(data);
     req.mac_data = std::vector<std::uint8_t>(mac_data.begin(), mac_data.end());
     return make_sync_call<MacVerifyCall<MACVerifyResponse>>(*this, std::move(req));
 }
@@ -590,9 +626,17 @@ SignCall<std::future<SignResponse>> AsyncPool::sign(
 }
 
 SignCall<std::future<SignResponse>> AsyncPool::sign(Id id, std::span<const std::uint8_t> data) {
+    return sign(std::move(id), OperationData::of(data));
+}
+
+SignCall<std::future<SignResponse>> AsyncPool::sign(std::string_view id, OperationData data) {
+    return sign(Id::of(std::string(id)), std::move(data));
+}
+
+SignCall<std::future<SignResponse>> AsyncPool::sign(Id id, OperationData data) {
     SignRequest req{};
     req.unique_identifier = std::move(id);
-    req.data = OperationData::of(data);
+    req.data = std::move(data);
     return make_async_call<SignCall<std::future<SignResponse>>>(*this, std::move(req));
 }
 
@@ -605,9 +649,19 @@ SignatureVerifyCall<std::future<SignatureVerifyResponse>> AsyncPool::signature_v
 
 SignatureVerifyCall<std::future<SignatureVerifyResponse>> AsyncPool::signature_verify(
     Id id, std::span<const std::uint8_t> data, std::span<const std::uint8_t> signature) {
+    return signature_verify(std::move(id), OperationData::of(data), signature);
+}
+
+SignatureVerifyCall<std::future<SignatureVerifyResponse>> AsyncPool::signature_verify(
+    std::string_view id, OperationData data, std::span<const std::uint8_t> signature) {
+    return signature_verify(Id::of(std::string(id)), std::move(data), signature);
+}
+
+SignatureVerifyCall<std::future<SignatureVerifyResponse>> AsyncPool::signature_verify(
+    Id id, OperationData data, std::span<const std::uint8_t> signature) {
     SignatureVerifyRequest req{};
     req.unique_identifier = std::move(id);
-    req.data = OperationData::of(data);
+    req.data = std::move(data);
     req.signature_data = std::vector<std::uint8_t>(signature.begin(), signature.end());
     return make_async_call<SignatureVerifyCall<std::future<SignatureVerifyResponse>>>(
         *this, std::move(req));
@@ -619,9 +673,17 @@ MacCall<std::future<MACResponse>> AsyncPool::mac(
 }
 
 MacCall<std::future<MACResponse>> AsyncPool::mac(Id id, std::span<const std::uint8_t> data) {
+    return mac(std::move(id), OperationData::of(data));
+}
+
+MacCall<std::future<MACResponse>> AsyncPool::mac(std::string_view id, OperationData data) {
+    return mac(Id::of(std::string(id)), std::move(data));
+}
+
+MacCall<std::future<MACResponse>> AsyncPool::mac(Id id, OperationData data) {
     MACRequest req{};
     req.unique_identifier = std::move(id);
-    req.data = OperationData::of(data);
+    req.data = std::move(data);
     return make_async_call<MacCall<std::future<MACResponse>>>(*this, std::move(req));
 }
 
@@ -634,9 +696,19 @@ MacVerifyCall<std::future<MACVerifyResponse>> AsyncPool::mac_verify(
 
 MacVerifyCall<std::future<MACVerifyResponse>> AsyncPool::mac_verify(
     Id id, std::span<const std::uint8_t> data, std::span<const std::uint8_t> mac_data) {
+    return mac_verify(std::move(id), OperationData::of(data), mac_data);
+}
+
+MacVerifyCall<std::future<MACVerifyResponse>> AsyncPool::mac_verify(
+    std::string_view id, OperationData data, std::span<const std::uint8_t> mac_data) {
+    return mac_verify(Id::of(std::string(id)), std::move(data), mac_data);
+}
+
+MacVerifyCall<std::future<MACVerifyResponse>> AsyncPool::mac_verify(
+    Id id, OperationData data, std::span<const std::uint8_t> mac_data) {
     MACVerifyRequest req{};
     req.unique_identifier = std::move(id);
-    req.data = OperationData::of(data);
+    req.data = std::move(data);
     req.mac_data = std::vector<std::uint8_t>(mac_data.begin(), mac_data.end());
     return make_async_call<MacVerifyCall<std::future<MACVerifyResponse>>>(*this, std::move(req));
 }

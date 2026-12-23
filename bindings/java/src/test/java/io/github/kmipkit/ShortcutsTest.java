@@ -15,6 +15,7 @@ import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.Data;
 import io.github.kmipkit.spec.HashingAlgorithm;
 import io.github.kmipkit.spec.KeyCompressionType;
 import io.github.kmipkit.spec.KeyFormatType;
@@ -427,6 +428,21 @@ class ShortcutsTest {
                     .lastPart(),
                 new MacVerifyRequest().uniqueIdentifier("k").data(DATA).macData(OTHER).cryptographicParameters(hmac)
                     .initIndicator(true).correlationValue(OTHER).finalIndicator(true));
+
+            // What an earlier request of a batch produced, in place of the bytes.
+            OperationData output = OperationData.outputOf(Data.DECRYPT);
+            same(tls, echo, c -> c.encrypt("k", output), new EncryptRequest().uniqueIdentifier("k").data(output));
+            same(tls, echo, c -> c.decrypt("k", output), new DecryptRequest().uniqueIdentifier("k").data(output));
+            same(tls, echo, c -> c.sign("k", output), new SignRequest().uniqueIdentifier("k").data(output));
+            same(tls, echo, c -> c.signatureVerify("k", output, OTHER),
+                new SignatureVerifyRequest().uniqueIdentifier("k").data(output).signatureData(OTHER));
+            same(tls, echo, c -> c.mac("k", output), new MacRequest().uniqueIdentifier("k").data(output));
+            same(tls, echo, c -> c.macVerify("k", output, OTHER),
+                new MacVerifyRequest().uniqueIdentifier("k").data(output).macData(OTHER));
+            // The parameters by their fields, without item().
+            CryptographicParameters fields = new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256);
+            same(tls, echo, c -> c.sign("k", DATA).parameters(fields),
+                new SignRequest().uniqueIdentifier("k").data(DATA).cryptographicParameters(fields.item()));
         }
     }
 
@@ -441,6 +457,15 @@ class ShortcutsTest {
                     .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 128).addName("k")));
             cases.put(p -> p.encrypt("k", DATA).parameters(gcm()),
                 new EncryptRequest().uniqueIdentifier("k").data(DATA).cryptographicParameters(gcm()));
+            OperationData output = OperationData.outputOf(Data.DECRYPT);
+            cases.put(p -> p.encrypt("k", output), new EncryptRequest().uniqueIdentifier("k").data(output));
+            cases.put(p -> p.decrypt("k", output), new DecryptRequest().uniqueIdentifier("k").data(output));
+            cases.put(p -> p.sign("k", output), new SignRequest().uniqueIdentifier("k").data(output));
+            cases.put(p -> p.signatureVerify("k", output, OTHER),
+                new SignatureVerifyRequest().uniqueIdentifier("k").data(output).signatureData(OTHER));
+            cases.put(p -> p.mac("k", output), new MacRequest().uniqueIdentifier("k").data(output));
+            cases.put(p -> p.macVerify("k", output, OTHER),
+                new MacVerifyRequest().uniqueIdentifier("k").data(output).macData(OTHER));
             cases.put(p -> p.getAttributes(Id.of("k")).attribute(Tag.STATE), new GetAttributesRequest().uniqueIdentifier("k")
                 .attributeReferences(List.of(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.STATE))));
             for (Map.Entry<Function<AsyncPool, Shortcut<?, ?, ?>>, Request<?>> c : cases.entrySet()) {
@@ -714,7 +739,8 @@ class ShortcutsTest {
             assertThrows(NullPointerException.class, () -> client.get((Id) null));
             assertThrows(NullPointerException.class, () -> client.deleteAttribute("k", (Item) null));
             assertThrows(NullPointerException.class, () -> client.getAttributes("k").attribute((Item) null));
-            assertThrows(NullPointerException.class, () -> client.encrypt("k", null));
+            assertThrows(NullPointerException.class, () -> client.encrypt("k", (byte[]) null));
+            assertThrows(NullPointerException.class, () -> client.encrypt("k", (OperationData) null));
             assertThrows(NullPointerException.class, () -> client.revoke("k", null));
             assertThrows(NullPointerException.class, () -> client.register((Item) null));
             assertThrows(NullPointerException.class, () -> client.register((RegisterRequest) null));

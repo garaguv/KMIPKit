@@ -86,11 +86,14 @@ final class Library {
     /** Why the library cannot be used, or null. */
     private static final UnsatisfiedLinkError FAILURE;
 
+    /** The file it was loaded from, or its name if the system's loader found it. */
+    private static final String PATH;
+
     static {
         SymbolLookup lookup = null;
         UnsatisfiedLinkError failure = null;
+        String[] file = new String[2];
         try {
-            String[] file = new String[1];
             lookup = lookup(file);
             String problem = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"))
                 ? abiProblem(lookup, file[0]) : null;
@@ -112,11 +115,18 @@ final class Library {
         }
         LOOKUP = lookup;
         FAILURE = failure;
+        PATH = file[1];
     }
 
     private Library() {}
 
-    /** The library, and in {@code file[0]} what to call it in a message. */
+    /** What {@link Kmip#libraryPath()} gives. */
+    static String path() {
+        usable();
+        return PATH;
+    }
+
+    /** The library, in {@code file[0]} what to call it in a message, and in {@code file[1]} its file. */
     private static SymbolLookup lookup(String[] file) {
         // The layouts of the ABI are those of a 64-bit system: a size_t is a
         // long, as on every system the JDK's foreign function support runs on.
@@ -138,6 +148,7 @@ final class Library {
                 throw new UnsatisfiedLinkError(from + " names " + path + ", which is not a file");
             }
             file[0] = path.toString();
+            file[1] = file[0];
             return open(path, from);
         }
         // The jar's own comes last: a library installed on the system wins,
@@ -146,7 +157,8 @@ final class Library {
         UnsatisfiedLinkError notFound = null;
         boolean checking = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"));
         try {
-            file[0] = System.mapLibraryName(NAME) + " (found by the system's loader)";
+            file[1] = System.mapLibraryName(NAME);
+            file[0] = file[1] + " (found by the system's loader)";
             SymbolLookup system = SymbolLookup.libraryLookup(System.mapLibraryName(NAME), Arena.global());
             otherAbi = checking ? abiProblem(system, file[0]) : null;
             if (otherAbi == null) {

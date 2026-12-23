@@ -65,6 +65,12 @@ func (a *Attributes) AddInteger(tag Tag, value int32) *Attributes { return a.Add
 // Mask...).
 func (a *Attributes) AddMask(tag Tag, bits uint32) *Attributes { return a.Add(Mask(tag, bits)) }
 
+// AddUsage adds the Cryptographic Usage Mask: what a key may be used for, as
+// WithUsage adds it. From 1.3.0 on.
+func (a *Attributes) AddUsage(mask CryptographicUsageMask) *Attributes {
+	return a.Add(Mask(TagCryptographicUsageMask, mask))
+}
+
 // AddLongInteger adds an attribute whose value is a Long Integer.
 func (a *Attributes) AddLongInteger(tag Tag, value int64) *Attributes {
 	return a.Add(LongInteger(tag, value))

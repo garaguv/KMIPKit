@@ -192,6 +192,8 @@ type Client struct {
 	cleanup  runtime.Cleanup
 	version  Version
 	borrowed bool
+	// closed is held == nil, read without waiting for the turn.
+	closed atomic.Bool
 }
 
 // clientHeld is what a client holds outside Go: freed by Close, or by the
@@ -331,11 +333,16 @@ func (c *Client) Close() error {
 		c.cleanup.Stop()
 		held.free()
 		c.held = nil
+		c.closed.Store(true)
 	}
 	c.turn.leave()
 	held.letGo().close()
 	return nil
 }
+
+// Closed is whether it is closed. It does not wait for a call in progress.
+// From 1.3.0 on.
+func (c *Client) Closed() bool { return original(c.self, c).closed.Load() }
 
 // Version is the version of KMIP the client speaks.
 func (c *Client) Version() Version { return c.version }

@@ -499,6 +499,9 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
+    /// <summary>Whether it is closed, or being closed. From 1.3.0 on.</summary>
+    public bool IsClosed => _lock.IsClosed;
+
     /// <summary>Frees the envelope and the data keys it kept. Waits for the calls running.</summary>
     public void Dispose()
     {

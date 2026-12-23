@@ -228,7 +228,8 @@ One of:
   [the build cache](#the-build-cache-kept-the-old-flags)).
 
 `kmipkit.ABIVersion()` is the ABI of the library loaded,
-`kmipkit.LibraryVersion()` its version. A library of the program's ABI but
+`kmipkit.LibraryVersion()` its version and, from 1.3.0 on,
+`kmipkit.LibraryPath()` its file. A library of the program's ABI but
 older than its headers is seen differently: the loader, or the linker,
 says a function is missing.
 

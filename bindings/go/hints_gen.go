@@ -1620,6 +1620,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_attributes_add_name", "Attributes.AddName"},
 	{"kmip_attributes_add_raw", "Attributes.AddRaw"},
 	{"kmip_attributes_add_text", "Attributes.AddText"},
+	{"kmip_attributes_add_usage", "Attributes.AddUsage"},
 	{"kmip_attributes_at", "Attributes.At"},
 	{"kmip_attributes_get", "Attributes.Get"},
 	{"kmip_attributes_new", "NewAttributes"},

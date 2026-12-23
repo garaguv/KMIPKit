@@ -18,6 +18,7 @@ public sealed class ItemsStructuresSafetyTest
         TestServer.EnsureLibraryLoaded();
         Assert.Equal(Abi.AbiVersion, Kmip.AbiVersion);
         Assert.False(string.IsNullOrEmpty(Kmip.LibraryVersion));
+        Assert.Contains("kmipkit_c", System.IO.Path.GetFileName(Kmip.LibraryPath));
 
         Assert.Equal("Unique Identifier", Kmip.TagName(Tag.UniqueIdentifier));
         Assert.Equal("Symmetric Key", Kmip.ValueName(Tag.ObjectType, ObjectType.SymmetricKey));

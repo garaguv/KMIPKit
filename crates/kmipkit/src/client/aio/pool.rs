@@ -377,7 +377,17 @@ impl Pool {
     /// already lent, and connections being opened, go on with the one they
     /// had; it is dropped when the last of them is done.
     pub fn set_trace(&self, function: impl Fn(&Event) + Send + Sync + 'static) {
-        let tracer = Some(Tracer::new(function));
+        self.replace_trace(Some(Tracer::new(function)));
+    }
+
+    /// Stops the trace, for the clients taken from now on: those already
+    /// lent, and connections being opened, go on with the one they had. From
+    /// 1.3.0 on.
+    pub fn clear_trace(&self) {
+        self.replace_trace(None);
+    }
+
+    fn replace_trace(&self, tracer: Option<Tracer>) {
         let old = std::mem::replace(&mut self.shared.state().builder.tracer, tracer);
         // Not under the lock: it may run code of the program.
         drop(old);

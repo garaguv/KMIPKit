@@ -152,3 +152,36 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
     let finished = metrics.get_finished_metrics().unwrap();
     assert!(gauge_values(&finished, "kmip.client.connection.max").is_empty());
 }
+
+#[test]
+fn the_providers_of_the_program_are_used_instead_of_the_global_ones() {
+    let metrics = InMemoryMetricExporter::default();
+    let meters = SdkMeterProvider::builder()
+        .with_reader(PeriodicReader::builder(metrics.clone()).build())
+        .build();
+    let spans = InMemorySpanExporter::default();
+    let tracers = SdkTracerProvider::builder()
+        .with_simple_exporter(spans.clone())
+        .build();
+
+    let telemetry = Telemetry::with_providers(&meters, &tracers);
+    telemetry.record(&kmipkit::client::Event::Call {
+        operation: "Get".to_owned(),
+        duration: std::time::Duration::from_millis(1),
+        error: None,
+        reason: None,
+    });
+
+    meters.force_flush().unwrap();
+    assert_eq!(
+        histogram_points(
+            &metrics.get_finished_metrics().unwrap(),
+            "rpc.client.call.duration"
+        ),
+        ["rpc.method=Get,rpc.system.name=kmip x1"]
+    );
+    let spans = spans.get_finished_spans().unwrap();
+    assert_eq!(spans.len(), 1);
+    assert_eq!(spans[0].name, "KMIP Get");
+    assert_eq!(spans[0].instrumentation_scope.name(), "kmipkit");
+}
