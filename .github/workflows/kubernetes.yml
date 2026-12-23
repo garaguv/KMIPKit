@@ -54,4 +54,4 @@ jobs:
     name: image
     permissions:
       contents: read
-    uses: ./.github/workflows/kubernetes-build.yml
+    uses: $/.github/workflows/kubernetes-build.yml
