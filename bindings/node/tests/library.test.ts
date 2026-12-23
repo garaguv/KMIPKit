@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
@@ -148,6 +148,36 @@ test(
     });
   },
 );
+
+test(
+  'a library without a feature is not an older one',
+  { skip: process.platform !== 'linux' },
+  () => {
+    const native = pathToFileURL(join(import.meta.dirname, '../src/native.ts')).href;
+    const code = `const { library } = await import('${native}');
+      console.log(library().has('1.2.0'), library().has('async'));
+      try { library().now.kmip_async_pool_in_use(); } catch (error) { console.log(error.message); }`;
+    // Of the functions of the feature, one that needs it alone and one that needs a release too.
+    without(process.env['KMIPKIT_LIBRARY']!, 'kmip_async_pool_new', (one) => {
+      without(one, 'kmip_async_pool_in_use', (file) => {
+        const [has, said] = alone(code, { KMIPKIT_LIBRARY: file }).split('\n');
+        assert.equal(has, 'true false');
+        assert.match(said!, /was built without its feature async /);
+      });
+    });
+  },
+);
+
+test('a path of the library may be relative', () => {
+  const file = process.env['KMIPKIT_LIBRARY']!;
+  const relative = join('..', basename(dirname(file)), basename(file));
+  const said = alone(
+    `kmipkit.loadLibrary(${JSON.stringify(relative)}); console.log(kmipkit.abiVersion());`,
+    { KMIPKIT_LIBRARY: '' },
+    dirname(file),
+  );
+  assert.equal(said, '1');
+});
 
 test('the package can be loaded twice in a process', async () => {
   // Another copy of its modules, as Jest makes for each file of tests.

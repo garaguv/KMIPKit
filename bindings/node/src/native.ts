@@ -8,6 +8,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as ffi from './ffi.ts';
@@ -214,7 +215,9 @@ export function openLibrary<F>(
   for (const candidate of candidates) {
     let handle: Pointer;
     try {
-      handle = bridge.open(candidate.file);
+      // Windows takes only a whole path when it looks beside the library for what it needs.
+      const whole = process.platform === 'win32' && /[\\/]/.test(candidate.file);
+      handle = bridge.open(whole ? resolve(candidate.file) : candidate.file);
     } catch (error) {
       problems.push(`${candidate.file}: ${(error as Error).message}`);
       continue;
@@ -263,10 +266,11 @@ function bind<F>(wanted: Wanted, handle: Pointer, path: string): Library<F> {
   const later: Record<string, unknown> = {};
   const missing = new Set<string>();
   const old = (name: string, needs: string) => () => {
+    const lacks = needs.split(' ').find((each) => missing.has(each)) ?? needs;
     throw new LibraryError(
-      /^\d/.test(needs)
-        ? `the library ${wanted.name} is older than this: it needs ${needs} or later (${name})`
-        : `the library ${wanted.name} was built without its feature ${needs} (${name})`,
+      /^\d/.test(lacks)
+        ? `the library ${wanted.name} is older than this: it needs ${lacks} or later (${name})`
+        : `the library ${wanted.name} was built without its feature ${lacks} (${name})`,
       'ERR_KMIP_LIBRARY_TOO_OLD',
     );
   };
@@ -280,7 +284,9 @@ function bind<F>(wanted: Wanted, handle: Pointer, path: string): Library<F> {
           `${path} has no function ${name}: it is not the library this package was generated for`,
         );
       }
-      for (const each of needs.split(' ')) missing.add(each);
+      // One that needs a feature and a release (`async 1.2.0`) does not say which of them is
+      // missing: those that need only one do.
+      if (!needs.includes(' ')) missing.add(needs);
       now[name] = later[name] = old(name, needs);
       continue;
     }
