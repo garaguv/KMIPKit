@@ -74,13 +74,14 @@ public sealed class LayoutTest
         Assert.StartsWith("has ABI 99 of the kmipkit-agility library, and this package needs ABI 1:", AgilityNative.AbiProblem(99), StringComparison.Ordinal);
     }
 
-    /// <summary>The program itself is a library without the certificates, as an older one is.</summary>
+    /// <summary>The core's library is one without the certificates, as an older one is.</summary>
     [Fact]
     public void ALibraryOlderThanTheCertificatesSaysWhichIsNeeded()
     {
         AgilityNative.RequireCertificates();
+        nint core = NativeLibrary.Load(Environment.GetEnvironmentVariable(Library.EnvironmentVariable)!);
         NotSupportedException refused = Assert.Throws<NotSupportedException>(
-            () => AgilityNative.RequireCertificates(NativeLibrary.GetMainProgramHandle()));
+            () => AgilityNative.RequireCertificates(core));
         Assert.Contains("kmipkit_agility_c 1.2.0 or later", refused.Message, StringComparison.Ordinal);
     }
 
