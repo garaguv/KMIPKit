@@ -12,19 +12,22 @@
 use std::ffi::OsStr;
 use std::fs::{File, OpenOptions};
 use std::io::Write;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use kmipkit::logging::{self, LevelFilter};
 use log::Record;
 
-/// Where the lines are written.
+/// Where the lines are written. Without a lock, neither one of ours nor that of
+/// the standard library: a child of a process that has several threads (`fork`)
+/// would wait for ever for one that another thread had. A line is one write, and
+/// the system does not mix it with others at the end of a file.
 #[derive(Clone)]
 pub(crate) enum Output {
     /// The standard error.
     Stderr,
     /// The file `KMIPKIT_LOG_FILE` names.
-    File(Arc<Mutex<File>>),
+    File(Arc<File>),
 }
 
 impl Output {
@@ -46,11 +49,8 @@ impl Output {
             record.target()
         );
         let _ = match self {
-            Output::Stderr => std::io::stderr().lock().write_all(line.as_bytes()),
-            Output::File(file) => file
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner())
-                .write_all(line.as_bytes()),
+            Output::Stderr => stderr(line.as_bytes()),
+            Output::File(file) => (&**file).write_all(line.as_bytes()),
         };
     }
 }
@@ -70,7 +70,7 @@ pub(crate) fn read() -> Option<(LevelFilter, Output)> {
     };
     let output = match std::env::var_os(logging::ENV_FILE) {
         Some(path) if !path.is_empty() => match open(&path) {
-            Ok(file) => Output::File(Arc::new(Mutex::new(file))),
+            Ok(file) => Output::File(Arc::new(file)),
             Err(error) => {
                 complain(format_args!(
                     "KMIPKit: cannot open {}={path:?} ({error}): the library's logs go to the \
@@ -93,6 +93,19 @@ pub(crate) fn turned_on(level: LevelFilter, output: &Output) -> String {
         logging::ENV,
         output.describe()
     )
+}
+
+/// Writes on the standard error, wherever it leads now.
+#[cfg(unix)]
+fn stderr(line: &[u8]) -> std::io::Result<()> {
+    use std::os::fd::AsFd;
+    File::from(std::io::stderr().as_fd().try_clone_to_owned()?).write_all(line)
+}
+
+/// Writes on the standard error. There is no `fork` here.
+#[cfg(not(unix))]
+fn stderr(line: &[u8]) -> std::io::Result<()> {
+    std::io::stderr().lock().write_all(line)
 }
 
 /// One line on the standard error, which may be closed: nothing then.
@@ -147,6 +160,18 @@ fn utc_now() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What a child of `fork` finds: a lock of the standard error that is never
+    /// left.
+    #[test]
+    #[cfg(unix)]
+    fn a_line_waits_for_no_lock() {
+        let _held = std::io::stderr().lock();
+        let (done, written) = std::sync::mpsc::channel();
+        std::thread::spawn(move || done.send(stderr(b"").is_ok()));
+        let limit = std::time::Duration::from_secs(10);
+        assert_eq!(written.recv_timeout(limit), Ok(true));
+    }
 
     #[test]
     fn the_time_is_written_in_utc() {
