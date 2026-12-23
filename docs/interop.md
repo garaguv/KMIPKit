@@ -189,6 +189,7 @@ accommodates it is decided afterwards.
 | 2026-12-22 | Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work. |
 | 2026-12-22 | PQCToday KMIP server 0.17.0, the same | 3.0 | TTLV over TLS 1.3, port 5696, a connection for each request | 300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](interop/pqctoday-kmip-0.17.0.md#p36-register-refuses-the-name-of-a-destroyed-object)). |
 | 2026-12-22 | Utimaco ESKM 8.54.9, the complete verification in the seven languages, with the checks of envelope encryption, and what is new in 1.2.0 | 2.0, 2.1, 3.0 | TTLV over TLS, port 5696 | 400, 422 and 415 of 619 checks pass, the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, the envelope, metrics and traces, the encrypted columns, and 84 of the 91 runs of examples of crypto-agility work; the server has neither the post-quantum algorithms ([E11](interop/utimaco-eskm-8.54.9.md#e11-create-key-pair-of-a-post-quantum-algorithm-asks-for-a-cryptographic-length)) nor the Ed25519 that the second signature of the other seven needs. |
+| 2026-12-23 | Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](interop/cosmian-kms-5.30.0.md#d32-re-certify-deactivates-the-old-certificate)). [Moving keys](transfer.md#what-each-server-does), [keys for a cloud](byok.md), [JWT](jwt.md), [platform keys](platform-keys.md), secrets as settings, the envelope and the blind index work; Ed448 keys do not leave the server. |
 
 No other server has been tested.
 
@@ -223,6 +224,9 @@ needs nothing else.
 | The TLS port keeps the connection open after a response. | Nothing: the client reuses it. | none needed |
 | In JSON, a *Unique Identifier* written as the Enumeration `IDPlaceholder` is taken for the text of an identifier ("object not found for identifier IDPlaceholder"). In TTLV the same request works, and in JSON so does leaving the identifier out (valid in KMIP 2.x only). | The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `"0x00000001"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2). | `enumeration_names` |
 | Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9). | **Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails. | `unreadable_attributes` |
+| An Ed25519 public key is given as a *Transparent EC Public Key* with a *Recommended Curve* of its own (`80000001`). | None needed by the caller: [signing for other libraries](platform-keys.md) and [JWS](jwt.md) read the key by its *Cryptographic Algorithm* and its size. | none needed |
+| *Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included. | None needed by the caller: [taking a key to a cloud](byok.md) names none for them, checks the one that comes, and names PKCS#8 for private keys. | none needed |
+| The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](interop/cosmian-kms-5.30.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)). | Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](transfer.md)). | none needed |
 
 When the server refuses a request for one of these reasons, the hint of the
 error ([diagnostics](diagnostics.md)) names the setting and the profile; a
@@ -276,7 +280,8 @@ the same options and writes the same report. Against Cosmian KMS 5.30.0
 both gave the same numbers in each of the six configurations (of 3714
 checks, 1834 passed the standard way and 801 more only the flexible way; with
 the stricter checks of 2026-12-16, 1828 and 807; with those of envelope
-encryption, 1844 and 815 of 3738: over
+encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python,
+1880 and 833 of 3798: over
 JSON the library writes masks by name by default, which this server
 refuses, and its profile writes numbers); the reports are the same line for
 line, but for how some notes print a value.
