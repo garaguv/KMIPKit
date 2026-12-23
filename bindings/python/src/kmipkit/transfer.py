@@ -143,7 +143,7 @@ def run(
             such an object is not moved.
         register_only: Uses *Register* also if the target has *Import*.
         check_use: Uses each key: the target encrypts or signs, and the
-            source decrypts or verifies.
+            key of the source decrypts or verifies.
 
     Raises:
         InvalidArgument: Both clients are the same one.

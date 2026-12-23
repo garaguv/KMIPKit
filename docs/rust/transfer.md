@@ -32,7 +32,7 @@ std::fs::write("identifiers.csv", report.to_csv())?;
 | `wrapping_key(in_source, in_target)` | None | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material(bool)` | `false` | Secret material may pass through the memory of this program in clear |
 | `register_only(bool)` | `false` | *Register* also where the target has *Import* |
-| `check_use(bool)` | `false` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+| `check_use(bool)` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
 What happened to each object is in `report.objects`, and no error of one stops the others:
 

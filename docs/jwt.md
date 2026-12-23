@@ -183,8 +183,9 @@ verified.
 > Algorithm*, *Hashing Algorithm* and *Padding Method* (what PQCToday 0.17.0
 > reads); they say the same thing. PSS has the second form only, with its salt
 > and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA
-> have none. **These requests come from the reports of those servers and have
-> not been measured on them.** The four rows `JWS:` of
+> have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Cosmian KMS
+> 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits. **On the other two these
+> requests have not been measured**: they come from their reports. The four rows `JWS:` of
 > [the verifications](../verifications/README.md) measure them on yours.
 
 What those servers can sign with, by the same reports: Cosmian KMS, every key of the

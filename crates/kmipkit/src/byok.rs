@@ -504,31 +504,39 @@ impl Run<'_> {
             // The key alone: without it, a structure of KMIP is what is wrapped.
             encoding_option: Some(EncodingOption::NoEncoding.into()),
         };
-        let answer = self
-            .client
-            .get(id)
-            .key_format(format)
-            .wrapped_with(specification)
-            .send()
-            .map_err(|error| {
-                let hint = match error {
-                    Error::Server {
-                        reason: Some(reason),
-                        ..
-                    } if reason == ResultReason::NotExtractable
-                        && self.made.iter().any(|made| made.to_string() == id) =>
-                    {
-                        Some(
-                            "this KMS does not let the AES key that is used once leave it, not \
-                             even wrapped, though it was created Extractable: your key has \
-                             nothing to do with it (docs/byok.md)"
-                                .into(),
-                        )
-                    }
-                    _ => refusal(&error, needs),
-                };
-                stopped(doing, hint, error)
-            })?;
+        let mut get = self.client.get(id).wrapped_with(specification);
+        // INTEROP
+        // Date:     2026-12-23
+        // Server:   Cosmian KMS 5.30.0
+        // Change:   the format of a symmetric key is not asked for: it is Raw, the
+        //           default, and it is checked below. That of a private key is.
+        // Reason:   it refuses a wrapped symmetric key with any Key Format Type in the
+        //           Get, Raw too (Key Format Type Not Supported).
+        // Standard: KMIP 2.1 section 4.26 (3.0 section 4.29), Default Key Format Type:
+        //           Raw for a Symmetric Key, so that both requests ask for the same.
+        // Tested:   the whole of tests/byok.rs, whose server refuses it too.
+        if format != KeyFormatType::Raw {
+            get = get.key_format(format);
+        }
+        let answer = get.send().map_err(|error| {
+            let hint = match error {
+                Error::Server {
+                    reason: Some(reason),
+                    ..
+                } if reason == ResultReason::NotExtractable
+                    && self.made.iter().any(|made| made.to_string() == id) =>
+                {
+                    Some(
+                        "this KMS does not let the AES key that is used once leave it, not \
+                         even wrapped, though it was created Extractable: your key has \
+                         nothing to do with it (docs/byok.md)"
+                            .into(),
+                    )
+                }
+                _ => refusal(&error, needs),
+            };
+            stopped(doing, hint, error)
+        })?;
         let wrong = |what: String| {
             let hint = format!("the key is not given: {needs} (docs/byok.md)");
             stopped(doing, Some(hint), Error::UnexpectedResponse(what))

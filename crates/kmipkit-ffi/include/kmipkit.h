@@ -5130,8 +5130,8 @@ typedef struct kmip_transfer_options {
      */
     bool register_only;
     /**
-     * Use each key: the target encrypts or signs, and the source decrypts or
-     * verifies.
+     * Use each key: the target encrypts or signs, and the key of the source
+     * decrypts or verifies.
      */
     bool check_use;
     /**

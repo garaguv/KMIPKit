@@ -60,6 +60,7 @@ std::string base64(std::span<const std::uint8_t> bytes) {
 void example(Client& client, Pool& pool) {
     // A real program has the identifiers of its key in its settings.
     const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
+                          .curve(spec::RecommendedCurve::P256)
                           .usage(Mask::Sign, Mask::Verify)
                           .send();
     const std::string private_key = pair.private_key_unique_identifier.text;

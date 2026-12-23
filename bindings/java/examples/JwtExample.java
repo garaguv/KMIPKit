@@ -16,8 +16,10 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.JwsKey;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.Structures;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.RecommendedCurve;
 import java.text.ParseException;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -68,6 +70,7 @@ public final class JwtExample {
     /** A new P-256 pair. A real program has the identifiers of its keys in its settings. */
     static KmsSigner newSigner(Client client) {
         CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+            .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
             .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
         String privateKey = pair.privateKeyUniqueIdentifier().text();
         String publicKey = pair.publicKeyUniqueIdentifier().text();

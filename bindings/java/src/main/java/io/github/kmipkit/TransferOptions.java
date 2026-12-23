@@ -96,8 +96,8 @@ public final class TransferOptions {
     }
 
     /**
-     * Uses each key: the target encrypts or signs, and the source decrypts or
-     * verifies. Default: false.
+     * Uses each key: the target encrypts or signs, and the key of the source
+     * decrypts or verifies. Default: false.
      *
      * @param checkUse whether it does
      * @return this

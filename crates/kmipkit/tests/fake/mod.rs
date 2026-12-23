@@ -1029,7 +1029,9 @@ impl FakeServer {
         let mut object = stored.object.clone();
         if let Some(wrapping) = request.key_wrapping_specification {
             let its = object.key_block().map(|block| block.key_format_type);
-            if request.key_format_type.is_some() && request.key_format_type != its {
+            // A symmetric key takes none, as in Cosmian KMS 5.30.0.
+            let symmetric = matches!(object, ManagedObject::SymmetricKey(_));
+            if request.key_format_type.is_some() && (symmetric || request.key_format_type != its) {
                 return Err((
                     ResultReason::KeyFormatTypeNotSupported,
                     format!("{id} is not in that format"),

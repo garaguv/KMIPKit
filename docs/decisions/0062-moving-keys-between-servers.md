@@ -76,7 +76,7 @@ server made its own.
     would compare the source with itself. When the target gives no *Digest* of its own that can be compared,
     the report says that the material was not, and only the check of use tells.
 12. **The check of use does not touch the target's data nor needs the source's key to protect
-    anything**: the target encrypts or signs, and the source decrypts or verifies, which is what an old key
+    anything**: the target encrypts or signs, and the key of the source decrypts or verifies, which is what an old key
     may still do. Only if asked.
 13. **An object that fails stops no other; a connection that fails stops the run**, because the rest would
     wait for the same timeout one by one.
@@ -95,7 +95,7 @@ server made its own.
 
 ## Consequences
 
-- **It has run against no real server.** The tests are between two fake servers that do what the
+- **Of the real servers, it has run on Cosmian KMS 5.30.0 only** (2026-12-23). The tests are between two fake servers that do what the
   specification says of these operations, and some of it badly, as the reports of `docs/interop` say of real
   ones. What a pair of servers does is known with a rehearsal and a few objects.
 - The mark stays in the objects of the target. It can be deleted, once no other run is needed.

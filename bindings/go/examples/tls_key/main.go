@@ -92,6 +92,7 @@ func main() {
 	common.Run(func(ctx context.Context, client *kmipkit.Client) error {
 		// A real program has the identifiers of its key in its settings.
 		pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmEC, 256,
+			kmipkit.WithAttribute(kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()),
 			kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 		if err != nil {
 			return err

@@ -11,15 +11,20 @@
 use kmipkit::protocol::attributes::{
     AlternativeName, CryptographicParameters, DeactivationReason, Digest, Name,
 };
-use kmipkit::protocol::objects::{KeyValue, KeyWrappingData, OpaqueObject, SecretData};
+use kmipkit::protocol::objects::{
+    KeyMaterial, KeyValue, KeyWrappingData, OpaqueObject, SecretData,
+};
 use kmipkit::protocol::operations::{ExportRequest, ExportResponse, ImportRequest, ImportResponse};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicUsageMask as Usage, HashingAlgorithm, KeyFormatType, KeyWrapType,
     SecretDataType, StorageStatusMask,
 };
+use openssl::bn::{BigNum, BigNumContext};
 use openssl::cipher::Cipher;
 use openssl::cipher_ctx::CipherCtx;
+use openssl::ec::{EcGroup, EcKey, EcPoint};
 use openssl::md::Md;
+use openssl::nid::Nid;
 use openssl::pkey::PKey;
 use openssl::pkey_ctx::PkeyCtx;
 use openssl::rsa::Padding;
@@ -111,6 +116,9 @@ impl FakeServer {
         let id = self.target(request.unique_identifier)?;
         self.may_leave(&id, request.key_wrapping_specification.is_some())?;
         let mut object = self.object(&id)?.object.clone();
+        if request.key_format_type == Some(KeyFormatType::Pkcs8.into()) {
+            object = in_pkcs8(object);
+        }
         if let Some(wrapping) = request.key_wrapping_specification {
             object = self.wrapped(&id, object, wrapping, version)?;
         }
@@ -364,6 +372,23 @@ impl FakeServer {
     }
 }
 
+/// A P-256 private key that is kept as a structure, in PKCS#8; any other object,
+/// as it is.
+fn in_pkcs8(object: ManagedObject) -> ManagedObject {
+    let d = match object.key_block().and_then(KeyBlock::key_material) {
+        Some(KeyMaterial::TransparentEcPrivateKey { d, .. }) => BigNum::from_slice(d).unwrap(),
+        _ => return object,
+    };
+    let curve = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+    let mut q = EcPoint::new(&curve).unwrap();
+    let mut context = BigNumContext::new().unwrap();
+    q.mul_generator2(&curve, &d, &mut context).unwrap();
+    let key = EcKey::from_private_components(&curve, &d, &q).unwrap();
+    let der = PKey::from_ec_key(key).unwrap().private_key_to_pkcs8();
+    let block = KeyBlock::new(KeyFormatType::Pkcs8, der.unwrap());
+    ManagedObject::PrivateKey(block.cryptographic_algorithm(CryptographicAlgorithm::Ec))
+}
+
 /// The bytes of the key that wraps the others, in both servers.
 pub const KEK: [u8; 32] = *b"the wrapping key of both servers";
 /// The bytes of the AES key `aes` of [`source`]: what no journal, report nor
@@ -401,6 +426,7 @@ pub fn key_attributes(
 /// A server of `versions` with the wrapping key, `id`, and nothing else.
 pub fn with_wrapping_key(versions: &[Version], moves: Moves, id: &str) -> FakeServer {
     let mut server = FakeServer::new(versions);
+    server.signs_tokens = true;
     server.moves = moves;
     server.sends_unreadable_attribute = false;
     let key = KeyBlock::raw(KEK.to_vec(), CryptographicAlgorithm::Aes, 256);
@@ -421,7 +447,6 @@ pub fn with_wrapping_key(versions: &[Version], moves: Moves, id: &str) -> FakeSe
 /// Opaque Object; and `hsm-only`, which may not leave.
 pub fn source(versions: &[Version], moves: Moves) -> FakeServer {
     let mut server = with_wrapping_key(versions, moves, "kek-source");
-    server.signs = true;
     server.authenticates = true;
     let version = versions[0];
     let link = |kind, to: &str| Link::new(kind, to).to_attribute(version).unwrap();

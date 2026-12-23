@@ -34,7 +34,7 @@ void move_keys(kmipkit::Client& old_kms, kmipkit::Client& new_kms) {
 | `wrapping_key_in_source`, `wrapping_key_in_target` | None | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material` | `false` | Secret material may pass through the memory of this process in clear |
 | `register_only` | `false` | *Register* also where the target has *Import* |
-| `check_use` | `false` | Uses each key: the target encrypts or signs, the source decrypts or verifies |
+| `check_use` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
 `TransferReport` has `objects`, `notes`, `complete` and `stopped`, and as text `text`, `json` and `csv`, the table of
 identifiers. Of each `TransferredObject`, its `outcome` is `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or
