@@ -65,9 +65,10 @@ takes any from a program that always sends one.
 
 If the server has `username` and no `password-file`, the token needs a PIN: it is the
 password of that user, and it is checked with the KMS. Until then the token looks
-empty. A `password-file` without `username` is an error. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not
+empty. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not
 Successful*, as KMIP says. One that answers something else gives another error, and
-the log says what it answered. This has not been tried against a real KMS.
+the log says what it answered. This has not been tried against a real KMS. A
+`password-file` without `username` is an error.
 
 ## The keys
 
