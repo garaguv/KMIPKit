@@ -324,7 +324,15 @@ fn the_life_of_a_key() {
     lab.ok(&["key", "activate", again, "--json"]);
 
     // Of an EC pair the curve is said, not only the length.
-    let pair = lab.ok(&["key", "create", "--algorithm", "EC", "--json"]);
+    let pair = lab.ok(&[
+        "key",
+        "create",
+        "--algorithm",
+        "EC",
+        "--name",
+        "signer",
+        "--json",
+    ]);
     let public = pair["public_key"].as_str().unwrap();
     let curve = Attribute::CryptographicDomainParameters(CryptographicDomainParameters::curve(
         RecommendedCurve::P256,
@@ -334,6 +342,12 @@ fn the_life_of_a_key() {
         .iter()
         .find(|its| its.starts_with(&format!("{public}: ")));
     assert!(its.unwrap().contains(&format!("{curve:?}")), "{live:#?}");
+    // Names are unique in a server: the two keys do not share one.
+    for (key, name) in [("private_key", "signer"), ("public_key", "signer-public")] {
+        let found = lab.ok(&["key", "list", "--name", name, "--json"]);
+        assert_eq!(found["keys"].as_array().unwrap().len(), 1, "{found}");
+        assert_eq!(found["keys"][0]["id"], pair[key]);
+    }
 
     // A pair: the server's answer, or its refusal as an error.
     let pair = lab.run(&["key", "create", "--algorithm", "RSA", "--json"]);

@@ -34,7 +34,7 @@ arguments do not say. They are the same in every language.
 | `create_aes_key(length)` | *Create* | as `create_symmetric_key`, with the algorithm *AES* |
 | `create_key_pair(algorithm, length)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys) |
 | `register(object)` | *Register* | *Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*) |
-| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*; for a key pair, in the common attributes. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python and Go; the argument left out in C++) is the same |
+| `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*; for a key pair, in the common attributes: both keys get it, and a server that lets a name be of one object only, as KMIP says, refuses it (Utimaco ESKM 8.54.9 does). There, give each key its own in the *Private Key Attributes* and *Public Key Attributes*. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python and Go; the argument left out in C++) is the same |
 | `.usage(mask)` | *Create*, *Register* | the attribute *Cryptographic Usage Mask* |
 | `.usage(private, public)` | *Create Key Pair* | a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.attribute(tag)` | *Get Attributes* | an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](#a-tag-or-an-attribute-reference)) |

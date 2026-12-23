@@ -1543,6 +1543,28 @@ fn the_first_object_of_a_run_that_was_cut_is_made_by_the_next() {
     assert_eq!(pair.moved("aes").len(), 1);
 }
 
+/// The same of a target whose *Locate* looks at the marks: the first object the
+/// next run makes shows it, though no run ended one before.
+#[test]
+fn the_first_object_registered_by_a_run_that_was_cut_is_made_by_the_next() {
+    for how in [How::LostBefore, How::LostAfter] {
+        let moves = Moves::GetAndRegister;
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        let options = TransferOptions::new()
+            .allow_clear_material(true)
+            .only(["aes", "password"]);
+        pair.cut(Operation::Register, 0, how);
+        assert!(pair.run(&options).stopped.is_some());
+        let report = pair.run(&options);
+        assert_eq!(
+            of(&report, "aes").outcome,
+            TransferOutcome::Moved,
+            "{how:?}: {report:#?}"
+        );
+        assert_eq!(pair.moved("aes").len(), 1, "{how:?}");
+    }
+}
+
 /// The table of a run that stopped has what the journal knows, since it is
 /// written over that of the run before.
 #[test]

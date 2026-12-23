@@ -7,9 +7,10 @@
 //!     cargo run -p kmipkit-pkcs11 --example register -- web key.pem certificate.pem
 //! ```
 //!
-//! The first argument is the name of the three, what `CKA_LABEL` is; it prints
-//! the identifier of the private key, what `CKA_ID` is. Without a certificate
-//! it registers the two keys. The environment is that of the examples of the
+//! The first argument is the name of the private key, what `CKA_LABEL` is. Names
+//! are unique in a KMIP server, so the public key is `web-public` and the
+//! certificate `web-certificate`. It prints the identifier of the private key,
+//! the `CKA_ID` of the three. Without a certificate it registers the two keys. The environment is that of the examples of the
 //! library (crates/kmipkit/examples/README.md).
 
 #[path = "../../kmipkit/examples/common/mod.rs"]
@@ -73,7 +74,7 @@ pub fn register(
         .unique_identifier;
     let public = client
         .register(ManagedObject::PublicKey(public))
-        .name(name)
+        .name(format!("{name}-public"))
         .usage(CryptographicUsageMask::VERIFY)
         .attribute(link(LinkType::PrivateKeyLink, &private)?)
         .send()?
@@ -89,7 +90,7 @@ pub fn register(
                 CertificateType::X509,
                 der,
             )))
-            .name(name)
+            .name(format!("{name}-certificate"))
             .attribute(link(LinkType::PublicKeyLink, &public)?)
             .send()?;
     }
