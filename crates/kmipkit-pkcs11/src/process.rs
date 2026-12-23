@@ -63,7 +63,8 @@ pub fn initialize() -> Rv {
     }));
     match CURRENT.compare_exchange(before, made, Ordering::AcqRel, Ordering::Acquire) {
         Ok(_) => {
-            // Or they would stay here after this process ends its own.
+            // Or it would stay here after this process ends its own. Not all of
+            // it can be erased (`Token::forget`).
             if let Some(old) = old {
                 old.module.forget();
             }

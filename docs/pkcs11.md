@@ -70,6 +70,10 @@ Successful*, as KMIP says. One that answers something else gives another error, 
 the log says what it answered. This has not been tried against a real KMS. A
 `password-file` without `username` is an error.
 
+`C_Logout` ends the operations that are on in every session of the token, but for the
+hashes, which are made in the module: PKCS#11 lets a module do that or not, and tells
+programs to finish them before.
+
 ## The keys
 
 | In the KMS | In PKCS#11 | It must |
@@ -337,6 +341,13 @@ kept until the last one, and comes out then.
 - **In a program with more rights than who runs it** (setuid) the module does not
   start: that person wrote `KMIP_CONFIG`.
 - **A child of a process** starts again, with connections of its own, as PKCS#11 says.
+  When it calls `C_Initialize`, the module erases from the child's memory the
+  configuration that the parent had read (the client's key and the password in it) and
+  the data of the parent's unfinished operations, but for what another thread of the
+  parent was using at the `fork`. It does **not** erase what the parent's connections
+  keep, if it had made any: the client's key, and the password or the PIN. To close them
+  in the child would close them for the parent. They stay there until the child ends or
+  runs another program (`exec`); a child that must not have them has to do one of the two.
 - **A request that was lost** with its connection is sent once more. A signature may
   then count twice for a key with a *Usage Limits*.
 - **Who can read the client's key** of the configuration can use the keys the KMS

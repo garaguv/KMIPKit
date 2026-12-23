@@ -599,8 +599,26 @@ fn the_pin_is_the_password() {
     let public = find(&session, ObjectClass::PUBLIC_KEY, "behind");
     let sha256 = Mechanism::Sha256RsaPkcs;
     let signature = session.sign(&sha256, private, b"data").unwrap();
+    // What is begun, in this session and in another, ends with the login.
+    let other = world.session("user");
+    session.verify_init(&sha256, public).unwrap();
+    other.encrypt_init(&mechanism, key).unwrap();
+    other.encrypt_update(b"data").unwrap();
+    other.digest_init(&Mechanism::Sha256).unwrap();
     session.logout().unwrap();
     assert!(matches!(state(), SessionState::RoPublic));
+    assert_eq!(
+        code(session.verify_update(b"data")),
+        RvError::OperationNotInitialized
+    );
+    assert_eq!(
+        code(other.encrypt_update(b"data")),
+        RvError::OperationNotInitialized
+    );
+    // But a digest, which has nothing of the KMS.
+    other.digest_update(b"data").unwrap();
+    other.digest_final().unwrap();
+    other.close().unwrap();
     assert_eq!(
         code(session.get_attributes(key, &[AttributeType::Label])),
         RvError::ObjectHandleInvalid

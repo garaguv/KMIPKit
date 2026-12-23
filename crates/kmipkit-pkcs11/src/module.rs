@@ -63,9 +63,14 @@ impl Module {
         self.servers.try_lock().ok()?.clone()
     }
 
-    /// Erases the credentials in a child of the process that made it, which has
-    /// a module of its own by now. The rest is the parent's, and is left alone.
+    /// Erases what it can in a child of the process that made it, which has a
+    /// module of its own by now: the sessions, with the data of their operations,
+    /// and the settings of the servers. What [`Token::forget`] leaves stays.
     pub fn forget(&self) {
+        // Who had a lock when the process was copied is not here to leave it.
+        if let Ok(mut sessions) = self.sessions.try_lock() {
+            sessions.open.clear();
+        }
         if let Ok(mut servers) = self.servers.try_lock() {
             servers.take();
         }
@@ -133,6 +138,27 @@ impl Module {
             return Err(CKR_SESSION_CLOSED);
         }
         token.enter(pool)
+    }
+
+    /// Logs the user out. PKCS#11 lets the operations that are on go on or not.
+    /// Here they end where the token shows nothing without a login: their keys are
+    /// of before, and the next login may be of somebody else.
+    pub fn logout(&self, handle: CK_SESSION_HANDLE) -> Rv {
+        let session = self.session(handle)?;
+        let token = self.token_of(&session);
+        if !token.logout() {
+            return Err(CKR_USER_NOT_LOGGED_IN);
+        }
+        if token.needs_pin {
+            // Not with the sessions locked: one of them may be waiting for the KMS.
+            let open: Vec<_> = lock(&self.sessions).open.values().cloned().collect();
+            for one in open.iter().filter(|one| one.slot == session.slot) {
+                let mut state = lock(&one.state);
+                state.found = None;
+                state.operations.clear();
+            }
+        }
+        Ok(())
     }
 
     /// Closes a session, and with the last one of a token its login.
@@ -328,9 +354,13 @@ mod tests {
     }
 
     #[test]
-    fn a_child_keeps_no_credentials_of_its_parent() {
+    fn a_child_keeps_no_session_nor_settings_of_its_parent() {
         let module = module();
+        let session = module.open(0, false).unwrap();
+        // With the data of its operations.
+        let kept = Arc::downgrade(&module.session(session).unwrap());
         module.forget();
+        assert!(kept.upgrade().is_none());
         assert!(module.servers().is_none());
         assert_eq!(
             module.tokens[0].client().err(),

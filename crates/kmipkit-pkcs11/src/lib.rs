@@ -441,10 +441,7 @@ unsafe extern "C" fn login(
 }
 
 unsafe extern "C" fn logout(session: CK_SESSION_HANDLE) -> CK_RV {
-    within(session, |_, token| match token.logout() {
-        true => Ok(()),
-        false => Err(CKR_USER_NOT_LOGGED_IN),
-    })
+    with(|module| module.logout(session))
 }
 
 unsafe extern "C" fn get_attribute_value(
