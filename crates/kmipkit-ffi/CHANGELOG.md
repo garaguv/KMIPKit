@@ -62,6 +62,9 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- `kmip_connection_peer` and `kmip_connection_peer_certificate` may be called while
+  `kmip_connection_serve` runs, by any thread and by the handler. Before, that was
+  undefined behaviour.
 - The hint of `KMIP_ERROR_INTEGRITY` names `kmip_envelope_accept`, and not the
   method of Rust.
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
