@@ -424,6 +424,10 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
         methods
     };
     let mut candidates = Vec::new();
+    // `open` of an envelope opens data: a new one is its constructor.
+    if rest == "envelope_new" {
+        return candidates;
+    }
     // Detecting the profile of a server is a call of the client
     // (`client.detectProfile()`).
     if rest == "profile_detect" {
@@ -433,7 +437,8 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
     if rest == "client_copy_tls_detail" {
         candidates.push(("Client".to_string(), "tlsDetails".to_string()));
     }
-    let classes: [(&str, &str, &str); 12] = [
+    let classes: [(&str, &str, &str); 13] = [
+        ("envelope_", "Envelope", ""),
         ("async_pool_", "AsyncPool", ""),
         ("async_request_", "AsyncPool", "Request"),
         ("async_batch_", "AsyncPool", ""),

@@ -1515,6 +1515,23 @@ struct listening {
     kmip_status status;
 };
 
+/* The connection that serves, for a function of its handler. */
+static kmip_connection *serving;
+static int asked_while_serving;
+
+static void peer_while_serving(void *user, uint32_t version)
+{
+    char *peer = kmip_connection_peer(serving);
+    CHECK(peer != NULL && strncmp(peer, "127.0.0.1:", 10) == 0);
+    kmip_string_free(peer);
+    kmip_buffer certificate = KMIP_BUFFER_INIT;
+    kmip_connection_peer_certificate(serving, &certificate);
+    CHECK(certificate.len > 100);
+    kmip_buffer_free(&certificate);
+    asked_while_serving++;
+    on_message(user, version);
+}
+
 static void *accept_and_serve(void *argument)
 {
     struct listening *listening = argument;
@@ -1530,6 +1547,8 @@ static void *accept_and_serve(void *argument)
         CHECK(certificate.len > 100);
         kmip_buffer_free(&certificate);
         kmip_handler handler = handler_for(&listening->received);
+        handler.on_message = peer_while_serving;
+        serving = connection;
         listening->status = kmip_connection_serve(connection, &handler, &listening->how, &error);
     }
     if (error != NULL) {
@@ -1570,6 +1589,7 @@ static void test_listener(void)
     pthread_join(thread, NULL);
     CHECK(listening.status == KMIP_STATUS_OK);
     CHECK(listening.how == KMIP_SERVE_END_CLOSED);
+    CHECK(asked_while_serving > 0);
     kmip_listener_free(listening.listener);
 
     /* Half an identity is refused, as by kmip_connect. */

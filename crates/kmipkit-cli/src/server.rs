@@ -3,7 +3,7 @@
 //! (`crates/kmipkit-pkcs11`, by `#[path]`) have this one source, so that a file
 //! means the same to both.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use kmipkit::client::ClientBuilder;
@@ -91,22 +91,22 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
     let mut server: Option<String> = None;
     for (number, line) in text.lines().enumerate() {
         let at = |message: String| format!("line {}: {message}", number + 1);
-        let content = line.split(" #").next().unwrap_or("").trim_end();
-        if content.trim().is_empty() || content.trim_start().starts_with('#') {
+        if line.trim().is_empty() || line.trim_start().starts_with('#') {
             continue;
         }
-        if content.contains('\t') {
+        let (key, value) = line
+            .split_once(':')
+            .filter(|(key, _)| !key.contains(" #"))
+            .ok_or_else(|| {
+                let content = line.split(" #").next().unwrap_or_default().trim();
+                at(format!("`{content}` is not `key: value`"))
+            })?;
+        let value = value_of(value).map_err(at)?;
+        if key.contains('\t') || value.contains('\t') {
             return Err(at("a tab: indent with spaces".into()));
         }
-        let indent = content.len() - content.trim_start().len();
-        let (key, value) = content
-            .trim()
-            .split_once(':')
-            .ok_or_else(|| at(format!("`{}` is not `key: value`", content.trim())))?;
-        let value = value
-            .trim()
-            .trim_matches(|c| c == '"' || c == '\'')
-            .to_string();
+        let indent = key.len() - key.trim_start().len();
+        let key = key.trim();
         match (indent, key) {
             (0, "default") if !value.is_empty() => default = Some(value),
             (0, "servers") if value.is_empty() => in_servers = true,
@@ -144,6 +144,62 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
         servers.contains_key(&name).then_some(name)
     });
     Ok((default, servers))
+}
+
+/// What is written after `key:`, without its quotes or the comment that
+/// follows it. A `#` inside quotes is no comment.
+fn value_of(text: &str) -> Result<String, String> {
+    let text = text.trim();
+    let quote = text.chars().next().filter(|c| matches!(c, '"' | '\''));
+    let Some(quote) = quote else {
+        let comment = if text.starts_with('#') { 0 } else { text.len() };
+        let end = text.find(" #").unwrap_or(comment);
+        return Ok(text[..end].trim_end().to_string());
+    };
+    match text[1..].split_once(quote) {
+        None => Err(format!(
+            "a value that begins with {quote} has to end with it"
+        )),
+        Some((value, rest)) if rest.is_empty() || rest.trim_start().starts_with('#') => {
+            Ok(value.to_string())
+        }
+        Some(_) => Err("there is text after the closing quote of a value".into()),
+    }
+}
+
+/// The identifiers of every page of a *Locate*, each once, but no more than
+/// `most`, and whether the server has more. `page` is given how many came in the
+/// pages before, and gives the next one and, if the server says it, how many
+/// there are in all.
+pub fn every_page<E>(
+    most: usize,
+    mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), E>,
+) -> Result<(Vec<String>, bool), E> {
+    let (mut all, mut known, mut received) = (Vec::new(), HashSet::new(), 0);
+    loop {
+        let (uids, located) = page(received)?;
+        let (before, is_empty) = (all.len(), uids.is_empty());
+        received += uids.len();
+        for uid in uids {
+            if known.insert(uid.clone()) {
+                all.push(uid);
+            }
+        }
+        if all.len() > most {
+            all.truncate(most);
+            return Ok((all, true));
+        }
+        let located = located.and_then(|of| usize::try_from(of).ok());
+        if located.is_some_and(|located| received >= located) {
+            return Ok((all, false));
+        }
+        // Without the count of all, which a server need not give, the last page
+        // is the one that brings nothing new. The same page again is of a server
+        // that does not look at Offset Items, and may have more.
+        if all.len() == before {
+            return Ok((all, located.is_some() || !is_empty));
+        }
+    }
 }
 
 /// Refuses a file that others than its owner can read or write.
@@ -306,6 +362,23 @@ mod tests {
                 .starts_with("line 3")
         );
         assert!(read_config("servers:\n\ta:\n").unwrap_err().contains("tab"));
+        // A # is a comment outside quotes only.
+        let user = |text: &str| {
+            let text = format!("servers: # mine\n  a: # one\n    username: {text}\n");
+            read_config(&text).map(|(_, servers)| servers["a"]["username"].clone())
+        };
+        for (text, value) in [
+            ("\"ops #1\"", "ops #1"),
+            ("'ops #1' # the first", "ops #1"),
+            ("ops #1", "ops"),
+            ("ops#1", "ops#1"),
+            ("\"it's\"", "it's"),
+            ("# none", ""),
+        ] {
+            assert_eq!(user(text).as_deref(), Ok(value), "{text}");
+        }
+        assert!(user("\"ops").unwrap_err().starts_with("line 3: a value"));
+        assert!(user("\"ops\" 1").unwrap_err().contains("closing quote"));
         let default = |text| read_config(text).unwrap().0;
         let named = default("servers:\n  a:\n  default:\n    host: kms\n");
         assert_eq!(named.as_deref(), Some("default"));

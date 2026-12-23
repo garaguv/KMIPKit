@@ -230,7 +230,8 @@ impl kmip_error {
 
 /// What the library's hints call by its Rust name, and what the header
 /// calls it. The longer names come first: one may contain another.
-const NAMES_IN_C: [(&str, &str); 48] = [
+const NAMES_IN_C: [(&str, &str); 49] = [
+    ("`Envelope::accept`", "`kmip_envelope_accept`"),
     (
         "`.keep_unread_answer(bytes)`",
         "`keep_unread_answer` in `kmip_options` or `kmip_call`",
@@ -834,6 +835,8 @@ mod tests {
             },
             unreadable_text(),
             Error::Pending(vec![1]),
+            Error::Integrity("x".into()),
+            Error::Refused("x".into()),
             Error::IdentifierMismatch {
                 requested: "1".into(),
                 answered: "2".into(),

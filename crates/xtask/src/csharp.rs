@@ -1986,6 +1986,10 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
         methods
     };
     let mut candidates = Vec::new();
+    // `open` of an envelope opens data: a new one is its constructor.
+    if rest == "envelope_new" {
+        return candidates;
+    }
     if rest == "profile_detect" {
         candidates.push(("Client".to_string(), "DetectProfile".to_string()));
     }
@@ -1996,7 +2000,8 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
     if rest == "async_detect_profile" {
         candidates.push(("AsyncPool".to_string(), "DetectProfileAsync".to_string()));
     }
-    let classes: [(&str, &str, &str); 12] = [
+    let classes: [(&str, &str, &str); 13] = [
+        ("envelope_", "Envelope", ""),
         ("async_pool_", "AsyncPool", ""),
         ("async_request_", "AsyncPool", "Request"),
         ("async_batch_", "AsyncPool", ""),

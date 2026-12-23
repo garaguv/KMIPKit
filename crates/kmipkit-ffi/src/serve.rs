@@ -412,9 +412,16 @@ impl Drop for Accepting<'_> {
 }
 
 /// A server that connected. Used by one thread at a time, but for
-/// `kmip_connection_close`, which any thread may call.
+/// `kmip_connection_close`, `kmip_connection_peer` and
+/// `kmip_connection_peer_certificate`, which any thread may call, also while
+/// `kmip_connection_serve` runs or in a function of its handler (the last two
+/// since 1.3.0).
 pub struct kmip_connection {
     connection: Connection,
+    /// Read when it connected: `kmip_connection_serve` has the connection for
+    /// itself.
+    peer: Option<CString>,
+    certificate: Option<Vec<u8>>,
     /// Apart, for another thread to use while one uses the connection.
     closer: Closer,
 }
@@ -604,6 +611,9 @@ pub unsafe extern "C" fn kmip_listener_accept(
         let accepted = accepted?;
         let accepted = kmip_connection {
             closer: accepted.closer(),
+            peer: (accepted.peer_addr().ok())
+                .and_then(|address| CString::new(address.to_string()).ok()),
+            certificate: accepted.peer_certificate(),
             connection: accepted,
         };
         // SAFETY: the caller gave a place for one pointer.
@@ -665,7 +675,7 @@ fn connection<'a>(connection: *mut kmip_connection) -> Result<&'a mut Connection
         return Err(Failure::argument("connection is required"));
     }
     // SAFETY: a connection this library returned (kmipkit.h). Only this field
-    // is borrowed: `kmip_connection_close` reads the other at the same time.
+    // is borrowed: other threads may read the others at the same time.
     Ok(unsafe { &mut (*connection).connection })
 }
 
@@ -698,11 +708,13 @@ pub unsafe extern "C" fn kmip_connection_peer(
     connection_pointer: *mut kmip_connection,
 ) -> *mut c_char {
     guard_value(std::ptr::null_mut(), || {
-        connection(connection_pointer)
-            .ok()
-            .and_then(|connection| connection.peer_addr().ok())
-            .and_then(|address| CString::new(address.to_string()).ok())
-            .map_or(std::ptr::null_mut(), CString::into_raw)
+        if connection_pointer.is_null() {
+            return std::ptr::null_mut();
+        }
+        // SAFETY: a connection this library returned (kmipkit.h). Only this
+        // field is borrowed, never by `&mut`: it may be serving.
+        let peer = unsafe { &(*connection_pointer).peer };
+        peer.clone().map_or(std::ptr::null_mut(), CString::into_raw)
     })
 }
 
@@ -718,9 +730,12 @@ pub unsafe extern "C" fn kmip_connection_peer_certificate(
         if out.is_null() {
             return;
         }
-        let certificate = connection(connection_pointer)
-            .ok()
-            .and_then(|connection| connection.peer_certificate());
+        let certificate = if connection_pointer.is_null() {
+            None
+        } else {
+            // SAFETY: as in `kmip_connection_peer`.
+            unsafe { &(*connection_pointer).certificate }.clone()
+        };
         // SAFETY: the caller gave a buffer (from KMIP_BUFFER_INIT); one whose
         // size is not set, or too small, is left as it is.
         unsafe {

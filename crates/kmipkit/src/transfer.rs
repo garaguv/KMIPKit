@@ -72,6 +72,10 @@ const MARK: &str = "kmipkit-transfer:";
 /// How many objects a page of *Locate* is asked for.
 const PAGE: i32 = 500;
 
+/// The most objects that are listed: a server that always gives others would
+/// never end.
+const MOST: usize = 1 << 20;
+
 /// How [`transfer`] moves the objects. By default it moves all the client of
 /// the source can see, and no secret material: say how it may travel with
 /// [`wrapping_key`](TransferOptions::wrapping_key) or
@@ -680,10 +684,12 @@ impl Journal {
         // A line that a cut left in half is as if it had not been written.
         let whole = (text.iter().rposition(|byte| *byte == b'\n')).map_or(0, |last| last + 1);
         for (index, line) in text[..whole]
-            .split(|byte| *byte == b'\n')
-            .filter(|line| !line.is_empty())
+            .split_inclusive(|byte| *byte == b'\n')
             .enumerate()
         {
+            if index > 0 && line == b"\n" {
+                continue;
+            }
             let line: Json = serde_json::from_slice(line).unwrap_or_default();
             let said = |key: &str| line[key].as_str().map(str::to_string);
             if index == 0 {
@@ -709,11 +715,11 @@ impl Journal {
                 return Err(failed(format!("line {} cannot be read", index + 1)));
             }
         }
+        let first = json!({"kmipkit_transfer": source});
+        if whole == 0 && !format!("{first}\n").as_bytes().starts_with(&text) {
+            return Err(failed("this file is not a journal of a transfer".into()));
+        }
         if !dry_run {
-            let first = json!({"kmipkit_transfer": source});
-            if whole == 0 && !format!("{first}\n").as_bytes().starts_with(&text) {
-                return Err(failed("this file is not a journal of a transfer".into()));
-            }
             file.set_len(whole as u64).map_err(io)?;
             file.seek(SeekFrom::End(0)).map_err(io)?;
             journal.file = Some(file);
@@ -937,7 +943,7 @@ fn comes_later(attribute: &Attribute, first: bool) -> bool {
     }
 }
 
-/// The transparent formats of a private key.
+/// The formats of a private key that are structures.
 fn is_structure_of_a_private_key(format: KeyFormatType) -> bool {
     matches!(
         format,
@@ -945,6 +951,7 @@ fn is_structure_of_a_private_key(format: KeyFormatType) -> bool {
             | KeyFormatType::TransparentEcPrivateKey
             | KeyFormatType::TransparentDsaPrivateKey
             | KeyFormatType::TransparentDhPrivateKey
+            | KeyFormatType::SeedPrivateKey
     )
 }
 
@@ -1021,9 +1028,7 @@ fn locate(
     client: &mut Client,
     storage: Option<StorageStatusMask>,
 ) -> Result<(Vec<String>, Option<String>), Error> {
-    let (mut found, mut known) = (Vec::new(), HashSet::new());
-    let (mut offset, mut total) = (0, 0);
-    loop {
+    every_page(|offset| {
         let page = client.send(&LocateRequest {
             maximum_items: Some(PAGE),
             offset_items: (offset > 0).then_some(offset),
@@ -1032,10 +1037,23 @@ fn locate(
             object_class_mask: None,
             attributes: Vec::new(),
         })?;
-        total = total.max(page.located_items.unwrap_or(0));
-        offset += i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
-        let (before, is_empty) = (found.len(), page.unique_identifiers.is_empty());
-        for id in page.unique_identifiers {
+        Ok((page.unique_identifiers, page.located_items))
+    })
+}
+
+/// The pages that `page` gives, each from how many came before it.
+fn every_page(
+    mut page: impl FnMut(i32) -> Result<(Vec<Identifier>, Option<i32>), Error>,
+) -> Result<(Vec<String>, Option<String>), Error> {
+    let (mut found, mut known) = (Vec::new(), HashSet::new());
+    let (mut offset, mut total) = (0, 0);
+    loop {
+        let (ids, located) = page(offset)?;
+        total = total.max(located.unwrap_or(0));
+        let count = i32::try_from(ids.len()).unwrap_or(i32::MAX);
+        offset = i32::saturating_add(offset, count);
+        let (before, is_empty) = (found.len(), ids.is_empty());
+        for id in ids {
             let id = id.to_string();
             if known.insert(id.clone()) {
                 found.push(id);
@@ -1046,7 +1064,7 @@ fn locate(
         if found.len() == before {
             let more = if usize::try_from(total).is_ok_and(|total| before < total) {
                 Some(format!("says it has {total} objects, and lists {before}"))
-            } else if !is_empty && before >= PAGE as usize {
+            } else if !is_empty && total == 0 {
                 Some(format!(
                     "gave the same {before} again when it was asked for those after them \
                      (Offset Items), and may have more"
@@ -1055,6 +1073,11 @@ fn locate(
                 None
             };
             return Ok((found, more));
+        }
+        if found.len() > MOST {
+            return Err(Error::Transfer(format!(
+                "it lists more than {MOST} objects, and does not end: name those to move (`only`)"
+            )));
         }
     }
 }
@@ -1184,7 +1207,10 @@ impl Run<'_> {
         let mut ids = self.options.only.clone().unwrap_or_default();
         let (mut archived, mut unlisted) = (Vec::new(), None);
         if self.options.only.is_none() {
-            let (all, more) = locate(self.source, None)?;
+            let (all, more) = locate(self.source, None).map_err(|error| match error {
+                Error::Transfer(why) => Error::Transfer(format!("source: {why}")),
+                error => error,
+            })?;
             unlisted = more;
             let known: HashSet<&String> = all.iter().collect();
             // KMIP lists only what is on line unless it is asked (2.1 §6.1.28).
@@ -1410,7 +1436,15 @@ impl Run<'_> {
         }
 
         let kind = kind.and_then(|kind| kind.known());
-        let material = self.material(kind, &its)?;
+        let mut material = self.material(kind, &its)?;
+        if self.options.dry_run
+            && material == TransferMaterial::AsStored
+            && self.source_unwraps
+            && self.options.wrapping_key.is_none()
+        {
+            // The first came in clear: the others would.
+            material = TransferMaterial::Clear;
+        }
         object.way = Some(self.way);
         object.material = Some(material);
         if let Some(kind) = kind.filter(|kind| !self.target_can.keeps(*kind)) {
@@ -1619,6 +1653,7 @@ impl Run<'_> {
                     self.fetch(id, its, TransferMaterial::Wrapped)
                 }
                 TransferMaterial::AsStored if self.options.allow_clear_material => {
+                    self.source_unwraps |= self.options.dry_run;
                     Ok((object, None, TransferMaterial::Clear))
                 }
                 TransferMaterial::AsStored => Err(Why::Stop(format!(
@@ -1629,7 +1664,21 @@ impl Run<'_> {
                 _ => Ok((object, None, material)),
             };
         };
-        if let Some((_, in_target)) = wrapping {
+        if let Some((in_source, in_target)) = wrapping {
+            // Said of another key or mode, the target would keep what nobody opens.
+            let with = how.encryption_key_information.as_ref();
+            let mode = with
+                .and_then(|with| with.cryptographic_parameters.as_ref()?.block_cipher_mode)
+                .filter(|mode| *mode != BlockCipherMode::AESKeyWrapPadding);
+            if how.wrapping_method != WrappingMethod::Encrypt
+                || with.is_some_and(|with| !with.unique_identifier.is(in_source))
+                || mode.is_some()
+            {
+                return Err(Why::No(format!(
+                    "source: it did not wrap it as it was asked, with the key `{in_source}` and \
+                     AES Key Wrap with Padding alone, so that it is not sent"
+                )));
+            }
             how.encryption_key_information = Some(KeyInformation {
                 unique_identifier: in_target.as_str().into(),
                 cryptographic_parameters: Some(key_wrap()),
@@ -1719,7 +1768,11 @@ impl Run<'_> {
     /// The object with `mark`, among all of the target.
     fn find_in_all(&mut self, mark: &Attribute) -> Step<Option<String>> {
         if self.marks.is_none() {
-            let (all, more) = locate(self.target, None).map_err(of("target"))?;
+            let (all, more) = locate(self.target, None).map_err(|error| match error {
+                // It would be the same for every other object.
+                Error::Transfer(_) => Why::Stop(format!("target: {error}")),
+                error => of("target")(error),
+            })?;
             let mut marks = Vec::new();
             for id in all {
                 if let Ok(described) = asked("target", attributes_of(self.target, &id))? {
@@ -1774,8 +1827,12 @@ impl Run<'_> {
         }
         if self.way == TransferWay::Import {
             match asked("target", attributes_of(self.target, id))? {
-                // Import keeps the identifier: it was not made.
-                Err(_) => return Ok(None),
+                // Import keeps the identifier, so that it was not made; unless
+                // the target gives its own, as KMIP lets it (2.1 §6.1.25).
+                Err(_) if self.journal.done.iter().any(|(old, new)| old == new) => {
+                    return Ok(None);
+                }
+                Err(_) => {}
                 Ok(there) if its.same_digest(&there) == Some(true) => return Ok(Some(id.into())),
                 Ok(_) => {}
             }
@@ -1865,15 +1922,24 @@ impl Run<'_> {
                 };
                 let mut made = self.target.send(&request);
                 // KMIP lets a server refuse a date that is past (2.1 §4.57), and
-                // has it take Fresh (§4.24), which one may not.
+                // has it take Fresh (§4.24), which one may not. What it takes is
+                // not left out: each goes alone before both.
                 let is_fresh = |attribute: &Attribute| matches!(attribute, Attribute::Fresh(_));
-                for is_refusable in [is_fresh, is_date_of_state] {
+                let all = request.attributes.clone();
+                let (fresh, dates) = (all.iter().any(is_fresh), all.iter().any(is_date_of_state));
+                for (no_fresh, no_dates) in [(true, false), (false, true), (true, true)] {
                     if !made.as_ref().is_err_and(is_refusal)
-                        || !request.attributes.iter().any(is_refusable)
+                        || (no_fresh && !fresh)
+                        || (no_dates && !dates)
                     {
                         continue;
                     }
-                    request.attributes.retain(|its| !is_refusable(its));
+                    request.attributes = (all.iter())
+                        .filter(|its| {
+                            !(no_fresh && is_fresh(its) || no_dates && is_date_of_state(its))
+                        })
+                        .cloned()
+                        .collect();
                     made = match (made, self.target.send(&request)) {
                         (Err(first), Err(again)) if is_refusal(&again) => Err(first),
                         // What is not a refusal may have made it, and is told.
@@ -1943,8 +2009,14 @@ impl Run<'_> {
             _ => None,
         });
         let is_compromise = |reason: &RevocationReason| {
-            reason.code == RevocationReasonCode::KeyCompromise
-                || reason.code == RevocationReasonCode::CaCompromise
+            matches!(
+                reason.code.known(),
+                Some(
+                    RevocationReasonCode::KeyCompromise
+                        | RevocationReasonCode::CaCompromise
+                        | RevocationReasonCode::AaCompromise
+                )
+            )
         };
         match (now, want) {
             (now, want) if now == want => return Ok(Ok(())),
@@ -1968,21 +2040,26 @@ impl Run<'_> {
                 )));
             }
         }
+        // A reason that the version of the target has no code for goes in the
+        // message, as in `Client::retire`.
+        let words = |message: Option<String>, code: String| {
+            message.or((code != RevocationReasonCode::Unspecified.name()).then_some(code))
+        };
+        let deactivation = its.get(|attribute| match attribute {
+            Attribute::DeactivationReason(reason) => Some(reason.clone()),
+            _ => None,
+        });
+        let version = self.target.version();
         // KMIP 3.0 deactivates with an operation of its own; Revoke is for a
         // compromise (§6.1.14 and §6.1.51).
-        if want == Deactivated && self.target.version() >= Version::V3_0 {
+        if want == Deactivated && version >= Version::V3_0 {
             let request = DeactivateRequest {
                 unique_identifier: id.into(),
-                deactivation_reason: Some(
-                    its.get(|attribute| match attribute {
-                        Attribute::DeactivationReason(reason) => Some(reason.clone()),
-                        _ => None,
-                    })
-                    .unwrap_or(DeactivationReason {
-                        code: DeactivationReasonCode::Unspecified.into(),
-                        message: None,
-                    }),
-                ),
+                deactivation_reason: Some(deactivation.unwrap_or_else(|| DeactivationReason {
+                    code: DeactivationReasonCode::Unspecified.into(),
+                    message:
+                        reason.and_then(|reason| words(reason.message, reason.code.to_string())),
+                })),
                 deactivation_date: None,
             };
             return Ok(refused("target", self.target.send(&request))?.map(|_| ()));
@@ -1992,13 +2069,20 @@ impl Run<'_> {
             true => RevocationReasonCode::KeyCompromise,
             false => RevocationReasonCode::Unspecified,
         };
+        let mut reason = reason
+            .filter(|reason| is_compromise(reason) == compromised)
+            .unwrap_or_else(|| RevocationReason {
+                code: other.into(),
+                message: (deactivation.filter(|_| !compromised))
+                    .and_then(|reason| words(reason.message, reason.code.to_string())),
+            });
+        if (reason.code.known()).is_some_and(|code| !code.is_defined_in(version)) {
+            reason.message = words(reason.message, reason.code.to_string());
+            reason.code = other.into();
+        }
         let request = RevokeRequest {
             unique_identifier: Some(id.into()),
-            revocation_reason: Some(
-                reason
-                    .filter(|reason| is_compromise(reason) == compromised)
-                    .unwrap_or_else(|| RevocationReason::new(other)),
-            ),
+            revocation_reason: Some(reason),
             compromise_occurrence_date: its
                 .get(|attribute| match attribute {
                     Attribute::CompromiseOccurrenceDate(date) => Some(*date),
@@ -2022,6 +2106,9 @@ impl Run<'_> {
             return Ok(());
         };
         let there = attributes_of(self.target, &to).map_err(of("target"))?;
+        // It was not moved: `check_wrapping_key` looked at what it has to be.
+        let wraps = (self.options.wrapping_key.as_ref())
+            .is_some_and(|(in_source, _)| *in_source == object.source_id);
         let mut differences = Vec::new();
         for tag in [
             Tag::ObjectType,
@@ -2036,6 +2123,12 @@ impl Run<'_> {
             match (of(its), of(&there)) {
                 (Some(own), Some(other)) if own == other => {
                     object.compared.push(tag.name().into());
+                }
+                (Some(_), Some(_)) if wraps && tag == Tag::CryptographicUsageMask => {
+                    object.not_compared.push(format!(
+                        "{}: one wraps with it and the other unwraps",
+                        tag.name()
+                    ));
                 }
                 (Some(own), Some(other)) => differences.push(format!(
                     "{}: {} in the source and {} in the target",
@@ -2113,6 +2206,11 @@ impl Run<'_> {
                     "Digest: it is another, and the key is the same, since its use was checked"
                         .into(),
                 );
+            } else if wraps {
+                // Refused at the start, or told in a note.
+                object
+                    .not_compared
+                    .push("Digest: it is another: see the notes of the report".into());
             } else {
                 differences.push(
                     "Digest: it is not the same key, or a server does not compute it of the key"
@@ -2296,7 +2394,7 @@ impl Run<'_> {
                     Err(why) => fail(why),
                 }
             }
-            (Some(ObjectType::PrivateKey), algorithm) => {
+            (Some(ObjectType::PrivateKey), _) => {
                 if !there.may(CryptographicUsageMask::SIGN) {
                     return skip("its Cryptographic Usage Mask is not for Sign");
                 }
@@ -2317,14 +2415,21 @@ impl Run<'_> {
                     Ok(key) => key,
                     Err(why) => return skip(&why),
                 };
-                let (hash, padding) = match algorithm {
-                    Some(CryptographicAlgorithm::Rsa) => (
-                        Some(HashingAlgorithm::Sha256),
-                        Some(PaddingMethod::Pkcs1V1_5),
-                    ),
-                    Some(CryptographicAlgorithm::Ed25519) => (None, None),
-                    _ => (Some(HashingAlgorithm::Sha256), None),
-                };
+                // A server may take only the Cryptographic Parameters of the key.
+                let own = its.get(|attribute| match attribute {
+                    Attribute::CryptographicParameters(own) => Some(own.clone()),
+                    _ => None,
+                });
+                let own = own.unwrap_or_default();
+                let (mut hash, mut padding) = key.usual();
+                if let Some(own @ (HashingAlgorithm::Sha384 | HashingAlgorithm::Sha512)) =
+                    own.hashing_algorithm.and_then(|own| own.known())
+                {
+                    hash = hash.map(|_| own);
+                }
+                if own.padding_method == Some(PaddingMethod::Pss.into()) {
+                    padding = padding.map(|_| PaddingMethod::Pss);
+                }
                 match key.sign(self.target, hash, padding, &data) {
                     // It signed, and not as the public key of the source says.
                     Err(Error::UnexpectedResponse(why)) => fail(format!("target: {why}")),
@@ -2363,6 +2468,16 @@ fn shown(attribute: &Attribute) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_list_without_an_end_is_an_error() {
+        let endless = |offset: i32| {
+            let ids = (offset..offset + PAGE).map(|id| id.to_string().into());
+            Ok((ids.collect(), None))
+        };
+        let why = every_page(endless).unwrap_err().to_string();
+        assert!(why.contains("does not end"), "{why}");
+    }
 
     #[test]
     fn identifiers_of_import_are_uuids() {
