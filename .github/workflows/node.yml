@@ -103,7 +103,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build:addon
           npm test
+      # Also when the tests before it fail: one run says all that is wrong.
       - name: Test the package of crypto-agility
+        if: ${{ !cancelled() }}
         working-directory: bindings/node-agility
         shell: bash
         run: |

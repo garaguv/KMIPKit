@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pathToFileURL } from 'node:url';
 
 import { closing, PROFILE_FILE, Server } from './server.ts';
 import * as k from '../src/index.ts';
@@ -429,7 +430,7 @@ test('requests of another version are refused before they are sent', async () =>
 });
 
 test('what is dropped without being closed is freed, and keeps nothing', () => {
-  const index = join(import.meta.dirname, '../src/index.ts');
+  const index = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
   const { caFile, certificateFile, keyFile } = server.options();
   const options = JSON.stringify({
     host: 'localhost',

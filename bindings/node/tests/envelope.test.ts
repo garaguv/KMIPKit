@@ -206,7 +206,7 @@ test('files move to the new key, and a stopped run goes on', async () => {
 test('the vectors say what they are', () => {
   const vectors = join(ROOT, 'docs/envelope/vectors');
   let checked = 0;
-  for (const line of readFileSync(join(vectors, 'vectors.txt'), 'utf8').split('\n')) {
+  for (const line of readFileSync(join(vectors, 'vectors.txt'), 'utf8').split(/\r?\n/)) {
     if (!line.trim() || line.startsWith('#')) continue;
     const words = line.split(' ');
     if (words[0] === 'invalid') {
