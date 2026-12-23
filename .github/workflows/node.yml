@@ -7,7 +7,7 @@ name: Node
 on:
   push:
     # main, and the branches releases are made from (docs/branching.md).
-    branches: [main, 'release/**', 'hotfix/**']
+    branches: [main, 'release/**', 'hotfix/**', feature/node]
   pull_request:
   workflow_dispatch:
   schedule:
