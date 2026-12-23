@@ -3,6 +3,7 @@ package io.github.kmipkit.spring;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.GetAttributesResponse;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
@@ -204,9 +205,9 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             }
         }
         for (String id : candidates) {
-            Attributes attributes;
+            GetAttributesResponse answer;
             try {
-                attributes = client.getAttributes(id).attribute(Tag.STATE).attribute(Tag.NAME).send().attributes();
+                answer = client.getAttributes(id).attribute(Tag.STATE).attribute(Tag.NAME).send();
             } catch (KmipException failure) {
                 if (failure.resultReason() == ResultReason.ITEM_NOT_FOUND
                     || failure.resultReason() == ResultReason.OBJECT_NOT_FOUND
@@ -215,6 +216,11 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
                 }
                 throw failure;
             }
+            // The profiles of Cosmian KMS and Utimaco ESKM read an answer without what cannot be read.
+            if (answer.unreadAttributes().stream().anyMatch(each -> each.tag() == Tag.STATE || each.tag() == Tag.NAME)) {
+                throw new IllegalStateException("the KMS does not write the State or the Name of " + id + " as KMIP says");
+            }
+            Attributes attributes = answer.attributes();
             Item said = attributes.first(Tag.STATE);
             Integer its = said == null ? null : said.enumerationValue();
             if (its != null && (its == State.DESTROYED || its == State.DESTROYED_COMPROMISED)) {

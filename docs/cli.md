@@ -205,7 +205,8 @@ The keys of the server (*Locate*), one line each: identifier, type,
 algorithm and length, state, names. Filters: `--name NAME`, `--state NAME`
 (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...),
 `--algorithm NAME`, `--group NAME`; `--limit N` (default 100). If the server has
-more than are shown, it says so on standard error.
+more than are shown, it says so on standard error; or that it may have more, if the
+server gives the same page again and does not say how many there are.
 
 ```text
 $ kmipkit key list --state active --algorithm aes
@@ -568,7 +569,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `info` | `{"versions": ["2.1", ...], "version": "2.1", "vendor", "server_name", "product_name", "server_version", "operations": [...], "object_types": [...], "profile": "Cosmian KMS 5.30.0" or null, "profile_exact": bool}` |
 | `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "server": (as info), "error": {"kind", "message", "hint"}}` |
 | `key create` | `{"id", "activated"}`, or for a pair `{"private_key", "public_key", "activated"}` |
-| `key list` | `{"keys": [KEY, ...], "more": whether the server has more than these}`; a key whose attributes could not be read is `{"id", "error"}` |
+| `key list` | `{"keys": [KEY, ...], "more": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{"id", "error"}` |
 | `key show` | `KEY`: `{"id", "type", "names": [...], "state", "algorithm", "length", "usage": [...], "group"}`, null where the server does not say |
 | `key activate`, `key destroy` | `{"id", "state"}` |
 | `key revoke` | `{"id", "revoked": true, "state"}`; `state` null if it could not be read |

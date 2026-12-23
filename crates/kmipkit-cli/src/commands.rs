@@ -613,11 +613,16 @@ fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         let uids = page.unique_identifiers.iter().map(ToString::to_string);
         Ok::<_, Failure>((uids.collect(), page.located_items))
     })?;
-    if more {
-        eprintln!(
+    match more {
+        Some(true) => eprintln!(
             "kmipkit: only {} are shown, and the server has more: --limit N shows up to N",
             found.len()
-        );
+        ),
+        None => eprintln!(
+            "kmipkit: {} are shown, and the server may have more: asked for the next ones, it gave the same again",
+            found.len()
+        ),
+        Some(false) => {}
     }
     let mut keys = Vec::new();
     let mut text = String::new();
@@ -638,7 +643,10 @@ fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     if keys.is_empty() {
         text.push_str("no key\n");
     }
-    Ok(Done::ok(json!({"keys": keys, "more": more}), text))
+    Ok(Done::ok(
+        json!({"keys": keys, "more": more != Some(false)}),
+        text,
+    ))
 }
 
 fn revoke(args: &Args, client: &mut Client) -> Result<Done, Failure> {

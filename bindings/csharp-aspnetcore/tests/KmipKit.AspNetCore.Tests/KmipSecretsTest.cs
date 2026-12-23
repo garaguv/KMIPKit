@@ -152,6 +152,28 @@ public sealed class KmipSecretsTest
         Assert.Contains("the KMS has no such object", Failure(id));
     }
 
+    /// <summary>The profile of the server reads the answer without them.</summary>
+    [Theory]
+    [InlineData("State")]
+    [InlineData("Name")]
+    public void AStateOrANameThatCannotBeReadIsRefused(string tag)
+    {
+        string name = Unique("garbled");
+        string id = Register(name, "value");
+        TestServer.Get().Garbles(tag);
+        try
+        {
+            string why = $"does not write the State or the Name of {id}";
+            Assert.Contains(why, Failure("name=" + name));
+            Assert.Contains(why, Failure(id, optional: true));
+        }
+        finally
+        {
+            TestServer.Get().Garbles("");
+        }
+        Assert.Equal("value", Password(id));
+    }
+
     [Fact]
     public void WithTheKmsDown()
     {

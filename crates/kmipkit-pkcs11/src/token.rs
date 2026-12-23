@@ -571,7 +571,7 @@ impl Search<'_> {
 /// The identifiers of every page. `page` is as in [`every_page`].
 fn every_one(page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>) -> Rv<Vec<String>> {
     let (all, more) = every_page(MOST, page)?;
-    if more && all.len() == MOST {
+    if more == Some(true) && all.len() == MOST {
         log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
         return Err(CKR_DEVICE_ERROR);
     }

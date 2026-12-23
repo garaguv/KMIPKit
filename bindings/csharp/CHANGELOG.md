@@ -59,6 +59,8 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- `new Envelope(...)` that throws (a key that is null, a native library too old) no longer
+  ends the process later, when its finalizer runs.
 - The hint of an error of integrity names `Envelope.Accept()` and not the method of Rust
   (with the native library of this release).
 - On Windows, sealing, opening or rewrapping a file does not fail at once if

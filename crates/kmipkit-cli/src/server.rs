@@ -168,13 +168,13 @@ fn value_of(text: &str) -> Result<String, String> {
 }
 
 /// The identifiers of every page of a *Locate*, each once, but no more than
-/// `most`, and whether the server has more. `page` is given how many came in the
-/// pages before, and gives the next one and, if the server says it, how many
-/// there are in all.
+/// `most`, and whether the server has more: `None` if that is not known. `page` is
+/// given how many came in the pages before, and gives the next one and, if the
+/// server says it, how many there are in all.
 pub fn every_page<E>(
     most: usize,
     mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), E>,
-) -> Result<(Vec<String>, bool), E> {
+) -> Result<(Vec<String>, Option<bool>), E> {
     let (mut all, mut known, mut received) = (Vec::new(), HashSet::new(), 0);
     loop {
         let (uids, located) = page(received)?;
@@ -187,17 +187,22 @@ pub fn every_page<E>(
         }
         if all.len() > most {
             all.truncate(most);
-            return Ok((all, true));
+            return Ok((all, Some(true)));
         }
         let located = located.and_then(|of| usize::try_from(of).ok());
         if located.is_some_and(|located| received >= located) {
-            return Ok((all, false));
+            return Ok((all, Some(false)));
         }
         // Without the count of all, which a server need not give, the last page
         // is the one that brings nothing new. The same page again is of a server
-        // that does not look at Offset Items, and may have more.
+        // that does not look at Offset Items, and nothing says if it has more.
         if all.len() == before {
-            return Ok((all, located.is_some() || !is_empty));
+            let more = match located {
+                Some(_) => Some(true),
+                None if is_empty => Some(false),
+                None => None,
+            };
+            return Ok((all, more));
         }
     }
 }
