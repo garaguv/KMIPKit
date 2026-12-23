@@ -376,6 +376,11 @@ test('a request this package does not know is refused, not sent in part', async 
     Operation.ENCRYPT,
     payload(Item.bytes(Tag.DATA, Buffer.from('data')), Item.integer(Tag.IV_COUNTER_NONCE, 1)),
   );
+  await refused(Operation.CERTIFY, payload(Item.integer(Tag.CERTIFICATE_REQUEST_TYPE, 1)));
+  await refused(Operation.CERTIFY, payload(Item.integer(Tag.ATTRIBUTES, 1)));
+  // The same one twice.
+  const twice = Item.bytes(Tag.DATA, Buffer.from('data'));
+  await refused(Operation.ENCRYPT, payload(twice, twice));
   // No Maximum Items is not a limit of 0.
   const locate = requestOf(step(Operation.LOCATE, payload()), []);
   assert.ok(locate instanceof LocateRequest);

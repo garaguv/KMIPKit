@@ -57,7 +57,7 @@ export function options(): Options {
     // A server that reads only some of the forms KMIP allows gets them from
     // its profile.
     const at = profile.lastIndexOf(' ');
-    settings.profile = Profile.find(profile.slice(0, at), profile.slice(at + 1));
+    settings.profile = Profile.find(profile.slice(0, Math.max(at, 0)), profile.slice(at + 1));
   }
   const connection = variable('KMIP_CONNECTION') ?? 'persistent';
   if (connection === 'per-request') settings.connection = Connection.PER_REQUEST;

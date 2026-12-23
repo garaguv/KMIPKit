@@ -86,6 +86,16 @@ for (const [name, port, wanted] of PRINTED) {
   });
 }
 
+test('a profile without a version is not cut', async () => {
+  const env = { ...environment(server, server.tls), KMIP_PROFILE: 'Cosmian' };
+  for (const name of ['quickstart', 'connect', 'encrypt', 'profiles']) {
+    await assert.rejects(run(`examples/${name}.ts`, env), (error: Error) => {
+      assert.doesNotMatch(String(error), /Cosmia\b/);
+      return true;
+    });
+  }
+});
+
 test('the secret to copy refuses an empty one and what is not text', async () => {
   const env = { ...environment(server, server.tls), KMIP_PROFILE: 'Cosmian KMS 5.30.0' };
   Object.assign(process.env, env);

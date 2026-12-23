@@ -127,7 +127,8 @@ export function centralSource(central: CentralServer): Source {
 /** Waits until the program listens to the server. */
 export async function waitListening(central: CentralServer): Promise<void> {
   for (let tries = 0; tries < 100; tries += 1) {
-    if (JSON.stringify(await central.status()).includes('"connected":true')) return;
+    const clients = (await central.status())['clients'] as { connected: boolean }[];
+    if (clients.some(({ connected }) => connected)) return;
     await setTimeout(100);
   }
   throw new Error('the program does not listen');

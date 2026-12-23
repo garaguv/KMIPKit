@@ -8,6 +8,7 @@ import { connect, createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -275,6 +276,29 @@ test('a listener is replaced, and a guard disposed of refuses everything', async
   await assert.rejects(client.send(aes(256)), /closed/);
 });
 
+test('what a guard found is told although it is replaced or disposed of at once', async () => {
+  let message!: Item;
+  const requestHook = (each: Item) => {
+    message = each.clone();
+    return 'send' as const;
+  };
+  const client = closing(await Client.connect(options(server, { requestHook })));
+  await client.send(aes(128));
+  const told: string[] = [];
+  const listener = (name: string) => () => told.push(name);
+  {
+    using guard = new Guard(Policy.fromYaml(POLICY));
+    for (const name of ['replaced', 'stopped', 'disposed']) {
+      guard.onFinding(listener(name));
+      assert.notEqual(guard.decide(message), 'send');
+      if (name === 'stopped') guard.onFinding(null);
+    }
+  }
+  assert.deepEqual(told, []);
+  await sleep(20);
+  assert.deepEqual(told, ['replaced', 'stopped', 'disposed']);
+});
+
 test('a listener may use what it listens to, change itself, and throw', async (t) => {
   const warned: string[] = [];
   const warning = (each: Error) => warned.push(each.message);
@@ -469,7 +493,14 @@ test('the central server gives its policies to a store', async () => {
   assert.equal(serial(guard), 3);
 
   await failed(() => agility.deprecate(where, 'nothing'), AgilityStatus.FAILED);
-  assert.match(JSON.stringify(await central.status()), /payments.*client|client.*payments/s);
+  // A serial is exact, however large.
+  const most = '18446744073709551615';
+  await write(where, version(1, 'DES').replace('serial: 1', `serial: ${most}`));
+  await central.refresh();
+  const { policies, clients } = await central.status();
+  const [policy] = policies as { name: string; serial: bigint }[];
+  assert.deepEqual([policy?.name, policy?.serial], ['payments', BigInt(most)]);
+  assert.ok(Array.isArray(clients));
 });
 
 test('signed policies of a central server', async () => {
@@ -748,6 +779,7 @@ test('a library older than the TLS of a central server is refused', async (t) =>
     { minimumTlsVersion: TlsVersion.TLS_1_3 },
     { cipherList: 'AES256-SHA256' },
     { cipherSuites: 'TLS_AES_256_GCM_SHA384' },
+    { cipherList: '' },
   ]) {
     await assert.rejects(started('policies', given), {
       code: 'ERR_KMIP_LIBRARY_TOO_OLD',
@@ -882,6 +914,20 @@ recipes:
     AgilityStatus.INVALID_REQUEST,
   );
   assert.match(error.message, /Rotate Automatic/);
+});
+
+test('a central server that cannot be made does not keep the process', async () => {
+  const module = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
+  const code = `
+    const { CentralServer } = await import(${JSON.stringify(module)});
+    try { new CentralServer({}); } catch (error) { console.log(error.name); }
+  `;
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    ['--input-type=module', '-e', code],
+    { timeout: 20_000 },
+  );
+  assert.equal(stdout.trim(), 'TypeError');
 });
 
 test('a central server that the program does not keep goes on until it is closed', async () => {
