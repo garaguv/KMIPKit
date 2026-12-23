@@ -447,12 +447,14 @@ impl Tools<'_> {
             Language::Node => {
                 // The battery takes the two packages from their folders.
                 let npm = tool("NPM", if cfg!(windows) { "npm.cmd" } else { "npm" });
-                for package in ["bindings/node", "bindings/node-agility"] {
-                    for step in [
-                        &["ci", "--ignore-scripts"][..],
-                        &["run", "build"],
-                        &["run", "build:addon"],
-                    ] {
+                // The addon is that of the core, which both use.
+                for (package, steps) in [
+                    ("bindings/node", &["build:addon", "build"][..]),
+                    ("bindings/node-agility", &["build"]),
+                ] {
+                    let install = &["ci", "--ignore-scripts"][..];
+                    let steps = steps.iter().map(|step| vec!["run", step]);
+                    for step in std::iter::once(install.to_vec()).chain(steps) {
                         build(
                             Command::new(&npm)
                                 .current_dir(root.join(package))

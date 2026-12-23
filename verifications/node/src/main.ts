@@ -43,6 +43,7 @@ import { basename, isAbsolute, join } from 'node:path';
 import type { Client, Profile } from 'kmipkit';
 import { KmipError, QueryFunction, Tag, vendorProduct, vendorProducts } from 'kmipkit';
 
+import * as agility from './checks/agility.ts';
 import * as algorithms from './checks/algorithms.ts';
 import * as attributes from './checks/attributes.ts';
 import * as connection from './checks/connection.ts';
@@ -50,6 +51,7 @@ import * as envelope from './checks/envelope.ts';
 import * as messages from './checks/messages.ts';
 import * as objects from './checks/objects.ts';
 import * as operations from './checks/operations.ts';
+import * as policies from './checks/policies.ts';
 import * as versions from './checks/versions.ts';
 import { Claims, ClaimsError } from './claims.ts';
 import type { Config, Record, Transport } from './harness.ts';
@@ -191,6 +193,8 @@ const CHECKS = [
   algorithms,
   attributes,
   versions,
+  agility,
+  policies,
   envelope,
 ];
 

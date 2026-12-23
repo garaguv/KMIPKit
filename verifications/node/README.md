@@ -19,10 +19,11 @@ how it finds the library named below, in
 
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi   # the libraries, in target/debug
+npm --prefix bindings/node ci --ignore-scripts
+npm --prefix bindings/node run build:addon   # the native part of both: a C compiler
 for package in bindings/node bindings/node-agility; do
     npm --prefix $package ci --ignore-scripts
-    npm --prefix $package run build         # the JavaScript of the package
-    npm --prefix $package run build:addon   # its native part: a C compiler
+    npm --prefix $package run build          # the JavaScript of the package
 done
 cd verifications/node
 npm ci --ignore-scripts
@@ -112,6 +113,6 @@ server. Against a server it runs [every night](../README.md#every-night).
 
 ## Tested against
 
-| Date       | Server                                                                                                                           | Result                                                                          |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Date       | Server                                                                                                                           | Result                                                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-23 | The test server of the repository (`kmipkit-test-server`): KMIP 2.1 over TTLV/TLS, and 2.0 and 3.0 over JSON/HTTPS and XML/HTTPS | Every check has the same outcome, with the same text (but for the words of the crypto library), as in the Python battery. |

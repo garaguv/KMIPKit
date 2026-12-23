@@ -16,7 +16,8 @@
     "test": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {
-    "kmipkit": "file:../../bindings/node"
+    "kmipkit": "file:../../bindings/node",
+    "kmipkit-agility": "file:../../bindings/node-agility"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
