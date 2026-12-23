@@ -51,7 +51,7 @@ const GROUP = 'X25519MLKEM768';
 
 /** Whether the OpenSSL of the library is 3.5 or later, which has the group. */
 function hasTheGroup(): boolean {
-  const [, major, minor] = /(\d+)\.(\d+)/.exec(opensslVersion()) ?? [];
+  const [, major, minor] = /(\d{1,3})\.(\d{1,3})/.exec(opensslVersion()) ?? [];
   // Where the version cannot be read the check is tried: an OpenSSL without
   // the group fails it when connecting.
   return major === undefined || Number(major) * 100 + Number(minor) >= 305;

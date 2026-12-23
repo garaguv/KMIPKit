@@ -765,7 +765,9 @@ test('a profile is loaded into the agility library', async () => {
   const to = { ...connection(server, 1), profile: ['Example KMS', '1.2.0'] as const };
   await failed(() => Source.central(to), AgilityStatus.CONFIGURATION);
   agility.loadProfile(file);
-  Source.central(to).dispose();
+  assert.doesNotThrow(() => {
+    Source.central(to).dispose();
+  });
   agility.loadProfileText(readFileSync(file, 'utf8'));
   await failed(() => {
     agility.loadProfileText('format: 1\nnothing: here\n');

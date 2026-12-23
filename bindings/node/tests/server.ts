@@ -20,7 +20,9 @@ export function built(name: string, crate: string, variable: string): string {
   if (given) return given;
   const file = join(ROOT, 'target', 'debug', name);
   if (!existsSync(file)) {
-    execFileSync('cargo', ['build', '--locked', '-p', crate], { cwd: ROOT, stdio: 'inherit' });
+    // The cargo of the PATH is the one of who runs the tests, as in their shell. SonarCloud S4036.
+    const options = { cwd: ROOT, stdio: 'inherit' } as const;
+    execFileSync('cargo', ['build', '--locked', '-p', crate], options); // NOSONAR
   }
   return file;
 }

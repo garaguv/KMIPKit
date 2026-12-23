@@ -89,7 +89,8 @@ if (signingFile === undefined || trustedFile === undefined) {
   console.error('usage: node policy-signed.ts <signing.pem> <trusted.pem>');
   process.exit(2);
 }
-const pem = readFileSync(signingFile);
+// The file is the one that who runs this names, with their own permissions. SonarCloud S8707.
+const pem = readFileSync(signingFile); // NOSONAR
 const signing = new SigningKey(pem);
 pem.fill(0); // The library erases its own copy; this one is the program's.
 await inFolder('signed', (folder) =>

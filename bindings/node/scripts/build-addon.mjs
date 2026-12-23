@@ -58,10 +58,14 @@ if (process.platform === 'win32') {
     );
     // Not in `work`: a process that the compiler leaves behind keeps its
     // folder, which then cannot be removed.
-    execFileSync('cmd.exe', ['/d', '/c', join(work, 'build.cmd')], {
-      cwd: tmpdir(),
-      stdio: 'inherit',
-    });
+    execFileSync(
+      join(process.env.SystemRoot, 'System32', 'cmd.exe'),
+      ['/d', '/c', join(work, 'build.cmd')],
+      {
+        cwd: tmpdir(),
+        stdio: 'inherit',
+      },
+    );
     copyFileSync(join(work, 'kmipkit.node'), output);
   } finally {
     rmSync(work, { recursive: true, force: true });

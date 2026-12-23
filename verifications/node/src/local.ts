@@ -603,12 +603,15 @@ function subject(commonName: string): Buffer {
   return sequence(...parts.map(([type, value]) => set(sequence(oid(type), value))));
 }
 
+/** The object identifier of Ed25519, not an address. SonarCloud S1313. */
+const ED25519 = '1.3.101.112'; // NOSONAR
+
 /** `content` and its signature with SHA-256 (EdDSA: none), as X.509 and PKCS#10 put them together. */
 function signedBy(key: KeyObject, make: (algorithm: Buffer) => Buffer): Buffer {
   const algorithm = sequence(
     ...(key.asymmetricKeyType === 'rsa'
       ? [oid('1.2.840.113549.1.1.11'), nothing()]
-      : [oid(key.asymmetricKeyType === 'ec' ? '1.2.840.10045.4.3.2' : '1.3.101.112')]),
+      : [oid(key.asymmetricKeyType === 'ec' ? '1.2.840.10045.4.3.2' : ED25519)]),
   );
   const content = make(algorithm);
   const digest = key.asymmetricKeyType === 'ed25519' ? null : 'sha256';
@@ -678,7 +681,7 @@ export function pkcs12Archive(
         oid(`${pkcs9}.20`),
         set(der(0x1e, Buffer.from('kmipkit-interop', 'utf16le').swap16())),
       ),
-      sequence(oid(`${pkcs9}.21`), set(octets(createHash('sha1').update(spki(key)).digest()))),
+      sequence(oid(`${pkcs9}.21`), set(octets(createHash('sha256').update(spki(key)).digest()))),
     );
     const encrypted = key.export({
       format: 'der',

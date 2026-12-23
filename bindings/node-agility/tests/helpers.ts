@@ -1,8 +1,9 @@
 // What the tests share: the libraries and the test server of the core's tests, and a client that
 // lets a test look at each request.
 
-import { execFile, execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
@@ -64,14 +65,15 @@ export function connection(server: Server, port: number): Connection {
   };
 }
 
-/** A new EC key pair, made by openssl: the private and public keys in PEM. */
+/** A new EC key pair: the private key, in `name`.key too, and the public one, in PEM. */
 export function keys(where: string, name: string): [Buffer, Buffer] {
-  const file = join(where, `${name}.key`);
-  const curve = ['-algorithm', 'EC', '-pkeyopt', 'ec_paramgen_curve:P-256'];
-  const quiet = { stdio: ['ignore', 'pipe', 'ignore'] as ('ignore' | 'pipe')[] };
-  const key = execFileSync('openssl', ['genpkey', ...curve], quiet);
-  execFileSync('openssl', ['pkey', '-out', file], { input: key });
-  return [key, execFileSync('openssl', ['pkey', '-in', file, '-pubout'], quiet)];
+  const { privateKey, publicKey } = generateKeyPairSync('ec', {
+    namedCurve: 'P-256',
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+  writeFileSync(join(where, `${name}.key`), privateKey, { mode: 0o600 });
+  return [Buffer.from(privateKey), Buffer.from(publicKey)];
 }
 
 /** An AES key of `length` bits, asked for by the program, not by a recipe. */

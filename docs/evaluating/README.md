@@ -173,7 +173,7 @@ the current state is described.
 | Benchmarks | On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python and Go bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](../performance.md) |
 | A `NOTICE` file, copyright headers, a contributor licence agreement | None; contributions are signed off under the DCO instead. [Licensing](licensing.md#the-licence-of-kmipkit) |
 | An export classification | None obtained. [Licensing](licensing.md#cryptography-for-an-export-or-compliance-review) |
-| Static analysis of the Java, C, C# and C++ code | CodeQL covers Rust and the workflows; SonarCloud covers Rust, Python, Go and the workflows. What SonarCloud does with the C# and the C++ has not been checked. [Security](security.md#sonarcloud) |
+| Static analysis of the Java, C, C# and C++ code | CodeQL covers Rust and the workflows; SonarCloud covers Rust, Python, Go, TypeScript and the workflows. What SonarCloud does with the C# and the C++ has not been checked. [Security](security.md#sonarcloud) |
 | Hosted API documentation | Rust: docs.rs builds it from the published crate. Go: pkg.go.dev, from the module. Java: the Javadoc is a jar on Maven Central, not a site of the project. C, C#, C++ and Python: none hosted apart from their guides, which are on [the website](https://garaguv.github.io/KMIPKit/) with the rest of the documentation; and `cargo doc` in a clone. [API references](../README.md#api-references) |
 
 ## Checking it yourself

@@ -41,8 +41,10 @@ export function pages(...patterns: string[]): string[] {
 export function blocksOf(text: string, page = ''): Block[] {
   const lines = text.split('\n');
   const found: Block[] = [];
-  for (let index = 0; index < lines.length; index += 1) {
-    const [, indent, fence, language] = /^(\s*)(```+)\s*([\w-]*)\s*$/.exec(lines[index]!) ?? [];
+  let next = 0; // The first line after the last block found.
+  for (const [index, line] of lines.entries()) {
+    if (index < next) continue;
+    const [, indent, fence, language] = /^(\s*)(```+) *([\w-]*)$/.exec(line.trimEnd()) ?? [];
     if (indent === undefined) continue;
     let end = index + 1;
     while (end < lines.length && lines[end]!.trim() !== fence) end += 1;
@@ -59,7 +61,7 @@ export function blocksOf(text: string, page = ''): Block[] {
       start: index + 1,
       end,
     });
-    index = end;
+    next = end + 1;
   }
   return found;
 }
@@ -177,7 +179,7 @@ export function alike(printed: string): string {
   return printed
     .trimEnd()
     .replaceAll(/fake-\d+/g, 'fake-N')
-    .replaceAll(/\d+(\.\d+)?(ms|us|µs)/g, 'TIME')
+    .replaceAll(/\b\d{1,12}(\.\d{1,12})?(ms|us|µs)/g, 'TIME')
     .replaceAll(/(kmipkit-example-[a-z]+)-\d+/g, '$1-N');
 }
 

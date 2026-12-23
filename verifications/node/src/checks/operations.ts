@@ -3244,7 +3244,7 @@ async function getSplitKeyParts(s: Session, how: SplitMethod): Promise<boolean> 
     }
     numbers.push(childInteger(item, Tag.KEY_PART_IDENTIFIER));
   }
-  numbers.sort();
+  numbers.sort((one, other) => one - other);
   return s.ensure(numbers.join() === '1,2,3', `the Key Part Identifiers are ${numbers.join(', ')}`);
 }
 
