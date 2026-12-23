@@ -241,6 +241,24 @@ class KmipSecretsTest {
         assertThat(failure("kmip@" + id)).contains("the KMS has no such object");
     }
 
+    /** The profile of the server reads the answer without them. */
+    @Test
+    void aStateOrANameThatCannotBeReadIsRefused() throws Exception {
+        String name = unique("garbled");
+        String id = register(name, "value");
+        String why = "does not write the State or the Name of " + id;
+        try {
+            for (String tag : List.of("State", "Name")) {
+                TestServer.get().garbles(tag);
+                assertThat(failure("kmip@name=" + name)).contains(why);
+                assertThat(failure("kmip-optional@" + id + ":none")).contains(why);
+            }
+        } finally {
+            TestServer.get().garbles("");
+        }
+        assertThat(password("kmip@" + id)).isEqualTo("value");
+    }
+
     @Test
     void withTheKmsDown() throws Exception {
         assertThat(failure("kmip@name=any", "--kmipkit.port=1")).contains("kmip@name=any: ").contains("could not connect");

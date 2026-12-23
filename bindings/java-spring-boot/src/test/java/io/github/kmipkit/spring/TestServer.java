@@ -38,10 +38,21 @@ final class TestServer {
     }
 
     /** The port of the server whose key pairs and signatures are real. */
-    synchronized int signingPort() throws IOException {
-        process.getOutputStream().write("signing\n".getBytes(StandardCharsets.UTF_8));
+    int signingPort() throws IOException {
+        return Integer.parseInt(say("signing").split(" ")[1]);
+    }
+
+    /** Has it write those attributes with a value of another type; none for as they were. */
+    void garbles(String tags) throws IOException {
+        if (!"garbles".equals(say("garbles " + tags))) {
+            throw new IOException("the test server does not know it");
+        }
+    }
+
+    private synchronized String say(String order) throws IOException {
+        process.getOutputStream().write((order + "\n").getBytes(StandardCharsets.UTF_8));
         process.getOutputStream().flush();
-        return Integer.parseInt(out.readLine().split(" ")[1]);
+        return out.readLine();
     }
 
     static synchronized TestServer get() {

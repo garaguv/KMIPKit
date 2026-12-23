@@ -117,16 +117,22 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         var found = new List<(string Id, uint? State)>();
         foreach (string id in candidates)
         {
-            Attributes attributes;
+            GetAttributesResponse answer;
             try
             {
-                attributes = client.GetAttributes(id).WithAttribute(Tag.State).WithAttribute(Tag.Name).Send().Attributes!;
+                answer = client.GetAttributes(id).WithAttribute(Tag.State).WithAttribute(Tag.Name).Send();
             }
             catch (KmipException failure) when (failure.ResultReason
                 is ResultReason.ItemNotFound or ResultReason.ObjectNotFound or ResultReason.ObjectDestroyed)
             {
                 continue;
             }
+            // The profiles of Cosmian KMS and Utimaco ESKM read an answer without what cannot be read.
+            if (answer.UnreadAttributes.Any(each => each.Tag is Tag.State or Tag.Name))
+            {
+                throw Refused($"the KMS does not write the State or the Name of {id} as KMIP says");
+            }
+            Attributes attributes = answer.Attributes!;
             uint? state = attributes.First(Tag.State)?.EnumerationValue;
             // A server may find more than was asked for.
             if (state is not (State.Destroyed or State.DestroyedCompromised)

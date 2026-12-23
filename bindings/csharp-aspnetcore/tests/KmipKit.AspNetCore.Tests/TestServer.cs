@@ -47,11 +47,16 @@ internal sealed class TestServer
     internal int Port { get; }
 
     /// <summary>The port of the server whose key pairs and signatures are real.</summary>
-    internal string SigningPort()
+    internal string SigningPort() => Say("signing").Split(' ')[1];
+
+    /// <summary>Has it write those attributes with a value of another type; none for as they were.</summary>
+    internal void Garbles(string tags) => Assert.Equal("garbles", Say("garbles " + tags));
+
+    private string Say(string order)
     {
-        _process.StandardInput.Write("signing\n");
+        _process.StandardInput.Write(order + "\n");
         _process.StandardInput.Flush();
-        return _process.StandardOutput.ReadLine()!.Split(' ')[1];
+        return _process.StandardOutput.ReadLine()!;
     }
 
     internal static TestServer Get() => Started.Value;
