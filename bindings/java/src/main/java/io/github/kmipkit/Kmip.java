@@ -37,6 +37,8 @@ public final class Kmip {
      * not say where. From 1.3.0 on.
      *
      * @return the file, or its name
+     * @throws UnsatisfiedLinkError if no library could be loaded, as every other
+     *     method that uses it
      */
     public static String libraryPath() {
         return Library.path();

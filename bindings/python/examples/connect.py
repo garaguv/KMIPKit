@@ -49,7 +49,8 @@ def example() -> None:
         options.port = int(os.environ["KMIP_PORT"])
     # What the server needs beyond KMIP, and every message as text.
     if os.environ.get("KMIP_PROFILE"):
-        product, _, release = os.environ["KMIP_PROFILE"].rpartition(" ")
+        named = os.environ["KMIP_PROFILE"]
+        product, release = named.rsplit(" ", 1) if " " in named else (named, "")
         options.profile = Profile.find(product, release)
     if os.environ.get("KMIP_TRACE"):
         options.trace = trace

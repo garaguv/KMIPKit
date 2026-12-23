@@ -251,6 +251,11 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 // directions would wait for each other.
 func withBoth(source, target *Client, f func(from, to *C.kmip_client) error) error {
 	source, target = original(source.self, source), original(target.self, target)
+	// Before either is held: waiting for the other here could be waiting for a
+	// transfer that waits for the call this one is in.
+	if source.turn.here() || target.turn.here() {
+		return errInCall("client")
+	}
 	if uintptr(unsafe.Pointer(source)) < uintptr(unsafe.Pointer(target)) {
 		return source.with(func(from *C.kmip_client) error {
 			return target.with(func(to *C.kmip_client) error { return f(from, to) })

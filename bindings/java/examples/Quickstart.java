@@ -66,7 +66,8 @@ public final class Quickstart {
         String profile = System.getenv("KMIP_PROFILE");
         if (profile != null) {
             int space = profile.lastIndexOf(' ');
-            options.profile(Profile.find(profile.substring(0, Math.max(space, 0)), profile.substring(space + 1)));
+            options.profile(Profile.find(space < 0 ? profile : profile.substring(0, space),
+                space < 0 ? "" : profile.substring(space + 1)));
         }
 
         // Connecting agrees on a KMIP version both ends speak. The

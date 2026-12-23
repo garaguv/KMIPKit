@@ -226,6 +226,9 @@ func (p *Pool) Close() error {
 
 // Closed is whether it is closed. From 1.3.0 on.
 func (p *Pool) Closed() bool {
+	if p.held == nil {
+		return true
+	}
 	p.held.mu.Lock()
 	defer p.held.mu.Unlock()
 	return p.held.closed

@@ -192,8 +192,8 @@ type Client struct {
 	cleanup  runtime.Cleanup
 	version  Version
 	borrowed bool
-	// closed is held == nil, read without waiting for the turn.
-	closed atomic.Bool
+	// open is held != nil, read without waiting for the turn.
+	open atomic.Bool
 }
 
 // clientHeld is what a client holds outside Go: freed by Close, or by the
@@ -257,6 +257,7 @@ func (h *clientHeld) free() {
 func newClient(held *clientHeld) *Client {
 	c := &Client{held: held, version: Version(C.kmip_client_version(held.client))}
 	c.self = c
+	c.open.Store(true)
 	c.operations.send = c.SendWith
 	c.cleanup = runtime.AddCleanup(c, (*clientHeld).collected, held)
 	return c
@@ -333,7 +334,7 @@ func (c *Client) Close() error {
 		c.cleanup.Stop()
 		held.free()
 		c.held = nil
-		c.closed.Store(true)
+		c.open.Store(false)
 	}
 	c.turn.leave()
 	held.letGo().close()
@@ -342,7 +343,7 @@ func (c *Client) Close() error {
 
 // Closed is whether it is closed. It does not wait for a call in progress.
 // From 1.3.0 on.
-func (c *Client) Closed() bool { return original(c.self, c).closed.Load() }
+func (c *Client) Closed() bool { return !original(c.self, c).open.Load() }
 
 // Version is the version of KMIP the client speaks.
 func (c *Client) Version() Version { return c.version }
@@ -409,7 +410,7 @@ type turn struct {
 func (t *turn) take(what string) error {
 	if !t.mu.TryLock() {
 		if t.here() {
-			return argumentError("the %s is in a call on this goroutine: a function it calls (a trace, a request hook, a transport, a handler) cannot use or close it", what)
+			return errInCall(what)
 		}
 		t.mu.Lock()
 	}
@@ -417,6 +418,10 @@ func (t *turn) take(what string) error {
 	runtime.LockOSThread()
 	t.thread.Store(uintptr(C.kmipkit_go_thread()))
 	return nil
+}
+
+func errInCall(what string) error {
+	return argumentError("the %s is in a call on this goroutine: a function it calls (a trace, a request hook, a transport, a handler) cannot use or close it", what)
 }
 
 // here is whether this goroutine has the turn: it is then in a function

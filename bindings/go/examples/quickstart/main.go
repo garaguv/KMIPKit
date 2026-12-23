@@ -60,7 +60,7 @@ func run(ctx context.Context) (err error) {
 	// by its profile, which sets what it needs. A server that follows KMIP
 	// needs none.
 	if named := os.Getenv("KMIP_PROFILE"); named != "" {
-		product, version := "", named
+		product, version := named, ""
 		if space := strings.LastIndex(named, " "); space >= 0 {
 			product, version = named[:space], named[space+1:]
 		}

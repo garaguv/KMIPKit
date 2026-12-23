@@ -39,7 +39,8 @@ def servers() -> dict[str, Options]:
         Profile.load(file)
     # KMIP_PROFILE is the second server's here: the first has none.
     standard = dataclasses.replace(options(), profile=None)
-    product, _, version = (variable("KMIP_PROFILE") or "Cosmian KMS 5.30.0").rpartition(" ")
+    named = variable("KMIP_PROFILE") or "Cosmian KMS 5.30.0"
+    product, version = named.rsplit(" ", 1) if " " in named else (named, "")
     # A profile the library does not have, or a version it was not prepared
     # for, is an error here, before anything is sent: its message names the
     # versions the library knows.

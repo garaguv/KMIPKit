@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -94,6 +95,51 @@ public class TransferTest
         await both;
         a.Dispose();
         b.Dispose();
+    }
+
+    private sealed class Calling : ITransport
+    {
+        internal Action? Call { get; set; }
+
+        public byte[] Exchange(byte[] request)
+        {
+            Call!();
+            return Kmip.Respond(new Handler(), request).Bytes;
+        }
+    }
+
+    /// <summary>It is refused at once, and does not wait for the other client, whichever is the first.</summary>
+    [Fact]
+    public async Task ATransferInACallbackOfAClientDoesNotWaitForTheOther()
+    {
+        TestServer.EnsureLibraryLoaded();
+        Calling[] transports = [new(), new()];
+        using Client a = Client.Over(transports[0], KmipVersion.V2_1), b = Client.Over(transports[1], KmipVersion.V2_1);
+        Client[] clients = [a, b];
+        foreach (int inside in new[] { 0, 1 })
+        {
+            using var held = new ManualResetEventSlim();
+            using var done = new ManualResetEventSlim();
+            bool inTime = false;
+            transports[1 - inside].Call = () =>
+            {
+                held.Set();
+                inTime = done.Wait(TimeSpan.FromSeconds(10));
+            };
+            Exception?[] refused = [null, null];
+            transports[inside].Call = () =>
+            {
+                refused[0] = Record.Exception(() => Transfer.Run(a, b, "old", "old.journal"));
+                refused[1] = Record.Exception(() => Transfer.Run(b, a, "old", "old.journal"));
+                done.Set();
+            };
+            Task other = Task.Run(() => clients[1 - inside].Query(new QueryRequest()));
+            held.Wait();
+            clients[inside].Query(new QueryRequest());
+            await other;
+            Assert.True(inTime);
+            Assert.All(refused, one => Assert.IsType<InvalidOperationException>(one));
+        }
     }
 
     [Fact]

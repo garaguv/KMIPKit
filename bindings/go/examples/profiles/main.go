@@ -48,8 +48,10 @@ func servers() ([]server, error) {
 	if named == "" {
 		named = "Cosmian KMS 5.30.0"
 	}
-	cut := strings.LastIndex(named, " ")
-	product, version := named[:max(cut, 0)], named[cut+1:]
+	product, version := named, ""
+	if space := strings.LastIndex(named, " "); space >= 0 {
+		product, version = named[:space], named[space+1:]
+	}
 	// A profile the library does not have, or a version it was not prepared
 	// for, is an error here, before anything is sent: its message names the
 	// versions the library knows.

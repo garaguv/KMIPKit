@@ -37,7 +37,8 @@ def run() -> None:
     # it reads only some of the forms KMIP allows. A server that follows
     # KMIP needs none.
     if "KMIP_PROFILE" in os.environ:
-        product, _, release = os.environ["KMIP_PROFILE"].rpartition(" ")
+        named = os.environ["KMIP_PROFILE"]
+        product, release = named.rsplit(" ", 1) if " " in named else (named, "")
         options.profile = Profile.find(product, release)
 
     # Connecting agrees on the KMIP version the server prefers of those both

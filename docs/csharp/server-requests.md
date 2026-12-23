@@ -158,7 +158,8 @@ Every option on `ListenerOptions` is listed in
 [settings](settings.md#a-listener). `connection.Peer` returns the peer's
 `host:port`, `connection.PeerCertificate()` returns the peer's DER certificate
 (or `null`), and `listener.Port` returns the bound port (useful when binding to
-port `0`).
+port `0`). From 1.3.0 on the two of the peer answer in any thread, inside a function
+of the handler too, and once the connection is disposed.
 
 ### The forms of JSON and XML
 

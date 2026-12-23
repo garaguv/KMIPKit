@@ -255,6 +255,13 @@ public static unsafe class Transfer
         {
             throw KmipException.OfBinding(ErrorKind.InvalidArgument, "source and target are the same client");
         }
+        // Before either is held: waiting for the other here could be waiting for a transfer that waits for the call
+        // this one is in.
+        if (source.IsInCallHere || target.IsInCallHere)
+        {
+            throw new InvalidOperationException(
+                "the client is already in a call on this thread: a callback cannot re-enter it");
+        }
         // Always in the same order, or two transfers in opposite directions would wait for each other.
         return source.Order < target.Order
             ? source.WithHandle(from => target.WithHandle(to => Move(from, to, sourceName, journal, options)))

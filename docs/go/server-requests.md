@@ -268,8 +268,10 @@ usable either way, and the example goes on to the next connection.
 
 `connection.Peer()` (the address, as text) and
 `connection.PeerCertificate()` (DER, or `nil`; `x509.ParseCertificate`
-reads it) tell servers apart. `listener.Port()` is the port it listens on,
-for an address given with port 0.
+reads it) tell servers apart. From 1.3.0 on both answer in any goroutine,
+inside a function of the handler too, and once the connection is closed;
+before, they gave `""` and `nil` there. `listener.Port()` is the port it
+listens on, for an address given with port 0.
 
 ### More than one server at a time
 

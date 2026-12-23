@@ -68,7 +68,7 @@ def options() -> Options:
     if profile is not None:
         # A server that reads only some of the forms KMIP allows gets them
         # from its profile.
-        product, _, release = profile.rpartition(" ")
+        product, release = profile.rsplit(" ", 1) if " " in profile else (profile, "")
         settings.profile = Profile.find(product, release)
     connection = variable("KMIP_CONNECTION")
     if connection == "per-request":

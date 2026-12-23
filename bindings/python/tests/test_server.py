@@ -668,14 +668,19 @@ def test_a_message_has_a_deadline_however_its_bytes_are_spread(
 
 def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
     raised: list[BaseException] = []
+    inside: list[tuple[str | None, bytes | None]] = []
     with (
         Listener(listening(servers, timeout_ms=-1, message_timeout_ms=-1)) as listener,
         connected(servers, listener, listener.port) as (client, connection),
     ):
 
+        class Asks(Received):
+            def on_message(self, version: int) -> None:
+                inside.append((connection.peer, connection.peer_certificate))
+
         def serve() -> None:
             try:
-                connection.serve(Received())
+                connection.serve(Asks())
             except BaseException as error:  # noqa: BLE001
                 raised.append(error)
 
@@ -691,8 +696,12 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
         assert "closed by this program" in str(raised[0])
         assert "Connection.close" in (raised[0].hint or "")
         connection.close()
-        with pytest.raises(ValueError, match="closed"):
-            _ = connection.peer
+        # Who asks is known in the handler, and once it is closed.
+        ((peer, certificate),) = inside
+        assert (peer or "").startswith("127.0.0.1:")
+        assert len(certificate or b"") > 100
+        assert connection.closed
+        assert (connection.peer, connection.peer_certificate) == (peer, certificate)
 
 
 def test_the_client_correlation_value_arrives() -> None:

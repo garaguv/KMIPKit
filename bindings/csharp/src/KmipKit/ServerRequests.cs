@@ -407,10 +407,25 @@ public sealed class Listener : IDisposable
 public sealed class Connection : IDisposable
 {
     private readonly HandleLock _lock;
+    private readonly byte[]? _peerCertificate;
 
-    internal Connection(nint handle)
+    internal unsafe Connection(nint handle)
     {
         _lock = new HandleLock(handle, Native.kmip_connection_free, "connection", oneAtATime: true);
+        // Read once, now: Serve has the connection for as long as it lasts.
+        Peer = NativeRead.OwnedText(Native.kmip_connection_peer(handle));
+        using var arena = new MarshalArena();
+        KmipBuffer* buf = arena.AllocBuffer();
+        Native.kmip_connection_peer_certificate(handle, (nint)buf);
+        try
+        {
+            byte[]? der = NativeRead.Buffer(buf);
+            _peerCertificate = der is null || der.Length == 0 ? null : der;
+        }
+        finally
+        {
+            Native.kmip_buffer_free((nint)buf);
+        }
     }
 
     ~Connection() => _lock.FreeFromFinalizer(this);
@@ -418,28 +433,14 @@ public sealed class Connection : IDisposable
     /// <summary>Whether the connection is closed.</summary>
     public bool IsClosed => _lock.IsClosed;
 
-    /// <summary>Peer socket address (e.g., <c>"127.0.0.1:40312"</c>), or null.</summary>
-    public string? Peer => _lock.Use(h => NativeRead.OwnedText(Native.kmip_connection_peer(h)));
+    /// <summary>
+    /// Peer socket address (e.g., <c>"127.0.0.1:40312"</c>), or null. It and <see cref="PeerCertificate"/> answer in any
+    /// thread, in a function of the handler too, and also once the connection is closed.
+    /// </summary>
+    public string? Peer { get; }
 
-    /// <summary>DER-encoded certificate presented by the peer server, or null.</summary>
-    public unsafe byte[]? PeerCertificate()
-    {
-        return _lock.Use(h =>
-        {
-            using var arena = new MarshalArena();
-            KmipBuffer* buf = arena.AllocBuffer();
-            Native.kmip_connection_peer_certificate(h, (nint)buf);
-            try
-            {
-                byte[]? der = NativeRead.Buffer(buf);
-                return der is null || der.Length == 0 ? null : der;
-            }
-            finally
-            {
-                Native.kmip_buffer_free((nint)buf);
-            }
-        });
-    }
+    /// <summary>DER-encoded certificate presented by the peer server, or null. The array is the caller's.</summary>
+    public byte[]? PeerCertificate() => (byte[]?)_peerCertificate?.Clone();
 
     /// <summary>
     /// Serves requests sent by the peer server using <paramref name="handler"/>. Fails with

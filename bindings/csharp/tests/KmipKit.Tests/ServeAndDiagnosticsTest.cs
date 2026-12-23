@@ -195,7 +195,15 @@ public sealed class ServeAndDiagnosticsTest
         var (client, connection) = await Connected(server, listener, listener.Port);
         using (client)
         {
-            var serving = Task.Run(() => connection.Serve(new Handler()));
+            // Who asks is what a handler decides on: it knows it while Serve has the connection.
+            var seen = new TaskCompletionSource<(string?, byte[]?)>();
+            var handler = new Handler().OnNotify(_ => seen.SetResult((connection.Peer, connection.PeerCertificate())));
+            var serving = Task.Run(() => connection.Serve(handler));
+            await Task.Run(() => client.Notify(new NotifyRequest().WithUniqueIdentifier("changed-key")))
+                .WaitAsync(TimeSpan.FromSeconds(30));
+            var (peer, certificate) = await seen.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            Assert.StartsWith("127.0.0.1:", peer);
+            Assert.NotEmpty(certificate!);
             // Answered: it serves, and waits for the next one. Closed before, it would say ObjectDisposedException.
             await Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
             var disposing = Task.Run(connection.Dispose);
@@ -207,6 +215,8 @@ public sealed class ServeAndDiagnosticsTest
             await disposing.WaitAsync(TimeSpan.FromSeconds(15));
             connection.Dispose();
             Assert.True(connection.IsClosed);
+            Assert.Equal(peer, connection.Peer);
+            Assert.Equal(certificate, connection.PeerCertificate());
         }
     }
 

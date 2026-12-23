@@ -104,12 +104,14 @@ public sealed class KmipRsa : RSA
         RSASignaturePadding padding, out int bytesWritten)
     {
         bytesWritten = 0;
+        SigningKey key = Key;
+        uint method = Padding(padding);
         // Before the KMS signs in vain.
         if (destination.Length < (KeySize + 7) / 8)
         {
             return false;
         }
-        byte[] signature = Key.Sign(hashAlgorithm, Padding(padding), digested: false, data);
+        byte[] signature = key.Sign(hashAlgorithm, method, digested: false, data);
         signature.CopyTo(destination);
         bytesWritten = signature.Length;
         return true;
@@ -144,7 +146,7 @@ public sealed class KmipRsa : RSA
             _ => throw SigningKey.Refused("RSA-OAEP with another hash than SHA1, SHA256, SHA384 and SHA512"),
         };
         using Client client = Key.Pool.Get();
-        return client.Decrypt(new DecryptRequest()
+        return PlaintextOf(client.Decrypt(new DecryptRequest()
             .WithUniqueIdentifier(_key.PrivateKey)
             .WithCryptographicParameters(new CryptographicParameters
             {
@@ -154,7 +156,15 @@ public sealed class KmipRsa : RSA
                 MaskGenerator = MaskGenerator.Mgf1,
                 MaskGeneratorHashingAlgorithm = hash,
             }.ToItem())
-            .WithData(data)).Data
+            .WithData(data)));
+    }
+
+    /// <summary>The plaintext of an answer, whose message as it arrived has it too and is erased: the program never
+    /// sees it.</summary>
+    internal static byte[] PlaintextOf(DecryptResponse response)
+    {
+        response.WipeRaw();
+        return response.Data
             ?? throw new KmipLibraryException(ErrorKind.InvalidResponse, "KMIPKit: the answer to Decrypt has no Data");
     }
 

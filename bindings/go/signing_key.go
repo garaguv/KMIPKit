@@ -122,6 +122,10 @@ func (k *SigningKey) SignMessage(random io.Reader, message []byte, opts crypto.S
 }
 
 func (k *SigningKey) sign(data []byte, opts crypto.SignerOpts, digested bool) ([]byte, error) {
+	// Only ReadSigningKey makes one.
+	if k == nil || k.handle == nil {
+		return nil, argumentError("no key: ReadSigningKey gives it")
+	}
 	pss, isPSS := opts.(*rsa.PSSOptions)
 	ed, isEd := opts.(*ed25519.Options)
 	if opts == nil || isPSS && pss == nil || isEd && ed == nil {
@@ -181,6 +185,9 @@ func (k *SigningKey) sign(data []byte, opts crypto.SignerOpts, digested bool) ([
 // 1.2 that exchange keys with RSA PKCS#1 v1.5, and refuse the keys that are not
 // of RSA.
 func (k *SigningKey) Decrypter() (crypto.Decrypter, error) {
+	if k == nil || k.handle == nil {
+		return nil, argumentError("no key: ReadSigningKey gives it")
+	}
 	if _, isRSA := k.public.(*rsa.PublicKey); !isRSA {
 		return nil, signingRefused("only an RSA key decrypts")
 	}

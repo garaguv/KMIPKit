@@ -121,6 +121,7 @@ public sealed class KmipECDsa : ECDsa
         DSASignatureFormat signatureFormat, out int bytesWritten)
     {
         bytesWritten = 0;
+        _ = Key; // It throws if it is disposed of.
         // Before the KMS signs in vain; the size of the ASN.1 is known only after.
         if (signatureFormat != DSASignatureFormat.Rfc3279DerSequence && destination.Length < 2 * ((KeySize + 7) / 8))
         {

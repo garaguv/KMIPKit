@@ -104,7 +104,8 @@ final class Common {
             return null;
         }
         int space = named.lastIndexOf(' ');
-        return Profile.find(named.substring(0, Math.max(space, 0)), named.substring(space + 1));
+        return Profile.find(space < 0 ? named : named.substring(0, space),
+            space < 0 ? "" : named.substring(space + 1));
     }
 
     /** KMIP_PORT as a number, or the program ends saying why. */

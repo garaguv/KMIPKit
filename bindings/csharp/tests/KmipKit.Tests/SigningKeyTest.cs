@@ -215,6 +215,19 @@ public sealed class SigningKeyTest : IDisposable
         {
             Assert.Equal(secret, key.Decrypt(key.Encrypt(secret, padding), padding));
         }
+        // The message the plaintext came in is not left behind.
+        using (Client client = _pool.Get())
+        {
+            Id id = client.CreateAesKey(256)
+                .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
+            client.Activate(id).Send();
+            EncryptResponse sealedData = client.Encrypt(id, secret).Send();
+            DecryptResponse answer = client.Decrypt(id, sealedData.Data!)
+                .With(r => r.IvCounterNonce = sealedData.IvCounterNonce).Send();
+            Assert.Contains(answer.RawTtlv!, one => one != 0);
+            Assert.Equal(secret, KmipRsa.PlaintextOf(answer));
+            Assert.DoesNotContain(answer.RawTtlv!, one => one != 0);
+        }
         byte[] old = key.Encrypt(secret, RSAEncryptionPadding.Pkcs1);
         Assert.Equal(ErrorKind.Configuration, Kind(() => key.Decrypt(old, RSAEncryptionPadding.Pkcs1)));
     }
@@ -242,6 +255,7 @@ public sealed class SigningKeyTest : IDisposable
         RSASignaturePadding pss = RSASignaturePadding.Pss;
         Assert.Throws<ArgumentNullException>(() => rsa.SignData(null!, 0, 0, hash, pss));
         Assert.Throws<ArgumentNullException>(() => ec.SignData(null!, 0, 0, hash));
+        Assert.Throws<ArgumentNullException>(() => rsa.TrySignData([1], [], hash, null!, out _));
         byte[] sealedKey = rsa.Encrypt([1], RSAEncryptionPadding.OaepSHA256);
         rsa.Dispose();
         ec.Dispose();
@@ -252,12 +266,14 @@ public sealed class SigningKeyTest : IDisposable
             () => rsa.SignData([1], hash, pss),
             () => rsa.SignData(new MemoryStream([1]), hash, pss),
             () => rsa.TrySignData([1], into, hash, pss, out _),
+            () => rsa.TrySignData([1], [], hash, pss, out _),
             () => rsa.Decrypt(sealedKey, RSAEncryptionPadding.OaepSHA256),
             () => ec.SignHash(new byte[32]),
             () => ec.SignData([1], hash),
             () => ec.SignData(new MemoryStream([1]), hash),
             () => ec.SignData([1], hash, DSASignatureFormat.Rfc3279DerSequence),
             () => ec.TrySignData([1], into, hash, out _),
+            () => ec.TrySignData([1], [], hash, out _),
         })
         {
             Assert.Throws<ObjectDisposedException>(use);

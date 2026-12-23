@@ -427,7 +427,10 @@ int main() {
             serving.get();
             KMIP_CHECK(std::chrono::steady_clock::now() - closing < std::chrono::seconds(15));
             connection.close();
-            (void)error_of([&] { (void)connection.peer(); });
+            KMIP_CHECK(!connection.is_open() && listener.is_open());
+            KMIP_CHECK(!connection.peer().empty() && !connection.peer_certificate().empty());
+            listener.close();
+            KMIP_CHECK(!listener.is_open());
         }},
         {"the_client_correlation_value_arrives", [&] {
             struct Keeping : CustomTransport {
@@ -454,7 +457,7 @@ int main() {
             (void)batch.send();
             KMIP_CHECK(has("order-5678"));
         }},
-        {"a_handler_cannot_use_or_close_the_connection_it_serves", [&] {
+        {"a_handler_knows_who_asks_and_cannot_use_or_close_its_connection", [&] {
             ListenerOptions opts{};
             opts.certificate_file = (server.dir / "server.pem").string();
             opts.key_file = (server.dir / "server.key").string();
@@ -466,7 +469,10 @@ int main() {
                 Handler handler{};
                 handler.on_query = [&](const QueryRequest&, Version, QueryResponse&) {
                     (void)error_of([&] { connection.close(); });
-                    (void)error_of([&] { (void)connection.peer(); });
+                    (void)error_of([&] { (void)connection.serve(Handler{}); });
+                    KMIP_CHECK(connection.is_open());
+                    KMIP_CHECK(connection.peer().starts_with("127.0.0.1:"));
+                    KMIP_CHECK(!connection.peer_certificate().empty());
                     ++refused;
                 };
                 KMIP_CHECK(connection.serve(handler) == ServeEnd::Closed);

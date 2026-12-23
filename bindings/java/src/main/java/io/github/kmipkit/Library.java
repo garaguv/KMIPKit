@@ -122,7 +122,9 @@ final class Library {
 
     /** What {@link Kmip#libraryPath()} gives. */
     static String path() {
-        usable();
+        if (!usable()) {
+            throw failure();
+        }
         return PATH;
     }
 

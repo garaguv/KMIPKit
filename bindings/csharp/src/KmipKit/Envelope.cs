@@ -506,15 +506,8 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>Frees the envelope and the data keys it kept. Waits for the calls running.</summary>
     public void Dispose()
     {
-        _settings.EnterWriteLock();
-        try
-        {
-            _lock.Close();
-        }
-        finally
-        {
-            _settings.ExitWriteLock();
-        }
+        // Without the lock of the settings, which waits for the calls running: it is being closed from now on.
+        _lock.Close();
         GC.SuppressFinalize(this);
     }
 }

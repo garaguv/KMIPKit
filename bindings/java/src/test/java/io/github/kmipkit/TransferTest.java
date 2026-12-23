@@ -9,7 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -101,6 +105,51 @@ class TransferTest {
         }
         a.close();
         b.close();
+    }
+
+    /** It is refused at once, and does not wait for the other client, whichever is the first. */
+    @Test
+    void aTransferInACallbackOfAClientDoesNotWaitForTheOther(@TempDir Path folder) throws Exception {
+        Path journal = folder.resolve("journal");
+        Runnable[] calls = new Runnable[2];
+        Client[] clients = new Client[2];
+        for (int n : new int[] {0, 1}) {
+            clients[n] = Client.over(request -> {
+                calls[n].run();
+                return Kmip.respond(new Handler(), request).reply();
+            }, KmipVersion.V2_1);
+        }
+        for (int in : new int[] {0, 1}) {
+            CountDownLatch held = new CountDownLatch(1);
+            CountDownLatch done = new CountDownLatch(1);
+            CompletableFuture<Boolean> inTime = new CompletableFuture<>();
+            calls[1 - in] = () -> {
+                held.countDown();
+                try {
+                    inTime.complete(done.await(10, TimeUnit.SECONDS));
+                } catch (InterruptedException interrupted) {
+                    inTime.completeExceptionally(interrupted);
+                }
+            };
+            List<Throwable> refused = new ArrayList<>();
+            calls[in] = () -> {
+                for (int from : new int[] {0, 1}) {
+                    refused.add(assertThrows(RuntimeException.class,
+                        () -> Transfer.run(clients[from], clients[1 - from], "old", journal, null)));
+                }
+                done.countDown();
+            };
+            Thread other = new Thread(() -> clients[1 - in].query(new QueryRequest()));
+            other.start();
+            held.await();
+            clients[in].query(new QueryRequest());
+            other.join();
+            assertTrue(inTime.get());
+            assertEquals(2, refused.size());
+            refused.forEach(one -> assertEquals(IllegalStateException.class, one.getClass()));
+        }
+        clients[0].close();
+        clients[1].close();
     }
 
     @Test

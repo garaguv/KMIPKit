@@ -206,9 +206,9 @@ public:
         Id id, std::span<const std::uint8_t> data);
     /// Of the data an earlier request of a batch gave (`OperationData::output_of`). From 1.3.0 on.
     [[nodiscard]] SignCall<std::future<SignResponse>> sign(
-        std::string_view id, OperationData data);
+        std::string_view id, detail::GivenData data);
     /// Of the data an earlier request of a batch gave (`OperationData::output_of`). From 1.3.0 on.
-    [[nodiscard]] SignCall<std::future<SignResponse>> sign(Id id, OperationData data);
+    [[nodiscard]] SignCall<std::future<SignResponse>> sign(Id id, detail::GivenData data);
     [[nodiscard]] SignatureVerifyCall<std::future<SignatureVerifyResponse>> signature_verify(
         std::string_view id,
         std::span<const std::uint8_t> data,
@@ -219,18 +219,18 @@ public:
         std::span<const std::uint8_t> signature);
     /// Of the data an earlier request of a batch gave (`OperationData::output_of`). From 1.3.0 on.
     [[nodiscard]] SignatureVerifyCall<std::future<SignatureVerifyResponse>> signature_verify(
-        std::string_view id, OperationData data, std::span<const std::uint8_t> signature);
+        std::string_view id, detail::GivenData data, std::span<const std::uint8_t> signature);
     /// Of the data an earlier request of a batch gave (`OperationData::output_of`). From 1.3.0 on.
     [[nodiscard]] SignatureVerifyCall<std::future<SignatureVerifyResponse>> signature_verify(
-        Id id, OperationData data, std::span<const std::uint8_t> signature);
+        Id id, detail::GivenData data, std::span<const std::uint8_t> signature);
     [[nodiscard]] MacCall<std::future<MACResponse>> mac(
         std::string_view id, std::span<const std::uint8_t> data);
     [[nodiscard]] MacCall<std::future<MACResponse>> mac(Id id, std::span<const std::uint8_t> data);
     /// Of the data an earlier request of a batch gave (`OperationData::output_of`). From 1.3.0 on.
     [[nodiscard]] MacCall<std::future<MACResponse>> mac(
-        std::string_view id, OperationData data);
+        std::string_view id, detail::GivenData data);
     /// Of the data an earlier request of a batch gave (`OperationData::output_of`). From 1.3.0 on.
-    [[nodiscard]] MacCall<std::future<MACResponse>> mac(Id id, OperationData data);
+    [[nodiscard]] MacCall<std::future<MACResponse>> mac(Id id, detail::GivenData data);
     [[nodiscard]] MacVerifyCall<std::future<MACVerifyResponse>> mac_verify(
         std::string_view id,
         std::span<const std::uint8_t> data,
@@ -241,10 +241,10 @@ public:
         std::span<const std::uint8_t> mac_data);
     /// Of the data an earlier request of a batch gave (`OperationData::output_of`). From 1.3.0 on.
     [[nodiscard]] MacVerifyCall<std::future<MACVerifyResponse>> mac_verify(
-        std::string_view id, OperationData data, std::span<const std::uint8_t> mac_data);
+        std::string_view id, detail::GivenData data, std::span<const std::uint8_t> mac_data);
     /// Of the data an earlier request of a batch gave (`OperationData::output_of`). From 1.3.0 on.
     [[nodiscard]] MacVerifyCall<std::future<MACVerifyResponse>> mac_verify(
-        Id id, OperationData data, std::span<const std::uint8_t> mac_data);
+        Id id, detail::GivenData data, std::span<const std::uint8_t> mac_data);
 
 private:
     friend class Batch;

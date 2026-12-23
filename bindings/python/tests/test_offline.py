@@ -101,6 +101,8 @@ def test_a_library_older_than_1_2_0(monkeypatch: pytest.MonkeyPatch) -> None:
         {"message_timeout_ms": 1000},
         {"minimum_tls_version": constants.TlsVersion.TLS_1_3},
         {"cipher_list": "AES256-SHA256"},
+        {"cipher_list": ""},
+        {"cipher_suites": ""},
         {"cipher_suites": "TLS_AES_256_GCM_SHA384"},
     ):
         with pytest.raises(NotImplementedError, match=r"1\.2\.0"):

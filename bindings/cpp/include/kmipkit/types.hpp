@@ -82,6 +82,13 @@ struct OperationData {
     void wipe() noexcept { bytes.wipe(); }
 };
 
+namespace detail {
+/// An `OperationData` where bytes are taken too: made of one, but not of `{}`, which are no bytes.
+struct GivenData : OperationData {
+    GivenData(OperationData data) noexcept : OperationData(std::move(data)) {}
+};
+} // namespace detail
+
 /// Vendor table registration for a client connection.
 struct Vendor {
     std::string product{};

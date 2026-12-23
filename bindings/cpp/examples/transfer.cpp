@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <system_error>
 
 namespace {
 
@@ -45,21 +46,29 @@ void retire(Client& client, const std::string& id) {
     }
 }
 
+/// Yours stays: with it, a transfer that was stopped goes on.
+struct Journal {
+    std::string path;
+    ~Journal() {
+        std::error_code ignored;
+        std::filesystem::remove(path, ignored);
+    }
+};
+
 void example(Client& source, Client& target, const std::string& key) {
     // Yours: a name that you choose, in a place that stays.
     const auto now = std::chrono::system_clock::now().time_since_epoch().count();
-    const auto journal =
-        std::filesystem::temp_directory_path() / ("kmipkit-example-" + std::to_string(now) + ".journal");
+    const Journal journal{"kmipkit-example-" + std::to_string(now) + ".journal"};
     TransferOptions options;
     options.wrapping_key_in_source = examples::env_or("KMIP_WRAPPING_KEY");
     options.wrapping_key_in_target = examples::env_or("KMIP_TARGET_WRAPPING_KEY");
     options.only = {key}; // Without it, every object the client can see.
 
     options.dry_run = true;
-    std::cout << Transfer::run(source, target, "old-kms", journal.string(), options).text << '\n';
+    std::cout << Transfer::run(source, target, "old-kms", journal.path, options).text << '\n';
 
     options.dry_run = false;
-    const auto report = Transfer::run(source, target, "old-kms", journal.string(), options);
+    const auto report = Transfer::run(source, target, "old-kms", journal.path, options);
     // report.json has all of it, for a program.
     std::cout << report.text << '\n' << report.csv;
 
@@ -68,7 +77,6 @@ void example(Client& source, Client& target, const std::string& key) {
             retire(target, object.target_id);
         }
     }
-    std::filesystem::remove(journal);
 }
 
 } // namespace

@@ -33,6 +33,7 @@ import weakref
 from collections.abc import Callable
 from ctypes import addressof, byref, c_uint32, c_void_p, memset, pointer, sizeof
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Any
 
 from . import _convert, _ffi, _library
@@ -398,7 +399,12 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "max_depth",
     ):
         set_field(c, name, getattr(options, name), f"ListenerOptions.{name}")
-    if c.message_timeout_ms or c.minimum_tls_version or c.cipher_list or c.cipher_suites:
+    if (
+        c.message_timeout_ms
+        or c.minimum_tls_version
+        or options.cipher_list is not None
+        or options.cipher_suites is not None
+    ):
         # An older library would accept the TLS they forbid, without a word.
         _library.lib_1_2_0()
     if options.naming is not None:
@@ -413,8 +419,8 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
 
 class Connection(Uncopied):
     """A server that connected to a `Listener`. Several threads may use it,
-    one call at a time; a handler cannot use it or close it while it serves
-    (`RuntimeError`)."""
+    one call at a time; a handler cannot close it or serve with it while it
+    serves (`RuntimeError`)."""
 
     _life: Life
     _finalizer: weakref.finalize[..., Any]
@@ -431,15 +437,19 @@ class Connection(Uncopied):
         )
         connection._finalizer = weakref.finalize(connection, connection._life.finalize)
         connection._listener = listener
+        # Read once, now: `serve` has the connection for as long as it lasts.
+        _ = connection.peer, connection.peer_certificate
         return connection
 
-    @property
+    @cached_property
     def peer(self) -> str | None:
-        """The address of the server (`"192.0.2.1:40312"`), if it can be known."""
+        """The address of the server (`"192.0.2.1:40312"`), if it can be known.
+        This and `peer_certificate` answer in any thread, in a handler too,
+        and also once the connection is closed."""
         with self._life.call() as handle:
             return _take_string(_lib().kmip_connection_peer(handle))
 
-    @property
+    @cached_property
     def peer_certificate(self) -> bytes | None:
         """The certificate the server presented, in DER, or None."""
         out = _new_buffer()

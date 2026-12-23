@@ -1817,6 +1817,7 @@ kmip_envelope_accept	Envelope.accept
 kmip_envelope_accept_any_key	Envelope.acceptAnyKey()
 kmip_envelope_clear_data_keys	Envelope.clearDataKeys()
 kmip_envelope_info	Envelope.info
+kmip_envelope_info_file	Envelope.info
 kmip_envelope_open	Envelope.open
 kmip_envelope_open_file	Envelope.openFile
 kmip_envelope_open_stream	Envelope.openStream

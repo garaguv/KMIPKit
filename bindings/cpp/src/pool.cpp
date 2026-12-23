@@ -153,6 +153,10 @@ std::optional<Client> Pool::try_get() const {
     return Client(lend(state, client));
 }
 
+bool Pool::is_open() const noexcept {
+    return state_ && !state_->closing;
+}
+
 std::size_t Pool::size() const noexcept {
     const detail::Share pool(state_);
     return pool.handle() != nullptr ? kmip_pool_size(pool.handle()) : 0;

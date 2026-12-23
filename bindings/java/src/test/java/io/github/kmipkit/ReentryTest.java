@@ -186,13 +186,17 @@ class ReentryTest {
     }
 
     @Test
-    void aHandlerCannotCloseTheConnectionItServes() throws Exception {
+    void aHandlerKnowsWhoAsksAndCannotCloseItsConnection() throws Exception {
         TestServer test = TestServer.get();
         List<Throwable> thrown = new CopyOnWriteArrayList<>();
+        List<String> peers = new CopyOnWriteArrayList<>();
+        List<byte[]> certificates = new CopyOnWriteArrayList<>();
         AtomicReference<Connection> self = new AtomicReference<>();
         Handler handler = new Handler().onQuery((query, version, answer) -> {
             attempt(thrown, () -> self.get().close());
-            attempt(thrown, () -> self.get().peer());
+            attempt(thrown, () -> self.get().serve(new Handler()));
+            peers.add(self.get().peer());
+            certificates.add(self.get().peerCertificate());
             return answer;
         });
         try (Listener listener = Listener.bind(listenerOptions(test))) {
@@ -208,6 +212,13 @@ class ReentryTest {
             assertEquals(ServeEnd.CLOSED, served.get(30, TimeUnit.SECONDS));
         }
         allRefused(thrown);
+        assertTrue(peers.get(0).startsWith("127.0.0.1:"), peers.get(0));
+        assertTrue(certificates.get(0).length > 100);
+        // And once it is closed; the array is the caller's.
+        assertTrue(self.get().isClosed());
+        assertEquals(peers.get(0), self.get().peer());
+        java.util.Arrays.fill(self.get().peerCertificate(), (byte) 0);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(certificates.get(0), self.get().peerCertificate());
     }
 
     static ListenerOptions listenerOptions(TestServer test) {
