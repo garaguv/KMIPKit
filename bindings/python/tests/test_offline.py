@@ -48,6 +48,8 @@ NOT_WRAPPED = {
     "kmip_profile_check": "Profile.find calls kmip_profile_find",
     # str(Version) writes the same text (test_structures.py compares them).
     "kmip_version_name": "str(Version) writes it",
+    # The key keeps the identifier it was read by.
+    "kmip_signing_key_private_key": "private_key_id of the key",
     # C's shortcuts fill a request struct of C; the shortcut methods build the
     # same request as a dataclass (_shortcuts.py, with kmip_item_object_type and
     # the kmip_attributes_add_* the setters use), and test_shortcuts.py
