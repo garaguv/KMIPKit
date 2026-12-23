@@ -120,6 +120,8 @@ fn each_cloud_opens_each_key_it_takes() {
         (Algorithm::Ec, 256, Some(&k256), Some(C::Secp256k1), [aws, azure, google]),
         (Algorithm::Ec, 256, Some(&p256), Some(C::Brainpoolp256r1), [no, no, no]),
         (Algorithm::Ed25519, 256, Some(&ed25519), None, [aws, no, google]),
+        // Its two halves, as some libraries keep it.
+        (Algorithm::Ed25519, 512, Some(&ed25519), None, [aws, no, google]),
     ];
     for version in Version::ALL {
         let (mut client, shared) = connected(version);
@@ -241,6 +243,37 @@ fn what_the_kms_does_not_wrap_is_never_given() {
             };
             assert_eq!(error.kind(), kind, "{error}");
         }
+    }
+}
+
+/// The size of a private key is known by its curve when the server does not say
+/// its length.
+#[test]
+fn too_few_bytes_are_not_a_private_key() {
+    for (algorithm, curve) in [
+        (Algorithm::Ed25519, None),
+        (Algorithm::Ec, Some(RecommendedCurve::P256)),
+        (Algorithm::Ec, Some(RecommendedCurve::P384)),
+        (Algorithm::Ec, Some(RecommendedCurve::P521)),
+    ] {
+        let (mut client, shared) = connected(Version::V2_1);
+        let short = KeyBlock::new(KeyFormatType::Pkcs8, vec![1; 8]);
+        let mut call = client
+            .register(ManagedObject::PrivateKey(short))
+            .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
+            .usage(CryptographicUsageMask::SIGN);
+        if let Some(curve) = curve {
+            let domain = CryptographicDomainParameters {
+                recommended_curve: Some(curve.into()),
+                ..Default::default()
+            };
+            call = call.attribute(Attribute::CryptographicDomainParameters(domain));
+        }
+        let id = call.send().unwrap().unique_identifier.to_string();
+        let error = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap_err();
+        let text = error.to_string();
+        assert!(text.contains("16 bytes are not a key"), "{text}");
+        assert_eq!(shared.0.lock().unwrap().stored(), 1);
     }
 }
 
