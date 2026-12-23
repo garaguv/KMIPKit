@@ -19,7 +19,7 @@ import {
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Guard, Listening, Mode, OfStore, storedPolicies } from './guard.ts';
-import { expect, made, madeOff, optional } from './held.ts';
+import { expect, made, madeOff, optional, several } from './held.ts';
 import { lib, off } from './library.ts';
 import type { TrustedKey } from './policy.ts';
 import { lend, Policy } from './policy.ts';
@@ -65,7 +65,7 @@ function connectionToC(connection: Connection, arena: Arena): Pointer {
       throw new TypeError(`a Connection needs ${name}: every connection is mutual TLS`);
     }
   }
-  const [product, version] = given.profile ? list(given.profile, 'profile') : [];
+  const [product, version] = several(given.profile, 1, 2, 'profile');
   return arena
     .struct(ffi.kmip_agility_connection)
     .set('host', arena.text(text(given.host, 'host')))
@@ -256,7 +256,7 @@ export class Store {
       try {
         const c = arena.struct(ffi.kmip_agility_store_options);
         const given = fields(options, OPTIONS, 'the options of a store');
-        const [shortest, longest] = given.reconnectMs ? list(given.reconnectMs, 'reconnectMs') : [];
+        const [shortest, longest] = several(given.reconnectMs, 2, 2, 'reconnectMs');
         c.set('every_ms', duration(given.everyMs, 'everyMs'))
           .set('reconnect_shortest_ms', duration(shortest as number, 'reconnectMs'))
           .set('reconnect_longest_ms', duration(longest as number, 'reconnectMs'))

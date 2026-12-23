@@ -646,6 +646,13 @@ test('what cannot cross is refused', async () => {
   assert.throws(() => Source.central({ ...to, keyFile: null as unknown as string }), /mutual TLS/);
   for (const port of [-1, 65_536]) assert.throws(() => Source.central({ ...to, port }), /port/);
   assert.throws(() => Source.central({ ...to, timeoutMs: -1 }), /timeoutMs must be from 0/);
+  for (const profile of [[], ['a', 'b', 'c']] as never[]) {
+    assert.throws(() => Source.central({ ...to, profile }), /profile has 1 or 2 elements/);
+  }
+  assert.throws(
+    () => new Store(Source.folder(where), { reconnectMs: [10] as never }),
+    /reconnectMs has 2 elements, not 1/,
+  );
   // A store takes its source also if an option is refused.
   const closed = Policy.fromYaml(POLICY);
   closed.dispose();
@@ -655,6 +662,8 @@ test('what cannot cross is refused', async () => {
   for (const wrong of [
     { maxConnections: -1 },
     { handshakes: [-1, 8] as const },
+    { handshakes: [8] as never },
+    { handshakes: [8, 8, 8] as never },
     { everyMs: -1 },
     { pingEveryMs: -1 },
     { handshakeTimeoutMs: -1 },

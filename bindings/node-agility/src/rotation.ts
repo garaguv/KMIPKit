@@ -31,7 +31,7 @@ import {
   SignRequest,
   Tag,
 } from 'kmipkit';
-import type { Arena, Life, Pointer, Struct } from 'kmipkit/internal';
+import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
 import { readSized, readText, reasonOf, withArena, withArenaOff } from 'kmipkit/internal';
 
 import { word } from './checks.ts';
@@ -226,11 +226,13 @@ export async function runSteps(
   client: Client,
   start: (arena: Arena, out: Pointer, error: Pointer) => number,
 ): Promise<Done> {
-  return await withArenaOff(async (arena) => {
-    const steps = made(start);
-    try {
-      let failure: unknown;
-      for (;;) {
+  const steps = made(start);
+  try {
+    let failure: unknown;
+    let done: Done | undefined;
+    while (done === undefined) {
+      // The memory of one step: an inventory has one for each key.
+      await withArenaOff(async (arena) => {
         const step = arena.struct(ffi.kmip_agility_step);
         try {
           attempt(arena, (error) => lib().kmip_agility_steps_next(steps, step.address, error));
@@ -240,16 +242,17 @@ export async function runSteps(
           throw error;
         }
         try {
-          if (step.get('operation') === 0) return doneOf(step);
-          failure = await exchange(client, steps, step);
+          if (step.get('operation') === 0) done = doneOf(step);
+          else failure = await exchange(client, steps, step);
         } finally {
           lib().kmip_agility_step_free(step.address);
         }
-      }
-    } finally {
-      lib().kmip_agility_steps_free(steps);
+      });
     }
-  });
+    return done;
+  } finally {
+    lib().kmip_agility_steps_free(steps);
+  }
 }
 
 /** What a task gave, copied: the step is freed. */
@@ -272,18 +275,19 @@ function doneOf(step: Step): Done {
   };
 }
 
+/** What may hold a plaintext: erased when its request was answered. */
+type Secret = Buffer | Item;
+
 /** Sends the request of `step`, or all in one message if there are several, and tells the library
  * their answers, or what was thrown instead: that of the first that failed is returned. */
 export async function exchange(client: Client, steps: Pointer, step: Step): Promise<unknown> {
-  // What may be a plaintext, erased after.
-  const secrets: Buffer[] = [];
+  const secrets: Secret[] = [];
   let answers: { payload: Buffer | null; failure: unknown }[];
   try {
     if (step.get('next') === null && !step.get('ephemeral')) {
       const answer = await client.sendRaw(requestOf(step, secrets));
-      const payload = answer.encode();
-      answer.dispose();
-      answers = [{ payload, failure: undefined }];
+      secrets.push(answer);
+      answers = [{ payload: answer.encode(), failure: undefined }];
     } else {
       const batch = new Batch();
       const receipts = [];
@@ -300,10 +304,13 @@ export async function exchange(client: Client, steps: Pointer, step: Step): Prom
         part = next === null ? null : readSized(ffi.kmip_agility_step, next);
       }
       const results = await client.sendBatch(batch);
+      for (const raw of [results.rawTtlv, results.rawJson, results.rawXml]) {
+        if (raw !== null) secrets.push(raw);
+      }
       answers = receipts.map((receipt) => {
         const failure = results.error(receipt);
         return failure === null
-          ? { payload: payloadOf(results.get(receipt)), failure: undefined }
+          ? { payload: payloadOf(results.get(receipt), secrets), failure: undefined }
           : { payload: null, failure };
       });
     }
@@ -311,7 +318,10 @@ export async function exchange(client: Client, steps: Pointer, step: Step): Prom
     tellSteps(steps, null, error);
     return error;
   } finally {
-    for (const secret of secrets) secret.fill(0);
+    for (const secret of secrets) {
+      if (secret instanceof Item) secret.dispose();
+      else secret.fill(0);
+    }
   }
   for (const { payload, failure } of answers) tellSteps(steps, payload, failure);
   return answers.find(({ payload }) => payload === null)?.failure;
@@ -319,19 +329,23 @@ export async function exchange(client: Client, steps: Pointer, step: Step): Prom
 
 /** The answer of a *Decrypt* or an *Encrypt* of a batch as a payload: what the library reads of it,
  * which is all but the identifier it asked with. */
-function payloadOf(response: Response): Buffer {
+function payloadOf(response: Response, secrets: Secret[]): Buffer {
   const { data, ivCounterNonce, authenticatedEncryptionTag } = response as {
     data?: Buffer | null;
     ivCounterNonce?: Buffer | null;
     authenticatedEncryptionTag?: Buffer | null;
   };
   const payload = Item.structure(Tag.RESPONSE_PAYLOAD);
+  secrets.push(payload);
   for (const [tag, value] of [
     [Tag.DATA, data],
     [Tag.IV_COUNTER_NONCE, ivCounterNonce],
     [Tag.AUTHENTICATED_ENCRYPTION_TAG, authenticatedEncryptionTag],
   ] as const) {
-    if (value) payload.add(Item.bytes(tag, value));
+    if (!value) continue;
+    const item = Item.bytes(tag, value);
+    secrets.push(value, item);
+    payload.add(item);
   }
   return payload.encode();
 }
@@ -356,12 +370,19 @@ function notKnown(operation: number): AgilityError {
 
 /** The request of a step, as the client sends it. What it may have of a plaintext goes to
  * `secrets`. A field this package does not know is an error, and not lost. */
-export function requestOf(step: Step, secrets: Buffer[]): Request<Response> {
+export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
   const operation = step.get('operation');
   const key = readText(step.get('unique_identifier'));
-  const items = [...(readItem([step.get('items'), step.get('items_len')]) ?? [])];
+  const childrenOf = (value: ByValue): Item[] => {
+    const whole = readItem(value);
+    if (whole === null) return [];
+    const children = [...whole];
+    secrets.push(whole, ...children);
+    return children;
+  };
+  const items = childrenOf([step.get('items'), step.get('items_len')]);
   const fields = new Map<number, Item>();
-  for (const field of readItem([step.get('fields'), step.get('fields_len')]) ?? []) {
+  for (const field of childrenOf([step.get('fields'), step.get('fields_len')])) {
     fields.set(field.tag, field);
   }
   const taken = (tag: number): Item | null => {

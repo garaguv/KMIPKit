@@ -2,7 +2,17 @@
 
 import { Item } from 'kmipkit';
 import type { Arena, ByValue, Memory, Pointer } from 'kmipkit/internal';
-import { kindOf, Life, readBytes, readText, text, withArena, withArenaOff } from 'kmipkit/internal';
+import {
+  kindOf,
+  Life,
+  list,
+  present,
+  readBytes,
+  readText,
+  text,
+  withArena,
+  withArenaOff,
+} from 'kmipkit/internal';
 
 import { attempt, attemptOff } from './errors.ts';
 import { lib } from './library.ts';
@@ -49,6 +59,22 @@ export function expect<T>(
     throw new TypeError(`${what} is a ${Class.name}, not ${kindOf(value)}`);
   }
   return value;
+}
+
+/** An option that is an array of `least` to `most` elements; none if it was not given. */
+export function several(
+  value: unknown,
+  least: number,
+  most: number,
+  what: string,
+): readonly unknown[] {
+  if (!present(value)) return [];
+  const given = list(value, what);
+  if (given.length < least || given.length > most) {
+    const wanted = least === most ? String(least) : `${String(least)} or ${String(most)}`;
+    throw new RangeError(`${what} has ${wanted} elements, not ${String(given.length)}`);
+  }
+  return given;
 }
 
 /** What `call` puts in `out`, on this thread. */

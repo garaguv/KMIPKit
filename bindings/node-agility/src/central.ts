@@ -2,12 +2,12 @@
 
 import type { TlsVersion } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
-import { fields, hold, Life, list, number, readText, text } from 'kmipkit/internal';
+import { fields, hold, Life, number, readText, text } from 'kmipkit/internal';
 
 import type { AnswerJson, CheckAnswer } from './checks.ts';
 import { answersOf, ownedJson, wait } from './checks.ts';
 import * as ffi from './ffi.ts';
-import { expect, madeOff, optional, ownedText, ownedTexts } from './held.ts';
+import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
 import { lib, needs, off } from './library.ts';
 import type { TrustedKey } from './policy.ts';
 import { lend, SigningKey } from './policy.ts';
@@ -80,7 +80,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
 
 function optionsToC(options: CentralOptions, arena: Arena) {
   const given = fields(options, OPTIONS, 'the options of a central server');
-  const [total, perAddress] = given.handshakes ? list(given.handshakes, 'handshakes') : [];
+  const [total, perAddress] = several(given.handshakes, 2, 2, 'handshakes');
   const newer = [
     given.minimumTlsVersion,
     given.cipherList,

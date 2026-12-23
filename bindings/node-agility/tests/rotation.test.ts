@@ -18,7 +18,7 @@ import {
   State,
   Tag,
 } from 'kmipkit';
-import { Arena } from 'kmipkit/internal';
+import { addon, Arena } from 'kmipkit/internal';
 
 import * as ffi from '../src/ffi.ts';
 import type { Guard, Rotated } from '../src/index.ts';
@@ -252,6 +252,33 @@ test('the inventory', async () => {
 
 const HALF = { unique_identifier: 'a', public_key: null, state: 99, public_state: null };
 
+test('the inventory takes the memory of one step, however many keys there are', async (t) => {
+  const { guard, client } = await connected(server, POLICY);
+  let [held, most] = [0, 0];
+  const c = addon();
+  const { memory, done } = c;
+  t.mock.method(c, 'memory', (size: number) => {
+    most = Math.max(most, (held += 1));
+    return memory(size);
+  });
+  t.mock.method(c, 'done', (chunk: Uint8Array) => {
+    held -= 1;
+    done(chunk);
+  });
+  const peak = async () => {
+    most = 0;
+    assert.ok((await guard.inventory(client)).complete);
+    return most;
+  };
+  await make(guard, client, 'dek', 'node-one');
+  const few = await peak();
+  for (let index = 0; index < 60; index += 1) {
+    await make(guard, client, 'dek', `node-many-${String(index)}`);
+  }
+  assert.equal(await peak(), few);
+  assert.equal(held, 0);
+});
+
 test('a newer library is read', () => {
   const rotated = rotatedOf(
     JSON.stringify({
@@ -359,11 +386,14 @@ test('a request this package does not know is refused, not sent in part', async 
     [Operation.DECRYPT, DecryptRequest],
     [Operation.SIGN, SignRequest],
   ] as const) {
-    const secrets: Buffer[] = [];
+    const secrets: (Buffer | Item)[] = [];
     const data = Item.bytes(Tag.DATA, Buffer.from('secret'));
     const request = requestOf(step(operation, payload(data)), secrets);
     assert.ok(request instanceof (Class as unknown as new () => Request<Response>));
-    assert.deepEqual([(request as unknown as { data: unknown }).data], secrets);
+    assert.deepEqual(
+      [(request as unknown as { data: unknown }).data],
+      secrets.filter(Buffer.isBuffer),
+    );
   }
 
   // Several whose answers cannot all be read: nothing is sent, so there is no client.

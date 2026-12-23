@@ -10,11 +10,13 @@ import {
   EncryptResponse,
   HashingAlgorithm,
   Id,
+  Item,
   KmipError,
   Operation,
   revocationReason,
   RevocationReasonCode,
   State,
+  StateError,
 } from 'kmipkit';
 
 import { checksOf } from '../src/errors.ts';
@@ -209,6 +211,34 @@ test('the plaintext comes only if the program says so', async () => {
   const moved = await reencrypt({ throughTheClient: true });
   assert.deepEqual(await read(client, moved!), ORDER);
   await assert.rejects(reencrypt({ through: true }), /has no field through/);
+});
+
+test('no copy of the plaintext is left', async (t) => {
+  const { guard, client } = await connected(server, policy(), server.forgetsOutput);
+  const kept = await encrypted(guard, client, 'node-erased');
+  const copies = [
+    t.mock.method(Item.prototype, 'encode'),
+    t.mock.method(Item.prototype, 'getBytes'),
+  ];
+  const [raw, batch] = [t.mock.method(client, 'sendRaw'), t.mock.method(client, 'sendBatch')];
+  assert.ok(await guard.reencrypt(client, 'dek', 'node-erased', kept, { throughTheClient: true }));
+  const made = copies.flatMap(({ mock }) => mock.calls.map(({ result }) => result));
+  assert.ok(made.length > 0);
+  for (const each of made) assert.ok(!each?.includes(ORDER));
+  // Nor the item it was read from.
+  const asked = copies[1]!.mock.calls.map((call) => call.this as Item);
+  assert.ok(asked.length > 0);
+  for (const item of asked) assert.throws(() => item.tag, StateError);
+  assert.ok(raw.mock.callCount() + batch.mock.callCount() > 0);
+  for (const { result } of raw.mock.calls) {
+    // One is refused on purpose: the check that the server looks at the tag.
+    const answer = await result!.catch(() => null);
+    if (answer !== null) assert.throws(() => answer.tag, StateError);
+  }
+  for (const { result } of batch.mock.calls) {
+    const answered = await result!.catch(() => null);
+    assert.ok(!answered?.rawTtlv?.includes(ORDER));
+  }
 });
 
 test('data without a tag is wrong', async () => {

@@ -3,7 +3,7 @@
 
 import type { Client, State } from 'kmipkit';
 import { Item, Tag } from 'kmipkit';
-import { fields, list, long, number, text } from 'kmipkit/internal';
+import { fields, list, long, number, present, text } from 'kmipkit/internal';
 
 import * as ffi from './ffi.ts';
 import { lib } from './library.ts';
@@ -123,7 +123,7 @@ export async function renewCertificate(
   options: RenewalOptions = {},
 ): Promise<Renewed> {
   const given = fields(options, RENEWAL, 'RenewalOptions');
-  const attributes = given.attributes ? list(given.attributes, 'attributes') : [];
+  const attributes = present(given.attributes) ? list(given.attributes, 'attributes') : [];
   const { json } = await runSteps(client, (arena, out, error) => {
     const c = arena
       .struct(ffi.kmip_agility_renewal)
