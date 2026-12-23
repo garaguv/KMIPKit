@@ -208,6 +208,17 @@ public:
         return node.empty() ? std::nullopt : std::optional(std::move(node.mapped()));
     }
 
+    template <typename Value>
+    std::optional<Value> enumeration(Tag tag) {
+        const auto at = fields_.find(tag);
+        const auto value = at != fields_.end() ? at->second.as_enumeration() : std::nullopt;
+        if (!value) {
+            return std::nullopt;
+        }
+        fields_.erase(at);
+        return static_cast<Value>(*value);
+    }
+
     std::optional<Attributes> attributes(Tag tag) {
         const auto list = take(tag);
         return list ? std::optional(Attributes(list->children())) : std::nullopt;
@@ -259,7 +270,15 @@ AnyRequest request_of(const kmip_agility_step& step) {
     std::vector<Item> items = items_of(step.items, step.items_len);
     Fields fields(items_of(step.fields, step.fields_len));
 
-    // Those of the four last operations.
+    const auto certifies = [&](auto request) {
+        request.unique_identifier = key;
+        request.certificate_request_type =
+            fields.enumeration<spec::CertificateRequestType>(Tag::CertificateRequestType);
+        request.certificate_request_value = fields.bytes(Tag::CertificateRequestValue);
+        request.attributes = fields.attributes(Tag::Attributes);
+        return request;
+    };
+    // Those that use a key.
     const auto protects = [&](auto request) {
         request.unique_identifier = key;
         request.cryptographic_parameters = fields.take(Tag::CryptographicParameters);
@@ -344,6 +363,17 @@ AnyRequest request_of(const kmip_agility_step& step) {
             verify.signature_data = fields.bytes(Tag::SignatureData);
             return verify;
         }
+        case spec::Operation::Get: {
+            GetRequest get{};
+            get.unique_identifier = key;
+            return get;
+        }
+        case spec::Operation::Certify: return certifies(CertifyRequest{});
+        case spec::Operation::ReCertify: {
+            ReCertifyRequest again = certifies(ReCertifyRequest{});
+            again.offset = offset;
+            return again;
+        }
         default: unknown(step.operation);
         }
     }();
@@ -367,14 +397,19 @@ Sender sender_of(Client& client) {
 }
 
 Done run(const kmip_agility_guard* guard, const Sender& sender, const kmip_agility_task& task) {
-    kmip_agility_steps* started = nullptr;
-    call_c([&](auto error) {
-        return kmip_agility_guard_start(
-            guard, &task, static_cast<std::uint32_t>(sender.version), &started, error);
-    });
-    const Owned<kmip_agility_steps, kmip_agility_steps_free> steps(started);
     const bool makes = task.kind == KMIP_AGILITY_TASK_ROTATE ||
         task.kind == KMIP_AGILITY_TASK_ROTATE_IF_DUE || task.kind == KMIP_AGILITY_TASK_MIGRATE;
+    return run(sender, makes, [&](std::uint32_t version, auto** out, auto** error) {
+        return kmip_agility_guard_start(guard, &task, version, out, error);
+    });
+}
+
+Done run(const Sender& sender, bool makes, const Start& start) {
+    kmip_agility_steps* started = nullptr;
+    call_c([&](auto error) {
+        return start(static_cast<std::uint32_t>(sender.version), &started, error);
+    });
+    const Owned<kmip_agility_steps, kmip_agility_steps_free> steps(started);
     Failure failure{};
     std::exception_ptr stopped;
     while (true) {
@@ -406,6 +441,13 @@ Done run(const kmip_agility_guard* guard, const Sender& sender, const kmip_agili
 }
 
 // ---- what a task is given
+
+std::uint32_t c_offset(std::chrono::seconds offset) {
+    if (offset.count() < 0 || offset.count() > 0xFFFF'FFFFLL) {
+        fail(Status::InvalidArgument, "the offset is negative or too long");
+    }
+    return static_cast<std::uint32_t>(offset.count());
+}
 
 kmip_bytes c_bytes(std::span<const std::uint8_t> bytes) noexcept {
     static constexpr std::uint8_t kNothing = 0;

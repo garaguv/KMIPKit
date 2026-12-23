@@ -102,6 +102,18 @@ public sealed class ExamplesTest
     }
 
     [Fact]
+    public void TheCertificates()
+    {
+        int port = TestServer.Get().Certificates();
+        Assert.Collection(
+            Run("CertificateExpiryExample", port: port),
+            line => Assert.StartsWith("expires: fake-3, CN=web.example.com, O=Example, at ", line),
+            line => Assert.StartsWith("not known: fake-5: ", line));
+        Assert.Equal(["renewed: fake-6 replaces fake-3"], Run("CertificateExpiryExample", "fake-3", port));
+        Assert.Single(Run("CertificateExpiryExample", port: port));
+    }
+
+    [Fact]
     public void TheAsynchronousPool() => Assert.Collection(
         Run("PolicyAsyncExample"),
         line => Assert.Matches("^made .* as the recipe payments-dek says$", line),

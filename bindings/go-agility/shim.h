@@ -19,4 +19,17 @@ kmip_status kmipkit_agility_go_on_finding(const kmip_agility_guard *guard, uintp
 kmip_status kmipkit_agility_go_on_change(const kmip_agility_store *store, uintptr_t handle,
                                          kmip_agility_error **error);
 
+/*
+ * The certificates (certificates.go) came with kmipkit_agility_c 1.2.0: not
+ * linked as the others are, so that the package still loads an older library
+ * (as those of shim.h of the core's module). They may be called only if
+ * kmipkit_agility_go_certificates_present is not 0.
+ */
+int kmipkit_agility_go_certificates_present(void);
+kmip_status kmipkit_agility_go_certificates_start(uint64_t within_seconds, uint32_t page_size,
+                                                  uint32_t version, kmip_agility_steps **out,
+                                                  kmip_agility_error **error);
+kmip_status kmipkit_agility_go_renewal_start(const kmip_agility_renewal *renewal, uint32_t version,
+                                             kmip_agility_steps **out, kmip_agility_error **error);
+
 #endif

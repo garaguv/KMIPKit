@@ -10,6 +10,9 @@ and puts to it the requests its comments name
 ([`tests/samples.rs`](../../crates/kmipkit-agility/tests/samples.rs)). A
 rule no request proves, or a comment that names no rule, fails the test.
 
+To start from a standard (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), see the
+[policies for standards](packs.md).
+
 To try one, give it to a guard
 ([in Rust](../rust/agility.md#making-keys-by-recipe-and-a-refusal), and the
 same section of each language's page), or check it without a program:

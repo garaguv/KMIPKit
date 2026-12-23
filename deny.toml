@@ -36,6 +36,21 @@ crate = "matchit"
 allow = ["Apache-2.0 WITH LLVM-exception"]
 crate = "ar_archive_writer"
 
+# What the tests and an example run a TLS server of rustls with, whose key is
+# in the KMS (`crates/kmipkit/examples/tls_key.rs`). Never in the library.
+[[licenses.exceptions]]
+allow = ["ISC"]
+crate = "ring"
+[[licenses.exceptions]]
+allow = ["ISC"]
+crate = "rustls-webpki"
+[[licenses.exceptions]]
+allow = ["ISC"]
+crate = "untrusted"
+[[licenses.exceptions]]
+allow = ["BSD-3-Clause"]
+crate = "subtle"
+
 [bans]
 # Two versions of one crate are not an error, but they are worth seeing.
 multiple-versions = "warn"

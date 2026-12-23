@@ -375,6 +375,132 @@ fn opened_data_keys_are_kept_within_their_limits_only() {
 }
 
 #[test]
+fn a_data_key_is_reused_up_to_its_bytes_only() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    let hour = Duration::from_secs(3600);
+    let envelope = Envelope::new(&key)
+        .reuse_data_key(1000, hour)
+        .reuse_data_key_bytes(100);
+    let encrypts = || count(&shared, Operation::Encrypt);
+    let mut seal = |size: usize| {
+        let before = encrypts();
+        envelope.seal(&mut client, &vec![1; size], b"").unwrap();
+        encrypts() - before
+    };
+    assert_eq!([seal(60), seal(40), seal(1)], [1, 0, 1]);
+    // One that does not fit gets a new one; one over the limit, its own.
+    assert_eq!([seal(98), seal(2), seal(500), seal(1)], [0, 1, 1, 1]);
+    // The size of a stream is known at its end: it counts for the next.
+    let mut stream = |size: usize| {
+        let before = encrypts();
+        envelope
+            .seal_stream(&mut client, &vec![1; size][..], Vec::new(), b"")
+            .unwrap();
+        encrypts() - before
+    };
+    assert_eq!([stream(98), stream(50), stream(1)], [0, 0, 1]);
+    // Zero turns the reuse off.
+    let off = Envelope::new(&key)
+        .reuse_data_key(1000, hour)
+        .reuse_data_key_bytes(0);
+    let before = encrypts();
+    off.seal(&mut client, b"", b"").unwrap();
+    off.seal(&mut client, b"", b"").unwrap();
+    assert_eq!(encrypts(), before + 2);
+}
+
+#[test]
+fn values_that_share_a_data_key_stay_apart_and_open_anywhere() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    let new = kms_key(&mut client);
+    let hour = Duration::from_secs(3600);
+    let busy = Envelope::new(&key)
+        .accept(&new)
+        .reuse_data_key(100, hour)
+        .cache_data_keys(100, hour);
+    let iban = busy.seal(&mut client, b"value", b"users.iban").unwrap();
+    let name = busy.seal(&mut client, b"value", b"users.name").unwrap();
+    assert_eq!(count(&shared, Operation::Encrypt), 1);
+    // The cached data key is right for both; the context still decides.
+    for (sealed, context) in [(&iban, b"users.iban"), (&name, b"users.name")] {
+        assert_eq!(
+            &busy.open(&mut client, sealed, context).unwrap()[..],
+            b"value"
+        );
+    }
+    assert_eq!(count(&shared, Operation::Decrypt), 1);
+    for (sealed, context) in [(&iban, b"users.name"), (&name, b"users.iban")] {
+        assert!(is_changed(
+            &busy.open(&mut client, sealed, context).unwrap_err()
+        ));
+    }
+    // The payload of one does not open with the header of the other.
+    let header = iban.len() - b"value".len() - 16;
+    let mixed = [&iban[..header], &name[header..]].concat();
+    assert!(is_changed(
+        &busy.open(&mut client, &mixed, b"users.name").unwrap_err()
+    ));
+    // Each opens without the cache, and rewrapped to another key.
+    let plain = Envelope::new(&key);
+    plain.open(&mut client, &iban, b"users.iban").unwrap();
+    for (sealed, context) in [(&iban, b"users.iban"), (&name, b"users.name")] {
+        let moved = busy.rewrap(&mut client, sealed, &new).unwrap();
+        let opened = Envelope::new(&new).open(&mut client, &moved, context);
+        assert_eq!(&opened.unwrap()[..], b"value");
+    }
+}
+
+#[test]
+fn a_key_gone_from_the_kms_works_until_the_data_keys_are_cleared() {
+    let (mut client, _) = connected();
+    let key = kms_key(&mut client);
+    let hour = Duration::from_secs(3600);
+    let envelope = Envelope::new(&key)
+        .reuse_data_key(100, hour)
+        .cache_data_keys(100, hour);
+    let sealed = envelope.seal(&mut client, b"value", CONTEXT).unwrap();
+    envelope.open(&mut client, &sealed, CONTEXT).unwrap();
+    client.destroy(key.as_str()).send().unwrap();
+    // The window docs/envelope.md warns of.
+    envelope.seal(&mut client, b"value", CONTEXT).unwrap();
+    envelope.open(&mut client, &sealed, CONTEXT).unwrap();
+    envelope.clear_data_keys();
+    for error in [
+        envelope.seal(&mut client, b"value", CONTEXT).unwrap_err(),
+        envelope.open(&mut client, &sealed, CONTEXT).unwrap_err(),
+    ] {
+        assert_eq!(error.kind(), ErrorKind::Server, "{error}");
+    }
+}
+
+#[test]
+fn a_data_key_asked_for_before_a_clear_is_not_kept_after_it() {
+    let (mut client, shared) = connected();
+    let key = kms_key(&mut client);
+    let hour = Duration::from_secs(3600);
+    let envelope = Arc::new(
+        Envelope::new(&key)
+            .reuse_data_key(100, hour)
+            .cache_data_keys(100, hour),
+    );
+    // Cleared while each request is on its way.
+    let clearing = envelope.clone();
+    client.set_request_hook(move |_| {
+        clearing.clear_data_keys();
+        kmipkit::client::Verdict::Send
+    });
+    let sealed = envelope.seal(&mut client, b"value", CONTEXT).unwrap();
+    envelope.open(&mut client, &sealed, CONTEXT).unwrap();
+    client.clear_request_hook();
+    envelope.seal(&mut client, b"value", CONTEXT).unwrap();
+    envelope.open(&mut client, &sealed, CONTEXT).unwrap();
+    assert_eq!(count(&shared, Operation::Encrypt), 2);
+    assert_eq!(count(&shared, Operation::Decrypt), 2);
+}
+
+#[test]
 fn a_segment_size_out_of_bounds_is_refused() {
     let (mut client, shared) = connected();
     let key = kms_key(&mut client);
@@ -423,6 +549,18 @@ fn threads_share_an_envelope_and_a_pool() {
         .collect();
     for thread in threads {
         thread.join().unwrap();
+    }
+    // 80 messages, 5 to a data key at most: 16 of each call at least, and
+    // the threads that ask for a new one at once.
+    let server = server.state.lock().unwrap();
+    for operation in [Operation::Encrypt, Operation::Decrypt] {
+        let calls = server
+            .received
+            .iter()
+            .flat_map(|message| &message.batch_items)
+            .filter(|item| item.operation == operation)
+            .count();
+        assert!((16..80).contains(&calls), "{operation:?}: {calls}");
     }
 }
 

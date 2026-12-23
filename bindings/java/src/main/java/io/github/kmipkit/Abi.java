@@ -378,6 +378,78 @@ public final class Abi {
     public static final int SERVE_END_ROLES_RESTORED = 2;
 
     /**
+     * AWS KMS: the encrypted key material of {@code aws kms import-key-material}.
+     */
+    public static final int CLOUD_AWS = 1;
+
+    /**
+     * Azure Key Vault and Managed HSM: the key transfer blob of
+     * {@code az keyvault key import --byok-file}.
+     */
+    public static final int CLOUD_AZURE = 2;
+
+    /**
+     * Google Cloud KMS: the wrapped key of {@code gcloud kms keys versions import}.
+     */
+    public static final int CLOUD_GOOGLE = 3;
+
+    /**
+     * This run put the object in the target, and both servers say the same of it.
+     */
+    public static final int TRANSFER_OUTCOME_MOVED = 1;
+
+    /**
+     * It was there already, by an earlier run, and both servers say the same of it.
+     */
+    public static final int TRANSFER_OUTCOME_ALREADY_THERE = 2;
+
+    /**
+     * Only in a rehearsal: it would be moved.
+     */
+    public static final int TRANSFER_OUTCOME_WOULD_MOVE = 3;
+
+    /**
+     * It is in the target, and the servers do not say the same of it or it could not
+     * be compared: the reason says which.
+     */
+    public static final int TRANSFER_OUTCOME_DIFFERS = 4;
+
+    /**
+     * It is not in the target, or it is not known.
+     */
+    public static final int TRANSFER_OUTCOME_NOT_MOVED = 5;
+
+    /**
+     * Made with <em>Import</em>, which takes the state, the dates and the identifier.
+     */
+    public static final int TRANSFER_WAY_IMPORT = 1;
+
+    /**
+     * Made with <em>Register</em>, and its state rebuilt with other operations.
+     */
+    public static final int TRANSFER_WAY_REGISTER = 2;
+
+    /**
+     * Wrapped by the source with the key both servers have.
+     */
+    public static final int TRANSFER_MATERIAL_WRAPPED = 1;
+
+    /**
+     * Wrapped with another key, as the source keeps it.
+     */
+    public static final int TRANSFER_MATERIAL_AS_STORED = 2;
+
+    /**
+     * Not secret: a certificate, a public key.
+     */
+    public static final int TRANSFER_MATERIAL_PUBLIC = 3;
+
+    /**
+     * In clear through the memory of this process.
+     */
+    public static final int TRANSFER_MATERIAL_CLEAR = 4;
+
+    /**
      * KMIP over TLS, in TTLV.
      */
     public static final int PROBE_TRANSPORT_TTLV_TLS = 1;

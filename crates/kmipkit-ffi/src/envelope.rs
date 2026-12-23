@@ -20,7 +20,7 @@ use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_st
 
 /// An envelope: the KMS key it seals with and its settings. Freed with
 /// `kmip_envelope_free`.
-pub struct kmip_envelope(Envelope);
+pub struct kmip_envelope(pub(crate) Envelope);
 
 /// The function a stream of the caller is read with: it fills `buffer`
 /// with up to `capacity` bytes, says how many in `*read` (0 at the end) and
@@ -69,7 +69,7 @@ pub unsafe extern "C" fn kmip_envelope_free(envelope: *mut kmip_envelope) {
 }
 
 /// Shared: many threads seal and open with one envelope at once.
-fn envelope<'a>(envelope: *mut kmip_envelope) -> Result<&'a kmip_envelope, Failure> {
+pub(crate) fn envelope<'a>(envelope: *mut kmip_envelope) -> Result<&'a kmip_envelope, Failure> {
     // SAFETY: null or an envelope this library returned (kmipkit.h).
     unsafe { envelope.as_ref() }.ok_or_else(|| Failure::argument("envelope is required"))
 }
@@ -137,7 +137,10 @@ pub unsafe extern "C" fn kmip_envelope_set_segment_size(
 }
 
 /// Seals up to `messages` messages with one data key, for at most
-/// `time_ms` milliseconds. Off by default; zero for either turns it off.
+/// `time_ms` milliseconds and up to the bytes of
+/// `kmip_envelope_set_reuse_data_key_bytes`. Off by default; zero for either
+/// turns it off, and more than 2^32 messages count as 2^32. A KMS key revoked
+/// still seals until the time passes, or `kmip_envelope_clear_data_keys`.
 /// docs/envelope.md says what it costs in safety.
 ///
 /// # Safety
@@ -156,9 +159,30 @@ pub unsafe extern "C" fn kmip_envelope_set_reuse_data_key(
     })
 }
 
+/// How many bytes of data a data key reused by
+/// `kmip_envelope_set_reuse_data_key` seals: 1 GiB by default, and more than
+/// 1 TiB (2^40) counts as 1 TiB. A message that would pass it gets a new data
+/// key; the size of a stream counts at its end. Zero turns the reuse off.
+///
+/// # Safety
+/// `envelope` is an envelope of this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_envelope_set_reuse_data_key_bytes(
+    envelope: *mut kmip_envelope,
+    bytes: u64,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        set(envelope, |envelope| envelope.reuse_data_key_bytes(bytes))
+    })
+}
+
 /// Keeps up to `entries` data keys the KMS opened, each for at most
-/// `time_ms` milliseconds. Off by default; zero for either turns it off.
-/// docs/envelope.md says what it costs in safety.
+/// `time_ms` milliseconds. Off by default; zero for either turns it off. A
+/// KMS key revoked, or a permission withdrawn, still opens until the time
+/// passes, or `kmip_envelope_clear_data_keys`; and the keys kept open for
+/// every client the envelope is used with. docs/envelope.md says what it
+/// costs in safety.
 ///
 /// # Safety
 /// `envelope` is an envelope of this library.
@@ -176,11 +200,33 @@ pub unsafe extern "C" fn kmip_envelope_set_cache_data_keys(
     })
 }
 
+/// Erases the data keys the envelope kept to seal and to open with, those
+/// of calls in course too: the next message of each kind asks the KMS. For
+/// when the KMS key was revoked or a permission withdrawn. Unlike a setting,
+/// it may be called while other threads use the envelope.
+///
+/// # Safety
+/// `envelope` is an envelope of this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_envelope_clear_data_keys(
+    envelope_pointer: *mut kmip_envelope,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        envelope(envelope_pointer)?.0.clear_data_keys();
+        Ok(())
+    })
+}
+
 /// The bytes `data` points to; empty if `len` is 0, even with a null pointer.
 ///
 /// # Safety
 /// `data` is null or points to `len` bytes.
-unsafe fn lent<'a>(data: *const u8, len: usize, name: &str) -> Result<&'a [u8], Failure> {
+pub(crate) unsafe fn lent<'a>(
+    data: *const u8,
+    len: usize,
+    name: &str,
+) -> Result<&'a [u8], Failure> {
     if len == 0 {
         return Ok(&[]);
     }

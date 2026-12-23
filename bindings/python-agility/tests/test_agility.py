@@ -4,6 +4,7 @@ kmipkit-agility-ffi and the Java ones do."""
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import dataclasses
 import gc
 import os
@@ -510,6 +511,29 @@ def test_a_library_that_lacks_a_function_of_1_0_is_refused(
     # One that came later is missed when it is called.
     monkeypatch.setattr(_ffi, "LATER", _ffi.LATER | {"kmip_agility_of_nobody"})
     _ffi.load_library()
+
+
+def test_a_library_older_than_the_certificates_loads_and_only_they_fail(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Library(ctypes.CDLL):
+        """One of 1.1.0."""
+
+        def __getattr__(self, name: str) -> Any:
+            if name in ("kmip_agility_certificates_start", "kmip_agility_renewal_start"):
+                raise AttributeError(name)
+            return super().__getattr__(name)
+
+    monkeypatch.setattr(_ffi, "_library", None)
+    monkeypatch.setattr(ctypes, "CDLL", Library)
+    Policy.from_yaml(version(1, "DES")).close()
+    nobody: Any = None
+    for call in (
+        lambda: agility.certificates(nobody, timedelta(days=30)),
+        lambda: agility.renew_certificate(nobody, "certificate"),
+    ):
+        with pytest.raises(NotImplementedError, match=r"older than 1\.3\.0"):
+            call()
 
 
 def test_a_library_older_than_the_tls_of_a_central_server_is_refused(

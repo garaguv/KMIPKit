@@ -639,6 +639,59 @@ public static class Operations
     private static KmipAttributes Aes256Attributes() =>
         Kit.KeyAttributes(CryptographicAlgorithm.Aes, 256, Kit.CipherUsage);
 
+    /// <summary>What marks an object as that of another server (docs/transfer.md).</summary>
+    private static Item AlternativeName(string value) =>
+        Item.Structure(Tag.AlternativeName, Item.Text(Tag.AlternativeNameValue, value),
+            Item.Enumeration(Tag.AlternativeNameType, AlternativeNameType.UninterpretedTextString));
+
+    private static KmipAttributes Aes256With(Item[] given)
+    {
+        KmipAttributes attributes = Aes256Attributes();
+        foreach (Item item in given)
+        {
+            attributes.AddItem(item);
+        }
+        return attributes;
+    }
+
+    /// <summary>Fails unless the object has these attributes as they were given.</summary>
+    private static void Kept(Session s, string step, string id, Item[] given)
+    {
+        IReadOnlyList<Item> found = Kit.GetAttributes(s, id, given.Select(item => item.Tag).ToArray());
+        string[] lost = given.Where(item => !Kit.ItemsContain(found, item)).Select(item => Kit.TagLabel(item.Tag))
+            .ToArray();
+        Session.Ensure(lost.Length == 0, () => $"{step} did not keep {string.Join(", ", lost)}");
+    }
+
+    private static void ImportOfAnotherServer(Session s)
+    {
+        string newId = s.Name();
+        Item[] given = [
+            Item.Enumeration(Tag.State, State.Deactivated),
+            Item.DateTime(Tag.InitialDate, 1_500_000_000),
+            Item.DateTime(Tag.ActivationDate, 1_500_000_100),
+            Item.DateTime(Tag.DeactivationDate, 1_600_000_000),
+            AlternativeName(s.Name()),
+        ];
+        string stored = ImportObject(s, "Import", newId, SeededKey(6), Aes256With(given), null)!;
+        s.Track(stored);
+        Kept(s, "Import", stored, given);
+    }
+
+    private static void RegisterOfAnotherServer(Session s)
+    {
+        Item mark = AlternativeName(s.Name());
+        Item[] given = [
+            Item.DateTime(Tag.ActivationDate, 1_500_000_100),
+            Item.DateTime(Tag.OriginalCreationDate, 1_500_000_000),
+            mark,
+        ];
+        string id = Kit.Register(s, SeededKey(7), Aes256With(given));
+        Kept(s, "Register", id, given);
+        IReadOnlyList<Id> found = Locate(s, new KmipAttributes().AddItem(mark));
+        Session.Ensure(OnlyId(found, id), () => $"Locate found {IdsLine(found)}, expected [{id}]");
+    }
+
     private static void ImportReplaceExisting(Session s)
     {
         string newId = s.Name();
@@ -680,6 +733,15 @@ public static class Operations
         s.Check(Op, "Import", "Replace Existing",
             "Import (new identifier); Import again with Replace Existing and other material; Get",
             ImportReplaceExisting);
+        // What moving the keys of a server to another needs (docs/transfer.md).
+        s.Check(Op, "Import", "a Deactivated key of another server, with its dates",
+            "Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation Date; "
+                + "Alternative Name); Get Attributes",
+            ImportOfAnotherServer);
+        s.Check(Op, "Register", "a key of another server, with its dates and an Alternative Name",
+            "Register (AES-256; Activation Date in the past, Original Creation Date, Alternative Name); "
+                + "Get Attributes; Locate (Alternative Name)",
+            RegisterOfAnotherServer);
     }
 
     // ---- Attribute operations

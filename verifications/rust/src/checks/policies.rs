@@ -10,19 +10,26 @@
 //! (`verifications/cosmian/agility-examples.sh` runs it).
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use kmipkit::Error;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{ApplicationSpecificInformation, Attribute};
-use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, Tag};
+use kmipkit::protocol::objects::{Certificate, ManagedObject};
+use kmipkit::spec::{
+    CertificateType, CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, Tag,
+};
 use kmipkit_agility::{
     Capability, ChangeKind, Created, Encrypted, FindingKind, Guard, InventoryOptions, KeyError,
-    MadeUnder, Mode, Policy, ReencryptOptions, RotateOptions, Rotated, RulesToday, SignWith,
-    SignatureCheck, Source, Store, TAG_NAMESPACE, VerifyOptions,
+    MadeUnder, Mode, Policy, ReencryptOptions, RenewOptions, RotateOptions, Rotated,
+    RotationProblemKind, RulesToday, SignWith, SignatureCheck, Source, Store, TAG_NAMESPACE,
+    VerifyOptions, renew_certificate,
 };
 
 use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
-use crate::kit;
+use crate::{kit, local};
+
+use super::operations::issued;
 
 const AREA: Area = Area::Agility;
 
@@ -81,6 +88,7 @@ pub fn run(s: &mut Session) {
     migration(s);
     encrypting_again(s);
     signatures(s);
+    certificates(s);
 }
 
 /// Runs `body` with every request of the connection under `guard`. The
@@ -658,6 +666,87 @@ fn signatures(s: &mut Session) {
                     checks[0] != SignatureCheck::Valid && checks[1] == SignatureCheck::Valid,
                     || format!("the checks are {checks:?}"),
                 )
+            })
+        },
+    );
+}
+
+/// The list of the certificates that end soon, and the renewal of one
+/// (docs/certificates.md). They need no policy.
+fn certificates(s: &mut Session) {
+    s.check(
+        AREA,
+        "Certificates: the one that ends soon",
+        "of 30 days, asked for those that end within 60",
+        "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
+        |s| {
+            let common_name = s.name();
+            let certificate_value = local::ok(local::certificate(local::rsa(), &common_name))?;
+            let object = ManagedObject::Certificate(Certificate {
+                certificate_type: CertificateType::X509.into(),
+                certificate_value,
+            });
+            let id = s.go("Register", |c| c.register(object))?.unique_identifier;
+            s.track(&id);
+            let within = Duration::from_secs(60 * 24 * 3600);
+            let options = InventoryOptions::default();
+            let list = kmipkit_agility::certificates(s.client()?, within, options);
+            let list = s
+                .keep(list)
+                .map_err(|e| Session::fail("the certificates", e))?;
+            ensure(list.complete, || "the list is not complete".into())?;
+            let found = list.certificates.iter();
+            let mut found = found.filter(|one| one.unique_identifier == id);
+            let one = found
+                .next()
+                .ok_or_else(|| Fail::wrong(format!("{id} is not in the list")))?;
+            ensure(one.expiring == Some(true) && one.not_after.is_some(), || {
+                let why = one.error.as_deref().unwrap_or("no error");
+                format!(
+                    "whether it ends soon: {:?}, its date: {:?}, {why}",
+                    one.expiring, one.not_after
+                )
+            })
+        },
+    );
+    s.check(
+        AREA,
+        "Certificates: one issued again",
+        "a certificate the server issued",
+        "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses without one; Get and Get Attributes of both; their links",
+        |s| {
+            let common_name = s.name();
+            let old = issued(s, &common_name)?;
+            // Whether the server activates certificates or not does not matter.
+            let _ = kit::activate(s, &old);
+            let mut options = RenewOptions::default();
+            let renewed = renew_certificate(s.client()?, &old, &options);
+            let mut renewed = step(s, "the renewal", renewed);
+            if matches!(renewed, Err(Fail(Outcome::Refused { .. }))) {
+                let request = local::ok(local::certificate_request(local::rsa(), &common_name))?;
+                options = options.certificate_request(request);
+                let again = renew_certificate(s.client()?, &old, &options);
+                let again = step(s, "the renewal with a certificate request", again);
+                if again.is_ok() {
+                    s.note("the server renews the certificate with its request sent again");
+                    renewed = again;
+                }
+            }
+            let renewed = renewed?;
+            let new = &renewed.created.unique_identifier;
+            s.track(new);
+            for problem in &renewed.problems {
+                s.note(format!("{:?}: {problem}", problem.kind));
+            }
+            // Issued one after the other, the two can end at the same time.
+            let kinds = renewed.problems.iter().map(|p| p.kind);
+            let kinds: Vec<_> = kinds.filter(|k| *k != RotationProblemKind::Dates).collect();
+            ensure(kinds.is_empty(), || {
+                format!("the new certificate was made, with problems: {kinds:?}")
+            })?;
+            let by = &renewed.replaced.replaced_by;
+            ensure(*new != old && by.as_ref() == Some(new), || {
+                format!("{old} is replaced by {by:?}, and the new one is {new}")
             })
         },
     );

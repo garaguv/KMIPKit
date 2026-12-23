@@ -71,6 +71,11 @@ published, whether each KMS can make the keys it asks for.
 `rotate_if_due` (`rotate_every: 90 days` in the recipe) give it new material,
 and `Guard::inventory` says which keys are no longer as the policy says.
 
+`certificates` says which certificates of a KMIP server end soon, and
+`renew_certificate` renews one
+([certificates](https://github.com/garaguv/KMIPKit/blob/main/docs/certificates.md)).
+They need no policy.
+
 The package is optional: without it, KMIPKit sends exactly what it sends
 today. It is a guard rail for the program, not a security boundary.
 
@@ -80,13 +85,15 @@ today. It is a guard rail for the program, not a security boundary.
   with an example of every kind of rule, and
   [sample policies](https://github.com/garaguv/KMIPKit/blob/main/docs/agility/samples.md),
   from one of five lines to a company's baseline.
+- [Policies for standards](https://github.com/garaguv/KMIPKit/blob/main/docs/agility/packs.md):
+  PCI DSS, NIST SP 800-57, CNSA 2.0 and Spain's ENS, to start from.
 - [The central server of policies](https://github.com/garaguv/KMIPKit/blob/main/docs/agility/central-server.md):
   how to run it, and what it does.
 - [Crypto-agility in Rust](https://github.com/garaguv/KMIPKit/blob/main/docs/rust/agility.md):
   the API, and the examples `policy`, `policy_rollout`, `policy_tag`,
   `policy_async`, `policy_store`, `policy_from_kmip`, `policy_signed`,
   `policy_central`, `policy_targeting`, `policy_deprecate`, `policy_check`,
-  `policy_rotate` and `policy_migrate`.
+  `policy_rotate`, `policy_migrate` and `certificate_expiry`.
 - [Decision 0036](https://github.com/garaguv/KMIPKit/blob/main/docs/decisions/0036-crypto-agility-a-package-of-its-own.md):
   why it is a package of its own, and what comes next.
 

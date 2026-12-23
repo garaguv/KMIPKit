@@ -66,6 +66,7 @@ then the library is looked for by its name where the system's loader looks.
 | `Finding` | What a rule did or found: the policy, the rule, its kind (a `FindingKind`: `REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; a plain number for a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created` | The key `create_key` made; `key_request` gives the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its `ChangeKind`), `Stored`, `Unavailable` | Policies kept outside the program, kept up to date. |
 | `CentralServer`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server, and its commands. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
@@ -289,6 +290,61 @@ async def rotated_whole(client: Client, guard: Guard) -> Rotated:
         rotated = await task
         print(f"cancelled, and the new key is {rotated.created.unique_identifier}")
         raise
+```
+
+## Certificates that expire, and their renewal
+
+From 1.3.0 on. What each does, what the server is asked and what to do with each
+problem, in every language: [Certificates](../certificates.md). Neither needs a
+policy nor a guard: a client is enough.
+
+| Item | What it is |
+|---|---|
+| `certificates(client, within, page_size=500)` | The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*. |
+| `renew_certificate(client, certificate, *, offset, public_key, certificate_request, attributes)` | Has the server issue it again: a `Renewed`. All that is named may be left out: `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before`, `not_after`, `public_key`, `replaced_by`, `expiring` (None if it is not known) and `error`. |
+| `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
+
+The list fails only if the certificates cannot be listed. One whose dates are not
+known is not one that lasts: tell somebody of it too.
+
+What a renewal fails with, before there is a new certificate, is
+an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate cannot be read),
+`SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
+or what the request raised, as it is. What Ctrl+C raises once the certificate was made has
+the `Renewed` in its attribute `renewed`, as a rotation does. With a
+`kmipkit_agility_c` older than 1.3.0, both raise `NotImplementedError`.
+Once there is one it does not fail: look at the problems before you install it.
+
+The texts come from the server: escape them before they go to a terminal, as the
+example does with `!r` ([`certificate_expiry.py`](../../bindings/python-agility/examples/certificate_expiry.py)). Without an argument it lists, and
+with an identifier it renews that certificate:
+
+<!-- python-example: bindings/python-agility/examples/certificate_expiry.py#expiring -->
+```python
+def expiring(client: Client) -> None:
+    found = certificates(client, timedelta(days=30))
+    if not found.complete:
+        print("the server did not give every certificate it says it has")
+    for one in found.certificates:
+        # !r escapes the server's text.
+        if one.expiring is None:
+            # Not a no: somebody has to look at it.
+            print(f"not known: {one.unique_identifier!r}: {one.error!r}")
+        elif one.expiring:
+            print(f"expires: {one.unique_identifier!r}, {one.subject!r}, at {one.not_after}")
+```
+
+<!-- python-example: bindings/python-agility/examples/certificate_expiry.py#renew -->
+```python
+def renew(client: Client, identifier: str) -> None:
+    # Of a new key: with its public_key, or a certificate_request.
+    renewed = renew_certificate(client, identifier)
+    print(f"renewed: {renewed.created.unique_identifier!r} replaces {identifier!r}")
+    for problem in renewed.problems:
+        print(f"look at it before you install it: {problem.kind.value}: {problem.message!r}")
+    # The old one is still in the server, and Active: revoke it once the new
+    # one is installed everywhere.
 ```
 
 ## Migration, re-encryption and two signatures
@@ -884,22 +940,21 @@ with (
     print(f"the central server listens on {central.address}")
 ```
 
-A new version, pushed:
+A new version, pushed. `write` puts it [whole](../agility/central-server.md#writing-policies), from
+[`_common.py`](../../bindings/python-agility/examples/_common.py):
 
 <!-- python-example: bindings/python-agility/examples/central.py#push -->
 ```python
 # 3. Whoever administers the policies writes a new version, which
 #    also refuses ChaCha20, in the server's folder. The server reads
 #    it within a second and pushes it; here it is asked to now.
-path = folder / "payments.yaml"
 following = (
-    path.read_text()
+    (folder / "payments.yaml")
+    .read_text()
     .replace("serial: 1", "serial: 2")
     .replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]")
 )
-temporary = folder / ".payments.yaml.new"
-temporary.write_text(following)
-temporary.replace(path)
+write(folder, following)
 print(f"the server pushed {len(central.refresh())} new version(s)")
 # The program takes it as it arrives; a refresh makes sure it has.
 store.refresh()

@@ -988,10 +988,29 @@ public static class Algorithms
         ServerSignature(s, pair, null, signer.Here);
     }
 
+    private sealed record JwsSigner(string Row, string Name, uint Algorithm, int Bits, uint Curve);
+
+    /// <summary>The signature of a token through the library, which verifies it before it gives it.</summary>
+    private static void SignToken(Session s, JwsSigner signer)
+    {
+        Kit.Pair pair = Kit.KeyPair(s, signer.Algorithm, signer.Bits, signer.Curve, SignUsage, VerifyUsage);
+        JwsKey key = Envelopes.Step(s, "Read the public key", c => JwsKey.Read(c, pair.PublicId, signer.Name));
+        Envelopes.Step(s, "Sign", c => key.Sign(c, pair.PrivateId, Kit.Text("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ")));
+    }
+
     private static void DigestedRsa(Session s)
     {
         Kit.Pair pair = Objects.RegisterRsa(s);
         Digested(s, pair, Local.Rsa(), RsaPadded(PaddingMethod.Pss, HashingAlgorithm.Sha256), Local.RsaScheme.Pss);
+    }
+
+    private static void DigestedRsaPkcs1(Session s)
+    {
+        Kit.Pair pair = Objects.RegisterRsa(s);
+        Item parameters = new Kit.Parameters().Padding(PaddingMethod.Pkcs1V1_5).Hash(HashingAlgorithm.Sha256)
+            .Signature(DigitalSignatureAlgorithm.Sha256WithRsaEncryption).Algorithm(CryptographicAlgorithm.Rsa)
+            .ToItem();
+        Digested(s, pair, Local.Rsa(), parameters, Local.RsaScheme.Pkcs1);
     }
 
     private static void DigestedEc(Session s)
@@ -1037,6 +1056,11 @@ public static class Algorithms
             "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, SHA-256); verify "
                 + "with OpenSSL over the message; Signature Verify (Digested Data)",
             DigestedRsa);
+        s.Check(Area.Signature, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
+            "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
+                + "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
+                + "over the message; Signature Verify (Digested Data)",
+            DigestedRsaPkcs1);
         s.Check(Area.Signature, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
             "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; ECDSA, SHA-256); "
                 + "verify with OpenSSL over the message; Signature Verify (Digested Data)",
@@ -1053,6 +1077,21 @@ public static class Algorithms
                 "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify "
                     + "(valid, then other data)",
                 x => SignWithServerKey(x, sg));
+        }
+
+        JwsSigner[] jws = [
+            new JwsSigner("JWS: RS256", "RS256", CryptographicAlgorithm.Rsa, 2048, 0),
+            new JwsSigner("JWS: PS256", "PS256", CryptographicAlgorithm.Rsa, 2048, 0),
+            new JwsSigner("JWS: ES256", "ES256", CryptographicAlgorithm.Ec, 256, RecommendedCurve.P256),
+            new JwsSigner("JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm.Ed25519, 256, 0),
+        ];
+        foreach (JwsSigner signer in jws)
+        {
+            JwsSigner sg = signer;
+            s.Check(Area.Signature, sg.Row, "a pair the server generates",
+                "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); "
+                    + "verify with OpenSSL the signature as JWS writes it",
+                x => SignToken(x, sg));
         }
     }
 
@@ -1834,6 +1873,36 @@ public static class Algorithms
         Session.Ensure(Same(unwrapped, keyMaterial), "what OpenSSL unwraps is not the key");
     }
 
+    /// <summary>A private key wrapped through the library, which asks for the two wrappings and reads nothing: they are
+    /// opened here.</summary>
+    private static void WrappedForACloud(Session s)
+    {
+        Kit.Pair pair = Objects.RegisterRsa(s);
+        byte[] cloud = Local.PublicKeyToDer(Local.Rsa().Public);
+        byte[] wrapped = Envelopes.Step(s, "Wrap for a cloud", c => Byok.Wrap(c, pair.PrivateId, Cloud.Aws, cloud));
+        Session.Ensure(wrapped.Length > 256, () => $"the wrapped key has only {wrapped.Length} bytes");
+        byte[] aes;
+        try
+        {
+            aes = Local.RsaDecrypt(Local.Rsa().Private, HashingAlgorithm.Sha256, Slice(wrapped, 0, 256));
+        }
+        catch (Fail)
+        {
+            throw Fail.Wrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP");
+        }
+        byte[] unwrapped;
+        try
+        {
+            unwrapped = Local.AesUnwrap(aes, Slice(wrapped, 256, wrapped.Length - 256), true);
+        }
+        catch (Fail)
+        {
+            throw Fail.Wrong("OpenSSL cannot unwrap the rest with RFC 5649");
+        }
+        Session.Ensure(Same(unwrapped, Local.PrivateKeyToPkcs8(Local.Rsa().Private)),
+            "what OpenSSL unwraps is not the key");
+    }
+
     private static void RsaRegisterWrapped(Session s)
     {
         Kit.Pair pair = Objects.RegisterRsa(s);
@@ -1982,6 +2051,11 @@ public static class Algorithms
                     + "Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
                 x => RsaGetWrapped(x, w));
         }
+        s.Check(Area.Wrapping, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)", "a private key, PKCS#8; unwrap with OpenSSL",
+            "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
+                + "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
+                + "Key Wrap with Padding); unwrap both with OpenSSL",
+            WrappedForACloud);
         s.Check(Area.Wrapping, "RSA-OAEP", "Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",
             "Register an RSA-2048 pair made here; wrap a key with OpenSSL (RSA-OAEP, SHA-256); Register (the wrapped "
                 + "bytes; Key Wrapping Data naming the private key); Get (Key Wrap Type Not Wrapped)",

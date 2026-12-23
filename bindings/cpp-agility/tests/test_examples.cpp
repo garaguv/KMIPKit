@@ -241,6 +241,17 @@ void the_migration() {
             "if one is enough: INVALID, VALID"}));
 }
 
+void the_certificates() {
+    const auto port = certificates_port();
+    const auto lines = run("certificate_expiry", port);
+    KMIP_CHECK_EQ(lines.size(), 2u);
+    KMIP_CHECK(lines[0].starts_with("expires: fake-3, CN=web.example.com, O=Example, at 20"));
+    KMIP_CHECK(lines[1].starts_with("not known: fake-5: "));
+    KMIP_CHECK((run("certificate_expiry", port, "fake-3") ==
+                std::vector<std::string>{"renewed: fake-6 replaces fake-3"}));
+    KMIP_CHECK_EQ(run("certificate_expiry", port).size(), 1u);
+}
+
 /// The helper of the examples: what they print of others cannot act on a terminal.
 void the_text_of_others_is_escaped() {
     KMIP_CHECK_EQ(examples::escaped("a \"b\" \033[2J\n\xc2\x9b"), "a \"b\" \\x1b[2J\\x0a\\xc2\\x9b");
@@ -275,5 +286,6 @@ int main(int argc, char** argv) {
          {"the_check", the_check},
          {"the_rotation", the_rotation},
          {"the_migration", the_migration},
+         {"the_certificates", the_certificates},
          {"the_text_of_others_is_escaped", the_text_of_others_is_escaped}});
 }

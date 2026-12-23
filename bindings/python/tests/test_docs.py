@@ -37,6 +37,7 @@ import ast
 import builtins
 import dataclasses
 import enum
+import importlib
 import inspect
 import os
 import re
@@ -52,9 +53,18 @@ from pathlib import Path
 import pytest
 
 import kmipkit
-from kmipkit import constants, errors, operations, vendors
+from kmipkit import (
+    Client,
+    KeyBlock,
+    Options,
+    SecretData,
+    constants,
+    errors,
+    operations,
+    vendors,
+)
 
-from .conftest import ROOT
+from .conftest import ROOT, Servers
 from .conftest import test_server as server_program
 
 PYTHON = ROOT / "bindings" / "python"
@@ -449,12 +459,43 @@ def run_listener(certificates: Path) -> str:
     return "".join(printed).replace("\r\n", "\n")
 
 
+def test_the_secret_to_copy_refuses_an_empty_one(
+    servers: Servers, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.syspath_prepend(str(PYTHON / "examples"))
+    secret = importlib.import_module("config_secret").secret
+    options = Options(
+        host="localhost",
+        port=servers.tls_port,
+        ca_file=servers.ca,
+        certificate_file=servers.certificate,
+        key_file=servers.key,
+        # The test server answers Get Attributes as Cosmian KMS does.
+        profile=kmipkit.Profile.find("Cosmian KMS", "5.30.0"),
+    )
+    with Client(options) as client:
+        for value, refused in ((b"", "it is empty"), (b"\xff", "it is not text in UTF-8")):
+            block = KeyBlock(constants.KeyFormatType.OPAQUE, value)
+            password = SecretData(constants.SecretDataType.PASSWORD, block).to_item()
+            identifier = str(client.register(password).unique_identifier)
+            with pytest.raises(ValueError, match=refused):
+                secret(client, identifier)
+            # Other tests count what the server has.
+            client.destroy(identifier)
+
+
 def test_the_programs_run_and_print_what_the_guide_shows(tmp_path: Path) -> None:
     printed: dict[str, str] = {}
     # A server of its own for each: the first object of each is `fake-1`.
     for name in ("quickstart", "batch", "reencrypt"):
         with own_servers(tmp_path / name) as (certificates, tls, _https, _unreadable):
             printed[name] = run([f"examples/{name}.py"], environment(certificates, tls))
+    # The test server answers Get Attributes as Cosmian KMS does.
+    with own_servers(tmp_path / "secret") as (certificates, tls, _https, _unreadable):
+        cosmian = {**environment(certificates, tls), "KMIP_PROFILE": "Cosmian KMS 5.30.0"}
+        said = run(["examples/config_secret.py"], cosmian)
+        assert "a password of 13 characters" in said and "correct horse" not in said, said
+        assert "the program would not start: the KMS has 0 objects" in said, said
     # Two servers, the second (HTTPS, JSON) with the profile of Cosmian KMS.
     with own_servers(tmp_path / "profiles") as (certificates, tls, https, _unreadable):
         two = {**environment(certificates, tls), "KMIP_PROFILE_PORT": str(https)}

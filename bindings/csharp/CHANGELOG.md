@@ -15,6 +15,48 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+### Changed
+
+A program that changes nothing sees this:
+
+- With `WithReuseDataKey` and the native library of this release, a data key seals 1 GiB
+  of data at most (`Envelope.WithReuseDataKeyBytes` changes it): at most one more
+  *Encrypt* for each GiB. And more than 2^32 messages count as 2^32.
+
+### Added
+
+- `Transfer.Run`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves the
+  keys and other objects of a KMIP server to another, wrapped on the way, with a
+  rehearsal, a run that can be stopped, a report and the table of old and new
+  identifiers ([docs/csharp/transfer.md](../../docs/csharp/transfer.md)). It has run against
+  no real server. It needs a kmipkit_c of 1.3.0 or later.
+- `Byok.Wrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
+  Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
+  ([docs/csharp/byok.md](../../docs/csharp/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
+- `KmipRsa` and `KmipECDsa`: a private key that stays in the KMS as an `RSA` or an
+  `ECDsa`, for certificates, requests and whatever takes one to sign. `SslStream`
+  does not: the page says why, and what to use
+  ([docs/csharp/platform-keys.md](../../docs/csharp/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
+- `JwsKey`: signing JSON Web Tokens with a private key that never leaves
+  the KMS, and publishing its public key as a JWK Set. The signature is as JWS
+  writes it and checked before it is given; the example has the signer for Microsoft.IdentityModel
+  ([docs/csharp/jwt.md](../../docs/csharp/jwt.md)). It needs a kmipkit_c of 1.3.0 or
+  later.
+- `BlindIndex`: finding a row by the exact value of an encrypted
+  column, through a second column with a keyed fingerprint of the value
+  (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
+  in memory: no call to the KMS for each value. Read first
+  [what it reveals](../../docs/blind-index.md#what-it-reveals).
+- `Envelope.WithReuseDataKeyBytes`: how many bytes of data a data key reused by
+  `WithReuseDataKey` seals, 1 GiB unless told otherwise. No setting makes a data key
+  seal more than 2^32 messages or be shared for more than 1 TiB.
+- `Envelope.ClearDataKeys`: erases the data keys kept by `WithReuseDataKey`
+  and `WithCacheDataKeys`, so that a KMS key revoked stops working at
+  once instead of when their time passes. A process made with `fork` starts
+  with none ([docs/csharp/envelope.md](../../docs/csharp/envelope.md)).
+  Both need a kmipkit_c of 1.3.0 or later.
+
 ## [1.2.0] - 2026-12-23
 
 ### Changed

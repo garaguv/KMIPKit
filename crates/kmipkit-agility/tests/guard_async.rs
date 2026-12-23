@@ -1,6 +1,6 @@
 //! A guard on the asynchronous client, over TLS against the fake server of
-//! the library's tests: a key made by recipe, a refusal, a rotation and an
-//! inventory.
+//! the library's tests: a key made by recipe, a refusal, a rotation, an
+//! inventory and the renewal of a certificate.
 
 #[path = "../../kmipkit/tests/certificates/mod.rs"]
 mod certificates;
@@ -192,6 +192,38 @@ async fn the_asynchronous_client_migrates_and_signs_twice_the_same() {
             .await
             .unwrap();
         assert_eq!(checks, [SignatureCheck::Valid, SignatureCheck::Valid]);
+    })
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
+async fn the_asynchronous_client_renews_a_certificate_the_same() {
+    use kmipkit_agility::{RenewOptions, certificates_async, renew_certificate_async};
+
+    let certificates = Certificates::new();
+    let server = servers::serve_certificates(&certificates);
+    let mut client = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .connect_async()
+        .await
+        .unwrap();
+    // On another thread: the futures are Send.
+    tokio::spawn(async move {
+        let within = std::time::Duration::from_secs(30 * 86_400);
+        let options = InventoryOptions::default();
+        let found = certificates_async(&mut client, within, options).await;
+        let found = found.unwrap().certificates;
+        let mut web = found.iter().filter(|one| one.expiring == Some(true));
+        let old = web.next().unwrap().unique_identifier.clone();
+        assert_eq!(web.next(), None);
+        let options = RenewOptions::default();
+        let renewed = renew_certificate_async(&mut client, old, &options).await;
+        let renewed = renewed.unwrap();
+        assert_eq!(renewed.problems, []);
+        assert_eq!(renewed.created.names, ["web"]);
     })
     .await
     .unwrap();

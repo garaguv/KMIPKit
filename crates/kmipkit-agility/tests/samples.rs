@@ -1,7 +1,8 @@
 //! The sample policies of `docs/agility/samples`: each is read, and what its
 //! comments say it refuses, reports, fills in and lets pass is put to a
 //! guard. Every rule of every sample is proved by at least one request, and
-//! the key of every recipe passes its policy.
+//! the key of every recipe passes its policy. The same for the policies for
+//! standards, `docs/agility/packs`, whose rules also say their source.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -16,6 +17,10 @@ use kmipkit_agility::{Finding, FindingKind, Guard, Makes, Mode, Policy, PolicyTa
 
 fn samples() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/agility/samples")
+}
+
+fn packs() -> PathBuf {
+    samples().join("../packs")
 }
 
 /// The field `name` with `value`, both written as a policy writes them.
@@ -769,34 +774,436 @@ fn policy_files() -> Vec<String> {
     files
 }
 
+/// Reads the policy `file` of `folder` and puts to it `cases`, which are what
+/// its comments say.
+fn does_what_its_comments_say(folder: &Path, file: &str, cases: Vec<Case>) {
+    let path = folder.join(file);
+    let text = std::fs::read_to_string(&path)
+        .unwrap()
+        .replace("\r\n", "\n");
+    let policy = Policy::from_file(&path).unwrap_or_else(|error| panic!("{file}: {error}"));
+    the_keys_of_the_recipes_pass(file, &policy);
+    let (proved, refused) = prove(file, policy.clone(), cases);
+    assert!(
+        refused > 0 || text.contains("\n# Refuses: nothing"),
+        "{file}: no request it refuses"
+    );
+    if policy.deprecated() {
+        assert!(proved.is_empty(), "{file}");
+        return;
+    }
+    assert_eq!(proved, rules_of(&text), "{file}: the rules proved");
+    // What a sample says it refuses, reports or fills in is named in
+    // its comments with the rule in brackets, or the rules.
+    let comments: Vec<&str> = text
+        .lines()
+        .filter_map(|line| line.strip_prefix('#'))
+        .map(str::trim)
+        .collect();
+    let comments = comments.join(" ");
+    let named: BTreeSet<&str> = comments
+        .split('(')
+        .filter_map(|after| after.split_once(')'))
+        .flat_map(|(inside, _)| inside.split(", "))
+        .collect();
+    for rule in &proved {
+        assert!(
+            named.contains(rule.as_str()),
+            "{file}: its comments do not say what {rule} does"
+        );
+    }
+}
+
 #[test]
 fn every_sample_does_what_its_comments_say() {
     let files = policy_files();
     assert_eq!(files.len(), 18, "{files:?}");
     for file in &files {
-        let path = samples().join(file);
-        let text = std::fs::read_to_string(&path)
-            .unwrap()
-            .replace("\r\n", "\n");
-        let policy = Policy::from_file(&path).unwrap_or_else(|error| panic!("{file}: {error}"));
-        the_keys_of_the_recipes_pass(file, &policy);
-        let (proved, refused) = prove(file, policy.clone(), cases(file));
-        assert!(
-            refused > 0 || text.contains("\n# Refuses: nothing"),
-            "{file}: no request it refuses"
+        does_what_its_comments_say(&samples(), file, cases(file));
+    }
+}
+
+/// An elliptic curve pair that names its curve and not its length.
+fn curve(says: Says, name: &str) -> Case {
+    let domain = vec![f("Recommended Curve", name)];
+    pair(
+        says,
+        vec![
+            f("Cryptographic Algorithm", "ECDSA"),
+            s("Cryptographic Domain Parameters", domain),
+        ],
+        vec![f("Cryptographic Usage Mask", "Sign")],
+        vec![f("Cryptographic Usage Mask", "Verify")],
+    )
+}
+
+/// `attributes` with another value of the field `name`.
+fn with(attributes: Vec<Ttlv>, name: &str, value: &str) -> Vec<Ttlv> {
+    and(without(attributes, name), name, value)
+}
+
+/// The requests each pack is put to: what its comments say.
+fn pack_cases(file: &str) -> Vec<Case> {
+    let sym = |says, algorithm: &str, length: &str| {
+        create(
+            says,
+            with(aes(length, "a"), "Cryptographic Algorithm", algorithm),
+        )
+    };
+    let mac = |says, length: &str| {
+        let key = with(aes(length, "a"), "Cryptographic Algorithm", "HMAC-SHA256");
+        let usage = "MAC Generate, MAC Verify";
+        create(says, with(key, "Cryptographic Usage Mask", usage))
+    };
+    let usage = |says, length: &str, mask: &str| {
+        create(
+            says,
+            with(aes(length, "a"), "Cryptographic Usage Mask", mask),
+        )
+    };
+    let signing =
+        |says, algorithm: &str, length: &str| pair_of(says, algorithm, length, "Sign", "Verify");
+    let old_key = |algorithm: &str| {
+        let attributes = vec![f("Cryptographic Algorithm", algorithm)];
+        on(Passes, "Locate", vec![s("Attributes", attributes)])
+    };
+    // A request that uses a key and names one field of its parameters.
+    let uses =
+        |says, operation, field: &str, value: &str| using(says, operation, vec![f(field, value)]);
+    const HASH: &str = "Hashing Algorithm";
+    const SIGNATURE: &str = "Digital Signature Algorithm";
+    let mut cases = vec![
+        create(
+            Refuses("say-the-algorithm"),
+            without(aes("256", "a"), "Cryptographic Algorithm"),
+        ),
+        signing(Refuses("say-the-algorithm"), "", "3072"),
+        create(
+            Refuses("say-the-length"),
+            without(aes("256", "a"), "Cryptographic Length"),
+        ),
+        sym(Refuses("symmetric-algorithms"), "3DES", "168"),
+        sym(Refuses("symmetric-algorithms"), "DES", "56"),
+        register(
+            Refuses("symmetric-algorithms"),
+            "Register",
+            "Symmetric Key",
+            vec![f("Cryptographic Algorithm", "RC4")],
+        ),
+        signing(Refuses("key-pair-algorithms"), "SM2", "256"),
+        register(
+            Refuses("key-pair-algorithms"),
+            "Register",
+            "Private Key",
+            vec![f("Cryptographic Algorithm", "SM2")],
+        ),
+        sym(Passes, "AES", "256"),
+        usage(Passes, "256", "Wrap Key, Unwrap Key"),
+        in_3_0(signing(Passes, "ML-DSA-87", "")),
+        using(Passes, "Encrypt", vec![]),
+        using(Passes, "Sign", vec![]),
+        uses(Passes, "Decrypt", "Cryptographic Algorithm", "3DES"),
+        uses(Passes, "Signature Verify", HASH, "SHA-1"),
+        uses(Passes, "Sign", HASH, "SHA-384"),
+        old_key("3DES"),
+        old_key("RSA"),
+    ];
+    let strength = matches!(file, "nist-sp-800-57.yaml" | "pci-dss.yaml");
+    if strength {
+        cases.extend([
+            signing(Refuses("say-the-modulus"), "RSA", ""),
+            mac(Refuses("symmetric-112"), "80"),
+            signing(Refuses("modulus-2048"), "RSA", "1024"),
+            signing(Refuses("modulus-2048"), "DSA", "1024"),
+            signing(Refuses("ec-224"), "ECDSA", "192"),
+            curve(Refuses("curves-224"), "P-192"),
+            uses(Refuses("signature-hashes"), "Sign", HASH, "SHA-1"),
+            uses(Refuses("signature-hashes"), "Sign", HASH, "MD5"),
+            uses(
+                Refuses("signature-algorithms"),
+                "Sign",
+                SIGNATURE,
+                "SHA-1 with RSA Encryption",
+            ),
+            sym(Passes, "AES", "128"),
+            mac(Passes, "128"),
+            signing(Passes, "RSA", "3072"),
+            signing(Passes, "ECDSA", "256"),
+            signing(Passes, "Ed25519", ""),
+            // No rule can ask for a length or a curve.
+            signing(Passes, "ECDSA", ""),
+            curve(Passes, "P-256"),
+            uses(Passes, "Hash", HASH, "SHA-1"),
+            uses(Passes, "Sign", SIGNATURE, "ECDSA with SHA256"),
+        ]);
+    }
+    cases.extend(match file {
+        "nist-sp-800-57.yaml" => vec![
+            mac(Reports("symmetric-112-until-2030"), "112"),
+            signing(Reports("modulus-until-2030"), "RSA", "2048"),
+            signing(Reports("ec-until-2030"), "ECDSA", "224"),
+            curve(Reports("curves-until-2030"), "P-224"),
+            uses(Reports("hashes-until-2030"), "Sign", HASH, "SHA-224"),
+            uses(
+                Reports("signatures-until-2030"),
+                "Sign",
+                SIGNATURE,
+                "ECDSA with SHA224",
+            ),
+            uses(
+                Refuses("no-pkcs1-encryption"),
+                "Encrypt",
+                "Padding Method",
+                "PKCS1 v1.5",
+            ),
+            uses(Passes, "Encrypt", "Padding Method", "OAEP"),
+            uses(Passes, "Decrypt", "Padding Method", "PKCS1 v1.5"),
+            usage(
+                Refuses("wrapping-keys-only-wrap"),
+                "256",
+                "Encrypt, Decrypt, Wrap Key",
+            ),
+            usage(Refuses("mac-keys-only-mac"), "256", "Encrypt, MAC Generate"),
+            pair_of(
+                Refuses("signing-keys-only-sign"),
+                "RSA",
+                "3072",
+                "Sign, Decrypt",
+                "Verify, Encrypt",
+            ),
+        ],
+        "pci-dss.yaml" => vec![
+            mac(Reports("symmetric-128-recommended"), "112"),
+            signing(Reports("modulus-3072-recommended"), "RSA", "2048"),
+            signing(Reports("ec-256-recommended"), "ECDSA", "224"),
+            curve(Reports("curves-256-recommended"), "P-224"),
+            usage(Refuses("wrapping-keys-256"), "128", "Wrap Key, Unwrap Key"),
+        ],
+        "cnsa-2.0.yaml" => vec![
+            sym(Refuses("symmetric-algorithms"), "HMAC-SHA256", "256"),
+            sym(Passes, "HMAC-SHA384", "64"),
+            sym(Refuses("aes-256"), "AES", "128"),
+            sym(Refuses("aes-256"), "AES", "192"),
+            signing(Refuses("key-pair-algorithms"), "RSA", "15360"),
+            signing(Refuses("key-pair-algorithms"), "ECDSA", "384"),
+            curve(Refuses("key-pair-algorithms"), "P-384"),
+            in_3_0(signing(Refuses("key-pair-algorithms"), "ML-DSA-65", "")),
+            in_3_0(signing(Refuses("key-pair-algorithms"), "ML-KEM-768", "")),
+            in_3_0(signing(
+                Refuses("key-pair-algorithms"),
+                "SLH-DSA-SHA2-256s",
+                "",
+            )),
+            uses(Refuses("hashes"), "Sign", HASH, "SHA-256"),
+            uses(Refuses("hashes"), "Hash", HASH, "SHA3-384"),
+            uses(
+                Reports("classical-until-2031"),
+                "Sign",
+                "Cryptographic Algorithm",
+                "RSA",
+            ),
+            uses(
+                Reports("classical-signatures-until-2031"),
+                "Sign",
+                SIGNATURE,
+                "ECDSA with SHA384",
+            ),
+            in_3_0(signing(Passes, "ML-KEM-1024", "")),
+        ],
+        "ens.yaml" => vec![
+            signing(Refuses("say-the-modulus"), "RSA", ""),
+            sym(Refuses("symmetric-algorithms"), "HMAC-SHA1", "160"),
+            in_3_0(signing(Refuses("key-pair-algorithms"), "ML-DSA-44", "")),
+            signing(Refuses("modulus-3072"), "RSA", "2048"),
+            signing(Refuses("ec-256"), "ECDSA", "224"),
+            curve(Refuses("curves-256"), "P-224"),
+            uses(Refuses("hashes"), "Sign", HASH, "SHA-1"),
+            uses(
+                Refuses("signature-algorithms"),
+                "Sign",
+                SIGNATURE,
+                "SHA-1 with RSA Encryption",
+            ),
+            uses(Refuses("no-ecb"), "Encrypt", "Block Cipher Mode", "ECB"),
+            signing(Reports("legacy-public-key"), "RSA", "3072"),
+            signing(Reports("legacy-public-key"), "ECDSA", ""),
+            curve(Reports("legacy-public-key"), "P-256"),
+            uses(Reports("legacy-hashes"), "Sign", HASH, "SHA-224"),
+            uses(
+                Reports("legacy-padding"),
+                "Encrypt",
+                "Padding Method",
+                "PKCS1 v1.5",
+            ),
+            uses(
+                Reports("legacy-signatures"),
+                "Sign",
+                SIGNATURE,
+                "RSASSA-PSS",
+            ),
+            uses(
+                Reports("unauthenticated-modes"),
+                "Encrypt",
+                "Block Cipher Mode",
+                "CBC",
+            ),
+            sym(Passes, "AES", "128"),
+            sym(Passes, "ChaCha20Poly1305", "256"),
+            in_3_0(signing(Passes, "ML-KEM-768", "")),
+            uses(Passes, "Encrypt", "Block Cipher Mode", "GCM"),
+        ],
+        other => panic!("{other}: a pack this test has no requests for"),
+    });
+    cases
+}
+
+const PACKS: [&str; 4] = ["cnsa-2.0", "ens", "nist-sp-800-57", "pci-dss"];
+
+#[test]
+fn every_pack_does_what_its_comments_say() {
+    let mut files: Vec<String> = std::fs::read_dir(packs())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.ends_with(".yaml"))
+        .collect();
+    files.sort();
+    assert_eq!(files, PACKS.map(|pack| format!("{pack}.yaml")));
+    for file in &files {
+        does_what_its_comments_say(&packs(), file, pack_cases(file));
+    }
+}
+
+/// A key that comes wrapped names, in its *Key Wrapping Data*, the algorithm
+/// of the key that wraps it: no pack judges the key by it, and each still
+/// judges it by its own.
+#[test]
+fn a_wrapped_key_is_not_judged_by_the_algorithm_of_its_wrapping() {
+    // The key, by its type, algorithm and length, and what wraps it.
+    let wrapped = |says, operation, object_type: &str, of: (&str, &str), by: &str| {
+        let own = |mut more: Vec<Ttlv>| {
+            more.push(f("Cryptographic Algorithm", of.0));
+            if !of.1.is_empty() {
+                more.push(f("Cryptographic Length", of.1));
+            }
+            more
+        };
+        let parameters = s(
+            "Cryptographic Parameters",
+            vec![f("Cryptographic Algorithm", by)],
         );
-        if policy.deprecated() {
-            assert!(proved.is_empty(), "{file}");
-            continue;
+        let wrapping = s(
+            "Key Wrapping Data",
+            vec![
+                f("Wrapping Method", "Encrypt"),
+                s(
+                    "Encryption Key Information",
+                    vec![f("Unique Identifier", "kek"), parameters],
+                ),
+            ],
+        );
+        let block = s("Key Block", own(vec![wrapping]));
+        let payload = vec![
+            f("Object Type", object_type),
+            s("Attributes", own(Vec::new())),
+            s(object_type, vec![block]),
+        ];
+        (says, Version::V3_0, operation, payload)
+    };
+    for pack in PACKS {
+        let policy = Policy::from_file(packs().join(format!("{pack}.yaml"))).unwrap();
+        let mut cases = Vec::new();
+        for operation in ["Register", "Import"] {
+            let aes =
+                |says, length, by| wrapped(says, operation, "Symmetric Key", ("AES", length), by);
+            for by in ["RSA", "ECDH", "3DES", "AES"] {
+                cases.push(aes(Passes, "256", by));
+                cases.push(wrapped(
+                    Passes,
+                    operation,
+                    "Private Key",
+                    ("ML-DSA-87", ""),
+                    by,
+                ));
+            }
+            // By its own algorithm, whatever wraps it.
+            for by in ["RSA", "AES"] {
+                let des = ("3DES", "168");
+                let rule = "symmetric-algorithms";
+                cases.push(wrapped(Refuses(rule), operation, "Symmetric Key", des, by));
+                let (rule, length) = match pack {
+                    "cnsa-2.0" => ("key-pair-algorithms", "4096"),
+                    "ens" => ("modulus-3072", "2048"),
+                    _ => ("modulus-2048", "1024"),
+                };
+                let rsa = ("RSA", length);
+                cases.push(wrapped(Refuses(rule), operation, "Private Key", rsa, by));
+            }
         }
-        assert_eq!(proved, rules_of(&text), "{file}: the rules proved");
-        // What a sample says it refuses, reports or fills in is named in
-        // its comments with the rule in brackets.
-        for rule in &proved {
-            let said = text
-                .lines()
-                .any(|line| line.starts_with('#') && line.contains(&format!("({rule})")));
-            assert!(said, "{file}: its comments do not say what {rule} does");
+        prove(pack, policy, cases);
+    }
+
+    // A rule that is not limited to an operation nor to a type is about all
+    // the request says, but its scope is still that of the key; and the
+    // algorithm of the wrapping is not one the key already has.
+    let rule = |text: &str| Policy::from_yaml(&format!("format: 1\nname: x\nrules:\n{text}"));
+    let policy = rule(
+        "  - rule: no-3des\n    field: Cryptographic Algorithm\n    deny: 3DES
+  - rule: rsa-2048\n    when: {Cryptographic Algorithm: RSA}
+    field: Cryptographic Length\n    allow: {at_least: 2048}\n",
+    );
+    let aes = |says, by| wrapped(says, "Register", "Symmetric Key", ("AES", "256"), by);
+    let cases = vec![aes(Refuses("no-3des"), "3DES"), aes(Passes, "RSA")];
+    prove("not limited", policy.unwrap(), cases);
+    let policy = rule(
+        "  - rule: say-it\n    operations: Register\n    field: Cryptographic Algorithm\n    require: true\n",
+    );
+    let silent = |says, by| {
+        let mut case = aes(says, by);
+        case.3.iter_mut().for_each(strip);
+        case
+    };
+    let cases = vec![silent(Refuses("say-it"), "AES"), aes(Passes, "AES")];
+    prove("required", policy.unwrap(), cases);
+}
+
+/// Takes the *Cryptographic Algorithm* out of `item`, but not out of its *Key
+/// Wrapping Data*.
+fn strip(item: &mut Ttlv) {
+    if let Value::Structure(children) = &mut item.value {
+        children.retain(|child| child.tag.known() != Some(Tag::CryptographicAlgorithm));
+        let own = |child: &&mut Ttlv| child.tag.known() != Some(Tag::KeyWrappingData);
+        children.iter_mut().filter(own).for_each(strip);
+    }
+}
+
+/// Every rule of a pack has a comment with its source, and it and every
+/// recipe are in the pack's page.
+#[test]
+fn every_rule_of_a_pack_says_its_source() {
+    for pack in PACKS {
+        let read = |extension: &str| {
+            let path = packs().join(format!("{pack}.{extension}"));
+            std::fs::read_to_string(path).unwrap().replace("\r\n", "\n")
+        };
+        let (text, page) = (read("yaml"), read("md"));
+        let lines: Vec<&str> = text.lines().map(str::trim_start).collect();
+        for (at, line) in lines.iter().enumerate() {
+            let Some(rule) = line.strip_prefix("- rule: ") else {
+                continue;
+            };
+            let source = lines[..at]
+                .iter()
+                .rev()
+                .take_while(|line| line.starts_with('#'))
+                .any(|line| line.starts_with("# Source: "));
+            assert!(source, "{pack}: {rule} does not say its source");
+            assert!(page.contains(&format!("| `{rule}` |")), "{pack}.md: {rule}");
+        }
+        let policy = Policy::from_yaml(&text).unwrap();
+        assert_eq!(policy.name(), pack);
+        for recipe in policy.recipes() {
+            let row = format!("| `{}` |", recipe.name());
+            assert!(page.contains(&row), "{pack}.md: {row}");
         }
     }
 }

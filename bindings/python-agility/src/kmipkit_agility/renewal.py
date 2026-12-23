@@ -1,0 +1,182 @@
+"""The certificates of a server: which end soon, and their renewal
+(docs/certificates.md). They need no `Guard`. From 1.3.0 on, with
+kmipkit_agility_c 1.2.0 or later."""
+
+from __future__ import annotations
+
+from ctypes import byref, c_uint32, pointer, sizeof
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+from kmipkit import Client, Item
+from kmipkit.constants import State, Tag
+
+from . import _ffi
+from ._ffi import lib
+from ._owned import c_text, made, whole
+from .migration import keeping, lent
+from .rotation import RotationProblem, problems_of, run_steps, state_of
+
+
+@dataclass(frozen=True)
+class InventoryCertificate:
+    """A certificate of a server: its attributes, and what its X.509 value
+    says. What is not known is None. Its texts come from the server: escape
+    them before a terminal sees them.
+
+    `names` is empty in one that was renewed; `alternative_names` are its
+    *Subject Alternative Names*, `DNS:web.example.com`; `serial_number` is in
+    hexadecimal; `not_after` is the date in the certificate, not the
+    *Deactivation Date* of the object; `public_key` and `replaced_by` are
+    identifiers. `expiring` says whether it ends within the time asked, or has
+    ended: False if it is not in use, and None if it is not known, which is
+    not a no; `error`, why it could not be read."""
+
+    unique_identifier: str
+    names: list[str]
+    state: State | int | None
+    subject: str | None
+    alternative_names: list[str]
+    issuer: str | None
+    serial_number: str | None
+    not_before: datetime | None
+    not_after: datetime | None
+    public_key: str | None
+    replaced_by: str | None
+    expiring: bool | None
+    error: str | None
+
+
+@dataclass(frozen=True)
+class CertificateInventory:
+    """The `certificates` a client sees; not `complete` if the server did not
+    give every certificate it says it has."""
+
+    certificates: list[InventoryCertificate]
+    complete: bool
+
+
+@dataclass(frozen=True)
+class Renewed:
+    """What `renew_certificate` did: the server has the new certificate,
+    `created`, whatever the `problems` are, and keeps the one `replaced`. Look
+    at the problems, empty if all is as it should be, before you install the
+    new one."""
+
+    created: InventoryCertificate
+    replaced: InventoryCertificate
+    problems: list[RotationProblem]
+
+
+def certificates(client: Client, within: timedelta, page_size: int = 500) -> CertificateInventory:
+    """The certificates `client` sees, and which end `within` that time or
+    have ended (`InventoryCertificate.expiring`).
+
+    It only reads: a *Locate* for each page of `page_size` certificates, then
+    two requests for each one, whose dates are read from the certificate
+    itself. It fails only if they cannot be listed: one that cannot be read
+    has its `error`, and an `expiring` of None, of which a program that warns
+    has to warn too."""
+    _needs("kmip_agility_certificates_start")
+    seconds = whole(within // timedelta(seconds=1), "within", 64)
+    size = whole(page_size, "page_size")
+    answer = run_steps(
+        client,
+        lambda _, version: made(lib().kmip_agility_certificates_start, seconds, size, version),
+        None,
+    ).answer
+    return CertificateInventory(
+        [_certificate(one) for one in answer["certificates"]], answer["complete"]
+    )
+
+
+def renew_certificate(
+    client: Client,
+    certificate: str,
+    *,
+    offset: int | None = None,
+    public_key: str | None = None,
+    certificate_request: bytes | None = None,
+    attributes: list[Item] | None = None,
+) -> Renewed:
+    """Renews a certificate: the server issues another for the same subject,
+    by *Re-certify* or, for another key, by *Certify*, and its names move to
+    it. The old one is neither revoked nor destroyed.
+
+    `offset`: after how many seconds the new one is *Active* in the server;
+    None for at once. `public_key`: that of a new pair in the server, for a
+    certificate of another key; None for the same key. `certificate_request`:
+    a PKCS#10 request, DER or PEM, not together with `public_key`; if its key
+    is that of the certificate it is a *Re-certify*, otherwise a *Certify*.
+    `attributes`: those of the request, without a *Name*; if there are none, a
+    *Certify* of a `public_key` has the subject of the old certificate.
+
+    Look at `Renewed.problems` before you install the new one: once the server
+    made it this does not fail. Before it, it raises `AgilityError`
+    (`NOT_KNOWN` if the certificate cannot be read, `SEVERAL` if it is not
+    known which one renews it, `REFUSED` if what is asked cannot be done), or
+    what the request raised: many servers do not have *Re-certify*. Call it
+    again with the same options if it was interrupted or has problems: it goes
+    on with the certificate made before. An order to stop, as Ctrl+C, that
+    comes once it was made has the `Renewed` in its attribute `renewed`."""
+    _needs("kmip_agility_renewal_start")
+    after = None if offset is None else pointer(c_uint32(whole(offset, "offset")))
+    wanted = Item.structure(Tag.ATTRIBUTES, *attributes).encode() if attributes else None
+    with keeping() as keep:
+        renewal = _ffi.Renewal(
+            size=sizeof(_ffi.Renewal),
+            certificate=c_text(certificate),
+            offset=after,
+            public_key=c_text(public_key),
+            certificate_request=lent(certificate_request, keep),
+            attributes=lent(wanted, keep),
+        )
+        done = run_steps(
+            client,
+            lambda _, version: made(lib().kmip_agility_renewal_start, byref(renewal), version),
+            ("renewed", _renewed),
+        )
+    return _renewed(done.answer)
+
+
+def _needs(function: str) -> None:
+    if not hasattr(lib(), function):
+        raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")
+
+
+def _renewed(value: dict[str, Any]) -> Renewed:
+    return Renewed(
+        _certificate(value["created"]),
+        _certificate(value["replaced"]),
+        problems_of(value["problems"]),
+    )
+
+
+def _certificate(value: dict[str, Any]) -> InventoryCertificate:
+    return InventoryCertificate(
+        value["unique_identifier"],
+        value["names"],
+        state_of(value["state"]),
+        value["subject"],
+        value["alternative_names"],
+        value["issuer"],
+        value["serial_number"],
+        _date(value["not_before"]),
+        _date(value["not_after"]),
+        value["public_key"],
+        value["replaced_by"],
+        value["expiring"],
+        value["error"],
+    )
+
+
+def _date(seconds: int | None) -> datetime | None:
+    if seconds is None:
+        return None
+    try:
+        return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=seconds)
+    except OverflowError:
+        # X.509 has a year 0, which Python does not: one such date is not an
+        # error of the others.
+        return datetime.min.replace(tzinfo=timezone.utc)

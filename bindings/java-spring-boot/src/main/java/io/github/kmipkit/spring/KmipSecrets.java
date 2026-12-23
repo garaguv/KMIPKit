@@ -1,0 +1,251 @@
+package io.github.kmipkit.spring;
+
+import io.github.kmipkit.Attributes;
+import io.github.kmipkit.Client;
+import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
+import io.github.kmipkit.Item;
+import io.github.kmipkit.Kmip;
+import io.github.kmipkit.KmipException;
+import io.github.kmipkit.spec.CertificateType;
+import io.github.kmipkit.spec.ResultReason;
+import io.github.kmipkit.spec.State;
+import io.github.kmipkit.spec.Tag;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.EnumerablePropertySource;
+
+/**
+ * The secrets of the KMS as properties: {@code ${kmip@name=NAME}} and
+ * {@code ${kmip@UNIQUE-IDENTIFIER}} in any setting, read the first time
+ * something asks for them and kept (docs/config-secrets.md,
+ * docs/decisions/0057-secrets-in-configuration.md). It lists no names, so
+ * that nothing that walks the environment finds them.
+ */
+final class KmipSecrets extends EnumerablePropertySource<Object> {
+    static final String NAME = "kmipkit-secrets";
+    private static final String REQUIRED = "kmip@";
+    private static final String OPTIONAL = "kmip-optional@";
+
+    private final ConfigurableEnvironment environment;
+    /** By property; empty for one the KMS does not have and that may be missing. */
+    private final Map<String, Optional<String>> values = new HashMap<>();
+    /** The optional ones that a setting names with a default. */
+    private final Set<String> withDefault = new HashSet<>();
+    /** Every value given, also those since replaced: a bean may still have them. */
+    private final Set<String> given = new HashSet<>();
+    private boolean connecting;
+
+    KmipSecrets(ConfigurableEnvironment environment) {
+        super(NAME, new Object());
+        this.environment = environment;
+    }
+
+    @Override
+    public String[] getPropertyNames() {
+        return new String[0];
+    }
+
+    @Override
+    public synchronized Object getProperty(String property) {
+        boolean optional = property.startsWith(OPTIONAL);
+        if (!optional && !property.startsWith(REQUIRED)) {
+            return null;
+        }
+        int colon = property.indexOf(':');
+        if (optional && colon >= 0) {
+            // Spring asks first with the default, as part of the name. The default is not for the KMS, nor for the log.
+            withDefault.add(property.substring(0, colon));
+            return null;
+        }
+        if (connecting) {
+            throw new IllegalStateException(property
+                + ": the settings kmipkit.* say how to reach the KMS, so none of them can come from it");
+        }
+        Optional<String> value = values.get(property);
+        if (value == null) {
+            try (Client client = connect()) {
+                value = read(client, property);
+            } catch (KmipException failure) {
+                if (!optional || failure.kind() != ErrorKind.CONNECTION && failure.kind() != ErrorKind.TIMEOUT) {
+                    throw wrong(property, failure);
+                }
+                LogFactory.getLog(KmipSecrets.class).warn(property + ": left out: " + failure.getMessage());
+                value = Optional.empty();
+            } catch (IllegalStateException failure) {
+                throw wrong(property, failure);
+            }
+            keep(Map.of(property, value));
+        }
+        // Without a default, Spring Boot would leave the text of the placeholder itself as the password.
+        if (optional && value.isEmpty() && !withDefault.contains(property)) {
+            throw new IllegalStateException(property + ": it could not be read, and has no default: end it with a colon, ${"
+                + property + ":}, for an empty one");
+        }
+        // Spring resolves what it gets again: a ${ of the secret itself is escaped, and comes out as it was.
+        return value.map(text -> text.replace("${", "\\${")).orElse(null);
+    }
+
+    /** Reads again every secret given so far. If one that a setting names cannot be read, all stay as they were. */
+    synchronized void refresh() {
+        if (values.isEmpty()) {
+            return;
+        }
+        Map<String, Optional<String>> fresh = new HashMap<>();
+        try (Client client = connect()) {
+            for (String property : values.keySet()) {
+                try {
+                    fresh.put(property, read(client, property));
+                } catch (KmipException | IllegalStateException failure) {
+                    if (isNamed(property)) {
+                        throw wrong(property, failure);
+                    }
+                    // The settings have another one now, or it is in the code, in an @Value.
+                    LogFactory.getLog(KmipSecrets.class).warn(property + ": left as it was: " + failure.getMessage());
+                }
+            }
+        }
+        keep(fresh);
+    }
+
+    private boolean isNamed(String property) {
+        return environment.getPropertySources().stream()
+            .filter(source -> source instanceof EnumerablePropertySource<?>)
+            .map(source -> (EnumerablePropertySource<?>) source)
+            .anyMatch(source -> Arrays.stream(source.getPropertyNames())
+                .map(name -> String.valueOf(source.getProperty(name)))
+                .anyMatch(text -> text.contains("${" + property + "}") || text.contains("${" + property + ":")));
+    }
+
+    /** Whether {@code text} has one of the values given. */
+    synchronized boolean isIn(String text) {
+        return given.stream().anyMatch(text::contains);
+    }
+
+    private void keep(Map<String, Optional<String>> fresh) {
+        values.putAll(fresh);
+        fresh.values().forEach(value -> value.ifPresent(given::add));
+    }
+
+    private Client connect() {
+        connecting = true;
+        try {
+            return Client.connect(KmipKitAutoConfiguration.options(
+                Binder.get(environment).bind("kmipkit", KmipKitProperties.class).orElseGet(KmipKitProperties::new)));
+        } finally {
+            connecting = false;
+        }
+    }
+
+    private static IllegalStateException wrong(String property, RuntimeException failure) {
+        return new IllegalStateException(property + ": " + failure.getMessage(), failure);
+    }
+
+    private static Optional<String> read(Client client, String property) {
+        String reference = property.substring(property.indexOf('@') + 1);
+        Optional<String> id = find(client, reference);
+        // Spring asks for NAME:DEFAULT first, as if the name had the colon, and then for NAME.
+        if (id.isEmpty() && property.startsWith(REQUIRED) && !reference.contains(":")) {
+            throw new IllegalStateException("the KMS has no such object, or shows none to this client");
+        }
+        return id.map(found -> text(client, found));
+    }
+
+    /** The one object {@code reference} leads to, which is neither destroyed nor revoked. */
+    private static Optional<String> find(Client client, String reference) {
+        Set<String> found = new TreeSet<>();
+        Integer state = null;
+        String name = reference.startsWith("name=") ? reference.substring("name=".length()) : null;
+        if (reference.isEmpty() || "".equals(name)) {
+            throw new IllegalStateException("it names no object: kmip@name=NAME or kmip@UNIQUE-IDENTIFIER");
+        }
+        Set<String> candidates = new TreeSet<>();
+        if (name == null) {
+            candidates.add(reference);
+        } else {
+            for (Id id : Objects.requireNonNullElse(client.locate().name(name).send().uniqueIdentifiers(),
+                    List.<Id>of())) {
+                candidates.add(id.text());
+            }
+        }
+        for (String id : candidates) {
+            Attributes attributes;
+            try {
+                attributes = client.getAttributes(id).attribute(Tag.STATE).attribute(Tag.NAME).send().attributes();
+            } catch (KmipException failure) {
+                if (failure.resultReason() == ResultReason.ITEM_NOT_FOUND
+                    || failure.resultReason() == ResultReason.OBJECT_NOT_FOUND
+                    || failure.resultReason() == ResultReason.OBJECT_DESTROYED) {
+                    continue;
+                }
+                throw failure;
+            }
+            Item said = attributes.first(Tag.STATE);
+            Integer its = said == null ? null : said.enumerationValue();
+            if (its != null && (its == State.DESTROYED || its == State.DESTROYED_COMPROMISED)) {
+                continue;
+            }
+            // A server may find more than was asked for.
+            if (name == null || attributes.all(Tag.NAME).stream().anyMatch(each -> name.equals(nameOf(each)))) {
+                found.add(id);
+                state = its;
+            }
+        }
+        if (found.size() > 1) {
+            throw new IllegalStateException(found.size() + " objects of the KMS have that name: " + String.join(", ", found));
+        }
+        if (!found.isEmpty() && state != null && (state == State.DEACTIVATED || state == State.COMPROMISED)) {
+            throw new IllegalStateException(found.iterator().next() + " is " + Kmip.valueName(Tag.STATE, state)
+                + ": it is not to be used any more");
+        }
+        return found.stream().findFirst();
+    }
+
+    private static String nameOf(Item name) {
+        Item value = name.isStructure() ? name.child(Tag.NAME_VALUE) : name;
+        return value == null ? null : value.textValue();
+    }
+
+    private static String text(Client client, String id) {
+        Item object = client.get(id).send().object();
+        byte[] bytes = switch (object.tag()) {
+            case Tag.SECRET_DATA -> client.keyBytes(object);
+            case Tag.OPAQUE_OBJECT -> object.child(Tag.OPAQUE_DATA_VALUE).bytesValue();
+            case Tag.CERTIFICATE -> pem(id, object);
+            default -> throw new IllegalStateException(id + " is a " + Kmip.tagName(object.tag())
+                + ": a setting takes a Secret Data, an Opaque Object or a certificate");
+        };
+        if (bytes.length == 0) {
+            throw new IllegalStateException(id + " is empty");
+        }
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException failure) {
+            throw new IllegalStateException(id + " is not text in UTF-8", failure);
+        }
+    }
+
+    private static byte[] pem(String id, Item certificate) {
+        Integer type = certificate.child(Tag.CERTIFICATE_TYPE).enumerationValue();
+        if (type == null || type != CertificateType.X_509) {
+            throw new IllegalStateException(id + " is a certificate that is not X.509");
+        }
+        String base64 = Base64.getMimeEncoder(64, new byte[] {'\n'})
+            .encodeToString(certificate.child(Tag.CERTIFICATE_VALUE).bytesValue());
+        return ("-----BEGIN CERTIFICATE-----\n" + base64 + "\n-----END CERTIFICATE-----\n").getBytes(StandardCharsets.US_ASCII);
+    }
+}

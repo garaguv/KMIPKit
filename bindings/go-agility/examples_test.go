@@ -221,6 +221,22 @@ func TestTheExampleOfACheck(t *testing.T) {
 	}
 }
 
+func TestTheExampleOfTheCertificates(t *testing.T) {
+	port := needServer(t).certificates(t)
+	lines := runOn(t, port, "certificate_expiry")
+	if len(lines) != 2 || !strings.HasPrefix(lines[0], `expires: "fake-3", "CN=web.example.com, O=Example", at 20`) ||
+		!strings.HasPrefix(lines[1], `not known: "fake-5": `) {
+		t.Fatalf("printed %q", lines)
+	}
+	lines = runOn(t, port, "certificate_expiry", "fake-3")
+	if !reflect.DeepEqual(lines, []string{`renewed: "fake-6" replaces "fake-3"`}) {
+		t.Fatalf("printed %q", lines)
+	}
+	if lines = runOn(t, port, "certificate_expiry"); len(lines) != 1 {
+		t.Fatalf("printed %q", lines)
+	}
+}
+
 func TestTheExampleOfACentralServer(t *testing.T) {
 	lines := run(t, "central", centralFolder(t))
 	if len(lines) < 5 || !strings.HasPrefix(lines[0], "the central server listens on 127.0.0.1:") ||

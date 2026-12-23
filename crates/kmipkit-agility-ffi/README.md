@@ -32,9 +32,11 @@ server, and a program that listens to it),
 [`examples/policy_check.c`](examples/policy_check.c) (whether the KMSs can
 make the keys of a policy),
 [`examples/policy_rotate.c`](examples/policy_rotate.c) (a key by its name,
-rotated, and the inventory) and
+rotated, and the inventory),
 [`examples/policy_migrate.c`](examples/policy_migrate.c) (a key and its data
-moved to what the policy says now, and two signatures). The tests
+moved to what the policy says now, and two signatures) and
+[`examples/certificate_expiry.c`](examples/certificate_expiry.c) (the
+certificates that expire soon, and their renewal). The tests
 ([`tests/c.rs`](tests/c.rs)) build a C program with both libraries, shared
 and static, under the sanitizers, and run it against the fake server of the
 core's tests. Changes: [CHANGELOG.md](CHANGELOG.md).

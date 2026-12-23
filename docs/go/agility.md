@@ -90,6 +90,7 @@ replace github.com/garaguv/KMIPKit/bindings/go-agility => ../KMIPKit/bindings/go
 | `Finding`, `FindingKind` | What a rule did or found: the policy, the rule, its kind (`FindingRefused`, `FindingWarned`, `FindingFilled`, `FindingUnavailable`, `FindingNotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; 0 or another number is a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `Certificates`, `RenewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.2.0 on). |
 | `Source` (`SourceFolder`, `SourceKMIP`, `SourceCentral`), `Connection`, `NewStore`, `Store`, `StoreOptions`, `Unavailable` (`KeepLast`, `RefuseAll`), `Change`, `ChangeKind` (`ChangeApplied`, `ChangeInvalid`, `ChangeUnavailable`, `ChangeAvailable`, `ChangeDeprecated`, `ChangeWithdrawn`, `ChangeKept`), `Stored` | Policies kept outside the program, kept up to date. |
 | `StartCentral`, `CentralServer`, `CentralOptions`, `Validate`, `Deprecate`, `Restore`, `CheckWithServer` | The central server, and its commands. |
 | `KMSReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
@@ -340,6 +341,68 @@ the CBOM is CycloneDX 1.6: true
 
 These methods, like `CreateKey`, take a `*kmipkit.Client`, and wait. A client
 lent by a `Pool` (`Acquire`) is one; a `Pool` itself or an `AsyncPool` is not.
+
+## Certificates that expire, and their renewal
+
+From 1.2.0 on. What each does, what the server is asked and what to do with each
+problem, in every language: [Certificates](../certificates.md). Neither needs a
+policy nor a guard: a client is enough.
+
+| Item | What it is |
+|---|---|
+| `agility.Certificates(ctx, client, within, options)` | The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
+| `agility.RenewCertificate(ctx, client, id, options)` | Has the server issue it again: a `*Renewed`. `options` may be nil. |
+| `RenewOptions` | `Offset`; `PublicKey`, that of a new pair of the server; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. |
+| `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (nil if it is not known) and `Failure`. |
+| `Renewed` | `Created` and `Replaced`, an `InventoryCertificate` each, read afterwards; and the `Problems`, each a `RotationProblem`. `ProblemNotAsReplaced` is only of a renewal. |
+
+The list fails only if the certificates cannot be listed. One whose dates are not
+known is not one that lasts: tell somebody of it too.
+
+What a renewal fails with, before there is a new certificate, is
+an `*agility.Error` whose `Kind` is `StatusNotKnown` (the certificate cannot be read),
+`StatusSeveral` (it is not known which one renews it) or `StatusRefused` (what is asked cannot
+be done); or the error of the request, as it is. With a kmipkit_agility_c older than 1.2.0,
+both give `StatusConfiguration`.
+Once there is one it does not fail: look at the problems before you install it.
+
+The texts come from the server: escape them before they go to a terminal, as the
+example does with `%q` ([`examples/certificate_expiry`](../../bindings/go-agility/examples/certificate_expiry/main.go)). Without an argument it lists, and
+with an identifier it renews that certificate:
+
+<!-- go-example: bindings/go-agility/examples/certificate_expiry/main.go#expiring -->
+```go
+found, err := agility.Certificates(ctx, client, 30*24*time.Hour, nil)
+if err != nil {
+	return err
+}
+if !found.Complete {
+	fmt.Println("the server did not give every certificate it says it has")
+}
+for _, one := range found.Certificates {
+	if one.Expiring == nil {
+		// Not a no: somebody has to look at it.
+		fmt.Printf("not known: %q: %q\n", one.UniqueIdentifier, one.Failure)
+	} else if *one.Expiring {
+		fmt.Printf("expires: %q, %q, at %s\n", one.UniqueIdentifier, one.Subject, one.NotAfter.Format(time.DateOnly))
+	}
+}
+```
+
+<!-- go-example: bindings/go-agility/examples/certificate_expiry/main.go#renew -->
+```go
+// Of a new key: the PublicKey or the CertificateRequest of its options.
+renewed, err := agility.RenewCertificate(ctx, client, id, nil)
+if err != nil {
+	return err
+}
+fmt.Printf("renewed: %q replaces %q\n", renewed.Created.UniqueIdentifier, id)
+for _, problem := range renewed.Problems {
+	fmt.Printf("look at it before you install it: %s: %q\n", problem.Kind, problem.Message)
+}
+// The old one is still in the server, and Active: revoke it once the
+// new one is installed everywhere.
+```
 
 ## Migration, re-encryption and two signatures
 
@@ -1121,25 +1184,22 @@ defer client.Close()
 fmt.Println("the central server listens on", central.Address())
 ```
 
-A new version, pushed:
+A new version, pushed. `common.Write` puts it
+[whole](../agility/central-server.md#writing-policies), from
+[`common.go`](../../bindings/go-agility/examples/internal/common/common.go):
 
 <!-- go-example: bindings/go-agility/examples/central/main.go#push -->
 ```go
 // 3. Whoever administers the policies writes a new version, which also
 //    refuses ChaCha20, in the server's folder. The server reads it
 //    within a second and pushes it; here it is asked to now.
-path := filepath.Join(folder, "payments.yaml")
-text, err := os.ReadFile(path)
+text, err := os.ReadFile(filepath.Join(folder, "payments.yaml"))
 if err != nil {
 	return err
 }
 next := strings.Replace(string(text), "serial: 1", "serial: 2", 1)
 next = strings.Replace(next, "[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]", 1)
-temporary := filepath.Join(folder, ".payments.yaml.new")
-if err := os.WriteFile(temporary, []byte(next), 0o600); err != nil {
-	return err
-}
-if err := os.Rename(temporary, path); err != nil {
+if err := common.Write(folder, "payments.yaml", next); err != nil {
 	return err
 }
 pushed, err := central.Refresh()

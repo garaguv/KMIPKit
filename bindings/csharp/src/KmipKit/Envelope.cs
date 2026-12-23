@@ -64,19 +64,24 @@ public sealed unsafe class Envelope : IDisposable
         _settings.EnterWriteLock();
         try
         {
-            _lock.Use(handle =>
-            {
-                using var arena = new MarshalArena();
-                nint errPtr = arena.AllocPointer();
-                KmipException.Check(setting(handle, arena, errPtr), errPtr);
-                return 0;
-            });
-            return this;
+            return Change(setting);
         }
         finally
         {
             _settings.ExitWriteLock();
         }
+    }
+
+    private Envelope Change(Func<nint, MarshalArena, nint, uint> change)
+    {
+        _lock.Use(handle =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(change(handle, arena, errPtr), errPtr);
+            return 0;
+        });
+        return this;
     }
 
     /// <summary>Also opens (and rewraps) data sealed with the KMS key <paramref name="key"/>: an older one.</summary>
@@ -97,21 +102,55 @@ public sealed unsafe class Envelope : IDisposable
         Set((handle, _, error) => Native.kmip_envelope_set_segment_size(handle, bytes, error));
 
     /// <summary>
-    /// Seals up to <paramref name="messages"/> messages with one data key, within <paramref name="time"/>. Off by
-    /// default; zero for either turns it off. What it costs: docs/envelope.md.
+    /// Seals up to <paramref name="messages"/> messages with one data key, within <paramref name="time"/> and up to the
+    /// bytes of <see cref="WithReuseDataKeyBytes"/>. Off by default; zero for either turns it off, and more than 2^32
+    /// messages count as 2^32. A KMS key revoked still seals until the time passes, or <see cref="ClearDataKeys"/>.
+    /// What it costs: docs/envelope.md.
     /// </summary>
     public Envelope WithReuseDataKey(ulong messages, TimeSpan time) =>
         Set((handle, _, error) => Native.kmip_envelope_set_reuse_data_key(handle, messages, Milliseconds(time), error));
 
     /// <summary>
+    /// How many bytes of data a data key reused by <see cref="WithReuseDataKey"/> seals: 1 GiB by default, and more
+    /// than 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the size of a stream counts at its
+    /// end. Zero turns the reuse off. It throws <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
+    /// </summary>
+    public Envelope WithReuseDataKeyBytes(ulong bytes)
+    {
+        Library.Require("kmip_envelope_set_reuse_data_key_bytes", "kmipkit_c 1.3.0");
+        return Set((handle, _, error) => Native.kmip_envelope_set_reuse_data_key_bytes(handle, bytes, error));
+    }
+
+    /// <summary>
     /// Keeps up to <paramref name="entries"/> data keys the KMS opened, each for at most <paramref name="time"/>.
-    /// Off by default; zero for either turns it off. What it costs: docs/envelope.md.
+    /// Off by default; zero for either turns it off. A KMS key revoked, or a permission withdrawn, still opens until the
+    /// time passes, or <see cref="ClearDataKeys"/>; and the keys kept open for every client the envelope is used with.
+    /// What it costs: docs/envelope.md.
     /// </summary>
     public Envelope WithCacheDataKeys(int entries, TimeSpan time)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(entries);
         return Set((handle, _, error) =>
             Native.kmip_envelope_set_cache_data_keys(handle, (nuint)entries, Milliseconds(time), error));
+    }
+
+    /// <summary>
+    /// Erases the data keys kept to seal and to open with, without waiting for the calls running: the next message of
+    /// each kind asks the KMS. For when the KMS key was revoked or a permission withdrawn. It throws
+    /// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
+    /// </summary>
+    public void ClearDataKeys()
+    {
+        Library.Require("kmip_envelope_clear_data_keys", "kmipkit_c 1.3.0");
+        _settings.EnterReadLock();
+        try
+        {
+            Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error));
+        }
+        finally
+        {
+            _settings.ExitReadLock();
+        }
     }
 
     private static ulong Milliseconds(TimeSpan time)
@@ -121,7 +160,7 @@ public sealed unsafe class Envelope : IDisposable
     }
 
     /// <summary>A call with the envelope shared and the client held.</summary>
-    private T Call<T>(Client client, Func<nint, nint, MarshalArena, nint, T> body)
+    internal T Call<T>(Client client, Func<nint, nint, MarshalArena, nint, T> body)
     {
         ArgumentNullException.ThrowIfNull(client);
         _settings.EnterReadLock();
@@ -139,7 +178,7 @@ public sealed unsafe class Envelope : IDisposable
         }
     }
 
-    private static byte[] TakeBuffer(KmipBuffer* buffer, bool wipe)
+    internal static byte[] TakeBuffer(KmipBuffer* buffer, bool wipe)
     {
         try
         {

@@ -10,6 +10,24 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `kmip_agility_certificates` gives the certificates of a server as JSON and
+  says which end within a time, and `kmip_agility_renew_certificate` renews
+  one, with `kmip_agility_renewal` (docs/certificates.md). Neither needs a
+  guard. For a program that sends the requests itself,
+  `kmip_agility_certificates_start` and `kmip_agility_renewal_start`. A renewal
+  may have a new problem, `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED`.
+
+### Fixed
+
+- A policy judged a key that comes wrapped (*Register*, *Import*) by the algorithm
+  of the key that wraps it too, if its *Key Wrapping Data* names one: a rule that
+  allows only AES keys refused an AES key wrapped with RSA. Now a rule with
+  `operations` or `object_types`, the `when` of any rule and a `fill` look at the
+  algorithm of the key only. A rule with neither still looks at both
+  ([docs/agility/policy-format.md](../../docs/agility/policy-format.md#where-a-field-is-looked-for)).
+
 ## [1.1.0] - 2026-12-23
 
 ### Added

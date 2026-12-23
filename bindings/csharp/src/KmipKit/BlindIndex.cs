@@ -1,0 +1,132 @@
+#nullable enable
+
+using System;
+using System.Diagnostics.CodeAnalysis;
+
+namespace KmipKit;
+
+/// <summary>
+/// Finds a row by the exact value of an encrypted column (<c>kmip_blind_index</c> in C): a second column holds a keyed
+/// fingerprint of the value (HMAC-SHA-256), always the same for the same value.
+/// </summary>
+/// <remarks>
+/// <b>Equal values are seen as equal</b> by whoever reads the table, and how often each appears: a column of few
+/// possible values must not have one. docs/blind-index.md says what else it reveals. One index is of one column, and
+/// used by many threads at once. The KMS is asked only to make it. It throws <see cref="NotSupportedException"/> with a
+/// kmipkit_c older than 1.3.0.
+/// </remarks>
+public sealed unsafe class BlindIndex : IDisposable
+{
+    private readonly HandleLock _lock;
+
+    /// <summary>The index of one column, with one <em>Decrypt</em>. The envelope and the client are not needed after
+    /// this. Throws <see cref="KmipException"/> of kind <see cref="ErrorKind.Integrity"/> if it is not such a
+    /// key.</summary>
+    /// <param name="envelope">The envelope that sealed the key, or that accepts its KMS key.</param>
+    /// <param name="client">The client, its own or one of a pool.</param>
+    /// <param name="sealedKey">What <see cref="NewKey"/> gave.</param>
+    /// <param name="context">The name of the column, as <c>customers.iban</c>: equal values of columns with different
+    /// contexts have different fingerprints.</param>
+    public BlindIndex(Envelope envelope, Client client, ReadOnlySpan<byte> sealedKey, ReadOnlySpan<byte> context)
+    {
+        ArgumentNullException.ThrowIfNull(envelope);
+        Library.Require("kmip_blind_index_open", "kmipkit_c 1.3.0");
+        fixed (byte* s = sealedKey, c = context)
+        {
+            nint sp = (nint)s, cp = (nint)c;
+            int sl = sealedKey.Length, cl = context.Length;
+            nint opened = envelope.Call(client, (sealer, handle, arena, error) =>
+            {
+                nint outPtr = arena.AllocPointer();
+                KmipException.Check(
+                    Native.kmip_blind_index_open(sealer, handle, sp, (nuint)sl, cp, (nuint)cl, outPtr, error), error);
+                return *(nint*)outPtr;
+            });
+            _lock = new HandleLock(opened, handle => Native.kmip_blind_index_free(handle), "blind index");
+        }
+    }
+
+    ~BlindIndex() => _lock?.FreeFromFinalizer(this);
+
+    /// <summary>
+    /// A new random key for the fingerprints, sealed by <paramref name="envelope"/> with one <em>Encrypt</em>. The
+    /// program keeps it, and every program that uses the column needs the same: if it is lost, every fingerprint must
+    /// be computed again. <see cref="Envelope.Rewrap"/> moves it to another KMS key, and the fingerprints do not change.
+    /// </summary>
+    public static byte[] NewKey(Envelope envelope, Client client)
+    {
+        ArgumentNullException.ThrowIfNull(envelope);
+        Library.Require("kmip_blind_index_new_key", "kmipkit_c 1.3.0");
+        return envelope.Call(client, (sealer, handle, arena, error) =>
+        {
+            KmipBuffer* buffer = arena.AllocBuffer();
+            uint status = Native.kmip_blind_index_new_key(sealer, handle, (nint)buffer, error);
+            if (status != 0)
+            {
+                Native.kmip_buffer_free((nint)buffer);
+                KmipException.Check(status, error);
+            }
+            return Envelope.TakeBuffer(buffer, wipe: false);
+        });
+    }
+
+    /// <summary>
+    /// The fingerprint of a text, that of its UTF-8: 64 hexadecimal digits in lower case; null for null. Upper case,
+    /// accents and spaces count: write a value in one way before this, when it is stored and when it is looked for.
+    /// </summary>
+    [return: NotNullIfNotNull(nameof(value))]
+    public string? Fingerprint(string? value)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+        byte[] utf8;
+        try
+        {
+            utf8 = MarshalArena.Strict.GetBytes(value);
+        }
+        catch (System.Text.EncoderFallbackException)
+        {
+            // Not as the inner one, which says which characters they are.
+            throw KmipException.OfBinding(
+                ErrorKind.InvalidArgument, "value: contains half of a surrogate pair, which is no character");
+        }
+        try
+        {
+            return Fingerprint(utf8);
+        }
+        finally
+        {
+            Array.Clear(utf8);
+        }
+    }
+
+    /// <summary>The fingerprint of bytes: 64 hexadecimal digits in lower case; null for null.</summary>
+    [return: NotNullIfNotNull(nameof(value))]
+    public string? Fingerprint(byte[]? value)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+        return _lock.Use(index =>
+        {
+            using var arena = new MarshalArena();
+            nint outPtr = arena.AllocPointer(), error = arena.AllocPointer();
+            fixed (byte* v = value)
+            {
+                KmipException.Check(
+                    Native.kmip_blind_index_fingerprint(index, (nint)v, (nuint)value.Length, outPtr, error), error);
+            }
+            return NativeRead.OwnedText(*(nint*)outPtr)!;
+        });
+    }
+
+    /// <summary>Frees the index, erasing its key. Waits for the calls running.</summary>
+    public void Dispose()
+    {
+        _lock.Close();
+        GC.SuppressFinalize(this);
+    }
+}

@@ -3,6 +3,7 @@
 /// Crypto-agility for the C++ binding of KMIPKit: every header of the package.
 
 #include "kmipkit/agility/central.hpp"
+#include "kmipkit/agility/certificates.hpp"
 #include "kmipkit/agility/check.hpp"
 #include "kmipkit/agility/connection.hpp"
 #include "kmipkit/agility/error.hpp"

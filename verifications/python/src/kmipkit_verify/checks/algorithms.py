@@ -11,15 +11,16 @@ order, with the same rows, variants and texts.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric import dh, dsa, ec, ed448, ed25519, rsa, x448, x25519
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
-from kmipkit import Attributes, Item, KmipError
+from kmipkit import Attributes, Item, JwsKey, KmipError, byok
 from kmipkit.constants import (
     BlockCipherMode,
+    Cloud,
     CryptographicAlgorithm,
     CryptographicUsageMask,
     DerivationMethod,
@@ -57,7 +58,7 @@ from kmipkit.vendors import Cosmian
 
 from .. import kit, local
 from ..catalogue import Area
-from ..harness import Session
+from ..harness import Session, is_transport_failure
 from ..kit import CIPHER_USAGE, MAC_USAGE, WRAP_USAGE, CryptoParameters
 from . import objects, operations
 
@@ -1534,6 +1535,18 @@ def digested_rsa(s: Session, argument: None) -> bool:
     )
 
 
+def digested_rsa_pkcs1(s: Session, argument: None) -> bool:
+    pair = objects.register_rsa(s)
+    if pair is None:
+        return False
+    private, public = pair
+    parameters = replace(
+        rsa_padded(_P.PKCS1_V1_5, _H.SHA_256),
+        digital_signature_algorithm=_D.SHA_256_WITH_RSA_ENCRYPTION,
+    )
+    return digested(s, private, public, local.rsa_key(), kit.make_parameters(parameters), _PKCS1)
+
+
 def digested_ec(s: Session, argument: None) -> bool:
     curve = local.Curve.P256
     pair = objects.register_ec(s, curve)
@@ -1559,6 +1572,43 @@ ML_DSA = (
     ServerSigner("ML-DSA-65", "by name", _A.ML_DSA_65, 0, False, False),
     ServerSigner("ML-DSA-65", BY_VALUE, _A.ML_DSA_65, 0, False, True),
 )
+
+
+@dataclass(frozen=True)
+class JwsSigner:
+    row: str
+    name: str
+    algorithm: int
+    bits: int
+    curve: int
+
+
+JWS = (
+    JwsSigner("JWS: RS256", "RS256", _A.RSA, 2048, 0),
+    JwsSigner("JWS: PS256", "PS256", _A.RSA, 2048, 0),
+    JwsSigner("JWS: ES256", "ES256", _A.EC, 256, RecommendedCurve.P_256),
+    JwsSigner("JWS: EdDSA (Ed25519)", "EdDSA", _A.ED25519, 256, 0),
+)
+
+
+def sign_token(s: Session, signer: JwsSigner) -> bool:
+    """The signature of a token through the library, which verifies it before
+    it gives it."""
+    made = kit.key_pair(s, signer.algorithm, signer.bits, signer.curve, SIGN, VERIFY)
+    client = s.client()
+    if made is None or client is None:
+        return False
+    private, public = made
+    step = "Read the public key"
+    try:
+        key = JwsKey(client, public, signer.name)
+        step = "Sign"
+        key.sign(client, private, b"eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ")
+    except KmipError as error:
+        if is_transport_failure(error.kind):
+            s.reconnect()
+        return s.fail_step(step, error)
+    return True
 
 
 def signatures(s: Session) -> None:
@@ -1605,6 +1655,15 @@ def signatures(s: Session) -> None:
     )
     s.check(
         Area.SIGNATURE,
+        "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
+        "the digest computed here",
+        "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
+        "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
+        "over the message; Signature Verify (Digested Data)",
+        digested_rsa_pkcs1,
+    )
+    s.check(
+        Area.SIGNATURE,
         "Digested Data (ECDSA P-256, SHA-256)",
         "the digest computed here",
         "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
@@ -1622,6 +1681,17 @@ def signatures(s: Session) -> None:
             "Signature Verify (valid, then other data)",
             sign_with_server_key,
             signer,
+        )
+
+    for token in JWS:
+        s.check(
+            Area.SIGNATURE,
+            token.row,
+            "a pair the server generates",
+            "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
+            "gives); verify with OpenSSL the signature as JWS writes it",
+            sign_token,
+            token,
         )
 
 
@@ -2603,6 +2673,34 @@ def rsa_get_wrapped(s: Session, wanted: RsaWrapping) -> bool:
     return s.ensure(unwrapped == key_material, "what OpenSSL unwraps is not the key")
 
 
+def wrapped_for_a_cloud(s: Session, argument: None) -> bool:
+    """A private key wrapped through the library, which asks for the two
+    wrappings and reads nothing: OpenSSL opens them."""
+    pair = objects.register_rsa(s)
+    cloud = local.ok(s, local.public_key_to_der(local.rsa_key()))
+    client = s.client()
+    if pair is None or cloud is None or client is None:
+        return False
+    try:
+        wrapped = byok.wrap(client, pair[0], Cloud.AWS, cloud)
+    except KmipError as error:
+        if is_transport_failure(error.kind):
+            s.reconnect()
+        return s.fail_step("Wrap for a cloud", error)
+    if not s.ensure(len(wrapped) > 256, f"the wrapped key has only {len(wrapped)} bytes"):
+        return False
+    aes = local.rsa_decrypt(local.rsa_key(), _H.SHA_256, wrapped[:256])
+    if aes is None:
+        return s.fail_wrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP")
+    unwrapped = local.aes_unwrap(aes, wrapped[256:], True)
+    if unwrapped is None:
+        return s.fail_wrong("OpenSSL cannot unwrap the rest with RFC 5649")
+    return s.ensure(
+        unwrapped == local.private_key_to_pkcs8(local.rsa_key()),
+        "what OpenSSL unwraps is not the key",
+    )
+
+
 def rsa_register_wrapped(s: Session, argument: None) -> bool:
     pair = objects.register_rsa(s)
     if pair is None:
@@ -2819,6 +2917,15 @@ def wrapping(s: Session) -> None:
             rsa_get_wrapped,
             rsa_wrapping,
         )
+    s.check(
+        Area.WRAPPING,
+        "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
+        "a private key, PKCS#8; unwrap with OpenSSL",
+        "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
+        "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
+        "Key Wrap with Padding); unwrap both with OpenSSL",
+        wrapped_for_a_cloud,
+    )
     s.check(
         Area.WRAPPING,
         "RSA-OAEP",

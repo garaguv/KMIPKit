@@ -85,7 +85,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(20, sources.size(), sources::toString);
+        assertEquals(24, sources.size(), sources::toString);
     }
 
     @Test
@@ -198,6 +198,57 @@ class ExamplesTest {
         assertEquals("post-quantum " + port + " 0", test.ask("post-quantum"), "it leaves nothing");
     }
 
+    /** Against the server of the test server whose signatures are real. */
+    @Test
+    void theTokensPrintWhatThePageShows() throws Exception {
+        TestServer test = TestServer.get();
+        String[] before = test.ask("signing").split(" ");
+        Map<String, String> variables = new java.util.HashMap<>(server(test));
+        variables.put("KMIP_PORT", before[1]);
+        String page = Docs.read("docs/jwt.md").replace("\r\n", "\n");
+        String shown = page.split("<!-- output: jwt -->\n```text\n")[1].split("```")[0];
+        assertEquals(shown, output("JwtExample", java("JwtExample", variables)));
+        assertEquals(String.join(" ", before), test.ask("signing"), "it leaves nothing");
+    }
+
+    /** A TLS server whose key is in the server whose signatures are real. */
+    @Test
+    void theTlsServerSignsWithTheKms() throws Exception {
+        TestServer test = TestServer.get();
+        String[] before = test.ask("signing").split(" ");
+        Map<String, String> variables = new java.util.HashMap<>(server(test));
+        variables.put("KMIP_PORT", before[1]);
+        String page = Docs.read("docs/platform-keys.md").replace("\r\n", "\n");
+        String shown = page.split("<!-- output: tls_key -->\n```text\n")[1].split("```")[0];
+        assertEquals(shown, output("TlsKeyExample", java("TlsKeyExample", variables)));
+        assertEquals(String.join(" ", before), test.ask("signing"), "it leaves nothing");
+    }
+
+    /** Against a server that wraps for real, with the public key of a cloud. */
+    @Test
+    void theKeyIsWrappedForAws() throws Exception {
+        TestServer test = TestServer.get();
+        Map<String, String> variables = new java.util.HashMap<>(server(test));
+        variables.put("KMIP_PORT", String.valueOf(ByokTest.server("well")));
+        variables.put("WRAPPING_KEY", test.file("wrapping-key.pem").toString());
+        assertEquals("wrote 384 bytes for AWS KMS\n", output("ByokExample", java("ByokExample", variables)));
+        assertEquals(384, Files.size(test.file("EncryptedKeyMaterial.bin")));
+    }
+
+    /** Between two servers of the test server that have <em>Export</em> and <em>Import</em>. */
+    @Test
+    void theKeyIsMovedToAnotherServer() throws Exception {
+        String[] ports = TransferTest.servers("import");
+        Map<String, String> variables = new java.util.HashMap<>(server(TestServer.get()));
+        variables.put("KMIP_PORT", ports[0]);
+        variables.put("KMIP_TARGET_PORT", ports[1]);
+        variables.put("KMIP_WRAPPING_KEY", "kek-source");
+        variables.put("KMIP_TARGET_WRAPPING_KEY", "kek-target");
+        String output = output("TransferExample", java("TransferExample", variables));
+        assertTrue(output.contains("1 would move") && output.contains("1 moved"), output);
+        assertEquals(1, TransferTest.holds(ports[1]));
+    }
+
     /** Against a server of the test server that authenticates its Encrypt (it says it is Acme KMS). */
     @Test
     void theEnvelopeOpensWhatItSealed() throws Exception {
@@ -210,6 +261,7 @@ class ExamplesTest {
         assertTrue(output.contains("with another context: INTEGRITY"), output);
         assertTrue(output.contains("rewrap_files: 2 rewrapped, 0 failed"), output);
         assertTrue(output.contains("again: 0 rewrapped, 2 already done"), output);
+        assertTrue(output.contains("100 values sealed and opened with 2 calls to the KMS"), output);
     }
 
     /** Two servers: the TLS port of the test server, and its HTTPS port with the profile of Cosmian KMS. */

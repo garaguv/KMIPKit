@@ -132,6 +132,16 @@ impl kmip_buffer {
         }
     }
 
+    /// Whether [`kmip_buffer::give`] can write to `out`: for a call that asks
+    /// the server first, and could not give what it did back.
+    ///
+    /// # Safety
+    /// As for [`kmip_buffer::give`].
+    pub(crate) unsafe fn check(out: *const kmip_buffer) -> Result<(), Failure> {
+        // SAFETY: the caller's promise.
+        unsafe { check_size(out, kmip_buffer::MINIMUM) }.map(drop)
+    }
+
     /// Gives `bytes` to the caller's buffer `out`, which must have room for
     /// a pointer and a length ([`check`](Self::check)); if it has not, the
     /// bytes are erased and nothing is written.
@@ -148,16 +158,6 @@ impl kmip_buffer {
         let buffer = kmip_buffer::new(bytes);
         // SAFETY: checked above: the caller's structure has room for it.
         unsafe { write_sized(out, &buffer) }
-    }
-
-    /// Whether `out` can receive bytes (`size`, from `KMIP_BUFFER_INIT`):
-    /// what a call that uses the server looks at before it does.
-    ///
-    /// # Safety
-    /// As [`give`](Self::give).
-    pub(crate) unsafe fn check(out: *const kmip_buffer) -> Result<(), Failure> {
-        // SAFETY: the caller's promise.
-        unsafe { check_size(out, kmip_buffer::MINIMUM) }.map(drop)
     }
 }
 

@@ -62,12 +62,19 @@ them. A query such as `WHERE iban = ?` seals the parameter again and
 constraints and indexes on the column are of no use either. Find the row by
 another column. There is no deterministic mode.
 
+**To find a row by the exact value**, from 1.3.0 on, give the column a second
+one with a keyed fingerprint of the value: a [blind index](blind-index.md). It
+shows which rows have equal values, so it is not for every column: that page
+starts with what it reveals.
+
 ## How many calls to the KMS
 
 One *Encrypt* for each value written and one *Decrypt* for each value read:
 a list of 100 customers is 100 calls. For more than a few, let the envelope
 [reuse a data key and cache the opened ones](envelope.md#reusing-a-data-key-and-caching-opened-ones);
-each page shows it. Select the encrypted column only where it is needed,
+each page shows it. A revoked KMS key then still works for the time you
+give it, and rewrapped values are one call each again, the first time.
+Select the encrypted column only where it is needed,
 and remember that with the KMS out of reach those columns are neither
 written nor read.
 

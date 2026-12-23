@@ -73,6 +73,43 @@ With sqlx, `.bind(column.seal(iban.as_bytes())?)` to write, and
 `column.open(row.get("iban"))?` to read. Both wait for the KMS: in an async
 program call them in `spawn_blocking`.
 
+### Finding a row by its value
+
+From 1.3.0 on. A second column holds a fingerprint of the value, which the
+queries compare. **It shows which rows have equal values**: read
+[what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
+use it, before anything else.
+
+```rust
+use kmipkit::blind_index::BlindIndex;
+use kmipkit::envelope::Envelope;
+
+/// One way to write an IBAN, to store it and to look for it.
+fn normalised(iban: &str) -> String {
+    iban.replace(' ', "").to_uppercase()
+}
+
+let envelope = Envelope::new(key.to_string());
+// Once, and kept with the settings of every program that uses the column.
+let sealed_key: Vec<u8> = BlindIndex::new_key(&envelope, &mut client)?;
+// When the program starts, for each column: one Decrypt.
+let ibans = BlindIndex::open(&envelope, &mut client, &sealed_key, b"customers.iban")?;
+
+// INSERT INTO customers (iban, iban_fingerprint) VALUES (?, ?)
+let iban = normalised("ES91 2100 0418 4502 0005 1332");
+let _sealed = envelope.seal(&mut client, iban.as_bytes(), b"customers.iban")?;
+let stored = ibans.fingerprint(iban.as_bytes())?; // 64 hexadecimal digits
+
+// SELECT iban FROM customers WHERE iban_fingerprint = ?
+let looked_for = ibans.fingerprint(normalised("es9121000418450200051332").as_bytes())?;
+assert_eq!(looked_for, stored);
+```
+
+A `BlindIndex` is of one column, and many threads use it at once (`&self`). It
+does not ask the KMS again. A missing value is `NULL` in both columns. To add it
+to a column with data, or to change its key:
+[the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
+
 ## Errors
 
 ```rust
@@ -103,6 +140,7 @@ Each is a method that takes and returns the envelope:
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(bytes)` | The size of the segments it seals, `MIN_SEGMENT_SIZE` (16) to `MAX_SEGMENT_SIZE` (16 MiB). Out of those, sealing fails. | `SEGMENT_SIZE`, 64 KiB. |
 | `reuse_data_key(messages, time)` | One data key for up to `messages` messages within `time`. | Off. |
+| `reuse_data_key_bytes(bytes)` | How many bytes a reused data key seals, up to `MAX_REUSE_BYTES`, 1 TiB (from 1.3.0 on). | `REUSE_BYTES`, 1 GiB. |
 | `cache_data_keys(entries, time)` | Keeps up to `entries` opened data keys, each for `time`. | Off. |
 
 ```rust
@@ -112,10 +150,14 @@ use kmipkit::envelope::Envelope;
 let envelope = Envelope::new(new_key.to_string())
     .accept(old_key.to_string())
     .reuse_data_key(500, Duration::from_secs(300))
+    .reuse_data_key_bytes(64 * 1024 * 1024)
     .cache_data_keys(100, Duration::from_secs(300));
 ```
 
-What reusing and caching cost in safety is in
+**While a data key is reused or cached, a KMS key that was revoked goes on
+working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)
+erases the data keys kept, so that the next call asks the KMS; any thread may call it. What
+else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ## Streams and files

@@ -4,6 +4,7 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use kmipkit::byok::{self, Cloud};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::attributes::{Attribute, DeactivationReason, RevocationReason};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
@@ -11,11 +12,13 @@ use kmipkit::protocol::operations::DeactivateRequest;
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, DeactivationReasonCode, Enumeration, Mask,
-    QueryFunction, RevocationReasonCode, State, Tag,
+    QueryFunction, ResultReason, RevocationReasonCode, State, Tag,
 };
-use kmipkit::{Client, Version, profiles};
+use kmipkit::transfer::{TransferOptions, transfer};
+use kmipkit::{Client, Secret, Version, profiles};
 use kmipkit_agility::{
-    Capability, Guard, InventoryOptions, MadeUnder, Policy, RotateOptions, RulesToday,
+    Capability, Guard, InventoryCertificate, InventoryOptions, KeyError, MadeUnder, Policy,
+    RenewOptions, RotateOptions, RulesToday, certificates, renew_certificate,
 };
 use serde_json::{Value, json};
 
@@ -34,6 +37,12 @@ pub fn run(args: &Args) -> Result<Done, Failure> {
     let settings = Settings::read(args)?;
     if args.command.path == "config check" {
         return config_check(args, &settings);
+    }
+    if args.command.path == "run" {
+        return run_program(args, &settings);
+    }
+    if args.command.path == "transfer" {
+        return move_objects(args, &settings);
     }
     let (mut client, guard) = settings.connect(args)?;
     let client = &mut client;
@@ -73,13 +82,165 @@ pub fn run(args: &Args) -> Result<Done, Failure> {
         }
         "key rotate" => rotate(args, client),
         "key export" => export(args, client),
+        "key byok" => byok(args, client),
         "key import" => import(args, client),
+        "certificate expiring" => expiring(args, client),
+        "certificate renew" => renew(args, client),
         "encrypt" | "decrypt" | "rewrap" => seal(args, client),
         "rewrap-all" => rewrap_all(args, client),
         "policy check" => check(args, client),
         "policy inventory" => inventory(args, client),
         "policy rotate" => rotate_due(args, client),
         other => unreachable!("{other} has no function"),
+    }
+}
+
+/// What a variable of `kmipkit run` begins with when it names a secret.
+const SECRET: &str = "kmip@";
+
+/// Becomes the program of the command line, with the values of the secrets
+/// its environment names in their place (docs/decisions/0057).
+fn run_program(args: &Args, settings: &Settings) -> Result<Done, Failure> {
+    let [program, arguments @ ..] = args.operands.as_slice() else {
+        return Err(Failure::Usage(
+            "run needs a program: kmipkit run -- PROGRAM [ARGUMENT...]".into(),
+        ));
+    };
+    let mut command = std::process::Command::new(program);
+    command.args(arguments);
+    let named: Vec<(String, String)> = std::env::vars_os()
+        .filter_map(|(variable, value)| {
+            let reference = value.to_str()?.strip_prefix(SECRET)?.to_string();
+            Some((variable.to_string_lossy().into_owned(), reference))
+        })
+        .collect();
+    if let Some((variable, _)) = named.iter().find(|(name, _)| name.starts_with("KMIP_")) {
+        return Err(Failure::Usage(format!(
+            "{variable} says how to reach the KMS, so it cannot come from it"
+        )));
+    }
+    if !named.is_empty() {
+        let (mut client, _) = settings.connect(args)?;
+        for (variable, reference) in named {
+            let at = |why: String, hint| {
+                Failure::Other(format!("{variable}: {SECRET}{reference}: {why}"), hint)
+            };
+            let value = secret(&mut client, &reference).map_err(|failure| match failure {
+                Failure::Kmip(error) => {
+                    at(error.to_string(), error.hint().map(|hint| hint.to_string()))
+                }
+                Failure::Usage(why) | Failure::Other(why, _) => at(why, None),
+            })?;
+            if value.contains('\0') {
+                return Err(at("a variable cannot have a zero byte".into(), None));
+            }
+            command.env(&variable, value.as_str());
+        }
+    }
+    let failed = |error: std::io::Error| Failure::Other(format!("{program}: {error}"), None);
+    // In place of this program, so that signals and the exit status are its own.
+    #[cfg(unix)]
+    return Err(failed(std::os::unix::process::CommandExt::exec(
+        &mut command,
+    )));
+    #[cfg(not(unix))]
+    std::process::exit(command.status().map_err(failed)?.code().unwrap_or(1));
+}
+
+/// The text of the one object `reference` leads to: `name=NAME`, or its
+/// Unique Identifier.
+fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failure> {
+    let refused = |why: String| Failure::Other(why, None);
+    let name = reference.strip_prefix("name=");
+    if name.unwrap_or(reference).is_empty() {
+        return Err(refused("it names no object: name=NAME or an ID".into()));
+    }
+    let mut candidates = match name {
+        Some(name) => client.locate().name(name).send()?.unique_identifiers,
+        None => vec![Identifier::from(reference)],
+    };
+    candidates.sort_by_key(ToString::to_string);
+    candidates.dedup();
+    let mut found = Vec::new();
+    for id in candidates {
+        let answer = client
+            .get_attributes(&id)
+            .attribute(Tag::State)
+            .attribute(Tag::Name)
+            .send();
+        let attributes = match answer {
+            Err(kmipkit::Error::Server {
+                reason:
+                    Some(Enumerated::Known(
+                        ResultReason::ItemNotFound
+                        | ResultReason::ObjectNotFound
+                        | ResultReason::ObjectDestroyed,
+                    )),
+                ..
+            }) => continue,
+            answer => answer?.attributes,
+        };
+        let state = attributes.iter().find_map(|attribute| match attribute {
+            Attribute::State(state) => Some(*state),
+            _ => None,
+        });
+        let is = |of: State| state.is_some_and(|state| state == of);
+        // A server may find more than was asked for.
+        let has_name = name.is_none_or(|name| {
+            attributes
+                .iter()
+                .any(|attribute| matches!(attribute, Attribute::Name(of) if of.value == name))
+        });
+        if has_name && !is(State::Destroyed) && !is(State::DestroyedCompromised) {
+            let revoked = is(State::Deactivated) || is(State::Compromised);
+            found.push((id, state.filter(|_| revoked)));
+        }
+    }
+    let id = match found.as_slice() {
+        [] => {
+            return Err(refused(
+                "the KMS has no such object, or shows none to this client".into(),
+            ));
+        }
+        [(id, Some(state))] => {
+            return Err(refused(format!(
+                "{id} is {state}: it is not to be used any more"
+            )));
+        }
+        [(id, None)] => id,
+        several => {
+            let ids: Vec<String> = several.iter().map(|(id, _)| id.to_string()).collect();
+            return Err(refused(format!(
+                "{} objects of the KMS have that name: {}",
+                ids.len(),
+                ids.join(", ")
+            )));
+        }
+    };
+    let object = client.get(id).send()?.object;
+    let pem;
+    let bytes: &[u8] = match &object {
+        ManagedObject::SecretData(_) => object
+            .key_bytes()
+            .ok_or_else(|| refused(format!("{id}: the server gave no value in the clear")))?,
+        ManagedObject::OpaqueObject(opaque) => &opaque.opaque_data_value,
+        ManagedObject::Certificate(certificate) => {
+            pem = openssl::x509::X509::from_der(&certificate.certificate_value)
+                .and_then(|certificate| certificate.to_pem())
+                .map_err(|_| refused(format!("{id} is a certificate that is not X.509")))?;
+            &pem
+        }
+        other => {
+            return Err(refused(format!(
+                "{id} is a {}: a variable takes a Secret Data, an Opaque Object or a certificate",
+                other.object_type().name()
+            )));
+        }
+    };
+    match std::str::from_utf8(bytes) {
+        Ok("") => Err(refused(format!("{id} is empty"))),
+        Ok(text) => Ok(Secret::new(text.to_string())),
+        Err(_) => Err(refused(format!("{id} is not text in UTF-8"))),
     }
 }
 
@@ -336,6 +497,16 @@ fn line(key: &Value) -> String {
         + "\n"
 }
 
+/// The number a flag gives, which is not negative.
+fn number(args: &Args, flag: &str, what: &str) -> Result<Option<u32>, Failure> {
+    args.value(flag)
+        .map(|text| {
+            text.parse()
+                .map_err(|_| Failure::Usage(format!("--{flag} {text}: {what}")))
+        })
+        .transpose()
+}
+
 fn list(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     let limit: i32 = match args.value("limit") {
         Some(text) => text
@@ -492,6 +663,16 @@ fn owner_file(path: &str) -> Result<std::fs::File, Failure> {
     })
 }
 
+/// Writes the new `file`, of `path`, whole; or removes it.
+fn fill(mut file: std::fs::File, path: &str, bytes: &[u8]) -> Result<(), Failure> {
+    file.write_all(bytes)
+        .and_then(|()| file.sync_all())
+        .map_err(|error| {
+            let _ = std::fs::remove_file(path);
+            Failure::Other(format!("{path}: {error}"), None)
+        })
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
@@ -515,13 +696,8 @@ fn export(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     let file = out.map(owner_file).transpose()?;
     let mut json = json!({"id": id, "file": out, "bytes": bytes.len()});
     let mut text = String::new();
-    if let (Some(mut file), Some(path)) = (file, out) {
-        file.write_all(bytes)
-            .and_then(|()| file.sync_all())
-            .map_err(|error| {
-                let _ = std::fs::remove_file(path);
-                Failure::Other(format!("{path}: {error}"), None)
-            })?;
+    if let (Some(file), Some(path)) = (file, out) {
+        fill(file, path, bytes)?;
         text.push_str(&format!(
             "{id}: {} bytes written to {path}{OWNER_ONLY}\n",
             bytes.len()
@@ -532,6 +708,42 @@ fn export(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         text.push_str(&format!("{}\n", hex(bytes)));
     }
     Ok(Done::ok(json, text))
+}
+
+fn byok(args: &Args, client: &mut Client) -> Result<Done, Failure> {
+    let id = args.operand()?;
+    let needed = |name: &str| {
+        args.value(name)
+            .ok_or_else(|| Failure::Usage(format!("key byok needs --{name}")))
+    };
+    let (name, wrapping_key, out) = (needed("cloud")?, needed("wrapping-key")?, needed("out")?);
+    let cloud = match name {
+        "aws" => Cloud::Aws,
+        "azure" => Cloud::Azure {
+            kek_id: needed("kek-id")?,
+        },
+        "google" => Cloud::Google,
+        other => {
+            return Err(Failure::Usage(format!(
+                "--cloud is aws, azure or google, not {other}"
+            )));
+        }
+    };
+    if name != "azure" && args.value("kek-id").is_some() {
+        return Err(Failure::Usage("--kek-id is only for azure".into()));
+    }
+    let public = std::fs::read(wrapping_key)
+        .map_err(|error| Failure::Other(format!("{wrapping_key}: {error}"), None))?;
+    // Before the server does anything.
+    let file = owner_file(out)?;
+    let wrapped = byok::wrap(client, id, cloud, &public).inspect_err(|_| {
+        let _ = std::fs::remove_file(out);
+    })?;
+    fill(file, out, &wrapped)?;
+    Ok(Done::ok(
+        json!({"id": id, "cloud": name, "file": out, "bytes": wrapped.len()}),
+        format!("{id}: wrapped for {name} in {out}\n"),
+    ))
 }
 
 fn import(args: &Args, client: &mut Client) -> Result<Done, Failure> {
@@ -695,6 +907,74 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         } else {
             crate::FAILED
         },
+    })
+}
+
+fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
+    let name = args.operand()?;
+    let journal = args
+        .value("journal")
+        .ok_or_else(|| Failure::Usage("transfer needs --journal FILE".into()))?;
+    let mut options = TransferOptions::new()
+        .dry_run(args.on("dry-run"))
+        .allow_clear_material(args.on("allow-clear-material"))
+        .register_only(args.on("register-only"))
+        .check_use(args.on("check-use"));
+    match (
+        args.value("wrapping-key-from"),
+        args.value("wrapping-key-to"),
+    ) {
+        (Some(from), Some(to)) => options = options.wrapping_key(from, to),
+        (None, None) => {}
+        _ => {
+            return Err(Failure::Usage(
+                "--wrapping-key-from and --wrapping-key-to go together".into(),
+            ));
+        }
+    }
+    if let Some(list) = args.value("only") {
+        let ids: Vec<&str> = list.split(',').map(str::trim).collect();
+        if ids.contains(&"") {
+            return Err(Failure::Usage(format!("--only {list}: ID,ID...")));
+        }
+        options = options.only(ids);
+    }
+    let target = Settings::target(args)?;
+    if settings.is_same_server(&target) {
+        return Err(Failure::Usage(
+            "both servers are the same one: --server and --to-server".into(),
+        ));
+    }
+    // It is written over in each run, but not over a file that is another thing.
+    let header = "source_id,target_id,";
+    if let Some(table) = args.value("table")
+        && Path::new(table).exists()
+        && !std::fs::read(table).is_ok_and(|old| old.starts_with(header.as_bytes()))
+    {
+        return Err(Failure::Other(
+            format!("{table}: it exists and is not a table of identifiers"),
+            Some("--table names a new file, or that of an earlier run".into()),
+        ));
+    }
+    let (mut source, _) = settings.connect(args)?;
+    let (mut target, _) = target.connect(args)?;
+    let report = transfer(&mut source, &mut target, name, Path::new(journal), &options)?;
+    let mut text = report.to_text();
+    let mut complete = report.is_complete();
+    if let Some(table) = args.value("table") {
+        // What was done is told, also if this fails.
+        match std::fs::write(table, report.to_csv()) {
+            Ok(()) => text.push_str(&format!("\nidentifiers written to {table}\n")),
+            Err(error) => {
+                complete = false;
+                eprintln!("kmipkit: {table}: {error}: run it again, nothing is moved twice");
+            }
+        }
+    }
+    Ok(Done {
+        json: serde_json::from_str(&report.to_json()).expect("the report is JSON"),
+        text,
+        code: if complete { crate::OK } else { crate::FAILED },
     })
 }
 
@@ -1031,6 +1311,116 @@ fn rotate_due(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         json: json!({"due": listed, "unnamed": unnamed, "rotated": rotated}),
         text,
         code: code(failed),
+    })
+}
+
+fn certificate_json(one: &InventoryCertificate) -> Value {
+    json!({"id": one.unique_identifier.to_string(), "names": one.names,
+        "state": one.state.map(Enumeration::name), "subject": one.subject,
+        "alternative_names": one.alternative_names, "issuer": one.issuer,
+        "serial_number": one.serial_number, "not_before": one.not_before,
+        "not_after": one.not_after,
+        "public_key": one.public_key.as_ref().map(Identifier::to_string),
+        "replaced_by": one.replaced_by.as_ref().map(Identifier::to_string),
+        "expiring": one.expiring, "error": one.error})
+}
+
+/// `1f0c2a  web  CN=web.example.com  until Jan 31 12:00:00 2027 GMT`.
+fn certificate_line(one: &InventoryCertificate) -> String {
+    let until = one.not_after.map_or("not known".into(), |at| {
+        openssl::asn1::Asn1Time::from_unix(at)
+            .map_or_else(|_| at.to_string(), |date| date.to_string())
+    });
+    // A line for each: a name cannot begin another.
+    format!(
+        "{}  {}  {}  until {until}",
+        one.unique_identifier,
+        if one.names.is_empty() {
+            "-".into()
+        } else {
+            one.names.join(",")
+        },
+        one.subject.as_deref().unwrap_or("-"),
+    )
+    .replace('\n', "\\n")
+}
+
+fn expiring(args: &Args, client: &mut Client) -> Result<Done, Failure> {
+    let days: u32 = number(args, "within", "a number of days")?.unwrap_or(30);
+    let within = std::time::Duration::from_secs(u64::from(days) * 86_400);
+    let found = certificates(client, within, InventoryOptions::default())?;
+    let (mut soon, mut unknown, mut text) = (0, 0, String::new());
+    for one in &found.certificates {
+        match one.expiring {
+            Some(true) => {
+                soon += 1;
+                text.push_str(&format!("ends soon: {}\n", certificate_line(one)));
+            }
+            Some(false) => {}
+            None => {
+                unknown += 1;
+                let why = one.error.as_deref().unwrap_or("the server does not say");
+                let line = format!("not known: {}: {why}", certificate_line(one));
+                text.push_str(&(line.replace('\n', "\\n") + "\n"));
+            }
+        }
+    }
+    text.push_str(&format!(
+        "certificates: {}; that end within {days} days or have ended: {soon}; not known: {unknown}\n",
+        found.certificates.len()
+    ));
+    if !found.complete {
+        text.push_str("the server has certificates that are not listed\n");
+    }
+    let listed: Vec<Value> = found.certificates.iter().map(certificate_json).collect();
+    Ok(Done {
+        json: json!({"certificates": listed, "complete": found.complete, "within_days": days,
+            "expiring": soon, "unknown": unknown}),
+        text,
+        // What is not known is not a yes: a monitor has to say it.
+        code: if soon > 0 {
+            FINDINGS
+        } else if unknown > 0 || !found.complete {
+            crate::FAILED
+        } else {
+            crate::OK
+        },
+    })
+}
+
+fn renew(args: &Args, client: &mut Client) -> Result<Done, Failure> {
+    let id = args.operand()?;
+    let mut options = RenewOptions::default();
+    options.offset = number(args, "offset", "a number of seconds")?;
+    options.public_key = args.value("public-key").map(Identifier::from);
+    options.certificate_request = args
+        .value("request")
+        .map(|path| {
+            std::fs::read(path).map_err(|error| Failure::Other(format!("{path}: {error}"), None))
+        })
+        .transpose()?;
+    let renewed = renew_certificate(client, id, &options).map_err(|error| match error {
+        KeyError::Client(error) => Failure::Kmip(error),
+        other => Failure::Other(other.to_string(), None),
+    })?;
+    let mut text = format!(
+        "{id} is replaced by {}\n",
+        certificate_line(&renewed.created)
+    );
+    let problems: Vec<String> = renewed.problems.iter().map(ToString::to_string).collect();
+    for problem in &problems {
+        text.push_str(&format!("  problem: {problem}\n"));
+    }
+    Ok(Done {
+        json: json!({"replaced": id, "id": renewed.created.unique_identifier.to_string(),
+            "certificate": certificate_json(&renewed.created), "problems": problems}),
+        text,
+        // A script that installs it next has to stop.
+        code: if problems.is_empty() {
+            crate::OK
+        } else {
+            FINDINGS
+        },
     })
 }
 

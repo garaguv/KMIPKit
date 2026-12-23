@@ -1,10 +1,13 @@
 // Envelope encryption: seal data here with a key of its own, used once, that a key of the KMS
 // protects. The KMS sees 32 bytes per message, never the data, and its key never leaves it.
-// The context is not stored: data opens only with the context it was sealed with. Then the KMS
-// key is rotated: a folder of sealed files moves to a new KMS key with rewrap_files.
-// docs/envelope.md says when to use this, and how.
+// The context is not stored: data opens only with the context it was sealed with. Many values
+// then share a data key, for fewer calls to the KMS. Then the KMS key is rotated: a folder of
+// sealed files moves to a new KMS key with rewrap_files. docs/envelope.md says when to use this,
+// and how.
 #include "common.hpp"
 
+#include <atomic>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -23,6 +26,31 @@ std::string kms_key(kmipkit::Client& client, const std::string& name) {
         .unique_identifier.text;
     client.activate(key).send();
     return key;
+}
+
+/// A program that seals many values: they share a data key for up to 1000 values, 16 MiB or 5
+/// minutes, and the keys it opened are kept as long. What that costs in safety is in
+/// docs/envelope.md.
+void many_values(kmipkit::Client& client, const std::string& key) {
+    kmipkit::Envelope envelope{key};
+    envelope.reuse_data_key(1000, std::chrono::minutes(5))
+        .reuse_data_key_bytes(16 * 1024 * 1024)
+        .cache_data_keys(100, std::chrono::minutes(5));
+    std::atomic<int> calls{0};
+    client.set_trace([&calls](const kmipkit::TraceEvent& event) {
+        calls += event.kind == kmipkit::EventKind::Call ? 1 : 0;
+    });
+    const std::string iban = "ES91 2100 0418";
+    const std::vector<std::uint8_t> value(iban.begin(), iban.end());
+    for (int row = 0; row < 100; ++row) {
+        // Each value still has its own context, and a key derived for it.
+        const std::string context = "users.iban." + std::to_string(row);
+        (void)envelope.open(client, envelope.seal(client, value, context), context);
+    }
+    client.set_trace(nullptr); // `calls` ends with this function.
+    std::cout << "100 values sealed and opened with " << calls << " calls to the KMS\n";
+    // When the KMS key is revoked, do not wait the 5 minutes.
+    envelope.clear_data_keys();
 }
 
 /// After a rotation of the KMS key: sealed files move from the `old` key to the `new_key`, in
@@ -101,6 +129,7 @@ int main() {
 
         const std::string new_key = kms_key(client, "envelope-demo-new");
         try {
+            many_values(client, key);
             rotate_files(client, key, new_key);
         } catch (const Error&) {
             retire(client, new_key);
