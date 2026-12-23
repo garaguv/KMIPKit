@@ -29,6 +29,15 @@ export type { TlsDetails, Transport } from './client.ts';
 export * from './constants.ts';
 export type { Call, Identifier, ResponseValues, Settings } from './core.ts';
 export { DataSource, Id, Receipt, Request, Response, withSettings } from './core.ts';
+export { EncryptedBytes, EncryptedString } from './encrypted.ts';
+export { Envelope } from './envelope.ts';
+export type {
+  ByteSource,
+  ByteTarget,
+  EnvelopeOptions,
+  RewrapReport,
+  SealedInfo,
+} from './envelope.ts';
 export {
   ConfigurationError,
   ConnectionFailure,
@@ -76,8 +85,11 @@ export {
 export type { ItemValue, Naming } from './item.ts';
 export { loadLibrary } from './native.ts';
 export * from './operations.ts';
+export { disableLogging, enableLogging, loggingLevel } from './logs.ts';
+export type { Level, LogLine } from './logs.ts';
 export type { Event, Options, RequestHook, Retry, Trace, Vendor, Verdict } from './options.ts';
 export { AsyncPool, Pool } from './pool.ts';
+export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';
 export { Listener, Refusal, respond } from './serve.ts';

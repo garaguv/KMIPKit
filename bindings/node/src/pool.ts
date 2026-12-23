@@ -1,7 +1,7 @@
 // Connections to one server for several requests at once: `Pool`, which lends
 // them one by one, and `AsyncPool`, which sends through any that is free.
 
-import type { State } from './constants.ts';
+import type { State, UnreadableAttributes } from './constants.ts';
 import { Version } from './constants.ts';
 import type { Batch, BatchResults } from './batch.ts';
 import { batchOf, fillBatch, readBatch } from './batch.ts';
@@ -399,6 +399,16 @@ export class AsyncPool extends Operations<'client'> {
     this.#change((handle, keep) => {
       const c = settingsStruct(settings, keep);
       attempt(keep, (error) => lib().kmip_async_pool_set_settings(handle, c, error));
+    });
+  }
+
+  /** Changes what is done with attributes that cannot be read. */
+  setUnreadableAttributes(unreadableAttributes: UnreadableAttributes): void {
+    this.#change((handle, keep) => {
+      const given = number(unreadableAttributes, 'uint32_t', 'unreadableAttributes');
+      attempt(keep, (error) =>
+        lib().kmip_async_pool_set_unreadable_attributes(handle, given, error),
+      );
     });
   }
 

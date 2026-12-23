@@ -1,6 +1,6 @@
 // Connections to a server: `Client`.
 
-import type { ServeEnd, State } from './constants.ts';
+import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
 import { TlsDetail, Version } from './constants.ts';
 import type { Call, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
@@ -277,6 +277,14 @@ export class Client extends Operations<'client'> {
     return this.#life;
   }
 
+  /** `client.#call`, for the rest of the package and `kmipkit-agility`. @internal */
+  static within<T>(
+    client: Client,
+    body: (handle: Pointer, keep: Keep) => T | Promise<T>,
+  ): Promise<T> {
+    return client.#call(body);
+  }
+
   /** Makes a call, once those before it have ended. */
   async #call<T>(body: (handle: Pointer, keep: Keep) => T | Promise<T>): Promise<T> {
     return await this.#life.use(
@@ -345,6 +353,14 @@ export class Client extends Operations<'client'> {
     return this.#call((handle, keep) => {
       const c = settingsStruct(settings, keep);
       attempt(keep, (error) => lib().kmip_client_set_settings(handle, c, error));
+    });
+  }
+
+  /** Changes what is done with attributes that cannot be read. */
+  setUnreadableAttributes(unreadableAttributes: UnreadableAttributes): Promise<void> {
+    return this.#call((handle, keep) => {
+      const given = number(unreadableAttributes, 'uint32_t', 'unreadableAttributes');
+      attempt(keep, (error) => lib().kmip_client_set_unreadable_attributes(handle, given, error));
     });
   }
 

@@ -79,17 +79,28 @@ export class Server {
     return server;
   }
 
-  async #read(what: string): Promise<number[]> {
+  async #line(what: string): Promise<string> {
     const { value, done } = (await this.#lines.next()) as IteratorResult<string, undefined>;
-    const [said, ...numbers] = String(value).split(' ');
-    if (done || said !== what) throw new Error(`the test server said ${value}, not ${what}`);
-    return numbers.map(Number);
+    if (done || value.split(' ', 1)[0] !== what) {
+      throw new Error(`the test server said ${String(value)}, not ${what}`);
+    }
+    return value.slice(what.length + 1);
+  }
+
+  async #read(what: string): Promise<number[]> {
+    return (await this.#line(what)).split(' ').map(Number);
   }
 
   /** Tells the server something, and reads the numbers of its answer, which starts with `answer`. */
   async tell(words: string, answer: string): Promise<number[]> {
     this.#process.stdin!.write(`${words}\n`);
     return this.#read(answer);
+  }
+
+  /** The same, for an answer that is not numbers. */
+  async say(words: string, answer: string): Promise<string> {
+    this.#process.stdin!.write(`${words}\n`);
+    return this.#line(answer);
   }
 
   file(name: string): string {

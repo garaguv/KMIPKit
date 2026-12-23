@@ -57,6 +57,8 @@ const ASKED: &[(&str, &str)] = &[
     ),
     ("kmip_read_function", "1"),
     ("kmip_write_function", "1"),
+    // What it is told may stop the run before that request.
+    ("kmip_probe_progress", "0"),
 ];
 
 /// Generates the files, or with `check` fails if any is out of date.

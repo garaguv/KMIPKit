@@ -3386,7 +3386,7 @@ static int32_t back_kmip_write_function(void *user, const uint8_t *a0, size_t a1
 }
 static void back_kmip_probe_progress(void *user, uint64_t a0, const char *a1) {
     const value given[] = {{.u = a0}, {.c = a1}};
-    notice(user, 15, "Ut", 2, given, NULL);
+    ask(user, 15, "Up", 2, given, 0);
 }
 static void back_kmip_agility_finding_listener(void *user, const kmip_agility_finding *a0) {
     const value given[] = {{.c = a0}};
