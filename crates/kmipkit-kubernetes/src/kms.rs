@@ -349,6 +349,8 @@ fn every_page(
 ) -> Result<BTreeSet<String>, Failure> {
     let mut all = BTreeSet::new();
     let mut received = 0;
+    // The most the server has said there are.
+    let mut total = None;
     loop {
         let (ids, located) = page(received)?;
         let before = all.len();
@@ -360,18 +362,18 @@ fn every_page(
             return Err(Failure::new("TooMany", message));
         }
         // A server need not say how many there are, and below 0 says nothing.
-        let located = located.and_then(|of| usize::try_from(of).ok());
-        if located.is_some_and(|located| all.len() >= located) {
+        total = total.max(located.and_then(|of| usize::try_from(of).ok()));
+        if total.is_some_and(|total| all.len() >= total) {
             return Ok(all);
         }
         // The last page is the one that brings nothing new: an empty one, or the
         // first one again, of a server that does not look at Offset Items. Such a
         // server gave them all at once, unless it says that it has more.
         if all.len() == before {
-            return match located {
-                Some(located) if !is_empty || received < located => Err(Failure::new(
+            return match total {
+                Some(total) if !is_empty || received < total => Err(Failure::new(
                     "Incomplete",
-                    format!("the KMS says it has {located} objects, and gives {before}"),
+                    format!("the KMS says it has {total} objects, and gives {before}"),
                 )),
                 _ => Ok(all),
             };
@@ -859,6 +861,9 @@ mod tests {
         let incomplete = Err("Incomplete".to_string());
         assert_eq!(paged(&ids, 2, Some(4), false), incomplete);
         assert_eq!(paged(&ids, 2, Some(5), true), incomplete);
+        // Said only with the first page.
+        let first = |received| Ok((vec!["a".to_string()], (received == 0).then_some(2)));
+        assert_eq!(every_page(first).unwrap_err().reason, "Incomplete");
         // Each one twice, and counted so.
         let twice = ["a", "a", "b", "b"];
         let both = Ok(vec!["a".to_string(), "b".to_string()]);

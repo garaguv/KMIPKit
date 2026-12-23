@@ -184,6 +184,7 @@ func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]stri
 	var ids []string
 	known := map[string]bool{}
 	received := 0
+	count := -1 // the most the server has said there are
 	for {
 		located, err := page(received)
 		if err != nil {
@@ -201,9 +202,8 @@ func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]stri
 			return nil, fmt.Errorf("the server says that more than %d objects have the name", most)
 		}
 		// A server need not say how many there are, and below 0 says nothing.
-		count := -1
 		if located.LocatedItems != nil {
-			count = int(*located.LocatedItems)
+			count = max(count, int(*located.LocatedItems))
 		}
 		if count >= 0 && len(ids) >= count {
 			return ids, nil

@@ -120,6 +120,17 @@ func TestEveryPage(t *testing.T) {
 	if ids, err := everyPage(again); err == nil {
 		t.Fatalf("%v, and the server says it has four", ids)
 	}
+	// Also if it says so only with the first page.
+	ids, err := everyPage(func(received int) (*kmipkit.LocateResponse, error) {
+		page := &kmipkit.LocateResponse{UniqueIdentifiers: same.UniqueIdentifiers}
+		if received == 0 {
+			page.LocatedItems = &count
+		}
+		return page, nil
+	})
+	if err == nil {
+		t.Fatalf("%v, and the server said it has four", ids)
+	}
 }
 
 // stored is how many objects the server over TLS has.
