@@ -416,6 +416,10 @@ def test_c_names_become_python_names() -> None:
         "`unreadable_attributes = UnreadableAttributes.KEEP` in `Options`; "
         "`Options.timeout_ms`; send it with AsyncPool.send_batch."
     )
+    # KMIP_DATA_ is the prefix of two enumerations.
+    assert in_python("not one of KMIP_DATA_*; `KMIP_DATA_OUTPUT_OF`, `KMIP_DATA_DECRYPT`") == (
+        "not one of DataKind.*; `DataKind.OUTPUT_OF`, `Data.DECRYPT`"
+    )
     # What Python has no name for stays as it is.
     assert in_python("kmip_error_free, KMIP_NO_ASYNC, kmip_options.size") == (
         "kmip_error_free, KMIP_NO_ASYNC, kmip_options.size"
@@ -479,8 +483,9 @@ def test_every_python_name_of_the_table_exists() -> None:
     from kmipkit._names import CONSTANT_PREFIXES, NAMES
 
     for c, python in NAMES.items():
-        owner: object = kmipkit
-        parts = python.removeprefix("kmipkit.").split(".")
+        owner: object = constants if c.startswith("KMIP_") else kmipkit
+        # `DataKind.*` is any member of `DataKind`.
+        parts = python.removeprefix("kmipkit.").removesuffix(".*").split(".")
         for part in parts:
             fields = getattr(owner, "__dataclass_fields__", {})
             assert hasattr(owner, part) or part in fields, f"{c}: {python}"

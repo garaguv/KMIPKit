@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { ROOT } from './server.ts';
 import * as k from '../src/index.ts';
 import * as ffi from '../src/ffi.ts';
-import { hintInNode } from '../src/errors.ts';
+import { hintInNode, inNode } from '../src/errors.ts';
 import { NAMES } from '../src/names.ts';
 import { AcceptedConnection } from '../src/serve.ts';
 import { camel } from '../src/values.ts';
@@ -82,6 +82,11 @@ test('the check finds what it looks for', () => {
     hintInNode('build with `mask_names = KMIP_MASK_NAMES_NUMBER` in `kmip_options`, not `"a_b"`'),
     'build with `maskNames: MaskNames.NUMBER` in `Options`, not `"a_b"`',
   );
+  // KMIP_DATA_ is the prefix of two enumerations.
+  assert.equal(
+    inNode('not one of KMIP_DATA_*; `KMIP_DATA_OUTPUT_OF`, `KMIP_DATA_DECRYPT`'),
+    'not one of DataKind.*; `DataKind.OUTPUT_OF`, `Data.DECRYPT`',
+  );
 });
 
 /** The members of the interfaces and classes of the package that are not in `k`: types. */
@@ -100,7 +105,8 @@ test('every name of the table exists', () => {
   for (const alias of ['RequestHook', 'Trace', 'Verdict']) TYPES.set(alias, new Set());
   TYPES.set('AbortController', new Set(['abort']));
   const missing = Object.entries(NAMES).filter(([, name]) => {
-    const [owner, member] = name.split('.') as [string, string | undefined];
+    // `DataKind.*` is any member of `DataKind`.
+    const [owner, member] = name.replace('.*', '').split('.') as [string, string | undefined];
     if (TYPES.has(owner) && (member === undefined || TYPES.get(owner)!.has(member))) return false;
     if (member === undefined) return !(owner in k);
     return !(owner in k || TYPES.has(owner)) || !has(owner, member);

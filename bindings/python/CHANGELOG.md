@@ -74,6 +74,8 @@ A program that changes nothing sees this:
   tried when the package carries none that loads, or `KMIPKIT_LIBRARY` without a
   directory) is no longer looked for in the working directory, where another user
   may have put one. Give a path to load one from there: `.\kmipkit_c.dll`.
+- The error of a `DataSource` whose kind is not one of KMIPKit's names `DataKind.*`,
+  and no longer `Data.*`, which is an enumeration of KMIP.
 
 ## [1.2.0] - 2026-12-23
 

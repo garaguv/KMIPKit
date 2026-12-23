@@ -2082,6 +2082,22 @@ pub(crate) fn names_module(
             ident::camel(name, name)?,
         );
     }
+    // A prefix of the library that is also one of KMIP's (`KMIP_DATA_`) is KMIP's in
+    // that table. The library's own are named one by one, and any of them
+    // (`KMIP_DATA_*`), which its messages say of no other.
+    for (prefix, class, ..) in LIBRARY_ENUMS {
+        if prefixes[*prefix] == *class {
+            continue;
+        }
+        names.insert(format!("{prefix}*"), format!("{class}.*"));
+        for declaration in declarations {
+            if let Declaration::Number { name, .. } = declaration
+                && let Some(member) = name.strip_prefix(prefix)
+            {
+                names.insert(name.clone(), format!("{class}.{member}"));
+            }
+        }
+    }
 
     let mut out = format!(
         "{NOTICE}\n\n\"\"\"What Python calls the names of the C ABI.\n\n\
@@ -2091,7 +2107,8 @@ pub(crate) fn names_module(
          headers and from the modules written by hand: a function is the public\n\
          method that calls it.\n\"\"\"\n\n\
          from __future__ import annotations\n\n\
-         #: A function, structure or field of `kmipkit.h`: its Python name.\n\
+         #: A function, structure or field of `kmipkit.h`, or a constant whose prefix is\n\
+         #: also that of others: its Python name.\n\
          NAMES: dict[str, str] = {{\n"
     );
     for (c, python) in &names {

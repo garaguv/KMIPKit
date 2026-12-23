@@ -4,8 +4,13 @@
 // `kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`); `errors.ts`
 // puts the names of Node in their place.
 
-/** A function, structure or field of `kmipkit.h`: its name in Node. */
+/** A function, structure or field of `kmipkit.h`, or a constant whose prefix is also that of
+ * others: its name in Node. */
 export const NAMES: Readonly<Record<string, string>> = {
+  'KMIP_DATA_*': 'DataKind.*',
+  'KMIP_DATA_BYTES': 'DataKind.BYTES',
+  'KMIP_DATA_INDEX': 'DataKind.INDEX',
+  'KMIP_DATA_OUTPUT_OF': 'DataKind.OUTPUT_OF',
   'kmip_abi_version': 'abiVersion',
   'kmip_activate': 'Client.activate',
   'kmip_add_attribute': 'Client.addAttribute',
