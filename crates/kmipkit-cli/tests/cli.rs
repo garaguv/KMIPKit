@@ -270,7 +270,16 @@ fn the_life_of_a_key() {
             assert_eq!(ran.err.contains("the server has more"), more, "{}", ran.err);
         }
     }
-    lab.server.state.lock().unwrap().longest_page = usize::MAX;
+    // One that gives the first page again: whether there are more is not known.
+    lab.server.state.lock().unwrap().ignores_offset_items = true;
+    let ran = lab.run(&["key", "list", "--json"]);
+    let listed = ran.json();
+    assert_eq!(listed["keys"].as_array().unwrap().len(), 2, "{listed}");
+    assert_eq!(listed["more"], true);
+    assert!(ran.err.contains("may have more"), "{}", ran.err);
+    let mut server = lab.server.state.lock().unwrap();
+    (server.longest_page, server.ignores_offset_items) = (usize::MAX, false);
+    drop(server);
 
     // Export: a file only its owner reads, never the material on the screen.
     let file = lab.path("life.key");
