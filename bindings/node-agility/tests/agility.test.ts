@@ -286,14 +286,13 @@ test('what a guard found is told although it is replaced or disposed of at once'
   await client.send(aes(128));
   const told: string[] = [];
   const listener = (name: string) => () => told.push(name);
-  {
-    using guard = new Guard(Policy.fromYaml(POLICY));
-    for (const name of ['replaced', 'stopped', 'disposed']) {
-      guard.onFinding(listener(name));
-      assert.notEqual(guard.decide(message), 'send');
-      if (name === 'stopped') guard.onFinding(null);
-    }
+  const guard = new Guard(Policy.fromYaml(POLICY));
+  for (const name of ['replaced', 'stopped', 'disposed']) {
+    guard.onFinding(listener(name));
+    assert.notEqual(guard.decide(message), 'send');
+    if (name === 'stopped') guard.onFinding(null);
   }
+  guard.dispose();
   assert.deepEqual(told, []);
   await sleep(20);
   assert.deepEqual(told, ['replaced', 'stopped', 'disposed']);
