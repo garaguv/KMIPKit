@@ -17,7 +17,9 @@ publish = false
 
 [dependencies]
 kmipkit = { path = "../kmipkit" }
-kube = { version = "5.3", default-features = false, features = ["client", "derive", "openssl-tls", "runtime"] }
+# unstable-runtime: a controller over a stream that leaves out the changes of
+# status (operator.rs).
+kube = { version = "5.3", default-features = false, features = ["client", "derive", "openssl-tls", "runtime", "unstable-runtime"] }
 k8s-openapi = { version = "0.29", features = ["earliest", "schemars"] }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }

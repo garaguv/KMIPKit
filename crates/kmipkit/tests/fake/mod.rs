@@ -188,6 +188,8 @@ pub struct FakeServer {
     pub empty_names: bool,
     /// The operations it refuses (*Permission Denied*), whatever the object.
     pub refuses: Vec<Operation>,
+    /// Whether each of those refusals has a number of its own in its text.
+    pub numbers_refusals: bool,
     /// The operations it refuses as well once it has done a Re-key.
     pub refuses_once_rekeyed: Vec<Operation>,
     /// Whether Re-key leaves the old key *Deactivated*, as Cosmian KMS
@@ -328,6 +330,7 @@ impl FakeServer {
             unique_names: false,
             empty_names: false,
             refuses: Vec::new(),
+            numbers_refusals: false,
             refuses_once_rekeyed: Vec::new(),
             deactivates_rekeyed: false,
             rekeyed_state: None,
@@ -453,7 +456,11 @@ impl FakeServer {
         let payload = match item.operation.known() {
             Some(operation) if self.refuses.contains(&operation) => Err((
                 ResultReason::PermissionDenied,
-                format!("{operation:?} is not for you"),
+                if self.numbers_refusals {
+                    format!("{operation:?} is not for you ({})", self.received.len())
+                } else {
+                    format!("{operation:?} is not for you")
+                },
             )),
             Some(operation) if self.ignores.contains(&operation) => Ok(fields
                 .iter()

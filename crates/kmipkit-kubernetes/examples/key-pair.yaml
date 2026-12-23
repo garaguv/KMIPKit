@@ -1,5 +1,6 @@
 # A pair to sign with. deletionPolicy: Destroy, for a test environment: when
-# this is deleted, both keys are destroyed, for ever.
+# this is deleted, both keys are destroyed, for ever. Delete it before its
+# namespace: once the connection is gone, nothing can destroy them.
 apiVersion: kmipkit.github.io/v1alpha1
 kind: KmipObject
 metadata:

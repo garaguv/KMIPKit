@@ -4,6 +4,7 @@
 
 use k8s_openapi::apiextensions_apiserver::pkg::apis::apiextensions::v1::CustomResourceDefinition;
 use k8s_openapi::apimachinery::pkg::apis::meta::v1::{Condition, Time};
+use kmipkit::Version;
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, RecommendedCurve,
     SecretDataType,
@@ -20,6 +21,12 @@ pub const GROUP: &str = "kmipkit.github.io";
 fn names<T: Enumeration>(_: &mut SchemaGenerator) -> Schema {
     let names: Vec<&str> = T::ENTRIES.iter().map(|entry| entry.name).collect();
     json_schema!({"type": "string", "enum": names})
+}
+
+/// The versions of KMIP the library speaks.
+fn versions(_: &mut SchemaGenerator) -> Schema {
+    let versions = Version::ALL.map(|version| version.to_string());
+    json_schema!({"type": "string", "enum": versions})
 }
 
 /// The names of the bits of the *Cryptographic Usage Mask*, a set.
@@ -109,6 +116,8 @@ pub struct KmipConnectionSpec {
     pub ca: Option<String>,
     /// The KMIP version to speak: `2.0`, `2.1` or `3.0`. Default: what the
     /// server and KMIPKit agree on.
+    #[serde(default)]
+    #[schemars(schema_with = "versions")]
     pub kmip_version: Option<String>,
     /// The profile of a server with habits of its own, `PRODUCT VERSION`:
     /// `Cosmian KMS 5.30.0`. Default: standard KMIP.

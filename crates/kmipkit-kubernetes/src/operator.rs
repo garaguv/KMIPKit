@@ -20,7 +20,7 @@ use kmipkit::Secret;
 use kube::api::{ObjectMeta, Patch, PatchParams, PostParams};
 use kube::runtime::controller::{Action, Config, Controller};
 use kube::runtime::reflector::{ObjectRef, Store};
-use kube::runtime::watcher;
+use kube::runtime::{Predicate, WatchStreamExt, predicates, reflector, watcher};
 use kube::{Api, Client, Resource, ResourceExt};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -323,7 +323,8 @@ pub async fn reconcile_object(
         if !held {
             return Ok(Action::await_change());
         }
-        if destroys {
+        // Nothing was ever seen: nothing to destroy, and no KMS to wait for.
+        if destroys && !known.is_empty() {
             let destroyed = operator
                 .kms(&namespace, &one.spec.connection, move |client| {
                     kms::destroy(client, &spec, &known)
@@ -627,6 +628,25 @@ where
         .collect()
 }
 
+/// A controller that looks at a resource when what it declares changes (its
+/// generation, which a deletion raises too) or an annotation does, and not
+/// when its status does: a server that never says the same words twice would
+/// have the operator wake itself with each status it writes, without a rest.
+fn controller<K>(client: &Client) -> Controller<K>
+where
+    K: Resource<DynamicType = ()> + Clone + Debug + DeserializeOwned + Send + Sync + 'static,
+{
+    let (reader, writer) = reflector::store();
+    let changed = watcher(Api::<K>::all(client.clone()), watcher::Config::default())
+        .reflect(writer)
+        .applied_objects()
+        .predicate_filter(
+            predicates::generation.combine(predicates::annotations),
+            Default::default(),
+        );
+    Controller::for_stream(changed, reader)
+}
+
 /// Runs a controller until the program is told to end.
 async fn run<K, F>(
     controller: Controller<K>,
@@ -656,7 +676,7 @@ pub async fn serve(client: Client) {
     });
     let connections = || Api::<KmipConnection>::all(client.clone());
 
-    let objects = Controller::new(Api::<KmipObject>::all(client.clone()), all());
+    let objects = controller::<KmipObject>(&client);
     let store = objects.store();
     // A connection that begins to work, or changes, wakes what waits for it.
     let objects = objects.watches(connections(), all(), move |changed| {
@@ -665,7 +685,7 @@ pub async fn serve(client: Client) {
         })
     });
 
-    let synced = Controller::new(Api::<KmipSyncedSecret>::all(client.clone()), all());
+    let synced = controller::<KmipSyncedSecret>(&client);
     let (store, other) = (synced.store(), synced.store());
     let synced = synced
         .watches(connections(), all(), move |changed| {
@@ -692,7 +712,7 @@ pub async fn serve(client: Client) {
     log::info!("the operator is watching");
     tokio::join!(
         run(
-            Controller::new(connections(), all()),
+            controller::<KmipConnection>(&client),
             reconcile_connection,
             Arc::clone(&operator)
         ),

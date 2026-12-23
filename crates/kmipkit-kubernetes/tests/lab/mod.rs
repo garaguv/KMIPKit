@@ -1,15 +1,17 @@
 //! A KMS and an API server of Kubernetes, both false and both in this
 //! process: the fake KMIP server of the library's tests over TLS, and a map
 //! of objects that answers what the program asks for (get, create, replace,
-//! merge patch, `/status`), with versions, finalizers and refusals as the
+//! merge patch, `/status`, and the list and the watch of a kind of the whole
+//! cluster), with versions, finalizers and refusals as the
 //! real one, and refuses what the ClusterRoles of the manifest do not allow.
-//! What a cluster does by itself (the CRDs' rules, garbage collection,
-//! watches) is for `e2e.rs`.
+//! What a cluster does by itself (the CRDs' rules, garbage collection) is for
+//! `e2e.rs`.
 #![allow(dead_code)] // each test program uses a different part
 
 use std::collections::BTreeMap;
 use std::convert::Infallible;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use http::{Method, Request, Response, StatusCode};
 use http_body_util::BodyExt;
@@ -35,12 +37,13 @@ fn allowed(manifest: &str, method: &Method, path: &str) -> bool {
         None => ("", path.strip_prefix("/api/").unwrap()),
     };
     let parts: Vec<&str> = rest.split('/').collect();
-    let resource = if parts.get(5).is_some() {
-        format!("{}/{}", parts[3], parts[5])
-    } else {
-        parts[3].to_string()
+    let resource = match parts[..] {
+        [_, all] => all.to_string(),
+        [_, _, _, kind, _, part] => format!("{kind}/{part}"),
+        _ => parts[3].to_string(),
     };
     let verb = match *method {
+        Method::GET if parts.len() == 2 => "list",
         Method::GET => "get",
         Method::POST => "create",
         Method::PUT => "update",
@@ -107,6 +110,17 @@ impl Cluster {
         object["metadata"]["resourceVersion"] = json!(self.version.to_string());
         self.objects.insert(path.to_string(), object.clone());
         object
+    }
+
+    /// The objects of a kind in every namespace that changed after `version`.
+    fn since(&self, kind: &str, version: u64) -> Vec<Value> {
+        let kind = format!("/{kind}/");
+        let of = |object: &&Value| {
+            let has = object["metadata"]["resourceVersion"].as_str().unwrap();
+            has.parse::<u64>().unwrap() > version
+        };
+        let all = self.objects.iter().filter(|(path, _)| path.contains(&kind));
+        all.map(|(_, object)| object).filter(of).cloned().collect()
     }
 
     fn handle(&mut self, method: &Method, path: &str, body: &[u8]) -> Response<Body> {
@@ -179,6 +193,35 @@ impl Cluster {
     }
 }
 
+/// The answer to a list, or to a watch: what changed after the version it
+/// names, as soon as something does, and then it ends, as those of the real
+/// one do sooner or later. A deletion is not told.
+async fn collection(cluster: &Mutex<Cluster>, kind: &str, query: &str) -> Response<Body> {
+    let asked = |name: &str| {
+        let mut all = query.split('&').filter_map(|one| one.split_once('='));
+        all.find(|(key, _)| *key == name).map(|(_, value)| value)
+    };
+    if asked("watch").is_none() {
+        let cluster = cluster.lock().unwrap();
+        let version = json!({"resourceVersion": cluster.version.to_string()});
+        let list = json!({"metadata": version, "items": cluster.since(kind, 0)});
+        return answer(StatusCode::OK, &list);
+    }
+    let version = asked("resourceVersion").unwrap().parse().unwrap();
+    for _ in 0..100 {
+        let changed = cluster.lock().unwrap().since(kind, version);
+        if !changed.is_empty() {
+            let events = changed.iter();
+            let events: String = events
+                .map(|object| format!("{}\n", json!({"type": "MODIFIED", "object": object})))
+                .collect();
+            return Response::new(Body::from(events.into_bytes()));
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    Response::new(Body::empty())
+}
+
 /// The path of an object of `namespace`.
 fn path(kind: &str, namespace: &str, name: &str) -> String {
     match kind {
@@ -239,6 +282,9 @@ impl Lab {
                     allowed(manifest, method, path),
                     "no role allows {method} {path}"
                 );
+                if let ["", "apis", _, _, kind] = path.split('/').collect::<Vec<_>>()[..] {
+                    return Ok(collection(&cluster, kind, parts.uri.query().unwrap_or("")).await);
+                }
                 let answer = cluster.lock().unwrap().handle(method, path, &body);
                 Ok::<_, Infallible>(answer)
             }
