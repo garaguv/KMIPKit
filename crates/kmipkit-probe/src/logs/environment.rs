@@ -99,7 +99,13 @@ pub(crate) fn turned_on(level: LevelFilter, output: &Output) -> String {
 #[cfg(unix)]
 fn stderr(line: &[u8]) -> std::io::Result<()> {
     use std::os::fd::AsFd;
-    File::from(std::io::stderr().as_fd().try_clone_to_owned()?).write_all(line)
+    let stderr = std::io::stderr();
+    match stderr.as_fd().try_clone_to_owned() {
+        Ok(own) => File::from(own).write_all(line),
+        // The process has no descriptor left, and this may be the line that says
+        // so: written with the lock then.
+        Err(_) => stderr.lock().write_all(line),
+    }
 }
 
 /// Writes on the standard error. There is no `fork` here.
@@ -110,7 +116,7 @@ fn stderr(line: &[u8]) -> std::io::Result<()> {
 
 /// One line on the standard error, which may be closed: nothing then.
 fn complain(text: std::fmt::Arguments<'_>) {
-    let _ = writeln!(std::io::stderr(), "{text}");
+    let _ = stderr(format!("{text}\n").as_bytes());
 }
 
 /// The file of the logs, appended to, and made readable and writable by
@@ -168,7 +174,10 @@ mod tests {
     fn a_line_waits_for_no_lock() {
         let _held = std::io::stderr().lock();
         let (done, written) = std::sync::mpsc::channel();
-        std::thread::spawn(move || done.send(stderr(b"").is_ok()));
+        std::thread::spawn(move || {
+            complain(format_args!("a line of a test"));
+            done.send(stderr(b"").is_ok())
+        });
         let limit = std::time::Duration::from_secs(10);
         assert_eq!(written.recv_timeout(limit), Ok(true));
     }

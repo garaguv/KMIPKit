@@ -24,3 +24,19 @@ fn the_environment_turns_the_librarys_logs_on() {
     });
     std::fs::remove_dir_all(&directory).unwrap();
 }
+
+/// Not even for want of a descriptor, which may be what the line is about: here
+/// the process may have three, and the standard ones are three.
+#[test]
+#[cfg(unix)]
+fn a_line_is_written_with_no_descriptor_left() {
+    let output = Command::new("sh")
+        .args(["-c", "exec <&-; ulimit -n 3; exec \"$0\" --version"])
+        .arg(env!("CARGO_BIN_EXE_kmipkit-probe"))
+        .env("KMIPKIT_LOG", "info")
+        .env_remove("KMIPKIT_LOG_FILE")
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&output.stderr);
+    assert!(said.contains("logs at info"), "{said}");
+}
