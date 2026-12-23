@@ -106,3 +106,24 @@ response, of a lent structure, of `kmip_retry`, `kmip_vendor`,
 - A static array of `kmip_vendor` cannot use the macro in each element,
   so each element sets `.size = sizeof(kmip_vendor)` itself; the library
   refuses a list whose elements do not all have the size of the first.
+
+## Amended 2026-12-22: a field the library does not know is refused if it is set
+
+A structure larger than the library's was read as far as the library knew it
+and the rest ignored: a program that asked an older library for
+`KMIP_TLS_1_3` at least in a listener got TLS 1.2 and no word of it. From
+`kmipkit_c` 1.2.0 and `kmipkit_agility_c` 1.1.0 on, the C libraries refuse a structure they read (requests, options,
+settings) if any byte past the fields they know is not zero, or if it says it
+is larger than 64 KiB, with `KMIP_STATUS_INVALID_ARGUMENT`. Zero is still "not
+given", so a program built with a newer header runs as before as long as it
+does not use what is new. The structures of functions (`kmip_transport`,
+`kmip_async_transport`, `kmip_handler`) and those the library writes into are
+let be: a function the library never calls does no harm, and what is past its
+fields there is not a request of the program's.
+
+What follows for whoever adds a field: the bindings set it only when the
+program gave it, and it leaves no padding without a name, whose bytes a C
+program may not have set to zero. The libraries already released cannot be
+changed: for a field whose loss would leave the program less protected, the
+bindings look whether the library is of the release that brought it, and
+refuse.

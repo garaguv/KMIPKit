@@ -51,7 +51,7 @@ func (c *Connection) toC(texts *cstrings) (C.kmip_agility_connection, error) {
 		version:          C.uint32_t(c.Version),
 		profile_product:  texts.of(c.ProfileProduct),
 		profile_version:  texts.of(c.ProfileVersion),
-		timeout_ms:       milliseconds(c.Timeout),
+		timeout_ms:       texts.milliseconds("Timeout", c.Timeout),
 	}
 	return connection, texts.err
 }
@@ -277,12 +277,12 @@ func NewStore(source *Source, options *StoreOptions) (*Store, error) {
 	defer texts.free()
 	c := C.kmip_agility_store_options{
 		size:                  C.size_t(unsafe.Sizeof(C.kmip_agility_store_options{})),
-		every_ms:              milliseconds(options.Every),
+		every_ms:              texts.milliseconds("Every", options.Every),
 		floor:                 floor,
 		signed_by:             array,
 		signed_by_count:       C.size_t(len(keys)),
-		reconnect_shortest_ms: milliseconds(options.ReconnectShortest),
-		reconnect_longest_ms:  milliseconds(options.ReconnectLongest),
+		reconnect_shortest_ms: texts.milliseconds("ReconnectShortest", options.ReconnectShortest),
+		reconnect_longest_ms:  texts.milliseconds("ReconnectLongest", options.ReconnectLongest),
 		remember_serials:      texts.of(options.RememberSerials),
 		when_unavailable:      C.uint32_t(options.WhenUnavailable),
 	}

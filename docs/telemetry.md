@@ -39,16 +39,22 @@ to log the trace calls the adapter from its own function.
 
 ## Names
 
-The names follow OpenTelemetry's conventions for RPC and for connection
-pools, and say `kmip` where there is no convention. They are the same in
+The names follow OpenTelemetry's stable conventions for RPC, and those for
+connection pools, and say `kmip` where there is no convention. They are the same in
 every language.
 
 | Metric | Instrument | Unit | Attributes |
 |---|---|---|---|
-| `rpc.client.call.duration` | Histogram, one measure per call | `s` | `rpc.system` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one |
+| `rpc.client.call.duration` | Histogram, one measure per call | `s` | `rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one |
 | `kmip.client.connection.wait_time` | Histogram, one measure per wait | `s` | none |
 | `kmip.client.connection.count` | Gauge (an up-down counter read when exported) | `{connection}` | `kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle` |
-| `kmip.client.connection.max` | Gauge | `{connection}` | `kmip.pool.name` |
+| `kmip.client.connection.max` | The same | `{connection}` | `kmip.pool.name` |
+
+The two histograms ask the SDK for buckets in seconds, from 0.1 ms to one
+minute, those the conventions give for `rpc.client.call.duration`: 0.0001,
+0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1,
+2.5, 5, 10, 30, 60. A view of the program's own comes before them. In C#
+the program gives them, with a view ([C#](csharp/telemetry.md)).
 
 The number of calls, and of failures, is the count of the histogram: a
 backend counts its measures (in Prometheus,
@@ -59,11 +65,21 @@ backend counts its measures (in Prometheus,
 operation (`KMIP Create`), with the attributes of the measure, and the
 status *error* with the kind of error when it failed. It is made when the
 call ends, with its start time set back, so its parent is the span current
-where the call ends (in most languages, the thread or task that made the
-call). The meter and the tracer are named `kmipkit`.
+in the thread that calls the trace function: with a synchronous client, or a
+pool of them, the one that made the call. **The span of a call of an
+asynchronous pool has no parent** in the bindings, whose trace is called in
+a thread of the library (in Rust it is called in the task that made the
+call), and in Go no span of a call has one: its event carries no context.
+The meter and the tracer are named `kmipkit`.
 
 The pool's gauges are given the name the program gives the pool, so that
-several pools can be told apart. They do not keep the pool open.
+several pools can be told apart: give each its own, since a backend adds up
+those of one name. A pool is reported once: observed again, under its last
+name. In Java, C#, Python and Go, what `observePool` returns
+stops them, to put another pool under a name; in Rust, dropping the pool
+does. They do not keep the pool open, except in
+Go, which holds it until it is closed or the function `ObservePool` returned
+is called.
 
 ## The calls an envelope makes
 

@@ -2,6 +2,7 @@
 #include "kmipkit/errors.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <algorithm>
@@ -14,40 +15,9 @@
 
 #include "kmipkit.h"
 
-#ifdef _WIN32
-#include <windows.h>
-#else
-#include <dlfcn.h>
-#endif
-
 namespace kmipkit {
 
 namespace {
-
-/// A function of the C library, looked up, not linked: a kmipkit_c older than 1.1.0 lacks them
-/// all and one older than 1.3.0 some, and the binding still builds and runs with that library
-/// (as `openssl_version` does).
-template <typename Function>
-Function look_up(const char* name) {
-#ifdef _WIN32
-    HMODULE library = GetModuleHandleA("kmipkit_c.dll");
-    auto function = library != nullptr
-        ? reinterpret_cast<Function>(GetProcAddress(library, name))
-        : nullptr;
-#else
-    auto function = reinterpret_cast<Function>(dlsym(RTLD_DEFAULT, name));
-#endif
-    if (function == nullptr) {
-        throw LibraryError(ErrorKind::Internal,
-            std::string("the kmipkit_c library has no ") + name,
-            "it is older than the release that added it (envelope encryption came with kmipkit_c 1.1.0, "
-            "rewrap_files with 1.2.0, reuse_data_key_bytes, clear_data_keys and BlindIndex with 1.3.0), or linked "
-            "statically: use a newer shared library");
-    }
-    return function;
-}
-
-#define KMIPKIT_C(name) look_up<decltype(&::name)>(#name)
 
 /// Takes where the error is, not the error: an argument may be read before the call that sets it.
 void check(kmip_status status, kmip_error* const* error) {
@@ -332,8 +302,8 @@ void Envelope::rewrap_file(Client& client, std::string_view source,
         &error);
 }
 
-RewrapReport Envelope::rewrap_files(Client& client, const std::vector<std::string>& files,
-    std::string_view journal) const {
+RewrapReport Envelope::rewrap_files(
+    Client& client, const std::vector<std::string>& files) const {
     auto function = KMIPKIT_C(kmip_envelope_rewrap_files);
     auto free = KMIPKIT_C(kmip_rewrap_report_free);
     const std::shared_lock lock(live(state_).mutex);
@@ -347,7 +317,7 @@ RewrapReport Envelope::rewrap_files(Client& client, const std::vector<std::strin
     kmip_rewrap_report* report = nullptr;
     kmip_error* error = nullptr;
     check(function(open_handle(state_), use.handle(), texts.data(), texts.size(),
-              arena.c_str(journal), &report, &error),
+              &report, &error),
         &error);
     const std::unique_ptr<kmip_rewrap_report, decltype(free)> owned(report, free);
     RewrapReport out;

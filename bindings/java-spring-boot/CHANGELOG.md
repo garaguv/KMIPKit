@@ -16,11 +16,24 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - `KmipFieldEncryption.index`: the fingerprints of an encrypted column, to find a
   row by its exact value with JPA, with the keys of `kmipkit.envelope.index-keys`
   ([docs/java/field-encryption.md](../../docs/java/field-encryption.md#finding-a-row-by-its-value)).
+
+## [1.2.0] - 2026-12-23
+
+### Added
+
 - Encrypted columns with JPA (tested with Hibernate):
   `EncryptedStringConverter` and `EncryptedBytesConverter`, of the package
   `io.github.kmipkit.spring.jpa`, seal a column on write and open it on read
   with the application's envelope and pool, and bind the value to its column
   ([docs/java/field-encryption.md](../../docs/java/field-encryption.md)).
+  With several `Envelope` beans, the `@Primary` one. In an application with
+  JPA and an envelope, the entity manager factories now wait for the envelope
+  and the pool: a `ClientOptions` or a customizer that reads its settings with
+  JPA would be a circular reference.
+- `kmipkit.telemetry`, false by default: when true and the OpenTelemetry API
+  is on the class path, metrics and spans of every call and of the pool, with
+  the application's `OpenTelemetry` bean or the global one
+  ([docs/java/telemetry.md](../../docs/java/telemetry.md)).
 
 ## [1.1.1] - 2026-12-18
 
@@ -44,6 +57,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   code; the health indicator `kmipkit` with Actuator. A wrong setting stops
   the start with its name.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.1.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.1.1
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-spring-boot-v1.1.0

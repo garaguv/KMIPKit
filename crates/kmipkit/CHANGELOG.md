@@ -32,18 +32,61 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   with none ([docs/rust/envelope.md](../../docs/rust/envelope.md)).
   The constants `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
 
+## [1.2.0] - 2026-12-23
+
+### Changed
+
+A program that changes nothing sees this:
+
+- A message on a connection of a listener that takes longer than 120 s from its
+  first byte to its last ends the connection, or longer than the listener's
+  `timeout` if that is more; without a `timeout`, or with `None` in
+  `ListenerConfig::message_timeout`, there is no such limit, as before.
+- The room for a message grows as its bytes arrive, up to the largest accepted:
+  its header alone reserved the whole of it.
+- A trace that prints every event prints one more line per call, the new
+  `Event::Call`.
+
+### Added
+
 - Metrics and traces: the trace gets `Event::Call`, once per call when it
   ends (operation, duration, kind of error, the server's *Result Reason*),
   and `Event::PoolWaited` when a call waited for a connection of a pool;
   `Pool::in_use` and `aio::Pool::in_use`. The feature `opentelemetry` adds
   `kmipkit::telemetry::Telemetry`, which makes OpenTelemetry metrics and
-  spans of them ([docs/telemetry.md](../../docs/telemetry.md)). A trace
-  that prints every event now prints one more line per call.
-
+  spans of them ([docs/telemetry.md](../../docs/telemetry.md)).
 - `Envelope::rewrap_files`: moves sealed files to the envelope's KMS key in
-  place, after a rotation of that key. A journal file of the paths done
-  lets a stopped run go on where it was; a file that fails is reported
-  (`RewrapReport`) and the others go on.
+  place, after a rotation of that key. The header of each file says whether it
+  is done, so a stopped run goes on when it is run again; a file that fails is
+  reported (`RewrapReport`) and the others go on.
+- `ListenerConfig::minimum_version`, `cipher_list` and `cipher_suites`: the
+  oldest TLS a listener accepts and the cipher suites of TLS 1.2 and of
+  TLS 1.3 it accepts, as `TlsConfig` has them for a client. Unset, a
+  listener behaves as before: TLS 1.2 or later with the cipher suites of
+  Mozilla's "intermediate" configuration.
+- `ListenerConfig::message_timeout`: the longest a whole message may take on
+  a connection of a listener, from its first byte to its last, received or
+  sent, over TLS and over HTTPS. `timeout` is between bytes, so a peer that
+  sent one now and then held a connection for ever.
+- `Connection::closer`: a `Closer` ends the connection from another thread;
+  what it was doing returns at once with an error that
+  `listener::is_closed_here` tells.
+- `protocol::message::request_version`: the version of KMIP of a request
+  that cannot be read otherwise, to answer in it.
+- The *Client Correlation Value* of a request header:
+  `Call::client_correlation_value`, `CallOptions::client_correlation_value`
+  and `Batch::client_correlation_value`.
+
+### Fixed
+
+- `Envelope::rewrap_file` over a file that exists keeps its permissions, its
+  owner and its group (on Unix): the file was its owner's alone afterwards, and
+  of whoever ran the program. If the system does not let the program give it
+  that owner, or a group with permissions on it, the call fails and the file is
+  left as it was. A target that is a link is followed instead of replaced; a
+  link to nothing is an error.
+- `Envelope::seal_file`, `open_file` and `rewrap_file` write the directory to
+  the disk after the rename (on Unix), so a power cut does not undo it.
 
 ## [1.1.0] - 2026-12-18
 
@@ -788,7 +831,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.1.0
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.0.1
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-v1.0.0

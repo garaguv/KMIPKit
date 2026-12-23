@@ -470,6 +470,14 @@ closed; the server may still do what was asked. A transport of the program's
 own cannot limit one exchange (`Transport::limit_next_exchange`): the call
 fails before it is sent.
 
+From 1.2.0 on, a call, or a batch (`Batch::client_correlation_value`), can
+carry a text of the program's own in its header, KMIP's *Client Correlation
+Value*. A server may write it in its logs, where it finds what the call did:
+
+```rust
+client.ping().client_correlation_value("order-1234").send()?;
+```
+
 Connecting is tried once. A program started with its server, or one that
 connects while the server restarts, says how long to keep trying
 ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)):

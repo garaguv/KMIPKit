@@ -10,10 +10,11 @@ use kmipkit::Version;
 use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
 use kmipkit::s2c::{self, End, Handler, Refusal};
 use kmipkit::spec::{Enumeration, ResultReason};
-use kmipkit::transport::listener::{Connection, Listener, ListenerConfig};
+use kmipkit::transport::listener::{Closer, Connection, Listener, ListenerConfig};
+use kmipkit::transport::tls::TlsVersion;
 use kmipkit::ttlv::Limits;
 
-use crate::client::{self, kmip_client};
+use crate::client::{self, KMIP_TLS_1_2, KMIP_TLS_1_3, kmip_client};
 use crate::convert::Context;
 use crate::generated::notify::kmip_notify_request;
 use crate::generated::put::kmip_put_request;
@@ -191,7 +192,7 @@ fn handler(handler: *const kmip_handler, version: Version) -> Result<Foreign, Fa
     }
     // SAFETY: a `kmip_handler` of the caller (kmipkit.h), which starts with
     // its size.
-    let handler = unsafe { memory::sized(handler) }?;
+    let handler = unsafe { memory::sized_known(handler) }?;
     Ok(Foreign { handler, version })
 }
 
@@ -344,6 +345,30 @@ pub struct kmip_listener_options {
     /// default, `timeout_ms`; negative: no bound beyond `timeout_ms` for
     /// each read and write.
     pub handshake_timeout_ms: i64,
+    /// The TLS 1.2 ciphers accepted, in OpenSSL's syntax. Null: the
+    /// default, those of Mozilla's "intermediate" configuration for servers
+    /// (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305). Whoever connects
+    /// and shares none fails the handshake; a list OpenSSL does not accept
+    /// fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`.
+    pub cipher_list: *const c_char,
+    /// The TLS 1.3 cipher suites accepted, in OpenSSL's syntax. Null: the
+    /// default, `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`.
+    pub cipher_suites: *const c_char,
+    /// The oldest TLS accepted: `KMIP_TLS_1_2` or `KMIP_TLS_1_3`. 0: TLS
+    /// 1.2.
+    pub minimum_tls_version: u32,
+    /// How long a whole message may take on a connection, in milliseconds,
+    /// however its bytes are spread: a request, from its first byte to its
+    /// last, and the response to it, until the other end has taken it. Past
+    /// it, `kmip_connection_serve` returns `KMIP_STATUS_TIMEOUT` and the
+    /// connection is closed, so that whoever sends a byte now and then
+    /// cannot hold it. The wait for the next request is not part of it
+    /// (`timeout_ms`). 0: 120 seconds, or `timeout_ms` if that is longer or
+    /// for ever; negative: no bound beyond `timeout_ms` for each read and
+    /// write. A library older than 1.2.0 ignores this field, `cipher_list`,
+    /// `cipher_suites` and `minimum_tls_version`, and says nothing
+    /// (`kmip_library_version`).
+    pub message_timeout_ms: i64,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -386,8 +411,13 @@ impl Drop for Accepting<'_> {
     }
 }
 
-/// A server that connected. Used by one thread at a time.
-pub struct kmip_connection(Connection);
+/// A server that connected. Used by one thread at a time, but for
+/// `kmip_connection_close`, which any thread may call.
+pub struct kmip_connection {
+    connection: Connection,
+    /// Apart, for another thread to use while one uses the connection.
+    closer: Closer,
+}
 
 /// Starts listening.
 #[unsafe(no_mangle)]
@@ -469,11 +499,34 @@ pub unsafe extern "C" fn kmip_listener_bind(
                 config.handshake_timeout(Some(std::time::Duration::from_millis(positive as u64)))
             }
         };
+        config = match options.message_timeout_ms {
+            0 => config,
+            negative if negative < 0 => config.message_timeout(None),
+            positive => {
+                config.message_timeout(Some(std::time::Duration::from_millis(positive as u64)))
+            }
+        };
         config = match options.accept_timeout_ms {
             0 => config,
             negative if negative < 0 => config.accept_timeout(None),
             positive => {
                 config.accept_timeout(Some(std::time::Duration::from_millis(positive as u64)))
+            }
+        };
+        if let Some(list) = text(options.cipher_list)? {
+            config = config.cipher_list(list);
+        }
+        if let Some(suites) = text(options.cipher_suites)? {
+            config = config.cipher_suites(suites);
+        }
+        config = match options.minimum_tls_version {
+            0 => config,
+            KMIP_TLS_1_2 => config.minimum_version(TlsVersion::Tls12),
+            KMIP_TLS_1_3 => config.minimum_version(TlsVersion::Tls13),
+            _ => {
+                return Err(Failure::argument(
+                    "minimum_tls_version is not one of KMIP_TLS_*",
+                ));
             }
         };
         if options.max_message_size != 0 || options.max_depth != 0 {
@@ -549,8 +602,12 @@ pub unsafe extern "C" fn kmip_listener_accept(
             listening.listener.accept()
         };
         let accepted = accepted?;
+        let accepted = kmip_connection {
+            closer: accepted.closer(),
+            connection: accepted,
+        };
         // SAFETY: the caller gave a place for one pointer.
-        unsafe { connection.write(Box::into_raw(Box::new(kmip_connection(accepted)))) };
+        unsafe { connection.write(Box::into_raw(Box::new(accepted))) };
         Ok(())
     })
 }
@@ -558,7 +615,8 @@ pub unsafe extern "C" fn kmip_listener_accept(
 /// Closes the listener without freeing it: a `kmip_listener_accept` that
 /// waits, in any thread, returns `KMIP_STATUS_LISTENER_CLOSED` within a few
 /// milliseconds, and every call after it returns that at once. The
-/// connections already accepted are not touched. Closing twice does
+/// connections already accepted are not touched
+/// (`kmip_connection_close` ends one). Closing twice does
 /// nothing; null is accepted. The port is released by `kmip_listener_free`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_listener_close(listener_pointer: *const kmip_listener) {
@@ -603,11 +661,34 @@ pub unsafe extern "C" fn kmip_listener_free(listener: *mut kmip_listener) {
 }
 
 fn connection<'a>(connection: *mut kmip_connection) -> Result<&'a mut Connection, Failure> {
-    // SAFETY: null or a connection this library returned (kmipkit.h).
-    match unsafe { connection.as_mut() } {
-        Some(connection) => Ok(&mut connection.0),
-        None => Err(Failure::argument("connection is required")),
+    if connection.is_null() {
+        return Err(Failure::argument("connection is required"));
     }
+    // SAFETY: a connection this library returned (kmipkit.h). Only this field
+    // is borrowed: `kmip_connection_close` reads the other at the same time.
+    Ok(unsafe { &mut (*connection).connection })
+}
+
+/// Ends the connection from any thread, without freeing it: a
+/// `kmip_connection_serve` under way in another thread returns
+/// `KMIP_STATUS_CONNECTION` at once, or within a second on Windows ("the
+/// connection was closed by this program"), and so does every one after it.
+/// A function of the handler
+/// that is running is not interrupted: its answer is what is no longer
+/// sent. It is how a server stops within a limit: close the listener, close
+/// each connection, wait for the threads that serve them, and free. The
+/// connection must not be freed while this runs. Closing twice does
+/// nothing; null is accepted.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_connection_close(connection: *const kmip_connection) {
+    guard_void(|| {
+        if !connection.is_null() {
+            // SAFETY: a connection this library returned (kmipkit.h). Only
+            // this field is borrowed, never by `&mut`: another thread may be
+            // using the connection itself.
+            unsafe { &(*connection).closer }.close();
+        }
+    })
 }
 
 /// The address of the server (`"192.0.2.1:40312"`), for the caller to free

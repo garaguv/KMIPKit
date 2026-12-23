@@ -160,7 +160,8 @@ overrides as a `Call`: `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`,
 `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`,
 `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`,
 `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`,
-`WithExchangeTimeout`, and `WithSettings(Settings)`. Each overrides the
+`WithExchangeTimeout`, `WithClientCorrelationValue`, and
+`WithSettings(Settings)`. Each overrides the
 connection and profile settings for that batch and persists if the batch is
 reused:
 
@@ -175,7 +176,8 @@ static BatchResults CreateTwoWithNumbers(Client client, CreateRequest first, Cre
 ```
 
 Over TTLV only `WithUnreadableAttributes`, `WithKeepUnreadAnswer`,
-`WithIdentifierCheck`, and `WithExchangeTimeout` have an effect.
+`WithIdentifierCheck`, `WithExchangeTimeout`, and `WithClientCorrelationValue`
+have an effect.
 
 ## Asynchronous operations
 

@@ -203,14 +203,14 @@ kmip_envelope_free(rotated);
 
 ### Many files, and a run that can stop
 
-`kmip_envelope_rewrap_files` (from 1.2.0 on) moves many sealed files to
-the envelope's own key, in place. A file already under it is left alone;
-the others must be under a key the envelope accepts. `journal` is a text
-file of the paths done, one per line, written after each file: run it
-again with the same journal after a stop, and it goes on where it was. A
-file that fails is in the report with its error (lent with the report:
-never free it), and the other files still move. The call itself fails
-only if the journal cannot be read or written.
+`kmip_envelope_rewrap_files` (from 1.2.0 on) moves many sealed files to the
+envelope's own key, in place. A file already under it is left alone; the
+others must be under a key the envelope accepts. The header of each file is
+read, every time, so after a stop you run it again and it goes on where it
+was. A file that fails is in the report with its error (lent with the
+report: never free it), and the other files still move. What the file keeps,
+and what to check before you destroy the old key:
+[envelope.md](../envelope.md#rotating-the-kms-key).
 
 ```c
 const char *files[] = {"invoices/march.sealed", "invoices/april.sealed"};
@@ -218,8 +218,7 @@ kmip_envelope *rotated = NULL;
 kmip_rewrap_report *report = NULL;
 if (kmip_envelope_new("new-key-id", &rotated, &error) == KMIP_STATUS_OK &&
     kmip_envelope_accept(rotated, "old-key-id", &error) == KMIP_STATUS_OK &&
-    kmip_envelope_rewrap_files(rotated, client, files, 2, "rewrap.journal", &report,
-                               &error) == KMIP_STATUS_OK) {
+    kmip_envelope_rewrap_files(rotated, client, files, 2, &report, &error) == KMIP_STATUS_OK) {
     printf("%zu rewrapped, %zu already done\n", kmip_rewrap_report_rewrapped(report),
            kmip_rewrap_report_already(report));
     for (size_t i = 0; i < kmip_rewrap_report_failed_count(report); i++) {

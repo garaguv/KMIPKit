@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
@@ -56,6 +57,8 @@ public final class Call {
     private static final long KEEP_UNREAD_ANSWER = Layouts.offset(Structs.KMIP_CALL, "keep_unread_answer");
     private static final long IDENTIFIER_CHECK = Layouts.offset(Structs.KMIP_CALL, "identifier_check");
     private static final long EXCHANGE_TIMEOUT = Layouts.offset(Structs.KMIP_CALL, "exchange_timeout_ms");
+    private static final long CLIENT_CORRELATION_VALUE =
+        Layouts.offset(Structs.KMIP_CALL, "client_correlation_value");
 
     private int asynchronous;
     private final List<Item> extensions = new ArrayList<>();
@@ -73,6 +76,7 @@ public final class Call {
     private Integer keepUnreadAnswer;
     private IdentifierCheck identifierCheck;
     private java.time.Duration exchangeTimeout;
+    private String clientCorrelationValue;
 
     /** Nothing more than the request. */
     public Call() {}
@@ -286,6 +290,21 @@ public final class Call {
     }
 
     /**
+     * The <em>Client Correlation Value</em> of the request header: a text of
+     * the program's own, which a server may write in its logs, to find there
+     * what this call did. Not the correlation value of an asynchronous
+     * operation. Null, the default: none is sent. From 1.2.0 on; an older
+     * native library ignores it.
+     *
+     * @param value the text, or null
+     * @return this call
+     */
+    public Call clientCorrelationValue(String value) {
+        this.clientCorrelationValue = value;
+        return this;
+    }
+
+    /**
      * Sets what {@code settings} says over what this call said before; what
      * it does not say stays as it was. The same as calling {@link #maskNames},
      * {@link #enumerationNames}... for each setting it says.
@@ -336,6 +355,8 @@ public final class Call {
         structure.set(JAVA_LONG, KEEP_UNREAD_ANSWER, Settings.keepNumber(keepUnreadAnswer));
         structure.set(JAVA_INT, IDENTIFIER_CHECK, identifierCheck == null ? 0 : identifierCheck.number());
         structure.set(JAVA_LONG, EXCHANGE_TIMEOUT, ClientOptions.millis(exchangeTimeout));
+        structure.set(ADDRESS, CLIENT_CORRELATION_VALUE,
+            marshal.cText(clientCorrelationValue, "Call.clientCorrelationValue"));
         return structure;
     }
 
@@ -362,6 +383,7 @@ public final class Call {
             "unreadableAttributes", unreadableAttributes,
             "keepUnreadAnswer", keepUnreadAnswer,
             "identifierCheck", identifierCheck,
-            "exchangeTimeout", exchangeTimeout);
+            "exchangeTimeout", exchangeTimeout,
+            "clientCorrelationValue", clientCorrelationValue);
     }
 }

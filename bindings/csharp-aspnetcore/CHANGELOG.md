@@ -15,12 +15,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - `IsFingerprintedWithKmip`: a property of Entity Framework Core with the
   fingerprint of an encrypted one, to find a row by its exact value
   ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md#finding-a-row-by-its-value)).
+
+## [1.2.0] - 2026-12-23
+
+### Added
+
 - Encrypted columns with Entity Framework Core 8 or later:
   `IsEncryptedWithKmip(envelope, pool, context)` on a `string` or `byte[]`
   property seals it on write, opens it on read, and binds the value to its
   column ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md)).
   The package does not depend on EF Core: the program brings its own.
-- `KmipKit:Telemetry`, true by default: the options' trace is
+- `KmipKit:Telemetry`, false by default: when true, the options' trace is
   `Telemetry.Record` and the pool is observed as `kmipkit`, so that
   `AddMeter("kmipkit")` and `AddSource("kmipkit")` export the calls and the
   pool ([docs/csharp/telemetry.md](../../docs/csharp/telemetry.md)). Needs
@@ -47,6 +52,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `AddDataProtection().ProtectKeysWithKmip()`, the key ring sealed with the
   envelope, keys of former KMS keys opened through `Envelope:Accept`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.1.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.1.1
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-aspnetcore-v1.1.0

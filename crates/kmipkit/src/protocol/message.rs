@@ -274,8 +274,24 @@ impl RequestMessage {
 }
 
 /// The version the header of a request says, also when the rest of the
-/// message cannot be read.
-pub(crate) fn request_version(request: &Ttlv) -> Option<Version> {
+/// message cannot be read: a server answers in it a request that
+/// [`RequestMessage::decode`] refuses. `None` if the header does not say a
+/// version this library has.
+///
+/// ```
+/// use kmipkit::Version;
+/// use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, request_version};
+/// use kmipkit::spec::Operation;
+///
+/// let item = RequestBatchItem::new(Operation::Ping, vec![]);
+/// let mut tree = RequestMessage::new(Version::V2_1, vec![item]).encode()?;
+/// let kmipkit::ttlv::Value::Structure(parts) = &mut tree.value else { unreachable!() };
+/// parts.pop(); // without its only batch item
+/// assert!(RequestMessage::decode(&tree).is_err());
+/// assert_eq!(request_version(&tree), Some(Version::V2_1));
+/// # Ok::<(), kmipkit::protocol::Error>(())
+/// ```
+pub fn request_version(request: &Ttlv) -> Option<Version> {
     message_version(request, Tag::RequestMessage, Tag::RequestHeader).ok()
 }
 

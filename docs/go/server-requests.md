@@ -312,7 +312,11 @@ as many threads as servers connected.
 looks every 10 ms), whatever the `AcceptTimeout`, and fails with
 `StatusListenerClosed`; so does every `Accept` after it. `Close` waits for
 that `Accept` to return, then releases the port. The connections already
-accepted are not touched: `connection.Close()` waits for `Serve` to end. A
+accepted are not touched: `connection.Close()`, from another goroutine, ends
+its `Serve`, which fails with `StatusConnection` at once (or when the
+function of the handler it is in returns), and waits for that. With a
+`kmipkit_c` older than 1.2.0 it waits for the server to close the
+connection, or for the `Timeout`. A
 context does not interrupt `Accept` or `Serve`, which wait in C; `Close` is
 the way, and a context can say when:
 
@@ -343,7 +347,9 @@ A handshake under way when the listener is closed is finished first, within
 `ListenerOptions.HandshakeTimeout` (the `Timeout`, if not set). `Timeout`
 also bounds how long `Serve` waits for
 a server's next request (30 seconds unless said otherwise; negative: for
-ever): past it, `Serve` fails with `StatusTimeout`.
+ever): past it, `Serve` fails with `StatusTimeout`. So it does when a whole
+message takes longer than `ListenerOptions.MessageTimeout` (120 seconds),
+however its bytes are spread.
 
 ## Answering on the client's connection
 

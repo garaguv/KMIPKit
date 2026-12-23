@@ -99,7 +99,7 @@ jar that does and a platform it covers, see
 ```bash
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so \
-     -cp kmipkit-1.1.0.jar:app.jar app.Main
+     -cp kmipkit-1.2.0.jar:app.jar app.Main
 ```
 
 ```text
@@ -206,7 +206,7 @@ this the first time the library is loaded:
 
 ```text
 WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
-WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by io.github.kmipkit.Library in an unnamed module (file:/app/lib/kmipkit-1.1.0.jar)
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by io.github.kmipkit.Library in an unnamed module (file:/app/lib/kmipkit-1.2.0.jar)
 WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
 ```
@@ -218,7 +218,7 @@ Java by default, it is an error instead, at every use of the binding:
 Exception in thread "main" java.lang.UnsatisfiedLinkError: native access is denied to KMIPKit: start Java with --enable-native-access=ALL-UNNAMED, or =io.github.kmipkit for a jar on the module path (docs/java/install.md#native-access)
 	at io.github.kmipkit.Library.failure(Library.java:214)
 	...
-Caused by: java.lang.IllegalCallerException: Illegal native access from an unnamed module (file:/app/lib/kmipkit-1.1.0.jar)
+Caused by: java.lang.IllegalCallerException: Illegal native access from an unnamed module (file:/app/lib/kmipkit-1.2.0.jar)
 ```
 
 Give the flag wherever the JVM is started: `--enable-native-access=ALL-UNNAMED`
@@ -632,7 +632,7 @@ with connections free: [virtual threads](concurrency.md#virtual-threads).
 | What is seen | Why | What to do |
 |---|---|---|
 | `Thread.interrupt()` does not stop a request | The thread is in native code. | Bound the wait with `exchangeTimeout`, for a whole exchange, and `timeout`, for each read and write ([threads](concurrency.md#a-request-cannot-be-interrupted)). |
-| `close()` of a client or a connection does not return | It waits for the call another thread is making with it. | Bound that call with `exchangeTimeout` and `timeout`. A listener's `close()` does not wait for a server: it interrupts the `accept` in a few milliseconds ([stopping](server-requests.md#stopping)). |
+| `close()` of a client does not return | It waits for the call another thread is making with it. | Bound that call with `exchangeTimeout` and `timeout`. A listener's `close()` does not wait for a server: it interrupts the `accept` in a few milliseconds ([stopping](server-requests.md#stopping)). |
 | Many virtual threads, and nothing moves | Virtual threads waiting in `pool.get()` pin every carrier thread. | Use the `AsyncPool`, or a `Semaphore` in front of the pool ([virtual threads](concurrency.md#virtual-threads)). |
 | `listener.accept()` throws a `KmipException` of the kind `TIMEOUT` | No server connected in the accept timeout, 5 minutes unless `ListenerOptions.acceptTimeout` says otherwise. Nothing is wrong: the listener is still usable. | Accept again in the loop; stop it with `listener.close()` from another thread, after which `accept()` throws `LISTENER_CLOSED` ([stopping](server-requests.md#stopping)). |
 | `client.serve(...)` returns with the kind `TIMEOUT` | The server sent nothing for as long as the timeout. | `.timeout(Duration.ofSeconds(-1))` on that client ([answering the server](server-requests.md#answering-on-the-clients-connection)). |

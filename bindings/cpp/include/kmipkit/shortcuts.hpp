@@ -153,6 +153,11 @@ public:
         return self();
     }
 
+    Derived& client_correlation_value(std::string value) {
+        call_.client_correlation_value = std::move(value);
+        return self();
+    }
+
     Derived& asynchronous(spec::AsynchronousIndicator indicator) {
         call_.asynchronous = indicator;
         return self();

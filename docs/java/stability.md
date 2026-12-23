@@ -10,15 +10,15 @@ is what they mean for a Java program.
 
 | | Today |
 |---|---|
-| Version | `1.1.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](../releases.md#each-package-has-its-own-version)). |
-| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0 and 1.1.0, tagged `java-v1.1.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](../releases.md#maven-central)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site. |
+| Version | `1.2.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](../releases.md#each-package-has-its-own-version)). |
+| Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1 and 1.2.0, tagged `java-v1.2.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](../releases.md#maven-central)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site. |
 | Changelog | [`bindings/java/CHANGELOG.md`](../../bindings/java/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
 | Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). Between two releases, the interface of `main` can change from one commit to the next. |
 | The jar and the native library | Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `1`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](install.md#the-library-and-the-jar)). |
 
 A jar built from a clone says the version of its `pom.xml`, which stays
 the last release's until the next release is prepared: a build of `main`
-after 1.1.0 also says `1.1.0`. For such a build, the commit it was built
+after 1.2.0 also says `1.2.0`. For such a build, the commit it was built
 from is what tells it apart from the release:
 
 ```bash
@@ -74,7 +74,10 @@ record's constructor or takes it apart with a record pattern
 (`if (response instanceof GetResponse(var a, var b, ...))`). Read responses
 with their accessors, `response.uniqueIdentifier()`, and such a change
 passes unseen. A new KMIP version that adds a field is a MINOR release of the
-jar, so this is the one change of a MINOR that such code has to follow.
+jar, so this is the one change of a MINOR that such code has to follow. The
+records written by hand may grow too, at their end and with the constructor
+they had: 1.2.0 adds components to `Event` and, in kmipkit-agility, to
+`InventoryKey` and `Inventory`.
 
 KMIP 3.0 is still a draft at OASIS. What the library has of it follows the
 draft, and will follow the standard if it changes.
@@ -104,7 +107,7 @@ between versions ([what can change](../probe.md#what-can-change)).
 | A kind of error | `ErrorKind` is a Java `enum`. A kind of a newer native library that this jar does not know is read as `INTERNAL`. A `switch` over `kind()` with a `default` keeps compiling when a jar adds a constant; one without needs a new case. |
 | The text of an exception | `getMessage()`, `hint()`, `detail()` and the lines of the logs are for people, and change between versions: decide by the class, `kind()` and `resultReason()`. |
 | What the probe found (`ProbeOutcome`, `ProbeRemains`, `ProbeExit`) | A number of a newer native library that this jar does not know is kept, in `number()`. They are classes with constants, not `enum`s, so a `switch` is over `number()`. |
-| An event of the trace | A kind of a newer native library is `EventKind.OTHER`, with its `text()`. |
+| An event of the trace | A kind of a newer native library is `EventKind.OTHER`, with its `text()`. A newer jar adds constants (`CALL` and `POOL_WAITED` in 1.2.0), and a trace receives them: a `switch` over `kind()` needs a `default` that ignores what it does not know. |
 | A setting | A new setter of `ClientOptions`. A setting not set is the library's default. |
 | A [shortcut](shortcuts.md) or a method of one | Nothing: a start is a new method of `Shortcuts` and `AsyncShortcuts`, which no class outside the binding can implement (they are sealed), and a refinement a new method of its class. |
 
@@ -132,7 +135,7 @@ static String advice(KmipException error) {
 ### From 0.4 to 1.0
 
 Change the version in the `pom.xml` (or the Gradle file), and take the native
-library 1.1.0 (`c-v1.1.0`) or newer with it: with an older one the new
+library 1.2.0 (`c-v1.2.0`) or newer with it: with an older one the new
 features, such as the request hook, fail. Nothing was removed or renamed. One
 thing may stop compiling: a `switch` expression over `ErrorKind` without a
 `default`, because there is a new kind, `REFUSED`:

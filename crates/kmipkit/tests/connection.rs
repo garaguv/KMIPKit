@@ -574,6 +574,31 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
     assert!(again.is_connection_failure(), "{again:?}");
 }
 
+/// Nor does one that panics when told of a wait for a connection.
+#[test]
+fn a_trace_that_panics_on_a_wait_does_not_lose_the_connection() {
+    use std::time::Duration;
+
+    let certificates = Certificates::new();
+    let server = servers::serve(&certificates, 0);
+    let pool = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .pool_wait(Some(Duration::from_secs(5)))
+        .trace(|event| assert!(!matches!(event, Event::PoolWaited { .. }), "a wait"))
+        .pool(1);
+    let lent = pool.get().unwrap();
+    std::thread::scope(|scope| {
+        let waits = scope.spawn(|| pool.get().map(drop));
+        std::thread::sleep(Duration::from_millis(100));
+        drop(lent);
+        assert!(waits.join().is_err(), "the trace should have panicked");
+    });
+    assert_eq!(pool.in_use(), 0);
+    pool.get().unwrap();
+}
+
 /// A server that answers a byte at a time keeps every read within the
 /// timeout; only the bound on a whole exchange stops it.
 #[test]

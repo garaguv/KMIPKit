@@ -272,6 +272,23 @@ final class Library {
     }
 
     /**
+     * Fails if the library is from before 1.2.0: a listener would accept the
+     * TLS its options forbid, without a word.
+     */
+    static void requireListenerSettings() {
+        requireListenerSettings(LOOKUP);
+    }
+
+    static void requireListenerSettings(SymbolLookup lookup) {
+        // It came with those options.
+        if (lookup != null && lookup.find("kmip_connection_close").isEmpty()) {
+            throw new UnsupportedOperationException("the KMIPKit library is older than 1.2.0 and would "
+                + "ignore the listener options messageTimeout, minimumTlsVersion, cipherList and "
+                + "cipherSuites: use kmipkit_c 1.2.0 or later");
+        }
+    }
+
+    /**
      * The function {@code name} of the library, to call as {@code descriptor}
      * says. A function the library does not export gives a handle that fails
      * with {@link UnsupportedOperationException} when it is called; every

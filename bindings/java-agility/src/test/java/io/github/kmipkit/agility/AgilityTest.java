@@ -13,7 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Call;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CreateRequest;
+import io.github.kmipkit.DiscoverVersionsRequest;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.EncryptResponse;
 import io.github.kmipkit.ErrorKind;
@@ -23,6 +25,8 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RegisterRequest;
+import io.github.kmipkit.Retry;
+import io.github.kmipkit.TlsVersion;
 import io.github.kmipkit.UnreadableAttributes;
 import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
@@ -43,11 +47,13 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -517,6 +523,81 @@ class AgilityTest {
             assertFalse(central.status().isEmpty());
         }
         assertTrue(Files.isRegularFile(elsewhere.resolve("state").resolve("status.json")));
+    }
+
+    /**
+     * Whether a client with {@code client} and the central server
+     * {@code options} makes agree on TLS. The client agrees on a version of
+     * KMIP too, which the server answers once it has accepted the connection.
+     */
+    private static boolean agrees(CentralServer.Builder options, ClientOptions client) {
+        try (CentralServer central = options.start(); Client connected = Client.connect(client.port(central.port()))) {
+            assertNotNull(connected);
+            return true;
+        } catch (KmipException refused) {
+            assertEquals(ErrorKind.TLS, refused.kind());
+            return false;
+        }
+    }
+
+    /** The certificates of the tests have elliptic curve keys. */
+    @Test
+    void aCentralServerChoosesItsMinimumTlsVersionAndItsCiphers(@TempDir Path folder) throws Exception {
+        TestServer server = TestServer.get();
+        write(folder, version(1, "DES"));
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        Supplier<CentralServer.Builder> central = () -> CentralServer.builder(folder, server.file("server.pem"),
+            server.file("server.key"), server.file("ca.pem")).address("127.0.0.1:0");
+        Supplier<ClientOptions> atMost12 = () -> server.options().maximumTlsVersion(TlsVersion.TLS_1_2);
+        Supplier<ClientOptions> only13 = () -> server.options().minimumTlsVersion(TlsVersion.TLS_1_3);
+
+        assertTrue(agrees(central.get(), atMost12.get()));
+        CentralServer.Builder minimum = central.get().minimumTlsVersion(TlsVersion.TLS_1_3);
+        assertFalse(agrees(minimum, atMost12.get()));
+        assertTrue(agrees(minimum, server.options()));
+
+        CentralServer.Builder oneCipher = central.get().cipherList("ECDHE-ECDSA-AES256-GCM-SHA384");
+        assertFalse(agrees(oneCipher, atMost12.get().cipherList("ECDHE-ECDSA-AES128-GCM-SHA256")));
+        assertTrue(agrees(oneCipher, atMost12.get().cipherList("ECDHE-ECDSA-AES256-GCM-SHA384")));
+
+        CentralServer.Builder oneSuite = central.get().cipherSuites("TLS_AES_256_GCM_SHA384");
+        assertFalse(agrees(oneSuite, only13.get().cipherSuites("TLS_AES_128_GCM_SHA256")));
+        assertTrue(agrees(oneSuite, only13.get().cipherSuites("TLS_AES_256_GCM_SHA384")));
+
+        // A list OpenSSL does not have is said when the server starts.
+        assertEquals(AgilityException.CONFIGURATION, assertThrows(AgilityException.class,
+            () -> central.get().cipherList("NO-SUCH-CIPHER").start()).status());
+    }
+
+    /**
+     * A client whose bytes trickle is cut at the message timeout, however
+     * soon after each other they come; one that is only slow is answered.
+     */
+    @Test
+    void aCentralServerGivesAWholeMessageADeadline(@TempDir Path folder) throws Exception {
+        TestServer server = TestServer.get();
+        write(folder, version(1, "DES"));
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        for (boolean honest : new boolean[] {false, true}) {
+            try (CentralServer central = CentralServer.builder(folder, server.file("server.pem"),
+                     server.file("server.key"), server.file("ca.pem")).address("127.0.0.1:0")
+                     .messageTimeout(honest ? null : Duration.ofSeconds(1)).start();
+                 TricklingRelay relay = new TricklingRelay(central.port());
+                 Client client = Client.connect(server.options().port(relay.port())
+                     .retry(Retry.of(0, Duration.ofMillis(1))))) {
+                relay.trickle(honest ? 1 : 200);
+                if (honest) {
+                    assertNotNull(client.discoverVersions(new DiscoverVersionsRequest()));
+                } else {
+                    long started = System.nanoTime();
+                    assertEquals(ErrorKind.CONNECTION, assertThrows(KmipException.class,
+                        () -> client.discoverVersions(new DiscoverVersionsRequest())).kind());
+                    assertTrue(System.nanoTime() - started < 15_000_000_000L);
+                }
+            }
+        }
     }
 
     @Test
@@ -1043,6 +1124,14 @@ class AgilityTest {
     }
 
     /** What holds bytes is compared by them, and hashed alike. */
+    @Test
+    void aLibraryOlderThanTheTlsOfACentralServerIsRefused() {
+        Native.requireCentralSettings();
+        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
+            () -> Native.requireCentralSettings(name -> Optional.empty()));
+        assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
+    }
+
     @Test
     void whatHoldsBytesIsComparedByThem() {
         KeySignature one = new KeySignature("k", new byte[] {1}, null);

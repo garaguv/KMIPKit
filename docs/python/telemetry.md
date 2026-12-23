@@ -17,8 +17,8 @@ and `size`.
 ## OpenTelemetry
 
 `kmipkit.telemetry.Telemetry` turns those events into OpenTelemetry metrics
-and spans. It needs the OpenTelemetry API, an extra of the package: the
-package alone has no dependency.
+and spans. It needs the OpenTelemetry API, 1.30 or later, an extra of the
+package: the package alone has no dependency.
 
 ```bash
 pip install "kmipkit[otel]"
@@ -29,7 +29,11 @@ pip install "kmipkit[otel]"
 - It is the trace function: `Options(trace=telemetry)`. To log the trace
   as well, call `telemetry(event)` from your own function.
 - `observe_pool(name, pool)` reports the connections of a `Pool` or an
-  `AsyncPool` while it is alive and open.
+  `AsyncPool` while it is alive and open; calling what it returns stops
+  them.
+
+The trace of an `AsyncPool` is called in a thread of the library, where no
+span of the program is current: the span of its calls has no parent.
 
 This example keeps the metrics in memory and prints them; a program uses
 the exporter of its backend instead:
@@ -79,9 +83,10 @@ def main() -> int:
                 except KmipError as expected:
                     print(f"failed as expected: {expected.kind.name}")
                 retire(client, key)
+            # With the pool open: a closed one has no connections to report.
+            data = reader.get_metrics_data()
     except KmipError as error:
         return report(error)
-    data = reader.get_metrics_data()
     for resource in data.resource_metrics if data is not None else []:
         for scope in resource.scope_metrics:
             for metric in scope.metrics:

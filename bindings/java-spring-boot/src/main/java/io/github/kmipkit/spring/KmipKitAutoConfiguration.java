@@ -10,6 +10,9 @@ import io.github.kmipkit.agility.Guard;
 import io.github.kmipkit.agility.Mode;
 import io.github.kmipkit.agility.Policy;
 import io.github.kmipkit.spring.jpa.KmipFieldEncryption;
+import io.github.kmipkit.telemetry.Telemetry;
+import io.opentelemetry.api.GlobalOpenTelemetry;
+import io.opentelemetry.api.OpenTelemetry;
 import jakarta.persistence.EntityManagerFactory;
 import java.util.Arrays;
 import java.util.Base64;
@@ -24,14 +27,17 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.health.autoconfigure.contributor.ConditionalOnEnabledHealthIndicator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 
 /**
  * The beans of KMIPKit, each only when the program has none of its own: the
  * {@link ClientOptions} of {@code kmipkit.*}, a {@link Pool}, an
  * {@link Envelope} when {@code kmipkit.envelope.key} is set, the guard of
  * {@code kmipkit.agility.policy} with kmipkit-agility, the envelope of the
- * encrypted columns with JPA, and the health indicator {@code kmipkit} with
- * Actuator.
+ * encrypted columns with JPA, the {@link Telemetry} of
+ * {@code kmipkit.telemetry} with OpenTelemetry, and the health indicator
+ * {@code kmipkit} with Actuator.
  */
 @AutoConfiguration
 @EnableConfigurationProperties(KmipKitProperties.class)
@@ -102,15 +108,20 @@ public class KmipKitAutoConfiguration {
     /**
      * The envelope and the pool of the encrypted columns
      * ({@link io.github.kmipkit.spring.jpa.KmipFieldEncryption}), when JPA is
-     * on the class path and the context has an envelope.
+     * on the class path and the context has one envelope and one pool, or
+     * several and one of them is {@code @Primary}. The pool is made only then: without
+     * encrypted columns, the entity managers do not wait for it.
      */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "jakarta.persistence.AttributeConverter")
     static class FieldEncryptionConfiguration {
         @Bean
-        AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, Pool pool, KmipKitProperties properties) {
-            Envelope chosen = envelope.getIfAvailable();
-            if (chosen == null) {
+        AutoCloseable kmipKitFieldEncryption(ObjectProvider<Envelope> envelope, ObjectProvider<Pool> pools,
+                KmipKitProperties properties) {
+            // Neither is required: a program may have them for something else, and no encrypted column.
+            Envelope chosen = envelope.getIfUnique();
+            Pool pool = chosen == null ? null : pools.getIfUnique();
+            if (pool == null) {
                 return () -> { };
             }
             KmipFieldEncryption.use(chosen, pool,
@@ -156,6 +167,34 @@ public class KmipKitAutoConfiguration {
         @Bean
         KmipKitOptionsCustomizer kmipKitGuardCustomizer(ObjectProvider<Guard> guard) {
             return options -> guard.ifAvailable(each -> options.requestHook(each.hook()));
+        }
+    }
+
+    /**
+     * With {@code kmipkit.telemetry}, metrics and spans of every call and of
+     * the pool, when the OpenTelemetry API is on the class path: with the
+     * application's {@code OpenTelemetry} bean, or the global one.
+     */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = "io.opentelemetry.api.OpenTelemetry")
+    @ConditionalOnProperty("kmipkit.telemetry")
+    static class TelemetryConfiguration {
+        @Bean
+        @ConditionalOnMissingBean
+        Telemetry kmipKitTelemetry(ObjectProvider<OpenTelemetry> openTelemetry) {
+            return new Telemetry(openTelemetry.getIfAvailable(GlobalOpenTelemetry::get));
+        }
+
+        /** The first customizer: a trace of the application's own replaces it. */
+        @Bean
+        @Order(Ordered.HIGHEST_PRECEDENCE)
+        KmipKitOptionsCustomizer kmipKitTelemetryCustomizer(Telemetry telemetry) {
+            return options -> options.trace(telemetry);
+        }
+
+        @Bean
+        AutoCloseable kmipKitPoolTelemetry(Telemetry telemetry, Pool pool) {
+            return telemetry.observePool("kmipkit", pool);
         }
     }
 

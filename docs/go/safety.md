@@ -55,7 +55,7 @@ start-up check or a log line.
 | `*Pool` | connections, opened as needed | Closes the pool. Clients it lent keep working; the connections go when the last of them is given back. |
 | `*AsyncPool` | connections and a thread | Waits for every request in flight to be answered, then closes the connections and stops the thread. |
 | `*Listener` | a listening socket | Interrupts an `Accept` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](server-requests.md#stopping)). |
-| `*Connection` | a connection a server opened | Closes it; waits for a `Serve` in progress. |
+| `*Connection` | a connection a server opened | Ends a `Serve` in progress (it fails with `StatusConnection`), waits for it to return, and closes the connection ([stopping](server-requests.md#stopping)). |
 
 Each is closed with `defer x.Close()` where it is made. `Close` returns an
 `error` to satisfy `io.Closer`; it is `nil`, unless an
