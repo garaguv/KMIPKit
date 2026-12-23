@@ -1,4 +1,5 @@
 using System;
+using System.Security.Cryptography;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
@@ -46,7 +47,7 @@ public sealed class KmipXmlEncryptor(IServiceProvider services) : IXmlEncryptor
         }
         finally
         {
-            Array.Clear(plaintext);
+            CryptographicOperations.ZeroMemory(plaintext);
         }
         return new EncryptedXmlInfo(
             new XElement("encryptedKey",
@@ -74,7 +75,7 @@ public sealed class KmipXmlDecryptor(IServiceProvider services) : IXmlDecryptor
         }
         finally
         {
-            Array.Clear(plaintext);
+            CryptographicOperations.ZeroMemory(plaintext);
         }
     }
 }
