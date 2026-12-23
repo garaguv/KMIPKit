@@ -101,6 +101,17 @@ number KMIP_TLS_1_3 13
 number KMIP_TLS_DETAIL_CIPHER_SUITE 2
 number KMIP_TLS_DETAIL_GROUP 3
 number KMIP_TLS_DETAIL_VERSION 1
+number KMIP_TRANSFER_MATERIAL_AS_STORED 2
+number KMIP_TRANSFER_MATERIAL_CLEAR 4
+number KMIP_TRANSFER_MATERIAL_PUBLIC 3
+number KMIP_TRANSFER_MATERIAL_WRAPPED 1
+number KMIP_TRANSFER_OUTCOME_ALREADY_THERE 2
+number KMIP_TRANSFER_OUTCOME_DIFFERS 4
+number KMIP_TRANSFER_OUTCOME_MOVED 1
+number KMIP_TRANSFER_OUTCOME_NOT_MOVED 5
+number KMIP_TRANSFER_OUTCOME_WOULD_MOVE 3
+number KMIP_TRANSFER_WAY_IMPORT 1
+number KMIP_TRANSFER_WAY_REGISTER 2
 number KMIP_UNREADABLE_ATTRIBUTES_FAIL 1
 number KMIP_UNREADABLE_ATTRIBUTES_KEEP 2
 number KMIP_UNREAD_ANSWER_MAX 1048576
@@ -1722,6 +1733,42 @@ struct kmip_text_list
     const char *const * items
     size_t count
 function-type kmip_trace_function(void *, const kmip_event *) -> void
+function kmip_transfer(kmip_client *, kmip_client *, const char *, const char *, const kmip_transfer_options *, kmip_transfer_report **, kmip_error **) -> kmip_status
+struct-sized kmip_transfer_options
+    size_t size
+    bool dry_run
+    bool allow_clear_material
+    bool register_only
+    bool check_use
+    const char * wrapping_key_in_source
+    const char * wrapping_key_in_target
+    kmip_text_list only
+opaque kmip_transfer_report
+function kmip_transfer_report_complete(const kmip_transfer_report *) -> bool
+function kmip_transfer_report_csv(const kmip_transfer_report *) -> const char *
+function kmip_transfer_report_dry_run(const kmip_transfer_report *) -> bool
+function kmip_transfer_report_free(kmip_transfer_report *) -> void
+function kmip_transfer_report_json(const kmip_transfer_report *) -> const char *
+function kmip_transfer_report_note(const kmip_transfer_report *, size_t) -> const char *
+function kmip_transfer_report_note_count(const kmip_transfer_report *) -> size_t
+function kmip_transfer_report_object(const kmip_transfer_report *, size_t) -> const kmip_transferred_object *
+function kmip_transfer_report_object_count(const kmip_transfer_report *) -> size_t
+function kmip_transfer_report_source(const kmip_transfer_report *) -> const char *
+function kmip_transfer_report_stopped(const kmip_transfer_report *) -> const char *
+function kmip_transfer_report_text(const kmip_transfer_report *) -> const char *
+struct-sized kmip_transferred_object
+    size_t size
+    const char * source_id
+    const char * target_id
+    const char * object_type
+    const char * name
+    uint32_t outcome
+    uint32_t way
+    uint32_t material
+    const char * reason
+    kmip_text_list lost
+    kmip_text_list compared
+    kmip_text_list not_compared
 struct-sized kmip_transport
     size_t size
     void * user

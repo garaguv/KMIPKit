@@ -38,6 +38,7 @@ field has, and says when to use it.
 | [`JwtExample.java`](JwtExample.java) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Nimbus JOSE + JWT, which it needs on the class path (`com.nimbusds:nimbus-jose-jwt`) ([the guide](../../../docs/java/jwt.md)). From 1.3.0 on |
 | [`TlsKeyExample.java`](TlsKeyExample.java) | A TLS server whose private key never leaves the KMS, with `SSLContext`; its certificate is made with Bouncy Castle, which it needs on the class path (`org.bouncycastle:bcpkix-jdk18on`) ([the guide](../../../docs/java/platform-keys.md)). From 1.3.0 on |
 | [`ByokExample.java`](ByokExample.java) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/java/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
+| [`TransferExample.java`](TransferExample.java) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/java/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
 | [`ListenerExample.java`](ListenerExample.java) | The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](#the-listener). |
 
 (Six names end with `Example` so that they do not hide the classes of the

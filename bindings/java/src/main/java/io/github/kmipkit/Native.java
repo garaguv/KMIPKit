@@ -4774,6 +4774,210 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_TRANSFER =
+        Library.function("kmip_transfer", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Moves the objects of the server of {@code source} to that of {@code target}, which are
+     * two clients, each with its own version of KMIP and profile. The source is
+     * only read. {@code options} may be null: the defaults.
+     *
+     * {@code source_name} is a name for the source, that you choose and keep: 1 to 64
+     * letters, digits, {@code -}, {@code _} or {@code .}. Every object that is made has it, in an
+     * <em>Alternative Name</em>, {@code kmipkit-transfer:NAME:OLD-IDENTIFIER}, by which a
+     * later run knows it. {@code journal} is a file with what was done, by identifiers
+     * and with no key: give the same one to run it again after a stop. It is
+     * made if it does not exist.
+     *
+     * {@code report} receives what became of each object. An object that cannot be
+     * moved is there with its reason, and the others go on; so is a connection
+     * that is lost once it has begun ({@code kmip_transfer_report_stopped}). The call
+     * fails if none can be moved: {@code KMIP_STATUS_CONFIGURATION} for a name, a
+     * journal or a wrapping key that cannot be used, and for a target with
+     * neither <em>Import</em> nor <em>Register</em>; or the error of listing the source.
+     */
+    static int kmip_transfer(MemorySegment source, MemorySegment target, MemorySegment sourceName, MemorySegment journal, MemorySegment options, MemorySegment report, MemorySegment error) {
+        try {
+            return (int) KMIP_TRANSFER.invokeExact(source, target, sourceName, journal, options, report, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_COMPLETE =
+        Library.function("kmip_transfer_report_complete", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the run got to its end and every object is in the target as it is
+     * in the source, or would be in a rehearsal. What was lost on the way is in
+     * each object. False for null.
+     */
+    static boolean kmip_transfer_report_complete(MemorySegment report) {
+        try {
+            return (boolean) KMIP_TRANSFER_REPORT_COMPLETE.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_DRY_RUN =
+        Library.function("kmip_transfer_report_dry_run", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether it was a rehearsal. False for null.
+     */
+    static boolean kmip_transfer_report_dry_run(MemorySegment report) {
+        try {
+            return (boolean) KMIP_TRANSFER_REPORT_DRY_RUN.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_SOURCE =
+        Library.function("kmip_transfer_report_source", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The name the source was given.
+     */
+    static MemorySegment kmip_transfer_report_source(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_SOURCE.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_STOPPED =
+        Library.function("kmip_transfer_report_stopped", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * Why the run stopped before its end: a connection that was lost, a journal
+     * that could not be written. Run it again. Null if it did not stop.
+     */
+    static MemorySegment kmip_transfer_report_stopped(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_STOPPED.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_NOTE_COUNT =
+        Library.function("kmip_transfer_report_note_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many notes there are of the run as a whole; 0 for null.
+     */
+    static long kmip_transfer_report_note_count(MemorySegment report) {
+        try {
+            return (long) KMIP_TRANSFER_REPORT_NOTE_COUNT.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_NOTE =
+        Library.function("kmip_transfer_report_note", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The note at {@code index} (from 0); null beyond the last.
+     */
+    static MemorySegment kmip_transfer_report_note(MemorySegment report, long index) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_NOTE.invokeExact(report, index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_OBJECT_COUNT =
+        Library.function("kmip_transfer_report_object_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many objects the report has; 0 for null.
+     */
+    static long kmip_transfer_report_object_count(MemorySegment report) {
+        try {
+            return (long) KMIP_TRANSFER_REPORT_OBJECT_COUNT.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_OBJECT =
+        Library.function("kmip_transfer_report_object", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The object at {@code index} (from 0), in the order they were moved; null beyond
+     * the last.
+     */
+    static MemorySegment kmip_transfer_report_object(MemorySegment report, long index) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_OBJECT.invokeExact(report, index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_TEXT =
+        Library.function("kmip_transfer_report_text", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The report for people.
+     */
+    static MemorySegment kmip_transfer_report_text(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_TEXT.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_JSON =
+        Library.function("kmip_transfer_report_json", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The report as one JSON document.
+     */
+    static MemorySegment kmip_transfer_report_json(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_JSON.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_CSV =
+        Library.function("kmip_transfer_report_csv", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The table of identifiers as CSV, {@code source_id,target_id,object_type,name,outcome},
+     * with a line for each object that is in the target. A cell that a
+     * spreadsheet would run as a formula begins with {@code '}.
+     */
+    static MemorySegment kmip_transfer_report_csv(MemorySegment report) {
+        try {
+            return (MemorySegment) KMIP_TRANSFER_REPORT_CSV.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TRANSFER_REPORT_FREE =
+        Library.function("kmip_transfer_report_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees a report and everything it lent. Null is accepted.
+     */
+    static void kmip_transfer_report_free(MemorySegment report) {
+        try {
+            KMIP_TRANSFER_REPORT_FREE.invokeExact(report);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_PROBE_STOP_NEW =
         Library.function("kmip_probe_stop_new", FunctionDescriptor.of(ADDRESS));
 
@@ -5731,6 +5935,19 @@ final class Native {
         "kmip_signing_key_sign",
         "kmip_signing_key_free",
         "kmip_byok_wrap",
+        "kmip_transfer",
+        "kmip_transfer_report_complete",
+        "kmip_transfer_report_dry_run",
+        "kmip_transfer_report_source",
+        "kmip_transfer_report_stopped",
+        "kmip_transfer_report_note_count",
+        "kmip_transfer_report_note",
+        "kmip_transfer_report_object_count",
+        "kmip_transfer_report_object",
+        "kmip_transfer_report_text",
+        "kmip_transfer_report_json",
+        "kmip_transfer_report_csv",
+        "kmip_transfer_report_free",
         "kmip_probe_stop_new",
         "kmip_probe_stop_now",
         "kmip_probe_stop_free",

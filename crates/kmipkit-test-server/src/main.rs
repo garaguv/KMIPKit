@@ -102,6 +102,15 @@
 //! `google`) finds in `<wrapped>` the key `<id>` of the server of `<port>`, as
 //! OpenSSL says, and how many objects that server holds.
 //!
+//! The line `transfer <how>` starts two new servers each time, of KMIP 2.1, for
+//! the tests of moving the objects of one to the other (`fake/moving.rs`). `<how>`
+//! is `import`, if both have *Export* and *Import*, or `register`, if they have not.
+//! It is answered with `transfer <source port> <target port>`. The source has `kek-source`, an AES key that
+//! wraps, `aes`, `aes-old`, `aes-leaked`, `rsa-private`, `rsa-public`, `password`, `opaque`
+//! and `hsm-only`, which does not leave it. The target has the same wrapping key,
+//! `kek-target`, and nothing else. `holds <port>` is answered with `holds <n>`: how
+//! many objects one of them has.
+//!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
 //! which ends in 10 days, `shop`, in 200, and `broken`, which is none
@@ -140,6 +149,7 @@ use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::{env, fs, io};
 
+use fake::moving::Moves;
 use fake::wrapping::{CLOUD_KEY, Wraps};
 use kmipkit_probe::options;
 
@@ -225,6 +235,7 @@ fn main() {
     let mut post_quantum = None;
     let mut signing = None;
     let mut wrapping: Vec<servers::Server> = Vec::new();
+    let mut moving = Vec::new();
     let mut authorities: Vec<servers::Server> = Vec::new();
     let mut scenarios: Vec<deviant::Scenario> = Vec::new();
     out.flush().unwrap();
@@ -291,6 +302,24 @@ fn main() {
                 let answer = format!("wraps {}", server.port);
                 wrapping.push(server);
                 answer
+            }
+            Some(("transfer", how)) => {
+                let moves = match how {
+                    "import" => Moves::ExportAndImport,
+                    "register" => Moves::GetAndRegister,
+                    _ => panic!("transfer import or register, not {how}"),
+                };
+                let (source, target) = servers::serve_transfer(&certificates, moves);
+                let answer = format!("transfer {} {}", source.port, target.port);
+                moving.extend([source, target]);
+                answer
+            }
+            Some(("holds", port)) => {
+                let server = moving
+                    .iter()
+                    .find(|server| server.port.to_string() == port)
+                    .unwrap_or_else(|| panic!("no server at {port}"));
+                format!("holds {}", server.state.lock().unwrap().stored())
             }
             Some(("opens", given)) => {
                 let words: Vec<&str> = given.split(' ').collect();

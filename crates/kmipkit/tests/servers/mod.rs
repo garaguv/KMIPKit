@@ -99,6 +99,16 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
 /// Runs an example of the crate as a reader does, against the server of
 /// `port`, and gives what it prints.
 pub fn run_example(name: &str, certificates: &Certificates, port: u16) -> String {
+    run_example_with(name, certificates, port, &[])
+}
+
+/// [`run_example`], with more variables of the environment.
+pub fn run_example_with(
+    name: &str,
+    certificates: &Certificates,
+    port: u16,
+    more: &[(&str, String)],
+) -> String {
     let folder = std::env::temp_dir().join(format!("kmipkit-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     let write = |name: &str, contents: Vec<u8>| {
@@ -124,12 +134,31 @@ pub fn run_example(name: &str, certificates: &Certificates, port: u16) -> String
         .env("WRAPPING_KEY", wrapping_key)
         .env_remove("KMIP_PROFILE")
         .env_remove("KMIP_CONNECTION")
+        .envs(more.iter().map(|(name, value)| (name, value)))
         .output()
         .unwrap();
     std::fs::remove_dir_all(&folder).unwrap();
     let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).replace("\r\n", "\n");
     assert!(output.status.success(), "{}", text(&output.stderr));
     text(&output.stdout)
+}
+
+/// The two servers of a transfer ([`crate::fake::moving`]): the source, with
+/// some objects of each kind, and the target, with the wrapping key alone.
+pub fn serve_transfer(
+    certificates: &Certificates,
+    moves: crate::fake::moving::Moves,
+) -> (Server, Server) {
+    use crate::fake::moving;
+    let versions = [Version::V2_1];
+    let (source, target) = (serve(certificates, 0), serve(certificates, 0));
+    *source.state.lock().unwrap() = moving::source(&versions, moves);
+    *target.state.lock().unwrap() = moving::with_wrapping_key(&versions, moves, "kek-target");
+    for server in [&source, &target] {
+        let mut state = server.state.lock().unwrap();
+        (state.signs, state.authenticates) = (true, true);
+    }
+    (source, target)
 }
 
 /// A server as [`serve`] makes that is a certificate

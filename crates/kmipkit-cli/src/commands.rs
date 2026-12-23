@@ -14,6 +14,7 @@ use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, DeactivationReasonCode, Enumeration, Mask,
     QueryFunction, ResultReason, RevocationReasonCode, State, Tag,
 };
+use kmipkit::transfer::{TransferOptions, transfer};
 use kmipkit::{Client, Secret, Version, profiles};
 use kmipkit_agility::{
     Capability, Guard, InventoryCertificate, InventoryOptions, KeyError, MadeUnder, Policy,
@@ -39,6 +40,9 @@ pub fn run(args: &Args) -> Result<Done, Failure> {
     }
     if args.command.path == "run" {
         return run_program(args, &settings);
+    }
+    if args.command.path == "transfer" {
+        return move_objects(args, &settings);
     }
     let (mut client, guard) = settings.connect(args)?;
     let client = &mut client;
@@ -906,6 +910,74 @@ fn rewrap_all(args: &Args, client: &mut Client) -> Result<Done, Failure> {
         } else {
             crate::FAILED
         },
+    })
+}
+
+fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
+    let name = args.operand()?;
+    let journal = args
+        .value("journal")
+        .ok_or_else(|| Failure::Usage("transfer needs --journal FILE".into()))?;
+    let mut options = TransferOptions::new()
+        .dry_run(args.on("dry-run"))
+        .allow_clear_material(args.on("allow-clear-material"))
+        .register_only(args.on("register-only"))
+        .check_use(args.on("check-use"));
+    match (
+        args.value("wrapping-key-from"),
+        args.value("wrapping-key-to"),
+    ) {
+        (Some(from), Some(to)) => options = options.wrapping_key(from, to),
+        (None, None) => {}
+        _ => {
+            return Err(Failure::Usage(
+                "--wrapping-key-from and --wrapping-key-to go together".into(),
+            ));
+        }
+    }
+    if let Some(list) = args.value("only") {
+        let ids: Vec<&str> = list.split(',').map(str::trim).collect();
+        if ids.contains(&"") {
+            return Err(Failure::Usage(format!("--only {list}: ID,ID...")));
+        }
+        options = options.only(ids);
+    }
+    let target = Settings::target(args)?;
+    if settings.is_same_server(&target) {
+        return Err(Failure::Usage(
+            "both servers are the same one: --server and --to-server".into(),
+        ));
+    }
+    // It is written over in each run, but not over a file that is another thing.
+    let header = "source_id,target_id,";
+    if let Some(table) = args.value("table")
+        && Path::new(table).exists()
+        && !std::fs::read(table).is_ok_and(|old| old.starts_with(header.as_bytes()))
+    {
+        return Err(Failure::Other(
+            format!("{table}: it exists and is not a table of identifiers"),
+            Some("--table names a new file, or that of an earlier run".into()),
+        ));
+    }
+    let (mut source, _) = settings.connect(args)?;
+    let (mut target, _) = target.connect(args)?;
+    let report = transfer(&mut source, &mut target, name, Path::new(journal), &options)?;
+    let mut text = report.to_text();
+    let mut complete = report.is_complete();
+    if let Some(table) = args.value("table") {
+        // What was done is told, also if this fails.
+        match std::fs::write(table, report.to_csv()) {
+            Ok(()) => text.push_str(&format!("\nidentifiers written to {table}\n")),
+            Err(error) => {
+                complete = false;
+                eprintln!("kmipkit: {table}: {error}: run it again, nothing is moved twice");
+            }
+        }
+    }
+    Ok(Done {
+        json: serde_json::from_str(&report.to_json()).expect("the report is JSON"),
+        text,
+        code: if complete { crate::OK } else { crate::FAILED },
     })
 }
 

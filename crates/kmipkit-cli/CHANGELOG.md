@@ -13,6 +13,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `kmipkit transfer NAME --to-server SERVER --journal FILE`: moves the keys and
+  other objects of a KMIP server to another, wrapped on the way, with a rehearsal
+  (`--dry-run`), a run that can be stopped, a report and the table of old and
+  new identifiers (docs/transfer.md). It has run against no real server.
+- `kmipkit --version`, and `-V`.
 - `kmipkit key byok ID --cloud aws|azure|google --wrapping-key FILE --out FILE`:
   the file that AWS KMS, Azure Key Vault or Google Cloud KMS imports, with the key
   wrapped by the server (docs/byok.md).

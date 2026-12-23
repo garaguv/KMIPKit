@@ -240,6 +240,12 @@ cloud (`aws`, `azure` or `google`) finds the key `id` of that server in what was
 how many objects the server holds. They are for the tests of
 [taking a key to a cloud](byok.md) of every language.
 
+To the line `transfer <how>` it answers `transfer <source port> <target port>`: two new
+servers, the first with some objects of each kind and the second with the key that
+wraps them on the way. With `import` both have *Export* and *Import*, and with `register`
+they have neither. To `holds <port>` it answers `holds <n>`, how many objects one of the two
+has. They are for the tests of [moving keys to another server](transfer.md) of every language.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`

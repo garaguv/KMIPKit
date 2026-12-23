@@ -286,6 +286,11 @@ pub enum Error {
         /// What failed.
         error: Box<Error>,
     },
+    /// Moving the objects of a server to another ([`crate::transfer`]) cannot
+    /// begin: a name, a journal or a wrapping key that cannot be used, or a
+    /// target that makes no objects. Its kind is
+    /// [`ErrorKind::Configuration`]. From 1.3.0 on.
+    Transfer(String),
 }
 
 /// A clear sentence for whoever writes the program, that says at its start
@@ -404,7 +409,10 @@ impl fmt::Display for Message<'_> {
             Error::Refused(reason) => {
                 write!(f, "the request was refused before it was sent: {reason}")
             }
-            Error::Integrity(what) | Error::Envelope(what) | Error::Key(what) => f.write_str(what),
+            Error::Integrity(what)
+            | Error::Envelope(what)
+            | Error::Key(what)
+            | Error::Transfer(what) => f.write_str(what),
             Error::PoolTimeout { waited } => {
                 write!(
                     f,
@@ -534,7 +542,8 @@ impl Error {
             | Error::UnexpectedResponse(_)
             | Error::NotPerformed
             | Error::Envelope(_)
-            | Error::Key(_) => return None,
+            | Error::Key(_)
+            | Error::Transfer(_) => return None,
         };
         Some(hint.to_string())
     }
@@ -1320,6 +1329,7 @@ impl std::error::Error for Error {
             | Error::Integrity(_)
             | Error::Envelope(_)
             | Error::Key(_)
+            | Error::Transfer(_)
             | Error::PoolTimeout { .. }
             | Error::NoCommonVersion { .. } => None,
         }
@@ -2809,6 +2819,7 @@ mod tests {
             Error::Integrity("changed".to_string()),
             Error::Envelope("a file".to_string()),
             Error::Key("too short".to_string()),
+            Error::Transfer("a journal".to_string()),
             Error::Byok {
                 step: "wrapping the key".into(),
                 hint: None,
@@ -2940,6 +2951,7 @@ mod tests {
                 | Error::Integrity(_)
                 | Error::Envelope(_)
                 | Error::Key(_)
+                | Error::Transfer(_)
                 | Error::Byok { .. } => {}
             }
         }

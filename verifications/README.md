@@ -347,3 +347,15 @@ check ([decision 0016](../docs/decisions/0016-verification-is-its-own-project.md
 On every change CI builds and starts the programs, with no KMIP server
 ([testing.md](../docs/testing.md#continuous-integration)); they run against
 one [every night](#every-night).
+
+## Moving keys from another server
+
+Three checks say what a server does of what [moving the keys of a server to
+another](../docs/transfer.md) asks of the target. In the row *Import*, "a Deactivated key of
+another server, with its dates": whether it keeps the state, the dates and the Alternative Name
+that marks the object. In the row *Register*, "a key of another server, with its dates and an
+Alternative Name": the same of what *Register* takes, and whether *Locate* finds the object by that
+name, which is how a run that lost its journal knows what is there. *Wrong result* names the
+attributes that it did not keep. In the rows of *key wrapping*, "Import a key wrapped with OpenSSL,
+unwrapping it": whether the target opens the key, so that the wrapping key is not needed after the
+move. Of the source, look at the rows *Export*, and at "Export wrapped" in those of *key wrapping*.

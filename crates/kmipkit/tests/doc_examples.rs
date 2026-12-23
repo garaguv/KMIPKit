@@ -6954,6 +6954,58 @@ mod docs_rust_telemetry_1 {
     }
 }
 
+/// `docs/rust/transfer.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_transfer_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let wrapping_key: kmipkit::protocol::Identifier = todo!();
+        use std::path::Path;
+
+        use kmipkit::transfer::{TransferOptions, transfer};
+
+        let mut old = Client::builder("old-kms.example.com").connect()?;
+        let mut new = Client::builder("new-kms.example.com").connect()?;
+        let options = TransferOptions::new().wrapping_key("kek-in-old", "kek-in-new");
+        let journal = Path::new("old-kms.journal");
+
+        // Changes nothing.
+        let rehearsal = transfer(&mut old, &mut new, "old-kms", journal, &options.clone().dry_run(true))?;
+        print!("{}", rehearsal.to_text());
+
+        let report = transfer(&mut old, &mut new, "old-kms", journal, &options)?;
+        std::fs::write("report.json", report.to_json())?;
+        std::fs::write("identifiers.csv", report.to_csv())?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/transfer.md`, example 2.
+#[rustfmt::skip]
+mod docs_rust_transfer_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        let reason: kmipkit::protocol::attributes::RevocationReason = todo!();
+        use kmipkit::transfer::{TransferOutcome, TransferReport};
+
+        fn missing(report: &TransferReport) {
+            for object in &report.objects {
+                if let TransferOutcome::NotMoved | TransferOutcome::Differs = object.outcome {
+                    let why = object.reason.as_deref().unwrap_or_default();
+                    println!("{}: {why}", object.source_id);
+                }
+            }
+            if let Some(why) = &report.stopped {
+                println!("run it again: {why}");
+            }
+        }
+        Ok(())
+    }
+}
+
 /// `docs/rust/troubleshooting.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_troubleshooting_1 {

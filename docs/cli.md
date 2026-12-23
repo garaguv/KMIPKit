@@ -390,6 +390,43 @@ The whole rotation, without stopping the programs that use the key:
    `OLD` while you may need one: what it sealed never opens again once it is
    destroyed.
 
+### `kmipkit transfer NAME`
+
+From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says
+what each became and what it lost. [Its page](transfer.md) has what is moved, how to put the wrapping
+key in both servers and what does not work. The old server is only read.
+
+`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it
+made. The old server is that of [the connection](#the-connection). The new one is a server of the
+configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its
+`password-file`, or it is asked for.
+
+| Option | |
+|---|---|
+| `--to-server NAME` | The new server, of the configuration file. Required |
+| `--journal FILE` | Where it writes what it did, to go on after a stop. It has identifiers and no key. Required |
+| `--dry-run` | Says what would happen to each object, and changes nothing |
+| `--wrapping-key-from ID`, `--wrapping-key-to ID` | The AES key that wraps the others on the way, as each server names it |
+| `--allow-clear-material` | Lets secret keys pass in clear through the memory of this program |
+| `--register-only` | *Register* also if the new server has *Import* |
+| `--only LIST` | Only these objects, by their old identifiers, separated by commas |
+| `--check-use` | Uses each key once in both servers |
+| `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not |
+
+```text
+$ kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal \
+    --wrapping-key-from 3f6c... --wrapping-key-to 88ab... --table identifiers.csv
+transfer from old-kms: 2 objects, 1 moved, 1 not moved
+
+9a1d... -> 9a1d...: moved (Symmetric Key, payments)
+  way: import, material wrapped
+  the same in both: Object Type; Cryptographic Algorithm; Cryptographic Length; ...
+...
+```
+
+The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before
+the end; the report is printed all the same. Run it again to go on.
+
 ### `kmipkit inspect FILE`
 
 What a sealed file says of itself, without a server: the KMS key (as the
@@ -497,6 +534,10 @@ program reads the secret [itself](config-secrets.md), or a file only it can read
 that takes only variables. The variables `KMIP_...` go to the program too: for the
 password of the connection, use `--password-file`.
 
+### `kmipkit --version`
+
+The version of the program, `kmipkit 1.3.0`, and nothing else. Also `-V`. From 1.3.0 on.
+
 ### `kmipkit completions SHELL`
 
 A completion script for `bash`, `zsh`, `fish` or `powershell`
@@ -528,6 +569,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `rewrap` | `{"file", "out", "from", "to"}` |
 | `rewrap-all` | `{"to", "from", "rewrapped", "already", "failed": [{"file", "kind", "message"}], "links_left_out": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty |
 | `inspect` | `{"file", "key", "segment_size", "header_size", "sealed_size", "plaintext_size"}` |
+| `transfer` | `{"source", "dry_run", "complete", "stopped": why it did not get to the end, or null, "notes": [...], "objects": [{"source_id", "target_id", "object_type", "name", "outcome": "moved"/"already_there"/"would_move"/"differs"/"not_moved", "reason", "way": "import"/"register", "material": "wrapped"/"as_stored"/"public"/"clear", "lost": [...], "compared": [...], "not_compared": [...]}]}`; exit status 1 if not `complete` |
 | `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}` |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
@@ -543,7 +585,7 @@ later version; none is removed or changed (a MAJOR version would).
 | Status | Meaning |
 |---|---|
 | 0 | Done. (`run`: once the program runs, the status is the program's.) |
-| 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`. |
+| 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
 | 3 | It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). |
 

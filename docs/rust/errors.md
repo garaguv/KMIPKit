@@ -153,6 +153,7 @@ can be added without breaking programs.
 | `Envelope(String)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
 | `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. From 1.3.0 on. |
 | `Byok { step, hint, error }` | That of `error` | Wrapping a key [for a cloud](byok.md) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on. |
+| `Transfer(String)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
 | `InvalidRequest(protocol::Error)` | `InvalidRequest` | The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks. |
 | `Encode(_)` | `InvalidRequest` | The request is too large or too deeply nested to encode. |
 | `NotInProduct { what, product, version }` | `InvalidRequest` | The request uses something of a vendor that the declared version of its product does not have ([vendors.md](../vendors.md#the-version-of-the-product)). |

@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `Transfer::run`, with `TransferOptions`, `TransferReport` and `TransferredObject`: moves the
+  keys and other objects of a KMIP server to another, wrapped on the way, with a
+  rehearsal, a run that can be stopped, a report and the table of old and new
+  identifiers ([docs/cpp/transfer.md](../../docs/cpp/transfer.md)). It has run against no
+  real server. It needs a kmipkit_c of 1.3.0 or later.
 - `Byok::wrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
   Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
   ([docs/cpp/byok.md](../../docs/cpp/byok.md)). It needs a kmipkit_c of 1.3.0 or later.

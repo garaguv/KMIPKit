@@ -16,6 +16,13 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `transfer::transfer`: moves the keys and other objects of a KMIP server to
+  another, with their attributes, state and links. With *Export* and *Import*, or with
+  *Get* and *Register*; wrapped on the way, or in clear only if
+  `allow_clear_material` says so. It can be rehearsed (`dry_run`), stopped and run
+  again, and its report has what was lost of each object and the table of old
+  and new identifiers ([docs/transfer.md](../../docs/transfer.md)).
+  `Error::Transfer`, for what cannot begin. It has run against no real server.
 - `byok::wrap`: takes a key of the KMS to AWS KMS, Azure Key Vault or Google
   Cloud KMS. The KMS wraps it with the public key the cloud gives, and the
   result is the file its command line imports; the key is never in clear outside

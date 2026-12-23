@@ -211,6 +211,24 @@ const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on.",
     ),
     (
+        "KMIP_TRANSFER_OUTCOME_",
+        "TransferOutcome",
+        "",
+        "What happened to an object of a transfer (`kmipkit.transfer`). From 1.3.0 on.",
+    ),
+    (
+        "KMIP_TRANSFER_WAY_",
+        "TransferWay",
+        "",
+        "How an object is made in the target (`kmipkit.transfer`). From 1.3.0 on.",
+    ),
+    (
+        "KMIP_TRANSFER_MATERIAL_",
+        "TransferMaterial",
+        "",
+        "How its material travels (`kmipkit.transfer`). From 1.3.0 on.",
+    ),
+    (
         "KMIP_CONNECTION_",
         "Connection",
         "",
@@ -962,6 +980,7 @@ fn added_after_1_0(name: &str) -> Option<&'static str> {
         _ if name.starts_with("kmip_jws_") => Some("1.3.0"),
         _ if name.starts_with("kmip_signing_key_") => Some("1.3.0"),
         _ if name.starts_with("kmip_byok_") => Some("1.3.0"),
+        _ if name.starts_with("kmip_transfer") => Some("1.3.0"),
         _ if name.starts_with("kmip_rewrap_report_") => Some("1.2.0"),
         _ if name.starts_with("kmip_envelope_") => Some("1.1.0"),
         _ => None,

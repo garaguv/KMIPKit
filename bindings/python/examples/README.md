@@ -41,6 +41,7 @@ whole, with what they print, and its tests run them and compare:
 | [`jwt_tokens.py`](jwt_tokens.py) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with PyJWT, which it needs (`pip install 'pyjwt[crypto]'`) ([the guide](../../../docs/python/jwt.md)). From 1.3.0 on |
 | [`signing_key.py`](signing_key.py) | A certificate request and a certificate, each signed with a key that never leaves the KMS, with the package `cryptography`, which it needs (`pip install 'kmipkit[cryptography]'`) ([the guide](../../../docs/python/platform-keys.md)). From 1.3.0 on |
 | [`byok_wrap.py`](byok_wrap.py) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/python/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
+| [`transfer_keys.py`](transfer_keys.py) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/python/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
 
 ## Running them
 

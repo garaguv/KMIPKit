@@ -92,6 +92,18 @@ public sealed class ExamplesTest
         Assert.Equal(384, new FileInfo(TestServer.Get().FilePath("EncryptedKeyMaterial.bin")).Length);
     }
 
+    /// <summary>Between two servers of the test server that have <em>Export</em> and <em>Import</em>.</summary>
+    [Fact]
+    public void MovesAKeyToAnotherServer()
+    {
+        string[] ports = TransferTest.Servers("import");
+        string printed = Run("TransferExample", ("KMIP_PORT", ports[0]), ("KMIP_TARGET_PORT", ports[1]),
+            ("KMIP_WRAPPING_KEY", "kek-source"), ("KMIP_TARGET_WRAPPING_KEY", "kek-target"));
+        Assert.Contains("1 would move", printed, StringComparison.Ordinal);
+        Assert.Contains("1 moved", printed, StringComparison.Ordinal);
+        Assert.Equal(1, TransferTest.Holds(ports[1]));
+    }
+
     /// <summary>
     /// Against the server of the test server that does ML-DSA and ML-KEM for real; without an OpenSSL
     /// that can, there is none, and the test says it was skipped.

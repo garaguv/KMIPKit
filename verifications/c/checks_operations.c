@@ -986,6 +986,95 @@ static kmip_attributes *aes_256_attributes(session *s)
     return kit_key_attributes(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 256, CIPHER_USAGE);
 }
 
+/* What marks an object as that of another server (docs/transfer.md). */
+static const kmip_item *alternative_name(session *s)
+{
+    kmip_item *name = kmip_item_structure(KMIP_TAG_ALTERNATIVE_NAME);
+    kmip_item_add(name, kmip_item_text(KMIP_TAG_ALTERNATIVE_NAME_VALUE, new_name(s)));
+    kmip_item_add(name,
+                  kmip_item_enumeration(KMIP_TAG_ALTERNATIVE_NAME_TYPE,
+                                        KMIP_ALTERNATIVE_NAME_TYPE_UNINTERPRETED_TEXT_STRING));
+    return keep_item(s, name);
+}
+
+enum { MOST_GIVEN = 5 };
+
+/* Whether the object has these attributes as they were given. */
+static bool kept_as_given(session *s, const char *step, const char *id,
+                          const kmip_item *const *given, size_t count)
+{
+    uint32_t tags[MOST_GIVEN] = {0};
+    for (size_t i = 0; i < count; i++) {
+        tags[i] = kmip_item_tag(given[i]);
+    }
+    item_array found;
+    if (!kit_attributes(s, id, tags, count, &found)) {
+        return false;
+    }
+    strings lost = {0};
+    for (size_t i = 0; i < count; i++) {
+        if (!items_contain(found, given[i])) {
+            strings_add(&lost, tag_label(s, tags[i]));
+        }
+    }
+    const char *lacking = joined(s, &lost, ", ");
+    bool all = lost.count == 0;
+    strings_free(&lost);
+    return ensure(s, all, "%s did not keep %s", step, lacking);
+}
+
+static kmip_attributes *aes_256_with(session *s, const kmip_item *const *given, size_t count)
+{
+    kmip_attributes *attributes = aes_256_attributes(s);
+    for (size_t i = 0; i < count; i++) {
+        kmip_attributes_add_item(attributes, kmip_item_clone(given[i]));
+    }
+    return attributes;
+}
+
+static bool import_of_another_server(session *s, const void *argument)
+{
+    (void)argument;
+    const char *new_id = new_name(s);
+    const kmip_item *given[MOST_GIVEN] = {
+        keep_item(s, kmip_item_enumeration(KMIP_TAG_STATE, KMIP_STATE_DEACTIVATED)),
+        keep_item(s, kmip_item_date_time(KMIP_TAG_INITIAL_DATE, 1500000000)),
+        keep_item(s, kmip_item_date_time(KMIP_TAG_ACTIVATION_DATE, 1500000100)),
+        keep_item(s, kmip_item_date_time(KMIP_TAG_DEACTIVATION_DATE, 1600000000)),
+        alternative_name(s),
+    };
+    kmip_import_response imported = KMIP_IMPORT_RESPONSE_INIT;
+    if (!import(s, "Import", new_id, seeded_key(s, 6), aes_256_with(s, given, MOST_GIVEN), NULL,
+                &imported)) {
+        return false;
+    }
+    track(s, imported.unique_identifier.text);
+    return kept_as_given(s, "Import", imported.unique_identifier.text, given, MOST_GIVEN);
+}
+
+static bool register_of_another_server(session *s, const void *argument)
+{
+    (void)argument;
+    const kmip_item *given[] = {
+        keep_item(s, kmip_item_date_time(KMIP_TAG_ACTIVATION_DATE, 1500000100)),
+        keep_item(s, kmip_item_date_time(KMIP_TAG_ORIGINAL_CREATION_DATE, 1500000000)),
+        alternative_name(s),
+    };
+    const char *id = NULL;
+    if (!kit_register(s, seeded_key(s, 7), aes_256_with(s, given, 3), &id) ||
+        !kept_as_given(s, "Register", id, given, 3)) {
+        return false;
+    }
+    kmip_attributes *marked = keep_attributes(s);
+    kmip_attributes_add_item(marked, kmip_item_clone(given[2]));
+    kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
+    if (!locate(s, marked, NULL, NULL, &found)) {
+        return false;
+    }
+    return ensure(s, only_id(found.unique_identifiers, id), "Locate found %s, expected [%s]",
+                  ids_line(s, found.unique_identifiers), id);
+}
+
 static bool import_replace_existing(session *s, const void *argument)
 {
     (void)argument;
@@ -1045,6 +1134,15 @@ static void storing(session *s)
     check(s, OP, "Import", "Replace Existing",
           "Import (new identifier); Import again with Replace Existing and other material; Get",
           import_replace_existing, NULL);
+    /* What moving the keys of a server to another needs (docs/transfer.md). */
+    check(s, OP, "Import", "a Deactivated key of another server, with its dates",
+          "Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation "
+          "Date; Alternative Name); Get Attributes",
+          import_of_another_server, NULL);
+    check(s, OP, "Register", "a key of another server, with its dates and an Alternative Name",
+          "Register (AES-256; Activation Date in the past, Original Creation Date, Alternative "
+          "Name); Get Attributes; Locate (Alternative Name)",
+          register_of_another_server, NULL);
 }
 
 /* ---- Attribute operations ----------------------------------------------------------- */

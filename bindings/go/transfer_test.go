@@ -1,0 +1,153 @@
+package kmipkit_test
+
+import (
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+)
+
+// The objects of a server moved to another (docs/transfer.md), between two of the
+// test server.
+
+// transferServers starts a source, with objects to move, and a target that has
+// Import ("import") or not ("register"), and gives their ports.
+func transferServers(t *testing.T, how string) (*testServer, string, string) {
+	t.Helper()
+	s := needServer(t)
+	answer := strings.Fields(s.ask(t, "transfer "+how))
+	return s, answer[1], answer[2]
+}
+
+func connectTo(t *testing.T, s *testServer, port string) *kmipkit.Client {
+	t.Helper()
+	number, err := strconv.ParseUint(port, 10, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	options := s.options()
+	options.Port = uint16(number)
+	return s.connect(t, options)
+}
+
+func transferred(t *testing.T, report *kmipkit.TransferReport, id string) kmipkit.TransferredObject {
+	t.Helper()
+	for _, object := range report.Objects {
+		if object.SourceID == id {
+			return object
+		}
+	}
+	t.Fatalf("%s is not in the report:\n%s", id, report.Text)
+	return kmipkit.TransferredObject{}
+}
+
+func TestTheObjectsAreMoved(t *testing.T) {
+	for how, way := range map[string]kmipkit.TransferWay{
+		"import": kmipkit.TransferImport, "register": kmipkit.TransferRegister,
+	} {
+		s, from, to := transferServers(t, how)
+		source, target := connectTo(t, s, from), connectTo(t, s, to)
+		journal := filepath.Join(t.TempDir(), "old.journal")
+		run := func(options kmipkit.TransferOptions) *kmipkit.TransferReport {
+			t.Helper()
+			options.WrappingKeyInSource, options.WrappingKeyInTarget = "kek-source", "kek-target"
+			report, err := kmipkit.Transfer(source, target, "old", journal, &options)
+			if err != nil {
+				t.Fatalf("%s: %v", how, err)
+			}
+			return report
+		}
+
+		rehearsal := run(kmipkit.TransferOptions{DryRun: true})
+		if got := transferred(t, rehearsal, "aes").Outcome; got != kmipkit.TransferWouldMove || !rehearsal.DryRun {
+			t.Errorf("%s: %v", how, got)
+		}
+		if _, err := os.Stat(journal); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("%s: a rehearsal wrote the journal: %v", how, err)
+		}
+		if got := s.ask(t, "holds "+to); got != "holds 1" {
+			t.Errorf("%s: a rehearsal: %s", how, got)
+		}
+
+		report := run(kmipkit.TransferOptions{})
+		if report.Source != "old" || report.Stopped != "" || report.Complete {
+			t.Errorf("%s: %+v", how, report)
+		}
+		aes := transferred(t, report, "aes")
+		if aes.Outcome != kmipkit.TransferMoved || aes.Way != way || aes.Material != kmipkit.TransferWrapped ||
+			aes.ObjectType != "Symmetric Key" || len(aes.Compared) < 4 {
+			t.Errorf("%s: %+v", how, aes)
+		}
+		if got := transferred(t, report, "rsa-public").Material; got != kmipkit.TransferPublic {
+			t.Errorf("%s: %v", how, got)
+		}
+		hsm := transferred(t, report, "hsm-only")
+		if hsm.Outcome != kmipkit.TransferNotMoved || hsm.TargetID != "" || hsm.Way != 0 || hsm.Reason == "" ||
+			!strings.Contains(report.Text, hsm.Reason) {
+			t.Errorf("%s: %+v", how, hsm)
+		}
+		if !strings.Contains(report.CSV, "\r\naes,"+aes.TargetID+",Symmetric Key,") ||
+			!strings.Contains(report.JSON, `"outcome": "moved"`) {
+			t.Errorf("%s: %s\n%s", how, report.CSV, report.JSON)
+		}
+
+		held := s.ask(t, "holds "+to)
+		again := run(kmipkit.TransferOptions{Only: []string{"aes"}})
+		if got := transferred(t, again, "aes").Outcome; got != kmipkit.TransferAlreadyThere || !again.Complete {
+			t.Errorf("%s: again: %v", how, got)
+		}
+		if got := s.ask(t, "holds "+to); got != held {
+			t.Errorf("%s: again: %s, not %s", how, got, held)
+		}
+		if none := run(kmipkit.TransferOptions{Only: []string{}}); len(none.Objects) != 0 {
+			t.Errorf("%s: an empty list moved %d", how, len(none.Objects))
+		}
+	}
+}
+
+func TestWhatNoObjectCanGoWithoutIsAnError(t *testing.T) {
+	s, from, to := transferServers(t, "import")
+	source, target := connectTo(t, s, from), connectTo(t, s, to)
+	journal := filepath.Join(t.TempDir(), "old.journal")
+	for _, wrong := range []struct {
+		name    string
+		target  *kmipkit.Client
+		options *kmipkit.TransferOptions
+		kind    kmipkit.Status
+	}{
+		{"a b", target, nil, kmipkit.StatusConfiguration},
+		{"old", source, nil, kmipkit.StatusInvalidArgument},
+		{"old", nil, nil, kmipkit.StatusInvalidArgument},
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: "aes"}, kmipkit.StatusInvalidArgument},
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: "aes", WrappingKeyInTarget: "kek-target"},
+			kmipkit.StatusConfiguration},
+	} {
+		report, err := kmipkit.Transfer(source, wrong.target, wrong.name, journal, wrong.options)
+		if kind := kindOf(err); kind != wrong.kind || report != nil {
+			t.Errorf("%v: %v", err, kind)
+		}
+	}
+}
+
+func TestTheExampleMovesAKey(t *testing.T) {
+	s, from, to := transferServers(t, "import")
+	dir := t.TempDir()
+	if out, err := goCommand(t, "", "", "build", "-o", dir+string(filepath.Separator),
+		"./examples/transfer").CombinedOutput(); err != nil {
+		t.Fatalf("the example does not build:\n%s", out)
+	}
+	out, err := example(dir, "transfer", "KMIP_HOST=localhost", "KMIP_PORT="+from, "KMIP_CA="+s.file("ca.pem"),
+		"KMIP_CERT="+s.file("client.pem"), "KMIP_KEY="+s.file("client.key"), "KMIP_TARGET_PORT="+to,
+		"KMIP_WRAPPING_KEY=kek-source", "KMIP_TARGET_WRAPPING_KEY=kek-target").Output()
+	if err != nil || !strings.Contains(string(out), "1 would move") || !strings.Contains(string(out), "1 moved") {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if got := s.ask(t, "holds "+to); got != "holds 1" {
+		t.Error(got)
+	}
+}

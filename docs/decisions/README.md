@@ -66,6 +66,7 @@ under the table says so.
 | [0059](0059-certificates-expiry-and-renewal.md) | Certificates: read to know when they end, renewed in steps that can be repeated | Accepted |
 | [0060](0060-platform-keys.md) | A key of the KMS through the interface each platform has for keys | Accepted |
 | [0061](0061-bring-your-own-key.md) | Bring your own key: the KMS wraps it for the cloud, in one function without options | Accepted |
+| [0062](0062-moving-keys-between-servers.md) | Moving the keys of a server to another: a transfer, in one function of the core | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -182,6 +183,7 @@ that of a decision of 1.3.0, not merged yet.
 | Who says that a certificate of the KMS is about to end, and how is it renewed? | [0059](0059-certificates-expiry-and-renewal.md) |
 | How does a TLS server, or a library that makes certificates, sign with a key of the KMS without knowing KMIP? | [0060](0060-platform-keys.md) |
 | How is a key of the KMS taken to AWS, Azure or Google without being in clear? | [0061](0061-bring-your-own-key.md) |
+| How are the keys of a server moved to another, and what is lost? | [0062](0062-moving-keys-between-servers.md) |
 | How does an administrator or a script manage keys and policies without writing a program? | [0044](0044-the-command-line.md) |
 | How does a Spring Boot or ASP.NET Core application get its client, its health check and its key ring sealed? | [0045](0045-integrations-with-frameworks.md) |
 | How can a program change its algorithms, or move to post-quantum ones, without changing its code? | [0036](0036-crypto-agility-a-package-of-its-own.md), [0037](0037-the-central-server-who-gets-what.md) |

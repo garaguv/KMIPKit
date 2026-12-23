@@ -136,6 +136,17 @@ class Servers:
         how many objects it holds: `opens yes 1`."""
         return self._ask(f"opens {port} {cloud} {key} {wrapped.hex()}")
 
+    def transfer(self, how: str) -> tuple[int, int]:
+        """The ports of a new source, with objects to move, and of a new
+        target that has *Import* (`import`) or not (`register`)."""
+        started, source, target = self._ask(f"transfer {how}").split()
+        assert started == "transfer"
+        return int(source), int(target)
+
+    def holds(self, port: int) -> int:
+        """How many objects one of those two holds."""
+        return int(self._ask(f"holds {port}").removeprefix("holds "))
+
     def replay(self, directory: Path) -> None:
         """Writes in `directory` the `profile.yaml` and the `report.md` the
         Rust library gives for the transcript of Cosmian KMS."""

@@ -85,7 +85,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(23, sources.size(), sources::toString);
+        assertEquals(24, sources.size(), sources::toString);
     }
 
     @Test
@@ -233,6 +233,20 @@ class ExamplesTest {
         variables.put("WRAPPING_KEY", test.file("wrapping-key.pem").toString());
         assertEquals("wrote 384 bytes for AWS KMS\n", output("ByokExample", java("ByokExample", variables)));
         assertEquals(384, Files.size(test.file("EncryptedKeyMaterial.bin")));
+    }
+
+    /** Between two servers of the test server that have <em>Export</em> and <em>Import</em>. */
+    @Test
+    void theKeyIsMovedToAnotherServer() throws Exception {
+        String[] ports = TransferTest.servers("import");
+        Map<String, String> variables = new java.util.HashMap<>(server(TestServer.get()));
+        variables.put("KMIP_PORT", ports[0]);
+        variables.put("KMIP_TARGET_PORT", ports[1]);
+        variables.put("KMIP_WRAPPING_KEY", "kek-source");
+        variables.put("KMIP_TARGET_WRAPPING_KEY", "kek-target");
+        String output = output("TransferExample", java("TransferExample", variables));
+        assertTrue(output.contains("1 would move") && output.contains("1 moved"), output);
+        assertEquals(1, TransferTest.holds(ports[1]));
     }
 
     /** Against a server of the test server that authenticates its Encrypt (it says it is Acme KMS). */

@@ -21,6 +21,7 @@ from cryptography.x509.oid import NameOID
 from kmipkit import Attributes, Id, Item, mask_describe, tag_name, vendor_tag
 from kmipkit.constants import (
     AdjustmentType,
+    AlternativeNameType,
     BlockCipherMode,
     CertificateRequestType,
     CertificateType,
@@ -999,6 +1000,67 @@ def aes_256_attributes() -> Attributes:
     return kit.key_attributes(CryptographicAlgorithm.AES, 256, CIPHER_USAGE)
 
 
+def alternative_name(value: str) -> Item:
+    """What marks an object as that of another server (docs/transfer.md)."""
+    return Item.structure(
+        Tag.ALTERNATIVE_NAME,
+        Item.text(Tag.ALTERNATIVE_NAME_VALUE, value),
+        Item.enumeration(Tag.ALTERNATIVE_NAME_TYPE, AlternativeNameType.UNINTERPRETED_TEXT_STRING),
+    )
+
+
+def aes_256_with(given: Sequence[Item]) -> Attributes:
+    attributes = aes_256_attributes()
+    for item in given:
+        attributes.add_item(item)
+    return attributes
+
+
+def kept(s: Session, step: str, identifier: str, given: Sequence[Item]) -> bool:
+    """Whether the object has these attributes as they were given."""
+    found = kit.attributes(s, identifier, [item.tag for item in given])
+    if found is None:
+        return False
+    lost = [s.tag_label(item.tag) for item in given if not kit.items_contain(found, item)]
+    return s.ensure(not lost, f"{step} did not keep {', '.join(lost)}")
+
+
+def import_of_another_server(s: Session, argument: Any) -> bool:
+    new_id = s.new_name()
+    given = (
+        Item.enumeration(Tag.STATE, State.DEACTIVATED),
+        Item.date_time(Tag.INITIAL_DATE, 1_500_000_000),
+        Item.date_time(Tag.ACTIVATION_DATE, 1_500_000_100),
+        Item.date_time(Tag.DEACTIVATION_DATE, 1_600_000_000),
+        alternative_name(s.new_name()),
+    )
+    imported = import_object(s, "Import", new_id, seeded_key(6), aes_256_with(given), None)
+    if imported is None:
+        return False
+    stored = _text(imported.unique_identifier)
+    s.track(stored)
+    return kept(s, "Import", stored or "", given)
+
+
+def register_of_another_server(s: Session, argument: Any) -> bool:
+    mark = alternative_name(s.new_name())
+    given = (
+        Item.date_time(Tag.ACTIVATION_DATE, 1_500_000_100),
+        Item.date_time(Tag.ORIGINAL_CREATION_DATE, 1_500_000_000),
+        mark,
+    )
+    identifier = kit.register(s, seeded_key(7), aes_256_with(given))
+    if identifier is None or not kept(s, "Register", identifier, given):
+        return False
+    found = locate(s, Attributes().add_item(mark))
+    if found is None:
+        return False
+    return s.ensure(
+        only_id(found.unique_identifiers, identifier),
+        f"Locate found {ids_line(found.unique_identifiers)}, expected [{identifier}]",
+    )
+
+
 def import_replace_existing(s: Session, argument: Any) -> bool:
     new_id = s.new_name()
     first = import_object(s, "Import", new_id, seeded_key(4), aes_256_attributes(), None)
@@ -1077,6 +1139,23 @@ def storing(s: Session) -> None:
         "Replace Existing",
         "Import (new identifier); Import again with Replace Existing and other material; Get",
         import_replace_existing,
+    )
+    # What moving the keys of a server to another needs (docs/transfer.md).
+    s.check(
+        OP,
+        "Import",
+        "a Deactivated key of another server, with its dates",
+        "Import (new Unique Identifier; State Deactivated; Initial, Activation and Deactivation "
+        "Date; Alternative Name); Get Attributes",
+        import_of_another_server,
+    )
+    s.check(
+        OP,
+        "Register",
+        "a key of another server, with its dates and an Alternative Name",
+        "Register (AES-256; Activation Date in the past, Original Creation Date, Alternative "
+        "Name); Get Attributes; Locate (Alternative Name)",
+        register_of_another_server,
     )
 
 

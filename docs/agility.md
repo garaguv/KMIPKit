@@ -409,6 +409,10 @@ In [Rust](rust/agility.md#migration-re-encryption-and-two-signatures),
 [Go](go/agility.md#migration-re-encryption-and-two-signatures). Why it is so:
 [decision 0040](decisions/0040-migration-and-dual-signatures.md).
 
+This migration stays in one server: a new key takes the place of an old one, and the data
+is moved to it. Moving the keys themselves to another server, with no new key and
+no data touched, is [a transfer](transfer.md).
+
 ### Replacing a key
 
 A rotation does not change the algorithm of a key, nor its length. When the

@@ -393,6 +393,61 @@ public static class Abi
     public const uint CloudGoogle = 3u;
 
     /// <summary>
+    /// The object is in the target as it is in the source: this run put it there.
+    /// </summary>
+    public const uint TransferOutcomeMoved = 1u;
+
+    /// <summary>
+    /// It was there already, by an earlier run, and is as in the source.
+    /// </summary>
+    public const uint TransferOutcomeAlreadyThere = 2u;
+
+    /// <summary>
+    /// Only in a rehearsal: it would be moved.
+    /// </summary>
+    public const uint TransferOutcomeWouldMove = 3u;
+
+    /// <summary>
+    /// It is in the target, and the servers do not say the same of it.
+    /// </summary>
+    public const uint TransferOutcomeDiffers = 4u;
+
+    /// <summary>
+    /// It is not in the target, or it is not known.
+    /// </summary>
+    public const uint TransferOutcomeNotMoved = 5u;
+
+    /// <summary>
+    /// Made with *Import*, which takes the state, the dates and the identifier.
+    /// </summary>
+    public const uint TransferWayImport = 1u;
+
+    /// <summary>
+    /// Made with *Register*, and its state rebuilt with other operations.
+    /// </summary>
+    public const uint TransferWayRegister = 2u;
+
+    /// <summary>
+    /// Wrapped by the source with the key both servers have.
+    /// </summary>
+    public const uint TransferMaterialWrapped = 1u;
+
+    /// <summary>
+    /// Wrapped with another key, as the source keeps it.
+    /// </summary>
+    public const uint TransferMaterialAsStored = 2u;
+
+    /// <summary>
+    /// Not secret: a certificate, a public key.
+    /// </summary>
+    public const uint TransferMaterialPublic = 3u;
+
+    /// <summary>
+    /// In clear through the memory of this process.
+    /// </summary>
+    public const uint TransferMaterialClear = 4u;
+
+    /// <summary>
     /// KMIP over TLS, in TTLV.
     /// </summary>
     public const uint ProbeTransportTtlvTls = 1u;
