@@ -460,6 +460,11 @@ class Connection(Uncopied):
                 handler, lambda c, how, error: _lib().kmip_connection_serve(handle, c, how, error)
             )
 
+    @property
+    def closed(self) -> bool:
+        """Whether `close` was called. From 1.3.0 on."""
+        return self._life.closed
+
     def close(self) -> None:
         """Closes the connection. A `serve` in another thread, whatever it
         waits for, raises `ConnectionFailure` at once, or as soon as the
@@ -537,6 +542,11 @@ class Listener(Uncopied):
                 raise _closed() from None
             check(status, error)
             return Connection._own(taken(connection), self)
+
+    @property
+    def closed(self) -> bool:
+        """Whether `close` was called. From 1.3.0 on."""
+        return self._life.closed
 
     def close(self) -> None:
         """Stops listening: an `accept` that waits, in any thread, is

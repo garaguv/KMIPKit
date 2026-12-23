@@ -123,6 +123,14 @@ func (p *AsyncPool) Close() error {
 	return nil
 }
 
+// Closed is whether it is closed, or being closed. From 1.3.0 on.
+func (p *AsyncPool) Closed() bool {
+	p = original(p.self, p)
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.held == nil
+}
+
 // Version is the version of KMIP the pool speaks.
 func (p *AsyncPool) Version() Version { return p.version }
 

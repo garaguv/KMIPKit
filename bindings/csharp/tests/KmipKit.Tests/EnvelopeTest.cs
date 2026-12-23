@@ -37,6 +37,15 @@ public sealed class EnvelopeTest
     private static byte[] Bytes(int size) => Enumerable.Range(0, size).Select(i => (byte)i).ToArray();
 
     [Fact]
+    public void ItSaysWhetherItIsClosed()
+    {
+        var envelope = new Envelope("a-key");
+        Assert.False(envelope.IsClosed);
+        envelope.Dispose();
+        Assert.True(envelope.IsClosed);
+    }
+
+    [Fact]
     public void EverySizeOpensAndEveryChangeIsRefused()
     {
         using var client = Client.Connect(Options());

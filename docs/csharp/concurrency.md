@@ -132,12 +132,14 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
 - **`CancellationToken` behavior.** Passing an already-cancelled
   `CancellationToken` to `SendAsync`, `SendRawAsync`, `DetectProfileAsync`, or
   any `*Async` operation method returns a cancelled task immediately without
-  sending anything. Once a request has been handed to the native worker thread,
+  sending anything. So do, from 1.3.0 on, `Send(cancellationToken)` of a shortcut
+  and of `Retire`, and `Batch.SendAsync(cancellationToken)`, whose batch keeps its
+  requests. Once a request has been handed to the native worker thread,
   KMIP has no wire-level request cancellation; `Timeout` and `ExchangeTimeout`
   bound how long it can run. To stop waiting for it, while it goes on, use
   `task.WaitAsync(cancellationToken)`.
 - **Batches.** `using var batch = pool.Batch();` creates a batch sent with
-  `await batch.SendAsync()`.
+  `await batch.SendAsync()`, or `SendAsync(cancellationToken)`.
 - **Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, and `pool.InFlight`.
 - **Closing safely (`Dispose` / `DisposeAsync`).** `Dispose()` waits for all
   in-flight operations to finish, closes every connection, and stops the native

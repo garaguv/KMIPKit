@@ -48,7 +48,8 @@ no shortcut covers ([below](#a-field-no-shortcut-covers)).
   (`CreateCall<CreateResponse>`), or `Task<TResponse>` from `AsyncPool`
   (`CreateCall<Task<CreateResponse>>`).
 - **Arguments** match the request form: identifiers accept `string` or `Id`;
-  data is `byte[]`; algorithms, masks and tags are `uint` constants from
+  data is `byte[]` or, from 1.3.0 on, `OperationData` (in a [batch](batches.md),
+  `OperationData.OutputOf(...)`, what an earlier request produced); algorithms, masks and tags are `uint` constants from
   `KmipKit.Spec`; structures are `Item` (or `CryptographicParameters` for
   `WithParameters`).
 - A shortcut can be sent more than once, or modified between sends. Like a
@@ -145,7 +146,7 @@ Inherited from `Shortcut<TRequest, TResult, TSelf>`:
 
 | Rust | C# | Does |
 |---|---|---|
-| `.send()` | `.Send()` | Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`). |
+| `.send()` | `.Send()` | Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`, where `.Send(cancellationToken)`, from 1.3.0 on, sends nothing if the token is cancelled already). |
 | `.request()`, `.into_request()` | `.Request` | The underlying request object, to pass to a [batch](#in-a-batch), send later, or inspect. |
 | `.with(change)` | `.With(req => ...)` | Mutates any field of `.Request` ([below](#a-field-no-shortcut-covers)). |
 | per-call settings | `.WithCall(call)` | Sets the [`Call`](requests.md#more-than-the-fields-a-call) for this send. |

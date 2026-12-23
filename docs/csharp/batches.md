@@ -38,7 +38,9 @@ byte[] bytes = client.KeyBytes(results.Get(fetched).Object!);
   Placeholder* maintained by the server across items in the same batch.
 - **Data chaining.** `OperationData.OutputOf(Data.Encrypt)` references the
   output of an earlier operation in the batch (`KmipKit.Spec.Data` lists the
-  others), and `OperationData.Index(n)` references the nth data item.
+  others), and `OperationData.Index(n)` references the nth data item. The
+  cryptographic shortcuts take one in place of the bytes, from 1.3.0 on:
+  `batch.Add(client.Sign(key, OperationData.OutputOf(Data.Decrypt)).Request)`.
 - **Single-threaded use.** Build and send a batch from one thread at a time.
 
 ### Keeping an output on the server (Ephemeral)

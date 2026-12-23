@@ -98,6 +98,14 @@ func (e *Envelope) Close() error {
 	return nil
 }
 
+// Closed is whether it is closed. While it is being closed, or a setting is
+// changed, it waits for that. From 1.3.0 on.
+func (e *Envelope) Closed() bool {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	return e.handle == nil
+}
+
 func (e *Envelope) set(f func(handle *C.kmip_envelope, a *arena, failure **C.kmip_error) C.kmip_status) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()

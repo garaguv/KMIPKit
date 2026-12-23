@@ -270,7 +270,7 @@ depend on ICU libraries.
 
 When opening an issue on GitHub, include:
 
-- `KmipKit` package version, `Kmip.LibraryVersion`, `Kmip.AbiVersion`, and the
+- `KmipKit` package version, `Kmip.LibraryVersion`, `Kmip.LibraryPath`, `Kmip.AbiVersion`, and the
   commit SHA if built from source.
 - `dotnet --info`, OS/architecture, and `openssl version`.
 - Server product/version and `client.Version`.

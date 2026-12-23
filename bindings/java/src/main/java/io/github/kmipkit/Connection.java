@@ -84,6 +84,15 @@ public final class Connection implements AutoCloseable {
     }
 
     /**
+     * Whether it is closed. From 1.3.0 on.
+     *
+     * @return whether it is closed
+     */
+    public boolean isClosed() {
+        return handle.isClosed();
+    }
+
+    /**
      * Closes the connection. A {@link #serve} in another thread, whatever it
      * waits for, throws a {@link KmipException} of kind
      * {@link ErrorKind#CONNECTION} at once, or as soon as the handler's

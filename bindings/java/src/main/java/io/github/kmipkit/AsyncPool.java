@@ -791,6 +791,20 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     }
 
     /**
+     * Whether it is closed, or being closed. From 1.3.0 on.
+     *
+     * @return whether it is closed
+     */
+    public boolean isClosed() {
+        lock.readLock().lock();
+        try {
+            return closing;
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    /**
      * Waits until every request given has been answered, closes the
      * connections and stops the library's thread. From the moment it starts,
      * a request sent (also from what is chained to a future of the pool)

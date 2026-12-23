@@ -60,6 +60,11 @@ A program that changes nothing sees this:
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/rust/envelope.md](../../docs/rust/envelope.md)).
   The constants `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
+- `telemetry::Telemetry::with_providers`: the metrics and spans made with the meter and
+  tracer providers of the program instead of the global ones
+  ([docs/rust/telemetry.md](../../docs/rust/telemetry.md)).
+- `clear_trace` of `Client`, `aio::Client` and `aio::Pool`: stops the trace, as
+  `clear_request_hook` stops the hook.
 
 ### Fixed
 

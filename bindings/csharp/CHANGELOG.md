@@ -56,6 +56,15 @@ A program that changes nothing sees this:
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/csharp/envelope.md](../../docs/csharp/envelope.md)).
   Both need a kmipkit_c of 1.3.0 or later.
+- `Encrypt`, `Decrypt`, `Sign`, `SignatureVerify`, `Mac` and `MacVerify` of a `Client` and an
+  `AsyncPool` take an `OperationData` too: the output of an earlier request of a batch
+  ([docs/csharp/shortcuts.md](../../docs/csharp/shortcuts.md)).
+- `Send(cancellationToken)` of the shortcuts and of `Retire` of an `AsyncPool`, and
+  `Batch.SendAsync(cancellationToken)`: a token cancelled already gives a cancelled task,
+  and nothing is sent, as the `*Async` methods do
+  ([docs/csharp/concurrency.md](../../docs/csharp/concurrency.md)).
+- `Envelope.IsClosed`, as the other objects have it.
+- `Kmip.LibraryPath`: the file the native library was loaded from.
 
 ### Fixed
 

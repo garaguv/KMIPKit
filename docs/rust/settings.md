@@ -122,7 +122,7 @@ for the clients taken from then on
 | `client.remove_credential(&c)` | Stops sending a credential equal to `c`, added or given to the builder; whether there was one. |
 | `client.add_vendor(product)` | Which product the server is, with the same effect as `ClientBuilder::vendor`, JSON and XML names included ([vendors](vendors.md#declaring-the-servers-product)). |
 | `client.set_unreadable_attributes(..)` | The same as the builder's `unreadable_attributes`. |
-| `client.set_trace(function)` | Who is told about every exchange from now on ([diagnostics](diagnostics.md#tracing-every-exchange)). |
+| `client.set_trace(function)`, `client.clear_trace()` (from 1.3.0 on) | Who is told about every exchange from now on, or nobody ([diagnostics](diagnostics.md#tracing-every-exchange)). |
 | `client.set_request_hook(function)`, `client.clear_request_hook()` | The function asked about every request from now on, or none, as the builder's `request_hook` ([checking requests](request-hook.md)). |
 
 They apply to the calls that start after them, and to the connections the

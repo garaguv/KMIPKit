@@ -212,8 +212,3 @@ def has_probe() -> bool:
     """Whether the library was built with the probe."""
     lib()
     return "probe" not in _missing
-
-
-def library_path() -> str | None:
-    """The file the library was loaded from, once it is loaded."""
-    return None if _library is None else str(_library._name)

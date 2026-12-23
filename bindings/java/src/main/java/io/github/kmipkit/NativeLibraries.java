@@ -169,6 +169,9 @@ public final class NativeLibraries {
                 SymbolLookup lookup = Library.open(path, "the jar (OpenSSL " + each + ")");
                 flavour = each;
                 file[0] = path + " (from the jar, OpenSSL " + each + ")";
+                if (file.length > 1) {
+                    file[1] = path.toString();
+                }
                 return lookup;
             } catch (UnsatisfiedLinkError refused) {
                 tried.add(refused.getMessage());

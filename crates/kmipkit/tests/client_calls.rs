@@ -954,6 +954,22 @@ fn the_test_server_carries_out_the_shortcuts_the_bindings_test() {
 }
 
 #[test]
+fn a_trace_that_is_cleared_is_called_no_more() {
+    let mut client = Client::over(Shared::new(&[Version::V2_1]), Version::V2_1);
+    let count = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counted = std::sync::Arc::clone(&count);
+    client.set_trace(move |_| {
+        counted.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    });
+    client.create_aes_key(256).send().unwrap();
+    client.clear_trace();
+    // Dropped: nothing else has it.
+    let before = std::sync::Arc::into_inner(count).unwrap().into_inner();
+    assert!(before > 0);
+    client.create_aes_key(256).send().unwrap();
+}
+
+#[test]
 fn retire_revokes_only_an_active_object_then_destroys_it() {
     let server = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(server.clone(), Version::V2_1);

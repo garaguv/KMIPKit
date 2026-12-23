@@ -236,7 +236,8 @@ The jar calls a function the loaded library does not export: the library
 is of the jar's ABI but older than the jar (an older release, or an older
 commit). Use the release of `kmipkit_c` the jar was generated against or a
 newer one of the same ABI, or build both from the same commit.
-`Kmip.libraryVersion()` says which version was loaded; between two
+`Kmip.libraryVersion()` says which version was loaded, and
+`Kmip.libraryPath()` (from 1.3.0 on) from which file; between two
 releases, two commits of the same version are not told apart. What goes
 wrong when a library and a jar do not agree is in
 [safety](safety.md#when-native-code-fails).

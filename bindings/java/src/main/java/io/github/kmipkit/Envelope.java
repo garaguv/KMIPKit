@@ -516,6 +516,15 @@ public final class Envelope implements AutoCloseable {
         return bytes == null ? 0 : bytes.length;
     }
 
+    /**
+     * Whether it is closed. From 1.3.0 on.
+     *
+     * @return whether it is closed
+     */
+    public boolean isClosed() {
+        return handle.isClosed();
+    }
+
     /** Frees the envelope and the data keys it kept. Waits for the calls running. */
     @Override
     public void close() {

@@ -60,6 +60,12 @@ public static class Kmip
     }
 
     /// <summary>
+    /// The file <c>kmipkit_c</c> was loaded from, to know which of several it was. Only its name when the system's
+    /// loader or .NET's found it, since they do not say where. From 1.3.0 on.
+    /// </summary>
+    public static string LibraryPath => Library.LoadedFrom;
+
+    /// <summary>
     /// The OpenSSL the native library runs with, as OpenSSL names itself (<c>"OpenSSL 3.5.4 30 Sep 2025"</c>):
     /// the system's or the one built into the library, read at run time. Whether a vulnerability of OpenSSL
     /// reaches the program is a question of this version.

@@ -105,7 +105,7 @@ func shortcutCases() []shortcutCase {
 		{"create with name, usage and attribute", kmipkit.NewCreateRequest(kmipkit.ObjectTypeSymmetricKey,
 			kmipkit.WithName("k"), kmipkit.WithUsage(encryptDecrypt), kmipkit.WithAttribute(group)),
 			&kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey,
-				Attributes: named(kmipkit.NewAttributes(), "k").Add(usage(encryptDecrypt), group)}},
+				Attributes: named(kmipkit.NewAttributes(), "k").AddUsage(encryptDecrypt).Add(group)}},
 		{"create_symmetric_key", kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmChaCha20, 256),
 			&kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey,
 				Attributes: algorithmAndLength(kmipkit.CryptographicAlgorithmChaCha20, 256)}},

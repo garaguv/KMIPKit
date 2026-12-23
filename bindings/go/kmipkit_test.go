@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"path/filepath"
 	"regexp"
 	"runtime"
 	"strings"
@@ -43,6 +44,7 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, kmipkit.TagRotateName.InVersion(kmipkit.Version21), "Rotate Name in 2.1")
 	expect(t, !kmipkit.TagRotateName.InVersion(kmipkit.Version20), "Rotate Name not in 2.0")
 	expect(t, len(kmipkit.LibraryVersion()) >= 5, "library version")
+	expect(t, strings.Contains(filepath.Base(kmipkit.LibraryPath()), "kmipkit_c"), "library path "+kmipkit.LibraryPath())
 	openssl, err := kmipkit.OpenSSLVersion()
 	expect(t, err == nil && strings.HasPrefix(openssl, "OpenSSL "), "OpenSSL version "+openssl)
 	expect(t, kmipkit.ABIVersion() == kmipkit.ABI && kmipkit.ABI >= 1, "the ABI of the library is the package's")
@@ -594,8 +596,11 @@ func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {
 		}()
 	}
 	time.Sleep(100 * time.Millisecond)
+	expect(t, !pool.Closed() && !held.Closed(), "open")
 	pool.Close()
+	expect(t, pool.Closed() && !held.Closed(), "the pool is closed, and the client it lent is not")
 	held.Close()
+	expect(t, held.Closed(), "the client is closed")
 	for range 3 {
 		err := <-failures
 		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "waiting when it closed")
@@ -1128,6 +1133,7 @@ func TestListenerCloseInterruptsAccept(t *testing.T) {
 		expect(t, errors.Is(err, kmipkit.StatusListenerClosed) && errors.As(err, &failure) &&
 			strings.Contains(failure.Hint, "stop accepting"), fmt.Sprint("after close: ", err))
 		expect(t, listener.Close() == nil, "close twice")
+		expect(t, listener.Closed(), "closed")
 	}
 }
 
@@ -1272,6 +1278,8 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 	if _, err := client.Query(ctx, &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}); err != nil {
 		t.Fatalf("query: %v", err)
 	}
+	// Without waiting for what it is doing.
+	expect(t, !connection.Closed(), "open while it serves")
 	closed := make(chan error, 1)
 	go func() { closed <- connection.Close() }()
 	select {
@@ -1285,7 +1293,7 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 		strings.Contains(failure.Hint, "Connection.Close"), fmt.Sprint("closed: ", err))
 	expect(t, <-closed == nil, "close")
 	expect(t, connection.Close() == nil, "close twice")
-	expect(t, connection.Peer() == "", "closed")
+	expect(t, connection.Peer() == "" && connection.Closed(), "closed")
 }
 
 // The Client Correlation Value of a call, and of a batch, is in what is

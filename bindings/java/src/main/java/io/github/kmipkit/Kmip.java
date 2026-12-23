@@ -30,6 +30,19 @@ public final class Kmip {
     }
 
     /**
+     * The file the native library was loaded from, to know which of several
+     * it was: the one the program names, or the copy of the jar's own (on
+     * Linux and macOS it is removed as soon as it is loaded). Only its name
+     * ({@code "libkmipkit_c.so"}) when Java or the system found it, since they do
+     * not say where. From 1.3.0 on.
+     *
+     * @return the file, or its name
+     */
+    public static String libraryPath() {
+        return Library.path();
+    }
+
+    /**
      * The OpenSSL the native library runs with, as OpenSSL names itself
      * ({@code "OpenSSL 3.5.4 30 Sep 2025"}): the system's or the one built
      * into the library, read at run time. Whether a vulnerability of OpenSSL

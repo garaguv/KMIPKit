@@ -162,12 +162,9 @@ def _wrong_machine() -> None:
         return
     # The start of the library, said to be for arm64 (EM_AARCH64): what an
     # x86-64 Python finds in a library built for another processor.
-    from kmipkit import _library
+    import kmipkit
 
-    _library.lib()  # loaded, if it was not yet
-    loaded = _library.library_path()
-    assert loaded is not None
-    with open(loaded, "rb") as handle:
+    with open(kmipkit.library_path(), "rb") as handle:
         header = bytearray(handle.read(4096))
     header[18:20] = (183).to_bytes(2, "little")
     with tempfile.TemporaryDirectory() as made:

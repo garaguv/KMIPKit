@@ -408,6 +408,14 @@ func (l *Listener) Close() error {
 	return nil
 }
 
+// Closed is whether it is closed. From 1.3.0 on.
+func (l *Listener) Closed() bool {
+	l = original(l.self, l)
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return l.listener == nil
+}
+
 // errListenerClosed is what Accept on a closed listener fails with, as the
 // library says it.
 func errListenerClosed() *Error {
@@ -517,4 +525,13 @@ func (c *Connection) Close() error {
 		c.connection = nil
 	}
 	return nil
+}
+
+// Closed is whether it is closed. It does not wait for a call in progress.
+// From 1.3.0 on.
+func (c *Connection) Closed() bool {
+	c = original(c.self, c)
+	c.freeing.Lock()
+	defer c.freeing.Unlock()
+	return c.connection == nil
 }

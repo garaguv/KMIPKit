@@ -91,4 +91,41 @@ public sealed class ShortcutsTest
         client.Retire(keyId, reason).WithState(State.Active).Send();
         client.Retire(regId, reason).Send();
     }
+    /// <summary>What an earlier request of a batch produced, in place of the bytes.</summary>
+    [Fact]
+    public void TheDataMayBeTheOutputOfAnEarlierRequest()
+    {
+        var server = TestServer.Get();
+        using var client = Client.Connect(server.Options());
+        using var pool = AsyncPool.Open(server.Options(), 1);
+        OperationData output = OperationData.OutputOf(Data.Decrypt);
+        byte[] other = [1, 2, 3];
+
+        void Same(Request form, Request made, string sent)
+        {
+            Assert.Equal(form.ToString(), made.ToString());
+            Assert.Equal(client.PreviewRequest(form), sent);
+        }
+        var encrypt = new EncryptRequest { UniqueIdentifier = "k", Data = output };
+        Same(encrypt, client.Encrypt("k", output).Request, client.Encrypt("k", output).Preview());
+        Same(encrypt, pool.Encrypt("k", output).Request, pool.Encrypt("k", output).Preview());
+        var decrypt = new DecryptRequest { UniqueIdentifier = "k", Data = output };
+        Same(decrypt, client.Decrypt("k", output).Request, client.Decrypt("k", output).Preview());
+        Same(decrypt, pool.Decrypt("k", output).Request, pool.Decrypt("k", output).Preview());
+        var sign = new SignRequest { UniqueIdentifier = "k", Data = output };
+        Same(sign, client.Sign("k", output).Request, client.Sign("k", output).Preview());
+        Same(sign, pool.Sign("k", output).Request, pool.Sign("k", output).Preview());
+        var verify = new SignatureVerifyRequest { UniqueIdentifier = "k", Data = output, SignatureData = other };
+        Same(verify, client.SignatureVerify("k", output, other).Request, client.SignatureVerify("k", output, other).Preview());
+        Same(verify, pool.SignatureVerify("k", output, other).Request, pool.SignatureVerify("k", output, other).Preview());
+        var mac = new MacRequest { UniqueIdentifier = "k", Data = output };
+        Same(mac, client.Mac("k", output).Request, client.Mac("k", output).Preview());
+        Same(mac, pool.Mac("k", output).Request, pool.Mac("k", output).Preview());
+        var macVerify = new MacVerifyRequest { UniqueIdentifier = "k", Data = output, MacData = other };
+        Same(macVerify, client.MacVerify("k", output, other).Request, client.MacVerify("k", output, other).Preview());
+        Same(macVerify, pool.MacVerify("k", output, other).Request, pool.MacVerify("k", output, other).Preview());
+
+        Assert.Throws<ArgumentNullException>(() => client.Encrypt("k", null!));
+        Assert.Throws<ArgumentNullException>(() => client.Encrypt("k", (OperationData)null!));
+    }
 }

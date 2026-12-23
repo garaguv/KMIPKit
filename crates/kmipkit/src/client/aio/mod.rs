@@ -197,6 +197,12 @@ impl Client {
         self.core.tracer = Some(Tracer::new(function));
     }
 
+    /// Stops the trace: see
+    /// [`Client::clear_trace`](crate::Client::clear_trace). From 1.3.0 on.
+    pub fn clear_trace(&mut self) {
+        self.core.tracer = None;
+    }
+
     /// Asks `function` about every request message from now on, before it
     /// leaves: see [`ClientBuilder::request_hook`]. The function is called
     /// from the task that makes the call and must not block.

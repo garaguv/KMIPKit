@@ -41,7 +41,8 @@ try-with-resources.
 | `Listener` | Interrupts an `accept()` another thread is in (it throws `LISTENER_CLOSED` within a few milliseconds), then stops listening. | That `accept()` to return, which is at once ([stopping](server-requests.md#stopping)). |
 | `Connection` | Ends a `serve` another thread is in (it throws the kind `CONNECTION`), then closes the connection to the server. | That `serve` to return, which is at once unless a handler's function is running ([stopping](server-requests.md#stopping)). |
 
-- **Closing twice does nothing.**
+- **Closing twice does nothing.** `isClosed()` says whether it is closed, on
+  every one but `Batch`; on others than `Client`, from 1.3.0 on.
 - **Using a closed object throws `IllegalStateException`** (`the client is
   closed`). It never reaches native code: a closed handle cannot be used
   after it is freed.

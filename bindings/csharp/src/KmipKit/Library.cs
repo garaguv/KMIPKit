@@ -24,6 +24,7 @@ internal static class Library
     private static bool _hasAsync;
     private static bool _hasProbe;
     private static string? _explicitPath;
+    private static string? _path;
     private static bool _checkAbi = true;
 
     static Library()
@@ -72,6 +73,16 @@ internal static class Library
                 _checkAbi = checkBefore;
                 throw;
             }
+        }
+    }
+
+    /// <summary>The file it was loaded from, or its name if the system's loader found it.</summary>
+    internal static string LoadedFrom
+    {
+        get
+        {
+            EnsureLoaded();
+            return _path!;
         }
     }
 
@@ -195,7 +206,7 @@ internal static class Library
             if (NativeLibrary.TryLoad(candidate, out var loaded))
             {
                 // One the program names must be right; one found may give way to the package's own.
-                if (Accept(loaded, candidate, strict: named, problems))
+                if (Accept(loaded, candidate, candidate, strict: named, problems))
                 {
                     return loaded;
                 }
@@ -206,12 +217,12 @@ internal static class Library
         if (!named)
         {
             if (NativeLibrary.TryLoad(Native.LibraryName, typeof(Native).Assembly, null, out var sys)
-                && Accept(sys, Native.LibraryName, strict: false, problems))
+                && Accept(sys, Native.LibraryName, Native.LibraryName, strict: false, problems))
             {
                 return sys;
             }
-            nint inside = LoadInside(Native.LibraryName, forced, problems);
-            if (inside != 0 && Accept(inside, Native.LibraryName + " of the package", strict: true, problems))
+            nint inside = LoadInside(Native.LibraryName, forced, problems, out string path);
+            if (inside != 0 && Accept(inside, path, Native.LibraryName + " of the package", strict: true, problems))
             {
                 return inside;
             }
@@ -267,8 +278,13 @@ internal static class Library
     /// as <c>&lt;name&gt;-system</c> (Linux, the system's OpenSSL) and <c>&lt;name&gt;-bundled</c> (OpenSSL built in),
     /// where the build of the program puts it. 0 if none loads; <paramref name="problems"/> says why.
     /// </summary>
-    internal static nint LoadInside(string name, string? forced, List<string> problems)
+    internal static nint LoadInside(string name, string? forced, List<string> problems) =>
+        LoadInside(name, forced, problems, out _); // KmipKit.Agility 1.2.0 calls this one
+
+    /// <summary>The same, and in <paramref name="from"/> its file.</summary>
+    private static nint LoadInside(string name, string? forced, List<string> problems, out string from)
     {
+        from = string.Empty;
         IReadOnlyList<string> flavours = Flavour is { } taken
             ? new[] { taken }
             : Flavours(forced, OperatingSystem.IsLinux());
@@ -294,6 +310,7 @@ internal static class Library
             {
                 nint loaded = NativeLibrary.Load(path);
                 Flavour = flavour;
+                from = path;
                 return loaded;
             }
             catch (DllNotFoundException refused)
@@ -308,7 +325,7 @@ internal static class Library
     /// Takes <paramref name="loaded"/> if it is of the ABI of the binding; else frees it and, when
     /// <paramref name="strict"/>, throws, or else notes why in <paramref name="problems"/>.
     /// </summary>
-    private static unsafe bool Accept(nint loaded, string source, bool strict, List<string> problems)
+    private static unsafe bool Accept(nint loaded, string path, string source, bool strict, List<string> problems)
     {
         if (_checkAbi)
         {
@@ -340,6 +357,7 @@ internal static class Library
         }
         _hasAsync = NativeLibrary.TryGetExport(loaded, "kmip_async_pool_new", out _);
         _hasProbe = NativeLibrary.TryGetExport(loaded, "kmip_probe_run", out _);
+        _path = path;
         Volatile.Write(ref _handle, loaded);
         Logs.ApplyEnvironmentDefault(loaded);
         return true;

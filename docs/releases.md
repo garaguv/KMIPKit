@@ -179,7 +179,8 @@ What holds it:
 
 Each still gives the library's version for information:
 `Kmip.libraryVersion()`, `Kmip.LibraryVersion`, `kmipkit::library_version()`, `kmipkit.library_version()`,
-`kmipkit.LibraryVersion()`, `libraryVersion()`; and the ABI it loaded: `Kmip.abiVersion()`,
+`kmipkit.LibraryVersion()`, `libraryVersion()`; its file, from 1.3.0 on (`libraryPath`, `LibraryPath`,
+`library_path()`; not in C++, which links it); and the ABI it loaded: `Kmip.abiVersion()`,
 `Kmip.AbiVersion`, `kmipkit::abi_version()`, `kmipkit.abi_version()`, `kmipkit.ABIVersion()`, `abiVersion()`. The settings are in
 [configuration](configuration.md#loading-the-library-bindings).
 

@@ -1557,6 +1557,7 @@ kmip_attributes_add_mask	Attributes.addMask
 kmip_attributes_add_name	Attributes.addName
 kmip_attributes_add_raw	Attributes.addRaw
 kmip_attributes_add_text	Attributes.addText
+kmip_attributes_add_usage	Attributes.addUsage
 kmip_attributes_at	Attributes.at
 kmip_batch_add	Batch.add
 kmip_batch_add_activate	Batch.add

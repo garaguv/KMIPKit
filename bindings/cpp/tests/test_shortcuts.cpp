@@ -143,6 +143,28 @@ int main() {
             KMIP_CHECK(cancelled.nothing_was_sent());
             KMIP_CHECK_EQ(there, 0);
         }},
+        {"the_data_may_be_the_output_of_an_earlier_request", [&] {
+            auto client = Client::over(std::make_unique<LoopBack>());
+            auto pool = AsyncPool::open(server.tls_options(), 1);
+            const std::vector<std::uint8_t> other = {1, 2, 3};
+            const auto output = [] { return OperationData::output_of(spec::Data::Decrypt); };
+            const auto same = [&](const auto& form, const auto& call, const auto& asynchronous) {
+                KMIP_CHECK_EQ(call.preview(), client.preview_request(form));
+                KMIP_CHECK_EQ(asynchronous.preview(), pool.preview_request(form));
+                KMIP_CHECK(call.request().data->kind == DataKind::OutputOf);
+            };
+            const auto id = Id::of("k");
+            same(SignRequest{.unique_identifier = id, .data = output()},
+                 client.sign("k", output()), pool.sign("k", output()));
+            same(SignatureVerifyRequest{
+                     .unique_identifier = id, .data = output(), .signature_data = other},
+                 client.signature_verify("k", output(), other),
+                 pool.signature_verify("k", output(), other));
+            same(MACRequest{.unique_identifier = id, .data = output()},
+                 client.mac("k", output()), pool.mac("k", output()));
+            same(MACVerifyRequest{.unique_identifier = id, .data = output(), .mac_data = other},
+                 client.mac_verify("k", output(), other), pool.mac_verify("k", output(), other));
+        }},
         {"calls_carry_what_they_are_given", [&] {
             auto client = Client::over(std::make_unique<LoopBack>());
             const auto attributes =

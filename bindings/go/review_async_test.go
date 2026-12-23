@@ -49,6 +49,15 @@ func TestAsyncContextEndsWhileWaiting(t *testing.T) {
 	expect(t, pool.InFlight() == 0, "nothing in flight")
 }
 
+func TestAnAsyncPoolSaysWhetherItIsClosed(t *testing.T) {
+	pool, err := kmipkit.NewAsyncPool(needServer(t).options(), 1)
+	if err != nil {
+		t.Fatalf("asynchronous pool: %v", err)
+	}
+	expect(t, !pool.Closed(), "open")
+	expect(t, pool.Close() == nil && pool.Closed(), "closed")
+}
+
 // Close while requests are in flight, given from other goroutines: Close
 // waits for their answers, every request given is answered, and the
 // requests given after Close are refused.

@@ -194,3 +194,7 @@ call takes, all of them required, and fills the same defaults. Where a
 language adds something, it is a convenience over the same request (an
 identifier as a string or an `Id` in Java and C#; `object_type=` for an
 object the library does not know, in Python); each binding's page says so.
+In one thing Go has less: the data of its cryptographic shortcuts is bytes. The
+output of an earlier request of a batch, which the other languages take there
+too, is given in the request the shortcut builds
+([go/shortcuts.md](go/shortcuts.md#a-field-no-shortcut-covers)).

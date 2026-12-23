@@ -43,6 +43,17 @@ public abstract class CryptographicCall<Q extends Request<?>, T, S extends Crypt
     }
 
     /**
+     * {@link #parameters(Item)} with the item {@code parameters} builds.
+     * From 1.3.0 on.
+     *
+     * @param parameters the <em>Cryptographic Parameters</em>, by their fields
+     * @return this shortcut
+     */
+    public S parameters(CryptographicParameters parameters) {
+        return parameters(Objects.requireNonNull(parameters, "parameters").item());
+    }
+
+    /**
      * Marks this request as the first of several that carry the data in
      * parts: <em>Init Indicator</em> true. The response has the
      * <em>Correlation Value</em> to give to {@link #nextPart(byte[])}. Rust:

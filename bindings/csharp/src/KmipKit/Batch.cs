@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace KmipKit;
@@ -254,6 +255,15 @@ public sealed class Batch : IDisposable
             return _pool.SendBatchAsync(h, sent, () => _waiting.Clear());
         });
     }
+
+    /// <summary>
+    /// <see cref="SendAsync()"/>, unless <paramref name="cancellationToken"/> is cancelled already: then the task is
+    /// cancelled, nothing is sent and the batch keeps its requests. Once sent, it is not looked at. From 1.3.0 on.
+    /// </summary>
+    public Task<BatchResults> SendAsync(CancellationToken cancellationToken) =>
+        _pool is not null && cancellationToken.IsCancellationRequested
+            ? Task.FromCanceled<BatchResults>(cancellationToken)
+            : SendAsync();
 
     /// <summary>Frees the native batch resources.</summary>
     public void Dispose()

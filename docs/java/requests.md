@@ -118,7 +118,7 @@ method which type its value has:
 Attributes attributes = new Attributes()
     .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
     .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
-    .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
+    .addUsage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
     .addName("backups")
     .addText(Tag.OBJECT_GROUP, "finance")
     .addBoolean(Tag.SENSITIVE, true);
@@ -129,6 +129,7 @@ System.out.println(attributes.size() + " " + group.textValue() + " " + attribute
 | Method | For |
 |---|---|
 | `addInteger`, `addLongInteger`, `addEnumeration`, `addMask`, `addBoolean`, `addText`, `addBytes`, `addDateTime`, `addInterval` | An attribute whose value is of that type. |
+| `addUsage(bits)` | The *Cryptographic Usage Mask*, from 1.3.0 on; `addMask` with its tag in any version. |
 | `addName(text)` | The *Name* attribute, a structure the method builds. |
 | `addItem(item)` | An attribute that is a structure (*Link*, *Digest*...), or a vendor's, built as an `Item`. |
 | `addRaw(item)` | Any item, sent as it is and not checked. |

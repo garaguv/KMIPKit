@@ -34,8 +34,9 @@ finally:
 
 - `close()` stops new calls at once (they raise `ValueError: the client is
   closed`), waits for the calls in progress on other threads, and frees the
-  native object. Closing again does nothing; `client.closed` says whether it
-  is closed.
+  native object. Closing again does nothing; `closed` says whether it is
+  closed, on a `Client` and, from 1.3.0 on, on a `Pool`, an `AsyncPool`, a
+  `Listener`, a `Connection` and an `Envelope`.
 - A `Listener` first interrupts an `accept` that waits, in any thread
   (that `accept` raises `ListenerClosed` within a few milliseconds), so
   closing it does not wait for a server to connect

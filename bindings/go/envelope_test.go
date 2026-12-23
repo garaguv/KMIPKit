@@ -69,6 +69,12 @@ func newEnvelope(t *testing.T, key string) *kmipkit.Envelope {
 	return envelope
 }
 
+func TestEnvelopeSaysWhetherItIsClosed(t *testing.T) {
+	envelope := newEnvelope(t, "a-key")
+	expect(t, !envelope.Closed(), "open")
+	expect(t, envelope.Close() == nil && envelope.Closed(), "closed")
+}
+
 func TestEnvelopeEverySizeOpensAndEveryChangeIsRefused(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, acmeOptions(s))

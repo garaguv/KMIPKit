@@ -386,6 +386,7 @@ Names at run time, from the library's tables:
 | `tag_in_version(tag, version)` | Whether the specification of that version defines the tag. |
 | `status_name(status)` | The name of a `Status` (`"TIMEOUT"`). |
 | `library_version()` | The version of the native library. |
+| `library_path()` | The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on. |
 | `abi_version()` | The binary interface (ABI) of the native library, which must be the package's ([releases](../releases.md#the-abi-of-the-c-library)). |
 
 A vendor's tags and values are in `kmipkit.vendors` ([vendors](vendors.md)).
