@@ -97,13 +97,14 @@ always moved.
 **A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That
 key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it
 stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked
-for wrapped with the wrapping key.
+for wrapped with the wrapping key. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the
+object is told as not moved.
 
 ## The rehearsal
 
 `--dry-run` asks both servers and writes nothing: neither has a new object nor attribute, and no
 journal is written. It asks for the material of what goes wrapped, so that a refusal is known. Of what
-would go in clear it does not, and says so.
+would go in clear it does not, and says so. `--table` is not written.
 
 It cannot know whether the target will take each object: only making it tells that.
 
@@ -128,7 +129,7 @@ does not search by it, it depends on what it answers:
 - None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does.
 
 What was cut goes last in the next run. It may then end as "the target does not say whether it did", if nothing
-else was moved that shows that the target keeps the names: look for it there, and do what the reason says.
+else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says.
 
 The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*.
 
@@ -152,9 +153,13 @@ sent. If the target gives none, or none of the same hash and *Key Format Type*, 
 `the material`, and the object is `moved` all the same: then only `--check-use` shows that the key is the same,
 and of the keys it does not take, nothing does.
 
+Of the wrapping key itself, its usage and its *Digest* are under `not_compared`: it may be only for *Wrap Key* in the
+source and only for *Unwrap Key* in the target. That it is the same in both is looked at before anything is moved.
+
 `--check-use` (`check_use`) uses each key: the target encrypts and the source decrypts, or the target signs
 and the signature is verified here with the public key of the source. It takes Active AES keys and private keys
-that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it; of a public key it reads both, and compares
+that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it, with PSS and SHA-384 or SHA-512 if the
+*Cryptographic Parameters* of the key say so; of a public key it reads both, and compares
 them; of the others it says why not. It counts as a use of the key in both servers. If the target refuses, the
 object `differs` and the reason says so: that is not proof of another key.
 

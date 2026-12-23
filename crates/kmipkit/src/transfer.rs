@@ -58,9 +58,9 @@ use crate::protocol::{Enumerated, Identifier};
 use crate::signing::{PublicKey, SigningKey};
 use crate::spec::{
     AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask,
-    DeactivationReasonCode, EncodingOption, Enumeration, KeyFormatType, KeyWrapType, LinkType,
-    Mask, ObjectType, Operation, QueryFunction, ResultReason, RevocationReasonCode, State,
-    StorageStatusMask, Tag, WrappingMethod,
+    DeactivationReasonCode, EncodingOption, Enumeration, HashingAlgorithm, KeyFormatType,
+    KeyWrapType, LinkType, Mask, ObjectType, Operation, PaddingMethod, QueryFunction, ResultReason,
+    RevocationReasonCode, State, StorageStatusMask, Tag, WrappingMethod,
 };
 use crate::ttlv::TagId;
 use crate::{Client, Error, Version, transport};
@@ -680,10 +680,12 @@ impl Journal {
         // A line that a cut left in half is as if it had not been written.
         let whole = (text.iter().rposition(|byte| *byte == b'\n')).map_or(0, |last| last + 1);
         for (index, line) in text[..whole]
-            .split(|byte| *byte == b'\n')
-            .filter(|line| !line.is_empty())
+            .split_inclusive(|byte| *byte == b'\n')
             .enumerate()
         {
+            if index > 0 && line == b"\n" {
+                continue;
+            }
             let line: Json = serde_json::from_slice(line).unwrap_or_default();
             let said = |key: &str| line[key].as_str().map(str::to_string);
             if index == 0 {
@@ -1412,7 +1414,15 @@ impl Run<'_> {
         }
 
         let kind = kind.and_then(|kind| kind.known());
-        let material = self.material(kind, &its)?;
+        let mut material = self.material(kind, &its)?;
+        if self.options.dry_run
+            && material == TransferMaterial::AsStored
+            && self.source_unwraps
+            && self.options.wrapping_key.is_none()
+        {
+            // The first came in clear: the others would.
+            material = TransferMaterial::Clear;
+        }
         object.way = Some(self.way);
         object.material = Some(material);
         if let Some(kind) = kind.filter(|kind| !self.target_can.keeps(*kind)) {
@@ -1621,6 +1631,7 @@ impl Run<'_> {
                     self.fetch(id, its, TransferMaterial::Wrapped)
                 }
                 TransferMaterial::AsStored if self.options.allow_clear_material => {
+                    self.source_unwraps |= self.options.dry_run;
                     Ok((object, None, TransferMaterial::Clear))
                 }
                 TransferMaterial::AsStored => Err(Why::Stop(format!(
@@ -1631,7 +1642,21 @@ impl Run<'_> {
                 _ => Ok((object, None, material)),
             };
         };
-        if let Some((_, in_target)) = wrapping {
+        if let Some((in_source, in_target)) = wrapping {
+            // Said of another key or mode, the target would keep what nobody opens.
+            let with = how.encryption_key_information.as_ref();
+            let mode = with
+                .and_then(|with| with.cryptographic_parameters.as_ref()?.block_cipher_mode)
+                .filter(|mode| *mode != BlockCipherMode::AESKeyWrapPadding);
+            if how.wrapping_method != WrappingMethod::Encrypt
+                || with.is_some_and(|with| !with.unique_identifier.is(in_source))
+                || mode.is_some()
+            {
+                return Err(Why::No(format!(
+                    "source: it did not wrap it as it was asked, with the key `{in_source}` and \
+                     AES Key Wrap with Padding alone, so that it is not sent"
+                )));
+            }
             how.encryption_key_information = Some(KeyInformation {
                 unique_identifier: in_target.as_str().into(),
                 cryptographic_parameters: Some(key_wrap()),
@@ -1776,8 +1801,12 @@ impl Run<'_> {
         }
         if self.way == TransferWay::Import {
             match asked("target", attributes_of(self.target, id))? {
-                // Import keeps the identifier: it was not made.
-                Err(_) => return Ok(None),
+                // Import keeps the identifier, so that it was not made; unless
+                // the target gives its own, as KMIP lets it (2.1 §6.1.25).
+                Err(_) if self.journal.done.iter().any(|(old, new)| old == new) => {
+                    return Ok(None);
+                }
+                Err(_) => {}
                 Ok(there) if its.same_digest(&there) == Some(true) => return Ok(Some(id.into())),
                 Ok(_) => {}
             }
@@ -1985,21 +2014,26 @@ impl Run<'_> {
                 )));
             }
         }
+        // A reason that the version of the target has no code for goes in the
+        // message, as in `Client::retire`.
+        let words = |message: Option<String>, code: String| {
+            message.or((code != RevocationReasonCode::Unspecified.name()).then_some(code))
+        };
+        let deactivation = its.get(|attribute| match attribute {
+            Attribute::DeactivationReason(reason) => Some(reason.clone()),
+            _ => None,
+        });
+        let version = self.target.version();
         // KMIP 3.0 deactivates with an operation of its own; Revoke is for a
         // compromise (§6.1.14 and §6.1.51).
-        if want == Deactivated && self.target.version() >= Version::V3_0 {
+        if want == Deactivated && version >= Version::V3_0 {
             let request = DeactivateRequest {
                 unique_identifier: id.into(),
-                deactivation_reason: Some(
-                    its.get(|attribute| match attribute {
-                        Attribute::DeactivationReason(reason) => Some(reason.clone()),
-                        _ => None,
-                    })
-                    .unwrap_or(DeactivationReason {
-                        code: DeactivationReasonCode::Unspecified.into(),
-                        message: None,
-                    }),
-                ),
+                deactivation_reason: Some(deactivation.unwrap_or_else(|| DeactivationReason {
+                    code: DeactivationReasonCode::Unspecified.into(),
+                    message:
+                        reason.and_then(|reason| words(reason.message, reason.code.to_string())),
+                })),
                 deactivation_date: None,
             };
             return Ok(refused("target", self.target.send(&request))?.map(|_| ()));
@@ -2009,13 +2043,15 @@ impl Run<'_> {
             true => RevocationReasonCode::KeyCompromise,
             false => RevocationReasonCode::Unspecified,
         };
-        let version = self.target.version();
         let mut reason = reason
             .filter(|reason| is_compromise(reason) == compromised)
-            .unwrap_or_else(|| RevocationReason::new(other));
-        // KMIP 3.0 has reasons that 2.x does not: they go in the message.
+            .unwrap_or_else(|| RevocationReason {
+                code: other.into(),
+                message: (deactivation.filter(|_| !compromised))
+                    .and_then(|reason| words(reason.message, reason.code.to_string())),
+            });
         if (reason.code.known()).is_some_and(|code| !code.is_defined_in(version)) {
-            reason.message.get_or_insert(reason.code.to_string());
+            reason.message = words(reason.message, reason.code.to_string());
             reason.code = other.into();
         }
         let request = RevokeRequest {
@@ -2044,6 +2080,9 @@ impl Run<'_> {
             return Ok(());
         };
         let there = attributes_of(self.target, &to).map_err(of("target"))?;
+        // It was not moved: `check_wrapping_key` looked at what it has to be.
+        let wraps = (self.options.wrapping_key.as_ref())
+            .is_some_and(|(in_source, _)| *in_source == object.source_id);
         let mut differences = Vec::new();
         for tag in [
             Tag::ObjectType,
@@ -2058,6 +2097,12 @@ impl Run<'_> {
             match (of(its), of(&there)) {
                 (Some(own), Some(other)) if own == other => {
                     object.compared.push(tag.name().into());
+                }
+                (Some(_), Some(_)) if wraps && tag == Tag::CryptographicUsageMask => {
+                    object.not_compared.push(format!(
+                        "{}: one wraps with it and the other unwraps",
+                        tag.name()
+                    ));
                 }
                 (Some(own), Some(other)) => differences.push(format!(
                     "{}: {} in the source and {} in the target",
@@ -2135,6 +2180,11 @@ impl Run<'_> {
                     "Digest: it is another, and the key is the same, since its use was checked"
                         .into(),
                 );
+            } else if wraps {
+                // Refused at the start, or told in a note.
+                object
+                    .not_compared
+                    .push("Digest: it is another: see the notes of the report".into());
             } else {
                 differences.push(
                     "Digest: it is not the same key, or a server does not compute it of the key"
@@ -2339,7 +2389,21 @@ impl Run<'_> {
                     Ok(key) => key,
                     Err(why) => return skip(&why),
                 };
-                let (hash, padding) = key.usual();
+                // A server may take only the Cryptographic Parameters of the key.
+                let own = its.get(|attribute| match attribute {
+                    Attribute::CryptographicParameters(own) => Some(own.clone()),
+                    _ => None,
+                });
+                let own = own.unwrap_or_default();
+                let (mut hash, mut padding) = key.usual();
+                if let Some(own @ (HashingAlgorithm::Sha384 | HashingAlgorithm::Sha512)) =
+                    own.hashing_algorithm.and_then(|own| own.known())
+                {
+                    hash = hash.map(|_| own);
+                }
+                if own.padding_method == Some(PaddingMethod::Pss.into()) {
+                    padding = padding.map(|_| PaddingMethod::Pss);
+                }
                 match key.sign(self.target, hash, padding, &data) {
                     // It signed, and not as the public key of the source says.
                     Err(Error::UnexpectedResponse(why)) => fail(format!("target: {why}")),
