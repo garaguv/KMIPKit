@@ -151,18 +151,27 @@ from kmipkit import BlindIndex, Client, Envelope
 
 
 def fill_fingerprints(engine: Engine, envelope: Envelope, client: Client, index: BlindIndex) -> None:
-    with engine.begin() as database:
-        stored = text("SELECT id, iban, iban_fingerprint_2 FROM customers WHERE iban IS NOT NULL")
-        for row in database.execute(stored).all():
+    select = text(
+        "SELECT id, iban, iban_fingerprint_2 FROM customers "
+        "WHERE id > :last AND iban IS NOT NULL ORDER BY id LIMIT 500"
+    )
+    update = text("UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :old")
+    last = 0
+    while True:
+        # No transaction is open while the KMS answers: it would keep the rows locked.
+        with engine.connect() as database:
+            rows = database.execute(select, {"last": last}).all()
+        if not rows:
+            return
+        for row in rows:
             iban = envelope.open(client, b64decode(row.iban), b"customers.iban")
             fingerprint = index.fingerprint(iban)
             if fingerprint != row.iban_fingerprint_2:
-                database.execute(
-                    text(
-                        "UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :old"
-                    ),
-                    {"new": fingerprint, "id": row.id, "old": row.iban},
-                )
+                with engine.begin() as database:
+                    database.execute(
+                        update, {"new": fingerprint, "id": row.id, "old": row.iban}
+                    )
+        last = rows[-1].id
 ```
 
 The values here were normalised before they were sealed; if yours were not,

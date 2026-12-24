@@ -22,8 +22,9 @@ from kmipkit.constants import KeyFormatType, SecretDataType, State, Tag
 # [secret]
 def secret(client: Client, reference: str) -> str:
     """The text of the secret `reference` names: `name=NAME`, or a Unique
-    Identifier. Raises if there is not exactly one, if it was revoked, if it is
-    empty or if it is not text; no message has the value."""
+    Identifier. Raises if there is not exactly one, if it was revoked, if its
+    state cannot be read, if it is empty or if it is not text; no message has
+    the value."""
     if reference.startswith("name="):
         found = client.locate(name=reference.removeprefix("name=")).unique_identifiers
         ids = [str(each) for each in found or ()]
@@ -32,6 +33,9 @@ def secret(client: Client, reference: str) -> str:
     if len(ids) != 1:
         raise LookupError(f"{reference}: the KMS has {len(ids)} objects with that name")
     read = client.get_attributes(ids[0], attribute_references=[Tag.STATE])
+    # Set apart, and not an error, with UnreadableAttributes.KEEP or a profile that has it.
+    if any(item.tag == Tag.STATE for item in read.unread_attributes):
+        raise LookupError(f"{reference}: its state cannot be read")
     state = read.attributes.get(Tag.STATE)
     if state is not None and state.get_enumeration() not in (State.PRE_ACTIVE, State.ACTIVE):
         raise LookupError(f"{reference}: it was revoked or destroyed")

@@ -27,7 +27,10 @@ message as text, with its Byte Strings and passwords hidden:
 ```python
 request = operations.CreateRequest(
     object_type=ObjectType.SYMMETRIC_KEY,
-    attributes=aes_attributes().add_name("backups"),
+    attributes=Attributes()
+    .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
+    .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)
+    .add_name("backups"),
 )
 client.validate_request(request)  # raises what send would, sends nothing
 print(client.preview_request(request))
@@ -144,7 +147,7 @@ DEBUG kms kmip: call Get took 1.608295ms: SERVER (Item Not Found)
 | `EventKind.RECONNECTING` | The connection is opened again. | `host`, `port` |
 | `EventKind.RETRYING` | A request is sent again after the connection failed, or connecting is tried again (`connect_retry`). | `attempt`, `attempts`, `error` |
 | `EventKind.FAILED` | A call failed. | `error`, `hint` |
-| `EventKind.CALL` | A call ended, after its `FAILED` if it failed: what metrics are made of ([metrics and traces](telemetry.md)). From 1.2.0 on. | `operation`, `duration_us`, `error_kind`, `result_reason` |
+| `EventKind.CALL` | A call ended, after its `FAILED` if it failed: what metrics are made of ([metrics and traces](telemetry.md)). From 1.2.0 on. | `operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number) |
 | `EventKind.POOL_WAITED` | A call waited for a connection of a pool that had every one in use. From 1.2.0 on. | `duration_us` |
 
 `event.text` is the event in one line, then the message if there is one:

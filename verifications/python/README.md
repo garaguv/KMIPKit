@@ -80,15 +80,15 @@ The report says which profile it was.
 | `kit.py` | Steps many checks share: create, register, read, compare | `kit.c` | `kit.rs` |
 | `local.py` | Cryptography on this side, with `cryptography` | `local.c` | `local.rs` |
 | `report.py` | The report | `report.c` | `report.rs` |
-| `checks/operations.py` | One check or more for every operation | `checks_operations.c` | `checks/operations.rs` |
+| `checks/operations.py` | One check or more for every operation; from 1.3.0 on, *Import* and *Register* of [a key of another server](../README.md#moving-keys-from-another-server) | `checks_operations.c` | `checks/operations.rs` |
 | `checks/messages.py` | Batches and the Asynchronous Indicator | `checks_messages.c` | `checks/messages.rs` |
 | `checks/connection.py` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6 | `checks_connection.c` | `checks/connection.rs` |
 | `checks/objects.py` | Object types, key formats, transparent keys | `checks_objects.c` | `checks/objects.rs` |
-| `checks/algorithms.py` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping | `checks_algorithms.c` | `checks/algorithms.rs` |
+| `checks/algorithms.py` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping; from 1.3.0 on, tokens signed with `JwsKey` ([what these rows are](../README.md#tokens)), signing a digest, and wrapping a key for a cloud | `checks_algorithms.c` | `checks/algorithms.rs` |
 | `checks/attributes.py` | Every attribute, set by the client and by the server | `checks_attributes.c` | `checks/attributes.rs` |
 | `checks/versions.py` | What each KMIP version defines of its own, and what KMIP 3.0 adds | `checks_versions.c` | `checks/versions.rs` |
 | `checks/agility.py` | Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*) | `checks_agility.c` | `checks/agility.rs` |
-| `checks/policies.py` | The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks_policies.c` | `checks/policies.rs` |
+| `checks/policies.py` | The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](../README.md#the-package-of-crypto-agility)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](../README.md#certificates)) | `checks_policies.c` | `checks/policies.rs` |
 | `checks/envelope.py` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `rewrap_files` of a folder ([what these rows are](../README.md#envelope-encryption)) | `checks_envelope.c` | `checks/envelope.rs` |
 
 A check is a function `body(s: Session, argument) -> bool` given to
@@ -109,6 +109,9 @@ battery, reads its `--help` and checks that it fails as it should without a
 server. Against a server it runs [every night](../README.md#every-night).
 
 ## Tested against
+
+The last runs, of every language against three servers, are in
+[the status of the battery](../README.md#status). The first ones of this program:
 
 | Date | Server | Result |
 |---|---|---|

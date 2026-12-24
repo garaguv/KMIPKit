@@ -10,7 +10,8 @@ Every client gives its trace function ([diagnostics](diagnostics.md)) an
 `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has
 `operation` (`Create`, `Get`, `Batch`), `duration_us`, `error_kind` (a
 `Status`, None when it succeeded) and `result_reason` (the server's
-*Result Reason*, or None); a `POOL_WAITED` has `duration_us`. `Pool.in_use`
+*Result Reason* as a text, `Item Not Found`, or None; that of a `KmipError` is
+a number, a `ResultReason`); a `POOL_WAITED` has `duration_us`. `Pool.in_use`
 and `AsyncPool.in_use` say how many connections are lent, next to `idle`
 and `size`.
 

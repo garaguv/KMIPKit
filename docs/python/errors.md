@@ -88,7 +88,7 @@ numbered `ErrorKind` of the Rust library ([diagnostics.md](../diagnostics.md)).
 | `Refused` | `Status.REFUSED` | The request hook (`Options.request_hook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No |
 | `Integrity` | `Status.INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing |
 | `InvalidArgument` | `Status.INVALID_ARGUMENT` | The program gave something the native library cannot use: a field the operation requires left out (`client.create(0, ...)`), a number that names no constant (`item.encode(7)`, `Settings(text_reading=7)`), a profile or product the library does not have, or a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.from_file`, `Profile.load`, `Profile.validate`), the key bytes of an object that has none as bytes (`Item.key_bytes`). The message names what and, where it can, what to use instead. The package checks the type and range of each value before it crosses (a `TypeError` or `ValueError` then); this is what only the library can check. | No |
-| `InternalError` | `Status.INTERNAL` | A defect of the native library: it panicked. To report, with the trace. | Maybe |
+| `InternalError` | `Status.INTERNAL` | A defect of the native library: it panicked. To report, with the trace. Or the system gave the library no thread, for an `AsyncPool` or for the probe: the message says so. | Maybe after a panic; no if there was no thread (`nothing_was_sent`) |
 
 `Status.OK` is success and is never raised.
 
@@ -256,7 +256,7 @@ them too. What it prints, and how to use it:
 ## The program's mistakes
 
 What the package refuses before anything crosses into the native library
-([values](safety.md#values)):
+([values](safety.md#values)); `Recorder` is [the transport that sends nothing](requests.md#without-a-server):
 
 <!-- python-example: bindings/python/tests/guide.py#values -->
 ```python
@@ -309,7 +309,8 @@ ValueError: the client is closed
 |---|---|
 | `TypeError` | A value of the wrong type: a `str` where bytes go, a number where a `bool` goes, a `bool` where a number goes (`True` is not taken as `1`), an `Item()` built directly. |
 | `ValueError` | A value out of range for its field or argument (a tag, an encoding, a version, `Batch.error_continuation`: what C would cut to 32 bits), a zero byte in a text, an object used after `close()`. |
-| `RuntimeError` | An object used from a function it is calling (a trace, a transport, a handler); an `AsyncPool` closed from its own thread or from a handler of the logs, or with `close()` on the event loop that runs its transport; a library without the asynchronous pool; `load_library` after the library was loaded. |
+| `RuntimeError` | An object used from a function it is calling (a trace, a transport, a handler); an `AsyncPool` closed from its own thread or from a handler of the logs, or with `close()` on the event loop that runs its transport; a library built without its asynchronous pool, or [`kmipkit.probe`](probe.md) with one built without the probe; `load_library` after the library was loaded. |
+| `NotImplementedError` | What came after 1.0.0, used with a `kmipkit_c` older than it: `Envelope` and `openssl_version` need 1.1.0; `rewrap_files`, `in_use` of a pool and some settings, 1.2.0; `BlindIndex`, `byok`, `transfer`, `JwsKey`, `kmipkit.cryptography` and the settings of an envelope that say it, 1.3.0. The library of a wheel is never older than the package. |
 | `OSError` | The native library cannot be loaded, is not the one the package was generated for, or has another ABI ([troubleshooting](troubleshooting.md#the-library-is-not-found)). |
 
 ## What is not an exception

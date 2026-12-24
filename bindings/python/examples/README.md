@@ -6,13 +6,17 @@ any knowledge of the protocol. They are the examples of the C library
 ([`crates/kmipkit-ffi/examples`](../../../crates/kmipkit-ffi/examples)) and of
 the Rust library ([`crates/kmipkit/examples`](../../../crates/kmipkit/examples))
 written in Python: the same steps, the same output. The guide of the Python
-package ([`docs/python.md`](../../../docs/python.md)) shows four of them
-whole, with what they print, and its tests run them and compare:
+package ([`docs/python.md`](../../../docs/python.md)) shows seven of them
+whole. Of four it also shows what they print, and its tests run them and compare:
 `quickstart.py` in [`docs/python.md`](../../../docs/python.md),
 `batch.py` in [batches](../../../docs/python/batches.md), `listener.py` in
 [answering the server](../../../docs/python/server-requests.md) and
-`profiles.py` in [connecting](../../../docs/python/connecting.md). `profiles.py` is
-`profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp` and
+`profiles.py` in [connecting](../../../docs/python/connecting.md). The others are
+`request_hook.py` in [the request hook](../../../docs/python/request-hook.md),
+`telemetry.py` in [metrics and traces](../../../docs/python/telemetry.md) and
+`field_encryption.py` in [encrypted columns](../../../docs/python/field-encryption.md).
+`profiles.py` is
+`profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.ts` and
 `examples/profiles` in the other languages ([profiles.md](../../../docs/profiles.md#in-each-language)).
 
 | Example | What it shows |
@@ -32,7 +36,7 @@ whole, with what they print, and its tests run them and compare:
 | [`reencrypt.py`](reencrypt.py) | Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one. |
 | [`listener.py`](listener.py) | Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; in a program where another thread calls `listener.close()`, `ListenerClosed` ends the loop. |
 | [`profiles.py`](profiles.py) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints. |
-| [`probe.py`](probe.py) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/python/probe.md)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables. |
+| [`probe.py`](probe.py) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/python/probe.md)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR`, `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables. |
 | [`diagnostics.py`](diagnostics.py) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_PYTHON` set for `kmipkit.enable_logging`). Written with the request form (`operations.CreateRequest`), the one example that is. |
 | [`request_hook.py`](request_hook.py) | One rule for every key the program has the server create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts every new key in a group (`Options.request_hook`, [the guide](../../../docs/python/request-hook.md)). |
 | [`field_encryption.py`](field_encryption.py) | A column of a database sealed on write and opened on read, through SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [the guide](../../../docs/python/field-encryption.md)). It needs `kmipkit[sqlalchemy]`, and a server as `envelope.py` does. From 1.2.0 on. |
@@ -93,11 +97,15 @@ No KMIP server at hand? The test server of the repository answers *Create*,
 not a cipher), *Discover Versions* and *Query* (without saying which
 product it is) ([how](../../../docs/testing.md#the-fake-server)): enough for
 `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`,
-`request_hook.py`, `telemetry.py`, `reencrypt.py` and `profiles.py` (its HTTPS port as the
-second server). `sign.py`, `certificate.py`, `encrypt.py` and
-`wrap_export.py` need what it does not have (key pairs, *Sign*, AES-GCM, key
-wrapping, certificates); `connect.py` and `key_lifecycle.py` have not been
-run against it. It makes its own certificates in the
+`request_hook.py`, `telemetry.py`, `reencrypt.py`, `connect.py`,
+`key_lifecycle.py` and `config_secret.py` (these last two with
+`KMIP_PROFILE="Cosmian KMS 5.30.0"`) and `profiles.py` (its HTTPS port as the
+second server). `encrypt.py`, `envelope.py` and `field_encryption.py` need AES-GCM,
+which a port of its `--identity` does. `sign.py`, `certificate.py` and
+`wrap_export.py` need what it does not have (key pairs, *Sign*, key
+wrapping, certificates). `jwt_tokens.py`, `signing_key.py`, `byok_wrap.py`,
+`transfer_keys.py` and `post_quantum.py` need the servers it starts for the tests,
+which run them. It makes its own certificates in the
 directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its
 standard input closes:
 
@@ -147,4 +155,4 @@ example.
 
 | Date | Server | Result |
 |---|---|---|
-| 2026-12-08 | Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1 | All pass; `certificate.py` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). |
+| 2026-12-08 | Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1 | All the examples there were then pass (those from 1.1.0 on came later, and `post_quantum.py` needs KMIP 3.0, which this server does not speak); `certificate.py` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). |

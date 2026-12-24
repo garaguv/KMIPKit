@@ -67,7 +67,7 @@ then the library is looked for by its name where the system's loader looks.
 |---|---|
 | `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`), and a public key signed policies are checked with; both from PEM (`bytes`, or a `bytearray` the program wipes after), of any algorithm. |
-| `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`. Its methods may be called from any thread. |
+| `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`, and `decide(message)`, which says what the policies do with a message (an `Item`) and is what `hook` gives the client. Its methods may be called from any thread. |
 | `Mode` | `OFF`, `WARN` (only report), `ENFORCE` (the default). |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (a `FindingKind`: `REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; a plain number for a kind of a later library), the operation, a message, and whether it was applied. |
@@ -78,7 +78,7 @@ then the library is looked for by its name where the system's loader looks.
 | `CentralServer`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server, and its commands. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
 | `load_profile(path)`, `load_profile_text(text)` | Load a [server profile](../profiles/format.md) into the agility library, for `profile` of `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both. |
-| `AgilityError` | What went wrong: its `status` (`INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`. |
+| `AgilityError` | What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`. |
 
 Each object that holds something of the library (`Policy`, `Guard`,
 `Store`...) is a context manager: close it when done (`close()` or the end
@@ -101,6 +101,13 @@ a later library that this package does not know is a refusal
 sent as written.
 
 ## Making keys by recipe, and a refusal
+
+The examples of this page are parts of the programs of
+[`bindings/python-agility/examples`](../../bindings/python-agility/examples).
+What a part uses and does not make (`options`, `unique_name`, `symmetric_key`,
+`retire`, `central_server`...) is in their
+[`_common.py`](../../bindings/python-agility/examples/_common.py) or in the rest
+of the program.
 
 The program asks for a key by the name of its recipe, and names no
 algorithm: the policy says what it is. A request the policy forbids is
@@ -138,6 +145,9 @@ def example(client: Client, guard: Guard) -> int:
     finally:
         retire(client, key.unique_identifier)
 ```
+
+The public key of a pair is named as the private one, with `PUBLIC_SUFFIX`
+(`-public`) at the end.
 
 A recipe no policy in force has, or one of a deprecated policy, is an
 `AgilityError` of status `REFUSED`, before anything is sent. To send the
@@ -579,7 +589,9 @@ thread), but not change any listener nor close its guard
 
 The guard writes them in the key, in an *Application Specific Information* of
 the namespace `TAG_NAMESPACE` ([the
-mark](../agility.md#which-policies-each-object-was-made-under)). The program
+mark](../agility.md#which-policies-each-object-was-made-under)); with
+`PolicyTag.VENDOR_ATTRIBUTE`, in the attribute `TAG_ATTRIBUTE` of the vendor
+`TAG_VENDOR`. The program
 reads it back with *Get Attributes*, and a *Locate* by the same text finds
 every key made under the same versions, by the same recipe
 ([`policy_tag.py`](../../bindings/python-agility/examples/policy_tag.py)).
@@ -693,11 +705,18 @@ guards it gives, and keeps them up to date:
 
 `Store(source, ...)` takes how as keywords: `every` (a thread of the
 store's own; without it, the program calls `refresh()`), `floor`,
-`signed_by`, `reconnect=(shortest, longest)`, `remember_serials`,
-`when_unavailable` (`Unavailable.KEEP_LAST` or `REFUSE`). A `Connection` is
+`signed_by`, `reconnect=(shortest, longest)` (1 second and 5 minutes by
+default), `remember_serials`,
+`when_unavailable` (`Unavailable.KEEP_LAST` or `REFUSE`). `store.policies()`
+gives a `Stored` for each policy it holds. A `Connection` is
 the store's own, apart from the program's clients: `host`, and as keywords
-`certificate_file` and `key_file` (required: mutual TLS), `port`, `ca_file`, `version`, `profile`,
-`timeout`.
+`certificate_file` and `key_file` (required: mutual TLS), `port`, `ca_file`, `version`
+(a `kmipkit.constants.Version`), `profile` and `timeout` (30 seconds by default). `profile` is the
+product and its version, `("Cosmian KMS", "5.30.0")` (None for the version if
+the profile has none), and not a `kmipkit.Profile`.
+
+Every duration of this package is a `timedelta`, here and in a central server;
+only the `offset` of a rotation or a renewal is a number of seconds.
 
 A folder, changed while the program runs
 ([`store.py`](../../bindings/python-agility/examples/store.py)):
@@ -897,7 +916,11 @@ its folder to the programs `clients.yaml` names, and pushes each new
 version. `CentralServer(folder, certificate_file, key_file, ca_file, ...)`
 takes as keywords `address`, `every`, `ping_every`, `signed_by`, `clients`,
 `state`, `handshakes`, `handshake_timeout` and `max_connections`, and fails
-if the folder or `clients.yaml` cannot be published. It has `address`,
+if the folder or `clients.yaml` cannot be published. `every` (how often it reads
+the folder: 1 second by default), `ping_every` (10 seconds) and
+`handshake_timeout` (5 seconds) are `timedelta`; `handshakes` is two numbers, the
+most at once in all and from one address, `(64, 8)` by default; and
+`max_connections` is 2048 by default. It has `address`,
 `port`, `refresh()` (the names of the policies with a new version) and
 `status()` (its `status.json`, as a `dict`). `validate`, `deprecate` and
 `restore` are its commands.
@@ -910,7 +933,7 @@ and how long a whole message may take:
 |---|---|---|
 | `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.constants.TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
 | `cipher_list`, `cipher_suites` | unset: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving either raises `NotImplementedError`. |
-| `message_timeout` | unset: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
+| `message_timeout` | unset: 120 seconds | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
 
 A central server and a program of the same process that listens to it
 ([`central.py`](../../bindings/python-agility/examples/central.py)):

@@ -104,7 +104,7 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 | `pool.get()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default forever); past it, `PoolTimeout`. |
 | `pool.try_get()` | The same without waiting: `None` if every connection is in use. |
 | `client.close()`, or the end of its `with` | Gives the connection back. |
-| `pool.size`, `pool.idle` | How many connections it may have; how many are open and not lent. |
+| `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on: `NotImplementedError` with an older `kmipkit_c`). |
 | `pool.close()`, or the end of its `with` | Gives back what it lent (each client after the call it is in), waits for a `get` in progress, and closes the connections. |
 
 - The first connection agrees the KMIP version with the server; the others
@@ -165,7 +165,7 @@ blocked meanwhile.
 | `await pool.detect_profile()` | Which profile the server needs: [`Client.detect_profile`](connecting.md#detecting-a-servers-profile) without blocking. Only a suggestion: the pool goes on as it was. |
 | `await pool.send_raw(request)` | The payload of the response as the server sent it, as an `Item`, without reading it: [`Client.send_raw`](requests.md#requests-as-objects) without blocking. |
 | `await pool.validate_request(request)`, `await pool.preview_request(request)` | As for a client, in the version the pool speaks. They need no connection: they neither open one nor wait for one, send nothing, and return at once. |
-| `pool.version`, `pool.size`, `pool.idle`, `pool.in_flight` | The version agreed; the most connections; those open and unused; the requests taken and not yet finished with. |
+| `pool.version`, `pool.size`, `pool.idle`, `pool.in_use`, `pool.in_flight` | The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on: `NotImplementedError` with an older `kmipkit_c`); the requests taken and not yet finished with. |
 | `await pool.aclose()`, or the end of `async with` | Waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking. |
 
 - A pool can be used from several threads and several event loops at once.
