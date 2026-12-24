@@ -802,9 +802,10 @@ a Locate by it finds 1 key(s), fake-1 among them: true
 
 ## With an asynchronous pool
 
-`CreateKey` takes a client and waits, so with an `AsyncPool` the program asks
-the guard for the request (`KeyRequest`) and gives it to `Go`, whose answer
-arrives on a channel. The hook is in the options of the pool: every connection
+[`CreateKeyAsync`](#without-blocking-a-thread) makes a key over an `AsyncPool`.
+To send the request itself, or with an older version, the program asks the
+guard for it (`KeyRequest`) and gives it to `Go`, whose answer arrives on a
+channel. The hook is in the options of the pool: every connection
 asks the same guard, on the thread of the pool
 ([`examples/policy_async`](../../bindings/go-agility/examples/policy_async/main.go)):
 

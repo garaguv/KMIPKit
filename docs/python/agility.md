@@ -683,8 +683,9 @@ a Locate by it finds 1 key(s), fake-1 among them: True
 
 ## With an asynchronous pool
 
-`create_key` takes a client and blocks, so with an `AsyncPool` the program
-asks the guard for the request (`key_request`) and awaits the pool's `send`.
+[`create_key_async`](#without-blocking-the-event-loop) makes a key over an
+`AsyncPool`. To send the request itself, or with an older version, the program
+asks the guard for it (`key_request`) and awaits the pool's `send`.
 The hook is in the options of the pool: every connection asks the same guard,
 on the thread of the pool
 ([`policy_async.py`](../../bindings/python-agility/examples/policy_async.py)):
