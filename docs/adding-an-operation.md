@@ -90,8 +90,8 @@ structures; `register.rs` shows a payload written by hand.
    structures and its `kmip_<operation>` functions from the payloads just
    written ([c-abi.md](c-abi.md#how-it-is-made)); if a field has a type the
    ABI has no C form for, the command says so.
-   Then the bindings: `cargo xtask java`, `csharp`, `cpp`, `python` and
-   `go` give the operation its request and response in each
+   Then the bindings: `cargo xtask java`, `csharp`, `cpp`, `python`,
+   `go` and `node` give the operation its request and response in each
    language, without writing a line
    ([decision 0020](decisions/0020-the-bindings.md)).
 9. **Test it:**

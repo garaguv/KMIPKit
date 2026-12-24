@@ -80,7 +80,8 @@ A certificate is not needed to make the key. To have one, sign a request
 In Java, C#, Python, Go and Node.js the key has a pool, and each signature takes a client of it:
 any number of threads, or of calls in Node.js, sign at once, and wait if every connection is in use. In Rust,
 C and C++ the call takes a client. The key does not change and has nothing to close (in
-C it is freed); **the pool is yours, and has to outlive it**.
+C it is freed; in C# it is an `RSA` or an `ECDsa`, to dispose of as any other, which does
+not close the pool); **the pool is yours, and has to outlive it**.
 
 A TLS server makes **one *Sign* for each full handshake**, not for each request nor for
 a resumed session. So:

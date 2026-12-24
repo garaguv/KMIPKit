@@ -22,7 +22,7 @@ crates/kmipkit/src/spec/generated/{tags,enumerations,masks}.rs   committed; neve
    │  cargo xtask ffi          (with the Rust source of the payloads)
    ▼
 crates/kmipkit-ffi/include/*.h, src/generated.rs                 committed; never edited
-   │  cargo xtask java | csharp | cpp | python | go
+   │  cargo xtask java | csharp | cpp | python | go | node
    ▼
 the generated part of each binding                               committed; never edited
 ```

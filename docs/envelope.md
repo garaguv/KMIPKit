@@ -102,6 +102,15 @@ sealed, err := envelope.Seal(client, data, []byte("users.iban"))
 opened, err := envelope.Open(client, sealed, []byte("users.iban"))
 ```
 
+Node.js ([`envelope.ts`](../bindings/node/examples/envelope.ts)):
+
+```ts
+const envelope = new Envelope(key);
+const sealed = await envelope.seal(client, data, Buffer.from('users.iban'));
+const opened = await envelope.open(client, sealed, Buffer.from('users.iban'));
+await envelope.close();
+```
+
 Every language goes through the C library: the cryptography is written
 once, in Rust. Each language's page: [Rust](rust/envelope.md),
 [C](c/envelope.md), [Java](java/envelope.md), [C#](csharp/envelope.md),
@@ -406,7 +415,7 @@ was tried on the three.
   gives for them. Change to a new KMS key before.
 - Segments of 16 bytes to 16 MiB. The KMS key's identifier up to 1024
   bytes.
-- Synchronous only.
+- Synchronous only, except in Node.js.
 - The opened bytes are erased where the language lets the library do it
   (Rust's `Secret`, C's `kmip_buffer`); a copy the program makes is its to
   erase ([secrets.md](secrets.md)).

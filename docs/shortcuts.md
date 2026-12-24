@@ -15,7 +15,7 @@ things ([decision 0028](decisions/0028-shortcuts-in-every-binding.md)):
 | C++ | `client.create_aes_key(256).name("backups").usage(Encrypt \| Decrypt).send()` | [cpp/shortcuts.md](cpp/shortcuts.md) |
 | Python | `client.create_aes_key(256, name="backups", usage=ENCRYPT \| DECRYPT)` | [python/shortcuts.md](python/shortcuts.md) |
 | Go | `client.CreateAESKey(ctx, 256, kmipkit.WithName("backups"), kmipkit.WithUsage(...))` | [go/shortcuts.md](go/shortcuts.md) |
-| Node.js | `client.createAesKey(256, { name: 'backups', usage: ENCRYPT \| DECRYPT })` | [node/shortcuts.md](node/shortcuts.md) |
+| Node.js | `await client.createAesKey(256, { name: 'backups', usage: ENCRYPT \| DECRYPT })` | [node/shortcuts.md](node/shortcuts.md) |
 | C | `kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, then `kmip_attributes_add_name`, `kmip_attributes_add_usage` | [c/shortcuts.md](c/shortcuts.md) |
 
 A shortcut builds the same request the request form builds: what it sends
@@ -169,7 +169,7 @@ takes the same two forms:
 | C++ | `delete_attribute(id, Tag::State)`, `.attribute(Tag::State)`: a `Tag` | `delete_attribute(id, item)`, `.attribute(item)`: an `Item` |
 | Python | `delete_attribute(id, Tag.STATE)`, `attribute_references=[Tag.STATE]`: an `int` | `delete_attribute(id, item)`, `attribute_references=[item]`: an `Item` |
 | Go | `NewDeleteAttributeRequest(id, kmipkit.TagState)`, `WithAttributeReference(kmipkit.TagState)`: a `Tag` | the same with an `*Item`; both take a `kmipkit.AttributeReference` |
-| Node.js | `deleteAttribute(id, Tag.STATE)`: a number | `deleteAttribute(id, item)`, `attributeReferences: [item]`: an `Item` |
+| Node.js | `deleteAttribute(id, Tag.STATE)`, `attributeReferences: [Tag.STATE]`: a number | `deleteAttribute(id, item)`, `attributeReferences: [item]`: an `Item` |
 | C | `kmip_item_attribute_reference(KMIP_TAG_STATE)` | any item, built with `kmip_item_structure` |
 
 [vendors.md](vendors.md#vendor-attributes-by-vendor-and-name) has

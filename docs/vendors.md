@@ -48,8 +48,9 @@ profile is told the product as `.vendor(..)` would
   accepted wherever the standard enumeration is (as a number, for the
   enumerations KMIP defines no values for, like *Opaque Data Type*).
 - An item with a vendor's tag goes as an attribute, with the same method
-  as a KMIP attribute (`attribute` in Rust, Java, C++, Python and Go,
-  `WithAttribute` in C#, `kmip_attributes_add_item` in C), or as a field of the request payload.
+  as a KMIP attribute (`attribute` in Rust, Java and C++, `WithAttribute` in
+  C# and Go, `add_item` and `addItem` of `Attributes` in Python and Node.js,
+  `kmip_attributes_add_item` in C), or as a field of the request payload.
   Such a field belongs to the call, not to the request: a request put in a
   batch does not carry it.
 

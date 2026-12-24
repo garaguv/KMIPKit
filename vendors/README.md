@@ -32,4 +32,4 @@ a vendor.
 Only publish here what may be published: a table copied from documentation
 under a non-disclosure agreement needs the vendor's written permission. An
 application can describe such a vendor in its own code instead
-(`docs/vendors.md`, *A vendor of your own*).
+([Defining your own vendor](../docs/vendors.md#defining-your-own-vendor)).

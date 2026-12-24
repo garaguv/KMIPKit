@@ -120,8 +120,8 @@ are the same each time:
   `vector-kms-key`, and their key part has a stand-in IV, tag and wrapped
   key: the data key is given instead.
 - `invalid <file> <what>`: a magic, a version, a suite, flags, a segment
-  size, a method or an identifier length that are refused, a header cut
-  short, and a header with no payload.
+  size, a method, an identifier length or a tag length that are refused, a
+  header cut short, and a header with no payload.
 
 The Rust tests seal each valid vector again from its data key and salt and
 get the same bytes, and open it; the tests of every language read each

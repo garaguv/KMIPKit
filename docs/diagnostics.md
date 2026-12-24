@@ -1,6 +1,6 @@
 # Diagnostics: finding out why something does not work
 
-Eight tools, from the cheapest to the most detailed. They are the same in
+Nine tools, from the cheapest to the most detailed. They are the same in
 every language; each language's diagnostics page shows them in its code
 ([Rust](rust/diagnostics.md), [C](c/diagnostics.md), [Java](java/diagnostics.md), [C#](csharp/diagnostics.md), [C++](cpp/diagnostics.md), [Python](python/diagnostics.md),
 [Go](go/diagnostics.md), [Node.js](node/diagnostics.md)), and each language has a `diagnostics` example
@@ -276,7 +276,9 @@ the server answered:
 
 - **Off by default, in every language**, and no profile turns it on. One
   call can ask for it alone, a batch too, and a call can turn it off over
-  the connection with 0 ([configuration.md](configuration.md#tracing-and-diagnostics)).
+  the connection: with 0 in Rust, Java, C# and C++, with a negative number in
+  C, Python, Go and Node.js, where 0 leaves it as the connection says
+  ([configuration.md](configuration.md#tracing-and-diagnostics)).
 - **Capped**: at most the limit given, and never more than 1 MiB. A longer
   answer is kept truncated, says so, and gives the whole answer's length;
   its text ends with `[truncated: 4096 of 10000 bytes kept]`.
@@ -374,7 +376,9 @@ once: the change is made, and the lines other threads are writing are not
 waited for. The library holds no lock of its own while it calls a function
 of the program: a logger, a trace, a transport, a handler, the progress of
 a probe. At the end of the process the logs of Java, C# and Python end before
-the language does, and cannot be turned on again; C and Go need nothing. A
+the language does, and cannot be turned on again; C and Go need nothing. In
+Node.js, once the thread that turned them on ends (the program's, or a
+worker's), their lines go nowhere. A
 C++ program turns its logger off (or lets its `ScopedLogger` end) before what
 its function uses is destroyed.
 

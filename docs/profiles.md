@@ -102,7 +102,7 @@ language say more: [C](c/options.md#server-compatibility),
 | A profile from a file | `Profile::from_file(path, version)`, `Profile::from_str(text, version)`, `profiles::load_file`, `load_str`, `validate` (feature `profile-files`) | `kmip_profile_load_file`, `kmip_profile_load_text`, `kmip_profile_validate` | `Profile.fromFile`, `fromString`, `load`, `loadText`, `validate` | `Profile.FromFile`, `FromString`, `Load`, `LoadText`, `Validate` | `Profile::from_file`, `from_string`, `load`, `load_text`, `validate` | `Profile.from_file`, `from_text`, `load`, `load_text`, `validate` | `kmipkit.LoadProfile`, `ParseProfile`, `LoadProfileFile`, `LoadProfileText`, `ValidateProfile` | `Profile.fromFile`, `fromText`, `load`, `loadText`, `validate` |
 | ...for a connection | `.profile(p)` | `profile_product`, `profile_version` of `kmip_options` | `ClientOptions.profile(p)` | `ClientOptions.WithProfile(p)` | `ClientOptions::with_profile(p)` | `Options(profile=p)` | `Options.Profile` | `profile` of the `Options` |
 | The connection's settings | `Client::builder(host).mask_names(..)` | fields of `kmip_options` | `ClientOptions.maskNames(..)` | `ClientOptions.WithMaskNames(..)` | `ClientOptions::mask_names` | `Options(mask_names=..)` | `Options.MaskNames` | `maskNames` of the `Options` |
-| A call's settings | `client.create(..).mask_names(..)`, `CallOptions` for `send_with`, `send_raw`, `validate_request`, `preview_request` | fields of `kmip_call` | `Call.maskNames(..)`, given to `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`) | `Call.WithMaskNames(..)`, given to `Send`, `SendRaw`, `ValidateRequest`, `PreviewRequest` (of `Client` and `AsyncPool`) | `CallOptions::mask_names`, given to `send`, `send_raw`, `validate_request`, `preview_request` (of `Client` and `AsyncPool`) | `Call(mask_names=..)`, the `call=` of every operation and of `send`, `send_raw`, `validate_request`, `preview_request` | `CallOptions.MaskNames`, given to `SendWith`, `SendRaw`, `ValidateRequest`, `PreviewRequest`, and to `AsyncPool.Go`, `GoRaw`, `SendRaw` | `maskNames` of the `Call`: the `call` of every operation, and the last argument of `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`) |
+| A call's settings | `client.create(..).mask_names(..)`, `CallOptions` for `send_with`, `send_raw`, `validate_request`, `preview_request` | fields of `kmip_call` | `Call.maskNames(..)`, given to `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`) | `Call.WithMaskNames(..)`, given to `Send`, `SendRaw` (of `Client`), `SendAsync`, `SendRawAsync` (of `AsyncPool`), `ValidateRequest`, `PreviewRequest` (of both) | `CallOptions::mask_names`, given to `send`, `send_raw`, `validate_request`, `preview_request` (of `Client` and `AsyncPool`) | `Call(mask_names=..)`, the `call=` of every operation and of `send`, `send_raw`, `validate_request`, `preview_request` | `CallOptions.MaskNames`, given to `SendWith`, `SendRaw`, `ValidateRequest`, `PreviewRequest`, and to `AsyncPool.Go`, `GoRaw`, `SendRaw` | `maskNames` of the `Call`: the `call` of every operation, and the last argument of `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`) |
 | A batch's settings | `client.batch().mask_names(..)` | `kmip_batch_set_call` | `Batch.maskNames(..)` | `Batch.WithMaskNames(..)` | `Batch::call_options(call)` | `Batch(mask_names=..)` | `Batch.MaskNames` | `new Batch({ maskNames })` |
 | The settings as one value | `Settings`, `Settings::or` | `kmip_settings` | `Settings`, `Settings.or` | `Settings`, `Settings.Or` | `Settings`, `Settings::or_else` | `Settings`, `Settings.or_` | `Settings`, `Settings.Or` | `Settings`, a plain object: `{ ...b, ...a }` |
 | ...given to a connection, a call, a batch | `.settings(s)` of the builder, `Call`, `Batch`, `CallOptions` | the fields of `kmip_options`, `kmip_call` | `ClientOptions.settings(s)`, `Call.settings(s)`, `Batch.settings(s)` | `ClientOptions.WithSettings(s)`, `Call.WithSettings(s)`, `Batch.WithSettings(s)` | `ClientOptions::with_settings(s)`, `CallOptions::with_settings(s)`, `Batch::settings(s)` | `Options.with_settings(s)`, `Call.with_settings(s)`, `Batch.set_settings(s)` | `Options.SetSettings(s)`, `CallOptions.SetSettings(s)`, `Batch.SetSettings(s)` | `withSettings(given, settings)`, `batch.setSettings(s)` |
@@ -375,7 +375,7 @@ server known to differ can be told apart:
 
 | Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
 |---|---|---|---|---|
-| The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did | the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result | `identifier_check`: `IdentifierCheck::Off` does not compare | yes, and per batch | — (not yet checked against it) |
+| The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did | the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result | `identifier_check`: `IdentifierCheck::Off` does not compare | yes, and per batch | — |
 
 No profile sets it ([decision 0029](decisions/0029-a-response-names-the-object-of-its-request.md)).
 
@@ -400,11 +400,12 @@ the connection say.
 ### What a raw send gives
 
 A raw send (`Client::send_raw` in Rust, `kmip_send_raw` in C,
-`Client.sendRaw` in Java, `Client.SendRaw` in C#,
-`Client::send_raw` in C++, `Client.send_raw` in Python, `Client.SendRaw` in
-Go, and without waiting `aio::Client::send_raw`, `kmip_async_send_raw`,
-`AsyncPool.sendRaw`, `AsyncPool.send_raw`, `AsyncPool.SendRaw` and
-`AsyncPool.GoRaw`) gives the payload of the response as the server sent it,
+`Client.sendRaw` in Java and Node.js, `Client.SendRaw` in C# and Go,
+`Client::send_raw` in C++, `Client.send_raw` in Python, and without waiting
+`aio::Client::send_raw` in Rust, `kmip_async_send_raw` in C,
+`AsyncPool.sendRaw` in Java and Node.js, `AsyncPool.SendRawAsync` in C#,
+`AsyncPool::send_raw` in C++, `AsyncPool.send_raw` in Python,
+`AsyncPool.SendRaw` and `AsyncPool.GoRaw` in Go) gives the payload of the response as the server sent it,
 for a server the library will not read. No setting rewrites it, whoever
 says it (the call, the connection, the pool or its profile):
 
@@ -510,7 +511,7 @@ for the connection and for a call, and which level wins),
 `crates/kmipkit-ffi/tests/c/abi.c` (the same in C), and in each binding:
 `ProfilesTest` in Java, `ProfilesAndProbeTest` in C#,
 `tests/test_profiles_probe.cpp` in C++, `tests/test_profiles.py` in Python,
-`profiles_test.go` in Go. All of them send to a server that answers with the
+`profiles_test.go` in Go, `tests/client.test.ts` in Node.js. All of them send to a server that answers with the
 request as it arrived (`kmipkit-test-server --echo`,
 [testing.md](testing.md#the-fake-server)), so what they check is what
 reached the wire.

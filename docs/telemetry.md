@@ -66,10 +66,11 @@ operation (`KMIP Create`), with the attributes of the measure, and the
 status *error* with the kind of error when it failed. It is made when the
 call ends, with its start time set back, so its parent is the span current
 in the thread that calls the trace function: with a synchronous client, or a
-pool of them, the one that made the call. **The span of a call of an
-asynchronous pool has no parent** in the bindings, whose trace is called in
-a thread of the library (in Rust it is called in the task that made the
-call), and in Go and Node.js no span of a call has one: its event carries no context.
+pool of them, the one that made the call. In Node.js it is the span active
+where the call was made. **The span of a call of an asynchronous pool has no
+parent** in the bindings, whose trace is called in a thread of the library (in
+Rust it is called in the task that made the call), and in Go no span of a call
+has one: its event carries no context.
 The meter and the tracer are named `kmipkit`.
 
 The pool's gauges are given the name the program gives the pool, so that

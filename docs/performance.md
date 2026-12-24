@@ -215,5 +215,5 @@ the other, and brings the reports back.
 | [AWS: the instant server on the same machine](performance/aws-local.md) | The instant server, on the loopback interface of the client machine |
 | [AWS: the instant server on the other machine](performance/aws-instant.md) | The instant server, over the network |
 | [AWS: Cosmian KMS 5.30.0](performance/aws-cosmian.md) | Cosmian KMS, over the network |
-| [Laptop: without a network](performance/laptop-without-network.md) | Nothing: the library alone, on a laptop (WSL 2, 8 logical cores) |
+| [Laptop: without a network](performance/laptop-without-network.md) | Nothing: the library alone, on a laptop (WSL 2, 20 logical cores) |
 | [Laptop: the instant server](performance/laptop-instant-server.md) | The instant server, on the same laptop |

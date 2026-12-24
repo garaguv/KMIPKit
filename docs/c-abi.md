@@ -328,7 +328,7 @@ kmip_response_free(&response);                            /* right whether it wo
   which sets its size: the library writes only the fields that fit in it.
   It owns everything its fields point to, until `kmip_response_free`
   ([memory](c/memory.md)).
-- **A status** says whether it worked and, if not, which of sixteen kinds
+- **A status** says whether it worked and, if not, which of seventeen kinds
   of failure it was; the `kmip_error` says the rest, with a hint of what to
   check ([errors](c/errors.md)).
 - **A shortcut** of the Rust client that fills more than its arguments
@@ -353,6 +353,13 @@ The handles, which a structure cannot replace:
 | `kmip_item` | An item of a message: a value with its tag, or a structure of items. | `kmip_item_free` |
 | `kmip_batch`, `kmip_batch_results` | Several operations in one message, and their results. | `kmip_batch_free`, `kmip_batch_results_free` |
 | `kmip_listener`, `kmip_connection` | Where servers connect to, and one that did. | `kmip_listener_free`, `kmip_connection_free` |
+| `kmip_envelope`, `kmip_rewrap_report` | [Envelope encryption](c/envelope.md): the KMS key it seals with and its settings, and what moving files to another key did. | `kmip_envelope_free`, `kmip_rewrap_report_free` |
+| `kmip_blind_index` | The fingerprints of one encrypted column ([blind index](blind-index.md)). | `kmip_blind_index_free` |
+| `kmip_jws_key` | The public key of a pair that signs tokens ([JWT](jwt.md)). | `kmip_jws_key_free` |
+| `kmip_signing_key` | A private key of the KMS that signs, and its public key ([platform keys](platform-keys.md)). | `kmip_signing_key_free` |
+| `kmip_transfer_report` | What [moving keys to another server](transfer.md) did. | `kmip_transfer_report_free` |
+| `kmip_detected` | What a server says it is, and the profiles there are for it. | `kmip_detected_free` |
+| `kmip_probe_stop`, `kmip_probe_result` | What stops a [probe](probe.md), and what it found. | `kmip_probe_stop_free`, `kmip_probe_result_free` |
 | `kmip_error` | The details of a failure. | `kmip_error_free` |
 
 The header states the rules at its top and documents every function,
@@ -473,6 +480,9 @@ into the types of the Rust library, calls it and converts the answer back
 | `src/operations.rs`, `src/batch.rs`, `src/aio.rs` | Sending: alone, in a batch, without waiting. |
 | `src/client.rs`, `src/serve.rs` | Connections, pools, a transport of the caller; listeners and handlers. |
 | `src/shortcuts.rs`, `src/structures.rs` | The shortcuts that fill more than their arguments; the structures from named fields. |
+| `src/envelope.rs`, `src/blind_index.rs` | Envelope encryption and the blind index. |
+| `src/signing.rs`, `src/jws.rs` | A private key of the KMS that signs for other libraries; tokens. |
+| `src/byok.rs`, `src/transfer.rs` | A key wrapped for a cloud; moving keys to another server. |
 | `src/detect.rs`, `src/probe.rs` | Which profile a server needs; the profile probe. |
 | `src/logs.rs` | The logger behind `kmip_log_set` and `KMIPKIT_LOG`. |
 | `src/stack.rs` | The stack of the caller's thread, made ready on Windows ([decision 0034](decisions/0034-the-stack-of-the-callers-thread.md)). |

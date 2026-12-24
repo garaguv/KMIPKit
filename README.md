@@ -201,8 +201,11 @@ whole documentation, with a sidebar and search, is also a website:
 | `crates/kmipkit-ffi` | The C ABI: the library `kmipkit_c`, its headers (generated from the Rust source) and the C examples. |
 | `crates/kmipkit-probe` | The [probe](docs/probe.md), which measures what a server needs and writes its profile: a crate and a program, and part of the C library. |
 | `crates/kmipkit-cli` | The [command line](docs/cli.md) `kmipkit`, for administrators and scripts. |
+| `crates/kmipkit-pkcs11` | The [PKCS#11 module](docs/pkcs11.md). |
+| `crates/kmipkit-kubernetes` | The [operator and the CSI provider](docs/kubernetes.md) for Kubernetes. |
 | `crates/kmipkit-agility`, `crates/kmipkit-agility-ffi` | [Crypto-agility](docs/agility.md): policies kept outside the program, a package of its own, and its C ABI. |
-| `bindings/` | The Java, C#, C++, Python, Go and Node.js bindings, on the C ABI, those of crypto-agility, the Spring Boot starter and the package for ASP.NET Core. |
+| `bindings/` | The Java, C#, C++, Python, Go and Node.js bindings, on the C ABI, those of crypto-agility, the Spring Boot starter, the package for ASP.NET Core and the [Terraform provider](docs/terraform.md) (`go-terraform`). |
+| `ides/` | The [plugins](docs/editors.md) for VS Code and the JetBrains IDEs. |
 | `verifications/` | Programs that verify what a KMIP server does and write it as a report: one per language, the same checks. |
 | `spec/` | Tables extracted from the OASIS specification: the one source of every protocol number, in every language. |
 | `vendors/` | Tables of what each vendor's product adds to KMIP. |

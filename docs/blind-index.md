@@ -188,7 +188,7 @@ lower case. The key is 32 bytes, [sealed](envelope/format.md) with the context
 `kmipkit blind index key 1`: do not use that context for anything else.
 
 [`vectors.txt`](blind-index/vectors.txt) has values with their fingerprints,
-computed with Python's `hmac` and not with KMIPKit. The tests of the seven
+computed with Python's `hmac` and not with KMIPKit. The tests of the eight
 languages check all of them.
 
 ## Errors
