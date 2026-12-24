@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "kmipkit/attributes.hpp"
+#include "kmipkit/client.hpp"
 #include "kmipkit/enums.hpp"
 #include "kmipkit/errors.hpp"
 #include "kmipkit/item.hpp"
