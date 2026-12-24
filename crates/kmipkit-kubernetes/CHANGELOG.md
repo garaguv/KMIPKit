@@ -12,6 +12,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- `kubectl apply -f crds.yaml` no longer warns of `unrecognized format "uint16"` and
+  `"uint32"`, which Kubernetes does not know. What the resources take is the same.
+
 ## [1.3.0] - 2026-12-24
 
 The first release.

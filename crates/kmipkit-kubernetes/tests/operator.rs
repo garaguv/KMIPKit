@@ -745,6 +745,7 @@ fn the_manifests() {
         crds == kmipkit_kubernetes::api::crds(),
         "manifests/crds.yaml is old: cargo run -- crds > manifests/crds.yaml"
     );
+    assert!(!crds.contains("format: uint"), "kubectl warns of it");
     // What `kms::connect` refuses, the API server refuses first.
     assert!(crds.contains("                enum:\n                - \"2.0\"\n                - \"2.1\"\n                - \"3.0\"\n"));
     let version = format!(
