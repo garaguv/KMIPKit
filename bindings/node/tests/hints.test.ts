@@ -91,7 +91,7 @@ test('the check finds what it looks for', () => {
 
 /** The members of the interfaces and classes of the package that are not in `k`: types. */
 const TYPES = new Map(
-  ['envelope', 'probe', 'serve', 'options', 'core', 'profiles', 'client', 'item']
+  ['envelope', 'probe', 'serve', 'options', 'core', 'profiles', 'client', 'item', 'errors']
     .map((name) => readFileSync(join(import.meta.dirname, `../src/${name}.ts`), 'utf8'))
     .flatMap((source) =>
       [...source.matchAll(/^export (?:interface|class) (\w+)[^]*?\n\}/gm)].map(([body, name]) => [

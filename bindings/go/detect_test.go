@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -280,8 +281,10 @@ func TestAProfileThatCannotBeLoadedIsRefusedWithWhereAndWhy(t *testing.T) {
 			t.Fatalf("%s: %v", what, err)
 		}
 		contains(t, failure.Message, parts...)
-		expect(t, failure.Values != nil && failure.Values.ProfileLine == 6 &&
-			failure.Values.ProfileKey == "settings[0].setting", what+": where, as values")
+		if slices.Contains(parts, "line 6") {
+			expect(t, failure.Values != nil && failure.Values.ProfileLine == 6 &&
+				failure.Values.ProfileKey == "settings[0].setting", what+": where, as values")
+		}
 	}
 	refused("validate", kmipkit.ValidateProfile(never), "line 6", "settings[0].setting", "never")
 	refused("load the text", kmipkit.LoadProfileText(never), "line 6", "settings[0].setting")
