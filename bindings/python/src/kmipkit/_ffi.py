@@ -337,6 +337,7 @@ class kmip_options(Structure):
         ("request_hook", kmip_request_hook),
         ("request_hook_user", c_void_p),
         ("groups", c_char_p),
+        ("credentials", kmip_item_list),
     ]
 
 

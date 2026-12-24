@@ -541,27 +541,37 @@ def acme(options: Options) -> Client:
 from kmipkit import Client, Item, Options
 from kmipkit.constants import CredentialType, Tag
 
-options = Options(host="kms.example.com", ca_file="ca.pem", username="backup-job", password="...")
+# Any other credential (a device, an attestation, a one-time password) is a
+# Credential structure.
+device = Item.structure(
+    Tag.CREDENTIAL,
+    Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
+    Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042")),
+)
+options = Options(
+    host="kms.example.com",
+    ca_file="ca.pem",
+    username="backup-job",
+    password="...",
+    credentials=[device],
+)
 with Client(options) as client:
-    # Any other credential (a device, an attestation, a ticket) is a
-    # Credential structure, sent with every request from now on.
-    device = Item.structure(
-        Tag.CREDENTIAL,
-        Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
-        Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042")),
-    )
-    client.add_credential(device)
     # Stop sending it: True if there was one.
     client.remove_credential(device)
+    # Send it again, from now on.
+    client.add_credential(device)
 ```
+
+Every connection made with the options sends them: those of a `Pool` or an
+`AsyncPool`, and those opened again after a failure. `add_credential` is for
+a credential the program gets later, such as the ticket of a *Login*.
 
 `remove_credential` removes every credential equal to the one given, added
 this way or given in the options. A program does this with the ticket of a
 *Login* after its *Logout*. An `AsyncPool` has both methods too, for every
 task that shares it ([changing the pool](concurrency.md#changing-the-asynchronous-pool)).
-`Options` takes only the user name and the password: with a `Pool`, add any
-other credential to each client it lends, where it lasts until the client is
-given back.
+With a `Pool`, a credential is added to each client it lends, where it lasts
+until the client is given back.
 
 `username` and `password` make a *Username and Password* credential sent in
 the header of every request, besides the client certificate (most servers

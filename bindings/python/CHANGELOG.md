@@ -24,6 +24,12 @@ of the package (docs/releases.md).
   function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
   waited for ever.
 
+### Added
+
+- `Options.credentials`: credentials of any type (device, attestation, one-time password,
+  ticket...) sent by every connection made with the options, those of a `Pool` or an
+  `AsyncPool` included.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

@@ -51,7 +51,13 @@ from kmipkit.constants import (
     UnreadableAttributes,
     Version,
 )
-from kmipkit.operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
+from kmipkit.operations import (
+    DiscoverVersionsRequest,
+    NotifyRequest,
+    PutRequest,
+    QueryRequest,
+    QueryResponse,
+)
 
 from .conftest import Servers
 from .test_exchange import TRICKLE, Relay
@@ -989,3 +995,36 @@ def test_the_extensions_of_an_answer_to_query_are_sent() -> None:
     with Client.over(LoopBack(Ours()), Version.V2_1) as client:
         answer = client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
     assert [(item.tag, item.get_text()) for item in answer.extensions] == [(0x540001, "ours")]
+
+
+def test_a_credential_of_any_type_in_the_options(servers: Servers) -> None:
+    """It is in every connection of a pool, and nothing shows its secret."""
+    device = Item.structure(
+        Tag.CREDENTIAL,
+        Item.enumeration(Tag.CREDENTIAL_TYPE, kmipkit.constants.CredentialType.DEVICE),
+        Item.structure(
+            Tag.CREDENTIAL_VALUE,
+            Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042"),
+            Item.text(Tag.PASSWORD, "hunter2"),
+        ),
+    )
+    given = options(servers, username="someone", credentials=[device])
+    assert "hunter2" not in repr(given)
+    with Pool(given, 2) as pool, pool.get() as one, pool.get() as two:
+        for client in (one, two):
+            preview = client.preview_request(DiscoverVersionsRequest())
+            assert "SN-0042" in preview
+            assert "someone" in preview
+            assert "hunter2" not in preview
+            client.discover_versions()
+
+    async def of_an_asynchronous_pool() -> bool:
+        async with AsyncPool(given, 1) as pool:
+            return pool.remove_credential(device)
+
+    assert asyncio.run(of_an_asynchronous_pool())
+    wrong = options(servers, credentials=[Item.text(Tag.USERNAME, "not a credential")])
+    with pytest.raises(kmipkit.InvalidArgument, match="expected Credential"):
+        Client(wrong)
+    with pytest.raises(TypeError, match=r"Options\.credentials"):
+        Client(options(servers, credentials=["alice"]))
