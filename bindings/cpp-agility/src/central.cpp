@@ -1,5 +1,6 @@
 #include "kmipkit/agility/central.hpp"
 
+#include <algorithm>
 #include <utility>
 
 #include "detail/access.hpp"
@@ -30,6 +31,31 @@ std::shared_ptr<kmip_agility_central> pointer(const std::shared_ptr<CentralState
         fail(Status::InvalidArgument, "the central server was moved from");
     }
     return state->handle.get();
+}
+
+/// The bytes of a field, which lives through the call; none is absent.
+kmip_bytes lent(const std::vector<std::uint8_t>& bytes) noexcept {
+    return {bytes.empty() ? nullptr : bytes.data(), bytes.size()};
+}
+
+/// A secret text for C, wiped when it goes; empty is absent.
+Secret c_secret(const std::optional<Secret>& text) {
+    if (!text) {
+        return {};
+    }
+    std::vector<std::uint8_t> ended;
+    ended.reserve(text->size() + 1);
+    ended.assign(text->bytes().begin(), text->bytes().end());
+    ended.push_back(0);
+    Secret given(std::move(ended));
+    if (std::find(given.bytes().begin(), given.bytes().end(), 0) != given.bytes().end() - 1) {
+        fail(Status::InvalidArgument, "a text holds a zero byte, which C cannot carry");
+    }
+    return given;
+}
+
+const char* secret_str(const Secret& text) noexcept {
+    return text.empty() ? nullptr : reinterpret_cast<const char*>(text.data());
 }
 
 /// `command`, which is `kmip_agility_deprecate` or `kmip_agility_restore`.
@@ -67,6 +93,8 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     const std::string certificate = c_text(options.certificate_file);
     const std::string key = c_text(options.key_file);
     const std::string ca = c_text(options.ca_file);
+    const Secret password = detail::c_secret(options.pkcs12_password);
+    const Secret passphrase = detail::c_secret(options.key_passphrase);
     const auto address = c_text(options.address);
     const auto clients = c_text(options.clients_file);
     const auto state = c_text(options.state_folder);
@@ -75,9 +103,15 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     const auto keys = detail::c_keys(options.signed_by);
     kmip_agility_central_options given = KMIP_AGILITY_CENTRAL_OPTIONS_INIT;
     given.folder = folder.c_str();
-    given.certificate_file = certificate.c_str();
-    given.key_file = key.c_str();
-    given.ca_file = ca.c_str();
+    given.certificate_file = certificate.empty() ? nullptr : certificate.c_str();
+    given.key_file = key.empty() ? nullptr : key.c_str();
+    given.ca_file = ca.empty() ? nullptr : ca.c_str();
+    given.certificate_pem = detail::lent(options.certificate_pem);
+    given.key_pem = detail::lent(options.key_pem.bytes());
+    given.pkcs12 = detail::lent(options.pkcs12.bytes());
+    given.pkcs12_password = detail::secret_str(password);
+    given.key_passphrase = detail::secret_str(passphrase);
+    given.ca_pem = detail::lent(options.ca_pem);
     given.address = detail::c_str(address);
     given.every_ms = detail::c_millis(options.every, "every");
     given.ping_ms = detail::c_millis(options.ping_every, "ping every");

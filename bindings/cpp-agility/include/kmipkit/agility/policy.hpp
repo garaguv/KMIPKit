@@ -1,8 +1,10 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -12,6 +14,7 @@
 #include <kmipkit/item.hpp>
 
 #include "kmipkit/agility/check.hpp"
+#include "kmipkit/agility/keys.hpp"
 
 struct kmip_agility_policy;
 struct kmip_agility_signing_key;
@@ -42,13 +45,33 @@ public:
     /// if it is not one. The caller wipes `pem` (`secure_erase`).
     [[nodiscard]] static SigningKey from_pem(std::string_view pem);
 
-    /// `text`, a policy, with its signature as the last line.
+    /// `text`, a policy, with its signature as the last line. A key that signs a digest signs the
+    /// SHA-256.
     [[nodiscard]] std::string sign(std::string_view text) const;
+
+    /// As `sign`, with the digest named `digest`: "sha256", "sha384", "sha512", "sha3-256",
+    /// "sha3-384", "sha3-512" or "sm3"; none for a key that signs the text itself (Ed25519, ML-DSA).
+    /// Throws `Status::Signature` for any other, or if the key does not sign that way. From 1.4.0
+    /// on, with kmipkit_agility_c 1.3.0 or later.
+    [[nodiscard]] std::string sign_with(
+        std::string_view text, std::optional<std::string_view> digest) const;
 
 private:
     friend struct detail::Access;
     SigningKey() = default;
     std::shared_ptr<kmip_agility_signing_key> key_;
+};
+
+/// What a recipe of a policy says (`Policy::recipe`). From 1.4.0 on.
+struct Recipe {
+    std::string name{};
+    /// What it makes and the attributes it sets, as the request that makes it: a *Create*, or a
+    /// *Create Key Pair* for a pair. As written: it has no name nor the mark of the policies, which
+    /// `Guard::key_request` adds.
+    KeyRequest makes{};
+    /// Its `rotate_every`: how old a key may be before `Guard::rotate_if_due` rotates it; none if it
+    /// is never due.
+    std::optional<std::chrono::seconds> rotate_every{};
 };
 
 /// A policy, read and checked (docs/agility/policy-format.md): what may be sent, and how each key
@@ -79,6 +102,16 @@ public:
     [[nodiscard]] bool deprecated() const noexcept { return deprecated_; }
     /// The names of its recipes.
     [[nodiscard]] const std::vector<std::string>& recipes() const noexcept { return recipes_; }
+
+    /// What its recipe `name` says; none if it does not have it. From 1.4.0 on, with
+    /// kmipkit_agility_c 1.3.0 or later.
+    [[nodiscard]] std::optional<Recipe> recipe(std::string_view name) const;
+
+    /// This policy limited by `floor`: the floor's rules come first and are always applied, with
+    /// `floor/` before their names, then this policy's own. The floor's recipes are not used, and of
+    /// a deprecated policy only the floor is left. Throws `Status::InvalidPolicy` if a recipe of this
+    /// policy breaks a rule of the floor. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    [[nodiscard]] Policy under(const Policy& floor) const;
 
     /// Whether the server of `client` can make the key of each recipe, as far as can be known
     /// without making one: a *Query* is sent and nothing else, and the policy is not applied

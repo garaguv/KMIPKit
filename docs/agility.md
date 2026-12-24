@@ -680,7 +680,7 @@ gives the program, all applied at once
   store keeps its name and serial, so an older version cannot bring it
   back if it is signed. A later version without the mark restores it. A
   deprecated policy given to a guard by hand is not applied either; put
-  under a floor first (`Policy::under` in Rust), it leaves the floor in force.
+  under a floor first (`under`), it leaves the floor in force.
 - **Taken away**: a policy a central server no longer gives the program is
   no longer applied. With signatures, only a signed deprecation takes one
   away: the store keeps it and reports it, and, if it remembers its

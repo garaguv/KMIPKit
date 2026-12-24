@@ -1,7 +1,7 @@
 // The guard: policies applied to every request of a client.
 
 import type { Client, Identifier, Item, Operation, RequestHook, Verdict, Version } from 'kmipkit';
-import { Attributes, CreateKeyPairRequest, CreateRequest } from 'kmipkit';
+import { CreateKeyPairRequest, CreateRequest } from 'kmipkit';
 import type { Callback, Pointer, Struct } from 'kmipkit/internal';
 import {
   bytes,
@@ -33,7 +33,7 @@ import {
   signatureToC,
   signWithToC,
 } from './migration.ts';
-import { Policy } from './policy.ts';
+import { keyRequestOf, Policy } from './policy.ts';
 import type { Created, Inventory, Rotated } from './rotation.ts';
 import { inventoryOf, rotatedOf, run } from './rotation.ts';
 
@@ -596,35 +596,6 @@ export function verdictOf(
   return {
     refuse: said ?? `kmipkit-agility: a verdict this package does not know (${verdict})`,
   };
-}
-
-/** The request of a kind of key; any that is neither a key nor a pair is an error. */
-export function keyRequestOf(
-  c: Struct<typeof ffi.kmip_agility_key_request>,
-): CreateRequest | CreateKeyPairRequest {
-  const attributes = (at: Pointer | null, length: number) => {
-    const items = length === 0 ? null : readItem([at, length]);
-    return items === null ? null : new Attributes(...items);
-  };
-  const common = attributes(c.get('attributes'), c.get('attributes_len'));
-  const kind = c.get('kind');
-  if (kind === ffi.KMIP_AGILITY_KEY_OBJECT) {
-    return new CreateRequest({ objectType: c.get('object_type'), attributes: common });
-  }
-  if (kind !== ffi.KMIP_AGILITY_KEY_PAIR) {
-    throw unknown(`a kind of key request this package does not know (${kind})`);
-  }
-  return new CreateKeyPairRequest({
-    commonAttributes: common,
-    privateKeyAttributes: attributes(
-      c.get('private_key_attributes'),
-      c.get('private_key_attributes_len'),
-    ),
-    publicKeyAttributes: attributes(
-      c.get('public_key_attributes'),
-      c.get('public_key_attributes_len'),
-    ),
-  });
 }
 
 /** The text of the *Unique Identifier* of a key made; anything else is refused. */

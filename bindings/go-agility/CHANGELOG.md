@@ -19,6 +19,14 @@ A change to the module adds a line under **Unreleased** in the same commit.
   nothing is said of them (`MadeUnderNotAsked`, `RulesNotAsked`).
 - `InventoryCertificate` says `SignatureAlgorithm`, `KeyAlgorithm` and `KeyLength`, and
   `CertificateInventory` has its `JSON`. All of it needs `kmipkit_agility_c` 1.3.0.
+- `Policy.Recipe` gives what a recipe says (a `Recipe`): the request that makes its key and
+  how often it is rotated. `Policy.Under` limits a policy with another, the floor.
+  `SigningKey.SignWith` signs a policy with another digest than SHA-256. They need
+  `kmipkit_agility_c` 1.3.0.
+- A central server takes its certificate and its key from memory, in PEM or in a PKCS#12
+  archive, an encrypted key with its passphrase, and the authorities of the clients from
+  memory (`CentralOptions`: `CertificatePEM`, `KeyPEM`, `PKCS12`, `KeyPassphrase` and `CAPEM`). They need
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

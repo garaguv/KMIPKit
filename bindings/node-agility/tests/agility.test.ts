@@ -18,6 +18,7 @@ import {
   ConnectionFailure,
   CreateKeyPairRequest,
   CreateRequest,
+  CryptographicUsageMask,
   GetAttributesRequest,
   Id,
   Item,
@@ -32,7 +33,7 @@ import {
 import { Arena } from 'kmipkit/internal';
 
 import * as ffi from '../src/ffi.ts';
-import { identifierOf, keyRequestOf, verdictOf } from '../src/guard.ts';
+import { identifierOf, verdictOf } from '../src/guard.ts';
 import type { CentralOptions, Change, Finding, KeySignature } from '../src/index.ts';
 import * as agility from '../src/index.ts';
 import {
@@ -52,6 +53,7 @@ import {
   Unavailable,
 } from '../src/index.ts';
 import { library } from '../src/library.ts';
+import { keyRequestOf } from '../src/policy.ts';
 import {
   aes,
   closing,
@@ -179,9 +181,69 @@ test('a signed policy is read only with the key that signed it', async () => {
       AgilityStatus.INVALID_POLICY,
     );
   }
+  const otherDigest = signing.signWith(POLICY, 'sha384');
+  assert.match(otherDigest, /# kmipkit-signature: sha384:/);
+  assert.equal(Policy.fromSignedYaml(otherDigest, [new TrustedKey(public_)]).name, 'payments');
+  await failed(() => signing.signWith(POLICY, 'sha1'), AgilityStatus.SIGNATURE);
   await failed(() => new SigningKey('not a key'), AgilityStatus.SIGNATURE);
   signing.dispose();
   assert.throws(() => signing.sign(POLICY), /closed/);
+});
+
+test('what is inside a recipe', () => {
+  const policy = Policy.fromYaml(`\
+format: 1
+name: payments
+recipes:
+  dek:
+    object_type: Symmetric Key
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+    rotate_every: 90 days
+  signing:
+    object_type: Key Pair
+    attributes:
+      Cryptographic Algorithm: RSA
+    private_key_attributes:
+      Cryptographic Usage Mask: Sign
+    public_key_attributes:
+      Cryptographic Usage Mask: Verify
+`);
+  const key = policy.recipe('dek');
+  assert.ok(key?.makes instanceof CreateRequest);
+  assert.deepEqual([key.name, key.rotateEverySeconds], ['dek', 90 * 86_400]);
+  assert.equal(key.makes.objectType, ObjectType.SYMMETRIC_KEY);
+  assert.deepEqual(
+    [...key.makes.attributes!].map((each) => each.tag),
+    [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH],
+  );
+  const pair = policy.recipe('signing');
+  assert.ok(pair?.makes instanceof CreateKeyPairRequest);
+  assert.equal(pair.rotateEverySeconds, null);
+  assert.deepEqual(
+    [pair.makes.privateKeyAttributes!, pair.makes.publicKeyAttributes!].map((each) =>
+      [...each].map((item) => item.value),
+    ),
+    [[CryptographicUsageMask.SIGN], [CryptographicUsageMask.VERIFY]],
+  );
+  assert.equal(policy.recipe('other'), null);
+});
+
+test('the rules of a floor are applied to what is sent', async () => {
+  const floor = Policy.fromYaml(
+    'format: 1\nname: rsa-only\nrules:\n  - rule: rsa\n' +
+      '    field: Cryptographic Algorithm\n    allow: RSA\n',
+  );
+  const limited = Policy.fromYaml('format: 1\nname: open\n').under(floor);
+  assert.equal(limited.name, 'open');
+  const guard = new Guard(limited);
+  const rules: string[] = [];
+  guard.onFinding((finding) => rules.push(finding.rule));
+  const client = closing(await Client.connect(options(server, { requestHook: guard.hook })));
+  await assert.rejects(client.send(aes(256)), Refused);
+  assert.deepEqual(rules, ['floor/rsa']);
+  await failed(() => Policy.fromYaml(POLICY).under(floor), AgilityStatus.INVALID_POLICY);
 });
 
 /** Whether the object has the mark of the policies. */
@@ -584,6 +646,40 @@ test('the options of a central server arrive', async () => {
   assert.ok(await central.status());
   // Written a moment after the server starts.
   await until(() => existsSync(join(elsewhere, 'state', 'status.json')));
+});
+
+test('a central server takes its certificate from memory', async () => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const passphrase = 'kmipkit test passphrase';
+  const read = (name: string) => readFileSync(server.file(name));
+  const none = { certificateFile: null, keyFile: null, caFile: null };
+  const memory = { ...none, caPem: read('ca.pem') };
+  const pkcs12 = read('server.p12');
+  const certificatePem = read('server.pem');
+  const keyPem = read('server-encrypted.key');
+  const encrypted = server.file('server-encrypted.key');
+  for (const given of [
+    { ...memory, pkcs12, pkcs12Password: passphrase },
+    { ...memory, certificatePem, keyPem, keyPassphrase: passphrase },
+    { keyFile: encrypted, keyPassphrase: passphrase },
+  ]) {
+    const central = await started(where, given);
+    // It agrees on a version of KMIP, which the server answers.
+    await (await Client.connect(options(server, { port: central.port }))).close();
+    await central.close();
+  }
+  for (const given of [
+    { ...memory, pkcs12, pkcs12Password: 'wrong' },
+    { ...memory, certificatePem, keyPem },
+    // No certificate; half of one; nobody to accept.
+    memory,
+    { ...memory, certificatePem },
+    { ...none, pkcs12, pkcs12Password: passphrase },
+  ]) {
+    await assert.rejects(started(where, given), AgilityError);
+  }
 });
 
 test('a central server chooses its minimum TLS version and its ciphers', async () => {

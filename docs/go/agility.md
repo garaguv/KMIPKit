@@ -16,14 +16,10 @@ recipe, keys by name with their rotation and the inventory, the store, and
 the central server with its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. As the C library, it does not have a recipe's contents, a
-policy put under another (`Policy::under` in Rust), another digest than
-SHA-256 to sign a policy with (`sign_with` in Rust; the `openssl` command
-[takes others](../agility/policy-format.md#signed-policies)), nor a central
+a KMS can make. As the C library, it does not have a central
 server's connections with the address of each (`clients` in Rust). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client), and those of a central server are PEM
-files too (in Rust, also PKCS#12 or PEM in memory).
+in PEM files (in Rust, with any client).
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -89,8 +85,8 @@ replace github.com/garaguv/KMIPKit/bindings/go-agility => ../KMIPKit/bindings/go
 
 | Name | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `PolicyFromYAML(text)`, `PolicyFromFile(path)`, `PolicyFromSignedYAML(text, keys)`; its `Name()`, `Version()`, `Serial()`, `Deprecated()` and `Recipes()`. |
-| `SigningKey`, `TrustedKey` | A private key that signs policies (`Sign(text)`), and a public key signed policies are checked with: `SigningKeyFromPEM`, `TrustedKeyFromPEM`, of any algorithm. |
+| `Policy` | A policy, read and checked: `PolicyFromYAML(text)`, `PolicyFromFile(path)`, `PolicyFromSignedYAML(text, keys)`; its `Name()`, `Version()`, `Serial()`, `Deprecated()` and `Recipes()`. `Recipe(name)` is what a recipe says: `Makes`, the request that makes the key (a `KeyRequest`), and `RotateEvery`. `Under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.3.0 on). |
+| `SigningKey`, `TrustedKey` | A private key that signs policies (`Sign(text)`; `SignWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or `""` for a key that signs the text itself, from 1.3.0 on), and a public key signed policies are checked with: `SigningKeyFromPEM`, `TrustedKeyFromPEM`, of any algorithm. |
 | `Guard` | Policies applied to every request: `NewGuard(policy, mode)` or `store.Guard(mode)`; `Hook()` for the client, `Decide`, `CreateKey`, `KeyRequest`, [`Key`, `Rotate`, `RotateIfDue`, `Inventory`](#keys-by-name-rotation-and-the-inventory), `OnFinding`, `SetPolicy`, `SetMode`, `Mode`, `SetTag`, `Tag`, `Policies()`. Its methods may be called from any goroutine. |
 | `Mode` | `ModeOff`, `ModeWarn` (only report), `ModeEnforce`. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `TagApplicationSpecificInformation` (the default), `TagVendorAttribute`, `TagDescription`, `TagOff` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `TagNamespace`, `TagVendor`, `TagAttribute` and `PublicSuffix` name it. |
@@ -1161,13 +1157,24 @@ keeps its serials in a file (`RememberSerials`).
 The [central server](../agility/central-server.md) serves the policies of
 its folder to the programs `clients.yaml` names, and pushes each new
 version. `StartCentral(options)` takes `CentralOptions`: the `Folder`,
-`CertificateFile`, `KeyFile` and `CAFile`, and `Address`, `Every`,
+the certificate and the authorities (below), and `Address`, `Every`,
 `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`,
 `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`; it fails
 if the folder or `clients.yaml` cannot be published. The server has
 `Address()`, `Port()`, `Refresh()` (the names of the policies with a new
 version) and `Status()` (the JSON of its `status.json`). `Validate`,
 `Deprecate` and `Restore` are its commands.
+
+The certificate of the server is given in one of three ways; the authorities of
+the clients, in one of two or in both:
+
+| Fields | What they are |
+|---|---|
+| `CertificateFile`, `KeyFile` | The certificate, and the chain after it, and its key: PEM files. |
+| `CertificatePEM`, `KeyPEM` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.3.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `PKCS12`, `PKCS12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (`""`: an empty one). |
+| `KeyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
+| `CAFile`, `CAPEM` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
 
 Four more options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),

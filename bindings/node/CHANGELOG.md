@@ -10,7 +10,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 ### Added
 
 - The addon has the functions of `kmipkit_agility_c` 1.3.0 that the next `kmipkit-agility`
-  calls: the inventory without policies and the CBOM with certificates.
+  calls: the inventory without policies, the CBOM with certificates, what a recipe says, a
+  policy under another and another digest to sign one with.
+- The addon has the options of a central server of `kmipkit_agility_c` 1.3.0: its certificate
+  from memory or in PKCS#12, and an encrypted key.
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.

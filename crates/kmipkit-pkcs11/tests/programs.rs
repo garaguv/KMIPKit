@@ -69,6 +69,12 @@ fn rsa() -> PKey<Private> {
     PKey::from_rsa(Rsa::generate(2048).unwrap()).unwrap()
 }
 
+/// A key of P-256.
+fn curve() -> PKey<Private> {
+    let group = openssl::ec::EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+    PKey::from_ec_key(openssl::ec::EcKey::generate(&group).unwrap()).unwrap()
+}
+
 /// A KMS with the key `web`, and its certificate for `localhost`, which is
 /// also in `web.pem`.
 fn with_certificate(name: &str, key: PKey<Private>) -> Kms {
@@ -268,13 +274,7 @@ activate = 1
 
 #[test]
 fn openssl_provider() {
-    for (name, key) in [
-        ("openssl-rsa", rsa()),
-        ("openssl-curve", {
-            let group = openssl::ec::EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
-            PKey::from_ec_key(openssl::ec::EcKey::generate(&group).unwrap()).unwrap()
-        }),
-    ] {
+    for (name, key) in [("openssl-rsa", rsa()), ("openssl-curve", curve())] {
         let kms = with_certificate(name, key);
         let Some((openssl, config)) = openssl_with_provider(&kms) else {
             return;
@@ -411,6 +411,95 @@ http {{
     for _ in 0..10 {
         assert!(https(&kms, port).contains("from nginx"));
     }
+}
+
+/// The TLS of a language, with a server of `tests/servers`: `server` gives how
+/// it is started, but for its port, its certificate and `key`.
+fn tls_of(language: &str, key: &str, server: impl Fn(&Kms, &Path) -> Option<Command>) {
+    let uri = "pkcs11:token=default;object=web;type=private";
+    for (name, pair) in [("rsa", rsa()), ("curve", curve())] {
+        let kms = with_certificate(&format!("{language}-{name}"), pair);
+        let Some((_, config)) = openssl_with_provider(&kms) else {
+            return;
+        };
+        let Some(mut command) = server(&kms, &config) else {
+            return;
+        };
+        pem_of_uri(&kms, uri, "web.key");
+        let port = free_port();
+        command
+            .arg(port.to_string())
+            .arg(kms.directory.join("web.pem"));
+        match key {
+            "file" => command.arg(kms.directory.join("web.key")),
+            _ => command.arg(uri),
+        };
+        let _server = start(&kms, &mut command, port);
+        for _ in 0..3 {
+            assert!(https(&kms, port).contains(&format!("from {language}")));
+        }
+    }
+}
+
+fn server_of(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/servers")
+        .join(name)
+}
+
+#[test]
+fn python() {
+    tls_of("python", "file", |_, config| {
+        let mut command = Command::new(program("python3")?);
+        command
+            .env("OPENSSL_CONF", config)
+            .arg(server_of("server.py"));
+        Some(command)
+    });
+}
+
+#[test]
+fn node() {
+    tls_of("node", "file", |_, config| {
+        let mut command = Command::new(program("node")?);
+        command
+            .env("OPENSSL_CONF", config)
+            .arg("--openssl-shared-config")
+            .arg(server_of("server.mjs"));
+        Some(command)
+    });
+}
+
+/// From .NET 9 on: it is built here with the .NET 10 of the machine.
+#[test]
+fn dotnet() {
+    let Some(dotnet) = program("dotnet") else {
+        return;
+    };
+    let version = Command::new(&dotnet).arg("--version").output().unwrap();
+    let major = String::from_utf8_lossy(&version.stdout);
+    let major = major.split('.').next().unwrap().parse::<u32>();
+    if !there_is(".NET 10", major.is_ok_and(|major| major >= 10)) {
+        return;
+    }
+    tls_of("dotnet", "address", |kms, _| {
+        let source = kms.directory.join("server");
+        fs::create_dir(&source).unwrap();
+        for file in ["server.cs", "server.csproj"] {
+            fs::copy(server_of(file), source.join(file)).unwrap();
+        }
+        let mut build = Command::new(&dotnet);
+        build
+            .args(["build", "--nologo", "-v", "q", "-m:1", "-o"])
+            .args([source.join("out"), source.join("server.csproj")]);
+        run(kms, build.env("DOTNET_CLI_TELEMETRY_OPTOUT", "1"));
+        let mut command = Command::new(&dotnet);
+        // .NET opens the provider itself, without the configuration of OpenSSL.
+        command
+            .env("PKCS11_PROVIDER_MODULE", common::module())
+            .arg(source.join("out/server.dll"));
+        Some(command)
+    });
 }
 
 /// The public keys that `ssh-keygen` reads from the module.

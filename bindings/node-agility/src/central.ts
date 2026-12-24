@@ -9,19 +9,34 @@ import { answersOf, ownedJson, wait } from './checks.ts';
 import * as ffi from './ffi.ts';
 import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
 import { lib, needs, off } from './library.ts';
+import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lend, SigningKey } from './policy.ts';
 import { duration } from './store.ts';
 
-/** What a central server is started with. */
+/** What a central server is started with. Required: `folder`; a certificate, in one of three ways
+ * (`certificateFile` and `keyFile`, `certificatePem` and `keyPem`, or `pkcs12`); and the authorities
+ * of the clients (`caFile`, `caPem` or both). */
 export interface CentralOptions {
   /** The folder of the policies. */
   folder: string;
-  /** Its certificate and its key. */
-  certificateFile: string;
-  keyFile: string;
-  /** The authority that signs the certificates of the clients it accepts. */
-  caFile: string;
+  /** Its certificate and its key, PEM files. */
+  certificateFile?: string | null | undefined;
+  keyFile?: string | null | undefined;
+  /** The authority that signs the certificates of the clients it accepts, a PEM file. */
+  caFile?: string | null | undefined;
+  /** The certificate and the key, in memory (PEM). From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or
+   * later, as the five after them. */
+  certificatePem?: Uint8Array | null | undefined;
+  keyPem?: Uint8Array | null | undefined;
+  /** The certificate, its chain and its key as a PKCS#12 archive, and its password. */
+  pkcs12?: Uint8Array | null | undefined;
+  pkcs12Password?: string | null | undefined;
+  /** The passphrase of the key, if it is encrypted. An encrypted key without it is an error of
+   * `start`: nothing asks for it on the terminal. */
+  keyPassphrase?: string | null | undefined;
+  /** The authorities of `caFile`, in memory (PEM). */
+  caPem?: Uint8Array | null | undefined;
   /** Where it listens: `0.0.0.0:5696` if it is not given; port 0 is any free port. */
   address?: string | null | undefined;
   /** How often it reads the folder, in milliseconds (every second). */
@@ -63,6 +78,12 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'certificateFile',
   'keyFile',
   'caFile',
+  'certificatePem',
+  'keyPem',
+  'pkcs12',
+  'pkcs12Password',
+  'keyPassphrase',
+  'caPem',
   'address',
   'everyMs',
   'pingEveryMs',
@@ -92,12 +113,18 @@ function optionsToC(options: CentralOptions, arena: Arena) {
     needs('1.1.0', 'minimumTlsVersion, cipherList, cipherSuites and messageTimeoutMs');
   }
   const size = (value: unknown, what: string) => number(value ?? 0, 'size_t', what);
-  return arena
-    .struct(ffi.kmip_agility_central_options)
+  const c = arena.struct(ffi.kmip_agility_central_options);
+  lendBytes(given.certificatePem, c.get('certificate_pem'), arena, 'certificatePem');
+  lendBytes(given.keyPem, c.get('key_pem'), arena, 'keyPem');
+  lendBytes(given.pkcs12, c.get('pkcs12'), arena, 'pkcs12');
+  lendBytes(given.caPem, c.get('ca_pem'), arena, 'caPem');
+  return c
     .set('folder', arena.text(text(given.folder, 'folder')))
-    .set('certificate_file', arena.text(text(given.certificateFile, 'certificateFile')))
-    .set('key_file', arena.text(text(given.keyFile, 'keyFile')))
-    .set('ca_file', arena.text(text(given.caFile, 'caFile')))
+    .set('certificate_file', optional(given.certificateFile, arena, 'certificateFile'))
+    .set('key_file', optional(given.keyFile, arena, 'keyFile'))
+    .set('ca_file', optional(given.caFile, arena, 'caFile'))
+    .set('pkcs12_password', optional(given.pkcs12Password, arena, 'pkcs12Password'))
+    .set('key_passphrase', optional(given.keyPassphrase, arena, 'keyPassphrase'))
     .set('address', optional(given.address, arena, 'address'))
     .set('every_ms', duration(given.everyMs, 'everyMs'))
     .set('ping_ms', duration(given.pingEveryMs, 'pingEveryMs'))

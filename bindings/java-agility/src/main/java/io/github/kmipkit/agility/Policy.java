@@ -2,6 +2,7 @@ package io.github.kmipkit.agility;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_BYTE;
+import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Encoding;
@@ -14,6 +15,7 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -203,6 +205,53 @@ public final class Policy extends Owned {
      */
     public List<String> recipes() {
         return recipes;
+    }
+
+    /**
+     * What its recipe {@code name} says. From 1.4.0 on, with
+     * kmipkit_agility_c 1.3.0 or later.
+     *
+     * @param name the recipe's name
+     * @return the recipe; null if the policy does not have it
+     */
+    public Recipe recipe(String name) {
+        if (!recipes.contains(name)) {
+            return null;
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment made = arena.allocate(Native.KEY_REQUEST);
+            made.set(JAVA_LONG, 0, Native.KEY_REQUEST.byteSize());
+            MemorySegment seconds = arena.allocate(JAVA_LONG);
+            Native.check(arena, error -> (int) Native.POLICY_RECIPE.invokeExact(
+                pointer(), Native.c(arena, name), made, seconds, error), this);
+            try {
+                long every = seconds.get(JAVA_LONG, 0);
+                return new Recipe(name, Guard.request(made), every == 0 ? null : Duration.ofSeconds(every));
+            } finally {
+                Native.run(Native.KEY_REQUEST_FREE, made);
+            }
+        }
+    }
+
+    /**
+     * This policy limited by {@code floor}: the floor's rules come first and
+     * are always applied, with {@code floor/} before their names, then this
+     * policy's own. The floor's recipes are not used, and of a deprecated
+     * policy only the floor is left. From 1.4.0 on, with kmipkit_agility_c
+     * 1.3.0 or later.
+     *
+     * @param floor the policy that limits this one
+     * @return the two together, a policy of its own
+     * @throws AgilityException {@link AgilityException#INVALID_POLICY} if a
+     *     recipe of this policy breaks a rule of the floor
+     */
+    public Policy under(Policy floor) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(ADDRESS);
+            Native.check(arena, error -> (int) Native.POLICY_UNDER.invokeExact(
+                pointer(), floor.pointer(), out, error), this, floor);
+            return new Policy(out.get(ADDRESS, 0));
+        }
     }
 
     @Override

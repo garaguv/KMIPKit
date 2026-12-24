@@ -486,8 +486,8 @@ A key that cannot verify (X25519, ML-KEM...) is refused when it is read;
 an RSA-PSS key bound to another digest (SHA-384) is taken, and verifies
 signatures whose line names that digest. A signing key must not be
 encrypted: one that is is refused, and no password is asked for.
-The library signs (`SigningKey::sign`, or `sign_with` to name the digest,
-in Rust), and so does the `openssl` command line. A key pair:
+The library signs in every language (`sign`, or `sign_with` to name the
+digest), and so does the `openssl` command line. A key pair:
 
 ```bash
 openssl genpkey -algorithm ed25519 -out signing.pem

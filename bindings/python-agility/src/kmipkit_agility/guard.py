@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from enum import IntEnum
 from typing import Any
 
-from kmipkit import Attributes, Client, Fill, Id, Item, Refuse, Send, Verdict
+from kmipkit import Client, Fill, Id, Item, Refuse, Send, Verdict
 from kmipkit.constants import Version
 from kmipkit.operations import CreateKeyPairRequest, CreateRequest
 
@@ -44,7 +44,7 @@ from .migration import (
     sign_with_to_c,
     signature_to_c,
 )
-from .policy import Policy
+from .policy import Policy, read_key_request
 from .rotation import (
     INVENTORY,
     KEY,
@@ -299,18 +299,7 @@ class Guard(Owned):
                 )
             )
         try:
-            attributes = _attributes(made_request.attributes, made_request.attributes_len)
-            if _is_key(made_request.kind):
-                return CreateRequest(object_type=made_request.object_type, attributes=attributes)
-            return CreateKeyPairRequest(
-                common_attributes=attributes,
-                private_key_attributes=_attributes(
-                    made_request.private_key_attributes, made_request.private_key_attributes_len
-                ),
-                public_key_attributes=_attributes(
-                    made_request.public_key_attributes, made_request.public_key_attributes_len
-                ),
-            )
+            return read_key_request(made_request)
         finally:
             lib().kmip_agility_key_request_free(byref(made_request))
 
@@ -503,16 +492,6 @@ class Guard(Owned):
             self._store = None
 
 
-def _is_key(kind: int) -> bool:
-    """Whether a key request of `kind` is of a key (1), not of a pair (2);
-    any other is an error."""
-    if kind not in (1, 2):
-        raise AgilityError(
-            INTERNAL, f"kmipkit-agility: a kind of key request this package does not know ({kind})"
-        )
-    return kind == 1
-
-
 def _verdict(verdict: int, reason: bytes | None, message: Callable[[], Item]) -> Verdict:
     """The verdict of the guard's: sent as written only when it says so (0),
     filled (2) with `message()`; any other is refused, one this package does
@@ -537,9 +516,3 @@ def _id_text(identifier: str | Id | None) -> str:
             "which is no identifier",
         )
     return text
-
-
-def _attributes(data: int | None, length: int) -> Attributes | None:
-    if not data or not length:
-        return None
-    return Attributes(*read_item(data, length))

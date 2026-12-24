@@ -7,14 +7,10 @@ from a folder, a KMS or a [central server](../agility/central-server.md). A
 program that does not use it does not install it.
 
 It has what the C library of crypto-agility has
-([its guide](../c/agility.md)). As that one, it does not have a recipe's
-contents, a policy put under another (`Policy::under` in Rust), another
-digest than SHA-256 to sign a policy with (`sign_with` in Rust; the `openssl` command
-[takes others](../agility/policy-format.md#signed-policies)), nor a central
+([its guide](../c/agility.md)). As that one, it does not have a central
 server's connections with the address of each (`clients` in Rust). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client), and those of a central server are PEM
-files too (in Rust, also PKCS#12 or PEM in memory).
+in PEM files (in Rust, with any client).
 
 What crypto-agility does not do in any language:
 [what it is not](../agility.md#what-it-is-not).
@@ -41,8 +37,8 @@ a commit that is not released, build it from the repository, as the
 
 | Name | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. |
-| `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`), and a public key they are checked with; from PEM: give a private one as a `Buffer`, and erase it. |
+| `Policy` | A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key, and `rotateEverySeconds`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
+| `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `signWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or `null` for a key that signs the text itself, from 1.4.0 on), and a public key they are checked with; from PEM: give a private one as a `Buffer`, and erase it. |
 | `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `await store.guard(mode)`; `hook` for the client, `createKey`, `keyRequest`, `onFinding`, `setPolicy`, `mode`, `tag`, `policies()`, `decide(message)`, and what the next sections have. |
 | `Mode` | `OFF`, `WARN` (only report), `ENFORCE` (the default). |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
@@ -876,7 +872,8 @@ its commands.
 
 | `CentralOptions` | Default | What it is |
 |---|---|---|
-| `folder`, `certificateFile`, `keyFile`, `caFile` | Required | The policies; its certificate; the authority of the programs' certificates |
+| `folder` | Required | The policies |
+| Its certificate, and the authorities of the programs' certificates | Required | Below |
 | `address` | `0.0.0.0:5696` | Where it listens; port 0 is any free port |
 | `everyMs`, `pingEveryMs` | 1 s, 10 s | How often it reads the folder, and asks each program whether it is there |
 | `signedBy` | None | The keys every policy must be signed by |
@@ -886,8 +883,19 @@ its commands.
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |
 
-The last four need a `kmipkit_agility_c` of 1.1.0 or later: with an older one
+The last four of the table need a `kmipkit_agility_c` of 1.1.0 or later: with an older one
 of yours, giving one is a `LibraryError`.
+
+The certificate of the server is given in one of three ways; the authorities of
+the clients, in one of two or in both:
+
+| Fields | What they are |
+|---|---|
+| `certificateFile`, `keyFile` | The certificate, and the chain after it, and its key: PEM files. |
+| `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `pkcs12`, `pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (not given: an empty one). |
+| `keyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
+| `caFile`, `caPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
 
 A central server and a program of the same process that listens to it
 ([`central.ts`](../../bindings/node-agility/examples/central.ts)):

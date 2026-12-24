@@ -2,10 +2,23 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using KmipKit.Spec;
 
 namespace KmipKit.Agility;
+
+/// <summary>What a recipe of a policy says (<see cref="Policy.Recipe"/>). From 1.4.0 on.</summary>
+/// <param name="Name">Its name in the policy.</param>
+/// <param name="Makes">
+/// What it makes and the attributes it sets, as the request that makes it: a <i>Create</i>, or a <i>Create Key Pair</i>
+/// for a pair. As written: it has no name nor the mark of the policies, which <see cref="Guard.KeyRequest"/> adds.
+/// </param>
+/// <param name="RotateEvery">
+/// Its <c>rotate_every</c>: how old a key may be before <see cref="Guard.RotateIfDue"/> rotates it; null if it is never
+/// due.
+/// </param>
+public sealed record Recipe(string Name, KeyRequest Makes, TimeSpan? RotateEvery);
 
 /// <summary>
 /// A policy, read and checked (docs/agility/policy-format.md): what may be sent, and how each key of a recipe is made.
@@ -97,6 +110,49 @@ public sealed class Policy : NativeObject
     internal static Policy Copy(nint lent) => new(AgilityNative.kmip_agility_policy_clone(lent));
 
     /// <summary>
+    /// What its recipe <paramref name="name"/> says; null if it does not have it. From 1.4.0 on, with kmipkit_agility_c
+    /// 1.3.0 or later.
+    /// </summary>
+    public unsafe Recipe? Recipe(string name)
+    {
+        if (!Recipes.Contains(name))
+        {
+            return null;
+        }
+        using var arena = new MarshalArena();
+        KmipAgilityKeyRequest made = default;
+        made.Size = (nuint)sizeof(KmipAgilityKeyRequest);
+        try
+        {
+            AgilityException.Check(
+                AgilityNative.kmip_agility_policy_recipe(
+                    Handle, arena.Required(name), (nint)(&made), out ulong seconds, out nint error),
+                error);
+            return new Recipe(name, Guard.Read(made), seconds == 0 ? null : TimeSpan.FromSeconds(seconds));
+        }
+        finally
+        {
+            AgilityNative.kmip_agility_key_request_free((nint)(&made));
+        }
+    }
+
+    /// <summary>
+    /// This policy limited by <paramref name="floor"/>: the floor's rules come first and are always applied, with
+    /// <c>floor/</c> before their names, then this policy's own. The floor's recipes are not used, and of a deprecated
+    /// policy only the floor is left. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    /// <exception cref="AgilityException">
+    /// <see cref="AgilityStatus.InvalidPolicy"/> if a recipe of this policy breaks a rule of the floor.
+    /// </exception>
+    public Policy Under(Policy floor)
+    {
+        ArgumentNullException.ThrowIfNull(floor);
+        AgilityException.Check(
+            AgilityNative.kmip_agility_policy_under(Handle, floor.Handle, out nint made, out nint error), error);
+        return new Policy(made);
+    }
+
+    /// <summary>
     /// Whether the server of <paramref name="client"/> can make the key of each recipe, as far as can be known without
     /// making one: a <i>Query</i> is sent and nothing else, and the policy is not applied
     /// (docs/agility.md#can-the-kms-do-it). The <i>Query</i> passes the client's hook, as any other request.
@@ -165,12 +221,32 @@ public sealed class SigningKey : NativeObject
         return new SigningKey(made);
     }
 
-    /// <summary><paramref name="text"/>, a policy, with its signature as the last line.</summary>
+    /// <summary>
+    /// <paramref name="text"/>, a policy, with its signature as the last line. A key that signs a digest signs the SHA-256.
+    /// </summary>
     public string Sign(string text)
     {
         using var arena = new MarshalArena();
         AgilityException.Check(
             AgilityNative.kmip_agility_signing_key_sign(Handle, arena.Required(text), out nint signed, out nint error), error);
+        return AgilityNative.Owned(signed);
+    }
+
+    /// <summary>
+    /// As <see cref="Sign"/>, with the digest named <paramref name="digest"/>: <c>sha256</c>, <c>sha384</c>,
+    /// <c>sha512</c>, <c>sha3-256</c>, <c>sha3-384</c>, <c>sha3-512</c> or <c>sm3</c>; null for a key that signs the text
+    /// itself (Ed25519, ML-DSA). From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    /// <exception cref="AgilityException">
+    /// <see cref="AgilityStatus.Signature"/> for any other digest, or if the key does not sign that way.
+    /// </exception>
+    public string SignWith(string text, string? digest)
+    {
+        using var arena = new MarshalArena();
+        AgilityException.Check(
+            AgilityNative.kmip_agility_signing_key_sign_with(
+                Handle, arena.Required(text), digest is null ? 0 : arena.Required(digest), out nint signed, out nint error),
+            error);
         return AgilityNative.Owned(signed);
     }
 }
