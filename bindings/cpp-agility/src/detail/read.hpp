@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "detail/json.hpp"
+#include "kmipkit/agility/central.hpp"
 #include "kmipkit/agility/check.hpp"
 #include "kmipkit/agility/error.hpp"
 #include "kmipkit/agility/keys.hpp"
@@ -19,5 +20,6 @@ Rotated rotated_of(const Json& json);
 Inventory inventory_of(const Json& json);
 KmsReport report_of(const Json& json);
 std::vector<CheckAnswer> answers_of(const Json& json);
+std::vector<ClientReport> clients_of(const Json& json);
 
 } // namespace kmipkit::agility::detail

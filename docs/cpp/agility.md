@@ -17,8 +17,7 @@ with their rotation and the inventory, the store, and the central server with
 its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. As the C library, it does not have a central
-server's connections with the address of each (`clients` in Rust). A store
+a KMS can make. A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
 in PEM files (in Rust, with any client).
 
@@ -101,7 +100,7 @@ core's ([where](install.md#runtime-library-path)).
 | `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `Stored` | Policies kept outside the program, kept up to date. |
 | `load_profile(path)`, `load_profile_text(text)` | A [server profile](../profiles/format.md) loaded into the agility library, for `Connection::profile_product`. Each library has its own: one loaded with the core's `Profile::load` is not seen here, so a program that needs one in both loads it in both. |
-| `CentralServer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server and its commands. |
+| `CentralServer`, `ClientReport`, `Delivery`, `CentralOptions`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server and its commands. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
 | `AgilityError` | What went wrong. It derives from `std::runtime_error`, not from `kmipkit::Error`: its `status()` (`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is one of the core's errors. |
 
@@ -1036,6 +1035,14 @@ the authorities (below), required, and `address`, `every`, `ping_every`,
 version) and `status()` (the JSON of its `status.json`). The functions
 `agility::validate`, `agility::deprecate` and `agility::restore` are its
 commands.
+
+`central.clients()` gives what it knows of each connection, those open and the last
+256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its
+certificate), `address` (from where it connected), `connected`, `listening`,
+`policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A
+`Delivery` is the last version of a policy sent to it: `policy`, `object` (its
+*Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`.
+From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
