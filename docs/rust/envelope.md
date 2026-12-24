@@ -139,9 +139,9 @@ Each is a method that takes and returns the envelope:
 | `accept(key)` | Also opens data sealed with this KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(bytes)` | The size of the segments it seals, `MIN_SEGMENT_SIZE` (16) to `MAX_SEGMENT_SIZE` (16 MiB). Out of those, sealing fails. | `SEGMENT_SIZE`, 64 KiB. |
-| `reuse_data_key(messages, time)` | One data key for up to `messages` messages within `time`. | Off. |
-| `reuse_data_key_bytes(bytes)` | How many bytes a reused data key seals, up to `MAX_REUSE_BYTES`, 1 TiB (from 1.3.0 on). | `REUSE_BYTES`, 1 GiB. |
-| `cache_data_keys(entries, time)` | Keeps up to `entries` opened data keys, each for `time`. | Off. |
+| `reuse_data_key(messages, time)` | One data key for up to `messages` messages, `MAX_REUSE_MESSAGES` (2^32) at most, within `time`. Zero for either turns it off. | Off. |
+| `reuse_data_key_bytes(bytes)` | How many bytes a reused data key seals, up to `MAX_REUSE_BYTES`, 1 TiB (from 1.3.0 on). Zero turns the reuse off. | `REUSE_BYTES`, 1 GiB. |
+| `cache_data_keys(entries, time)` | Keeps up to `entries` opened data keys, each for `time`. Zero for either turns it off. | Off. |
 
 ```rust
 use std::time::Duration;

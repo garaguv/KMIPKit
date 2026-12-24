@@ -3,7 +3,7 @@
 Part of the [Rust guide](../rust.md). How to add `kmipkit` to a project:
 from crates.io, from Git or a clone (for what is not released yet), or
 from the `.crate` file of a release; what the build needs; and the
-feature of the asynchronous client.
+optional features.
 
 | To | Read |
 |---|---|
@@ -13,6 +13,7 @@ feature of the asynchronous client.
 | Use the `.crate` file of a release | [From a release's files](#from-a-releases-files) |
 | Use the asynchronous client | [The `tokio` feature](#the-tokio-feature) |
 | Load server profiles from files at run time | [The `profile-files` feature](#the-profile-files-feature) |
+| Measure the calls with OpenTelemetry | [The `opentelemetry` feature](#the-opentelemetry-feature) |
 | Know which version a project has | [Which version a project has](#which-version-a-project-has) |
 
 ## Requirements
@@ -156,6 +157,20 @@ It brings in the YAML parser `saphyr-parser` and what it uses
 ([supply chain](../evaluating/supply-chain.md#with-profile-files)); without
 it the crate reads no YAML. The profiles built into the library, and
 detecting a server's (`client.detect_profile()`), need nothing.
+
+## The `opentelemetry` feature
+
+For metrics and spans of each call through OpenTelemetry
+(`kmipkit::telemetry`, [metrics and traces](telemetry.md)), from 1.2.0 on,
+add `features = ["opentelemetry"]`:
+
+```toml
+kmipkit = { version = "1.3", features = ["opentelemetry"] }
+```
+
+It brings in the crate `opentelemetry`, the API alone
+([supply chain](../evaluating/supply-chain.md#with-opentelemetry)): the
+program chooses the SDK and the exporter.
 
 ## Which version a project has
 

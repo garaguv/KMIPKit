@@ -57,6 +57,10 @@ let certificate = client
 println!("certificate {certificate}");
 ```
 
+A server may refuse to change the length: then make a new pair with
+[Create Key Pair](create-key-pair.md). To replace a key by a policy, see
+[replacing a key](../../agility.md#replacing-a-key).
+
 Keep the old public key and its certificate: they verify what the old private
 key signed.
 

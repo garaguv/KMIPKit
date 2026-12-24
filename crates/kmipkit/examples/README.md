@@ -15,7 +15,7 @@ any knowledge of the protocol. The guide that explains them is
 | [`wrap_export.rs`](wrap_export.rs) | Take a key out of the server wrapped with another key (AES Key Wrap). |
 | [`certificate.rs`](certificate.rs) | Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used. |
 | [`pool.rs`](pool.rs) | Share a pool of connections between threads; retries. |
-| [`async_pool.rs`](async_pool.rs) | The asynchronous client (tokio): tasks that share a pool of connections. Run it with `--features tokio`. |
+| [`async_pool.rs`](async_pool.rs) | The asynchronous client (tokio): tasks that share a pool of connections. Run it with `cargo run -p kmipkit --features tokio --example async_pool`. |
 | [`batch.rs`](batch.rs) | Several requests in one message: a request that uses the object of the one before it, and a batch that goes on after a failure. |
 | [`envelope.rs`](envelope.rs) | Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](../../../docs/rust/envelope.md)). |
 | [`reencrypt.rs`](reencrypt.rs) | Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one. |
@@ -73,14 +73,24 @@ The server the tests of this repository use answers *Create*, *Register*,
 *Discover Versions* and *Query* (without saying which product it is)
 ([how](../../../docs/testing.md#the-fake-server)). That is enough for
 `quickstart`, `connect`, `batch`, `profiles`, `pool`, `async_pool`,
-`diagnostics`, `request_hook` and `reencrypt`. The others are written for a real server and stop
+`diagnostics`, `request_hook`, `reencrypt` and `telemetry`. The others stop
 against this one: `sign` and `certificate` at
 *Create Key Pair*, `key_lifecycle` at the *Short Unique Identifier* it
 sends as a Text String on purpose, `encrypt` and `envelope` because it
-returns no IV nor tag, `wrap_export` because it returns the key unwrapped.
-`envelope` runs against its servers that say who they are
-(`--identity 'acme|Acme KMS|1.0.0'`, on the port it prints on the line
-`identity`), whose *Encrypt* gives an IV and a tag.
+returns no IV nor tag, `wrap_export` because it does not wrap the key.
+
+The same program has other servers for most of those. It prints the port of
+each on a line that starts with its name:
+
+| Examples | The server |
+|---|---|
+| `encrypt`, `envelope`, `sign` | `identity`, started with the argument `--identity 'acme\|Acme KMS\|1.0.0'` |
+| `jwt`, `tls_key` | `signing`, started by the line `signing` on its standard input |
+| `post_quantum` | `post-quantum`, by the line `post-quantum`; it needs the program `openssl` 3.5 or later |
+| `byok` | `wraps`, by the line `wraps well`, which also writes `wrapping-key.pem`, the file for `WRAPPING_KEY`, beside the certificates |
+| `transfer` | `transfer`, by the line `transfer import`: two ports, for `KMIP_PORT` and `KMIP_TARGET_PORT` |
+
+`key_lifecycle`, `certificate` and `wrap_export` need a real server.
 
 ```bash
 cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs
@@ -136,10 +146,10 @@ explains it.
 | 2026-12-10 | The test server of this repository, TTLV over TLS, KMIP 2.1 | `quickstart`, `batch`, `pool`, `async_pool` and `diagnostics` pass. |
 | 2026-12-09 | The test server of this repository, its TLS port and its HTTPS port (JSON) as the second server | `profiles` passes. Written after the run against Cosmian KMS: not run against a real server yet. |
 | 2026-12-09 | The library's own client, sending *Put* and *Notify* | `listener` receives and answers both. No real server that pushes to clients has been tried. |
+| 2026-12-24 | The servers of `kmipkit-test-server`, TTLV over TLS, KMIP 2.1 and 3.0 | The ten examples and the eight of the table of [Without a KMIP server](#without-a-kmip-server) pass. |
 
-Two of the examples of the first row have changed since that run, on
-2026-12-09: `certificate` builds Cosmian KMS's subject with
-`vendors::cosmian::CertificateAttributes` instead of writing its 24 fields
-by hand, and `connect` prints the versions with the `Display` of
-`ProtocolVersion`. Both are built by CI; neither has been run against a
-real server again.
+`certificate` and `connect` changed on 2026-12-09, and `encrypt` on 2026-12-24
+(it now asks the server for the IV with *Random IV*): no run of them against a
+real server since then is written here. What the library was tested against,
+with the dates, is in
+[the servers tested](../../../docs/interop.md#servers-tested).

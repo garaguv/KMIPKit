@@ -21,7 +21,6 @@ from a response ([the generated module](../vendors.md#the-tables)).
 ## Sending
 
 ```rust
-use kmipkit::client::WithAttributes;
 use kmipkit::vendors::cosmian;
 
 // A value the vendor adds to an enumeration of KMIP:
@@ -88,7 +87,6 @@ unless every field is in it, the empty ones too; `to_ttlv()` writes them
 all ([interop.md](../interop.md#cosmian-kms-5300)).
 
 ```rust
-use kmipkit::client::WithAttributes;
 use kmipkit::vendors::cosmian;
 
 let subject = cosmian::CertificateAttributes {
@@ -162,6 +160,8 @@ An application can describe a vendor this library does not include, in its
 own code, with the same types the generated modules use:
 
 ```rust
+use kmipkit::Client;
+use kmipkit::spec::ItemType;
 use kmipkit::vendors::{Life, ProductVersion, Since, TagEntry, Vendor};
 
 static TAGS: [TagEntry; 1] = [TagEntry {

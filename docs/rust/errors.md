@@ -91,9 +91,13 @@ match client.create_aes_key(256).name("backups").send() {
 `error.nothing_was_sent()` is what the kind says
 (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`,
 `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a
-connection that never opened: nothing listened at the address, or the host name has no address.
-Those two are of the kind `Connection`, like a connection lost half way,
-which may have carried the request.
+connection that never opened: nothing listened at the address, the host name
+has no address, or connecting or the TLS handshake took too long. Those are of
+the kind `Connection` or `Timeout`, like a connection lost half way, which may
+have carried the request. It is true too of every call of a client made with
+`Client::over` after an earlier failure closed its connection. It is never true
+of `Error::Byok`, whatever its kind: the requests before the one that failed
+may have been sent.
 
 The library already repeats what is safe to repeat
 ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)):
@@ -142,7 +146,7 @@ can be added without breaking programs.
 | `Error::` | Kind | It means |
 |---|---|---|
 | `Transport(transport::Error::Configuration(_))` | `Configuration` | A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). |
-| `Transport(transport::Error::Io(_))` | `Connection`, or `Timeout` when the `io::Error` is `TimedOut` or `WouldBlock` | The connection could not be opened, was lost, or the server did not answer in time. `is_connection_failure()` is true for these, and only these. |
+| `Transport(transport::Error::Io(_))` | `Connection`, or `Timeout` when the `io::Error` is `TimedOut` or `WouldBlock` | The connection could not be opened, was lost, or the server did not answer in time. `is_connection_failure()` is true for these, also inside `Byok`, and for no other. |
 | `Transport(transport::Error::Handshake(_))` | `Tls` | The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. |
 | `Transport(transport::Error::Framing(_))` | `InvalidResponse` | What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit. |
 | `Transport(transport::Error::Encoding(_))` | `InvalidRequest` | The request cannot be written in the connection's JSON or XML: XML cannot hold control characters but tab, line feed and carriage return. Nothing was sent; TTLV holds every request. |

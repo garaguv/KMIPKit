@@ -378,8 +378,9 @@ say which product it is. Cosmian KMS 5.30.0 says it, and the line is
 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`
 ([detecting the profile of a server](../profiles.md#detecting-the-profile-of-a-server)).
 
-`profiles::ALL` lists the profiles the library has, and
-`Profile::entries` what each sets with the note that says why.
+`profiles::ALL` lists the profiles built into the library, and
+`profiles::tables()` those loaded from files too;
+`Profile::entries` says what each sets, with the note that says why.
 `Client::set_settings` changes the settings of a client already connected,
 for the calls that start after it; on a client of a pool, until it goes
 back to the pool, whose own settings are those of its builder
@@ -467,8 +468,9 @@ client.ping().timeout(Some(Duration::from_secs(2))).send()?;
 
 When it passes the call fails with kind `Timeout` and the connection is
 closed; the server may still do what was asked. A transport of the program's
-own cannot limit one exchange (`Transport::limit_next_exchange`): the call
-fails before it is sent.
+own limits one exchange only if it implements
+`Transport::limit_next_exchange`; if it does not, the call fails before it is
+sent.
 
 From 1.2.0 on, a call, or a batch (`Batch::client_correlation_value`), can
 carry a text of the program's own in its header, KMIP's *Client Correlation

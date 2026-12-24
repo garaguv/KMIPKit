@@ -31,8 +31,13 @@ fn signature(
 }
 ```
 
-`sign_digest` is for a library that has hashed already. A `SigningKey` is shared by
-reference among threads, each with a client of the [pool](concurrency.md).
+`sign_digest(client, hash, padding, digest)` is for a library that has hashed already.
+Its hash is a `HashingAlgorithm`, not an `Option`, and an Ed25519 key cannot use it. Not
+every server signs a digest as it is: [who hashes](../platform-keys.md#who-hashes).
+
+A `SigningKey` is shared by reference among threads, each with a client of the
+[pool](concurrency.md). It is synchronous: with `kmipkit::aio`, call it in
+`spawn_blocking` with a `Client` of its own.
 
 ## With rustls
 

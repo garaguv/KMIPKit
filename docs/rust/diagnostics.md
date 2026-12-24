@@ -23,7 +23,7 @@ use kmipkit::ErrorKind;
 match client.create_aes_key(256).send() {
     Ok(created) => println!("{}", created.unique_identifier),
     // Nothing reached the server: asking again cannot make a second key.
-    Err(error) if error.kind().nothing_was_sent() => return Err(error.into()),
+    Err(error) if error.nothing_was_sent() => return Err(error.into()),
     Err(error) if error.kind() == ErrorKind::Timeout => { /* was it made? Locate. */ }
     Err(error) => return Err(error.into()),
 }

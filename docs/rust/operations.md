@@ -185,7 +185,7 @@ client.activate(&id);                                             // Activate
 client.revoke(&id, reason.clone());                               // Revoke; `reason` is a RevocationReason
 client.deactivate(&id);                                           // Deactivate (3.0)
 client.destroy(&id);                                              // Destroy
-client.retire(&id, reason);                                       // Get Attributes, Revoke (3.0: Deactivate) if Active, Destroy
+client.retire(&id, reason);                                       // several requests: see "Not calls" below
 client.obliterate(&id);                                           // Obliterate (3.0)
 client.archive(&id);                                              // Archive
 client.recover(&id);                                              // Recover

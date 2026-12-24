@@ -43,9 +43,10 @@ match health {
 }
 ```
 
-*Ping* only reads, so the client may send it again as its `Retry` says, and
-each attempt has the limit. A client opened by the program over a transport of
-its own cannot limit one exchange: the call fails before it is sent.
+*Ping* is not among the operations the client sends again after a lost
+connection; `Retry::also([Operation::Ping])` adds it, and then each attempt has
+the limit. Over a transport of the program's own the call fails before it is
+sent, unless the transport implements `limit_next_exchange`.
 
 <!-- generated: reference -->
 

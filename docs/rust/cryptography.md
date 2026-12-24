@@ -5,9 +5,10 @@ result back; the key never leaves the server. That is what a key management
 server is for: nothing that runs the program can leak the key, and the
 server decides who may use it.
 
-The library computes nothing itself. Every operation on this page is a
-request to the server, and what algorithms and modes exist is the server's
-to say (`client.query(..)`, in [Connecting](connecting.md#what-the-server-supports)).
+Every operation on this page is a request to the server: the library only sends
+it and reads the answer. To encrypt in the program with a key that the server
+protects, see [envelope encryption](envelope.md). What algorithms and modes
+exist is the server's to say (`client.query(..)`, in [Connecting](connecting.md#what-the-server-supports)).
 
 The fragments use a connected `client` and a `key` that is active
 ([the life of a key](keys.md#the-life-of-a-key)).
@@ -34,7 +35,7 @@ let gcm = || CryptographicParameters {
 
 let encrypted = client
     .encrypt(&key, b"the invoice of March")
-    .parameters(gcm())
+    .parameters(gcm().random_iv(true))   // the server makes the IV
     .additional_data(b"customer 42")     // authenticated, not encrypted
     .send()?;
 // Three things come back, and all three are needed to decrypt: store them
@@ -61,8 +62,10 @@ assert_eq!(&plaintext[..], b"the invoice of March");
   dropped and never printed by `{:?}`. It reads like a `Vec<u8>`
   (`plaintext.len()`, `&plaintext[..]`); `to_vec()` makes a copy that is
   yours to erase ([secrets.md](../secrets.md#using-a-secret)).
-- **The IV.** If the mode needs one and the request gives none, the server
-  chooses it and returns it. `.iv(..)` on `encrypt` gives one instead.
+- **The IV.** `random_iv(true)` in the parameters asks the server to make it,
+  and the answer has it. Without that, and without an IV in the request, some
+  servers choose one and others refuse (Utimaco ESKM 8.54.9 does). `.iv(..)` on
+  `encrypt` gives one instead.
 - **A wrong tag or other additional data** makes the server refuse the
   decryption: an error of the kind `Server`.
 - **Not sent again.** If the connection is lost during an *Encrypt*, the

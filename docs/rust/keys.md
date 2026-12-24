@@ -79,7 +79,9 @@ let replacement = client.re_key(&key).send()?.unique_identifier;
 
 // Retire. Revoking says why. KMIP destroys only a Pre-Active, Deactivated
 // or Compromised key (KMIP 2.1 §6.1.15, state model §4.57), so an active one
-// is revoked first (in KMIP 3.0, `client.deactivate`).
+// is revoked first (in KMIP 3.0, `client.deactivate`). A server may leave
+// the old key Deactivated by the Re-key (Cosmian KMS does): then there is
+// nothing to revoke. `client.retire`, below, covers every case.
 let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation).message("replaced");
 client.revoke(&key, reason).send()?;
 client.destroy(&key).send()?;

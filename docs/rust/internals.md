@@ -10,7 +10,7 @@ the bindings call it ([architecture](../architecture.md)).
 
 ```text
 crates/kmipkit/
-  Cargo.toml          the crate; the features `tokio` (the asynchronous client) and `profile-files`
+  Cargo.toml          the crate; the features `tokio` (the asynchronous client), `profile-files` and `opentelemetry`
   src/
     lib.rs            the crate's documentation and its public names
     version.rs        Version, VersionSet
@@ -23,6 +23,13 @@ crates/kmipkit/
     transport/        TLS and HTTPS, the listener, encodings: the only layer that does I/O
     client/           Client, Call, Batch, Pool, settings, errors, trace; aio/ for the asynchronous client
     aio.rs            kmipkit::aio, behind the feature `tokio`
+    envelope.rs       envelope encryption: data sealed here with a key that a KMS key protects
+    blind_index.rs    the fingerprint that finds a row of an encrypted column by its value
+    signing.rs        a key of the KMS that signs for other libraries, such as rustls
+    jws.rs            signatures of JSON Web Tokens, and the JWK Set
+    byok.rs           a key of the KMS wrapped for a cloud to import
+    transfer.rs       moving the objects of a server to another
+    telemetry.rs      metrics and spans, behind the feature `opentelemetry`
     logging.rs        the library's logs: their targets, and the conn=N call=M of each line
     s2c/              answering the requests a server sends
     secret.rs         Secret, which erases what it holds
@@ -64,6 +71,10 @@ covers and where it lives, are in [testing.md](../testing.md#levels):
 - `tests/tls.rs`, `https.rs`, `connection.rs`, `aio.rs`, `identifiers.rs`,
   `settings.rs` and `profiles.rs`: the same server behind real TLS and
   HTTPS on the loopback interface (`tests/servers/`);
+- `tests/envelope.rs`, `blind_index.rs`, `signing.rs`, `jws.rs`, `byok.rs`
+  and `transfer.rs`: what is built over the client;
+- `tests/telemetry.rs`: the metrics and the spans, with the SDK of
+  OpenTelemetry in memory;
 - `tests/s2c.rs`: the listener, and answering a server;
 - `tests/logs.rs`: the library's logs, and that no secret is in them;
 - `tests/program_functions.rs`: no function of the program is called with a
@@ -75,9 +86,10 @@ covers and where it lives, are in [testing.md](../testing.md#levels):
 - the fuzzers of `fuzz/` ([security](../evaluating/security.md#how-it-is-fuzzed)).
 
 `cargo test -p kmipkit --all-features` runs them all: the tests of the
-asynchronous client need the feature `tokio`, and those of profile files
-`profile-files`. `cargo test --workspace` does too, since `kmipkit-ffi`
-turns both on for the whole workspace. The interoperability tests are
+asynchronous client need the feature `tokio`, those of profile files
+`profile-files`, and `tests/telemetry.rs` `opentelemetry`. `cargo test
+--workspace` runs all but the last: `kmipkit-ffi` turns the first two on for
+the whole workspace. The interoperability tests are
 `#[ignore]`d unless asked for with `--ignored` and a server named in
 `KMIPKIT_INTEROP_HOST`.
 

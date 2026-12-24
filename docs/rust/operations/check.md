@@ -49,7 +49,6 @@ the use and answer the *Get* all the same, so look at the answer to the
 *Check* before using the key.
 
 ```rust
-use kmipkit::Error;
 use kmipkit::protocol::Identifier;
 use kmipkit::spec::{BatchErrorContinuationOption, CryptographicUsageMask};
 
