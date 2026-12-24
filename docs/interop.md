@@ -258,7 +258,7 @@ Each verified server has one page in `docs/interop/`, for Cosmian KMS
 - [every check](interop/cosmian-kms-5.30.0.md#every-check): what was sent
   and what came back. Generated.
 
-To generate the first again (a minute or two; 619 checks in each of six
+To generate the first again (a minute or two; 633 checks in each of six
 configurations), with the server in a container
 ([`verifications/cosmian`](../verifications/cosmian/README.md)); the
 workflow `interop.yml` does the same every night, in the eight languages,

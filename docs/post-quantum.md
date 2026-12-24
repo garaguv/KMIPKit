@@ -122,6 +122,7 @@ ML-KEM-768 with the program `openssl`, 3.5 or later: start it with
 `post-quantum`, and it answers with the port ([testing](testing.md)). It is
 for tests only.
 
-On 2026-12-22 the seven examples printed the lines above against PQCToday
+On 2026-12-22 the examples, but that of Node.js, which came later, printed the
+lines above against PQCToday
 KMIP 0.17.0 over KMIP 3.0, with `KMIP_CONNECTION=per-request`. That server
 is a laboratory one.

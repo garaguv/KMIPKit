@@ -9,8 +9,9 @@ evidence.
 ## What every language needs
 
 What builds the library from source. A program that takes a prebuilt
-library does not need it: the C archives of a release and the Python
-wheels carry `kmipkit_c` already built ([prebuilt libraries](#prebuilt-libraries-of-a-release)).
+library does not need it: the C archives of a release and the packages of
+Python, Java, C# and Node.js carry `kmipkit_c` already built
+([prebuilt libraries](#prebuilt-libraries-of-a-release)).
 The Rust crate from crates.io, a binding on a platform without a prebuilt
 library, and any commit that is not released are built from source
 ([releases](releases.md)):
@@ -57,6 +58,8 @@ the system:
 | Java and C#, the package from Maven Central or NuGet, from 1.1.0 on | The system's OpenSSL 3 if installed, else inside (the package has both libraries) | Inside | Inside |
 | Node.js, the package, from its first release on | The same as Java and C# | Inside | Inside |
 | Java, C#, C++, Go, C, with a release archive of the C library (as the command `kmipkit-library` of Go and the option `KMIPKIT_CPP_FETCH_C` of C++ fetch) | Installed: OpenSSL 3 (every supported distribution has it) | Inside | Inside |
+| The programs `kmipkit` and `kmipkit-probe`, from their release archives | Installed: OpenSSL 3 | Inside | Inside |
+| The Terraform provider, the PKCS#11 module, and the image for Kubernetes (Linux only) | Inside | Inside | Inside |
 | Rust (the crate, compiled into the program) | Installed, with its headers, to build | Installed, with its headers, to build | Installed, with its headers, to build |
 | Any language, the library built from source | Installed, unless built with `vendored-openssl` | The same | The same |
 
@@ -69,9 +72,10 @@ Why:
 - **macOS and Windows: inside.** Neither system has an OpenSSL a library
   can link to (each has TLS of its own), and a library that needed one
   installed by hand would not load on a machine without it. The cost: a
-  fix of OpenSSL needs a new release of the C library, of the Python
-  package, of the probe, and (from 1.1.0 on) of the jars and the NuGet
-  packages, and there is no FIPS provider.
+  fix of OpenSSL needs a new release of everything that carries it (the C
+  library, the Python and npm packages, from 1.1.0 on the jars and the NuGet
+  packages, the programs, the Terraform provider and the PKCS#11 module), and
+  there is no FIPS provider.
 - **Java and C#, from 1.1.0 on, and Node.js: both on Linux.** The package carries the
   library linked to the system's OpenSSL, tried first, and one with OpenSSL
   inside, for a system without OpenSSL 3 (a minimal container image).
@@ -93,16 +97,21 @@ released, is in [releases](releases.md#openssl-in-the-prebuilt-libraries).
 ## Prebuilt libraries of a release
 
 The release workflow builds the C library, and the Python wheels, the
-jars and the NuGet packages (from 1.1.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL
+jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0
+on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL
 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or
 newer) and Windows x86-64. [releases.md](releases.md#what-a-release-contains)
 has the table and which OpenSSL each uses. Every release publishes them
 (the latest, 1.3.0): the archives `kmipkit_c-1.3.0-<platform>.tar.gz`
 (`.zip` on Windows) on the GitHub release
 [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0),
-and the wheels on [PyPI](https://pypi.org/project/kmipkit/). The program
-[`kmipkit-probe`](probe.md) has archives for the same five platforms on
-its own releases. A program finds out which OpenSSL it runs with by
+and the packages on their registries
+([which](releases.md#registries); the first of npm
+[is published by hand](node/install.md#from-npm)). The programs
+[`kmipkit-probe`](probe.md) and [`kmipkit`](cli.md) and the
+[PKCS#11 module](pkcs11.md) have archives for the same five platforms on
+their own releases; the [Terraform provider](terraform.md) and the
+[image for Kubernetes](kubernetes.md) say theirs. A program finds out which OpenSSL it runs with by
 asking the library (`kmip_openssl_version()` and its counterpart in each
 language, from 1.1.0 on).
 
@@ -129,6 +138,9 @@ and Windows on x86-64.
 | Python 3.10 and Python 3.15 | yes | yes | yes | `python.yml` |
 | Go 1.24 and the current stable Go | yes, also with the race detector | yes | yes, with MinGW-w64 | `go.yml` |
 | Node.js 22 and 26, and 24 on Linux | yes | yes | yes | `node.yml` |
+| The [PKCS#11 module](pkcs11.md) as it is released, through its functions, when it or the library changes | yes, on arm64 too | yes | yes | `pkcs11.yml` |
+| The [Terraform provider](terraform.md) as it is released, with Terraform, when it or the library changes | yes, on arm64 too | yes | yes | `terraform.yml` |
+| The [image for Kubernetes](kubernetes.md), in a cluster, when it or the library changes | yes | | | `kubernetes.yml` |
 | The fuzzers | yes | | | `fuzz.yml` |
 
 Each runner brings its own OpenSSL, so three versions are covered without
@@ -140,38 +152,45 @@ JDK, .NET SDK, C++ compiler, Python, Go or Node.js that breaks something is seen
 
 Listed here so that nobody has to find out the hard way:
 
-- **Other processors and systems.** No test job runs on Linux arm64, on
+- **Other processors and systems.** The tests of the library and of the
+  bindings do not run on Linux arm64, on
   32-bit systems, on musl (Alpine), on the BSDs, on Android or on iOS.
   For Rust, C and Python, nothing in the code is known to prevent them;
-  nothing proves them either. (For a release, the release workflow builds
-  the C library for Linux arm64 and macOS x86-64 and runs a small C
-  program with it; the tests do not run there.)
+  nothing proves them either. (On Linux arm64, the PKCS#11 module and the
+  Terraform provider are tried as the table above says, and the release
+  workflow runs a small C program with the C library and tries the jars, the
+  NuGet packages and the npm packages. On macOS x86-64 it builds the C library
+  and runs the C program only where the runner has Rosetta. The Terraform
+  provider and the image for Kubernetes are linked to musl.)
 - **32-bit systems.** What is known: the Java binding refuses to load on
   a 32-bit JVM (it checks that `size_t` has 8 bytes;
   [Java install](java/install.md)). The Go binding is documented for
   64-bit systems only ([go.md](go.md)), though no build constraint refuses
-  another. The C# and C++ bindings are for 64-bit systems only too, and do not
+  another. The addon of Node.js does not compile for one: it checks the sizes
+  of a 64-bit system. The C# and C++ bindings are for 64-bit systems only too, and do not
   check it. Rust, C and Python have no such check either, and none of
   these has been built or run on a 32-bit system.
 - **Other TLS libraries.** LibreSSL, BoringSSL and AWS-LC are not tested.
   Neither is OpenSSL 1.1.1 or older, nor OpenSSL's FIPS provider.
-- **OpenSSL built into the library.** No job of CI builds or tests with
-  the feature `vendored-openssl`: every test, in every language, links the
-  system's OpenSSL. Only the release workflow builds with it (the macOS
-  and Windows archives and every wheel), and it only checks that the
-  result loads: a small C program built against each archive and run
-  (on Windows, the DLL loaded and asked its ABI; the macOS x86-64 program
-  runs only where the runner has Rosetta), and the Linux x86-64 wheel
-  installed and imported
-  ([releases](releases.md#what-a-release-contains)).
+- **OpenSSL built into the library.** The tests of the library and of the
+  bindings link the system's OpenSSL. With the feature `vendored-openssl`,
+  the PKCS#11 module, the Terraform provider and the image for Kubernetes are
+  built and tried against the server of the tests (the table above). The C
+  library and the packages that carry it are built with it only by the release
+  workflow, which connects to no server: it checks that the result loads
+  ([releases](releases.md#what-a-release-contains)). That is a small C program
+  built against each archive and run (on Windows, the DLL loaded and asked its
+  ABI); the Linux x86-64 wheel installed and imported; the jars, the NuGet
+  packages and the npm packages in an empty project, on Linux (x86-64 and
+  arm64, also with `KMIPKIT_OPENSSL=bundled`), macOS arm64 and Windows, with a
+  program that says the version of OpenSSL and reads a policy; and
+  `kmipkit-probe` and `kmipkit`, which do something that needs no server.
 - **Real KMIP servers, on each change.** The jobs run against the server of
   the tests. Of the [three real servers tested](interop/README.md), Cosmian KMS
   is tried every night, on Linux; the others, by hand.
 - **The published packages themselves.** The tests run on the source of
-  each commit. What a release publishes (the crate on crates.io, the jar on
-  Maven Central, the wheels on PyPI, the Go module's tag, the C archives)
-  is checked only as the item above says: the C archives and the Linux
-  x86-64 wheel load, and the crate and the jars that reach a registry are
+  each commit. What a release publishes is tried only as the item above says,
+  before it is published, and the crates and the jars that reach a registry are
   the files of the release
   ([releases](releases.md#registries),
   [governance](evaluating/governance.md#releases-and-versions)).

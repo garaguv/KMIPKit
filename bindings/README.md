@@ -11,9 +11,14 @@ examples and its verification of a server.
 | [`cpp/`](cpp/README.md) | [docs/cpp.md](../docs/cpp.md) | Direct C ABI (`extern "C"` inside `.cpp` units) | C++20 compiler, CMake 3.21+ | [`cpp/examples`](cpp/examples/README.md) | [`verifications/cpp`](../verifications/cpp/README.md) |
 | [`python/`](python/README.md) | [docs/python.md](../docs/python.md) | `ctypes`: pure Python | Python 3.10 or later | [`python/examples`](python/examples/README.md) | [`verifications/python`](../verifications/python/README.md) |
 | [`go/`](go/README.md) | [docs/go.md](../docs/go.md) | cgo | Go 1.24 or later, a C compiler | [`go/examples`](go/examples/README.md) | [`verifications/go`](../verifications/go/README.md) |
+| [`node/`](node/README.md) | [docs/node.md](../docs/node.md) | An addon in C, through Node-API | Node.js 22.13 or later | [`node/examples`](node/examples/README.md) | [`verifications/node`](../verifications/node/README.md) |
 
 C uses the C ABI directly ([docs/c-abi.md](../docs/c-abi.md)), in
 [`crates/kmipkit-ffi`](../crates/kmipkit-ffi).
+
+Next to each is its package of [crypto-agility](../docs/agility.md),
+`<language>-agility/`, with its own version, changelog and tag
+(`java-agility-vX.Y.Z`...).
 
 Over the Java and C# bindings, two integrations with frameworks:
 [`java-spring-boot/`](java-spring-boot/README.md), the Spring Boot starter
@@ -25,28 +30,31 @@ binding, [`go-terraform/`](go-terraform/README.md), the Terraform provider
 
 ## What they share
 
-All five are built the same way
+All six are built the same way
 ([decision 0020](../docs/decisions/0020-the-bindings.md)):
 
 - **On the C ABI and nothing else.** A binding loads the native library
   `kmipkit_c` and calls it. None reads the Rust crate or reimplements any
   of it: what the ABI cannot do is added to the ABI, for all.
 - **No dependency** outside the language's standard library, and no glue
-  code to compile except what cgo needs
+  code to compile except what cgo needs: the addon of Node.js comes built
+  in its package
   ([supply chain](../docs/evaluating/supply-chain.md#what-each-binding-adds)).
 - **What KMIP defines is generated**: the request and the response of each
   operation, the tags, the enumerations, the masks and the vendors'
-  constants, by `cargo xtask java`, `cargo xtask csharp`, `cargo xtask cpp`, `cargo xtask python` and
-  `cargo xtask go`, from the C headers and `spec/`. Nothing of KMIP is
+  constants, by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and
+  `node`, from the C headers and `spec/`. Nothing of KMIP is
   typed by hand in a binding.
 - **What is written by hand is a small runtime** in the idiom of the
   language: finding the library, clients and pools that close, errors as
   the language's own, the asynchronous pool as `CompletableFuture`,
-  `Task<T>`, `std::future`, `asyncio` and channels.
+  `Task<T>`, `std::future`, `asyncio`, channels and promises.
 - **The names are Rust's**, in the case of each language: `validate_request`,
   `validateRequest`, `ValidateRequest`.
 - **Values are copied out of C.** Native memory lives inside one call, and
-  what held a secret is erased. Only a connection is a handle.
+  what held a secret is erased. Only what stays open (a connection, a pool,
+  an envelope) is a handle, which the program closes; in Python and Node.js an
+  `Item` is one too, freed when it is collected.
 - **One ABI, checked when the library is loaded.** Each binding is
   generated for one binary interface of `kmipkit_c` (`KMIP_ABI_VERSION`)
   and refuses a library of another, naming the file and both numbers. A
@@ -57,7 +65,7 @@ All five are built the same way
 ## Installing
 
 Each has its own version, changelog and tag (`java-vX.Y.Z`,
-`csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`), released by CI. The
+`csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The
 latest release of each is 1.3.0 ([registries](../docs/releases.md#registries)):
 
 | Binding | Published as | The native library |
@@ -67,10 +75,11 @@ latest release of each is 1.3.0 ([registries](../docs/releases.md#registries)):
 | C++ | `kmipkit-cpp-1.3.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`cpp-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0) | An archive of the C release [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0), or built from source |
 | Python | `kmipkit` 1.3.0 on PyPI | Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source |
 | Go | `github.com/garaguv/KMIPKit/bindings/go@v1.3.0` | An archive of the C release, or built from source, found with pkg-config |
+| Node.js | `kmipkit` 1.3.0 for npm, and the file `kmipkit-1.3.0.tgz` on the GitHub release [`node-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/node-v1.3.0), to use [while npm does not have it](../docs/node/install.md#from-npm) | Inside the package, for the same five platforms; elsewhere, built from source, with the addon |
 
 Each guide has the details: [Java](../docs/java/install.md),
 [C#](../docs/csharp/install.md), [C++](../docs/cpp/install.md), [Python](../docs/python/install.md),
-[Go](../docs/go/install.md).
+[Go](../docs/go/install.md), [Node.js](../docs/node/install.md).
 
 ## Building
 
@@ -91,9 +100,9 @@ guide.
 
 - The generated files are never edited: change the generator in
   `crates/xtask` and run it. `cargo xtask java --check`, `csharp --check`, `cpp --check`,
-  `python --check` and `go --check` fail when a generated file is not what its
+  `python --check`, `go --check` and `node --check` fail when a generated file is not what its
   sources generate; CI runs them.
-- After `cargo xtask ffi`, run all five: an operation or a constant
+- After `cargo xtask ffi`, run all six: an operation or a constant
   reaches every binding without writing a line. A new function of the ABI
   gets a wrapper in each runtime, with its test.
 - The tests of every binding run against the same program,

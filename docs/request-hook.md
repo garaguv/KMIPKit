@@ -31,8 +31,8 @@ How each language gives it: [Rust](rust/request-hook.md),
 ## What the hook sees
 
 - **The whole request message**, as it will be sent: header and batch
-  items. Rust gives it as a `RequestMessage`; C and the bindings as the
-  bytes of its TTLV, which their item functions read.
+  items. Rust gives it as a `RequestMessage`, C as the bytes of its TTLV,
+  which `kmip_item_decode` reads, and the bindings as an `Item`.
 - **Without the credentials of the header.** The hook decides on what is
   asked, not on who asks. The message that is sent keeps them. **The rest is
   there**, with its secrets: the key of a *Register*, the password of a
