@@ -21,10 +21,15 @@ public record RulesToday(Answer answer, String policy, String rule, String why) 
          * Something is not known; or an answer of a newer library that this
          * package does not know.
          */
-        UNKNOWN
+        UNKNOWN,
+        /** They were not asked, in an inventory without policies ({@link Inventory#read}). From 1.4.0 on. */
+        NOT_ASKED
     }
 
     static RulesToday of(Map<?, ?> json) {
+        if (json == null) {
+            return new RulesToday(Answer.NOT_ASKED, null, null, null);
+        }
         Answer answer = switch ((String) json.get("rules")) {
             case "allowed" -> Answer.ALLOWED;
             case "refused" -> Answer.REFUSED;

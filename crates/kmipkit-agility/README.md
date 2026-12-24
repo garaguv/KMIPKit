@@ -74,7 +74,8 @@ and `Guard::inventory` says which keys are no longer as the policy says.
 `certificates` says which certificates of a KMIP server end soon, and
 `renew_certificate` renews one
 ([certificates](https://github.com/garaguv/KMIPKit/blob/main/docs/certificates.md)).
-They need no policy.
+They need no policy. Nor does the function `inventory`, which says what keys are in it;
+with both, `Inventory::cbom_with` writes a CycloneDX CBOM.
 
 The package is optional: without it, KMIPKit sends exactly what it sends
 today. It is a guard rail for the program, not a security boundary.
@@ -93,7 +94,7 @@ today. It is a guard rail for the program, not a security boundary.
   the API, and the examples `policy`, `policy_rollout`, `policy_tag`,
   `policy_async`, `policy_store`, `policy_from_kmip`, `policy_signed`,
   `policy_central`, `policy_targeting`, `policy_deprecate`, `policy_check`,
-  `policy_rotate`, `policy_migrate` and `certificate_expiry`.
+  `policy_rotate`, `policy_migrate`, `certificate_expiry` and `kms_cbom`.
 - [Decision 0036](https://github.com/garaguv/KMIPKit/blob/main/docs/decisions/0036-crypto-agility-a-package-of-its-own.md):
   why it is a package of its own, and what comes next.
 

@@ -24,7 +24,7 @@ use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{
     Guard, Inventory, InventoryKey, InventoryOptions, MadeUnder, Mode, Policy, RotateOptions,
-    RulesToday, Source, Store, TAG_NAMESPACE,
+    RulesToday, Source, Store, TAG_NAMESPACE, inventory,
 };
 
 const RECIPES: &str = "format: 1
@@ -807,4 +807,95 @@ fn the_inventory_is_exported_as_csv_and_cbom() {
         components.iter().any(|c| c["bom-ref"] == "algorithm:ECDSA"
             && c["cryptoProperties"]["assetType"] == "algorithm")
     );
+}
+
+/// Without policies the same keys are read, with fewer attributes, and
+/// nothing is said of the policies: not that a key is allowed.
+#[test]
+fn without_policies_nothing_is_said_of_them() {
+    for version in Version::ALL {
+        let (mut client, shared, guard) = connected(version);
+        let aes = active(&mut client, &guard, "dek", "k", LONG_AGO);
+        active(&mut client, &guard, "signing", "signing", now());
+        let judged = inventory_of(&guard, &mut client).unwrap();
+        assert_eq!(one(&judged, &aes).due, Some(true));
+
+        let mut client = Client::over(shared.clone(), version);
+        shared.0.lock().unwrap().received.clear();
+        let options = InventoryOptions::default().page_size(1);
+        let read = inventory(&mut client, options).unwrap();
+        assert!(read.complete);
+        assert_eq!(read.keys.len(), judged.keys.len());
+        for (key, judged) in read.keys.iter().zip(&judged.keys) {
+            assert_eq!(key.unique_identifier, judged.unique_identifier);
+            assert_eq!(key.names, judged.names);
+            assert_eq!(
+                (key.object_type, key.state, key.algorithm, key.length),
+                (
+                    judged.object_type,
+                    judged.state,
+                    judged.algorithm,
+                    judged.length
+                )
+            );
+            assert_eq!(key.quantum_safe, judged.quantum_safe);
+            assert_eq!(key.made_under, MadeUnder::NotAsked);
+            assert_eq!(key.today, RulesToday::NotAsked);
+            assert_eq!((key.due, &key.recipe, &key.error), (None, &None, &None));
+            assert!(key.policies.is_empty());
+        }
+
+        // The mark of the key names its recipe: it is not said either.
+        let csv = read.csv();
+        let same_columns = judged.csv().lines().next().map(str::to_string);
+        assert_eq!(csv.lines().next().map(str::to_string), same_columns);
+        let row = csv.lines().find(|row| row.starts_with(&aes.to_string()));
+        let row = row.unwrap();
+        assert!(row.ends_with(",Active,AES,256,yes,,,,,,"), "{row}");
+        let cbom = read.cbom();
+        for of_policies in ["made-under", "rules-today", "due", "recipe"] {
+            let of_policies = format!("kmipkit:{of_policies}");
+            assert!(judged.cbom().contains(&of_policies), "{of_policies}");
+            assert!(!cbom.contains(&of_policies), "{cbom}");
+        }
+        assert!(cbom.contains("kmipkit:quantum-safe"));
+    }
+}
+
+/// An attribute that came and cannot be read is not one the server does not
+/// say, and a key that cannot be read is listed.
+#[test]
+fn without_policies_what_cannot_be_read_is_said() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    guard.create_key(&mut client, "dek", "k").unwrap();
+    let read = |shared: &Shared| {
+        let mut client = Client::over(shared.clone(), Version::V2_1);
+        inventory(&mut client, InventoryOptions::default()).inspect(|read| {
+            assert_eq!(read.keys.len(), 1);
+        })
+    };
+    shared.0.lock().unwrap().garbles = vec![Tag::State];
+    let found = read(&shared).unwrap();
+    let key = &found.keys[0];
+    assert_eq!((key.state, key.names.as_slice()), (None, &["k".into()][..]));
+    assert_eq!(key.error.as_deref(), Some("its State cannot be read"));
+    assert!(found.csv().contains("its State cannot be read"));
+    assert!(found.cbom().contains("its State cannot be read"));
+
+    let mut server = shared.0.lock().unwrap();
+    server.garbles.clear();
+    server.hides = vec![Tag::State];
+    drop(server);
+    let key = read(&shared).unwrap().keys.remove(0);
+    assert_eq!((key.state, key.error), (None, None));
+
+    shared.0.lock().unwrap().refuses = vec![Operation::GetAttributes];
+    let key = read(&shared).unwrap().keys.remove(0);
+    assert!(key.error.is_some());
+    assert_eq!(
+        (key.made_under, key.today),
+        (MadeUnder::NotAsked, RulesToday::NotAsked)
+    );
+    shared.0.lock().unwrap().refuses = vec![Operation::Locate];
+    read(&shared).unwrap_err();
 }

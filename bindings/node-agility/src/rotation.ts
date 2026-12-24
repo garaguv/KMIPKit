@@ -33,8 +33,9 @@ import {
   Tag,
 } from 'kmipkit';
 import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
-import { readSized, readText, reasonOf, withArena, withArenaOff } from 'kmipkit/internal';
+import { number, readSized, readText, reasonOf, withArena, withArenaOff } from 'kmipkit/internal';
 
+import type { CertificateInventory } from './certificates.ts';
 import { serials, word } from './checks.ts';
 import type { SignatureCheck } from './errors.ts';
 import { AgilityError, attempt, checksOf, unknown } from './errors.ts';
@@ -111,12 +112,13 @@ export interface Rotated {
 
 /** Which policies a key was made under, as its mark says: those in force; another version, or
  * another set of policies; it has no mark; its mark cannot be read (or an answer of a newer library
- * that this package does not know). */
-export type MadeUnder = 'in force' | 'other' | 'unmarked' | 'unknown';
+ * that this package does not know); not looked at, in an `inventory` without policies (from 1.4.0 on). */
+export type MadeUnder = 'in force' | 'other' | 'unmarked' | 'unknown' | 'not asked';
 
 /** Whether the rules in force would allow a key to be made today. */
 export interface RulesToday {
-  readonly rules: 'allowed' | 'refused' | 'unknown';
+  /** `'not asked'`: in an `inventory` without policies (from 1.4.0 on). */
+  readonly rules: 'allowed' | 'refused' | 'unknown' | 'not asked';
   /** Refused: which `rule` of which `policy`. */
   readonly policy: string | null;
   readonly rule: string | null;
@@ -132,7 +134,8 @@ export interface MarkedPolicy {
 }
 
 /** A key of the inventory. What the server does not say is null. The texts come from the server:
- * escape them before a terminal sees them. */
+ * escape them before a terminal sees them. In an `inventory` without policies nothing is said of them:
+ * `madeUnder` and `today` are `'not asked'`, `policies` is empty, `recipe` and `due` are null. */
 export interface InventoryKey {
   readonly uniqueIdentifier: string;
   readonly objectType: ObjectType;
@@ -147,7 +150,8 @@ export interface InventoryKey {
   readonly today: RulesToday;
   /** Whether its recipe's `rotate_every` has passed; null: not known. */
   readonly due: boolean | null;
-  /** Why the key could not be read. */
+  /** Why the key could not be read; in an `inventory` without policies, also which attribute the
+   * server gave and cannot be read. */
   readonly error: string | null;
   /** Whether it resists a quantum computer, from its algorithm and length; null: not known, or a
    * library older than 1.1.0. */
@@ -174,22 +178,35 @@ export class Inventory {
     return this.#export(ffi.KMIP_AGILITY_EXPORT_CSV);
   }
 
-  /** The inventory as a CycloneDX 1.6 CBOM in JSON. No request is sent. */
-  cbom(): string {
-    return this.#export(ffi.KMIP_AGILITY_EXPORT_CBOM);
+  /** The inventory as a CycloneDX 1.6 CBOM in JSON, with the `certificates` of the same server if
+   * they are given (from 1.4.0 on, with kmipkit_agility_c 1.3.0). No request is sent. */
+  cbom(certificates?: CertificateInventory | null): string {
+    if (certificates === undefined || certificates === null) {
+      return this.#export(ffi.KMIP_AGILITY_EXPORT_CBOM);
+    }
+    const [keys, others] = [withJson(this), withJson(certificates)];
+    return ownedText(
+      made((arena, out, error) =>
+        lib().kmip_agility_inventory_cbom(arena.text(keys), arena.text(others), out, error),
+      ),
+    );
   }
 
   #export(format: number): string {
-    const { json } = this;
-    if (json === null) {
-      throw new TypeError('an inventory made without its JSON cannot be written out');
-    }
+    const json = withJson(this);
     return ownedText(
       made((arena, out, error) =>
         lib().kmip_agility_inventory_export(arena.text(json), format, out, error),
       ),
     );
   }
+}
+
+function withJson({ json }: { readonly json?: string | null }): string {
+  if (typeof json !== 'string') {
+    throw new TypeError('an inventory made without its JSON cannot be written out');
+  }
+  return json;
 }
 
 /** What a task gave: each field, of the tasks that have it. */
@@ -550,15 +567,29 @@ interface KeyJson {
   algorithm: number | null;
   length: number | null;
   quantum_safe?: boolean | null;
-  made_under: string;
-  policies: { name: string; version: string; serial: bigint }[];
-  recipe: string | null;
-  today: { rules: string; policy?: string; rule?: string; why?: string };
-  due: boolean | null;
+  made_under?: string;
+  policies?: { name: string; version: string; serial: bigint }[];
+  recipe?: string | null;
+  today?: { rules: string; policy?: string; rule?: string; why?: string };
+  due?: boolean | null;
   error: string | null;
 }
 
-/** The inventory the library's JSON says. */
+/**
+ * The keys `client` sees, compared with nothing: for a program without policies that wants to know what
+ * is in the server. It needs no `Guard`. It only reads: `pageSize` keys in each *Locate*, then a request
+ * for each key. It fails only if the keys cannot be listed: one that cannot be read has its `error`.
+ * From 1.4.0 on, with kmipkit_agility_c 1.3.0.
+ */
+export async function inventory(client: Client, pageSize = 500): Promise<Inventory> {
+  const size = number(pageSize, 'uint32_t', 'pageSize');
+  const { json } = await runSteps(client, (_, out, error) =>
+    lib().kmip_agility_inventory_start(size, client.version, out, error),
+  );
+  return inventoryOf(json!);
+}
+
+/** The inventory the library's JSON says. Without policies, what is said of them is not there. */
 export function inventoryOf(json: string): Inventory {
   const { keys, complete } = JSON.parse(json, serials) as { keys: KeyJson[]; complete: boolean };
   return new Inventory(
@@ -569,16 +600,28 @@ export function inventoryOf(json: string): Inventory {
       state: key.state,
       algorithm: key.algorithm,
       length: key.length,
-      madeUnder: word<MadeUnder>(key.made_under, ['in force', 'other', 'unmarked'], 'unknown'),
-      policies: key.policies.map(({ name, version, serial }) => ({ name, version, serial })),
-      recipe: key.recipe,
+      madeUnder: word<MadeUnder>(
+        key.made_under ?? 'not asked',
+        ['in force', 'other', 'unmarked', 'not asked'],
+        'unknown',
+      ),
+      policies: (key.policies ?? []).map(({ name, version, serial }) => ({
+        name,
+        version,
+        serial,
+      })),
+      recipe: key.recipe ?? null,
       today: {
-        rules: word<RulesToday['rules']>(key.today.rules, ['allowed', 'refused'], 'unknown'),
-        policy: key.today.policy ?? null,
-        rule: key.today.rule ?? null,
-        why: key.today.why ?? null,
+        rules: word<RulesToday['rules']>(
+          key.today?.rules ?? 'not asked',
+          ['allowed', 'refused', 'not asked'],
+          'unknown',
+        ),
+        policy: key.today?.policy ?? null,
+        rule: key.today?.rule ?? null,
+        why: key.today?.why ?? null,
       },
-      due: key.due,
+      due: key.due ?? null,
       error: key.error,
       quantumSafe: key.quantum_safe ?? null,
     })),

@@ -101,7 +101,7 @@ core's ([where](install.md#runtime-library-path)).
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default), `VendorAttribute`, `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `create_key` made; the request it sends, to send another way. |
-| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `Stored` | Policies kept outside the program, kept up to date. |
 | `load_profile(path)`, `load_profile_text(text)` | A [server profile](../profiles/format.md) loaded into the agility library, for `Connection::profile_product`. Each library has its own: one loaded with the core's `Profile::load` is not seen here, so a program that needs one in both loads it in both. |
@@ -210,8 +210,8 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0, or linked statically, they throw an `AgilityError` with `Status::Configuration`). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
-| `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`), the `policy` and the `rule` that refuse it, and `why`. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0, or linked statically, they throw an `AgilityError` with `Status::Configuration`). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
+| `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
 
 What fails is an `AgilityError` whose `status()` is `NotFound` (no *Active*
@@ -344,7 +344,7 @@ both.
 | `agility::certificates(client, within, page_size)` | The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it. |
 | `agility::renew_certificate(client, id, options)` | Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `kRenewingSuffix` until it takes the name. |
 | `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. |
-| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring` (none if it is not known) and `error`. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring` (none if it is not known) and `error`; from 1.4.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -394,6 +394,39 @@ void renew(Client& client, const std::string& id) {
     }
     // The old one is still in the server, and Active: revoke it once the new
     // one is installed everywhere.
+}
+```
+
+## What is in the KMS, without policies
+
+From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
+in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
+inventory without policies leaves out:
+[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
+[without policies](../agility.md#without-policies).
+
+| Item | What it is |
+|---|---|
+| `agility::inventory(client, page_size)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read. |
+| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `agility::certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `Status::InvalidArgument` if your program made one of the two without its `json`. |
+
+With an older one, the system ends a program that calls either, when it starts or at the call.
+The texts of the inventory come from the server: escape them before they go to a terminal.
+The CBOM is JSON, and has them escaped as JSON does.
+[`kms_cbom.cpp`](../../bindings/cpp-agility/examples/kms_cbom.cpp) prints the CBOM of a KMS and changes nothing:
+
+<!-- cpp-example: bindings/cpp-agility/examples/kms_cbom.cpp#cbom -->
+```cpp
+std::string cbom(Client& client) {
+    const auto keys = agility::inventory(client);
+    for (const auto& key : keys.keys) {
+        if (key.error) {
+            std::cerr << "not read: " << examples::escaped(key.unique_identifier) << ": "
+                      << examples::escaped(*key.error) << '\n';
+        }
+    }
+    // The time is for `expiring`, which a CBOM does not say.
+    return keys.cbom(agility::certificates(client, std::chrono::seconds(0)));
 }
 ```
 

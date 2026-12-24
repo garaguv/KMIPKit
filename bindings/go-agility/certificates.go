@@ -47,6 +47,14 @@ type InventoryCertificate struct {
 	Expiring *bool `json:"expiring"`
 	// Failure is why it, or its State, could not be read, or "".
 	Failure string `json:"error"`
+	// SignatureAlgorithm is what it was signed with, by its name in OpenSSL:
+	// sha256WithRSAEncryption. From 1.3.0 on, as the two after it.
+	SignatureAlgorithm string `json:"signature_algorithm"`
+	// KeyAlgorithm is that of its public key, by its name in KMIP: RSA, EC,
+	// ML-DSA-65.
+	KeyAlgorithm string `json:"key_algorithm"`
+	// KeyLength is the bits of an RSA, a DSA or an EC key.
+	KeyLength *int32 `json:"key_length"`
 }
 
 // UnmarshalJSON reads what the library says, whose dates are Unix seconds.
@@ -80,6 +88,9 @@ type CertificateInventory struct {
 	// Complete is false if the server did not give every certificate it says
 	// it has.
 	Complete bool `json:"complete"`
+	// JSON is the library's JSON of it, for Inventory.CBOMWith (from 1.3.0
+	// on).
+	JSON string `json:"-"`
 }
 
 // Renewed is what RenewCertificate did: the server has the new certificate,
@@ -144,7 +155,11 @@ func Certificates(ctx context.Context, client *kmipkit.Client, within time.Durat
 	if err != nil {
 		return nil, err
 	}
-	return readCheck[*CertificateInventory](done.json)
+	found, err := readCheck[*CertificateInventory](done.json)
+	if found != nil {
+		found.JSON = done.json
+	}
+	return found, err
 }
 
 // RenewCertificate renews a certificate: the server issues another for the

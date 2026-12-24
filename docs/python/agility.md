@@ -72,7 +72,7 @@ then the library is looked for by its name where the system's loader looks.
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (a `FindingKind`: `REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; a plain number for a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created` | The key `create_key` made; `key_request` gives the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. |
-| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its `ChangeKind`), `Stored`, `Unavailable` | Policies kept outside the program, kept up to date. |
 | `CentralServer`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server, and its commands. |
@@ -174,8 +174,8 @@ it keeps the identifier of the key with the data it encrypts.
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (None if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `NAME_NOT_MOVED`, `NOT_ACTIVE`, `DATES`, `REPLACED_NOT_ACTIVE`, `NOT_MARKED`, `UNREAD` ([what to do with each](../agility.md#rotating-a-key)); `OTHER`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; None if it is not known; from 1.2.0 on), `made_under`, `policies` and `recipe` (those its mark names), `today`, `due` (None if it is not known) and `error`, why it could not be read. |
-| `MadeUnder` | `IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`. |
-| `RulesToday`, `Rules` | Whether the rules would allow the key today: `rules` (`ALLOWED`, `REFUSED`, `UNKNOWN`), the `policy` and the `rule` that refuse it, and `why`. |
+| `MadeUnder` | `IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies). |
+| `RulesToday`, `Rules` | Whether the rules would allow the key today: `rules` (`ALLOWED`, `REFUSED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
 
 What fails is an `AgilityError` whose `status` is `NOT_FOUND` (no *Active* key
@@ -319,7 +319,7 @@ policy nor a guard: a client is enough.
 |---|---|
 | `certificates(client, within, page_size=500)` | The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*. |
 | `renew_certificate(client, certificate, *, offset, public_key, certificate_request, attributes)` | Has the server issue it again: a `Renewed`. All that is named may be left out: `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
-| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before`, `not_after`, `public_key`, `replaced_by`, `expiring` (None if it is not known) and `error`. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before`, `not_after`, `public_key`, `replaced_by`, `expiring` (None if it is not known) and `error`; from 1.4.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -362,6 +362,36 @@ def renew(client: Client, identifier: str) -> None:
         print(f"look at it before you install it: {problem.kind.value}: {problem.message!r}")
     # The old one is still in the server, and Active: revoke it once the new
     # one is installed everywhere.
+```
+
+## What is in the KMS, without policies
+
+From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
+in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
+inventory without policies leaves out:
+[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
+[without policies](../agility.md#without-policies).
+
+| Item | What it is |
+|---|---|
+| `inventory(client, page_size=500)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder.NOT_ASKED`, `today.rules` is `Rules.NOT_ASKED`, `policies` is empty, and `recipe` and `due` are None. `error` also says which attribute the server gave and cannot be read. |
+| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `ValueError` if your program made one of the two without its `json`. |
+
+With an older library both raise `NotImplementedError`.
+The texts of the inventory come from the server: escape them before they go to a terminal.
+The CBOM is JSON, and has them escaped as JSON does.
+[`kms_cbom.py`](../../bindings/python-agility/examples/kms_cbom.py) prints the CBOM of a KMS and changes nothing:
+
+<!-- python-example: bindings/python-agility/examples/kms_cbom.py#cbom -->
+```python
+def cbom(client: Client) -> str:
+    keys = inventory(client)
+    for key in keys.keys:
+        if key.error is not None:
+            # !r escapes the server's text.
+            print(f"not read: {key.unique_identifier!r}: {key.error!r}", file=sys.stderr)
+    # The time is for `expiring`, which a CBOM does not say.
+    return keys.cbom(certificates(client, timedelta()))
 ```
 
 ## Migration, re-encryption and two signatures

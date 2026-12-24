@@ -32,4 +32,16 @@ kmip_status kmipkit_agility_go_certificates_start(uint64_t within_seconds, uint3
 kmip_status kmipkit_agility_go_renewal_start(const kmip_agility_renewal *renewal, uint32_t version,
                                              kmip_agility_steps **out, kmip_agility_error **error);
 
+/*
+ * The inventory without policies and the CBOM with certificates came with
+ * kmipkit_agility_c 1.3.0: in the same way, only if
+ * kmipkit_agility_go_from_130 is not 0.
+ */
+int kmipkit_agility_go_from_130(void);
+kmip_status kmipkit_agility_go_inventory_start(uint32_t page_size, uint32_t version,
+                                               kmip_agility_steps **out,
+                                               kmip_agility_error **error);
+kmip_status kmipkit_agility_go_inventory_cbom(const char *inventory, const char *certificates,
+                                              char **out, kmip_agility_error **error);
+
 #endif

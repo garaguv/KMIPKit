@@ -27,7 +27,7 @@ Its feature `tokio` adds, for the asynchronous client,
 `Guard::create_key_async`, `key_async`, `rotate_async`,
 `rotate_if_due_async`, `inventory_async`, `migrate_async`,
 `reencrypt_async`, `sign_dual_async` and `verify_dual_async`, and the
-functions `certificates_async` and `renew_certificate_async`.
+functions `inventory_async`, `certificates_async` and `renew_certificate_async`.
 
 ## The pieces
 
@@ -42,6 +42,7 @@ functions `certificates_async` and `renew_certificate_async`.
 | `guard.rotate_if_due(&mut client, recipe, name, options)` | The same if the key is older than the recipe's `rotate_every` (`recipe.rotate_every()`); `None` if it is not due. |
 | `guard.inventory(&mut client, options)` | Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`. |
 | `certificates(&mut client, within, options)`, `renew_certificate(&mut client, id, &options)` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). They need no guard (from 1.2.0 on). |
+| `inventory(&mut client, options)`, `inventory.cbom_with(&certificates)` | [What is in the KMS, without policies](#what-is-in-the-kms-without-policies), and its CBOM with the certificates (from 1.3.0 on). |
 | `guard.key_request(recipe, name, version)` | The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything. |
 | `guard.on_finding(function)` | Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. |
 | `guard.set_policy(policy)`, `guard.set_mode(mode)` | Change the policy (one, alone) or the mode for the requests sent from now on. |
@@ -443,9 +444,10 @@ of `Client`, or an `Error::Refused` with the text.
 `inventory` returns the `keys`, each an
 `InventoryKey`, and `complete`, `false` if the server did not give every
 key it says it has. Of each key, `made_under` is a `MadeUnder` (`InForce`, `Other`,
-`Unmarked`, `Unknown`), `quantum_safe` is `Some(true)`, `Some(false)` or
+`Unmarked`, `Unknown`; `NotAsked`,
+[without policies](#what-is-in-the-kms-without-policies)), `quantum_safe` is `Some(true)`, `Some(false)` or
 `None` when it is not known (from 1.1.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the
-policy, the rule and why, `Unknown` with what was missing), `due` is `None`
+policy, the rule and why, `Unknown` with what was missing; `NotAsked`), `due` is `None`
 when it is not known, or when the recipe is not, and `error` says why the key
 could not be read. The names come from the server: escape them before
 printing them.
@@ -645,7 +647,7 @@ policy nor a guard: a client is enough.
 | `certificates(client, within, options)`, `certificates_async` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*. |
 | `renew_certificate(client, id, &options)`, `renew_certificate_async` | Has the server issue it again: a `Renewed`, or a `KeyError`. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
 | `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. Each has a method: `RenewOptions::default().public_key(id)`. |
-| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (seconds since 1970), `public_key`, `replaced_by`, `expiring` (`None` if it is not known) and `error`. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (seconds since 1970), `public_key`, `replaced_by`, `expiring` (`None` if it is not known) and `error`; from 1.3.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `RotationProblemKind::NotAsReplaced` is only of a renewal. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -726,6 +728,60 @@ fn renew(client: &mut Client, id: &str) -> Result<(), Error> {
     // The old one is still in the server, and Active: revoke it once the new
     // one is installed everywhere.
     Ok(())
+}
+```
+
+## What is in the KMS, without policies
+
+From 1.3.0 on. For a program that has no policies and wants to know what is
+in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
+inventory without policies leaves out:
+[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
+[without policies](../agility.md#without-policies).
+
+| Item | What it is |
+|---|---|
+| `inventory(client, options)`, `inventory_async` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder::NotAsked`, `today` is `RulesToday::NotAsked`, `policies` is empty, and `recipe` and `due` are `None`. `error` also says which attribute the server gave and cannot be read. |
+| `inventory.cbom_with(&certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. |
+
+The texts of the inventory come from the server: escape them before they go to a terminal.
+The CBOM is JSON, and has them escaped as JSON does.
+[`kms_cbom.rs`](../../crates/kmipkit-agility/examples/kms_cbom.rs) prints the CBOM of a KMS and changes nothing:
+
+<!-- example: crates/kmipkit-agility/examples/kms_cbom.rs -->
+```rust
+//! What is in the KMS, without any policy: a CycloneDX 1.6 CBOM of its keys
+//! and its certificates on standard output, and on standard error the keys
+//! that could not be read. It changes nothing.
+//!
+//! ```text
+//! cargo run -p kmipkit-agility --example kms_cbom > cbom.json
+//! ```
+
+#[path = "../../kmipkit/examples/common/mod.rs"]
+mod common;
+
+use std::process::ExitCode;
+use std::time::Duration;
+
+use kmipkit_agility::{InventoryOptions, certificates, inventory};
+
+fn main() -> ExitCode {
+    common::run(|client| {
+        let options = InventoryOptions::default();
+        let keys = inventory(client, options)?;
+        for key in &keys.keys {
+            if let Some(why) = &key.error {
+                // What a server wrote goes to a terminal escaped (`{:?}`).
+                let id = key.unique_identifier.to_string();
+                eprintln!("not read: {id:?}: {why:?}");
+            }
+        }
+        // The time is for `expiring`, which a CBOM does not say.
+        let certificates = certificates(client, Duration::ZERO, options)?;
+        println!("{}", keys.cbom_with(&certificates));
+        Ok(())
+    })
 }
 ```
 

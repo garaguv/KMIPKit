@@ -2,7 +2,7 @@
 # The examples of crypto-agility of every language (a policy, its rollout,
 # signed, with an asynchronous client; a store of a folder, of the KMS; a
 # central server, by program; the mark; a check of what the KMS can do, a
-# rotation, a migration; the certificates that expire) against the KMS that verifications/cosmian/start.sh started:
+# rotation, a migration; the certificates that expire; a CBOM) against the KMS that verifications/cosmian/start.sh started:
 # that each package makes its keys there as the policy says, refuses what it
 # forbids, and follows a new version, against a real server and not only the
 # fake one of the tests. The interoperability check of the packages, run every night by .github/workflows/interop.yml.
@@ -59,7 +59,7 @@ run() {
 # Rust.
 cargo build -q -p kmipkit-agility --examples --all-features --locked || failed+=("rust: build")
 for example in policy policy_rollout policy_store policy_central policy_check policy_rotate policy_migrate \
-    policy_async policy_deprecate policy_from_kmip policy_signed policy_tag policy_targeting certificate_expiry; do
+    policy_async policy_deprecate policy_from_kmip policy_signed policy_tag policy_targeting certificate_expiry kms_cbom; do
     run "rust: $example" target/debug/examples/"$example"
 done
 
@@ -79,6 +79,7 @@ for example in deprecate targeting; do
     run "c: policy_$example" "crates/kmipkit-agility-ffi/examples/policy_$example" "$work/c-$example"
 done
 run "c: certificate_expiry" crates/kmipkit-agility-ffi/examples/certificate_expiry
+run "c: kms_cbom" crates/kmipkit-agility-ffi/examples/kms_cbom
 run "c: policy_signed" crates/kmipkit-agility-ffi/examples/policy_signed "${signing[@]}"
 
 # Java.
@@ -100,6 +101,7 @@ for example in Async Deprecate FromKmip Tag Targeting; do
     run "java: Policy${example}Example" "${java[@]}" "Policy${example}Example"
 done
 run "java: CertificateExpiryExample" "${java[@]}" CertificateExpiryExample
+run "java: KmsCbomExample" "${java[@]}" KmsCbomExample
 run "java: PolicySignedExample" "${java[@]}" PolicySignedExample "${signing[@]}"
 
 # C#.
@@ -115,6 +117,7 @@ for example in Async Deprecate FromKmip Tag Targeting; do
     run "csharp: Policy${example}Example" "${csharp[@]}" "Policy${example}Example"
 done
 run "csharp: CertificateExpiryExample" "${csharp[@]}" CertificateExpiryExample
+run "csharp: KmsCbomExample" "${csharp[@]}" KmsCbomExample
 run "csharp: PolicySignedExample" "${csharp[@]}" PolicySignedExample "${signing[@]}"
 
 # C++.
@@ -130,6 +133,7 @@ for example in async deprecate from_kmip tag targeting; do
     run "c++: policy_$example" "$cpp/agility_example_policy_$example"
 done
 run "c++: certificate_expiry" "$cpp/agility_example_certificate_expiry"
+run "c++: kms_cbom" "$cpp/agility_example_kms_cbom"
 run "c++: policy_signed" "$cpp/agility_example_policy_signed" "${signing[@]}"
 
 # Python.
@@ -145,6 +149,7 @@ for example in async deprecate from_kmip tag targeting; do
     run "python: policy_$example.py" "$python" "bindings/python-agility/examples/policy_$example.py"
 done
 run "python: certificate_expiry.py" "$python" bindings/python-agility/examples/certificate_expiry.py
+run "python: kms_cbom.py" "$python" bindings/python-agility/examples/kms_cbom.py
 run "python: policy_signed.py" "$python" bindings/python-agility/examples/policy_signed.py "${signing[@]}"
 
 # Go.
@@ -160,12 +165,13 @@ for example in async deprecate from_kmip tag targeting; do
     run "go: policy_$example" "$work/go/policy_$example"
 done
 run "go: certificate_expiry" "$work/go/certificate_expiry"
+run "go: kms_cbom" "$work/go/kms_cbom"
 run "go: policy_signed" "$work/go/policy_signed" "${signing[@]}"
 
 # Node.js.
 node=bindings/node-agility/examples
 for example in policy store central policy-check policy-rollout policy-rotate policy-migrate \
-    policy-async policy-deprecate policy-from-kmip policy-tag policy-targeting certificate-expiry; do
+    policy-async policy-deprecate policy-from-kmip policy-tag policy-targeting certificate-expiry kms-cbom; do
     run "node: $example.ts" node "$node/$example.ts"
 done
 run "node: policy-signed.ts" node "$node/policy-signed.ts" "${signing[@]}"

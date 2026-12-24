@@ -96,7 +96,7 @@ replace github.com/garaguv/KMIPKit/bindings/go-agility => ../KMIPKit/bindings/go
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `TagApplicationSpecificInformation` (the default), `TagVendorAttribute`, `TagDescription`, `TagOff` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `TagNamespace`, `TagVendor`, `TagAttribute` and `PublicSuffix` name it. |
 | `Finding`, `FindingKind` | What a rule did or found: the policy, the rule, its kind (`FindingRefused`, `FindingWarned`, `FindingFilled`, `FindingUnavailable`, `FindingNotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; 0 or another number is a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. |
-| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.3.0 on). |
 | `Certificates`, `RenewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.2.0 on). |
 | `Source` (`SourceFolder`, `SourceKMIP`, `SourceCentral`), `Connection`, `NewStore`, `Store`, `StoreOptions`, `Unavailable` (`KeepLast`, `RefuseAll`), `Change`, `ChangeKind` (`ChangeApplied`, `ChangeInvalid`, `ChangeUnavailable`, `ChangeAvailable`, `ChangeDeprecated`, `ChangeWithdrawn`, `ChangeKept`), `Stored` | Policies kept outside the program, kept up to date. |
 | `StartCentral`, `CentralServer`, `CentralOptions`, `Validate`, `Deprecate`, `Restore`, `CheckWithServer` | The central server, and its commands. |
@@ -209,8 +209,8 @@ it keeps the identifier of the key with the data it encrypts.
 | `Rotated`, `RotatedKey` | `Created` and `Replaced`: of each, its `UniqueIdentifier` and, of a pair, its `PublicKey`, and the `State` and `PublicState` read afterwards (nil if one could not be read, or there is no public key); and the `Problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `Message`, with the identifier of the key, and the `Kind`: `ProblemNameNotMoved`, `ProblemNotActive`, `ProblemDates`, `ProblemReplacedNotActive`, `ProblemNotMarked`, `ProblemUnread` ([what to do with each](../agility.md#rotating-a-key)); `ProblemOther`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `CSV()` and `CBOM()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.1.0 on). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; nil if it is not known; from 1.1.0 on), `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
-| `MadeUnder` | `MadeUnderInForce`, `MadeUnderOther`, `MadeUnderUnmarked`, `MadeUnderUnknown`. |
-| `RulesToday`, `Rules` | Whether the rules would allow the key today: `Rules` (`RulesAllowed`, `RulesRefused`, `RulesUnknown`), the `Policy` and the `Rule` that refuse it, and `Why`. |
+| `MadeUnder` | `MadeUnderInForce`, `MadeUnderOther`, `MadeUnderUnmarked`, `MadeUnderUnknown`; `MadeUnderNotAsked`, [without policies](#what-is-in-the-kms-without-policies). |
+| `RulesToday`, `Rules` | Whether the rules would allow the key today: `Rules` (`RulesAllowed`, `RulesRefused`, `RulesUnknown`; `RulesNotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `Policy` and the `Rule` that refuse it, and `Why`. |
 | `MarkedPolicy` | The `Name`, `Version` and `Serial` of a policy in a mark. |
 
 What fails is an `*agility.Error` whose `Kind` is `StatusNotFound` (no
@@ -360,7 +360,7 @@ policy nor a guard: a client is enough.
 | `agility.Certificates(ctx, client, within, options)` | The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
 | `agility.RenewCertificate(ctx, client, id, options)` | Has the server issue it again: a `*Renewed`. `options` may be nil. A new certificate made by a *Certify* is named with `agility.RenewingSuffix` until it takes the name. |
 | `RenewOptions` | `Offset`; `PublicKey`, that of a new pair of the server; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. |
-| `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (nil if it is not known) and `Failure`. |
+| `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (nil if it is not known) and `Failure`; from 1.3.0 on, `SignatureAlgorithm` (its name in OpenSSL), `KeyAlgorithm` (that of its public key, its name in KMIP) and `KeyLength` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `Created` and `Replaced`, an `InventoryCertificate` each, read afterwards; and the `Problems`, each a `RotationProblem`. `ProblemNotAsReplaced` is only of a renewal. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -409,6 +409,43 @@ for _, problem := range renewed.Problems {
 }
 // The old one is still in the server, and Active: revoke it once the
 // new one is installed everywhere.
+```
+
+## What is in the KMS, without policies
+
+From 1.3.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
+in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
+inventory without policies leaves out:
+[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
+[without policies](../agility.md#without-policies).
+
+| Item | What it is |
+|---|---|
+| `agility.ReadInventory(ctx, client, options)` | Every key the client sees, compared with nothing: an `*Inventory`, as that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `MadeUnder` is `MadeUnderNotAsked`, `Today.Rules` is `RulesNotAsked`, `Policies` and `Recipe` are empty, and `Due` is nil. `Failure` also says which attribute the server gave and cannot be read. |
+| `inventory.CBOMWith(certificates)` | The CBOM with the `*CertificateInventory` that `agility.Certificates` gave, of this inventory or of a guard's. `inventory.CBOM()` has the keys only. No request is sent. `StatusInvalidArgument` if your program made one of the two without its `JSON`. |
+
+With an older library both give an `*Error` of kind `StatusConfiguration`.
+The texts of the inventory come from the server: escape them before they go to a terminal.
+The CBOM is JSON, and has them escaped as JSON does.
+[`examples/kms_cbom`](../../bindings/go-agility/examples/kms_cbom/main.go) prints the CBOM of a KMS and changes nothing:
+
+<!-- go-example: bindings/go-agility/examples/kms_cbom/main.go#cbom -->
+```go
+keys, err := agility.ReadInventory(ctx, client, nil)
+if err != nil {
+	return "", err
+}
+for _, key := range keys.Keys {
+	if key.Failure != "" {
+		fmt.Fprintf(os.Stderr, "not read: %q: %q\n", key.UniqueIdentifier, key.Failure)
+	}
+}
+// The time is for Expiring, which a CBOM does not say.
+certificates, err := agility.Certificates(ctx, client, 0, nil)
+if err != nil {
+	return "", err
+}
+return keys.CBOMWith(certificates)
 ```
 
 ## Migration, re-encryption and two signatures

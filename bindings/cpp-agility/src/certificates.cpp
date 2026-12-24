@@ -47,6 +47,9 @@ InventoryCertificate certificate_of(const Json& json) {
         one.expiring = expiring.boolean();
     }
     one.error = json["error"].optional_text();
+    one.signature_algorithm = json["signature_algorithm"].optional_text();
+    one.key_algorithm = json["key_algorithm"].optional_text();
+    one.key_length = json["key_length"].optional_number<std::int32_t>();
     return one;
 }
 
@@ -57,7 +60,7 @@ CertificateInventory certificates(
     if (within.count() < 0) {
         detail::fail(Status::InvalidArgument, "the time is negative");
     }
-    const auto done = detail::run(
+    auto done = detail::run(
         detail::sender_of(client), false, [&](std::uint32_t version, auto** out, auto** error) {
             return kmip_agility_certificates_start(
                 static_cast<std::uint64_t>(within.count()), page_size, version, out, error);
@@ -68,6 +71,7 @@ CertificateInventory certificates(
         found.certificates.push_back(certificate_of(one));
     }
     found.complete = json["complete"].boolean();
+    found.json = std::move(done.json);
     return found;
 }
 

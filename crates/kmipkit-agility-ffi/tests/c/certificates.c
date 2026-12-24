@@ -86,6 +86,47 @@ static void listed(kmip_client *client)
           == KMIP_STATUS_INVALID_ARGUMENT);
 }
 
+/* The keys without policies, and both in one CBOM. */
+static void in_a_cbom(kmip_client *client)
+{
+    char *keys = NULL;
+    char *certificates = NULL;
+    char *cbom = NULL;
+    kmip_agility_error *why = NULL;
+    kmip_error *error = NULL;
+    CHECK(kmip_agility_inventory_without_policies(client, 0, &keys, &why, &error)
+          == KMIP_STATUS_OK);
+    CHECK(strstr(keys, "\"web-key\"") != NULL);
+    CHECK(strstr(keys, "made_under") == NULL && strstr(keys, "\"today\"") == NULL);
+    CHECK(kmip_agility_certificates(client, 0, 0, &certificates, &why, &error)
+          == KMIP_STATUS_OK);
+    CHECK(strstr(certificates, "\"key_algorithm\":\"EC\"") != NULL);
+    CHECK(kmip_agility_inventory_cbom(keys, certificates, &cbom, &why) == KMIP_STATUS_OK);
+    CHECK(strstr(cbom, "\"assetType\": \"certificate\"") != NULL);
+    CHECK(strstr(cbom, "CN=web.example.com, O=Example") != NULL);
+    CHECK(strstr(cbom, "kmipkit:made-under") == NULL);
+    kmip_agility_string_free(cbom);
+
+    /* Without them, as before. */
+    CHECK(kmip_agility_inventory_export(keys, KMIP_AGILITY_EXPORT_CBOM, &cbom, &why)
+          == KMIP_STATUS_OK);
+    CHECK(strstr(cbom, "\"certificate\"") == NULL);
+    kmip_agility_string_free(cbom);
+
+    /* One in the place of the other. */
+    cbom = NULL;
+    CHECK(kmip_agility_inventory_cbom(certificates, keys, &cbom, &why)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(cbom == NULL && why != NULL);
+    kmip_agility_error_free(why);
+    CHECK(kmip_agility_inventory_cbom(keys, NULL, &cbom, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_agility_string_free(certificates);
+    kmip_agility_string_free(keys);
+
+    CHECK(kmip_agility_inventory_without_policies(client, 0, NULL, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+}
+
 static void renewed(kmip_client *client)
 {
     kmip_agility_error *why = NULL;
@@ -208,6 +249,7 @@ int main(void)
     }
     requests = 0; /* those of the connection itself */
     listed(client);
+    in_a_cbom(client);
     renewed(client);
     kmip_client_free(client);
     if (failures != 0) {

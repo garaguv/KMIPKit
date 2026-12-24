@@ -8,6 +8,17 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Added
+
+- `Inventory.cbom` takes the `CertificateInventory` of `certificates`, and then the CBOM
+  has the certificates too, each with its subject, issuer, dates, the algorithm of its
+  signature and its public key (docs/agility.md, "The certificates in the CBOM").
+  Without it the CBOM is as before.
+- `inventory` reads the keys of a server without policies and without a `Guard`:
+  nothing is said of them (`'not asked'`).
+- `InventoryCertificate` says `signatureAlgorithm`, `keyAlgorithm` and `keyLength`. All
+  of it needs `kmipkit_agility_c` 1.3.0.
+
 ### Fixed
 
 - A certificate whose *State* the server gives and cannot be read is not renewed:

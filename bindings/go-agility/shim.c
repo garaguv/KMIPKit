@@ -20,7 +20,7 @@ kmip_status kmipkit_agility_go_on_change(const kmip_agility_store *store, uintpt
     return kmip_agility_store_on_change(store, handle ? change : NULL, (void *)handle, error);
 }
 
-/* The certificates: shim.h says why these are not linked. */
+/* The certificates and what 1.3.0 added: shim.h says why these are not linked. */
 #ifdef _WIN32
 #include <windows.h>
 static void *symbol(const char *name) {
@@ -31,6 +31,8 @@ static void *symbol(const char *name) {
 #else
 #pragma weak kmip_agility_certificates_start
 #pragma weak kmip_agility_renewal_start
+#pragma weak kmip_agility_inventory_start
+#pragma weak kmip_agility_inventory_cbom
 #define IF_PRESENT(name) (&name)
 #endif
 
@@ -49,4 +51,20 @@ kmip_status kmipkit_agility_go_certificates_start(uint64_t within_seconds, uint3
 kmip_status kmipkit_agility_go_renewal_start(const kmip_agility_renewal *renewal, uint32_t version,
                                              kmip_agility_steps **out, kmip_agility_error **error) {
     return IF_PRESENT(kmip_agility_renewal_start)(renewal, version, out, error);
+}
+
+int kmipkit_agility_go_from_130(void) {
+    return IF_PRESENT(kmip_agility_inventory_start) != NULL &&
+           IF_PRESENT(kmip_agility_inventory_cbom) != NULL;
+}
+
+kmip_status kmipkit_agility_go_inventory_start(uint32_t page_size, uint32_t version,
+                                               kmip_agility_steps **out,
+                                               kmip_agility_error **error) {
+    return IF_PRESENT(kmip_agility_inventory_start)(page_size, version, out, error);
+}
+
+kmip_status kmipkit_agility_go_inventory_cbom(const char *inventory, const char *certificates,
+                                              char **out, kmip_agility_error **error) {
+    return IF_PRESENT(kmip_agility_inventory_cbom)(inventory, certificates, out, error);
 }

@@ -334,6 +334,33 @@ pub unsafe extern "C" fn kmip_agility_inventory_export(
     })
 }
 
+/// The CBOM of the inventory in `inventory` with the certificates in
+/// `certificates`, the JSON of `kmip_agility_certificates`, in `out`, for the
+/// caller to free with `kmip_agility_string_free`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_inventory_cbom(
+    inventory: *const c_char,
+    certificates: *const c_char,
+    out: *mut *mut c_char,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        // SAFETY: the header's contract for `inventory` and `certificates`.
+        let (keys, certificates) = unsafe {
+            (
+                str_at(inventory, "inventory")?,
+                str_at(certificates, "certificates")?,
+            )
+        };
+        let written =
+            kmipkit_agility::Inventory::cbom_json(keys, certificates).map_err(Failure::argument)?;
+        // SAFETY: checked not null.
+        unsafe { *out = text(written).into_raw() };
+        Ok(())
+    })
+}
+
 // ---- policies ----
 
 /// A policy, read and checked (`kmip_agility_policy`).

@@ -20,7 +20,13 @@ import {
 } from 'kmipkit';
 
 import type { InventoryCertificate } from '../src/index.ts';
-import { AgilityStatus, certificates, RENEWING_SUFFIX, renewCertificate } from '../src/index.ts';
+import {
+  AgilityStatus,
+  certificates,
+  inventory,
+  RENEWING_SUFFIX,
+  renewCertificate,
+} from '../src/index.ts';
 import { without } from '../../node/tests/server.ts';
 import { Between, closing, failed, options, Server } from './helpers.ts';
 
@@ -65,6 +71,38 @@ test('the list says which expire', async () => {
   assert.deepEqual([broken.expiring, broken.notAfter], [null, null]);
   assert.ok(broken.error);
   await assert.rejects(certificates(client, -MONTH), RangeError);
+});
+
+test('the CBOM has them and needs no policy', async () => {
+  const client = await connect();
+  const web = await named(client, 'web');
+  assert.deepEqual(
+    [web.signatureAlgorithm, web.keyAlgorithm, web.keyLength],
+    ['ecdsa-with-SHA256', 'EC', 256],
+  );
+  const keys = await inventory(client, 1);
+  assert.ok(keys.complete);
+  assert.equal(keys.keys.length, 2);
+  for (const key of keys.keys) {
+    assert.deepEqual([key.state, key.quantumSafe, key.error], [State.ACTIVE, null, null]);
+    assert.equal(key.madeUnder, 'not asked');
+    assert.deepEqual(key.today, { rules: 'not asked', policy: null, rule: null, why: null });
+    assert.deepEqual([key.policies, key.recipe, key.due], [[], null, null]);
+  }
+  assert.match(keys.csv(), /,web-key,Active,,256,unknown,,,,,,/);
+  const alone = keys.cbom();
+  assert.doesNotMatch(alone, /kmipkit:rules-today|"certificate"/);
+
+  const found = await certificates(client, 0);
+  const cbom = JSON.parse(keys.cbom(found)) as {
+    components: { name: string; cryptoProperties: { certificateProperties?: object } }[];
+  };
+  const its = cbom.components.find(({ name }) => name === 'web')!.cryptoProperties;
+  const { subjectName, subjectPublicKeyRef } = its.certificateProperties as Record<string, string>;
+  assert.equal(subjectName, 'CN=web.example.com, O=Example');
+  assert.equal(subjectPublicKeyRef, `key:${web.publicKey}`);
+  assert.throws(() => keys.cbom({ ...found }), /without its JSON/);
+  await assert.rejects(inventory(client, -1), RangeError);
 });
 
 test('it is renewed for the same key and for a new one', async () => {
@@ -135,9 +173,10 @@ test(
   { skip: process.platform !== 'linux' },
   () => {
     const index = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
-    for (const [name, call] of [
-      ['kmip_agility_certificates_start', 'certificates({}, 1)'],
-      ['kmip_agility_renewal_start', "renewCertificate({}, 'certificate')"],
+    for (const [name, call, needs] of [
+      ['kmip_agility_certificates_start', 'certificates({}, 1)', '1.2.0'],
+      ['kmip_agility_renewal_start', "renewCertificate({}, 'certificate')", '1.2.0'],
+      ['kmip_agility_inventory_start', 'inventory({})', '1.3.0'],
     ] as const) {
       without(process.env['KMIPKIT_AGILITY_LIBRARY']!, name, (file) => {
         // In a process of its own, where no library is loaded.
@@ -147,10 +186,8 @@ test(
           env: { ...process.env, KMIPKIT_AGILITY_LIBRARY: file },
           encoding: 'utf8',
         });
-        assert.match(
-          said,
-          /^ERR_KMIP_LIBRARY_TOO_OLD the library kmipkit_agility_c is older .* needs 1\.2\.0 or later/,
-        );
+        assert.match(said, /^ERR_KMIP_LIBRARY_TOO_OLD the library kmipkit_agility_c is older /);
+        assert.ok(said.includes(`needs ${needs} or later`), said);
       });
     }
   },

@@ -66,7 +66,9 @@
 //! ([`Store::check_with`]), before the policy is published.
 //!
 //! [`certificates`] says which certificates of a server expire soon, and
-//! [`renew_certificate`] renews one; they need no policy.
+//! [`renew_certificate`] renews one; they need no policy. Nor does
+//! [`inventory`], for a program that only wants to know which keys there are;
+//! [`Inventory::cbom_with`] writes keys and certificates in one CBOM.
 //!
 //! The layer is a guard rail for the program, not a security boundary: a
 //! program can leave it out, and only the server can enforce anything.
@@ -124,7 +126,9 @@ pub use certificates::{
 pub use certificates::{certificates_async, renew_certificate_async};
 pub use check::{Capability, CheckOutcome, KmsCheck, KmsReport, MeasuredOn, RecipeCheck};
 pub use dual::{KeySignature, SignWith, SignatureCheck, VerifyOptions};
-pub use inventory::{Inventory, InventoryKey, InventoryOptions, MadeUnder, RulesToday};
+#[cfg(feature = "tokio")]
+pub use inventory::inventory_async;
+pub use inventory::{Inventory, InventoryKey, InventoryOptions, MadeUnder, RulesToday, inventory};
 pub use migration::{MIGRATING_SUFFIX, Unfinished};
 pub use policy::{FORMAT, Makes, Policy, PolicyError, Recipe};
 pub use reencryption::{Encrypted, ReencryptOptions};

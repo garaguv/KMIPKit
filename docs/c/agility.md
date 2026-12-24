@@ -297,7 +297,8 @@ The inventory:
 | `due` | Whether it is time to rotate it; `null` if it is not known |
 | `error` | Why the key could not be read, or `null` |
 
-A later library may add a key or a word. The texts come from the server:
+[Without policies](#what-is-in-the-kms-without-policies), `made_under`, `policies`, `recipe`,
+`today` and `due` are not there. A later library may add a key or a word. The texts come from the server:
 escape them before printing them.
 
 [`policy_rotate.c`](../../crates/kmipkit-agility-ffi/examples/policy_rotate.c)
@@ -447,6 +448,51 @@ static kmip_status renew(kmip_client *client, const char *id, kmip_agility_error
         puts(renewed.json);
     }
     kmip_agility_step_free(&renewed);
+    return status;
+}
+```
+
+## What is in the KMS, without policies
+
+From 1.3.0 on. For a program that has no policies and wants to know what is
+in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
+inventory without policies leaves out:
+[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
+[without policies](../agility.md#without-policies).
+
+| Item | What it is |
+|---|---|
+| `kmip_agility_inventory_without_policies(client, page_size, &json, &agility_error, &error)` | Every key the client sees, compared with nothing: the JSON of [`kmip_agility_inventory`](#keys-by-name-rotation-and-the-inventory) without `made_under`, `policies`, `recipe`, `today` and `due`, which are not there. `error` also says which attribute the server gave and cannot be read. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
+| `kmip_agility_inventory_cbom(json, certificates, &out, &agility_error)` | The CBOM of the JSON of an inventory, with or without policies, and of the JSON `kmip_agility_certificates` gave; freed with `kmip_agility_string_free`. `kmip_agility_inventory_export` writes the keys only. No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if one of the two is not that JSON. |
+| `kmip_agility_inventory_start` | The inventory a request at a time, for another client: go on with `kmip_agility_steps_next`. |
+
+The texts of the inventory come from the server: escape them before they go to a terminal.
+The CBOM is JSON, and has them escaped as JSON does.
+[`kms_cbom.c`](../../crates/kmipkit-agility-ffi/examples/kms_cbom.c) prints the CBOM of a KMS and changes nothing:
+
+<!-- c-example: crates/kmipkit-agility-ffi/examples/kms_cbom.c#cbom -->
+```c
+static kmip_status cbom(kmip_client *client, kmip_agility_error **refused, kmip_error **error)
+{
+    char *keys = NULL;
+    char *certificates = NULL;
+    char *written = NULL;
+    kmip_status status =
+        kmip_agility_inventory_without_policies(client, 0, &keys, refused, error);
+    if (status == KMIP_STATUS_OK) {
+        /* The time is for "expiring", which a CBOM does not say. */
+        status = kmip_agility_certificates(client, 0, 0, &certificates, refused, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_agility_inventory_cbom(keys, certificates, &written, refused);
+    }
+    if (status == KMIP_STATUS_OK) {
+        /* What could not be read is there, in a property "kmipkit:error". */
+        puts(written);
+    }
+    kmip_agility_string_free(written);
+    kmip_agility_string_free(certificates);
+    kmip_agility_string_free(keys);
     return status;
 }
 ```

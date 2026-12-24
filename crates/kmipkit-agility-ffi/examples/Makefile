@@ -20,7 +20,7 @@ WARNINGS = -std=c11 -Wall -Wextra -Wpedantic -Wsign-conversion -Werror
 
 EXAMPLES = policy policy_rollout policy_signed policy_async policy_tag \
     store policy_from_kmip central policy_targeting policy_deprecate policy_check policy_rotate policy_migrate \
-    certificate_expiry
+    certificate_expiry kms_cbom
 
 all: $(EXAMPLES)
 

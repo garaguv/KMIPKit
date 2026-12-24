@@ -46,9 +46,10 @@ each program is given), `PolicyDeprecateExample` (a policy deprecated, and
 restored), `PolicyCheckExample` (whether the KMSs can
 make the keys of a policy), `PolicyRotateExample` (a key by its name, its
 rotation and the inventory), `PolicyMigrateExample` (a key of another
-length, its data encrypted again, and two signatures) and
+length, its data encrypted again, and two signatures),
 `CertificateExpiryExample` (the certificates that expire soon, and their
-renewal). The tests run the
+renewal) and `KmsCbomExample` (the keys and the certificates of the KMS in a
+CBOM, without policies). The tests run the
 package and the examples against the fake server of the core's tests, and
 check that the guide shows what the package has. Changes:
 [CHANGELOG.md](https://github.com/garaguv/KMIPKit/blob/main/bindings/csharp-agility/CHANGELOG.md).

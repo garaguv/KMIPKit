@@ -53,9 +53,11 @@ make the keys of a policy),
 [`examples/policy_rotate.cpp`](examples/policy_rotate.cpp) (a key by its name,
 its rotation and the inventory),
 [`examples/policy_migrate.cpp`](examples/policy_migrate.cpp) (a key of another
-length, its data encrypted again, and two signatures) and
+length, its data encrypted again, and two signatures),
 [`examples/certificate_expiry.cpp`](examples/certificate_expiry.cpp) (the
-certificates that expire soon, and their renewal). The tests run the
+certificates that expire soon, and their renewal) and
+[`examples/kms_cbom.cpp`](examples/kms_cbom.cpp) (the keys and the certificates
+of the KMS in a CBOM, without policies). The tests run the
 package and the examples against the fake server of the core's tests, and
 check that the guide shows what the package has. Changes:
 [CHANGELOG.md](CHANGELOG.md).

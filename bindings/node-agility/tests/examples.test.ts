@@ -188,6 +188,13 @@ test('certificate-expiry', async () => {
   printed(await run('certificate-expiry', [], port), /^not known: /);
 });
 
+test('kms-cbom', async () => {
+  const written = (await run('kms-cbom', [], await server.certificates())).join('\n');
+  assert.match(written, /"specVersion": "1\.6"/);
+  assert.match(written, /"assetType": "certificate"/);
+  assert.match(written, /"name": "web-key"/);
+});
+
 test('central', async () => {
   const lines = await run('central');
   printed(

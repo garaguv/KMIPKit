@@ -2,7 +2,7 @@
 
 `kmipkit` is a program that manages keys on any KMIP server from a terminal
 or a script. It makes, finds, shows, activates, revokes, destroys, rotates,
-exports and imports keys. It encrypts and decrypts files with
+exports and imports keys. It lists all there is, also as a CBOM. It encrypts and decrypts files with
 [envelope encryption](envelope.md). It checks [crypto-agility](agility.md)
 policies, lists the keys that break them and rotates the keys that are due.
 Its output is text for people, or JSON for scripts (`--json`).
@@ -296,6 +296,32 @@ Registers a symmetric key from a file of its raw bytes: `--algorithm`
 (AES by default), `--name`, `--usage` (default `encrypt,decrypt`),
 `--activate`. Its length is that of the file.
 
+### `kmipkit inventory`
+
+Every key of the server, for who has no policies and wants to know what is in
+the KMS ([without policies](agility.md#without-policies)); from 1.4.0 on. Of each
+key, what `key list` says and whether it resists a quantum computer. It reads
+every page, and it changes nothing. A key that could not be read says why, in its
+line. It says nothing of policies: to compare the keys with them,
+[`kmipkit policy inventory PATH`](#kmipkit-policy-inventory-path). The exit
+status is 0 whatever keys there are, and 1 if they cannot be listed.
+
+```text
+$ kmipkit inventory
+3f6c...  Symmetric Key  AES 256  Active  payments  quantum-safe: yes
+51e2...  Private Key  RSA 2048  Active  legacy  quantum-safe: no
+```
+
+`--format` is that of [`policy inventory`](#kmipkit-policy-inventory-path):
+`text`, `json`, `csv` or `cbom`. In the CSV the columns of the policies are
+there, and empty. With `--certificates`, the CBOM has the certificates of the
+server too ([what it says of each](agility.md#the-certificates-in-the-cbom)):
+
+```bash
+kmipkit inventory --format csv > keys.csv
+kmipkit inventory --format cbom --certificates > cbom.json
+```
+
 ### `kmipkit certificate expiring`
 
 The certificates of the server that end soon, by the date inside each one
@@ -501,6 +527,11 @@ kmipkit policy inventory policies/ --format csv > inventory.csv
 kmipkit policy inventory policies/ --format cbom > cbom.json
 ```
 
+With `--format cbom`, `--certificates` puts the certificates of the server in
+the CBOM too ([what it says of each](agility.md#the-certificates-in-the-cbom));
+from 1.4.0 on. With another format it is wrong usage. Without policies, the same
+is [`kmipkit inventory`](#kmipkit-inventory).
+
 ### `kmipkit policy rotate PATH`
 
 Rotates, by its recipe, every key that is due (its recipe's `rotate_every`
@@ -579,9 +610,10 @@ later version; none is removed or changed (a MAJOR version would).
 | `key export` | `{"id", "file", "bytes"}`, and `"key_hex"` with `--show` |
 | `key byok` | `{"id", "cloud", "file", "bytes"}` |
 | `key import` | `{"id", "activated"}` |
+| `inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "quantum_safe": true/false/null, "error"}], "complete"}` |
 | `certificate expiring` | `{"certificates": [CERTIFICATE, ...] (all of them), "complete", "within_days", "expiring": how many end within that time or have ended, "unknown": how many could not be read}` |
 | `certificate renew` | `{"replaced", "id", "certificate": CERTIFICATE, "problems": ["...", ...]}`; exit status 3 if `problems` is not empty |
-| `CERTIFICATE` | `{"id", "names", "state", "subject", "alternative_names", "issuer", "serial_number", "not_before", "not_after" (seconds since 1970), "public_key", "replaced_by", "expiring": true/false/null, "error"}`, null where it is not known |
+| `CERTIFICATE` | `{"id", "names", "state", "subject", "alternative_names", "issuer", "serial_number", "signature_algorithm", "key_algorithm", "key_length" (these three from 1.4.0 on), "not_before", "not_after" (seconds since 1970), "public_key", "replaced_by", "expiring": true/false/null, "error"}`, null where it is not known |
 | `encrypt`, `decrypt` | `{"file", "out", "key"}`; `decrypt --show --json` without `--out` is wrong usage |
 | `rewrap` | `{"file", "out", "from", "to"}` |
 | `rewrap-all` | `{"to", "from", "rewrapped", "already", "failed": [{"file", "kind", "message"}], "links_left_out": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty |

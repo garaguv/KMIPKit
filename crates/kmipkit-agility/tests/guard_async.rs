@@ -199,7 +199,9 @@ async fn the_asynchronous_client_migrates_and_signs_twice_the_same() {
 
 #[tokio::test]
 async fn the_asynchronous_client_renews_a_certificate_the_same() {
-    use kmipkit_agility::{RenewOptions, certificates_async, renew_certificate_async};
+    use kmipkit_agility::{
+        RenewOptions, certificates_async, inventory_async, renew_certificate_async,
+    };
 
     let certificates = Certificates::new();
     let server = servers::serve_certificates(&certificates);
@@ -215,7 +217,12 @@ async fn the_asynchronous_client_renews_a_certificate_the_same() {
         let within = std::time::Duration::from_secs(30 * 86_400);
         let options = InventoryOptions::default();
         let found = certificates_async(&mut client, within, options).await;
-        let found = found.unwrap().certificates;
+        let found = found.unwrap();
+        // The keys, without policies either, and both in one CBOM.
+        let keys = inventory_async(&mut client, options).await.unwrap();
+        assert!(keys.keys.iter().any(|key| key.names == ["web-key"]));
+        assert!(keys.cbom_with(&found).contains("CN=web.example.com"));
+        let found = found.certificates;
         let mut web = found.iter().filter(|one| one.expiring == Some(true));
         let old = web.next().unwrap().unique_identifier.clone();
         assert_eq!(web.next(), None);

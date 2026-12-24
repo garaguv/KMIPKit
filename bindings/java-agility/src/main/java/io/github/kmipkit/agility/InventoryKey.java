@@ -6,7 +6,11 @@ import java.util.Map;
 
 /**
  * A key of an {@link Inventory}. Its texts come from the server: escape their
- * control characters before a terminal sees them.
+ * control characters before a terminal sees them. In an inventory without
+ * policies ({@link Inventory#read}) nothing is said of them: {@code madeUnder}
+ * is {@link MadeUnder#NOT_ASKED}, {@code today} is
+ * {@link RulesToday.Answer#NOT_ASKED}, {@code policies} is empty, and
+ * {@code recipe} and {@code due} are null.
  *
  * @param uniqueIdentifier its <em>Unique Identifier</em>
  * @param objectType its type, a number of {@link io.github.kmipkit.spec.ObjectType}
@@ -19,7 +23,8 @@ import java.util.Map;
  * @param recipe the recipe its mark names, or null
  * @param today whether the rules would allow it today
  * @param due whether it is older than its recipe's {@code rotate_every}; null if it is not known
- * @param error why the key could not be read, or null
+ * @param error why the key could not be read, or null; in an inventory without policies, also which attribute
+ *     the server gave and cannot be read
  * @param quantumSafe whether it resists a quantum computer, from its algorithm and length; null if it is not
  *     known (from 1.2.0 on)
  */
@@ -84,10 +89,13 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
          * Its mark cannot be read; or an answer of a newer library that this
          * package does not know.
          */
-        UNKNOWN;
+        UNKNOWN,
+        /** Not looked at, in an inventory without policies ({@link Inventory#read}). From 1.4.0 on. */
+        NOT_ASKED;
 
         static MadeUnder of(String word) {
             return switch (word) {
+                case null -> NOT_ASKED;
                 case "in force" -> IN_FORCE;
                 case "other" -> OTHER;
                 case "unmarked" -> UNMARKED;
@@ -105,7 +113,7 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
             Json.integer(json.get("algorithm")),
             Json.integer(json.get("length")),
             MadeUnder.of((String) json.get("made_under")),
-            ((List<?>) json.get("policies")).stream()
+            (json.get("policies") instanceof List<?> marked ? marked : List.of()).stream()
                 .map(policy -> (Map<?, ?>) policy)
                 .map(policy -> new MarkedPolicy((String) policy.get("name"), (String) policy.get("version"),
                     (Long) policy.get("serial")))

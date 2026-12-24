@@ -46,8 +46,9 @@ program is given), `policy_deprecate.py` (a policy deprecated, and restored),
 `policy_check.py` (whether the KMSs can make
 the keys of a policy), `policy_rotate.py` (a key by its name, its rotation
 and the inventory), `policy_migrate.py` (a key of another length, its
-data encrypted again, and two signatures) and `certificate_expiry.py` (the
-certificates that expire soon, and their renewal). The tests run the package and the examples
+data encrypted again, and two signatures), `certificate_expiry.py` (the
+certificates that expire soon, and their renewal) and `kms_cbom.py` (the keys and
+the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples
 against the fake server of the core's tests, and check that the guide
 shows what the package has. Changes:
 [CHANGELOG.md](https://github.com/garaguv/KMIPKit/blob/main/bindings/python-agility/CHANGELOG.md).

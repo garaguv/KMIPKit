@@ -18,6 +18,7 @@ use kmipkit::{Error, Secret, Version};
 use serde_json::{Value as Json, json};
 
 use crate::certificates::{certificates_of, renewed};
+use crate::inventory::keys_of;
 use crate::rotation::{AnyClient, Failed, key};
 use crate::{
     CertificateInventory, Created, Encrypted, Guard, Inventory, InventoryCertificate, InventoryKey,
@@ -421,6 +422,20 @@ impl Steps {
         }
     }
 
+    /// [`inventory`](crate::inventory) without policies a request at a time,
+    /// for a client that speaks KMIP `version`, as [`Guard::steps`]. It needs
+    /// no guard.
+    pub fn inventory(options: InventoryOptions, version: Version) -> Steps {
+        Steps::new(|mail| async move {
+            let client = &mut AnyClient::Steps(version, &mail);
+            let inventory = keys_of(client, None, options).await?;
+            Ok(Done {
+                json: Some(inventory_json(&inventory).to_string()),
+                ..Done::default()
+            })
+        })
+    }
+
     /// [`certificates`](crate::certificates) a request at a time, for a client
     /// that speaks KMIP `version`, as [`Guard::steps`]. It needs no guard.
     pub fn certificates(within: Duration, options: InventoryOptions, version: Version) -> Steps {
@@ -663,7 +678,7 @@ fn problems_json(problems: &[RotationProblem]) -> Vec<Json> {
         .collect()
 }
 
-fn certificates_json(found: &CertificateInventory) -> Json {
+pub(crate) fn certificates_json(found: &CertificateInventory) -> Json {
     let certificates: Vec<Json> = found.certificates.iter().map(certificate_json).collect();
     json!({ "complete": found.complete, "certificates": certificates })
 }
@@ -685,6 +700,9 @@ fn certificate_json(one: &InventoryCertificate) -> Json {
         "alternative_names": one.alternative_names,
         "issuer": one.issuer,
         "serial_number": one.serial_number,
+        "signature_algorithm": one.signature_algorithm,
+        "key_algorithm": one.key_algorithm,
+        "key_length": one.key_length,
         "not_before": one.not_before,
         "not_after": one.not_after,
         "public_key": one.public_key.as_ref().map(Identifier::to_string),
@@ -714,6 +732,7 @@ pub(crate) fn inventory_json(inventory: &Inventory) -> Json {
     json!({ "complete": inventory.complete, "keys": keys })
 }
 
+/// Without policies, what is said of them is not there.
 fn key_json(key: &InventoryKey) -> Json {
     let policies: Vec<Json> = key
         .policies
@@ -722,7 +741,15 @@ fn key_json(key: &InventoryKey) -> Json {
             json!({ "name": policy.name, "version": policy.version, "serial": policy.serial })
         })
         .collect();
+    let made_under = match key.made_under {
+        MadeUnder::InForce => Some("in force"),
+        MadeUnder::Other => Some("other"),
+        MadeUnder::Unmarked => Some("unmarked"),
+        MadeUnder::Unknown => Some("unknown"),
+        MadeUnder::NotAsked => None,
+    };
     let today = match &key.today {
+        RulesToday::NotAsked => Json::Null,
         RulesToday::Allowed => json!({ "rules": "allowed" }),
         RulesToday::Refused {
             policy,
@@ -731,7 +758,7 @@ fn key_json(key: &InventoryKey) -> Json {
         } => json!({ "rules": "refused", "policy": policy, "rule": rule, "why": message }),
         RulesToday::Unknown(why) => json!({ "rules": "unknown", "why": why }),
     };
-    json!({
+    let mut json = json!({
         "unique_identifier": key.unique_identifier.to_string(),
         "object_type": key.object_type.value(),
         "names": key.names,
@@ -739,18 +766,16 @@ fn key_json(key: &InventoryKey) -> Json {
         "algorithm": key.algorithm.map(|algorithm| algorithm.value()),
         "length": key.length,
         "quantum_safe": key.quantum_safe,
-        "made_under": match key.made_under {
-            MadeUnder::InForce => "in force",
-            MadeUnder::Other => "other",
-            MadeUnder::Unmarked => "unmarked",
-            MadeUnder::Unknown => "unknown",
-        },
-        "policies": policies,
-        "recipe": key.recipe,
-        "today": today,
-        "due": key.due,
         "error": key.error,
-    })
+    });
+    if let Some(made_under) = made_under {
+        json["made_under"] = json!(made_under);
+        json["policies"] = json!(policies);
+        json["recipe"] = json!(key.recipe);
+        json["today"] = today;
+        json["due"] = json!(key.due);
+    }
+    json
 }
 
 #[cfg(test)]

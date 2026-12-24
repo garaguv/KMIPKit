@@ -3,6 +3,7 @@ package agility
 /*
 #include <stdlib.h>
 #include "kmipkit_agility.h"
+#include "shim.h"
 
 // kmip_agility_inventory_export came with 1.1.0. It is not linked as the
 // others are, so that the package still loads an older library: a weak
@@ -154,6 +155,9 @@ const (
 	// MadeUnderUnknown: its mark cannot be read; or an answer of a newer
 	// library that this package does not know.
 	MadeUnderUnknown MadeUnder = "unknown"
+	// MadeUnderNotAsked: not looked at, in an inventory without policies
+	// (ReadInventory). From 1.3.0 on.
+	MadeUnderNotAsked MadeUnder = ""
 )
 
 // UnmarshalText reads what the library says.
@@ -178,6 +182,9 @@ const (
 	// RulesUnknown: something is not known; or an answer of a newer library
 	// that this package does not know.
 	RulesUnknown Rules = "unknown"
+	// RulesNotAsked: they were not asked, in an inventory without policies
+	// (ReadInventory). From 1.3.0 on.
+	RulesNotAsked Rules = ""
 )
 
 // UnmarshalText reads what the library says.
@@ -209,7 +216,9 @@ type MarkedPolicy struct {
 }
 
 // InventoryKey is a key of an Inventory. Its texts come from the server:
-// print them with %q. What the server does not say is nil, or "".
+// print them with %q. What the server does not say is nil, or "". In an
+// inventory without policies (ReadInventory) nothing is said of them: MadeUnder
+// and Today.Rules are ""; Policies, Recipe and Due, empty.
 type InventoryKey struct {
 	UniqueIdentifier string                          `json:"unique_identifier"`
 	ObjectType       kmipkit.ObjectType              `json:"object_type"`
@@ -226,14 +235,16 @@ type InventoryKey struct {
 	// Due is whether it is older than its recipe's rotate_every; nil if it
 	// is not known.
 	Due *bool `json:"due"`
-	// Failure is why the key could not be read, or "".
+	// Failure is why the key could not be read, or "". In an inventory
+	// without policies, also which attribute the server gave and cannot be
+	// read.
 	Failure string `json:"error"`
 	// QuantumSafe is whether it resists a quantum computer, from its
 	// algorithm and length; nil if it is not known (from 1.1.0 on).
 	QuantumSafe *bool `json:"quantum_safe"`
 }
 
-// Inventory is the keys a client sees (Guard.Inventory).
+// Inventory is the keys a client sees (Guard.Inventory, ReadInventory).
 type Inventory struct {
 	Keys []InventoryKey `json:"keys"`
 	// Complete is false if the server did not give every key it says it has.
@@ -253,6 +264,37 @@ func (i *Inventory) CSV() (string, error) {
 // sent. From 1.1.0 on.
 func (i *Inventory) CBOM() (string, error) {
 	return i.export(C.KMIP_AGILITY_EXPORT_CBOM)
+}
+
+// CBOMWith is CBOM with the certificates of the same server, that Certificates
+// gave (docs/agility.md, "The certificates in the CBOM"). No request is sent.
+// From 1.3.0 on, with kmipkit_agility_c 1.3.0.
+func (i *Inventory) CBOMWith(certificates *CertificateInventory) (string, error) {
+	if C.kmipkit_agility_go_from_130() == 0 {
+		return "", before130()
+	}
+	if certificates == nil {
+		return "", argument("the certificates are nil")
+	}
+	var texts cstrings
+	defer texts.free()
+	keys, others := texts.text(i.JSON), texts.text(certificates.JSON)
+	if texts.err != nil {
+		return "", texts.err
+	}
+	var out *C.char
+	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_inventory_cbom(keys, others, &out, e)
+	}); err != nil {
+		return "", err
+	}
+	return taken(out), nil
+}
+
+func before130() error {
+	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: an inventory without " +
+		"policies, and a CBOM with certificates, need kmipkit_agility_c 1.3.0 or later, and the " +
+		"library loaded is older"}
 }
 
 // from110 says whether the library is 1.1.0 or later: that function came with
@@ -279,7 +321,7 @@ func (i *Inventory) export(format C.uint32_t) (string, error) {
 	return taken(out), nil
 }
 
-// InventoryOptions are the options of Inventory and of Certificates.
+// InventoryOptions are the options of Inventory, ReadInventory and Certificates.
 type InventoryOptions struct {
 	// PageSize is how many objects each Locate asks for. 0: 500.
 	PageSize int
@@ -364,9 +406,38 @@ func (g *Guard) Inventory(ctx context.Context, client *kmipkit.Client, options *
 	if err != nil {
 		return nil, err
 	}
-	inventory, err := readCheck[*Inventory](done.json)
+	return inventoryOf(done.json)
+}
+
+// ReadInventory is the keys client sees, compared with nothing: for a program
+// without policies that wants to know what is in the server. It needs no
+// Guard. It only reads, as Guard.Inventory, and fails only if the keys cannot
+// be listed or ctx ends first: a key that cannot be read has its Failure.
+// options may be nil. From 1.3.0 on, with kmipkit_agility_c 1.3.0.
+func ReadInventory(ctx context.Context, client *kmipkit.Client, options *InventoryOptions) (*Inventory, error) {
+	if C.kmipkit_agility_go_from_130() == 0 {
+		return nil, before130()
+	}
+	if client == nil {
+		return nil, argument("the client is nil")
+	}
+	size, err := options.size()
+	if err != nil {
+		return nil, err
+	}
+	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_inventory_start(size, version, steps, e)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return inventoryOf(done.json)
+}
+
+func inventoryOf(json string) (*Inventory, error) {
+	inventory, err := readCheck[*Inventory](json)
 	if inventory != nil {
-		inventory.JSON = done.json
+		inventory.JSON = json
 	}
 	return inventory, err
 }

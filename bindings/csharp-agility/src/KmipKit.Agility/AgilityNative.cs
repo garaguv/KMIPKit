@@ -60,6 +60,20 @@ internal static unsafe partial class AgilityNative
         }
     }
 
+    /// <summary>Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with
+    /// certificates.</summary>
+    internal static void RequireInventory() => RequireInventory(Loaded.Value);
+
+    internal static void RequireInventory(nint library)
+    {
+        if (!NativeLibrary.TryGetExport(library, "kmip_agility_inventory_start", out _))
+        {
+            throw new NotSupportedException(
+                "an inventory without policies, and a CBOM with certificates, need kmipkit_agility_c 1.3.0 or later, and "
+                + "the library loaded is older");
+        }
+    }
+
     private static nint Load()
     {
         string? forced = Library.ForcedOpenSsl();
@@ -274,6 +288,9 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_inventory_export(nint inventory, uint format, out nint written, out nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_inventory_cbom(nint inventory, nint certificates, out nint written, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_signing_key_sign(SafeHandle key, nint text, out nint signedText, out nint error);
 
     [LibraryImport(LibraryName)]
@@ -329,6 +346,9 @@ internal static unsafe partial class AgilityNative
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_guard_start(SafeHandle guard, nint task, uint version, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_inventory_start(uint pageSize, uint version, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_certificates_start(ulong withinSeconds, uint pageSize, uint version, out nint made, out nint error);

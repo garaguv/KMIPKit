@@ -59,7 +59,7 @@ public final class Certificates {
         int version = client.version().number();
         return CertificateInventory.of(Steps.run(client, false, (arena, out) ->
             Native.check(arena, error -> (int) Native.CERTIFICATES_START.invokeExact(
-                within.toSeconds(), size, version, out, error))).json());
+                within.toSeconds(), size, version, out, error))).jsonText());
     }
 
     /**

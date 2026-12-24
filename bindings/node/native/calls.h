@@ -2894,6 +2894,10 @@ static void call_kmip_agility_guard_start(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_guard *, const kmip_agility_task *, uint32_t, kmip_agility_steps **, kmip_agility_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, a[3].p, a[4].p);
 }
+static void call_kmip_agility_inventory_start(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, uint32_t, kmip_agility_steps **, kmip_agility_error **))f)((uint32_t)a[0].u, (uint32_t)a[1].u, a[2].p, a[3].p);
+}
 static void call_kmip_agility_certificates_start(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(uint64_t, uint32_t, uint32_t, kmip_agility_steps **, kmip_agility_error **))f)((uint64_t)a[0].u, (uint32_t)a[1].u, (uint32_t)a[2].u, a[3].p, a[4].p);
@@ -2922,6 +2926,10 @@ _Static_assert(offsetof(kmip_agility_way_, payload) == 24, "kmip_agility_way_.pa
 static void call_kmip_agility_inventory_export(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, uint32_t, char **, kmip_agility_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p);
+}
+static void call_kmip_agility_inventory_cbom(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const char *, const char *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
 _Static_assert(sizeof(kmip_agility_connection) == 80, "kmip_agility_connection");
 _Static_assert(offsetof(kmip_agility_connection, size) == 0, "kmip_agility_connection.size");
@@ -3477,12 +3485,14 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_key_request_free", call_kmip_agility_key_request_free, "p", 'v'},
     {"kmip_agility_step_free", call_kmip_agility_step_free, "p", 'v'},
     {"kmip_agility_guard_start", call_kmip_agility_guard_start, "ppupp", 'u'},
+    {"kmip_agility_inventory_start", call_kmip_agility_inventory_start, "uupp", 'u'},
     {"kmip_agility_certificates_start", call_kmip_agility_certificates_start, "Uuupp", 'u'},
     {"kmip_agility_renewal_start", call_kmip_agility_renewal_start, "pupp", 'u'},
     {"kmip_agility_steps_answer", call_kmip_agility_steps_answer, "ppzpb", 'v'},
     {"kmip_agility_steps_next", call_kmip_agility_steps_next, "ppp", 'u'},
     {"kmip_agility_steps_free", call_kmip_agility_steps_free, "p", 'v'},
     {"kmip_agility_inventory_export", call_kmip_agility_inventory_export, "pupp", 'u'},
+    {"kmip_agility_inventory_cbom", call_kmip_agility_inventory_cbom, "pppp", 'u'},
     {"kmip_agility_profile_load_file", call_kmip_agility_profile_load_file, "pp", 'u'},
     {"kmip_agility_profile_load_text", call_kmip_agility_profile_load_text, "pp", 'u'},
     {"kmip_agility_source_folder", call_kmip_agility_source_folder, "ppp", 'u'},

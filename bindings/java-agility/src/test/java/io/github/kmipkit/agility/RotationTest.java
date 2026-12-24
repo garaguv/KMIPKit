@@ -416,6 +416,10 @@ class RotationTest {
         }
         for (InventoryKey.MadeUnder mark : InventoryKey.MadeUnder.values()) {
             for (RulesToday.Answer rules : RulesToday.Answer.values()) {
+                if (mark == InventoryKey.MadeUnder.NOT_ASKED || rules == RulesToday.Answer.NOT_ASKED) {
+                    // No word says it: CertificatesTest has the inventory without policies.
+                    continue;
+                }
                 Inventory inventory = Inventory.of("""
                     {"complete":true,"keys":[{"unique_identifier":"a","object_type":2,"names":["n"],"state":2,
                     "algorithm":3,"length":256,"made_under":"%s","policies":[{"name":"p","version":"v","serial":4}],

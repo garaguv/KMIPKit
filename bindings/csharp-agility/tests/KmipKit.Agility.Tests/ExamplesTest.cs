@@ -114,6 +114,15 @@ public sealed class ExamplesTest
     }
 
     [Fact]
+    public void TheCbom()
+    {
+        string printed = string.Join('\n', Run("KmsCbomExample", port: TestServer.Get().Certificates()));
+        Assert.Contains("\"specVersion\": \"1.6\"", printed, StringComparison.Ordinal);
+        Assert.Contains("\"assetType\": \"certificate\"", printed, StringComparison.Ordinal);
+        Assert.Contains("\"name\": \"web-key\"", printed, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheAsynchronousPool() => Assert.Collection(
         Run("PolicyAsyncExample"),
         line => Assert.Matches("^made .* as the recipe payments-dek says$", line),

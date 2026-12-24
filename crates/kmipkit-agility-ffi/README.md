@@ -34,9 +34,11 @@ make the keys of a policy),
 [`examples/policy_rotate.c`](examples/policy_rotate.c) (a key by its name,
 rotated, and the inventory),
 [`examples/policy_migrate.c`](examples/policy_migrate.c) (a key and its data
-moved to what the policy says now, and two signatures) and
+moved to what the policy says now, and two signatures),
 [`examples/certificate_expiry.c`](examples/certificate_expiry.c) (the
-certificates that expire soon, and their renewal). The tests
+certificates that expire soon, and their renewal) and
+[`examples/kms_cbom.c`](examples/kms_cbom.c) (the keys and the certificates of
+the KMS in a CBOM, without policies). The tests
 ([`tests/c.rs`](tests/c.rs)) build a C program with both libraries, shared
 and static, under the sanitizers, and run it against the fake server of the
 core's tests. Changes: [CHANGELOG.md](CHANGELOG.md).

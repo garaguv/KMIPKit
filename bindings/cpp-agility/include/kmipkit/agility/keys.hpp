@@ -8,6 +8,7 @@
 #include <variant>
 #include <vector>
 
+#include <kmipkit/client.hpp>
 #include <kmipkit/generated/constants.hpp>
 #include <kmipkit/generated/operations.hpp>
 #include <kmipkit/item.hpp>
@@ -112,6 +113,9 @@ struct RulesToday {
         Refused,
         /// Something is not known; or an answer of a newer library that this package does not know.
         Unknown,
+        /// They were not asked, in an inventory without policies (the function `inventory`). From
+        /// 1.4.0 on.
+        NotAsked,
     };
 
     Answer answer{Answer::Unknown};
@@ -127,6 +131,8 @@ struct RulesToday {
 
 /// A key of an `Inventory`. Its texts come from the server: escape their control characters
 /// before a terminal sees them.
+/// In an inventory without policies (the function `inventory`) nothing is said of them: `made_under`
+/// and `today.answer` are `NotAsked`, `policies` is empty, and `recipe` and `due` are none.
 struct InventoryKey {
     /// Which policies a key was made under, as its mark says.
     enum class MadeUnder {
@@ -139,6 +145,9 @@ struct InventoryKey {
         /// Its mark cannot be read; or an answer of a newer library that this package does not
         /// know.
         Unknown,
+        /// Not looked at, in an inventory without policies (the function `inventory`). From 1.4.0
+        /// on.
+        NotAsked,
     };
 
     std::string unique_identifier{};
@@ -157,7 +166,8 @@ struct InventoryKey {
     RulesToday today{};
     /// Whether it is older than its recipe's `rotate_every`; none if it is not known.
     std::optional<bool> due{};
-    /// Why the key could not be read.
+    /// Why the key could not be read; in an inventory without policies, also which attribute the
+    /// server gave and cannot be read.
     std::optional<std::string> error{};
     /// Whether it resists a quantum computer, from its algorithm and length; none if it is not
     /// known (from 1.2.0 on).
@@ -177,7 +187,9 @@ struct InventoryKey {
 /// Its name: `"IN_FORCE"`.
 [[nodiscard]] std::string_view to_string(InventoryKey::MadeUnder made_under) noexcept;
 
-/// The keys a client sees (`Guard::inventory`).
+struct CertificateInventory;
+
+/// The keys a client sees (`Guard::inventory`, or the function `inventory` without policies).
 struct Inventory {
     std::vector<InventoryKey> keys{};
     /// False if the server did not give every key it says it has.
@@ -190,12 +202,23 @@ struct Inventory {
     [[nodiscard]] std::string csv() const;
     /// The inventory as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.
     [[nodiscard]] std::string cbom() const;
+    /// `cbom()` with the certificates of the same server, that `certificates` gave
+    /// (docs/agility.md, "The certificates in the CBOM"). From 1.4.0 on, with kmipkit_agility_c
+    /// 1.3.0 or later.
+    [[nodiscard]] std::string cbom(const CertificateInventory& certificates) const;
 
     /// `json` says the same as the other two again, and is not compared.
     bool operator==(const Inventory& other) const {
         return keys == other.keys && complete == other.complete;
     }
 };
+
+/// The keys `client` sees, compared with nothing: for a program without policies that wants to know
+/// what is in the server. It needs no `Guard`. It only reads: a *Locate* for each page of
+/// `page_size` keys (0 for 500), then a request for each key. It fails only if the keys cannot be
+/// listed: one that cannot be read has its `error`. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or
+/// later.
+[[nodiscard]] Inventory inventory(Client& client, std::uint32_t page_size = 0);
 
 /// Data a key encrypted, and all that *Decrypt* needs: what a program keeps, whole.
 struct Encrypted {
