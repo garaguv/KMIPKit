@@ -142,6 +142,9 @@ from .item import (
     value_name,
     vendor_product,
     vendor_products,
+    vendor_tags,
+    vendor_values,
+    VendorEntry,
     vendor_tag,
     vendor_value,
 )
@@ -277,6 +280,9 @@ __all__ = [
     "value_name",
     "vendor_product",
     "vendor_products",
+    "vendor_tags",
+    "vendor_values",
+    "VendorEntry",
     "vendor_tag",
     "vendor_value",
 ]

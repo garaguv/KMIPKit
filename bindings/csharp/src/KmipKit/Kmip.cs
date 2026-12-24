@@ -164,6 +164,30 @@ public static class Kmip
         return list.AsReadOnly();
     }
 
+    /// <summary>Every tag a vendor's product adds to KMIP; empty if the product is unknown. From 1.4.0 on.</summary>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
+    public static IReadOnlyList<VendorEntry> VendorTags(string product)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+        Library.Require("kmip_vendor_tag_at", "kmipkit_c 1.4.0");
+        using var arena = new MarshalArena();
+        nint name = arena.WriteText(product, nameof(product));
+        return VendorEntry.List(Native.kmip_vendor_tag_count(name), i => Native.kmip_vendor_tag_at(name, i));
+    }
+
+    /// <summary>
+    /// Every value a vendor's product adds to the enumerations of KMIP; empty if the product is unknown. From 1.4.0 on.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
+    public static IReadOnlyList<VendorEntry> VendorValues(string product)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+        Library.Require("kmip_vendor_value_at", "kmipkit_c 1.4.0");
+        using var arena = new MarshalArena();
+        nint name = arena.WriteText(product, nameof(product));
+        return VendorEntry.List(Native.kmip_vendor_value_count(name), i => Native.kmip_vendor_value_at(name, i));
+    }
+
     /// <summary>Numeric tag of a vendor extension by product and wire name, or 0 if unknown.</summary>
     public static uint VendorTag(string product, string name)
     {

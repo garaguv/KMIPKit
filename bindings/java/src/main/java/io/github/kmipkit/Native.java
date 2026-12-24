@@ -2551,6 +2551,66 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_VENDOR_TAG_COUNT =
+        Library.function("kmip_vendor_tag_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many tags a vendor's product adds, from its name; 0 if the product is
+     * not known.
+     */
+    static long kmip_vendor_tag_count(MemorySegment product) {
+        try {
+            return (long) KMIP_VENDOR_TAG_COUNT.invokeExact(product);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_TAG_AT =
+        Library.function("kmip_vendor_tag_at", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The tag at {@code index} (from 0 to {@code kmip_vendor_tag_count - 1}) of those the
+     * product adds, or null beyond. It lives as long as the program.
+     */
+    static MemorySegment kmip_vendor_tag_at(MemorySegment product, long index) {
+        try {
+            return (MemorySegment) KMIP_VENDOR_TAG_AT.invokeExact(product, index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_VALUE_COUNT =
+        Library.function("kmip_vendor_value_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many values a vendor's product adds to the enumerations of KMIP, from
+     * its name; 0 if the product is not known.
+     */
+    static long kmip_vendor_value_count(MemorySegment product) {
+        try {
+            return (long) KMIP_VENDOR_VALUE_COUNT.invokeExact(product);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_VALUE_AT =
+        Library.function("kmip_vendor_value_at", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The value at {@code index} (from 0 to {@code kmip_vendor_value_count - 1}) of those
+     * the product adds, or null beyond. It lives as long as the program.
+     */
+    static MemorySegment kmip_vendor_value_at(MemorySegment product, long index) {
+        try {
+            return (MemorySegment) KMIP_VENDOR_VALUE_AT.invokeExact(product, index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_VENDOR_TAG =
         Library.function("kmip_vendor_tag", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
 
@@ -5853,6 +5913,10 @@ final class Native {
         "kmip_vendor_product",
         "kmip_vendor_product_count",
         "kmip_vendor_product_at",
+        "kmip_vendor_tag_count",
+        "kmip_vendor_tag_at",
+        "kmip_vendor_value_count",
+        "kmip_vendor_value_at",
         "kmip_vendor_tag",
         "kmip_vendor_value",
         "kmip_send",

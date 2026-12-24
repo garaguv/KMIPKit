@@ -19,6 +19,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   an `AsyncPool` included.
 - `AsyncPool::tls_details`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
+- `vendor_tags` and `vendor_values`: every tag and enumeration value
+  that a vendor's product adds to KMIP, each a `VendorEntry`.
 
 ## [1.3.0] - 2026-12-24
 

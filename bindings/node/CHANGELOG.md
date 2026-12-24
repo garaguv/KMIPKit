@@ -16,6 +16,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   `AsyncPool` included.
 - `AsyncPool.tlsDetails`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
+- `vendorTags` and `vendorValues`: every tag and enumeration value
+  that a vendor's product adds to KMIP, each a `VendorEntry`.
 
 ### Fixed
 

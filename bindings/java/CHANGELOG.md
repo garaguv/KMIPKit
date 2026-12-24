@@ -32,6 +32,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   an `AsyncPool` included.
 - `AsyncPool.tlsDetails()`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
+- `Kmip.vendorTags` and `Kmip.vendorValues`: every tag and enumeration value
+  that a vendor's product adds to KMIP, each a `VendorEntry`.
 
 ## [1.3.0] - 2026-12-24
 

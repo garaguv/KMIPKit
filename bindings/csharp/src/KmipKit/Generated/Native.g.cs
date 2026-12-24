@@ -510,6 +510,18 @@ internal static unsafe partial class Native
     internal static partial nint kmip_vendor_product_at(nuint index);
 
     [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_vendor_tag_count(nint product);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_vendor_tag_at(nint product, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_vendor_value_count(nint product);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_vendor_value_at(nint product, nuint index);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_vendor_tag(nint product, nint name);
 
     [LibraryImport(LibraryName)]
@@ -1162,6 +1174,10 @@ internal static unsafe partial class Native
         "kmip_vendor_product",
         "kmip_vendor_product_count",
         "kmip_vendor_product_at",
+        "kmip_vendor_tag_count",
+        "kmip_vendor_tag_at",
+        "kmip_vendor_value_count",
+        "kmip_vendor_value_at",
         "kmip_vendor_tag",
         "kmip_vendor_value",
         "kmip_send",

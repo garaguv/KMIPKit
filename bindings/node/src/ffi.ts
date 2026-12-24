@@ -333,6 +333,22 @@ export const kmip_transport = {
   },
 } as const;
 
+export const kmip_vendor_entry = {
+  size: 80,
+  fields: {
+    size: [0, 'z'],
+    value: [8, 'u'],
+    item_type: [12, 'u'],
+    name: [16, 'p'],
+    wire_name: [24, 'p'],
+    enumeration: [32, 'p'],
+    tags: [40, kmip_u32_list],
+    since: [56, 'p'],
+    introduced: [64, 'b'],
+    until: [72, 'p'],
+  },
+} as const;
+
 export const kmip_call = {
   size: 112,
   fields: {
@@ -2329,6 +2345,10 @@ export interface Functions {
   kmip_vendor_product(name: Memory): Pointer | null;
   kmip_vendor_product_count(): number;
   kmip_vendor_product_at(index: number): Pointer | null;
+  kmip_vendor_tag_count(product: Memory): number;
+  kmip_vendor_tag_at(product: Memory, index: number): Pointer | null;
+  kmip_vendor_value_count(product: Memory): number;
+  kmip_vendor_value_at(product: Memory, index: number): Pointer | null;
   kmip_vendor_tag(product: Memory, name: Memory): number;
   kmip_vendor_value(product: Memory, tag: number, name: Memory): number;
   kmip_send(client: Memory, operation: number, request: Memory, response: Memory, error: Memory): number;
@@ -2500,6 +2520,10 @@ export interface Functions {
 export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_openssl_version: '1.1.0',
   kmip_pool_in_use: '1.2.0',
+  kmip_vendor_tag_count: '1.4.0',
+  kmip_vendor_tag_at: '1.4.0',
+  kmip_vendor_value_count: '1.4.0',
+  kmip_vendor_value_at: '1.4.0',
   kmip_async_pool_new: 'async',
   kmip_async_pool_version: 'async',
   kmip_async_pool_in_flight: 'async',

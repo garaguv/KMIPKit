@@ -28,6 +28,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   those of a `Pool` or an `AsyncPool` included.
 - `AsyncPool.TlsDetails()`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
+- `Kmip.VendorTags` and `Kmip.VendorValues`: every tag and enumeration value
+  that a vendor's product adds to KMIP, each a `VendorEntry`.
 
 ## [1.3.0] - 2026-12-24
 

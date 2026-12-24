@@ -113,6 +113,14 @@ gives the full name of one, and `vendorTag(product, name)` and
 `vendorValue(product, tag, name)` the numbers of the names a vendor writes (0
 if not known).
 
+`vendorTags(product)` and `vendorValues(product)` list everything the product
+adds, each a `VendorEntry` with its number (`value`), its names (`name` for
+people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the
+enumeration of a value (`enumeration`, and the `tags` that hold it), and the
+versions of the product that have it (`since`, `until`; `introduced`, whether
+it appeared in the first or that is only the oldest one checked) (from 1.4.0
+on).
+
 ## Limits
 
 A vendor's field is kept in a payload and among attributes, not inside

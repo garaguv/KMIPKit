@@ -55,6 +55,23 @@ func TestNamesAndStatuses(t *testing.T) {
 	_, ok = kmipkit.VendorProduct("no such product")
 	expect(t, !ok, "no vendor product")
 	expect(t, len(kmipkit.VendorProducts()) >= 1 && kmipkit.VendorProducts()[0] == "Cosmian KMS", "products")
+	var listed int
+	for _, entry := range kmipkit.VendorTags("cosmian") {
+		if entry.WireName == "CertificateAttributes" {
+			listed++
+			tag, _ := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
+			expect(t, entry.Value == uint32(tag) && entry.ItemType == kmipkit.ItemTypeStructure &&
+				entry.Since == "5.30.0" && !entry.Introduced && entry.Enumeration == "", "a tag of a vendor")
+		}
+	}
+	for _, entry := range kmipkit.VendorValues("cosmian") {
+		if entry.WireName == "GCMSIV" {
+			listed++
+			expect(t, entry.Enumeration == "Block Cipher Mode" && len(entry.Tags) == 1 &&
+				entry.Tags[0] == kmipkit.TagBlockCipherMode, "a value of a vendor")
+		}
+	}
+	expect(t, listed == 2 && len(kmipkit.VendorTags("no such product")) == 0, "what a vendor adds")
 	tag, ok := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
 	expect(t, ok && tag == kmipkit.CosmianTagCertificateAttributes, "vendor tag")
 	expect(t, tag >= kmipkit.TagExtensionFirst && tag <= kmipkit.TagExtensionLast, "vendor range")
