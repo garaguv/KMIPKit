@@ -217,6 +217,22 @@ and is skipped if neither is in `PATH`; the workflow
 [`terraform.yml`](../.github/workflows/terraform.yml) runs it with the oldest and
 the newest of both, and with the program of each platform as it is released.
 
+On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu
+1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as
+[above](#without-the-registry). What this page says of its use works there, without a profile:
+the examples, with other names; a second plan with nothing to do; the
+changes in place and the replacements; the imports; what was revoked, destroyed or
+renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521
+and Ed25519. With the KMS stopped in the middle of an apply, what had been
+made was in the state, and the next apply made the rest and nothing twice (if the answer
+of the server is what is lost, [look first](#adopt-keys-that-exist)). Two things to know
+of that server:
+
+- Over `json-https` it needs `profile = "Cosmian KMS 5.30.0"`.
+- ML-DSA and ML-KEM cannot be made: they are of KMIP 3.0, which it does not speak.
+
+Terraform itself has not been tried against a real KMS, only OpenTofu.
+
 To use a program built here, tell Terraform where it is, in `~/.terraformrc`,
 and skip `terraform init`:
 
