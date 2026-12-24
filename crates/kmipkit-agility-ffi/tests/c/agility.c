@@ -44,11 +44,16 @@ static const char *POLICY =
     "    attributes:\n"
     "      Cryptographic Algorithm: AES\n"
     "      Cryptographic Length: 256\n"
+    "    rotate_every: 90 days\n"
     "  payments-signing:\n"
     "    object_type: Key Pair\n"
     "    attributes:\n"
     "      Cryptographic Algorithm: RSA\n"
     "      Cryptographic Length: 3072\n"
+    "    private_key_attributes:\n"
+    "      Cryptographic Usage Mask: Sign\n"
+    "    public_key_attributes:\n"
+    "      Cryptographic Usage Mask: Verify\n"
     "rules:\n"
     "  - rule: no-short-aes\n"
     "    field: Cryptographic Length\n"
@@ -138,6 +143,95 @@ static void policies(void)
     kmip_agility_error_free(error);
 }
 
+/* The integer or enumeration of the attribute `tag` of a list of a recipe. */
+static int64_t attribute(const uint8_t *list, size_t len, uint32_t tag)
+{
+    kmip_item *item = NULL;
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, list, len, &item, NULL) == KMIP_STATUS_OK);
+    const kmip_item *found = kmip_item_find(item, tag);
+    int64_t number = -1;
+    uint32_t value = 0;
+    int32_t integer = 0;
+    if (found != NULL && kmip_item_get_enumeration(found, &value)) {
+        number = value;
+    } else if (found != NULL && kmip_item_get_integer(found, &integer)) {
+        number = integer;
+    }
+    kmip_item_free(item);
+    return number;
+}
+
+/* What is inside a recipe. */
+static void recipes(void)
+{
+    kmip_agility_policy *policy = NULL;
+    kmip_agility_error *error = NULL;
+    CHECK(kmip_agility_policy_from_yaml(POLICY, &policy, &error) == KMIP_STATUS_OK);
+    kmip_agility_key_request recipe = KMIP_AGILITY_KEY_REQUEST_INIT;
+    uint64_t every = 1;
+    CHECK(kmip_agility_policy_recipe(policy, "payments-dek", &recipe, &every, &error)
+          == KMIP_STATUS_OK);
+    CHECK(recipe.kind == KMIP_AGILITY_KEY_OBJECT);
+    CHECK(recipe.object_type == KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
+    CHECK(every == 90 * 86400);
+    CHECK(attribute(recipe.attributes, recipe.attributes_len, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM)
+          == KMIP_CRYPTOGRAPHIC_ALGORITHM_AES);
+    CHECK(attribute(recipe.attributes, recipe.attributes_len, KMIP_TAG_CRYPTOGRAPHIC_LENGTH)
+          == 256);
+    CHECK(recipe.private_key_attributes == NULL && recipe.public_key_attributes == NULL);
+    kmip_agility_key_request_free(&recipe);
+
+    CHECK(kmip_agility_policy_recipe(policy, "payments-signing", &recipe, &every, &error)
+          == KMIP_STATUS_OK);
+    CHECK(recipe.kind == KMIP_AGILITY_KEY_PAIR && every == 0);
+    CHECK(attribute(recipe.private_key_attributes, recipe.private_key_attributes_len,
+                    KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN);
+    CHECK(attribute(recipe.public_key_attributes, recipe.public_key_attributes_len,
+                    KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY);
+    kmip_agility_key_request_free(&recipe);
+
+    CHECK(kmip_agility_policy_recipe(policy, "payments-dek", &recipe, NULL, &error)
+          == KMIP_STATUS_OK);
+    kmip_agility_key_request_free(&recipe);
+    CHECK(kmip_agility_policy_recipe(policy, "other", &recipe, &every, &error)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(recipe.attributes == NULL);
+    CHECK(strstr(kmip_agility_error_message(error), "other") != NULL);
+    kmip_agility_error_free(error);
+    kmip_agility_policy_free(policy);
+}
+
+/* A policy under a floor: the floor's rules are applied to what is sent. */
+static void floors(void)
+{
+    kmip_agility_policy *policy = NULL, *under = NULL;
+    kmip_agility_policy *low = NULL, *high = NULL;
+    kmip_agility_error *error = NULL;
+    CHECK(kmip_agility_policy_from_yaml("format: 1\nname: open\n", &policy, &error)
+          == KMIP_STATUS_OK);
+    CHECK(kmip_agility_policy_from_yaml(POLICY, &low, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_policy_from_yaml(
+              "format: 1\nname: rsa-only\nrules:\n  - rule: rsa\n"
+              "    field: Cryptographic Algorithm\n    allow: RSA\n",
+              &high, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_policy_under(policy, high, &under, &error) == KMIP_STATUS_OK);
+    CHECK(strcmp(kmip_agility_policy_name(under), "open") == 0);
+    /* The floor's rule is the policy's now: a policy with an AES recipe does
+     * not go under it. */
+    kmip_agility_policy *none = NULL;
+    CHECK(kmip_agility_policy_under(low, under, &none, &error)
+          == KMIP_AGILITY_STATUS_INVALID_POLICY);
+    CHECK(none == NULL && strstr(kmip_agility_error_message(error), "floor") != NULL);
+    kmip_agility_error_free(error);
+    error = NULL;
+    CHECK(kmip_agility_policy_under(policy, NULL, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_agility_error_free(error);
+    kmip_agility_policy_free(under);
+    kmip_agility_policy_free(high);
+    kmip_agility_policy_free(low);
+    kmip_agility_policy_free(policy);
+}
+
 static void signatures(void)
 {
     size_t private_len = 0, public_len = 0;
@@ -159,6 +253,20 @@ static void signatures(void)
     CHECK(kmip_agility_policy_from_signed_yaml(signed_text, keys, 1, &policy, &error)
           == KMIP_STATUS_OK);
     kmip_agility_policy_free(policy);
+    /* With another digest, which the line names; not with one, or none, that
+     * the key does not sign. */
+    char *other = NULL;
+    CHECK(kmip_agility_signing_key_sign_with(signer, POLICY, "sha384", &other, &error)
+          == KMIP_STATUS_OK);
+    CHECK(strstr(other, "# kmipkit-signature: sha384:") != NULL);
+    CHECK(kmip_agility_policy_from_signed_yaml(other, keys, 1, &policy, &error)
+          == KMIP_STATUS_OK);
+    kmip_agility_policy_free(policy);
+    kmip_agility_string_free(other);
+    CHECK(kmip_agility_signing_key_sign_with(signer, POLICY, "sha1", &other, &error)
+          == KMIP_AGILITY_STATUS_SIGNATURE);
+    kmip_agility_error_free(error);
+    error = NULL;
     /* Not signed: refused when a signature is required. */
     CHECK(kmip_agility_policy_from_signed_yaml(POLICY, keys, 1, &policy, &error)
           == KMIP_AGILITY_STATUS_INVALID_POLICY);
@@ -427,6 +535,8 @@ int main(void)
 {
     CHECK(kmip_agility_abi_version() == KMIP_AGILITY_ABI_VERSION);
     policies();
+    recipes();
+    floors();
     signatures();
     guard();
     decisions();
