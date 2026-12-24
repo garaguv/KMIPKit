@@ -3,7 +3,8 @@
 What the client does about the connection, so that programs do not have
 to: it opens it again when it is lost, sends again what is safe to send
 again and nothing else, and shares a few connections among many threads.
-All of it is the same in every language. The settings are named as in Rust,
+It works the same in every language, but for cancelling a request that is
+under way, which only Rust can. The settings are named as in Rust,
 as in [configuration.md](configuration.md); each language's connecting page
 shows them in its own code ([Rust](rust/connecting.md#timeouts-retries-and-reconnection),
 [C](c/connecting.md), [Java](java/connecting.md), [C#](csharp/connecting.md), [C++](cpp/connecting.md), [Python](python/connecting.md),
