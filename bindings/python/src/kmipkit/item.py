@@ -845,22 +845,26 @@ class VendorEntry:
     until: str | None
 
 
+def _said(text: bytes | None) -> str | None:
+    return None if text is None else text.decode("utf-8")
+
+
 def _vendor_entries(product: str, count: Any, at: Any) -> list[VendorEntry]:
     of = _text(product)
     entries = []
     for index in range(count(of)):
         entry = at(of, index).contents
-        said = {
-            key: None if (given := getattr(entry, key)) is None else given.decode("utf-8")
-            for key in ("name", "wire_name", "enumeration", "since", "until")
-        }
         entries.append(
             VendorEntry(
                 value=entry.value,
+                name=_said(entry.name) or "",
+                wire_name=_said(entry.wire_name),
                 item_type=ItemType(entry.item_type) if entry.item_type else None,
+                enumeration=_said(entry.enumeration),
                 tags=tuple(Tag(entry.tags.items[n]) for n in range(entry.tags.count)),
+                since=_said(entry.since) or "",
                 introduced=entry.introduced,
-                **said,
+                until=_said(entry.until),
             )
         )
     return entries
@@ -908,10 +912,10 @@ __all__ = [
     "value_name",
     "vendor_product",
     "vendor_products",
-    "vendor_tags",
-    "vendor_values",
     "vendor_tag",
+    "vendor_tags",
     "vendor_value",
+    "vendor_values",
 ]
 
 
