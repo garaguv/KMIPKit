@@ -208,12 +208,42 @@ test('an answer about another object is refused, unless told', async () => {
   await assert.rejects(other.get(id), (error) => {
     assert.ok(error instanceof k.InvalidResponse);
     assert.ok(error.message.includes(`\`${id}-other\``));
+    assert.equal(error.values?.requestedIdentifier, id);
+    assert.equal(error.values?.answeredIdentifier, `${id}-other`);
+    assert.equal(error.values?.waitedMs, null);
     assert.match(error.hint!, /`identifierCheck: IdentifierCheck\.OFF` in `Options` or `Call`/);
     assert.ok(!/kmip_|KMIP_|::/.test(error.message + error.hint!));
     return true;
   });
   const got = await other.get(id, { call: { identifierCheck: k.IdentifierCheck.OFF } });
   assert.equal(got.uniqueIdentifier, `${id}-other`);
+});
+
+test('what is wrong with a document, or with the profile asked for, as values', () => {
+  const valuesOf = (call: () => unknown): k.ErrorValues => {
+    try {
+      call();
+    } catch (error) {
+      return (error as k.KmipError).values!;
+    }
+    throw new Error('it did not fail');
+  };
+  const asked = valuesOf(() => Profile.find('Cosmian KMS', '5.0.0'));
+  assert.deepEqual([asked.product, asked.productVersion], ['Cosmian KMS', '5.0.0']);
+  assert.ok(asked.productVersions.includes('5.30.0'));
+  // A BatchCount, an integer, of 3 bytes.
+  const ttlv = Buffer.from([0x42, 0, 0x0d, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0]);
+  const wrong = valuesOf(() => Item.decode(ttlv));
+  assert.equal(wrong.ttlvProblem, k.TtlvProblem.INVALID_LENGTH);
+  assert.equal(wrong.ttlvValue, 3n);
+  assert.equal(wrong.foundType, k.ItemType.INTEGER);
+  assert.ok(wrong.ttlvOffset !== null);
+  const json =
+    '{"tag":"RequestMessage","value":[{"tag":"BatchCount","type":"Integer","value":"x"}]}';
+  const text = valuesOf(() => Item.decode(Buffer.from(json), Encoding.JSON));
+  assert.equal(text.itemPath, 'RequestMessage/BatchCount');
+  assert.ok(text.problem);
+  assert.deepEqual([text.ttlvOffset, text.tag], [null, null]);
 });
 
 test('an answer that cannot be read is kept only when asked for', async () => {

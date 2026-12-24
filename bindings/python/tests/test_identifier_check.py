@@ -17,6 +17,7 @@ from kmipkit import (
     Batch,
     Call,
     Client,
+    ErrorValues,
     InvalidResponse,
     Options,
     Profile,
@@ -70,6 +71,7 @@ def test_a_response_about_another_object_is_refused(servers: Servers) -> None:
     # The message names both objects; the hint, the setting in Python.
     assert f"`{key}-other`" in error.message
     assert f"(`{key}`)" in error.message
+    assert error.values == ErrorValues(requested_identifier=key, answered_identifier=f"{key}-other")
     assert error.hint is not None
     assert "`identifier_check = IdentifierCheck.OFF` in `Options` or `Call`" in error.hint
     for leak in ("kmip_", "KMIP_", "::"):

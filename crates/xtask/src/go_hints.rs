@@ -360,8 +360,9 @@ pub(super) fn file(
 
     // `Go` and `SendWith` share what calls it, which is not exported.
     table.insert("kmip_async_send_with".into(), "AsyncPool.Go".into());
-    // What a vendor adds is read all at once.
+    // What an error knows and what a vendor adds are read all at once.
     for (function, name) in [
+        ("kmip_error_get_values", "Error.Values"),
         ("kmip_vendor_tag_count", "VendorTags"),
         ("kmip_vendor_tag_at", "VendorTags"),
         ("kmip_vendor_value_count", "VendorValues"),

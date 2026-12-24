@@ -92,6 +92,10 @@ int main() {
                 (void)client.activate(id).send();
             } catch (const Error& err) {
                 mismatch_caught = (err.kind() == ErrorKind::InvalidResponse);
+                KMIP_CHECK(err.values().has_value());
+                KMIP_CHECK_EQ(err.values()->requested_identifier, id);
+                KMIP_CHECK_EQ(err.values()->answered_identifier, id + "-other");
+                KMIP_CHECK(!err.values()->waited.has_value());
             }
             KMIP_CHECK(mismatch_caught);
 

@@ -22,7 +22,16 @@ import { Encoding, Origin, Status } from './constants.ts';
 import * as ffi from './ffi.ts';
 import { CONSTANT_PREFIXES, NAMES } from './names.ts';
 import type { Pointer } from './native.ts';
-import { Arena, lib, readText, readValue } from './native.ts';
+import {
+  Arena,
+  lib,
+  library,
+  readNumbers,
+  readSized,
+  readText,
+  readTexts,
+  readValue,
+} from './native.ts';
 import { camel } from './values.ts';
 
 /** Something was asked of an object that cannot do it now. */
@@ -104,6 +113,68 @@ const OF_THE_SERVER: ReadonlySet<number> = new Set([
   Status.NOT_PERFORMED,
 ]);
 
+/** What an error knows as values, apart from its text (`KmipError.values`). What is not of the
+ * failure is null, empty or 0. */
+export interface ErrorValues {
+  /** The answer is about another object: the identifier the request named. */
+  requestedIdentifier: string | null;
+  /** The identifier that answer carries. */
+  answeredIdentifier: string | null;
+  /** The tags of the attributes of the answer that are not as KMIP defines them. */
+  unreadableAttributes: number[];
+  /** No version of KMIP in common: those the server offered, as `'1.4'`. */
+  serverVersions: string[];
+  /** Every connection of the pool was in use: how long the call waited, in milliseconds. */
+  waitedMs: number | null;
+  /** The version of KMIP (`kmipVersion`), or that of the vendor's product (`productVersion`), lacks
+   * something of the request: the name of the field, tag or value. */
+  itemName: string | null;
+  /** The version of KMIP that lacks it, or the one of a message the library does not support:
+   * `'2.1'`. */
+  kmipVersion: string | null;
+  /** The vendor's product, or the one a profile was asked for. */
+  product: string | null;
+  /** Its version: `'5.30.0'`. */
+  productVersion: string | null;
+  /** The profile is not prepared for that version: those it knows. */
+  productVersions: string[];
+  /** The tag of the item that is wrong, missing or not expected in a message. Null for any other
+   * failure. */
+  tag: number | null;
+  /** The tag of the structure that lacks it, or that it does not belong in. Null if the failure
+   * does not say. */
+  parentTag: number | null;
+  /** The tag that was expected instead of `tag`. Null if the failure is not that. */
+  expectedTag: number | null;
+  /** The type KMIP gives the item, which has another (`ItemType`); null if the failure is not
+   * that. */
+  expectedType: number | null;
+  /** The type the item has, or the number that is none; null if the failure does not say. */
+  foundType: number | null;
+  /** What is wrong with the TTLV (`TtlvProblem`); null for any other failure. */
+  ttlvProblem: number | null;
+  /** The number `ttlvProblem` is about: the length, the boolean, or the levels a message to send
+   * can have. 0 for the others. */
+  ttlvValue: bigint;
+  /** The byte of the message where the TTLV is wrong, from 0. Null for any other failure. */
+  ttlvOffset: number | null;
+  /** Where the JSON or XML is wrong: `'ResponseMessage/BatchItem/Operation'`. */
+  itemPath: string | null;
+  /** What is wrong, alone: with a value of an item, a JSON or XML document or a profile. */
+  problem: string | null;
+  /** What the wrapping of a key for a cloud was doing when it failed. The other values are those of
+   * that failure. */
+  step: string | null;
+  /** A profile was refused: its file, if it was read from one. */
+  profileFile: string | null;
+  /** The line, from 1; 0 when it is about the whole profile. */
+  profileLine: number;
+  /** The column, from 1; 0 with no line. */
+  profileColumn: number;
+  /** The key the problem is in: `'settings[2].value'`. */
+  profileKey: string | null;
+}
+
 /** What a `KmipError` has besides its message. */
 export interface KmipErrorFields {
   kind?: Status;
@@ -117,6 +188,7 @@ export interface KmipErrorFields {
   isConnectionFailure?: boolean;
   isNotInVersion?: boolean;
   unreadAnswer?: UnreadAnswer | null;
+  values?: ErrorValues | null;
   cause?: unknown;
 }
 
@@ -164,6 +236,10 @@ export class KmipError extends Error {
   readonly isConnectionFailure: boolean;
   /** Whether the request uses something the KMIP version of the connection does not have. */
   readonly isNotInVersion: boolean;
+  /** What the error knows as values, apart from its text: the identifiers of an answer about another
+   * object, the versions the server offered, where a profile is wrong... Null if it has none of
+   * them, or if the library is older than 1.4.0. */
+  readonly values: ErrorValues | null;
   /** The start of an answer that arrived whole and could not be read (`InvalidResponse`), if the
    * client was told to keep it (`keepUnreadAnswer`); null otherwise. It can hold secrets. */
   declare readonly unreadAnswer: UnreadAnswer | null;
@@ -191,6 +267,7 @@ export class KmipError extends Error {
     this.nothingWasSent = fields.nothingWasSent ?? false;
     this.isConnectionFailure = fields.isConnectionFailure ?? false;
     this.isNotInVersion = fields.isNotInVersion ?? false;
+    this.values = fields.values ?? null;
     // Not among what `console.log` shows of an error.
     Object.defineProperty(this, 'unreadAnswer', { value: fields.unreadAnswer ?? null });
   }
@@ -372,6 +449,7 @@ const ERROR_FIELDS: ReadonlySet<string> = new Set([
   'nothingWasSent',
   'isConnectionFailure',
   'isNotInVersion',
+  'values',
   'unreadAnswer',
 ]);
 
@@ -441,6 +519,43 @@ export function errorFrom(status: number, handle: Pointer | null, cause?: unknow
   }
 }
 
+/** A copy of what the error knows as values; null with a library older than the function: an error is
+ * made with any. */
+function readValues(handle: Pointer): ErrorValues | null {
+  const at = library().has('1.4.0') ? lib().kmip_error_get_values(handle) : null;
+  if (at === null) return null;
+  const c = readSized(ffi.kmip_error_values, at);
+  const waited = Number(c.get('waited_ms'));
+  const offset = Number(c.get('ttlv_offset'));
+  return {
+    requestedIdentifier: readText(c.get('requested_identifier')),
+    answeredIdentifier: readText(c.get('answered_identifier')),
+    unreadableAttributes: readNumbers(c.get('unreadable_attributes')),
+    serverVersions: readTexts(c.get('server_versions')),
+    waitedMs: waited < 0 ? null : waited,
+    itemName: readText(c.get('item_name')),
+    kmipVersion: readText(c.get('kmip_version')),
+    product: readText(c.get('product')),
+    productVersion: readText(c.get('product_version')),
+    productVersions: readTexts(c.get('product_versions')),
+    tag: c.get('tag') || null,
+    parentTag: c.get('parent_tag') || null,
+    expectedTag: c.get('expected_tag') || null,
+    expectedType: c.get('expected_type') || null,
+    foundType: c.get('found_type') || null,
+    ttlvProblem: c.get('ttlv_problem') || null,
+    ttlvValue: c.get('ttlv_value'),
+    ttlvOffset: offset < 0 ? null : offset,
+    itemPath: readText(c.get('item_path')),
+    problem: readText(c.get('problem')),
+    step: readText(c.get('step')),
+    profileFile: readText(c.get('profile_file')),
+    profileLine: c.get('profile_line'),
+    profileColumn: c.get('profile_column'),
+    profileKey: readText(c.get('profile_key')),
+  };
+}
+
 function readError(status: number, handle: Pointer | null, cause: unknown): KmipError {
   const Class = CLASSES.get(status) ?? InternalError;
   const ofTheServer = OF_THE_SERVER.has(status);
@@ -466,6 +581,7 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
     nothingWasSent: c.kmip_error_nothing_was_sent(handle),
     isConnectionFailure: c.kmip_error_is_connection_failure(handle),
     isNotInVersion: c.kmip_error_is_not_in_version(handle),
+    values: readValues(handle),
     unreadAnswer:
       answer === null
         ? null

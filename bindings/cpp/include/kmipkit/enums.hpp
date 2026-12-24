@@ -126,6 +126,32 @@ enum class Negotiation : std::uint32_t {
     OnlyRefusals = 2u,
 };
 
+/// What is wrong with the TTLV of a message (`ErrorValues::ttlv_problem`). From 1.4.0 on.
+enum class TtlvProblem : std::uint32_t {
+    /// The bytes end in the middle of an item.
+    Truncated = 1u,
+    /// Bytes remain after the message.
+    TrailingBytes = 2u,
+    /// The message is larger than `max_message_size`, or an item to send than 4 GiB.
+    TooLarge = 3u,
+    /// Structures are nested deeper than `max_depth`.
+    TooDeep = 4u,
+    /// The tag is in a range KMIP leaves unused.
+    InvalidTag = 5u,
+    /// The type is not one of KMIP.
+    UnknownItemType = 6u,
+    /// The type of the item cannot have that length.
+    InvalidLength = 7u,
+    /// A boolean is neither 0 nor 1.
+    InvalidBoolean = 8u,
+    /// A text is not UTF-8.
+    InvalidUtf8 = 9u,
+    /// What a structure contains does not end where it does.
+    StructureOverrun = 10u,
+    /// The message does not start with a structure.
+    NotAStructure = 11u,
+};
+
 /// Whether response Unique Identifiers are checked against request Unique Identifiers.
 enum class IdentifierCheck : std::uint32_t {
     Match = 1u,

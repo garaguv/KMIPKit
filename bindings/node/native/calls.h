@@ -30,6 +30,33 @@ static void call_kmip_string_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(char *))f)(a[0].p);
 }
+_Static_assert(sizeof(kmip_error_values) == 208, "kmip_error_values");
+_Static_assert(offsetof(kmip_error_values, size) == 0, "kmip_error_values.size");
+_Static_assert(offsetof(kmip_error_values, requested_identifier) == 8, "kmip_error_values.requested_identifier");
+_Static_assert(offsetof(kmip_error_values, answered_identifier) == 16, "kmip_error_values.answered_identifier");
+_Static_assert(offsetof(kmip_error_values, unreadable_attributes) == 24, "kmip_error_values.unreadable_attributes");
+_Static_assert(offsetof(kmip_error_values, server_versions) == 40, "kmip_error_values.server_versions");
+_Static_assert(offsetof(kmip_error_values, waited_ms) == 56, "kmip_error_values.waited_ms");
+_Static_assert(offsetof(kmip_error_values, item_name) == 64, "kmip_error_values.item_name");
+_Static_assert(offsetof(kmip_error_values, kmip_version) == 72, "kmip_error_values.kmip_version");
+_Static_assert(offsetof(kmip_error_values, product) == 80, "kmip_error_values.product");
+_Static_assert(offsetof(kmip_error_values, product_version) == 88, "kmip_error_values.product_version");
+_Static_assert(offsetof(kmip_error_values, product_versions) == 96, "kmip_error_values.product_versions");
+_Static_assert(offsetof(kmip_error_values, tag) == 112, "kmip_error_values.tag");
+_Static_assert(offsetof(kmip_error_values, parent_tag) == 116, "kmip_error_values.parent_tag");
+_Static_assert(offsetof(kmip_error_values, expected_tag) == 120, "kmip_error_values.expected_tag");
+_Static_assert(offsetof(kmip_error_values, expected_type) == 124, "kmip_error_values.expected_type");
+_Static_assert(offsetof(kmip_error_values, found_type) == 128, "kmip_error_values.found_type");
+_Static_assert(offsetof(kmip_error_values, ttlv_problem) == 132, "kmip_error_values.ttlv_problem");
+_Static_assert(offsetof(kmip_error_values, ttlv_value) == 136, "kmip_error_values.ttlv_value");
+_Static_assert(offsetof(kmip_error_values, ttlv_offset) == 144, "kmip_error_values.ttlv_offset");
+_Static_assert(offsetof(kmip_error_values, item_path) == 152, "kmip_error_values.item_path");
+_Static_assert(offsetof(kmip_error_values, problem) == 160, "kmip_error_values.problem");
+_Static_assert(offsetof(kmip_error_values, step) == 168, "kmip_error_values.step");
+_Static_assert(offsetof(kmip_error_values, profile_file) == 176, "kmip_error_values.profile_file");
+_Static_assert(offsetof(kmip_error_values, profile_line) == 184, "kmip_error_values.profile_line");
+_Static_assert(offsetof(kmip_error_values, profile_column) == 192, "kmip_error_values.profile_column");
+_Static_assert(offsetof(kmip_error_values, profile_key) == 200, "kmip_error_values.profile_key");
 static void call_kmip_error_status(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_error *))f)(a[0].p);
@@ -97,6 +124,10 @@ static void call_kmip_error_unread_answer_encoding(void *f, const value *a, valu
 static void call_kmip_error_unread_answer_text(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((const char * (*)(const kmip_error *))f)(a[0].p);
+}
+static void call_kmip_error_get_values(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((const kmip_error_values * (*)(const kmip_error *))f)(a[0].p);
 }
 static void call_kmip_error_clone(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3193,6 +3224,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_error_unread_answer_length", call_kmip_error_unread_answer_length, "p", 'z'},
     {"kmip_error_unread_answer_encoding", call_kmip_error_unread_answer_encoding, "p", 'u'},
     {"kmip_error_unread_answer_text", call_kmip_error_unread_answer_text, "p", 'p'},
+    {"kmip_error_get_values", call_kmip_error_get_values, "p", 'p'},
     {"kmip_error_clone", call_kmip_error_clone, "p", 'p'},
     {"kmip_error_free", call_kmip_error_free, "p", 'v'},
     {"kmip_status_name", call_kmip_status_name, "u", 'p'},

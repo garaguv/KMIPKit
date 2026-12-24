@@ -64,7 +64,7 @@ export {
   TlsError,
   UnreadAnswer,
 } from './errors.ts';
-export type { KmipErrorFields } from './errors.ts';
+export type { ErrorValues, KmipErrorFields } from './errors.ts';
 export {
   abiVersion,
   enumName,

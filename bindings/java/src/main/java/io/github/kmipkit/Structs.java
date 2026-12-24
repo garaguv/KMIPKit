@@ -65,6 +65,39 @@ final class Structs {
         JAVA_LONG.withName("len"));
 
     /**
+     * What an error knows as values, apart from its text: null, empty or 0
+     * where the failure has no such detail. The library makes it, and it
+     * belongs to the error; a later release may add fields at its end.
+     */
+    static final StructLayout KMIP_ERROR_VALUES = Layouts.struct("kmip_error_values",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("requested_identifier"),
+        ADDRESS.withName("answered_identifier"),
+        Structs.KMIP_U32_LIST.withName("unreadable_attributes"),
+        Structs.KMIP_TEXT_LIST.withName("server_versions"),
+        JAVA_LONG.withName("waited_ms"),
+        ADDRESS.withName("item_name"),
+        ADDRESS.withName("kmip_version"),
+        ADDRESS.withName("product"),
+        ADDRESS.withName("product_version"),
+        Structs.KMIP_TEXT_LIST.withName("product_versions"),
+        JAVA_INT.withName("tag"),
+        JAVA_INT.withName("parent_tag"),
+        JAVA_INT.withName("expected_tag"),
+        JAVA_INT.withName("expected_type"),
+        JAVA_INT.withName("found_type"),
+        JAVA_INT.withName("ttlv_problem"),
+        JAVA_LONG.withName("ttlv_value"),
+        JAVA_LONG.withName("ttlv_offset"),
+        ADDRESS.withName("item_path"),
+        ADDRESS.withName("problem"),
+        ADDRESS.withName("step"),
+        ADDRESS.withName("profile_file"),
+        JAVA_LONG.withName("profile_line"),
+        JAVA_LONG.withName("profile_column"),
+        ADDRESS.withName("profile_key"));
+
+    /**
      * A <em>Unique Identifier</em>: almost always the text a server gave
      * ({@code kind} 0); the other forms of the specification are the other kinds.
      */

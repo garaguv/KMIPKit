@@ -124,6 +124,37 @@ class kmip_buffer(Structure):
 
 kmip_status = c_uint32
 
+
+class kmip_error_values(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("requested_identifier", c_char_p),
+        ("answered_identifier", c_char_p),
+        ("unreadable_attributes", kmip_u32_list),
+        ("server_versions", kmip_text_list),
+        ("waited_ms", c_int64),
+        ("item_name", c_char_p),
+        ("kmip_version", c_char_p),
+        ("product", c_char_p),
+        ("product_version", c_char_p),
+        ("product_versions", kmip_text_list),
+        ("tag", c_uint32),
+        ("parent_tag", c_uint32),
+        ("expected_tag", c_uint32),
+        ("expected_type", c_uint32),
+        ("found_type", c_uint32),
+        ("ttlv_problem", c_uint32),
+        ("ttlv_value", c_uint64),
+        ("ttlv_offset", c_int64),
+        ("item_path", c_char_p),
+        ("problem", c_char_p),
+        ("step", c_char_p),
+        ("profile_file", c_char_p),
+        ("profile_line", c_size_t),
+        ("profile_column", c_size_t),
+        ("profile_key", c_char_p),
+    ]
+
 kmip_log_function = CFUNCTYPE(None, c_void_p, c_uint32, c_char_p, c_char_p)
 
 
@@ -2134,6 +2165,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_error_unread_answer_length": (c_size_t, (c_void_p,)),
     "kmip_error_unread_answer_encoding": (c_uint32, (c_void_p,)),
     "kmip_error_unread_answer_text": (c_char_p, (c_void_p,)),
+    "kmip_error_get_values": (POINTER(kmip_error_values), (c_void_p,)),
     "kmip_error_clone": (c_void_p, (c_void_p,)),
     "kmip_error_free": (None, (c_void_p,)),
     "kmip_status_name": (c_char_p, (c_uint32,)),
@@ -2444,6 +2476,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # The functions a library built without one of its features lacks, and the
 # feature.
 OPTIONAL: dict[str, str] = {
+    "kmip_error_get_values": "1.4.0",
     "kmip_openssl_version": "1.1.0",
     "kmip_pool_in_use": "1.2.0",
     "kmip_vendor_tag_count": "1.4.0",
@@ -2587,6 +2620,17 @@ KMIP_STATUS_INVALID_ARGUMENT = 0x64
 KMIP_STATUS_INTERNAL = 0x65
 KMIP_ORIGIN_LIBRARY = 0x1
 KMIP_ORIGIN_SERVER = 0x2
+KMIP_TTLV_PROBLEM_TRUNCATED = 0x1
+KMIP_TTLV_PROBLEM_TRAILING_BYTES = 0x2
+KMIP_TTLV_PROBLEM_TOO_LARGE = 0x3
+KMIP_TTLV_PROBLEM_TOO_DEEP = 0x4
+KMIP_TTLV_PROBLEM_INVALID_TAG = 0x5
+KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE = 0x6
+KMIP_TTLV_PROBLEM_INVALID_LENGTH = 0x7
+KMIP_TTLV_PROBLEM_INVALID_BOOLEAN = 0x8
+KMIP_TTLV_PROBLEM_INVALID_UTF8 = 0x9
+KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN = 0xa
+KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE = 0xb
 KMIP_LOG_OFF = 0x0
 KMIP_LOG_ERROR = 0x1
 KMIP_LOG_WARN = 0x2

@@ -292,6 +292,9 @@ class ProfilesTest {
         assertTrue(newer.getMessage().contains("ask for the profile of 5.30.0"), newer.getMessage());
         KmipException older = assertThrows(KmipException.class, () -> Profile.find("Cosmian KMS", "5.0.0"));
         assertFalse(older.getMessage().contains("ask for"), older.getMessage());
+        ErrorValues asked = older.values().orElseThrow();
+        assertEquals(List.of("Cosmian KMS", "5.0.0"), List.of(asked.product(), asked.productVersion()));
+        assertTrue(asked.productVersions().contains("5.30.0"), asked.toString());
         KmipException other = assertThrows(KmipException.class, () -> Profile.find("Other KMS", "1.0.0"));
         assertEquals(ErrorKind.INVALID_ARGUMENT, other.kind());
         assertTrue(other.getMessage().contains("Cosmian KMS"), other.getMessage());

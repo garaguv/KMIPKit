@@ -342,6 +342,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_signing_key_sign
 #pragma weak kmip_signing_key_free
 #pragma weak kmip_pool_in_use
+#pragma weak kmip_error_get_values
 #pragma weak kmip_vendor_tag_count
 #pragma weak kmip_vendor_tag_at
 #pragma weak kmip_vendor_value_count
@@ -717,6 +718,12 @@ void kmipkit_go_connection_close(const kmip_connection *connection)
     if (close != NULL) {
         close(connection);
     }
+}
+
+const kmip_error_values *kmipkit_go_error_get_values(const kmip_error *error)
+{
+    __typeof__(&kmip_error_get_values) get = KMIPKIT_GO_C(kmip_error_get_values);
+    return get != NULL ? get(error) : NULL;
 }
 
 size_t kmipkit_go_vendor_tag_count(const char *product)
