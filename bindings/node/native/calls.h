@@ -3156,6 +3156,10 @@ static void call_kmip_agility_central_status(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_central *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
 }
+static void call_kmip_agility_central_clients(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_agility_central *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
+}
 static void call_kmip_agility_central_check(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_central *, const char *, const char *, uint64_t, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, (uint64_t)a[3].u, a[4].p, a[5].p);
@@ -3583,6 +3587,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_central_port", call_kmip_agility_central_port, "p", 'h'},
     {"kmip_agility_central_refresh", call_kmip_agility_central_refresh, "ppp", 'u'},
     {"kmip_agility_central_status", call_kmip_agility_central_status, "ppp", 'u'},
+    {"kmip_agility_central_clients", call_kmip_agility_central_clients, "ppp", 'u'},
     {"kmip_agility_central_check", call_kmip_agility_central_check, "pppUpp", 'u'},
     {"kmip_agility_check_with_server", call_kmip_agility_check_with_server, "pppUpp", 'u'},
     {"kmip_agility_central_free", call_kmip_agility_central_free, "p", 'v'},

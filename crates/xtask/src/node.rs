@@ -626,7 +626,8 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                         "kmip_agility_certificates_start" | "kmip_agility_renewal_start" => {
                             Some("1.2.0")
                         }
-                        "kmip_agility_inventory_cbom"
+                        "kmip_agility_central_clients"
+                        | "kmip_agility_inventory_cbom"
                         | "kmip_agility_inventory_start"
                         | "kmip_agility_policy_recipe"
                         | "kmip_agility_policy_under"

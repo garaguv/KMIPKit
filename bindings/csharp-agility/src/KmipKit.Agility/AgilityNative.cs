@@ -468,6 +468,9 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_central_refresh(SafeHandle central, out nint names, out nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_central_clients(SafeHandle central, out nint json, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_central_status(SafeHandle central, out nint json, out nint error);
 
     [LibraryImport(LibraryName)]

@@ -323,6 +323,20 @@ void the_store() {
     fails(Status::Configuration, [&] { (void)Source::central(unknown); });
 }
 
+/// The connection `which` says, once there is one: a store listens on a thread of its own.
+template <typename Which>
+ClientReport client_of(const CentralServer& central, Which which) {
+    for (int tries = 0; tries < 200; ++tries) {
+        for (ClientReport& client : central.clients()) {
+            if (which(client)) {
+                return std::move(client);
+            }
+        }
+        std::this_thread::sleep_for(50ms);
+    }
+    throw kmipkit::test::AssertionFailed("no such connection: " + central.status());
+}
+
 void the_central_server() {
     const Folder folder;
     const auto central = agility::test::central(folder.string());
@@ -332,6 +346,11 @@ void the_central_server() {
     KMIP_CHECK(!validate(folder.in("nothing")).empty());
     KMIP_CHECK_EQ(central.address(), "127.0.0.1:" + std::to_string(central.port()));
     KMIP_CHECK_EQ(serial(guard), 1u);
+    const auto listening = client_of(central, [](const auto& client) { return client.listening; });
+    KMIP_CHECK(contains(listening.identity, "client"));
+    KMIP_CHECK(contains(listening.address.value_or(""), "127.0.0.1:"));
+    KMIP_CHECK(listening.connected && listening.number > 0);
+    KMIP_CHECK(listening.policies == std::vector<std::string>{"payments"});
 
     // Deprecated: no longer applied.
     const std::filesystem::path written = deprecate(folder.string(), "payments");
@@ -344,6 +363,14 @@ void the_central_server() {
     KMIP_CHECK_EQ(central.refresh(), std::vector<std::string>{"payments"});
     store.refresh();
     KMIP_CHECK_EQ(serial(guard), 3u);
+    // The answer to the version in force, which may come after the store has it.
+    const auto sent = client_of(central, [&](const auto& client) {
+        return !client.deliveries.empty() &&
+            contains(central.status(), client.deliveries.front().object);
+    });
+    const Delivery& delivery = sent.deliveries.front();
+    KMIP_CHECK_EQ(delivery.policy, "payments");
+    KMIP_CHECK(delivery.answer == Delivery::Answer::Applied && !delivery.why);
     fails(Status::Failed, [&] { deprecate(folder.string(), "nothing"); });
     const std::string status = central.status();
     KMIP_CHECK(contains(status, "\"payments\"") && contains(status, "client"));

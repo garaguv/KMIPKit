@@ -2,6 +2,7 @@ package agility
 
 // #include <stdlib.h>
 // #include "kmipkit_agility.h"
+// #include "shim.h"
 import "C"
 
 import (
@@ -221,6 +222,78 @@ func (s *CentralServer) Status() (string, error) {
 		return "", err
 	}
 	return taken(out), nil
+}
+
+// ClientReport is what a central server knows of a connection
+// (CentralServer.Clients).
+type ClientReport struct {
+	// Number is its number, from 1, in the order they were accepted.
+	Number uint64 `json:"number"`
+	// Identity is the subject of the client's certificate
+	// (CN=payments, O=Example).
+	Identity string `json:"identity"`
+	// Address is from where it connected, host and port; "" if it is not
+	// known.
+	Address string `json:"address"`
+	// Connected is whether the connection is open.
+	Connected bool `json:"connected"`
+	// Listening is whether new versions are pushed on it.
+	Listening bool `json:"listening"`
+	// Policies are those clients.yaml gives it; nil if no line matches it: it
+	// is refused.
+	Policies []string `json:"policies"`
+	// Deliveries are the last version of each policy sent, and the answer.
+	Deliveries []Delivery `json:"deliveries"`
+}
+
+// Delivery is the last version of a policy that a central server sent to a
+// program, and its answer.
+type Delivery struct {
+	// Policy is the name of the policy.
+	Policy string `json:"policy"`
+	// Object is the Unique Identifier of the version sent, the version of
+	// that policy in CentralServer.Status.
+	Object string `json:"object"`
+	// Answer is what the program answered.
+	Answer DeliveryAnswer `json:"answer"`
+	// Why is why; "" if it is DeliveryApplied.
+	Why string `json:"why"`
+}
+
+// DeliveryAnswer is what a program answered when it was sent a version of a
+// policy; a newer library may give another.
+type DeliveryAnswer string
+
+const (
+	// DeliveryApplied: it is in force there.
+	DeliveryApplied DeliveryAnswer = "applied"
+	// DeliveryRefused: it refused it: invalid, not signed, older than the
+	// version in force, or below its floor.
+	DeliveryRefused DeliveryAnswer = "refused"
+	// DeliveryFailed: it could not be sent, or the answer read: the
+	// connection ended.
+	DeliveryFailed DeliveryAnswer = "failed"
+	// DeliveryKept: the policy is no longer given to it, and it keeps it:
+	// signatures, or another policy needs it.
+	DeliveryKept DeliveryAnswer = "kept"
+)
+
+// Clients is what it knows of each connection, those open and the last 256
+// that ended, in the order they were accepted: from where each program
+// connects, whether it listens, and the version of each policy it was sent.
+// From 1.3.0 on, with kmipkit_agility_c 1.3.0 or later.
+func (s *CentralServer) Clients() ([]ClientReport, error) {
+	if C.kmipkit_agility_go_from_130() == 0 {
+		return nil, before130()
+	}
+	pointer, err := s.get()
+	if err != nil {
+		return nil, err
+	}
+	defer s.done()
+	return checked[[]ClientReport](func(out **C.char, e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_central_clients(pointer, out, e)
+	})
 }
 
 // Close stops it: it closes its connections and stops reading.

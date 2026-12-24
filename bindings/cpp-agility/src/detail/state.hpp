@@ -225,6 +225,11 @@ struct GuardState {
     Slot<Finding> slot{"guard"};
 };
 
+struct CentralState;
+
+/// The central server; one closed or moved from throws.
+std::shared_ptr<kmip_agility_central> central_pointer(const std::shared_ptr<CentralState>& state);
+
 /// The verdict of the guard's: sent as written only when it says so, filled with `message`; any
 /// other is refused, one this package does not know too.
 Verdict verdict_of(std::uint32_t verdict, const char* reason, std::span<const std::uint8_t> message);

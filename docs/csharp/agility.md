@@ -16,8 +16,7 @@ rotation and the inventory, the store, and the central server with its
 commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. As the C library, it does not have a central
-server's connections with the address of each (`clients` in Rust). A store
+a KMS can make. A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
 in PEM files (in Rust, with any client).
 
@@ -90,7 +89,7 @@ refuses, or warns of, a program that asks for another `KmipKit`.
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `ServerConnection`, `Store`, `StoreOptions`, `Change` (its `ChangeKind`; `Other` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
 | `Profiles` | `Load(path)` and `LoadText(text)`: a [server profile](../profiles/format.md) loaded into the agility library, for `ServerConnection.ProfileProduct`. Each library has its own: one loaded with the core's `Profile` is not seen here, so a program that needs one in both loads it in both. |
-| `CentralServer`, `CentralOptions`, `Admin` | The central server, and the commands validate, deprecate, restore and check. |
+| `CentralServer`, `ClientReport`, `Delivery`, `DeliveryAnswer`, `CentralOptions`, `Admin` | The central server, and the commands validate, deprecate, restore and check. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
 | `AgilityException` | What went wrong: its `Status`, an `AgilityStatus` (`InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `InvalidArgument`, `InvalidRequest`, `Configuration`, `Internal`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `Line`, `Column` and `Key`. What the server or the connection says to the program's client is the core's `KmipException`. |
 
@@ -1000,6 +999,14 @@ key and the authority of the clients' certificates, and may set `Address`,
 has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new
 version) and `Status()` (the JSON of its `status.json`). `Admin.Validate`,
 `Admin.Deprecate` and `Admin.Restore` are its commands.
+
+`central.Clients()` gives what it knows of each connection, those open and the last
+256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its
+certificate), `Address` (from where it connected), `Connected`, `Listening`,
+`Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A
+`Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
+*Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`) and `Why`.
+From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 `new CentralOptions(folder)` is given what the other constructor takes as files:
 the certificate of the server in one of three ways, and the authorities of the
