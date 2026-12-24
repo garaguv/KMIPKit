@@ -233,9 +233,9 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `timeout_ms` | the library's (30 s) | How long to wait for a server to speak; negative: forever. |
 | `accept_timeout_ms` | `0`: 5 minutes | How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Negative: for as long as it takes. `listener.close()` interrupts the wait either way. |
 | `handshake_timeout_ms` | `0`: `timeout_ms` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write. |
-| `message_timeout_ms` | `0`: 120 seconds, or `timeout_ms` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` raises `TimeoutFailure` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on. With an older `kmipkit_c`, giving it raises `NotImplementedError`. |
-| `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on. With an older `kmipkit_c`, giving it raises `NotImplementedError`. |
-| `cipher_list`, `cipher_suites` | `None`: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, giving either raises `NotImplementedError`. |
+| `message_timeout_ms` | `0`: 120 seconds, or `timeout_ms` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` raises `TimeoutFailure` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on. With an older `kmipkit_c`, `Listener(options)` raises `NotImplementedError` if it is set. |
+| `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on. With an older `kmipkit_c`, `Listener(options)` raises `NotImplementedError` if it is set. |
+| `cipher_list`, `cipher_suites` | `None`: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, `Listener(options)` raises `NotImplementedError` if either is set. |
 | `max_message_size`, `max_depth` | the library's (16 MiB, 64) | The largest and most deeply nested message accepted. The depth is at most 128. |
 | `naming` | `None`: the standard's forms, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a [`Naming`](settings.md#naming) ([below](#how-the-answers-are-written)). |
 
@@ -337,7 +337,7 @@ def stop(listener: Listener, accepting: list[threading.Thread]) -> None:
 ```
 
 A handshake under way when the listener is closed is finished first; it has
-`timeout_ms` for the whole handshake.
+`handshake_timeout_ms` (`timeout_ms` unless it is set) for the whole handshake.
 
 `Connection.close()`, from another thread, ends a `serve` in progress: it
 raises `ConnectionFailure` at once, or when the handler's method it is in
@@ -389,6 +389,16 @@ Here it answers the messages of a client in the same process, as a
 
 <!-- python-example: bindings/python/tests/guide.py#handler -->
 ```python
+class LoopBack:
+    """A transport that hands each message to `respond`."""
+
+    def __init__(self, handler: Handler) -> None:
+        self.handler = handler
+
+    def exchange(self, request: bytes) -> bytes:
+        response, _role = respond(self.handler, request)
+        return response
+
 class Keys(Handler):
     def __init__(self) -> None:
         self.received: dict[str, Item] = {}

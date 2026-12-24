@@ -27,7 +27,7 @@ driven by the kind of each field the generated modules declare:
 
 | Module | Does |
 |---|---|
-| `_library.py` | Finds and loads the native library, declares every function from `_ffi.FUNCTIONS`, refuses a library that lacks one. |
+| `_library.py` | Finds and loads the native library, declares every function from `_ffi.FUNCTIONS`, refuses a library that lacks one of 1.0.0. Those in `_ffi.OPTIONAL` (what came later, the asynchronous pool, the probe) may be missing: what needs one raises when it is called. |
 | `_values.py` | Checks each value against its C type before it crosses ([values](safety.md#values)); copies bytes into C buffers and erases them. |
 | `_convert.py` | Converts a request into its C structure and a C response into its dataclass, field by field, from the kind the generated table gives. |
 | `_life.py` | When a native object may be freed: calls in progress counted per thread, closing waits for them, a call from a callback into its own caller refused. |
@@ -38,6 +38,10 @@ driven by the kind of each field the generated modules declare:
 | `errors.py` | `KmipError`, its two sorts (`KmipServerError`, `KmipLibraryError`) and a subclass per kind, from the library's error; the C names in messages replaced with Python's. |
 | `probe.py` | The profile probe: `run`, `cleanup` and the command `kmipkit-probe` ([the probe](probe.md)). |
 | `_logs.py` | The library's logs, through one function of C's to the loggers under `kmipkit`; off before the interpreter ends. |
+| `_shortcuts.py` | What the [shortcuts](shortcuts.md) of the Rust client fill, for the methods of `operations.py`. |
+| `envelope.py`, `blind_index.py` | `Envelope`, and `BlindIndex` ([envelope encryption](envelope.md)). |
+| `jws.py`, `byok.py`, `transfer.py` | [Signing tokens](jwt.md), [taking a key to a cloud](byok.md), [moving keys to another server](transfer.md). |
+| `cryptography.py`, `sqlalchemy.py`, `telemetry.py` | The adapters for [cryptography](platform-keys.md), [SQLAlchemy](field-encryption.md) and [OpenTelemetry](telemetry.md). Each needs its extra of the package, and `import kmipkit` loads none. |
 
 **How a call goes.** `client.get(unique_identifier=key)` builds a
 `GetRequest`; `_convert` fills a `kmip_get_request` (copying and checking
@@ -94,6 +98,12 @@ tests that need them are skipped.
 | `tests/test_unread_answer.py` | `keep_unread_answer`: the start of an answer that cannot be read kept in the error, against the test server's `--unreadable` server. |
 | `tests/test_identifier_check.py` | `identifier_check`: a response about another object than its request named refused, and the setting on `Options`, `Call`, `Batch`, `Settings` and the asynchronous pool, against the test server's `--other-identifier` server. |
 | `tests/test_exchange.py` | One exchange, through a relay that holds the server's answers back or passes them a byte at a time: `exchange_timeout_ms`; the asynchronous pool validating and previewing while its only connection is busy; a transport of Python closed after a failed exchange, and nothing sent after it. |
+| `tests/test_envelope.py`, `tests/test_blind_index.py` | [Envelope encryption](envelope.md) and the blind index: the vectors every language has, every size and every change of the sealed data, streams and files, the keys accepted, the rewrap of many files after a stop, the data keys kept and cleared, threads, a forked process. |
+| `tests/test_sqlalchemy.py` | [Encrypted columns](field-encryption.md) on SQLite in memory: sealed on write and opened on read, a row found by its fingerprint, no value in an error or in a statement. |
+| `tests/test_telemetry.py` | Every call is an event, a measure and a span of [OpenTelemetry](telemetry.md), read back from its SDK. |
+| `tests/test_jws.py`, `tests/test_cryptography.py` | PyJWT verifies the [tokens](jwt.md), and `cryptography` what its [keys of the KMS](platform-keys.md) sign; what would not verify is refused. |
+| `tests/test_byok.py`, `tests/test_transfer.py` | A key [wrapped for each cloud](byok.md) opens; objects [moved](transfer.md) between two servers, both ways at once and from a function the library calls. |
+| `tests/test_post_quantum.py` | The example of [post-quantum keys](post-quantum.md), if OpenSSL has ML-DSA and ML-KEM. |
 | `tests/test_docs.py` | This guide: [below](#how-the-guide-is-checked). |
 
 The battery [`verifications/python`](../../verifications/python/README.md)
@@ -110,7 +120,7 @@ battery's README is checked by `tests/test_docs.py`:
 |---|---|
 | A fragment (a ```` ```python ```` block without a marker) | Compiled, then type-checked by mypy (`--check-untyped-defs`, Python 3.10), with the names a page takes as given (`client`, `pool`, `key`, `data`...) declared with their types first. |
 | A block marked `<!-- python-example: path#part -->` | Must be the text of that file, or of the part of it between `# [part]` and `# [/part]`, dedented. The file is a program the tests run, so the code shown has run. |
-| A block marked `<!-- python-output: program#part -->` | Must be what that program printed in the tests (the examples `quickstart`, `batch`, `listener` and `profiles`, and `tests/guide.py`, which has the parts of this guide), against the test server. Compared on Linux, with OpenSSL's file names and line numbers, durations and long numbers left out. |
+| A block marked `<!-- python-output: program#part -->` | Must be what that program printed in the tests (the examples `quickstart`, `batch`, `reencrypt`, `listener` and `profiles`, and `tests/guide.py`, which has the parts of this guide), against the test server. The tests of `signing_key`, `jwt_tokens` and `post_quantum` compare them with the block marked `<!-- output: name -->` of their page. Compared on Linux, with OpenSSL's file names and line numbers, durations and long numbers left out. |
 | A command in a `bash` block | Every path it names exists. |
 | The public names | Every name the package exports, every member of a class, every enumeration and every member of the library's own enumerations appears in the guide. Every operation has its method in [the reference](operations.md), and its request and response in its own page; every exception and its `Status` in [the exceptions](errors.md). |
 

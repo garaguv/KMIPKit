@@ -33,11 +33,20 @@ def request(options: Options) -> bytes:
 ```
 
 What takes a private key of `cryptography` to sign takes it: the builders of
-certificates, requests and revocation lists, and PKCS#7. With PSS, give
-`padding.PSS(padding.MGF1(hash), padding.PSS.DIGEST_LENGTH)`: the longest salt,
-`MAX_LENGTH`, is refused. `Prehashed` works, but the message is better:
-[some servers](../platform-keys.md#who-hashes) do not sign a digest well. `decrypt` of an RSA
-key is a *Decrypt* of the KMS, with OAEP only.
+certificates, requests and revocation lists, and PKCS#7.
+
+| Key | What it does |
+|---|---|
+| RSA, 2048 bits or more | `sign` with `PKCS1v15` or `PSS`, and SHA-256, SHA-384 or SHA-512. With PSS, give `padding.PSS(padding.MGF1(hash), padding.PSS.DIGEST_LENGTH)`: the longest salt, `MAX_LENGTH`, is refused, and so is another hash in the mask |
+| | `decrypt`, a *Decrypt* of the KMS, with `OAEP` only: SHA-1, SHA-256, SHA-384 or SHA-512, MGF1 and no label |
+| P-256, P-384 or P-521 | `sign` with `ECDSA`, not deterministic, and SHA-256, SHA-384 or SHA-512. No `exchange` |
+| Ed25519 | `sign` |
+
+Anything else raises `ConfigurationError`, and nothing is sent. `Prehashed` works, but the
+message is better: [some servers](../platform-keys.md#who-hashes) do not sign a digest well.
+Each signature is checked with the public key before it is given: one that is not right
+raises `InvalidResponse`. With a `kmipkit_c` older than 1.3.0, `private_key` raises
+`NotImplementedError`.
 
 `key.private_key_id` is the identifier of the private key.
 

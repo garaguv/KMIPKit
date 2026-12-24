@@ -73,6 +73,11 @@ def key_to_encrypt(name: str) -> bytes | None:
     if denied is not None:
         print("the check failed:", denied.message)
         return None
+    # Without an error, the answer says what is denied, as in the basic example.
+    answer = results.get(checked)
+    if answer.unique_identifier is None or answer.cryptographic_usage_mask is not None:
+        print("the key may not encrypt")
+        return None
     return results.get(fetched).object.key_bytes(client.version)
 ```
 

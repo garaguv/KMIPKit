@@ -24,6 +24,8 @@ from its sources at version 5.30.0).
 
 ## Sending and reading
 
+`Recorder` is [the transport that sends nothing](requests.md#without-a-server).
+
 <!-- python-example: bindings/python/tests/guide.py#vendors -->
 ```python
 from kmipkit import Naming, vendor_tag, vendor_value

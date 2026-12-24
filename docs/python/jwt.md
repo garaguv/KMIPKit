@@ -18,7 +18,8 @@ header = {"alg": signer.algorithm, "typ": "JWT", "kid": signer.kid}
 
 An RSA key signs with RS256; for another algorithm of RSA, say which:
 `JwsKey(client, id, "PS256")`. A `JwsKey` has nothing to close, and many threads
-use one at once, each with a client of the [pool](concurrency.md).
+use one at once, each with a client of the [pool](concurrency.md). With a
+`kmipkit_c` older than 1.3.0, making one raises `NotImplementedError`.
 
 ## With PyJWT
 

@@ -59,14 +59,16 @@ def receive(settings: Options, changes: Handler) -> None:
     # A connection of its own: while it serves, it cannot send requests.
     # It waits for as long as the server has nothing to say.
     patient = dataclasses.replace(settings, timeout_ms=-1, connect_timeout_ms=10_000)
-    with Client(patient) as listening:
+    try:
+        listening = Client(patient)
+    except TimeoutFailure:
+        print("the server did not open in time")
+        return
+    with listening:
         try:
             end = listening.serve(changes)
         except ServerError as refused:
             print("this server does not exchange roles:", refused.message)
-            return
-        except TimeoutFailure:
-            print("the server did not open in time")
             return
         if end == ServeEnd.ROLES_RESTORED:
             # This client can send again, for example to look for what it missed.

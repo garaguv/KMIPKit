@@ -177,7 +177,7 @@ def part_of(text: str, name: str, open_: str = "# [{}]", close: str = "# [/{}]")
         end = stripped.index(close.format(name), start)
     except ValueError:
         return None
-    return textwrap.dedent("\n".join(lines[start + 1 : end]) + "\n")
+    return textwrap.dedent("\n".join(lines[start + 1 : end])).rstrip("\n") + "\n"
 
 
 def printed_part(output: str, name: str) -> str | None:

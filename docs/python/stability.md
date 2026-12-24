@@ -25,10 +25,11 @@ to `ctypes` from a table generated from the C headers
 ([internals](internals.md#how-it-is-made)), for one binary interface of
 the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `1`). When it loads
 a library, it checks that its ABI (`kmip_abi_version()`) is the package's
-and that every function it declares is there, and refuses a library of
+and that every function of 1.0.0 is there, and refuses a library of
 another ABI or that lacks one (`load_library(check_abi=False)` takes a
-library of another ABI anyway;
-[troubleshooting](troubleshooting.md#the-library-is-not-found)).
+library of another ABI anyway). What came after 1.0.0 may be missing: it raises
+`NotImplementedError` when it is called
+([troubleshooting](troubleshooting.md#the-library-is-not-found)).
 
 A package and a library work together when they have the same ABI and the
 library is the release the package was generated against, or a newer one
@@ -56,7 +57,10 @@ reads or writes memory wrongly; nothing can check that.
 
 The public interface is what `kmipkit`, `kmipkit.constants`,
 `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`,
-`kmipkit.errors`, `kmipkit.aio` and `kmipkit.probe` export (their `__all__`), and what this guide describes. The modules whose
+`kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`,
+`kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.transfer`, `kmipkit.jws`,
+`kmipkit.cryptography`, `kmipkit.sqlalchemy` and `kmipkit.telemetry` export
+(their `__all__`), and what this guide describes. The modules whose
 name starts with `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`,
 `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`) are not part of it, nor is anything else with a leading
 `_`.
@@ -117,8 +121,9 @@ def advice(error: KmipError) -> str:
 ### From 0.4 to 1.0
 
 `pip install --upgrade kmipkit`. A wheel carries the library it needs; with
-the sdist, build the library 1.3.0 (`c-v1.3.0`) or newer, as the package
-refuses a library that lacks one of its functions. No class, method or
+the sdist, build the library 1.0.0 (`c-v1.0.0`) or newer, as the package
+refuses a library that lacks a function of 1.0.0, and best the one of the
+same release, which has all that the package can call. No class, method or
 argument was removed or renamed. What some programs have to change:
 
 | What changed | What to do |

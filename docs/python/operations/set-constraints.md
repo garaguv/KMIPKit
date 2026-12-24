@@ -58,7 +58,7 @@ def is_for(rule: Item, object_type: int) -> bool:
 def set_symmetric_rule(attributes: Item) -> None:
     current = client.get_constraints().constraints
     rules = [
-        rule.clone()
+        rule
         for rule in (current.children(Tag.CONSTRAINT) if current is not None else ())
         if not is_for(rule, ObjectType.SYMMETRIC_KEY)
     ]

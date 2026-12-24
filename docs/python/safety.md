@@ -16,8 +16,9 @@ go. The same questions for the library itself are answered in
 ## Closing
 
 `Client`, `Pool`, `AsyncPool`, `Listener` and `Connection` hold a native
-object: a connection, its TLS state, a thread. Each is a context manager
-and has `close()`:
+object: a connection, its TLS state, a thread. So do an `Envelope` and a
+`BlindIndex`: the keys they keep, which `close()` erases. Each is a context
+manager and has `close()`:
 
 ```python
 from kmipkit import Client, Pool
@@ -36,7 +37,7 @@ finally:
   closed`), waits for the calls in progress on other threads, and frees the
   native object. Closing again does nothing; `closed` says whether it is
   closed, on a `Client` and, from 1.3.0 on, on a `Pool`, an `AsyncPool`, a
-  `Listener`, a `Connection` and an `Envelope`.
+  `Listener`, a `Connection` and an `Envelope`; a `BlindIndex` has no `closed`.
 - A `Listener` first interrupts an `accept` that waits, in any thread
   (that `accept` raises `ListenerClosed` within a few milliseconds), so
   closing it does not wait for a server to connect
@@ -96,7 +97,7 @@ move an item between processes, send `item.encode(Encoding.TTLV)` and
 Every value is checked in Python, before it crosses into C, against the C
 type of the field it goes to; what does not fit is a `TypeError` or a
 `ValueError` naming the field, never a number silently cut short or a text
-silently cut at a zero byte:
+silently cut at a zero byte (`Recorder` is [the transport that sends nothing](requests.md#without-a-server)):
 
 <!-- python-example: bindings/python/tests/guide.py#values -->
 ```python

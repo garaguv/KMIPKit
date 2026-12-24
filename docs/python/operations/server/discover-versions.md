@@ -68,8 +68,10 @@ with Client.over(SameProgram(Handler()), Version.V2_1) as server:
     print(versions(server, 0x0104))  # []
 ```
 
-A handler is not told which versions were asked for. It can know the version
-of a *Query*, which `on_query` receives.
+A handler is not told which versions were asked for. The version the server
+uses in each message is told to
+[`on_message`](../../server-requests.md#what-a-handler-does), before the
+methods for its requests; `on_query` receives it too.
 
 <!-- generated: reference -->
 

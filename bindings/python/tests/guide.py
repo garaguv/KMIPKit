@@ -253,12 +253,15 @@ def _attributes() -> None:
     # [/attributes]
 
 
+# [recorder]
 class Recorder:
     """A transport that answers nothing: for a client that only validates
     and previews."""
 
     def exchange(self, request: bytes) -> bytes:
         raise ConnectionError("this client only validates and previews")
+
+    # [/recorder]
 
 
 @part
@@ -437,7 +440,7 @@ def _two_servers() -> None:
         "a server that follows KMIP": options,
         "Cosmian KMS 5.30.0": dataclasses.replace(
             options,
-            port=port,
+            port=port,  # the one where it speaks HTTPS
             https=True,
             encoding=Encoding.JSON,
             profile=Profile.find("Cosmian KMS", "5.30.0"),
@@ -648,7 +651,10 @@ def _preview() -> None:
         # [preview]
         request = operations.CreateRequest(
             object_type=ObjectType.SYMMETRIC_KEY,
-            attributes=aes_attributes().add_name("backups"),
+            attributes=Attributes()
+            .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
+            .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)
+            .add_name("backups"),
         )
         client.validate_request(request)  # raises what send would, sends nothing
         print(client.preview_request(request))
@@ -818,21 +824,19 @@ def _asyncio() -> None:
 # ---------------------------------------------------------------------------
 
 
-class LoopBack:
-    """A transport that hands each message to `respond`: a server and a
-    client in one process, for the guide."""
-
-    def __init__(self, handler: Handler) -> None:
-        self.handler = handler
-
-    def exchange(self, request: bytes) -> bytes:
-        response, _role = respond(self.handler, request)
-        return response
-
-
 @part
 def _handler() -> None:
     # [handler]
+    class LoopBack:
+        """A transport that hands each message to `respond`."""
+
+        def __init__(self, handler: Handler) -> None:
+            self.handler = handler
+
+        def exchange(self, request: bytes) -> bytes:
+            response, _role = respond(self.handler, request)
+            return response
+
     class Keys(Handler):
         def __init__(self) -> None:
             self.received: dict[str, Item] = {}

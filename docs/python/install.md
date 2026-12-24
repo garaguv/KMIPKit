@@ -117,7 +117,7 @@ loads the library).
 library without its asynchronous pool and [the probe](probe.md). The package
 loads it as well; only `AsyncPool` and `kmipkit.probe` then raise
 `RuntimeError` (`the KMIPKit library was built without its asynchronous
-pool`).
+pool`, `the KMIPKit library was built without the probe`).
 
 ## Installing the package
 

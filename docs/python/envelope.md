@@ -11,7 +11,8 @@ It is synchronous only: from asyncio, run it in a thread
 (`asyncio.to_thread`). The example is
 [`envelope.py`](../../bindings/python/examples/envelope.py). With a
 `kmipkit_c` older than 1.1.0 the package still loads, and making an
-`Envelope` raises `NotImplementedError`.
+`Envelope` raises `NotImplementedError`; so does what this page says is from
+1.2.0 or 1.3.0 on, with a library older than that.
 
 ## Sealing and opening bytes
 
@@ -56,8 +57,8 @@ with Envelope(key) as envelope:
     sealed_key = BlindIndex.new_key(envelope, client)
     # When the program starts, for each column: one Decrypt.
     ibans = BlindIndex(envelope, client, sealed_key, b"customers.iban")
-fingerprint = ibans.fingerprint("ES9121000418450200051332")  # 64 hexadecimal digits
-ibans.close()
+with ibans:  # at the end, its key is erased; or ibans.close()
+    fingerprint = ibans.fingerprint("ES9121000418450200051332")  # 64 hexadecimal digits
 ```
 
 It is of one column, serves many threads at once, and asks the KMS only when it is
@@ -94,7 +95,9 @@ envelope.reuse_data_key_bytes(64 * 1024 * 1024)
 
 `seal_stream` and `open_stream` read a binary file object (`read`) to its
 end and write another (`write`), a segment at a time; neither is closed.
-What a stream raises, the call raises.
+What a stream raises, the call raises. A stream cannot use the client of the
+call nor close the envelope (`RuntimeError`), and must not change the envelope's
+settings: that would wait for the call for ever.
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only

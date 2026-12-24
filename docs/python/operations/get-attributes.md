@@ -38,7 +38,9 @@ if length is not None:
 ```
 
 An attribute that the object does not have is absent from the answer: `get`
-returns `None`.
+returns `None`. `client.get_attributes` takes tags and items; a
+`GetAttributesRequest` made by the program takes items only (*Attribute
+Reference*, as in the advanced example).
 
 ## Advanced example
 

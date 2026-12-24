@@ -89,11 +89,11 @@ that is not released, from a clone or from Git:
   or a `KmipLibraryError` (no answer to act on), both `KmipError`, with a
   hint. `KMIPKIT_LOG=debug`, or `kmipkit.enable_logging()`, shows what the
   library does.
-- [The probe](https://github.com/garaguv/KMIPKit/blob/main/docs/python/probe.md):
+- [The probe](https://github.com/garaguv/KMIPKit/blob/python-v1.3.0/docs/python/probe.md):
   for a server the library has no profile for, the command `kmipkit-probe`,
   or `kmipkit.probe.run`, measures what it needs and writes its profile. It
   is in every release from 0.3.0 on.
-- [Envelope encryption](https://github.com/garaguv/KMIPKit/blob/main/docs/python/envelope.md):
+- [Envelope encryption](https://github.com/garaguv/KMIPKit/blob/python-v1.3.0/docs/python/envelope.md):
   from 1.1.0 on, `kmipkit.Envelope` seals data in the program with a key of
   its own that a KMS key protects, and rotates the KMS key without
   encrypting the data again.

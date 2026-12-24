@@ -89,7 +89,8 @@ class KeyFolder(Handler):
         descriptor, temporary = tempfile.mkstemp(dir=self.folder)
         try:
             with os.fdopen(descriptor, "wb") as file:
-                # A Put does not say its version; the bytes of a symmetric key are the same in all.
+                # Any version will do (on_message is told the real one): the bytes of a
+                # symmetric key are the same in all.
                 file.write(sent.key_bytes(Version.V2_1))
                 file.flush()
                 os.fsync(file.fileno())

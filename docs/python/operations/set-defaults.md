@@ -57,7 +57,7 @@ def set_defaults_of(object_type: ObjectType, attributes: Item) -> None:
     answer = client.query(query_functions=[QueryFunction.QUERY_DEFAULTS_INFORMATION])
     current = answer.defaults_information
     kept = [
-        defaults.clone()
+        defaults
         for defaults in (current.children(Tag.OBJECT_DEFAULTS) if current is not None else ())
         if type_of(defaults) != object_type
     ]

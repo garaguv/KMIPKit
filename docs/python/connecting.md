@@ -280,7 +280,7 @@ servers = {
     "a server that follows KMIP": options,
     "Cosmian KMS 5.30.0": dataclasses.replace(
         options,
-        port=port,
+        port=port,  # the one where it speaks HTTPS
         https=True,
         encoding=Encoding.JSON,
         profile=Profile.find("Cosmian KMS", "5.30.0"),
@@ -611,7 +611,7 @@ everything and writes what it found.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `timeout_ms` | 30 000 | How long to wait for each read and write (the TLS handshake, a request, each read of its answer), in milliseconds; also for the connection to open when `connect_timeout_ms` is not set. Negative: forever. |
+| `timeout_ms` | 30 000 | How long to wait for each read and write (a request, each read of its answer) and for the whole TLS handshake, in milliseconds; also for the connection to open when `connect_timeout_ms` is not set. Negative: forever. |
 | `connect_timeout_ms` | `timeout_ms` | How long to wait for the connection to open (TCP, for each address of the host). When set, it is what opening waits, and `timeout_ms` what everything after it waits ([which wins](settings.md#timeouts)). |
 | `exchange_timeout_ms` | `0`: 120 seconds | The longest a whole exchange may take (a request and its whole answer), against a server that answers a few bytes at a time; `TimeoutFailure` when it passes. Negative: no bound beyond `timeout_ms`. |
 | `retry` | one more try, at once, of what only reads | When to send a request again after the connection failed (`Retry`). |

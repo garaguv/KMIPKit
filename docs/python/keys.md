@@ -104,8 +104,10 @@ client.destroy(key_id)
 ### Other key types
 
 A key pair is two objects, made by one *Create Key Pair*. The algorithm and
-the length, and `name=`, go in the common attributes; `usage=` is the
-private key's mask, then the public key's. An elliptic-curve pair names its
+the length go in the common attributes; `usage=` is the private key's mask,
+then the public key's. Give each key a name in its own attributes: a name is
+of one object only, and `name=` gives the same to both, which some servers
+refuse. An elliptic-curve pair names its
 curve with *Cryptographic Domain Parameters* in the common attributes:
 
 ```python
@@ -117,8 +119,9 @@ curve = CryptographicDomainParameters(recommended_curve=RecommendedCurve.P_256)
 ec = client.create_key_pair(
     CryptographicAlgorithm.EC,
     256,
-    name="signing-2026",
     common_attributes=Attributes(curve.to_item()),
+    private_key_attributes=Attributes().add_name("signing-2026"),
+    public_key_attributes=Attributes().add_name("signing-2026-public"),
     usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
 )
 print("private key", ec.private_key_unique_identifier)
@@ -337,16 +340,17 @@ A password or a token that lives in the KMS, read when the program starts:
 the configuration has its name (`name=database-password`) or its Unique
 Identifier. The rules it follows, and how to change a secret, are in
 [secrets in a program's configuration](../config-secrets.md). It takes a
-*Secret Data*, and no other object of that page. Copy this
-function, from
+*Secret Data*, and no other object of that page, and it accepts one whose
+*State* the KMS does not give. Copy this function, from
 [`config_secret.py`](../../bindings/python/examples/config_secret.py):
 
 <!-- python-example: bindings/python/examples/config_secret.py#secret -->
 ```python
 def secret(client: Client, reference: str) -> str:
     """The text of the secret `reference` names: `name=NAME`, or a Unique
-    Identifier. Raises if there is not exactly one, if it was revoked, if it is
-    empty or if it is not text; no message has the value."""
+    Identifier. Raises if there is not exactly one, if it was revoked, if its
+    state cannot be read, if it is empty or if it is not text; no message has
+    the value."""
     if reference.startswith("name="):
         found = client.locate(name=reference.removeprefix("name=")).unique_identifiers
         ids = [str(each) for each in found or ()]
@@ -355,6 +359,9 @@ def secret(client: Client, reference: str) -> str:
     if len(ids) != 1:
         raise LookupError(f"{reference}: the KMS has {len(ids)} objects with that name")
     read = client.get_attributes(ids[0], attribute_references=[Tag.STATE])
+    # Set apart, and not an error, with UnreadableAttributes.KEEP or a profile that has it.
+    if any(item.tag == Tag.STATE for item in read.unread_attributes):
+        raise LookupError(f"{reference}: its state cannot be read")
     state = read.attributes.get(Tag.STATE)
     if state is not None and state.get_enumeration() not in (State.PRE_ACTIVE, State.ACTIVE):
         raise LookupError(f"{reference}: it was revoked or destroyed")

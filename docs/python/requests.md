@@ -328,8 +328,8 @@ specification names them:
   `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`,
   `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`,
   `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`,
-  `PaddingMethod`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`,
-  `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`,
+  `PaddingMethod`, `Pkcs11Function`, `ProcessingStage`, `ProfileName`,
+  `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`,
   `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`,
   `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`,
   `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`,
@@ -350,7 +350,7 @@ And the numbers of the library itself:
 
 | Enumeration | Members | Used by |
 |---|---|---|
-| `Status` | `Status.OK`, `Status.CONFIGURATION`, `Status.CONNECTION`, `Status.TIMEOUT`, `Status.TLS`, `Status.INVALID_REQUEST`, `Status.INVALID_RESPONSE`, `Status.SERVER`, `Status.PENDING`, `Status.NOT_PERFORMED`, `Status.POOL_TIMEOUT`, `Status.NO_COMMON_VERSION`, `Status.HTTP`, `Status.LISTENER_CLOSED`, `Status.REFUSED`, `Status.INVALID_ARGUMENT`, `Status.INTERNAL` | `KmipError.kind` ([exceptions](errors.md)) |
+| `Status` | `Status.OK`, `Status.CONFIGURATION`, `Status.CONNECTION`, `Status.TIMEOUT`, `Status.TLS`, `Status.INVALID_REQUEST`, `Status.INVALID_RESPONSE`, `Status.SERVER`, `Status.PENDING`, `Status.NOT_PERFORMED`, `Status.POOL_TIMEOUT`, `Status.NO_COMMON_VERSION`, `Status.HTTP`, `Status.LISTENER_CLOSED`, `Status.REFUSED`, `Status.INTEGRITY`, `Status.INVALID_ARGUMENT`, `Status.INTERNAL` | `KmipError.kind` ([exceptions](errors.md)) |
 | `Version` | `Version.V2_0`, `Version.V2_1`, `Version.V3_0`: the major in the high byte, the minor in the low (`0x0201`); `str()` writes `2.1`, and a version the library does not speak (`Version(0x0104)`, `1.4`) is one too | `Options.versions`, `Client.version`, `AsyncPool.version`, `Item.get_protocol_version` |
 | `Encoding` | `Encoding.TTLV`, `Encoding.JSON`, `Encoding.XML` | `Options.encoding`, `Item.encode` |
 | `TlsVersion` | `TlsVersion.TLS_1_2`, `TlsVersion.TLS_1_3` | `Options.minimum_tls_version`, `Options.maximum_tls_version` |
@@ -367,10 +367,17 @@ And the numbers of the library itself:
 | `XmlNamespace` | `XmlNamespace.OMITTED`, `XmlNamespace.WRITTEN` | `xml_namespace` of `Options`, `Call`, `Batch` and `Settings` |
 | `TextReading` | `TextReading.LENIENT`, `TextReading.STRICT` | `text_reading` of `Options`, `Call`, `Batch` and `Settings` |
 | `Negotiation` | `Negotiation.UNREADABLE_IS_REFUSAL`, `Negotiation.ONLY_REFUSALS` | `Options.negotiation` |
-| `EventKind` | `EventKind.REQUEST`, `EventKind.RESPONSE`, `EventKind.RECONNECTING`, `EventKind.RETRYING`, `EventKind.FAILED` | `Event.kind` ([diagnostics](diagnostics.md#tracing-every-exchange)) |
+| `EventKind` | `EventKind.REQUEST`, `EventKind.RESPONSE`, `EventKind.RECONNECTING`, `EventKind.RETRYING`, `EventKind.FAILED`, `EventKind.CALL`, `EventKind.POOL_WAITED` | `Event.kind` ([diagnostics](diagnostics.md#tracing-every-exchange)) |
 | `ServeEnd` | `ServeEnd.CLOSED`, `ServeEnd.ROLES_RESTORED` | what `serve` returns ([answering the server](server-requests.md)) |
 | `IdKind` | `IdKind.TEXT`, `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX` | `Id.kind` |
 | `DataKind` | `DataKind.BYTES`, `DataKind.OUTPUT_OF`, `DataKind.INDEX` | `DataSource.kind` |
+| `Origin` | `Origin.LIBRARY`, `Origin.SERVER` | `KmipError.origin` ([exceptions](errors.md#the-servers-or-the-librarys)) |
+| `LogLevel` | `LogLevel.OFF`, `LogLevel.ERROR`, `LogLevel.WARN`, `LogLevel.INFO`, `LogLevel.DEBUG`, `LogLevel.TRACE` | the native library; a program gives the levels of `logging` ([its logs](diagnostics.md#the-librarys-logs)) |
+| `TlsDetail` | `TlsDetail.VERSION`, `TlsDetail.CIPHER_SUITE`, `TlsDetail.GROUP` | the native library; a program reads `Client.tls_details` ([connecting](connecting.md)) |
+| `VersionFrom` | `VersionFrom.SERVER_VERSION` | `version_from` of a profile's `ProfileIdentity` ([connecting](connecting.md#loading-a-profile-from-a-file)) |
+| `Cloud` | `Cloud.AWS`, `Cloud.AZURE`, `Cloud.GOOGLE` | `byok.wrap` ([to a cloud](byok.md)) |
+| `TransferOutcome`, `TransferWay`, `TransferMaterial` | [Moving the keys of a server](transfer.md) has them | `TransferredObject` |
+| `ProbeTransport`, `ProbeExit`, `ProbeOutcome`, `ProbeRemains`, `ProbeVerdict` | [The probe](probe.md) has them | `kmipkit.probe` |
 
 The settings that use them, with the server profiles that set them for a
 known server: [settings](settings.md#server-compatibility)
@@ -387,6 +394,7 @@ Names at run time, from the library's tables:
 | `status_name(status)` | The name of a `Status` (`"TIMEOUT"`). |
 | `library_version()` | The version of the native library. |
 | `library_path()` | The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on. |
+| `openssl_version()` | The OpenSSL the native library runs with (`"OpenSSL 3.5.4 30 Sep 2025"`). From 1.1.0 on. |
 | `abi_version()` | The binary interface (ABI) of the native library, which must be the package's ([releases](../releases.md#the-abi-of-the-c-library)). |
 
 A vendor's tags and values are in `kmipkit.vendors` ([vendors](vendors.md)).
@@ -470,6 +478,16 @@ an object of the program's ([connecting](connecting.md#custom-transports)).
 Over one that sends nothing, every request of every operation can be
 validated and previewed in any version: for tests, and for seeing what a
 request will look like before a server is at hand.
+
+<!-- python-example: bindings/python/tests/guide.py#recorder -->
+```python
+class Recorder:
+    """A transport that answers nothing: for a client that only validates
+    and previews."""
+
+    def exchange(self, request: bytes) -> bytes:
+        raise ConnectionError("this client only validates and previews")
+```
 
 <!-- python-example: bindings/python/tests/guide.py#offline -->
 ```python
