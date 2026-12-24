@@ -3633,6 +3633,90 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_LISTENER_ADDRESS =
+        Library.function("kmip_listener_address", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The whole address it listens at, {@code "127.0.0.1:5697"} ({@code "[::1]:5697"} for
+     * IPv6), with the port the system chose if the options asked for port 0. To
+     * free with {@code kmip_string_free}. Null if it cannot be known.
+     */
+    static MemorySegment kmip_listener_address(MemorySegment listenerPointer) {
+        try {
+            return (MemorySegment) KMIP_LISTENER_ADDRESS.invokeExact(listenerPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_LISTENER_INCOMING =
+        Library.function("kmip_listener_incoming", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Waits for a server to connect, as {@code kmip_listener_accept} does (its time
+     * limit, its statuses, and how closing the listener ends it), and gives it
+     * before the TLS handshake: {@code incoming} receives it. A program that serves
+     * many can look at who connected ({@code kmip_incoming_peer}) and make the
+     * handshake ({@code kmip_incoming_handshake}) in a thread of the connection's
+     * own, so that a slow one holds no other.
+     */
+    static int kmip_listener_incoming(MemorySegment listenerPointer, MemorySegment incoming, MemorySegment error) {
+        try {
+            return (int) KMIP_LISTENER_INCOMING.invokeExact(listenerPointer, incoming, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_INCOMING_PEER =
+        Library.function("kmip_incoming_peer", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The address the server connected from ({@code "192.0.2.1:40312"}), to free with
+     * {@code kmip_string_free}. Null if it cannot be known.
+     */
+    static MemorySegment kmip_incoming_peer(MemorySegment incoming) {
+        try {
+            return (MemorySegment) KMIP_INCOMING_PEER.invokeExact(incoming);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_INCOMING_HANDSHAKE =
+        Library.function("kmip_incoming_handshake", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Makes the TLS handshake with a server that connected, within the
+     * {@code handshake_timeout_ms} of the listener's options. {@code connection} receives
+     * the connection, to free with {@code kmip_connection_free}. It takes {@code incoming},
+     * whether it fails or not: do not use it nor free it after. A server that
+     * is not accepted, or not in time, is {@code KMIP_STATUS_TLS}. The listener may be
+     * closed, or freed, meanwhile.
+     */
+    static int kmip_incoming_handshake(MemorySegment incoming, MemorySegment connection, MemorySegment error) {
+        try {
+            return (int) KMIP_INCOMING_HANDSHAKE.invokeExact(incoming, connection, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_INCOMING_FREE =
+        Library.function("kmip_incoming_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Closes the connection of a server whose handshake was not made. Null is
+     * accepted.
+     */
+    static void kmip_incoming_free(MemorySegment incoming) {
+        try {
+            KMIP_INCOMING_FREE.invokeExact(incoming);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_LISTENER_ACCEPT =
         Library.function("kmip_listener_accept", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -5987,6 +6071,11 @@ final class Native {
         "kmip_respond",
         "kmip_listener_bind",
         "kmip_listener_port",
+        "kmip_listener_address",
+        "kmip_listener_incoming",
+        "kmip_incoming_peer",
+        "kmip_incoming_handshake",
+        "kmip_incoming_free",
         "kmip_listener_accept",
         "kmip_listener_close",
         "kmip_listener_free",

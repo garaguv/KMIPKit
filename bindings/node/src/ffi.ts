@@ -2435,6 +2435,11 @@ export interface Functions {
   kmip_respond(handlerPointer: Memory, request: Memory, reply: Memory, role: Memory, error: Memory): number;
   kmip_listener_bind(options: Memory, listener: Memory, error: Memory): number;
   kmip_listener_port(listenerPointer: Memory): number;
+  kmip_listener_address(listenerPointer: Memory): Pointer | null;
+  kmip_listener_incoming(listenerPointer: Memory, incoming: Memory, error: Memory): number;
+  kmip_incoming_peer(incoming: Memory): Pointer | null;
+  kmip_incoming_handshake(incoming: Memory, connection: Memory, error: Memory): number;
+  kmip_incoming_free(incoming: Memory): undefined;
   kmip_listener_accept(listenerPointer: Memory, connection: Memory, error: Memory): number;
   kmip_listener_close(listenerPointer: Memory): undefined;
   kmip_listener_free(listener: Memory): undefined;
@@ -2586,6 +2591,11 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_detect_profile: 'async',
   kmip_async_batch_new: 'async',
   kmip_async_batch_send: 'async',
+  kmip_listener_address: '1.4.0',
+  kmip_listener_incoming: '1.4.0',
+  kmip_incoming_peer: '1.4.0',
+  kmip_incoming_handshake: '1.4.0',
+  kmip_incoming_free: '1.4.0',
   kmip_connection_close: '1.2.0',
   kmip_envelope_new: '1.1.0',
   kmip_envelope_free: '1.1.0',

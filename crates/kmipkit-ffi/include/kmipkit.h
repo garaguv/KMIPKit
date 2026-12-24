@@ -337,6 +337,13 @@ typedef struct kmip_listener kmip_listener;
 typedef struct kmip_connection kmip_connection;
 
 /**
+ * A server that connected, before the TLS handshake
+ * (`kmip_listener_incoming`). Used by one thread at a time, which need not
+ * be the one that accepted it.
+ */
+typedef struct kmip_incoming kmip_incoming;
+
+/**
  * What a server says it is, and the profiles there are for it
  * (`kmip_profile_detect`, `kmip_profile_identify`). Freed with
  * `kmip_detected_free`; the profiles it gives live as long as the program.
@@ -4475,6 +4482,51 @@ kmip_status kmip_listener_bind(
  * it cannot be known.
  */
 uint16_t kmip_listener_port(const kmip_listener *listener_pointer);
+
+/**
+ * The whole address it listens at, `"127.0.0.1:5697"` (`"[::1]:5697"` for
+ * IPv6), with the port the system chose if the options asked for port 0. To
+ * free with `kmip_string_free`. Null if it cannot be known.
+ */
+char *kmip_listener_address(const kmip_listener *listener_pointer);
+
+/**
+ * Waits for a server to connect, as `kmip_listener_accept` does (its time
+ * limit, its statuses, and how closing the listener ends it), and gives it
+ * before the TLS handshake: `incoming` receives it. A program that serves
+ * many can look at who connected (`kmip_incoming_peer`) and make the
+ * handshake (`kmip_incoming_handshake`) in a thread of the connection's
+ * own, so that a slow one holds no other.
+ */
+kmip_status kmip_listener_incoming(
+    const kmip_listener *listener_pointer,
+    kmip_incoming **incoming,
+    kmip_error **error);
+
+/**
+ * The address the server connected from (`"192.0.2.1:40312"`), to free with
+ * `kmip_string_free`. Null if it cannot be known.
+ */
+char *kmip_incoming_peer(const kmip_incoming *incoming);
+
+/**
+ * Makes the TLS handshake with a server that connected, within the
+ * `handshake_timeout_ms` of the listener's options. `connection` receives
+ * the connection, to free with `kmip_connection_free`. It takes `incoming`,
+ * whether it fails or not: do not use it nor free it after. A server that
+ * is not accepted, or not in time, is `KMIP_STATUS_TLS`. The listener may be
+ * closed, or freed, meanwhile.
+ */
+kmip_status kmip_incoming_handshake(
+    kmip_incoming *incoming,
+    kmip_connection **connection,
+    kmip_error **error);
+
+/**
+ * Closes the connection of a server whose handshake was not made. Null is
+ * accepted.
+ */
+void kmip_incoming_free(kmip_incoming *incoming);
 
 /**
  * Waits for a server to connect and does the TLS handshake with it.
