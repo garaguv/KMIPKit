@@ -26,6 +26,9 @@ ctest --test-dir bindings/cpp-agility/build --output-on-failure
 ```cpp
 #include <kmipkit/agility/agility.hpp>
 
+namespace agility = kmipkit::agility;
+
+// `client` is a connected kmipkit::Client.
 const agility::Guard enforced(
     agility::Policy::from_file("payments.yaml"), agility::Mode::Enforce);
 client.set_request_hook(enforced.hook());

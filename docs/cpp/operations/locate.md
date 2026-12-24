@@ -73,7 +73,7 @@ while (true) {
 | `maximum_items` | `std::optional<std::int32_t>` | *Maximum Items*: return at most this many identifiers. |
 | `offset_items` | `std::optional<std::int32_t>` | *Offset Items*: skip this many matches first. |
 | `storage_status_mask` | `std::optional<spec::StorageStatusMask>` | *Storage Status Mask*: search online objects, archived ones or both (online only, if absent). |
-| `object_group_member` | `std::optional<spec::ObjectGroupMember>` | *Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`; 0 if absent. |
+| `object_group_member` | `std::optional<spec::ObjectGroupMember>` | *Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`. |
 | `object_class_mask` | `std::optional<spec::ObjectClassMask>` | *Object Class Mask*: which classes of object to search (user objects only, if absent). KMIP 3.0. |
 | `attributes` | `Attributes` | *Attributes* an object must have to match; all objects match if empty. |
 

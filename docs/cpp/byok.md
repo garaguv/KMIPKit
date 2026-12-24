@@ -16,7 +16,7 @@ std::vector<std::uint8_t> for_aws(kmipkit::Client& client, std::string_view key,
 | `Cloud` | What it gives |
 |---|---|
 | `Aws` | The encrypted key material, for `aws kms import-key-material` |
-| `Azure` | The key transfer blob, for `az keyvault key import --byok-file`. It needs `kek_id`, the `kid` of the key exchange key, with its version |
+| `Azure` | The key transfer blob, for `az keyvault key import --byok-file`. It needs `kek_id`, the `kid` of the key exchange key, with its version, as the fifth argument: `Byok::wrap(client, key, Cloud::Azure, wrapping_key, kek_id)` |
 | `Google` | The wrapped key, for `gcloud kms keys versions import` |
 
 | `Error::kind()` | What happened |

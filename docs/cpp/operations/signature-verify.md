@@ -69,7 +69,7 @@ auto res = client.signature_verify(req);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the key used. Absent if the request asked for an ephemeral result. |
-| `validity_indicator` | `std::optional<spec::ValidityIndicator>` | *Validity Indicator*: valid, invalid or unknown. Values of `ValidityIndicator`; 0 if absent. |
+| `validity_indicator` | `std::optional<spec::ValidityIndicator>` | *Validity Indicator*: valid, invalid or unknown. Values of `ValidityIndicator`. |
 | `data` | `std::optional<Secret>` | *Data* recovered from the signature, for signature schemes with recovery. |
 | `correlation_value` | `std::optional<std::vector<std::uint8_t>>` | *Correlation Value*: to give in the next request of a multi-part operation. |
 

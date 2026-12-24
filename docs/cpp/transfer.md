@@ -36,9 +36,24 @@ void move_keys(kmipkit::Client& old_kms, kmipkit::Client& new_kms) {
 | `register_only` | `false` | *Register* also where the target has *Import* |
 | `check_use` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
-`TransferReport` has `objects`, `notes`, `complete` and `stopped`, and as text `text`, `json` and `csv`, the table of
-identifiers. Of each `TransferredObject`, its `outcome` is `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or
-`NotMoved`.
+| `TransferReport` | |
+|---|---|
+| `complete` | Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object |
+| `stopped` | Why it stopped before the end, or empty. After a connection that was lost or a journal that could not be written, run it again. A source that gave in clear a key it was asked for wrapped, or that does not list all of its objects, stops it too |
+| `objects` | Each object, a `TransferredObject`, in the order they were moved |
+| `notes` | What there is to say of the run as a whole |
+| `text`, `json`, `csv` | The report for people and for a program, and the table of identifiers |
+| `source`, `dry_run` | What the run was told |
+
+| `TransferredObject` | |
+|---|---|
+| `source_id`, `target_id` | The old identifier and the new one, empty if it is not in the target |
+| `object_type`, `name` | What it is, empty if it is not known |
+| `outcome` | `TransferOutcome::Moved`, `AlreadyThere`, `WouldMove` in a rehearsal, `Differs` or `NotMoved` |
+| `reason` | Of the last two, why |
+| `way` | `TransferWay::Import` or `Register`; `std::nullopt` if it did not get there |
+| `material` | `TransferMaterial::Wrapped`, `AsStored`, `Public` or `Clear`; `std::nullopt` if it did not get there |
+| `lost`, `compared`, `not_compared` | Lists of texts: what the target does not have, what both say the same of, and what could not be compared |
 
 | `Error::kind()` | What happened |
 |---|---|

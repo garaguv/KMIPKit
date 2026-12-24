@@ -109,6 +109,10 @@ core's ([where](install.md#runtime-library-path)).
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
 | `AgilityError` | What went wrong. It derives from `std::runtime_error`, not from `kmipkit::Error`: its `status()` (`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is one of the core's errors. |
 
+The samples of this page have `using namespace kmipkit;` before them, so they
+write `agility::Guard`. One that is not a whole function takes as given `client`,
+a connected `Client`, and `guard`, an `agility::Guard`.
+
 Both namespaces have a `Connection`: a program that uses both writes
 `agility::Connection`.
 
@@ -206,7 +210,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0, or linked statically, they throw an `AgilityError` with `Status::Configuration`). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
 
@@ -1012,7 +1016,7 @@ and how long a whole message may take:
 |---|---|---|
 | `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
 | `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if either is given. |
-| `message_timeout` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
+| `message_timeout` | 0: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. It cannot be turned off: a negative one is `Status::InvalidArgument`. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
 
 A central server and a program of the same process that listens to it
 ([`central.cpp`](../../bindings/cpp-agility/examples/central.cpp)):

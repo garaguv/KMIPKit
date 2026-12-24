@@ -44,8 +44,14 @@ succeeded under `BatchErrorContinuationOption::Continue`.
 batch ([identifiers](requests.md#identifiers-id)).
 
 `batch.settings(...)`, `batch.call_options(...)` and `batch.asynchronous(...)`
-add up: each keeps what the others said. Sending a batch empties it. One whose
-client or pool is closed throws, and keeps its requests.
+add up: each keeps what the others said. A batch takes no `extensions` nor
+`values_as_given`: `call_options` throws `InvalidArgumentError` if either is set.
+Send a request that needs them on its own.
+
+A batch is sent once, also if the sending fails: using it again throws
+`LibraryError`. Ask the client or the pool for another. If the client is closed,
+`send()` throws `LibraryError`; if the pool is, the future of `send_async()`
+does. The batch then keeps its requests.
 
 `Batch` can also be executed asynchronously via `async_pool.batch()` and
 `batch.send_async(stop_token)`, returning `std::future<BatchResults>`.

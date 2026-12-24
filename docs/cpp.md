@@ -33,7 +33,7 @@ kmipkit::Secret encrypt_with_new_key(
 | **Shape** | Blocking RAII `Client`, thread-safe `Pool`, and non-blocking `AsyncPool` returning `std::future<T>`. Move-only handles; `Secret` erases its buffer on destruction. |
 | **How it is made** | A C++20 wrapper over the Rust library behind its [C ABI](c-abi.md). Public headers under `include/kmipkit/` never include `<kmipkit.h>`, preventing C macro pollution. |
 | **Needs** | A C++20 compiler (GCC 11+, Clang 15+, MSVC 19.30+), CMake 3.21+, and `kmipkit_c`: the archive of its C release (fetched by CMake with `KMIPKIT_CPP_FETCH_C` from 1.1.0 on), or built from the same commit (with Rust 1.94 and OpenSSL 3: [platforms.md](platforms.md)). |
-| **Systems** | Linux, macOS and Windows (x86-64 and arm64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
+| **Systems** | Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
 | **Brings in** | Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](c/building.md#openssl-built-into-the-library)). |
 | **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](cpp/envelope.md) and the check of a signature, which run in the program. Not a KMIP server. |
 | **State** | Version 1.3.0 (the first release was 1.0.0), tagged [`cpp-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. See [stability](cpp/stability.md). |
@@ -180,17 +180,18 @@ auto created2 = client.create(req);
   `kmipkit::Secret` (zeroed on destruction); every request and response also
   exposes `.wipe() noexcept`.
 - **Errors** throw `kmipkit::Error` (subclass of `std::runtime_error`), with
-  typed subclasses matching every `ErrorKind` (`ServerError`, `PendingError`,
+  a typed subclass for every `ErrorKind` (`ServerError`, `PendingError`,
   `ConfigurationError`, `ConnectionError`, `TlsError`, `TimeoutError`,
-  `InvalidRequestError`, `InvalidResponseError`, `RefusedError`, `IntegrityError`, `LibraryError`, ...)
+  `InvalidRequestError`, `InvalidResponseError`, `RefusedError`, `IntegrityError`, ...) and
+  `LibraryError` for those of the binding itself
   ([errors](cpp/errors.md)).
 - **Protocol constants** live in `kmipkit::spec` (`spec::Tag`, `spec::ObjectType`,
   `spec::CryptographicUsageMask`, ...). Bitmasks support `|`, `&`, `^`, `~`,
   and `has(...)`. The field `interface` of *PKCS#11* is `interface_`: the other
   name is a macro of `windows.h`.
 - **C++ keywords**: `register`, `export` and `import` are named
-  `register_object`, `export_object` and `import_object` on `Client`, `AsyncPool`
-  and `Batch`.
+  `register_object`, `export_object` and `import_object` on `Client` and `AsyncPool`,
+  and `add_register_object`, `add_export_object` and `add_import_object` on `Batch`.
 
 In the pages of this guide, a fragment that is not a whole function takes these as
 given: `client` (a connected `Client`), `async_pool` (an `AsyncPool`), `listener`
@@ -250,7 +251,7 @@ examples: [all operations](cpp/operations.md), including
 | Share connections across threads with `Pool` and `AsyncPool` | [Threads, pools and futures](cpp/concurrency.md) | [`pool.cpp`](../bindings/cpp/examples/pool.cpp), [`async_pool.cpp`](../bindings/cpp/examples/async_pool.cpp) |
 | Answer server-to-client *Put*, *Notify* and *Query* | [Answering the server](cpp/server-requests.md) | [`listener.cpp`](../bindings/cpp/examples/listener.cpp) |
 | Measure what a server differs in and write its profile | [The probe](cpp/probe.md) | [`probe.cpp`](../bindings/cpp/examples/probe.cpp) |
-| Use vendor extensions (`kmipkit::vendors::cosmian`) | [Vendor extensions](cpp/vendors.md) | [`certificate.cpp`](../bindings/cpp/examples/certificate.cpp) |
+| Use vendor extensions (`kmipkit::vendors::cosmian`) | [Vendor extensions](cpp/vendors.md) | None: the samples of that page |
 
 ## Reference
 

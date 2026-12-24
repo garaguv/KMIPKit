@@ -99,11 +99,16 @@ auto item = kmipkit::Item::structure(
 Use `kmipkit::Structures` helpers for common KMIP objects (`key_block`,
 `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`,
 `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`,
-`unique_identifier`, `username_password_credential`,
-`key_wrapping_specification`) and `kmipkit::CryptographicParameters` for
+`custom_attribute_reference`, `unique_identifier`, `username_password_credential`,
+`key_wrapping_specification`, `cryptographic_domain_parameters`) and `kmipkit::CryptographicParameters` for
 cipher/hash/padding parameters. Those with an identifier inside (`link`,
 `unique_identifier`, `key_wrapping_specification`) take the KMIP version to
-write it for, `client.version()`.
+write it for, `client.version()`; `client.unique_identifier(tag, text)` makes an
+identifier with another tag, for the version of that client.
+
+Three more read an item: `object_type_of(object)` says which type of object it is,
+and `link_type_of(link)` and `linked_object_of(link)`, the type of a *Link* and the
+object it names. Each is empty if the item does not say.
 
 The identifiers of KMIP 3.0 have types of their own (`Item::identifier`,
 `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads

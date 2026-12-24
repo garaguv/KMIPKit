@@ -54,7 +54,7 @@ auto res = client.join_split_key(req);
 |---|---|---|
 | `object_type` | `spec::ObjectType` | **Required.** *Object Type* to create from the parts. Values of `ObjectType`. |
 | `unique_identifiers` | `std::vector<Id>` | *Unique Identifier* of each part to join; at least the threshold. |
-| `secret_data_type` | `std::optional<spec::SecretDataType>` | *Secret Data Type*, when the parts form secret data. Values of `SecretDataType`; 0 if absent. |
+| `secret_data_type` | `std::optional<spec::SecretDataType>` | *Secret Data Type*, when the parts form secret data. Values of `SecretDataType`. |
 | `attributes` | `std::optional<Attributes>` | *Attributes* of the new object. |
 | `protection_storage_masks` | `std::optional<std::vector<spec::ProtectionStorageMask>>` | *Protection Storage Masks*: the acceptable ways of protecting the new object in storage, any of which the server may use. |
 

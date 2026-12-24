@@ -754,6 +754,10 @@ impl Sources {
                         .cloned()
                         .ok_or_else(|| format!("{structure}.{} is not documented", field.name))?
                 };
+                if self.language == Language::Cpp {
+                    // The enumerations that may be absent are a `std::optional`, not a number.
+                    text = text.replace("; 0 if absent.", ".");
+                }
                 if side == "request" && required(&field.rust_type) {
                     text = format!("**Required.** {text}");
                 }

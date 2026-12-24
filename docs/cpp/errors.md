@@ -3,7 +3,9 @@
 Part of the [C++ guide](../cpp.md). See also [error kinds](../diagnostics.md#error-kinds).
 
 Every failure in `kmipkit::cpp` throws `kmipkit::Error` (which derives from
-`std::runtime_error`) or one of its typed subclasses matching `ErrorKind`:
+`std::runtime_error`), as the subclass of its `ErrorKind`. `LibraryError` is the
+only one without a kind of its own: its `kind()` is `InvalidArgument`,
+`Configuration` or `Internal`.
 
 | Exception class | When thrown |
 |---|---|
@@ -24,7 +26,7 @@ Every failure in `kmipkit::cpp` throws `kmipkit::Error` (which derives from
 | `IntegrityError` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which (`ErrorKind::Integrity`, from 1.1.0 on). |
 | `InvalidArgumentError` | Invalid argument passed to the binding: nothing was sent. |
 | `InternalError` | Unexpected internal error. |
-| `LibraryError` | Binding-level error such as ABI version mismatch or using a closed handle. |
+| `LibraryError` | An error of the binding: another ABI version, a handle that is closed or was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
 
 ## Catching and inspecting errors
 
@@ -39,7 +41,7 @@ try {
 } catch (const kmipkit::PendingError& err) {
     // Poll later using err.correlation_value()
 } catch (const kmipkit::Error& err) {
-    std::cerr << "KMIP error: " << err.what() << '\n';
+    std::cerr << "KMIP error: " << err.message() << '\n';
     if (!err.hint().empty()) {
         std::cerr << "Hint: " << err.hint() << '\n';
     }
@@ -48,12 +50,74 @@ try {
 
 ## Accessors on `kmipkit::Error`
 
-- `what()` / `message()`: diagnostic message. It starts with `KMIPKit: ` or, if the server sent it, `KMIP server: `; the words of a server are never changed.
+- `message()`: what happened. It starts with `KMIPKit: ` or, if the server sent it, `KMIP server: `; the words of a server are never changed.
+- `what()`: the message, and after it the hint, if there is one: `the message (hint: the hint)`.
 - `kind()`: `kmipkit::ErrorKind` enum (identical numbering across all KMIPKit bindings).
 - `origin()` / `from_server()` / `from_library()`: whether the server or the local library produced the error.
 - `hint()`: actionable suggestion translated to C++ names (`ClientOptions::ca_file`, `Profile::find`, ...).
-- `detail()`: optional structured detail string.
+- `detail()`: what OpenSSL or the system said, or where in the answer the problem is; empty if there is nothing to add.
 - `result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them.
 - `correlation_value()`: asynchronous correlation token on `PendingError`.
 - `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates.
-- `unread_answer()`: `std::optional<UnreadAnswer>` when `keep_unread_answer` is enabled.
+- `unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](diagnostics.md#keeping-unreadable-responses)).
+
+## Was anything sent?
+
+After a failed *Create* or *Destroy*, what matters is whether the server may have
+done it:
+
+```cpp
+std::string create_once(
+    kmipkit::Client& client, const kmipkit::CreateRequest& request, const std::string& name) {
+    try {
+        return client.create(request).unique_identifier.text;
+    } catch (const kmipkit::Error& error) {
+        if (!error.nothing_was_sent() && error.is_connection_failure()) {
+            // The connection failed or timed out half way. Was it made? The name tells.
+            const auto found = client.locate().name(name).send().unique_identifiers;
+            if (!found.empty()) {
+                return found.front().text;
+            }
+        }
+        throw;
+    }
+}
+```
+
+If `nothing_was_sent()` is true, asking again cannot make a second key. The library
+already repeats what is safe to repeat
+([what is sent again](../connections.md#what-is-sent-again-and-what-is-not)).
+
+## What the server said
+
+Decide by `result_reason()`, not by the text of the message, which differs between
+servers:
+
+```cpp
+std::optional<kmipkit::GetResponse> find(kmipkit::Client& client, const std::string& id) {
+    try {
+        return client.get(id).send();
+    } catch (const kmipkit::ServerError& error) {
+        if (error.result_reason() == kmipkit::spec::ResultReason::ItemNotFound) {
+            return std::nullopt;
+        }
+        throw;
+    }
+}
+```
+
+## From an `AsyncPool`
+
+The error of a request is thrown by the `get()` of its future, not by the call that
+made it. So is the `LibraryError` of a request to a closed pool, and the
+`TimeoutError` of a stopped `std::stop_token`.
+
+## What is not an error
+
+- A signature or a MAC that is not valid: the call succeeds, and
+  `validity_indicator` is not `ValidityIndicator::Valid`
+  ([cryptography](cryptography.md#sign-and-verify)).
+- A *Locate* that finds nothing: `unique_identifiers` is empty.
+- A request of a batch that failed: `send()` succeeds, and `results.get(receipt)`
+  throws the error of that request ([batches](batches.md#sending-a-batch)).
+- What a trace function throws: it is dropped, and the request goes on.

@@ -51,7 +51,7 @@ auto res = client.re_certify(req);
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the certificate to renew. Absent, only in KMIP 2.x, means the ID Placeholder. |
 | `certificate_request_unique_identifier` | `std::optional<Id>` | *Certificate Request Unique Identifier* of a certificate request object. |
-| `certificate_request_type` | `std::optional<spec::CertificateRequestType>` | *Certificate Request Type*, if the request carries a certificate request. Values of `CertificateRequestType`; 0 if absent. |
+| `certificate_request_type` | `std::optional<spec::CertificateRequestType>` | *Certificate Request Type*, if the request carries a certificate request. Values of `CertificateRequestType`. |
 | `certificate_request_value` | `std::optional<std::vector<std::uint8_t>>` | *Certificate Request Value*: the certificate request. |
 | `offset` | `std::optional<std::uint32_t>` | *Offset*: seconds between the *Initial Date* and the *Activation Date* of the new certificate. |
 | `attributes` | `std::optional<Attributes>` | *Attributes* for the new certificate. |

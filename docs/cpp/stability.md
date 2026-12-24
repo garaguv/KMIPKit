@@ -33,11 +33,14 @@ rules](../releases.md#the-abi-of-the-c-library)): the TLS and the message
 timeout of a listener, of 1.2.0, then throw `LibraryError`, and any other is
 ignored. What was added
 after 1.0.0 (`openssl_version` and the envelope in 1.1.0; `rewrap_files` and
-the `in_use` of the pools in 1.2.0; transfers, `Byok`, the keys that sign and
-`BlindIndex` in 1.3.0) is looked up when it is called instead of
+the `in_use` of the pools in 1.2.0; transfers, `Byok`, `KmipKey`, `JwsKey`,
+`BlindIndex`, and `reuse_data_key_bytes` and `clear_data_keys` of the envelope in
+1.3.0) is looked up when it is called instead of
 linked, so the binding still builds and runs with the older library, and only
 that call throws `LibraryError`. It cannot be looked up in a `kmipkit_c` linked
-statically.
+statically: there the call throws too. `Connection::close()` never throws for this:
+with a library older than 1.2.0, or linked statically, it waits for the `serve()` in
+progress ([stopping](server-requests.md#stopping)).
 
 ## Supported compilers and platforms
 
