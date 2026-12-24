@@ -65,18 +65,32 @@ node bindings/node/examples/signing-key.ts
 
 ## TLS
 
-**`node:tls`, `node:https`, `node:http2` and what is over them (Express, Fastify, `undici`) cannot
-use it**: `createSecureContext` takes the key itself in `key`, and there is no option for a
+**`node:tls`, `node:https`, `node:http2` and what is over them (Express, Fastify, `undici`) do not
+take this object**: `createSecureContext` takes the key itself in `key`, and there is no option for a
 function that signs.
 
-They are OpenSSL, so the way is the PKCS#11 module of KMIPKit, and **the project has not tried it
-with Node.js**. Two things may bring it in:
+The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux. They are OpenSSL, so
+what [nginx](../pkcs11.md#nginx) needs is enough: `openssl.cnf` with the provider, and the PEM file that
+has the address of the key.
 
-- [the provider of PKCS#11](../platform-keys.md#openssl-and-what-uses-it), with a Node.js that uses the
-  OpenSSL of the system, as some Linux distributions build it. The one from nodejs.org has its own
-  inside;
-- an OpenSSL *engine* for PKCS#11, in the options `privateKeyEngine` and `privateKeyIdentifier`. Node.js
-  has them deprecated, because OpenSSL replaced engines by providers.
+```js
+import { readFileSync } from "node:fs";
+import { createServer } from "node:https";
 
-What does not depend on Node.js is a proxy in front that ends TLS and
-takes the key by PKCS#11, such as nginx.
+// web.key has the address, not the key.
+const options = { cert: readFileSync("web.pem"), key: readFileSync("web.key") };
+createServer(options, (_, response) => response.end("hello")).listen(8443);
+```
+
+```sh
+export KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf
+node --openssl-shared-config server.mjs
+```
+
+Without `--openssl-shared-config`, Node.js does not read that part of the file, and says `DECODER
+routines::unsupported`. The Node.js of nodejs.org works, although it has its own OpenSSL inside.
+Nothing of the package `kmipkit` is used. [A whole server](../../crates/kmipkit-pkcs11/tests/servers/server.mjs) is tried in every change of the
+module, with keys of RSA and of EC.
+
+On Windows and macOS the project has not tried it. What does not depend on Node.js is a proxy in front
+that ends TLS and takes the key by PKCS#11, such as nginx.

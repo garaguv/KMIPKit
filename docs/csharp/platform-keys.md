@@ -66,8 +66,26 @@ the parameters of the key. With `KmipRsa` or `KmipECDsa` it throws a
 
 | System | What to use |
 |---|---|
-| Linux, .NET 9 or later | The PKCS#11 module of KMIPKit with [the provider of OpenSSL](../platform-keys.md#openssl-and-what-uses-it). `SafeEvpPKeyHandle.OpenKeyFromProvider("pkcs11", "pkcs11:token=default;object=web;type=private")` opens the key; an `ECDsaOpenSsl` or `RSAOpenSsl` made with it does go into `CopyWithPrivateKey`. **The project has not tried this.** |
+| Linux, .NET 9 or later | The PKCS#11 module of KMIPKit, [as below](#tls-on-linux) |
 | Linux with .NET 8, Windows and macOS | A proxy in front that ends TLS, such as nginx with the PKCS#11 module. On Windows a key is remote only through a provider of CNG, and KMIPKit has none |
+
+### TLS on Linux
+
+.NET uses the OpenSSL of the system there. With the package `pkcs11-provider` of the distribution
+and the [PKCS#11 module](../pkcs11.md) of KMIPKit:
+
+1. Start the program with `KMIP_CONFIG=/etc/kmipkit/config.yaml` and
+   `PKCS11_PROVIDER_MODULE=/usr/local/lib/libkmipkit_pkcs11.so`. .NET opens the provider itself, and does
+   not read `openssl.cnf` for it.
+2. `SafeEvpPKeyHandle.OpenKeyFromProvider("pkcs11", "pkcs11:token=default;object=web;type=private")` opens
+   the key.
+3. `certificate.CopyWithPrivateKey(new ECDsaOpenSsl(key))`, or `new RSAOpenSsl(key)`, gives the
+   certificate that `SslStream` takes, and Kestrel is over it. The key does not leave the KMS.
+
+An EC key needs the module 1.4.0 or later: the one before does not give .NET the public half of the
+key, and `CopyWithPrivateKey` throws a `CryptographicException`. Nothing of the package `KmipKit` is used.
+[A whole server](../../crates/kmipkit-pkcs11/tests/servers/server.cs) is tried with .NET 10 in every change of the module, with keys of RSA
+and of EC.
 
 ## Errors
 
