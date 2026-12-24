@@ -1,8 +1,8 @@
 # Examples in C#
 
 Complete, runnable examples, one per task, that run against any KMIP server.
-Each file is self-contained and mirrors the Rust, C, Java, C++, Python, and Go
-examples. The full guide is [`docs/csharp.md`](../../../docs/csharp.md).
+Each file is self-contained and mirrors the Rust, C, Java, C++, Python, Go and
+Node.js examples. The full guide is [`docs/csharp.md`](../../../docs/csharp.md).
 
 | Example | What it shows |
 |---|---|
@@ -27,7 +27,7 @@ examples. The full guide is [`docs/csharp.md`](../../../docs/csharp.md).
 | [`JwtExample.cs`](JwtExample.cs) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Microsoft.IdentityModel.JsonWebTokens, which it needs ([the guide](../../../docs/csharp/jwt.md)). From 1.3.0 on |
 | [`SigningKeyExample.cs`](SigningKeyExample.cs) | A certificate request and a certificate, each signed with a key that never leaves the KMS, with `CertificateRequest` ([the guide](../../../docs/csharp/platform-keys.md)). From 1.3.0 on |
 | [`ByokExample.cs`](ByokExample.cs) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/csharp/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
-| [`TransferExample.cs`](TransferExample.cs) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/csharp/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
+| [`TransferExample.cs`](TransferExample.cs) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/csharp/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key by its identifier in each, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`. From 1.3.0 on |
 | [`ListenerExample.cs`](ListenerExample.cs) | Listen for inbound server-to-client connections (*Put*, *Notify*, *Query*). |
 
 ## Running them
@@ -59,3 +59,7 @@ Run without arguments to list all available examples.
 | `KMIP_PROBE_READ_ONLY` | Set to any non-empty value for `ProbeExample` to send only requests that change nothing | off |
 | `KMIP_PROBE_VENDOR` | Vendor table for `ProbeExample` to try (`cosmian`) | none |
 | `KMIP_LOG_TO_CSHARP` | Set to any non-empty value for `Diagnostics` to receive the library's logs in a `LogSink` | off |
+| `WRAPPING_KEY` | File with the public key the cloud gave, for `ByokExample` | none: required |
+| `KMIP_WRAPPING_KEY`, `KMIP_TARGET_WRAPPING_KEY` | The AES key both servers have, by its identifier in the source and in the target, for `TransferExample` | none: required |
+| `KMIP_TARGET_HOST`, `KMIP_TARGET_PORT`, `KMIP_TARGET_CA` | The server `TransferExample` moves the key to | as the source |
+| `KMIP_TARGET_CERT`, `KMIP_TARGET_KEY` | Client certificate and private key for that server, together | as the source |

@@ -91,8 +91,8 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:Profile` | standard KMIP | The server's [profile](../profiles.md), product and version: `Cosmian KMS 5.30.0`. |
 | `KmipKit:ProfileFile` | none | A [profile file](../profiles/format.md) to load first; `Profile` then names it. |
 | `KmipKit:Transport` | `ttlv-tls` | `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. |
-| `KmipKit:Timeout` | the library's | The time a request may take, connecting included: `00:00:10`. |
-| `KmipKit:ConnectTimeout` | the library's | The time connecting may take. |
+| `KmipKit:Timeout` | the library's, 30 seconds | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is [`ExchangeTimeout`](settings.md#timeouts), 120 seconds unless `Client` changes it, as below. |
+| `KmipKit:ConnectTimeout` | `KmipKit:Timeout` | How long opening the TCP connection may take, for each address of the host. |
 | `KmipKit:Username`, `KmipKit:Password` | none | A user name and password sent with every request, together. |
 | `KmipKit:PoolSize` | 4 | The most connections at once. |
 | `KmipKit:Telemetry` | `false` | `true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](telemetry.md)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on. |
@@ -213,7 +213,8 @@ without policies does not carry its library. With it, give the guard's hook
 in the delegate:
 
 ```csharp
-Guard guard = new(Policy.FromFile("payments.yaml"), Mode.Enforce);
+using Policy policy = Policy.FromFile("payments.yaml"); // the guard has a copy
+Guard guard = new(policy, Mode.Enforce);
 builder.Services.AddSingleton(guard);
 builder.Services.AddKmipKit(builder.Configuration.GetSection("KmipKit"),
     settings => settings.Client = options => options.RequestHook = guard.Hook);

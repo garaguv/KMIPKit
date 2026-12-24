@@ -57,7 +57,9 @@ dotnet build bindings/csharp-agility/KmipKit.Agility.sln
 
 To use a commit that is not released, a program refers to the project,
 `bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj`, which
-brings the core's. The two native libraries are named by two variables:
+brings the core's. The two native libraries are named by two variables, and
+the example needs a KMS, named by its own
+([running the examples](#running-the-examples)):
 
 ```sh
 export KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so
@@ -67,9 +69,10 @@ dotnet run --project bindings/csharp-agility/examples -- PolicyExample
 
 Without `KMIPKIT_AGILITY_LIBRARY`, `kmipkit_agility_c` is looked for as the
 core's library is ([installation](install.md)): beside the program, in its
-`runtimes/<system>/native`, and then by its name where the system's loader looks. A program that decides
-the file itself sets the variable, with `Environment.SetEnvironmentVariable`,
-before the first use of the package.
+`runtimes/<system>/native`, by its name where the system's loader looks, and
+then (from 1.1.0 on) inside the package. A program that decides the file itself
+sets the variable, with `Environment.SetEnvironmentVariable`, before the first
+use of the package.
 
 `KmipKit.Agility` uses internals of `KmipKit`, so the NuGet package asks for
 exactly the version of it that it was built with. **Upgrade both together**:
@@ -183,8 +186,8 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.RotateIfDue(client, recipe, name, offset)` | The same if the key is older than the `rotate_every` of its recipe; if not, null. |
 | `guard.Inventory(client, pageSize)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `Created` and `Replaced`, a `Created` each; `State`, `PublicState`, `ReplacedState` and `ReplacedPublicState`, read afterwards (null if one could not be read, or there is no public key); and `Problems`. |
-| `RotationProblem` | The `Message`, with the identifier of the key, and the `Kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `Csv()` and `Cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
+| `RotationProblem` | The `Message`, with the identifier of the key, and the `Kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
+| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `Csv()` and `Cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): with a `kmipkit_agility_c` older than 1.1.0 they throw `NotSupportedException`, and of an `Inventory` that your program made without its `Json`, `InvalidOperationException`. Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `Answer` (`Allowed`, `Refused`, `Unknown`), the `Policy` and the `Rule` that refuse it, and `Why`. |
 | `MarkedPolicy` | The `Name`, `Version` and `Serial` of a policy in a mark. |
 
@@ -973,9 +976,9 @@ and how long a whole message may take:
 
 | Property | Default | What it does |
 |---|---|---|
-| `MinimumTlsVersion` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it throws `NotSupportedException`. |
-| `CipherList`, `CipherSuites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `AgilityStatus.Configuration` from `CentralServer.Start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving either throws `NotSupportedException`. |
-| `MessageTimeout` | null: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it throws `NotSupportedException`. |
+| `MinimumTlsVersion` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer.Start` throws `NotSupportedException` if it is set. |
+| `CipherList`, `CipherSuites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `AgilityStatus.Configuration` from `CentralServer.Start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer.Start` throws `NotSupportedException` if either is set. |
+| `MessageTimeout` | null: 120 seconds | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer.Start` throws `NotSupportedException` if it is set. |
 
 A central server and a program of the same process that listens to it
 ([`CentralExample.cs`](../../bindings/csharp-agility/examples/CentralExample.cs)):

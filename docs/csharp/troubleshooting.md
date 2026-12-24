@@ -270,9 +270,10 @@ depend on ICU libraries.
 
 When opening an issue on GitHub, include:
 
-- `KmipKit` package version, `Kmip.LibraryVersion`, `Kmip.LibraryPath`, `Kmip.AbiVersion`, and the
+- `KmipKit` package version, `Kmip.LibraryVersion`, `Kmip.LibraryPath` (from 1.3.0 on), `Kmip.AbiVersion`, and the
   commit SHA if built from source.
-- `dotnet --info`, OS/architecture, and `openssl version`.
+- `dotnet --info`, OS/architecture, and the OpenSSL the library runs with
+  (`Kmip.OpenSslVersion`; with a `kmipkit_c` 1.0.0, `openssl version` on the machine).
 - Server product/version and `client.Version`.
 - `error.ToString()`, `error.Hint`, `error.Detail`, and stack trace.
 - A redacted trace (`WithTrace`) or `client.PreviewRequest(request)` output

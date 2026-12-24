@@ -29,6 +29,7 @@ It requires a certificate/key pair to present and the CA that signed the servers
 allowed to connect:
 
 ```bash
+cargo build -p kmipkit-ffi
 export KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so
 export KMIP_LISTEN=127.0.0.1:15696
 export KMIP_CERT=client.pem KMIP_KEY=client.key KMIP_CA=kms-ca.pem

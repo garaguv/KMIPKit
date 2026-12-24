@@ -97,8 +97,8 @@ own: without them neither opens.
   Try it once against each server with a test key before relying on it. The
   [verification of a server](../interop.md) measures all three, in its table
   *Crypto-agility*.
-- **Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*,
-  *Decapsulate*) cannot be read without it: `results.Get` throws for them. Use it
+- **Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*)
+  cannot be read without it: `results.Get` throws for them. Use it
   with those whose output another request takes.
 
 ### Each request has its own outcome

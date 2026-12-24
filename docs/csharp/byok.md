@@ -15,7 +15,7 @@ File.WriteAllBytes("EncryptedKeyMaterial.bin", wrapped);
 | `Cloud` | What it gives |
 |---|---|
 | `Aws` | The encrypted key material, for `aws kms import-key-material` |
-| `Azure` | The key transfer blob, for `az keyvault key import --byok-file`. It needs `kekId`, the `kid` of the key exchange key, with its version |
+| `Azure` | The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)` |
 | `Google` | The wrapped key, for `gcloud kms keys versions import` |
 
 | `KmipException.Kind` | What happened |

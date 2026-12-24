@@ -98,7 +98,7 @@ first ([checking a download](../releases.md#checking-a-download)).
 needed only for [a library of your own](#a-library-of-your-own) (and for
 1.0.0). It is the release the package's notes name, or a newer
 one of its ABI: with an older library, a request hook, the TLS groups and any
-function that came later fail with `NotSupportedException` when they are used, and so do the TLS and the message timeout of a listener; any other option it does not know is ignored. For
+function that came later fail with `NotSupportedException` when they are used (`Envelope`, with a 1.0.0, with `EntryPointNotFoundException`), and so do the TLS and the message timeout of a listener; any other option it does not know is ignored. For
 `KmipKit` 1.3.0 it is `c-v1.3.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on
 Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or
 `windows-x86_64`:
@@ -283,5 +283,7 @@ On every change, and every week, `.github/workflows/csharp.yml` builds
 | macOS arm64 (`macos-latest`) | yes |
 | Windows x86-64 (`windows-latest`) | yes |
 
-What no job covers (Linux arm64, musl, 32-bit systems, .NET 9+) is in
+Of .NET 9 and later, one thing is tested: on Linux, the
+[encrypted columns](field-encryption.md) of `KmipKit.AspNetCore` with .NET 10 and
+EF Core 10. The systems no job covers (Linux arm64, musl, 32-bit systems) are in
 [platforms.md](../platforms.md#what-is-not-tested).

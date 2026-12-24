@@ -5,10 +5,13 @@ back; the key never leaves the server. That is what a key management server is
 for: nothing running in the application process can leak the key, and the server
 enforces usage policy.
 
-The library computes nothing itself, and neither does
-`System.Security.Cryptography`. Every operation on this page is a request to the
-server, and which algorithms and modes exist is decided by the server
+Every operation on this page is a request to the server: neither the library nor
+`System.Security.Cryptography` computes any of it. Which algorithms and modes
+exist is decided by the server
 (`client.Query(...)`, in [Connecting](connecting.md#what-the-server-supports)).
+What encrypts in the program is [envelope encryption](envelope.md); to give a key
+of the KMS to what takes an `RSA` or an `ECDsa`, see
+[platform keys](platform-keys.md).
 
 The fragments assume a connected `client` and an Active `key`
 ([the life of a key](keys.md#the-life-of-a-key)). Each starts with a

@@ -16,7 +16,8 @@ string kid = signer.Kid;
 ```
 
 An RSA key signs with RS256; for another algorithm of RSA, say which:
-`JwsKey.Read(client, id, "PS256")`. A `JwsKey` has nothing to dispose of, and many
+`JwsKey.Read(client, id, "PS256")`. An Ed25519 or Ed448 key says `EdDSA`, or its own
+name if you ask for it: `"Ed25519"`. A `JwsKey` has nothing to dispose of, and many
 threads use one at once, each with a client of the [pool](concurrency.md).
 
 ## With Microsoft.IdentityModel
@@ -64,7 +65,18 @@ JwsKey previous = JwsKey.Read(client, "the-old-public-key-id");
 string jwks = JwsKey.JwkSet(new[] { current, previous });
 ```
 
+`current.Jwk` is the JSON of one key, with its `kid`, its `alg` and `"use":"sig"`.
+
 With ASP.NET Core, [the address is a few lines](aspnetcore.md#tokens-signed-by-the-kms).
+
+## Errors
+
+A `KmipException`, of these [kinds](errors.md) besides those of any request:
+
+| `Kind` | What happened |
+|---|---|
+| `Configuration` | From `Read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits |
+| `InvalidResponse` | From `Sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way |
 
 ## The whole of it
 

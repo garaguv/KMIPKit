@@ -4,9 +4,9 @@ The verification battery of KMIPKit, written in C# on the C# (.NET 8) binding
 (`bindings/csharp`) and its package of crypto-agility
 (`bindings/csharp-agility`). It is the counterpart of `verifications/rust`,
 `verifications/c`, `verifications/cpp`, `verifications/go`,
-`verifications/java` and `verifications/python`: the same command line, the same claims files
-(`verifications/claims`), the same catalogue of checks and the same report, so
-that the reports of one server can be compared line by line. What the battery
+`verifications/java`, `verifications/python` and `verifications/node`: the same
+command line, the same claims files (`verifications/claims`), the same
+catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery
 is and how to read its report is in [`../README.md`](../README.md).
 
 Its second purpose is to prove the C# binding: every check the Rust battery
@@ -81,8 +81,8 @@ In `KmipKit.Verify/`:
 | `Checks/Attributes.cs` | Every attribute, set by the client and by the server | `checks/attributes.rs` |
 | `Checks/Versions.cs` | What each KMIP version defines of its own: KMIP 3.0's operations, users, groups, credentials and attributes | `checks/versions.rs` |
 | `Checks/Agility.cs` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept | `checks/agility.rs` |
-| `Checks/Policies.cs` | The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks/policies.rs` |
-| `Checks/Envelopes.cs` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `rewrap_files` of a folder ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
+| `Checks/Policies.cs` | The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures, the certificates that end soon and one issued again ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks/policies.rs` |
+| `Checks/Envelopes.cs` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `RewrapFiles` of a folder ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
 
 A check is a `Session.Body` given to `session.Check(area, row, variant, sent,
 body)`; the first `Fail` it throws is its outcome. The objects it creates are

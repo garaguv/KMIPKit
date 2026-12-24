@@ -205,12 +205,13 @@ to its specification name.
 
 | Exception | When |
 |---|---|
-| `ObjectDisposedException` | Using a disposed `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Connection` or `Envelope` (except `Listener.Accept()`, which throws `KmipLibraryException` with `ErrorKind.ListenerClosed`). |
-| `InvalidOperationException` | Re-entering or disposing an object from inside its own callback; calling `AsyncPool.Dispose()` in a function an `AsyncPool` calls or in a `LogSink`; calling `Batch.Send()` on an `AsyncPool` batch or `SendAsync()` on a `Client` batch; ABI mismatch when loading `kmipkit_c`; calling `Kmip.LoadLibrary(path)` after already loaded. |
+| `ObjectDisposedException` | Using a disposed `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Connection`, `Envelope`, `BlindIndex`, `KmipRsa` or `KmipECDsa` (except `Listener.Accept()`, which throws `KmipLibraryException` with `ErrorKind.ListenerClosed`). |
+| `InvalidOperationException` | Re-entering or disposing an object from inside its own callback, also with `Transfer.Run`, which uses two clients; calling `AsyncPool.Dispose()` in a function an `AsyncPool` calls or in a `LogSink`; calling `Batch.Send()` on an `AsyncPool` batch or `SendAsync()` on a `Client` batch; ABI mismatch when loading `kmipkit_c`; calling `Kmip.LoadLibrary(path)` after already loaded. |
 | `ArgumentNullException` | Passing `null` for a required argument. |
-| `ArgumentOutOfRangeException` | `TimeSpan.Zero` for timeouts, negative `KeepUnreadAnswer`, port outside `0..65535`, negative pool size, or zero `KmipRefusal` reason. |
+| `ArgumentOutOfRangeException` | `TimeSpan.Zero` for timeouts, negative `KeepUnreadAnswer`, port outside `0..65535`, negative pool size, a negative delay of a `Retry`, a negative number or time in the settings of an `Envelope`, or zero `KmipRefusal` reason. |
 | `ArgumentException` | Passing a non-text `Id` to `Retire`, or passing a `Receipt` from another batch to `BatchResults.Get` or `Batch.Ephemeral`. |
-| `NotSupportedException` | Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. |
+| `NotSupportedException` | Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. Using, with an older `kmipkit_c` of your own, what came after it: in 1.1.0, `Kmip.OpenSslVersion`; in 1.2.0, `InUse` of a pool, `Envelope.RewrapFiles`, and `MessageTimeout`, `MinimumTlsVersion`, `CipherList` and `CipherSuites` of `ListenerOptions` (from `Listener.Bind`); in 1.3.0, `WithReuseDataKeyBytes` and `ClearDataKeys` of an `Envelope`, `BlindIndex`, `Byok`, `Transfer`, `JwsKey`, `KmipRsa` and `KmipECDsa`. With any library, `ImportParameters` of the last two and `KmipECDsa.GenerateKey`. |
+| `EntryPointNotFoundException` | Using `Envelope` with a `kmipkit_c` 1.0.0 of your own: it came in 1.1.0. |
 | `DllNotFoundException` | `kmipkit_c` could not be found or loaded ([troubleshooting](troubleshooting.md#dllnotfoundexception-the-library-is-not-found)). |
 
 `KmipRefusal` is thrown by your own `Handler` callbacks to refuse a server
