@@ -182,7 +182,7 @@ language have a type as objects.
 | Errors and what is seen | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... [(14)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A hook that sees, fills or refuses each request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A log, and an event for each call and each wait | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An adapter for OpenTelemetry [(15)](#notes) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
@@ -240,7 +240,6 @@ A note keeps its number when another goes, so some are missing.
 - **(10)** Nothing instead.
 - **(12)** One that is not critical is ignored. With a critical one, the message is refused.
 - **(13)** The two are one call, with a time limit. The listener says its port.
-- **(14)** The rest is in the text of the error.
 - **(15)** C and C++ have the events, and no adapter.
 - **(16)** In Go no span of a call has a parent. C and C++ have no adapter.
 - **(17)** The span has no parent; C and C++ have no adapter.
