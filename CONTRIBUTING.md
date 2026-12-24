@@ -125,6 +125,9 @@ be accepted.
   or a constant reaches the six without writing a line. A new function of the
   ABI gets its wrapper in each runtime, with its test
   ([decision 0020](docs/decisions/0020-the-bindings.md)).
+- **Every language has everything.** [What each language
+  has](docs/languages.md) is the record. A change that adds something, or
+  closes a gap, changes its row in the same pull request.
 - **What the client decides is a setting.** A timeout, a number of
   attempts, a size: if the value is the program's to choose, it has a
   reasonable default, a method on the builder, a row in
