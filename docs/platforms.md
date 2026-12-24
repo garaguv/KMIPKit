@@ -106,8 +106,7 @@ has the table and which OpenSSL each uses. Every release publishes them
 (`.zip` on Windows) on the GitHub release
 [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0),
 and the packages on their registries
-([which](releases.md#registries); the first of npm
-[is published by hand](node/install.md#from-npm)). The programs
+([which](releases.md#registries)). The programs
 [`kmipkit-probe`](probe.md) and [`kmipkit`](cli.md) and the
 [PKCS#11 module](pkcs11.md) have archives for the same five platforms on
 their own releases; the [Terraform provider](terraform.md) and the
