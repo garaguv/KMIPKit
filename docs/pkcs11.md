@@ -247,6 +247,12 @@ by default, for each handshake. Give the server of the KMS a short one:
     timeout: 3
 ```
 
+### Python, Node.js and .NET
+
+Their TLS is OpenSSL, on Linux, so it takes a key of the KMS as nginx does. What each needs is in its
+guide: [Python](python/platform-keys.md#tls), [Node.js](node/platform-keys.md#tls),
+[.NET 9 or later](csharp/platform-keys.md#tls-on-linux).
+
 ### SSH
 
 ```sh
@@ -399,7 +405,7 @@ that a program in C calls. `tests/programs.rs` runs the programs of this page wi
 these configurations; one that is not installed is skipped, and says so.
 [`pkcs11-build.yml`](../.github/workflows/pkcs11-build.yml) builds the files as they
 are released and tries them, on Linux with every program of this page, from the
-packages of Debian 13.
+packages of Debian 13, but for Node.js, which is that of nodejs.org, and .NET 10.
 
 On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES,
 with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says
@@ -426,3 +432,7 @@ Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) and nginx 1.31.11,
 
 On ESKM the EC keys were registered, since it makes none. No PIN has been tried there, nor
 has any server refused one.
+
+On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried
+against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an
+EC key only from 1.4.0 on. They have not been tried against ESKM.

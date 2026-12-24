@@ -268,6 +268,9 @@ fn curves_sign_with_every_mechanism() {
         let Attribute::EcPoint(point) = &read[1] else {
             panic!("no point")
         };
+        // The private key gives the point too: OpenSSL's provider reads it there.
+        let of_private = session.get_attributes(private, &[AttributeType::EcPoint]);
+        assert_eq!(of_private.unwrap(), read[1..]);
         let size = 2 * (bits as usize).div_ceil(8);
         assert_eq!(point.len(), size + 1 + if bits == 521 { 3 } else { 2 });
         let message = b"a message";
