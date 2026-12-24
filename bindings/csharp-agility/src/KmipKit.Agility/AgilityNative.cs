@@ -276,6 +276,12 @@ internal static unsafe partial class AgilityNative
     internal static partial nint kmip_agility_policy_recipe_name(SafeHandle policy, nuint index);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_policy_recipe(SafeHandle policy, nint recipe, nint made, out ulong rotateEvery, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_policy_under(SafeHandle policy, SafeHandle floor, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_agility_policy_clone(nint policy);
 
     [LibraryImport(LibraryName)]
@@ -292,6 +298,9 @@ internal static unsafe partial class AgilityNative
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_signing_key_sign(SafeHandle key, nint text, out nint signedText, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_signing_key_sign_with(SafeHandle key, nint text, nint digest, out nint signedText, out nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial void kmip_agility_signing_key_free(nint key);

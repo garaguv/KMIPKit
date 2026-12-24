@@ -16,10 +16,7 @@ rotation and the inventory, the store, and the central server with its
 commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. As the C library, it does not have a recipe's contents, a
-policy put under another (`Policy::under` in Rust), another digest than
-SHA-256 to sign a policy with (`sign_with` in Rust; the `openssl` command
-[takes others](../agility/policy-format.md#signed-policies)), nor a central
+a KMS can make. As the C library, it does not have a central
 server's connections with the address of each (`clients` in Rust). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
 in PEM files (in Rust, with any client), and those of a central server are PEM
@@ -83,8 +80,8 @@ refuses, or warns of, a program that asks for another `KmipKit`.
 
 | Class | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `Policy.FromYaml(text)`, `FromFile(path)`, `FromSignedYaml(text, keys)`; its `Name`, `Version`, `Serial`, `Deprecated` and `Recipes`. |
-| `SigningKey`, `TrustedKey` | A private key that signs policies (`Sign(text)`), and a public key signed policies are checked with; both `FromPem`, of any algorithm. |
+| `Policy` | A policy, read and checked: `Policy.FromYaml(text)`, `FromFile(path)`, `FromSignedYaml(text, keys)`; its `Name`, `Version`, `Serial`, `Deprecated` and `Recipes`. `Recipe(name)` is what a recipe says: `Makes`, the request that makes the key (a `KeyRequest`), and `RotateEvery`. `Under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
+| `SigningKey`, `TrustedKey` | A private key that signs policies (`Sign(text)`; `SignWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or null for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both `FromPem`, of any algorithm. |
 | `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `store.Guard(mode)`; `Hook` for a `Client`, a `Pool` or an `AsyncPool`, `CreateKey`, `KeyRequest`, [`Key`, `Rotate`, `RotateIfDue`, `Inventory`](#keys-by-name-rotation-and-the-inventory), `OnFinding`, `SetPolicy`, `Mode`, `Tag`, `Policies()`. Disposed, it refuses every request. A guard of a store keeps the store alive. |
 | `Mode` | `Off`, `Warn` (only report), `Enforce`; `Other`, one of a later library this package does not know (a guard refuses it). |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default), `VendorAttribute`, `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `Other`, as for `Mode`. |

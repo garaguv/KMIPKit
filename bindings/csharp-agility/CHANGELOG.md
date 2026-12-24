@@ -20,6 +20,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   nothing is said of them (`MadeUnder.NotAsked`, `RulesAnswer.NotAsked`).
 - `InventoryCertificate` says `SignatureAlgorithm`, `KeyAlgorithm` and `KeyLength`, and
   `CertificateInventory` has its `Json`. All of it needs `kmipkit_agility_c` 1.3.0.
+- `Policy.Recipe` gives what a recipe says (a `Recipe`): the request that makes its key and
+  how often it is rotated. `Policy.Under` limits a policy with another, the floor.
+  `SigningKey.SignWith` signs a policy with another digest than SHA-256. They need
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
