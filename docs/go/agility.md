@@ -16,10 +16,7 @@ recipe, keys by name with their rotation and the inventory, the store, and
 the central server with its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. As the C library, it does not have a recipe's contents, a
-policy put under another (`Policy::under` in Rust), another digest than
-SHA-256 to sign a policy with (`sign_with` in Rust; the `openssl` command
-[takes others](../agility/policy-format.md#signed-policies)), nor a central
+a KMS can make. As the C library, it does not have a central
 server's connections with the address of each (`clients` in Rust). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
 in PEM files (in Rust, with any client), and those of a central server are PEM
@@ -89,8 +86,8 @@ replace github.com/garaguv/KMIPKit/bindings/go-agility => ../KMIPKit/bindings/go
 
 | Name | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `PolicyFromYAML(text)`, `PolicyFromFile(path)`, `PolicyFromSignedYAML(text, keys)`; its `Name()`, `Version()`, `Serial()`, `Deprecated()` and `Recipes()`. |
-| `SigningKey`, `TrustedKey` | A private key that signs policies (`Sign(text)`), and a public key signed policies are checked with: `SigningKeyFromPEM`, `TrustedKeyFromPEM`, of any algorithm. |
+| `Policy` | A policy, read and checked: `PolicyFromYAML(text)`, `PolicyFromFile(path)`, `PolicyFromSignedYAML(text, keys)`; its `Name()`, `Version()`, `Serial()`, `Deprecated()` and `Recipes()`. `Recipe(name)` is what a recipe says: `Makes`, the request that makes the key (a `KeyRequest`), and `RotateEvery`. `Under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.3.0 on). |
+| `SigningKey`, `TrustedKey` | A private key that signs policies (`Sign(text)`; `SignWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or `""` for a key that signs the text itself, from 1.3.0 on), and a public key signed policies are checked with: `SigningKeyFromPEM`, `TrustedKeyFromPEM`, of any algorithm. |
 | `Guard` | Policies applied to every request: `NewGuard(policy, mode)` or `store.Guard(mode)`; `Hook()` for the client, `Decide`, `CreateKey`, `KeyRequest`, [`Key`, `Rotate`, `RotateIfDue`, `Inventory`](#keys-by-name-rotation-and-the-inventory), `OnFinding`, `SetPolicy`, `SetMode`, `Mode`, `SetTag`, `Tag`, `Policies()`. Its methods may be called from any goroutine. |
 | `Mode` | `ModeOff`, `ModeWarn` (only report), `ModeEnforce`. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `TagApplicationSpecificInformation` (the default), `TagVendorAttribute`, `TagDescription`, `TagOff` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `TagNamespace`, `TagVendor`, `TagAttribute` and `PublicSuffix` name it. |

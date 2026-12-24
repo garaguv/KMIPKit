@@ -117,6 +117,93 @@ func TestPolicies(t *testing.T) {
 	}
 }
 
+// What is inside a recipe.
+func TestRecipes(t *testing.T) {
+	policy := must(agility.PolicyFromYAML(`format: 1
+name: payments
+recipes:
+  dek:
+    object_type: Symmetric Key
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+    rotate_every: 90 days
+  signing:
+    object_type: Key Pair
+    attributes:
+      Cryptographic Algorithm: RSA
+    private_key_attributes:
+      Cryptographic Usage Mask: Sign
+    public_key_attributes:
+      Cryptographic Usage Mask: Verify
+`))
+	defer policy.Close()
+	number := func(attributes *kmipkit.Attributes, tag kmipkit.Tag) int64 {
+		t.Helper()
+		item := attributes.Get(tag)
+		if item == nil {
+			t.Fatalf("no %v", tag)
+		}
+		return item.Number
+	}
+	key := must(policy.Recipe("dek"))
+	if key.Name != "dek" || key.RotateEvery != 90*24*time.Hour || key.Makes.CreateKeyPair != nil {
+		t.Fatalf("the key: %+v", key)
+	}
+	if create := key.Makes.Create; create.ObjectType != kmipkit.ObjectTypeSymmetricKey ||
+		number(create.Attributes, kmipkit.TagCryptographicLength) != 256 {
+		t.Fatalf("the key makes %+v", create)
+	}
+	pair := must(policy.Recipe("signing"))
+	if pair.RotateEvery != 0 || pair.Makes.Create != nil {
+		t.Fatalf("the pair: %+v", pair)
+	}
+	made := pair.Makes.CreateKeyPair
+	if number(made.PrivateKeyAttributes, kmipkit.TagCryptographicUsageMask) != int64(kmipkit.CryptographicUsageMaskSign) ||
+		number(made.PublicKeyAttributes, kmipkit.TagCryptographicUsageMask) != int64(kmipkit.CryptographicUsageMaskVerify) {
+		t.Fatalf("the pair makes %+v", made)
+	}
+	if none := must(policy.Recipe("other")); none != nil {
+		t.Fatalf("a recipe it does not have: %+v", none)
+	}
+}
+
+// A policy under another: its rules are applied to what is sent.
+func TestUnder(t *testing.T) {
+	policy := must(agility.PolicyFromYAML("format: 1\nname: open\n"))
+	defer policy.Close()
+	floor := must(agility.PolicyFromYAML(
+		"format: 1\nname: rsa-only\nrules:\n  - rule: rsa\n    field: Cryptographic Algorithm\n    allow: RSA\n"))
+	defer floor.Close()
+	limited := must(policy.Under(floor))
+	defer limited.Close()
+	if limited.Name() != "open" {
+		t.Fatal(limited)
+	}
+	guard := must(agility.NewGuard(limited, agility.ModeEnforce))
+	defer guard.Close()
+	var rules []string
+	if err := guard.OnFinding(func(finding agility.Finding) { rules = append(rules, finding.Rule) }); err != nil {
+		t.Fatal(err)
+	}
+	client := must(kmipkit.Connect(needServer(t).options(guard.Hook())))
+	defer client.Close()
+	if _, err := client.Create(context.Background(), aes(256)); err == nil {
+		t.Fatal("the floor lets an AES key be made")
+	}
+	if !reflect.DeepEqual(rules, []string{"floor/rsa"}) {
+		t.Fatalf("the rules: %v", rules)
+	}
+	low := must(agility.PolicyFromYAML(policyText))
+	defer low.Close()
+	if _, err := low.Under(floor); kindOf(err) != agility.StatusInvalidPolicy {
+		t.Fatalf("a recipe below the floor: %v", err)
+	}
+	if _, err := low.Under(nil); kindOf(err) != agility.StatusInvalidArgument {
+		t.Fatalf("no floor: %v", err)
+	}
+}
+
 // keyPair is a new EC key pair: the private and public keys in PEM.
 func keyPair(t *testing.T) ([]byte, []byte) {
 	t.Helper()
@@ -148,6 +235,14 @@ func TestSignatures(t *testing.T) {
 	}
 	if _, err := agility.PolicyFromSignedYAML(policyText, []*agility.TrustedKey{trusted}); kindOf(err) != agility.StatusInvalidPolicy {
 		t.Fatalf("not signed: %v", err)
+	}
+	other384 := must(signing.SignWith(policyText, "sha384"))
+	if !strings.Contains(other384, "# kmipkit-signature: sha384:") {
+		t.Fatal(other384)
+	}
+	must(agility.PolicyFromSignedYAML(other384, []*agility.TrustedKey{trusted})).Close()
+	if _, err := signing.SignWith(policyText, "sha1"); kindOf(err) != agility.StatusSignature {
+		t.Fatalf("signed with SHA-1: %v", err)
 	}
 	if _, err := agility.SigningKeyFromPEM([]byte("not a key")); kindOf(err) != agility.StatusSignature {
 		t.Fatalf("not a key: %v", err)
