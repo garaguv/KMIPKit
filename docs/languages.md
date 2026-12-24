@@ -165,7 +165,7 @@ language have a type as objects.
 | The settings of [server compatibility](configuration.md#server-compatibility), for a connection, a batch or one call | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The profiles of the servers known, one from a file or a text, and finding which fits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The tags and values of a vendor, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The list of them [(9)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| The list of them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Measuring what a server needs ([probe](probe.md)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Requests of the server
@@ -174,20 +174,20 @@ language have a type as objects.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Receiving *Put*, *Notify* and *Query* on the connection of the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A listener for them, over TLS or HTTPS, and the certificate of who calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Reading a *Message Extension* in them [(10)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Accepting a connection apart from its TLS handshake; the whole address of the listener [(11)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Reading a *Message Extension* in them [(9)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Accepting a connection apart from its TLS handshake; the whole address of the listener [(10)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ## Errors, logs and telemetry
 
 | Errors and what is seen | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... [(12)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... [(11)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | A hook that sees, fills or refuses each request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A log, and an event for each call and each wait | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| An adapter for OpenTelemetry [(13)](#notes) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
-| Its span for a call of a client, under the span of the program [(14)](#notes) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | ✅ |
-| The same for a call of an asynchronous pool [(15)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| An adapter for OpenTelemetry [(12)](#notes) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
+| Its span for a call of a client, under the span of the program [(13)](#notes) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | ✅ |
+| The same for a call of an asynchronous pool [(14)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ## Helpers
 
@@ -200,26 +200,26 @@ language have a type as objects.
 | Moving keys from a server to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A key of the KMS that signs as a private key of the platform: RSA and EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Decrypting with it: RSA, OAEP [(16)](#notes) | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ |
-| The same for signing: Ed25519 [(17)](#notes) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| TLS with that key [(18)](#notes) | ✅ | 🟡 | ✅ | ❌ | 🟡 | ❌ | ✅ | ❌ |
+| Decrypting with it: RSA, OAEP [(15)](#notes) | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ |
+| The same for signing: Ed25519 [(16)](#notes) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| TLS with that key [(17)](#notes) | ✅ | 🟡 | ✅ | ❌ | 🟡 | ❌ | ✅ | ❌ |
 
 ## Crypto-agility
 
 | [Crypto-agility](agility.md) | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Reading them from a KMS over any connection [(19)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Reading them from a KMS over any connection [(18)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | Refusing or reporting what the policy does not allow; tagging what is made | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| These tasks without blocking a thread [(20)](#notes) | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ |
+| These tasks without blocking a thread [(19)](#notes) | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ |
 | Whether a server can make the keys of a policy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Its certificate in PKCS#12 or from memory [(21)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| All its reports: address of each client, whether it listens, the object of each delivery [(22)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) [(23)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Its certificate in PKCS#12 or from memory [(20)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| All its reports: address of each client, whether it listens, the object of each delivery [(21)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) [(22)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 
 What plugs into the libraries of one language is not here: Spring Boot,
 ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
@@ -235,21 +235,20 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 6. Built from items, in Rust too (`Credential::Other`).
 7. The time limit of the exchange ends it. In no language is what the server did undone.
 8. Nothing instead.
-9. Nothing. Each is found by its name.
-10. One that is not critical is ignored. With a critical one, the message is refused.
-11. The two are one call, with a time limit. The listener says its port.
-12. The rest is in the text of the error.
-13. C and C++ have the events, and no adapter.
-14. In Go no span of a call has a parent. C and C++ have no adapter.
-15. The span has no parent; C and C++ have no adapter.
-16. Use *Decrypt* itself. The key of the library only signs.
-17. .NET has no class for such a key. *Sign*, or `JwsKey` for a JWT.
-18. In C and C++, with the TLS libraries that sign through a callback. The TLS of .NET, Python and Node.js does not take such a key ([platform keys](platform-keys.md)).
-19. TTLV over TLS with PEM files only. A policy can also be read with a client of the program's own and given to the guard, without the refresh.
-20. The task takes a synchronous client: in a thread, or a goroutine in Go, with a client of its own. In C they go step by step over any connection. In Node.js every call of a client is a promise.
-21. PEM files only.
-22. The state it gives has the rest.
-23. The names of the recipes are given, and what they make can be asked of the guard. The other two do not exist; `openssl` signs with other digests.
+9. One that is not critical is ignored. With a critical one, the message is refused.
+10. The two are one call, with a time limit. The listener says its port.
+11. The rest is in the text of the error.
+12. C and C++ have the events, and no adapter.
+13. In Go no span of a call has a parent. C and C++ have no adapter.
+14. The span has no parent; C and C++ have no adapter.
+15. Use *Decrypt* itself. The key of the library only signs.
+16. .NET has no class for such a key. *Sign*, or `JwsKey` for a JWT.
+17. In C and C++, with the TLS libraries that sign through a callback. The TLS of .NET, Python and Node.js does not take such a key ([platform keys](platform-keys.md)).
+18. TTLV over TLS with PEM files only. A policy can also be read with a client of the program's own and given to the guard, without the refresh.
+19. The task takes a synchronous client: in a thread, or a goroutine in Go, with a client of its own. In C they go step by step over any connection. In Node.js every call of a client is a promise.
+20. PEM files only.
+21. The state it gives has the rest.
+22. The names of the recipes are given, and what they make can be asked of the guard. The other two do not exist; `openssl` signs with other digests.
 
 ## How it is known
 
