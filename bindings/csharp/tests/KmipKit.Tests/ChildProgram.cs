@@ -74,6 +74,26 @@ internal static class ChildProgram
                     }
                 }
                 return 0;
+            case "older-envelope":
+                Kmip.LoadLibrary(arguments[1]);
+                foreach (Action use in new Action[]
+                {
+                    () => new Envelope("a key").Dispose(),
+                    () => Envelope.Info(new byte[1]),
+                    () => Envelope.InfoFile("sealed"),
+                })
+                {
+                    try
+                    {
+                        use();
+                        Console.WriteLine("accepted");
+                    }
+                    catch (NotSupportedException refused)
+                    {
+                        Console.WriteLine(refused.Message);
+                    }
+                }
+                return 0;
             case "busy-sink":
                 BusySink();
                 return 7;

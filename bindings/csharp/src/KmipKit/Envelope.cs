@@ -49,7 +49,7 @@ public sealed unsafe class Envelope : IDisposable
     public Envelope(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        Library.EnsureLoaded();
+        Library.Require("kmip_envelope_new", "kmipkit_c 1.1.0");
         using var arena = new MarshalArena();
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();
@@ -463,7 +463,7 @@ public sealed unsafe class Envelope : IDisposable
     /// <summary>What <paramref name="sealedData"/> says of itself, without the KMS.</summary>
     public static SealedInfo Info(ReadOnlySpan<byte> sealedData)
     {
-        Library.EnsureLoaded();
+        Library.Require("kmip_envelope_info", "kmipkit_c 1.1.0");
         using var arena = new MarshalArena();
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();
@@ -478,7 +478,7 @@ public sealed unsafe class Envelope : IDisposable
     public static SealedInfo InfoFile(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        Library.EnsureLoaded();
+        Library.Require("kmip_envelope_info_file", "kmipkit_c 1.1.0");
         using var arena = new MarshalArena();
         nint outPtr = arena.AllocPointer();
         nint errPtr = arena.AllocPointer();
