@@ -48,7 +48,7 @@ func (r *keyPair) Metadata(_ context.Context, request resource.MetadataRequest, 
 func (r *keyPair) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		Description: "A private key and its public key, made by the server. The private key never leaves it, and neither key is in the state.",
-		Attributes: attributes(map[string]schema.Attribute{
+		Attributes: attributes("the private key", map[string]schema.Attribute{
 			"private_key_name": schema.StringAttribute{Required: true,
 				Description: "The *Name* of the private key. Changed in place."},
 			"public_key_name": schema.StringAttribute{Required: true,

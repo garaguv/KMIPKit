@@ -56,7 +56,7 @@ output "signing_public_key" {
 
 ### Read-only
 
-- `id` (text) The *Unique Identifier* the server gave the object. Of a key pair, that of the private key.
+- `id` (text) The *Unique Identifier* of the private key.
 - `public_key_id` (text) The *Unique Identifier* of the public key.
 - `public_key_state` (text) The *State* of the public key.
 - `state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`.

@@ -61,7 +61,7 @@ resource of another provider.
 
 ### Read-only
 
-- `id` (text) The *Unique Identifier* the server gave the object. Of a key pair, that of the private key.
+- `id` (text) The *Unique Identifier* of the object.
 - `state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`.
 <!-- end -->
 

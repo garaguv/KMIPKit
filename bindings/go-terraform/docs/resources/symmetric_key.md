@@ -54,7 +54,7 @@ resource "kmip_symmetric_key" "payments" {
 
 ### Read-only
 
-- `id` (text) The *Unique Identifier* the server gave the object. Of a key pair, that of the private key.
+- `id` (text) The *Unique Identifier* of the key.
 - `state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`.
 <!-- end -->
 

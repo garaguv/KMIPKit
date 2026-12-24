@@ -30,7 +30,7 @@ func (r *symmetricKey) Metadata(_ context.Context, request resource.MetadataRequ
 func (r *symmetricKey) Schema(_ context.Context, _ resource.SchemaRequest, response *resource.SchemaResponse) {
 	response.Schema = schema.Schema{
 		Description: "A symmetric key the server makes. The key itself never leaves the server, and is not in the state.",
-		Attributes: attributes(map[string]schema.Attribute{
+		Attributes: attributes("the key", map[string]schema.Attribute{
 			"name": schema.StringAttribute{Required: true,
 				Description: "Its *Name*. Changed in place."},
 			"algorithm": schema.StringAttribute{Required: true,
