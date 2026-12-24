@@ -14,7 +14,7 @@ library handles the versions *of KMIP* is another page:
 |---|---|
 | Versions | Each published package has its own. Today the probe is `1.1.0`, the plugins of the editors and the crate, the C library and the Go module of crypto-agility `1.2.0`, and the others `1.3.0`; the first stable version was `1.0.0`. |
 | Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0 and 1.3.0, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0, 1.0.0 and 1.1.0; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2, 1.1.0 and 1.2.0, its C library and Go module 1.0.1, 1.1.0 and 1.2.0, the others 1.1.0, 1.2.0 and 1.3.0); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1, 1.2.0 and 1.3.0, the command line 1.2.0 and 1.3.0, the plugins 1.2.0); [Node.js](node.md), its crypto-agility, the [Terraform provider](terraform.md), the [image for Kubernetes](kubernetes.md) and the [PKCS#11 module](pkcs11.md) start at 1.3.0. The first release of a package is started by hand; the later ones start by themselves from their release commit. |
-| Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. The npm packages `kmipkit` and `kmipkit-agility` have their first version, 1.3.0, published [by hand](#the-first-release-of-the-nodejs-packages) after its GitHub release. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
+| Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
 | Changelogs | One per package: a section per release, and what is not released yet under *Unreleased*. |
 | ABI of the C libraries | `1` (`KMIP_ABI_VERSION`), the same since 0.1.0; that of crypto-agility, `1` (`KMIP_AGILITY_ABI_VERSION`). |
 
@@ -36,7 +36,7 @@ library handles the versions *of KMIP* is another page:
 | `java-agility` | The jar `io.github.kmipkit:kmipkit-agility` | [`bindings/java-agility/pom.xml`](../bindings/java-agility/pom.xml) | `java-agility-vX.Y.Z` | [CHANGELOG](../bindings/java-agility/CHANGELOG.md) |
 | `csharp-agility` | The NuGet package `KmipKit.Agility` | [`bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj`](../bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj) | `csharp-agility-vX.Y.Z` | [CHANGELOG](../bindings/csharp-agility/CHANGELOG.md) |
 | `cpp-agility` | The C++20 package `kmipkit-agility-cpp`: CMake source archive | [`bindings/cpp-agility/CMakeLists.txt`](../bindings/cpp-agility/CMakeLists.txt) | `cpp-agility-vX.Y.Z` | [CHANGELOG](../bindings/cpp-agility/CHANGELOG.md) |
-| `python-agility` | The package `kmipkit-agility` | [`bindings/python-agility/pyproject.toml`](../bindings/python-agility/pyproject.toml) | `python-agility-vX.Y.Z` | [CHANGELOG](../bindings/python-agility/CHANGELOG.md) |
+| `python-agility` | The package `kmipkit-agility` | [`bindings/python-agility/pyproject.toml`](../bindings/python-agility/pyproject.toml) and `__version__` | `python-agility-vX.Y.Z` | [CHANGELOG](../bindings/python-agility/CHANGELOG.md) |
 | `go-agility` | The module `github.com/garaguv/KMIPKit/bindings/go-agility` | [`bindings/go-agility/version.go`](../bindings/go-agility/version.go) (`ModuleVersion`) | `bindings/go-agility/vX.Y.Z` | [CHANGELOG](../bindings/go-agility/CHANGELOG.md) |
 | `node-agility` | The npm package `kmipkit-agility` (from 1.3.0 on) | [`bindings/node-agility/package.json`](../bindings/node-agility/package.json), as `node` | `node-agility-vX.Y.Z` | [CHANGELOG](../bindings/node-agility/CHANGELOG.md) |
 | `cli` | The [command line](cli.md): the crate `kmipkit-cli` and the program `kmipkit` (from 1.1.0 on) | [`crates/kmipkit-cli/Cargo.toml`](../crates/kmipkit-cli/Cargo.toml) | `cli-vX.Y.Z` | [CHANGELOG](../crates/kmipkit-cli/CHANGELOG.md) |
@@ -63,8 +63,8 @@ then. From 1.0.0 on it is `github.com/garaguv/KMIPKit/bindings/go`
 `cargo xtask release versions` prints them, with `ready` when the changelog
 has the dated section of the version and `unreleased` when it has not: the
 release workflow releases nothing that is not `ready`. `cargo xtask check`
-fails if Python's two versions differ, if a released package's version has
-no dated section in its changelog, or if what depends on a package does not
+fails if the two versions of a Python package or of the C++ binding differ, if a
+released package's version has no dated section in its changelog, or if what depends on a package does not
 ask for the version next to it.
 
 ### What asks for the version of another
@@ -84,6 +84,8 @@ ask for the version next to it.
 | `terraform` | `.../bindings/go vX.Y.Z` | Its `go.mod`, as `go-agility`. It is built from this repository, with the Go package and the C library of its commit, and waits for the release of neither |
 | `kubernetes` | No version | It is built with the `kmipkit` of its commit, by its path, and waits for no release |
 | `pkcs11` | No version | As `kubernetes` |
+| `go` | The releases of `c` and `c-agility` that its command [`kmipkit-library`](go/install.md) downloads | `cVersion` and `agilityVersion` in `bindings/go/cmd/kmipkit-library/main.go` |
+| `cpp`, `cpp-agility` | The release of `c`, and of `c-agility`, that the [option of CMake](cpp/install.md) downloads | `KMIPKIT_C_RELEASE` in `bindings/cpp/CMakeLists.txt`, `KMIPKIT_AGILITY_C_RELEASE` in `bindings/cpp-agility/CMakeLists.txt` |
 | `c-agility` | `kmipkit_c`, that version or a newer one of its ABI | Nothing to write: `make dist` puts it in `kmipkit_agility.pc`, from the `Cargo.toml` of `kmipkit-ffi` |
 
 `cargo xtask check` holds each of them to the version in this repository, and
@@ -257,9 +259,9 @@ library alone reaches their users through the C release.
 
 Every release has notes, `SHA256SUMS` over its files, and a [build provenance
 attestation](#checking-a-download) of each file. The notes start with
-how to install that release (the registry's command, and for Java, C#, C++ and Go
-a link to each archive of the C library they load, of the release the
-list names) and the list of the releases of every package, the ones made
+how to install that release (the registry's command, and for C++, Go and the C
+library of crypto-agility a link to each archive of the C library they need, of
+the release the list names) and the list of the releases of every package, the ones made
 with it or else the last of each: the libraries first, a table for each language, then the
 command line, the editor plugins and the integrations (`cargo xtask release head`); then comes the section of its
 changelog, under *What changed*. The release is called `KMIPKit X.Y.Z: ` and the package
@@ -394,8 +396,8 @@ a prebuilt library has to take it from somewhere:
 
 | | OpenSSL | Why | What it costs |
 |---|---|---|---|
-| Linux archives, of `c`, `c-agility` and `probe` | The system's, `libssl.so.3`, linked dynamically | What every library of a Linux system does: the distribution's security updates apply at once, and its FIPS provider and configuration are used. | The system must have OpenSSL 3 (all those in the table above do). |
-| macOS and Windows archives, of `c`, `c-agility` and `probe` | Built into the library or the program (feature `vendored-openssl`, the OpenSSL that `Cargo.lock` pins in `openssl-src`) | Neither system has an OpenSSL a library can link. A library that depends on Homebrew's or on an installer's would not load elsewhere. | A vulnerability of OpenSSL is fixed only by a new release of `kmipkit_c`, `kmipkit_agility_c` and `kmipkit-probe` (a PATCH, built with the fixed `openssl-src`). No FIPS provider. |
+| Linux archives, of `c`, `c-agility`, `probe` and `cli` | The system's, `libssl.so.3`, linked dynamically | What every library of a Linux system does: the distribution's security updates apply at once, and its FIPS provider and configuration are used. | The system must have OpenSSL 3 (all those in the table above do). |
+| macOS and Windows archives, of `c`, `c-agility`, `probe` and `cli` | Built into the library or the program (feature `vendored-openssl`, the OpenSSL that `Cargo.lock` pins in `openssl-src`) | Neither system has an OpenSSL a library can link. A library that depends on Homebrew's or on an installer's would not load elsewhere. | A vulnerability of OpenSSL is fixed only by a new release of `kmipkit_c`, `kmipkit_agility_c`, `kmipkit-probe` and `kmipkit-cli` (a PATCH, built with the fixed `openssl-src`). No FIPS provider. |
 | Terraform provider, from 1.3.0 on, every platform | Built in | A provider is one file, and Terraform's own image has no OpenSSL. | As above, for the provider. It does not find the system's authorities by itself: `ca` says which. |
 | Image for Kubernetes, from 1.3.0 on | Built in | The image has one file and no system. | As above, for the image. |
 | PKCS#11 module, from 1.3.0 on, every platform | Built in | The OpenSSL of the program may be the one that calls the module, which then would call itself ([decision 0055](decisions/0055-pkcs11-module.md)). | As above, for the module. Without `ca` it does not find the system's authorities. |
@@ -410,9 +412,10 @@ is what `kmip_openssl_version()` says (from 1.1.0 on, in every language:
 `kmipkit::openssl_version()`, `Kmip.openSslVersion()`, `Kmip.OpenSslVersion`,
 `kmipkit.openssl_version()`, `kmipkit.OpenSSLVersion()`, `opensslVersion()`). When OpenSSL
 publishes an advisory that affects TLS clients, the maintainer releases a
-PATCH, with the fixed version, of the C libraries, of the probe, of the
-Python and npm packages, and from 1.1.0 on of the jars and the NuGet packages,
-core and crypto-agility, which carry it too. Each package that carries
+PATCH, with the fixed version, of every package of the table that has it built
+in: the C libraries, the probe, the command line, the Python and npm packages,
+the jars and the NuGet packages, core and crypto-agility, the Terraform
+provider, the image for Kubernetes and the PKCS#11 module. Each package that carries
 OpenSSL has its licence text, `LICENSE-OpenSSL.txt` (Apache-2.0, as
 KMIPKit).
 
@@ -457,7 +460,8 @@ its own:
 
 ### A signature from Maven Central
 
-Every file of `io.github.kmipkit:kmipkit` and `kmipkit-agility` on Maven Central has a signature
+Every file of `io.github.kmipkit:kmipkit`, `kmipkit-agility` and
+`kmipkit-spring-boot-starter` on Maven Central has a signature
 next to it (`kmipkit-X.Y.Z.jar.asc`), made with the project's release key:
 
 | | |
@@ -717,10 +721,10 @@ their language that has the envelope, 1.1.0 of `java` and of `csharp`:
 
 ### The first release of the Node.js packages
 
-`node` and `node-agility` are ready to be built and released by the
-workflow, but **npm has neither package yet**. The account and the
-environment (steps 1 and 2) are of 2026-12-23; the rest only the maintainer
-can do:
+`node` and `node-agility` went out so with 1.3.0, on 2026-12-24: steps 1 to 5
+are done, and npm has both packages. **Steps 6 and 7 remain**, and only the
+maintainer can do them. (npm also lists a version `0.0.0-stage` of each, a
+placeholder it made itself at the first publish.)
 
 1. **An account on [npmjs.com](https://www.npmjs.com)** with two-factor
    authentication and a verified e-mail address. The names `kmipkit` and
@@ -775,7 +779,8 @@ hand as in step 5.
 library of its commit, and is released alone, or with the rest, once its
 changelog has `## [1.3.0] - YYYY-MM-DD`:
 `gh workflow run release.yml --ref main -f package=terraform -f publish=true`.
-The GitHub release is enough to use it from a directory
+1.3.0 was released so on 2026-12-24, before the steps below, of which only the
+environment is made. The GitHub release is enough to use it from a directory
 ([install](terraform.md#install)). For `terraform init` to find it, the
 maintainer does this once, before that release or after it:
 
@@ -794,7 +799,7 @@ maintainer does this once, before that release or after it:
    repository only, with *Contents: Read and write* (the organisation must
    allow such tokens). It expires: a year at most.
 4. **The environment `terraform-registry`** of this repository, protected as the
-   others ([environments](#environments-and-secrets)), with the secrets
+   others ([environments](#environments-and-secrets); made on 2026-12-24), with the secrets
    `TERRAFORM_REPOSITORY_TOKEN`, `TERRAFORM_GPG_PRIVATE_KEY`
    (`gpg --armor --export-secret-keys "KMIPKit Terraform provider"`) and
    `TERRAFORM_GPG_PASSPHRASE`.
@@ -822,7 +827,7 @@ a PATCH.
 once its changelog has `## [1.3.0] - YYYY-MM-DD`:
 `gh workflow run release.yml --ref main -f package=kubernetes -f publish=true`.
 Its manifests name the image in `ghcr.io`, so the release is of use when the image
-is there. The maintainer does this once:
+is there. The maintainer does this once; it was done on 2026-12-24, with 1.3.0:
 
 1. **The environment `ghcr`** of this repository, before the release, protected as
    the others ([environments](#environments-and-secrets)). It has no secret: the
@@ -857,7 +862,7 @@ described below ([what is set up](#what-is-set-up)). The reasons are in [decisio
 |---|---|---|---|---|---|
 | `rust` | crates.io | [`kmipkit`](https://crates.io/crates/kmipkit) | `crates-io` | `crates-io` | crates.io's trusted publishing: no secret ([crates.io](#cratesio)) |
 | `python` | PyPI | [`kmipkit`](https://pypi.org/project/kmipkit/) | `pypi` | `pypi` | PyPI's trusted publishing: no secret ([PyPI](#pypi)) |
-| `node` | npm | `kmipkit` | `npm` | `npm` | npm's trusted publishing: no secret; the first publish is by hand ([how](#the-first-release-of-the-nodejs-packages)) |
+| `node` | npm | `kmipkit` | `npm` | `npm` | npm's trusted publishing, [to be set up](#what-is-set-up): no secret; the first publish was by hand ([how](#the-first-release-of-the-nodejs-packages)) |
 | `java` | Maven Central | `io.github.kmipkit:kmipkit` | `maven-central` | `maven-central` | A Central Portal user token and the project's GPG key, as secrets ([Maven Central](#maven-central)) |
 | `csharp` | NuGet | [`KmipKit`](https://www.nuget.org/packages/KmipKit) | `nuget` | `nuget` | NuGet's trusted publishing: no secret ([NuGet](#nuget)) |
 | `probe` | crates.io | [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe) | `crates-io` | `crates-io` | As `rust`; the first publish was by hand ([how](#the-first-release-of-the-probe)) |
@@ -888,29 +893,32 @@ anywhere (cargo takes no `.crate` file from a URL).
 
 ```mermaid
 flowchart LR
-  build["build: rust, c, java, csharp, cpp, python, node, each with its -agility, probe, cli, terraform, kubernetes and pkcs11"] --> publish["publish: tags, GitHub releases"]
+  build["build: rust, c, java, csharp, cpp, python, node, each with its -agility, probe, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes and pkcs11"] --> publish["publish: tags, GitHub releases"]
   publish -->|rust, probe, rust-agility or cli released| crates["crates-io"]
   publish -->|python released| pypi["pypi"]
   publish -->|node released| npm["npm"]
   publish -->|java released| maven["maven-central"]
   publish -->|csharp released| nuget["nuget"]
   publish -->|go released| proxy["go-proxy"]
+  publish -->|vscode or jetbrains released| marketplaces["marketplaces"]
   publish -->|terraform released| terraform["terraform-registry"]
   publish -->|kubernetes released| ghcr["ghcr"]
 ```
 
-(Each registry job but the first runs for the package named or for its
-`-agility`, the core's first when both are released.)
+(The jobs of PyPI, npm, Maven Central, NuGet and Go run for the package named or
+for its `-agility`, the core's first when both are released; those of Maven
+Central and NuGet, also for `java-spring-boot` and `csharp-aspnetcore`.)
 
 - **After the GitHub release, and only then.** The job `publish` says
   which packages have their release (output `released`); a registry job
   runs for its package only if it is there. A dry run (`publish=false`)
   makes no release, so no registry job runs.
-- **With an approval.** The jobs of crates.io, PyPI, npm, Maven Central and NuGet run
-  in a GitHub environment of their name, which waits for the maintainer to
-  approve it (the run's page, *Review deployments*) and accepts only
-  `main`, `release/*` and `hotfix/*`. `go-proxy` uploads nothing and has
-  none.
+- **With an approval.** Each job runs in a GitHub environment of its name,
+  which waits for the maintainer to approve it (the run's page, *Review
+  deployments*) and accepts only `main`, `release/*` and `hotfix/*`. Two do not
+  wait: `marketplaces`, whose environment [has no protection
+  yet](#what-is-set-up) and no secret, and `go-proxy`, which uploads nothing and
+  has no environment.
 - **Apart.** No registry job needs another: one that fails, or is not
   approved, stops none of the rest, and the run is marked failed.
 - **From the release's commit.** When two commits with the same new version
@@ -937,7 +945,7 @@ of that environment, after its approval.
 
 | Environment | Secrets |
 |---|---|
-| `crates-io` | None ([crates.io](#cratesio)) |
+| `crates-io` | None, but for the first publish of a crate: `CARGO_REGISTRY_TOKEN`, deleted after it ([crates.io](#cratesio)) |
 | `pypi` | None ([PyPI](#pypi)) |
 | `npm` | None ([npm](#npm)) |
 | `maven-central` | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` ([Maven Central](#maven-central)) |
@@ -946,7 +954,8 @@ of that environment, after its approval.
 | `terraform-registry` | `TERRAFORM_REPOSITORY_TOKEN`, `TERRAFORM_GPG_PRIVATE_KEY`, `TERRAFORM_GPG_PASSPHRASE`; without the first two, nothing is published ([the provider](#the-first-release-of-the-terraform-provider)) |
 | `ghcr` | None ([the image](#the-first-release-of-the-image-for-kubernetes)) |
 
-Each has the same protection: *Settings > Environments > (the
+Each must have the same protection (`marketplaces` [has none
+yet](#what-is-set-up)): *Settings > Environments > (the
 environment)*, *Required reviewers*: the maintainer; *Deployment branches
 and tags*: *Selected branches and tags*, `main`, `release/*` and
 `hotfix/*` (the branches releases are made from: [branching](branching.md)).
@@ -960,19 +969,19 @@ any protection.
 
 ### What is set up
 
-As last checked, on 2026-12-17, before the release of 1.0.0:
+As last checked, on 2026-12-24, after the release of 1.3.0:
 
 | Registry | Done | Still to do |
 |---|---|---|
-| crates.io | The environment `crates-io` (approval; `main`, `release/*`, `hotfix/*`) with no secret; the trusted publisher of `kmipkit`, `kmipkit-probe` and `kmipkit-agility` (`garaguv/KMIPKit`, `release.yml`, environment `crates-io`); `kmipkit` 0.1.0 to 0.4.0 published (0.1.0 to 0.3.0 with a token, deleted and revoked on 2026-12-11; 0.4.0 by trusted publishing); `kmipkit-probe` 0.1.0 (by hand) and 0.2.0 (trusted publishing). The first two trusted publishers were made again with the owner `garaguv` on 2026-12-17; that day the three went out at 1.0.0, `kmipkit-agility` with a token, deleted from GitHub after. `kmipkit-cli`: 1.1.0 published with a token ([how](#the-first-release-of-the-command-line)), 1.2.0 by trusted publishing (checked on 2026-12-23). | Nothing. |
-| PyPI | The trusted publisher of `kmipkit` and that of `kmipkit-agility`, a pending one until its first upload (`garaguv/KMIPKit`, `release.yml`, environment `pypi`; both of 2026-12-17); the environment `pypi` (approval; `main`, `release/*`, `hotfix/*`); `kmipkit` 0.1.0 to 1.0.0 and `kmipkit-agility` 1.0.0 published (each a sdist and five wheels). | Nothing. |
-| npm | The account, and the environment `npm` (approval; `main`, `release/*`, `hotfix/*`), both of 2026-12-23. | [The first publish of each package](#the-first-release-of-the-nodejs-packages), by hand, and their two trusted publishers. |
-| Maven Central | The environment `maven-central` and its four secrets; the [release key](#a-signature-from-maven-central), found on keyserver.ubuntu.com on 2026-12-10; the namespace `io.github.kmipkit`, *Verified* through the GitHub organisation `KMIPKit`; `io.github.kmipkit:kmipkit` 0.1.0 to 1.0.0 and `kmipkit-agility` 1.0.0 uploaded and validated, published by Central. | Nothing. |
-| NuGet | The environment `nuget` (approval; `main`, `release/*`, `hotfix/*`), with no secret; the account on nuget.org and its trusted publishing policy (`garaguv/KMIPKit`, `release.yml`, environment `nuget`; of 2026-12-17); the variable `NUGET_USER`; `KmipKit` and `KmipKit.Agility` 1.0.0 pushed. | Nothing. |
-| Go | Nothing is needed; proxy.golang.org serves `v0.1.0` to `v0.4.0` at the old path, and 1.0.0 of both modules at the new one. | |
-| The editors' marketplaces | Nothing. | Everything, if they are wanted: [the plugins](#the-first-release-of-the-plugins-of-the-editors). |
-| The registries of Terraform and OpenTofu (2026-12-22) | Nothing. | Everything: [the provider](#the-first-release-of-the-terraform-provider). |
-| GitHub's registry of containers (2026-12-22) | Nothing. | Everything: [the image](#the-first-release-of-the-image-for-kubernetes). |
+| crates.io | The environment `crates-io` (approval; `main`, `release/*`, `hotfix/*`); the trusted publisher of each of the four crates (`garaguv/KMIPKit`, `release.yml`, environment `crates-io`); `kmipkit` 0.1.0 to 0.4.0 published (0.1.0 to 0.3.0 with a token, deleted and revoked on 2026-12-11; 0.4.0 by trusted publishing); `kmipkit-probe` 0.1.0 (by hand) and 0.2.0 (trusted publishing). The first two trusted publishers were made again with the owner `garaguv` on 2026-12-17; that day the three went out at 1.0.0, `kmipkit-agility` with a token, deleted from GitHub after. `kmipkit-cli`: 1.1.0 published with a token ([how](#the-first-release-of-the-command-line)), the later ones by trusted publishing. crates.io has `kmipkit` and `kmipkit-cli` 1.3.0, `kmipkit-agility` 1.2.0 and `kmipkit-probe` 1.1.0. | Delete the secret `CARGO_REGISTRY_TOKEN` of the environment, which is still there since the first publish of `kmipkit-cli` (2026-12-18), and revoke its token. |
+| PyPI | The trusted publisher of `kmipkit` and that of `kmipkit-agility`, a pending one until its first upload (`garaguv/KMIPKit`, `release.yml`, environment `pypi`; both of 2026-12-17); the environment `pypi` (approval; `main`, `release/*`, `hotfix/*`); `kmipkit` 0.1.0 to 1.3.0 and `kmipkit-agility` 1.0.0 to 1.3.0 published (each a sdist and five wheels). | Nothing. |
+| npm | The account, and the environment `npm` (approval; `main`, `release/*`, `hotfix/*`), both of 2026-12-23; `kmipkit` and `kmipkit-agility` 1.3.0 published by hand on 2026-12-24. | The trusted publisher of each package, and their publishing access ([steps 6 and 7](#the-first-release-of-the-nodejs-packages)). |
+| Maven Central | The environment `maven-central` and its four secrets; the [release key](#a-signature-from-maven-central), found on keyserver.ubuntu.com on 2026-12-10; the namespace `io.github.kmipkit`, *Verified* through the GitHub organisation `KMIPKit`; `io.github.kmipkit:kmipkit` 0.1.0 to 1.3.0, `kmipkit-agility` 1.0.0 to 1.3.0 and `kmipkit-spring-boot-starter` 1.1.0 to 1.3.0 uploaded and validated, published by Central. | Nothing. |
+| NuGet | The environment `nuget` (approval; `main`, `release/*`, `hotfix/*`), with no secret; the account on nuget.org and its trusted publishing policy (`garaguv/KMIPKit`, `release.yml`, environment `nuget`; of 2026-12-17); the variable `NUGET_USER`; `KmipKit` and `KmipKit.Agility` 1.0.0 to 1.3.0 and `KmipKit.AspNetCore` 1.1.0 to 1.3.0 pushed. | Nothing. |
+| Go | Nothing is needed; proxy.golang.org serves `v0.1.0` to `v0.4.0` at the old path, and at the new one 1.0.0 to 1.3.0 of the core's module, 1.0.0 to 1.2.0 of crypto-agility's and 1.2.0 and 1.3.0 of that of OpenTelemetry. | |
+| The editors' marketplaces | The environment `marketplaces`, made by the release of 1.1.0 (2026-12-18): with no protection and no secret. | Everything, if they are wanted, the protection of the environment first: [the plugins](#the-first-release-of-the-plugins-of-the-editors). |
+| The registries of Terraform and OpenTofu | The environment `terraform-registry` (approval; `main`, `release/*`, `hotfix/*`), of 2026-12-24, with no secret yet. | The rest: [the provider](#the-first-release-of-the-terraform-provider). |
+| GitHub's registry of containers | The environment `ghcr` (approval; `main`, `release/*`, `hotfix/*`), of 2026-12-24, with no secret; the image `kmipkit-kubernetes` 1.3.0, which anyone can pull. | Nothing. |
 
 The release tags of the packages are protected: none can be moved or
 deleted ([what GitHub enforces](branching.md#what-github-enforces)).
@@ -1088,8 +1097,10 @@ install script, and the job runs none.
 Coordinates: **`io.github.kmipkit:kmipkit:X.Y.Z`**. The jar is the same jar
 as the release's: up to 1.0.0 with no native library, which came from a C
 release; from 1.1.0 on with it inside ([Java install](java/install.md)). What follows is the same for
-**`io.github.kmipkit:kmipkit-agility:X.Y.Z`**, from `bindings/java-agility`,
-which the same job publishes after the core's.
+**`io.github.kmipkit:kmipkit-agility:X.Y.Z`**, from `bindings/java-agility`, and
+for **`io.github.kmipkit:kmipkit-spring-boot-starter:X.Y.Z`**, from
+`bindings/java-spring-boot`, which has no C library: the same job publishes them
+after the core's.
 
 The job checks out the tagged commit and builds the jars again (`mvn
 package`: they are reproducible, from `project.build.outputTimestamp`),
@@ -1194,7 +1205,10 @@ coordinates, so that Maven and Gradle point their users at the new ones
 Package IDs: **`KmipKit`** (`bindings/csharp/src/KmipKit/KmipKit.csproj`), tagged
 `csharp-vX.Y.Z`, and **`KmipKit.Agility`**
 (`bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj`), tagged
-`csharp-agility-vX.Y.Z`, made and published the same way after it. The `.nupkg` carries `KmipKit.dll` (targeting `net8.0`,
+`csharp-agility-vX.Y.Z`, made and published the same way after it; and then
+**`KmipKit.AspNetCore`**
+(`bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj`),
+tagged `csharp-aspnetcore-vX.Y.Z`, without a C library. The `.nupkg` of the core carries `KmipKit.dll` (targeting `net8.0`,
 `IsAotCompatible=true`), XML documentation (`KmipKit.xml`), README and licence,
 and, from 1.1.0 on, `kmipkit_c` for the five platforms in
 `runtimes/<rid>/native/` with `LICENSE-OpenSSL.txt` (up to 1.0.0 it had no
@@ -1224,7 +1238,7 @@ release ([what is set up](#what-is-set-up)):
    add a policy: *Package Owner*, the maintainer's account; *Repository Owner*
    `garaguv`; *Repository* `KMIPKit`; *Workflow File* `release.yml` (the name
    only); *Environment* `nuget`. It is for every package of that owner: one
-   policy does for both ids, also before they exist.
+   policy does for the three ids, also before they exist.
 2. In GitHub, *Settings > Environments > nuget > Environment variables > Add
    environment variable*: `NUGET_USER`, the user name on nuget.org (not the
    email address). Without it the job stops and says so.
@@ -1255,9 +1269,9 @@ C package manager (Conan, vcpkg) has it.
   means exists, a `hotfix/` branch cut from the older release's tag
   ([branching](branching.md#a-fix-of-an-older-minor)), for the maintainer to
   use when a fix warrants it.
-- **A security fix** (of KMIPKit, or of the OpenSSL built into the macOS,
-  Windows, Python, Terraform and PKCS#11 files and into the image for Kubernetes) is released as soon as it is ready, as a PATCH
-  of every package that carries it.
+- **A security fix** (of KMIPKit, or of [the OpenSSL built
+  in](#openssl-in-the-prebuilt-libraries)) is released as soon as it is ready,
+  as a PATCH of every package that carries it.
 - **Compatibility**: a PATCH and a MINOR never break; a MAJOR may, and its
   changelog says how. What is deprecated is said one MINOR before it is
   removed. The ABI number says whether binaries still fit, whatever the

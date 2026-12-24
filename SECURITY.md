@@ -63,8 +63,10 @@ In scope, in the code of this repository and in the files a release ships:
 - anything in the build, the generated code or the workflows that would
   let someone else change what is built;
 - a known vulnerability of OpenSSL in a file a release ships with OpenSSL
-  built in: the macOS and Windows archives of the C library and of the
-  probe, and every Python wheel. There the OpenSSL is the project's to update, with a new
+  built in: the macOS and Windows archives of the C libraries, of the probe
+  and of the command line; the Python wheels, the jars, the NuGet and the npm
+  packages; the Terraform provider, the PKCS#11 module and the image for
+  Kubernetes. There the OpenSSL is the project's to update, with a new
   release of each package that carries it
   ([OpenSSL in the prebuilt libraries](docs/releases.md#openssl-in-the-prebuilt-libraries),
   [what is supported](docs/releases.md#what-is-supported)).
@@ -75,7 +77,8 @@ Not vulnerabilities of this project, though worth knowing:
   differences this project has found are in
   [docs/interop/](docs/interop/README.md));
 - vulnerabilities in OpenSSL where the library uses the system's: built
-  from source, and the Linux archives of a release. The system's updates
+  from source, and the Linux archives of the C libraries, of the probe and of
+  the command line. The system's updates
   fix them;
 - the effects of options that say what they do: `insecure_skip_verification`,
   `insecure_accept_anyone`;

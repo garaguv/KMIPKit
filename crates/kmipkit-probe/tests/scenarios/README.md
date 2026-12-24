@@ -1,8 +1,8 @@
 # The scenarios of the probe's tests
 
 Each `.txt` file here is one run of the probe against the fake server, and
-what it must give: the same in Rust, C, Java, C#, C++, Python and Go, whose
-tests all read these files. The Rust test (`crates/kmipkit-probe/tests/scenarios.rs`)
+what it must give: the same in Rust, C, Java, C#, C++, Python, Go and
+Node.js, whose tests all read these files. The Rust test (`crates/kmipkit-probe/tests/scenarios.rs`)
 writes the second half:
 
 ```sh

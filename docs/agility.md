@@ -784,9 +784,10 @@ C ABI of its own, as they reach the library.
 
 ### The same examples in every language
 
-Each is a whole program. In the six languages on the C library, the tests
+Each is a whole program. In the seven languages on the C library, the tests
 of the package run it against the repository's test server; the nightly
-run against Cosmian KMS runs them all, in the eight:
+run against Cosmian KMS runs them in the eight, all but the last one, of the
+certificates:
 
 | What it shows | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|---|---|---|---|---|---|---|---|

@@ -70,9 +70,10 @@ Successful*, as KMIP says. One that answers something else gives another error, 
 the log says what it answered. This has not been tried against a real KMS. A
 `password-file` without `username` is an error.
 
-`C_Logout` ends the operations that are on in every session of the token, but for the
-hashes, which are made in the module: PKCS#11 lets a module do that or not, and tells
-programs to finish them before.
+On a token that needs a PIN, `C_Logout` ends the operations and the searches of
+objects that are on in every session of the token, but for the hashes, which are made
+in the module. On one without a PIN they go on. PKCS#11 lets a module do either, and
+tells programs to finish them before.
 
 ## The keys
 
@@ -321,10 +322,10 @@ Any other, `C_DigestKey` and the ones with `Recover` among them, answers
 
 Any other is `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` signs the *DigestInfo* of
 SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512 and nothing else, since KMIP signs a
-hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it. For the same reason
-`CKM_ECDSA` takes only what is as long as one of those hashes (20, 28, 32, 48 or 64
-bytes), and `CKM_RSA_PKCS_PSS` only the length of the hash in its parameters. Anything
-else is `CKR_DATA_LEN_RANGE`.
+hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it; anything else is
+`CKR_DATA_INVALID`. For the same reason `CKM_ECDSA` takes only what is as long as one
+of those hashes (20, 28, 32, 48 or 64 bytes), and `CKM_RSA_PKCS_PSS` only the length of
+the hash in its parameters; another length is `CKR_DATA_LEN_RANGE`.
 
 An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is
 kept until the last one, and comes out then.

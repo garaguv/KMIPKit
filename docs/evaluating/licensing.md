@@ -9,10 +9,10 @@ review asks for. This page states facts; it is not legal advice.
 | Question | Answer |
 |---|---|
 | Licence of KMIPKit | Apache License 2.0, for all of it: the Rust library, the C ABI, the bindings, the tools. One [`LICENSE`](../../LICENSE) at the root. |
-| Licences of what the library depends on | MIT or Apache-2.0, every one. No copyleft licence (GPL, LGPL, MPL...) in what is linked. |
+| Licences of what the library depends on | MIT or Apache-2.0, every one. No copyleft licence (GPL, LGPL, MPL...) in what is linked. The [Terraform provider](#the-terraform-provider-and-the-image-for-kubernetes), a program apart, has modules under MPL-2.0. |
 | Is there a `NOTICE` file? | No. |
 | Patents | Apache-2.0 carries a patent grant from each contributor (its section 3). |
-| Does it contain cryptography? | No algorithm of its own. TLS and everything cryptographic it does on the client go through OpenSSL: the system's, or, in the macOS and Windows libraries and the Python wheels of a release, one built into the library. |
+| Does it contain cryptography? | No algorithm of its own. TLS and everything cryptographic it does on the client go through OpenSSL: the system's, or, in [many of the files of a release](../releases.md#openssl-in-the-prebuilt-libraries), one built in. |
 | Third-party material in the repository | The OASIS test cases and tables extracted from the OASIS specification, under OASIS's terms. They are not part of what a program links. |
 
 ## The licence of KMIPKit
@@ -29,6 +29,7 @@ Apache License, Version 2.0. Where it is declared:
 | `bindings/cpp/LICENSE` | A copy of the text, which goes in the source archive of a release. |
 | `bindings/python/pyproject.toml` | `license = "Apache-2.0"`, with a copy of the text in `bindings/python/LICENSE` |
 | `bindings/go/LICENSE` | A copy of the text, where Go's tools look for it. |
+| `bindings/node/package.json` | `"license": "Apache-2.0"`, with a copy of the text in `bindings/node/LICENSE` |
 
 What a reviewer will notice, said here first:
 
@@ -88,22 +89,33 @@ runs on every change and every day, over the whole workspace: the library,
 the tools and the tests.
 
 `Zlib` is there for the repository's tooling, not for the library:
-`crates/xtask` reads the OASIS `.docx` files with a zip library. The one
-exception in the policy, the `NCSA` licence, is for `libfuzzer-sys` (LLVM's
-fuzzing engine), which is in the fuzzers of `fuzz/` and never in the
-library nor in what links to it.
+`crates/xtask` reads the OASIS `.docx` files with a zip library. The policy
+has nine exceptions, each for one crate, and none of those crates is in the
+library:
+
+| Crate | Licence | Where it is |
+|---|---|---|
+| `libfuzzer-sys` (LLVM's fuzzing engine) | `NCSA` | The fuzzers of `fuzz/` |
+| `encoding_rs`, `matchit` | `BSD-3-Clause` | The image for [Kubernetes](../kubernetes.md), which has their text |
+| `ar_archive_writer` | `Apache-2.0 WITH LLVM-exception` | Only builds that image |
+| `libloading` | `ISC` | The build of the [PKCS#11 module](../pkcs11.md), which does not use it: the linker leaves it out |
+| `ring`, `rustls-webpki`, `untrusted` | `ISC` | The tests and the example of a [TLS server whose key is in the KMS](../platform-keys.md) |
+| `subtle` | `BSD-3-Clause` | The same |
 
 ### OpenSSL
 
 Built from source, KMIPKit links to the OpenSSL of the system it is built
 on; it does not contain or redistribute OpenSSL. The exception is the
-feature `vendored-openssl` of the C library, which builds OpenSSL into it:
-the macOS and Windows archives of a release and the Python wheels are made
-so, and contain OpenSSL
-([releases](../releases.md#openssl-in-the-prebuilt-libraries)). That
+feature `vendored-openssl`, which builds OpenSSL in. These files of a
+release are made so, and contain OpenSSL
+([which and why](../releases.md#openssl-in-the-prebuilt-libraries)): the
+macOS and Windows archives of the C libraries, of the probe and of the
+command line; the Python wheels; the jars, the NuGet packages and the npm
+packages; the Terraform provider, the PKCS#11 module and the image for
+Kubernetes. That
 OpenSSL comes from the crate `openssl-src` (`MIT/Apache-2.0`), which
 carries its source; the version is in `Cargo.lock`, and the `README.txt`
-of each macOS and Windows archive names it. OpenSSL 3.0 and later are themselves under
+of each macOS and Windows archive of the C libraries names it. OpenSSL 3.0 and later are themselves under
 Apache-2.0. If you distribute OpenSSL with your product, inside one of
 those files or beside it, its licence is yours to comply with, as for any
 program that uses TLS.
@@ -115,6 +127,21 @@ list: Java uses the JDK, C# the libraries of .NET, and C++, Python, Go and Node.
 their standard libraries ([what each binding adds](supply-chain.md#what-each-binding-adds)).
 The tools that build and test them (Maven's plugins, JUnit, the .NET SDK, xUnit, CMake, hatchling,
 pytest, ruff, mypy) are not distributed with the library.
+
+### The Terraform provider and the image for Kubernetes
+
+These two are programs apart, with dependencies of their own that no other
+package has:
+
+- **The [Terraform provider](../terraform.md)** is built with HashiCorp's
+  modules for providers (`terraform-plugin-framework`, `terraform-plugin-go`
+  and what they bring). HashiCorp's own, all but `go-hclog` (MIT), are under
+  the Mozilla Public License 2.0, a copyleft licence that covers their files;
+  they are used unchanged. All the modules are in
+  `bindings/go-terraform/go.mod` and in the SBOM of the release.
+- **The [image for Kubernetes](../kubernetes.md)** has some two hundred crates
+  under the licences `deny.toml` allows; their texts are in the image, in
+  `LICENSE-third-party.txt`.
 
 ## What is in the repository that is not KMIPKit's
 
@@ -143,33 +170,51 @@ from its contributors for their contributions.
 The facts, checked in the code:
 
 - **KMIPKit implements no cryptographic algorithm.** There is no cipher,
-  hash, signature, key derivation or random number generator in its
-  source. `grep -rn "openssl::" crates/kmipkit/src` lists every use of
-  cryptographic code: all of it is in `transport/` (TLS) and one line of
-  `secret.rs`.
-- **What it calls OpenSSL for:** TLS 1.2 and 1.3 connections (as a client,
-  and as a server only in the optional listener); reading X.509
-  certificates, private keys and PKCS#12 archives for those connections;
-  and a constant-time comparison of two byte strings.
+  hash, signature, key derivation or random number generator written in its
+  source: each is OpenSSL's. `grep -rn "openssl::" crates/kmipkit/src`
+  lists every use of cryptographic code.
+- **What the library calls OpenSSL for**, on the program's own machine:
+  - TLS 1.2 and 1.3 connections (as a client, and as a server only in the
+    optional listener), and reading X.509 certificates, private keys and
+    PKCS#12 archives for them (`transport/`);
+  - [envelope encryption](../envelope.md), which encrypts and decrypts data
+    in the program: AES-256-GCM, HKDF-SHA-256, SHA-256 and random keys
+    (`envelope.rs`);
+  - [blind indexes](../blind-index.md): HMAC-SHA-256 and a random key
+    (`blind_index.rs`);
+  - [signing tokens](../jwt.md) and [signing with a key of the
+    KMS](../platform-keys.md): the server signs; the library hashes long
+    messages (SHA-256, SHA-384, SHA-512), checks the signature with the
+    public key (RSA, ECDSA, EdDSA, ML-DSA) and computes the SHA-256 that names a
+    key (`signing.rs`, `jws.rs`);
+  - [taking a key to a cloud](../byok.md): reading the cloud's public key;
+    the server wraps the key (`byok.rs`);
+  - random identifiers (`byok.rs`, `transfer.rs`) and a constant-time
+    comparison of two byte strings (`secret.rs`, `envelope.rs`).
 - **What "encrypt" means in its interface.** `client.encrypt(...)`,
   `sign(...)`, `create_aes_key(...)` are requests to the KMIP server. The
   computation happens on the server; the library carries the request and
-  the answer.
+  the answer. Only `Envelope`, `BlindIndex` and what is built on them
+  compute on the program's side.
+- **Other packages compute too**, with OpenSSL as well:
+  [crypto-agility](../agility.md) signs and verifies policies and hashes
+  them; the [PKCS#11 module](../pkcs11.md) hashes and verifies signatures;
+  the [command line](../cli.md) seals and opens files with the envelope.
 - **Key material passes through it.** A program can ask the server for a
   key (*Get*, *Export*) or send it one (*Register*, *Import*). The library
   then holds that key in memory for as long as the program keeps it
   ([secrets.md](../secrets.md)).
-- **Some prebuilt files carry OpenSSL.** The macOS and Windows archives
-  of a C release and the Python wheels have OpenSSL built into the library
-  ([releases](../releases.md#openssl-in-the-prebuilt-libraries)); a build
-  from source and the Linux archives link the system's.
+- **Some prebuilt files carry OpenSSL** ([the list](#openssl)); a build
+  from source, and the Linux archives of the C libraries, the probe and the
+  command line, link the system's.
 - **The verification programs are different.** `verifications/` (the
   programs that test a server) do compute with OpenSSL on their own side,
   to check the server's answers. They are test tools, not part of the
   library.
 
-So the library is software that uses cryptography from OpenSSL for
-transport security and manages keys held elsewhere. The project has not
+So the library is software that uses cryptography from OpenSSL, for
+transport security and to encrypt data in the program, and manages keys held
+elsewhere. The project has not
 obtained an export classification and has filed no notification with any
 authority; if your organisation needs one, the list above is what it
 starts from.

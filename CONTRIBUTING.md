@@ -35,7 +35,7 @@ The task you have probably come for has its own page:
 | Record what a server does differently | [`docs/interop.md`](docs/interop.md) |
 | Contribute the profile of a server | [below](#contributing-a-server-profile), and [`docs/profiles.md`](docs/profiles.md#adding-a-profile) |
 | Add a check to the verification of a server | [`verifications/README.md`](verifications/README.md#adding-a-check) |
-| Change the C ABI or a binding | [`docs/c-abi.md`](docs/c-abi.md), [`docs/java.md`](docs/java.md), [`docs/csharp.md`](docs/csharp.md), [`docs/cpp.md`](docs/cpp.md), [`docs/python.md`](docs/python.md), [`docs/go.md`](docs/go.md) |
+| Change the C ABI or a binding | [`docs/c-abi.md`](docs/c-abi.md), [`docs/java.md`](docs/java.md), [`docs/csharp.md`](docs/csharp.md), [`docs/cpp.md`](docs/cpp.md), [`docs/python.md`](docs/python.md), [`docs/go.md`](docs/go.md), [`docs/node.md`](docs/node.md) |
 | Write or run tests | [`docs/testing.md`](docs/testing.md) |
 | Release a package, or change the C ABI | [`docs/releases.md`](docs/releases.md) |
 | Stabilise a release, or fix a released version | [`docs/branching.md`](docs/branching.md) |
@@ -46,7 +46,7 @@ Rust 1.94 or later, OpenSSL with its headers, and a C compiler
 ([`docs/platforms.md`](docs/platforms.md)). For the fuzzers, a nightly
 compiler and cargo-fuzz ([`fuzz/README.md`](fuzz/README.md)). For a
 binding, its language: Java 22 with Maven, .NET 8, a C++20 compiler with CMake 3.21+, Python 3.10 with
-[uv](https://docs.astral.sh/uv/), Go 1.24.
+[uv](https://docs.astral.sh/uv/), Go 1.24, Node.js 22.13.
 
 ## Building and testing, per language
 
@@ -121,8 +121,8 @@ be accepted.
   headers are generated: never edited
   ([decision 0019](docs/decisions/0019-the-c-abi.md)).
 - **What C can do, the bindings can do.** After `cargo xtask ffi`, run
-  `cargo xtask java`, `csharp`, `cpp`, `python` and `go`: an operation or a
-  constant reaches the five without writing a line. A new function of the
+  `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node`: an operation
+  or a constant reaches the six without writing a line. A new function of the
   ABI gets its wrapper in each runtime, with its test
   ([decision 0020](docs/decisions/0020-the-bindings.md)).
 - **What the client decides is a setting.** A timeout, a number of
@@ -138,7 +138,7 @@ be accepted.
   needs a reason that outweighs what every user then has to review, and
   must pass [`deny.toml`](deny.toml). The bindings have none.
 - **A change says what it changes for users.** A change to a published
-  package (the crate, the C library, Java, C#, C++, Python, Go, Node.js, the probe) adds its line under
+  package ([the list](docs/releases.md#each-package-has-its-own-version)) adds its line under
   *Unreleased* in that package's `CHANGELOG.md`, in the same commit
   (`cargo xtask changelog --since <rev>` finds the packages whose code
   changed and whose changelog has no line added; a commit whose change needs
@@ -232,6 +232,7 @@ cargo xtask csharp --check
 cargo xtask cpp --check
 cargo xtask python --check
 cargo xtask go --check
+cargo xtask node --check
 ```
 
 If the change touches a Markdown file, or moves or deletes a file one
@@ -265,15 +266,9 @@ GitHub release, then publishes to the registries
 
 1. For each package to release, bump its version by SemVer: MAJOR when a
    user must change, MINOR when something is added (an operation, a
-   setting, a KMIP version), PATCH for a fix. The version is in `crates/kmipkit/Cargo.toml`,
-   `crates/kmipkit-ffi/Cargo.toml`, `bindings/java/pom.xml`,
-   `bindings/csharp/src/KmipKit/KmipKit.csproj`, `bindings/cpp/CMakeLists.txt`
-   with `kBindingVersion` in `include/kmipkit/version.hpp`,
-   `bindings/python/pyproject.toml` with `__version__` in
-   `src/kmipkit/__init__.py`, `bindings/go/version.go`, or
-   `crates/kmipkit-probe/Cargo.toml`; for crypto-agility, the same file of
-   `crates/kmipkit-agility`, `crates/kmipkit-agility-ffi` or
-   `bindings/<language>-agility`. A new version of a package of the core is
+   setting, a KMIP version), PATCH for a fix. The file with the version of each
+   package is in [this table](docs/releases.md#each-package-has-its-own-version).
+   A new version of a package of the core is
    also the one that what depends on it asks for
    ([where](docs/releases.md#what-asks-for-the-version-of-another)).
 2. In its `CHANGELOG.md`, move the lines under *Unreleased* to
@@ -285,11 +280,12 @@ GitHub release, then publishes to the registries
    `pyproject.toml`, to the new version.
 3. For the C library, if its binary interface broke since its last
    release, give `KMIP_ABI_VERSION` (in `crates/kmipkit-ffi/src/item.rs`)
-   the next number and run `cargo xtask ffi`, `java`, `csharp`, `cpp`, `python` and `go`.
+   the next number and run `cargo xtask ffi`, `java`, `csharp`, `cpp`, `python`, `go` and `node`.
    For that of crypto-agility, `KMIP_AGILITY_ABI_VERSION`
    ([where](docs/releases.md#the-abi-of-the-c-library-of-crypto-agility)).
    A fix of the core that Python users need is also a PATCH of the Python
-   package, whose wheels carry the library.
+   package, whose wheels carry the library; so are the other packages that carry it
+   ([which](docs/releases.md#openssl-in-the-prebuilt-libraries)).
 4. `cargo xtask check` (it checks the versions against the changelogs),
    the local checks above, one commit, push. On a `release/` or
    `hotfix/` branch, `cargo xtask release branch "$(git branch --show-current)"`
@@ -301,10 +297,9 @@ GitHub release, then publishes to the registries
 When CI, Java, C#, C++, Python, Go, Node and Dependencies pass on that commit,
 `release.yml` tags every package whose version is new and releases it.
 A version without its dated section is never released. Then it publishes
-the crates to crates.io, the Python package to PyPI,
-the jar to Maven Central and the C# package to NuGet, each after the maintainer approves its job
-([registries](docs/releases.md#registries)); the Go module needs only its
-tag. A dry run by hand,
+each package to its registry, after the maintainer approves the job
+([which registry](docs/releases.md#registries)); the Go modules need only
+their tags. A dry run by hand,
 `gh workflow run release.yml -f package=all -f publish=false`, builds the
 files of a release and publishes nothing. The first release of a package is started by hand
 (`gh workflow run release.yml --ref <branch> -f package=<package> -f publish=true`);

@@ -11,7 +11,7 @@ your data. Stated as it is.
 | Who maintains it? | One person, the owner of the repository. |
 | Is there an organisation behind it? | None is named. |
 | How long has it existed? | The history of the repository starts on 2026-12-07. |
-| Is there a release? | Yes, 1.3.0 of every package but the probe (1.1.0), the plugins of the editors and the crypto-agility of Rust, C and Go (1.2.0), each with its own version, changelog and tag, released by CI. Before it, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI and NuGet, the Go modules by their tags, the C libraries and the C++ sources on their GitHub releases. |
+| Is there a release? | Yes, 1.3.0 of every package but the probe (1.1.0), the plugins of the editors and the crypto-agility of Rust, C and Go (1.2.0), each with its own version, changelog and tag, released by CI. Before it, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases. |
 | What compatibility is promised? | Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](#stability). |
 | What support is there? | The issue tracker of the repository, answered by the maintainer when he can. No contract, no response times. |
 | How do I report a vulnerability? | Privately, as [`SECURITY.md`](../../SECURITY.md) says. |
@@ -76,9 +76,9 @@ amended by [decision 0027](../decisions/0027-branch-names-and-merges.md);
   `hotfix/<package>-X.Y.Z` or `dependabot/`, and goes only where that
   name may go: a release branch, for instance, is a freeze that takes no
   feature. A required check, `branch names`, enforces it on `main`, on
-  the `release/` and on the `hotfix/` branches, and a workflow comments
-  on a pull request that breaks it, saying the allowed names; it does not
-  close it. GitHub cannot refuse
+  the `release/` and on the `hotfix/` branches: on a pull request that
+  breaks the model it fails, and its log says the allowed names; it does not
+  close the pull request. GitHub cannot refuse
   the name of a branch on this plan, so a branch of any name can still be
   pushed by someone with write access (only the maintainer today); it
   cannot be merged by a pull request. The maintainer can go around the
@@ -125,7 +125,7 @@ the reasons are in [decision 0021](../decisions/0021-versions-and-releases.md)):
 | The C library's binary interface | An ABI number of its own, `1` (`KMIP_ABI_VERSION`, `kmip_abi_version()`). It changes only when a program built against an older header could no longer use the library; CI checks it, and every binding refuses a library of another ABI. |
 | Tags and releases | 1.3.0 of every package but the probe (1.1.0), the plugins of the editors and the crypto-agility of Rust, C and Go (1.2.0); before it, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](../../.github/workflows/release.yml), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted. |
 | What a release has | The files of the package, `SHA256SUMS`, an SBOM and a build provenance attestation of each file ([what a release contains](../releases.md#what-a-release-contains)). |
-| Published packages | The crate `kmipkit` on crates.io, `io.github.kmipkit:kmipkit` on Maven Central, `kmipkit` on PyPI, `KmipKit` on NuGet, and crypto-agility next to each, published with each release by the release workflow after the maintainer approved each job; `kmipkit` and `kmipkit-agility` on npm, the first time by hand after their release; the Go module is fetched by its tag; the C library, and the sources of the C++ binding, are the archives of their GitHub releases ([registries](../releases.md#registries)). |
+| Published packages | The crate `kmipkit` on crates.io, `io.github.kmipkit:kmipkit` on Maven Central, `kmipkit` on PyPI, `KmipKit` on NuGet, and crypto-agility next to each, published with each release by the release workflow after the maintainer approved each job; `kmipkit` and `kmipkit-agility` on npm, whose first version, 1.3.0, was published by hand; the image for Kubernetes on `ghcr.io`; the Go module is fetched by its tag; the C library, the sources of the C++ binding, the Terraform provider, the PKCS#11 module and the plugins of the editors are the files of their GitHub releases ([registries](../releases.md#registries)). |
 | Changelog | One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased*. |
 | Branches | `main`. A release can be stabilised on a branch `release/<package>-X.Y.Z` (one package) or `release/<name>` (several), and a published version fixed on `hotfix/<package>-X.Y.Z`, cut from its tag; all are kept and protected ([branching](../branching.md)). Changes come on `feature/`, `fix/`, `doc/` and `chore/` branches. No long-term-support branch: an older line is fixed, when it is, from its tag. |
 | Release process | Written: [making a release](../releases.md#making-a-release). |
@@ -152,12 +152,14 @@ checked by a machine:
 | The oldest Rust that builds it | 1.94, built on every change. | `rust-version` in `Cargo.toml`; `msrv` in `ci.yml` |
 
 What is not promised: that a program written for 0.x builds with 1.0.0 (each
-guide says what changed); when the minimum Rust, Java, .NET, C++, Python or Go version may
+guide says what changed); when the minimum Rust, Java, .NET, C++, Python, Go or Node.js version may
 be raised; anything about KMIP 3.0 beyond following the standard, which is
 itself still a draft. What each language's guide says about its own
 interface is under "Stability" there: [Rust](../rust/stability.md),
-[C](../c-abi.md), [Java](../java.md), [C#](../csharp/stability.md),
-[C++](../cpp/stability.md), [Python](../python.md), [Go](../go.md).
+[C](../c/stability.md), [Java](../java/stability.md),
+[C#](../csharp/stability.md), [C++](../cpp/stability.md),
+[Python](../python/stability.md), [Go](../go/stability.md),
+[Node.js](../node/stability.md).
 
 ## Support
 
@@ -193,9 +195,13 @@ it against yours before deciding: one command, a report
   it, and to nothing else. It listens only if the program starts a
   listener, on the address the program gives. It makes no other request:
   no update check, no download.
-- **Files.** It reads the certificate, key and PKCS#12 files the program
-  names, and the profile files it is told to load
-  ([profiles](../profiles.md)), and no others. It writes none, but the one
+- **Files.** It reads and writes only files the program names: it reads the
+  certificate, key and PKCS#12 files, and the [profiles](../profiles.md) it is
+  told to load (OpenSSL reads the system's authorities, if it is given no others);
+  it reads and writes the files that
+  [envelope encryption](../envelope.md) seals, opens or rewraps (each result
+  is written first in a temporary file beside it), and the journal of a
+  [move of keys between servers](../transfer.md). It also writes the file
   `KMIPKIT_LOG_FILE` names for its logs, if they are turned on, and, when a
   program runs [the probe](../probe.md), its ledger where the program says
   (its command writes the profile and the report too, in `--out`).
@@ -211,9 +217,10 @@ it against yours before deciding: one command, a report
   ([diagnostics](../diagnostics.md#the-librarys-logs)). What it gives a program to log hides key
   material ([security](security.md#who-it-defends-against)).
 
-These can be checked in the source: all network and file access of the
-Rust library is in `crates/kmipkit/src/transport/`, but for the reading of a
-profile file, in `crates/kmipkit/src/profiles/loaded.rs`. The C library adds
+These can be checked in the source: all network access of the Rust library is
+in `crates/kmipkit/src/transport/`, and so is the reading of certificates and
+keys; the other files are in `profiles/loaded.rs`, `envelope.rs` and
+`transfer.rs` of `crates/kmipkit/src/`. The C library adds
 the file of the logs (`crates/kmipkit-probe/src/logs/`, which it shares) and
 the files of the probe (`crates/kmipkit-probe/src/`).
 
