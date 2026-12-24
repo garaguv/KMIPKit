@@ -55,8 +55,10 @@ and TLS is OpenSSL's. [Scope, and when not to use it](docs/evaluating/adoption.m
 | Go | Go 1.24 or later, with cgo | `go get github.com/garaguv/KMIPKit/bindings/go@v1.3.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on) | [docs/go.md](docs/go.md) |
 | Node.js | Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript | `npm install kmipkit` (npm), new in 1.3.0; the C library is inside ([which systems](docs/node/install.md#from-npm)) | [docs/node.md](docs/node.md) |
 
-Every language has every operation, setting and feature of the Rust library,
-its own guide and examples, and the same verification of a server. C, Java, C#, C++, Python, Go
+Every language has every operation of KMIP with all its fields, its own guide
+and examples, and the same verification of a server. Of the rest of the Rust
+library each has nearly all: [what only Rust has](bindings/README.md#what-only-rust-has)
+is a short list. C, Java, C#, C++, Python, Go
 and Node.js call one native library, `kmipkit_c`, which is the Rust library behind a C
 header; none of them adds a dependency beyond its language's standard
 library.

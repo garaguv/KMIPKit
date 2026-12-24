@@ -179,5 +179,5 @@ let client = Client::builder(host).vendor(&MINE).connect()?;
 ## Limits
 
 Those of [vendors.md](../vendors.md#limits). Operations of a vendor
-(values `8XXXXXXX` of *Operation*) have no call: `Client::send` takes any
-type that implements `Operation` ([requests](requests.md#sending-any-request-send)).
+(values `8XXXXXXX` of *Operation*) have no call, and `Client::send`
+cannot send them: only a message built by hand, with `Transport::exchange`.

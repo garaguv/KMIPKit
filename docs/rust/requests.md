@@ -120,8 +120,8 @@ attribute as it is (`Attribute::Other(item)`), and the field of a call with
 ## Sending any request: `send`
 
 `Client::send(&request)` sends any type that implements `Operation`: the
-request of every operation of KMIP, and one of a vendor's operations that
-a program writes itself. `Client::send_with` sends it with what a call
+request of every operation of KMIP. An operation of a vendor cannot be sent
+with it ([vendors](../vendors.md#limits)). `Client::send_with` sends it with what a call
 would add besides its fields, as `CallOptions`: the asynchronous indicator,
 the fields of a vendor, the time limit (`timeout`) and the settings of that
 one request
