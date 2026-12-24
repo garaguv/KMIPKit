@@ -186,6 +186,33 @@ static void test_names_and_statuses(void)
     CHECK(kmip_vendor_product_at(kmip_vendor_product_count()) == NULL);
     CHECK(kmip_vendor_tag("Cosmian KMS", "CertificateAttributes") ==
           KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES);
+    /* The whole list of what a product adds, by any name of the product. */
+    CHECK(kmip_vendor_tag_count("cosmian") >= 1);
+    CHECK(kmip_vendor_tag_count("no such product") == 0);
+    CHECK(kmip_vendor_tag_at("cosmian", kmip_vendor_tag_count("cosmian")) == NULL);
+    CHECK(kmip_vendor_value_at("cosmian", kmip_vendor_value_count("cosmian")) == NULL);
+    bool listed = false;
+    for (size_t i = 0; i < kmip_vendor_tag_count("cosmian"); i++) {
+        const kmip_vendor_entry *entry = kmip_vendor_tag_at("cosmian", i);
+        if (entry->value == KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES) {
+            listed = strcmp(entry->wire_name, "CertificateAttributes") == 0 &&
+                     entry->item_type == KMIP_ITEM_TYPE_STRUCTURE && entry->enumeration == NULL &&
+                     entry->tags.count == 0;
+        }
+    }
+    CHECK(listed);
+    listed = false;
+    for (size_t i = 0; i < kmip_vendor_value_count("cosmian"); i++) {
+        const kmip_vendor_entry *entry = kmip_vendor_value_at("cosmian", i);
+        if (entry->value == KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV &&
+            strcmp(entry->enumeration, "Block Cipher Mode") == 0) {
+            listed = entry->tags.count == 1 &&
+                     entry->tags.items[0] == KMIP_TAG_BLOCK_CIPHER_MODE &&
+                     entry->item_type == 0 && !entry->introduced && entry->until == NULL &&
+                     strcmp(entry->since, "5.30.0") == 0;
+        }
+    }
+    CHECK(listed);
     CHECK(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES >= KMIP_TAG_EXTENSION_FIRST &&
           KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES <= KMIP_TAG_EXTENSION_LAST);
     CHECK(KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV >= KMIP_ENUMERATION_EXTENSION_FIRST);

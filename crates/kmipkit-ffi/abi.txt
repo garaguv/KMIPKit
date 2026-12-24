@@ -1802,6 +1802,17 @@ struct-sized kmip_vendor
     uint16_t major
     uint16_t minor
     uint16_t patch
+struct-sized kmip_vendor_entry
+    size_t size
+    uint32_t value
+    uint32_t item_type
+    const char * name
+    const char * wire_name
+    const char * enumeration
+    kmip_u32_list tags
+    const char * since
+    bool introduced
+    const char * until
 struct kmip_vendor_list
     const kmip_vendor * items
     size_t count
@@ -1809,7 +1820,11 @@ function kmip_vendor_product(const char *) -> const char *
 function kmip_vendor_product_at(size_t) -> const char *
 function kmip_vendor_product_count() -> size_t
 function kmip_vendor_tag(const char *, const char *) -> uint32_t
+function kmip_vendor_tag_at(const char *, size_t) -> const kmip_vendor_entry *
+function kmip_vendor_tag_count(const char *) -> size_t
 function kmip_vendor_value(const char *, uint32_t, const char *) -> uint32_t
+function kmip_vendor_value_at(const char *, size_t) -> const kmip_vendor_entry *
+function kmip_vendor_value_count(const char *) -> size_t
 opaque kmip_verdict
 function kmip_verdict_fill(kmip_verdict *, const uint8_t *, size_t, kmip_error **) -> kmip_status
 function kmip_verdict_refuse(kmip_verdict *, const char *, kmip_error **) -> kmip_status

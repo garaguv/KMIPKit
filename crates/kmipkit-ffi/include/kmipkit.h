@@ -3161,6 +3161,88 @@ size_t kmip_vendor_product_count(void);
 const char *kmip_vendor_product_at(size_t index);
 
 /**
+ * One tag, or one enumeration value, that a vendor's product adds to KMIP.
+ * The library makes it, and every text in it, once, and never frees them; a
+ * later release may add fields at its end.
+ */
+typedef struct kmip_vendor_entry {
+    /**
+     * `sizeof(kmip_vendor_entry)` of the library that made it: a field that
+     * does not fit in it is not there (a program built with a newer header
+     * than the library reads a field only if `offsetof` it is below
+     * `size`).
+     */
+    size_t size;
+    /**
+     * The number of the tag, or of the value.
+     */
+    uint32_t value;
+    /**
+     * The type of a tag's value (`KMIP_ITEM_TYPE_*`); 0 for an enumeration
+     * value.
+     */
+    uint32_t item_type;
+    /**
+     * A name for people: `"Certificate Attributes"`.
+     */
+    const char *name;
+    /**
+     * The name the product uses in JSON and XML, which `kmip_vendor_tag`
+     * and `kmip_vendor_value` take. Null if the product's name is one KMIP
+     * gives to something else: it is always written in hexadecimal.
+     */
+    const char *wire_name;
+    /**
+     * The name of the enumeration in the specification (`"Block Cipher
+     * Mode"`); null for a tag.
+     */
+    const char *enumeration;
+    /**
+     * The standard tags whose values are of that enumeration; empty for a
+     * tag.
+     */
+    kmip_u32_list tags;
+    /**
+     * The first version of the product known to have it: `"5.30.0"`.
+     */
+    const char *since;
+    /**
+     * Whether the product introduced it in `since`. If not, `since` is the
+     * oldest version checked, and whether earlier ones have it is not
+     * known.
+     */
+    bool introduced;
+    /**
+     * The last version that has it, or null while it is still there.
+     */
+    const char *until;
+} kmip_vendor_entry;
+
+/**
+ * How many tags a vendor's product adds, from its name; 0 if the product is
+ * not known.
+ */
+size_t kmip_vendor_tag_count(const char *product);
+
+/**
+ * The tag at `index` (from 0 to `kmip_vendor_tag_count - 1`) of those the
+ * product adds, or null beyond. It lives as long as the program.
+ */
+const kmip_vendor_entry *kmip_vendor_tag_at(const char *product, size_t index);
+
+/**
+ * How many values a vendor's product adds to the enumerations of KMIP, from
+ * its name; 0 if the product is not known.
+ */
+size_t kmip_vendor_value_count(const char *product);
+
+/**
+ * The value at `index` (from 0 to `kmip_vendor_value_count - 1`) of those
+ * the product adds, or null beyond. It lives as long as the program.
+ */
+const kmip_vendor_entry *kmip_vendor_value_at(const char *product, size_t index);
+
+/**
  * The number of a tag of a vendor from the name of its product and the
  * name the vendor writes the tag with in JSON and XML
  * (`kmip_vendor_tag("Cosmian KMS", "CertificateAttributes")`); 0 if the
