@@ -13,6 +13,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [What KMIP is](../kmip.md)
 - [Glossary](../glossary.md)
 - [Platforms and requirements](../platforms.md)
+- [What each language has](../languages.md)
 
 # Programming with it
 
