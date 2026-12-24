@@ -24,7 +24,7 @@ This gives 256 bits to the AES keys that are made without a length.
 
 ```rust
 use kmipkit::protocol::attributes::Attribute;
-use kmipkit::protocol::operations::{DefaultsInformation, ObjectDefaults, ObjectTypes};
+use kmipkit::protocol::operations::{DefaultsInformation, ObjectDefaults};
 use kmipkit::spec::{CryptographicAlgorithm, ObjectType};
 
 let symmetric_keys = ObjectDefaults {

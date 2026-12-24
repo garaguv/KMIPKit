@@ -53,13 +53,15 @@ maintainer.
 | Being called by the server | A listener for the connections a server opens to push objects and notices; it can be closed from another thread ([answering the server](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/server-requests.md)). |
 | Clients | Blocking, and asynchronous on tokio (feature `tokio`). A pool of connections for each. |
 | Connections | Opened again when lost. Only requests that only read are sent again by themselves. |
-| Envelope encryption | `kmipkit::envelope`: data sealed here with a key of its own that a KMS key protects; streams and files; rewrap for another KMS key ([the guide](https://github.com/garaguv/KMIPKit/blob/main/docs/rust/envelope.md)). From 1.1.0 on. `kmipkit::blind_index`, from 1.3.0 on: an encrypted column searched by its exact value. |
+| Envelope encryption | `kmipkit::envelope`: data sealed here with a key of its own that a KMS key protects; streams and files; rewrap for another KMS key ([the guide](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/envelope.md)). From 1.1.0 on. `kmipkit::blind_index`, from 1.3.0 on: an encrypted column searched by its exact value. |
 | Errors | One type, from the server or from the library, fifteen kinds with stable numbers, and a hint of what to check when the library can tell. |
 | Diagnostics | Validate and preview a request without a server; trace every message without its secrets; the library's own logs go to the `log` facade. |
 | Secrets | Key material, passwords and data are overwritten in memory when dropped, and print as `<redacted>`. |
 
 It is not a KMIP server or a proxy, and it has no cryptographic algorithm
-of its own: keys are made and used by the server, and TLS is OpenSSL's.
+of its own: the server makes and uses its keys, and what is computed in the
+program (TLS, envelope encryption, blind indexes, the check of a signature) is
+OpenSSL's.
 There is no `unsafe` code in it (`unsafe_code = "forbid"`).
 
 ## Usage
@@ -83,6 +85,7 @@ clone by path ([installation](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.
 |---|---|---|
 | `tokio` | off | The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`. |
 | `profile-files` | off | Loading server profiles from YAML files at run time (`Profile::from_file`), and the crate `saphyr-parser`. |
+| `opentelemetry` | off | Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`), and the crate `opentelemetry`. |
 
 By default it depends on five crates: `openssl`, `zeroize`, `serde_json`,
 `roxmltree` and `log`, the facade its logs are written to.
@@ -101,7 +104,7 @@ if let Err(error) = client.get(&id).send() {
     if let Some(hint) = error.hint() {      // what may fix it
         eprintln!("hint: {hint}");
     }
-    if error.kind().nothing_was_sent() {    // what a program decides by
+    if error.nothing_was_sent() {           // what a program decides by
         // safe to try again
     }
 }
@@ -122,7 +125,7 @@ if let Err(error) = client.get(&id).send() {
 | [The reference of every type](https://docs.rs/kmipkit) | On docs.rs, built for every version published, with every feature. |
 
 For a server the library has no profile for,
-[`kmipkit-probe`](https://github.com/garaguv/KMIPKit/blob/main/docs/probe.md),
+[`kmipkit-probe`](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/probe.md),
 a program and a crate of its own, measures what it needs and writes its
 profile.
 

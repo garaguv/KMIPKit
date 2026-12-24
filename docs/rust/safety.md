@@ -111,7 +111,7 @@ way: the connection is dropped with the call, so its answer never reaches
 another call; the client opens another connection for its next call, and
 whether the server performed the abandoned request is not known, as with any
 lost connection ([asynchronous code](concurrency.md#asynchronous-code)).
-A client made with `Client::over` has no way to open one: its next calls
+A client made with `aio::Client::over` has no way to open one: its next calls
 fail with kind `Connection` (nothing sent), and the program makes a new
 client. A pool lends its clients one connection each, so a cancelled call
 costs the pool that connection, and the next `get` opens another.

@@ -46,7 +46,7 @@ fn example(client: &mut Client, key: &kmipkit::protocol::Identifier) -> Result<(
 
     let encrypted = client
         .encrypt(key, &plaintext[..])
-        .parameters(gcm())
+        .parameters(gcm().random_iv(true)) // the server makes the IV
         .additional_data(&context[..])
         .send()?;
     // Three things come back, and all three are needed to decrypt: store

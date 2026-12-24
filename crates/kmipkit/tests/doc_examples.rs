@@ -132,7 +132,7 @@ mod crates_kmipkit_readme_3 {
             if let Some(hint) = error.hint() {      // what may fix it
                 eprintln!("hint: {hint}");
             }
-            if error.kind().nothing_was_sent() {    // what a program decides by
+            if error.nothing_was_sent() {           // what a program decides by
                 // safe to try again
             }
         }
@@ -946,7 +946,7 @@ mod docs_rust_cryptography_1 {
 
         let encrypted = client
             .encrypt(&key, b"the invoice of March")
-            .parameters(gcm())
+            .parameters(gcm().random_iv(true))   // the server makes the IV
             .additional_data(b"customer 42")     // authenticated, not encrypted
             .send()?;
         // Three things come back, and all three are needed to decrypt: store them
@@ -1071,7 +1071,7 @@ mod docs_rust_diagnostics_1 {
         match client.create_aes_key(256).send() {
             Ok(created) => println!("{}", created.unique_identifier),
             // Nothing reached the server: asking again cannot make a second key.
-            Err(error) if error.kind().nothing_was_sent() => return Err(error.into()),
+            Err(error) if error.nothing_was_sent() => return Err(error.into()),
             Err(error) if error.kind() == ErrorKind::Timeout => { /* was it made? Locate. */ }
             Err(error) => return Err(error.into()),
         }
@@ -1617,7 +1617,9 @@ mod docs_rust_keys_1 {
 
         // Retire. Revoking says why. KMIP destroys only a Pre-Active, Deactivated
         // or Compromised key (KMIP 2.1 §6.1.15, state model §4.57), so an active one
-        // is revoked first (in KMIP 3.0, `client.deactivate`).
+        // is revoked first (in KMIP 3.0, `client.deactivate`). A server may leave
+        // the old key Deactivated by the Re-key (Cosmian KMS does): then there is
+        // nothing to revoke. `client.retire`, below, covers every case.
         let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation).message("replaced");
         client.revoke(&key, reason).send()?;
         client.destroy(&key).send()?;
@@ -2327,7 +2329,6 @@ mod docs_rust_operations_check_2 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let error: kmipkit::Error = todo!();
-        use kmipkit::Error;
         use kmipkit::protocol::Identifier;
         use kmipkit::spec::{BatchErrorContinuationOption, CryptographicUsageMask};
 
@@ -5783,7 +5784,7 @@ mod docs_rust_operations_set_defaults_1 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         use kmipkit::protocol::attributes::Attribute;
-        use kmipkit::protocol::operations::{DefaultsInformation, ObjectDefaults, ObjectTypes};
+        use kmipkit::protocol::operations::{DefaultsInformation, ObjectDefaults};
         use kmipkit::spec::{CryptographicAlgorithm, ObjectType};
 
         let symmetric_keys = ObjectDefaults {
@@ -6138,7 +6139,7 @@ mod docs_rust_operations_2 {
         client.revoke(&id, reason.clone());                               // Revoke; `reason` is a RevocationReason
         client.deactivate(&id);                                           // Deactivate (3.0)
         client.destroy(&id);                                              // Destroy
-        client.retire(&id, reason);                                       // Get Attributes, Revoke (3.0: Deactivate) if Active, Destroy
+        client.retire(&id, reason);                                       // several requests: see "Not calls" below
         client.obliterate(&id);                                           // Obliterate (3.0)
         client.archive(&id);                                              // Archive
         client.recover(&id);                                              // Recover
@@ -6965,6 +6966,7 @@ mod docs_rust_transfer_1 {
         let wrapping_key: kmipkit::protocol::Identifier = todo!();
         use std::path::Path;
 
+        use kmipkit::Client;
         use kmipkit::transfer::{TransferOptions, transfer};
 
         let mut old = Client::builder("old-kms.example.com").connect()?;
@@ -7155,7 +7157,6 @@ mod docs_rust_vendors_1 {
         let tag: Vec<u8> = todo!();
         let fields: Vec<Ttlv> = todo!();
         let item: Ttlv = todo!();
-        use kmipkit::client::WithAttributes;
         use kmipkit::vendors::cosmian;
 
         // A value the vendor adds to an enumeration of KMIP:
@@ -7212,7 +7213,6 @@ mod docs_rust_vendors_3 {
         let mut client: Client = todo!();
         let public_key: kmipkit::protocol::Identifier = todo!();
         let item: Ttlv = todo!();
-        use kmipkit::client::WithAttributes;
         use kmipkit::vendors::cosmian;
 
         let subject = cosmian::CertificateAttributes {
@@ -7272,6 +7272,8 @@ mod docs_rust_vendors_6 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let host: &str = todo!();
+        use kmipkit::Client;
+        use kmipkit::spec::ItemType;
         use kmipkit::vendors::{Life, ProductVersion, Since, TagEntry, Vendor};
 
         static TAGS: [TagEntry; 1] = [TagEntry {

@@ -23,9 +23,11 @@ kmipkit = { path = "KMIPKit/crates/kmipkit" }
 kmipkit-agility = { path = "KMIPKit/crates/kmipkit-agility" }
 ```
 
-Its feature `tokio` adds `Guard::create_key_async`,
-`key_async`, `rotate_async`, `rotate_if_due_async` and `inventory_async`,
-for the asynchronous client.
+Its feature `tokio` adds, for the asynchronous client,
+`Guard::create_key_async`, `key_async`, `rotate_async`,
+`rotate_if_due_async`, `inventory_async`, `migrate_async`,
+`reencrypt_async`, `sign_dual_async` and `verify_dual_async`, and the
+functions `certificates_async` and `renew_certificate_async`.
 
 ## The pieces
 

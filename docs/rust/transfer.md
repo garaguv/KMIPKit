@@ -9,6 +9,7 @@ journal and the options, and gives a report:
 ```rust
 use std::path::Path;
 
+use kmipkit::Client;
 use kmipkit::transfer::{TransferOptions, transfer};
 
 let mut old = Client::builder("old-kms.example.com").connect()?;
@@ -28,7 +29,7 @@ std::fs::write("identifiers.csv", report.to_csv())?;
 | Option | Default | |
 |---|---|---|
 | `dry_run(bool)` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only(ids)` | All the client can see | Only these objects, by their identifier in the source |
+| `only(ids)` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none |
 | `wrapping_key(in_source, in_target)` | None | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material(bool)` | `false` | Secret material may pass through the memory of this program in clear |
 | `register_only(bool)` | `false` | *Register* also where the target has *Import* |
@@ -51,6 +52,13 @@ fn missing(report: &TransferReport) {
     }
 }
 ```
+
+`report.is_complete()` says whether the run got to its end with every object in the target and nothing
+different, and `report.notes` has what is of the run and of no object. Of each object, its `outcome` is `Moved`,
+`AlreadyThere`, `WouldMove` (in a rehearsal), `Differs` or `NotMoved`; `target_id` is its identifier in the
+target; `way` (`Import` or `Register`) and `material` (`Wrapped`, `AsStored`, `Public` or `Clear`) say how it
+went; `lost` has what the target does not have of it, and `compared` and `not_compared` what was compared and
+what could not be. These enumerations are `#[non_exhaustive]`: a `match` needs a `_` arm.
 
 `Error::Transfer`, of the kind *Configuration*, is of what no object can go without: a name, a journal or a wrapping
 key that cannot be used. A connection that is lost before the first object is the error it always is; after it, the

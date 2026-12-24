@@ -16,7 +16,8 @@ let signer = JwsKey::read(&mut client, "the-public-key-id", None)?;
 let header = format!(r#"{{"alg":"{}","typ":"JWT","kid":"{}"}}"#, signer.algorithm(), signer.kid());
 ```
 
-An RSA key signs with RS256; for another algorithm of RSA, say which:
+An RSA key signs with RS256, and an Ed25519 or Ed448 key with EdDSA; for
+[another algorithm of the key](../jwt.md#which-algorithm), say which:
 
 ```rust
 use kmipkit::jws::JwsKey;
@@ -48,7 +49,8 @@ A `JwsKey` is shared by reference among threads, each with a client of the
 ## The JWK Set
 
 What the program answers at `/.well-known/jwks.json`: the key that signs, and the
-others that are still, or already, published.
+others that are still, or already, published. `key.jwk()` is the JSON Web Key of
+one alone.
 
 ```rust
 use kmipkit::jws::{self, JwsKey};
@@ -57,6 +59,16 @@ let current = JwsKey::read(&mut client, "the-public-key-id", None)?;
 let previous = JwsKey::read(&mut client, "the-old-public-key-id", None)?;
 let jwks: String = jws::jwk_set([&current, &previous]);
 ```
+
+## When it fails
+
+`Error::Key`, of the kind `Configuration`: the key cannot sign tokens, or not with
+the algorithm asked for. `Error::UnexpectedResponse`: the signature of the server is
+not right for the public key; each one is checked before it is given. Any other
+error is of the *Get* or the *Sign*.
+
+It is synchronous. With `kmipkit::aio`, call it in `spawn_blocking` with a `Client`
+of its own.
 
 ## The whole of it
 

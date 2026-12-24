@@ -82,13 +82,18 @@ from its constructor or `default()` and changed field by field:
 | `kmipkit::Error`, `kmipkit::ErrorKind`, `kmipkit::Origin` | A variant; a kind, with the next number; an origin. |
 | `client::Sent` (made with `Sent::new`) | Something more of how a refused request was written. |
 | `kmipkit::client::Event` | An event of the trace. |
+| `client::Verdict` | An answer of a request hook. |
 | `kmipkit::transport::Error` | A way for an exchange to fail (`ListenerClosed` was one). |
 | `protocol::Error`, `codec::Error` (made with `codec::Error::new`), `profiles::{Error, LoadError}` | A failure; a field. |
 | `ttlv::{EncodeError, DecodeError, DecodeErrorKind, Value}` | A failure; a TTLV type of a later KMIP. |
 | `ttlv::Limits`, `codec::Naming`, `client::{Settings, CallOptions}` | A bound or a setting (from `default()` / `CallOptions::new()`). |
 | `Version`, `transport::{TlsVersion, Encoding}` | A KMIP version, a TLS version, an encoding. |
-| The settings enums (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `Negotiation`) and `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}` | A form a server needs; a way a server names itself; what a detection finds. |
+| The settings enums (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`) and `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}` | A form a server needs; a way a server names itself; what a detection finds. |
 | `client::Connection` | A transport. |
+| `transport::tls::TlsDetails`, `transport::listener::{Incoming, Connection}` | Something more of a connection. |
+| `envelope::{Info, RewrapReport}` | Something more of sealed data, or of a run. |
+| `byok::Cloud` | A cloud. |
+| `transfer::{TransferOutcome, TransferWay, TransferMaterial, TransferredObject, TransferReport}` | An outcome, a way, a field of the report. |
 | `s2c::{End, Refusal, Reply}` | An end of a request a server sends; a field. |
 | `protocol::{Credential, Identifier, ManagedObject, KeyMaterial, Attribute, AdjustmentValue, Data, LeaseTime, EphemeralSetting}` | A kind of credential, object, key material or attribute a later KMIP adds. |
 | Every enumeration of `kmipkit::spec`, and `Tag` (generated) | A value a later KMIP version adds. |
@@ -126,6 +131,7 @@ ErrorKind::ALL`, and do not write their length in a type.
 |---|---|---|
 | `tokio` | off | The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`. Without it the crate has no asynchronous dependency. |
 | `profile-files` | off | Loading server profiles from files at run time (`profiles::load_file`), and the crate `saphyr-parser`. |
+| `opentelemetry` | off | Metrics and spans of each call, `kmipkit::telemetry`, and the crate `opentelemetry`. From 1.2.0 on. |
 
 There is no other feature. The three encodings and both transports are
 always built.
@@ -134,8 +140,10 @@ always built.
 
 No type of `openssl`, `tokio`, `serde_json` or `roxmltree` appears in the
 public interface, so a new major version of one of them does not change it.
-The exceptions are `zeroize`, as `Secret<T>` asks `T: zeroize::Zeroize`, and
-`log`, whose `LevelFilter` is how `kmipkit::logging` gives a level.
+The exceptions are `zeroize`, as `Secret<T>` asks `T: zeroize::Zeroize`;
+`log`, whose `LevelFilter` is how `kmipkit::logging` gives a level; and, with
+the feature `opentelemetry`, the crate `opentelemetry`, whose `MeterProvider`
+and `ObjectSafeTracerProvider` are what `Telemetry::with_providers` takes.
 
 What the crate brings into a build, and how that is kept small, is in
 [supply chain](../evaluating/supply-chain.md#the-dependency-tree).

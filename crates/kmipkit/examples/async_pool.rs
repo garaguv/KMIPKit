@@ -6,7 +6,7 @@
 //! errors. It needs the feature `tokio`.
 //!
 //! ```text
-//! cargo run --example async_pool --features tokio
+//! cargo run -p kmipkit --example async_pool --features tokio
 //! ```
 
 mod common;
