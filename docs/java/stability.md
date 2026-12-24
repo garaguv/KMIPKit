@@ -37,13 +37,13 @@ labels), since the jar in the local Maven repository does not carry it.
 | The constants of `io.github.kmipkit.spec` | Tags, enumerations and masks are generated from the tables of the specification, named as it names them ([codegen.md](../codegen.md)). A value never changes: it is the specification's number. |
 | What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
 | The oldest Java | 22: the build refuses an older JDK (the enforcer rule of `pom.xml`), and CI runs every test on 22 and on 25 ([where it is tested](install.md#where-it-is-tested)). |
-| No dependency | The jar uses `java.base` and nothing else. A dependency added would be a change of `pom.xml` that a reviewer sees. |
+| No dependency that a program gets | The jar uses `java.base`. The only dependency of its `pom.xml` is optional: the OpenTelemetry API, which a program that uses [`Telemetry`](telemetry.md#opentelemetry) adds itself. Another would be a change of `pom.xml` that a reviewer sees. |
 
 ## The Maven coordinates
 
 `io.github.kmipkit:kmipkit:<version>`, and the Java package
-`io.github.kmipkit` (with `io.github.kmipkit.spec` and
-`io.github.kmipkit.vendors`), which is also the name of the automatic
+`io.github.kmipkit` (with `io.github.kmipkit.spec`,
+`io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic
 module.
 
 **They are expected to move.** `io.github.kmipkit` is the namespace that the
@@ -135,7 +135,7 @@ static String advice(KmipException error) {
 ### From 0.4 to 1.0
 
 Change the version in the `pom.xml` (or the Gradle file), and take the native
-library 1.3.0 (`c-v1.3.0`) or newer with it: with an older one the new
+library 1.0.0 (`c-v1.0.0`) or newer with it: with an older one the new
 features, such as the request hook, fail. Nothing was removed or renamed. One
 thing may stop compiling: a `switch` expression over `ErrorKind` without a
 `default`, because there is a new kind, `REFUSED`:

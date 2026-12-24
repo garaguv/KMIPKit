@@ -17,17 +17,17 @@ are. With one built without it they fail with an
 
 ## The command
 
-With the jar and the native library
+With the jar
 ([from a release's files](install.md#from-a-releases-files)):
 
 ```bash
-export KMIPKIT_LIBRARY=$PWD/lib/libkmipkit_c.so
 java -jar kmipkit-VERSION.jar --host kms.example.com \
     --ca ca.pem --cert client-cert.pem --key client-key.pem --out probe/
 ```
 
-It is in every release from 0.3.0 on. The jar needs nothing else, and
-`java -jar` no flag: its manifest allows the native access. On a class path
+It is in every release from 0.3.0 on. From 1.1.0 on the jar has the native
+library inside; set `KMIPKIT_LIBRARY` to the path of one only to use another, or
+with an older jar. `java -jar` needs no flag: its manifest allows the native access. On a class path
 it is the class `io.github.kmipkit.Probe`.
 
 Its [options](../probe.md#options), its files, its output and its exit codes
@@ -90,7 +90,7 @@ results: `exit()` says how it ended and `problems()` why.
 | `readOnly` | Send nothing that creates or changes anything. | `false`: objects are made where a setting needs one, and destroyed. |
 | `record` | Keep every exchange, without credentials or key material, in `transcript()`. | `false` |
 | `replay` | A transcript to play back instead of talking to a server, with the `run` and the `date` of its run. | Talk to the server. |
-| `progress` | A `ProbeOptions.Progress`, told each request before it is sent: its number and what it asks. The thread that measures (`kmipkit-probe`) calls it, not the one that called `Probe.run`; what it throws is dropped. Neither it nor the trace of `connection` may call `System.exit`, which would wait for the run, and the run for it. | Nobody is told. |
+| `progress` | A `ProbeOptions.Progress`, told each request before it is sent: its number and what it asks. The thread that measures (`kmipkit-probe`) calls it, not the one that called `Probe.run`; what it throws is dropped. It must not call `System.exit`, which would wait for the run, and the run for it. | Nobody is told. |
 
 ### `ProbeResult`
 

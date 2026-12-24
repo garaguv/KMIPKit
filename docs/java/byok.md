@@ -25,7 +25,7 @@ class ToAws {
 | `Cloud` | What it gives |
 |---|---|
 | `AWS` | The encrypted key material, for `aws kms import-key-material` |
-| `AZURE` | The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, the `kid` of the key exchange key, with its version |
+| `AZURE` | The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)` |
 | `GOOGLE` | The wrapped key, for `gcloud kms keys versions import` |
 
 | `KmipException.kind()` | What happened |

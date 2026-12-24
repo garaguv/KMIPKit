@@ -57,7 +57,7 @@ try (Envelope envelope = new Envelope(key)) {
 ```
 
 It is of one column, serves many threads at once, and asks the KMS only when it is
-opened.
+opened. `fingerprint` takes a text or a `byte[]`, and gives null for null.
 
 ## Settings
 
@@ -68,9 +68,9 @@ Each returns the envelope, and waits for the calls running.
 | `accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `acceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `segmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
-| `reuseDataKey(messages, time)` | One data key for up to `messages` messages and a `Duration`. | Off. |
-| `reuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
-| `cacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `Duration`. | Off. |
+| `reuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off. | Off. |
+| `reuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
+| `cacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `Duration`. Zero for either turns it off. | Off. |
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on)
@@ -92,7 +92,9 @@ try (Envelope envelope = new Envelope(key)
 
 `sealStream` and `openStream` read an `InputStream` to its end and write
 an `OutputStream`, a segment at a time; neither is closed. What a stream
-throws, the call throws, unchecked exceptions too (from 1.1.1 on).
+throws, the call throws, unchecked exceptions too (from 1.1.1 on). A stream
+cannot use the client of the call (`IllegalStateException`), and must not close
+the envelope nor change its settings: that would wait for the call for ever.
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only
@@ -112,7 +114,8 @@ static void sealReport(Client client, Envelope envelope, Path report) throws jav
 `sealFile` and `openFile` take two paths. The target is written to a new
 file beside it and renamed only at the end; when opening, that file can
 be read only by its owner (on Unix), and a failure removes it and leaves
-the target as it was.
+the target as it was. A file that cannot be read or written is a
+`KmipException` of kind `ErrorKind.CONFIGURATION`, not an `IOException`.
 
 ```java
 try (Envelope envelope = new Envelope(key)) {

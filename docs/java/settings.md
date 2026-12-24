@@ -54,7 +54,7 @@ How to use each: [Connecting](connecting.md).
 
 | `ClientOptions` | Default | What it decides |
 |---|---|---|
-| `timeout(Duration)` | 30 seconds | How long to wait for each read and each write on the connection, the TLS handshake's included; also for the connection to open, unless `connectTimeout` is set. |
+| `timeout(Duration)` | 30 seconds | How long to wait for each read and each write on the connection, and for the whole TLS handshake; also for the connection to open, unless `connectTimeout` is set. |
 | `connectTimeout(Duration)` | the timeout | How long to wait for the connection to open (TCP), each address of the host in turn. |
 | `exchangeTimeout(Duration)` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole response. Opening the connection is not part of it. When it passes, the call fails with `TIMEOUT` and the connection is closed. One request can have its own: `Call.exchangeTimeout` ([a call](#a-call)). |
 | `poolWait(Duration)` | for as long as it takes | How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`. |
@@ -64,9 +64,10 @@ Which applies to what, and which wins:
 - **Opening** the TCP connection waits `connectTimeout` when it is set, and
   `timeout` when it is not: the two never add up for this step. A host
   with several addresses gives each that long.
-- **The TLS handshake and every exchange** wait `timeout` for each read and
-  each write, over TLS and over HTTPS alike. In an `AsyncPool` the
-  handshake as a whole has `timeout`. It bounds each step, not the whole
+- **The TLS handshake**, as a whole, has `timeout`, however its reads and
+  writes are spread.
+- **Every exchange** waits `timeout` for each read and each write, over TLS
+  and over HTTPS alike. It bounds each step, not the whole
   request: a server that answers slowly, but keeps answering, can take
   longer in total. A timeout is the kind `TIMEOUT`, and the request may
   have reached the server ([timeouts](../connections.md#timeouts)).
@@ -381,7 +382,9 @@ same setters, `tagNames`, `enumerationNames`, `maskNames`,
 for the twelve of `Settings` at once, which return the
 batch ([batches](batches.md#the-settings-of-a-batch)). Each comes before
 the connection's for the batch's message, adds to those given before, and
-stays for the next time the batch is sent.
+stays for the next time the batch is sent. None of them takes null, which in
+a `Call` leaves the setting to the connection: it is a
+`NullPointerException`.
 
 ## A listener
 
@@ -403,9 +406,9 @@ the system choose one, which `listener.port()` then says.
 | `timeout(Duration)` | 30 seconds | How long to wait for each read and write, and so for a server's next request. Negative waits forever; zero is refused. |
 | `acceptTimeout(Duration)` | 5 minutes | How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Negative waits forever; zero is refused. `listener.close()` interrupts the wait either way. |
 | `handshakeTimeout(Duration)` | the `timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused. |
-| `messageTimeout(Duration)` | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on. With an older native library, giving it throws `UnsupportedOperationException`. |
-| `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on. With an older native library, giving it throws `UnsupportedOperationException`. |
-| `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older native library, giving either throws `UnsupportedOperationException`. |
+| `messageTimeout(Duration)` | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if it is set. |
+| `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if it is set. |
+| `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if either is set. |
 | `maxMessageSize(long)` | 16 MiB | The largest request read. |
 | `maxDepth(long)` | 64 levels | The most deeply nested request read. At most 128. |
 | `insecureAcceptAnyone(boolean)` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |

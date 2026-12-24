@@ -28,7 +28,7 @@ What that changes for a Java program:
 
 ## Closing
 
-Six classes own something native and are `AutoCloseable`. Open them in a
+Eight classes own something native and are `AutoCloseable`. Open them in a
 try-with-resources.
 
 | `close()` of | Does | Waits for |
@@ -40,9 +40,14 @@ try-with-resources.
 | `Batch` | Frees the batch. | Nothing. |
 | `Listener` | Interrupts an `accept()` another thread is in (it throws `LISTENER_CLOSED` within a few milliseconds), then stops listening. | That `accept()` to return, which is at once ([stopping](server-requests.md#stopping)). |
 | `Connection` | Ends a `serve` another thread is in (it throws the kind `CONNECTION`), then closes the connection to the server. | That `serve` to return, which is at once unless a handler's function is running ([stopping](server-requests.md#stopping)). |
+| `Envelope` | Frees the envelope and erases the data keys it kept. | The calls running with it. |
+| `BlindIndex` | Frees the index and erases its key. | The calls running with it. |
+
+A `JwsKey` and a `KmipKey` also own something native, with nothing secret in it:
+they have no `close()`, and the garbage collector frees it.
 
 - **Closing twice does nothing.** `isClosed()` says whether it is closed, on
-  every one but `Batch`; on others than `Client`, from 1.3.0 on.
+  every one but `Batch` and `BlindIndex`; on others than `Client`, from 1.3.0 on.
 - **Using a closed object throws `IllegalStateException`** (`the client is
   closed`). It never reaches native code: a closed handle cannot be used
   after it is freed.
@@ -64,9 +69,8 @@ outlive the client.
 
 ## Functions the library calls
 
-Five kinds of function of the program are called by the library, from
-native code, inside a call the program made or on the thread of an
-`AsyncPool`:
+Eight kinds of function of the program are called by the library, from
+native code, inside a call the program made or on a thread of the library:
 
 | Function | Called during |
 |---|---|
@@ -75,6 +79,9 @@ native code, inside a call the program made or on the thread of an
 | `Transport.exchange` | Any request of the client made with `Client.over`. |
 | `AsyncTransport.exchange` and `close` | Any request of the pool made with `AsyncPool.over`. |
 | The functions of a `Handler` | `client.serve`, `connection.serve`, `Kmip.respond`. |
+| `ProbeOptions.Progress` | [`Probe.run`](probe.md#a-run). |
+| The `System.Logger` of the library's logs | Anything the library does, once its [logs](diagnostics.md#the-librarys-logs) are on. |
+| The `InputStream` and the `OutputStream` of an `Envelope` | `sealStream` and `openStream`. |
 
 Rules for all of them:
 
@@ -83,7 +90,9 @@ Rules for all of them:
   `peerCertificate()` are the exception). Doing so throws
   `IllegalStateException` in the function, instead of freeing memory the
   call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a
-  queue, a logger) they may use. Those of an `AsyncPool` may use the pool
+  queue, a logger) they may use. A stream of an `Envelope` must not close that
+  envelope nor change its settings either: nothing refuses it, and it waits for
+  ever. Those of an `AsyncPool` may use the pool
   ([change it](concurrency.md#changing-the-asynchronous-pool), send a
   request) but not close it nor another `AsyncPool`, nor wait for an answer.
 - **Nothing they throw crosses into native code.** What a trace throws is
@@ -92,7 +101,9 @@ Rules for all of them:
   `AsyncTransport` throws, or what its stage fails with, fails the
   request, as a `KmipException` with its message. What a handler's function
   throws refuses the server's request
-  ([which way](server-requests.md#what-a-handlers-function-does)). An
+  ([which way](server-requests.md#what-a-handlers-function-does)). What a
+  progress function or a logger throws is dropped. What a stream of an
+  `Envelope` throws ends the call, and `sealStream` or `openStream` throws it. An
   `Error` (`OutOfMemoryError`, `StackOverflowError`) is caught the same way.
 - **They run on a thread the JVM knows**
   ([which one](concurrency.md#which-thread-runs-your-functions)). On an

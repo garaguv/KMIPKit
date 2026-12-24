@@ -127,7 +127,9 @@ object its request named (by default it must: a request by an ID
 placeholder, or by the identifier of an earlier item, must be answered with
 an identifier an earlier item of the batch returned, but for one that goes
 on with a multi-part operation, by its *Correlation Value*; `OFF` compares
-nothing). They come before
+nothing); and `exchangeTimeout(Duration)` and
+`clientCorrelationValue(String)`, as in a [`Call`](settings.md#a-call). None of
+them takes null (`NullPointerException`). They come before
 the connection's settings and its profile, for this batch only
 ([profiles.md](../profiles.md#in-each-language)):
 

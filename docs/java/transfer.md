@@ -3,8 +3,8 @@
 From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are
 on the [page for every language](../transfer.md).
 
-`Transfer.run` takes a client of each server, a name for the source that you choose and keep, the file of the
-journal and the options, and gives a report:
+`Transfer.run` takes a client of each server, a name for the source that you choose and keep (1 to 64 letters,
+digits, `-`, `_` or `.`), the file of the journal and the options (null for the defaults), and gives a report:
 
 ```java
 import io.github.kmipkit.Client;
@@ -46,8 +46,19 @@ class ToNewKms {
 | `registerOnly(boolean)` | `false` | *Register* also where the target has *Import* |
 | `checkUse(boolean)` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
-`TransferReport` has `objects()`, `notes()`, `complete()` and `stopped()`, and as text `text()`, `json()` and `csv()`.
-Of each `TransferredObject`, its `outcome()` is `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`.
+`TransferReport` has `objects()`, `notes()`, `complete()`, `stopped()`, `source()` (the name) and `dryRun()`, and as
+text `text()`, `json()` and `csv()`, the table of identifiers. Of each `TransferredObject` (null is what there is not):
+
+| `TransferredObject` | |
+|---|---|
+| `sourceId()`, `targetId()` | Its identifier in each server |
+| `objectType()`, `name()` | Its *Object Type*, by its name in KMIP, and its first *Name* |
+| `outcome()` | A `TransferOutcome`: `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED` |
+| `reason()` | Why it was not moved, or differs |
+| `way()` | A `TransferWay`: `IMPORT` or `REGISTER` |
+| `material()` | A `TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR` |
+| `lost()` | What the target does not have of it, each with its reason |
+| `compared()`, `notCompared()` | What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared()` say that it is the same key |
 
 | `KmipException.kind()` | What happened |
 |---|---|

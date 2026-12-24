@@ -16,7 +16,8 @@ String kid = signer.kid();
 ```
 
 An RSA key signs with RS256; for another algorithm of RSA, say which:
-`JwsKey.read(client, id, "PS256")`. A `JwsKey` has nothing to close, and many
+`JwsKey.read(client, id, "PS256")`. An Ed25519 or Ed448 key says `EdDSA`, or its own
+name if you ask for it: `"Ed25519"`. A `JwsKey` has nothing to close, and many
 threads use one at once, each with a client of the [pool](concurrency.md).
 
 ## With Nimbus JOSE + JWT
@@ -55,7 +56,17 @@ JwsKey previous = JwsKey.read(client, "the-old-public-key-id");
 String jwks = JwsKey.jwkSet(List.of(current, previous));
 ```
 
+`current.jwk()` is the JSON of one key, with its `kid`, its `alg` and `"use":"sig"`.
 With Spring Boot, [the address is a few lines](spring-boot.md#tokens-signed-by-the-kms).
+
+## Errors
+
+A `KmipException`, of these [kinds](errors.md) besides those of any request:
+
+| `kind()` | What happened |
+|---|---|
+| `CONFIGURATION` | From `read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits |
+| `INVALID_RESPONSE` | From `sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way |
 
 ## The whole of it
 

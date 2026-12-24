@@ -11,7 +11,8 @@ bindings over a C ABI at all is
 
 ```text
 bindings/java/
-  pom.xml                       Maven: no dependency at run time; JUnit for the tests;
+  pom.xml                       Maven: no dependency at run time but an optional one,
+                                the OpenTelemetry API; JUnit and others for the tests;
                                 the pom installed and published is its flattened copy
   src/main/java/io/github/kmipkit/
     *Request.java, *Response.java, Operations.java, AsyncOperations.java,
@@ -21,6 +22,11 @@ bindings/java/
     Client.java, ClientOptions.java, Item.java, ...      written by hand
     Probe.java, ProbeOptions.java, ProbeResult.java, ...  written by hand: the probe
                                                          and its command
+    Envelope.java, BlindIndex.java, JwsKey.java,
+    KmipKey.java, KmipProvider.java, Byok.java,
+    Transfer.java, ...                                   written by hand: those with
+                                                         a guide of their own
+    telemetry/                                           written by hand: OpenTelemetry
     Shortcuts.java, AsyncShortcuts.java, Shortcut.java,
     CreateCall.java, GetCall.java, ...                   written by hand: the
                                                          shortcuts (shortcuts.md)
@@ -66,16 +72,19 @@ written by hand anywhere in the binding.
   called; its response is read into a Java record and freed, and the arena
   is erased and closed.
 - **Handles.** A `Client`, a `Pool`, an `AsyncPool`, a `Batch`, a
-  `Listener` and a `Connection` each own one pointer of the library
+  `Listener`, a `Connection`, an `Envelope`, a `BlindIndex`, a `JwsKey` and a
+  `KmipKey` each own one pointer of the library
   (`Handle`). `close()` does not free it while a call uses it, and a closed
   object is refused in Java before any native call; a
-  `java.lang.ref.Cleaner` frees it if the object is never closed.
+  `java.lang.ref.Cleaner` frees it if the object is never closed, and always
+  that of the last two, which have no `close()`.
 - **Logs.** The library gives every line of its logs to one upcall stub
   (`Logs`), made when they are first turned on and kept for the life of the
   JVM, which hands it to the `System.Logger` of its target. A shutdown hook
   turns them off for good before the JVM goes.
-- **Functions the library calls** (a trace, a completion of the
-  asynchronous pool, a transport, a handler) are one `upcallStub` per kind
+- **Functions the library calls** (a trace, a request hook, a completion of the
+  asynchronous pool, a transport, a handler, the progress of the probe, the
+  streams of an envelope) are one `upcallStub` per kind
   for the whole JVM. The `user` pointer the library gives back is a number
   that names the Java object in a table, never an address on the Java heap,
   and nothing thrown in Java crosses back into native code
@@ -123,6 +132,12 @@ builds; the tests that need it are skipped when neither is there.
 | `HintNamesTest` | Every hint of the library, as C writes it (`crates/kmipkit-ffi/tests/hints.txt`), read with the names of Java: no `kmip_`, `KMIP_`, `::`, assignment or snake_case name is left, and every `Class.member` it names is public in the jar. |
 | `StructuresTest` | The builders of structures (`CryptographicParameters`, `Structures`, `ProtocolVersion`) and `CosmianCertificateAttributes`, which gives the same item as C's `kmip_item_cosmian_certificate_attributes`; a required field is refused before sending, and a value no version defines is sent as given. |
 | `ShortcutsTest` | Every start and refinement of the [shortcuts](shortcuts.md), from a `Client` and from an `AsyncPool`: the request it builds, its preview and what the echo server receives are those of the same request in the request form; that the 24 starts of [shortcuts.md](../shortcuts.md) are here under their Rust names; a round trip with each the test server carries out (the life of a key, its attributes, *Locate*, *Encrypt* and *Decrypt*), alone and in a batch, and the others refused by name; that a `null` literal does not compile where a start and the request form share a name; what every shortcut has (`with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`). |
+| `RequestHookTest` | The [request hook](request-hook.md): it sees each request without its credentials; what it refuses, or fails on, is not sent, what it fills is; every client of a pool and the asynchronous pool ask it. |
+| `EnvelopeTest`, `BlindIndexTest` | [Envelope encryption](envelope.md) and the blind index: the vectors every language has, every size and every change of the sealed data, streams and files, the keys accepted, the rewrap of many files after a stop, the data keys kept and cleared, threads. |
+| `TelemetryTest` | Every call is an event, a measure and a span, in the names of OpenTelemetry. |
+| `JwsKeyTest`, `KmipKeyTest` | Another library verifies each algorithm of the [tokens](jwt.md), and Java each one of the [keys](platform-keys.md); TLS with the key on both sides; what would not verify is refused. |
+| `ByokTest`, `TransferTest` | A key [wrapped for each cloud](byok.md) opens; objects [moved](transfer.md) both ways between two servers, also at once and from a function the library calls. |
+| `NativeLibrariesTest` | Which of the libraries inside the jar is taken, and that only old copies of the binding's own are removed. |
 | `GuideTest`, `ExamplesTest` | The documentation ([below](#how-the-documentation-is-checked)). |
 
 The main code is compiled with `javac -Xlint:all -Werror -Xdoclint:all/protected`:
@@ -151,7 +166,7 @@ repository, so the checks say the same on Windows.
 |---|---|
 | A block of Java | `GuideTest` compiles it, with every warning an error. A block that declares a class is compiled as it is; one that starts with `static` goes into a class of its page; any other is the body of a method that has what the guide takes as given (`client`, `options`, `key`, `data`... [the list](../java.md#how-calls-work)). |
 | A program of `examples/`, marked `<!-- java-example: path -->` | `GuideTest`: the block is the file, to the letter. |
-| What a program prints, marked `<!-- output: Name -->` | `ExamplesTest` runs the program in a JVM of its own against the test server, as a reader would run it, and compares (identifiers and ports aside). Today: `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the test server's HTTPS port as its second server), `ListenerExample`. `ProbeExample` is run too, against a test server that says which product it is. |
+| What a program prints, marked `<!-- output: Name -->` | `ExamplesTest` runs the program in a JVM of its own against the test server, as a reader would run it, and compares (identifiers and ports aside). Today: `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the test server's HTTPS port as its second server), `ListenerExample`. It compares `PostQuantumExample`, `JwtExample` and `TlsKeyExample` with the pages for every language (the first only if OpenSSL has ML-DSA), and runs `EnvelopeExample`, `ByokExample`, `TransferExample` and `ProbeExample` too, looking for what each must say. |
 | An error and its hint, marked `<!-- error: case -->` or `<!-- error-hint: case -->` | `GuideTest` reproduces the case against the test server and compares the hint, and with `error:` the message too. A message with the text of OpenSSL or of the system is marked `error-hint`. |
 | The list of every operation, setting and kind of error | `GuideTest`: [operations](operations.md), [settings](settings.md) and [exceptions](errors.md) name every method of `Operations`, every setter of `ClientOptions`, `ListenerOptions` and `Call`, and every `ErrorKind`. |
 | The list of every shortcut | `GuideTest`: [shortcuts](shortcuts.md) names every start of `Shortcuts` with its Rust name, every public method of the classes they return, and those classes. |

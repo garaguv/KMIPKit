@@ -30,7 +30,7 @@ has `Enable-Native-Access: ALL-UNNAMED`, which Java reads from the jar given
 to `java -jar`: no `--enable-native-access` flag is needed to run it that way
 ([native access](../../docs/java/install.md#native-access)).
 
-On every change, the job `battery / Linux` of
+On every change, the job `battery (Java) / Linux` of
 [`java.yml`](../../.github/workflows/java.yml) builds it, prints its `--help`
 and checks that it fails, as it must, when no server answers. Against a real
 server it runs [every night](../README.md#every-night).
@@ -65,6 +65,7 @@ The report says which profile it was.
 
 ```sh
 java -Dkmipkit.library.path=target/debug/libkmipkit_c.so \
+    -Dkmipkit.agility.library.path=target/debug/libkmipkit_agility_c.so \
     -jar verifications/java/target/kmipkit-verify.jar \
     --host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem \
     --transports json-https --profile acme-kms-1.2.0-profile.yaml

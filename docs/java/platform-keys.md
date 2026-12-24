@@ -7,8 +7,8 @@ From 1.3.0 on. What it signs with, who hashes and what does not work are on the
 
 A `KmipKey` is a pair of the KMS. Its `privateKey()` is a `java.security.PrivateKey`
 without material (`getEncoded()` is `null`), and `KmipProvider` is the provider of
-the JCA that signs with it. `privateKeyId()` is the identifier of the private key.
-Register the provider once:
+the JCA that signs with it. `privateKeyId()` is the identifier of the private key, and
+`publicKey()` the `java.security.PublicKey` of the pair. Register the provider once:
 
 ```java
 import io.github.kmipkit.KmipProvider;
@@ -32,7 +32,8 @@ class Signs {
 
 `addProvider` puts it last, which is its place: Java gives each key to the first
 provider that takes it, and those of the JDK do not take this one. It takes no other
-key, so nothing else changes in the program.
+key, so nothing else changes in the program. Its name is `KMIPKit`. It does not verify:
+use the public key with the provider of the JDK.
 
 | `Signature` | Key |
 |---|---|
@@ -49,7 +50,8 @@ key, so nothing else changes in the program.
 length of the digest says which one to `NONEwithECDSA`. `NONEwithRSA` takes what PKCS#1
 pads, as that of the JDK: the `DigestInfo`, which is the digest with the name of its hash.
 When you can choose, use the others: the KMS hashes the message, and
-[some servers](../platform-keys.md#who-hashes) do not sign a digest well.
+[some servers](../platform-keys.md#who-hashes) do not sign a digest well. A message of more
+than 1 MiB is hashed in the program and sent as a digest too.
 
 With `RSASSA-PSS` and `NONEwithRSAandMGF1`, call `initSign` before `setParameter`: until it
 has a key, Java does not know which provider it is for.
@@ -58,7 +60,8 @@ has a key, Java does not know which provider it is for.
 
 `keyManager` is what `SSLContext` takes, for a server or for a client with a
 certificate. Give it the certificate of the key, and those of its authorities up to the
-root:
+root; if the first is not of this key, or there is none, it throws an
+`IllegalArgumentException`:
 
 ```java
 import io.github.kmipkit.KmipKey;

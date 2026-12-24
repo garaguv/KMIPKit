@@ -23,8 +23,8 @@ java --enable-native-access=ALL-UNNAMED -cp kmipkit-1.3.0.jar:app.jar app.Main
 which OpenSSL the program runs with. What is inside the jar, and how to use
 a library of your own instead, is [below](#the-library-inside-the-jar).
 
-The binding is two parts: the Java classes (no dependency: the module
-`java.base` only) and the library itself, in Rust, behind its C ABI
+The binding is two parts: the Java classes (no dependency but the module
+`java.base`; [`Telemetry`](telemetry.md#opentelemetry) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI
 (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS,
 `kmipkit_c.dll` on Windows), one build per system and processor. The jar
 needs a library of the binary interface it was generated for (its ABI,
