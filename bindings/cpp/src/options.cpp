@@ -163,6 +163,8 @@ kmip_options Arena::build_options(
     c.username = optional_text(opts.username);
     c.password = optional_secret_text(opts.password);
 
+    if (!opts.credentials.empty()) c.credentials = items(opts.credentials);
+
     if (!opts.vendors.empty()) {
         auto* arr = alloc_array<kmip_vendor>(opts.vendors.size());
         for (std::size_t i = 0; i < opts.vendors.size(); ++i) {

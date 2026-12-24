@@ -104,7 +104,9 @@ public:
     /// another) or its transport is not TLS.
     [[nodiscard]] std::optional<TlsDetails> tls_details() const;
 
-    /// Adds a KMIP credential item to be sent on subsequent requests.
+    /// Adds a KMIP credential item to be sent on subsequent requests: one the program gets once
+    /// connected, such as the ticket of a *Login*. One it has from the start goes in
+    /// `ClientOptions::credentials`.
     void add_credential(const Item& credential);
 
     /// Removes a previously added credential item; returns true if it was present.

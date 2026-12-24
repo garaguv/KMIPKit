@@ -243,6 +243,38 @@ int main() {
             KMIP_CHECK(!calls[1].result_reason.empty());
             KMIP_CHECK(calls[1].duration.count() > 0);
         }},
+        // A credential of the options is in every connection of a pool, and nothing shows its secret.
+        {"a_credential_of_any_type_in_the_options", [&] {
+            const Item device = Item::structure(
+                Tag::Credential,
+                {Item::enumeration(Tag::CredentialType, spec::CredentialType::Device),
+                 Item::structure(
+                     Tag::CredentialValue,
+                     {Item::text(Tag::DeviceSerialNumber, "SN-0042"),
+                      Item::text(Tag::Password, "hunter2")})});
+            auto options = server.tls_options();
+            options.username = "someone";
+            options.credentials = {device};
+            {
+                auto pool = Pool::open(options, 2);
+                auto one = pool.get();
+                auto two = pool.get();
+                for (Client* client : {&one, &two}) {
+                    const std::string preview = client->preview_request(DiscoverVersionsRequest{});
+                    KMIP_CHECK(preview.find("SN-0042") != std::string::npos);
+                    KMIP_CHECK(preview.find("someone") != std::string::npos);
+                    KMIP_CHECK(preview.find("hunter2") == std::string::npos);
+                    (void)client->discover_versions(DiscoverVersionsRequest{});
+                }
+            }
+            auto pool = AsyncPool::open(options, 1);
+            KMIP_CHECK(pool.remove_credential(device));
+            options.credentials = {Item::text(Tag::Username, "not a credential")};
+            (void)error_of<InvalidArgumentError>([&] { (void)Client::connect(options); });
+            options.credentials = {device};
+            options.wipe();
+            KMIP_CHECK(options.credentials[0] != device);
+        }},
         {"send_raw_validate_preview_settings_and_trace", [&] {
             std::atomic<int> req_events{0};
             std::atomic<int> res_events{0};

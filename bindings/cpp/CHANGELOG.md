@@ -12,6 +12,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   waited for ever. And one of them that seals or opens with that envelope no longer
   takes its lock twice.
 
+### Added
+
+- `ClientOptions::credentials`: credentials of any type (device, attestation, one-time
+  password, ticket...) sent by every connection made with the options, those of a `Pool` or
+  an `AsyncPool` included.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed
