@@ -558,6 +558,52 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
     assert (elsewhere / "state" / "status.json").is_file()
 
 
+def test_a_central_server_takes_its_certificate_from_memory(tmp_path: Path, server: Server) -> None:
+    write(tmp_path, version(1, "DES"))
+    (tmp_path / "clients.yaml").write_text(
+        "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"
+    )
+    passphrase = "kmipkit test passphrase"
+    archive, encrypted, certificate, authority = (
+        Path(server.file(name)).read_bytes()
+        for name in ("server.p12", "server-encrypted.key", "server.pem", "ca.pem")
+    )
+
+    def started(**given: Any) -> CentralServer:
+        return CentralServer(tmp_path, address="127.0.0.1:0", **given)
+
+    serves: list[dict[str, Any]] = [
+        {"ca_pem": authority, "pkcs12": archive, "pkcs12_password": passphrase},
+        {
+            "ca_pem": authority,
+            "certificate_pem": certificate,
+            "key_pem": encrypted,
+            "key_passphrase": passphrase,
+        },
+        {
+            "ca_file": server.file("ca.pem"),
+            "certificate_file": server.file("server.pem"),
+            "key_file": server.file("server-encrypted.key"),
+            "key_passphrase": passphrase,
+        },
+    ]
+    for given in serves:
+        # The client agrees on a version of KMIP, which the server answers.
+        with started(**given) as central, Client(options(server, port=central.port)):
+            pass
+    refused: list[dict[str, Any]] = [
+        {"ca_pem": authority, "pkcs12": archive, "pkcs12_password": "wrong"},
+        {"ca_pem": authority, "certificate_pem": certificate, "key_pem": encrypted},
+        # No certificate; half of one; nobody to accept.
+        {"ca_pem": authority},
+        {"ca_pem": authority, "certificate_pem": certificate},
+        {"pkcs12": archive, "pkcs12_password": passphrase},
+    ]
+    for given in refused:
+        with pytest.raises(AgilityError):
+            started(**given)
+
+
 def test_a_negative_duration_is_not_the_default() -> None:
     before = timedelta(seconds=-1)
     for name in ("every", "ping_every", "handshake_timeout", "message_timeout"):

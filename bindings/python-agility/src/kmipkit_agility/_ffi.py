@@ -226,6 +226,12 @@ class CentralOptions(Structure):
         ("cipher_suites", c_char_p),
         ("minimum_tls_version", c_uint32),
         ("message_timeout_ms", c_uint64),
+        ("certificate_pem", Bytes),
+        ("key_pem", Bytes),
+        ("pkcs12", Bytes),
+        ("pkcs12_password", c_char_p),
+        ("key_passphrase", c_char_p),
+        ("ca_pem", Bytes),
     ]
 
 
