@@ -31,7 +31,7 @@ Three rules:
 
 ## Every status
 
-The numbers 1 to 14 are the kinds of error of the library, the same in
+The numbers 1 to 15 are the kinds of error of the library, the same in
 every language ([error kinds](../diagnostics.md#error-kinds)
 says what to do about each). 100 and 101 are the header's own.
 
@@ -255,7 +255,7 @@ hint: check `kmip_options`: `ca_file` must be the authority that signed the serv
 ```
 
 The message, the hint and the detail are for people: their words can
-change. What a program decides by is the status, its origin, the two
+change. What a program decides by is the status, its origin, the three
 functions that answer yes or no, and the server's *Result Reason*.
 
 ### Hints

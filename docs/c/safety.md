@@ -14,7 +14,10 @@ the header, and the tests of the library keep them
 | `kmip_async_pool` | Shared. Any thread may give it requests, and [change it](pools.md#changing-the-pool). |
 | `kmip_async_reply` | Given back once, from any thread. |
 | `kmip_listener` | Shared: several threads may wait in `kmip_listener_accept`. |
-| `kmip_connection` | One thread at a time. |
+| `kmip_connection` | One thread at a time, but any thread may call `kmip_connection_close`, `kmip_connection_peer` and `kmip_connection_peer_certificate`, also while another is in `kmip_connection_serve` (the last two from 1.3.0 on). |
+| `kmip_envelope` | Shared, each thread with its own client, once its settings are made: they must not change while another thread uses it. Any thread may call `kmip_envelope_clear_data_keys`. |
+| `kmip_blind_index`, `kmip_jws_key`, `kmip_signing_key` | Shared: they do not change. Each thread signs with its own client. |
+| The two clients of `kmip_transfer` | One thread at a time, as any client: no other thread uses them until it returns. |
 | `kmip_batch`, `kmip_batch_results` | One thread at a time. A batch uses its client: while one thread uses the batch, no other uses that client. |
 | `kmip_attributes`, `kmip_item` | One thread at a time while they are being changed. They are plain data with no lock: several threads may read one that nobody changes. |
 | A response, a `kmip_error`, a `kmip_buffer` | Plain data that depends on nothing else: it can be handed to another thread, and freed there. |
@@ -36,7 +39,7 @@ not a `SIGPIPE` (checked on Linux).
 
 ## Callbacks, and how long they must live
 
-Eight kinds of function of the program are called by the library. For each
+Nine kinds of function of the program are called by the library. For each
 of them: the function, and the `user` pointer given with it, must stay
 valid for as long as the table says; what the function is
 called with is lent, and lives only during the call
@@ -52,6 +55,7 @@ called with is lent, and lives only during the call
 | A handler (`kmip_handler`: `on_put`, `on_notify`, `on_query`, `on_message`) | `kmip_connection_serve`, `kmip_respond`, `kmip_client_serve` | The thread that is inside that function. | That function returns. The structure itself is read only during the call. |
 | A log function (`kmip_log_function`) | `kmip_log_set` | Any thread, perhaps several at once. | A later `kmip_log_set`, called from outside the function, returns: it waits for the calls in progress ([the library's logs](diagnostics.md#the-librarys-logs)). |
 | The progress of a probe (`kmip_probe_progress`) | `kmip_probe_options.progress` | The thread that called `kmip_probe_run`, before each request of the measuring. | `kmip_probe_run` returns ([the probe](probe.md)). |
+| The functions of a stream (`kmip_read_function`, `kmip_write_function`) | `kmip_envelope_seal_stream`, `kmip_envelope_open_stream` | The thread that is inside that function. | That function returns ([streams](envelope.md#streams)). |
 
 What every one of them must respect:
 

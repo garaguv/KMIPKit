@@ -44,7 +44,8 @@ static kmip_status stop(kmip_client *client, kmip_bytes value, kmip_error **erro
 
 Cancels the creation of a key and makes sure that no key is left behind. Each
 *Cancellation Result* asks for something different, and if it was too late
-the key is looked for by its name and destroyed.
+the key is looked for by its name and destroyed. The name has to be one that
+no other key has.
 
 ```c
 /* Whether nothing is left; false: try later, or the error says why. */
@@ -73,7 +74,10 @@ static kmip_status cancel_creation(kmip_client *client, kmip_bytes value, const 
     }
 
     kmip_attributes *wanted = kmip_attributes_new();
-    kmip_attributes_add_name(wanted, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    if (!kmip_attributes_add_name(wanted, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING)) {
+        kmip_attributes_free(wanted); /* without the name, Locate finds every object */
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
     kmip_locate_request locate = KMIP_LOCATE_REQUEST_INIT;
     locate.attributes = wanted;
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
@@ -91,6 +95,10 @@ static kmip_status cancel_creation(kmip_client *client, kmip_bytes value, const 
     return status;
 }
 ```
+
+**Check what `kmip_attributes_add_*` returns before a *Destroy***: it is
+`false`, and nothing is added, if the text is null or not UTF-8
+([Locate](locate.md#basic-example)).
 
 <!-- generated: reference -->
 

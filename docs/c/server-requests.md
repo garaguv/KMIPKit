@@ -197,6 +197,7 @@ int main(void)
 ```
 
 ```bash
+cargo build -p kmipkit-ffi
 make -C crates/kmipkit-ffi/examples listener
 KMIP_LISTEN=0.0.0.0:5696 KMIP_CERT=client.pem KMIP_KEY=client.key KMIP_CA=kms-ca.pem \
     crates/kmipkit-ffi/examples/listener
@@ -305,7 +306,11 @@ A server that is not accepted makes `kmip_listener_accept` fail with
 other failure of `kmip_listener_accept` has that status, and its hint says
 "accept again"): the listener is still usable either way, and the example
 goes on to the next connection. A loop that serves treats both as "accept
-again", and `KMIP_STATUS_LISTENER_CLOSED` as the end.
+again", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a
+failure of the listener itself**, such as no file descriptors left
+(`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so
+a loop that ignores it spins. Say what happened and leave the loop, or wait
+before calling again.
 
 **Stopping.** `kmip_listener_close` stops a thread that accepts: the
 call that waits returns `KMIP_STATUS_LISTENER_CLOSED` within a few
@@ -321,16 +326,20 @@ static void *accept_until_closed(void *argument)
     const kmip_listener *listener = argument;
     for (;;) {
         kmip_connection *connection = NULL;
-        kmip_status status = kmip_listener_accept(listener, &connection, NULL);
-        if (status == KMIP_STATUS_TIMEOUT) {
-            continue; /* nobody connected in the accept timeout: accept again */
-        }
-        if (status == KMIP_STATUS_LISTENER_CLOSED) {
-            return NULL; /* closed by another thread: the end */
-        }
+        kmip_error *error = NULL;
+        kmip_status status = kmip_listener_accept(listener, &connection, &error);
         if (status == KMIP_STATUS_OK) {
             /* ... kmip_connection_serve(connection, &handler, NULL, NULL) ... */
             kmip_connection_free(connection);
+            continue;
+        }
+        bool again = status == KMIP_STATUS_TIMEOUT || status == KMIP_STATUS_TLS;
+        if (!again && status != KMIP_STATUS_LISTENER_CLOSED) {
+            fprintf(stderr, "no longer accepting: %s\n", kmip_error_message(error));
+        }
+        kmip_error_free(error);
+        if (!again) {
+            return NULL; /* closed by another thread, or it cannot accept: the end */
         }
     }
 }
@@ -347,8 +356,8 @@ static void stop(kmip_listener *listener, pthread_t accepting)
 return before it frees; what it cannot do is stop a thread from starting
 another call with a listener already freed. That is why the thread is
 joined between the two. A handshake already under way when the listener is
-closed is finished first; it has the `timeout_ms` of the options, for the
-whole handshake.
+closed is finished first; the whole of it has the `handshake_timeout_ms` of the
+options, which is their `timeout_ms` unless set.
 
 The connections already accepted go on. To end one that another thread
 serves, call `kmip_connection_close` with it: its `kmip_connection_serve`
@@ -399,12 +408,18 @@ static void accept_all(const kmip_listener *listener)
 {
     for (;;) {
         kmip_connection *connection = NULL;
-        kmip_status status = kmip_listener_accept(listener, &connection, NULL);
-        if (status == KMIP_STATUS_TIMEOUT || status == KMIP_STATUS_TLS) {
-            continue; /* accept again */
-        }
+        kmip_error *error = NULL;
+        kmip_status status = kmip_listener_accept(listener, &connection, &error);
         if (status != KMIP_STATUS_OK) {
-            return; /* KMIP_STATUS_LISTENER_CLOSED: the end */
+            bool again = status == KMIP_STATUS_TIMEOUT || status == KMIP_STATUS_TLS;
+            if (!again && status != KMIP_STATUS_LISTENER_CLOSED) {
+                fprintf(stderr, "no longer accepting: %s\n", kmip_error_message(error));
+            }
+            kmip_error_free(error);
+            if (again) {
+                continue;
+            }
+            return; /* the listener was closed, or it cannot accept */
         }
         pthread_t thread;
         if (pthread_create(&thread, NULL, serve_one, connection) == 0) {

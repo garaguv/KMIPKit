@@ -224,7 +224,7 @@ client.add_attribute(&id, Attribute::Comment("first".into()));          // Add A
 client.set_attribute(&id, Attribute::Comment("only".into()));           // Set Attribute
 client.modify_attribute(&id, Attribute::Comment("other".into()));       // Modify Attribute
 client.delete_attribute(&id, Tag::Comment);                             // Delete Attribute
-client.adjust_attribute(&id, Tag::RotateGeneration, AdjustmentType::Increment);   // Adjust Attribute
+client.adjust_attribute(&id, Tag::ProtectionPeriod, AdjustmentType::Increment);   // Adjust Attribute
 ```
 
 Guide: [Attributes](keys.md#attributes).

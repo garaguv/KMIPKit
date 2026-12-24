@@ -24,12 +24,13 @@ to a program that must not do anything else.
 
 ```c
 kmip_item *operations = kmip_item_structure(KMIP_TAG_OPERATIONS);
-kmip_item_add(operations, kmip_item_enumeration(KMIP_TAG_OPERATION, KMIP_OPERATION_ENCRYPT));
+bool built = kmip_item_add(operations,
+                           kmip_item_enumeration(KMIP_TAG_OPERATION, KMIP_OPERATION_ENCRYPT));
 kmip_item *objects = kmip_item_structure(KMIP_TAG_OBJECTS);
-kmip_item_add(objects, kmip_item_unique_identifier(KMIP_TAG_UNIQUE_IDENTIFIER, key,
-                                                   kmip_client_version(client)));
+built &= kmip_item_add(objects, kmip_item_unique_identifier(KMIP_TAG_UNIQUE_IDENTIFIER, key,
+                                                            kmip_client_version(client)));
 kmip_item *right = kmip_item_structure(KMIP_TAG_RIGHT);
-bool built = kmip_item_add(right, operations);
+built &= kmip_item_add(right, operations);
 built &= kmip_item_add(right, objects);
 kmip_item *rights = kmip_item_structure(KMIP_TAG_RIGHTS);
 built &= kmip_item_add(rights, right);
@@ -45,6 +46,10 @@ kmip_response_free(&login);
 kmip_item_free(rights); /* with everything added to it */
 ```
 
+**Check every `kmip_item_add`**, as `built` does. It returns `false`, and adds
+nothing, if the identifier is null or not UTF-8. The right would then have no
+object, and a right without objects is over every object.
+
 ## Advanced example
 
 Gives a worker two rights: to encrypt a thousand times with one key, and to
@@ -52,24 +57,31 @@ verify with another without a limit. The worker sends the ticket on its own
 connection, and can do nothing else with it.
 
 ```c
-/* The right to one operation on one object; `times` 0: without a limit. */
+/* The right to one operation on one object; `times` 0: without a limit. Null
+ * if any part of it cannot be made: without it, the right would be a wider one. */
 static kmip_item *right_to(uint32_t operation, const char *id, int64_t times, uint32_t version)
 {
     kmip_item *right = kmip_item_structure(KMIP_TAG_RIGHT);
+    bool built = true;
     if (times > 0) {
         kmip_item *limits = kmip_item_structure(KMIP_TAG_USAGE_LIMITS);
-        kmip_item_add(limits, kmip_item_long_integer(KMIP_TAG_USAGE_LIMITS_TOTAL, times));
-        kmip_item_add(limits, kmip_item_long_integer(KMIP_TAG_USAGE_LIMITS_COUNT, times));
-        kmip_item_add(limits, kmip_item_enumeration(KMIP_TAG_USAGE_LIMITS_UNIT,
-                                                    KMIP_USAGE_LIMITS_UNIT_OBJECT));
-        kmip_item_add(right, limits);
+        built &= kmip_item_add(limits, kmip_item_long_integer(KMIP_TAG_USAGE_LIMITS_TOTAL, times));
+        built &= kmip_item_add(limits, kmip_item_long_integer(KMIP_TAG_USAGE_LIMITS_COUNT, times));
+        built &= kmip_item_add(limits, kmip_item_enumeration(KMIP_TAG_USAGE_LIMITS_UNIT,
+                                                             KMIP_USAGE_LIMITS_UNIT_OBJECT));
+        built &= kmip_item_add(right, limits);
     }
     kmip_item *operations = kmip_item_structure(KMIP_TAG_OPERATIONS);
-    kmip_item_add(operations, kmip_item_enumeration(KMIP_TAG_OPERATION, operation));
-    kmip_item_add(right, operations);
+    built &= kmip_item_add(operations, kmip_item_enumeration(KMIP_TAG_OPERATION, operation));
+    built &= kmip_item_add(right, operations);
     kmip_item *objects = kmip_item_structure(KMIP_TAG_OBJECTS);
-    kmip_item_add(objects, kmip_item_unique_identifier(KMIP_TAG_UNIQUE_IDENTIFIER, id, version));
-    kmip_item_add(right, objects);
+    built &= kmip_item_add(objects,
+                           kmip_item_unique_identifier(KMIP_TAG_UNIQUE_IDENTIFIER, id, version));
+    built &= kmip_item_add(right, objects);
+    if (!built) {
+        kmip_item_free(right);
+        return NULL;
+    }
     return right;
 }
 
@@ -78,15 +90,18 @@ static kmip_status give_rights(kmip_client *owner, const char *key, const char *
 {
     uint32_t version = kmip_client_version(owner);
     kmip_item *rights = kmip_item_structure(KMIP_TAG_RIGHTS);
-    kmip_item_add(rights, right_to(KMIP_OPERATION_ENCRYPT, key, 1000, version));
-    kmip_item_add(rights, right_to(KMIP_OPERATION_SIGNATURE_VERIFY, public_key, 0, version));
+    bool built = kmip_item_add(rights, right_to(KMIP_OPERATION_ENCRYPT, key, 1000, version));
+    built &= kmip_item_add(rights, right_to(KMIP_OPERATION_SIGNATURE_VERIFY, public_key, 0, version));
     kmip_item *hour = kmip_item_interval(KMIP_TAG_LEASE_TIME, 60 * 60);
 
     kmip_delegated_login_request request = KMIP_DELEGATED_LOGIN_REQUEST_INIT;
     request.rights = rights;
     request.lease_time = hour;
     kmip_delegated_login_response login = KMIP_DELEGATED_LOGIN_RESPONSE_INIT;
-    kmip_status status = kmip_delegated_login(owner, &request, &login, error);
+    kmip_status status = KMIP_STATUS_INVALID_ARGUMENT;
+    if (built) {
+        status = kmip_delegated_login(owner, &request, &login, error);
+    }
     if (status == KMIP_STATUS_OK) {
         kmip_item *value = kmip_item_structure(KMIP_TAG_CREDENTIAL_VALUE);
         kmip_item_add(value, kmip_item_clone(login.ticket));

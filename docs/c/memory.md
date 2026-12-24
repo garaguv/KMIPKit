@@ -28,7 +28,7 @@ Each rule has its exceptions, and there are few:
 |---|---|
 | 1 | `kmip_item_add`, `kmip_attributes_add_item` and `kmip_attributes_add_raw` take the item they are given, and `kmip_item_symmetric_key`, `kmip_item_private_key`, `kmip_item_public_key` and `kmip_item_secret_data` the key block: it is theirs, even when they fail. |
 | 1 | A function you give (a trace, a request hook, a log function, a completion, a transport, a handler) and the `user` pointer given with it are kept, and must stay valid as long as what uses them ([callbacks](safety.md#callbacks-and-how-long-they-must-live)). |
-| 2 | `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return text that belongs to the library and lives as long as the program: it is never freed. So do the profiles (`kmip_profile_at`, `kmip_profile_find`, `kmip_profile_load_file`, `kmip_detected_profile_at`), loaded ones included, their texts (`kmip_profile_product`...) and their entries (`kmip_profile_entry_at`). The texts of a `kmip_detected` live as long as it. |
+| 2 | `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return text that belongs to the library and lives as long as the program: it is never freed. So do the profiles (`kmip_profile_at`, `kmip_profile_find`, `kmip_profile_load_file`, `kmip_detected_profile_at`), loaded ones included, their texts (`kmip_profile_product`...) and their entries (`kmip_profile_entry_at`). The texts of a `kmip_detected` live as long as it. |
 
 ## What you give
 
@@ -219,8 +219,8 @@ function:
 
 | What | Returned by | Freed with |
 |---|---|---|
-| `kmip_buffer` (bytes), started from `KMIP_BUFFER_INIT` (a `size` of 0 is refused) | `kmip_object_key_bytes`, `kmip_item_encode`, `kmip_item_encode_naming`, `kmip_respond`, `kmip_connection_peer_certificate` | `kmip_buffer_free` |
-| `char *` (text) | `kmip_item_describe`, `kmip_item_copy_text`, `kmip_attributes_copy_name`, `kmip_mask_describe`, `kmip_request_preview`, `kmip_async_request_preview`, `kmip_connection_peer` | `kmip_string_free` |
+| `kmip_buffer` (bytes), started from `KMIP_BUFFER_INIT` (a `size` of 0 is refused) | `kmip_object_key_bytes`, `kmip_item_encode`, `kmip_item_encode_naming`, `kmip_respond`, `kmip_connection_peer_certificate`, `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`, `kmip_blind_index_new_key`, `kmip_jws_key_sign`, `kmip_signing_key_sign`, `kmip_byok_wrap` | `kmip_buffer_free` |
+| `char *` (text) | `kmip_item_describe`, `kmip_item_copy_text`, `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`, `kmip_mask_describe`, `kmip_request_preview`, `kmip_async_request_preview`, `kmip_client_copy_tls_detail`, `kmip_connection_peer`, `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set` | `kmip_string_free` |
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#memory-buffer -->
 ```c
@@ -303,7 +303,10 @@ static void on_created(void *user, kmip_status status, const void *response,
     if (status == KMIP_STATUS_OK) {
         /* Lent for this call only: copy what is kept, and do not free it. */
         const kmip_create_response *created = response;
-        snprintf(outcome->id, sizeof outcome->id, "%s", created->unique_identifier.text);
+        const char *id = created->unique_identifier.text;
+        if ((size_t)snprintf(outcome->id, sizeof outcome->id, "%s", id) >= sizeof outcome->id) {
+            outcome->id[0] = '\0'; /* no room for all of it: a part names nothing */
+        }
     } else {
         outcome->error = kmip_error_clone(error); /* a copy the program frees */
     }
@@ -349,6 +352,16 @@ valid until the request has been answered
 | `kmip_batch_results` | `kmip_batch_send` | `kmip_batch_results_free` | yes |
 | `kmip_listener` | `kmip_listener_bind` | `kmip_listener_free`, which interrupts a `kmip_listener_accept` that waits and waits for it to return; no thread may start one after (`kmip_listener_close` first, to stop a thread that accepts) | yes |
 | `kmip_connection` | `kmip_listener_accept` | `kmip_connection_free` | yes |
+| `kmip_detected` | `kmip_profile_detect`, `kmip_profile_identify` | `kmip_detected_free` | yes |
+| `kmip_envelope` | `kmip_envelope_new` | `kmip_envelope_free` | yes |
+| `kmip_rewrap_report` | `kmip_envelope_rewrap_files` | `kmip_rewrap_report_free` | yes |
+| `kmip_sealed_info` | `kmip_envelope_info`, `kmip_envelope_info_file` | `kmip_sealed_info_free` | yes |
+| `kmip_blind_index` | `kmip_blind_index_open` | `kmip_blind_index_free` | yes |
+| `kmip_jws_key` | `kmip_jws_key_read` | `kmip_jws_key_free` | yes |
+| `kmip_signing_key` | `kmip_signing_key_read` | `kmip_signing_key_free` | yes |
+| `kmip_transfer_report` | `kmip_transfer` | `kmip_transfer_report_free` | yes |
+| `kmip_probe_stop` | `kmip_probe_stop_new` | `kmip_probe_stop_free` | yes |
+| `kmip_probe_result` | `kmip_probe_run`, `kmip_probe_cleanup` | `kmip_probe_result_free` | yes |
 | `kmip_buffer` | See above, from `KMIP_BUFFER_INIT` | `kmip_buffer_free` | yes, and an empty one |
 | `char *` | See above | `kmip_string_free` | yes |
 
@@ -385,8 +398,11 @@ stay where you put them.
 | A `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport` or `kmip_handler` from `{0}`, or from a designated initialiser without `.size` | Refused (`KMIP_STATUS_INVALID_ARGUMENT`, "start from its _INIT macro"): start from `KMIP_RETRY_INIT`, `KMIP_VENDOR_INIT`, `KMIP_TRANSPORT_INIT`, `KMIP_ASYNC_TRANSPORT_INIT`, `KMIP_HANDLER_INIT` and set the fields after |
 | A `user` pointer to a local variable that goes out of scope before the completion function runs | Use after return |
 
-The address sanitizer of GCC and Clang reports every one of these where it
-happens. The examples build with it
+The address sanitizer of GCC and Clang reports a use after free and a double
+free where they happen, and, on Linux, the leaks when the program ends.
+**It may say nothing of `free()` on something the library returned**, which can
+even seem to work: look for that one by reading. A structure without its `_INIT`
+is an error of the call, not of the sanitizer. The examples build with it
 ([`examples/README.md`](../../crates/kmipkit-ffi/examples/README.md#building-them)):
 
 ```bash

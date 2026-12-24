@@ -25,13 +25,15 @@ never from the code.
 const char *password = getenv("NEW_USER_PASSWORD");
 if (password != NULL) {
     kmip_item *credential = kmip_item_structure(KMIP_TAG_PASSWORD_CREDENTIAL);
-    kmip_item_add(credential, kmip_item_text(KMIP_TAG_PASSWORD, password));
+    bool built = kmip_item_add(credential, kmip_item_text(KMIP_TAG_PASSWORD, password));
 
     kmip_create_credential_request request = KMIP_CREATE_CREDENTIAL_REQUEST_INIT;
     request.credential_type = KMIP_CREDENTIAL_TYPE_PASSWORD;
     request.credential = credential;
     kmip_create_credential_response created = KMIP_CREATE_CREDENTIAL_RESPONSE_INIT;
-    if (kmip_create_credential(client, &request, &created, &error) == KMIP_STATUS_OK) {
+    if (!built) {
+        fprintf(stderr, "the password is not UTF-8\n"); /* never a credential without one */
+    } else if (kmip_create_credential(client, &request, &created, &error) == KMIP_STATUS_OK) {
         printf("the credential is %s\n", created.unique_identifier.text);
     }
     kmip_response_free(&created);

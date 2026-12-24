@@ -142,7 +142,8 @@ items; `Undo` asks the server to roll back earlier items where supported.
 - **Per-call `Call` options do not enter `batch.Add`.** `.WithCall(...)`,
   `.WithAsynchronous(...)`, and `.WithExtensionField(...)` on a shortcut are not
   part of `.Request`; configure batch-wide options on the `Batch` itself
-  (`WithAsynchronous`, `WithMaskNames`, etc.).
+  (`WithAsynchronous`, `WithMaskNames`, etc.). A batch has no `WithExtension` and
+  no `WithValuesAsGiven`: send a request that needs one alone.
 - **Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and
   `results.Raw(encoding)` return copies of the wire message even when items
   failed.

@@ -260,7 +260,8 @@ methods:
 `WithClientCorrelationValue`, `WithSettings`), applied to the entire batch message and preserved if the batch
 is reused ([batches](batches.md#the-settings-of-a-batch)). Here
 `WithKeepUnreadAnswer` takes an `int`, not null, and
-`WithClientCorrelationValue(null)` throws `ArgumentNullException`.
+`WithClientCorrelationValue(null)` throws `ArgumentNullException`. It has no
+`WithExtension` and no `WithValuesAsGiven`: send a request that needs one alone.
 
 ## A listener
 

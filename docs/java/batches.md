@@ -98,7 +98,8 @@ where the server can.
   alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)`
   gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the
   server may answer later, and the batch's own setters say how its message
-  is written ([below](#the-settings-of-a-batch)).
+  is written ([below](#the-settings-of-a-batch)). A batch has no `extension` and
+  no `valuesAsGiven`: a request that needs one is sent alone.
 - **The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is
   the response message as it arrived, readable even when no request
   succeeded.

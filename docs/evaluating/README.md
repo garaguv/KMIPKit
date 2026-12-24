@@ -99,8 +99,9 @@ reading; nothing is a plan.
   ([policy](supply-chain.md#the-policy-and-who-enforces-it),
   [CI](security.md#what-ci-checks)).
 - **Verifying a build.** Every file of a release has its SHA-256 in
-  `SHA256SUMS`, an SBOM and a build provenance attestation signed by
-  GitHub, which `gh attestation verify` checks
+  `SHA256SUMS` and a build provenance attestation signed by
+  GitHub, which `gh attestation verify` checks, and every release but those
+  of the two editor plugins has an SBOM
   ([checking a download](../releases.md#checking-a-download)); or you
   build the commit you reviewed
   ([how](supply-chain.md#building-from-source-and-checking-what-you-built)).
@@ -162,7 +163,7 @@ the current state is described.
 |---|---|
 | A release, a tag | 1.3.0 of every package but the probe (1.1.0), the plugins of the editors and the crypto-agility of Rust, C and Go (1.2.0). Before it, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](governance.md#releases-and-versions) |
 | Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag | Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (from 1.3.0 on, that one by hand), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](../releases.md#registries) |
-| Signed artifacts, checksums, an SBOM, SLSA provenance | Every release has `SHA256SUMS`, an SBOM and a build provenance attestation signed by GitHub; PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. No SLSA level is claimed. [Supply chain](supply-chain.md#known-gaps) |
+| Signed artifacts, checksums, an SBOM, SLSA provenance | Every release has `SHA256SUMS`, a build provenance attestation signed by GitHub and, but for the two editor plugins, an SBOM; PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. No SLSA level is claimed. [Supply chain](supply-chain.md#known-gaps) |
 | A second maintainer; an organisation; adopters | None named. [Governance](governance.md#who-maintains-it) |
 | Review of every change by a second person | No. Contributions come as pull requests that the maintainer reviews; the maintainer's own commits go to `main` directly, which is not protected yet beyond a check of branch names on pull requests. [Governance](governance.md#how-changes-are-made) |
 | Stable or long-term-support branches, backports | None. A release can be stabilised on a `release/` branch (a freeze: fixes, documentation and release preparation only) and a published version fixed from its tag on a `hotfix/` branch, both protected; no long-lived line exists. [Branching](../branching.md) |

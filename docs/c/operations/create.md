@@ -80,8 +80,10 @@ static kmip_status create_server_only_key(kmip_client *client, const char *name,
     request.attributes = attributes;
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     kmip_status status = kmip_create(client, &request, &created, error);
-    if (status == KMIP_STATUS_OK) {
-        snprintf(made, size, "%s", created.unique_identifier.text);
+    if (status == KMIP_STATUS_OK &&
+        (size_t)snprintf(made, size, "%s", created.unique_identifier.text) >= size) {
+        fprintf(stderr, "no room for the identifier %s\n", created.unique_identifier.text);
+        status = KMIP_STATUS_INVALID_ARGUMENT; /* the key exists: do not use the cut one */
     }
     kmip_response_free(&created);
     kmip_attributes_free(attributes);

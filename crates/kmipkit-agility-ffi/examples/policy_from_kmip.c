@@ -27,10 +27,13 @@ static kmip_status publish(kmip_client *admin, const char *name, const char *tex
     kmip_item_add(object,
                   kmip_item_bytes(KMIP_TAG_OPAQUE_DATA_VALUE, (const uint8_t *)text, strlen(text)));
     kmip_attributes *attributes = kmip_attributes_new();
-    kmip_attributes_add_name(attributes, name, 0);
+    bool named = kmip_attributes_add_name(attributes, name, 0);
     kmip_register_request request = KMIP_REGISTER_REQUEST_INIT;
     kmip_register_response registered = KMIP_REGISTER_RESPONSE_INIT;
-    kmip_status status = kmip_register_request_set_object(&request, attributes, object, error);
+    /* Without its name, nobody would find the policy again, nor remove it. */
+    kmip_status status = named
+                             ? kmip_register_request_set_object(&request, attributes, object, error)
+                             : KMIP_STATUS_INVALID_ARGUMENT;
     if (status == KMIP_STATUS_OK) {
         status = kmip_register(admin, &request, &registered, error);
     }

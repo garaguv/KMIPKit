@@ -151,7 +151,7 @@ cannot be added to a batch ([where retire is](../shortcuts.md#where-retire-is)).
 ## Batches
 
 Rust starts a batch from the client, `client.batch()`, and C does the
-same, `kmip_batch_new(client)`, as Java, C# and C++ do; Python and Go make a batch
+same, `kmip_batch_new(client)`, as Java, C# and C++ do; Python, Go and Node.js make a batch
 on its own and give it to whatever sends it
 ([the table of every language](../shortcuts.md#a-batch-in-every-language)).
 

@@ -40,19 +40,22 @@ A vendor's item goes where the standard one would.
 ```c
 /* A value the vendor adds to an enumeration of KMIP: where the standard value goes. */
 kmip_attributes *attributes = kmip_attributes_new();
-kmip_attributes_add_enumeration(attributes, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
-                                KMIP_COSMIAN_CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT);
+bool built = kmip_attributes_add_enumeration(attributes, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                             KMIP_COSMIAN_CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT);
 
-/* An attribute with a tag of the vendor: an item, added to the list. */
-kmip_item *subject = kmip_item_structure(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES);
-kmip_item_add(subject, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_CN, "www.example.com"));
-kmip_attributes_add_item(attributes, subject);   /* the list takes it */
+/* An attribute with a tag of the vendor (KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES):
+ * an item, added to the list, which takes it. */
+kmip_cosmian_certificate_attributes fields_of_it = KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT;
+fields_of_it.subject_cn = "www.example.com";
+built &= kmip_attributes_add_item(attributes,
+                                  kmip_item_cosmian_certificate_attributes(&fields_of_it));
 
 kmip_certify_request request = KMIP_CERTIFY_REQUEST_INIT;
 request.unique_identifier.text = public_key;
 request.attributes = attributes;
 
-/* A field of the request payload with a tag of the vendor: in a kmip_call. */
+/* A field of the request payload with a tag of the vendor: in a kmip_call. This
+ * one only shows where it goes: which fields a server takes, its maker says. */
 kmip_item *field = kmip_item_text(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES, "a field");
 const kmip_item *const fields[] = {field};
 kmip_call call = KMIP_CALL_INIT;
@@ -60,8 +63,10 @@ call.extensions.items = fields;
 call.extensions.count = 1;
 
 kmip_certify_response response = KMIP_CERTIFY_RESPONSE_INIT;
-kmip_status status =
-    kmip_send_with(client, KMIP_OPERATION_CERTIFY, &request, &call, &response, &error);
+kmip_status status = KMIP_STATUS_INVALID_ARGUMENT;
+if (built) {
+    status = kmip_send_with(client, KMIP_OPERATION_CERTIFY, &request, &call, &response, &error);
+}
 kmip_response_free(&response);
 kmip_item_free(field);            /* the call only pointed to it */
 kmip_attributes_free(attributes);
@@ -167,7 +172,9 @@ if (subject != NULL && kmip_attributes_add_item(attributes, subject)) {   /* the
     request.unique_identifier.text = public_key;
     request.attributes = attributes;
     kmip_certify_response response = KMIP_CERTIFY_RESPONSE_INIT;
-    kmip_certify(client, &request, &response, &error);
+    if (kmip_certify(client, &request, &response, &error) == KMIP_STATUS_OK) {
+        printf("issued %s\n", response.unique_identifier.text);
+    }
     kmip_response_free(&response);
 }
 kmip_attributes_free(attributes);

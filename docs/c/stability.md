@@ -23,7 +23,7 @@ are integers, and **the number changes only when a program compiled
 against the older header could misbehave with the newer library**: a
 function removed or with another signature, a structure changed other
 than by a field added at the end of one that starts with `size` (every
-structure a pointer is passed to does), a number of `kmipkit.h`
+structure a pointer is passed to does, but `kmip_sealed_info`), a number of `kmipkit.h`
 changed. Adding a function, a status, a
 constant or such a field keeps it. The rule in full is in
 [releases](../releases.md#the-abi-of-the-c-library), and the reasons in
@@ -55,7 +55,7 @@ What holds the number: `cargo xtask ffi` writes the interface as a list
 to `crates/kmipkit-ffi/abi.txt` (CI fails if it is not current, so every
 change of the ABI shows in review), and the release of the C library
 fails if that list breaks the one of the last release under the same
-number (`cargo xtask ffi --since`). The Java, C#, C++, Python and Go bindings
+number (`cargo xtask ffi --since`). The Java, C#, C++, Python, Go and Node.js bindings
 refuse a library of another ABI ([configuration](../configuration.md#loading-the-library-bindings)).
 
 ## What does not change
@@ -64,7 +64,7 @@ These are fixed, and a test or a generator holds each:
 
 | What | Why it can be relied on |
 |---|---|
-| The numbers of the statuses 1 to 14 | They are the numbers of the kinds of error of the library: never changed, never used again; a new kind gets the next number ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). A test holds the list. |
+| The numbers of the statuses 1 to 15 | They are the numbers of the kinds of error of the library: never changed, never used again; a new kind gets the next number ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). A test holds the list. |
 | Which status comes from where (`kmip_status_origin`) | Part of the interface, as the numbers are ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the status and the result reason. |
 | The numbers and names of the constants of `kmipkit_constants.h` | They are KMIP's: generated from the tables of the specification, and named as it names them ([codegen.md](../codegen.md)). They change only if the specification does. |
 | What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
@@ -79,8 +79,9 @@ ABI number: within one ABI,
 - the numbers of the statuses and of the constants never change;
 - a function keeps its name and its signature;
 - a structure only grows at its end, past the padding it had there, and only one that starts with `size`
-  (every structure a pointer is passed to; the values inside one,
-  `kmip_bytes`, `kmip_id`, `kmip_data` and the lists, never change).
+  (every structure a pointer is passed to but `kmip_sealed_info`; that one and
+  the values inside a structure, `kmip_bytes`, `kmip_id`, `kmip_data` and the
+  lists, never change).
 
 ## How the interface grows without breaking
 
@@ -92,7 +93,8 @@ up or treat them as optional, so that they still load an older library.
 **Structures start with their size.** Every request, `kmip_options`,
 `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`,
 `kmip_retry`, `kmip_vendor` (each element of a list of them too),
-`kmip_probe_options` and the
+`kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`,
+`kmip_transfer_options`, `kmip_probe_options` and the
 structures of functions, `kmip_transport`, `kmip_async_transport` and
 `kmip_handler`, has `size`
 as its first field, set by its `_INIT` macro. The library
@@ -120,7 +122,8 @@ does not write past the end of the shorter structure of a program
 compiled before. A `size` of 0 (what `= {0}` leaves) or one too small for
 what must be written is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and
 nothing is written; for a response, nothing is sent either. The structures the library makes and lends,
-`kmip_event`, `kmip_profile_entry`, `kmip_probe_finding`,
+`kmip_event`, `kmip_profile_entry`, `kmip_transferred_object`,
+`kmip_probe_finding`, `kmip_probe_observation`,
 `kmip_probe_object` and `kmip_probe_lost` (and a response given to a
 completion), have their `size` set by the library (and `kmip_profile_identity`,
 which the program starts from `KMIP_PROFILE_IDENTITY_INIT` and the library

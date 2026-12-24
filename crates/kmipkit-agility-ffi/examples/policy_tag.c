@@ -49,14 +49,17 @@ static kmip_status read_mark(kmip_client *client, const char *id, char **mark, k
 static kmip_status find(kmip_client *client, const char *mark, const char *id, kmip_error **error)
 {
     kmip_item *information = kmip_item_structure(KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
-    kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_NAMESPACE, KMIP_AGILITY_TAG_NAMESPACE));
-    kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_DATA, mark));
+    bool built = kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_NAMESPACE,
+                                                           KMIP_AGILITY_TAG_NAMESPACE));
+    built &= kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_DATA, mark));
     kmip_attributes *attributes = kmip_attributes_new();
-    kmip_attributes_add_item(attributes, information);
+    built &= kmip_attributes_add_item(attributes, information);
     kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
     request.attributes = attributes;
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
-    kmip_status status = kmip_locate(client, &request, &found, error);
+    /* Without the whole mark, it would find other keys, or every object. */
+    kmip_status status =
+        built ? kmip_locate(client, &request, &found, error) : KMIP_STATUS_INVALID_ARGUMENT;
     if (status == KMIP_STATUS_OK) {
         bool among = false;
         for (size_t index = 0; index < found.unique_identifiers.count; index++) {

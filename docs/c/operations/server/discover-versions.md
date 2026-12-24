@@ -34,20 +34,15 @@ static kmip_status serve(kmip_connection *connection, kmip_error **error)
 ## Advanced example
 
 Learns which version the server chose. After *Discover Versions* the server
-sends its messages in one of the versions, and `on_query` receives the
-version of the message. Use it to know when no server needs an old version
+sends its messages in one of the versions, and `on_message` is told the version
+of every message, before the function that answers it. Use it to know when no server needs an old version
 any more.
 
 ```c
-static uint32_t note_version(void *user, const kmip_query_request *query, uint32_t version,
-                             kmip_query_response *response, kmip_refusal *refusal)
+static void note_version(void *user, uint32_t version)
 {
-    (void)query;
-    (void)response; /* the answer of the library, without a change */
-    (void)refusal;
     uint32_t *seen = user;
-    *seen = version;
-    return 0;
+    *seen = version; /* of the last message */
 }
 
 static kmip_status serve_and_tell(kmip_connection *connection, kmip_error **error)
@@ -55,20 +50,21 @@ static kmip_status serve_and_tell(kmip_connection *connection, kmip_error **erro
     uint32_t seen = 0;
     kmip_handler handler = KMIP_HANDLER_INIT; /* with your on_put and on_notify */
     handler.user = &seen;
-    handler.on_query = note_version;
+    handler.on_message = note_version;
     uint32_t how = 0;
     kmip_status status = kmip_connection_serve(connection, &handler, &how, error);
 
     char *peer = kmip_connection_peer(connection);
     const char *name = kmip_version_name(seen);
     printf("%s: KMIP %s\n", peer != NULL ? peer : "?",
-           seen != 0 && name != NULL ? name : "not known, it did not send Query");
+           seen != 0 && name != NULL ? name : "not known, no message came");
     kmip_string_free(peer);
     return status;
 }
 ```
 
-`on_put` and `on_notify` are not told the version.
+*Discover Versions* itself is a message too, in a version that the server chose
+before it knew yours: what counts is the last one.
 
 <!-- generated: reference -->
 
