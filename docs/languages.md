@@ -1,0 +1,271 @@
+# What each language has
+
+The record of what KMIPKit does and in which language. It says what is there
+today in `main`, and what is still to be done: **every language has to have
+everything in it**, unless its platform cannot, and then the note says so. A
+change that adds something, or closes a gap, changes this page in the same pull
+request.
+
+- ✅ It is there.
+- 🟡 In part, or in a longer way. The number says which.
+- ❌ It is not there. The number says what there is instead.
+
+A version already published may not have all of this: its changelog says
+what it has. What each server accepts is another matter: [interop](interop.md).
+
+## The operations of KMIP
+
+The 66 operations of KMIP 2.0, 2.1 and 3.0. ✅ is a type for the request, with
+all its fields, one for the response, and a call that sends it: with a client,
+with the asynchronous pool and in a batch. *Notify* and *Put* are sent by the
+server ([below](#requests-of-the-server)); a program can also send them.
+
+| Operation of KMIP | Versions | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| *Create* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Create Key Pair* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Register* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Re-key* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Derive Key* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Certify* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Re-certify* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Locate* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Check* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Get* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Get Attributes* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Get Attribute List* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Add Attribute* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Modify Attribute* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Delete Attribute* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Obtain Lease* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Get Usage Allocation* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Activate* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Revoke* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Destroy* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Archive* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Recover* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Validate* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Query* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Cancel* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Poll* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Notify* [(1)](#notes) | 2.0, 2.1, 3.0 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Put* [(1)](#notes) | 2.0, 2.1, 3.0 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Re-key Key Pair* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Discover Versions* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Encrypt* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Decrypt* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Sign* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Signature Verify* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *MAC* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *MAC Verify* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *RNG Retrieve* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *RNG Seed* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Hash* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Create Split Key* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Join Split Key* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Import* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Export* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Log* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Login* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Logout* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Delegated Login* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Adjust Attribute* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Set Attribute* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Set Endpoint Role* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *PKCS#11* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Interop* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Re-Provision* | 2.0, 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Set Defaults* | 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Set Constraints* | 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Get Constraints* | 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Query Asynchronous Requests* | 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Process* | 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Ping* | 2.1, 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Create Group* | 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Obliterate* | 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Create User* | 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Create Credential* | 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Deactivate* | 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Encapsulate* | 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Decapsulate* | 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+## Messages
+
+| Requests and responses | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Every field of every request and response: 325 fields in 132 payloads | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| One call for each operation, with the client and with the asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The answer of *Poll* as the response of the operation polled [(2)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| *Client Correlation Value* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Fields of a vendor in any request, and those of a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An operation of a vendor (`8XXXXXXX`), or a header field no client sets, such as *Maximum Response Size* [(3)](#notes) | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+## Tags, attributes and objects
+
+Whatever has no type of its own is an item: a tag and a value, which is
+checked as the rest. Nothing of KMIP is out of reach for that. *User* and
+*Group* (KMIP 3.0) are made with *Create User* and *Create Group*, and in no
+language have a type as objects.
+
+| Tags, attributes and objects | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A number KMIP does not define, sent and read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Any attribute, of KMIP or of a vendor, by its tag | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A method of its own for each attribute [(4)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Any object or structure, as items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same: *Opaque Object* [(5)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 |
+| The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) [(5)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| The same: *Name*, *Link*, *Revocation Reason*, *Attribute Reference*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same: *Key Wrapping Specification* [(5)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 |
+| The same: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, the names of X.509... [(5)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| A *Key Block* whose key is bytes: *Raw*, *Opaque*, PKCS#1, PKCS#8, PKCS#12, X.509, *ECPrivateKey*... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A *Key Block* that is wrapped, or whose key is transparent (RSA, DSA, DH, EC, symmetric) or a seed [(5)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Reading an attribute the client does not understand: refused, or kept | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+## Credentials
+
+| Credentials | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| *Username and Password*, in the options of the connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Any other, in the options of the connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Any, added to an open client or asynchronous pool, and taken away | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A type of its own for *Device*, *Attestation*, *One Time Password*, *Hashed Password* and *Ticket* [(5)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| The same for *Password* and *Certificate* (KMIP 3.0) [(6)](#notes) | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+
+## Connection
+
+| Connection | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| KMIP 2.0, 2.1 and 3.0; the version agreed with the server, or fixed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| TTLV, JSON and XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Straight over TLS, and over HTTPS | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Certificates and keys in PEM, from a file or from memory, and in PKCS#12; an encrypted key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Lowest and highest version of TLS, ciphers, groups, the name of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The version, cipher and group of an open connection: client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same: asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Time limits: connecting, each read, the whole exchange, waiting for the pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Opening the connection again, and retrying what is safe to send again | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Limits of the size and the depth of a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A pool of connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Cancelling a request that is under way [(7)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server [(8)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+## Servers that differ from the standard
+
+| Servers that differ | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| The settings of [server compatibility](configuration.md#server-compatibility), for a connection, a batch or one call | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The profiles of the servers known, one from a file or a text, and finding which fits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The tags and values of a vendor, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The list of them [(9)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Measuring what a server needs ([probe](probe.md)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+## Requests of the server
+
+| Requests of the server | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Receiving *Put*, *Notify* and *Query* on the connection of the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A listener for them, over TLS or HTTPS, and the certificate of who calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Reading a *Message Extension* in them [(10)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Accepting a connection apart from its TLS handshake; the whole address of the listener [(11)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+## Errors, logs and telemetry
+
+| Errors and what is seen | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... [(12)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| A hook that sees, fills or refuses each request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A log, and an event for each call and each wait | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An adapter for OpenTelemetry [(13)](#notes) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
+| Its span for a call of a client, under the span of the program [(14)](#notes) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ | ✅ |
+| The same for a call of an asynchronous pool [(15)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+## Helpers
+
+| Helpers | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Envelope encryption: values, files, streams, changing the key, data keys reused and kept | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Blind index | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Signing JWT and JWS, and the public keys as a JWK Set | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Wrapping a key for AWS, Azure or Google (BYOK) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Moving keys from a server to another | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A key of the KMS that signs as a private key of the platform: RSA and EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Decrypting with it: RSA, OAEP [(16)](#notes) | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ |
+| The same for signing: Ed25519 [(17)](#notes) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| TLS with that key [(18)](#notes) | ✅ | 🟡 | ✅ | ❌ | 🟡 | ❌ | ✅ | ❌ |
+
+## Crypto-agility
+
+| [Crypto-agility](agility.md) | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Reading them from a KMS over any connection [(19)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Refusing or reporting what the policy does not allow; tagging what is made | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| These tasks without blocking a thread [(20)](#notes) | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ |
+| Whether a server can make the keys of a policy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Its certificate in PKCS#12 or from memory [(21)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| All its reports: address of each client, whether it listens, the object of each delivery [(22)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) [(23)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+
+What plugs into the libraries of one language is not here: Spring Boot,
+ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
+[secrets of a configuration](config-secrets.md).
+
+## Notes
+
+1. Rust has the typed request and response, and sends it with `send`: there is no method with its name.
+2. Its fields come as a list of items, to be read by tag.
+3. No client sends them. In Rust, a message built by hand goes over the library's connection with `Transport::exchange`. In the others it needs a transport of the program's own, which opens the connection itself.
+4. Rust has all 122. C++ has 20 (*Name*, *State*, *Link*, *Activation Date*...) and the others two, *Name* and *Cryptographic Usage Mask*. Every other attribute is added and read by its tag.
+5. Built and read as items, by tag.
+6. Built from items, in Rust too (`Credential::Other`).
+7. The time limit of the exchange ends it. In no language is what the server did undone.
+8. Nothing instead.
+9. Nothing. Each is found by its name.
+10. One that is not critical is ignored. With a critical one, the message is refused.
+11. The two are one call, with a time limit. The listener says its port.
+12. The rest is in the text of the error.
+13. C and C++ have the events, and no adapter.
+14. In Go no span of a call has a parent. C and C++ have no adapter.
+15. The span has no parent; C and C++ have no adapter.
+16. Use *Decrypt* itself. The key of the library only signs.
+17. .NET has no class for such a key. *Sign*, or `JwsKey` for a JWT.
+18. In C and C++, with the TLS libraries that sign through a callback. The TLS of .NET, Python and Node.js does not take such a key ([platform keys](platform-keys.md)).
+19. TTLV over TLS with PEM files only. A policy can also be read with a client of the program's own and given to the guard, without the refresh.
+20. The task takes a synchronous client: in a thread, or a goroutine in Go, with a client of its own. In C they go step by step over any connection. In Node.js every call of a client is a promise.
+21. PEM files only.
+22. The state it gives has the rest.
+23. The names of the recipes are given, and what they make can be asked of the guard. The other two do not exist; `openssl` signs with other digests.
+
+## How it is known
+
+Checked on 2026-12-24 against the code of `main` (`a15f260f`), not against the
+documentation:
+
+- **The operations, their fields, the tags and the values**: a script took them
+  from the tables of [`spec/`](../spec/README.md) and from the Rust types, and
+  looked for each one in the public source of the eight languages. None is
+  missing.
+- **That they go out**: the 66 requests were made with the Python binding and
+  sent through the C library, which the seven languages share, to a transport
+  that kept the bytes. Each had the number of its operation. The other
+  languages were not run for this.
+- **The rest**: each row was looked for by name in the public source of each
+  language, and what was not found was read by hand.
+
+It does not say that a server was tried with each: that is in
+[interop](interop.md) and in [`verifications/`](../verifications/README.md).
