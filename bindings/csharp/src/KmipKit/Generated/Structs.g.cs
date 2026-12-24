@@ -313,6 +313,21 @@ internal unsafe struct KmipTransport
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipVendorEntry
+{
+    public nuint Size;
+    public uint Value;
+    public uint ItemType;
+    public nint Name;
+    public nint WireName;
+    public nint Enumeration;
+    public KmipU32List Tags;
+    public nint Since;
+    public byte Introduced;
+    public nint Until;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipCall
 {
     public nuint Size;

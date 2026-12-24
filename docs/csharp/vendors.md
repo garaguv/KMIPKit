@@ -16,6 +16,7 @@ page. [vendors.md](../vendors.md) explains the cross-language rules and
 | `Call.WithExtension(item)` | Appends a vendor field to a request payload (or `.WithExtensionField(item)` on a shortcut). |
 | `response.Extensions` | Vendor extension items returned in a response. |
 | `Kmip.VendorProduct`, `Kmip.VendorProducts`, `Kmip.VendorTag`, `Kmip.VendorValue` | Runtime vendor registry lookups. |
+| `Kmip.VendorTags(product)`, `Kmip.VendorValues(product)` | Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on). |
 | `Naming` | JSON/XML encoding/decoding with vendor names for standalone `Item`s or `ListenerOptions`. |
 
 ## Sending

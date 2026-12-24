@@ -212,6 +212,22 @@ def test_names_and_statuses() -> None:
 
 def test_vendors() -> None:
     assert kmipkit.vendor_products() == ["Cosmian KMS"]
+    [tag] = [e for e in kmipkit.vendor_tags("cosmian") if e.wire_name == "CertificateAttributes"]
+    assert tag == kmipkit.VendorEntry(
+        value=kmipkit.vendor_tag("Cosmian KMS", "CertificateAttributes"),
+        name="Certificate Attributes",
+        wire_name="CertificateAttributes",
+        item_type=ItemType.STRUCTURE,
+        enumeration=None,
+        tags=(),
+        since="5.30.0",
+        introduced=False,
+        until=None,
+    )
+    [value] = [e for e in kmipkit.vendor_values("cosmian") if e.wire_name == "GCMSIV"]
+    assert (value.enumeration, value.item_type) == ("Block Cipher Mode", None)
+    assert value.tags == (Tag.BLOCK_CIPHER_MODE,)
+    assert kmipkit.vendor_tags("no such product") == []
     assert kmipkit.vendor_product("cosmian") == Cosmian.PRODUCT
     assert kmipkit.vendor_product("nobody") is None
     tag = kmipkit.vendor_tag(Cosmian.PRODUCT, "CertificateAttributes")

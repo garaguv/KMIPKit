@@ -849,6 +849,33 @@ static void call_kmip_vendor_product_at(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((const char * (*)(size_t))f)((size_t)a[0].u);
 }
+_Static_assert(sizeof(kmip_vendor_entry) == 80, "kmip_vendor_entry");
+_Static_assert(offsetof(kmip_vendor_entry, size) == 0, "kmip_vendor_entry.size");
+_Static_assert(offsetof(kmip_vendor_entry, value) == 8, "kmip_vendor_entry.value");
+_Static_assert(offsetof(kmip_vendor_entry, item_type) == 12, "kmip_vendor_entry.item_type");
+_Static_assert(offsetof(kmip_vendor_entry, name) == 16, "kmip_vendor_entry.name");
+_Static_assert(offsetof(kmip_vendor_entry, wire_name) == 24, "kmip_vendor_entry.wire_name");
+_Static_assert(offsetof(kmip_vendor_entry, enumeration) == 32, "kmip_vendor_entry.enumeration");
+_Static_assert(offsetof(kmip_vendor_entry, tags) == 40, "kmip_vendor_entry.tags");
+_Static_assert(offsetof(kmip_vendor_entry, since) == 56, "kmip_vendor_entry.since");
+_Static_assert(offsetof(kmip_vendor_entry, introduced) == 64, "kmip_vendor_entry.introduced");
+_Static_assert(offsetof(kmip_vendor_entry, until) == 72, "kmip_vendor_entry.until");
+static void call_kmip_vendor_tag_count(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((size_t (*)(const char *))f)(a[0].p);
+}
+static void call_kmip_vendor_tag_at(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((const kmip_vendor_entry * (*)(const char *, size_t))f)(a[0].p, (size_t)a[1].u);
+}
+static void call_kmip_vendor_value_count(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((size_t (*)(const char *))f)(a[0].p);
+}
+static void call_kmip_vendor_value_at(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((const kmip_vendor_entry * (*)(const char *, size_t))f)(a[0].p, (size_t)a[1].u);
+}
 static void call_kmip_vendor_tag(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((uint32_t (*)(const char *, const char *))f)(a[0].p, a[1].p);
@@ -3281,6 +3308,10 @@ static const struct function FUNCTIONS[] = {
     {"kmip_vendor_product", call_kmip_vendor_product, "p", 'p'},
     {"kmip_vendor_product_count", call_kmip_vendor_product_count, "", 'z'},
     {"kmip_vendor_product_at", call_kmip_vendor_product_at, "z", 'p'},
+    {"kmip_vendor_tag_count", call_kmip_vendor_tag_count, "p", 'z'},
+    {"kmip_vendor_tag_at", call_kmip_vendor_tag_at, "pz", 'p'},
+    {"kmip_vendor_value_count", call_kmip_vendor_value_count, "p", 'z'},
+    {"kmip_vendor_value_at", call_kmip_vendor_value_at, "pz", 'p'},
     {"kmip_vendor_tag", call_kmip_vendor_tag, "pp", 'u'},
     {"kmip_vendor_value", call_kmip_vendor_value, "pup", 'u'},
     {"kmip_send", call_kmip_send, "puppp", 'u'},

@@ -67,6 +67,38 @@ std::string vendor_product(std::string_view vendor);
 /// Returns all built-in vendor table keys known to the library.
 std::vector<std::string> vendor_products();
 
+/// One tag, or one enumeration value, that a vendor's product adds to KMIP (`vendor_tags`,
+/// `vendor_values`).
+struct VendorEntry {
+    /// The number of the tag, or of the value.
+    std::uint32_t value{0};
+    /// A name for people: `"Certificate Attributes"`.
+    std::string name{};
+    /// The name the product uses in JSON and XML; empty if it is always written in hexadecimal,
+    /// because the product's name is one KMIP gives to something else.
+    std::string wire_name{};
+    /// The type of a tag's value; none for an enumeration value.
+    std::optional<ItemType> item_type{};
+    /// The name of the enumeration in the specification; empty for a tag.
+    std::string enumeration{};
+    /// The standard tags whose values are of that enumeration; empty for a tag.
+    std::vector<Tag> tags{};
+    /// The first version of the product known to have it.
+    std::string since{};
+    /// Whether the product introduced it in `since`; if not, that is the oldest version checked.
+    bool introduced{false};
+    /// The last version that has it; empty while it is still there.
+    std::string until{};
+};
+
+/// Every tag a vendor's product adds to KMIP; empty if the product is unknown. From 1.4.0 on:
+/// `LibraryError` with an older kmipkit_c.
+std::vector<VendorEntry> vendor_tags(std::string_view vendor);
+
+/// Every value a vendor's product adds to the enumerations of KMIP; empty if the product is
+/// unknown. From 1.4.0 on: `LibraryError` with an older kmipkit_c.
+std::vector<VendorEntry> vendor_values(std::string_view vendor);
+
 /// Looks up a vendor-specific tag by product key and tag name; returns 0 if unknown.
 std::uint32_t vendor_tag(std::string_view vendor, std::string_view name);
 

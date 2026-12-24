@@ -54,3 +54,9 @@ You can also query vendor tables dynamically through the metadata helpers in
 - `kmipkit::vendor_product(key)`: returns the display name of a vendor table.
 - `kmipkit::vendor_tag(vendor, name)`: looks up a vendor tag number by name.
 - `kmipkit::vendor_value(vendor, tag, name)`: looks up a vendor enumeration value.
+- `kmipkit::vendor_tags(vendor)`, `kmipkit::vendor_values(vendor)`: list everything the
+  product adds, each a `kmipkit::VendorEntry` with its number (`value`), its names
+  (`name` for people, `wire_name` in JSON and XML), the type of a tag (`item_type`) or
+  the enumeration of a value (`enumeration`, and the `tags` that hold it), and the
+  versions of the product that have it (`since`, `until`; `introduced`, whether it
+  appeared in the first or that is only the oldest one checked) (from 1.4.0 on).

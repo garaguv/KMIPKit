@@ -29,14 +29,14 @@ import { keeping, loose } from './convert.ts';
 import { attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { tell } from './life.ts';
-import type { Callback, Pointer, Struct } from './native.ts';
+import type { Callback, Pointer } from './native.ts';
 import {
-  addon,
   callback,
   lib,
   library,
   LibraryError,
   off,
+  readNumbers,
   readSized,
   readText,
   readTexts,
@@ -333,15 +333,6 @@ function progressCallback(progress: (request: number, what: string) => void): Ca
 
 const said = (at: Pointer | null) => readText(at) ?? '';
 
-/** The numbers of a list of C. */
-function numbers(of: Struct<typeof ffi.kmip_u32_list>): number[] {
-  const count = of.get('count');
-  const at = of.get('items');
-  if (at === null) return [];
-  const memory = addon().read(at, count * 4);
-  return Array.from({ length: count }, (_, index) => memory.readUInt32LE(index * 4));
-}
-
 /** A copy of a `kmip_probe_result`. */
 function read(result: Pointer): ProbeResult {
   const c = lib();
@@ -369,7 +360,7 @@ function read(result: Pointer): ProbeResult {
         value: readText(found.get('value')),
         why: readText(found.get('why')),
         text: said(found.get('text')),
-        evidence: numbers(found.get('evidence')),
+        evidence: readNumbers(found.get('evidence')),
         details: readTexts(found.get('details')),
       };
     }),
@@ -384,7 +375,7 @@ function read(result: Pointer): ProbeResult {
           version: seen.get('version'),
           verdict: seen.get('verdict'),
           text: said(seen.get('text')),
-          evidence: numbers(seen.get('evidence')),
+          evidence: readNumbers(seen.get('evidence')),
         };
       },
     ),

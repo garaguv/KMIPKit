@@ -357,6 +357,23 @@ final class Structs {
         ADDRESS.withName("close"));
 
     /**
+     * One tag, or one enumeration value, that a vendor's product adds to KMIP.
+     * The library makes it, and every text in it, once, and never frees them; a
+     * later release may add fields at its end.
+     */
+    static final StructLayout KMIP_VENDOR_ENTRY = Layouts.struct("kmip_vendor_entry",
+        JAVA_LONG.withName("size"),
+        JAVA_INT.withName("value"),
+        JAVA_INT.withName("item_type"),
+        ADDRESS.withName("name"),
+        ADDRESS.withName("wire_name"),
+        ADDRESS.withName("enumeration"),
+        Structs.KMIP_U32_LIST.withName("tags"),
+        ADDRESS.withName("since"),
+        JAVA_BOOLEAN.withName("introduced"),
+        ADDRESS.withName("until"));
+
+    /**
      * What a request is sent with, besides its own fields.
      */
     static final StructLayout KMIP_CALL = Layouts.struct("kmip_call",

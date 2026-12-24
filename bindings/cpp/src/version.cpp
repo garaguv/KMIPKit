@@ -135,6 +135,46 @@ std::vector<std::string> vendor_products() {
     return out;
 }
 
+namespace {
+
+VendorEntry vendor_entry(const kmip_vendor_entry& e) {
+    VendorEntry entry{};
+    entry.value = e.value;
+    entry.name = detail::get_text(e.name);
+    entry.wire_name = detail::get_text(e.wire_name);
+    if (e.item_type != 0) {
+        entry.item_type = static_cast<ItemType>(e.item_type);
+    }
+    entry.enumeration = detail::get_text(e.enumeration);
+    entry.tags = detail::get_u32_list<Tag>(e.tags);
+    entry.since = detail::get_text(e.since);
+    entry.introduced = e.introduced;
+    entry.until = detail::get_text(e.until);
+    return entry;
+}
+
+template <typename Count, typename At>
+std::vector<VendorEntry> vendor_entries(std::string_view vendor, Count count, At at) {
+    detail::Arena arena;
+    const char* product = arena.c_str(vendor);
+    std::vector<VendorEntry> out(count(product));
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        out[i] = vendor_entry(*at(product, i));
+    }
+    return out;
+}
+
+} // namespace
+
+std::vector<VendorEntry> vendor_tags(std::string_view vendor) {
+    return vendor_entries(vendor, KMIPKIT_C(kmip_vendor_tag_count), KMIPKIT_C(kmip_vendor_tag_at));
+}
+
+std::vector<VendorEntry> vendor_values(std::string_view vendor) {
+    return vendor_entries(
+        vendor, KMIPKIT_C(kmip_vendor_value_count), KMIPKIT_C(kmip_vendor_value_at));
+}
+
 std::uint32_t vendor_tag(std::string_view vendor, std::string_view name) {
     detail::Arena arena;
     return kmip_vendor_tag(arena.c_str(vendor), arena.c_str(name));

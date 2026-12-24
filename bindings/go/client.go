@@ -846,6 +846,79 @@ func VendorProducts() []string {
 	return out
 }
 
+// VendorEntry is one tag, or one enumeration value, that a vendor's product
+// adds to KMIP (VendorTags, VendorValues).
+type VendorEntry struct {
+	// Value is the number of the tag, or of the value.
+	Value uint32
+	// Name is a name for people: "Certificate Attributes".
+	Name string
+	// WireName is the name the product uses in JSON and XML. Empty if it is
+	// always written in hexadecimal, because the product's name is one KMIP
+	// gives to something else.
+	WireName string
+	// ItemType is the type of a tag's value; 0 for an enumeration value.
+	ItemType ItemType
+	// Enumeration is the name of the enumeration in the specification; empty
+	// for a tag.
+	Enumeration string
+	// Tags are the standard tags whose values are of that enumeration.
+	Tags []Tag
+	// Since is the first version of the product known to have it.
+	Since string
+	// Introduced says whether the product introduced it in Since; if not,
+	// that is the oldest version checked.
+	Introduced bool
+	// Until is the last version that has it; empty while it is still there.
+	Until string
+}
+
+// VendorTags is every tag a vendor's product adds to KMIP. None if the
+// product is not known, or if kmipkit_c is older than 1.4.0.
+func VendorTags(product string) []VendorEntry {
+	return vendorEntries(product,
+		func(name *C.char) C.size_t { return C.kmipkit_go_vendor_tag_count(name) },
+		func(name *C.char, n C.size_t) *C.kmip_vendor_entry { return C.kmipkit_go_vendor_tag_at(name, n) })
+}
+
+// VendorValues is every value a vendor's product adds to the enumerations of
+// KMIP. None if the product is not known, or if kmipkit_c is older than
+// 1.4.0.
+func VendorValues(product string) []VendorEntry {
+	return vendorEntries(product,
+		func(name *C.char) C.size_t { return C.kmipkit_go_vendor_value_count(name) },
+		func(name *C.char, n C.size_t) *C.kmip_vendor_entry { return C.kmipkit_go_vendor_value_at(name, n) })
+}
+
+func vendorEntries(product string, count func(*C.char) C.size_t,
+	at func(*C.char, C.size_t) *C.kmip_vendor_entry) []VendorEntry {
+	a := newArena()
+	defer a.free()
+	name := a.cText(product)
+	if a.err != nil {
+		return nil
+	}
+	var entries []VendorEntry
+	for n := range count(name) {
+		c := at(name, n)
+		entry := VendorEntry{
+			Value:       uint32(c.value),
+			Name:        goText(c.name),
+			WireName:    goText(c.wire_name),
+			ItemType:    ItemType(c.item_type),
+			Enumeration: goText(c.enumeration),
+			Since:       goText(c.since),
+			Introduced:  bool(c.introduced),
+			Until:       goText(c.until),
+		}
+		for _, tag := range unsafe.Slice(c.tags.items, int(c.tags.count)) {
+			entry.Tags = append(entry.Tags, Tag(tag))
+		}
+		entries = append(entries, entry)
+	}
+	return entries
+}
+
 // VendorTag is the tag of a vendor from the name of its product and the
 // name the vendor writes it with in JSON and XML (VendorTag("Cosmian KMS",
 // "CertificateAttributes")); false if either is not known.

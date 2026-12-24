@@ -2324,6 +2324,16 @@ kmip_vendor.minor	Vendor.Minor
 kmip_vendor.patch	Vendor.Patch
 kmip_vendor.product	Vendor.Product
 kmip_vendor.versioned	Vendor.Versioned
+kmip_vendor_entry	VendorEntry
+kmip_vendor_entry.enumeration	VendorEntry.Enumeration
+kmip_vendor_entry.introduced	VendorEntry.Introduced
+kmip_vendor_entry.item_type	VendorEntry.ItemType
+kmip_vendor_entry.name	VendorEntry.Name
+kmip_vendor_entry.since	VendorEntry.Since
+kmip_vendor_entry.tags	VendorEntry.Tags
+kmip_vendor_entry.until	VendorEntry.Until
+kmip_vendor_entry.value	VendorEntry.Value
+kmip_vendor_entry.wire_name	VendorEntry.WireName
 kmip_vendor_product	Kmip.VendorProduct()
 kmip_vendor_tag	Kmip.VendorTag()
 kmip_vendor_value	Kmip.VendorValue()

@@ -360,6 +360,15 @@ pub(super) fn file(
 
     // `Go` and `SendWith` share what calls it, which is not exported.
     table.insert("kmip_async_send_with".into(), "AsyncPool.Go".into());
+    // What a vendor adds is read all at once.
+    for (function, name) in [
+        ("kmip_vendor_tag_count", "VendorTags"),
+        ("kmip_vendor_tag_at", "VendorTags"),
+        ("kmip_vendor_value_count", "VendorValues"),
+        ("kmip_vendor_value_at", "VendorValues"),
+    ] {
+        table.insert(function.into(), name.into());
+    }
     // What TLS agreed on is read all at once.
     table.insert(
         "kmip_async_pool_copy_tls_detail".into(),

@@ -33,6 +33,8 @@ its shared library: the notes of each release say which release of
   `AsyncPool` included.
 - `AsyncPool.TLSDetails`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
+- `VendorTags` and `VendorValues`: every tag and enumeration value
+  that a vendor's product adds to KMIP, each a `VendorEntry`.
 
 ## [1.3.0] - 2026-12-24
 
