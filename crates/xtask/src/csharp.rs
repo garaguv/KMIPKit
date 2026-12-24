@@ -1994,12 +1994,12 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
         candidates.push(("Client".to_string(), "DetectProfile".to_string()));
     }
     // What TLS agreed on is read all at once (`client.TlsDetails()`).
-    if rest == "client_copy_tls_detail" {
-        candidates.push(("Client".to_string(), "TlsDetails".to_string()));
-    }
-    if rest == "async_pool_copy_tls_detail" {
-        candidates.push(("AsyncPool".to_string(), "TlsDetails".to_string()));
-    }
+    let tls_details_of = match rest {
+        "client_copy_tls_detail" => Some("Client"),
+        "async_pool_copy_tls_detail" => Some("AsyncPool"),
+        _ => None,
+    };
+    candidates.extend(tls_details_of.map(|class| (class.to_string(), "TlsDetails".to_string())));
     if rest == "async_detect_profile" {
         candidates.push(("AsyncPool".to_string(), "DetectProfileAsync".to_string()));
     }

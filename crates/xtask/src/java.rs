@@ -431,12 +431,12 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
         candidates.push(("Client".to_string(), "detectProfile".to_string()));
     }
     // What TLS agreed on is read all at once (`client.tlsDetails()`).
-    if rest == "client_copy_tls_detail" {
-        candidates.push(("Client".to_string(), "tlsDetails".to_string()));
-    }
-    if rest == "async_pool_copy_tls_detail" {
-        candidates.push(("AsyncPool".to_string(), "tlsDetails".to_string()));
-    }
+    let tls_details_of = match rest {
+        "client_copy_tls_detail" => Some("Client"),
+        "async_pool_copy_tls_detail" => Some("AsyncPool"),
+        _ => None,
+    };
+    candidates.extend(tls_details_of.map(|class| (class.to_string(), "tlsDetails".to_string())));
     let classes: [(&str, &str, &str); 13] = [
         ("envelope_", "Envelope", ""),
         ("async_pool_", "AsyncPool", ""),
