@@ -13,6 +13,7 @@
 package agility
 
 // #include <stdlib.h>
+// #include <string.h>
 // #include "kmipkit_agility.h"
 import "C"
 
@@ -198,6 +199,7 @@ func (s *cstrings) text(text string) *C.char {
 
 func (s *cstrings) free() {
 	for _, c := range s.list {
+		clear(unsafe.Slice((*byte)(unsafe.Pointer(c)), C.strlen(c))) // it may be a password
 		C.free(unsafe.Pointer(c))
 	}
 	for _, block := range s.blocks {

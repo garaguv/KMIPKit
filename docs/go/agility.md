@@ -19,8 +19,7 @@ It also has migration, re-encryption, two signatures and the check of what
 a KMS can make. As the C library, it does not have a central
 server's connections with the address of each (`clients` in Rust). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client), and those of a central server are PEM
-files too (in Rust, also PKCS#12 or PEM in memory).
+in PEM files (in Rust, with any client).
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -1158,13 +1157,24 @@ keeps its serials in a file (`RememberSerials`).
 The [central server](../agility/central-server.md) serves the policies of
 its folder to the programs `clients.yaml` names, and pushes each new
 version. `StartCentral(options)` takes `CentralOptions`: the `Folder`,
-`CertificateFile`, `KeyFile` and `CAFile`, and `Address`, `Every`,
+the certificate and the authorities (below), and `Address`, `Every`,
 `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`,
 `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`; it fails
 if the folder or `clients.yaml` cannot be published. The server has
 `Address()`, `Port()`, `Refresh()` (the names of the policies with a new
 version) and `Status()` (the JSON of its `status.json`). `Validate`,
 `Deprecate` and `Restore` are its commands.
+
+The certificate of the server is given in one of three ways; the authorities of
+the clients, in one of two or in both:
+
+| Fields | What they are |
+|---|---|
+| `CertificateFile`, `KeyFile` | The certificate, and the chain after it, and its key: PEM files. |
+| `CertificatePEM`, `KeyPEM` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.3.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `PKCS12`, `PKCS12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (`""`: an empty one). |
+| `KeyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
+| `CAFile`, `CAPEM` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
 
 Four more options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),

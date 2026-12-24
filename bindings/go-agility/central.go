@@ -11,12 +11,15 @@ import (
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
-// CentralOptions is how a central server starts; the zero value of each
-// field but the first four is its default.
+// CentralOptions is how a central server starts. Folder is required; so is a
+// certificate, in one of three ways (CertificateFile and KeyFile,
+// CertificatePEM and KeyPEM, or PKCS12), and the authorities of the clients
+// (CAFile, CAPEM or both). The zero value of every other field is its default.
 type CentralOptions struct {
 	// Folder is the folder of its policies and clients.yaml.
 	Folder string
-	// CertificateFile and KeyFile are its certificate and key.
+	// CertificateFile and KeyFile are its certificate and key, PEM files. If
+	// the key is encrypted, KeyPassphrase is its passphrase.
 	CertificateFile string
 	KeyFile         string
 	// CAFile is the authority the programs' certificates are signed by.
@@ -66,6 +69,20 @@ type CentralOptions struct {
 	// byte now and then cannot hold it. From 1.1.0 on: with an older
 	// kmipkit_agility_c, which would ignore it, StartCentral fails.
 	MessageTimeout time.Duration
+	// CertificatePEM and KeyPEM are its certificate and key, in memory. From
+	// 1.3.0 on, with kmipkit_agility_c 1.3.0 or later, as the fields after
+	// them.
+	CertificatePEM []byte
+	KeyPEM         kmipkit.Secret
+	// PKCS12 is its certificate, the chain and the key as a PKCS#12 archive,
+	// and PKCS12Password the password of the archive.
+	PKCS12         kmipkit.Secret
+	PKCS12Password kmipkit.SecretText
+	// KeyPassphrase is the passphrase of an encrypted key. One without it is
+	// an error of StartCentral: nothing asks for it on the terminal.
+	KeyPassphrase kmipkit.SecretText
+	// CAPEM are the authorities of CAFile, in memory.
+	CAPEM []byte
 }
 
 // CentralServer is a central server of policies
@@ -131,6 +148,12 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		cipher_suites:          texts.of(options.CipherSuites),
 		minimum_tls_version:    C.uint32_t(options.MinimumTLSVersion),
 		message_timeout_ms:     texts.milliseconds("MessageTimeout", options.MessageTimeout),
+		certificate_pem:        texts.bytes(options.CertificatePEM),
+		key_pem:                texts.bytes(options.KeyPEM),
+		pkcs12:                 texts.bytes(options.PKCS12),
+		pkcs12_password:        texts.of(string(options.PKCS12Password)),
+		key_passphrase:         texts.of(string(options.KeyPassphrase)),
+		ca_pem:                 texts.bytes(options.CAPEM),
 	}
 	if texts.err != nil {
 		return nil, texts.err

@@ -652,6 +652,46 @@ func TestTheOptionsOfACentralServerArrive(t *testing.T) {
 	}
 }
 
+func TestACentralServerTakesItsCertificateFromMemory(t *testing.T) {
+	s := needServer(t)
+	folder := t.TempDir()
+	write(t, folder, version(1, "DES"))
+	check(t, os.WriteFile(filepath.Join(folder, "clients.yaml"),
+		[]byte("format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"), 0o600))
+	const passphrase = "kmipkit test passphrase"
+	bytes := func(name string) []byte { return must(os.ReadFile(s.file(name))) }
+	ca, archive, pem, encrypted := bytes("ca.pem"), bytes("server.p12"), bytes("server.pem"), bytes("server-encrypted.key")
+	for name, test := range map[string]struct {
+		options agility.CentralOptions
+		serves  bool
+	}{
+		"PKCS#12": {agility.CentralOptions{CAPEM: ca, PKCS12: archive, PKCS12Password: passphrase}, true},
+		"PEM": {agility.CentralOptions{CAPEM: ca, CertificatePEM: pem, KeyPEM: encrypted,
+			KeyPassphrase: passphrase}, true},
+		"files": {agility.CentralOptions{CAFile: s.file("ca.pem"), CertificateFile: s.file("server.pem"),
+			KeyFile: s.file("server-encrypted.key"), KeyPassphrase: passphrase}, true},
+		"another password": {agility.CentralOptions{CAPEM: ca, PKCS12: archive, PKCS12Password: "wrong"}, false},
+		"no passphrase":    {agility.CentralOptions{CAPEM: ca, CertificatePEM: pem, KeyPEM: encrypted}, false},
+		"no certificate":   {agility.CentralOptions{CAPEM: ca}, false},
+		"half of one":      {agility.CentralOptions{CAPEM: ca, CertificatePEM: pem}, false},
+		"nobody to accept": {agility.CentralOptions{PKCS12: archive, PKCS12Password: passphrase}, false},
+	} {
+		test.options.Folder, test.options.Address = folder, "127.0.0.1:0"
+		central, err := agility.StartCentral(&test.options)
+		if (err == nil) != test.serves {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if err != nil {
+			continue
+		}
+		// It agrees on a version of KMIP, which the server answers.
+		connecting := s.options(nil)
+		connecting.Port = central.Port()
+		must(kmipkit.Connect(connecting)).Close()
+		central.Close()
+	}
+}
+
 // The certificates of the tests have elliptic curve keys.
 func TestACentralServerChoosesItsMinimumTLSVersionAndItsCiphers(t *testing.T) {
 	s := needServer(t)
