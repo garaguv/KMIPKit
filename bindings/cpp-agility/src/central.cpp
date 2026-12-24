@@ -54,7 +54,7 @@ Secret c_secret(const std::optional<Secret>& text) {
     return given;
 }
 
-const char* c_str(const Secret& text) noexcept {
+const char* secret_str(const Secret& text) noexcept {
     return text.empty() ? nullptr : reinterpret_cast<const char*>(text.data());
 }
 
@@ -109,8 +109,8 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.certificate_pem = detail::lent(options.certificate_pem);
     given.key_pem = detail::lent(options.key_pem.bytes());
     given.pkcs12 = detail::lent(options.pkcs12.bytes());
-    given.pkcs12_password = detail::c_str(password);
-    given.key_passphrase = detail::c_str(passphrase);
+    given.pkcs12_password = detail::secret_str(password);
+    given.key_passphrase = detail::secret_str(passphrase);
     given.ca_pem = detail::lent(options.ca_pem);
     given.address = detail::c_str(address);
     given.every_ms = detail::c_millis(options.every, "every");
