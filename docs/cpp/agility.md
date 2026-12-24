@@ -20,8 +20,7 @@ It also has migration, re-encryption, two signatures and the check of what
 a KMS can make. As the C library, it does not have a central
 server's connections with the address of each (`clients` in Rust). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client), and those of a central server are PEM
-files too (in Rust, also PKCS#12 or PEM in memory).
+in PEM files (in Rust, with any client).
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -1029,14 +1028,25 @@ keeps its serials in a file (`remember_serials`).
 The [central server](../agility/central-server.md) serves the policies of
 its folder to the programs `clients.yaml` names, and pushes each new
 version. `CentralServer::start(options)` fails if the folder or `clients.yaml`
-cannot be published. Its `CentralOptions` are `folder`, `certificate_file`,
-`key_file` and `ca_file`, required, and `address`, `every`, `ping_every`,
+cannot be published. Its `CentralOptions` are `folder`, the certificate and
+the authorities (below), required, and `address`, `every`, `ping_every`,
 `signed_by`, `clients_file`, `state_folder`, `handshakes`,
 `handshakes_per_address`, `handshake_timeout` and `max_connections`. It has
 `address()`, `port()`, `refresh()` (the names of the policies with a new
 version) and `status()` (the JSON of its `status.json`). The functions
 `agility::validate`, `agility::deprecate` and `agility::restore` are its
 commands.
+
+The certificate of the server is given in one of three ways; the authorities of
+the clients, in one of two or in both:
+
+| Fields | What they are |
+|---|---|
+| `certificate_file`, `key_file` | The certificate, and the chain after it, and its key: PEM files. |
+| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (none: an empty one). |
+| `key_passphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
+| `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
 
 Four more options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),

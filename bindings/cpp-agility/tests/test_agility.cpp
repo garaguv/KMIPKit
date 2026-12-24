@@ -452,6 +452,65 @@ void the_options_of_a_central_server_arrive() {
     KMIP_CHECK(contains(unsigned_policy.what(), "the policy is not signed"));
 }
 
+void a_central_server_takes_its_certificate_from_memory() {
+    const Folder folder;
+    put(folder.string(), version(1, "DES"));
+    write(folder.in("clients.yaml"),
+          "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+    const auto bytes = [](const char* name) {
+        const std::string text = read(file(name));
+        return std::vector<std::uint8_t>(text.begin(), text.end());
+    };
+    // A client whose certificate the server accepts agrees on a version of KMIP with it.
+    const auto serves = [](const CentralOptions& listening) {
+        const auto central = CentralServer::start(listening);
+        (void)Client::connect(options(central.port(), {}));
+    };
+    const Secret passphrase("kmipkit test passphrase");
+    const CentralOptions defaults{
+        .folder = folder.string(),
+        .address = "127.0.0.1:0",
+        .ca_pem = bytes("ca.pem"),
+    };
+    CentralOptions archive = defaults;
+    archive.pkcs12 = Secret(bytes("server.p12"));
+    archive.pkcs12_password = passphrase;
+    serves(archive);
+    CentralOptions pem = defaults;
+    pem.certificate_pem = bytes("server.pem");
+    pem.key_pem = Secret(bytes("server-encrypted.key"));
+    pem.key_passphrase = passphrase;
+    serves(pem);
+    serves({
+        .folder = folder.string(),
+        .certificate_file = file("server.pem"),
+        .key_file = file("server-encrypted.key"),
+        .ca_file = file("ca.pem"),
+        .address = "127.0.0.1:0",
+        .key_passphrase = passphrase,
+    });
+
+    const auto refused = [](const CentralOptions& listening) {
+        try {
+            (void)CentralServer::start(listening);
+        } catch (const AgilityError&) {
+            return true;
+        }
+        return false;
+    };
+    pem.key_passphrase.reset();
+    KMIP_CHECK(refused(pem));
+    // Half of a certificate; none; nobody to accept.
+    pem.key_pem = {};
+    KMIP_CHECK(refused(pem));
+    KMIP_CHECK(refused(defaults));
+    archive.ca_pem.clear();
+    KMIP_CHECK(refused(archive));
+    archive.ca_pem = defaults.ca_pem;
+    archive.pkcs12_password = Secret("wrong");
+    KMIP_CHECK(refused(archive));
+}
+
 void a_central_server_chooses_its_minimum_tls_version_and_its_ciphers() {
     const Folder folder;
     put(folder.string(), version(1, "DES"));
@@ -1230,6 +1289,8 @@ int main() {
          {"a_store_reads_on_its_own_and_its_guards_keep_it",
           a_store_reads_on_its_own_and_its_guards_keep_it},
          {"the_options_of_a_central_server_arrive", the_options_of_a_central_server_arrive},
+         {"a_central_server_takes_its_certificate_from_memory",
+          a_central_server_takes_its_certificate_from_memory},
          {"a_central_server_chooses_its_minimum_tls_version_and_its_ciphers",
           a_central_server_chooses_its_minimum_tls_version_and_its_ciphers},
 #ifndef _WIN32
