@@ -2,10 +2,14 @@ package agility
 
 // #include <stdlib.h>
 // #include "kmipkit_agility.h"
+// #include "shim.h"
 import "C"
 
 import (
 	"fmt"
+	"math"
+	"slices"
+	"time"
 	"unsafe"
 )
 
@@ -116,6 +120,87 @@ func (p *Policy) Deprecated() bool { return p.deprecated }
 // Recipes are the names of its recipes, in order.
 func (p *Policy) Recipes() []string { return append([]string(nil), p.recipes...) }
 
+// Recipe is what a recipe of a policy says (Policy.Recipe). From 1.3.0 on.
+type Recipe struct {
+	// Name is its name in the policy.
+	Name string
+	// Makes is what it makes and the attributes it sets, as the request that
+	// makes it: a Create, or a Create Key Pair for a pair. As written: it has
+	// no name nor the mark of the policies, which Guard.KeyRequest adds.
+	Makes KeyRequest
+	// RotateEvery is its rotate_every: how old a key may be before
+	// Guard.RotateIfDue rotates it; 0 if it is never due.
+	RotateEvery time.Duration
+}
+
+// Recipe is what its recipe name says; nil if it does not have it. From 1.3.0
+// on, with kmipkit_agility_c 1.3.0.
+func (p *Policy) Recipe(name string) (*Recipe, error) {
+	if !slices.Contains(p.recipes, name) {
+		return nil, nil
+	}
+	if C.kmipkit_agility_go_from_130() == 0 {
+		return nil, before130()
+	}
+	pointer, err := p.get()
+	if err != nil {
+		return nil, err
+	}
+	defer p.done()
+	var texts cstrings
+	defer texts.free()
+	c := texts.text(name)
+	if texts.err != nil {
+		return nil, texts.err
+	}
+	made := C.kmip_agility_key_request{size: C.size_t(unsafe.Sizeof(C.kmip_agility_key_request{}))}
+	var seconds C.uint64_t
+	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_policy_recipe(pointer, c, &made, &seconds, e)
+	}); err != nil {
+		return nil, err
+	}
+	defer C.kmip_agility_key_request_free(&made)
+	request, err := keyRequestOf(&made)
+	if err != nil {
+		return nil, err
+	}
+	// More than 292 years, which a Duration cannot hold, is that.
+	every := time.Duration(min(uint64(seconds), math.MaxInt64/uint64(time.Second))) * time.Second
+	return &Recipe{Name: name, Makes: request, RotateEvery: every}, nil
+}
+
+// Under is this policy limited by floor: the floor's rules come first and are
+// always applied, with floor/ before their names, then this policy's own. The
+// floor's recipes are not used, and of a deprecated policy only the floor is
+// left. An *Error of StatusInvalidPolicy if a recipe of this policy breaks a
+// rule of the floor. From 1.3.0 on, with kmipkit_agility_c 1.3.0.
+func (p *Policy) Under(floor *Policy) (*Policy, error) {
+	if floor == nil {
+		return nil, argument("the floor is nil")
+	}
+	if C.kmipkit_agility_go_from_130() == 0 {
+		return nil, before130()
+	}
+	pointer, err := p.get()
+	if err != nil {
+		return nil, err
+	}
+	defer p.done()
+	limit, err := floor.get()
+	if err != nil {
+		return nil, err
+	}
+	defer floor.done()
+	var out *C.kmip_agility_policy
+	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_policy_under(pointer, limit, &out, e)
+	}); err != nil {
+		return nil, err
+	}
+	return newPolicy(out), nil
+}
+
 // String is its name, version and serial.
 func (p *Policy) String() string {
 	return fmt.Sprintf("%s %s, serial %d", p.name, p.version, p.serial)
@@ -199,8 +284,41 @@ func SigningKeyFromPEM(pem []byte) (*SigningKey, error) {
 	return k, nil
 }
 
-// Sign is text with its signature as its last line.
+// Sign is text with its signature as its last line. A key that signs a digest
+// signs the SHA-256.
 func (k *SigningKey) Sign(text string) (string, error) {
+	return k.sign(text, func(key *C.kmip_agility_signing_key, c *C.char, out **C.char, e **C.kmip_agility_error) C.kmip_status {
+		return C.kmip_agility_signing_key_sign(key, c, out, e)
+	})
+}
+
+// SignWith is Sign with the digest named digest: "sha256", "sha384", "sha512",
+// "sha3-256", "sha3-384", "sha3-512" or "sm3"; "" for a key that signs the
+// text itself (Ed25519, ML-DSA). An *Error of StatusSignature for any other, or
+// if the key does not sign that way. From 1.3.0 on, with kmipkit_agility_c
+// 1.3.0.
+func (k *SigningKey) SignWith(text, digest string) (string, error) {
+	if C.kmipkit_agility_go_from_130() == 0 {
+		return "", before130()
+	}
+	var texts cstrings
+	defer texts.free()
+	var named *C.char
+	if digest != "" {
+		named = texts.text(digest)
+	}
+	if texts.err != nil {
+		return "", texts.err
+	}
+	return k.sign(text, func(key *C.kmip_agility_signing_key, c *C.char, out **C.char, e **C.kmip_agility_error) C.kmip_status {
+		return C.kmipkit_agility_go_sign_with(key, c, named, out, e)
+	})
+}
+
+func (k *SigningKey) sign(
+	text string,
+	sign func(*C.kmip_agility_signing_key, *C.char, **C.char, **C.kmip_agility_error) C.kmip_status,
+) (string, error) {
 	pointer, err := k.get()
 	if err != nil {
 		return "", err
@@ -214,7 +332,7 @@ func (k *SigningKey) Sign(text string) (string, error) {
 	}
 	var out *C.char
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_signing_key_sign(pointer, c, &out, e)
+		return sign(pointer, c, &out, e)
 	}); err != nil {
 		return "", err
 	}

@@ -205,19 +205,8 @@ void Client::set_request_hook(RequestHook hook) {
 std::optional<TlsDetails> Client::tls_details() const {
     const detail::Use use(state_);
     auto* c = use.handle();
-    const auto text_of = [c](std::uint32_t which) -> std::optional<std::string> {
-        const std::unique_ptr<char, decltype(&kmip_string_free)> text(
-            kmip_client_copy_tls_detail(c, which), &kmip_string_free);
-        return text ? std::optional<std::string>(text.get()) : std::nullopt;
-    };
-    auto version = text_of(KMIP_TLS_DETAIL_VERSION);
-    if (!version) {
-        return std::nullopt;
-    }
-    return TlsDetails{
-        std::move(*version),
-        text_of(KMIP_TLS_DETAIL_CIPHER_SUITE),
-        text_of(KMIP_TLS_DETAIL_GROUP)};
+    return detail::tls_details(
+        [c](std::uint32_t which) { return kmip_client_copy_tls_detail(c, which); });
 }
 
 void Client::add_credential(const Item& credential) {

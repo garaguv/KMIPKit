@@ -8,12 +8,13 @@
 
 use std::ffi::{c_char, c_void};
 use std::io;
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::thread;
 use std::time::Duration;
 
 use kmipkit::aio::{AsyncTransport, Exchange, Pool};
 use kmipkit::protocol::operations::{Operation, Response};
+use kmipkit::transport::tls::TlsDetails;
 use kmipkit::transport::{self, Encoding, Received, tls};
 use kmipkit::ttlv::Ttlv;
 use kmipkit::{Error, Version};
@@ -30,7 +31,7 @@ use crate::item::kmip_item;
 use crate::memory::{self, kmip_bytes, kmip_owner};
 use crate::operations::{self, Asked, Structure, Visitor, kmip_call};
 use crate::status::{
-    Failure, KMIP_STATUS_OK, guard, guard_value, guard_void, kmip_error, kmip_status,
+    Failure, KMIP_STATUS_OK, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
 };
 
 /// Called when a request is answered, on the thread of the pool, with the
@@ -103,6 +104,9 @@ pub struct kmip_async_pool {
     context: Context,
     runtime: Handle,
     in_flight: Arc<InFlight>,
+    /// What TLS agreed on for the connection seen last, for when all are in
+    /// use.
+    tls: Mutex<Option<TlsDetails>>,
 }
 
 /// The thread of a pool: dropping it stops the thread and waits for it to
@@ -344,6 +348,7 @@ fn start(
     });
     let (pool, version) = asked.recv().map_err(|_| Failure::Panicked)??;
     Ok(kmip_async_pool {
+        tls: Mutex::new(pool.tls_details()),
         pool,
         context: Context { version },
         runtime: handle,
@@ -383,6 +388,27 @@ pub unsafe extern "C" fn kmip_async_pool_size(pool_pointer: *const kmip_async_po
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_pool_idle(pool_pointer: *const kmip_async_pool) -> usize {
     guard_value(0, || pool(pool_pointer).map_or(0, |pool| pool.pool.idle()))
+}
+
+/// What TLS agreed on for the pool's connections, as text for the caller to
+/// free with `kmip_string_free`: `detail` is one of `KMIP_TLS_DETAIL_*`, as
+/// for `kmip_client_copy_tls_detail`. It is that of the connection used
+/// last; while all are in use, that of the last one seen, which there is
+/// from the moment the pool is made. Null when the transport is not TLS, and
+/// in the other cases of `kmip_client_copy_tls_detail`. From 1.4.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_pool_copy_tls_detail(
+    pool_pointer: *const kmip_async_pool,
+    detail: u32,
+) -> *mut c_char {
+    guard_pointer(|| {
+        let pool = pool(pool_pointer).ok()?;
+        let mut last = pool.tls.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(now) = pool.pool.tls_details() {
+            *last = Some(now);
+        }
+        client::tls_detail(last.clone()?, detail)
+    })
 }
 
 /// How many connections the pool has lent to requests running now. From

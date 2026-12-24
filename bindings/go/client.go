@@ -349,7 +349,7 @@ func (c *Client) Closed() bool { return !original(c.self, c).open.Load() }
 func (c *Client) Version() Version { return c.version }
 
 // TLSDetails is what TLS agreed on for a connection: the version, the cipher
-// suite and the key exchange group (Client.TLSDetails). A program checks
+// suite and the key exchange group (Client.TLSDetails, AsyncPool.TLSDetails). A program checks
 // with it that a server accepted what was asked of it, such as a
 // post-quantum group (Options.Groups).
 type TLSDetails struct {
@@ -373,17 +373,21 @@ type TLSDetails struct {
 func (c *Client) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := c.with(func(client *C.kmip_client) error {
-		detail := func(which C.uint32_t) string {
-			return takeText(C.kmip_client_copy_tls_detail(client, which))
-		}
-		details = TLSDetails{
-			Version:     detail(C.KMIP_TLS_DETAIL_VERSION),
-			CipherSuite: detail(C.KMIP_TLS_DETAIL_CIPHER_SUITE),
-			Group:       detail(C.KMIP_TLS_DETAIL_GROUP),
-		}
+		details = readTLSDetails(func(which C.uint32_t) *C.char {
+			return C.kmip_client_copy_tls_detail(client, which)
+		})
 		return nil
 	})
 	return details, err == nil && details.Version != ""
+}
+
+// readTLSDetails is what a function of the library says of each detail.
+func readTLSDetails(copied func(which C.uint32_t) *C.char) TLSDetails {
+	return TLSDetails{
+		Version:     takeText(copied(C.KMIP_TLS_DETAIL_VERSION)),
+		CipherSuite: takeText(copied(C.KMIP_TLS_DETAIL_CIPHER_SUITE)),
+		Group:       takeText(copied(C.KMIP_TLS_DETAIL_GROUP)),
+	}
 }
 
 // original is what a copy of the struct at value was made of, self; the
@@ -612,8 +616,9 @@ func (c *Client) PreviewRequest(request Request, options *CallOptions) (string, 
 }
 
 // AddCredential adds a credential sent with every request from now on: a
-// Credential structure built with items (Options cover user and password;
-// this covers the rest: device, attestation, ticket...).
+// Credential structure built with items. It is for one the program gets once
+// connected, such as the ticket of a Login; one it has from the start goes in
+// Options.Credentials.
 func (c *Client) AddCredential(credential *Item) error {
 	return c.with(func(client *C.kmip_client) error {
 		a := newArena()
@@ -839,6 +844,79 @@ func VendorProducts() []string {
 		out = append(out, goText(C.kmip_vendor_product_at(C.size_t(n))))
 	}
 	return out
+}
+
+// VendorEntry is one tag, or one enumeration value, that a vendor's product
+// adds to KMIP (VendorTags, VendorValues).
+type VendorEntry struct {
+	// Value is the number of the tag, or of the value.
+	Value uint32
+	// Name is a name for people: "Certificate Attributes".
+	Name string
+	// WireName is the name the product uses in JSON and XML. Empty if it is
+	// always written in hexadecimal, because the product's name is one KMIP
+	// gives to something else.
+	WireName string
+	// ItemType is the type of a tag's value; 0 for an enumeration value.
+	ItemType ItemType
+	// Enumeration is the name of the enumeration in the specification; empty
+	// for a tag.
+	Enumeration string
+	// Tags are the standard tags whose values are of that enumeration.
+	Tags []Tag
+	// Since is the first version of the product known to have it.
+	Since string
+	// Introduced says whether the product introduced it in Since; if not,
+	// that is the oldest version checked.
+	Introduced bool
+	// Until is the last version that has it; empty while it is still there.
+	Until string
+}
+
+// VendorTags is every tag a vendor's product adds to KMIP. None if the
+// product is not known, or if kmipkit_c is older than 1.4.0.
+func VendorTags(product string) []VendorEntry {
+	return vendorEntries(product,
+		func(name *C.char) C.size_t { return C.kmipkit_go_vendor_tag_count(name) },
+		func(name *C.char, n C.size_t) *C.kmip_vendor_entry { return C.kmipkit_go_vendor_tag_at(name, n) })
+}
+
+// VendorValues is every value a vendor's product adds to the enumerations of
+// KMIP. None if the product is not known, or if kmipkit_c is older than
+// 1.4.0.
+func VendorValues(product string) []VendorEntry {
+	return vendorEntries(product,
+		func(name *C.char) C.size_t { return C.kmipkit_go_vendor_value_count(name) },
+		func(name *C.char, n C.size_t) *C.kmip_vendor_entry { return C.kmipkit_go_vendor_value_at(name, n) })
+}
+
+func vendorEntries(product string, count func(*C.char) C.size_t,
+	at func(*C.char, C.size_t) *C.kmip_vendor_entry) []VendorEntry {
+	a := newArena()
+	defer a.free()
+	name := a.cText(product)
+	if a.err != nil {
+		return nil
+	}
+	var entries []VendorEntry
+	for n := range count(name) {
+		c := at(name, n)
+		entry := VendorEntry{
+			Value:       uint32(c.value),
+			Name:        goText(c.name),
+			WireName:    goText(c.wire_name),
+			ItemType:    ItemType(c.item_type),
+			Enumeration: goText(c.enumeration),
+			Since:       goText(c.since),
+			Introduced:  bool(c.introduced),
+			Until:       goText(c.until),
+		}
+		for _, tag := range unsafe.Slice(c.tags.items, int(c.tags.count)) {
+			entry.Tags = append(entry.Tags, Tag(tag))
+		}
+		entries = append(entries, entry)
+	}
+	return entries
 }
 
 // VendorTag is the tag of a vendor from the name of its product and the

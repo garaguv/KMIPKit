@@ -186,6 +186,33 @@ static void test_names_and_statuses(void)
     CHECK(kmip_vendor_product_at(kmip_vendor_product_count()) == NULL);
     CHECK(kmip_vendor_tag("Cosmian KMS", "CertificateAttributes") ==
           KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES);
+    /* The whole list of what a product adds, by any name of the product. */
+    CHECK(kmip_vendor_tag_count("cosmian") >= 1);
+    CHECK(kmip_vendor_tag_count("no such product") == 0);
+    CHECK(kmip_vendor_tag_at("cosmian", kmip_vendor_tag_count("cosmian")) == NULL);
+    CHECK(kmip_vendor_value_at("cosmian", kmip_vendor_value_count("cosmian")) == NULL);
+    bool listed = false;
+    for (size_t i = 0; i < kmip_vendor_tag_count("cosmian"); i++) {
+        const kmip_vendor_entry *entry = kmip_vendor_tag_at("cosmian", i);
+        if (entry->value == KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES) {
+            listed = strcmp(entry->wire_name, "CertificateAttributes") == 0 &&
+                     entry->item_type == KMIP_ITEM_TYPE_STRUCTURE && entry->enumeration == NULL &&
+                     entry->tags.count == 0;
+        }
+    }
+    CHECK(listed);
+    listed = false;
+    for (size_t i = 0; i < kmip_vendor_value_count("cosmian"); i++) {
+        const kmip_vendor_entry *entry = kmip_vendor_value_at("cosmian", i);
+        if (entry->value == KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV &&
+            strcmp(entry->enumeration, "Block Cipher Mode") == 0) {
+            listed = entry->tags.count == 1 &&
+                     entry->tags.items[0] == KMIP_TAG_BLOCK_CIPHER_MODE &&
+                     entry->item_type == 0 && !entry->introduced && entry->until == NULL &&
+                     strcmp(entry->since, "5.30.0") == 0;
+        }
+    }
+    CHECK(listed);
     CHECK(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES >= KMIP_TAG_EXTENSION_FIRST &&
           KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES <= KMIP_TAG_EXTENSION_LAST);
     CHECK(KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV >= KMIP_ENUMERATION_EXTENSION_FIRST);
@@ -2639,6 +2666,15 @@ static void test_async_pool_changes(void)
     struct told told = {0};
     OK(kmip_async_pool_set_trace(pool, on_told, &told, &error));
     CHECK(kmip_async_pool_idle(pool) == 1);
+    /* What TLS agreed on is known before the first request. */
+    char *tls = kmip_async_pool_copy_tls_detail(pool, KMIP_TLS_DETAIL_VERSION);
+    char *suite = kmip_async_pool_copy_tls_detail(pool, KMIP_TLS_DETAIL_CIPHER_SUITE);
+    CHECK(tls != NULL && strcmp(tls, "TLSv1.3") == 0);
+    CHECK(suite != NULL && strncmp(suite, "TLS_", 4) == 0);
+    CHECK(kmip_async_pool_copy_tls_detail(pool, 0) == NULL);
+    CHECK(kmip_async_pool_copy_tls_detail(NULL, KMIP_TLS_DETAIL_VERSION) == NULL);
+    kmip_string_free(tls);
+    kmip_string_free(suite);
     ask_versions(pool, NULL, &outcomes);
     CHECK(outcome(&outcomes, 1) == KMIP_STATUS_OK);
     CHECK(told.requests == 1 && told.responses == 1 && told.with_eva == 0);
@@ -2655,6 +2691,34 @@ static void test_async_pool_changes(void)
     OK(kmip_async_pool_remove_credential(pool, eva, &removed, &error));
     CHECK(removed);
     CHECK(!would_send(pool, "eva"));
+    /* One of the options is in a pool from its first request, and in every
+     * client a synchronous pool lends, one after another. */
+    const kmip_item *given[] = {eva};
+    kmip_options with = opts;
+    with.credentials.items = given;
+    with.credentials.count = 1;
+    kmip_async_pool *knows = NULL;
+    OK(kmip_async_pool_new(&with, 1, &knows, &error));
+    CHECK(would_send(knows, "eva"));
+    kmip_async_pool_free(knows);
+    kmip_pool *lends = NULL;
+    OK(kmip_pool_new(&with, 2, &lends, &error));
+    for (int i = 0; i < 2; i++) {
+        kmip_client *lent = NULL;
+        OK(kmip_pool_get(lends, &lent, &error));
+        OK(kmip_client_remove_credential(lent, eva, &removed, &error));
+        CHECK(removed);
+        kmip_client_free(lent);
+    }
+    kmip_pool_free(lends);
+    /* What is not a credential is refused before anything is opened. */
+    kmip_item *other = kmip_item_text(KMIP_TAG_USERNAME, "eva");
+    given[0] = other;
+    REFUSED(kmip_pool_new(&with, 2, &lends, &error));
+    given[0] = NULL;
+    REFUSED(kmip_pool_new(&with, 2, &lends, &error));
+    kmip_item_free(other);
+
     /* No function: nobody is told. */
     OK(kmip_async_pool_set_trace(pool, NULL, NULL, &error));
     ask_versions(pool, NULL, &outcomes);

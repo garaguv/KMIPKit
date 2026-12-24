@@ -190,6 +190,10 @@ export interface Options extends Settings {
   username?: string | null | undefined;
   /** Its *Password*. */
   password?: string | null | undefined;
+  /** More credentials sent with every request, of any type (device, attestation, one-time password,
+   * ticket...): *Credential* structures, sent after that of `username`. Every connection made with
+   * these options sends them: those of a pool, synchronous or asynchronous, and those opened again. */
+  credentials?: readonly Item[] | undefined;
   /** The products the server is (a `Vendor`, or the name). */
   vendors?: readonly (Vendor | string)[] | undefined;
   /** What the agreement on the version makes of an answer to *Discover Versions* it cannot read. */
@@ -252,6 +256,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   ...Object.keys(NUMBERS),
   ...SETTINGS,
   'versions',
+  'credentials',
   'vendors',
   'profile',
   'retry',
@@ -369,6 +374,14 @@ export function numbersToC(
   if (numbers.length > 0) c.set('items', keep.array('u', numbers)).set('count', numbers.length);
 }
 
+/** `credential`, or an error if it is not an item. */
+export function credentialOf(credential: unknown): Item {
+  if (!(credential instanceof Item)) {
+    throw new TypeError(`a credential is an Item, not ${kindOf(credential)}`);
+  }
+  return credential;
+}
+
 /** A `kmip_options`, which points into `keep`, and the functions the library calls for it: they
  * are released when what is made with them is freed. `life` is for `hookCallback`. */
 export function optionsToC(
@@ -398,6 +411,15 @@ export function optionsToC(
     }
     c.set('profile_product', keep.text(text(profile.product, 'Profile.product')));
     c.set('profile_version', keep.text(text(profile.version, 'Profile.version')));
+  }
+  if (given.credentials !== undefined) {
+    const credentials = list(given.credentials, 'Options.credentials').map((each) =>
+      keep.item(credentialOf(each)),
+    );
+    if (credentials.length > 0) {
+      const items = keep.array('p', credentials);
+      struct.get('credentials').set('items', items).set('count', credentials.length);
+    }
   }
   if (given.vendors !== undefined) {
     const vendors = list(given.vendors, 'Options.vendors') as (Vendor | string)[];

@@ -40,15 +40,41 @@ public final class CentralServer extends Owned {
      * @return the builder
      */
     public static Builder builder(Path folder, Path certificate, Path key, Path caFile) {
-        return new Builder(folder, certificate, key, caFile);
+        return new Builder(folder)
+            .certificateFile(Objects.requireNonNull(certificate, "certificate"))
+            .keyFile(Objects.requireNonNull(key, "key"))
+            .caFile(Objects.requireNonNull(caFile, "caFile"));
     }
 
-    /** How a central server starts; every setting but the four given has a default. */
+    /**
+     * How a central server of {@code folder} starts, when its certificate, its
+     * key or the authorities are not all PEM files. The builder is given a
+     * certificate ({@link Builder#certificateFile}, {@link Builder#certificatePem}
+     * or {@link Builder#pkcs12}) and the authorities of the clients
+     * ({@link Builder#caFile} or {@link Builder#caPem}). From 1.4.0 on.
+     *
+     * @param folder the folder of the policies
+     * @return the builder
+     */
+    public static Builder builder(Path folder) {
+        return new Builder(folder);
+    }
+
+    /**
+     * How a central server starts: the certificate and the authorities are
+     * required; every other setting has a default.
+     */
     public static final class Builder {
         private final Path folder;
-        private final Path certificate;
-        private final Path key;
-        private final Path caFile;
+        private Path certificate;
+        private Path key;
+        private Path caFile;
+        private byte[] certificatePem;
+        private byte[] keyPem;
+        private byte[] pkcs12;
+        private String pkcs12Password;
+        private String keyPassphrase;
+        private byte[] caPem;
         private String address;
         private Duration every;
         private Duration pingEvery;
@@ -64,11 +90,109 @@ public final class CentralServer extends Owned {
         private String cipherList;
         private String cipherSuites;
 
-        private Builder(Path folder, Path certificate, Path key, Path caFile) {
+        private Builder(Path folder) {
             this.folder = Objects.requireNonNull(folder, "folder");
-            this.certificate = Objects.requireNonNull(certificate, "certificate");
-            this.key = Objects.requireNonNull(key, "key");
-            this.caFile = Objects.requireNonNull(caFile, "caFile");
+        }
+
+        private static byte[] copy(byte[] bytes) {
+            return bytes == null ? null : bytes.clone();
+        }
+
+        /**
+         * The server's certificate, and the chain after it: a PEM file, with
+         * {@link #keyFile}. The certificate is given in one of three ways: this,
+         * {@link #certificatePem} or {@link #pkcs12}.
+         *
+         * @param path the file
+         * @return this builder
+         */
+        public Builder certificateFile(Path path) {
+            this.certificate = path;
+            return this;
+        }
+
+        /**
+         * Its private key, a PEM file. If it is encrypted, {@link #keyPassphrase}
+         * gives its passphrase.
+         *
+         * @param path the file
+         * @return this builder
+         */
+        public Builder keyFile(Path path) {
+            this.key = path;
+            return this;
+        }
+
+        /**
+         * The certificate, and the chain after it, in memory (PEM), with
+         * {@link #keyPem}. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later,
+         * as every setting that is not a file.
+         *
+         * @param pem the certificate
+         * @return this builder
+         */
+        public Builder certificatePem(byte[] pem) {
+            this.certificatePem = copy(pem);
+            return this;
+        }
+
+        /**
+         * Its private key, in memory (PEM).
+         *
+         * @param pem the key
+         * @return this builder
+         */
+        public Builder keyPem(byte[] pem) {
+            this.keyPem = copy(pem);
+            return this;
+        }
+
+        /**
+         * The certificate, its chain and its key as a PKCS#12 archive.
+         *
+         * @param archive the archive
+         * @param password its password, or null for an empty one
+         * @return this builder
+         */
+        public Builder pkcs12(byte[] archive, String password) {
+            this.pkcs12 = copy(archive);
+            this.pkcs12Password = password;
+            return this;
+        }
+
+        /**
+         * The passphrase of the private key, if it is encrypted. An encrypted key
+         * without it is an error of {@link #start}: nothing asks for it on the terminal.
+         *
+         * @param passphrase the passphrase
+         * @return this builder
+         */
+        public Builder keyPassphrase(String passphrase) {
+            this.keyPassphrase = passphrase;
+            return this;
+        }
+
+        /**
+         * The authorities of the clients' certificates, a PEM file. This,
+         * {@link #caPem} or both: every client shows a certificate.
+         *
+         * @param path the file
+         * @return this builder
+         */
+        public Builder caFile(Path path) {
+            this.caFile = path;
+            return this;
+        }
+
+        /**
+         * The same, in memory (PEM).
+         *
+         * @param pem the authorities
+         * @return this builder
+         */
+        public Builder caPem(byte[] pem) {
+            this.caPem = copy(pem);
+            return this;
         }
 
         /**
@@ -246,7 +370,7 @@ public final class CentralServer extends Owned {
             if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {
                 Native.requireCentralSettings();
             }
-            try (Arena arena = Arena.ofConfined()) {
+            try (Arena arena = Native.wiped(Arena.ofConfined())) {
                 MemorySegment options = arena.allocate(Native.CENTRAL_OPTIONS);
                 options.set(JAVA_LONG, 0, Native.CENTRAL_OPTIONS.byteSize());
                 set(options, "folder", Native.c(arena, folder));
@@ -269,6 +393,12 @@ public final class CentralServer extends Owned {
                 options.set(JAVA_INT, Native.offset(Native.CENTRAL_OPTIONS, "minimum_tls_version"),
                     minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
                 set(options, "message_timeout_ms", Native.millis(messageTimeout, "the message timeout"));
+                Steps.put(arena, options, Native.CENTRAL_OPTIONS, "certificate_pem", certificatePem);
+                Steps.put(arena, options, Native.CENTRAL_OPTIONS, "key_pem", keyPem);
+                Steps.put(arena, options, Native.CENTRAL_OPTIONS, "pkcs12", pkcs12);
+                set(options, "pkcs12_password", Native.c(arena, pkcs12Password));
+                set(options, "key_passphrase", Native.c(arena, keyPassphrase));
+                Steps.put(arena, options, Native.CENTRAL_OPTIONS, "ca_pem", caPem);
                 MemorySegment out = arena.allocate(ADDRESS);
                 Native.check(arena, error -> (int) Native.CENTRAL_START.invokeExact(options, out, error),
                     signedBy.toArray(Owned[]::new));

@@ -230,6 +230,9 @@ func postQuantum(client *kmipkit.Client) (*kmipkit.Options, string) {
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
 
+An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its
+connection used last, which is known from the moment the pool is made.
+
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
@@ -680,11 +683,29 @@ func withPassword(password string) *kmipkit.Options {
 }
 ```
 
-The options take only these two. The other kinds KMIP defines (device,
-attestation, one-time password, hashed password, ticket) are built as the
-*Credential* structure they are and given to `AddCredential` of a client that
-is connected, which sends it with every request from then on. A ticket comes
-from the server:
+The other kinds KMIP defines (device, attestation, one-time password, hashed
+password, ticket) are built as the *Credential* structure they are, and given
+in `Credentials`:
+
+```go
+func asDevice(serial string) *kmipkit.Options {
+	return &kmipkit.Options{
+		Host:   "kms.example.com",
+		CAFile: "ca.pem",
+		Credentials: []*kmipkit.Item{kmipkit.Structure(kmipkit.TagCredential,
+			kmipkit.Enumeration(kmipkit.TagCredentialType, kmipkit.CredentialTypeDevice),
+			kmipkit.Structure(kmipkit.TagCredentialValue,
+				kmipkit.Text(kmipkit.TagDeviceSerialNumber, serial)))},
+	}
+}
+```
+
+Every connection made with the options sends them: those of a `Pool` or an
+`AsyncPool`, and those opened again after a failure.
+
+A credential the program gets later is given to `AddCredential` of a client
+that is connected, which sends it with every request from then on. A ticket
+comes from the server:
 
 ```go
 func withTicket(ctx context.Context, client *kmipkit.Client) error {

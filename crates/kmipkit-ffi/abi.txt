@@ -180,6 +180,7 @@ function kmip_async_detect_profile(const kmip_async_pool *, kmip_completion, voi
 opaque kmip_async_pool
 function kmip_async_pool_add_credential(const kmip_async_pool *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_async_pool_add_vendor(const kmip_async_pool *, const kmip_vendor *, kmip_error **) -> kmip_status
+function kmip_async_pool_copy_tls_detail(const kmip_async_pool *, uint32_t) -> char *
 function kmip_async_pool_free(kmip_async_pool *) -> void
 function kmip_async_pool_idle(const kmip_async_pool *) -> size_t
 function kmip_async_pool_in_flight(const kmip_async_pool *) -> size_t
@@ -1212,6 +1213,7 @@ struct-sized kmip_options
     kmip_request_hook request_hook
     void * request_hook_user
     const char * groups
+    kmip_item_list credentials
 opaque kmip_owner
 struct-sized kmip_ping_request
     size_t size
@@ -1800,6 +1802,17 @@ struct-sized kmip_vendor
     uint16_t major
     uint16_t minor
     uint16_t patch
+struct-sized kmip_vendor_entry
+    size_t size
+    uint32_t value
+    uint32_t item_type
+    const char * name
+    const char * wire_name
+    const char * enumeration
+    kmip_u32_list tags
+    const char * since
+    bool introduced
+    const char * until
 struct kmip_vendor_list
     const kmip_vendor * items
     size_t count
@@ -1807,7 +1820,11 @@ function kmip_vendor_product(const char *) -> const char *
 function kmip_vendor_product_at(size_t) -> const char *
 function kmip_vendor_product_count() -> size_t
 function kmip_vendor_tag(const char *, const char *) -> uint32_t
+function kmip_vendor_tag_at(const char *, size_t) -> const kmip_vendor_entry *
+function kmip_vendor_tag_count(const char *) -> size_t
 function kmip_vendor_value(const char *, uint32_t, const char *) -> uint32_t
+function kmip_vendor_value_at(const char *, size_t) -> const kmip_vendor_entry *
+function kmip_vendor_value_count(const char *) -> size_t
 opaque kmip_verdict
 function kmip_verdict_fill(kmip_verdict *, const uint8_t *, size_t, kmip_error **) -> kmip_status
 function kmip_verdict_refuse(kmip_verdict *, const char *, kmip_error **) -> kmip_status

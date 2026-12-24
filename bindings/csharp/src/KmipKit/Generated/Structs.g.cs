@@ -256,6 +256,7 @@ internal unsafe struct KmipOptions
     public nint RequestHook;
     public nint RequestHookUser;
     public nint Groups;
+    public KmipItemList Credentials;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -309,6 +310,21 @@ internal unsafe struct KmipTransport
     public nint User;
     public nint Exchange;
     public nint Close;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipVendorEntry
+{
+    public nuint Size;
+    public uint Value;
+    public uint ItemType;
+    public nint Name;
+    public nint WireName;
+    public nint Enumeration;
+    public KmipU32List Tags;
+    public nint Since;
+    public byte Introduced;
+    public nint Until;
 }
 
 [StructLayout(LayoutKind.Sequential)]

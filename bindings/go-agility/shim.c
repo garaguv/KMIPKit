@@ -33,6 +33,9 @@ static void *symbol(const char *name) {
 #pragma weak kmip_agility_renewal_start
 #pragma weak kmip_agility_inventory_start
 #pragma weak kmip_agility_inventory_cbom
+#pragma weak kmip_agility_policy_recipe
+#pragma weak kmip_agility_policy_under
+#pragma weak kmip_agility_signing_key_sign_with
 #define IF_PRESENT(name) (&name)
 #endif
 
@@ -55,7 +58,10 @@ kmip_status kmipkit_agility_go_renewal_start(const kmip_agility_renewal *renewal
 
 int kmipkit_agility_go_from_130(void) {
     return IF_PRESENT(kmip_agility_inventory_start) != NULL &&
-           IF_PRESENT(kmip_agility_inventory_cbom) != NULL;
+           IF_PRESENT(kmip_agility_inventory_cbom) != NULL &&
+           IF_PRESENT(kmip_agility_policy_recipe) != NULL &&
+           IF_PRESENT(kmip_agility_policy_under) != NULL &&
+           IF_PRESENT(kmip_agility_signing_key_sign_with) != NULL;
 }
 
 kmip_status kmipkit_agility_go_inventory_start(uint32_t page_size, uint32_t version,
@@ -67,4 +73,22 @@ kmip_status kmipkit_agility_go_inventory_start(uint32_t page_size, uint32_t vers
 kmip_status kmipkit_agility_go_inventory_cbom(const char *inventory, const char *certificates,
                                               char **out, kmip_agility_error **error) {
     return IF_PRESENT(kmip_agility_inventory_cbom)(inventory, certificates, out, error);
+}
+
+kmip_status kmipkit_agility_go_policy_recipe(const kmip_agility_policy *policy, const char *recipe,
+                                             kmip_agility_key_request *out, uint64_t *rotate_every,
+                                             kmip_agility_error **error) {
+    return IF_PRESENT(kmip_agility_policy_recipe)(policy, recipe, out, rotate_every, error);
+}
+
+kmip_status kmipkit_agility_go_policy_under(const kmip_agility_policy *policy,
+                                            const kmip_agility_policy *floor,
+                                            kmip_agility_policy **out, kmip_agility_error **error) {
+    return IF_PRESENT(kmip_agility_policy_under)(policy, floor, out, error);
+}
+
+kmip_status kmipkit_agility_go_sign_with(const kmip_agility_signing_key *key, const char *text,
+                                         const char *digest, char **out,
+                                         kmip_agility_error **error) {
+    return IF_PRESENT(kmip_agility_signing_key_sign_with)(key, text, digest, out, error);
 }

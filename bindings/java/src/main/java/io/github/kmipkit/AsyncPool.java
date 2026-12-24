@@ -751,6 +751,17 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     }
 
     /**
+     * What TLS agreed on for the pool's connections: the version, the cipher
+     * suite and the key exchange group of the one used last, known from the
+     * moment the pool is made. From 1.4.0 on.
+     *
+     * @return the details; empty when the transport is not TLS
+     */
+    public java.util.Optional<TlsDetails> tlsDetails() {
+        return shared(pool -> TlsDetails.read(which -> Native.kmip_async_pool_copy_tls_detail(pool, which)));
+    }
+
+    /**
      * How many requests and batches sent with this pool are not finished. A
      * request counts until the library's completion function, which
      * completes its future, has returned: code that waits on the future can

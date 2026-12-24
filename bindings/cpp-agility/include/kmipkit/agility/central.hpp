@@ -11,6 +11,7 @@
 
 #include "kmipkit/agility/check.hpp"
 #include "kmipkit/agility/policy.hpp"
+#include "kmipkit/secret.hpp"
 
 namespace kmipkit::agility {
 
@@ -18,14 +19,16 @@ namespace detail {
 struct CentralState;
 } // namespace detail
 
-/// How a central server starts. The first four are required; every other setting has a default,
+/// How a central server starts. Required: the folder; a certificate, in one of three ways
+/// (`certificate_file` with `key_file`, `certificate_pem` with `key_pem`, or `pkcs12`); and the
+/// authorities of the clients (`ca_file`, `ca_pem` or both). Every other setting has a default,
 /// which zero, or none, is.
 struct CentralOptions {
     /// The folder of the policies.
     std::string folder{};
     /// The server's certificate, a PEM file.
     std::string certificate_file{};
-    /// Its key, a PEM file.
+    /// Its key, a PEM file. If it is encrypted, `key_passphrase` is its passphrase.
     std::string key_file{};
     /// The authorities of the clients' certificates, a PEM file: every client shows a certificate.
     std::string ca_file{};
@@ -69,6 +72,20 @@ struct CentralOptions {
     /// kmipkit_agility_c older than 1.1.0, which would ignore it, `CentralServer::start` throws
     /// `Status::Configuration`.
     std::chrono::milliseconds message_timeout{0};
+    /// The certificate, and the chain after it, in memory (PEM), with `key_pem`. From 1.4.0 on,
+    /// with kmipkit_agility_c 1.3.0 or later, as every field after it.
+    std::vector<std::uint8_t> certificate_pem{};
+    /// Its key, in memory (PEM).
+    Secret key_pem{};
+    /// The certificate, its chain and its key as a PKCS#12 archive.
+    Secret pkcs12{};
+    /// The password of the archive; none is an empty one.
+    std::optional<Secret> pkcs12_password{};
+    /// The passphrase of the key, if it is encrypted. An encrypted key without it is an error of
+    /// `CentralServer::start`: nothing asks for it on the terminal.
+    std::optional<Secret> key_passphrase{};
+    /// The authorities of the clients' certificates, in memory (PEM).
+    std::vector<std::uint8_t> ca_pem{};
 };
 
 /// A central server of policies (docs/agility/central-server.md): it serves the policies of its

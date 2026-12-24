@@ -21,6 +21,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
   nothing is said of them (`MadeUnder.NOT_ASKED`, `RulesToday.Answer.NOT_ASKED`).
 - `InventoryCertificate` says `signatureAlgorithm()`, `keyAlgorithm()` and `keyLength()`,
   and `CertificateInventory` has its `json()`. All of it needs `kmipkit_agility_c` 1.3.0.
+- `Policy.recipe` gives what a recipe says (a `Recipe`): the request that makes its key and
+  how often it is rotated. `Policy.under` limits a policy with another, the floor.
+  `SigningKey.signWith` signs a policy with another digest than SHA-256. They need
+  `kmipkit_agility_c` 1.3.0.
+- A central server takes its certificate and its key from memory, in PEM or in a PKCS#12
+  archive, an encrypted key with its passphrase, and the authorities of the clients from
+  memory (`CentralServer.builder(folder)`: `certificatePem`, `keyPem`, `pkcs12`, `keyPassphrase` and `caPem`). They need
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

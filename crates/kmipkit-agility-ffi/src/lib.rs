@@ -43,9 +43,10 @@ use kmipkit::client::Verdict;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::message::RequestMessage;
 use kmipkit::spec::{Enumeration, Tag};
+use kmipkit::ttlv::Ttlv;
 use kmipkit_agility::{
-    Finding, FindingKind, Guard, KeyRequest, Mode, Policy, PolicyError, PolicyTag, SigningKey,
-    TrustedKey,
+    Finding, FindingKind, Guard, KeyRequest, Makes, Mode, Policy, PolicyError, PolicyTag,
+    SigningKey, TrustedKey,
 };
 use zeroize::Zeroize;
 
@@ -444,6 +445,24 @@ pub unsafe extern "C" fn kmip_agility_policy_from_signed_yaml(
     })
 }
 
+/// `policy` under `floor`, for the caller to free: the floor's rules first,
+/// then the policy's own.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_policy_under(
+    policy: *const kmip_agility_policy,
+    floor: *const kmip_agility_policy,
+    out: *mut *mut kmip_agility_policy,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        // SAFETY: null or policies of this library.
+        let policy = unsafe { policy_at(policy) }?;
+        let floor = unsafe { floor.as_ref() }.ok_or_else(|| Failure::argument("floor is null"))?;
+        give_policy(policy.under(&floor.policy).map_err(PolicyError::from), out)
+    })
+}
+
 /// The keys of an array of `count` trusted keys.
 unsafe fn trusted(
     keys: *const *const kmip_agility_trusted_key,
@@ -611,6 +630,37 @@ pub unsafe extern "C" fn kmip_agility_signing_key_sign(
         let result = key
             .key
             .sign(yaml)
+            .map_err(|why| Failure::new(SIGNATURE, why.to_string()))?;
+        // SAFETY: checked not null.
+        unsafe { *signed = text(result).into_raw() };
+        Ok(())
+    })
+}
+
+/// The same, with the digest named `digest`; null for a key that signs the
+/// text itself.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_signing_key_sign_with(
+    key: *const kmip_agility_signing_key,
+    text_in: *const c_char,
+    digest: *const c_char,
+    signed: *mut *mut c_char,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(signed, "signed")?;
+        // SAFETY: null or a key of this library.
+        let key = unsafe { key.as_ref() }.ok_or_else(|| Failure::argument("key is null"))?;
+        // SAFETY: the header's contract for `text` and `digest`.
+        let yaml = unsafe { str_at(text_in, "text") }?;
+        let digest = if digest.is_null() {
+            None
+        } else {
+            Some(unsafe { str_at(digest, "digest") }?)
+        };
+        let result = key
+            .key
+            .sign_with(yaml, digest)
             .map_err(|why| Failure::new(SIGNATURE, why.to_string()))?;
         // SAFETY: checked not null.
         unsafe { *signed = text(result).into_raw() };
@@ -1287,6 +1337,18 @@ impl kmip_agility_key_request {
             public_key_attributes_len: 0,
         }
     }
+
+    /// Puts in it what makes a key: `lists` are the attributes, those of the
+    /// private key and those of the public key.
+    fn fill(&mut self, kind: u32, object_type: u32, lists: [Option<Vec<u8>>; 3]) {
+        let [common, private, public] =
+            lists.map(|list| list.map_or((ptr::null_mut(), 0), give_bytes));
+        self.kind = kind;
+        self.object_type = object_type;
+        (self.attributes, self.attributes_len) = common;
+        (self.private_key_attributes, self.private_key_attributes_len) = private;
+        (self.public_key_attributes, self.public_key_attributes_len) = public;
+    }
 }
 
 fn encoded(attributes: &[Attribute], version: Version) -> Result<Vec<u8>, Failure> {
@@ -1353,19 +1415,58 @@ pub unsafe extern "C" fn kmip_agility_guard_key_request(
                 ));
             }
         };
-        let [common, private, public] =
-            lists.map(|list| list.map_or((ptr::null_mut(), 0), give_bytes));
-        request.kind = kind;
-        request.object_type = object_type;
-        (request.attributes, request.attributes_len) = common;
-        (
-            request.private_key_attributes,
-            request.private_key_attributes_len,
-        ) = private;
-        (
-            request.public_key_attributes,
-            request.public_key_attributes_len,
-        ) = public;
+        request.fill(kind, object_type, lists);
+        Ok(())
+    })
+}
+
+/// What the recipe `recipe` of `policy` says, in `out`, and its
+/// `rotate_every` in seconds in `rotate_every` (0 if it has none). Freed with
+/// `kmip_agility_key_request_free`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_policy_recipe(
+    policy: *const kmip_agility_policy,
+    recipe: *const c_char,
+    out: *mut kmip_agility_key_request,
+    rotate_every: *mut u64,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        // SAFETY: the caller's structure.
+        let request = unsafe { sized_mut(out, "out") }?;
+        *request = kmip_agility_key_request::empty(request.size);
+        // SAFETY: the header's contract for the arguments.
+        let (policy, name) = unsafe { (policy_at(policy)?, str_at(recipe, "recipe")?) };
+        let recipe = policy
+            .recipe(name)
+            .ok_or_else(|| Failure::argument(format!("the policy has no recipe {name:?}")))?;
+        let list = |attributes: &[Ttlv]| {
+            kmipkit::ttlv::encode(&Ttlv::structure(Tag::Attributes, attributes.to_vec()))
+                .map(Some)
+                .map_err(|why| Failure::new(INTERNAL, why.to_string()))
+        };
+        let common = list(recipe.attributes())?;
+        match recipe.makes() {
+            Makes::Object(object_type) => {
+                request.fill(1, object_type.value(), [common, None, None]);
+            }
+            Makes::KeyPair => {
+                let private = list(recipe.private_key_attributes())?;
+                let public = list(recipe.public_key_attributes())?;
+                request.fill(2, 0, [common, private, public]);
+            }
+            _ => {
+                return Err(Failure::new(
+                    INTERNAL,
+                    "a kind of recipe this library does not know",
+                ));
+            }
+        }
+        if !rotate_every.is_null() {
+            let seconds = recipe.rotate_every().map_or(0, |every| every.as_secs());
+            // SAFETY: checked not null.
+            unsafe { *rotate_every = seconds };
+        }
         Ok(())
     })
 }

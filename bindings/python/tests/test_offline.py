@@ -125,7 +125,7 @@ def test_a_library_without_the_asynchronous_pool_is_not_an_older_one() -> None:
         return set(_library._declare(cast(ctypes.CDLL, Library(lacks))))
 
     # Built without the pool: what came with 1.2.0 is there.
-    assert missing("kmip_async_.*") == {"async", "async 1.2.0"}
+    assert missing("kmip_async_.*") == {"async", "async 1.2.0", "async 1.4.0"}
     # 1.1: it has the pool, whose requests work.
     later = [name for name, needs in _ffi.OPTIONAL.items() if "1.2.0" in needs]
     assert missing("|".join(later)) == {"1.2.0", "async 1.2.0"}
@@ -212,6 +212,22 @@ def test_names_and_statuses() -> None:
 
 def test_vendors() -> None:
     assert kmipkit.vendor_products() == ["Cosmian KMS"]
+    [entry] = [e for e in kmipkit.vendor_tags("cosmian") if e.wire_name == "CertificateAttributes"]
+    assert entry == kmipkit.VendorEntry(
+        value=kmipkit.vendor_tag("Cosmian KMS", "CertificateAttributes"),
+        name="Certificate Attributes",
+        wire_name="CertificateAttributes",
+        item_type=ItemType.STRUCTURE,
+        enumeration=None,
+        tags=(),
+        since="5.30.0",
+        introduced=False,
+        until=None,
+    )
+    [entry] = [e for e in kmipkit.vendor_values("cosmian") if e.wire_name == "GCMSIV"]
+    assert (entry.enumeration, entry.item_type) == ("Block Cipher Mode", None)
+    assert entry.tags == (Tag.BLOCK_CIPHER_MODE,)
+    assert kmipkit.vendor_tags("no such product") == []
     assert kmipkit.vendor_product("cosmian") == Cosmian.PRODUCT
     assert kmipkit.vendor_product("nobody") is None
     tag = kmipkit.vendor_tag(Cosmian.PRODUCT, "CertificateAttributes")

@@ -201,7 +201,7 @@ export const kmip_agility_change = {
 } as const;
 
 export const kmip_agility_central_options = {
-  size: 160,
+  size: 240,
   fields: {
     size: [0, 'z'],
     folder: [8, 'p'],
@@ -223,6 +223,12 @@ export const kmip_agility_central_options = {
     cipher_suites: [136, 'p'],
     minimum_tls_version: [144, 'u'],
     message_timeout_ms: [152, 'U'],
+    certificate_pem: [160, ffi.kmip_bytes],
+    key_pem: [176, ffi.kmip_bytes],
+    pkcs12: [192, ffi.kmip_bytes],
+    pkcs12_password: [208, 'p'],
+    key_passphrase: [216, 'p'],
+    ca_pem: [224, ffi.kmip_bytes],
   },
 } as const;
 
@@ -244,6 +250,7 @@ export interface Functions {
   kmip_agility_policy_from_yaml(text: Memory, out: Memory, error: Memory): number;
   kmip_agility_policy_from_file(path: Memory, out: Memory, error: Memory): number;
   kmip_agility_policy_from_signed_yaml(text: Memory, keys: Memory, count: number, out: Memory, error: Memory): number;
+  kmip_agility_policy_under(policy: Memory, floor: Memory, out: Memory, error: Memory): number;
   kmip_agility_policy_name(policy: Memory): Pointer | null;
   kmip_agility_policy_version(policy: Memory): Pointer | null;
   kmip_agility_policy_serial(policy: Memory): bigint;
@@ -254,6 +261,7 @@ export interface Functions {
   kmip_agility_policy_free(policy: Memory): undefined;
   kmip_agility_signing_key_from_pem(pem: Memory, len: number, out: Memory, error: Memory): number;
   kmip_agility_signing_key_sign(key: Memory, text: Memory, signedText: Memory, error: Memory): number;
+  kmip_agility_signing_key_sign_with(key: Memory, text: Memory, digest: Memory, signedText: Memory, error: Memory): number;
   kmip_agility_signing_key_free(key: Memory): undefined;
   kmip_agility_trusted_key_from_pem(pem: Memory, len: number, out: Memory, error: Memory): number;
   kmip_agility_trusted_key_free(key: Memory): undefined;
@@ -271,6 +279,7 @@ export interface Functions {
   kmip_agility_guard_decide(guard: Memory, message: Memory, len: number, out: Memory, error: Memory): number;
   kmip_agility_decision_free(decision: Memory): undefined;
   kmip_agility_guard_key_request(guard: Memory, recipe: Memory, name: Memory, version: number, out: Memory, error: Memory): number;
+  kmip_agility_policy_recipe(policy: Memory, recipe: Memory, out: Memory, rotateEvery: Memory, error: Memory): number;
   kmip_agility_key_request_free(request: Memory): undefined;
   kmip_agility_step_free(step: Memory): undefined;
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
@@ -322,6 +331,9 @@ export interface Functions {
 /** The functions a library may lack: the feature it was built without, or the
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
+  kmip_agility_policy_under: '1.3.0',
+  kmip_agility_signing_key_sign_with: '1.3.0',
+  kmip_agility_policy_recipe: '1.3.0',
   kmip_agility_inventory_start: '1.3.0',
   kmip_agility_certificates_start: '1.2.0',
   kmip_agility_renewal_start: '1.2.0',

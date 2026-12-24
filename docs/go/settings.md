@@ -54,8 +54,9 @@ made, and one `Options` can make several.
 | `KeyPassphrase` | none: an encrypted key is `StatusConfiguration` when connecting | The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal. |
 | `ServerName` | the host, an IPv6 address without its zone | The name the server's certificate must have. |
 | `InsecureSkipVerification` | false: verify | Whether the server's certificate is checked at all. Only for tests. |
-| `Username` | none | A *Username and Password* credential sent with every request. Other credentials: `client.AddCredential`. |
+| `Username` | none | A *Username and Password* credential sent with every request. |
 | `Password` | none | Its password: a `SecretText`. |
+| `Credentials` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |
 
 How to use each: [Connecting](connecting.md).
 

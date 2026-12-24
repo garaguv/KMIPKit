@@ -163,6 +163,17 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// <summary>The KMIP protocol version negotiated for this pool.</summary>
     public KmipVersion Version => _lock.Use(h => KmipVersionExtensions.FromNumber(Native.kmip_async_pool_version(h)));
 
+    /// <summary>
+    /// What TLS agreed on for the pool's connections: that of the one used last, known from the moment the pool is
+    /// opened. Null when the transport is not TLS. From 1.4.0 on.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
+    public TlsDetails? TlsDetails()
+    {
+        Library.Require("kmip_async_pool_copy_tls_detail", "kmipkit_c 1.4.0");
+        return _lock.Use(h => KmipKit.TlsDetails.Read(which => Native.kmip_async_pool_copy_tls_detail(h, which)));
+    }
+
     /// <summary>Maximum number of concurrent connections.</summary>
     public int Size => _lock.Use(h => checked((int)Native.kmip_async_pool_size(h)));
 

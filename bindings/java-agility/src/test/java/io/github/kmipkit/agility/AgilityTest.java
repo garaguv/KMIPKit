@@ -14,6 +14,7 @@ import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Call;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
+import io.github.kmipkit.CreateKeyPairRequest;
 import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.DiscoverVersionsRequest;
 import io.github.kmipkit.Encoding;
@@ -30,6 +31,7 @@ import io.github.kmipkit.TlsVersion;
 import io.github.kmipkit.UnreadableAttributes;
 import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.Tag;
@@ -113,6 +115,58 @@ class AgilityTest {
         // The serial is unsigned.
         try (Policy last = Policy.fromYaml("format: 1\nname: p\nserial: 18446744073709551615\n")) {
             assertTrue(last.toString().endsWith(", serial 18446744073709551615]"), last.toString());
+        }
+    }
+
+    /** What is inside a recipe. */
+    @Test
+    void recipes() {
+        String text = POLICY
+            .replace("      Cryptographic Length: 256\n",
+                "      Cryptographic Length: 256\n    rotate_every: 90 days\n")
+            .replace("      Cryptographic Length: 3072\n",
+                "      Cryptographic Length: 3072\n"
+                    + "    private_key_attributes:\n      Cryptographic Usage Mask: Sign\n"
+                    + "    public_key_attributes:\n      Cryptographic Usage Mask: Verify\n");
+        try (Policy policy = Policy.fromYaml(text)) {
+            Recipe key = policy.recipe("payments-dek");
+            assertEquals("payments-dek", key.name());
+            assertEquals(Duration.ofDays(90), key.rotateEvery());
+            CreateRequest create = ((KeyRequest.Key) key.makes()).create();
+            assertEquals(ObjectType.SYMMETRIC_KEY, create.objectType());
+            assertEquals(CryptographicAlgorithm.AES,
+                create.attributes().first(Tag.CRYPTOGRAPHIC_ALGORITHM).enumerationValue());
+            assertEquals(256, create.attributes().first(Tag.CRYPTOGRAPHIC_LENGTH).integerValue());
+
+            Recipe pair = policy.recipe("payments-signing");
+            assertNull(pair.rotateEvery());
+            CreateKeyPairRequest made = ((KeyRequest.Pair) pair.makes()).createKeyPair();
+            assertEquals(CryptographicUsageMask.SIGN,
+                made.privateKeyAttributes().first(Tag.CRYPTOGRAPHIC_USAGE_MASK).integerValue());
+            assertEquals(CryptographicUsageMask.VERIFY,
+                made.publicKeyAttributes().first(Tag.CRYPTOGRAPHIC_USAGE_MASK).integerValue());
+            assertNull(policy.recipe("other"));
+        }
+    }
+
+    /** A policy under another: its rules are applied to what is sent. */
+    @Test
+    void under() {
+        String rsaOnly = "format: 1\nname: rsa-only\nrules:\n  - rule: rsa\n"
+            + "    field: Cryptographic Algorithm\n    allow: RSA\n";
+        try (Policy policy = Policy.fromYaml("format: 1\nname: open\n");
+             Policy floor = Policy.fromYaml(rsaOnly);
+             Policy limited = policy.under(floor);
+             Guard guard = Guard.of(limited, Mode.ENFORCE);
+             Client client = Client.connect(TestServer.get().options().requestHook(guard.hook()));
+             Policy low = Policy.fromYaml(POLICY)) {
+            assertEquals("open", limited.name());
+            List<String> rules = new ArrayList<>();
+            guard.onFinding(finding -> rules.add(finding.rule()));
+            assertThrows(KmipException.class, () -> client.send(aes(256)));
+            assertEquals(List.of("floor/rsa"), rules);
+            assertEquals(AgilityException.INVALID_POLICY,
+                assertThrows(AgilityException.class, () -> low.under(floor)).status());
         }
     }
 
@@ -227,6 +281,11 @@ class AgilityTest {
             try (Policy policy = Policy.fromSignedYaml(signed, List.of(trusted))) {
                 assertEquals("payments", policy.name());
             }
+            String otherDigest = signing.signWith(POLICY, "sha384");
+            assertTrue(otherDigest.contains("# kmipkit-signature: sha384:"), otherDigest);
+            Policy.fromSignedYaml(otherDigest, List.of(trusted)).close();
+            assertEquals(AgilityException.SIGNATURE,
+                assertThrows(AgilityException.class, () -> signing.signWith(POLICY, "sha1")).status());
             // A list that changes is read once: no key is used that is not held.
             TrustedKey closed = TrustedKey.fromPem(
                 pem("PUBLIC KEY", other.getPublic().getEncoded()).getBytes(StandardCharsets.US_ASCII));
@@ -538,6 +597,35 @@ class AgilityTest {
             assertEquals(ErrorKind.TLS, refused.kind());
             return false;
         }
+    }
+
+    @Test
+    void aCentralServerTakesItsCertificateFromMemory(@TempDir Path folder) throws Exception {
+        TestServer server = TestServer.get();
+        write(folder, version(1, "DES"));
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        String passphrase = "kmipkit test passphrase";
+        byte[] archive = Files.readAllBytes(server.file("server.p12"));
+        byte[] encrypted = Files.readAllBytes(server.file("server-encrypted.key"));
+        byte[] certificate = Files.readAllBytes(server.file("server.pem"));
+        byte[] authority = Files.readAllBytes(server.file("ca.pem"));
+        Supplier<CentralServer.Builder> central =
+            () -> CentralServer.builder(folder).caPem(authority).address("127.0.0.1:0");
+
+        assertTrue(agrees(central.get().pkcs12(archive, passphrase), server.options()));
+        assertTrue(agrees(central.get().certificatePem(certificate).keyPem(encrypted).keyPassphrase(passphrase),
+            server.options()));
+        assertTrue(agrees(CentralServer.builder(folder, server.file("server.pem"),
+            server.file("server-encrypted.key"), server.file("ca.pem"))
+            .keyPassphrase(passphrase).address("127.0.0.1:0"), server.options()));
+
+        assertThrows(AgilityException.class, central.get().pkcs12(archive, "wrong")::start);
+        assertThrows(AgilityException.class, central.get().certificatePem(certificate).keyPem(encrypted)::start);
+        // No certificate; half of one; nobody to accept.
+        assertThrows(AgilityException.class, central.get()::start);
+        assertThrows(AgilityException.class, central.get().certificatePem(certificate)::start);
+        assertThrows(AgilityException.class, CentralServer.builder(folder).pkcs12(archive, passphrase)::start);
     }
 
     /** The certificates of the tests have elliptic curve keys. */

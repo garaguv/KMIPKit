@@ -78,8 +78,13 @@ var noWrapper = map[string]string{
 	"kmip_signing_key_private_key": "SigningKey.PrivateKeyID gives what ReadSigningKey was given",
 	// And these with 1.2.0.
 	"kmip_connection_close":           "called by shim.c through a reference that may be null",
+	"kmip_vendor_tag_count":           "called by shim.c through a reference that may be null",
+	"kmip_vendor_tag_at":              "called by shim.c through a reference that may be null",
+	"kmip_vendor_value_count":         "called by shim.c through a reference that may be null",
+	"kmip_vendor_value_at":            "called by shim.c through a reference that may be null",
 	"kmip_pool_in_use":                "called by shim.c through a reference that may be null",
 	"kmip_async_pool_in_use":          "called by shim.c through a reference that may be null",
+	"kmip_async_pool_copy_tls_detail": "called by shim.c through a reference that may be null",
 	"kmip_envelope_rewrap_files":      "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_rewrapped":    "called by shim.c through a reference that may be null",
 	"kmip_rewrap_report_already":      "called by shim.c through a reference that may be null",

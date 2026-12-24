@@ -95,6 +95,67 @@ public sealed class AgilityTest
         Assert.Throws<ObjectDisposedException>(() => new Guard(closed, Mode.Enforce));
     }
 
+    /// <summary>What is inside a recipe.</summary>
+    [Fact]
+    public void Recipes()
+    {
+        using Policy policy = Policy.FromYaml("""
+            format: 1
+            name: payments
+            recipes:
+              dek:
+                object_type: Symmetric Key
+                attributes:
+                  Cryptographic Algorithm: AES
+                  Cryptographic Length: 256
+                rotate_every: 90 days
+              signing:
+                object_type: Key Pair
+                attributes:
+                  Cryptographic Algorithm: RSA
+                private_key_attributes:
+                  Cryptographic Usage Mask: Sign
+                public_key_attributes:
+                  Cryptographic Usage Mask: Verify
+
+            """);
+        Recipe key = policy.Recipe("dek")!;
+        Assert.Equal("dek", key.Name);
+        Assert.Equal(TimeSpan.FromDays(90), key.RotateEvery);
+        CreateRequest create = Assert.IsType<KeyRequest.Key>(key.Makes).Create;
+        Assert.Equal(ObjectType.SymmetricKey, create.ObjectType);
+        Assert.Equal(256, create.Attributes!.First(Tag.CryptographicLength)!.IntegerValue);
+
+        Recipe pair = policy.Recipe("signing")!;
+        Assert.Null(pair.RotateEvery);
+        CreateKeyPairRequest made = Assert.IsType<KeyRequest.Pair>(pair.Makes).CreateKeyPair;
+        Assert.Equal(
+            (int)CryptographicUsageMask.Sign,
+            made.PrivateKeyAttributes!.First(Tag.CryptographicUsageMask)!.IntegerValue);
+        Assert.Equal(
+            (int)CryptographicUsageMask.Verify,
+            made.PublicKeyAttributes!.First(Tag.CryptographicUsageMask)!.IntegerValue);
+        Assert.Null(policy.Recipe("other"));
+    }
+
+    /// <summary>A policy under another: its rules are applied to what is sent.</summary>
+    [Fact]
+    public void Under()
+    {
+        using Policy policy = Policy.FromYaml("format: 1\nname: open\n");
+        using Policy floor = Policy.FromYaml(
+            "format: 1\nname: rsa-only\nrules:\n  - rule: rsa\n    field: Cryptographic Algorithm\n    allow: RSA\n");
+        Policy limited = policy.Under(floor);
+        Assert.Equal("open", limited.Name);
+        using var connected = new Connected(TestServer.Get().Port, limited);
+        var rules = new List<string>();
+        connected.Guard.OnFinding(finding => rules.Add(finding.Rule));
+        Assert.ThrowsAny<KmipException>(() => connected.Client.Send(Aes(256)));
+        Assert.Equal(["floor/rsa"], rules);
+        using Policy low = Policy.FromYaml(Yaml);
+        Fails(AgilityStatus.InvalidPolicy, () => low.Under(floor));
+    }
+
     [Fact]
     public void Signatures()
     {
@@ -108,6 +169,10 @@ public sealed class AgilityTest
         {
             Assert.Equal("payments", policy.Name);
         }
+        string otherDigest = signing.SignWith(Yaml, "sha384");
+        Assert.Contains("# kmipkit-signature: sha384:", otherDigest, StringComparison.Ordinal);
+        Policy.FromSignedYaml(otherDigest, [trusted]).Dispose();
+        Fails(AgilityStatus.Signature, () => signing.SignWith(Yaml, "sha1"));
         Fails(AgilityStatus.InvalidPolicy, () => Policy.FromSignedYaml(signed, [stranger]));
         Fails(AgilityStatus.InvalidPolicy, () => Policy.FromSignedYaml(Yaml, [trusted]));
         Fails(AgilityStatus.Signature, () => SigningKey.FromPem(Ascii("not a key")));
@@ -407,6 +472,52 @@ public sealed class AgilityTest
             Assert.Equal(ErrorKind.Tls, refused.Kind);
             return false;
         }
+    }
+
+    [Fact]
+    public void ACentralServerTakesItsCertificateFromMemory()
+    {
+        TestServer server = TestServer.Get();
+        using var folder = new Folder();
+        Write(folder.Path, Version(1, "DES"));
+        File.WriteAllText(folder.At("clients.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        const string Passphrase = "kmipkit test passphrase";
+        byte[] archive = File.ReadAllBytes(server.File("server.p12"));
+        byte[] encrypted = File.ReadAllBytes(server.File("server-encrypted.key"));
+        byte[] certificate = File.ReadAllBytes(server.File("server.pem"));
+        byte[] authority = File.ReadAllBytes(server.File("ca.pem"));
+        CentralOptions Archive(string password, byte[]? authorities) => new(folder.Path)
+        {
+            Address = "127.0.0.1:0",
+            CaPem = authorities,
+            Pkcs12 = archive,
+            Pkcs12Password = password,
+        };
+        CentralOptions Pem(byte[]? key, string? passphrase) => new(folder.Path)
+        {
+            Address = "127.0.0.1:0",
+            CaPem = authority,
+            CertificatePem = certificate,
+            KeyPem = key,
+            KeyPassphrase = passphrase,
+        };
+
+        Assert.True(Agrees(Archive(Passphrase, authority), server.Options()));
+        Assert.True(Agrees(Pem(encrypted, Passphrase), server.Options()));
+        var files = new CentralOptions(
+            folder.Path, server.File("server.pem"), server.File("server-encrypted.key"), server.File("ca.pem"))
+        {
+            Address = "127.0.0.1:0",
+            KeyPassphrase = Passphrase,
+        };
+        Assert.True(Agrees(files, server.Options()));
+
+        Assert.Throws<AgilityException>(() => CentralServer.Start(Archive("wrong", authority)));
+        Assert.Throws<AgilityException>(() => CentralServer.Start(Pem(encrypted, null)));
+        // No certificate; half of one; nobody to accept.
+        Assert.Throws<AgilityException>(() => CentralServer.Start(new CentralOptions(folder.Path) { CaPem = authority }));
+        Assert.Throws<AgilityException>(() => CentralServer.Start(Pem(null, null)));
+        Assert.Throws<AgilityException>(() => CentralServer.Start(Archive(Passphrase, null)));
     }
 
     /// <summary>The certificates of the tests have elliptic curve keys.</summary>

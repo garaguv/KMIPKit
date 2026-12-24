@@ -4,7 +4,7 @@
 use std::ffi::{CString, c_char, c_void};
 use std::io;
 use std::ptr;
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 use zeroize::Zeroizing;
@@ -18,7 +18,7 @@ use kmipkit::profiles;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::RequestMessage;
 use kmipkit::spec::{self, Enumeration, Tag};
-use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+use kmipkit::transport::tls::{TlsConfig, TlsDetails, TlsVersion};
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{self, Limits};
 use kmipkit::vendors::{self, Product, ProductVersion, Vendor};
@@ -347,6 +347,14 @@ pub struct kmip_options {
     /// connecting. `kmip_client_copy_tls_detail` says which one TLS agreed
     /// on.
     pub groups: *const c_char,
+    /// More credentials sent with every request, after that of `username`:
+    /// *Credential* structures built with `kmip_item_*`, of any type
+    /// (device, attestation, one-time password, ticket...). Every
+    /// connection has them: those of a pool, synchronous or asynchronous,
+    /// and those opened again. They are copied, and the copies erased when
+    /// freed; the caller frees its items. One that is not a credential of
+    /// any version of `versions` fails with `KMIP_STATUS_INVALID_ARGUMENT`.
+    pub credentials: kmip_list<*const kmip_item>,
 }
 
 /// KMIP 2.0.
@@ -1681,21 +1689,42 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     }
 }
 
-/// The credential of the options, if they have one.
+/// The credentials of the options: the user name and password, if any, and
+/// then those of `credentials`.
 ///
 /// # Safety
-/// The texts of `options` are null or C text.
-pub(crate) unsafe fn credential_of(options: &kmip_options) -> Result<Option<Credential>, Failure> {
+/// The texts of `options` are null or C text, and its lists point to as many
+/// values as they say.
+pub(crate) unsafe fn credentials_of(options: &kmip_options) -> Result<Vec<Credential>, Failure> {
     // SAFETY: the caller's promise.
     let text = |pointer| unsafe { memory::text(pointer) };
+    let mut credentials = Vec::new();
     match text(options.username)? {
-        Some(username) => Ok(Some(Credential::UsernameAndPassword {
+        Some(username) => credentials.push(Credential::UsernameAndPassword {
             username,
             password: text(options.password)?.map(Secret::new),
-        })),
-        None if options.password.is_null() => Ok(None),
-        None => Err(Failure::argument("password needs username")),
+        }),
+        None if options.password.is_null() => {}
+        None => return Err(Failure::argument("password needs username")),
     }
+    // SAFETY: the caller's promise.
+    let mut versions = unsafe { versions_of(&options.versions) }?;
+    if versions.is_empty() {
+        versions = Version::ALL.to_vec();
+    }
+    // SAFETY: the caller's promise.
+    for item in unsafe { options.credentials.values() } {
+        // The version is not agreed yet: one of those it can be will do.
+        let mut read = Err(Failure::argument("no version"));
+        for version in &versions {
+            read = credential(*item, *version);
+            if read.is_ok() {
+                break;
+            }
+        }
+        credentials.push(read.map_err(|failure| failure.at("credentials"))?);
+    }
+    Ok(credentials)
 }
 
 /// The server of the options: the one thing they must say.
@@ -1780,8 +1809,8 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if let Some(patience) = wait(options.pool_wait_ms) {
         builder = builder.pool_wait(patience);
     }
-    // SAFETY: the texts of the options are null or C text.
-    if let Some(credential) = unsafe { credential_of(&options) }? {
+    // SAFETY: the texts and the lists of the options are the caller's.
+    for credential in unsafe { credentials_of(&options) }? {
         builder = builder.credential(credential);
     }
     // SAFETY: a list of the caller, of structures that start with their size.
@@ -1909,7 +1938,7 @@ pub unsafe extern "C" fn kmip_client_version(client: *mut kmip_client) -> u32 {
 }
 
 /// The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
-/// for `kmip_client_copy_tls_detail`.
+/// for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_detail`.
 pub const KMIP_TLS_DETAIL_VERSION: u32 = 1;
 /// The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`).
 pub const KMIP_TLS_DETAIL_CIPHER_SUITE: u32 = 2;
@@ -1933,20 +1962,28 @@ pub unsafe extern "C" fn kmip_client_copy_tls_detail(
 ) -> *mut c_char {
     guard_pointer(|| {
         // SAFETY: the caller's promise (kmipkit.h).
-        let details = unsafe { kmip_client::of(client) }.ok()?.tls_details()?;
-        let text = match detail {
-            KMIP_TLS_DETAIL_VERSION => details.version,
-            KMIP_TLS_DETAIL_CIPHER_SUITE => details.cipher_suite?,
-            KMIP_TLS_DETAIL_GROUP => details.group?,
-            _ => return None,
-        };
-        Some(memory::owned_text(&text))
+        tls_detail(
+            unsafe { kmip_client::of(client) }.ok()?.tls_details()?,
+            detail,
+        )
     })
 }
 
+/// One of `KMIP_TLS_DETAIL_*` of `details`, as text the caller frees.
+pub(crate) fn tls_detail(details: TlsDetails, detail: u32) -> Option<*mut c_char> {
+    let text = match detail {
+        KMIP_TLS_DETAIL_VERSION => details.version,
+        KMIP_TLS_DETAIL_CIPHER_SUITE => details.cipher_suite?,
+        KMIP_TLS_DETAIL_GROUP => details.group?,
+        _ => return None,
+    };
+    Some(memory::owned_text(&text))
+}
+
 /// Adds a credential sent with every request from now on: a *Credential*
-/// structure built with `kmip_item_*` (the options cover user and
-/// password; this covers the rest: device, attestation, ticket...).
+/// structure built with `kmip_item_*`. For one the program has from the
+/// start, `credentials` of `kmip_options`; this is for one it gets later,
+/// such as the ticket of a *Login*.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_client_add_credential(
     client: *mut kmip_client,
@@ -2390,6 +2427,152 @@ pub unsafe extern "C" fn kmip_vendor_product_at(index: usize) -> *const c_char {
         vendors::ALL
             .get(index)
             .map_or(ptr::null(), |vendor| memory::static_text(vendor.product))
+    })
+}
+
+/// One tag, or one enumeration value, that a vendor's product adds to KMIP.
+/// The library makes it, and every text in it, once, and never frees them; a
+/// later release may add fields at its end.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_vendor_entry {
+    /// `sizeof(kmip_vendor_entry)` of the library that made it: a field that
+    /// does not fit in it is not there (a program built with a newer header
+    /// than the library reads a field only if `offsetof` it is below
+    /// `size`).
+    pub size: usize,
+    /// The number of the tag, or of the value.
+    pub value: u32,
+    /// The type of a tag's value (`KMIP_ITEM_TYPE_*`); 0 for an enumeration
+    /// value.
+    pub item_type: u32,
+    /// A name for people: `"Certificate Attributes"`.
+    pub name: *const c_char,
+    /// The name the product uses in JSON and XML, which `kmip_vendor_tag`
+    /// and `kmip_vendor_value` take. Null if the product's name is one KMIP
+    /// gives to something else: it is always written in hexadecimal.
+    pub wire_name: *const c_char,
+    /// The name of the enumeration in the specification (`"Block Cipher
+    /// Mode"`); null for a tag.
+    pub enumeration: *const c_char,
+    /// The standard tags whose values are of that enumeration; empty for a
+    /// tag.
+    pub tags: kmip_list<u32>,
+    /// The first version of the product known to have it: `"5.30.0"`.
+    pub since: *const c_char,
+    /// Whether the product introduced it in `since`. If not, `since` is the
+    /// oldest version checked, and whether earlier ones have it is not
+    /// known.
+    pub introduced: bool,
+    /// The last version that has it, or null while it is still there.
+    pub until: *const c_char,
+}
+
+// SAFETY: what its pointers point to is never freed nor changed.
+unsafe impl Send for kmip_vendor_entry {}
+// SAFETY: as above.
+unsafe impl Sync for kmip_vendor_entry {}
+
+/// What a vendor adds, as C reads it: the tags, then the values.
+type VendorEntries = [Vec<kmip_vendor_entry>; 2];
+
+fn vendor_entries(product: *const c_char) -> Option<&'static VendorEntries> {
+    static ENTRIES: OnceLock<Vec<VendorEntries>> = OnceLock::new();
+    let vendor = vendor(product)?;
+    let index = vendors::ALL
+        .iter()
+        .position(|known| known.product == vendor.product)?;
+    let all = ENTRIES.get_or_init(|| vendors::ALL.iter().map(|known| entries_of(known)).collect());
+    all.get(index)
+}
+
+fn entries_of(vendor: &vendors::Vendor) -> VendorEntries {
+    let keep =
+        |version: vendors::ProductVersion| memory::leaked_text(&version.to_string()).as_ptr();
+    let optional = |text: &'static str| {
+        if text.is_empty() {
+            ptr::null()
+        } else {
+            memory::static_text(text)
+        }
+    };
+    let entry = |value, name, wire_name, life: vendors::Life| kmip_vendor_entry {
+        size: size_of::<kmip_vendor_entry>(),
+        value,
+        item_type: 0,
+        name: memory::static_text(name),
+        wire_name: optional(wire_name),
+        enumeration: ptr::null(),
+        tags: kmip_list {
+            items: ptr::null(),
+            count: 0,
+        },
+        since: keep(life.since),
+        introduced: life.since_is == vendors::Since::Introduced,
+        until: life.until.map_or(ptr::null(), keep),
+    };
+    let tags = vendor.tags.iter().map(|tag| kmip_vendor_entry {
+        item_type: tag.item_type.value(),
+        ..entry(tag.value, tag.name, tag.wire_name, tag.life)
+    });
+    let values = vendor.values.iter().map(|value| {
+        // Leaked, as the texts are: made once.
+        let tags: &'static [u32] = Vec::leak(value.tags.iter().map(|tag| tag.value()).collect());
+        kmip_vendor_entry {
+            enumeration: memory::static_text(value.enumeration),
+            tags: kmip_list {
+                items: tags.as_ptr(),
+                count: tags.len(),
+            },
+            ..entry(value.value, value.name, value.wire_name, value.life)
+        }
+    });
+    [tags.collect(), values.collect()]
+}
+
+/// How many tags a vendor's product adds, from its name; 0 if the product is
+/// not known.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_vendor_tag_count(product: *const c_char) -> usize {
+    guard_value(0, || {
+        vendor_entries(product).map_or(0, |[tags, _]| tags.len())
+    })
+}
+
+/// The tag at `index` (from 0 to `kmip_vendor_tag_count - 1`) of those the
+/// product adds, or null beyond. It lives as long as the program.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_vendor_tag_at(
+    product: *const c_char,
+    index: usize,
+) -> *const kmip_vendor_entry {
+    guard_value(ptr::null(), || {
+        vendor_entries(product)
+            .and_then(|[tags, _]| tags.get(index))
+            .map_or(ptr::null(), ptr::from_ref)
+    })
+}
+
+/// How many values a vendor's product adds to the enumerations of KMIP, from
+/// its name; 0 if the product is not known.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_vendor_value_count(product: *const c_char) -> usize {
+    guard_value(0, || {
+        vendor_entries(product).map_or(0, |[_, values]| values.len())
+    })
+}
+
+/// The value at `index` (from 0 to `kmip_vendor_value_count - 1`) of those
+/// the product adds, or null beyond. It lives as long as the program.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_vendor_value_at(
+    product: *const c_char,
+    index: usize,
+) -> *const kmip_vendor_entry {
+    guard_value(ptr::null(), || {
+        vendor_entries(product)
+            .and_then(|[_, values]| values.get(index))
+            .map_or(ptr::null(), ptr::from_ref)
     })
 }
 

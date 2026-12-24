@@ -5,18 +5,53 @@ from __future__ import annotations
 import os
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
-from ctypes import byref, c_void_p
+from ctypes import byref, c_uint64, c_void_p, sizeof
+from dataclasses import dataclass
+from datetime import timedelta
 from typing import ClassVar
 
-from kmipkit import Client, Item
+from kmipkit import Attributes, Client, Item
 from kmipkit.constants import QueryFunction, Version
-from kmipkit.operations import QueryRequest
+from kmipkit.operations import CreateKeyPairRequest, CreateRequest, QueryRequest
 
-from ._ffi import lib
-from ._owned import Owned, c_bytes, expect, made, owned_text, whole, wipe
+from . import _ffi
+from ._ffi import lib, needs_130
+from ._owned import Owned, c_bytes, expect, made, owned_text, read_item, whole, wipe
 from ._owned import c_text as _c
 from .checks import KmsReport, asked, report_of
-from .errors import check
+from .errors import INTERNAL, AgilityError, check
+
+
+def read_key_request(made_request: _ffi.KeyRequest) -> CreateRequest | CreateKeyPairRequest:
+    """The request the library wrote in `made_request`."""
+    attributes = _attributes(made_request.attributes, made_request.attributes_len)
+    if _is_key(made_request.kind):
+        return CreateRequest(object_type=made_request.object_type, attributes=attributes)
+    return CreateKeyPairRequest(
+        common_attributes=attributes,
+        private_key_attributes=_attributes(
+            made_request.private_key_attributes, made_request.private_key_attributes_len
+        ),
+        public_key_attributes=_attributes(
+            made_request.public_key_attributes, made_request.public_key_attributes_len
+        ),
+    )
+
+
+def _is_key(kind: int) -> bool:
+    """Whether a key request of `kind` is of a key (1), not of a pair (2);
+    any other is an error."""
+    if kind not in (1, 2):
+        raise AgilityError(
+            INTERNAL, f"kmipkit-agility: a kind of key request this package does not know ({kind})"
+        )
+    return kind == 1
+
+
+def _attributes(data: int | None, length: int) -> Attributes | None:
+    if not data or not length:
+        return None
+    return Attributes(*read_item(data, length))
 
 
 def _from_pem(function: Callable[..., int], pem: bytes | bytearray | memoryview) -> int:
@@ -51,11 +86,29 @@ class SigningKey(Owned):
         )
 
     def sign(self, text: str) -> str:
-        """`text` with its signature as its last line."""
+        """`text` with its signature as its last line. A key that signs a
+        digest signs the SHA-256."""
         out, given = c_void_p(), _c(text)
         with self._use() as handle:
             check(
                 lambda error: lib().kmip_agility_signing_key_sign(handle, given, byref(out), error)
+            )
+        return owned_text(out)
+
+    def sign_with(self, text: str, digest: str | None) -> str:
+        """As `sign`, with the digest named `digest`: `"sha256"`, `"sha384"`,
+        `"sha512"`, `"sha3-256"`, `"sha3-384"`, `"sha3-512"` or `"sm3"`; None
+        for a key that signs the text itself (Ed25519, ML-DSA). `AgilityError`
+        with `SIGNATURE` for any other, or if the key does not sign that way.
+        From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later."""
+        needs_130("kmip_agility_signing_key_sign_with")
+        out, given = c_void_p(), _c(text)
+        named = None if digest is None else _c(digest)
+        with self._use() as handle:
+            check(
+                lambda error: lib().kmip_agility_signing_key_sign_with(
+                    handle, given, named, byref(out), error
+                )
             )
         return owned_text(out)
 
@@ -70,6 +123,20 @@ def keys_array(keys: Sequence[TrustedKey]) -> Iterator[tuple[object, int]]:
             expect(TrustedKey, key, "a key that signs policies")
             pointers.append(held.enter_context(key._use()))
         yield (c_void_p * len(pointers))(*pointers) if pointers else None, len(pointers)
+
+
+@dataclass(frozen=True)
+class Recipe:
+    """What a recipe of a policy says (`Policy.recipe`). From 1.4.0 on."""
+
+    name: str
+    #: What it makes and the attributes it sets, as the request that makes it:
+    #: a *Create*, or a *Create Key Pair* for a pair. As written: it has no name
+    #: nor the mark of the policies, which `Guard.key_request` adds.
+    makes: CreateRequest | CreateKeyPairRequest
+    #: Its `rotate_every`: how old a key may be before `Guard.rotate_if_due`
+    #: rotates it; None if it is never due.
+    rotate_every: timedelta | None
 
 
 class Policy(Owned):
@@ -129,6 +196,38 @@ class Policy(Owned):
         given = _c(text)
         with keys_array(keys) as (array, count):
             return cls._own(made(lib().kmip_agility_policy_from_signed_yaml, given, array, count))
+
+    def recipe(self, name: str) -> Recipe | None:
+        """What its recipe `name` says; None if it does not have it. From 1.4.0
+        on, with kmipkit_agility_c 1.3.0 or later."""
+        if name not in self.recipes:
+            return None
+        needs_130("kmip_agility_policy_recipe")
+        made_request, seconds = _ffi.KeyRequest(size=sizeof(_ffi.KeyRequest)), c_uint64()
+        given = _c(name)
+        with self._use() as handle:
+            check(
+                lambda error: lib().kmip_agility_policy_recipe(
+                    handle, given, byref(made_request), byref(seconds), error
+                )
+            )
+        try:
+            every = timedelta(seconds=seconds.value) if seconds.value else None
+            return Recipe(name, read_key_request(made_request), every)
+        finally:
+            lib().kmip_agility_key_request_free(byref(made_request))
+
+    def under(self, floor: Policy) -> Policy:
+        """This policy limited by `floor`: the floor's rules come first and are
+        always applied, with `floor/` before their names, then this policy's
+        own. The floor's recipes are not used, and of a deprecated policy only
+        the floor is left. `AgilityError` with `INVALID_POLICY` if a recipe of
+        this policy breaks a rule of the floor. From 1.4.0 on, with
+        kmipkit_agility_c 1.3.0 or later."""
+        expect(Policy, floor, "the floor")
+        needs_130("kmip_agility_policy_under")
+        with self._use() as handle, floor._use() as limit:
+            return self._own(made(lib().kmip_agility_policy_under, handle, limit))
 
     def check(self, client: Client) -> KmsReport:
         """Whether the server of `client` can make the key of each recipe,

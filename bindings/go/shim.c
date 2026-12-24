@@ -342,9 +342,14 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_signing_key_sign
 #pragma weak kmip_signing_key_free
 #pragma weak kmip_pool_in_use
+#pragma weak kmip_vendor_tag_count
+#pragma weak kmip_vendor_tag_at
+#pragma weak kmip_vendor_value_count
+#pragma weak kmip_vendor_value_at
 #pragma weak kmip_connection_close
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_pool_in_use
+#pragma weak kmip_async_pool_copy_tls_detail
 #endif
 #define KMIPKIT_GO_C(name) (&name)
 #endif
@@ -714,6 +719,30 @@ void kmipkit_go_connection_close(const kmip_connection *connection)
     }
 }
 
+size_t kmipkit_go_vendor_tag_count(const char *product)
+{
+    __typeof__(&kmip_vendor_tag_count) count = KMIPKIT_GO_C(kmip_vendor_tag_count);
+    return count != NULL ? count(product) : 0;
+}
+
+const kmip_vendor_entry *kmipkit_go_vendor_tag_at(const char *product, size_t index)
+{
+    __typeof__(&kmip_vendor_tag_at) at = KMIPKIT_GO_C(kmip_vendor_tag_at);
+    return at != NULL ? at(product, index) : NULL;
+}
+
+size_t kmipkit_go_vendor_value_count(const char *product)
+{
+    __typeof__(&kmip_vendor_value_count) count = KMIPKIT_GO_C(kmip_vendor_value_count);
+    return count != NULL ? count(product) : 0;
+}
+
+const kmip_vendor_entry *kmipkit_go_vendor_value_at(const char *product, size_t index)
+{
+    __typeof__(&kmip_vendor_value_at) at = KMIPKIT_GO_C(kmip_vendor_value_at);
+    return at != NULL ? at(product, index) : NULL;
+}
+
 int64_t kmipkit_go_pool_in_use(const kmip_pool *pool)
 {
     __typeof__(&kmip_pool_in_use) in_use = KMIPKIT_GO_C(kmip_pool_in_use);
@@ -725,6 +754,13 @@ int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool)
 {
     __typeof__(&kmip_async_pool_in_use) in_use = KMIPKIT_GO_C(kmip_async_pool_in_use);
     return in_use != NULL ? (int64_t)in_use(pool) : -1;
+}
+
+char *kmipkit_go_async_pool_copy_tls_detail(const kmip_async_pool *pool, uint32_t detail)
+{
+    __typeof__(&kmip_async_pool_copy_tls_detail) copy =
+        KMIPKIT_GO_C(kmip_async_pool_copy_tls_detail);
+    return copy != NULL ? copy(pool, detail) : NULL;
 }
 #endif
 

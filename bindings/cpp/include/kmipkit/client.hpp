@@ -25,7 +25,7 @@ namespace detail {
 struct ClientState;
 } // namespace detail
 
-/// What TLS agreed on for a connection (`Client::tls_details`): a program checks with it that a
+/// What TLS agreed on for a connection (`Client::tls_details`, `AsyncPool::tls_details`): a program checks with it that a
 /// server accepted what was asked of it, such as a post-quantum group (`ClientOptions::groups`).
 struct TlsDetails {
     /// The version, as OpenSSL names it: `"TLSv1.3"`, `"TLSv1.2"`.
@@ -104,7 +104,9 @@ public:
     /// another) or its transport is not TLS.
     [[nodiscard]] std::optional<TlsDetails> tls_details() const;
 
-    /// Adds a KMIP credential item to be sent on subsequent requests.
+    /// Adds a KMIP credential item to be sent on subsequent requests: one the program gets once
+    /// connected, such as the ticket of a *Login*. One it has from the start goes in
+    /// `ClientOptions::credentials`.
     void add_credential(const Item& credential);
 
     /// Removes a previously added credential item; returns true if it was present.

@@ -195,18 +195,34 @@ jobs:
           cargo test --locked -p kmipkit-pkcs11 --test programs --no-run --message-format=json \
             | jq -r 'select(.target.name? == "programs") | .executable // empty' > programs.path
           [ -x "$(cat programs.path)" ]
+      # The Node.js of nodejs.org, with its own OpenSSL inside, and .NET 10, the first that
+      # is supported for long with a key of a provider. The rest is of Debian.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
       - name: Try them
         run: |
           set -euo pipefail
+          node="$(dirname "$(dirname "$(readlink -f "$(command -v node)")")")"
+          dotnet="$(dirname "$(readlink -f "$(command -v dotnet)")")"
           docker run --rm --volume "$PWD:$PWD" --workdir "$PWD/crates/kmipkit-pkcs11" \
+            --volume "$node:/opt/node:ro" --volume "$dotnet:/opt/dotnet:ro" \
+            --env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 --env DOTNET_ROOT=/opt/dotnet \
             --env KMIPKIT_PKCS11_MODULE="$PWD/unpacked/libkmipkit_pkcs11.so" \
             --env KMIPKIT_PKCS11_PROGRAMS=all \
             --env PROGRAMS="$(cat programs.path)" "$IMAGE" bash -euc '
               export DEBIAN_FRONTEND=noninteractive
               apt-get update -qq
               apt-get install -y -qq --no-install-recommends \
-                opensc openssl pkcs11-provider nginx openssh-client openssh-server default-jdk-headless > /dev/null
-              dpkg-query -W opensc openssl pkcs11-provider nginx openssh-client openssh-server default-jdk-headless
+                opensc openssl pkcs11-provider nginx openssh-client openssh-server default-jdk-headless \
+                python3 libatomic1 libstdc++6 > /dev/null
+              dpkg-query -W opensc openssl pkcs11-provider nginx openssh-client openssh-server default-jdk-headless python3
+              export PATH="$PATH:/opt/node/bin:/opt/dotnet"
+              node --version; dotnet --version
               mkdir -p /run/sshd
               "$PROGRAMS" --nocapture --test-threads=1'
 

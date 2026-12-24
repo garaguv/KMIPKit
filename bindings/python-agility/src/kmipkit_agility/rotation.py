@@ -37,7 +37,7 @@ from kmipkit.operations import (
 )
 
 from . import _ffi
-from ._ffi import lib
+from ._ffi import lib, needs_130
 from ._owned import Owned, c_text, known, made, owned_text, read_item, whole
 from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
@@ -239,7 +239,7 @@ class Inventory:
             return self._export(2)
         if self.json is None or certificates.json is None:
             raise ValueError("an inventory made without its JSON cannot be written out")
-        _needs_130("kmip_agility_inventory_cbom")
+        needs_130("kmip_agility_inventory_cbom")
         out, keys, others = c_void_p(), c_text(self.json), c_text(certificates.json)
         check(lambda error: lib().kmip_agility_inventory_cbom(keys, others, byref(out), error))
         return owned_text(out)
@@ -262,17 +262,12 @@ def inventory(client: Client, page_size: int = 500) -> Inventory:
     Attributes* for each key. It fails only if they cannot be listed: a key
     that cannot be read has its `error`. From 1.4.0 on, with
     kmipkit_agility_c 1.3.0 or later."""
-    _needs_130("kmip_agility_inventory_start")
+    needs_130("kmip_agility_inventory_start")
     size = whole(page_size, "page_size")
     done = run_steps(
         client, lambda _, version: made(lib().kmip_agility_inventory_start, size, version), None
     )
     return inventory_of(done.answer)
-
-
-def _needs_130(function: str) -> None:
-    if not hasattr(lib(), function):
-        raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")
 
 
 KEY, ROTATE, ROTATE_IF_DUE, INVENTORY = 1, 2, 3, 4

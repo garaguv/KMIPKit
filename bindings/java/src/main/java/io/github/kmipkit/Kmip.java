@@ -209,6 +209,35 @@ public final class Kmip {
     }
 
     /**
+     * Every tag a vendor's product adds to KMIP. From 1.4.0 on.
+     *
+     * @param product the product, or its first word
+     * @return the tags; empty if the product is not known
+     */
+    public static List<VendorEntry> vendorTags(String product) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment name = marshal.cText(Objects.requireNonNull(product, "product"), "the product");
+            return VendorEntry.list(Native.kmip_vendor_tag_count(name),
+                index -> Native.kmip_vendor_tag_at(name, index));
+        }
+    }
+
+    /**
+     * Every value a vendor's product adds to the enumerations of KMIP. From
+     * 1.4.0 on.
+     *
+     * @param product the product, or its first word
+     * @return the values; empty if the product is not known
+     */
+    public static List<VendorEntry> vendorValues(String product) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment name = marshal.cText(Objects.requireNonNull(product, "product"), "the product");
+            return VendorEntry.list(Native.kmip_vendor_value_count(name),
+                index -> Native.kmip_vendor_value_at(name, index));
+        }
+    }
+
+    /**
      * The number of a tag of a vendor from the name the vendor writes it
      * with in JSON and XML ({@code vendorTag("Cosmian KMS",
      * "CertificateAttributes")}). The generated classes of

@@ -5,14 +5,14 @@ import type { State, UnreadableAttributes } from './constants.ts';
 import { EventKind, Version } from './constants.ts';
 import type { Batch, BatchResults } from './batch.ts';
 import { batchOf, fillBatch, readBatch } from './batch.ts';
-import type { Transport } from './client.ts';
+import type { TlsDetails, Transport } from './client.ts';
 import {
   Client,
   closeTransport,
-  credentialOf,
   exchangeWith,
   retireToC,
   settingsStruct,
+  tlsDetailsOf,
   transportOf,
 } from './client.ts';
 import type { Call, Request, Response, Settings } from './core.ts';
@@ -43,7 +43,7 @@ import {
 } from './native.ts';
 import { DestroyResponse, Operations } from './operations.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
-import { hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
+import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
 import { callable, number } from './values.ts';
 
@@ -450,6 +450,14 @@ export class AsyncPool extends Operations<'client'> {
     return this.#version;
   }
 
+  /** What TLS agreed on for the pool's connections: that of the one used last, known from the moment
+   * the pool is made. Null when the transport is not TLS. It needs kmipkit_c 1.4.0. */
+  tlsDetails(): TlsDetails | null {
+    return tlsDetailsOf((detail) =>
+      lib().kmip_async_pool_copy_tls_detail(this.#life.handle, detail),
+    );
+  }
+
   /** How many requests the pool has taken and not yet finished with: one may still count for a moment
    * after its promise was settled. For a gauge of the load, not for synchronising: `close` is what
    * waits for every request. */
@@ -485,8 +493,9 @@ export class AsyncPool extends Operations<'client'> {
     }
   }
 
-  /** Adds a credential sent with every request from now on: a *Credential* structure (the options
-   * cover user and password; this covers the rest: device, attestation, ticket...). */
+  /** Adds a credential sent with every request from now on: a *Credential* structure. For one the
+   * program gets later, such as a ticket that is renewed; one it has from the start goes in
+   * `Options.credentials`. */
   addCredential(credential: Item): void {
     const given = credentialOf(credential);
     this.#change((handle, keep) => {

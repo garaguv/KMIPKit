@@ -10,10 +10,12 @@ use std::time::Duration;
 use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsVersion;
 use kmipkit_agility::{CentralServer, CheckAnswer, SigningKey};
+use zeroize::Zeroizing;
 
+use crate::steps::kmip_bytes;
 use crate::store::optional;
 use crate::{
-    Failure, call, guard_value, guard_void, kmip_agility_error, kmip_agility_signing_key,
+    Failure, bytes_at, call, guard_value, guard_void, kmip_agility_error, kmip_agility_signing_key,
     kmip_agility_trusted_key, kmip_status, required, sized, str_at, text, trusted,
 };
 
@@ -228,12 +230,14 @@ pub struct kmip_agility_central_options {
     pub size: usize,
     /// The folder of the policies. Required.
     pub folder: *const c_char,
-    /// The server's certificate, PEM. Required.
+    /// The server's certificate, a PEM file, with `key_file`. The identity
+    /// is required, in one of its three ways: this, `certificate_pem` or
+    /// `pkcs12`.
     pub certificate_file: *const c_char,
-    /// Its key, PEM. Required.
+    /// Its key, a PEM file.
     pub key_file: *const c_char,
-    /// The authorities of the clients' certificates, PEM. Required: every
-    /// client shows a certificate.
+    /// The authorities of the clients' certificates, a PEM file. This or
+    /// `ca_pem` is required: every client shows a certificate.
     pub ca_file: *const c_char,
     /// Where it listens; null: `0.0.0.0:5696`.
     pub address: *const c_char,
@@ -271,6 +275,89 @@ pub struct kmip_agility_central_options {
     /// A library older than 1.1.0 ignores this field, `cipher_list`,
     /// `cipher_suites` and `minimum_tls_version`, and says nothing.
     pub message_timeout_ms: u64,
+    /// The certificate (and its chain), PEM in memory, with `key_pem`: in
+    /// place of `certificate_file` and `key_file`. A library older than
+    /// 1.3.0 does not know this field nor those after it, and refuses them.
+    pub certificate_pem: kmip_bytes,
+    /// Its key, PEM in memory.
+    pub key_pem: kmip_bytes,
+    /// The certificate and its key as a PKCS #12 archive.
+    pub pkcs12: kmip_bytes,
+    /// The password of the archive; null: "".
+    pub pkcs12_password: *const c_char,
+    /// The passphrase of the key of `key_file` or `key_pem`, if encrypted.
+    pub key_passphrase: *const c_char,
+    /// The authorities of the clients' certificates, PEM in memory.
+    pub ca_pem: kmip_bytes,
+}
+
+/// The listener with the certificate of `options`, given in one of the three
+/// ways, and the authorities of the clients.
+unsafe fn identity(options: &kmip_agility_central_options) -> Result<ListenerConfig, Failure> {
+    // SAFETY: the header's contract for each field.
+    let (certificate_file, key_file, archive_password, passphrase, ca_file) = unsafe {
+        (
+            optional(options.certificate_file, "options.certificate_file")?,
+            optional(options.key_file, "options.key_file")?,
+            optional(options.pkcs12_password, "options.pkcs12_password")?,
+            optional(options.key_passphrase, "options.key_passphrase")?,
+            optional(options.ca_file, "options.ca_file")?,
+        )
+    };
+    let given = |bytes: kmip_bytes, what: &str| -> Result<Option<Vec<u8>>, Failure> {
+        if bytes.data.is_null() && bytes.len == 0 {
+            return Ok(None);
+        }
+        // SAFETY: the header's contract for the bytes of each field.
+        Ok(Some(
+            unsafe { bytes_at(bytes.data, bytes.len, what) }?.to_vec(),
+        ))
+    };
+    let certificate_pem = given(options.certificate_pem, "options.certificate_pem")?;
+    let key_pem = given(options.key_pem, "options.key_pem")?.map(Zeroizing::new);
+    let archive = given(options.pkcs12, "options.pkcs12")?.map(Zeroizing::new);
+    let ca_pem = given(options.ca_pem, "options.ca_pem")?;
+
+    let listener = ListenerConfig::new();
+    let mut listener = match (
+        certificate_file,
+        key_file,
+        certificate_pem,
+        key_pem,
+        archive,
+    ) {
+        (Some(certificate), Some(key), None, None, None) => {
+            listener.identity_files(certificate, key)
+        }
+        (None, None, Some(certificate), Some(mut key), None) => {
+            listener.identity_pem(certificate, std::mem::take(&mut *key))
+        }
+        (None, None, None, None, Some(mut archive)) => listener.identity_pkcs12(
+            std::mem::take(&mut *archive),
+            archive_password.unwrap_or_default(),
+        ),
+        _ => {
+            return Err(Failure::argument(
+                "the certificate of the server is options.certificate_file and key_file, or \
+                 certificate_pem and key_pem, or pkcs12: one of the three",
+            ));
+        }
+    };
+    if let Some(passphrase) = passphrase {
+        listener = listener.key_passphrase(passphrase);
+    }
+    if ca_file.is_none() && ca_pem.is_none() {
+        return Err(Failure::argument(
+            "options.ca_file or options.ca_pem is required: every client shows a certificate",
+        ));
+    }
+    if let Some(path) = ca_file {
+        listener = listener.ca_file(path);
+    }
+    if let Some(pem) = ca_pem {
+        listener = listener.ca_pem(pem);
+    }
+    Ok(listener)
 }
 
 /// A central server, running (`kmip_agility_central`).
@@ -300,12 +387,9 @@ pub unsafe extern "C" fn kmip_agility_central_start(
         let options = unsafe { sized(options, "options") }?
             .ok_or_else(|| Failure::argument("options is null"))?;
         // SAFETY: the header's contract for each field.
-        let (folder, certificate, key, ca, address, clients, state, keys) = unsafe {
+        let (folder, address, clients, state, keys) = unsafe {
             (
                 str_at(options.folder, "options.folder")?,
-                str_at(options.certificate_file, "options.certificate_file")?,
-                str_at(options.key_file, "options.key_file")?,
-                str_at(options.ca_file, "options.ca_file")?,
                 optional(options.address, "options.address")?,
                 optional(options.clients_file, "options.clients_file")?,
                 optional(options.state_folder, "options.state_folder")?,
@@ -319,9 +403,8 @@ pub unsafe extern "C" fn kmip_agility_central_start(
                 optional(options.cipher_suites, "options.cipher_suites")?,
             )
         };
-        let mut listener = ListenerConfig::new()
-            .identity_files(certificate, key)
-            .ca_file(ca);
+        // SAFETY: the same.
+        let mut listener = unsafe { identity(&options) }?;
         if let Some(list) = list {
             listener = listener.cipher_list(list);
         }

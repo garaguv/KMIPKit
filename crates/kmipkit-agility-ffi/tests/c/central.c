@@ -457,6 +457,76 @@ static void message_timeout_of_a_server(kmip_agility_central_options options,
     }
 }
 
+/* The bytes of the file the variable `name` names, in `into`. */
+static kmip_bytes bytes_of(const char *name, uint8_t *into, size_t most)
+{
+    FILE *file = fopen(getenv(name), "rb");
+    CHECK(file != NULL);
+    kmip_bytes bytes = {into, file != NULL ? fread(into, 1, most, file) : 0};
+    CHECK(bytes.len > 0 && bytes.len < most);
+    if (file != NULL) {
+        fclose(file);
+    }
+    return bytes;
+}
+
+/* The certificate, its key and the authorities from memory, in a PKCS #12
+ * archive, and with an encrypted key. */
+static void identity_of_a_server(const kmip_agility_central_options *files,
+                                 kmip_agility_connection connection)
+{
+    static uint8_t certificate[16384], key[16384], encrypted[16384], archive[16384], ca[16384];
+    kmip_options client = KMIP_OPTIONS_INIT;
+    client.host = connection.host;
+    client.ca_file = connection.ca_file;
+    client.certificate_file = connection.certificate_file;
+    client.key_file = connection.key_file;
+    kmip_agility_central_options options = *files;
+    options.certificate_file = options.key_file = options.ca_file = NULL;
+    options.ca_pem = bytes_of("KMIP_TEST_CA", ca, sizeof ca);
+
+    kmip_agility_central_options pem = options;
+    pem.certificate_pem = bytes_of("KMIP_TEST_SERVER_CERT", certificate, sizeof certificate);
+    pem.key_pem = bytes_of("KMIP_TEST_SERVER_KEY", key, sizeof key);
+    CHECK(agrees(pem, client));
+
+    kmip_agility_central_options pkcs12 = options;
+    pkcs12.pkcs12 = bytes_of("KMIP_TEST_SERVER_PKCS12", archive, sizeof archive);
+    pkcs12.pkcs12_password = "kmipkit test passphrase";
+    CHECK(agrees(pkcs12, client));
+
+    kmip_agility_central_options passphrase = pem;
+    passphrase.key_pem = bytes_of("KMIP_TEST_SERVER_KEY_ENCRYPTED", encrypted, sizeof encrypted);
+    passphrase.key_passphrase = "kmipkit test passphrase";
+    CHECK(agrees(passphrase, client));
+    kmip_agility_central_options file = *files;
+    file.key_file = getenv("KMIP_TEST_SERVER_KEY_ENCRYPTED");
+    file.key_passphrase = "kmipkit test passphrase";
+    CHECK(agrees(file, client));
+
+    kmip_agility_central *none = NULL;
+    kmip_agility_error *error = NULL;
+    passphrase.key_passphrase = NULL;
+    CHECK(kmip_agility_central_start(&passphrase, &none, NULL) != KMIP_STATUS_OK);
+    pkcs12.pkcs12_password = "wrong";
+    CHECK(kmip_agility_central_start(&pkcs12, &none, NULL) != KMIP_STATUS_OK);
+    /* None, half of one, two at once; and nobody to accept. */
+    CHECK(kmip_agility_central_start(&options, &none, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_agility_central_options wrong = pem;
+    wrong.key_pem.data = NULL;
+    wrong.key_pem.len = 0;
+    CHECK(kmip_agility_central_start(&wrong, &none, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    wrong = pem;
+    wrong.pkcs12 = pkcs12.pkcs12;
+    CHECK(kmip_agility_central_start(&wrong, &none, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    wrong = pem;
+    wrong.ca_pem.data = NULL;
+    wrong.ca_pem.len = 0;
+    CHECK(kmip_agility_central_start(&wrong, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(none == NULL && strstr(kmip_agility_error_message(error), "ca_pem") != NULL);
+    kmip_agility_error_free(error);
+}
+
 /* minimum_tls_version, cipher_list and cipher_suites; and a program built
  * with the header that did not have them. */
 static void tls_of_a_server(kmip_agility_central_options options,
@@ -616,6 +686,7 @@ int main(void)
     pause_ms(300);
     kmip_agility_central_free(central);
     tls_of_a_server(options, connection);
+    identity_of_a_server(&options, connection);
     message_timeout_of_a_server(options, connection);
     options_of_a_server(options, connection);
     pause_ms(300);
