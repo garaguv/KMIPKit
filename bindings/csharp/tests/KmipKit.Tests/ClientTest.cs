@@ -151,6 +151,42 @@ public sealed class ClientTest
         Assert.False(client.RemoveCredential(cred));
     }
 
+    /// <summary>A credential of the options is in every connection of a pool, and nothing shows its secret.</summary>
+    [Fact]
+    public void ACredentialOfAnyTypeInTheOptions()
+    {
+        Item device = Item.Structure(
+            Tag.Credential,
+            Item.Enumeration(Tag.CredentialType, CredentialType.Device),
+            Item.Structure(
+                Tag.CredentialValue,
+                Item.Text(Tag.DeviceSerialNumber, "SN-0042"),
+                Item.Text(Tag.Password, "hunter2")));
+        var options = TestServer.Get().Options().WithCredential("someone", null).WithCredential(device);
+        Assert.Same(device, Assert.Single(options.Credentials));
+        Assert.DoesNotContain("hunter2", options.ToString());
+        var request = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
+        using (var pool = Pool.Open(options, 2))
+        using (var one = pool.Get())
+        using (var two = pool.Get())
+        {
+            foreach (var client in new[] { one, two })
+            {
+                string preview = client.PreviewRequest(request);
+                Assert.Contains("SN-0042", preview);
+                Assert.Contains("someone", preview);
+                Assert.DoesNotContain("hunter2", preview);
+                client.Query(request);
+            }
+        }
+        using (var pool = AsyncPool.Open(options, 1))
+        {
+            Assert.True(pool.RemoveCredential(device));
+        }
+        var wrong = TestServer.Get().Options().WithCredential(Item.Text(Tag.Username, "not a credential"));
+        Assert.Equal(ErrorKind.InvalidArgument, Assert.ThrowsAny<KmipException>(() => Client.Connect(wrong)).Kind);
+    }
+
     [Fact]
     public void TraceReceivesRequestAndResponseEvents()
     {

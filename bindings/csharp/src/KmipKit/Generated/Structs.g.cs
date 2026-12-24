@@ -256,6 +256,7 @@ internal unsafe struct KmipOptions
     public nint RequestHook;
     public nint RequestHookUser;
     public nint Groups;
+    public KmipItemList Credentials;
 }
 
 [StructLayout(LayoutKind.Sequential)]

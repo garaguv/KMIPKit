@@ -255,7 +255,10 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         });
     }
 
-    /// <summary>Adds a KMIP Credential item sent with every subsequent request.</summary>
+    /// <summary>
+    /// Adds a KMIP Credential item sent with every subsequent request, for one the program gets once connected, such
+    /// as the ticket of a <em>Login</em>. One it has from the start goes in <see cref="ClientOptions.Credentials"/>.
+    /// </summary>
     public void AddCredential(Item credential)
     {
         ArgumentNullException.ThrowIfNull(credential);
