@@ -25,9 +25,9 @@ What crypto-agility does not do in any language:
 npm install kmipkit kmipkit-agility
 ```
 
-If npm does not have them yet, or for a commit that is not released:
-[the files of the release](install.md#from-npm), or a build from the
-repository, as the [README](../../bindings/node-agility/README.md) says.
+The [files of the release](install.md#from-npm) can be installed instead. For
+a commit that is not released, build it from the repository, as the
+[README](../../bindings/node-agility/README.md) says.
 
 - `kmipkit` is a peer dependency, of the same minor version: the package
   reaches its own C library, `kmipkit_agility_c`, through the addon of
