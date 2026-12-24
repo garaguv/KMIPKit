@@ -331,6 +331,16 @@ public sealed class AgilityTest
         KeyFile = TestServer.Get().File("client.key"),
     };
 
+    /// <summary>The connection asked for, once there is one: a store listens on a thread of its own.</summary>
+    private static ClientReport ClientOf(CentralServer central, Func<ClientReport, bool> which)
+    {
+        ClientReport? found = null;
+        Assert.True(
+            SpinWait.SpinUntil(() => (found = central.Clients().FirstOrDefault(which)) is not null, 10_000),
+            central.Status());
+        return found!;
+    }
+
     [Fact]
     public void TheCentralServer()
     {
@@ -343,6 +353,11 @@ public sealed class AgilityTest
         Assert.NotEmpty(Admin.Validate(folder.At("nothing")));
         Assert.Equal($"127.0.0.1:{central.Port}", central.Address);
         Assert.Equal(1ul, Serial(guard));
+        ClientReport listening = ClientOf(central, client => client.Listening);
+        Assert.Contains("client", listening.Identity);
+        Assert.StartsWith("127.0.0.1:", listening.Address);
+        Assert.True(listening.Connected && listening.Number > 0);
+        Assert.Equal(["payments"], listening.Policies);
 
         // Deprecated: no longer applied.
         Assert.Equal("payments.yaml", Path.GetFileName(Admin.Deprecate(folder.Path, "payments")));
@@ -355,6 +370,11 @@ public sealed class AgilityTest
         Assert.Equal(["payments"], central.Refresh());
         store.Refresh();
         Assert.Equal(3ul, Serial(guard));
+        // The answer to the version in force, which may come after the store has it.
+        Delivery delivery = ClientOf(
+            central,
+            client => client.Deliveries.Count > 0 && central.Status().Contains(client.Deliveries[0].Object)).Deliveries[0];
+        Assert.Equal(("payments", DeliveryAnswer.Applied, null), (delivery.Policy, delivery.Answer, delivery.Why));
 
         Fails(AgilityStatus.Failed, () => Admin.Deprecate(folder.Path, "nothing"));
         string status = central.Status();

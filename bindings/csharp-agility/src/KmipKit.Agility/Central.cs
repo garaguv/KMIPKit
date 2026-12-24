@@ -219,6 +219,17 @@ public sealed unsafe class CentralServer : NativeObject
     }
 
     /// <summary>
+    /// What it knows of each connection, those open and the last 256 that ended, in the order they were accepted: from
+    /// where each program connects, whether it listens, and the version of each policy it was sent. From 1.4.0 on, with
+    /// kmipkit_agility_c 1.3.0 or later.
+    /// </summary>
+    public IReadOnlyList<ClientReport> Clients()
+    {
+        AgilityException.Check(AgilityNative.kmip_agility_central_clients(Handle, out nint json, out nint error), error);
+        return Json.Read(AgilityNative.Owned(json), ClientReport.All);
+    }
+
+    /// <summary>
     /// Asks the programs that listen, and whose Common Name matches <paramref name="cn"/>, whether the KMSs they registered
     /// (<see cref="Store.CheckWith"/>) can make the keys of <paramref name="policy"/>. No program applies it. It returns
     /// one answer for each program, in the order of the names.

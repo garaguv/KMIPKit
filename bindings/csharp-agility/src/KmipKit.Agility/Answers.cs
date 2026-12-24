@@ -212,6 +212,79 @@ public sealed record CheckAnswer(string Cn, ulong? Connection, CheckOutcome Outc
         answer.GetProperty("trouble").GetBoolean()));
 }
 
+// ---- what a central server knows of each connection
+
+/// <summary>What a program answered when it was sent a version of a policy.</summary>
+public enum DeliveryAnswer
+{
+    /// <summary>An answer of a newer library that this package does not know.</summary>
+    Other,
+
+    /// <summary>It is in force there.</summary>
+    Applied,
+
+    /// <summary>It refused it: invalid, not signed, older than the version in force, or below its floor.</summary>
+    Refused,
+
+    /// <summary>It could not be sent, or the answer read: the connection ended.</summary>
+    Failed,
+
+    /// <summary>The policy is no longer given to it, and it keeps it: signatures, or another policy needs it.</summary>
+    Kept,
+}
+
+/// <summary>The last version of a policy that a central server sent to a program, and its answer.</summary>
+/// <param name="Policy">The name of the policy.</param>
+/// <param name="Object">
+/// The <i>Unique Identifier</i> of the version sent, the <c>version</c> of that policy in <see cref="CentralServer.Status"/>.
+/// </param>
+/// <param name="Answer">What the program answered.</param>
+/// <param name="Why">Why; null if it is <see cref="DeliveryAnswer.Applied"/>.</param>
+public sealed record Delivery(string Policy, string Object, DeliveryAnswer Answer, string? Why)
+{
+    internal static Delivery Of(JsonElement json) => new(
+        json.Word("policy"),
+        json.Word("object"),
+        json.Word("answer") switch
+        {
+            "applied" => DeliveryAnswer.Applied,
+            "refused" => DeliveryAnswer.Refused,
+            "failed" => DeliveryAnswer.Failed,
+            "kept" => DeliveryAnswer.Kept,
+            _ => DeliveryAnswer.Other,
+        },
+        json.Text("why"));
+}
+
+/// <summary>What a central server knows of a connection (<see cref="CentralServer.Clients"/>).</summary>
+/// <param name="Number">The number of the connection, from 1, in the order they were accepted.</param>
+/// <param name="Identity">The subject of the client's certificate (<c>CN=payments, O=Example</c>).</param>
+/// <param name="Address">From where it connected, host and port; null if it is not known.</param>
+/// <param name="Connected">Whether the connection is open.</param>
+/// <param name="Listening">Whether new versions are pushed on it.</param>
+/// <param name="Policies">
+/// The policies <c>clients.yaml</c> gives it; null if no line matches it: it is refused.
+/// </param>
+/// <param name="Deliveries">The last version of each policy sent, and the answer.</param>
+public sealed record ClientReport(
+    ulong Number,
+    string Identity,
+    string? Address,
+    bool Connected,
+    bool Listening,
+    IReadOnlyList<string>? Policies,
+    IReadOnlyList<Delivery> Deliveries)
+{
+    internal static IReadOnlyList<ClientReport> All(JsonElement json) => json.All(client => new ClientReport(
+        client.GetProperty("number").GetUInt64(),
+        client.Word("identity"),
+        client.Text("address"),
+        client.GetProperty("connected").GetBoolean(),
+        client.GetProperty("listening").GetBoolean(),
+        client.Value("policies")?.All(name => name.GetString()!),
+        client.GetProperty("deliveries").All(Delivery.Of)));
+}
+
 // ---- rotation and migration
 
 /// <summary>What a <see cref="RotationProblem"/> is.</summary>
