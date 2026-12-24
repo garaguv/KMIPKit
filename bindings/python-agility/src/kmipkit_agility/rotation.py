@@ -5,17 +5,20 @@ and the program's client sends it (decisions 0039 and 0040). The certificates
 
 from __future__ import annotations
 
+import asyncio
 import json
 import signal
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager, nullcontext
+from collections.abc import Callable, Coroutine, Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from ctypes import byref, c_uint32, c_void_p, pointer, sizeof, string_at
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar
 
-from kmipkit import Attributes, Batch, Client, DataSource, Item, KmipError, Request
-from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag
+from kmipkit import Attributes, Batch, Client, DataSource, Item, KmipError, Request, Response
+from kmipkit.aio import AsyncPool
+from kmipkit.batch import BatchResults
+from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag, Version
 from kmipkit.operations import (
     ActivateRequest,
     AddAttributeRequest,
@@ -44,6 +47,54 @@ from .migration import Encrypted, KeySignature, encrypted_of, signature_of
 
 if TYPE_CHECKING:
     from .renewal import CertificateInventory
+
+
+_T = TypeVar("_T")
+_R = TypeVar("_R", bound=Response)
+
+
+class Sender(Protocol):
+    """What sends the requests of a task: an `AsyncPool`, or a client in `Now`."""
+
+    @property
+    def version(self) -> Version: ...
+
+    async def send(self, request: Request[_R]) -> _R: ...
+
+    async def send_raw(self, request: Request[Any]) -> Item: ...
+
+    async def send_batch(self, batch: Batch) -> BatchResults: ...
+
+
+class Now:
+    """A client as a `Sender` that never waits for an event loop: a task with
+    it ends at once, in `now`."""
+
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    @property
+    def version(self) -> Version:
+        return self._client.version
+
+    async def send(self, request: Request[_R]) -> _R:
+        return self._client.send(request)
+
+    async def send_raw(self, request: Request[Any]) -> Item:
+        return self._client.send_raw(request)
+
+    async def send_batch(self, batch: Batch) -> BatchResults:
+        return self._client.send_batch(batch)
+
+
+def now(task: Coroutine[Any, Any, _T]) -> _T:
+    """What `task`, whose `Sender` is a `Now`, gives."""
+    try:
+        task.send(None)
+    except StopIteration as ended:
+        value: _T = ended.value
+        return value
+    raise AssertionError("a task of a client waited")
 
 
 @dataclass(frozen=True)
@@ -262,9 +313,18 @@ def inventory(client: Client, page_size: int = 500) -> Inventory:
     Attributes* for each key. It fails only if they cannot be listed: a key
     that cannot be read has its `error`. From 1.4.0 on, with
     kmipkit_agility_c 1.3.0 or later."""
+    return now(_inventory(Now(client), page_size))
+
+
+async def inventory_async(pool: AsyncPool, page_size: int = 500) -> Inventory:
+    """`inventory` over the connections of `pool`, without blocking the event loop."""
+    return await _inventory(pool, page_size)
+
+
+async def _inventory(client: Sender, page_size: int) -> Inventory:
     needs_130("kmip_agility_inventory_start")
     size = whole(page_size, "page_size")
-    done = run_steps(
+    done = await run_steps(
         client, lambda _, version: made(lib().kmip_agility_inventory_start, size, version), None
     )
     return inventory_of(done.answer)
@@ -287,9 +347,9 @@ class Done:
     checks: tuple[SignatureCheck, SignatureCheck]
 
 
-def run(
+async def run(
     guard: Owned,
-    client: Client,
+    client: Sender,
     kind: int,
     *,
     recipe: str | None = None,
@@ -313,7 +373,7 @@ def run(
         **fields,
     )
     keeps = ("rotated", rotated_of) if kind in _MAKE else None
-    return run_steps(
+    return await run_steps(
         client,
         lambda handle, version: made(lib().kmip_agility_guard_start, handle, byref(task), version),
         keeps,
@@ -321,20 +381,24 @@ def run(
     )
 
 
-def run_steps(
-    client: Client,
+async def run_steps(
+    client: Sender,
     start: Callable[[int, int], int],
     keeps: tuple[str, Callable[[Any], Any]] | None,
     guard: Owned | None = None,
 ) -> Done:
     """Does the task `start` begins, given the pointer of `guard` (0 without
     one) and the version. `keeps`, of a task that makes an object: the
-    attribute of an order to stop that says what was made, and what reads it."""
+    attribute of an order to stop that says what was made, and what reads it.
+    The order is what a signal raises, or the end of the asyncio task."""
     done: Done | None = None
     ended: Exception | None = None
-    with _stops_held() as stops:
+    # The signals are those of the event loop with a pool, and come where it waits.
+    held: AbstractContextManager[list[BaseException]]
+    held = _stops_held() if isinstance(client, Now) else nullcontext([])
+    with held as stops:
         try:
-            done = _run(client, start, keeps is not None, guard, stops)
+            done = await _run(client, start, keeps is not None, guard, stops)
         except Exception as why:  # noqa: BLE001 - raised below, or the cause of a stop
             ended = why
     if stops:
@@ -386,8 +450,8 @@ def _stops_held() -> Iterator[list[BaseException]]:
                 signal.signal(held_number, handler)
 
 
-def _run(
-    client: Client,
+async def _run(
+    client: Sender,
     start: Callable[[int, int], int],
     makes: bool,
     guard: Owned | None,
@@ -408,7 +472,7 @@ def _run(
                 if step.operation == 0:
                     return _done(step)
                 if not stops:
-                    failure = _exchange(client, steps, step)
+                    failure = await _exchange(client, steps, step, stops)
                     if failure is not None and not isinstance(failure, Exception):
                         stops.append(failure)
                 elif makes:
@@ -435,13 +499,30 @@ def _done(step: _ffi.Step) -> Done:
     )
 
 
-def _exchange(client: Client, steps: c_void_p, step: _ffi.Step) -> BaseException | None:
+async def _held(client: Sender, sending: Coroutine[Any, Any, _T], stops: list[BaseException]) -> _T:
+    """What `sending` gives. The end of the asyncio task waits for it in
+    `stops`, as a signal does: the answer may name a new key."""
+    if isinstance(client, Now):
+        return await sending
+    answer = asyncio.ensure_future(sending)
+    while not answer.done():
+        try:
+            await asyncio.wait([answer])
+        except asyncio.CancelledError as why:
+            stops.append(why)
+    return answer.result()
+
+
+async def _exchange(
+    client: Sender, steps: c_void_p, step: _ffi.Step, stops: list[BaseException]
+) -> BaseException | None:
     """Sends the request of `step`, or all in one message if there are
     several, and tells the library their answers, or what was raised instead:
     that of the first that failed is returned."""
     try:
         if not step.next and not step.ephemeral:
-            _tell(steps, client.send_raw(_request(step)).encode(), None)
+            answer = await _held(client, client.send_raw(_request(step)), stops)
+            _tell(steps, answer.encode(), None)
             return None
         batch = Batch()
         receipts = []
@@ -453,7 +534,7 @@ def _exchange(client: Client, steps: c_void_p, step: _ffi.Step) -> BaseException
             if part.contents.ephemeral:
                 batch.ephemeral(receipts[-1])
             part = part.contents.next
-        results = client.send_batch(batch)
+        results = await _held(client, client.send_batch(batch), stops)
         failures = [results.error(receipt) for receipt in receipts]
         payloads = [
             None if failure is not None else _payload(results.get(receipt))
