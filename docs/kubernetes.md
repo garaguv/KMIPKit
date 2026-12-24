@@ -372,3 +372,20 @@ Cosmian KMS 5.30.0, over KMIP 2.1. All that was tried works, without a profile:
 
 The pod of the example ran with another image than `busybox`. Certificates in a Secret
 or a file, a `username` and arm64 have not been tried against a real KMS.
+
+The same day the same image was tried against Utimaco ESKM 8.54.9, over KMIP 3.0 and 2.1, without a
+profile and **without a cluster**: the operator ran as a container, with the
+permissions of the manifests, against the API server of Kubernetes 1.37.0 alone, and the CSI
+provider was called through its socket as the driver does. What the operator says and does
+in the list above works there, with a KMS that could not be reached in place of a stopped one. (That
+server has no KMIP over HTTPS, and gives a name to one object only.) The provider gives the files by
+name and by identifier. But:
+
+- **`deletionPolicy: Destroy` needs `kmipVersion: "2.1"`** in the `KmipConnection`. Over KMIP 3.0,
+  which is what the two agree on, that server lets nobody deactivate
+  ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)):
+  the `KmipObject` stays, not Ready, and the message says it. With the version changed, the
+  operator destroys the object by itself.
+- It makes no EC pairs ([E6](interop/utimaco-eskm-8.54.9.md#e6-no-ec-key-pair-can-be-created)); RSA works.
+
+Not tried with that server: the files mounted in a pod, their rotation there, and the driver's own Secret.

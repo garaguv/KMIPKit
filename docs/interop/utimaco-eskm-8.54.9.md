@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Server | Utimaco Enterprise Secure Key Manager 8.54.9, the virtual appliance, mutual TLS. First measured as 8.50.0, on 2026-12-11. |
-| When | 2026-12-23, with what KMIPKit 1.3.0 adds. First on 2026-12-12. |
+| When | 2026-12-23, with what KMIPKit 1.3.0 adds, and 2026-12-24, with its integrations. First on 2026-12-12. |
 | KMIP versions | 2.0, 2.1 and 3.0 |
 | Transports and encodings | TTLV over TLS. The server offers no KMIP over HTTPS, JSON or XML. |
 | Checks | 629 in each of the three configurations: 1887 |
@@ -60,6 +60,15 @@ What this says about the library:
   | [Keys for a cloud](../byok.md) | No: it refuses to wrap with an RSA key ([E4](#e4-rsa-key-wrapping-is-always-pkcs1-v15)). Over 3.0 the objects made to try are left on the server, and the error says which |
   | [Moving keys](../transfer.md#what-each-server-does) | Works as the source and as the target, with `--check-use` |
   | [The packs of policies](../agility/packs.md) | The recipes of AES, HMAC and RSA make their keys, and what a pack forbids is refused before it is sent. Those of EC, ML-DSA and ML-KEM are refused by the server ([E6](#e6-no-ec-key-pair-can-be-created), [E11](#e11-create-key-pair-of-a-post-quantum-algorithm-asks-for-a-cryptographic-length)). `policy check` says *unknown* of all: the server does not say which product it is |
+
+- The integrations of KMIPKit 1.3.0, the files as they are released, were tried on 2026-12-24 over
+  KMIP 3.0 and 2.1, without a profile:
+
+  | | |
+  |---|---|
+  | [Terraform](../terraform.md#build-and-test-it), with OpenTofu 1.13.13 | Works. To destroy or replace, `kmip_version = "2.1"` ([E10](#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)). No EC pairs ([E6](#e6-no-ec-key-pair-can-be-created)). A second change of a name leaves the old one ([E30](#e30-modify-attribute-of-a-name-may-leave-the-old-one)) |
+  | [Kubernetes](../kubernetes.md#build-and-test-it) | The operator, run without a cluster against the API server alone, works; for `deletionPolicy: Destroy`, `kmipVersion: "2.1"`. The CSI provider, called as the driver does, gives the files. Not tried: the files mounted in a pod, their rotation there, the driver's own Secret |
+  | [PKCS#11](../pkcs11.md#how-it-is-tested) in `pkcs11-tool`, OpenSSL and nginx | Signatures and AES work, and TLS 1.2 and 1.3 with a registered EC key. With an RSA key TLS fails ([E29](#e29-the-salt-of-rsassa-pss-is-always-the-longest)), but for [TLS 1.2 without PSS](../pkcs11.md#nginx). No token with a PIN was tried |
 
 - What is new in KMIPKit 1.2.0 works, tried on 2026-12-22. The four checks of
   envelope encryption (*Envelope: ...*) are new and pass in the three
@@ -1007,6 +1016,32 @@ so these signatures are of no use there, and no setting changes it. The library
 says it as an error: the signature is not one of the public key. Use RS256 or
 ES256. Who verifies with any salt (`CKM_SHA256_RSA_PKCS_PSS` with the longest
 one, OpenSSL with `rsa_pss_saltlen:auto`) can use them.
+
+### E30. Modify Attribute of a Name may leave the old one
+
+*Whose:* the server. The check of *Modify Attribute* passes, since it changes a name once.
+
+By hand, on 2026-12-24, over KMIP 2.0, 2.1 and 3.0, with the same result in each (and, in the last
+two, also with 3 seconds between the requests):
+
+1. *Create* an AES key with the *Name* `a`.
+2. *Modify Attribute* with the *Current Attribute* `a` and the *New Attribute* `b`: *Success*.
+   *Get Attributes* gives `b`.
+3. *Modify Attribute* with the *Current Attribute* `b` and the *New Attribute* `c`: *Success*.
+   *Get Attributes* gives `b` and `c`. A third change, to `d`, gives `b`, `c` and `d`.
+
+So a change that follows another only adds. The first one after a *Create* or an *Add Attribute* does take a name
+away, but the oldest, whatever *Current Attribute* says: of `a`, `b` and `c`, changing `c` to
+`d` leaves `b`, `c` and `d`. *Locate* finds the object by any of the names it has.
+
+They cannot be taken away with *Delete Attribute* either (tried over 2.1 and 3.0): with the *Current Attribute* it is refused, Item
+Not Found (`NOT_FOUND`), and with an *Attribute Reference* the answer is *Success* and every name
+is still there. KMIP 2.1, 6.1.34, and 3.0, 6.1.40, have *Modify Attribute* change the
+instance that *Current Attribute* names.
+
+Whoever renames an object here, with the library or
+[Terraform](../terraform.md#use-it), should read its names after. The server gives a name to
+one object only (`NOT_UNIQUE`), so one that was left cannot be used for another.
 
 ### Against what the server documents
 

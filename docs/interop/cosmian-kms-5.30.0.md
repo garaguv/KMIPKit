@@ -64,7 +64,7 @@ TTLV on TLS in KMIP 2.1:
 | [Terraform](../terraform.md#build-and-test-it), with OpenTofu 1.13.13 | Works, all of its page, without a profile. Over JSON it needs the [profile](#its-profile). No ML-DSA nor ML-KEM ([D22](#d22-post-quantum-algorithms)) |
 | [Kubernetes](../kubernetes.md#build-and-test-it) 1.37.0, the operator and the CSI provider | Works, without a profile; over JSON tried with it |
 | [PKCS#11](../pkcs11.md#how-it-is-tested), a token with a PIN | Works, but the server does not check the password of a client that it knows by its certificate: any PIN is good |
-| PKCS#11 in `pkcs11-tool`, OpenSSL and nginx | Not tried |
+| [PKCS#11](../pkcs11.md#how-it-is-tested) in `pkcs11-tool`, OpenSSL and nginx | Works: signatures, a certificate made with the key in the KMS, and TLS 1.2 and 1.3, with RSA and EC |
 
 ## Its profile
 
