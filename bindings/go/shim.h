@@ -236,6 +236,7 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info);
  * 1.2.0 and cannot say. */
 int64_t kmipkit_go_pool_in_use(const kmip_pool *pool);
 /* 0 or NULL, if the library is older than 1.4.0. */
+const kmip_error_values *kmipkit_go_error_get_values(const kmip_error *error);
 size_t kmipkit_go_vendor_tag_count(const char *product);
 const kmip_vendor_entry *kmipkit_go_vendor_tag_at(const char *product, size_t index);
 size_t kmipkit_go_vendor_value_count(const char *product);

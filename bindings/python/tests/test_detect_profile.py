@@ -29,7 +29,15 @@ from kmipkit import (
     ProfileIdentity,
     Settings,
 )
-from kmipkit.constants import EnumerationNames, MaskNames, QueryFunction, VersionFrom
+from kmipkit.constants import (
+    Encoding,
+    EnumerationNames,
+    ItemType,
+    MaskNames,
+    QueryFunction,
+    TtlvProblem,
+    VersionFrom,
+)
 
 from .conftest import PROFILE_FILE, Servers
 
@@ -178,6 +186,30 @@ def test_the_asynchronous_pool_detects_too(servers: Servers) -> None:
     assert detected.profile == Profile.find("Cosmian KMS", "5.30.0")
 
 
+def test_what_is_wrong_is_said_as_values() -> None:
+    with pytest.raises(kmipkit.InvalidArgument) as asked:
+        Profile.find("Cosmian KMS", "5.0.0")
+    values = asked.value.values
+    assert values is not None
+    assert (values.product, values.product_version) == ("Cosmian KMS", "5.0.0")
+    assert "5.30.0" in values.product_versions
+    # A BatchCount, an integer, of 3 bytes.
+    ttlv = bytes([0x42, 0, 0x0D, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0])
+    with pytest.raises(kmipkit.InvalidArgument) as wrong:
+        kmipkit.Item.decode(ttlv)
+    values = wrong.value.values
+    assert values is not None
+    assert (values.ttlv_problem, values.ttlv_value) == (TtlvProblem.INVALID_LENGTH, 3)
+    assert values.found_type == ItemType.INTEGER and values.ttlv_offset is not None
+    json = b'{"tag":"RequestMessage","value":[{"tag":"BatchCount","type":"Integer","value":"x"}]}'
+    with pytest.raises(kmipkit.InvalidArgument) as text:
+        kmipkit.Item.decode(json, Encoding.JSON)
+    values = text.value.values
+    assert values is not None
+    assert values.item_path == "RequestMessage/BatchCount" and values.problem
+    assert values.ttlv_offset is None and values.tag is None
+
+
 def test_a_refused_profile_says_where_and_why(tmp_path: Path) -> None:
     for refuse in (Profile.validate, Profile.load_text):
         with pytest.raises(kmipkit.InvalidArgument) as refused:
@@ -185,6 +217,9 @@ def test_a_refused_profile_says_where_and_why(tmp_path: Path) -> None:
         message = refused.value.message
         assert "line 6" in message
         assert "settings[0].setting" in message and "identifier_check" in message
+        values = refused.value.values
+        assert values is not None
+        assert (values.profile_line, values.profile_key) == (6, "settings[0].setting")
     with pytest.raises(kmipkit.InvalidArgument):
         Profile.from_text(NEVER, "1.0.0")
     with pytest.raises(kmipkit.InvalidArgument):

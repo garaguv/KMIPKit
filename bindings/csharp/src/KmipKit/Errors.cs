@@ -81,6 +81,7 @@ public class KmipException : Exception
         IsConnectionFailure = false;
         IsNotInVersion = false;
         UnreadAnswer = null;
+        Values = null;
     }
 
     internal KmipException(uint status, nint error)
@@ -97,6 +98,7 @@ public class KmipException : Exception
         IsConnectionFailure = Native.kmip_error_is_connection_failure(error);
         IsNotInVersion = Native.kmip_error_is_not_in_version(error);
         UnreadAnswer = ReadUnreadAnswer(error);
+        Values = ErrorValues.Of(error);
     }
 
     /// <summary>What kind of failure occurred.</summary>
@@ -133,6 +135,13 @@ public class KmipException : Exception
 
     /// <summary>Whether this error is due to a feature not defined in the negotiated KMIP version.</summary>
     public bool IsNotInVersion { get; }
+
+    /// <summary>
+    /// What the error knows as values, apart from its text: the identifiers of an answer about another object, the
+    /// versions the server offered, where a profile is wrong... Null if it has none of them, or if the library is older
+    /// than 1.4.0.
+    /// </summary>
+    public ErrorValues? Values { get; }
 
     /// <summary>The unread server response if kept via <c>KeepUnreadAnswer</c>, or null.</summary>
     public UnreadAnswer? UnreadAnswer { get; }

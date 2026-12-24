@@ -143,6 +143,13 @@ internal static class Library
         }
     }
 
+    /// <summary>Whether the library has <paramref name="function"/>: an older one may lack it.</summary>
+    internal static bool Has(string function)
+    {
+        EnsureLoaded();
+        return NativeLibrary.TryGetExport(_handle, function, out _);
+    }
+
     /// <summary>Fails if the library lacks <paramref name="function"/>, added in <paramref name="since"/>.</summary>
     internal static void Require(string function, string since)
     {

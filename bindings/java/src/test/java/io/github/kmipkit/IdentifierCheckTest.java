@@ -45,6 +45,10 @@ class IdentifierCheckTest {
         assertEquals(ErrorKind.INVALID_RESPONSE, error.kind(), error.toString());
         assertTrue(error.getMessage().contains("`" + id + "-other`"), error.getMessage());
         assertTrue(error.getMessage().contains("`" + id + "`"), error.getMessage());
+        ErrorValues values = error.values().orElseThrow();
+        assertEquals(id, values.requestedIdentifier());
+        assertEquals(id + "-other", values.answeredIdentifier());
+        assertEquals(null, values.waited());
         return error;
     }
 

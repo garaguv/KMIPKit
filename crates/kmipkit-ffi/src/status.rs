@@ -2,14 +2,18 @@
 //! error object with the details for whoever wants them.
 
 use std::ffi::{CString, c_char};
+use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
+use std::sync::Arc;
 
+use kmipkit::profiles;
 use kmipkit::spec::{Enumeration, ResultStatus};
 use kmipkit::transport::Encoding;
-use kmipkit::{Error, ErrorKind, Origin, Secret, protocol, transport};
+use kmipkit::ttlv::{self, DecodeErrorKind};
+use kmipkit::{Error, ErrorKind, Origin, Secret, codec, protocol, transport};
 
-use crate::memory::{self, kmip_bytes};
+use crate::memory::{self, kmip_bytes, kmip_list};
 
 /// What a function returns: `0` if it worked, the number of an
 /// [`ErrorKind`] if the library failed, or one of the two numbers below.
@@ -52,6 +56,403 @@ pub struct kmip_error {
     not_in_version: bool,
     /// The start of an answer that could not be read, if the call kept it.
     unread_answer: Option<Unread>,
+    /// The details that are values, if the failure has any. Shared by the
+    /// copies of the error: its pointers point to what it keeps itself.
+    fields: Option<Arc<Fields>>,
+}
+
+/// What an error knows as values, apart from its text: null, empty or 0
+/// where the failure has no such detail. The library makes it, and it
+/// belongs to the error; a later release may add fields at its end.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_error_values {
+    /// `sizeof(kmip_error_values)` of the library that made it: a field that
+    /// does not fit in it is not there.
+    pub size: usize,
+    /// The answer is about another object (`KMIP_IDENTIFIER_CHECK_*`): the
+    /// identifier the request named, or those the earlier requests of its
+    /// batch were answered with, separated by `, `.
+    pub requested_identifier: *const c_char,
+    /// The identifier the answer carries.
+    pub answered_identifier: *const c_char,
+    /// The tags of the attributes of the answer that are not as KMIP defines
+    /// them (`KMIP_UNREADABLE_ATTRIBUTES_*`).
+    pub unreadable_attributes: kmip_list<u32>,
+    /// No version of KMIP in common: those the server offered, as `"1.4"`.
+    pub server_versions: kmip_list<*const c_char>,
+    /// Every connection of the pool was in use: how long the call waited, in
+    /// milliseconds. Negative for any other failure.
+    pub waited_ms: i64,
+    /// The version of KMIP (`kmip_version`), or that of the vendor's product
+    /// the client was told it talks to (`product_version`), lacks something
+    /// of the request: the name of the field, tag or value.
+    pub item_name: *const c_char,
+    /// The version of KMIP that lacks it, or the one of a message this
+    /// library does not support: `"2.1"`.
+    pub kmip_version: *const c_char,
+    /// The vendor's product, or the one a profile was asked for.
+    pub product: *const c_char,
+    /// The version of the product: `"5.30.0"`. As it was given, if it is not
+    /// one.
+    pub product_version: *const c_char,
+    /// The profile is not prepared for that version: those it knows.
+    pub product_versions: kmip_list<*const c_char>,
+    /// The tag of the item that is wrong, missing or not expected in a
+    /// message; 0 for any other failure.
+    pub tag: u32,
+    /// The tag of the structure that lacks it, or that it does not belong
+    /// in; 0 if the failure does not say.
+    pub parent_tag: u32,
+    /// The tag that was expected instead of `tag`; 0 if the failure is not
+    /// that.
+    pub expected_tag: u32,
+    /// The item has another type than this one, the one KMIP gives it
+    /// (`KMIP_ITEM_TYPE_*`); 0 if the failure is not that.
+    pub expected_type: u32,
+    /// The type the item has, or the number that is none; 0 if the failure
+    /// does not say.
+    pub found_type: u32,
+    /// What is wrong with the TTLV (`KMIP_TTLV_PROBLEM_*`), or 0.
+    pub ttlv_problem: u32,
+    /// The number `ttlv_problem` is about: the length, the boolean, or the
+    /// levels a message to send can have; 0 for the others.
+    pub ttlv_value: u64,
+    /// The byte of the message where the TTLV is wrong, from 0. Negative
+    /// for any other failure.
+    pub ttlv_offset: i64,
+    /// Where the JSON or XML is wrong, the names of the items from the
+    /// outermost: `"ResponseMessage/BatchItem/Operation"`. Null for the
+    /// whole document.
+    pub item_path: *const c_char,
+    /// What is wrong, alone: with a value of an item, a JSON or XML document
+    /// or a profile. The message says where too.
+    pub problem: *const c_char,
+    /// What the wrapping of a key for a cloud was doing when it failed. The
+    /// other fields are those of that failure.
+    pub step: *const c_char,
+    /// A profile was refused: its file, if it was read from one.
+    pub profile_file: *const c_char,
+    /// The line, from 1; 0 when it is about the whole profile.
+    pub profile_line: usize,
+    /// The column, from 1; 0 with no line.
+    pub profile_column: usize,
+    /// The key the problem is in: `"settings[2].value"`.
+    pub profile_key: *const c_char,
+}
+
+/// The bytes end in the middle of an item (`kmip_error_values.ttlv_problem`).
+pub const KMIP_TTLV_PROBLEM_TRUNCATED: u32 = 1;
+/// Bytes remain after the message.
+pub const KMIP_TTLV_PROBLEM_TRAILING_BYTES: u32 = 2;
+/// The message is larger than `max_message_size`, or an item to send than
+/// 4 GiB.
+pub const KMIP_TTLV_PROBLEM_TOO_LARGE: u32 = 3;
+/// Structures are nested deeper than `max_depth`.
+pub const KMIP_TTLV_PROBLEM_TOO_DEEP: u32 = 4;
+/// The tag is in a range KMIP leaves unused.
+pub const KMIP_TTLV_PROBLEM_INVALID_TAG: u32 = 5;
+/// The type is not one of KMIP.
+pub const KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE: u32 = 6;
+/// The type of the item cannot have that length.
+pub const KMIP_TTLV_PROBLEM_INVALID_LENGTH: u32 = 7;
+/// A boolean is neither 0 nor 1.
+pub const KMIP_TTLV_PROBLEM_INVALID_BOOLEAN: u32 = 8;
+/// A text is not UTF-8.
+pub const KMIP_TTLV_PROBLEM_INVALID_UTF8: u32 = 9;
+/// What a structure contains does not end where it does.
+pub const KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN: u32 = 10;
+/// The message does not start with a structure.
+pub const KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE: u32 = 11;
+
+const NO_TEXTS: kmip_list<*const c_char> = kmip_list {
+    items: ptr::null(),
+    count: 0,
+};
+
+/// A `kmip_error_values` and what its pointers point to. What a vector holds
+/// is apart from it, so the pointers stay good when it moves or grows.
+pub(crate) struct Fields {
+    c: kmip_error_values,
+    texts: Vec<CString>,
+    lists: Vec<Vec<*const c_char>>,
+    tags: Vec<u32>,
+}
+
+// SAFETY: the pointers are to what the same value keeps, which nothing
+// changes after it is made.
+unsafe impl Send for Fields {}
+// SAFETY: as above.
+unsafe impl Sync for Fields {}
+
+impl fmt::Debug for Fields {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Fields").finish_non_exhaustive()
+    }
+}
+
+impl Fields {
+    /// Those of an error; `None` if it has none.
+    fn of(error: &impl Details) -> Option<Arc<Fields>> {
+        let mut fields = Fields {
+            c: kmip_error_values {
+                size: size_of::<kmip_error_values>(),
+                requested_identifier: ptr::null(),
+                answered_identifier: ptr::null(),
+                unreadable_attributes: kmip_list {
+                    items: ptr::null(),
+                    count: 0,
+                },
+                server_versions: NO_TEXTS,
+                waited_ms: -1,
+                item_name: ptr::null(),
+                kmip_version: ptr::null(),
+                product: ptr::null(),
+                product_version: ptr::null(),
+                product_versions: NO_TEXTS,
+                tag: 0,
+                parent_tag: 0,
+                expected_tag: 0,
+                expected_type: 0,
+                found_type: 0,
+                ttlv_problem: 0,
+                ttlv_value: 0,
+                ttlv_offset: -1,
+                item_path: ptr::null(),
+                problem: ptr::null(),
+                step: ptr::null(),
+                profile_file: ptr::null(),
+                profile_line: 0,
+                profile_column: 0,
+                profile_key: ptr::null(),
+            },
+            texts: Vec::new(),
+            lists: Vec::new(),
+            tags: Vec::new(),
+        };
+        error.fill(&mut fields).then(|| Arc::new(fields))
+    }
+
+    fn text(&mut self, text: &str) -> *const c_char {
+        let text = memory::c_string(text);
+        let pointer = text.as_ptr();
+        self.texts.push(text);
+        pointer
+    }
+
+    /// Null for a text that is not there.
+    fn some_text(&mut self, text: &str) -> *const c_char {
+        if text.is_empty() {
+            ptr::null()
+        } else {
+            self.text(text)
+        }
+    }
+
+    fn text_list(&mut self, texts: impl Iterator<Item = String>) -> kmip_list<*const c_char> {
+        let list: Vec<_> = texts.map(|text| self.text(&text)).collect();
+        let c = kmip_list {
+            items: list.as_ptr(),
+            count: list.len(),
+        };
+        self.lists.push(list);
+        c
+    }
+}
+
+/// An error that knows things as values.
+pub(crate) trait Details: fmt::Display {
+    /// Writes them; false if it has none.
+    fn fill(&self, _: &mut Fields) -> bool {
+        false
+    }
+}
+
+impl Details for std::str::Utf8Error {}
+
+impl Details for Error {
+    fn fill(&self, fields: &mut Fields) -> bool {
+        match self {
+            Error::Transport(transport::Error::Framing(error)) | Error::Decode { error, .. } => {
+                return error.fill(fields);
+            }
+            Error::Transport(transport::Error::DecodeText { error, .. })
+            | Error::DecodeText { error, .. } => return error.fill(fields),
+            Error::InvalidRequest(error) | Error::InvalidResponse(error) => {
+                return error.fill(fields);
+            }
+            Error::Encode(error) => return error.fill(fields),
+            Error::IdentifierMismatch {
+                requested,
+                answered,
+            } => {
+                fields.c.requested_identifier = fields.text(requested);
+                fields.c.answered_identifier = fields.text(answered);
+            }
+            Error::UnreadableAttributes { attributes, error } => {
+                error.fill(fields);
+                fields.tags = attributes.iter().map(|tag| tag.raw()).collect();
+                fields.c.unreadable_attributes = kmip_list {
+                    items: fields.tags.as_ptr(),
+                    count: fields.tags.len(),
+                };
+            }
+            Error::NoCommonVersion { server } => {
+                fields.c.server_versions = fields.text_list(
+                    (server.iter()).map(|version| format!("{}.{}", version.major, version.minor)),
+                );
+            }
+            Error::PoolTimeout { waited } => {
+                fields.c.waited_ms = i64::try_from(waited.as_millis()).unwrap_or(i64::MAX);
+            }
+            Error::NotInProduct {
+                what,
+                product,
+                version,
+            } => {
+                fields.c.item_name = fields.text(what);
+                fields.c.product = fields.text(product);
+                fields.c.product_version = fields.text(&version.to_string());
+            }
+            Error::Byok { step, error, .. } => {
+                error.fill(fields);
+                fields.c.step = fields.text(step);
+            }
+            _ => return false,
+        }
+        true
+    }
+}
+
+impl Details for protocol::Error {
+    fn fill(&self, fields: &mut Fields) -> bool {
+        match self {
+            protocol::Error::WrongTag { expected, found } => {
+                fields.c.expected_tag = expected.value();
+                fields.c.tag = found.raw();
+            }
+            protocol::Error::WrongType {
+                tag,
+                expected,
+                found,
+            } => {
+                fields.c.tag = tag.raw();
+                fields.c.expected_type = expected.value();
+                fields.c.found_type = found.value();
+            }
+            protocol::Error::Missing { parent, tag } => {
+                fields.c.parent_tag = parent.raw();
+                fields.c.tag = tag.value();
+            }
+            protocol::Error::Unexpected { parent, tag } => {
+                fields.c.parent_tag = parent.raw();
+                fields.c.tag = tag.raw();
+            }
+            protocol::Error::NotInVersion { what, version } => {
+                fields.c.item_name = fields.text(what);
+                fields.c.kmip_version = fields.text(&version.to_string());
+            }
+            protocol::Error::UnsupportedVersion { major, minor } => {
+                fields.c.kmip_version = fields.text(&format!("{major}.{minor}"));
+            }
+            protocol::Error::Invalid { tag, reason } => {
+                fields.c.tag = tag.raw();
+                fields.c.problem = fields.text(reason);
+            }
+            _ => return false,
+        }
+        true
+    }
+}
+
+impl Details for ttlv::DecodeError {
+    fn fill(&self, fields: &mut Fields) -> bool {
+        let c = &mut fields.c;
+        c.ttlv_offset = i64::try_from(self.offset).unwrap_or(i64::MAX);
+        c.ttlv_problem = match self.kind {
+            DecodeErrorKind::Truncated => KMIP_TTLV_PROBLEM_TRUNCATED,
+            DecodeErrorKind::TrailingBytes => KMIP_TTLV_PROBLEM_TRAILING_BYTES,
+            DecodeErrorKind::TooLarge => KMIP_TTLV_PROBLEM_TOO_LARGE,
+            DecodeErrorKind::TooDeep => KMIP_TTLV_PROBLEM_TOO_DEEP,
+            DecodeErrorKind::InvalidTag(tag) => {
+                c.tag = tag;
+                KMIP_TTLV_PROBLEM_INVALID_TAG
+            }
+            DecodeErrorKind::UnknownItemType(found) => {
+                c.found_type = found.into();
+                KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE
+            }
+            DecodeErrorKind::InvalidLength { item_type, length } => {
+                c.found_type = item_type.value();
+                c.ttlv_value = length.into();
+                KMIP_TTLV_PROBLEM_INVALID_LENGTH
+            }
+            DecodeErrorKind::InvalidBoolean(value) => {
+                c.ttlv_value = value;
+                KMIP_TTLV_PROBLEM_INVALID_BOOLEAN
+            }
+            DecodeErrorKind::InvalidUtf8 => KMIP_TTLV_PROBLEM_INVALID_UTF8,
+            DecodeErrorKind::StructureOverrun => KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN,
+            DecodeErrorKind::NotAStructure => KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE,
+            // A problem this header has no number for.
+            _ => 0,
+        };
+        true
+    }
+}
+
+impl Details for ttlv::EncodeError {
+    fn fill(&self, fields: &mut Fields) -> bool {
+        match self {
+            ttlv::EncodeError::TooDeep { max_depth } => {
+                fields.c.ttlv_problem = KMIP_TTLV_PROBLEM_TOO_DEEP;
+                fields.c.ttlv_value = u64::try_from(*max_depth).unwrap_or(u64::MAX);
+            }
+            ttlv::EncodeError::TooLong => fields.c.ttlv_problem = KMIP_TTLV_PROBLEM_TOO_LARGE,
+            _ => return false,
+        }
+        true
+    }
+}
+
+impl Details for codec::Error {
+    fn fill(&self, fields: &mut Fields) -> bool {
+        fields.c.item_path = fields.some_text(&self.path);
+        fields.c.problem = fields.text(&self.message);
+        true
+    }
+}
+
+impl Details for profiles::Error {
+    fn fill(&self, fields: &mut Fields) -> bool {
+        match self {
+            profiles::Error::UnknownProduct { product } => {
+                fields.c.product = fields.text(product);
+            }
+            profiles::Error::InvalidVersion { product, version } => {
+                fields.c.product = fields.text(product);
+                fields.c.product_version = fields.text(version);
+            }
+            profiles::Error::UnknownVersion {
+                product,
+                version,
+                known,
+            } => {
+                fields.c.product = fields.text(product);
+                fields.c.product_version = fields.text(&version.to_string());
+                fields.c.product_versions = fields.text_list(known.iter().map(ToString::to_string));
+            }
+            profiles::Error::Load(error) => {
+                fields.c.profile_file = fields.some_text(error.file.as_deref().unwrap_or_default());
+                fields.c.profile_line = error.line;
+                fields.c.profile_column = error.column;
+                fields.c.profile_key = fields.some_text(&error.key);
+                fields.c.problem = fields.text(&error.message);
+            }
+            _ => return false,
+        }
+        true
+    }
 }
 
 /// What a `kmip_error` holds of an answer that could not be read: erased
@@ -75,6 +476,8 @@ pub(crate) enum Failure {
     Hinted(String, String),
     /// The library's answer.
     Library(Error),
+    /// The caller's mistake, with what the library knows of it as values.
+    Detailed(String, Option<Arc<Fields>>),
     /// The system refused what the library needs to start: nothing was sent.
     #[cfg(any(feature = "async", feature = "probe"))]
     System(String),
@@ -96,11 +499,20 @@ impl Failure {
         Failure::Hinted(message.into(), hint.into())
     }
 
+    /// The caller's mistake, which the library explains: a text that cannot
+    /// be decoded, a profile it does not have.
+    pub(crate) fn detailed(error: &impl Details) -> Failure {
+        Failure::Detailed(error.to_string(), Fields::of(error))
+    }
+
     /// Names the field of the C structure the failure is about.
     pub(crate) fn at(self, field: &str) -> Failure {
         match self {
             Failure::Argument(message) => Failure::Argument(format!("{field}: {message}")),
             Failure::Hinted(message, hint) => Failure::Hinted(format!("{field}: {message}"), hint),
+            Failure::Detailed(message, fields) => {
+                Failure::Detailed(format!("{field}: {message}"), fields)
+            }
             library => library,
         }
     }
@@ -114,6 +526,11 @@ impl Failure {
                 details
             }
             Failure::Library(error) => kmip_error::of(&error),
+            Failure::Detailed(message, fields) => {
+                let mut details = kmip_error::plain(KMIP_STATUS_INVALID_ARGUMENT, &message);
+                details.fields = fields;
+                details
+            }
             #[cfg(any(feature = "async", feature = "probe"))]
             Failure::System(message) => {
                 let mut details = kmip_error::plain(KMIP_STATUS_INTERNAL, &message);
@@ -135,6 +552,13 @@ impl From<Error> for Failure {
 /// client sends goes through `kmipkit::Client`, whose errors come here
 /// already as `Error`. A request of the server that is not KMIP in its JSON
 /// or XML stays the transport's error, as `Client::serve` keeps it.
+/// A profile that cannot be used is the caller's mistake.
+impl From<profiles::Error> for Failure {
+    fn from(error: profiles::Error) -> Failure {
+        Failure::detailed(&error)
+    }
+}
+
 impl From<transport::Error> for Failure {
     fn from(error: transport::Error) -> Failure {
         Failure::Library(Error::Transport(error))
@@ -172,6 +596,7 @@ impl kmip_error {
             connection_failure: false,
             not_in_version: false,
             unread_answer: None,
+            fields: None,
         }
     }
 
@@ -203,6 +628,7 @@ impl kmip_error {
             }
             _ => {}
         }
+        details.fields = Fields::of(error);
         details.unread_answer = error.unread_answer().map(|answer| {
             let text = answer.text();
             // Written once at its final size: a buffer that grows leaves
@@ -628,6 +1054,20 @@ fn unread<'a>(error: *const kmip_error) -> Option<&'a Unread> {
     details(error)?.unread_answer.as_ref()
 }
 
+/// What the error knows as values, apart from its text: the identifiers of
+/// an answer about another object, the versions the server offered, where a
+/// profile is wrong... Null if it has none of them. It belongs to the error.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_get_values(
+    error: *const kmip_error,
+) -> *const kmip_error_values {
+    guard_value(std::ptr::null(), || {
+        details(error)
+            .and_then(|error| error.fields.as_ref())
+            .map_or(ptr::null(), |fields| ptr::from_ref(&fields.c))
+    })
+}
+
 /// A copy of an error, to keep one that is only lent (the one a completion
 /// function receives). For the caller to free with `kmip_error_free`. Null
 /// if `error` is null.
@@ -895,6 +1335,81 @@ mod tests {
     /// nothing of C or Rust is left. When a hint changes, this test fails
     /// until the file is written again:
     /// `KMIPKIT_WRITE_HINTS=1 cargo test -p kmipkit-ffi --lib hints`.
+    #[test]
+    fn an_error_has_its_details_as_values() {
+        let fields = |error: Error| kmip_error::of(&error).fields.expect("it has fields");
+        // SAFETY (each): text the fields keep.
+        let text = |text: *const c_char| unsafe { std::ffi::CStr::from_ptr(text) }.to_owned();
+        let offered = fields(Error::NoCommonVersion {
+            server: vec![
+                kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 4 },
+                kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 2 },
+            ],
+        });
+        assert_eq!(offered.c.server_versions.count, 2);
+        // SAFETY: the list has two.
+        let second = unsafe { *offered.c.server_versions.items.add(1) };
+        assert_eq!(text(second).as_c_str(), c"1.2");
+        let tag = kmipkit::spec::Tag::ShortUniqueIdentifier;
+        let unread = fields(Error::UnreadableAttributes {
+            attributes: vec![tag.into()],
+            error: protocol::Error::Invalid {
+                tag: tag.into(),
+                reason: "x".into(),
+            },
+        });
+        assert_eq!(unread.c.unreadable_attributes.count, 1);
+        // SAFETY: the list has one.
+        let first = unsafe { *unread.c.unreadable_attributes.items };
+        assert_eq!(first, tag.value());
+        let waited = fields(Error::PoolTimeout {
+            waited: Duration::from_millis(1500),
+        });
+        assert_eq!(waited.c.waited_ms, 1500);
+        let lacks = fields(Error::NotInProduct {
+            what: "Certificate Attributes",
+            product: "Cosmian KMS",
+            version: kmipkit::vendors::ProductVersion::new(5, 0, 0),
+        });
+        assert_eq!(
+            text(lacks.c.item_name).as_c_str(),
+            c"Certificate Attributes"
+        );
+        assert_eq!(text(lacks.c.product_version).as_c_str(), c"5.0.0");
+        let missing = fields(Error::Byok {
+            step: "getting the wrapped key".into(),
+            hint: None,
+            error: Box::new(Error::InvalidResponse(protocol::Error::Missing {
+                parent: kmipkit::spec::Tag::ResponsePayload.into(),
+                tag,
+            })),
+        });
+        assert_eq!(text(missing.c.step).as_c_str(), c"getting the wrapped key");
+        assert_eq!(
+            (missing.c.parent_tag, missing.c.tag),
+            (kmipkit::spec::Tag::ResponsePayload.value(), tag.value())
+        );
+        let wrong = fields(Error::InvalidResponse(protocol::Error::WrongType {
+            tag: tag.into(),
+            expected: kmipkit::spec::ItemType::TextString,
+            found: kmipkit::spec::ItemType::Integer,
+        }));
+        assert_eq!((wrong.c.expected_type, wrong.c.found_type), (7, 2));
+        let newer = fields(Error::InvalidRequest(protocol::Error::NotInVersion {
+            what: "Deactivate".into(),
+            version: kmipkit::Version::V2_1,
+        }));
+        assert_eq!(text(newer.c.item_name).as_c_str(), c"Deactivate");
+        assert_eq!(text(newer.c.kmip_version).as_c_str(), c"2.1");
+        assert_eq!((newer.c.tag, newer.c.ttlv_offset), (0, -1));
+        let deep = fields(Error::Encode(ttlv::EncodeError::TooDeep { max_depth: 64 }));
+        assert_eq!(
+            (deep.c.ttlv_problem, deep.c.ttlv_value),
+            (KMIP_TTLV_PROBLEM_TOO_DEEP, 64)
+        );
+        assert!(kmip_error::of(&Error::NotPerformed).fields.is_none());
+    }
+
     #[test]
     fn hints_name_what_the_header_has() {
         let mut hints = std::collections::BTreeSet::new();

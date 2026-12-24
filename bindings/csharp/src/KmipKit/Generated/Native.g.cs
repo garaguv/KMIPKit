@@ -75,6 +75,9 @@ internal static unsafe partial class Native
     internal static partial nint kmip_error_unread_answer_text(nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_error_get_values(nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_error_clone(nint error);
 
     [LibraryImport(LibraryName)]
@@ -1037,6 +1040,7 @@ internal static unsafe partial class Native
         "kmip_error_unread_answer_length",
         "kmip_error_unread_answer_encoding",
         "kmip_error_unread_answer_text",
+        "kmip_error_get_values",
         "kmip_error_clone",
         "kmip_error_free",
         "kmip_status_name",

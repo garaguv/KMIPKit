@@ -521,6 +521,194 @@ typedef uint32_t kmip_status;
 #define KMIP_ORIGIN_SERVER 2u
 
 /**
+ * What an error knows as values, apart from its text: null, empty or 0
+ * where the failure has no such detail. The library makes it, and it
+ * belongs to the error; a later release may add fields at its end.
+ */
+typedef struct kmip_error_values {
+    /**
+     * `sizeof(kmip_error_values)` of the library that made it: a field that
+     * does not fit in it is not there.
+     */
+    size_t size;
+    /**
+     * The answer is about another object (`KMIP_IDENTIFIER_CHECK_*`): the
+     * identifier the request named, or those the earlier requests of its
+     * batch were answered with, separated by `, `.
+     */
+    const char *requested_identifier;
+    /**
+     * The identifier the answer carries.
+     */
+    const char *answered_identifier;
+    /**
+     * The tags of the attributes of the answer that are not as KMIP defines
+     * them (`KMIP_UNREADABLE_ATTRIBUTES_*`).
+     */
+    kmip_u32_list unreadable_attributes;
+    /**
+     * No version of KMIP in common: those the server offered, as `"1.4"`.
+     */
+    kmip_text_list server_versions;
+    /**
+     * Every connection of the pool was in use: how long the call waited, in
+     * milliseconds. Negative for any other failure.
+     */
+    int64_t waited_ms;
+    /**
+     * The version of KMIP (`kmip_version`), or that of the vendor's product
+     * the client was told it talks to (`product_version`), lacks something
+     * of the request: the name of the field, tag or value.
+     */
+    const char *item_name;
+    /**
+     * The version of KMIP that lacks it, or the one of a message this
+     * library does not support: `"2.1"`.
+     */
+    const char *kmip_version;
+    /**
+     * The vendor's product, or the one a profile was asked for.
+     */
+    const char *product;
+    /**
+     * The version of the product: `"5.30.0"`. As it was given, if it is not
+     * one.
+     */
+    const char *product_version;
+    /**
+     * The profile is not prepared for that version: those it knows.
+     */
+    kmip_text_list product_versions;
+    /**
+     * The tag of the item that is wrong, missing or not expected in a
+     * message; 0 for any other failure.
+     */
+    uint32_t tag;
+    /**
+     * The tag of the structure that lacks it, or that it does not belong
+     * in; 0 if the failure does not say.
+     */
+    uint32_t parent_tag;
+    /**
+     * The tag that was expected instead of `tag`; 0 if the failure is not
+     * that.
+     */
+    uint32_t expected_tag;
+    /**
+     * The item has another type than this one, the one KMIP gives it
+     * (`KMIP_ITEM_TYPE_*`); 0 if the failure is not that.
+     */
+    uint32_t expected_type;
+    /**
+     * The type the item has, or the number that is none; 0 if the failure
+     * does not say.
+     */
+    uint32_t found_type;
+    /**
+     * What is wrong with the TTLV (`KMIP_TTLV_PROBLEM_*`), or 0.
+     */
+    uint32_t ttlv_problem;
+    /**
+     * The number `ttlv_problem` is about: the length, the boolean, or the
+     * levels a message to send can have; 0 for the others.
+     */
+    uint64_t ttlv_value;
+    /**
+     * The byte of the message where the TTLV is wrong, from 0. Negative
+     * for any other failure.
+     */
+    int64_t ttlv_offset;
+    /**
+     * Where the JSON or XML is wrong, the names of the items from the
+     * outermost: `"ResponseMessage/BatchItem/Operation"`. Null for the
+     * whole document.
+     */
+    const char *item_path;
+    /**
+     * What is wrong, alone: with a value of an item, a JSON or XML document
+     * or a profile. The message says where too.
+     */
+    const char *problem;
+    /**
+     * What the wrapping of a key for a cloud was doing when it failed. The
+     * other fields are those of that failure.
+     */
+    const char *step;
+    /**
+     * A profile was refused: its file, if it was read from one.
+     */
+    const char *profile_file;
+    /**
+     * The line, from 1; 0 when it is about the whole profile.
+     */
+    size_t profile_line;
+    /**
+     * The column, from 1; 0 with no line.
+     */
+    size_t profile_column;
+    /**
+     * The key the problem is in: `"settings[2].value"`.
+     */
+    const char *profile_key;
+} kmip_error_values;
+
+/**
+ * The bytes end in the middle of an item (`kmip_error_values.ttlv_problem`).
+ */
+#define KMIP_TTLV_PROBLEM_TRUNCATED 1u
+
+/**
+ * Bytes remain after the message.
+ */
+#define KMIP_TTLV_PROBLEM_TRAILING_BYTES 2u
+
+/**
+ * The message is larger than `max_message_size`, or an item to send than
+ * 4 GiB.
+ */
+#define KMIP_TTLV_PROBLEM_TOO_LARGE 3u
+
+/**
+ * Structures are nested deeper than `max_depth`.
+ */
+#define KMIP_TTLV_PROBLEM_TOO_DEEP 4u
+
+/**
+ * The tag is in a range KMIP leaves unused.
+ */
+#define KMIP_TTLV_PROBLEM_INVALID_TAG 5u
+
+/**
+ * The type is not one of KMIP.
+ */
+#define KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE 6u
+
+/**
+ * The type of the item cannot have that length.
+ */
+#define KMIP_TTLV_PROBLEM_INVALID_LENGTH 7u
+
+/**
+ * A boolean is neither 0 nor 1.
+ */
+#define KMIP_TTLV_PROBLEM_INVALID_BOOLEAN 8u
+
+/**
+ * A text is not UTF-8.
+ */
+#define KMIP_TTLV_PROBLEM_INVALID_UTF8 9u
+
+/**
+ * What a structure contains does not end where it does.
+ */
+#define KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN 10u
+
+/**
+ * The message does not start with a structure.
+ */
+#define KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE 11u
+
+/**
  * The status the failed call returned.
  */
 kmip_status kmip_error_status(const kmip_error *error);
@@ -635,6 +823,13 @@ uint32_t kmip_error_unread_answer_encoding(const kmip_error *error);
  * when the error is freed.
  */
 const char *kmip_error_unread_answer_text(const kmip_error *error);
+
+/**
+ * What the error knows as values, apart from its text: the identifiers of
+ * an answer about another object, the versions the server offered, where a
+ * profile is wrong... Null if it has none of them. It belongs to the error.
+ */
+const kmip_error_values *kmip_error_get_values(const kmip_error *error);
 
 /**
  * A copy of an error, to keep one that is only lent (the one a completion

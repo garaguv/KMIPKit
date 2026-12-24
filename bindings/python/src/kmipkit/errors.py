@@ -39,6 +39,87 @@ from ._names import CONSTANT_PREFIXES, NAMES
 from .constants import Encoding, Origin, Status
 
 
+@dataclass(frozen=True, kw_only=True)
+class ErrorValues:
+    """What an error knows as values, apart from its text
+    (`KmipError.values`). What is not of the failure is None, empty or 0.
+
+    Attributes:
+        requested_identifier: The answer is about another object: the
+            identifier the request named.
+        answered_identifier: The identifier that answer carries.
+        unreadable_attributes: The tags of the attributes of the answer that
+            are not as KMIP defines them.
+        server_versions: No version of KMIP in common: those the server
+            offered, as `"1.4"`.
+        waited_ms: Every connection of the pool was in use: how long the call
+            waited, in milliseconds.
+        item_name: The version of KMIP (`kmip_version`), or that of the
+            vendor's product (`product_version`), lacks something of the
+            request: the name of the field, tag or value.
+        kmip_version: The version of KMIP that lacks it, or the one of a
+            message the library does not support: `"2.1"`.
+        product: The vendor's product, or the one a profile was asked for.
+        product_version: Its version: `"5.30.0"`.
+        product_versions: The profile is not prepared for that version: those
+            it knows.
+        tag: The tag of the item that is wrong, missing or not expected in a
+            message. None for any other failure.
+        parent_tag: The tag of the structure that lacks it, or that it does
+            not belong in. None if the failure does not say.
+        expected_tag: The tag that was expected instead of `tag`. None if the
+            failure is not that.
+        expected_type: The type KMIP gives the item, which has another
+            (`ItemType`); None if the failure is not that.
+        found_type: The type the item has, or the number that is none; None if
+            the failure does not say.
+        ttlv_problem: What is wrong with the TTLV (`TtlvProblem`); None for
+            any other failure.
+        ttlv_value: The number `ttlv_problem` is about: the length, the
+            boolean, or the levels a message to send can have. 0 for the
+            others.
+        ttlv_offset: The byte of the message where the TTLV is wrong, from 0.
+            None for any other failure.
+        item_path: Where the JSON or XML is wrong:
+            `"ResponseMessage/BatchItem/Operation"`.
+        problem: What is wrong, alone: with a value of an item, a JSON or XML
+            document or a profile.
+        step: What the wrapping of a key for a cloud was doing when it failed.
+            The other values are those of that failure.
+        profile_file: A profile was refused: its file, if it was read from
+            one.
+        profile_line: The line, from 1; 0 when it is about the whole profile.
+        profile_column: The column, from 1; 0 with no line.
+        profile_key: The key the problem is in: `"settings[2].value"`.
+    """
+
+    requested_identifier: str | None = None
+    answered_identifier: str | None = None
+    unreadable_attributes: tuple[int, ...] = ()
+    server_versions: tuple[str, ...] = ()
+    waited_ms: int | None = None
+    item_name: str | None = None
+    kmip_version: str | None = None
+    product: str | None = None
+    product_version: str | None = None
+    product_versions: tuple[str, ...] = ()
+    tag: int | None = None
+    parent_tag: int | None = None
+    expected_tag: int | None = None
+    expected_type: int | None = None
+    found_type: int | None = None
+    ttlv_problem: int | None = None
+    ttlv_value: int = 0
+    ttlv_offset: int | None = None
+    item_path: str | None = None
+    problem: str | None = None
+    step: str | None = None
+    profile_file: str | None = None
+    profile_line: int = 0
+    profile_column: int = 0
+    profile_key: str | None = None
+
+
 @dataclass(frozen=True, kw_only=True, repr=False)
 class UnreadAnswer:
     """The start of an answer that arrived whole and could not be read (TTLV
@@ -124,6 +205,11 @@ class KmipError(Exception):
         is_connection_failure: Whether the connection is what failed.
         is_not_in_version: Whether the request uses something the KMIP
             version of the connection does not have.
+        values: What the error knows as values, apart from its text
+            (`ErrorValues`): the identifiers of an answer about another
+            object, the versions the server offered, where a profile is
+            wrong... None if it has none of them, or if the library is older
+            than 1.4.0.
         unread_answer: The start of an answer that arrived whole and could
             not be read (`InvalidResponse`), if the client was told to keep
             it (`keep_unread_answer`); None otherwise. It can hold secrets:
@@ -149,6 +235,7 @@ class KmipError(Exception):
     is_connection_failure: bool
     is_not_in_version: bool
     unread_answer: UnreadAnswer | None
+    values: ErrorValues | None
 
     #: The kind of an error a program makes without saying which.
     _kind: ClassVar[Status] = Status.INVALID_ARGUMENT
@@ -168,6 +255,7 @@ class KmipError(Exception):
         is_connection_failure: bool = False,
         is_not_in_version: bool = False,
         unread_answer: UnreadAnswer | None = None,
+        values: ErrorValues | None = None,
     ) -> None:
         super().__init__(message)
         if kind is None:
@@ -193,6 +281,7 @@ class KmipError(Exception):
         self.is_connection_failure = is_connection_failure
         self.is_not_in_version = is_not_in_version
         self.unread_answer = unread_answer
+        self.values = values
 
     @property
     def origin(self) -> Origin:
@@ -423,6 +512,48 @@ def _unread_answer(c: Any, handle: int) -> UnreadAnswer | None:
     )
 
 
+def _texts(values: Any) -> tuple[str, ...]:
+    return tuple(_text(values.items[n]) or "" for n in range(values.count))
+
+
+def _values(c: Any, handle: int) -> ErrorValues | None:
+    """A copy of what the error knows as values; None with a library older
+    than the function: an error is made with any."""
+    pointer = c.kmip_error_get_values(handle) if _library.has_release("1.4.0") else None
+    if not pointer:
+        return None
+    v = pointer.contents
+    return ErrorValues(
+        requested_identifier=_text(v.requested_identifier),
+        answered_identifier=_text(v.answered_identifier),
+        unreadable_attributes=tuple(
+            v.unreadable_attributes.items[n] for n in range(v.unreadable_attributes.count)
+        ),
+        server_versions=_texts(v.server_versions),
+        waited_ms=None if v.waited_ms < 0 else v.waited_ms,
+        item_name=_text(v.item_name),
+        kmip_version=_text(v.kmip_version),
+        product=_text(v.product),
+        product_version=_text(v.product_version),
+        product_versions=_texts(v.product_versions),
+        tag=v.tag or None,
+        parent_tag=v.parent_tag or None,
+        expected_tag=v.expected_tag or None,
+        expected_type=v.expected_type or None,
+        found_type=v.found_type or None,
+        ttlv_problem=v.ttlv_problem or None,
+        ttlv_value=v.ttlv_value,
+        ttlv_offset=None if v.ttlv_offset < 0 else v.ttlv_offset,
+        item_path=_text(v.item_path),
+        problem=_text(v.problem),
+        step=_text(v.step),
+        profile_file=_text(v.profile_file),
+        profile_line=v.profile_line,
+        profile_column=v.profile_column,
+        profile_key=_text(v.profile_key),
+    )
+
+
 def error_from(status: int, handle: int | None) -> KmipError:
     """The exception of a failed call, read from its `kmip_error` (which is
     not freed here; it may be null)."""
@@ -457,6 +588,7 @@ def error_from(status: int, handle: int | None) -> KmipError:
         is_connection_failure=bool(c.kmip_error_is_connection_failure(handle)),
         is_not_in_version=bool(c.kmip_error_is_not_in_version(handle)),
         unread_answer=_unread_answer(c, handle),
+        values=_values(c, handle),
     )
 
 

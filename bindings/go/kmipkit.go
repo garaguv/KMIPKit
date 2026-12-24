@@ -114,6 +114,7 @@ package kmipkit
 #include <stdlib.h>
 #include <string.h>
 #include "kmipkit.h"
+#include "shim.h"
 
 // kmip_openssl_version is looked up when it is called, not linked: a
 // kmipkit_c older than 1.1.0 lacks it, and the package still builds and
@@ -142,6 +143,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 	"unsafe"
 )
 
@@ -304,12 +306,161 @@ type Error struct {
 	// NotInVersion is true when the request was refused because something
 	// it uses does not exist in the version of KMIP the connection speaks.
 	NotInVersion bool
+	// Values is what the error knows as values, apart from its text: the
+	// identifiers of an answer about another object, the versions the server
+	// offered, where a profile is wrong... Nil if it has none of them, or if
+	// kmipkit_c is older than 1.4.0.
+	Values *ErrorValues
 
 	// unread is what UnreadAnswer gives: unexported, so that no verb of
 	// fmt and no encoding/json shows it.
 	unread *UnreadAnswer
 	// detail is what Detail gives.
 	detail string
+}
+
+// ErrorValues is what an error knows as values, apart from its text
+// (Error.Values). What is not of the failure is empty or 0.
+type ErrorValues struct {
+	// RequestedIdentifier: the answer is about another object, and this is
+	// the identifier the request named.
+	RequestedIdentifier string
+	// AnsweredIdentifier is the identifier that answer carries.
+	AnsweredIdentifier string
+	// UnreadableAttributes are the tags of the attributes of the answer that
+	// are not as KMIP defines them.
+	UnreadableAttributes []Tag
+	// ServerVersions: no version of KMIP in common, and these are those the
+	// server offered, as "1.4".
+	ServerVersions []string
+	// Waited is how long the call waited for a pool whose connections were
+	// all in use (StatusPoolTimeout).
+	Waited time.Duration
+	// ItemName: the version of KMIP (KMIPVersion), or that of the vendor's
+	// product (ProductVersion), lacks something of the request: the name
+	// of the field, tag or value.
+	ItemName string
+	// KMIPVersion is the version of KMIP that lacks it, or the one of a
+	// message the library does not support: "2.1".
+	KMIPVersion string
+	// Product is the vendor's product, or the one a profile was asked for.
+	Product string
+	// ProductVersion is its version: "5.30.0".
+	ProductVersion string
+	// ProductVersions: the profile is not prepared for that version: those
+	// it knows.
+	ProductVersions []string
+	// Tag is the tag of the item that is wrong, missing or not expected in
+	// a message; 0 for any other failure.
+	Tag Tag
+	// ParentTag is the tag of the structure that lacks it, or that it does
+	// not belong in; 0 if the failure does not say.
+	ParentTag Tag
+	// ExpectedTag is the tag that was expected instead of Tag; 0 if the
+	// failure is not that.
+	ExpectedTag Tag
+	// ExpectedType is the type KMIP gives the item, which has another; 0
+	// if the failure is not that.
+	ExpectedType ItemType
+	// FoundType is the type the item has, or the number that is none; 0 if
+	// the failure does not say.
+	FoundType ItemType
+	// TTLVProblem is what is wrong with the TTLV; 0 for any other failure.
+	TTLVProblem TTLVProblem
+	// TTLVValue is the number TTLVProblem is about: the length, the
+	// boolean, or the levels a message to send can have; 0 for the others.
+	TTLVValue uint64
+	// TTLVOffset is the byte of the message where the TTLV is wrong, from
+	// 0; -1 for any other failure.
+	TTLVOffset int64
+	// ItemPath is where the JSON or XML is wrong:
+	// "ResponseMessage/BatchItem/Operation".
+	ItemPath string
+	// Problem is what is wrong, alone: with a value of an item, a JSON or
+	// XML document or a profile.
+	Problem string
+	// Step is what the wrapping of a key for a cloud was doing when it
+	// failed. The other values are those of that failure.
+	Step string
+	// ProfileFile: a profile was refused, and this is its file, if it was
+	// read from one.
+	ProfileFile string
+	// ProfileLine is the line, from 1; 0 when it is about the whole profile.
+	ProfileLine int
+	// ProfileColumn is the column, from 1; 0 with no line.
+	ProfileColumn int
+	// ProfileKey is the key the problem is in: "settings[2].value".
+	ProfileKey string
+}
+
+// TTLVProblem is what is wrong with the TTLV of a message
+// (ErrorValues.TTLVProblem). From 1.4.0 on.
+type TTLVProblem uint32
+
+// The values of TTLVProblem.
+const (
+	// TTLVProblemTruncated: the bytes end in the middle of an item.
+	TTLVProblemTruncated TTLVProblem = C.KMIP_TTLV_PROBLEM_TRUNCATED
+	// TTLVProblemTrailingBytes: bytes remain after the message.
+	TTLVProblemTrailingBytes TTLVProblem = C.KMIP_TTLV_PROBLEM_TRAILING_BYTES
+	// TTLVProblemTooLarge: the message is larger than MaxMessageSize, or an item to send than 4 GiB.
+	TTLVProblemTooLarge TTLVProblem = C.KMIP_TTLV_PROBLEM_TOO_LARGE
+	// TTLVProblemTooDeep: structures are nested deeper than MaxDepth.
+	TTLVProblemTooDeep TTLVProblem = C.KMIP_TTLV_PROBLEM_TOO_DEEP
+	// TTLVProblemInvalidTag: the tag is in a range KMIP leaves unused.
+	TTLVProblemInvalidTag TTLVProblem = C.KMIP_TTLV_PROBLEM_INVALID_TAG
+	// TTLVProblemUnknownItemType: the type is not one of KMIP.
+	TTLVProblemUnknownItemType TTLVProblem = C.KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE
+	// TTLVProblemInvalidLength: the type of the item cannot have that length.
+	TTLVProblemInvalidLength TTLVProblem = C.KMIP_TTLV_PROBLEM_INVALID_LENGTH
+	// TTLVProblemInvalidBoolean: a boolean is neither 0 nor 1.
+	TTLVProblemInvalidBoolean TTLVProblem = C.KMIP_TTLV_PROBLEM_INVALID_BOOLEAN
+	// TTLVProblemInvalidUTF8: a text is not UTF-8.
+	TTLVProblemInvalidUTF8 TTLVProblem = C.KMIP_TTLV_PROBLEM_INVALID_UTF8
+	// TTLVProblemStructureOverrun: what a structure contains does not end where it does.
+	TTLVProblemStructureOverrun TTLVProblem = C.KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN
+	// TTLVProblemNotAStructure: the message does not start with a structure.
+	TTLVProblemNotAStructure TTLVProblem = C.KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE
+)
+
+// getErrorValues copies the values an error has, or nil if it has none.
+func getErrorValues(failure *C.kmip_error) *ErrorValues {
+	v := C.kmipkit_go_error_get_values(failure)
+	if v == nil {
+		return nil
+	}
+	values := &ErrorValues{
+		RequestedIdentifier: goText(v.requested_identifier),
+		AnsweredIdentifier:  goText(v.answered_identifier),
+		ServerVersions:      getTexts(v.server_versions),
+		ItemName:            goText(v.item_name),
+		KMIPVersion:         goText(v.kmip_version),
+		Product:             goText(v.product),
+		ProductVersion:      goText(v.product_version),
+		ProductVersions:     getTexts(v.product_versions),
+		Tag:                 Tag(v.tag),
+		ParentTag:           Tag(v.parent_tag),
+		ExpectedTag:         Tag(v.expected_tag),
+		ExpectedType:        ItemType(v.expected_type),
+		FoundType:           ItemType(v.found_type),
+		TTLVProblem:         TTLVProblem(v.ttlv_problem),
+		TTLVValue:           uint64(v.ttlv_value),
+		TTLVOffset:          int64(v.ttlv_offset),
+		ItemPath:            goText(v.item_path),
+		Problem:             goText(v.problem),
+		Step:                goText(v.step),
+		ProfileFile:         goText(v.profile_file),
+		ProfileLine:         int(v.profile_line),
+		ProfileColumn:       int(v.profile_column),
+		ProfileKey:          goText(v.profile_key),
+	}
+	if v.waited_ms > 0 {
+		values.Waited = time.Duration(v.waited_ms) * time.Millisecond
+	}
+	for _, tag := range unsafe.Slice(v.unreadable_attributes.items, int(v.unreadable_attributes.count)) {
+		values.UnreadableAttributes = append(values.UnreadableAttributes, Tag(tag))
+	}
+	return values
 }
 
 // Origin is where the error comes from: OriginServer if the server answered
@@ -492,6 +643,7 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		NothingWasSent:    bool(C.kmip_error_nothing_was_sent(failure)),
 		ConnectionFailure: bool(C.kmip_error_is_connection_failure(failure)),
 		NotInVersion:      bool(C.kmip_error_is_not_in_version(failure)),
+		Values:            getErrorValues(failure),
 		unread:            getUnreadAnswer(failure),
 		detail:            goText(C.kmip_error_detail(failure)),
 	}

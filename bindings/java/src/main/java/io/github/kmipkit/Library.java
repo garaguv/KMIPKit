@@ -261,6 +261,11 @@ final class Library {
         return LOOKUP != null;
     }
 
+    /** Whether the library has the function: an older one may lack it. */
+    static boolean has(String name) {
+        return LOOKUP != null && LOOKUP.find(name).isPresent();
+    }
+
     /** What every use of a library that cannot be used throws: a new one each time. */
     static UnsatisfiedLinkError failure() {
         UnsatisfiedLinkError error = new UnsatisfiedLinkError(FAILURE.getMessage());

@@ -48,6 +48,8 @@ func aboutAnother(t *testing.T, err error, id string) {
 	}
 	want := fmt.Sprintf("the server's answer is about the object `%s-other`, not the one the request named (`%s`)", id, id)
 	expect(t, strings.Contains(failure.Message, want), "message: "+failure.Message)
+	expect(t, failure.Values != nil && failure.Values.RequestedIdentifier == id &&
+		failure.Values.AnsweredIdentifier == id+"-other", "the identifiers as values")
 	contains(t, failure.Hint, "`Options.IdentifierCheck` or `CallOptions.IdentifierCheck` set to `IdentifierCheckOff`")
 	expect(t, !strings.Contains(failure.Hint, "kmip_") && !strings.Contains(failure.Hint, "identifier_check") &&
 		!strings.Contains(failure.Hint, "KMIP_"), "the hint says C: "+failure.Hint)

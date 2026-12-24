@@ -169,6 +169,29 @@ int main() {
             KMIP_CHECK_EQ(detected.server_version, std::string("5.30.0"));
             KMIP_CHECK(!detected.profiles.empty());
         }},
+        {"what_is_wrong_as_values", [&] {
+            const auto values_of = [](const auto& call) {
+                try {
+                    call();
+                } catch (const Error& error) {
+                    return error.values().value();
+                }
+                return ErrorValues{};
+            };
+            const auto asked = values_of([] { (void)Profile::find("Cosmian KMS", "5.0.0"); });
+            KMIP_CHECK(asked.product == "Cosmian KMS" && asked.product_version == "5.0.0");
+            KMIP_CHECK(!asked.product_versions.empty());
+            // A BatchCount, an integer, of 3 bytes.
+            const std::vector<std::uint8_t> ttlv{0x42, 0, 0x0D, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0};
+            const auto wrong = values_of([&] { (void)Item::decode(Encoding::Ttlv, ttlv); });
+            KMIP_CHECK(wrong.ttlv_problem == TtlvProblem::InvalidLength && wrong.ttlv_value == 3);
+            KMIP_CHECK(wrong.found_type == ItemType::Integer && wrong.ttlv_offset.has_value());
+            const std::string_view json =
+                R"({"tag":"RequestMessage","value":[{"tag":"BatchCount","type":"Integer","value":"x"}]})";
+            const auto text = values_of([&] { (void)Item::decode(Encoding::Json, json); });
+            KMIP_CHECK(text.item_path == "RequestMessage/BatchCount" && !text.problem.empty());
+            KMIP_CHECK(!text.ttlv_offset.has_value() && !text.tag.has_value());
+        }},
         {"profile_validation_and_echo_wire_settings", [&] {
             bool threw = false;
             try {

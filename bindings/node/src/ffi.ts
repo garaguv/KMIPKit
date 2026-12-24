@@ -55,6 +55,38 @@ export const kmip_buffer = {
   },
 } as const;
 
+export const kmip_error_values = {
+  size: 208,
+  fields: {
+    size: [0, 'z'],
+    requested_identifier: [8, 'p'],
+    answered_identifier: [16, 'p'],
+    unreadable_attributes: [24, kmip_u32_list],
+    server_versions: [40, kmip_text_list],
+    waited_ms: [56, 'l'],
+    item_name: [64, 'p'],
+    kmip_version: [72, 'p'],
+    product: [80, 'p'],
+    product_version: [88, 'p'],
+    product_versions: [96, kmip_text_list],
+    tag: [112, 'u'],
+    parent_tag: [116, 'u'],
+    expected_tag: [120, 'u'],
+    expected_type: [124, 'u'],
+    found_type: [128, 'u'],
+    ttlv_problem: [132, 'u'],
+    ttlv_value: [136, 'U'],
+    ttlv_offset: [144, 'l'],
+    item_path: [152, 'p'],
+    problem: [160, 'p'],
+    step: [168, 'p'],
+    profile_file: [176, 'p'],
+    profile_line: [184, 'z'],
+    profile_column: [192, 'z'],
+    profile_key: [200, 'p'],
+  },
+} as const;
+
 export const kmip_id = {
   size: 16,
   fields: {
@@ -2208,6 +2240,7 @@ export interface Functions {
   kmip_error_unread_answer_length(error: Memory): number;
   kmip_error_unread_answer_encoding(error: Memory): number;
   kmip_error_unread_answer_text(error: Memory): Pointer | null;
+  kmip_error_get_values(error: Memory): Pointer | null;
   kmip_error_clone(error: Memory): Pointer | null;
   kmip_error_free(error: Memory): undefined;
   kmip_status_name(status: number): Pointer | null;
@@ -2518,6 +2551,7 @@ export interface Functions {
 /** The functions a library may lack: the feature it was built without, or the
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
+  kmip_error_get_values: '1.4.0',
   kmip_openssl_version: '1.1.0',
   kmip_pool_in_use: '1.2.0',
   kmip_vendor_tag_count: '1.4.0',
