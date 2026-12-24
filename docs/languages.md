@@ -219,7 +219,7 @@ language have a type as objects.
 | The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its certificate in PKCS#12 or from memory [(23)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | All its reports: address of each client, whether it listens, the object of each delivery [(24)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) [(25)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 What plugs into the libraries of one language is not here: Spring Boot,
 ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
@@ -251,7 +251,6 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 22. The task takes a synchronous client: in a thread, or a goroutine in Go, with a client of its own. In C they go step by step over any connection. In Node.js every call of a client is a promise.
 23. PEM files only.
 24. The state it gives has the rest.
-25. The names of the recipes are given, and what they make can be asked of the guard. The other two do not exist; `openssl` signs with other digests.
 
 ## How it is known
 

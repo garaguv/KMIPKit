@@ -2682,6 +2682,10 @@ static void call_kmip_agility_policy_from_signed_yaml(void *f, const value *a, v
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, const kmip_agility_trusted_key *const *, size_t, kmip_agility_policy **, kmip_agility_error **))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p, a[4].p);
 }
+static void call_kmip_agility_policy_under(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_agility_policy *, const kmip_agility_policy *, kmip_agility_policy **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+}
 static void call_kmip_agility_policy_name(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((const char * (*)(const kmip_agility_policy *))f)(a[0].p);
@@ -2721,6 +2725,10 @@ static void call_kmip_agility_signing_key_from_pem(void *f, const value *a, valu
 static void call_kmip_agility_signing_key_sign(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_signing_key *, const char *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+}
+static void call_kmip_agility_signing_key_sign_with(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_agility_signing_key *, const char *, const char *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
 static void call_kmip_agility_signing_key_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -2813,6 +2821,10 @@ _Static_assert(offsetof(kmip_agility_key_request, public_key_attributes_len) == 
 static void call_kmip_agility_guard_key_request(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_guard *, const char *, const char *, uint32_t, kmip_agility_key_request *, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, a[4].p, a[5].p);
+}
+static void call_kmip_agility_policy_recipe(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_agility_policy *, const char *, kmip_agility_key_request *, uint64_t *, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
 static void call_kmip_agility_key_request_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3455,6 +3467,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_policy_from_yaml", call_kmip_agility_policy_from_yaml, "ppp", 'u'},
     {"kmip_agility_policy_from_file", call_kmip_agility_policy_from_file, "ppp", 'u'},
     {"kmip_agility_policy_from_signed_yaml", call_kmip_agility_policy_from_signed_yaml, "ppzpp", 'u'},
+    {"kmip_agility_policy_under", call_kmip_agility_policy_under, "pppp", 'u'},
     {"kmip_agility_policy_name", call_kmip_agility_policy_name, "p", 'p'},
     {"kmip_agility_policy_version", call_kmip_agility_policy_version, "p", 'p'},
     {"kmip_agility_policy_serial", call_kmip_agility_policy_serial, "p", 'U'},
@@ -3465,6 +3478,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_policy_free", call_kmip_agility_policy_free, "p", 'v'},
     {"kmip_agility_signing_key_from_pem", call_kmip_agility_signing_key_from_pem, "pzpp", 'u'},
     {"kmip_agility_signing_key_sign", call_kmip_agility_signing_key_sign, "pppp", 'u'},
+    {"kmip_agility_signing_key_sign_with", call_kmip_agility_signing_key_sign_with, "ppppp", 'u'},
     {"kmip_agility_signing_key_free", call_kmip_agility_signing_key_free, "p", 'v'},
     {"kmip_agility_trusted_key_from_pem", call_kmip_agility_trusted_key_from_pem, "pzpp", 'u'},
     {"kmip_agility_trusted_key_free", call_kmip_agility_trusted_key_free, "p", 'v'},
@@ -3482,6 +3496,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_guard_decide", call_kmip_agility_guard_decide, "ppzpp", 'u'},
     {"kmip_agility_decision_free", call_kmip_agility_decision_free, "p", 'v'},
     {"kmip_agility_guard_key_request", call_kmip_agility_guard_key_request, "pppupp", 'u'},
+    {"kmip_agility_policy_recipe", call_kmip_agility_policy_recipe, "ppppp", 'u'},
     {"kmip_agility_key_request_free", call_kmip_agility_key_request_free, "p", 'v'},
     {"kmip_agility_step_free", call_kmip_agility_step_free, "p", 'v'},
     {"kmip_agility_guard_start", call_kmip_agility_guard_start, "ppupp", 'u'},

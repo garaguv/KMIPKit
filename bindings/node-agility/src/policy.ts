@@ -1,13 +1,21 @@
 // Policies, and the keys that sign them.
 
 import type { Client, Item, Version } from 'kmipkit';
-import { QueryFunction, QueryRequest } from 'kmipkit';
-import type { Arena, Memory, Pointer } from 'kmipkit/internal';
-import { bytes, list, number, readText, text } from 'kmipkit/internal';
+import {
+  Attributes,
+  CreateKeyPairRequest,
+  CreateRequest,
+  QueryFunction,
+  QueryRequest,
+} from 'kmipkit';
+import type { Arena, Memory, Pointer, Struct } from 'kmipkit/internal';
+import { bytes, list, number, readText, text, withArena } from 'kmipkit/internal';
 
 import type { KmsReport, ReportJson } from './checks.ts';
 import { ownedJson, reportOf } from './checks.ts';
-import { expect, Held, made, ownedText } from './held.ts';
+import { attempt, unknown } from './errors.ts';
+import * as ffi from './ffi.ts';
+import { expect, Held, made, ownedText, readItem } from './held.ts';
 import { lib } from './library.ts';
 
 /** `pem` read by `read`, whose copy is erased. */
@@ -47,12 +55,33 @@ export class SigningKey extends Held {
     );
   }
 
-  /** `policy`, the text of a policy, with its signature as its last line. */
+  /** `policy`, the text of a policy, with its signature as its last line. A key that signs a digest
+   * signs the SHA-256. */
   sign(policy: string): string {
     const given = text(policy, 'the policy');
     return ownedText(
       made((arena, out, error) =>
         lib().kmip_agility_signing_key_sign(this.life.handle, arena.text(given), out, error),
+      ),
+    );
+  }
+
+  /** As `sign`, with the digest named `digest`: `'sha256'`, `'sha384'`, `'sha512'`, `'sha3-256'`,
+   * `'sha3-384'`, `'sha3-512'` or `'sm3'`; `null` for a key that signs the text itself (Ed25519,
+   * ML-DSA). `AgilityError` with `SIGNATURE` for any other, or if the key does not sign that way.
+   * From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later. */
+  signWith(policy: string, digest: string | null): string {
+    const given = text(policy, 'the policy');
+    const named = digest === null ? null : text(digest, 'the digest');
+    return ownedText(
+      made((arena, out, error) =>
+        lib().kmip_agility_signing_key_sign_with(
+          this.life.handle,
+          arena.text(given),
+          named === null ? null : arena.text(named),
+          out,
+          error,
+        ),
       ),
     );
   }
@@ -79,6 +108,47 @@ export function lend(keys: readonly TrustedKey[] | null | undefined, arena: Aren
       for (const release of holds) release();
     },
   };
+}
+
+/** The request of a kind of key; any that is neither a key nor a pair is an error. */
+export function keyRequestOf(
+  c: Struct<typeof ffi.kmip_agility_key_request>,
+): CreateRequest | CreateKeyPairRequest {
+  const attributes = (at: Pointer | null, length: number) => {
+    const items = length === 0 ? null : readItem([at, length]);
+    return items === null ? null : new Attributes(...items);
+  };
+  const common = attributes(c.get('attributes'), c.get('attributes_len'));
+  const kind = c.get('kind');
+  if (kind === ffi.KMIP_AGILITY_KEY_OBJECT) {
+    return new CreateRequest({ objectType: c.get('object_type'), attributes: common });
+  }
+  if (kind !== ffi.KMIP_AGILITY_KEY_PAIR) {
+    throw unknown(`a kind of key request this package does not know (${kind})`);
+  }
+  return new CreateKeyPairRequest({
+    commonAttributes: common,
+    privateKeyAttributes: attributes(
+      c.get('private_key_attributes'),
+      c.get('private_key_attributes_len'),
+    ),
+    publicKeyAttributes: attributes(
+      c.get('public_key_attributes'),
+      c.get('public_key_attributes_len'),
+    ),
+  });
+}
+
+/** What a recipe of a policy says (`Policy.recipe`). */
+export interface Recipe {
+  readonly name: string;
+  /** What it makes and the attributes it sets, as the request that makes it: a *Create*, or a
+   * *Create Key Pair* for a pair. As written: it has no name nor the mark of the policies, which
+   * `Guard.keyRequest` adds. */
+  readonly makes: CreateRequest | CreateKeyPairRequest;
+  /** Its `rotate_every`, in seconds: how old a key may be before `Guard.rotateIfDue` rotates it;
+   * `null` if it is never due. */
+  readonly rotateEverySeconds: number | null;
 }
 
 /**
@@ -161,6 +231,49 @@ export class Policy extends Held {
   /** A copy of one that is lent. @internal */
   static copyOf(lent: Pointer): Policy {
     return new Policy(lib().kmip_agility_policy_clone(lent)!);
+  }
+
+  /** What its recipe `name` says; `null` if it does not have it. From 1.4.0 on, with
+   * `kmipkit_agility_c` 1.3.0 or later. */
+  recipe(name: string): Recipe | null {
+    const { handle } = this.life;
+    const of = text(name, 'the recipe');
+    if (!this.recipes.includes(of)) return null;
+    return withArena((arena) => {
+      const request = arena.struct(ffi.kmip_agility_key_request);
+      const every = arena.cell('U');
+      attempt(arena, (error) =>
+        lib().kmip_agility_policy_recipe(
+          handle,
+          arena.text(of),
+          request.address,
+          every.address,
+          error,
+        ),
+      );
+      try {
+        const seconds = Number(every.get('value'));
+        return {
+          name: of,
+          makes: keyRequestOf(request),
+          rotateEverySeconds: seconds === 0 ? null : seconds,
+        };
+      } finally {
+        lib().kmip_agility_key_request_free(request.address);
+      }
+    });
+  }
+
+  /** This policy limited by `floor`: the floor's rules come first and are always applied, with
+   * `floor/` before their names, then this policy's own. The floor's recipes are not used, and of a
+   * deprecated policy only the floor is left. `AgilityError` with `INVALID_POLICY` if a recipe of
+   * this policy breaks a rule of the floor. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or
+   * later. */
+  under(floor: Policy): Policy {
+    const limit = expect(Policy, floor, 'the floor').life.handle;
+    return new Policy(
+      made((_, out, error) => lib().kmip_agility_policy_under(this.life.handle, limit, out, error)),
+    );
   }
 
   /** Whether the server of `client` can make the key of each recipe, as far as can be known without

@@ -18,6 +18,10 @@ follow [Semantic Versioning](https://semver.org/) as
   nothing is said of them (`'not asked'`).
 - `InventoryCertificate` says `signatureAlgorithm`, `keyAlgorithm` and `keyLength`. All
   of it needs `kmipkit_agility_c` 1.3.0.
+- `Policy.recipe` gives what a recipe says (a `Recipe`): the request that makes its key and
+  how often it is rotated. `Policy.under` limits a policy with another, the floor.
+  `SigningKey.signWith` signs a policy with another digest than SHA-256. They need
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
