@@ -31,7 +31,7 @@ public sealed class RotationTest
 
         """;
 
-    private static Connected On(int? port = null) => new(port ?? TestServer.Get().Port, Policy.FromYaml(Yaml));
+    internal static Connected On(int? port = null) => new(port ?? TestServer.Get().Port, Policy.FromYaml(Yaml));
 
     private static void Date(Connected on, string id, uint tag, TimeSpan ago) =>
         on.Client.SetAttribute(id, Item.DateTime(tag, DateTimeOffset.UtcNow - ago)).Send();
