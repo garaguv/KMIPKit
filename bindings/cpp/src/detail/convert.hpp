@@ -260,6 +260,24 @@ inline std::string take_text(char* text) {
     return get_text(text);
 }
 
+/// What a function of the library says of each detail of TLS; nothing without a version.
+template <typename Copy>
+std::optional<TlsDetails> tls_details(const Copy& copy) {
+    const auto text_of = [&copy](std::uint32_t which) -> std::optional<std::string> {
+        const std::unique_ptr<char, decltype(&kmip_string_free)> text(
+            copy(which), &kmip_string_free);
+        return text ? std::optional<std::string>(text.get()) : std::nullopt;
+    };
+    auto version = text_of(KMIP_TLS_DETAIL_VERSION);
+    if (!version) {
+        return std::nullopt;
+    }
+    return TlsDetails{
+        std::move(*version),
+        text_of(KMIP_TLS_DETAIL_CIPHER_SUITE),
+        text_of(KMIP_TLS_DETAIL_GROUP)};
+}
+
 /// `item` for the library, never null. Throws `InvalidArgumentError` if it, or one inside it,
 /// cannot be made.
 ItemPtr to_c_item(const Item& item);

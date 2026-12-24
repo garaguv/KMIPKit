@@ -120,13 +120,8 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// What TLS agreed on for the connection this client has open. Over HTTPS, that of the last connection opened.
     /// Null when no connection is open (after a failure, until the next request opens another) or the transport is not TLS.
     /// </summary>
-    public TlsDetails? TlsDetails() => _lock.Use(h =>
-    {
-        string? Detail(uint which) => NativeRead.OwnedText(Native.kmip_client_copy_tls_detail(h, which));
-        return Detail(Abi.TlsDetailVersion) is string version
-            ? new TlsDetails(version, Detail(Abi.TlsDetailCipherSuite), Detail(Abi.TlsDetailGroup))
-            : null;
-    });
+    public TlsDetails? TlsDetails() =>
+        _lock.Use(h => KmipKit.TlsDetails.Read(which => Native.kmip_client_copy_tls_detail(h, which)));
 
     /// <summary>Sends a request and waits for its response.</summary>
     public TResponse Send<TResponse>(Request<TResponse> request) where TResponse : Response =>

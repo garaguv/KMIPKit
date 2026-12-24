@@ -66,6 +66,9 @@ if (const auto tls = client.tls_details()) { // nothing: no connection open
   finite-field Diffie-Hellman. Over HTTPS, the details are those of the last
   connection opened.
 
+An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its
+connection used last, which is known from the moment the pool is made.
+
 ## Transports and encodings
 
 The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`,

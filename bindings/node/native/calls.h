@@ -968,6 +968,10 @@ static void call_kmip_async_pool_idle(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((size_t (*)(const kmip_async_pool *))f)(a[0].p);
 }
+static void call_kmip_async_pool_copy_tls_detail(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((char * (*)(const kmip_async_pool *, uint32_t))f)(a[0].p, (uint32_t)a[1].u);
+}
 static void call_kmip_async_pool_in_use(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((size_t (*)(const kmip_async_pool *))f)(a[0].p);
@@ -3302,6 +3306,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_pool_in_flight", call_kmip_async_pool_in_flight, "p", 'z'},
     {"kmip_async_pool_size", call_kmip_async_pool_size, "p", 'z'},
     {"kmip_async_pool_idle", call_kmip_async_pool_idle, "p", 'z'},
+    {"kmip_async_pool_copy_tls_detail", call_kmip_async_pool_copy_tls_detail, "pu", 'p'},
     {"kmip_async_pool_in_use", call_kmip_async_pool_in_use, "p", 'z'},
     {"kmip_async_pool_add_credential", call_kmip_async_pool_add_credential, "ppp", 'u'},
     {"kmip_async_pool_remove_credential", call_kmip_async_pool_remove_credential, "pppp", 'u'},

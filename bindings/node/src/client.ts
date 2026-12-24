@@ -31,7 +31,7 @@ import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
 import { bytes, callable, fields, kindOf, number, text } from './values.ts';
 
-/** What TLS agreed on for a connection (`Client.tlsDetails`): a program checks with it that a server
+/** What TLS agreed on for a connection (`Client.tlsDetails`, `AsyncPool.tlsDetails`): a program checks with it that a server
  * accepted what was asked of it, such as a post-quantum group (`Options.groups`). */
 export interface TlsDetails {
   /** The version, as OpenSSL names it: `'TLSv1.3'`, `'TLSv1.2'`. */
@@ -43,6 +43,18 @@ export interface TlsDetails {
    * a name there is its number (`'0x11ee'`). Null when the key exchange used no group (TLS 1.2 with
    * RSA key transport or finite-field Diffie-Hellman). */
   readonly group: string | null;
+}
+
+/** What a function of the library says of each detail; null without a version. */
+export function tlsDetailsOf(copy: (detail: number) => Pointer | null): TlsDetails | null {
+  const [version, cipherSuite, group] = [
+    TlsDetail.VERSION,
+    TlsDetail.CIPHER_SUITE,
+    TlsDetail.GROUP,
+  ].map((detail) => takeText(copy(detail)));
+  return version == null
+    ? null
+    : { version, cipherSuite: cipherSuite ?? null, group: group ?? null };
 }
 
 /**
@@ -292,16 +304,9 @@ export class Client extends Operations<'client'> {
    * the key exchange group. Over HTTPS, those of the last connection opened. Null when no connection
    * is open (after a failure, until the next request opens another). */
   tlsDetails(): Promise<TlsDetails | null> {
-    return this.#call((handle) => {
-      const [version, cipherSuite, group] = [
-        TlsDetail.VERSION,
-        TlsDetail.CIPHER_SUITE,
-        TlsDetail.GROUP,
-      ].map((detail) => takeText(lib().kmip_client_copy_tls_detail(handle, detail)));
-      return version == null
-        ? null
-        : { version, cipherSuite: cipherSuite ?? null, group: group ?? null };
-    });
+    return this.#call((handle) =>
+      tlsDetailsOf((detail) => lib().kmip_client_copy_tls_detail(handle, detail)),
+    );
   }
 
   // ---- Changing it -------------------------------------------------------

@@ -2981,6 +2981,27 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ASYNC_POOL_COPY_TLS_DETAIL =
+        Library.function("kmip_async_pool_copy_tls_detail", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT));
+
+    /**
+     * What TLS agreed on for the pool's connections, as text for the caller to
+     * free with {@code kmip_string_free}: {@code detail} is one of {@code KMIP_TLS_DETAIL_*}, as
+     * for {@code kmip_client_copy_tls_detail}. It is that of the connection used
+     * last; while all are in use, that of the last one seen, which there is
+     * from the moment the pool is made. Null when the transport is not TLS, and
+     * in the other cases of {@code kmip_client_copy_tls_detail}. From 1.4.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static MemorySegment kmip_async_pool_copy_tls_detail(MemorySegment poolPointer, int detail) {
+        try {
+            return (MemorySegment) KMIP_ASYNC_POOL_COPY_TLS_DETAIL.invokeExact(poolPointer, detail);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ASYNC_POOL_IN_USE =
         Library.function("kmip_async_pool_in_use", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
@@ -5857,6 +5878,7 @@ final class Native {
         "kmip_async_pool_in_flight",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
+        "kmip_async_pool_copy_tls_detail",
         "kmip_async_pool_in_use",
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",

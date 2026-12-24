@@ -464,6 +464,7 @@ test('a credential of any type in the options is in every connection', async () 
   }
   await pool.close();
   const shared = await AsyncPool.connect(options, 1);
+  assert.equal(shared.tlsDetails()?.version, 'TLSv1.3');
   assert.equal(shared.removeCredential(device), true);
   await shared.close();
   await assert.rejects(

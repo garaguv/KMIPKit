@@ -36,8 +36,10 @@ from ._logs import in_a_line
 from ._values import buffer, number, wipe
 from .client import (
     Refuse,
+    TlsDetails,
     _Changeable,
     _request_hook_function,
+    _tls_details,
     _trace_function,
     options_to_c,
     reason_of,
@@ -628,6 +630,16 @@ class AsyncPool(_Changeable, AsyncOperations):
         with self._life.call() as handle:
             version: int = _lib().kmip_async_pool_version(handle)
         return Version(version)
+
+    @property
+    def tls_details(self) -> TlsDetails | None:
+        """What TLS agreed on for the pool's connections: that of the one
+        used last, known from the moment the pool is made. None when the
+        transport is not TLS. From 1.4.0 on: `NotImplementedError` with an
+        older kmipkit_c."""
+        with self._life.call() as handle:
+            lib = _library.lib_since("1.4.0", "async 1.4.0")
+            return _tls_details(lambda detail: lib.kmip_async_pool_copy_tls_detail(handle, detail))
 
     @property
     def in_flight(self) -> int:

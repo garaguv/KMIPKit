@@ -540,7 +540,10 @@ func TestAnExchangeThatClosesItsPoolIsAnError(t *testing.T) {
 func TestAsyncPoolCredentialsOfTheOptions(t *testing.T) {
 	options := needServer(t).options()
 	options.Credentials = []*kmipkit.Item{userCredential("anastasia")}
+	options.Groups = "secp384r1"
 	pool := openAsync(t, options, 1)
+	details, ok := pool.TLSDetails()
+	expect(t, ok && details.Version == "TLSv1.3" && details.Group == "secp384r1", "what TLS agreed on")
 	removed, err := pool.RemoveCredential(userCredential("anastasia"))
 	expect(t, err == nil && removed, "the pool has the credential of its options")
 }

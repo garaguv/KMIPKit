@@ -230,6 +230,9 @@ numbers the three as the C ABI asks for them; a program has no use for it.)
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
 
+An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its
+connection used last, which is known from the moment the pool is made.
+
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may offer

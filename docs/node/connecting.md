@@ -161,6 +161,9 @@ OpenSSL does not have is a `ConfigurationError`: a hybrid group needs OpenSSL
 3.5 or later, on both sides. Over HTTPS, the details are those of the last
 connection opened.
 
+An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its
+connection used last, which is known from the moment the pool is made.
+
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may take KMIP

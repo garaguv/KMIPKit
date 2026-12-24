@@ -1504,6 +1504,7 @@ kmip_async_pkcs11	AsyncPool.pkcs11
 kmip_async_poll	AsyncPool.poll
 kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
+kmip_async_pool_copy_tls_detail	AsyncPool.tlsDetails()
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()
 kmip_async_pool_in_use	AsyncPool.inUse()

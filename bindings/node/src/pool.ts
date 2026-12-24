@@ -5,13 +5,14 @@ import type { State, UnreadableAttributes } from './constants.ts';
 import { EventKind, Version } from './constants.ts';
 import type { Batch, BatchResults } from './batch.ts';
 import { batchOf, fillBatch, readBatch } from './batch.ts';
-import type { Transport } from './client.ts';
+import type { TlsDetails, Transport } from './client.ts';
 import {
   Client,
   closeTransport,
   exchangeWith,
   retireToC,
   settingsStruct,
+  tlsDetailsOf,
   transportOf,
 } from './client.ts';
 import type { Call, Request, Response, Settings } from './core.ts';
@@ -447,6 +448,14 @@ export class AsyncPool extends Operations<'client'> {
   /** The KMIP version the pool speaks: `versionName` writes it as people do (`'2.1'`). */
   get version(): Version {
     return this.#version;
+  }
+
+  /** What TLS agreed on for the pool's connections: that of the one used last, known from the moment
+   * the pool is made. Null when the transport is not TLS. It needs kmipkit_c 1.4.0. */
+  tlsDetails(): TlsDetails | null {
+    return tlsDetailsOf((detail) =>
+      lib().kmip_async_pool_copy_tls_detail(this.#life.handle, detail),
+    );
   }
 
   /** How many requests the pool has taken and not yet finished with: one may still count for a moment

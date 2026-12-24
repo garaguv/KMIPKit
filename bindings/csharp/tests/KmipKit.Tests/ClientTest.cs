@@ -249,6 +249,8 @@ public sealed class ClientTest
             Assert.Equal("TLSv1.3", details.Version);
             Assert.StartsWith("TLS_", details.CipherSuite);
             Assert.Equal("secp384r1", details.Group);
+            using var pool = AsyncPool.Open(server.Options().WithGroups("secp384r1"), 1);
+            Assert.Equal(details, pool.TlsDetails());
         }
         var refused = Assert.Throws<KmipLibraryException>(
             () => Client.Connect(server.Options().WithGroups("NO-SUCH-GROUP")));

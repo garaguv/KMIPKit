@@ -1547,6 +1547,7 @@ kmip_async_pkcs11	AsyncPool.Pkcs11Async
 kmip_async_poll	AsyncPool.PollAsync
 kmip_async_pool_add_credential	AsyncPool.AddCredential()
 kmip_async_pool_add_vendor	AsyncPool.AddVendor()
+kmip_async_pool_copy_tls_detail	AsyncPool.TlsDetails()
 kmip_async_pool_idle	AsyncPool.Idle
 kmip_async_pool_in_flight	AsyncPool.InFlight
 kmip_async_pool_in_use	AsyncPool.InUse

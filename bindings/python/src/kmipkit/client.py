@@ -130,7 +130,8 @@ Trace = Callable[[Event], None]
 
 @dataclass(frozen=True)
 class TlsDetails:
-    """What TLS agreed on for a connection (`Client.tls_details`): a program
+    """What TLS agreed on for a connection (`Client.tls_details`,
+    `AsyncPool.tls_details`): a program
     checks with it that a server accepted what was asked of it, such as a
     post-quantum group (`Options.groups`).
 
@@ -149,6 +150,17 @@ class TlsDetails:
     version: str
     cipher_suite: str | None
     group: str | None
+
+
+def _tls_details(copy: Callable[[int], Any]) -> TlsDetails | None:
+    """What a function of the library says of each detail; None without a version."""
+    version, suite, group = (
+        _take_string(copy(detail))
+        for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
+    )
+    if version is None:
+        return None
+    return TlsDetails(version=version, cipher_suite=suite, group=group)
 
 
 @dataclass(frozen=True)
@@ -1332,13 +1344,7 @@ class Client(_Changeable, Operations):
         those of the last connection opened. None when no connection is open
         (after a failure, until the next request opens another)."""
         with self._life.call() as handle:
-            version, suite, group = (
-                _take_string(_lib().kmip_client_copy_tls_detail(handle, detail))
-                for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
-            )
-        if version is None:
-            return None
-        return TlsDetails(version=version, cipher_suite=suite, group=group)
+            return _tls_details(lambda detail: _lib().kmip_client_copy_tls_detail(handle, detail))
 
     # ---- Sending ---------------------------------------------------------
 

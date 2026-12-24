@@ -130,7 +130,7 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "TlsDetail",
         "",
         "Which detail of what TLS agreed on `kmip_client_copy_tls_detail` gives:\n    \
-         what `Client.tls_details` reads.",
+         what `Client.tls_details` and `AsyncPool.tls_details` read.",
     ),
     (
         "KMIP_EXTENSION_NAMES_",

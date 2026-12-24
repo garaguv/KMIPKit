@@ -349,7 +349,7 @@ func (c *Client) Closed() bool { return !original(c.self, c).open.Load() }
 func (c *Client) Version() Version { return c.version }
 
 // TLSDetails is what TLS agreed on for a connection: the version, the cipher
-// suite and the key exchange group (Client.TLSDetails). A program checks
+// suite and the key exchange group (Client.TLSDetails, AsyncPool.TLSDetails). A program checks
 // with it that a server accepted what was asked of it, such as a
 // post-quantum group (Options.Groups).
 type TLSDetails struct {
@@ -373,17 +373,21 @@ type TLSDetails struct {
 func (c *Client) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := c.with(func(client *C.kmip_client) error {
-		detail := func(which C.uint32_t) string {
-			return takeText(C.kmip_client_copy_tls_detail(client, which))
-		}
-		details = TLSDetails{
-			Version:     detail(C.KMIP_TLS_DETAIL_VERSION),
-			CipherSuite: detail(C.KMIP_TLS_DETAIL_CIPHER_SUITE),
-			Group:       detail(C.KMIP_TLS_DETAIL_GROUP),
-		}
+		details = readTLSDetails(func(which C.uint32_t) *C.char {
+			return C.kmip_client_copy_tls_detail(client, which)
+		})
 		return nil
 	})
 	return details, err == nil && details.Version != ""
+}
+
+// readTLSDetails is what a function of the library says of each detail.
+func readTLSDetails(copied func(which C.uint32_t) *C.char) TLSDetails {
+	return TLSDetails{
+		Version:     takeText(copied(C.KMIP_TLS_DETAIL_VERSION)),
+		CipherSuite: takeText(copied(C.KMIP_TLS_DETAIL_CIPHER_SUITE)),
+		Group:       takeText(copied(C.KMIP_TLS_DETAIL_GROUP)),
+	}
 }
 
 // original is what a copy of the struct at value was made of, self; the

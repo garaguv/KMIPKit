@@ -308,6 +308,12 @@ def test_the_client_says_which_group_tls_agreed_on(servers: Servers) -> None:
         assert details is not None
         assert details.version == "TLSv1.3"
         assert details.cipher_suite and details.group == "secp384r1"
+
+    async def of_a_pool() -> kmipkit.TlsDetails | None:
+        async with AsyncPool(options(servers, groups="secp384r1"), 1) as pool:
+            return pool.tls_details
+
+    assert asyncio.run(of_a_pool()) == details
     with pytest.raises(kmipkit.ConfigurationError):
         Client(options(servers, groups="NO-SUCH-GROUP"))
 

@@ -766,7 +766,7 @@ public sealed class CryptographicParameters
 }
 
 /// <summary>
-/// What TLS agreed on for a connection (<see cref="Client.TlsDetails"/>): a program checks with it that a server
+/// What TLS agreed on for a connection (<see cref="Client.TlsDetails"/>, <see cref="AsyncPool.TlsDetails"/>): a program checks with it that a server
 /// accepted what was asked of it, such as a post-quantum group (<see cref="ClientOptions.Groups"/>).
 /// </summary>
 /// <param name="Version">The version, as OpenSSL names it: <c>"TLSv1.3"</c>, <c>"TLSv1.2"</c>.</param>
@@ -777,4 +777,14 @@ public sealed class CryptographicParameters
 /// (<c>"0x11ee"</c>). Null when the key exchange used no group (TLS 1.2 with RSA key transport or finite-field
 /// Diffie-Hellman).
 /// </param>
-public sealed record TlsDetails(string Version, string? CipherSuite, string? Group);
+public sealed record TlsDetails(string Version, string? CipherSuite, string? Group)
+{
+    /// <summary>What a function of the library says of each detail; null without a version.</summary>
+    internal static TlsDetails? Read(Func<uint, nint> copy)
+    {
+        string? Detail(uint which) => NativeRead.OwnedText(copy(which));
+        return Detail(Abi.TlsDetailVersion) is string version
+            ? new TlsDetails(version, Detail(Abi.TlsDetailCipherSuite), Detail(Abi.TlsDetailGroup))
+            : null;
+    }
+}

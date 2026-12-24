@@ -434,6 +434,9 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
     if rest == "client_copy_tls_detail" {
         candidates.push(("Client".to_string(), "tlsDetails".to_string()));
     }
+    if rest == "async_pool_copy_tls_detail" {
+        candidates.push(("AsyncPool".to_string(), "tlsDetails".to_string()));
+    }
     let classes: [(&str, &str, &str); 13] = [
         ("envelope_", "Envelope", ""),
         ("async_pool_", "AsyncPool", ""),

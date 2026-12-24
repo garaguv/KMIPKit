@@ -26,6 +26,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `ClientOptions.Credentials` and `WithCredential(Item)`: credentials of any type (device,
   attestation, one-time password, ticket...) sent by every connection made with the options,
   those of a `Pool` or an `AsyncPool` included.
+- `AsyncPool.TlsDetails()`: what TLS agreed on (version, cipher suite, key exchange
+  group) for the connections of an asynchronous pool.
 
 ## [1.3.0] - 2026-12-24
 

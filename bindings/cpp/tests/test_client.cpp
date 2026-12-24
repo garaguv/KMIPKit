@@ -197,6 +197,8 @@ int main() {
             KMIP_CHECK_EQ(details->version, "TLSv1.3");
             KMIP_CHECK(details->cipher_suite.has_value());
             KMIP_CHECK_EQ(details->group, "secp384r1");
+            const auto of_pool = AsyncPool::open(options, 1).tls_details();
+            KMIP_CHECK(of_pool.has_value() && of_pool->group == details->group);
             client.close();
             (void)error_of([&] { (void)client.tls_details(); });
             options.groups = "NO-SUCH-GROUP";

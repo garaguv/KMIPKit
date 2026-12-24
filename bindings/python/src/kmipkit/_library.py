@@ -197,15 +197,20 @@ def has_release(release: str) -> bool:
     return release not in _missing
 
 
-def lib_1_2_0(needs: str = "1.2.0") -> Any:
-    """The library, for a function that came with kmipkit_c 1.2.0 (`needs`:
-    what `_ffi.OPTIONAL` says of it)."""
+def lib_since(release: str, needs: str | None = None) -> Any:
+    """The library, for a function that came with that release of kmipkit_c
+    (`needs`: what `_ffi.OPTIONAL` says of it, if not only the release)."""
     library = lib()
-    if needs in _missing:
+    if (needs or release) in _missing:
         raise NotImplementedError(
-            "the kmipkit_c library is older than this: it needs 1.2.0 or later"
+            f"the kmipkit_c library is older than this: it needs {release} or later"
         )
     return library
+
+
+def lib_1_2_0(needs: str = "1.2.0") -> Any:
+    """`lib_since`, for what came with 1.2.0."""
+    return lib_since("1.2.0", needs)
 
 
 def has_probe() -> bool:

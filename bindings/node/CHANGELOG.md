@@ -14,6 +14,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
+- `AsyncPool.tlsDetails`: what TLS agreed on (version, cipher suite, key exchange
+  group) for the connections of an asynchronous pool.
 
 ### Fixed
 

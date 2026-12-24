@@ -25,7 +25,7 @@ namespace detail {
 struct ClientState;
 } // namespace detail
 
-/// What TLS agreed on for a connection (`Client::tls_details`): a program checks with it that a
+/// What TLS agreed on for a connection (`Client::tls_details`, `AsyncPool::tls_details`): a program checks with it that a
 /// server accepted what was asked of it, such as a post-quantum group (`ClientOptions::groups`).
 struct TlsDetails {
     /// The version, as OpenSSL names it: `"TLSv1.3"`, `"TLSv1.2"`.

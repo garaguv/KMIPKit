@@ -125,7 +125,7 @@ def test_a_library_without_the_asynchronous_pool_is_not_an_older_one() -> None:
         return set(_library._declare(cast(ctypes.CDLL, Library(lacks))))
 
     # Built without the pool: what came with 1.2.0 is there.
-    assert missing("kmip_async_.*") == {"async", "async 1.2.0"}
+    assert missing("kmip_async_.*") == {"async", "async 1.2.0", "async 1.4.0"}
     # 1.1: it has the pool, whose requests work.
     later = [name for name, needs in _ffi.OPTIONAL.items() if "1.2.0" in needs]
     assert missing("|".join(later)) == {"1.2.0", "async 1.2.0"}

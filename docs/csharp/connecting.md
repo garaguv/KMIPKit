@@ -190,6 +190,9 @@ static string? AgreedGroup(Client client) =>
   finite-field Diffie-Hellman. Over HTTPS, the details are those of the last
   connection opened.
 
+An `AsyncPool` has it too (`pool.TlsDetails()`, from 1.4.0 on): what was agreed on for its
+connection used last, which is known from the moment the pool is made.
+
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of

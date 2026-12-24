@@ -345,6 +345,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_connection_close
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_pool_in_use
+#pragma weak kmip_async_pool_copy_tls_detail
 #endif
 #define KMIPKIT_GO_C(name) (&name)
 #endif
@@ -725,6 +726,13 @@ int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool)
 {
     __typeof__(&kmip_async_pool_in_use) in_use = KMIPKIT_GO_C(kmip_async_pool_in_use);
     return in_use != NULL ? (int64_t)in_use(pool) : -1;
+}
+
+char *kmipkit_go_async_pool_copy_tls_detail(const kmip_async_pool *pool, uint32_t detail)
+{
+    __typeof__(&kmip_async_pool_copy_tls_detail) copy =
+        KMIPKIT_GO_C(kmip_async_pool_copy_tls_detail);
+    return copy != NULL ? copy(pool, detail) : NULL;
 }
 #endif
 
