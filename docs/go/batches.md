@@ -280,7 +280,7 @@ kept with its own: without them neither opens.
   [verification of a server](../interop.md) measures all three, in its table
   *Crypto-agility*.
 - **Operations whose answer must have *Data*** (*RNG Retrieve*,
-  *Encapsulate*, *Decapsulate*) cannot be read without it: `results.Err`
+  *Encapsulate*) cannot be read without it: `results.Err`
   is an error for them. Use it with those whose output another request
   takes.
 

@@ -52,7 +52,7 @@ auto res = client.revoke(req);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the object to revoke. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `revocation_reason` | `std::optional<Item>` | *Revocation Reason*. Required in KMIP 2.x. An item with tag `RevocationReason`. |
+| `revocation_reason` | `std::optional<Item>` | *Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag::RevocationReason`. |
 | `compromise_occurrence_date` | `std::optional<std::int64_t>` | *Compromise Occurrence Date*: when the key was compromised, if that is the reason and it is known; in seconds since the Unix epoch. |
 
 ## The response

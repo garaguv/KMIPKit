@@ -76,7 +76,7 @@ Mask*.
 | `KeyFormatType` | `uint` | *Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent. |
 | `KeyWrapType` | `uint` | *Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent. |
 | `KeyCompressionType` | `uint` | *Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent. |
-| `KeyWrappingSpecification` | `Item?` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `KeyWrappingSpecification`. |
+| `KeyWrappingSpecification` | `Item?` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KeyWrappingSpecification`. |
 
 ## The response
 
@@ -84,7 +84,7 @@ Mask*.
 |---|---|---|
 | `ObjectType` | `uint` | *Object Type* of the object. Values of `ObjectType`. |
 | `UniqueIdentifier` | `Id?` | *Unique Identifier* of the object. |
-| `Object` | `Item?` | The object. The item of the object (Symmetric Key, Certificate...). |
+| `Object` | `Item?` | The object. An item whose tag is the type of the object. |
 
 ## What can go wrong
 

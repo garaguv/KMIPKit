@@ -23,6 +23,7 @@ import { BlockCipherMode, CryptographicAlgorithm, cryptographicParameters } from
 const gcm = cryptographicParameters({
   blockCipherMode: BlockCipherMode.GCM,
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
+  randomIv: true, // the server makes the IV
 });
 const context = Buffer.from('customer 42'); // authenticated, not encrypted
 const encrypted = await client.encrypt(key, Buffer.from('the invoice of March'), {
@@ -41,8 +42,10 @@ const decrypted = await client.decrypt(key, sealed, {
 console.log(decrypted.data?.toString()); // the invoice of March
 ```
 
-- The server chooses the IV unless the request gives one. A program that
-  gives its own must never repeat it with the same key.
+- `randomIv: true` asks the server to make the IV, and the answer has it.
+  Without that, and without an IV in the request, some servers choose one and
+  others refuse (Utimaco ESKM 8.54.9 does). A program that gives its own
+  (`ivCounterNonce`) must never repeat it with the same key.
 - Other modes are other fields: `BlockCipherMode.CBC` with
   `paddingMethod: PaddingMethod.PKCS5`; for RSA, `PaddingMethod.OAEP` with a
   `hashingAlgorithm`.

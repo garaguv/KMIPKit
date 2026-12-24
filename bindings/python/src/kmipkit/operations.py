@@ -386,7 +386,7 @@ class CreateCredentialRequest(Request["CreateCredentialResponse"]):
         attributes: *Attributes* to give the new object.
         credential: The credential: a *Password Credential*, *Device Credential*, *Hashed
             Password Credential*, *OTP Credential* or *Certificate*.
-            The item of the object (Symmetric Key, Certificate...).
+            An item whose tag is the type of the object.
     """
 
     OPERATION: ClassVar[Operation] = Operation.CREATE_CREDENTIAL
@@ -1130,7 +1130,7 @@ class ExportResponse(Response):
         unique_identifier: *Unique Identifier* of the object.
         attributes: *Attributes*: all those of the object.
         object: The object.
-            The item of the object (Symmetric Key, Certificate...).
+            An item whose tag is the type of the object.
     """
 
     _C: ClassVar[Any] = _ffi.kmip_export_response
@@ -1191,7 +1191,7 @@ class GetResponse(Response):
             Values of `ObjectType`.
         unique_identifier: *Unique Identifier* of the object.
         object: The object.
-            The item of the object (Symmetric Key, Certificate...).
+            An item whose tag is the type of the object.
     """
 
     _C: ClassVar[Any] = _ffi.kmip_get_response
@@ -1419,7 +1419,7 @@ class ImportRequest(Request["ImportResponse"]):
             Values of `KeyWrapType`.
         attributes: *Attributes* of the object: all of them, as exported.
         object: The object.
-            The item of the object (Symmetric Key, Certificate...).
+            An item whose tag is the type of the object.
     """
 
     OPERATION: ClassVar[Operation] = Operation.IMPORT
@@ -2110,7 +2110,7 @@ class PutRequest(Request["PutResponse"]):
         replaced_unique_identifier: *Replaced Unique Identifier* of the object this one replaces. If the
             client does not have that object, this one is new to it.
         object: The object.
-            The item of the object (Symmetric Key, Certificate...).
+            An item whose tag is the type of the object.
         attributes: *Attributes* the server sends with the object.
     """
 
@@ -2515,7 +2515,7 @@ class RegisterRequest(Request["RegisterResponse"]):
             Values of `ObjectType`.
         attributes: *Attributes* to give the object.
         object: The object.
-            The item of the object (Symmetric Key, Certificate...).
+            An item whose tag is the type of the object.
         protection_storage_masks: *Protection Storage Masks*: the acceptable ways of protecting the
             object in storage, any of which the server may use.
     """

@@ -88,14 +88,16 @@ leave nothing behind on the server.
 
 ## Other key types
 
-A key pair creates two objects. Each gets its own usage mask; shared attributes
-go in *Common Attributes*:
+A key pair creates two objects. Each gets its own usage mask and its own name (a
+name is of one object only: `.WithName(...)` gives the same to both, which some
+servers refuse); shared attributes go in *Common Attributes*:
 
 ```csharp
-// Algorithm, length and name go in Common Attributes; WithUsage takes the
+// Algorithm and length go in Common Attributes; WithUsage takes the
 // private key's mask first, then the public key's mask.
 CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
-    .WithName("signing-2026")
+    .WithPrivateKeyAttribute(Structures.Name("signing-2026"))
+    .WithPublicKeyAttribute(Structures.Name("signing-2026-public"))
     .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
     .Send();
 Id signingKey = pair.PrivateKeyUniqueIdentifier!;

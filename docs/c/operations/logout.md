@@ -94,7 +94,7 @@ done:
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `const kmip_item *` | **Required.** *Ticket* to invalidate. An item with tag `Ticket`. |
+| `ticket` | `const kmip_item *` | **Required.** *Ticket* to invalidate. An item with tag `KMIP_TAG_TICKET`. |
 
 ## The response
 

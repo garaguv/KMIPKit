@@ -31,7 +31,7 @@ use saphyr_parser::{Event, Parser};
 
 use crate::codegen::Spec;
 use crate::ffi::{self, Operation, Payload};
-use crate::{VERSIONS, cpp, go, java, node, python};
+use crate::{VERSIONS, cpp, go, ident, java, node, python};
 
 const TEXTS: &str = "docs/operations.yaml";
 const SUMMARY: &str = "docs/website/SUMMARY.md";
@@ -622,11 +622,9 @@ impl Sources {
     fn load(root: &Path, language: Language, spec: &Spec) -> Result<Sources, String> {
         let header = read(root, "crates/kmipkit-ffi/include/kmipkit_operations.h")?;
         let (structures, mut texts) = c_structures(&header);
-        if language == Language::Go {
-            let tags = go::tag_names(spec)?;
-            for text in texts.values_mut() {
-                *text = go_tag(text, &tags);
-            }
+        let tags = tag_constants(language, spec)?;
+        for text in texts.values_mut() {
+            *text = with_constant(text, &tags);
         }
         let types = match language {
             Language::Rust => BTreeMap::new(),
@@ -827,17 +825,36 @@ fn c_structures(
     (types, texts)
 }
 
-/// A text of the header with the tag it names as Go's constant:
-/// `RngParameters`, `TagRNGParameters`.
-fn go_tag(text: &str, tags: &BTreeMap<String, String>) -> String {
+/// The constant of each tag in `language`, by its Rust name: `RngParameters`,
+/// `TagRNGParameters` in Go.
+fn tag_constants(language: Language, spec: &Spec) -> Result<BTreeMap<String, String>, String> {
+    let go = go::tag_names(spec)?;
+    let mut constants = BTreeMap::new();
+    for entry in spec.tags.entries.values() {
+        let rust = ident::camel("Tag", &entry.name)?;
+        let constant = match language {
+            Language::Rust => format!("Tag::{rust}"),
+            Language::Cpp => format!("Tag::{}", cpp::cpp_pascal(&entry.name)?),
+            Language::C => format!("KMIP_TAG_{}", ffi::screaming(&entry.name)),
+            Language::Java | Language::Python | Language::Node => {
+                format!("Tag.{}", ffi::screaming(&entry.name))
+            }
+            Language::CSharp => format!("Tag.{rust}"),
+            Language::Go => format!("Tag{}", go[&rust.to_ascii_lowercase()]),
+        };
+        constants.insert(rust, constant);
+    }
+    Ok(constants)
+}
+
+/// A text of the header with the constant of the tag it names.
+fn with_constant(text: &str, tags: &BTreeMap<String, String>) -> String {
     let Some((before, rest)) = text.split_once("with tag `") else {
         return text.to_string();
     };
     let tag = rest.split('`').next().unwrap_or(rest);
-    let name = tags
-        .get(&tag.to_ascii_lowercase())
-        .map_or(tag, String::as_str);
-    format!("{before}with tag `Tag{name}{}", &rest[tag.len()..])
+    let name = tags.get(tag).map_or(tag, String::as_str);
+    format!("{before}with tag `{name}{}", &rest[tag.len()..])
 }
 
 /// The dataclasses of `operations.py`: `    name: type = default`.
@@ -1273,13 +1290,13 @@ mod tests {
     }
 
     #[test]
-    fn a_page_of_go_names_the_constant_of_a_tag() {
-        let tags = BTreeMap::from([("rngparameters".to_string(), "RNGParameters".to_string())]);
+    fn a_page_names_the_constant_of_a_tag() {
+        let tags = BTreeMap::from([("RngParameters".to_string(), "TagRNGParameters".to_string())]);
         assert_eq!(
-            go_tag("One. Items with tag `RngParameters`.", &tags),
+            with_constant("One. Items with tag `RngParameters`.", &tags),
             "One. Items with tag `TagRNGParameters`."
         );
-        assert_eq!(go_tag("The `Data`.", &tags), "The `Data`.");
+        assert_eq!(with_constant("The `Data`.", &tags), "The `Data`.");
     }
 
     #[test]

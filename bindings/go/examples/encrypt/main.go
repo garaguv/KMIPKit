@@ -17,12 +17,15 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
+var randomIV = true // the server makes the IV
+
 // gcm is how to encrypt: AES in GCM mode, which also authenticates the data.
 // CryptographicParameters has a field for each of the structure's; Item
 // writes those set, as the specification orders them.
 var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+	RandomIV:               &randomIV,
 }.Item())
 
 func example(ctx context.Context, client *kmipkit.Client, key string) error {

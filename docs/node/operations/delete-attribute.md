@@ -65,7 +65,7 @@ console.log('names:', (await names(key)).join(', '));
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP 2.x, means the ID Placeholder. |
 | `currentAttribute` | `Item` | *Current Attribute*: the attribute and value to delete. The item of one attribute. |
-| `attributeReference` | `Item` | *Attribute Reference*: the attribute to delete, with all its values. An item with tag `AttributeReference`. |
+| `attributeReference` | `Item` | *Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.ATTRIBUTE_REFERENCE`. |
 
 ## The response
 

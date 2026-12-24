@@ -106,7 +106,7 @@ reason, an error means that there is no data: never use a part of it.
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id \| None` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographic_parameters` | `Item \| None` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `Item \| None` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `Bytes \| DataSource \| None` | *Data* to decrypt. |
 | `iv_counter_nonce` | `Bytes \| None` | *IV/Counter/Nonce* used to encrypt. |
 | `correlation_value` | `Bytes \| None` | *Correlation Value*: continues the multi-part operation that returned this value. |

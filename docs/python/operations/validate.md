@@ -68,7 +68,7 @@ if chain_was_valid([Path("signer.der"), Path("authority.der")], signed_on):
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificates` | `Sequence[Item] \| None` | *Certificate*: certificates of the chain, given by value. Items with tag `Certificate`. |
+| `certificates` | `Sequence[Item] \| None` | *Certificate*: certificates of the chain, given by value. Items with tag `Tag.CERTIFICATE`. |
 | `unique_identifiers` | `Sequence[str \| Id] \| None` | *Unique Identifier* of certificates of the chain the server holds. |
 | `validity_date` | `int \| None` | *Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch. |
 

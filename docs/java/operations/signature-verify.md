@@ -80,7 +80,7 @@ Only `good` means that the file may be trusted.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Id` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `OperationData` | *Data* that was signed. |
 | `digestedData` | `byte[]` | *Digested Data*: the digest of the data, instead of the data. |
 | `signatureData` | `byte[]` | *Signature Data*: the signature to verify. |

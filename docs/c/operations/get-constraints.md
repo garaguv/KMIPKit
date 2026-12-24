@@ -99,7 +99,7 @@ No fields.
 
 | Field | Type | What it is |
 |---|---|---|
-| `constraints` | `const kmip_item *` | *Constraints* the server applies. An item with tag `Constraints`. |
+| `constraints` | `const kmip_item *` | *Constraints* the server applies. An item with tag `KMIP_TAG_CONSTRAINTS`. |
 
 ## What can go wrong
 

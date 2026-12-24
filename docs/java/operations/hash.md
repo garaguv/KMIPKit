@@ -71,7 +71,7 @@ static byte[] hashFile(Client client, Path file) throws java.io.IOException {
 
 | Field | Type | What it is |
 |---|---|---|
-| `cryptographicParameters` | `Item` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `OperationData` | *Data* to hash. |
 | `correlationValue` | `byte[]` | *Correlation Value*: continues the multi-part operation that returned this value. |
 | `initIndicator` | `Boolean` | *Init Indicator*: this is the first request of a multi-part operation. |

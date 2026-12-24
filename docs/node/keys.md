@@ -262,8 +262,8 @@ A password or a token that lives in the KMS, read when the program starts:
 the configuration has its name (`name=database-password`) or its Unique
 Identifier. The rules it follows, and how to change a secret, are in
 [secrets in a program's configuration](../config-secrets.md). It takes a
-*Secret Data*, and no other object of that page. Copy this
-function, from
+*Secret Data*, and no other object of that page, and it accepts one whose
+*State* the KMS does not give. Copy this function, from
 [`config-secret.ts`](../../bindings/node/examples/config-secret.ts), with the
 imports it needs:
 
@@ -276,8 +276,8 @@ import { type Client, State, Tag } from 'kmipkit';
 <!-- node-example: bindings/node/examples/config-secret.ts#secret -->
 ```ts
 /** The text of the secret `reference` names: `name=NAME`, or a Unique Identifier. It fails if there is
- * not exactly one, if it was revoked, if it is empty or if it is not text; no message has the
- * value. */
+ * not exactly one, if it was revoked, if its state cannot be read, if it is empty or if it is not
+ * text; no message has the value. */
 export async function secret(client: Client, reference: string): Promise<string> {
   let ids = [reference];
   if (reference.startsWith('name=')) {
@@ -287,8 +287,12 @@ export async function secret(client: Client, reference: string): Promise<string>
   if (ids.length !== 1) {
     throw new Error(`${reference}: the KMS has ${String(ids.length)} objects with that name`);
   }
-  const { attributes } = await client.getAttributes(ids[0]!, { attributeReferences: [Tag.STATE] });
-  const state = attributes?.get(Tag.STATE)?.getEnumeration();
+  const read = await client.getAttributes(ids[0]!, { attributeReferences: [Tag.STATE] });
+  // Set apart, and not an error, with UnreadableAttributes.KEEP or a profile that has it.
+  if (read.unreadAttributes.some((item) => item.tag === Tag.STATE)) {
+    throw new Error(`${reference}: its state cannot be read`);
+  }
+  const state = read.attributes?.get(Tag.STATE)?.getEnumeration();
   if (state !== undefined && state !== State.PRE_ACTIVE && state !== State.ACTIVE) {
     throw new Error(`${reference}: it was revoked or destroyed`);
   }

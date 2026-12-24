@@ -104,7 +104,7 @@ A private key in PKCS#8 is registered in the same way, with
 |---|---|---|
 | `object_type` | `uint32_t` | **Required.** *Object Type* of the object. Values of `ObjectType`. |
 | `attributes` | `const kmip_attributes *` | *Attributes* to give the object. |
-| `object` | `const kmip_item *` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `const kmip_item *` | **Required.** The object. An item whose tag is the type of the object. |
 | `protection_storage_masks` | `kmip_u32_list` | *Protection Storage Masks*: the acceptable ways of protecting the object in storage, any of which the server may use. |
 
 ## The response

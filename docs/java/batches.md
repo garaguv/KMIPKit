@@ -198,7 +198,7 @@ kept with its own: without them neither opens.
   [verification of a server](../interop.md) measures all three, in its table
   *Crypto-agility*.
 - **Operations whose answer must have *Data*** (*RNG Retrieve*,
-  *Encapsulate*, *Decapsulate*) cannot be read without it: `results.get`
+  *Encapsulate*) cannot be read without it: `results.get`
   throws for them. Use it with those whose output another request takes.
 
 ## Asynchronous operations

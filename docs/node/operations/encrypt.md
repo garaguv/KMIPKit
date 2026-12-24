@@ -122,7 +122,7 @@ ciphertext can be shorter than its part: write what arrives, in order.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `Uint8Array \| DataSource` | *Data* to encrypt. |
 | `ivCounterNonce` | `Uint8Array` | *IV/Counter/Nonce*, if the mode needs one and the server is not asked to generate it. |
 | `correlationValue` | `Uint8Array` | *Correlation Value*: continues the multi-part operation that returned this value. |

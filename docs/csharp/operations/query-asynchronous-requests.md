@@ -83,14 +83,14 @@ static bool StillKnown(Client client, byte[] correlation)
 
 | Field | Type | What it is |
 |---|---|---|
-| `AsynchronousCorrelationValues` | `Item?` | *Asynchronous Correlation Values*: only these requests. An item with tag `AsynchronousCorrelationValues`. |
-| `Operations` | `Item?` | *Operations*: only the requests of these operations. An item with tag `Operations`. |
+| `AsynchronousCorrelationValues` | `Item?` | *Asynchronous Correlation Values*: only these requests. An item with tag `Tag.AsynchronousCorrelationValues`. |
+| `Operations` | `Item?` | *Operations*: only the requests of these operations. An item with tag `Tag.Operations`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `AsynchronousRequests` | `IReadOnlyList<Item>?` | *Asynchronous Request*, once for each request that matches. Items with tag `AsynchronousRequest`. |
+| `AsynchronousRequests` | `IReadOnlyList<Item>?` | *Asynchronous Request*, once for each request that matches. Items with tag `Tag.AsynchronousRequest`. |
 
 ## What can go wrong
 

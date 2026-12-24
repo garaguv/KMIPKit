@@ -100,7 +100,7 @@ func exportWrapped(
 | `ObjectType` | `ObjectType` | *Object Type* of the object. Values of `ObjectType`. |
 | `UniqueIdentifier` | `ID` | *Unique Identifier* of the object. |
 | `Attributes` | `*Attributes` | *Attributes*: all those of the object. |
-| `Object` | `*Item` | The object. The item of the object (Symmetric Key, Certificate...). |
+| `Object` | `*Item` | The object. An item whose tag is the type of the object. |
 
 ## What can go wrong
 

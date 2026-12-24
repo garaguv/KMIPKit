@@ -52,7 +52,7 @@ auto res = client.send(req, call);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `attribute_references` | `std::vector<Item>` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `AttributeReference`. |
+| `attribute_references` | `std::vector<Item>` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag::AttributeReference`. |
 
 ## The response
 

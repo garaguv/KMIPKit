@@ -79,7 +79,7 @@ static Id ImportOrReplace(Client target, ExportResponse exported, bool replace)
 | `ReplaceExisting` | `bool?` | *Replace Existing*: replace an object with the same identifier, if there is one, instead of failing. |
 | `KeyWrapType` | `uint` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`; 0 if absent. |
 | `Attributes` | `Attributes?` | *Attributes* of the object: all of them, as exported. |
-| `Object` | `Item?` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `Object` | `Item?` | **Required.** The object. An item whose tag is the type of the object. |
 
 ## The response
 

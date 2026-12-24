@@ -117,7 +117,7 @@ of a customer is lost, the same call makes it again, with the same bytes.
 | `object_type` | `int` | **Required.** *Object Type* to create: a symmetric key or secret data. Values of `ObjectType`. |
 | `unique_identifiers` | `Sequence[str \| Id] \| None` | *Unique Identifier* of each object to derive from; at least one. |
 | `derivation_method` | `int` | **Required.** *Derivation Method*. Values of `DerivationMethod`. |
-| `derivation_parameters` | `Item \| None` | **Required.** *Derivation Parameters*. An item with tag `DerivationParameters`. |
+| `derivation_parameters` | `Item \| None` | **Required.** *Derivation Parameters*. An item with tag `Tag.DERIVATION_PARAMETERS`. |
 | `attributes` | `Attributes \| None` | *Attributes* of the new object; its length must be among them. |
 
 ## The response

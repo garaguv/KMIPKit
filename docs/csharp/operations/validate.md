@@ -63,7 +63,7 @@ static bool WasValid(Client client, IReadOnlyList<byte[]> chain, DateTimeOffset 
 
 | Field | Type | What it is |
 |---|---|---|
-| `Certificates` | `IReadOnlyList<Item>?` | *Certificate*: certificates of the chain, given by value. Items with tag `Certificate`. |
+| `Certificates` | `IReadOnlyList<Item>?` | *Certificate*: certificates of the chain, given by value. Items with tag `Tag.Certificate`. |
 | `UniqueIdentifiers` | `IReadOnlyList<Id>?` | *Unique Identifier* of certificates of the chain the server holds. |
 | `ValidityDate` | `long?` | *Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch. |
 

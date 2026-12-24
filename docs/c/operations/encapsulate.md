@@ -136,7 +136,7 @@ static kmip_status agree(kmip_client *sender, const char *public_key, kmip_clien
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `kmip_id` | **Required.** *Unique Identifier* of the public key to encapsulate for. |
-| `cryptographic_parameters` | `const kmip_item *` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `const kmip_item *` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`. |
 | `attributes` | `const kmip_attributes *` | *Attributes* of the new secret. |
 
 ## The response

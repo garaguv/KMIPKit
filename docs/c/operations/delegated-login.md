@@ -113,16 +113,16 @@ password.
 
 | Field | Type | What it is |
 |---|---|---|
-| `lease_time` | `const kmip_item *` | *Lease Time*: how long the ticket should last. An item with tag `LeaseTime`. |
+| `lease_time` | `const kmip_item *` | *Lease Time*: how long the ticket should last. An item with tag `KMIP_TAG_LEASE_TIME`. |
 | `request_count` | `const int32_t *` | *Request Count*: how many requests may be made with the ticket. |
-| `usage_limits` | `const kmip_item *` | *Usage Limits* for the operations performed with the ticket. An item with tag `UsageLimits`. |
-| `rights` | `const kmip_item *` | **Required.** *Rights* the ticket gives its holder. An item with tag `Rights`. |
+| `usage_limits` | `const kmip_item *` | *Usage Limits* for the operations performed with the ticket. An item with tag `KMIP_TAG_USAGE_LIMITS`. |
+| `rights` | `const kmip_item *` | **Required.** *Rights* the ticket gives its holder. An item with tag `KMIP_TAG_RIGHTS`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `const kmip_item *` | *Ticket*: the ticket. An item with tag `Ticket`. |
+| `ticket` | `const kmip_item *` | *Ticket*: the ticket. An item with tag `KMIP_TAG_TICKET`. |
 
 ## What can go wrong
 

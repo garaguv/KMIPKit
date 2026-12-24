@@ -59,13 +59,13 @@ public sealed class RegisterRequest : Request<RegisterResponse>
 
     /// <summary>
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     /// </summary>
     public Item? Object { get; set; }
 
     /// <summary>
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     /// </summary>
     public RegisterRequest WithObject(Item? value)
     {

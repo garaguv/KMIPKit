@@ -33,7 +33,10 @@ public class KmipKitProperties {
     private Path profileFile;
     /** ttlv-tls (default), ttlv-https, json-https or xml-https. */
     private String transport = "ttlv-tls";
-    /** The time a request may take, connecting included. Default: the library's. */
+    /**
+     * How long each read and each write may take, and the whole TLS handshake; connecting too, unless connectTimeout
+     * is set. A whole request has ClientOptions.exchangeTimeout. Default: the library's.
+     */
     private Duration timeout;
     /** The time connecting may take. Default: the library's. */
     private Duration connectTimeout;

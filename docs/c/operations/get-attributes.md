@@ -105,7 +105,7 @@ static kmip_status print_vendor_attribute(kmip_client *client, const char *id, c
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `kmip_id` | *Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `attribute_references` | `kmip_item_list` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `AttributeReference`. |
+| `attribute_references` | `kmip_item_list` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`. |
 
 ## The response
 

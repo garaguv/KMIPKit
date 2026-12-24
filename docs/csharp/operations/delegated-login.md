@@ -77,16 +77,16 @@ send it as carefully as a password.
 
 | Field | Type | What it is |
 |---|---|---|
-| `LeaseTime` | `Item?` | *Lease Time*: how long the ticket should last. An item with tag `LeaseTime`. |
+| `LeaseTime` | `Item?` | *Lease Time*: how long the ticket should last. An item with tag `Tag.LeaseTime`. |
 | `RequestCount` | `int?` | *Request Count*: how many requests may be made with the ticket. |
-| `UsageLimits` | `Item?` | *Usage Limits* for the operations performed with the ticket. An item with tag `UsageLimits`. |
-| `Rights` | `Item?` | **Required.** *Rights* the ticket gives its holder. An item with tag `Rights`. |
+| `UsageLimits` | `Item?` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag.UsageLimits`. |
+| `Rights` | `Item?` | **Required.** *Rights* the ticket gives its holder. An item with tag `Tag.Rights`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `Ticket` | `Item?` | *Ticket*: the ticket. An item with tag `Ticket`. |
+| `Ticket` | `Item?` | *Ticket*: the ticket. An item with tag `Tag.Ticket`. |
 
 ## What can go wrong
 

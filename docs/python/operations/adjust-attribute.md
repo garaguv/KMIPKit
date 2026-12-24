@@ -75,9 +75,9 @@ same result.
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id \| None` | *Unique Identifier* of the object to adjust. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `attribute_reference` | `Item \| None` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `AttributeReference`. |
+| `attribute_reference` | `Item \| None` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.ATTRIBUTE_REFERENCE`. |
 | `adjustment_type` | `int` | **Required.** *Adjustment Type*: what to do to the value. Values of `AdjustmentType`. |
-| `adjustment_value` | `Item \| None` | *Adjustment Value*: by how much (one, if absent). An item with tag `AdjustmentValue`. |
+| `adjustment_value` | `Item \| None` | *Adjustment Value*: by how much (one, if absent). An item with tag `Tag.ADJUSTMENT_VALUE`. |
 
 ## The response
 

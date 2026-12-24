@@ -280,7 +280,7 @@ type ProbeResult struct {
 // StatusInvalidArgument, before anything is sent.
 //
 // The end of ctx, at any moment, stops the measuring: what is under way is
-// waited for (at most Connection.Timeout), the objects of the run are
+// waited for (at most Connection.ExchangeTimeout), the objects of the run are
 // destroyed, and Probe returns both the result, with Stopped and what
 // remains, and an error that is ctx.Err() to errors.Is. If ctx had ended
 // before the call, nothing is sent, and it returns both too. A program that

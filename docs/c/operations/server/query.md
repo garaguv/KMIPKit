@@ -100,7 +100,7 @@ static kmip_status serve(kmip_connection *connection, kmip_error **error)
 | Field | Type | What it is |
 |---|---|---|
 | `query_functions` | `kmip_u32_list` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `object_groups` | `const kmip_item *` | *Object Groups*: answer for the members of these groups only. An item with tag `ObjectGroups`. |
+| `object_groups` | `const kmip_item *` | *Object Groups*: answer for the members of these groups only. An item with tag `KMIP_TAG_OBJECT_GROUPS`. |
 
 ## What the client answers
 
@@ -109,18 +109,18 @@ static kmip_status serve(kmip_connection *connection, kmip_error **error)
 | `operations` | `kmip_u32_list` | *Operation*, once for each one supported. Values of `Operation`. |
 | `object_types` | `kmip_u32_list` | *Object Type*, once for each one supported. Values of `ObjectType`. |
 | `vendor_identification` | `const char *` | *Vendor Identification*: who made the server. |
-| `server_information` | `const kmip_item *` | *Server Information*. An item with tag `ServerInformation`. |
+| `server_information` | `const kmip_item *` | *Server Information*. An item with tag `KMIP_TAG_SERVER_INFORMATION`. |
 | `application_namespaces` | `kmip_text_list` | *Application Namespace*, once for each one supported. |
-| `extension_information` | `kmip_item_list` | *Extension Information*, once for each extension. Items with tag `ExtensionInformation`. |
+| `extension_information` | `kmip_item_list` | *Extension Information*, once for each extension. Items with tag `KMIP_TAG_EXTENSION_INFORMATION`. |
 | `attestation_types` | `kmip_u32_list` | *Attestation Type*, once for each one supported. Values of `AttestationType`. |
-| `rng_parameters` | `kmip_item_list` | *RNG Parameters*, once for each random number generator. Items with tag `RngParameters`. |
-| `profile_information` | `kmip_item_list` | *Profile Information*, once for each profile. Items with tag `ProfileInformation`. |
-| `validation_information` | `kmip_item_list` | *Validation Information*, once for each validation. Items with tag `ValidationInformation`. |
-| `capability_information` | `kmip_item_list` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `CapabilityInformation`. |
+| `rng_parameters` | `kmip_item_list` | *RNG Parameters*, once for each random number generator. Items with tag `KMIP_TAG_RNG_PARAMETERS`. |
+| `profile_information` | `kmip_item_list` | *Profile Information*, once for each profile. Items with tag `KMIP_TAG_PROFILE_INFORMATION`. |
+| `validation_information` | `kmip_item_list` | *Validation Information*, once for each validation. Items with tag `KMIP_TAG_VALIDATION_INFORMATION`. |
+| `capability_information` | `kmip_item_list` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `KMIP_TAG_CAPABILITY_INFORMATION`. |
 | `client_registration_methods` | `kmip_u32_list` | *Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`. |
-| `defaults_information` | `const kmip_item *` | *Defaults Information*. An item with tag `DefaultsInformation`. |
+| `defaults_information` | `const kmip_item *` | *Defaults Information*. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`. |
 | `protection_storage_masks` | `kmip_u32_list` | *Protection Storage Masks* the server supports. |
-| `credential_information` | `const kmip_item *` | *Credential Information*. KMIP 3.0. An item with tag `CredentialInformation`. |
+| `credential_information` | `const kmip_item *` | *Credential Information*. KMIP 3.0. An item with tag `KMIP_TAG_CREDENTIAL_INFORMATION`. |
 
 ## What can go wrong
 

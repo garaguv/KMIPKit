@@ -55,9 +55,9 @@ auto res = client.send(req, call);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the object to adjust. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `attribute_reference` | `Item` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `AttributeReference`. |
+| `attribute_reference` | `Item` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag::AttributeReference`. |
 | `adjustment_type` | `spec::AdjustmentType` | **Required.** *Adjustment Type*: what to do to the value. Values of `AdjustmentType`. |
-| `adjustment_value` | `std::optional<Item>` | *Adjustment Value*: by how much (one, if absent). An item with tag `AdjustmentValue`. |
+| `adjustment_value` | `std::optional<Item>` | *Adjustment Value*: by how much (one, if absent). An item with tag `Tag::AdjustmentValue`. |
 
 ## The response
 

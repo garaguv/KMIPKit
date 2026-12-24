@@ -122,9 +122,9 @@ data, or to change its key:
 | `kmip_envelope_accept` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `kmip_envelope_accept_any_key` | Opens data sealed with any key the client may use. | Off. |
 | `kmip_envelope_set_segment_size` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
-| `kmip_envelope_set_reuse_data_key` | One data key for up to `messages` messages and `time_ms` milliseconds. | Off. |
-| `kmip_envelope_set_reuse_data_key_bytes` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
-| `kmip_envelope_set_cache_data_keys` | Keeps up to `entries` opened data keys, each for `time_ms` milliseconds. | Off. |
+| `kmip_envelope_set_reuse_data_key` | One data key for up to `messages` messages (2^32 at most) and `time_ms` milliseconds. Zero for either turns it off. | Off. |
+| `kmip_envelope_set_reuse_data_key_bytes` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
+| `kmip_envelope_set_cache_data_keys` | Keeps up to `entries` opened data keys, each for `time_ms` milliseconds. Zero for either turns it off. | Off. |
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `kmip_envelope_clear_data_keys` (from 1.3.0 on)

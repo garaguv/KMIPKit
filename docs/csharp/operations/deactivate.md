@@ -61,7 +61,7 @@ if (message is not null)
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `Id?` | **Required.** *Unique Identifier* of the object to deactivate. |
-| `DeactivationReason` | `Item?` | *Deactivation Reason*. An item with tag `DeactivationReason`. |
+| `DeactivationReason` | `Item?` | *Deactivation Reason*. An item with tag `Tag.DeactivationReason`. |
 | `DeactivationDate` | `long?` | *Deactivation Date*: when the deactivation happened, in seconds since the Unix epoch. |
 
 ## The response

@@ -72,7 +72,7 @@ static bool AddContactIfMissing(Client client, string key, string contact)
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `Id?` | *Unique Identifier* of the object. |
-| `AttributeReferences` | `IReadOnlyList<Item>?` | *Attribute Reference*: the attributes the object has. Items with tag `AttributeReference`. |
+| `AttributeReferences` | `IReadOnlyList<Item>?` | *Attribute Reference*: the attributes the object has. Items with tag `Tag.AttributeReference`. |
 
 ## What can go wrong
 

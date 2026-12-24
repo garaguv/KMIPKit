@@ -101,7 +101,7 @@ one program change them.
 
 | Field | Type | What it is |
 |---|---|---|
-| `constraints` | `const kmip_item *` | *Constraints* to apply from now on. An item with tag `Constraints`. |
+| `constraints` | `const kmip_item *` | *Constraints* to apply from now on. An item with tag `KMIP_TAG_CONSTRAINTS`. |
 
 ## The response
 

@@ -65,7 +65,7 @@ A request with an empty `Constraints` removes every rule of the server.
 
 | Field | Type | What it is |
 |---|---|---|
-| `constraints` | `std::optional<Item>` | *Constraints* to apply from now on. An item with tag `Constraints`. |
+| `constraints` | `std::optional<Item>` | *Constraints* to apply from now on. An item with tag `Tag::Constraints`. |
 
 ## The response
 

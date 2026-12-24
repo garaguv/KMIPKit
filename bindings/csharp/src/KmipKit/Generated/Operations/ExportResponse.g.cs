@@ -50,7 +50,7 @@ public sealed class ExportResponse : Response, IEquatable<ExportResponse>
 
     /// <summary>
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     /// </summary>
     public Item? Object { get; }
 

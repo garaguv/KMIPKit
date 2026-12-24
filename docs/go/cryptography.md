@@ -42,9 +42,12 @@ requests; kept in a variable, the same option serves *Encrypt* and
 *Decrypt*.
 
 ```go
+var randomIV = true // the server makes the IV
+
 var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+	RandomIV:               &randomIV,
 }.Item())
 
 func roundTrip(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, plaintext, associated []byte) error {
@@ -70,7 +73,9 @@ func roundTrip(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, plai
 }
 ```
 
-The server chose the IV and returned it. A program that must choose it
+`RandomIV` asks the server to make the IV, and the answer has it. Without that,
+and without an IV in the request, some servers choose one and others refuse
+(Utimaco ESKM 8.54.9 does). A program that must choose it
 gives `kmipkit.WithIV(iv)` to *Encrypt* (the field `IVCounterNonce`); most
 servers refuse a GCM IV of the wrong length. With no
 `CryptographicParameters`, the server uses those

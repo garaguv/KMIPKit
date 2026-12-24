@@ -94,7 +94,7 @@ programs expect.
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id \| None` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographic_parameters` | `Item \| None` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `Item \| None` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `Bytes \| DataSource \| None` | *Data* to sign. |
 | `digested_data` | `Bytes \| None` | *Digested Data*: the digest of the data, instead of the data. |
 | `correlation_value` | `Bytes \| None` | *Correlation Value*: continues the multi-part operation that returned this value. |

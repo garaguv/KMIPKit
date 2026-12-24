@@ -71,14 +71,14 @@ static boolean stillKnown(Client client, byte[] correlation) {
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronousCorrelationValues` | `Item` | *Asynchronous Correlation Values*: only these requests. An item with tag `AsynchronousCorrelationValues`. |
-| `operations` | `Item` | *Operations*: only the requests of these operations. An item with tag `Operations`. |
+| `asynchronousCorrelationValues` | `Item` | *Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`. |
+| `operations` | `Item` | *Operations*: only the requests of these operations. An item with tag `Tag.OPERATIONS`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronousRequests` | `List<Item>` | *Asynchronous Request*, once for each request that matches. Items with tag `AsynchronousRequest`. |
+| `asynchronousRequests` | `List<Item>` | *Asynchronous Request*, once for each request that matches. Items with tag `Tag.ASYNCHRONOUS_REQUEST`. |
 
 ## What can go wrong
 

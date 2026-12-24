@@ -88,7 +88,7 @@ they wrote would be lost, because KMIP has no way to lock them.
 
 | Field | Type | What it is |
 |---|---|---|
-| `constraints` | `Item` | *Constraints* to apply from now on. An item with tag `Constraints`. |
+| `constraints` | `Item` | *Constraints* to apply from now on. An item with tag `Tag.CONSTRAINTS`. |
 
 ## The response
 

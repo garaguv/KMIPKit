@@ -45,14 +45,14 @@ auto res = client.query_asynchronous_requests(req);
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronous_correlation_values` | `std::optional<Item>` | *Asynchronous Correlation Values*: only these requests. An item with tag `AsynchronousCorrelationValues`. |
-| `operations` | `std::optional<Item>` | *Operations*: only the requests of these operations. An item with tag `Operations`. |
+| `asynchronous_correlation_values` | `std::optional<Item>` | *Asynchronous Correlation Values*: only these requests. An item with tag `Tag::AsynchronousCorrelationValues`. |
+| `operations` | `std::optional<Item>` | *Operations*: only the requests of these operations. An item with tag `Tag::Operations`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronous_requests` | `std::vector<Item>` | *Asynchronous Request*, once for each request that matches. Items with tag `AsynchronousRequest`. |
+| `asynchronous_requests` | `std::vector<Item>` | *Asynchronous Request*, once for each request that matches. Items with tag `Tag::AsynchronousRequest`. |
 
 ## What can go wrong
 

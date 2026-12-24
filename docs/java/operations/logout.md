@@ -61,7 +61,7 @@ static void logout(Client client, Item ticket) {
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `Item` | **Required.** *Ticket* to invalidate. An item with tag `Ticket`. |
+| `ticket` | `Item` | **Required.** *Ticket* to invalidate. An item with tag `Tag.TICKET`. |
 
 ## The response
 

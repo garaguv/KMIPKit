@@ -91,15 +91,15 @@ request of the ticket.
 
 | Field | Type | What it is |
 |---|---|---|
-| `lease_time` | `Item \| None` | *Lease Time*: how long the ticket should last. An item with tag `LeaseTime`. |
+| `lease_time` | `Item \| None` | *Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`. |
 | `request_count` | `int \| None` | *Request Count*: how many requests may be made with the ticket. |
-| `usage_limits` | `Item \| None` | *Usage Limits* for the operations performed with the ticket. An item with tag `UsageLimits`. |
+| `usage_limits` | `Item \| None` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `Item` | *Ticket*: the ticket. An item with tag `Ticket`. |
+| `ticket` | `Item` | *Ticket*: the ticket. An item with tag `Tag.TICKET`. |
 
 ## What can go wrong
 

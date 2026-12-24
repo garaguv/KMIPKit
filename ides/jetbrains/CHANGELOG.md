@@ -10,6 +10,11 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- The snippet that encrypts asks the server to make the IV (*Random IV*): some
+  servers refuse a request that neither gives an IV nor asks for one.
+
 ## [1.2.0] - 2026-12-24
 
 ### Added

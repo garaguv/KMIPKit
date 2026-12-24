@@ -102,12 +102,15 @@ with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened,
 A key pair is created in one request, with attributes for both halves and
 for each: the algorithm and the length, and `WithName` and `WithAttribute`,
 go in the common attributes; `WithKeyPairUsage(private, public)`,
-`WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key:
+`WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key.
+A name is of one object only, so give each key its own: `WithName` gives the
+same to both, which some servers refuse:
 
 ```go
 func rsaKeyPair(ctx context.Context, client *kmipkit.Client) (private, public kmipkit.ID, err error) {
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithName("signer"),
+		kmipkit.WithPrivateKeyAttribute(kmipkit.Name("signer")),
+		kmipkit.WithPublicKeyAttribute(kmipkit.Name("signer-public")),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
@@ -361,8 +364,8 @@ A password or a token that lives in the KMS, read when the program starts:
 the configuration has its name (`name=database-password`) or its Unique
 Identifier. The rules it follows, and how to change a secret, are in
 [secrets in a program's configuration](../config-secrets.md). It takes a
-*Secret Data*, and no other object of that page. Copy the function
-`secret` of this program:
+*Secret Data*, and no other object of that page, and it accepts one whose
+*State* the KMS does not give. Copy the function `secret` of this program:
 
 <!-- go-example: bindings/go/examples/config_secret/main.go -->
 ```go
@@ -390,7 +393,8 @@ import (
 
 // secret is the text of the secret that reference names: name=NAME, or a
 // Unique Identifier. It fails if there is not exactly one, if it was revoked,
-// if it is empty or if it is not text; no error has the value.
+// if its state cannot be read, if it is empty or if it is not text; no error
+// has the value.
 func secret(ctx context.Context, client *kmipkit.Client, reference string) (string, error) {
 	id := kmipkit.TextID(reference)
 	if name, ok := strings.CutPrefix(reference, "name="); ok {
@@ -407,6 +411,12 @@ func secret(ctx context.Context, client *kmipkit.Client, reference string) (stri
 		kmipkit.WithAttributeReference(kmipkit.TagState)))
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", reference, err)
+	}
+	// Set apart, and not an error, with UnreadableAttributesKeep or a profile that has it.
+	for _, item := range read.UnreadAttributes {
+		if item.Tag == kmipkit.TagState {
+			return "", fmt.Errorf("%s: its state cannot be read", reference)
+		}
 	}
 	if state, ok := read.Attributes.Get(kmipkit.TagState).AsEnumeration(); ok &&
 		kmipkit.State(state) != kmipkit.StatePreActive && kmipkit.State(state) != kmipkit.StateActive {

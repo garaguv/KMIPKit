@@ -97,7 +97,7 @@ the message and the codes go from one to the other.
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id \| None` | **Required.** *Unique Identifier* of the public key to encapsulate for. |
-| `cryptographic_parameters` | `Item \| None` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `Item \| None` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `attributes` | `Attributes \| None` | *Attributes* of the new secret. |
 
 ## The response

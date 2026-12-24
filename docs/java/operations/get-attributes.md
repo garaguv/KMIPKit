@@ -69,7 +69,7 @@ object such an attribute.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Id` | *Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `attributeReferences` | `List<Item>` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `AttributeReference`. |
+| `attributeReferences` | `List<Item>` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.ATTRIBUTE_REFERENCE`. |
 
 ## The response
 

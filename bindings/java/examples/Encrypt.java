@@ -31,6 +31,7 @@ public final class Encrypt {
         return new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
+            .randomIv(true) // the server makes the IV
             .item();
     }
 

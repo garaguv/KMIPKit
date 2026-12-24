@@ -96,7 +96,7 @@ static kmip_status report_compromise(kmip_client *client, const char *key, int64
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `kmip_id` | *Unique Identifier* of the object to revoke. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `revocation_reason` | `const kmip_item *` | *Revocation Reason*. Required in KMIP 2.x. An item with tag `RevocationReason`. |
+| `revocation_reason` | `const kmip_item *` | *Revocation Reason*. Required in KMIP 2.x. An item with tag `KMIP_TAG_REVOCATION_REASON`. |
 | `compromise_occurrence_date` | `const int64_t *` | *Compromise Occurrence Date*: when the key was compromised, if that is the reason and it is known; in seconds since the Unix epoch. |
 
 ## The response

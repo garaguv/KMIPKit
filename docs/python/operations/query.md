@@ -85,7 +85,7 @@ of the operation as what counts.
 | Field | Type | What it is |
 |---|---|---|
 | `query_functions` | `Sequence[int] \| None` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `object_groups` | `Item \| None` | *Object Groups*: answer for the members of these groups only. An item with tag `ObjectGroups`. |
+| `object_groups` | `Item \| None` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`. |
 
 ## The response
 
@@ -94,18 +94,18 @@ of the operation as what counts.
 | `operations` | `tuple[int, ...] \| None` | *Operation*, once for each one supported. Values of `Operation`. |
 | `object_types` | `tuple[int, ...] \| None` | *Object Type*, once for each one supported. Values of `ObjectType`. |
 | `vendor_identification` | `str \| None` | *Vendor Identification*: who made the server. |
-| `server_information` | `Item \| None` | *Server Information*. An item with tag `ServerInformation`. |
+| `server_information` | `Item \| None` | *Server Information*. An item with tag `Tag.SERVER_INFORMATION`. |
 | `application_namespaces` | `tuple[str, ...] \| None` | *Application Namespace*, once for each one supported. |
-| `extension_information` | `tuple[Item, ...] \| None` | *Extension Information*, once for each extension. Items with tag `ExtensionInformation`. |
+| `extension_information` | `tuple[Item, ...] \| None` | *Extension Information*, once for each extension. Items with tag `Tag.EXTENSION_INFORMATION`. |
 | `attestation_types` | `tuple[int, ...] \| None` | *Attestation Type*, once for each one supported. Values of `AttestationType`. |
-| `rng_parameters` | `tuple[Item, ...] \| None` | *RNG Parameters*, once for each random number generator. Items with tag `RngParameters`. |
-| `profile_information` | `tuple[Item, ...] \| None` | *Profile Information*, once for each profile. Items with tag `ProfileInformation`. |
-| `validation_information` | `tuple[Item, ...] \| None` | *Validation Information*, once for each validation. Items with tag `ValidationInformation`. |
-| `capability_information` | `tuple[Item, ...] \| None` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `CapabilityInformation`. |
+| `rng_parameters` | `tuple[Item, ...] \| None` | *RNG Parameters*, once for each random number generator. Items with tag `Tag.RNG_PARAMETERS`. |
+| `profile_information` | `tuple[Item, ...] \| None` | *Profile Information*, once for each profile. Items with tag `Tag.PROFILE_INFORMATION`. |
+| `validation_information` | `tuple[Item, ...] \| None` | *Validation Information*, once for each validation. Items with tag `Tag.VALIDATION_INFORMATION`. |
+| `capability_information` | `tuple[Item, ...] \| None` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag.CAPABILITY_INFORMATION`. |
 | `client_registration_methods` | `tuple[int, ...] \| None` | *Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`. |
-| `defaults_information` | `Item \| None` | *Defaults Information*. An item with tag `DefaultsInformation`. |
+| `defaults_information` | `Item \| None` | *Defaults Information*. An item with tag `Tag.DEFAULTS_INFORMATION`. |
 | `protection_storage_masks` | `tuple[int, ...] \| None` | *Protection Storage Masks* the server supports. |
-| `credential_information` | `Item \| None` | *Credential Information*. KMIP 3.0. An item with tag `CredentialInformation`. |
+| `credential_information` | `Item \| None` | *Credential Information*. KMIP 3.0. An item with tag `Tag.CREDENTIAL_INFORMATION`. |
 
 ## What can go wrong
 

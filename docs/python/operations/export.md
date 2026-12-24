@@ -89,7 +89,7 @@ still wrapped.
 | `key_format_type` | `int` | *Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent. |
 | `key_wrap_type` | `int` | *Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent. |
 | `key_compression_type` | `int` | *Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent. |
-| `key_wrapping_specification` | `Item \| None` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `KeyWrappingSpecification`. |
+| `key_wrapping_specification` | `Item \| None` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KEY_WRAPPING_SPECIFICATION`. |
 
 ## The response
 
@@ -98,7 +98,7 @@ still wrapped.
 | `object_type` | `int` | *Object Type* of the object. Values of `ObjectType`. |
 | `unique_identifier` | `str \| Id` | *Unique Identifier* of the object. |
 | `attributes` | `Attributes` | *Attributes*: all those of the object. |
-| `object` | `Item` | The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item` | The object. An item whose tag is the type of the object. |
 
 ## What can go wrong
 

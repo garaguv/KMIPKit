@@ -354,7 +354,7 @@ struct CreateCredentialRequest {
     Attributes attributes{};
     /// The credential: a *Password Credential*, *Device Credential*, *Hashed
     /// Password Credential*, *OTP Credential* or *Certificate*.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     Item credential{};
 
     static constexpr spec::Operation operation = spec::Operation::CreateCredential;
@@ -1055,7 +1055,7 @@ struct ExportResponse {
     /// *Attributes*: all those of the object.
     Attributes attributes{};
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     Item object{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
@@ -1107,7 +1107,7 @@ struct GetResponse {
     /// *Unique Identifier* of the object.
     Id unique_identifier{};
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     Item object{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
@@ -1342,7 +1342,7 @@ struct ImportRequest {
     /// *Attributes* of the object: all of them, as exported.
     Attributes attributes{};
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     Item object{};
 
     static constexpr spec::Operation operation = spec::Operation::Import;
@@ -2042,7 +2042,7 @@ struct PutRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> replaced_unique_identifier{};
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     Item object{};
     /// *Attributes* the server sends with the object.
     /// `std::nullopt` if absent.
@@ -2423,7 +2423,7 @@ struct RegisterRequest {
     /// *Attributes* to give the object.
     Attributes attributes{};
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     Item object{};
     /// *Protection Storage Masks*: the acceptable ways of protecting the
     /// object in storage, any of which the server may use.

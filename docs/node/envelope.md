@@ -39,9 +39,9 @@ calls running (`await envelope.accept(key)`):
 | `accept: [key]` | `accept(key)`, one key in each call | Also opens data sealed with another KMS key: an older one, after a rotation | Only the envelope's key |
 | `acceptAnyKey: true` | `acceptAnyKey()` | Opens data sealed with any key the client may use | Off |
 | `segmentSize` | `segmentSize(size)` | The size of the segments it seals, 16 bytes to 16 MiB | 64 KiB |
-| `reuseDataKey: { messages, ms }` | `reuseDataKey(messages, ms)` | One data key for up to so many messages, for so long | Off |
-| `reuseDataKeyBytes` | `reuseDataKeyBytes(size)` | How many bytes that data key seals, up to 1 TiB | 1 GiB |
-| `cacheDataKeys: { entries, ms }` | `cacheDataKeys(entries, ms)` | Keeps so many opened data keys, each for so long | Off |
+| `reuseDataKey: { messages, ms }` | `reuseDataKey(messages, ms)` | One data key for up to so many messages (2^32 at most), for so long. Zero for either turns it off | Off |
+| `reuseDataKeyBytes` | `reuseDataKeyBytes(size)` | How many bytes that data key seals, up to 1 TiB. Zero turns the reuse off | 1 GiB |
+| `cacheDataKeys: { entries, ms }` | `cacheDataKeys(entries, ms)` | Keeps so many opened data keys, each for so long. Zero for either turns it off | Off |
 
 Reusing and caching save calls to the KMS.
 **While a data key is reused or cached, a KMS key that was revoked goes on

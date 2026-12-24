@@ -109,7 +109,7 @@ server and been performed. The library never sends such a request again by
 itself unless it only reads
 ([what is sent again](connections.md#what-is-sent-again-and-what-is-not)).
 Every language asks it of an error in one call (in Rust
-`error.kind().nothing_was_sent()`).
+`error.nothing_was_sent()`, which also knows a connection that never opened).
 
 **The numbers are part of the interface.** A kind keeps its number in every
 version of the library and in every language that uses it through C; a new

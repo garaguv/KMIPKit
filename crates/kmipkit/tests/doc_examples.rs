@@ -2328,6 +2328,7 @@ mod docs_rust_operations_check_2 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
         let error: kmipkit::Error = todo!();
         use kmipkit::protocol::Identifier;
         use kmipkit::spec::{BatchErrorContinuationOption, CryptographicUsageMask};
@@ -2346,15 +2347,18 @@ mod docs_rust_operations_check_2 {
         let got = batch.add(&get)?;
         let results = batch.send()?;
 
-        match results.get(&got) {
-            Ok(got) => println!("read {}", got.unique_identifier),
-            Err(error) => {
-                println!("not read: {error}");
-                if let Ok(denied) = results.get(&checked) {
-                    println!("units denied: {:?}", denied.usage_limits_count);
-                    println!("uses denied: {:?}", denied.cryptographic_usage_mask);
-                }
+        match results.get(&checked) {
+            // A value in the answer is a no, and one that names no key allows nothing.
+            Ok(answer)
+                if answer.unique_identifier.is_none()
+                    || answer.usage_limits_count.is_some()
+                    || answer.cryptographic_usage_mask.is_some() =>
+            {
+                println!("units denied: {:?}", answer.usage_limits_count);
+                println!("uses denied: {:?}", answer.cryptographic_usage_mask);
             }
+            Ok(_) => println!("read {}", results.get(&got)?.unique_identifier),
+            Err(error) => println!("not checked: {error}"),
         }
         Ok(())
     }

@@ -882,7 +882,7 @@ typedef struct kmip_create_credential_request {
     /**
      * The credential: a *Password Credential*, *Device Credential*, *Hashed
      * Password Credential*, *OTP Credential* or *Certificate*.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      */
     const kmip_item *credential;
 } kmip_create_credential_request;
@@ -2590,7 +2590,7 @@ typedef struct kmip_export_response {
     const kmip_attributes *attributes;
     /**
      * The object.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      */
     const kmip_item *object;
     /** The response as it arrived, if it was TTLV; `data` null otherwise. */
@@ -2713,7 +2713,7 @@ typedef struct kmip_get_response {
     kmip_id unique_identifier;
     /**
      * The object.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      */
     const kmip_item *object;
     /** The response as it arrived, if it was TTLV; `data` null otherwise. */
@@ -3309,7 +3309,7 @@ typedef struct kmip_import_request {
     const kmip_attributes *attributes;
     /**
      * The object.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      */
     const kmip_item *object;
 } kmip_import_request;
@@ -5072,7 +5072,7 @@ typedef struct kmip_put_request {
     kmip_id replaced_unique_identifier;
     /**
      * The object.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      */
     const kmip_item *object;
     /**
@@ -5995,7 +5995,7 @@ typedef struct kmip_register_request {
     const kmip_attributes *attributes;
     /**
      * The object.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      */
     const kmip_item *object;
     /**

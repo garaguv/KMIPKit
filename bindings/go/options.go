@@ -378,7 +378,8 @@ type Options struct {
 	// asking the server. None: the one the server prefers.
 	Versions []Version
 	// Timeout is how long to wait for each read and each write on the
-	// connection, the TLS handshake's too: not for a request as a whole.
+	// connection, and for the TLS handshake as a whole: not for a request
+	// as a whole, which has ExchangeTimeout.
 	// 0: the default, 30 seconds; negative: for ever.
 	Timeout time.Duration
 	// ConnectTimeout is how long to wait for the TCP connection to open,

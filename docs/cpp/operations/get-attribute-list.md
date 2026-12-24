@@ -55,7 +55,7 @@ auto fetched_attrs = client.get_attributes(get_req);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `Id` | *Unique Identifier* of the object. |
-| `attribute_references` | `std::vector<Item>` | *Attribute Reference*: the attributes the object has. Items with tag `AttributeReference`. |
+| `attribute_references` | `std::vector<Item>` | *Attribute Reference*: the attributes the object has. Items with tag `Tag::AttributeReference`. |
 
 ## What can go wrong
 

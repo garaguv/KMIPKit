@@ -59,14 +59,14 @@ public sealed class CreateCredentialRequest : Request<CreateCredentialResponse>
     /// <summary>
     /// The credential: a *Password Credential*, *Device Credential*, *Hashed
     /// Password Credential*, *OTP Credential* or *Certificate*.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     /// </summary>
     public Item? Credential { get; set; }
 
     /// <summary>
     /// The credential: a *Password Credential*, *Device Credential*, *Hashed
     /// Password Credential*, *OTP Credential* or *Certificate*.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     /// </summary>
     public CreateCredentialRequest WithCredential(Item? value)
     {

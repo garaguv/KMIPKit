@@ -2096,9 +2096,9 @@ typedef struct kmip_options {
      */
     kmip_u32_list versions;
     /**
-     * How long to wait for each read and each write, in milliseconds: the
-     * TLS handshake, writing a request, each part of reading its response,
-     * and opening the connection unless `connect_timeout_ms` is set. A
+     * How long to wait for each read and each write (writing a request, each
+     * part of reading its response), for the whole TLS handshake, and for the
+     * connection to open unless `connect_timeout_ms` is set, in milliseconds. A
      * limit on each wait, not on a whole call. 0: the default, 30 seconds;
      * negative: for ever.
      */

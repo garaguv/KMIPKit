@@ -88,7 +88,7 @@ adds. The wrapping key has to be Active and have the usage *Wrap Key*.
 | `key_format_type` | `uint32_t` | *Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent. |
 | `key_wrap_type` | `uint32_t` | *Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent. |
 | `key_compression_type` | `uint32_t` | *Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent. |
-| `key_wrapping_specification` | `const kmip_item *` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `KeyWrappingSpecification`. |
+| `key_wrapping_specification` | `const kmip_item *` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `KMIP_TAG_KEY_WRAPPING_SPECIFICATION`. |
 
 ## The response
 
@@ -96,7 +96,7 @@ adds. The wrapping key has to be Active and have the usage *Wrap Key*.
 |---|---|---|
 | `object_type` | `uint32_t` | *Object Type* of the object. Values of `ObjectType`. |
 | `unique_identifier` | `kmip_id` | *Unique Identifier* of the object. |
-| `object` | `const kmip_item *` | The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `const kmip_item *` | The object. An item whose tag is the type of the object. |
 
 ## What can go wrong
 

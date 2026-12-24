@@ -34,7 +34,7 @@
       "};",
       "let encrypted = client",
       "    .encrypt(${1:key}, &${2:plaintext}[..])",
-      "    .parameters(gcm())",
+      "    .parameters(gcm().random_iv(true))",
       "    .additional_data(&${3:context}[..])",
       "    .send()?;",
       "let ciphertext = encrypted.data.expect(\"the server returns the ciphertext\");",

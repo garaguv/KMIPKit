@@ -61,7 +61,8 @@ static Item? GetIfAllowed(Client client, string name)
     {
         return null;                      // none, or several: there is no placeholder
     }
-    if (results.Get(checkedResult).CryptographicUsageMask is not null)
+    CheckResponse answer = results.Get(checkedResult);
+    if (answer.UniqueIdentifier is null || answer.CryptographicUsageMask is not null)
     {
         return null;                      // the key may not wrap
     }

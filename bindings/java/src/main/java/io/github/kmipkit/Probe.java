@@ -45,7 +45,7 @@ public final class Probe {
      *
      * <p>Interrupting the thread, at any moment and as many times as wanted,
      * stops the measuring: what is under way is waited for (at most
-     * {@link ClientOptions#timeout}), the objects of the run are destroyed,
+     * {@link ClientOptions#exchangeTimeout}), the objects of the run are destroyed,
      * and the result says what remains, with {@link ProbeResult#stopped()},
      * {@link ProbeExit#FAILED} and no profile. The thread stays interrupted.
      * One that was interrupted before gets that result, and nothing is sent.

@@ -39,10 +39,14 @@ public sealed class KmipKitOptions
     /// <summary><c>ttlv-tls</c> (default), <c>ttlv-https</c>, <c>json-https</c> or <c>xml-https</c>.</summary>
     public string Transport { get; set; } = "ttlv-tls";
 
-    /// <summary>The time a request may take, connecting included. Default: the library's.</summary>
+    /// <summary>
+    /// How long each read and each write may take, and the whole TLS handshake; connecting too, unless
+    /// <see cref="ConnectTimeout"/> is set. A whole request has <see cref="ClientOptions.ExchangeTimeout"/>. Default: the
+    /// library's.
+    /// </summary>
     public TimeSpan? Timeout { get; set; }
 
-    /// <summary>The time connecting may take. Default: the library's.</summary>
+    /// <summary>How long opening the TCP connection may take, for each address of the host. Default: <see cref="Timeout"/>.</summary>
     public TimeSpan? ConnectTimeout { get; set; }
 
     /// <summary>A user name sent with every request.</summary>

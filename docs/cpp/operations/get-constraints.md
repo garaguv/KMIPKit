@@ -50,7 +50,7 @@ No fields.
 
 | Field | Type | What it is |
 |---|---|---|
-| `constraints` | `std::optional<Item>` | *Constraints* the server applies. An item with tag `Constraints`. |
+| `constraints` | `std::optional<Item>` | *Constraints* the server applies. An item with tag `Tag::Constraints`. |
 
 ## What can go wrong
 

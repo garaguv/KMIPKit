@@ -107,7 +107,7 @@ Active is refused too, so write the message down before blaming the data.
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `kmip_id` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographic_parameters` | `const kmip_item *` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `const kmip_item *` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `kmip_data` | *Data* to decrypt. |
 | `iv_counter_nonce` | `kmip_bytes` | *IV/Counter/Nonce* used to encrypt. |
 | `correlation_value` | `kmip_bytes` | *Correlation Value*: continues the multi-part operation that returned this value. |

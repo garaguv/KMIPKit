@@ -50,7 +50,7 @@ auto res = client.deactivate(req);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `Id` | **Required.** *Unique Identifier* of the object to deactivate. |
-| `deactivation_reason` | `std::optional<Item>` | *Deactivation Reason*. An item with tag `DeactivationReason`. |
+| `deactivation_reason` | `std::optional<Item>` | *Deactivation Reason*. An item with tag `Tag::DeactivationReason`. |
 | `deactivation_date` | `std::optional<std::int64_t>` | *Deactivation Date*: when the deactivation happened, in seconds since the Unix epoch. |
 
 ## The response

@@ -90,7 +90,8 @@ static kmip_status get_if_it_encrypts(kmip_client *client, const char *name, kmi
     if (status == KMIP_STATUS_OK) {
         status = kmip_batch_get_check(results, checked, &answer, error); /* refused: here */
     }
-    if (status == KMIP_STATUS_OK && answer.cryptographic_usage_mask != NULL) {
+    if (status == KMIP_STATUS_OK &&
+        (answer.unique_identifier.text == NULL || answer.cryptographic_usage_mask != NULL)) {
         printf("%s may not encrypt\n", name); /* denied without a refusal */
         status = KMIP_STATUS_NOT_PERFORMED;
     }

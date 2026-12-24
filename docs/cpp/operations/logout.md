@@ -46,7 +46,7 @@ req.ticket = ticket;
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `Item` | **Required.** *Ticket* to invalidate. An item with tag `Ticket`. |
+| `ticket` | `Item` | **Required.** *Ticket* to invalidate. An item with tag `Tag::Ticket`. |
 
 ## The response
 

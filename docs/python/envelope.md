@@ -73,9 +73,9 @@ Each returns the envelope, and waits for the calls running.
 | `accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `accept_any_key()` | Opens data sealed with any key the client may use. | Off. |
 | `segment_size(size)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
-| `reuse_data_key(messages, seconds)` | One data key for up to `messages` messages and `seconds`. | Off. |
-| `reuse_data_key_bytes(size)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
-| `cache_data_keys(entries, seconds)` | Keeps up to `entries` opened data keys, each for `seconds`. | Off. |
+| `reuse_data_key(messages, seconds)` | One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off. | Off. |
+| `reuse_data_key_bytes(size)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
+| `cache_data_keys(entries, seconds)` | Keeps up to `entries` opened data keys, each for `seconds`. Zero for either turns it off. | Off. |
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)

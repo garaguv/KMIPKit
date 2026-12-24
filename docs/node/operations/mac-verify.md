@@ -84,7 +84,7 @@ use it by mistake before.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `Uint8Array \| DataSource` | *Data* that was authenticated. |
 | `macData` | `Uint8Array` | *MAC Data*: the code to verify. |
 | `correlationValue` | `Uint8Array` | *Correlation Value*: continues the multi-part operation that returned this value. |

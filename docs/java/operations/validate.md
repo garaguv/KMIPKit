@@ -61,7 +61,7 @@ static boolean wasValid(Client client, List<byte[]> chain, java.time.Instant sig
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificates` | `List<Item>` | *Certificate*: certificates of the chain, given by value. Items with tag `Certificate`. |
+| `certificates` | `List<Item>` | *Certificate*: certificates of the chain, given by value. Items with tag `Tag.CERTIFICATE`. |
 | `uniqueIdentifiers` | `List<Id>` | *Unique Identifier* of certificates of the chain the server holds. |
 | `validityDate` | `Long` | *Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch. |
 

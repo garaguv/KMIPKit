@@ -56,7 +56,7 @@ auto res = client.signature_verify(req);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographic_parameters` | `std::optional<Item>` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `std::optional<Item>` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`. |
 | `data` | `std::optional<OperationData>` | *Data* that was signed. |
 | `digested_data` | `std::optional<std::vector<std::uint8_t>>` | *Digested Data*: the digest of the data, instead of the data. |
 | `signature_data` | `std::optional<std::vector<std::uint8_t>>` | *Signature Data*: the signature to verify. |

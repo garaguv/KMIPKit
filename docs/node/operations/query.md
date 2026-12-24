@@ -108,7 +108,7 @@ of the operation as what counts.
 | Field | Type | What it is |
 |---|---|---|
 | `queryFunctions` | `readonly QueryFunction[]` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `objectGroups` | `Item` | *Object Groups*: answer for the members of these groups only. An item with tag `ObjectGroups`. |
+| `objectGroups` | `Item` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`. |
 
 ## The response
 
@@ -117,18 +117,18 @@ of the operation as what counts.
 | `operations` | `readonly Operation[] \| null` | *Operation*, once for each one supported. Values of `Operation`. |
 | `objectTypes` | `readonly ObjectType[] \| null` | *Object Type*, once for each one supported. Values of `ObjectType`. |
 | `vendorIdentification` | `string \| null` | *Vendor Identification*: who made the server. |
-| `serverInformation` | `Item \| null` | *Server Information*. An item with tag `ServerInformation`. |
+| `serverInformation` | `Item \| null` | *Server Information*. An item with tag `Tag.SERVER_INFORMATION`. |
 | `applicationNamespaces` | `readonly string[] \| null` | *Application Namespace*, once for each one supported. |
-| `extensionInformation` | `readonly Item[] \| null` | *Extension Information*, once for each extension. Items with tag `ExtensionInformation`. |
+| `extensionInformation` | `readonly Item[] \| null` | *Extension Information*, once for each extension. Items with tag `Tag.EXTENSION_INFORMATION`. |
 | `attestationTypes` | `readonly AttestationType[] \| null` | *Attestation Type*, once for each one supported. Values of `AttestationType`. |
-| `rngParameters` | `readonly Item[] \| null` | *RNG Parameters*, once for each random number generator. Items with tag `RngParameters`. |
-| `profileInformation` | `readonly Item[] \| null` | *Profile Information*, once for each profile. Items with tag `ProfileInformation`. |
-| `validationInformation` | `readonly Item[] \| null` | *Validation Information*, once for each validation. Items with tag `ValidationInformation`. |
-| `capabilityInformation` | `readonly Item[] \| null` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `CapabilityInformation`. |
+| `rngParameters` | `readonly Item[] \| null` | *RNG Parameters*, once for each random number generator. Items with tag `Tag.RNG_PARAMETERS`. |
+| `profileInformation` | `readonly Item[] \| null` | *Profile Information*, once for each profile. Items with tag `Tag.PROFILE_INFORMATION`. |
+| `validationInformation` | `readonly Item[] \| null` | *Validation Information*, once for each validation. Items with tag `Tag.VALIDATION_INFORMATION`. |
+| `capabilityInformation` | `readonly Item[] \| null` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag.CAPABILITY_INFORMATION`. |
 | `clientRegistrationMethods` | `readonly ClientRegistrationMethod[] \| null` | *Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`. |
-| `defaultsInformation` | `Item \| null` | *Defaults Information*. An item with tag `DefaultsInformation`. |
+| `defaultsInformation` | `Item \| null` | *Defaults Information*. An item with tag `Tag.DEFAULTS_INFORMATION`. |
 | `protectionStorageMasks` | `readonly number[] \| null` | *Protection Storage Masks* the server supports. |
-| `credentialInformation` | `Item \| null` | *Credential Information*. KMIP 3.0. An item with tag `CredentialInformation`. |
+| `credentialInformation` | `Item \| null` | *Credential Information*. KMIP 3.0. An item with tag `Tag.CREDENTIAL_INFORMATION`. |
 
 ## What can go wrong
 

@@ -26,9 +26,11 @@
     "prefix": "kmip-encrypt",
     "description": "KMIPKit: encrypt and decrypt with AES-GCM on the server",
     "body": [
+      "var randomIV = true",
       "var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{",
       "\tBlockCipherMode:        kmipkit.BlockCipherModeGCM,",
       "\tCryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,",
+      "\tRandomIV:               &randomIV,",
       "}.Item())",
       "encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(${1:id}, ${2:plaintext}, gcm,",
       "\tkmipkit.WithAdditionalData(${3:context42})))",

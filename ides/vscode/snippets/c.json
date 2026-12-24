@@ -38,6 +38,8 @@
       "kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;",
       "fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;",
       "fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;",
+      "const bool random_iv = true;",
+      "fields.random_iv = &random_iv;",
       "kmip_item *parameters = kmip_item_cryptographic_parameters(&fields);",
       "kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;",
       "kmip_decrypt_response decrypted = KMIP_DECRYPT_RESPONSE_INIT;",

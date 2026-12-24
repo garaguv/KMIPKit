@@ -89,7 +89,7 @@ defaults.
 
 | Field | Type | What it is |
 |---|---|---|
-| `defaults_information` | `const kmip_item *` | *Defaults Information*: the new defaults. If absent, the server returns to its own. An item with tag `DefaultsInformation`. |
+| `defaults_information` | `const kmip_item *` | *Defaults Information*: the new defaults. If absent, the server returns to its own. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`. |
 
 ## The response
 

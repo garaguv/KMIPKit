@@ -62,8 +62,10 @@ try {
 }
 ```
 
-A handler is not told which versions were asked for. It can know the version
-of a *Query*, which `onQuery` receives.
+A handler is not told which versions were asked for. The version the server
+uses in each message is told to
+[`onMessage`](../../server-requests.md#what-a-handler-does), before the
+functions for its requests; `onQuery` receives it too.
 
 <!-- generated: reference -->
 
@@ -71,13 +73,13 @@ of a *Query*, which `onQuery` receives.
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocolVersions` | `readonly Item[]` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `ProtocolVersion`. |
+| `protocolVersions` | `readonly Item[]` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## What the client answers
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocolVersions` | `readonly Item[] \| null` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `ProtocolVersion`. |
+| `protocolVersions` | `readonly Item[] \| null` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## What can go wrong
 

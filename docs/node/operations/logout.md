@@ -70,7 +70,7 @@ ticket. How another client uses the ticket is in [Login](login.md).
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `Item` | **Required.** *Ticket* to invalidate. An item with tag `Ticket`. |
+| `ticket` | `Item` | **Required.** *Ticket* to invalidate. An item with tag `Tag.TICKET`. |
 
 ## The response
 
