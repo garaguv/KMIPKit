@@ -24,6 +24,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
   and its `rotate_every`. `kmip_agility_policy_under` limits a policy with another, the
   floor. `kmip_agility_signing_key_sign_with` signs a policy with another digest than
   SHA-256.
+- A central server takes its certificate and its key from memory, in PEM or in a PKCS#12
+  archive, an encrypted key with its passphrase, and the authorities of the clients from
+  memory (`kmip_agility_central_options`: `certificate_pem`, `key_pem`, `pkcs12`,
+  `pkcs12_password`, `key_passphrase` and `ca_pem`).
 
 ### Fixed
 

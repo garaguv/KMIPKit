@@ -23,9 +23,7 @@ the programs, but not from which address each connects, whether it listens, nor
 the *Unique Identifier* of what it was sent.
 
 A store connects to its server with TTLV over mutual TLS, with a certificate and
-a key in PEM files (`kmip_agility_connection`; in Rust, with any client), and
-those of a central server are PEM files too (`kmip_agility_central_options`; in
-Rust, also PKCS#12 or PEM in memory).
+a key in PEM files (`kmip_agility_connection`; in Rust, with any client).
 
 What crypto-agility does not do, in any language (it reads no calendar,
 rotates nothing by itself, destroys no key):
@@ -1208,7 +1206,7 @@ Common Name of their certificates, and pushes each new version.
 
 | Function | What it does |
 |---|---|
-| `kmip_agility_central_start(&options, &central, &error)` | Starts it: `kmip_agility_central_options` (from `KMIP_AGILITY_CENTRAL_OPTIONS_INIT`) has `folder`, `certificate_file`, `key_file` and `ca_file` (required: every client shows a certificate), `address` (null: `0.0.0.0:5696`), `every_ms`, `ping_ms`, `signed_by` and `signed_by_count`, `clients_file`, `state_folder`, the caps on handshakes and connections, and which TLS it accepts (below). Fails if the folder or `clients.yaml` cannot be published, or if it cannot listen. |
+| `kmip_agility_central_start(&options, &central, &error)` | Starts it: `kmip_agility_central_options` (from `KMIP_AGILITY_CENTRAL_OPTIONS_INIT`) has `folder`, its certificate and the authorities of the clients (required, below: every client shows a certificate), `address` (null: `0.0.0.0:5696`), `every_ms`, `ping_ms`, `signed_by` and `signed_by_count`, `clients_file`, `state_folder`, the caps on handshakes and connections, and which TLS it accepts (below). Fails if the folder or `clients.yaml` cannot be published, or if it cannot listen. |
 | `kmip_agility_central_address`, `kmip_agility_central_port` | Where it listens: with port 0 asked for, the port given. |
 | `kmip_agility_central_refresh(central, &names, &error)` | Reads the folder now, as it does every `every_ms`, and pushes what changed; `names` (a `kmip_agility_strings`) are the policies with a new version. |
 | `kmip_agility_central_status(central, &json, &error)` | What it knows, in the JSON of its `status.json`: the policies and their state, each program and the state of each of its policies there. |
@@ -1216,7 +1214,21 @@ Common Name of their certificates, and pushes each new version.
 | `kmip_agility_validate(folder, clients_file, keys, count, state_folder, &mistakes, &error)` | Checks a folder as the server would publish it, without starting anything: one line per mistake, as a compiler writes them. |
 | `kmip_agility_deprecate(folder, name, signing, &written, &error)`, `kmip_agility_restore(...)` | A new version of the policy's file, deprecated or restored, its serial raised by one; signed again with `signing` if the file is signed. `KMIP_AGILITY_STATUS_FAILED` if it cannot be written. |
 
-Four fields of the options are those of [a listener](server-requests.md): which
+The certificate of the server is given in one of three ways; two of them at
+once, or none, are `KMIP_STATUS_INVALID_ARGUMENT`:
+
+| Fields | What they are |
+|---|---|
+| `certificate_file`, `key_file` | The certificate, and the chain after it, and its key: PEM files. |
+| `certificate_pem`, `key_pem` | The same, in memory (`kmip_bytes`), for a key that a secrets manager gives and no file has. From 1.3.0 on, as the rows below. |
+| `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (null: an empty one). |
+| `key_passphrase` | The passphrase of `key_file` or `key_pem`, if the key is encrypted. An encrypted key without it fails: nothing asks for it on the terminal. |
+| `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+
+The library copies what it is given, and erases its copies of a key. One older
+than 1.3.0 refuses what is not a file (`KMIP_STATUS_INVALID_ARGUMENT`).
+
+Four more fields are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
 and how long a whole message may take:
 

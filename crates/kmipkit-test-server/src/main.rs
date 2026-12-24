@@ -12,7 +12,8 @@
 //! `kmipkit-test-server <directory>` writes the certificates there (ca.pem,
 //! client.pem, client.key, server.pem, server.key, and the client's key
 //! encrypted with the passphrase `kmipkit test passphrase`,
-//! client-encrypted.key), prints one line
+//! client-encrypted.key, and the server's in server-encrypted.key and, with
+//! its certificate, in server.p12), prints one line
 //! `ready <tls port> <https port>`, and then answers each line it reads on
 //! its standard input with `stored <n>`: how many objects the TLS server
 //! holds (a test that cleans up after itself leaves none). It ends when its
@@ -200,6 +201,16 @@ fn main() {
     );
     write("server.pem", certificates.server.certificate_pem());
     write("server.key", certificates.server.key_pem());
+    write(
+        "server-encrypted.key",
+        certificates.server.encrypted_key_pem(),
+    );
+    let archive = openssl::pkcs12::Pkcs12::builder()
+        .pkey(&certificates.server.key)
+        .cert(&certificates.server.certificate)
+        .build2(certificates::KEY_PASSPHRASE)
+        .unwrap();
+    write("server.p12", archive.to_der().unwrap());
 
     let server = servers::serve(&certificates, 0);
     let (https_port, _seen) = servers::serve_https(&certificates, servers::Reply::KeepAlive);

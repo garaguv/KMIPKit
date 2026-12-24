@@ -2601,11 +2601,18 @@ typedef struct kmip_agility_central_options {
     size_t size;
     /** The folder of the policies. Required. */
     const char *folder;
-    /** The server's certificate, PEM. Required. */
+    /**
+     * The server's certificate (and its chain), a PEM file, with key_file.
+     * The certificate is required, in one of three ways: these two files,
+     * certificate_pem with key_pem, or pkcs12.
+     */
     const char *certificate_file;
-    /** Its key, PEM. Required. */
+    /** Its key, a PEM file. If it is encrypted, key_passphrase is required. */
     const char *key_file;
-    /** The authorities of the clients' certificates, PEM. Required: every client shows one. */
+    /**
+     * The authorities of the clients' certificates, a PEM file. This, ca_pem
+     * or both: every client shows a certificate.
+     */
     const char *ca_file;
     /** Where it listens; null: "0.0.0.0:5696". */
     const char *address;
@@ -2650,6 +2657,26 @@ typedef struct kmip_agility_central_options {
      * then cannot hold it. 0: 120 seconds.
      */
     uint64_t message_timeout_ms;
+    /**
+     * The certificate (and its chain), PEM in memory, with key_pem. The
+     * library copies what it is given, and erases its copy of a key. This
+     * field and those after it are from 1.3.0 on: an older library refuses
+     * them (KMIP_STATUS_INVALID_ARGUMENT).
+     */
+    kmip_bytes certificate_pem;
+    /** Its key, PEM in memory. If it is encrypted, key_passphrase is required. */
+    kmip_bytes key_pem;
+    /** The certificate, its chain and its key as a PKCS #12 archive. */
+    kmip_bytes pkcs12;
+    /** The password of the archive; null: "". */
+    const char *pkcs12_password;
+    /**
+     * The passphrase of the key of key_file or key_pem. An encrypted key
+     * without it fails: nothing asks for it on the terminal.
+     */
+    const char *key_passphrase;
+    /** The authorities of the clients' certificates, PEM in memory. */
+    kmip_bytes ca_pem;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */
