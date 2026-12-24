@@ -21,13 +21,15 @@ type server struct{ *kmipkit.Pool }
 type facts struct {
 	objectType kmipkit.ObjectType
 	state      kmipkit.State
-	names      []string
-	algorithm  uint32
-	length     int32
-	curve      uint32
-	usage      *kmipkit.CryptographicUsageMask
-	publicKey  string
-	custom     map[string]string
+	// stateUnread is that the server gave a State that cannot be read.
+	stateUnread bool
+	names       []string
+	algorithm   uint32
+	length      int32
+	curve       uint32
+	usage       *kmipkit.CryptographicUsageMask
+	publicKey   string
+	custom      map[string]string
 }
 
 // customVendor is the Vendor Identification of an attribute a client made
@@ -86,7 +88,13 @@ func (s *server) read(ctx context.Context, id string, custom ...string) (*facts,
 	if err != nil {
 		return nil, err
 	}
-	return factsOf(answer.Attributes), nil
+	f := factsOf(answer.Attributes)
+	if f != nil {
+		f.stateUnread = slices.ContainsFunc(answer.UnreadAttributes, func(item *kmipkit.Item) bool {
+			return item.Tag == kmipkit.TagState
+		})
+	}
+	return f, nil
 }
 
 // factsOf reads the attributes; nil for the record of a destroyed object.

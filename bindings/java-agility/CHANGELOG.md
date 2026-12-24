@@ -11,6 +11,14 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- A certificate whose *State* the server gives and cannot be read is not renewed:
+  it may be *Compromised*, and it was renewed with the same key. The error is
+  an `AgilityException`, `NOT_KNOWN`. Such a *State*, also of the certificate that replaces
+  another, is told in `InventoryCertificate.error()`:
+  it was taken for one the server does not say.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added

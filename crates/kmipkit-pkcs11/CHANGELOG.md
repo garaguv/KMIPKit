@@ -11,6 +11,12 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- A key whose *State* the KMS gives and cannot be read is as one that is not *Active*
+  yet: a private or secret key is not shown, and a public key verifies nothing. It was
+  taken for an *Active* one. The log says it.
+
 ## [1.3.0] - 2026-12-24
 
 The first release.

@@ -930,6 +930,76 @@ fn a_name_or_a_date_that_cannot_be_read_is_told() {
     }
 }
 
+/// A certificate whose *State* cannot be read may be *Compromised*: it is not
+/// renewed, with its key or with another one, and nothing is asked for.
+#[test]
+fn one_whose_state_cannot_be_read_is_not_renewed() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    let public = new_pair(&mut client);
+    let reason = RevocationReason::new(RevocationReasonCode::KeyCompromise);
+    client.revoke(&old, reason).send().unwrap();
+    shared.0.lock().unwrap().garbles = vec![Tag::State];
+    for options in [
+        RenewOptions::default(),
+        RenewOptions::default().public_key(public),
+    ] {
+        let why = renew_certificate(&mut client, &old, &options).unwrap_err();
+        assert!(matches!(why, KeyError::NotKnown(_)), "{why:?}");
+        assert!(why.to_string().contains("State"), "{why}");
+    }
+    let made = [Operation::ReCertify, Operation::Certify];
+    assert!(!sent(&shared).iter().any(|it| made.contains(it)));
+
+    // The inventory says so, and one that ends still warns.
+    let found = within(&mut client, 30);
+    let web = named(&found, "web");
+    assert_eq!((web.state, web.expiring), (None, Some(true)));
+    let why = web.error.as_deref().unwrap_or_default();
+    assert!(why.contains("State"), "{why}");
+
+    // One that does not say it is as before.
+    let mut server = shared.0.lock().unwrap();
+    server.garbles.clear();
+    server.hides = vec![Tag::State];
+    drop(server);
+    let found = within(&mut client, 30);
+    assert_eq!(named(&found, "web").error, None);
+}
+
+/// The same of the certificate that replaces it.
+#[test]
+fn a_replacement_whose_state_cannot_be_read_is_not_taken_for_one_in_use() {
+    let (mut client, shared) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    let options = RenewOptions::default();
+    let new = renew_certificate(&mut client, &old, &options).unwrap();
+    let new = new.created.unique_identifier;
+    revoke(&mut client, &new);
+    let its = Value::TextString(new.to_string());
+    let garbled = keys::Answers(shared, move |_, _, payload: &mut Vec<Ttlv>| {
+        if !payload.iter().any(|item| item.value == its) {
+            return;
+        }
+        for item in payload {
+            if let (true, Value::Structure(all)) = (item.tag == Tag::Attributes, &mut item.value) {
+                for state in all.iter_mut().filter(|one| one.tag == Tag::State) {
+                    state.value = Value::LongInteger(0);
+                }
+            }
+        }
+    });
+    let mut garbled = Client::over(garbled, Version::V2_1);
+    let found = within(&mut garbled, 30);
+    let mut all = found.certificates.iter();
+    let its = all.find(|one| one.unique_identifier == old).unwrap();
+    assert_eq!(its.expiring, None);
+    let renewed = renew_certificate(&mut garbled, &old, &options).unwrap();
+    assert_eq!(kinds(&renewed), [RotationProblemKind::Unread]);
+    let why = &renewed.problems[0].message;
+    assert!(why.contains("cannot be read"), "{why}");
+}
+
 /// The *Certify* that is asked has one *Activation Date*, and no attributes
 /// if there are none to ask for.
 #[test]

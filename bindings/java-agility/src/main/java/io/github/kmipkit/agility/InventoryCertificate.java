@@ -11,7 +11,8 @@ import java.util.Map;
  *
  * @param uniqueIdentifier its <em>Unique Identifier</em>
  * @param names its names; one that was renewed has none
- * @param state a number of {@link io.github.kmipkit.spec.State}, or null if the server does not say it
+ * @param state a number of {@link io.github.kmipkit.spec.State}, or null if the server does not say it,
+ *     or if it cannot be read, which {@code error} says
  * @param subject its subject, {@code CN=web.example.com, O=Example}, or null
  * @param alternativeNames its <em>Subject Alternative Names</em>, {@code DNS:web.example.com}
  * @param issuer the subject of who signed it, or null
@@ -23,7 +24,7 @@ import java.util.Map;
  * @param replacedBy the identifier of the certificate that replaces it, or null
  * @param expiring whether it ends within the time asked, or has ended; false
  *     if it is not in use; null if it is not known, which is not a no
- * @param error why it could not be read, or null
+ * @param error why it, or its <em>State</em>, could not be read, or null
  */
 public record InventoryCertificate(String uniqueIdentifier, List<String> names, Integer state, String subject,
         List<String> alternativeNames, String issuer, String serialNumber, Instant notBefore, Instant notAfter,

@@ -120,6 +120,8 @@ a change to put back; an object that was destroyed, or is not there, leaves the
 state, and the plan makes another. An object revoked outside, *Deactivated* or
 *Compromised*, is said with a warning and not replaced, since what it protects
 may still have to be opened: `terraform apply -replace=ADDRESS` replaces it.
+If the server gives a *State* that cannot be read, `state` is null and a warning
+says it: the object may have been revoked.
 
 What a server does not say (some do not say the usage, none says the type of a
 secret) stays as it was.

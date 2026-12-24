@@ -326,7 +326,7 @@ The list fails only if the certificates cannot be listed. One whose dates are no
 known is not one that lasts: tell somebody of it too.
 
 What a renewal fails with, before there is a new certificate, is
-an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate cannot be read),
+an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate or its *State* cannot be read),
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
 or what the request raised, as it is. What Ctrl+C raises once the certificate was made has
 the `Renewed` in its attribute `renewed`, as a rotation does. With a

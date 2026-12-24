@@ -28,7 +28,7 @@ struct InventoryCertificate {
     std::string unique_identifier{};
     /// Its names; one that was renewed has none.
     std::vector<std::string> names{};
-    /// None if the server does not say it.
+    /// None if the server does not say it, or if it cannot be read, which `error` says.
     std::optional<spec::State> state{};
     /// Its subject, `CN=web.example.com, O=Example`.
     std::optional<std::string> subject{};
@@ -50,7 +50,7 @@ struct InventoryCertificate {
     /// Whether it ends within the time asked, or has ended; false if it is not in use; none if it
     /// is not known, which is not a no.
     std::optional<bool> expiring{};
-    /// Why it could not be read.
+    /// Why it, or its *State*, could not be read.
     std::optional<std::string> error{};
 
     bool operator==(const InventoryCertificate&) const = default;

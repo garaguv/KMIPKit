@@ -392,6 +392,31 @@ func TestObjectData(t *testing.T) {
 	}
 }
 
+// A State that cannot be read is not one the server does not say: the object
+// may have been revoked.
+func TestStateThatCannotBeRead(t *testing.T) {
+	kms := startFake(t)
+	c := kms.core(t, kms.pairs)
+	state := c.make(symmetric, aes("garbled"))
+	garble := func(tags string) {
+		t.Helper()
+		fmt.Fprintln(kms.in, "garbles "+tags)
+		if line, err := kms.out.ReadString('\n'); err != nil || line != "garbles\n" {
+			t.Fatalf("%q, %v", line, err)
+		}
+	}
+	garble("State")
+	read, diagnostics := c.read(symmetric, state)
+	says(t, diagnostics, "The State of the object", "cannot be read", "may have been revoked")
+	_, diagnostics = c.data(values{"id": state.text(t, "id")})
+	says(t, diagnostics, "The State of the object", "cannot be read", "may have been revoked")
+	garble("")
+	read, diagnostics = c.read(symmetric, read)
+	none(t, diagnostics)
+	equal(t, "state", read.text(t, "state"), "Active")
+	c.destroy(symmetric, read)
+}
+
 // What fails after the object is made leaves it in the state, and the
 // server not reached is an error that says which.
 func TestFailures(t *testing.T) {

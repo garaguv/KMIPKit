@@ -14,6 +14,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 ### Fixed
 
 - The documentation of `id` says that it is the private key's only for `kmip_key_pair`.
+- A *State* that the server gives and cannot be read is said with a warning, in the
+  resources and in `kmip_object`: the object may have been revoked outside Terraform.
 
 ## [1.3.0] - 2026-12-24
 

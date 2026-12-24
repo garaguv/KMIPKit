@@ -21,6 +21,7 @@ export interface InventoryCertificate {
   readonly uniqueIdentifier: string;
   /** Empty in one that was renewed. */
   readonly names: readonly string[];
+  /** `null` if the server does not say it, or if it cannot be read, which `error` says. */
   readonly state: State | null;
   readonly subject: string | null;
   /** Its *Subject Alternative Names*: `DNS:web.example.com`. */
@@ -38,7 +39,7 @@ export interface InventoryCertificate {
   /** Whether it ends within the time asked, or has ended: false if it is not in use, and null if it is
    * not known, which is not a no. */
   readonly expiring: boolean | null;
-  /** Why it could not be read. */
+  /** Why it, or its *State*, could not be read. */
   readonly error: string | null;
 }
 

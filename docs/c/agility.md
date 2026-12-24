@@ -402,7 +402,7 @@ The list fails only if the certificates cannot be listed. One whose dates are no
 known is not one that lasts: tell somebody of it too.
 
 What a renewal fails with, before there is a new certificate, is
-`KMIP_AGILITY_STATUS_NOT_KNOWN` if the certificate cannot be read,
+`KMIP_AGILITY_STATUS_NOT_KNOWN` if the certificate or its *State* cannot be read,
 `KMIP_AGILITY_STATUS_SEVERAL` if it is not known which one renews it and
 `KMIP_STATUS_REFUSED` if what is asked cannot be done; or `error`, with that of the request.
 The header has the format of the JSON.

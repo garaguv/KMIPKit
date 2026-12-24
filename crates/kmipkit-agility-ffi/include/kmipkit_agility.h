@@ -858,7 +858,8 @@ static inline kmip_status kmip_agility_create_key(
  *     "certificates"          an array of objects:
  *       "unique_identifier"   text
  *       "names"               an array of texts
- *       "state"               number or null
+ *       "state"               number or null; also null if it cannot be
+ *                             read, which "error" says
  *       "subject", "issuer"   text ("CN=web.example.com, O=Example") or null
  *       "alternative_names"   an array of texts ("DNS:web.example.com")
  *       "serial_number"       text, in hexadecimal, or null

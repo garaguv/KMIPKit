@@ -14,6 +14,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Fixed
+
+- `transfer::transfer` refuses a wrapping key whose *State* a server gives and cannot
+  be read: it took the key for an *Active* one. The report says it of an object that
+  was not moved too, and of the *State* in the target.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

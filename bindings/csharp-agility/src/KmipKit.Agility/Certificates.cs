@@ -14,7 +14,10 @@ namespace KmipKit.Agility;
 /// </summary>
 /// <param name="UniqueIdentifier">Its <i>Unique Identifier</i>.</param>
 /// <param name="Names">Its names; one that was renewed has none.</param>
-/// <param name="State">A number of <see cref="Spec.State"/>, or null if the server does not say it.</param>
+/// <param name="State">
+/// A number of <see cref="Spec.State"/>, or null if the server does not say it, or if it cannot be read, which
+/// <paramref name="Error"/> says.
+/// </param>
 /// <param name="Subject">Its subject, <c>CN=web.example.com, O=Example</c>, or null.</param>
 /// <param name="AlternativeNames">Its <i>Subject Alternative Names</i>, <c>DNS:web.example.com</c>.</param>
 /// <param name="Issuer">The subject of who signed it, or null.</param>
@@ -29,7 +32,7 @@ namespace KmipKit.Agility;
 /// Whether it ends within the time asked, or has ended; false if it is not in use; null if it is not known, which is not a
 /// no.
 /// </param>
-/// <param name="Error">Why it could not be read, or null.</param>
+/// <param name="Error">Why it, or its <i>State</i>, could not be read, or null.</param>
 public sealed record InventoryCertificate(
     string UniqueIdentifier,
     IReadOnlyList<string> Names,
