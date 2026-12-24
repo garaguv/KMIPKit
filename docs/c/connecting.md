@@ -128,6 +128,7 @@ which one was agreed on, is a setting:
 |---|---|---|
 | `groups` | OpenSSL's | The groups to offer, in OpenSSL's syntax. |
 | `kmip_client_copy_tls_detail(client, detail)` | | What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`"TLSv1.3"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`"TLS_AES_256_GCM_SHA384"`) or `KMIP_TLS_DETAIL_GROUP` (`"X25519MLKEM768"`). Null when no connection is open, or there is no group. |
+| `kmip_async_pool_copy_tls_detail(pool, detail)` | | The same of an asynchronous pool, for the connection used last. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on. |
 
 ```c
 options.groups = "X25519MLKEM768:x25519";  /* hybrid first, x25519 if not */

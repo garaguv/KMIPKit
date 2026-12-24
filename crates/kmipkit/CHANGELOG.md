@@ -20,6 +20,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   be read: it took the key for an *Active* one. The report says it of an object that
   was not moved too, and of the *State* in the target.
 
+### Added
+
+- `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

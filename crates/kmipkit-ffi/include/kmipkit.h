@@ -2903,7 +2903,7 @@ uint32_t kmip_client_version(kmip_client *client);
 
 /**
  * The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
- * for `kmip_client_copy_tls_detail`.
+ * for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_detail`.
  */
 #define KMIP_TLS_DETAIL_VERSION 1u
 
@@ -3556,6 +3556,16 @@ size_t kmip_async_pool_size(const kmip_async_pool *pool_pointer);
  * How many connections are open and waiting to be used.
  */
 size_t kmip_async_pool_idle(const kmip_async_pool *pool_pointer);
+
+/**
+ * What TLS agreed on for the pool's connections, as text for the caller to
+ * free with `kmip_string_free`: `detail` is one of `KMIP_TLS_DETAIL_*`, as
+ * for `kmip_client_copy_tls_detail`. It is that of the connection used
+ * last; while all are in use, that of the last one seen, which there is
+ * from the moment the pool is made. Null when the transport is not TLS, and
+ * in the other cases of `kmip_client_copy_tls_detail`. From 1.4.0 on.
+ */
+char *kmip_async_pool_copy_tls_detail(const kmip_async_pool *pool_pointer, uint32_t detail);
 
 /**
  * How many connections the pool has lent to requests running now. From

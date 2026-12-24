@@ -25,6 +25,8 @@ says so, and the heading of the release gives the new number.
   password, ticket...) sent by every connection made with the options, those of a pool,
   synchronous or asynchronous, included. A probe takes one, of any type
   ([docs/c/connecting.md](../../docs/c/connecting.md#user-names-passwords-and-other-credentials)).
+- `kmip_async_pool_copy_tls_detail`: what TLS agreed on (version, cipher suite, key
+  exchange group) for the connections of an asynchronous pool.
 
 ## [1.3.0] - 2026-12-24
 

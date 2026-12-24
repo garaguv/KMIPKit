@@ -2639,6 +2639,15 @@ static void test_async_pool_changes(void)
     struct told told = {0};
     OK(kmip_async_pool_set_trace(pool, on_told, &told, &error));
     CHECK(kmip_async_pool_idle(pool) == 1);
+    /* What TLS agreed on is known before the first request. */
+    char *tls = kmip_async_pool_copy_tls_detail(pool, KMIP_TLS_DETAIL_VERSION);
+    char *suite = kmip_async_pool_copy_tls_detail(pool, KMIP_TLS_DETAIL_CIPHER_SUITE);
+    CHECK(tls != NULL && strcmp(tls, "TLSv1.3") == 0);
+    CHECK(suite != NULL && strncmp(suite, "TLS_", 4) == 0);
+    CHECK(kmip_async_pool_copy_tls_detail(pool, 0) == NULL);
+    CHECK(kmip_async_pool_copy_tls_detail(NULL, KMIP_TLS_DETAIL_VERSION) == NULL);
+    kmip_string_free(tls);
+    kmip_string_free(suite);
     ask_versions(pool, NULL, &outcomes);
     CHECK(outcome(&outcomes, 1) == KMIP_STATUS_OK);
     CHECK(told.requests == 1 && told.responses == 1 && told.with_eva == 0);
