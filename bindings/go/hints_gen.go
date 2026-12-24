@@ -2500,6 +2500,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_options.connect_retry", "Options.ConnectRetry"},
 	{"kmip_options.connect_timeout_ms", "Options.ConnectTimeout"},
 	{"kmip_options.connection", "Options.Connection"},
+	{"kmip_options.credentials", "Options.Credentials"},
 	{"kmip_options.encoding", "Options.Encoding"},
 	{"kmip_options.enumeration_names", "Options.EnumerationNames"},
 	{"kmip_options.exchange_timeout_ms", "Options.ExchangeTimeout"},

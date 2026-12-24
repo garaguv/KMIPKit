@@ -49,10 +49,10 @@ import { callable, fields, kindOf, list, present, text } from './values.ts';
  * the default. */
 export interface ProbeOptions {
   /** The server and how to reach it: `host`, the fields of TLS, the waiting (`timeoutMs`,
-   * `connectTimeoutMs`, `exchangeTimeoutMs`), `username` and `password`, `httpsPath`, and in
-   * `versions` the versions of KMIP to measure (none: every one the server answers in). The probe
-   * opens every connection and tries every setting itself, so any other field that is set is an
-   * `InvalidArgument` that names it. */
+   * `connectTimeoutMs`, `exchangeTimeoutMs`), `username` and `password` or one item in
+   * `credentials`, `httpsPath`, and in `versions` the versions of KMIP to measure (none:
+   * every one the server answers in). The probe opens every connection and tries every setting
+   * itself, so any other field that is set is an `InvalidArgument` that names it. */
   connection: Options;
   /** The port of KMIP over TLS. 0: 5696. */
   tlsPort?: number | undefined;

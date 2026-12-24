@@ -9,7 +9,6 @@ import type { Transport } from './client.ts';
 import {
   Client,
   closeTransport,
-  credentialOf,
   exchangeWith,
   retireToC,
   settingsStruct,
@@ -43,7 +42,7 @@ import {
 } from './native.ts';
 import { DestroyResponse, Operations } from './operations.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
-import { hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
+import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
 import { callable, number } from './values.ts';
 
@@ -485,8 +484,9 @@ export class AsyncPool extends Operations<'client'> {
     }
   }
 
-  /** Adds a credential sent with every request from now on: a *Credential* structure (the options
-   * cover user and password; this covers the rest: device, attestation, ticket...). */
+  /** Adds a credential sent with every request from now on: a *Credential* structure. For one the
+   * program gets later, such as a ticket that is renewed; one it has from the start goes in
+   * `Options.credentials`. */
   addCredential(credential: Item): void {
     const given = credentialOf(credential);
     this.#change((handle, keep) => {

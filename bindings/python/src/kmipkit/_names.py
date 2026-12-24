@@ -528,6 +528,7 @@ NAMES: dict[str, str] = {
     "kmip_options.connect_retry": "Options.connect_retry",
     "kmip_options.connect_timeout_ms": "Options.connect_timeout_ms",
     "kmip_options.connection": "Options.connection",
+    "kmip_options.credentials": "Options.credentials",
     "kmip_options.encoding": "Options.encoding",
     "kmip_options.enumeration_names": "Options.enumeration_names",
     "kmip_options.exchange_timeout_ms": "Options.exchange_timeout_ms",

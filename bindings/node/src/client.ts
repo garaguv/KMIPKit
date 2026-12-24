@@ -24,7 +24,7 @@ import type { Callback, Pointer } from './native.ts';
 import { callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
 import { DestroyResponse, Operations } from './operations.ts';
 import type { Options, RequestHook, Trace, Vendor } from './options.ts';
-import { hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
+import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import type { DetectedProfile } from './profiles.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Handler } from './serve.ts';
@@ -72,14 +72,6 @@ export function settingsStruct(settings: Settings, keep: Keep): Pointer {
   const c = keep.struct(ffi.kmip_settings);
   settingsToC(loose(c), fields(settings, SETTING_FIELDS, 'the settings'), 'Settings');
   return c.address;
-}
-
-/** `credential`, or an error if it is not an item. */
-export function credentialOf(credential: unknown): Item {
-  if (!(credential instanceof Item)) {
-    throw new TypeError(`a credential is an Item, not ${kindOf(credential)}`);
-  }
-  return credential;
 }
 
 /** The arguments of `retire` as C takes them. */
@@ -314,8 +306,9 @@ export class Client extends Operations<'client'> {
 
   // ---- Changing it -------------------------------------------------------
 
-  /** Adds a credential sent with every request from now on: a *Credential* structure (the options
-   * cover user and password; this covers the rest: device, attestation, ticket...). */
+  /** Adds a credential sent with every request from now on: a *Credential* structure. For one the
+   * program gets once connected, such as the ticket of a *Login*; one it has from the start goes in
+   * `Options.credentials`. */
   async addCredential(credential: Item): Promise<void> {
     const given = credentialOf(credential).clone();
     try {

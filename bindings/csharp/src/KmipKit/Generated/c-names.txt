@@ -2077,7 +2077,7 @@ kmip_options.cipher_suites	ClientOptions.CipherSuites
 kmip_options.connect_retry	ClientOptions.ConnectRetry
 kmip_options.connect_timeout_ms	ClientOptions.ConnectTimeout
 kmip_options.connection	ClientOptions.Connection
-kmip_options.credentials	ClientOptions.WithCredential()
+kmip_options.credentials	ClientOptions.Credentials
 kmip_options.encoding	ClientOptions.Encoding
 kmip_options.enumeration_names	ClientOptions.EnumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.ExchangeTimeout

@@ -79,7 +79,7 @@ public final class ProbeOptions {
     /**
      * The server and how to reach it: the host, the setters of TLS, the
      * waiting ({@link ClientOptions#timeout}, {@link ClientOptions#connectTimeout},
-     * {@link ClientOptions#exchangeTimeout}), {@link ClientOptions#credential},
+     * {@link ClientOptions#exchangeTimeout}), one credential,
      * {@link ClientOptions#httpsPath}, and in {@link ClientOptions#versions}
      * the versions of KMIP to measure (none: every one the server answers
      * in). The probe opens every connection and tries every setting itself,

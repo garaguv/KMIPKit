@@ -443,6 +443,40 @@ test('calls at once on one client take turns; on an asynchronous pool, they do n
   assert.equal(pool.size, 4);
 });
 
+test('a credential of any type in the options is in every connection', async () => {
+  const device = Item.structure(
+    Tag.CREDENTIAL,
+    Item.enumeration(Tag.CREDENTIAL_TYPE, k.CredentialType.DEVICE),
+    Item.structure(
+      Tag.CREDENTIAL_VALUE,
+      Item.text(Tag.DEVICE_SERIAL_NUMBER, 'SN-0042'),
+      Item.text(Tag.PASSWORD, 'hunter2'),
+    ),
+  );
+  const options = server.options({ username: 'someone', credentials: [device] });
+  const pool = await Pool.connect(options, 2);
+  for (const lent of [await pool.get(), await pool.get()]) {
+    const preview = await lent.previewRequest(new k.DiscoverVersionsRequest());
+    assert.match(preview, /someone[^]*SN-0042/);
+    assert.doesNotMatch(preview, /hunter2/);
+    await lent.discoverVersions();
+    await lent.close();
+  }
+  await pool.close();
+  const shared = await AsyncPool.connect(options, 1);
+  assert.equal(shared.removeCredential(device), true);
+  await shared.close();
+  await assert.rejects(
+    Client.connect(server.options({ credentials: [Item.text(Tag.USERNAME, 'nobody')] })),
+    k.InvalidArgument,
+  );
+  await assert.rejects(
+    // @ts-expect-error a name is not a credential
+    Client.connect(server.options({ credentials: ['alice'] })),
+    TypeError,
+  );
+});
+
 test('a pool lends its clients', async () => {
   const pool = await Pool.connect(server.options({ poolWaitMs: 50 }), 1);
   const lent = await pool.get();

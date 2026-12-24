@@ -40,7 +40,6 @@ C library can.
 | A message built by hand, sent with `Transport::exchange`: the header fields no client sets, such as *Maximum Response Size*, and an operation of a vendor | A transport of the program's own, which opens the connection itself. |
 | A type for every structure and attribute | The most used have one; the others are items, by tag. |
 | The answer of *Poll* as the response of the operation polled | Its fields, as items. |
-| Any credential in the options of a connection | A user name and a password; others are added to the client once connected. |
 | Cancelling a request that is under way | The time limit of the exchange. |
 | The policies of crypto-agility read from a KMS, and a KMS checked by the central server, over any client | TTLV over TLS with PEM files. |
 | Rotating, migrating and re-encrypting keys, the inventory and the certificates, with the asynchronous client | C, Go and Node.js have it. In Java, C#, C++ and Python, the synchronous client in a thread. |

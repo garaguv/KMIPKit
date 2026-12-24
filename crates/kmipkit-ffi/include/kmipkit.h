@@ -5475,7 +5475,7 @@ typedef struct kmip_probe_options {
      * `insecure_skip_verification`, `cipher_*`, `groups`,
      * `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
      * `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
-     * `password`, `https_path`, and in `versions` the versions of KMIP to
+     * `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
      * measure (none: every one the server answers in). The probe opens
      * every connection and tries every setting itself, so any other field
      * that is set is refused

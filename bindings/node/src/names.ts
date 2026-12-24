@@ -521,6 +521,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_options.connect_retry': 'Options.connectRetry',
   'kmip_options.connect_timeout_ms': 'Options.connectTimeoutMs',
   'kmip_options.connection': 'Options.connection',
+  'kmip_options.credentials': 'Options.credentials',
   'kmip_options.encoding': 'Options.encoding',
   'kmip_options.enumeration_names': 'Options.enumerationNames',
   'kmip_options.exchange_timeout_ms': 'Options.exchangeTimeoutMs',

@@ -11,6 +11,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 - The addon has the functions of `kmipkit_agility_c` 1.3.0 that the next `kmipkit-agility`
   calls: the inventory without policies and the CBOM with certificates.
+- `Options.credentials`: credentials of any type (device, attestation, one-time password,
+  ticket...) sent by every connection made with the options, those of a `Pool` or an
+  `AsyncPool` included.
 
 ### Fixed
 

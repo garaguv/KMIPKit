@@ -317,22 +317,38 @@ preview shows the size of the password, not its value. Any other credential
 is a *Credential* structure:
 
 ```ts
-import { CredentialType, Item, Tag } from 'kmipkit';
+import { AsyncPool, CredentialType, Item, Tag } from 'kmipkit';
 
 const device = Item.structure(
   Tag.CREDENTIAL,
   Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
   Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, 'SN-0042')),
 );
-await client.addCredential(device); // sent with every request from now on
-const wasThere = await client.removeCredential(device);
+const pool = await AsyncPool.connect({ host: 'kms.example.com', credentials: [device] }, 4);
+```
+
+Every connection made with the options sends them: those of a `Pool` or an
+`AsyncPool`, and those opened again after a failure. A credential the program
+gets later, such as the ticket of a *Login*, is added to a client:
+
+```ts
+import { CredentialType, Item, Tag } from 'kmipkit';
+
+const { ticket } = await client.login();
+const session = Item.structure(
+  Tag.CREDENTIAL,
+  Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.TICKET),
+  Item.structure(Tag.CREDENTIAL_VALUE, ticket!),
+);
+await client.addCredential(session); // sent with every request from now on
+const wasThere = await client.removeCredential(session);
 ```
 
 `removeCredential` removes every credential equal to the one given. A
 program does this with the ticket of a *[Login](operations/login.md)*. An
-`AsyncPool` has both methods too, for all its requests. The options take only
-the user name and the password: with a `Pool`, add any other credential to
-each client it lends, where it lasts until the client is given back.
+`AsyncPool` has both methods too, for all its requests. With a
+`Pool`, a credential is added to each client it lends, where it lasts until the
+client is given back.
 
 ## The KMIP version
 
