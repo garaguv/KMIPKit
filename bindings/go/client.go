@@ -612,8 +612,9 @@ func (c *Client) PreviewRequest(request Request, options *CallOptions) (string, 
 }
 
 // AddCredential adds a credential sent with every request from now on: a
-// Credential structure built with items (Options cover user and password;
-// this covers the rest: device, attestation, ticket...).
+// Credential structure built with items. It is for one the program gets once
+// connected, such as the ticket of a Login; one it has from the start goes in
+// Options.Credentials.
 func (c *Client) AddCredential(credential *Item) error {
 	return c.with(func(client *C.kmip_client) error {
 		a := newArena()

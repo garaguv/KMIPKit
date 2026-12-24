@@ -535,3 +535,12 @@ func TestAnExchangeThatClosesItsPoolIsAnError(t *testing.T) {
 	_, err := pool.Query(ctx, serverQuery)
 	expect(t, err == nil && transport.told == nil, fmt.Sprint("another: ", err, transport.told))
 }
+
+// A credential of the options is in the requests of an asynchronous pool.
+func TestAsyncPoolCredentialsOfTheOptions(t *testing.T) {
+	options := needServer(t).options()
+	options.Credentials = []*kmipkit.Item{userCredential("anastasia")}
+	pool := openAsync(t, options, 1)
+	removed, err := pool.RemoveCredential(userCredential("anastasia"))
+	expect(t, err == nil && removed, "the pool has the credential of its options")
+}

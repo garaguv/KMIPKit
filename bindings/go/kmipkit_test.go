@@ -1499,3 +1499,41 @@ func TestAnOptionalFieldHasAGetter(t *testing.T) {
 	var none *kmipkit.QueryResponse
 	expect(t, none.GetVendorIdentification() == "", "a nil response")
 }
+
+// A credential of the options is in every connection of a pool, and nothing
+// shows its secret.
+func TestCredentialsOfTheOptions(t *testing.T) {
+	device := kmipkit.Structure(kmipkit.TagCredential,
+		kmipkit.Enumeration(kmipkit.TagCredentialType, kmipkit.CredentialTypeDevice),
+		kmipkit.Structure(kmipkit.TagCredentialValue,
+			kmipkit.Text(kmipkit.TagDeviceSerialNumber, "SN-0042"),
+			kmipkit.Text(kmipkit.TagPassword, "hunter2")))
+	options := needServer(t).options()
+	options.Username = "someone"
+	options.Credentials = []*kmipkit.Item{device}
+	expect(t, !strings.Contains(fmt.Sprintf("%+v", options), "hunter2"), "the options print no password")
+	pool, err := kmipkit.NewPool(options, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	for range 2 {
+		client, err := pool.Acquire(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer client.Close()
+		preview, err := client.PreviewRequest(&kmipkit.DiscoverVersionsRequest{}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expect(t, strings.Contains(preview, "SN-0042") && strings.Contains(preview, "someone"), preview)
+		expect(t, !strings.Contains(preview, "hunter2"), "a preview shows no password")
+		if _, err := client.DiscoverVersions(context.Background(), &kmipkit.DiscoverVersionsRequest{}); err != nil {
+			t.Error(err)
+		}
+	}
+	options.Credentials = []*kmipkit.Item{kmipkit.Text(kmipkit.TagUsername, "not a credential")}
+	_, err = kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "not a credential")
+}

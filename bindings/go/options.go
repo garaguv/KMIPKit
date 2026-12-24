@@ -408,6 +408,12 @@ type Options struct {
 	Username string
 	// Password is its Password. It prints as <redacted>.
 	Password SecretText
+	// Credentials are more credentials sent with every request, of any type
+	// (device, attestation, one-time password, ticket...): Credential
+	// structures, sent after that of Username. Every connection made with
+	// these options sends them: those of a pool, synchronous or
+	// asynchronous, and those opened again.
+	Credentials []*Item
 	// Vendors are the products the server is.
 	Vendors []Vendor
 	// Profile is the server's profile (FindProfile): the settings the
@@ -591,6 +597,9 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.pool_wait_ms = milliseconds(options.PoolWait)
 	c.username = a.cTextOrNil(options.Username)
 	c.password = a.cTextOrNil(string(options.Password))
+	if len(options.Credentials) > 0 {
+		c.credentials = a.items(options.Credentials)
+	}
 	if options.Vendors != nil {
 		first, vendors := cArray[C.kmip_vendor](a, len(options.Vendors))
 		for n, vendor := range options.Vendors {
