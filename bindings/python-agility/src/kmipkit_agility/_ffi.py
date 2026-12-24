@@ -254,6 +254,11 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_policy_from_yaml": (_S, (c_char_p, _PP, _PP)),
     "kmip_agility_policy_from_file": (_S, (c_char_p, _PP, _PP)),
     "kmip_agility_policy_from_signed_yaml": (_S, (c_char_p, _PP, c_size_t, _PP, _PP)),
+    "kmip_agility_policy_under": (_S, (_P, _P, _PP, _PP)),
+    "kmip_agility_policy_recipe": (
+        _S,
+        (_P, c_char_p, POINTER(KeyRequest), POINTER(c_uint64), _PP),
+    ),
     "kmip_agility_policy_clone": (_P, (_P,)),
     "kmip_agility_policy_name": (c_char_p, (_P,)),
     "kmip_agility_policy_version": (c_char_p, (_P,)),
@@ -264,6 +269,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_policy_free": (None, (_P,)),
     "kmip_agility_signing_key_from_pem": (_S, (_P, c_size_t, _PP, _PP)),
     "kmip_agility_signing_key_sign": (_S, (_P, c_char_p, _PP, _PP)),
+    "kmip_agility_signing_key_sign_with": (_S, (_P, c_char_p, c_char_p, _PP, _PP)),
     "kmip_agility_inventory_export": (_S, (c_char_p, c_uint32, _PP, _PP)),
     "kmip_agility_inventory_cbom": (_S, (c_char_p, c_char_p, _PP, _PP)),
     "kmip_agility_inventory_start": (_S, (c_uint32, c_uint32, _PP, _PP)),
@@ -352,6 +358,9 @@ LATER = frozenset(
         "kmip_agility_inventory_start",
         "kmip_agility_certificates_start",
         "kmip_agility_renewal_start",
+        "kmip_agility_policy_recipe",
+        "kmip_agility_policy_under",
+        "kmip_agility_signing_key_sign_with",
     }
 )
 
@@ -428,3 +437,9 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
 def lib() -> Any:
     """The library, loaded on first use."""
     return _library if _library is not None else load_library()
+
+
+def needs_130(function: str) -> None:
+    """Refuses a library that does not have `function`, added in its 1.3.0."""
+    if not hasattr(lib(), function):
+        raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")

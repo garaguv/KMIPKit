@@ -57,7 +57,7 @@ from .guard import (
     PolicyTag,
 )
 from .migration import Encrypted, KeySignature, SignWith
-from .policy import Policy, SigningKey, TrustedKey
+from .policy import Policy, Recipe, SigningKey, TrustedKey
 from .renewal import (
     RENEWING_SUFFIX,
     CertificateInventory,
@@ -144,6 +144,7 @@ __all__ = [
     "Mode",
     "Policy",
     "PolicyTag",
+    "Recipe",
     "RecipeCheck",
     "Renewed",
     "Rotated",

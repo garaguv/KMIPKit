@@ -35,6 +35,7 @@ from kmipkit import (
 )
 from kmipkit.constants import (
     CryptographicAlgorithm,
+    CryptographicUsageMask,
     ObjectType,
     Operation,
     Tag,
@@ -188,6 +189,68 @@ def test_the_library_a_wheel_carries_is_found(
         _ffi.load_library(bundled)
 
 
+def test_what_is_inside_a_recipe() -> None:
+    text = POLICY.replace(
+        "      Cryptographic Length: 256\n",
+        "      Cryptographic Length: 256\n    rotate_every: 90 days\n",
+    ).replace(
+        "      Cryptographic Length: 3072\n",
+        "      Cryptographic Length: 3072\n"
+        "    private_key_attributes:\n      Cryptographic Usage Mask: Sign\n"
+        "    public_key_attributes:\n      Cryptographic Usage Mask: Verify\n",
+    )
+    with Policy.from_yaml(text) as policy:
+        key = policy.recipe("payments-dek")
+        pair = policy.recipe("payments-signing")
+        assert policy.recipe("other") is None
+    assert key is not None and pair is not None
+    assert key.name == "payments-dek" and key.rotate_every == timedelta(days=90)
+    assert isinstance(key.makes, CreateRequest)
+    assert key.makes.object_type == ObjectType.SYMMETRIC_KEY
+    assert key.makes.attributes is not None
+    assert [item.tag for item in key.makes.attributes] == [
+        Tag.CRYPTOGRAPHIC_ALGORITHM,
+        Tag.CRYPTOGRAPHIC_LENGTH,
+    ]
+    assert key.makes.attributes[1].value == 256
+    assert pair.rotate_every is None
+    assert isinstance(pair.makes, CreateKeyPairRequest)
+    for attributes, mask in (
+        (pair.makes.private_key_attributes, CryptographicUsageMask.SIGN),
+        (pair.makes.public_key_attributes, CryptographicUsageMask.VERIFY),
+    ):
+        assert attributes is not None
+        assert [item.value for item in attributes] == [mask]
+
+
+def test_a_policy_under_another(server: Server) -> None:
+    floor_text = (
+        "format: 1\nname: rsa-only\nrules:\n  - rule: rsa\n"
+        "    field: Cryptographic Algorithm\n    allow: RSA\n"
+    )
+    with (
+        Policy.from_yaml("format: 1\nname: open\n") as policy,
+        Policy.from_yaml(floor_text) as floor,
+        policy.under(floor) as limited,
+        Guard(limited, Mode.ENFORCE) as guard,
+        Policy.from_yaml(POLICY) as low,
+    ):
+        assert limited.name == "open"
+        rules: list[str] = []
+        guard.on_finding(lambda finding: rules.append(finding.rule))
+        with (
+            Client(options(server, request_hook=guard.hook)) as client,
+            pytest.raises(Refused),
+        ):
+            client.send(aes(256))
+        assert rules == ["floor/rsa"]
+        with pytest.raises(AgilityError) as broken:
+            low.under(floor)
+        assert broken.value.status == agility.INVALID_POLICY
+        with pytest.raises(TypeError):
+            policy.under("floor")
+
+
 def test_signatures(tmp_path: Path) -> None:
     private, public = keys(tmp_path, "ours")
     _, other = keys(tmp_path, "theirs")
@@ -198,6 +261,12 @@ def test_signatures(tmp_path: Path) -> None:
     ):
         signed = signing.sign(POLICY)
         assert Policy.from_signed_yaml(signed, [trusted]).name == "payments"
+        other_digest = signing.sign_with(POLICY, "sha384")
+        assert "# kmipkit-signature: sha384:" in other_digest
+        assert Policy.from_signed_yaml(other_digest, [trusted]).name == "payments"
+        with pytest.raises(AgilityError) as unsigned:
+            signing.sign_with(POLICY, "sha1")
+        assert unsigned.value.status == agility.SIGNATURE
         for text, by in ((signed, stranger), (POLICY, trusted)):
             with pytest.raises(AgilityError) as refused:
                 Policy.from_signed_yaml(text, [by])
@@ -727,7 +796,8 @@ def test_what_a_newer_library_says_is_not_lost() -> None:
 
     from kmipkit_agility import _ffi
     from kmipkit_agility._owned import known
-    from kmipkit_agility.guard import _id_text, _is_key, _verdict, fits
+    from kmipkit_agility.guard import _id_text, _verdict, fits
+    from kmipkit_agility.policy import _is_key
 
     def no_message() -> Item:
         raise AssertionError("no message to read")
