@@ -57,7 +57,10 @@ static kmip_status add_to_group(kmip_client *client, const char *group, const ch
 static kmip_status print_members(kmip_client *client, const char *group, kmip_error **error)
 {
     kmip_attributes *wanted = kmip_attributes_new();
-    kmip_attributes_add_item(wanted, kmip_item_reference(KMIP_TAG_GROUP_LINK, group));
+    if (!kmip_attributes_add_item(wanted, kmip_item_reference(KMIP_TAG_GROUP_LINK, group))) {
+        kmip_attributes_free(wanted); /* without the group, Locate finds every object */
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
     kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
     request.attributes = wanted;
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;

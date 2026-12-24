@@ -58,10 +58,12 @@ static kmip_status short_key(kmip_client *client, kmip_error **error)
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-    kmip_create_request_set_symmetric_key(&request, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES,
-                                          128, error);
+    kmip_status status = kmip_create_request_set_symmetric_key(
+        &request, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 128, error);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    kmip_status status = kmip_create(client, &request, &created, error);
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_create(client, &request, &created, error);
+    }
     if (status == KMIP_STATUS_OK) {
         common_retire(client, created.unique_identifier.text);
     }

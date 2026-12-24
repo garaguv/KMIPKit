@@ -57,5 +57,6 @@ its pool, whole. It is not joined to any of those libraries: only OpenSSL is in 
 tests of the project, which verifies the signatures.
 
 ```sh
+cargo build -p kmipkit-ffi
 make -C crates/kmipkit-ffi/examples && crates/kmipkit-ffi/examples/signing_key
 ```

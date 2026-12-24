@@ -24,12 +24,13 @@ with [Create Credential](create-credential.md). `id` is the credential.
 
 ```c
 kmip_attributes *attributes = kmip_attributes_new();
-kmip_attributes_add_name(attributes, "ana", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
-kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_CREDENTIAL_LINK, id));
+bool built =
+    kmip_attributes_add_name(attributes, "ana", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+built &= kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_CREDENTIAL_LINK, id));
 kmip_create_user_request request = KMIP_CREATE_USER_REQUEST_INIT;
 request.attributes = attributes;
 kmip_create_user_response created = KMIP_CREATE_USER_RESPONSE_INIT;
-if (kmip_create_user(client, &request, &created, &error) == KMIP_STATUS_OK) {
+if (built && kmip_create_user(client, &request, &created, &error) == KMIP_STATUS_OK) {
     printf("the user is %s\n", created.unique_identifier.text);
 }
 kmip_response_free(&created);
@@ -48,7 +49,10 @@ static kmip_status add_user(kmip_client *client, const char *name, const char *p
                             const char *group, kmip_error **error)
 {
     kmip_item *secret = kmip_item_structure(KMIP_TAG_PASSWORD_CREDENTIAL);
-    kmip_item_add(secret, kmip_item_text(KMIP_TAG_PASSWORD, password));
+    if (!kmip_item_add(secret, kmip_item_text(KMIP_TAG_PASSWORD, password))) {
+        kmip_item_free(secret); /* null or not UTF-8: never a credential without a password */
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
     kmip_create_credential_request first = KMIP_CREATE_CREDENTIAL_REQUEST_INIT;
     first.credential_type = KMIP_CREDENTIAL_TYPE_PASSWORD;
     first.credential = secret;
@@ -61,17 +65,17 @@ static kmip_status add_user(kmip_client *client, const char *name, const char *p
     const char *made = credential.unique_identifier.text;
 
     kmip_attributes *attributes = kmip_attributes_new();
-    kmip_attributes_add_name(attributes, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
-    kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_CREDENTIAL_LINK, made));
-    kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_GROUP_LINK, group));
+    bool built = kmip_attributes_add_name(attributes, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    built &= kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_CREDENTIAL_LINK, made));
+    built &= kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_GROUP_LINK, group));
     kmip_create_user_request second = KMIP_CREATE_USER_REQUEST_INIT;
     second.attributes = attributes;
     kmip_create_user_response user = KMIP_CREATE_USER_RESPONSE_INIT;
-    status = kmip_create_user(client, &second, &user, error);
+    status = built ? kmip_create_user(client, &second, &user, error) : KMIP_STATUS_INVALID_ARGUMENT;
     if (status == KMIP_STATUS_OK) {
         printf("%s is the user %s\n", name, user.unique_identifier.text);
     } else {
-        /* `error` already says what went wrong: this failure is only printed. */
+        /* `status` and `error` say what went wrong: a failure of this is only printed. */
         kmip_destroy_request undo = KMIP_DESTROY_REQUEST_INIT;
         undo.unique_identifier.text = made;
         kmip_destroy_response undone = KMIP_DESTROY_RESPONSE_INIT;

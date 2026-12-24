@@ -20,12 +20,17 @@ static kmip_status move_keys(kmip_client *old_kms, kmip_client *new_kms, kmip_er
     if (status != KMIP_STATUS_OK) {
         return status;
     }
+    /* OK says only that there is a report: a connection lost half way is in it. */
+    if (kmip_transfer_report_stopped(report) != NULL) {
+        printf("stopped: %s\n", kmip_transfer_report_stopped(report));
+    }
     for (size_t index = 0; index < kmip_transfer_report_object_count(report); index++) {
         const kmip_transferred_object *object = kmip_transfer_report_object(report, index);
         if (object->reason != NULL) {
             printf("%s: %s\n", object->source_id, object->reason);
         }
     }
+    puts(kmip_transfer_report_complete(report) ? "complete" : "NOT complete: keep the old server");
     kmip_transfer_report_free(report);
     return status;
 }
@@ -76,6 +81,7 @@ Neither client may be used by another thread meanwhile.
 [`transfer.c`](../../crates/kmipkit-ffi/examples/transfer.c) rehearses and moves a key:
 
 ```sh
+cargo build -p kmipkit-ffi
 make -C crates/kmipkit-ffi/examples transfer
 KMIP_TARGET_HOST=new-kms.example.com KMIP_WRAPPING_KEY=ID KMIP_TARGET_WRAPPING_KEY=ID \
     crates/kmipkit-ffi/examples/transfer

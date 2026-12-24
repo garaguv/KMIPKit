@@ -109,10 +109,12 @@ static int run(const char *folder, const char *first)
         refresh(store);
         kmip_attributes *attributes = kmip_attributes_new();
         kmip_create_request chacha = KMIP_CREATE_REQUEST_INIT;
-        kmip_create_request_set_symmetric_key(&chacha, attributes,
-                                              KMIP_CRYPTOGRAPHIC_ALGORITHM_CHACHA20, 256, &error);
+        status = kmip_create_request_set_symmetric_key(
+            &chacha, attributes, KMIP_CRYPTOGRAPHIC_ALGORITHM_CHACHA20, 256, &error);
         kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-        status = kmip_create(client, &chacha, &created, &error);
+        if (status == KMIP_STATUS_OK) {
+            status = kmip_create(client, &chacha, &created, &error);
+        }
         if (status == KMIP_STATUS_REFUSED) {
             printf("refused, as the new version says: %s\n", kmip_error_message(error));
             kmip_error_free(error);

@@ -41,7 +41,8 @@ Status Mask* asks for them.
 static kmip_status list_archived_keys(kmip_client *client, kmip_error **error)
 {
     kmip_attributes *wanted = kmip_attributes_new();
-    kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE, KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
+    bool built = kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE,
+                                                 KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
 
     /* Only the archive. Add ON_LINE_STORAGE to the mask for both. */
     const uint32_t where = KMIP_STORAGE_STATUS_MASK_ARCHIVAL_STORAGE;
@@ -49,7 +50,8 @@ static kmip_status list_archived_keys(kmip_client *client, kmip_error **error)
     request.attributes = wanted;
     request.storage_status_mask = &where;
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
-    kmip_status status = kmip_locate(client, &request, &found, error);
+    kmip_status status =
+        built ? kmip_locate(client, &request, &found, error) : KMIP_STATUS_INVALID_ARGUMENT;
     if (status == KMIP_STATUS_OK) {
         printf("%zu archived\n", found.unique_identifiers.count);
         for (size_t i = 0; i < found.unique_identifiers.count; i++) {

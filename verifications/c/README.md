@@ -74,6 +74,7 @@ reported at the end.
 | `catalogue.c` | The tables of the report and their rows | `catalogue.rs` |
 | `harness.c` | The session, the standard and the flexible way, outcomes, clean-up | `harness.rs` |
 | `connection.c` | Connecting, identification of the server, what a failed call means | `harness.rs` |
+| `checks_connection.c` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6 | `checks/connection.rs` |
 | `kit.c`, `kit.h` | Steps many checks share: create, register, read, compare | `kit.rs` |
 | `local.c`, `local.h` | Cryptography on this side, with OpenSSL | `local.rs` |
 | `report.c` | The report | `report.rs` |

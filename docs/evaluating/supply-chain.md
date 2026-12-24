@@ -18,7 +18,7 @@ below, a version this page names or its count of the packages of
 | Where do dependencies come from? | crates.io only. A git or other registry source fails the build of the policy. |
 | Are versions pinned? | `Cargo.lock` is committed and CI builds with `--locked`. The Python package's build backend and test tools are pinned with their SHA-256, and the release workflow builds with a Rust of a fixed version ([below](#the-policy-and-who-enforces-it)). |
 | Who watches for vulnerabilities in them? | `cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](#automated-updates)). |
-| Are there prebuilt binaries? | Yes, from 0.1.0 on: the C library for five platforms on each of its GitHub releases, the packages of the other languages that carry it, and the programs. Each release has `SHA256SUMS`, an SBOM and a build provenance attestation of each file ([releases](../releases.md#what-a-release-contains)). Or you build from source ([below](#building-from-source-and-checking-what-you-built)). |
+| Are there prebuilt binaries? | Yes, from 0.1.0 on: the C library for five platforms on each of its GitHub releases, the packages of the other languages that carry it, and the programs. Each release has `SHA256SUMS`, a build provenance attestation of each file and, but for the two editor plugins, an SBOM ([releases](../releases.md#what-a-release-contains)). Or you build from source ([below](#building-from-source-and-checking-what-you-built)). |
 
 ## The dependency tree
 
@@ -440,7 +440,8 @@ copies the source of every crate of `Cargo.lock` into `vendor/`.
 
 - **A long release history.** Every release so far is of December 2026. The
   release workflow ([`release.yml`](../../.github/workflows/release.yml))
-  attaches to every release `SHA256SUMS`, a CycloneDX SBOM and a build
+  attaches to every release `SHA256SUMS`, a CycloneDX SBOM (but to those of
+  the two editor plugins) and a build
   provenance attestation of each file, signed by GitHub
   (`gh attestation verify` checks it); there is no SLSA level claimed and
   no third party that rebuilds the files.
@@ -468,7 +469,8 @@ copies the source of every crate of `Cargo.lock` into `vendor/`.
   needs none. Dependabot proposes their updates, but no job checks them
   against an advisory database.
 
-Every release has its SBOM; from 1.2.0 on, that of every package in every
+Every release has its SBOM but those of the two editor plugins (`vscode` and
+`jetbrains`); from 1.2.0 on, that of every package in every
 language ([what a release contains](../releases.md#what-a-release-contains)).
 For a commit that is not released, generate
 one from the lock file with your own tool (for example CycloneDX's cargo

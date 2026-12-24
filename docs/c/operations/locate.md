@@ -26,12 +26,13 @@ Finds objects by name. No object found is not an error: the list is empty.
 
 ```c
 kmip_attributes *wanted = kmip_attributes_new();
-kmip_attributes_add_name(wanted, "payments-2027", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+bool built =
+    kmip_attributes_add_name(wanted, "payments-2027", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
 
 kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
 request.attributes = wanted;
 kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
-if (kmip_locate(client, &request, &found, &error) == KMIP_STATUS_OK) {
+if (built && kmip_locate(client, &request, &found, &error) == KMIP_STATUS_OK) {
     for (size_t i = 0; i < found.unique_identifiers.count; i++) {
         printf("%s\n", found.unique_identifiers.items[i].text);
     }
@@ -39,6 +40,11 @@ if (kmip_locate(client, &request, &found, &error) == KMIP_STATUS_OK) {
 kmip_response_free(&found);
 kmip_attributes_free(wanted);
 ```
+
+**Always look at `built`.** `kmip_attributes_add_*` returns `false`, and adds
+nothing, if it cannot use what it is given: a text that is null or not UTF-8, a
+null item. A *Locate* sent without that attribute finds more objects, and one
+without any attribute finds every object.
 
 ## Advanced example
 
@@ -51,13 +57,18 @@ static kmip_status list_active_aes_keys(kmip_client *client, int64_t from, int64
                                         kmip_error **error)
 {
     kmip_attributes *wanted = kmip_attributes_new();
-    kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE, KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
-    kmip_attributes_add_enumeration(wanted, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
-                                    KMIP_CRYPTOGRAPHIC_ALGORITHM_AES);
-    kmip_attributes_add_enumeration(wanted, KMIP_TAG_STATE, KMIP_STATE_ACTIVE);
+    bool built = kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE,
+                                                 KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
+    built &= kmip_attributes_add_enumeration(wanted, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                             KMIP_CRYPTOGRAPHIC_ALGORITHM_AES);
+    built &= kmip_attributes_add_enumeration(wanted, KMIP_TAG_STATE, KMIP_STATE_ACTIVE);
     /* The same date twice is a range. */
-    kmip_attributes_add_date_time(wanted, KMIP_TAG_INITIAL_DATE, from);
-    kmip_attributes_add_date_time(wanted, KMIP_TAG_INITIAL_DATE, until);
+    built &= kmip_attributes_add_date_time(wanted, KMIP_TAG_INITIAL_DATE, from);
+    built &= kmip_attributes_add_date_time(wanted, KMIP_TAG_INITIAL_DATE, until);
+    if (!built) {
+        kmip_attributes_free(wanted);
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
 
     const int32_t page = 100;
     int32_t offset = 0;

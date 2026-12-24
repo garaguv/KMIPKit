@@ -40,7 +40,7 @@ program was compiled against ([stability](stability.md)).
 
 ## The fields
 
-Zero or null always means "not given": an optional field that is absent.
+In an optional field, zero or null means "not given": the field is absent.
 
 | In the specification | In C | Absent when |
 |---|---|---|
@@ -423,7 +423,7 @@ Some items that are often needed:
 | An *Attribute Reference* (*Get Attributes*, *Delete Attribute*) | `kmip_item_attribute_reference(KMIP_TAG_STATE)`: an Enumeration whose value is the tag of the attribute ([above](#structures-from-named-fields)) |
 | An attribute alone (*Add Attribute*, *Set Attribute*) | The item of the attribute: `kmip_item_text(KMIP_TAG_OBJECT_GROUP, "payments")`; a *Name*, `kmip_item_name("payments-key")` |
 | The key that wraps, inside *Encryption Key Information* | `kmip_item_unique_identifier(KMIP_TAG_UNIQUE_IDENTIFIER, wrapping_key, kmip_client_version(client))` |
-| A *Link* | A structure `KMIP_TAG_LINK` with a `KMIP_TAG_LINK_TYPE` and a `KMIP_TAG_LINKED_OBJECT_IDENTIFIER` |
+| A *Link* | `kmip_item_link(KMIP_LINK_TYPE_PRIVATE_KEY_LINK, private_key, kmip_client_version(client))`: a *Link* in KMIP 2.x, and in 3.0, which has none, the attribute of that kind of link |
 
 ### Reading an item
 

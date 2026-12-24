@@ -41,6 +41,10 @@ if (kmip_probe_run(&options, &result, &error) != KMIP_STATUS_OK) {
     if (kmip_probe_result_profile(result) != NULL) {
         puts(kmip_probe_result_profile(result));
     }
+    /* Why it did not measure everything: a server that does not answer is here. */
+    for (size_t i = 0; i < kmip_probe_result_problem_count(result); i++) {
+        fprintf(stderr, "%s\n", kmip_probe_result_problem_at(result, i));
+    }
     kmip_probe_result_free(result);
 }
 ```
@@ -198,6 +202,8 @@ kmip_probe_result *result = NULL;
 if (kmip_probe_cleanup(&cleanup, &result, &error) == KMIP_STATUS_OK) {
     puts(kmip_probe_result_report(result));
     kmip_probe_result_free(result);
+} else {
+    fprintf(stderr, "%s\n", kmip_error_message(error)); /* the objects may still be there */
 }
 ```
 

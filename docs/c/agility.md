@@ -78,8 +78,13 @@ From the root of the repository:
 ```sh
 cargo build --release -p kmipkit-ffi -p kmipkit-agility-ffi
 cc -std=c11 -Icrates/kmipkit-ffi/include -Icrates/kmipkit-agility-ffi/include \
-   program.c -Ltarget/release -lkmipkit_agility_c -lkmipkit_c -lpthread
+   program.c -Ltarget/release -lkmipkit_agility_c -lkmipkit_c -lpthread \
+   -Wl,-rpath,$PWD/target/release -o program
 ```
+
+`-Wl,-rpath` is where the program looks for the shared libraries when it starts;
+without it, it does not find them there
+([from the repository](building.md#from-the-repository-without-installing)).
 
 The shared libraries and the static ones (`libkmipkit_agility_c.a` with
 `libkmipkit_c.a`, `-lssl -lcrypto -lpthread -ldl -lm`) both link into one
@@ -180,10 +185,12 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     /* 2. A DES key: the rule "no-des" refuses it, and nothing is sent. */
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request legacy = KMIP_CREATE_REQUEST_INIT;
-    kmip_create_request_set_symmetric_key(&legacy, attributes,
-                                          KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, &error);
+    status = kmip_create_request_set_symmetric_key(&legacy, attributes,
+                                                   KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, &error);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    status = kmip_create(client, &legacy, &created, &error);
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_create(client, &legacy, &created, &error);
+    }
     int outcome = EXIT_SUCCESS;
     if (status == KMIP_STATUS_REFUSED) {
         printf("refused, as the policy says: %s\n", kmip_error_message(error));
@@ -723,12 +730,26 @@ static void report(void *user, const kmip_agility_finding *finding)
 ```c
 kmip_agility_guard *guard = NULL;
 kmip_agility_policy *policy = NULL;
-kmip_agility_policy_from_file("payments.yaml", &policy, NULL);
-kmip_agility_guard_new(policy, KMIP_AGILITY_MODE_WARN, &guard, NULL);
+kmip_agility_error *problem = NULL;
+kmip_status status = kmip_agility_policy_from_file("payments.yaml", &policy, &problem);
+if (status == KMIP_STATUS_OK) {
+    status = kmip_agility_guard_new(policy, KMIP_AGILITY_MODE_WARN, &guard, &problem);
+}
+if (status == KMIP_STATUS_OK) {
+    status = kmip_agility_guard_on_finding(guard, report, NULL, &problem);
+}
+if (status == KMIP_STATUS_OK) {
+    status = kmip_client_set_request_hook(client, kmip_agility_hook, guard, &error);
+} else {
+    fprintf(stderr, "%s\n", kmip_agility_error_message(problem));
+    kmip_agility_error_free(problem);
+}
 kmip_agility_policy_free(policy);
-kmip_agility_guard_on_finding(guard, report, NULL, NULL);
-kmip_client_set_request_hook(client, kmip_agility_hook, guard, &error);
 ```
+
+**A hook without a guard refuses every request, in any mode**: do not set
+`kmip_agility_hook` with a null guard, which is what a policy that could not be
+read leaves.
 
 ## Which policies a key was made under
 
@@ -781,14 +802,17 @@ Looking for it:
 static kmip_status find(kmip_client *client, const char *mark, const char *id, kmip_error **error)
 {
     kmip_item *information = kmip_item_structure(KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
-    kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_NAMESPACE, KMIP_AGILITY_TAG_NAMESPACE));
-    kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_DATA, mark));
+    bool built = kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_NAMESPACE,
+                                                           KMIP_AGILITY_TAG_NAMESPACE));
+    built &= kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_DATA, mark));
     kmip_attributes *attributes = kmip_attributes_new();
-    kmip_attributes_add_item(attributes, information);
+    built &= kmip_attributes_add_item(attributes, information);
     kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
     request.attributes = attributes;
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
-    kmip_status status = kmip_locate(client, &request, &found, error);
+    /* Without the whole mark, it would find other keys, or every object. */
+    kmip_status status =
+        built ? kmip_locate(client, &request, &found, error) : KMIP_STATUS_INVALID_ARGUMENT;
     if (status == KMIP_STATUS_OK) {
         bool among = false;
         for (size_t index = 0; index < found.unique_identifiers.count; index++) {
@@ -963,10 +987,13 @@ static kmip_status publish(kmip_client *admin, const char *name, const char *tex
     kmip_item_add(object,
                   kmip_item_bytes(KMIP_TAG_OPAQUE_DATA_VALUE, (const uint8_t *)text, strlen(text)));
     kmip_attributes *attributes = kmip_attributes_new();
-    kmip_attributes_add_name(attributes, name, 0);
+    bool named = kmip_attributes_add_name(attributes, name, 0);
     kmip_register_request request = KMIP_REGISTER_REQUEST_INIT;
     kmip_register_response registered = KMIP_REGISTER_RESPONSE_INIT;
-    kmip_status status = kmip_register_request_set_object(&request, attributes, object, error);
+    /* Without its name, nobody would find the policy again, nor remove it. */
+    kmip_status status = named
+                             ? kmip_register_request_set_object(&request, attributes, object, error)
+                             : KMIP_STATUS_INVALID_ARGUMENT;
     if (status == KMIP_STATUS_OK) {
         status = kmip_register(admin, &request, &registered, error);
     }
@@ -1628,7 +1655,9 @@ static kmip_status create_by_recipe(const kmip_async_pool *pool, const kmip_agil
                               error);
     kmip_attributes *attributes = kmip_attributes_new();
     for (size_t index = 0; index < kmip_item_count(structure); index++) {
-        kmip_attributes_add_item(attributes, kmip_item_clone(kmip_item_at(structure, index)));
+        if (!kmip_attributes_add_item(attributes, kmip_item_clone(kmip_item_at(structure, index)))) {
+            status = KMIP_STATUS_INTERNAL; /* never a key without all the recipe says */
+        }
     }
     if (status == KMIP_STATUS_OK) {
         kmip_create_request request = KMIP_CREATE_REQUEST_INIT;

@@ -25,7 +25,7 @@ they print.
 | [`reencrypt.c`](reencrypt.c) | Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one (`kmip_batch_set_ephemeral`, [the guide](../../../docs/c/batches.md#keeping-an-output-on-the-server-ephemeral)). |
 | [`profiles.c`](profiles.c) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. |
 | [`diagnostics.c`](diagnostics.c) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `kmip_log_set` with `KMIP_LOG_TO_FUNCTION` set). |
-| [`request_hook.c`](request_hook.c) | One rule for every key the program makes, in one place: a function that sees each request before it leaves refuses a *Create* of keys that are not AES and every *Create Key Pair*, and puts every new key in a group (`kmip_options.request_hook`, [the guide](../../../docs/c/request-hook.md)). |
+| [`request_hook.c`](request_hook.c) | A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* of keys that are not AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`kmip_options.request_hook`, [the guide](../../../docs/c/request-hook.md)). |
 | [`telemetry.c`](telemetry.c) | Metrics of every call from the events of the trace: the operation, how long it took, why it failed (`KMIP_EVENT_CALL`), waits for a pool (`KMIP_EVENT_POOL_WAITED`), and the connections a pool has lent (`kmip_pool_in_use`) ([the guide](../../../docs/c/telemetry.md)). From 1.2.0 on. |
 | [`post_quantum.c`](post_quantum.c) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/c/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`jwt.c`](jwt.c) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own; any JOSE library verifies them ([the guide](../../../docs/c/jwt.md)). From 1.3.0 on |
@@ -158,10 +158,12 @@ it at work:
 
 ## Tested against
 
-`cargo test -p kmipkit-ffi` runs `quickstart`, `batch`, `reencrypt`,
-`envelope`, `profiles` and `listener` against the test server of the repository, under the sanitizers, and
-compares what they print with the guide; the other examples are built by
-CI with `make` and CMake, and run only against a real server, by hand.
+`cargo test -p kmipkit-ffi` runs these against the test server of the
+repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`,
+`profiles`, `listener` and `post_quantum`, comparing what they print with the
+guide, and `envelope`, `jwt`, `signing_key`, `byok`, `transfer`, `probe` and
+`kmipkit_probe`, checking what they do. The other examples are built by CI with
+`make` and CMake, and run only against a real server, by hand.
 
 | Date | Server | Result |
 |---|---|---|

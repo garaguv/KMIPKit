@@ -89,7 +89,9 @@ static kmip_status create_by_recipe(const kmip_async_pool *pool, const kmip_agil
                               error);
     kmip_attributes *attributes = kmip_attributes_new();
     for (size_t index = 0; index < kmip_item_count(structure); index++) {
-        kmip_attributes_add_item(attributes, kmip_item_clone(kmip_item_at(structure, index)));
+        if (!kmip_attributes_add_item(attributes, kmip_item_clone(kmip_item_at(structure, index)))) {
+            status = KMIP_STATUS_INTERNAL; /* never a key without all the recipe says */
+        }
     }
     if (status == KMIP_STATUS_OK) {
         kmip_create_request request = KMIP_CREATE_REQUEST_INIT;

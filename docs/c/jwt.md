@@ -53,11 +53,24 @@ static char *published(const kmip_jws_key *current, const kmip_jws_key *previous
 {
     const kmip_jws_key *keys[] = {current, previous};
     char *jwks = NULL;
-    /* Free it with kmip_string_free. NULL if there is no memory for it. */
-    kmip_jws_jwk_set(keys, 2, &jwks, NULL);
-    return jwks;
+    kmip_error *error = NULL;
+    /* `previous` is NULL until the first change of key: a null key is refused. */
+    if (kmip_jws_jwk_set(keys, previous != NULL ? 2 : 1, &jwks, &error) != KMIP_STATUS_OK) {
+        fprintf(stderr, "%s\n", kmip_error_message(error));
+        kmip_error_free(error);
+    }
+    return jwks; /* to free with kmip_string_free; NULL if it failed */
 }
 ```
+
+## What can fail
+
+| Status | What happened |
+|---|---|
+| `KMIP_STATUS_INVALID_ARGUMENT` | An argument is missing, or one of the keys of the set is null. Nothing was sent |
+| `KMIP_STATUS_CONFIGURATION` | `kmip_jws_key_read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits |
+| `KMIP_STATUS_INVALID_RESPONSE` | `kmip_jws_key_sign`: the signature is not right for this public key. The private key is of another pair, or the server signs in another way. It is not given |
+| Another | The *Get* or the *Sign* failed ([errors](errors.md#every-status)) |
 
 ## The whole of it
 
@@ -65,5 +78,6 @@ static char *published(const kmip_jws_key *current, const kmip_jws_key *previous
 base64url, and changes the key.
 
 ```sh
+cargo build -p kmipkit-ffi
 make -C crates/kmipkit-ffi/examples && crates/kmipkit-ffi/examples/jwt
 ```

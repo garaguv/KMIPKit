@@ -345,6 +345,9 @@ A call that keeps it while the connection does not, and what it prints:
 
 ## Batch
 
+It has the fields of a `Call` but `extensions` and `values_as_given`: a request
+that needs one of them is sent alone.
+
 | Field | Default | Meaning |
 |---|---|---|
 | `error_continuation` | `0`: not said (KMIP: stop) | `BatchErrorContinuationOption`: `STOP`, `CONTINUE` or `UNDO` after a request fails. |

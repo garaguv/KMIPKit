@@ -34,10 +34,10 @@ std::uint32_t abi_version() noexcept;
 /// Throws `LibraryError` if the ABI version differs.
 void check_abi();
 
-/// Returns whether the loaded `kmipkit_c` library was built with asynchronous pool support.
+/// Returns whether this binding was compiled with the asynchronous pool (without `KMIP_NO_ASYNC`).
 bool has_async() noexcept;
 
-/// Returns whether the loaded `kmipkit_c` library was built with probe support.
+/// Returns whether this binding was compiled with the probe (without `KMIP_NO_PROBE`).
 bool has_probe() noexcept;
 
 /// Returns the specification name of a KMIP tag, or empty string if unknown.

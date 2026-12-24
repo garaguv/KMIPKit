@@ -252,7 +252,7 @@ client.deleteAttribute(new DeleteAttributeRequest()                             
     .uniqueIdentifier(key).attributeReference(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.COMMENT)));
 client.adjustAttribute(new AdjustAttributeRequest()                             // Adjust Attribute
     .uniqueIdentifier(key)
-    .attributeReference(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.ROTATE_GENERATION))
+    .attributeReference(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.PROTECTION_PERIOD))
     .adjustmentType(AdjustmentType.INCREMENT));
 ```
 

@@ -168,22 +168,29 @@ static kmip_status run(kmip_client *client, kmip_error **error)
     status = kmip_get(client, &get, &got, error);
     if (status == KMIP_STATUS_OK) {
         kmip_buffer key = KMIP_BUFFER_INIT;
-        kmip_object_key_bytes(got.object, kmip_client_version(client), &key, NULL);
-        printf("read it back: %zu bytes of key\n", key.len);
-        kmip_buffer_free(&key);
-        kmip_response_free(&got);
-
-        kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
-        destroy.unique_identifier = id;
-        kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-        status = kmip_destroy(client, &destroy, &destroyed, error);
+        status = kmip_object_key_bytes(got.object, kmip_client_version(client), &key, error);
         if (status == KMIP_STATUS_OK) {
-            printf("destroyed %s\n", id.text);
-            kmip_response_free(&destroyed);
+            printf("read it back: %zu bytes of key\n", key.len);
         }
+        kmip_buffer_free(&key);
     }
+    kmip_response_free(&got);
+
+    /* Whether it could be read or not, so that the key does not stay there. The
+     * first failure is the one to report: `error` holds one at a time. */
+    kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
+    destroy.unique_identifier = id;
+    kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
+    kmip_status removed =
+        kmip_destroy(client, &destroy, &destroyed, status == KMIP_STATUS_OK ? error : NULL);
+    if (removed == KMIP_STATUS_OK) {
+        printf("destroyed %s\n", id.text);
+    } else {
+        fprintf(stderr, "%s is still on the server\n", id.text);
+    }
+    kmip_response_free(&destroyed);
     kmip_response_free(&created);
-    return status;
+    return status == KMIP_STATUS_OK ? removed : status;
 }
 
 int main(void)
