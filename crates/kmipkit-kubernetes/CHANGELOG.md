@@ -16,6 +16,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 - `kubectl apply -f crds.yaml` no longer warns of `unrecognized format "uint16"` and
   `"uint32"`, which Kubernetes does not know. What the resources take is the same.
+- When a server denies the destruction of an object over KMIP 3.0, the condition says to try
+  `kmipVersion: "2.1"` in the connection: Utimaco ESKM 8.54.9 lets nobody deactivate over 3.0.
 
 ## [1.3.0] - 2026-12-24
 

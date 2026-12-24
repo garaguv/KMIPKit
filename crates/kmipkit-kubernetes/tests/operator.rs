@@ -15,6 +15,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use k8s_openapi::api::core::v1::Secret;
+use kmipkit::Version;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
 use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, State, Tag};
@@ -425,6 +426,47 @@ async fn destroy_only_when_told_and_only_once_done() {
         lab.get::<Value>("kmipobjects", "team", "payments")
             .is_none()
     );
+}
+
+/// A server that lets nobody Deactivate over KMIP 3.0, as Utimaco ESKM 8.54.9:
+/// the condition names the field to try, and with it the object goes.
+#[tokio::test]
+async fn a_destroy_refused_over_kmip_3_0() {
+    let lab = Lab::new();
+    {
+        let mut kms = lab.kms.state.lock().unwrap();
+        kms.versions = vec![Version::V3_0, Version::V2_1];
+        kms.refuses = vec![Operation::Deactivate];
+    }
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    lab.delete();
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        !ready && reason == "KmipServer" && message.contains("kmipVersion: \"2.1\""),
+        "{reason}: {message}"
+    );
+    assert_eq!(lab.live().len(), 1);
+
+    // Over 2.1 it is not the version.
+    lab.apply(
+        "kmipconnections",
+        "team",
+        "kms",
+        json!({"spec": {"kmipVersion": "2.1"}}),
+    );
+    lab.kms.state.lock().unwrap().refuses = vec![Operation::Revoke];
+    lab.object("payments").await;
+    let (_, _, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        message.contains("Permission Denied") && !message.contains("kmipVersion"),
+        "{message}"
+    );
+
+    lab.kms.state.lock().unwrap().refuses = vec![Operation::Deactivate];
+    lab.object("payments").await;
+    assert_eq!(lab.live(), Vec::<String>::new());
 }
 
 /// A namespace that is deleted takes the connection and its Secret first, and

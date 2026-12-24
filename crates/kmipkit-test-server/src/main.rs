@@ -75,6 +75,11 @@
 //! they were), and is answered with `garbles`: what the tests of the secrets in
 //! the configuration ask.
 //!
+//! The line `refuses <operation>...` has the server of `signing`, which it starts
+//! if it was not, refuse those operations (*Permission Denied*), by their names in
+//! XML (`Deactivate`), until the next such line, and is answered with
+//! `refuses <port>`: what the tests of the Terraform provider ask.
+//!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
 //! verifies, encapsulates, decapsulates, derives a key with *HMAC* and
@@ -157,7 +162,7 @@ use std::{env, fs, io};
 
 use fake::moving::Moves;
 use fake::wrapping::{CLOUD_KEY, Wraps};
-use kmipkit::spec::{Enumeration, Tag};
+use kmipkit::spec::{Enumeration, Operation, Tag};
 use kmipkit_probe::options;
 
 fn main() {
@@ -277,6 +282,16 @@ fn main() {
                     server.state.lock().unwrap().garbles.clone_from(&garbled);
                 }
                 "garbles".to_string()
+            }
+            Some(("refuses", names)) => {
+                let refused = names.split_whitespace().map(|name| {
+                    Operation::from_wire_name(name)
+                        .unwrap_or_else(|| panic!("not an operation: {name}"))
+                });
+                let server =
+                    signing.get_or_insert_with(|| servers::serve_signing_tokens(&certificates));
+                server.state.lock().unwrap().refuses = refused.collect();
+                format!("refuses {}", server.port)
             }
             Some(("replay", directory)) => {
                 replay(Path::new(directory));
