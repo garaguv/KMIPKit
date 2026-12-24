@@ -1461,7 +1461,7 @@ pub unsafe extern "C" fn kmip_profile_identifies(
 fn loaded(
     result: Result<&'static profiles::Table, profiles::Error>,
 ) -> Result<&'static profiles::Table, Failure> {
-    result.map_err(|error| Failure::argument(error.to_string()))
+    Ok(result?)
 }
 
 /// The version a profile is loaded at, read before anything is loaded: an
@@ -1576,7 +1576,7 @@ pub unsafe extern "C" fn kmip_profile_validate(
         // SAFETY: C text of the caller (kmipkit.h).
         let text =
             unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
-        profiles::validate(&text).map_err(|error| Failure::argument(error.to_string()))
+        Ok(profiles::validate(&text)?)
     })
 }
 

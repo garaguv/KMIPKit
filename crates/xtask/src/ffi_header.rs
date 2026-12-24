@@ -582,7 +582,8 @@ fn list(out: &mut String, element: &str) {
 
 /// The structures that start with their size and that only the library
 /// makes: no `_INIT` macro for them.
-const LENT: [&str; 8] = [
+const LENT: [&str; 9] = [
+    "kmip_error_values",
     "kmip_vendor_entry",
     "kmip_event",
     "kmip_profile_entry",

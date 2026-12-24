@@ -521,6 +521,72 @@ typedef uint32_t kmip_status;
 #define KMIP_ORIGIN_SERVER 2u
 
 /**
+ * What an error knows as values, apart from its text: null, empty or 0
+ * where the failure has no such detail. The library makes it, and it
+ * belongs to the error; a later release may add fields at its end.
+ */
+typedef struct kmip_error_values {
+    /**
+     * `sizeof(kmip_error_values)` of the library that made it: a field that
+     * does not fit in it is not there.
+     */
+    size_t size;
+    /**
+     * The answer is about another object (`KMIP_IDENTIFIER_CHECK_*`): the
+     * identifier the request named, or those the earlier requests of its
+     * batch were answered with, separated by `, `.
+     */
+    const char *requested_identifier;
+    /**
+     * The identifier the answer carries.
+     */
+    const char *answered_identifier;
+    /**
+     * The tags of the attributes of the answer that are not as KMIP defines
+     * them (`KMIP_UNREADABLE_ATTRIBUTES_*`).
+     */
+    kmip_u32_list unreadable_attributes;
+    /**
+     * No version of KMIP in common: those the server offered, as `"1.4"`.
+     */
+    kmip_text_list server_versions;
+    /**
+     * Every connection of the pool was in use: how long the call waited, in
+     * milliseconds. Negative for any other failure.
+     */
+    int64_t waited_ms;
+    /**
+     * The version of the product the client was told it talks to lacks
+     * something of the request: the name of the vendor's tag or value.
+     */
+    const char *vendor_item;
+    /**
+     * The vendor's product.
+     */
+    const char *product;
+    /**
+     * The version of the product: `"5.30.0"`.
+     */
+    const char *product_version;
+    /**
+     * A profile was refused: its file, if it was read from one.
+     */
+    const char *profile_file;
+    /**
+     * The line, from 1; 0 when it is about the whole profile.
+     */
+    size_t profile_line;
+    /**
+     * The column, from 1; 0 with no line.
+     */
+    size_t profile_column;
+    /**
+     * The key the problem is in: `"settings[2].value"`.
+     */
+    const char *profile_key;
+} kmip_error_values;
+
+/**
  * The status the failed call returned.
  */
 kmip_status kmip_error_status(const kmip_error *error);
@@ -635,6 +701,13 @@ uint32_t kmip_error_unread_answer_encoding(const kmip_error *error);
  * when the error is freed.
  */
 const char *kmip_error_unread_answer_text(const kmip_error *error);
+
+/**
+ * What the error knows as values, apart from its text: the identifiers of
+ * an answer about another object, the versions the server offered, where a
+ * profile is wrong... Null if it has none of them. It belongs to the error.
+ */
+const kmip_error_values *kmip_error_get_values(const kmip_error *error);
 
 /**
  * A copy of an error, to keep one that is only lent (the one a completion

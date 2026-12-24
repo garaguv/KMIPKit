@@ -30,6 +30,10 @@ says so, and the heading of the release gives the new number.
 - `kmip_vendor_tag_count`, `kmip_vendor_tag_at`, `kmip_vendor_value_count` and
   `kmip_vendor_value_at`: every tag and enumeration value that a vendor's
   product adds to KMIP, each a `kmip_vendor_entry`.
+- `kmip_error_get_values`: what an error knows as values (a
+  `kmip_error_values`): the identifiers of an answer about another object, the
+  attributes not read, the versions the server offered, the time waited for a
+  pool, what a product lacks, and where a profile is wrong.
 
 ## [1.3.0] - 2026-12-24
 

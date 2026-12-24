@@ -3607,6 +3607,17 @@ static kmip_status get_elsewhere(kmip_client *client, const char *id, uint32_t c
     } else {
         CHECK(strstr(kmip_error_message(error), id) != NULL);
         CHECK(strstr(kmip_error_hint(error), "KMIP_IDENTIFIER_CHECK_OFF") != NULL);
+        char other[256];
+        snprintf(other, sizeof other, "%s-other", id);
+        /* The copy of an error has them after the first is freed. */
+        kmip_error *copy = kmip_error_clone(error);
+        kmip_error_free(error);
+        error = copy;
+        const kmip_error_values *values = kmip_error_get_values(error);
+        CHECK(values != NULL);
+        CHECK(strcmp(values->requested_identifier, id) == 0);
+        CHECK(strcmp(values->answered_identifier, other) == 0);
+        CHECK(values->waited_ms < 0 && values->server_versions.count == 0);
     }
     kmip_response_free(&got);
     kmip_error_free(error);
@@ -3820,6 +3831,10 @@ static void test_profile_detect_and_load(void)
     CHECK(strstr(kmip_error_message(error), "line 6") != NULL);
     CHECK(strstr(kmip_error_message(error), "settings[0].setting") != NULL);
     CHECK(strstr(kmip_error_message(error), "never") != NULL);
+    const kmip_error_values *values = kmip_error_get_values(error);
+    CHECK(values != NULL && values->profile_line == 6 && values->profile_column > 0);
+    CHECK(strcmp(values->profile_key, "settings[0].setting") == 0);
+    CHECK(values->profile_file == NULL && values->waited_ms < 0);
     kmip_error_free(error);
     error = NULL;
     CHECK(kmip_profile_load_text(never, NULL, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);

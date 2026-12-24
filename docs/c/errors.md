@@ -85,6 +85,7 @@ treat it as a failure about which nothing is known.
 | `kmip_error_unread_answer_length` | The length of that whole answer: more than the `len` of the bytes if only their start was kept. | 0 |
 | `kmip_error_unread_answer_encoding` | The encoding it arrived in: `KMIP_ENCODING_*`. | 0 (`KMIP_ENCODING_TTLV`) |
 | `kmip_error_unread_answer_text` | The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets. | Null. |
+| `kmip_error_get_values` | What the error knows as values, a `kmip_error_values` ([below](#the-details-that-are-values)). From 1.4.0 on. | Null. |
 | `kmip_error_clone` | A copy, to keep an error that is only lent. | |
 | `kmip_error_free` | Frees it. | |
 
@@ -137,6 +138,30 @@ answer the library could not read it. Neither carries a secret.
 ```text
 message: KMIPKit: a setting cannot be used: cannot read the file missing.key (it does not exist)
 detail: No such file or directory (os error 2)
+```
+
+### The details that are values
+
+`kmip_error_get_values` gives what some failures know as values, so that a
+program does not look for them in the text: a `kmip_error_values`, which
+belongs to the error, or null if the failure has none. A field that is not of
+the failure is null, empty or 0 (`waited_ms`: negative).
+
+| Fields | When | What |
+|---|---|---|
+| `requested_identifier`, `answered_identifier` | The answer is about another object. | The identifier the request named, and the one the answer carries. |
+| `unreadable_attributes` | The answer has attributes that are not as KMIP defines them. | Their tags. |
+| `server_versions` | The server has no version of KMIP in common with the client. | Those it offered: `"1.4"`. |
+| `waited_ms` | Every connection of the pool was in use. | How long the call waited. |
+| `vendor_item`, `product`, `product_version` | The version of the vendor's product lacks something of the request. | What it lacks, and the product. |
+| `profile_file`, `profile_line`, `profile_column`, `profile_key` | A profile was refused. | Where it is wrong. The file is null for a profile read from text. |
+
+```c
+const kmip_error_values *values = kmip_error_get_values(error);
+if (values != NULL && values->profile_line > 0) {
+    fprintf(stderr, "line %zu, column %zu: %s\n", values->profile_line,
+            values->profile_column, values->profile_key ? values->profile_key : "");
+}
 ```
 
 ### An answer that cannot be read

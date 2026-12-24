@@ -697,6 +697,7 @@ function kmip_error_clone(const kmip_error *) -> kmip_error *
 function kmip_error_correlation_value(const kmip_error *) -> kmip_bytes
 function kmip_error_detail(const kmip_error *) -> const char *
 function kmip_error_free(kmip_error *) -> void
+function kmip_error_get_values(const kmip_error *) -> const kmip_error_values *
 function kmip_error_hint(const kmip_error *) -> const char *
 function kmip_error_is_connection_failure(const kmip_error *) -> bool
 function kmip_error_is_not_in_version(const kmip_error *) -> bool
@@ -711,6 +712,20 @@ function kmip_error_unread_answer(const kmip_error *) -> kmip_bytes
 function kmip_error_unread_answer_encoding(const kmip_error *) -> uint32_t
 function kmip_error_unread_answer_length(const kmip_error *) -> size_t
 function kmip_error_unread_answer_text(const kmip_error *) -> const char *
+struct-sized kmip_error_values
+    size_t size
+    const char * requested_identifier
+    const char * answered_identifier
+    kmip_u32_list unreadable_attributes
+    kmip_text_list server_versions
+    int64_t waited_ms
+    const char * vendor_item
+    const char * product
+    const char * product_version
+    const char * profile_file
+    size_t profile_line
+    size_t profile_column
+    const char * profile_key
 struct-sized kmip_event
     size_t size
     uint32_t kind

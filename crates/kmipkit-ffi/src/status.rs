@@ -4,12 +4,14 @@
 use std::ffi::{CString, c_char};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
+use std::sync::Arc;
 
+use kmipkit::profiles::{self, LoadError};
 use kmipkit::spec::{Enumeration, ResultStatus};
 use kmipkit::transport::Encoding;
 use kmipkit::{Error, ErrorKind, Origin, Secret, protocol, transport};
 
-use crate::memory::{self, kmip_bytes};
+use crate::memory::{self, kmip_bytes, kmip_list};
 
 /// What a function returns: `0` if it worked, the number of an
 /// [`ErrorKind`] if the library failed, or one of the two numbers below.
@@ -52,6 +54,178 @@ pub struct kmip_error {
     not_in_version: bool,
     /// The start of an answer that could not be read, if the call kept it.
     unread_answer: Option<Unread>,
+    /// The details that are values, if the failure has any. Shared by the
+    /// copies of the error: its pointers point to what it keeps itself.
+    fields: Option<Arc<Fields>>,
+}
+
+/// What an error knows as values, apart from its text: null, empty or 0
+/// where the failure has no such detail. The library makes it, and it
+/// belongs to the error; a later release may add fields at its end.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_error_values {
+    /// `sizeof(kmip_error_values)` of the library that made it: a field that
+    /// does not fit in it is not there.
+    pub size: usize,
+    /// The answer is about another object (`KMIP_IDENTIFIER_CHECK_*`): the
+    /// identifier the request named, or those the earlier requests of its
+    /// batch were answered with, separated by `, `.
+    pub requested_identifier: *const c_char,
+    /// The identifier the answer carries.
+    pub answered_identifier: *const c_char,
+    /// The tags of the attributes of the answer that are not as KMIP defines
+    /// them (`KMIP_UNREADABLE_ATTRIBUTES_*`).
+    pub unreadable_attributes: kmip_list<u32>,
+    /// No version of KMIP in common: those the server offered, as `"1.4"`.
+    pub server_versions: kmip_list<*const c_char>,
+    /// Every connection of the pool was in use: how long the call waited, in
+    /// milliseconds. Negative for any other failure.
+    pub waited_ms: i64,
+    /// The version of the product the client was told it talks to lacks
+    /// something of the request: the name of the vendor's tag or value.
+    pub vendor_item: *const c_char,
+    /// The vendor's product.
+    pub product: *const c_char,
+    /// The version of the product: `"5.30.0"`.
+    pub product_version: *const c_char,
+    /// A profile was refused: its file, if it was read from one.
+    pub profile_file: *const c_char,
+    /// The line, from 1; 0 when it is about the whole profile.
+    pub profile_line: usize,
+    /// The column, from 1; 0 with no line.
+    pub profile_column: usize,
+    /// The key the problem is in: `"settings[2].value"`.
+    pub profile_key: *const c_char,
+}
+
+/// A `kmip_error_values` and what its pointers point to.
+struct Fields {
+    c: kmip_error_values,
+    _texts: Vec<CString>,
+    _versions: Vec<*const c_char>,
+    _tags: Vec<u32>,
+}
+
+// SAFETY: the pointers are to what the same value keeps, which nothing
+// changes after it is made.
+unsafe impl Send for Fields {}
+// SAFETY: as above.
+unsafe impl Sync for Fields {}
+
+/// The texts of a `kmip_error_values` while it is made. A `CString` keeps its
+/// text apart, so the pointers stay good when the vector grows.
+#[derive(Default)]
+struct Texts(Vec<CString>);
+
+impl Texts {
+    fn keep(&mut self, text: &str) -> *const c_char {
+        let text = memory::c_string(text);
+        let pointer = text.as_ptr();
+        self.0.push(text);
+        pointer
+    }
+
+    /// Null for a text that is not there.
+    fn keep_some(&mut self, text: &str) -> *const c_char {
+        if text.is_empty() {
+            ptr::null()
+        } else {
+            self.keep(text)
+        }
+    }
+}
+
+const NO_FIELDS: kmip_error_values = kmip_error_values {
+    size: size_of::<kmip_error_values>(),
+    requested_identifier: ptr::null(),
+    answered_identifier: ptr::null(),
+    unreadable_attributes: kmip_list {
+        items: ptr::null(),
+        count: 0,
+    },
+    server_versions: kmip_list {
+        items: ptr::null(),
+        count: 0,
+    },
+    waited_ms: -1,
+    vendor_item: ptr::null(),
+    product: ptr::null(),
+    product_version: ptr::null(),
+    profile_file: ptr::null(),
+    profile_line: 0,
+    profile_column: 0,
+    profile_key: ptr::null(),
+};
+
+impl Fields {
+    fn of(error: &Error) -> Option<Arc<Fields>> {
+        let mut texts = Texts::default();
+        let (mut tags, mut versions) = (Vec::new(), Vec::new());
+        let mut c = NO_FIELDS;
+        match error {
+            Error::IdentifierMismatch {
+                requested,
+                answered,
+            } => {
+                c.requested_identifier = texts.keep(requested);
+                c.answered_identifier = texts.keep(answered);
+            }
+            Error::UnreadableAttributes { attributes, .. } => {
+                tags = attributes.iter().map(|tag| tag.raw()).collect();
+                c.unreadable_attributes = kmip_list {
+                    items: tags.as_ptr(),
+                    count: tags.len(),
+                };
+            }
+            Error::NoCommonVersion { server } => {
+                versions = server
+                    .iter()
+                    .map(|version| texts.keep(&format!("{}.{}", version.major, version.minor)))
+                    .collect();
+                c.server_versions = kmip_list {
+                    items: versions.as_ptr(),
+                    count: versions.len(),
+                };
+            }
+            Error::PoolTimeout { waited } => {
+                c.waited_ms = i64::try_from(waited.as_millis()).unwrap_or(i64::MAX);
+            }
+            Error::NotInProduct {
+                what,
+                product,
+                version,
+            } => {
+                c.vendor_item = texts.keep(what);
+                c.product = texts.keep(product);
+                c.product_version = texts.keep(&version.to_string());
+            }
+            _ => return None,
+        }
+        Some(Arc::new(Fields {
+            c,
+            _texts: texts.0,
+            _versions: versions,
+            _tags: tags,
+        }))
+    }
+
+    fn of_profile(error: &LoadError) -> Arc<Fields> {
+        let mut texts = Texts::default();
+        let c = kmip_error_values {
+            profile_file: texts.keep_some(error.file.as_deref().unwrap_or_default()),
+            profile_line: error.line,
+            profile_column: error.column,
+            profile_key: texts.keep_some(&error.key),
+            ..NO_FIELDS
+        };
+        Arc::new(Fields {
+            c,
+            _texts: texts.0,
+            _versions: Vec::new(),
+            _tags: Vec::new(),
+        })
+    }
 }
 
 /// What a `kmip_error` holds of an answer that could not be read: erased
@@ -75,6 +249,8 @@ pub(crate) enum Failure {
     Hinted(String, String),
     /// The library's answer.
     Library(Error),
+    /// A profile that was refused, and where in it.
+    Profile(LoadError),
     /// The system refused what the library needs to start: nothing was sent.
     #[cfg(any(feature = "async", feature = "probe"))]
     System(String),
@@ -114,6 +290,12 @@ impl Failure {
                 details
             }
             Failure::Library(error) => kmip_error::of(&error),
+            Failure::Profile(error) => {
+                let mut details =
+                    kmip_error::plain(KMIP_STATUS_INVALID_ARGUMENT, &error.to_string());
+                details.fields = Some(Fields::of_profile(&error));
+                details
+            }
             #[cfg(any(feature = "async", feature = "probe"))]
             Failure::System(message) => {
                 let mut details = kmip_error::plain(KMIP_STATUS_INTERNAL, &message);
@@ -135,6 +317,16 @@ impl From<Error> for Failure {
 /// client sends goes through `kmipkit::Client`, whose errors come here
 /// already as `Error`. A request of the server that is not KMIP in its JSON
 /// or XML stays the transport's error, as `Client::serve` keeps it.
+/// A profile that cannot be used is the caller's mistake.
+impl From<profiles::Error> for Failure {
+    fn from(error: profiles::Error) -> Failure {
+        match error {
+            profiles::Error::Load(error) => Failure::Profile(error),
+            error => Failure::argument(error.to_string()),
+        }
+    }
+}
+
 impl From<transport::Error> for Failure {
     fn from(error: transport::Error) -> Failure {
         Failure::Library(Error::Transport(error))
@@ -172,6 +364,7 @@ impl kmip_error {
             connection_failure: false,
             not_in_version: false,
             unread_answer: None,
+            fields: None,
         }
     }
 
@@ -203,6 +396,7 @@ impl kmip_error {
             }
             _ => {}
         }
+        details.fields = Fields::of(error.cause());
         details.unread_answer = error.unread_answer().map(|answer| {
             let text = answer.text();
             // Written once at its final size: a buffer that grows leaves
@@ -628,6 +822,20 @@ fn unread<'a>(error: *const kmip_error) -> Option<&'a Unread> {
     details(error)?.unread_answer.as_ref()
 }
 
+/// What the error knows as values, apart from its text: the identifiers of
+/// an answer about another object, the versions the server offered, where a
+/// profile is wrong... Null if it has none of them. It belongs to the error.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_get_values(
+    error: *const kmip_error,
+) -> *const kmip_error_values {
+    guard_value(std::ptr::null(), || {
+        details(error)
+            .and_then(|error| error.fields.as_ref())
+            .map_or(ptr::null(), |fields| ptr::from_ref(&fields.c))
+    })
+}
+
 /// A copy of an error, to keep one that is only lent (the one a completion
 /// function receives). For the caller to free with `kmip_error_free`. Null
 /// if `error` is null.
@@ -895,6 +1103,50 @@ mod tests {
     /// nothing of C or Rust is left. When a hint changes, this test fails
     /// until the file is written again:
     /// `KMIPKIT_WRITE_HINTS=1 cargo test -p kmipkit-ffi --lib hints`.
+    #[test]
+    fn an_error_has_its_details_as_values() {
+        let fields = |error: Error| kmip_error::of(&error).fields.expect("it has fields");
+        // SAFETY (each): text the fields keep.
+        let text = |text: *const c_char| unsafe { std::ffi::CStr::from_ptr(text) }.to_owned();
+        let offered = fields(Error::NoCommonVersion {
+            server: vec![
+                kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 4 },
+                kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 2 },
+            ],
+        });
+        assert_eq!(offered.c.server_versions.count, 2);
+        // SAFETY: the list has two.
+        let second = unsafe { *offered.c.server_versions.items.add(1) };
+        assert_eq!(text(second).as_c_str(), c"1.2");
+        let tag = kmipkit::spec::Tag::ShortUniqueIdentifier;
+        let unread = fields(Error::UnreadableAttributes {
+            attributes: vec![tag.into()],
+            error: protocol::Error::Invalid {
+                tag: tag.into(),
+                reason: "x".into(),
+            },
+        });
+        assert_eq!(unread.c.unreadable_attributes.count, 1);
+        // SAFETY: the list has one.
+        let first = unsafe { *unread.c.unreadable_attributes.items };
+        assert_eq!(first, tag.value());
+        let waited = fields(Error::PoolTimeout {
+            waited: Duration::from_millis(1500),
+        });
+        assert_eq!(waited.c.waited_ms, 1500);
+        let lacks = fields(Error::NotInProduct {
+            what: "Certificate Attributes",
+            product: "Cosmian KMS",
+            version: kmipkit::vendors::ProductVersion::new(5, 0, 0),
+        });
+        assert_eq!(
+            text(lacks.c.vendor_item).as_c_str(),
+            c"Certificate Attributes"
+        );
+        assert_eq!(text(lacks.c.product_version).as_c_str(), c"5.0.0");
+        assert!(kmip_error::of(&Error::NotPerformed).fields.is_none());
+    }
+
     #[test]
     fn hints_name_what_the_header_has() {
         let mut hints = std::collections::BTreeSet::new();
