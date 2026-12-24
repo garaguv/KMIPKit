@@ -838,7 +838,7 @@ static void no_destroy(void *user, const uint8_t *message, size_t len, kmip_verd
 /* [/hook-refuse] */
 
 /* [hook-fill] */
-/* Puts every new key in the group `user` points to, if the program did not say one. */
+/* Puts the key of every Create in the group `user` points to, if the program did not say one. */
 static void grouped(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
 {
     const char *group = user;

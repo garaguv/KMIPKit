@@ -72,7 +72,7 @@ hint: a function given to the client (`Options.request_hook`) decided not to sen
 The `Item` the hook is given, and every item read from it, is a copy:
 changing it changes nothing. A hook that adds fields builds the message to
 send, from copies of the parts it keeps, and returns it in `Fill`. This
-one puts every new key in a group, unless the program named one
+one puts the key of every *Create* in a group, unless the program named one
 (*Object Group*, which KMIP 3.0 does not have:
 [a request with it fails](../request-hook.md#filling)):
 
@@ -89,7 +89,7 @@ def with_group(item: Item, group: str) -> Item:
 
 
 def grouped(message: Item) -> Verdict:
-    """Puts every new key in the group "by-policy", if the program named none."""
+    """Puts the key of every Create in the group "by-policy", if the program named none."""
     filled = Item.structure(message.tag)
     for item in message:
         operation = item.child(Tag.OPERATION)
@@ -132,19 +132,23 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 
 ## A whole program
 
-A rule for every key the program has the server create: only AES, no key
-pairs, and every new key in a group. One the program makes itself and
-registers (*Register*), or that the server derives from another, is not
-looked at. It runs against any server, and against the
+A rule for the keys the program asks the server to create: *Create* only with
+AES, and in a group; *Create Key Pair* never. **It is not a rule for every
+key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create
+Split Key* and *Join Split Key* also make keys, and this hook lets them
+through. A rule that has to be complete looks at them too. It runs against any
+server, and against the
 [test server](../../bindings/python/examples/README.md):
 
 <!-- python-example: bindings/python/examples/request_hook.py -->
 ```python
-"""One rule for every key the program has the server create, in one place: a
+"""A rule for the keys the program asks the server to create, in one place: a
 function that sees each request before it leaves (`Options.request_hook`).
 This one refuses a *Create* of any algorithm but AES, or of none, and every
-*Create Key Pair*, and puts every new key in a group when the program did not
-name one.
+*Create Key Pair*, and puts the key of a *Create* in a group when the
+program did not name one. *Register*, *Import*, *Derive Key*, *Re-key*,
+*Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys,
+and it lets them through: a rule that has to be complete looks at them too.
 
     python request_hook.py
 """

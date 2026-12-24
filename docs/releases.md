@@ -264,7 +264,11 @@ library of crypto-agility a link to each archive of the C library they need, of
 the release the list names) and the list of the releases of every package, the ones made
 with it or else the last of each: the libraries first, a table for each language, then the
 command line, the editor plugins and the integrations (`cargo xtask release head`); then comes the section of its
-changelog, under *What changed*. The release is called `KMIPKit X.Y.Z: ` and the package
+changelog, under *What changed*, and a section *SBOM*: the name of each SBOM
+attached, what it covers and how to check it. `cargo xtask release sbom` writes that
+section from the files that are going to be attached: a package without its SBOM, with
+one the command does not know, or with one that is not what the notes say of its
+OpenSSL, stops the run before any tag. The release is called `KMIPKit X.Y.Z: ` and the package
 (`KMIPKit 1.3.0: Java, crypto-agility`), with the version of that package. Built by the release
 workflow from the tagged commit, after the tests of that commit passed,
 with build tools of fixed versions, not the newest of the day: the Rust
@@ -294,16 +298,16 @@ SHA-256, as are `wheel` and `auditwheel`
 | `node-agility` | `kmipkit-agility-X.Y.Z.tgz`, as `node`, with `kmipkit_agility_c`; the addon is that of `kmipkit`. The two SBOMs of `c-agility`. |
 | `java-spring-boot` | `kmipkit-spring-boot-starter-X.Y.Z.jar`, `-sources.jar`, `-javadoc.jar` and the pom, as `java`, without a C library: the jar of the core it brings has it. |
 | `csharp-aspnetcore` | `KmipKit.AspNetCore.X.Y.Z.nupkg`, without a C library: the package `KmipKit` it brings has it. |
-| `vscode` | `kmipkit-X.Y.Z.vsix`, tested (`node --test`) and packed with `vsce`. |
-| `jetbrains` | `kmipkit-jetbrains-X.Y.Z.zip`, built and tested with its Gradle wrapper. |
+| `vscode` | `kmipkit-X.Y.Z.vsix`, tested (`node --test`) and packed with `vsce`; after 1.2.0, its SBOM, `kmipkit-X.Y.Z.cdx.json`. |
+| `jetbrains` | `kmipkit-jetbrains-X.Y.Z.zip`, built and tested with its Gradle wrapper; after 1.2.0, its SBOM, `kmipkit-jetbrains-X.Y.Z.cdx.json`. |
 | `terraform` | One zip per platform, `terraform-provider-kmip_X.Y.Z_<os>_<arch>.zip`, named as the Terraform Registry wants: the program, one file with `kmipkit_c` and OpenSSL inside, `LICENSE`, `LICENSE-OpenSSL.txt` and `CHANGELOG.md`; two SBOMs, `terraform-provider-kmip-X.Y.Z.cdx.json` (its Go modules) and `-kmipkit_c.cdx.json` (the library inside). |
 | `kubernetes` | `kmipkit-kubernetes-X.Y.Z-image.tar`, the image for `linux/amd64` and `linux/arm64` (an OCI archive), the one [`ghcr.io`](#the-first-release-of-the-image-for-kubernetes) serves; `crds.yaml`, `operator.yaml` and `csi-provider.yaml`, which name it by its digest; `kmipkit-kubernetes-X.Y.Z.cdx.json`, its SBOM. |
 | `pkcs11` | One archive per platform with the module, `kmipkit-pkcs11-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows): `libkmipkit_pkcs11.so`, `libkmipkit_pkcs11.dylib` or `kmipkit_pkcs11.dll`, with OpenSSL inside, its `README.md`, `CHANGELOG.md`, `LICENSE` and `LICENSE-OpenSSL.txt`; an SBOM, `kmipkit-pkcs11-X.Y.Z.cdx.json`. |
 | `cli` | As `probe`: one archive per platform with the program `kmipkit`, `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`.zip` on Windows), its `README.md`, `CHANGELOG.md` and `LICENSE`, and, from 1.3.0 on, the [policies for standards](agility/packs.md) in `policies/`; `kmipkit-cli-X.Y.Z.crate`; two SBOMs. Each program is tried before it is packed: `--help`, `policy validate` of a sample and of each of those policies, `completions bash`. |
 
 From 1.2.0 on, every package published to a registry also has an SBOM of
-its own (CycloneDX, JSON), next to the SBOMs of the C library it carries or
-needs:
+its own (CycloneDX, JSON), next to the SBOMs of the C library, if it carries
+it; and so has each plugin of the editors, after 1.2.0:
 
 | Packages | SBOM | Made by |
 |---|---|---|
@@ -313,6 +317,7 @@ needs:
 | `python`, `python-agility` | `kmipkit-X.Y.Z.cdx.json`, `kmipkit-agility-X.Y.Z.cdx.json` | the same |
 | `node`, `node-agility` | `kmipkit-X.Y.Z.cdx.json`, `kmipkit-agility-X.Y.Z.cdx.json` | the same |
 | `go`, `go-agility` | `kmipkit-go-X.Y.Z.cdx.json` and `kmipkit-go-otel-X.Y.Z.cdx.json`, `kmipkit-agility-go-X.Y.Z.cdx.json` | the same |
+| `vscode`, `jetbrains` | `kmipkit-X.Y.Z.cdx.json`, `kmipkit-jetbrains-X.Y.Z.cdx.json`: no component, declared as the complete list | the same |
 
 The SBOMs of the job `package-sbom` are written from a list in
 `release.yml`: the package, the packages of this repository it needs and the
@@ -324,6 +329,12 @@ an extra of the Python package brings (`kmipkit[otel]`, `kmipkit[sqlalchemy]`),
 are listed as optional and without a version: the program chooses it. A
 dependency added to a package must be added to that list. The .NET framework that `KmipKit.AspNetCore` builds on
 (ASP.NET Core) is part of the runtime, not a package, and is not listed.
+
+The two plugins have nothing of others inside: KMIPKit's code, its schemas and
+its snippets. Their SBOMs say so, and name what each uses from outside: the
+extension `redhat.vscode-yaml`, which VS Code installs with KMIPKit's, and the
+platform of the JetBrains IDE. The job `editors` stops if it finds any other
+code in the `.vsix` or the `.zip`.
 
 The platforms of the C libraries, of the wheels and of the programs
 `kmipkit-probe` and `kmipkit`, which the same jobs build:
@@ -444,7 +455,9 @@ this repository, and prints the workflow and the commit the *workflow* was
 taken from. For a release that started by itself, that is the last commit of
 `main` then, which may be a later one than the release's: what the files
 were built from is the commit of the release's tag, which its notes say too
-(*Built from*). The SBOM of a crate, a C library or a program lists
+(*Built from*). The SBOMs are among those files, and the notes
+of the release say what each one covers (those of releases before 2026-12-24
+do not). The SBOM of a crate, a C library or a program lists
 every crate compiled into the file, with its version and licence; that of
 another package, what it needs ([above](#what-a-release-contains)).
 
@@ -562,7 +575,8 @@ gh workflow run release.yml -f package=all -f publish=false
 gh workflow run release.yml --ref main -f package=c -f publish=true
 ```
 
-A dry run can be started on any branch, and checks nothing about the other
+A dry run also gathers the files of each package and writes its notes, as a
+release does: the artifact `files` of the run. It can be started on any branch, and checks nothing about the other
 workflows; a run with `publish` must be on `main`, a `release/` or a
 `hotfix/` branch, and every required workflow must have succeeded on its
 commit. Its summary says, for each
@@ -893,7 +907,7 @@ anywhere (cargo takes no `.crate` file from a URL).
 
 ```mermaid
 flowchart LR
-  build["build: rust, c, java, csharp, cpp, python, node, each with its -agility, probe, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes and pkcs11"] --> publish["publish: tags, GitHub releases"]
+  build["build: rust, c, java, csharp, cpp, python, node, each with its -agility, probe, cli, java-spring-boot, csharp-aspnetcore, vscode, jetbrains, terraform, kubernetes and pkcs11"] --> files["files: checksums, notes and their SBOM section"] --> publish["publish: tags, GitHub releases"]
   publish -->|rust, probe, rust-agility or cli released| crates["crates-io"]
   publish -->|python released| pypi["pypi"]
   publish -->|node released| npm["npm"]

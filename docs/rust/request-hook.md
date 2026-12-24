@@ -126,18 +126,25 @@ match client.destroy(&key).send() {
 
 ## A whole program
 
-A rule for every key the program has the server create: only AES, no key
-pairs, and every new key in a group. It runs against any server, and against the
+A rule for the keys the program asks the server to create: *Create* only with
+AES, and in a group; *Create Key Pair* never. **It is not a rule for every
+key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create
+Split Key* and *Join Split Key* also make keys, and this hook lets them
+through. A rule that has to be complete looks at them too. It runs against any
+server, and against the
 [test server](../../crates/kmipkit/examples/README.md#without-a-kmip-server):
 
 <!-- example: crates/kmipkit/examples/request_hook.rs -->
 ```rust
-//! One rule for every key the program has the server create, in one place: a
-//! function that sees each request before it leaves
+//! A rule for the keys the program asks the server to create, in one place:
+//! a function that sees each request before it leaves
 //! (`ClientBuilder::request_hook`). This one refuses a *Create* of any
-//! algorithm but AES, or of none, and every *Create Key Pair*, and puts every
-//! new key in a group when the program did not name one (*Object Group*, which
-//! KMIP 3.0 does not have: there it would refuse every key).
+//! algorithm but AES, or of none, and every *Create Key Pair*, and puts the
+//! key of a *Create* in a group when the program did not name one (*Object
+//! Group*, which KMIP 3.0 does not have: there it would refuse every
+//! *Create*). *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key
+//! Pair*, *Create Split Key* and *Join Split Key* also make keys, and it
+//! lets them through: a rule that has to be complete looks at them too.
 //!
 //! ```text
 //! cargo run --example request_hook

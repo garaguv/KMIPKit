@@ -1,7 +1,9 @@
-// One rule for every key the program makes, in one place: a function that sees each request
-// before it leaves (`ClientOptions::request_hook`). This one refuses to make a key of any
-// algorithm but AES, and puts every new key in a group when the program did not name one. It looks at
-// the operations that make a key, not at those that bring one (Register, Import).
+// A rule for the keys the program asks the server to create, in one place: a function that sees
+// each request before it leaves (`ClientOptions::request_hook`). This one refuses a Create of any
+// algorithm but AES, or of none, and every Create Key Pair, and puts the key of a Create in a group
+// when the program did not name one. Register, Import, Derive Key, Re-key, Re-key Key Pair, Create
+// Split Key and Join Split Key also make keys, and it lets them through: a rule that has to be
+// complete looks at them too.
 
 #include "common.hpp"
 

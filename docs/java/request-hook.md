@@ -71,7 +71,7 @@ hint: a function given to the client (`ClientOptions.requestHook`) decided not t
 
 An `Item` cannot change. A hook that adds fields builds the message to
 send, keeping the parts it does not change, and returns it with
-`Verdict.fill`. This one puts every new key in a group, unless the program
+`Verdict.fill`. This one puts the key of every *Create* in a group, unless the program
 named one
 (*Object Group*, which KMIP 3.0 does not have:
 [a request with it fails](../request-hook.md#filling)):
@@ -94,7 +94,7 @@ static Item withGroup(Item item, String group) {
 }
 
 static Verdict grouped(Item message) {
-    // Puts every new key in the group "by-policy", if the program named none.
+    // Puts the key of every Create in the group "by-policy", if the program named none.
     List<Item> filled = new ArrayList<>();
     for (Item item : message.children()) {
         Item operation = item.child(Tag.OPERATION);
@@ -146,8 +146,12 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 
 ## A whole program
 
-A rule for every key the program has the server create: only AES, no key
-pairs, and every new key in a group. It runs against any server, and against the
+A rule for the keys the program asks the server to create: *Create* only with
+AES, and in a group; *Create Key Pair* never. **It is not a rule for every
+key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create
+Split Key* and *Join Split Key* also make keys, and this hook lets them
+through. A rule that has to be complete looks at them too. It runs against any
+server, and against the
 [test server](../../bindings/java/examples/README.md#running-them):
 
 <!-- java-example: bindings/java/examples/RequestHookExample.java -->
@@ -169,11 +173,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One rule for every key the program has the server create, in one place: a
+ * A rule for the keys the program asks the server to create, in one place: a
  * function that sees each request before it leaves
  * ({@code ClientOptions.requestHook}). This one refuses a <em>Create</em> of
  * any algorithm but AES, or of none, and every <em>Create Key Pair</em>, and
- * puts every new key in a group when the program did not name one.
+ * puts the key of a <em>Create</em> in a group when the program did not name
+ * one. <em>Register</em>, <em>Import</em>, <em>Derive Key</em>,
+ * <em>Re-key</em>, <em>Re-key Key Pair</em>, <em>Create Split Key</em> and
+ * <em>Join Split Key</em> also make keys, and it lets them through: a rule
+ * that has to be complete looks at them too.
  */
 public final class RequestHookExample {
     /** The group the rule puts new keys in. */

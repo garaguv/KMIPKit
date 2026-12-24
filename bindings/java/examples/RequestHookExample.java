@@ -15,11 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One rule for every key the program has the server create, in one place: a
+ * A rule for the keys the program asks the server to create, in one place: a
  * function that sees each request before it leaves
  * ({@code ClientOptions.requestHook}). This one refuses a <em>Create</em> of
  * any algorithm but AES, or of none, and every <em>Create Key Pair</em>, and
- * puts every new key in a group when the program did not name one.
+ * puts the key of a <em>Create</em> in a group when the program did not name
+ * one. <em>Register</em>, <em>Import</em>, <em>Derive Key</em>,
+ * <em>Re-key</em>, <em>Re-key Key Pair</em>, <em>Create Split Key</em> and
+ * <em>Join Split Key</em> also make keys, and it lets them through: a rule
+ * that has to be complete looks at them too.
  */
 public final class RequestHookExample {
     /** The group the rule puts new keys in. */

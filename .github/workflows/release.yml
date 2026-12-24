@@ -1093,8 +1093,8 @@ jobs:
 
   # An SBOM (CycloneDX 1.6) of each package that is built neither by cargo
   # nor by Maven, written here from what each needs: none of them needs a
-  # package of a registry other than the packages of this repository. Each
-  # also has, attached, the SBOM of the C library inside it or under it
+  # package of a registry other than the packages of this repository. One
+  # that carries the C library also has, attached, the SBOMs of it
   # (job c-sbom). It is the only file of a Go module's release.
   package-sbom:
     name: Packages / SBOM
@@ -1177,7 +1177,17 @@ jobs:
                named("bindings/node/package.json", outside("npm", "@opentelemetry/api"))),
               ("node-agility", "npm", "kmipkit-agility", "kmipkit-agility",
                [("npm", "kmipkit", "node"), ("generic", "kmipkit_agility_c", "c-agility")], []),
+              ("vscode", "generic", "kmipkit-vscode", "kmipkit", [], []),
+              ("jetbrains", "generic", "kmipkit-jetbrains", "kmipkit-jetbrains", [], []),
           ]
+          # The plugins, whose files the job `editors` checks to have nothing
+          # of others inside: their SBOM lists no component, and says so.
+          nothing = {
+              "vscode": "Nothing of others is inside: the code, the schemas and the snippets are KMIPKit's."
+                        " Installing it also installs the extension redhat.vscode-yaml, which is not inside.",
+              "jetbrains": "Nothing of others is inside: the code, the schemas and the live templates are KMIPKit's."
+                           " It runs on the platform of the IDE and its YAML and JSON plugins, which are not inside.",
+          }
           for package, kind, name, file, needs, others in packages:
               if package not in build or (file == "kmipkit-go-otel" and not otel):
                   continue
@@ -1194,6 +1204,10 @@ jobs:
                   "dependencies": [{"ref": component["bom-ref"], "dependsOn": [one["bom-ref"] for one in components]}]
                   + [{"ref": one["bom-ref"], "dependsOn": []} for one in components],
               }
+              if package in nothing:
+                  component["description"] = nothing[package]
+                  # Not a list left empty: a complete one.
+                  bom["compositions"] = [{"aggregate": "complete", "assemblies": [component["bom-ref"]]}]
               os.makedirs(f"out/{package}", exist_ok=True)
               with open(f"out/{package}/{file}-{versions[package]}.cdx.json", "w") as out:
                   json.dump(bom, out, indent=2)
@@ -1854,6 +1868,29 @@ jobs:
             cp "ides/jetbrains/build/distributions/kmipkit-jetbrains-$JETBRAINS_VERSION.zip" out/jetbrains/
           fi
           ls -l out/*
+      # What their SBOMs say (job package-sbom). A plugin that takes a
+      # library stops here until its SBOM lists it.
+      - name: Nothing of others inside
+        run: |
+          python3 - <<'PY'
+          import glob, io, zipfile
+
+          def code(file):
+              with zipfile.ZipFile(file) as archive:
+                  for name in archive.namelist():
+                      if name.endswith(".jar"):
+                          yield from code(io.BytesIO(archive.read(name)))
+                      elif name.endswith((".js", ".cjs", ".mjs", ".class", ".node", ".wasm", ".so", ".dll", ".dylib", ".exe")):
+                          yield name
+
+          for file in glob.glob("out/*/*"):
+              found = list(code(file))
+              own = ("extension/extension.js", "extension/lib.js", "io/github/kmipkit/jetbrains/")
+              others = [name for name in found if not name.startswith(own)]
+              if others or not found:
+                  raise SystemExit(f"::error::{file}: not only KMIPKit's own code: {others}; list it in the SBOM (job package-sbom)")
+              print(f"{file}: {len(found)} files of code, all KMIPKit's")
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-editors
@@ -1890,9 +1927,75 @@ jobs:
       contents: read
     uses: $/.github/workflows/pkcs11-build.yml
 
+  # The files of each release, with their checksums, and its notes with the
+  # section SBOM, written from those files: a package without its SBOM
+  # stops the run here, before any tag. In a dry run too.
+  files:
+    name: Files and notes
+    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, node, cpp, python, probe, cli, editors, terraform, kubernetes, pkcs11]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      needs.plan.outputs.build != '[]' &&
+      !contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # The xtask of this workflow's commit, not the release's: a hotfix of
+      # an older line has one that knows nothing of SBOMs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      # Every artifact of the run, each in a directory of its name; the
+      # notes are always there.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      - name: Gather the files
+        env:
+          PACKAGES: ${{ needs.plan.outputs.publish == 'true' && needs.plan.outputs.release || needs.plan.outputs.build }}
+          VERSIONS: ${{ needs.plan.outputs.versions }}
+        run: |
+          set -euo pipefail
+          mkdir -p notes
+          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
+            printf '%s' "$PACKAGES" | grep -q "\"$package\"" || continue
+            mkdir -p "files/$package"
+            cp artifacts/release-*/"$package"/* "files/$package/"
+            # The SBOM of the library inside the wheels.
+            # The SBOMs of the libraries inside the jars, the NuGet and the npm packages: both
+            # (on Linux they carry the library linked to the system's OpenSSL too).
+            case "$package" in
+              python) cp artifacts/release-c-sbom/c/*-vendored-openssl.cdx.json "files/$package/" ;;
+              python-agility) cp artifacts/release-c-sbom/c-agility/*-vendored-openssl.cdx.json "files/$package/" ;;
+              java | csharp | node) cp artifacts/release-c-sbom/c/*.cdx.json "files/$package/" ;;
+              java-agility | csharp-agility | node-agility) cp artifacts/release-c-sbom/c-agility/*.cdx.json "files/$package/" ;;
+            esac
+            (cd "files/$package" && sha256sum -- * > SHA256SUMS)
+            # The section goes after the changelog, before the last line `---`.
+            version="$(printf '%s' "$VERSIONS" | jq -r --arg p "$package" '.[$p]')"
+            cargo xtask release sbom "$package" "$version" --repo "$GITHUB_REPOSITORY" "files/$package"/* > sbom.md
+            end="$(grep -n '^---$' "artifacts/notes/$package.md" | tail -n 1 | cut -d : -f 1)"
+            { head -n "$((end - 1))" "artifacts/notes/$package.md"; cat sbom.md; tail -n "+$end" "artifacts/notes/$package.md"; } > "notes/$package.md"
+          done
+          find files -type f | sort
+          tail -n 25 notes/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: files
+          path: |
+            files/
+            notes/
+          if-no-files-found: error
+
   publish:
     name: tag and release
-    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, node, try-packages, cpp, python, probe, cli, editors, terraform, kubernetes, pkcs11]
+    needs: [plan, rust, c, c-sbom, package-sbom, java, csharp, node, try-packages, cpp, python, probe, cli, editors, terraform, kubernetes, pkcs11, files]
     if: >-
       !cancelled() && needs.plan.outputs.publish == 'true' &&
       !contains(needs.*.result, 'failure')
@@ -1909,36 +2012,12 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      # Every artifact of the run, each in a directory of its name; the
-      # notes are always there. `crates` releases nothing and has none.
+      # The files of each release and its notes, from the job `files`.
+      # `crates` releases nothing and has none.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: inputs.package != 'crates'
         with:
-          path: artifacts
-      # The files of each release in a directory of its own, with their
-      # checksums.
-      - name: Gather the files
-        if: inputs.package != 'crates'
-        env:
-          RELEASE: ${{ needs.plan.outputs.release }}
-        run: |
-          set -euo pipefail
-          for package in rust c java csharp cpp python go node probe rust-agility c-agility java-agility csharp-agility cpp-agility python-agility go-agility node-agility cli java-spring-boot csharp-aspnetcore vscode jetbrains terraform kubernetes pkcs11; do
-            printf '%s' "$RELEASE" | grep -q "\"$package\"" || continue
-            mkdir -p "files/$package"
-            cp artifacts/release-*/"$package"/* "files/$package/"
-            # The SBOM of the library inside the wheels.
-            # The SBOMs of the libraries inside the jars, the NuGet and the npm packages: both
-            # (on Linux they carry the library linked to the system's OpenSSL too).
-            case "$package" in
-              python) cp artifacts/release-c-sbom/c/*-vendored-openssl.cdx.json "files/$package/" ;;
-              python-agility) cp artifacts/release-c-sbom/c-agility/*-vendored-openssl.cdx.json "files/$package/" ;;
-              java | csharp | node) cp artifacts/release-c-sbom/c/*.cdx.json "files/$package/" ;;
-              java-agility | csharp-agility | node-agility) cp artifacts/release-c-sbom/c-agility/*.cdx.json "files/$package/" ;;
-            esac
-            (cd "files/$package" && sha256sum -- * > SHA256SUMS)
-          done
-          find files -type f | sort
+          name: files
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: hashFiles('files/**') != ''
         with:
@@ -2021,7 +2100,7 @@ jobs:
               latest=(--latest)
             fi
             if gh release create "$tag" --target "$SHA" --title "KMIPKit $version: ${title[$package]}" \
-              "${latest[@]}" --notes-file "artifacts/notes/$package.md" "${files[@]}"; then
+              "${latest[@]}" --notes-file "notes/$package.md" "${files[@]}"; then
               echo "$tag: released" | tee -a "$GITHUB_STEP_SUMMARY"
               released+=("$package")
               otel_tag

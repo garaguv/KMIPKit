@@ -14,6 +14,10 @@
 //!   the notes start with: how to install the package, and the list of the
 //!   releases of every package (those of `--releasing`, made in the same
 //!   run, at their version; the others at their last tag).
+//! - `release sbom <package> <version> --repo <owner/name> <file>...`: the
+//!   section *SBOM* of the notes, from the files attached to the release.
+//!   It fails if an SBOM is missing, if it knows nothing of one, or if one
+//!   does not hold what the section says of it.
 //! - `release branch <name>`: what a branch releases by its name under the
 //!   branch model (`docs/branching.md`; decisions 0026 and 0027), checked
 //!   against the versions of the tree: on `release/<package>-X.Y.Z` and
@@ -1120,6 +1124,183 @@ fn head(
     out
 }
 
+/// What the section *SBOM* says of an SBOM that has OpenSSL among what is
+/// built in, of one that has not, and of one with no components: `holds`
+/// looks for these words.
+const BUILT_IN: &str = "with OpenSSL built in";
+const SYSTEM: &str = "the system's OpenSSL, which is not inside";
+const NOTHING: &str = "nothing of others is inside";
+
+/// The SBOMs of a package's release, in the order of its notes: the name
+/// before the version, what follows the version, and what it covers. A
+/// package with none here cannot be released.
+fn sboms(package: &str) -> Vec<(&'static str, &'static str, String)> {
+    const OWN: &str = "What the package itself needs or can use";
+    const CRATES: &str = "the crates it is built from";
+    let own = |name| (name, "", OWN.to_string());
+    let system = |name, what: &str| {
+        let covers = format!("{what}: {CRATES}. It uses {SYSTEM}");
+        (name, "-system-openssl", covers)
+    };
+    let built_in = |name, what: &str| {
+        let covers = format!("{what}: {CRATES}, {BUILT_IN}");
+        (name, "-vendored-openssl", covers)
+    };
+    let archives = |name, what: &str| {
+        vec![
+            system(name, &format!("{what} of the Linux archives")),
+            built_in(name, &format!("{what} of the macOS and Windows archives")),
+        ]
+    };
+    // The jars and the NuGet and npm packages: two libraries for Linux.
+    let carries = |name, library| {
+        let others = "The C library inside for macOS, Windows and any other Linux";
+        vec![
+            own(name),
+            system(library, "The C library inside for a Linux with OpenSSL 3"),
+            built_in(library, others),
+        ]
+    };
+    let wheels = |name, library| {
+        let inside = "The C library inside the wheels";
+        vec![own(name), built_in(library, inside)]
+    };
+    let sources = format!("{OWN}. The C library is not inside: its own release has its SBOMs");
+    let on_core = format!(
+        "{OWN}. The C library is not inside: it comes with the core's package, whose release has \
+         its SBOMs"
+    );
+    let a_crate = "The crate: every crate it can bring, with all its features, on any platform";
+    let plugin = format!("The plugin: {NOTHING}");
+    let program = |what| format!("{what}: {CRATES}, {BUILT_IN}");
+    match package {
+        "rust" => vec![("kmipkit", "", a_crate.into())],
+        "rust-agility" => vec![("kmipkit-agility", "", a_crate.into())],
+        "c" => archives("kmipkit_c", "The library"),
+        "c-agility" => archives("kmipkit_agility_c", "The library"),
+        "probe" => archives("kmipkit-probe", "The program"),
+        "cli" => archives("kmipkit-cli", "The program"),
+        "java" | "node" => carries("kmipkit", "kmipkit_c"),
+        "csharp" => carries("KmipKit", "kmipkit_c"),
+        "java-agility" | "node-agility" => carries("kmipkit-agility", "kmipkit_agility_c"),
+        "csharp-agility" => carries("KmipKit.Agility", "kmipkit_agility_c"),
+        "python" => wheels("kmipkit", "kmipkit_c"),
+        "python-agility" => wheels("kmipkit-agility", "kmipkit_agility_c"),
+        "java-spring-boot" => vec![("kmipkit-spring-boot-starter", "", on_core)],
+        "csharp-aspnetcore" => vec![("KmipKit.AspNetCore", "", on_core)],
+        "cpp" => vec![("kmipkit-cpp", "", sources)],
+        "cpp-agility" => vec![("kmipkit-agility-cpp", "", sources)],
+        "go" => vec![
+            ("kmipkit-go", "", sources),
+            (
+                GO_OTEL,
+                "",
+                "What the module `bindings/go/otel` needs, tagged with this release".into(),
+            ),
+        ],
+        "go-agility" => vec![("kmipkit-agility-go", "", sources)],
+        "terraform" => vec![
+            (
+                "terraform-provider-kmip",
+                "",
+                "The program: its Go modules and the C library inside".into(),
+            ),
+            (
+                "terraform-provider-kmip",
+                "-kmipkit_c",
+                program("That C library"),
+            ),
+        ],
+        "kubernetes" => vec![(
+            "kmipkit-kubernetes",
+            "",
+            program("The program in the image"),
+        )],
+        "pkcs11" => vec![("kmipkit-pkcs11", "", program("The module"))],
+        "vscode" => vec![("kmipkit", "", plugin)],
+        "jetbrains" => vec![("kmipkit-jetbrains", "", plugin)],
+        _ => Vec::new(),
+    }
+}
+
+/// The SBOM of the second Go module, which a hotfix of a line before 1.2
+/// does not have.
+const GO_OTEL: &str = "kmipkit-go-otel";
+
+/// The section *SBOM* of the notes of a release, from the names of the files
+/// attached to it, and each SBOM with what the section says of it. An error
+/// if one is missing, or is not known here.
+fn sbom_section(
+    package: &Package,
+    version: &str,
+    names: &[&str],
+    repo: &str,
+) -> Result<(String, Vec<(String, String)>), String> {
+    let mut left: Vec<&str> = names.to_vec();
+    left.retain(|name| name.ends_with(".cdx.json"));
+    let mut found = Vec::new();
+    for (base, suffix, covers) in sboms(package.name) {
+        // The C library inside a package has a version of its own.
+        let library = base == "kmipkit_c" || base == "kmipkit_agility_c";
+        let inside = library && !matches!(package.name, "c" | "c-agility");
+        let position = left.iter().position(|name| {
+            name.strip_prefix(base)
+                .and_then(|rest| rest.strip_prefix('-'))
+                .and_then(|rest| rest.strip_suffix(".cdx.json"))
+                .and_then(|rest| rest.strip_suffix(suffix))
+                .is_some_and(|its| its == version || (inside && is_version(its)))
+        });
+        match position {
+            Some(position) => found.push((left.remove(position).to_string(), covers)),
+            None if base == GO_OTEL => {}
+            None => {
+                return Err(format!(
+                    "{} {version}: no SBOM {base}-<version>{suffix}.cdx.json among its files",
+                    package.name
+                ));
+            }
+        }
+    }
+    if found.is_empty() || !left.is_empty() {
+        return Err(format!(
+            "{} {version}: `sboms` (crates/xtask/src/release.rs) does not say what these \
+             cover: {left:?}",
+            package.name
+        ));
+    }
+    let mut out = String::from(
+        "## SBOM\n\nThe software bills of materials of this release, attached below (CycloneDX, JSON):\n\n\
+         | File | What it covers |\n|---|---|\n",
+    );
+    for (name, covers) in &found {
+        out.push_str(&format!("| `{name}` | {covers}. |\n"));
+    }
+    out.push_str(&format!(
+        "\nHow to check them, as every file of the release: \
+         [checking a download](https://github.com/{repo}/blob/{}/docs/releases.md#checking-a-download).\n\n",
+        package.tag(version)
+    ));
+    Ok((out, found))
+}
+
+/// Whether the SBOM `text` holds what the section says of it.
+fn holds(name: &str, text: &str, covers: &str) -> Result<(), String> {
+    let text: String = text.split_whitespace().collect();
+    let openssl = text.contains(r#""name":"openssl-src""#);
+    let wrong = if !text.contains(r#""bomFormat":"CycloneDX""#) {
+        "it is not CycloneDX in JSON"
+    } else if covers.contains(BUILT_IN) && !openssl {
+        "it has no openssl-src, and the notes say that OpenSSL is built in"
+    } else if covers.contains(SYSTEM) && openssl {
+        "it has openssl-src, and the notes say that OpenSSL is the system's"
+    } else if covers.contains(NOTHING) != text.contains(r#""components":[]"#) {
+        "it has no components and the notes do not say so, or the reverse"
+    } else {
+        return Ok(());
+    };
+    Err(format!("{name}: {wrong}"))
+}
+
 /// The versions of a package that are tagged, highest last.
 fn tagged(root: &Path, package: &Package) -> Result<Vec<String>, String> {
     let output = std::process::Command::new("git")
@@ -1252,7 +1433,8 @@ pub fn problems(root: &Path) -> Vec<String> {
 /// `cargo xtask release ...`.
 pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
     let usage = "usage: cargo xtask release versions | notes <package> [--or-unreleased] | head <package> \
-         --repo <owner/name> [--releasing <package,...>] | branch <name>";
+         --repo <owner/name> [--releasing <package,...>] | sbom <package> <version> --repo \
+         <owner/name> <file>... | branch <name>";
     match args.first().map(String::as_str) {
         Some("versions") => {
             let found = problems(root);
@@ -1339,6 +1521,28 @@ pub fn run(root: &Path, args: &[String]) -> Result<(), String> {
                     &repo
                 )
             );
+            Ok(())
+        }
+        Some("sbom") => {
+            let [_, name, version, flag, repo, files @ ..] = args else {
+                return Err(usage.to_string());
+            };
+            let package = PACKAGES.iter().find(|package| package.name == name);
+            let package = package.ok_or_else(|| format!("no package `{name}`; {usage}"))?;
+            if flag != "--repo" || !is_version(version) {
+                return Err(usage.to_string());
+            }
+            let name_of = |file: &str| file.rsplit('/').next().unwrap_or(file).to_string();
+            let names: Vec<String> = files.iter().map(|file| name_of(file)).collect();
+            let names: Vec<&str> = names.iter().map(String::as_str).collect();
+            let (section, found) = sbom_section(package, version, &names, repo)?;
+            for (name, covers) in &found {
+                let file = files.iter().find(|file| name_of(file) == *name);
+                let file = file.expect("a name of the files");
+                let text = fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+                holds(name, &text, covers)?;
+            }
+            print!("{section}");
             Ok(())
         }
         Some("branch") => {
@@ -1586,22 +1790,28 @@ mod tests {
         }
     }
 
-    /// The step `Decide` of the release workflow, the script itself, with
-    /// the packages `lines` (`release versions`) and the tags `tags`. Gives what it writes in its output, or its error.
-    #[cfg(target_os = "linux")]
-    fn decide(lines: &str, tags: &[&str], set: &[(&str, &str)]) -> Result<String, String> {
-        use std::os::unix::fs::PermissionsExt;
-        use std::process::Command;
+    /// The script of the step `step` of the job `job` of the release workflow.
+    fn script(job: &str, step: &str) -> String {
         let workflow = fs::read_to_string(root().join(".github/workflows/release.yml")).unwrap();
-        let step = workflow.split("      - name: Decide\n").nth(1).unwrap();
-        let script: String = step
+        let job = workflow.split(&format!("\n  {job}:\n")).nth(1).unwrap();
+        let step = job.split(&format!("      - name: {step}\n")).nth(1);
+        step.unwrap()
             .split("        run: |\n")
             .nth(1)
             .unwrap()
             .lines()
             .take_while(|line| line.is_empty() || line.starts_with("          "))
             .map(|line| format!("{}\n", line.get(10..).unwrap_or_default()))
-            .collect();
+            .collect()
+    }
+
+    /// The step `Decide` of the release workflow, the script itself, with
+    /// the packages `lines` (`release versions`) and the tags `tags`. Gives what it writes in its output, or its error.
+    #[cfg(target_os = "linux")]
+    fn decide(lines: &str, tags: &[&str], set: &[(&str, &str)]) -> Result<String, String> {
+        use std::os::unix::fs::PermissionsExt;
+        use std::process::Command;
+        let script = script("plan", "Decide");
         let dir = tree("0.0.0", "");
         let run = |program: &mut Command| {
             let output = program.current_dir(&dir).output().unwrap();
@@ -1909,6 +2119,186 @@ mod tests {
             let tag = format!("[{}]={}", package.name, package.tag_prefix);
             assert!(workflow.contains(&tag), "{tag}");
         }
+    }
+
+    /// An SBOM that holds what the notes say of it.
+    fn an_sbom(covers: &str) -> &'static str {
+        if covers.contains(NOTHING) {
+            r#"{ "bomFormat" : "CycloneDX", "components": [ ] }"#
+        } else if covers.contains(BUILT_IN) {
+            r#"{ "bomFormat": "CycloneDX", "components": [{ "name" : "openssl-src" }] }"#
+        } else {
+            r#"{ "bomFormat": "CycloneDX", "components": [{ "name": "kmipkit" }] }"#
+        }
+    }
+
+    /// The notes of every package name its SBOMs, and there are none without
+    /// them, with one too many, or with one that is not what they say.
+    #[test]
+    fn the_notes_of_every_package_say_its_sboms() {
+        for package in &PACKAGES {
+            let all = sboms(package.name);
+            let names: Vec<String> = all
+                .iter()
+                .map(|(base, suffix, _)| format!("{base}-1.2.3{suffix}.cdx.json"))
+                .collect();
+            let mut files: Vec<&str> = names.iter().map(String::as_str).collect();
+            files.push("SHA256SUMS");
+            let (section, found) = sbom_section(package, "1.2.3", &files, "o/r").unwrap();
+            assert!(section.starts_with("## SBOM\n\n"), "{section}");
+            let tag = package.tag("1.2.3");
+            let link = format!("https://github.com/o/r/blob/{tag}/docs/releases.md#checking-a-");
+            assert!(section.contains(&link), "{section}");
+            assert_eq!(found.len(), all.len(), "{}", package.name);
+            for (name, covers) in &found {
+                assert!(section.contains(&format!("| `{name}` | {covers}. |\n")));
+                holds(name, an_sbom(covers), covers).unwrap();
+                assert!(holds(name, "{}", covers).is_err());
+            }
+            // Without one of them, or with one nobody knows.
+            for (at, name) in names.iter().enumerate() {
+                let mut fewer = files.clone();
+                fewer.remove(at);
+                let without = sbom_section(package, "1.2.3", &fewer, "o/r");
+                assert_eq!(without.is_ok(), name.starts_with(GO_OTEL), "{name}");
+            }
+            let more = [&files[..], &["other-1.2.3.cdx.json"]].concat();
+            assert!(sbom_section(package, "1.2.3", &more, "o/r").is_err());
+            assert!(sbom_section(package, "1.2.3", &["SHA256SUMS"], "o/r").is_err());
+        }
+        // The C library inside has its own version; the package has not.
+        let [c, java] = ["c", "java"].map(|name| PACKAGES.iter().find(|p| p.name == name).unwrap());
+        let library = [
+            "kmipkit_c-1.0.0-system-openssl.cdx.json",
+            "kmipkit_c-1.0.0-vendored-openssl.cdx.json",
+        ];
+        assert!(sbom_section(c, "1.2.3", &library, "o/r").is_err());
+        for (own, right) in [
+            ("kmipkit-1.2.3.cdx.json", true),
+            ("kmipkit-1.0.0.cdx.json", false),
+        ] {
+            let files = [&library[..], &[own]].concat();
+            assert_eq!(sbom_section(java, "1.2.3", &files, "o/r").is_ok(), right);
+        }
+        // The words of the notes against what the SBOM has.
+        let [system, built_in, nothing] = [SYSTEM, BUILT_IN, NOTHING];
+        assert!(holds("x", an_sbom(built_in), system).is_err());
+        assert!(holds("x", an_sbom(system), built_in).is_err());
+        assert!(holds("x", an_sbom(system), nothing).is_err());
+        assert!(holds("x", an_sbom(nothing), "The package").is_err());
+    }
+
+    /// The scripts of the release workflow that write the SBOMs of the
+    /// packages, gather the files and put the section in the notes, run for
+    /// every package: what a release would have.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_workflow_puts_the_sboms_of_every_package_in_its_notes() {
+        use std::os::unix::fs::PermissionsExt;
+        use std::process::Command;
+        let dir = tree("0.0.0", "");
+        let version = |name: &str| {
+            if name.starts_with("c") {
+                "1.0.0"
+            } else {
+                "1.2.3"
+            }
+        };
+        let build = PACKAGES.map(|p| format!("\"{}\"", p.name)).join(",");
+        let versions = PACKAGES
+            .map(|p| format!("\"{}\":\"{}\"", p.name, version(p.name)))
+            .join(",");
+        let bin = dir.join("bin");
+        fs::create_dir_all(&bin).unwrap();
+        // `jq -r --arg p <package> '.[$p]'`, which not every machine has.
+        let jq = "#!/bin/sh\nexec python3 -c 'import json, sys; \
+                  print(json.load(sys.stdin)[sys.argv[1]])' \"$4\"\n";
+        for (name, text) in [("cargo", "#!/bin/sh\necho '## SBOM'; echo\n"), ("jq", jq)] {
+            fs::write(bin.join(name), text).unwrap();
+            fs::set_permissions(bin.join(name), fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        fs::create_dir_all(dir.join("bindings/go/otel")).unwrap();
+        fs::copy(
+            root().join("bindings/go/otel/go.mod"),
+            dir.join("bindings/go/otel/go.mod"),
+        )
+        .unwrap();
+        let run = |script: &str| {
+            let output = Command::new("bash")
+                .args(["-e", "-c", script])
+                .current_dir(&dir)
+                .env(
+                    "PATH",
+                    format!("{}:{}", bin.display(), std::env::var("PATH").unwrap()),
+                )
+                .env("BUILD", format!("[{build}]"))
+                .env("PACKAGES", format!("[{build}]"))
+                .env("VERSIONS", format!("{{{versions},\"go/otel\":\"1.2.3\"}}"))
+                .env("GITHUB_REPOSITORY", "o/r")
+                .output()
+                .unwrap();
+            (
+                output.status.success(),
+                String::from_utf8_lossy(&output.stderr).to_string(),
+            )
+        };
+        let (done, said) = run(&script("package-sbom", "SBOM"));
+        assert!(done, "{said}");
+        let artifacts = dir.join("artifacts");
+        fs::create_dir_all(artifacts.join("notes")).unwrap();
+        fs::rename(dir.join("out"), artifacts.join("release-package-sbom")).unwrap();
+        for package in &PACKAGES {
+            let notes = "## What changed\n\n---\n\n- a\n\n---\n\nBuilt from 0.\n";
+            fs::write(artifacts.join(format!("notes/{}.md", package.name)), notes).unwrap();
+            // The files of the other jobs: cargo's and Maven's SBOMs.
+            let job = match package.name {
+                "c" | "c-agility" => "release-c-sbom",
+                _ => "release-other",
+            };
+            let to = artifacts.join(job).join(package.name);
+            fs::create_dir_all(&to).unwrap();
+            fs::write(to.join("package.zip"), "").unwrap();
+            if artifacts
+                .join("release-package-sbom")
+                .join(package.name)
+                .exists()
+            {
+                continue;
+            }
+            for (base, suffix, covers) in sboms(package.name) {
+                if !base.starts_with("kmipkit_") || job == "release-c-sbom" {
+                    let name = format!("{base}-{}{suffix}.cdx.json", version(package.name));
+                    fs::write(to.join(name), an_sbom(&covers)).unwrap();
+                }
+            }
+        }
+        let gather = script("files", "Gather the files");
+        let (done, said) = run(&gather);
+        assert!(done, "{said}");
+        for package in &PACKAGES {
+            let files = dir.join("files").join(package.name);
+            let names: Vec<String> = fs::read_dir(&files)
+                .unwrap()
+                .map(|file| file.unwrap().file_name().into_string().unwrap())
+                .collect();
+            let names: Vec<&str> = names.iter().map(String::as_str).collect();
+            let (_, found) = sbom_section(package, version(package.name), &names, "o/r").unwrap();
+            assert_eq!(found.len(), sboms(package.name).len(), "{}", package.name);
+            let sums = fs::read_to_string(files.join("SHA256SUMS")).unwrap();
+            for (name, covers) in &found {
+                holds(name, &fs::read_to_string(files.join(name)).unwrap(), covers).unwrap();
+                assert!(sums.contains(name), "{name}");
+            }
+            let notes = dir.join(format!("notes/{}.md", package.name));
+            assert_eq!(
+                fs::read_to_string(notes).unwrap(),
+                "## What changed\n\n---\n\n- a\n\n## SBOM\n\n---\n\nBuilt from 0.\n"
+            );
+        }
+        // An SBOM that `release sbom` does not find stops the run.
+        fs::write(bin.join("cargo"), "#!/bin/sh\nexit 1\n").unwrap();
+        assert!(!run(&gather).0);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     /// What depends on a package asks for the version next to it: an older

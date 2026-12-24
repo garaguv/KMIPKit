@@ -684,7 +684,7 @@ def with_group(item: Item, group: str) -> Item:
 
 
 def grouped(message: Item) -> Verdict:
-    """Puts every new key in the group "by-policy", if the program named none."""
+    """Puts the key of every Create in the group "by-policy", if the program named none."""
     filled = Item.structure(message.tag)
     for item in message:
         operation = item.child(Tag.OPERATION)

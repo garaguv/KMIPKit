@@ -68,7 +68,7 @@ try {
 The hook has a copy of the message, which it can change in place
 (`Item::find`, `Item::at` and `Item::children` give the items inside to
 change). The changes count only if it gives the message back. This one puts
-every new key in a group, unless the program named one
+the key of every *Create* in a group, unless the program named one
 (*Object Group*, which KMIP 3.0 does not have:
 [a request with it fails](../request-hook.md#filling)):
 
@@ -138,8 +138,11 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 ## A whole program
 
 [`request_hook.cpp`](../../bindings/cpp/examples/request_hook.cpp) has a rule
-for every key it has the server create: only AES, no key pairs, and every new
-key in a group. Against the
+for the keys the program asks the server to create: *Create* only with AES, and
+in a group; *Create Key Pair* never. **It is not a rule for every key**:
+*Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split
+Key* and *Join Split Key* also make keys, and this hook lets them through. A
+rule that has to be complete looks at them too. Against the
 test server it prints:
 
 ```text
