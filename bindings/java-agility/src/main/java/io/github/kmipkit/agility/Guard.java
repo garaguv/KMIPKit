@@ -332,20 +332,25 @@ public final class Guard extends Owned {
             Native.check(arena, error -> (int) Native.GUARD_KEY_REQUEST.invokeExact(
                 pointer(), Native.c(arena, recipe), Native.c(arena, name), version.number(), made, error), this);
             try {
-                Attributes attributes = attributes(made, "attributes");
-                if (isKey(made.get(JAVA_INT, Native.offset(Native.KEY_REQUEST, "kind")))) {
-                    return new KeyRequest.Key(new CreateRequest()
-                        .objectType(made.get(JAVA_INT, Native.offset(Native.KEY_REQUEST, "object_type")))
-                        .attributes(attributes));
-                }
-                return new KeyRequest.Pair(new CreateKeyPairRequest()
-                    .commonAttributes(attributes)
-                    .privateKeyAttributes(attributes(made, "private_key_attributes"))
-                    .publicKeyAttributes(attributes(made, "public_key_attributes")));
+                return request(made);
             } finally {
                 Native.run(Native.KEY_REQUEST_FREE, made);
             }
         }
+    }
+
+    /** The request the library wrote in {@code made}. */
+    static KeyRequest request(MemorySegment made) {
+        Attributes attributes = attributes(made, "attributes");
+        if (isKey(made.get(JAVA_INT, Native.offset(Native.KEY_REQUEST, "kind")))) {
+            return new KeyRequest.Key(new CreateRequest()
+                .objectType(made.get(JAVA_INT, Native.offset(Native.KEY_REQUEST, "object_type")))
+                .attributes(attributes));
+        }
+        return new KeyRequest.Pair(new CreateKeyPairRequest()
+            .commonAttributes(attributes)
+            .privateKeyAttributes(attributes(made, "private_key_attributes"))
+            .publicKeyAttributes(attributes(made, "public_key_attributes")));
     }
 
     /** The list of attributes in the field {@code field} of a key request; null if empty. */

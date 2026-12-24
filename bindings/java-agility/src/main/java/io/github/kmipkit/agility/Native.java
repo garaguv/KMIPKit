@@ -574,12 +574,18 @@ final class Native {
         function("kmip_agility_policy_recipe_count", of(JAVA_LONG, ADDRESS));
     static final MethodHandle POLICY_RECIPE_NAME =
         function("kmip_agility_policy_recipe_name", of(ADDRESS, ADDRESS, JAVA_LONG));
+    static final MethodHandle POLICY_RECIPE = function(
+        "kmip_agility_policy_recipe", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle POLICY_UNDER =
+        function("kmip_agility_policy_under", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle POLICY_FREE = function("kmip_agility_policy_free", ofVoid(ADDRESS));
 
     static final MethodHandle SIGNING_KEY_FROM_PEM =
         function("kmip_agility_signing_key_from_pem", of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle SIGNING_KEY_SIGN =
         function("kmip_agility_signing_key_sign", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle SIGNING_KEY_SIGN_WITH = function(
+        "kmip_agility_signing_key_sign_with", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle INVENTORY_EXPORT =
         function("kmip_agility_inventory_export", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle INVENTORY_CBOM =
