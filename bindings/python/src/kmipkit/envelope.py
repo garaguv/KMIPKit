@@ -215,6 +215,11 @@ class Envelope(Uncopied):
 
     def _set(self, call: Any) -> Envelope:
         error = c_void_p()
+        if self._life.here:
+            raise RuntimeError(
+                "the envelope is in a call on this thread: a function it calls (a stream, "
+                "a trace, a request hook) cannot change its settings"
+            )
         with self._settings:
             while self._calls:
                 self._settings.wait()

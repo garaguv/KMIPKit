@@ -207,6 +207,94 @@ var errDiskFull = errors.New("disk full")
 
 func (brokenWriter) Write([]byte) (int, error) { return 0, errDiskFull }
 
+// readerOf is a reader that calls a function, once, and is at its end.
+type readerOf func()
+
+func (f readerOf) Read([]byte) (int, error) {
+	f()
+	return 0, io.EOF
+}
+
+// within fails the test if f does not end: a call that waits for itself.
+func within(t *testing.T, f func()) {
+	t.Helper()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		f()
+	}()
+	select {
+	case <-done:
+	case <-time.After(30 * time.Second):
+		t.Fatal("it waits for itself")
+	}
+}
+
+// envelopeAndClients are closed by no cleanup: it would wait too if the test fails.
+func envelopeAndClients(t *testing.T) (envelope *kmipkit.Envelope, client, other *kmipkit.Client) {
+	t.Helper()
+	s := needServer(t)
+	client, err := kmipkit.Connect(acmeOptions(s))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if other, err = kmipkit.Connect(acmeOptions(s)); err != nil {
+		t.Fatal(err)
+	}
+	if envelope, err = kmipkit.NewEnvelope(kmsKey(t, client)); err != nil {
+		t.Fatal(err)
+	}
+	return envelope, client, other
+}
+
+func TestWhatACallCallsCannotChangeNorCloseItsEnvelope(t *testing.T) {
+	envelope, client, other := envelopeAndClients(t)
+	refused := 0
+	tries := func() {
+		for _, err := range []error{envelope.Accept("another"), envelope.AcceptAnyKey(), envelope.SetSegmentSize(64),
+			envelope.ReuseDataKey(5, time.Minute), envelope.ReuseDataKeyBytes(5), envelope.CacheDataKeys(5, time.Minute),
+			envelope.Close()} {
+			if kindOf(err) == kmipkit.StatusInvalidArgument && strings.Contains(err.Error(), "in a call") {
+				refused++
+			}
+		}
+	}
+	within(t, func() {
+		if err := envelope.SealStream(client, readerOf(tries), io.Discard, envelopeContext); err != nil {
+			t.Error(err)
+		}
+		expect(t, refused == 7, "from a stream")
+		if err := client.SetTrace(func(kmipkit.Event) { tries() }); err != nil {
+			t.Error(err)
+		}
+		if _, err := envelope.Seal(client, []byte("value"), envelopeContext); err != nil {
+			t.Error(err)
+		}
+		expect(t, refused >= 14 && refused%7 == 0, "from a trace")
+		// Once the call ends, the settings change and it closes.
+		expect(t, envelope.SetSegmentSize(64) == nil && envelope.Close() == nil && envelope.Closed(), "changed and closed")
+	})
+	expect(t, client.Close() == nil && other.Close() == nil, "clients closed")
+}
+
+func TestAStreamUsesItsEnvelopeWhileAnotherGoroutineClosesIt(t *testing.T) {
+	envelope, client, other := envelopeAndClients(t)
+	closed := make(chan error, 1)
+	within(t, func() {
+		err := envelope.SealStream(client, readerOf(func() {
+			go func() { closed <- envelope.Close() }()
+			// Time for Close to begin to wait for this call.
+			time.Sleep(200 * time.Millisecond)
+			expect(t, !envelope.Closed(), "not closed under the call")
+			if _, err := envelope.Seal(other, []byte("value"), envelopeContext); err != nil {
+				t.Error(err)
+			}
+		}), io.Discard, envelopeContext)
+		expect(t, err == nil && <-closed == nil && envelope.Closed(), "closed after the call")
+	})
+	expect(t, client.Close() == nil && other.Close() == nil, "clients closed")
+}
+
 func TestEnvelopeStreamsAndFiles(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, acmeOptions(s))

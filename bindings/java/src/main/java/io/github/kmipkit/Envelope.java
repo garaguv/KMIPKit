@@ -168,7 +168,16 @@ public final class Envelope implements AutoCloseable {
     }
 
     private Envelope setting(Setting setting) {
+        refuseInCall();
         return change(lock.writeLock(), setting);
+    }
+
+    /** Fails in a function that a call of this envelope on this thread is calling: it would wait for that call. */
+    private void refuseInCall() {
+        if (lock.getReadHoldCount() > 0) {
+            throw new IllegalStateException("the envelope is in a call on this thread: a function the library "
+                + "calls (a stream, trace, request hook, transport) cannot close it or change its settings");
+        }
     }
 
     private Envelope change(Lock held, Setting setting) {
@@ -525,9 +534,15 @@ public final class Envelope implements AutoCloseable {
         return handle.isClosed();
     }
 
-    /** Frees the envelope and the data keys it kept. Waits for the calls running. */
+    /**
+     * Frees the envelope and the data keys it kept. Waits for the calls running.
+     *
+     * @throws IllegalStateException if called from a function the library
+     *     called during a call of this envelope (a stream, a trace)
+     */
     @Override
     public void close() {
+        refuseInCall();
         lock.writeLock().lock();
         try {
             handle.close();

@@ -126,8 +126,10 @@ func busyEnvelope(key string) (*kmipkit.Envelope, error) {
 `SealStream` and `OpenStream` read an `io.Reader` to its end and write an
 `io.Writer`, a segment at a time. What a stream fails with, the call fails
 with; what it panics with, the call panics with (from 1.1.1 on). A stream
-cannot use the client of the call (an error), and must not close the envelope
-nor change its settings: that would wait for the call for ever.
+can use neither the client of the call nor `Close` and the settings of the
+envelope: an error of kind `StatusInvalidArgument` (up to 1.3.0, those two of the
+envelope waited for the call for ever). So it is in a trace or a request hook of
+that client.
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only

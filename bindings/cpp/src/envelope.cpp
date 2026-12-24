@@ -10,6 +10,7 @@
 #include <istream>
 #include <ostream>
 #include <mutex>
+#include <optional>
 #include <shared_mutex>
 #include <string>
 
@@ -129,11 +130,35 @@ kmip_envelope* open_handle(const std::unique_ptr<detail::EnvelopeState>& state) 
     }
     return state->handle;
 }
+
+/// A call with the envelope shared. A function that the call calls has it already: asking again
+/// could wait for a setting that waits for the call.
+class Sharing {
+public:
+    explicit Sharing(detail::EnvelopeState& state) {
+        if (!detail::Inside::of(&state)) {
+            lock_ = std::shared_lock(state.mutex);
+        }
+        inside_.emplace(&state);
+    }
+
+private:
+    std::shared_lock<std::shared_mutex> lock_;
+    std::optional<detail::Inside> inside_;
+};
+
+/// The envelope for a setting, after the calls running; not from a function that one of them calls.
+std::unique_lock<std::shared_mutex> alone(detail::EnvelopeState& state) {
+    if (detail::Inside::of(&state)) {
+        detail::throw_inside("Envelope");
+    }
+    return std::unique_lock(state.mutex);
+}
 } // namespace
 
 Envelope& Envelope::accept(std::string_view key) {
     auto function = KMIPKIT_C(kmip_envelope_accept);
-    const std::unique_lock lock(live(state_).mutex);
+    const auto lock = alone(live(state_));
     detail::Arena arena;
     kmip_error* error = nullptr;
     check(function(open_handle(state_), arena.c_str(key), &error), &error);
@@ -142,7 +167,7 @@ Envelope& Envelope::accept(std::string_view key) {
 
 Envelope& Envelope::accept_any_key() {
     auto function = KMIPKIT_C(kmip_envelope_accept_any_key);
-    const std::unique_lock lock(live(state_).mutex);
+    const auto lock = alone(live(state_));
     kmip_error* error = nullptr;
     check(function(open_handle(state_), &error), &error);
     return *this;
@@ -150,7 +175,7 @@ Envelope& Envelope::accept_any_key() {
 
 Envelope& Envelope::segment_size(std::uint32_t bytes) {
     auto function = KMIPKIT_C(kmip_envelope_set_segment_size);
-    const std::unique_lock lock(live(state_).mutex);
+    const auto lock = alone(live(state_));
     kmip_error* error = nullptr;
     check(function(open_handle(state_), bytes, &error), &error);
     return *this;
@@ -158,7 +183,7 @@ Envelope& Envelope::segment_size(std::uint32_t bytes) {
 
 Envelope& Envelope::reuse_data_key(std::uint64_t messages, std::chrono::milliseconds time) {
     auto function = KMIPKIT_C(kmip_envelope_set_reuse_data_key);
-    const std::unique_lock lock(live(state_).mutex);
+    const auto lock = alone(live(state_));
     kmip_error* error = nullptr;
     const auto ms = static_cast<std::uint64_t>(std::max<std::int64_t>(time.count(), 0));
     check(function(open_handle(state_), messages, ms, &error), &error);
@@ -167,7 +192,7 @@ Envelope& Envelope::reuse_data_key(std::uint64_t messages, std::chrono::millisec
 
 Envelope& Envelope::reuse_data_key_bytes(std::uint64_t bytes) {
     auto function = KMIPKIT_C(kmip_envelope_set_reuse_data_key_bytes);
-    const std::unique_lock lock(live(state_).mutex);
+    const auto lock = alone(live(state_));
     kmip_error* error = nullptr;
     check(function(open_handle(state_), bytes, &error), &error);
     return *this;
@@ -175,7 +200,7 @@ Envelope& Envelope::reuse_data_key_bytes(std::uint64_t bytes) {
 
 Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::milliseconds time) {
     auto function = KMIPKIT_C(kmip_envelope_set_cache_data_keys);
-    const std::unique_lock lock(live(state_).mutex);
+    const auto lock = alone(live(state_));
     kmip_error* error = nullptr;
     const auto ms = static_cast<std::uint64_t>(std::max<std::int64_t>(time.count(), 0));
     check(function(open_handle(state_), entries, ms, &error), &error);
@@ -184,7 +209,7 @@ Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::millisecon
 
 void Envelope::clear_data_keys() {
     auto function = KMIPKIT_C(kmip_envelope_clear_data_keys);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     kmip_error* error = nullptr;
     check(function(open_handle(state_), &error), &error);
 }
@@ -192,7 +217,7 @@ void Envelope::clear_data_keys() {
 std::vector<std::uint8_t> Envelope::seal(
     Client& client, std::span<const std::uint8_t> data, std::string_view context) const {
     auto function = KMIPKIT_C(kmip_envelope_seal);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     Buffer out(false);
     kmip_error* error = nullptr;
@@ -205,7 +230,7 @@ std::vector<std::uint8_t> Envelope::seal(
 Secret Envelope::open(
     Client& client, std::span<const std::uint8_t> sealed, std::string_view context) const {
     auto function = KMIPKIT_C(kmip_envelope_open);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     Buffer out(true);
     kmip_error* error = nullptr;
@@ -218,7 +243,7 @@ Secret Envelope::open(
 std::vector<std::uint8_t> Envelope::rewrap(
     Client& client, std::span<const std::uint8_t> sealed, std::string_view new_key) const {
     auto function = KMIPKIT_C(kmip_envelope_rewrap);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     detail::Arena arena;
     Buffer out(false);
@@ -248,7 +273,7 @@ void stream(Function function, kmip_envelope* envelope, kmip_client* client, std
 void Envelope::seal_stream(
     Client& client, std::istream& in, std::ostream& out, std::string_view context) const {
     auto function = KMIPKIT_C(kmip_envelope_seal_stream);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     stream(function, open_handle(state_), use.handle(), in, out, context);
 }
@@ -256,7 +281,7 @@ void Envelope::seal_stream(
 void Envelope::open_stream(
     Client& client, std::istream& in, std::ostream& out, std::string_view context) const {
     auto function = KMIPKIT_C(kmip_envelope_open_stream);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     stream(function, open_handle(state_), use.handle(), in, out, context);
 }
@@ -264,7 +289,7 @@ void Envelope::open_stream(
 void Envelope::seal_file(Client& client, std::string_view source,
     std::string_view target, std::string_view context) const {
     auto function = KMIPKIT_C(kmip_envelope_seal_file);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     detail::Arena arena;
     kmip_error* error = nullptr;
@@ -276,7 +301,7 @@ void Envelope::seal_file(Client& client, std::string_view source,
 void Envelope::open_file(Client& client, std::string_view source,
     std::string_view target, std::string_view context) const {
     auto function = KMIPKIT_C(kmip_envelope_open_file);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     detail::Arena arena;
     kmip_error* error = nullptr;
@@ -288,7 +313,7 @@ void Envelope::open_file(Client& client, std::string_view source,
 void Envelope::rewrap_file(Client& client, std::string_view source,
     std::string_view target, std::string_view new_key) const {
     auto function = KMIPKIT_C(kmip_envelope_rewrap_file);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     detail::Arena arena;
     kmip_error* error = nullptr;
@@ -301,7 +326,7 @@ RewrapReport Envelope::rewrap_files(
     Client& client, const std::vector<std::string>& files) const {
     auto function = KMIPKIT_C(kmip_envelope_rewrap_files);
     auto free = KMIPKIT_C(kmip_rewrap_report_free);
-    const std::shared_lock lock(live(state_).mutex);
+    const Sharing sharing(live(state_));
     const detail::Use use(client.state_);
     detail::Arena arena;
     std::vector<const char*> texts;
@@ -359,7 +384,7 @@ BlindIndex::BlindIndex(const Envelope& envelope, Client& client,
     std::span<const std::uint8_t> sealed_key, std::string_view context)
     : state_(std::make_unique<detail::BlindIndexState>()) {
     auto function = KMIPKIT_C(kmip_blind_index_open);
-    const std::shared_lock lock(live(envelope.state_).mutex);
+    const Sharing sharing(live(envelope.state_));
     const detail::Use use(client.state_);
     kmip_error* error = nullptr;
     check(function(open_handle(envelope.state_), use.handle(), sealed_key.data(), sealed_key.size(),
@@ -373,7 +398,7 @@ BlindIndex::~BlindIndex() noexcept = default;
 
 std::vector<std::uint8_t> BlindIndex::new_key(const Envelope& envelope, Client& client) {
     auto function = KMIPKIT_C(kmip_blind_index_new_key);
-    const std::shared_lock lock(live(envelope.state_).mutex);
+    const Sharing sharing(live(envelope.state_));
     const detail::Use use(client.state_);
     Buffer out(false);
     kmip_error* error = nullptr;

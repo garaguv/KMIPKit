@@ -96,8 +96,9 @@ envelope.reuse_data_key_bytes(64 * 1024 * 1024)
 `seal_stream` and `open_stream` read a binary file object (`read`) to its
 end and write another (`write`), a segment at a time; neither is closed.
 What a stream raises, the call raises. A stream cannot use the client of the
-call nor close the envelope (`RuntimeError`), and must not change the envelope's
-settings: that would wait for the call for ever.
+call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0,
+a change waited for the call for ever). So it is in a trace or a request hook of
+that client.
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only

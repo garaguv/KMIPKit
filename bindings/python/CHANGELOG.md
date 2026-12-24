@@ -18,6 +18,12 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- A setting of an `Envelope`, changed from one of its own streams or from another
+  function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
+  waited for ever.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

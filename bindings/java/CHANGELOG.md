@@ -19,6 +19,12 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+### Fixed
+
+- `close` and the settings of an `Envelope`, called from one of its own streams or from
+  another function that its call calls (a trace), throw `IllegalStateException`, as
+  those of a `Client` do: they waited for ever.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

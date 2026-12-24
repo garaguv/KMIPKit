@@ -109,7 +109,10 @@ envelope.reuse_data_key(1000, std::chrono::minutes(5))
 
 `seal_stream` and `open_stream` read a `std::istream` to its end and write
 a `std::ostream`, a segment at a time. What a stream throws, or a stream
-that fails, the call throws.
+that fails, the call throws. A stream can use neither the client of the call nor
+the settings of the envelope: a `LibraryError` of kind `InvalidArgument` (up to
+1.3.0, a setting waited for the call for ever). So it is in a trace or a request
+hook of that client.
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only

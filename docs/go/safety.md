@@ -61,7 +61,7 @@ start-up check or a log line.
 
 Each is closed with `defer x.Close()` where it is made. `Close` returns an
 `error` to satisfy `io.Closer`; it is `nil`, unless a `Client`, a
-`Connection` or an `AsyncPool` is closed from inside one of [its own
+`Connection`, an `Envelope` or an `AsyncPool` is closed from inside one of [its own
 functions](#functions-the-library-calls), or an `AsyncPool` from a handler
 of the [library's logs](diagnostics.md#the-librarys-logs): the error is then
 of kind `StatusInvalidArgument`, and nothing is closed. Closing twice does
@@ -107,7 +107,7 @@ The library calls these functions of the program, on the goroutine (or, for an
 | `Close` of the transport of an `AsyncPool` | is recovered and dropped. | wait for long, or close the pool (`Close` returns an error). |
 | A `Handler`'s `OnMessage` | goes to the `slog` log, with its stack: the requests of the message are then handled as always. | use the `Connection` or `Client` that is serving: an error, as in a trace. |
 | A `Handler`'s `OnPut`, `OnNotify`, `OnQuery` | refuses the request with *General Failure* and the fixed message `the client failed to handle the request`; the value and the stack go to the `slog` log ([what a handler's function does](server-requests.md#what-a-handlers-function-does)). | use the `Connection` or `Client` that is serving. |
-| The `io.Reader` and the `io.Writer` of `SealStream` and `OpenStream` | ends the call, which panics with the same value. | use the client of the call (an error, as in a trace); or close the envelope or change its settings, which nothing refuses: it waits for ever. |
+| The `io.Reader` and the `io.Writer` of `SealStream` and `OpenStream` | ends the call, which panics with the same value. | use the client of the call, close the envelope or change its settings: an error, as in a trace (up to 1.3.0, the last two waited for ever). |
 | `ProbeOptions.Progress` | is recovered and dropped: the run goes on. | take long: the run waits for it. It may [end the context](probe.md#stopping-it). |
 | The `slog.Handler` of the [library's logs](diagnostics.md#the-librarys-logs) | is recovered and dropped, and the line with it. | close an `AsyncPool` (`Close` returns an error). |
 
