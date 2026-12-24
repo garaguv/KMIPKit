@@ -31,21 +31,10 @@ binding, [`go-terraform/`](go-terraform/README.md), the Terraform provider
 
 ## What only Rust has
 
-C has none of these either, but where it says so: the bindings can do what the
-C library can.
-
-| In Rust only | In the other languages |
-|---|---|
-| Reading a *Message Extension* in a request the server sends (`Handler::on_message_extensions`) | One that is not critical is ignored; a critical one refuses the message. |
-| A message built by hand, sent with `Transport::exchange`: the header fields no client sets, such as *Maximum Response Size*, and an operation of a vendor | A transport of the program's own, which opens the connection itself. |
-| A type for every structure and attribute | The most used have one; the others are items, by tag. |
-| The answer of *Poll* as the response of the operation polled | Its fields, as items. |
-| Any credential in the options of a connection | A user name and a password; others are added to the client once connected. |
-| Cancelling a request that is under way | The time limit of the exchange. |
-| The policies of crypto-agility read from a KMS, and a KMS checked by the central server, over any client | TTLV over TLS with PEM files. |
-| Rotating, migrating and re-encrypting keys, the inventory and the certificates, with the asynchronous client | C, Go and Node.js have it. In Java, C#, C++ and Python, the synchronous client in a thread. |
-| Every detail of an error as a field | Those that are not a field are in the text of the error. |
-| Accepting a connection apart from its TLS handshake; the TLS details of an asynchronous connection; the list of a vendor's tags | Nothing. |
+[What each language has](../docs/languages.md) says it, row by row, and what
+there is instead: some types, details of errors and of a connection, and part
+of crypto-agility. C has little more than its bindings, which can do what the C
+library can.
 
 ## What they share
 

@@ -57,8 +57,8 @@ and TLS is OpenSSL's. [Scope, and when not to use it](docs/evaluating/adoption.m
 
 Every language has every operation of KMIP with all its fields, its own guide
 and examples, and the same verification of a server. Of the rest of the Rust
-library each has nearly all: [what only Rust has](bindings/README.md#what-only-rust-has)
-is a short list. C, Java, C#, C++, Python, Go
+library each has nearly all: [what each language has](docs/languages.md)
+says it, row by row. C, Java, C#, C++, Python, Go
 and Node.js call one native library, `kmipkit_c`, which is the Rust library behind a C
 header; none of them adds a dependency beyond its language's standard
 library.
