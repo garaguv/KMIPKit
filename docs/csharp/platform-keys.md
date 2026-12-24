@@ -20,13 +20,14 @@ static byte[] Sign(Pool pool, byte[] message)
 ```
 
 Use `SignData` and not `SignHash` when you can choose: the KMS hashes the message, and
-[some servers](../platform-keys.md#who-hashes) do not sign a digest well. `SignHash` of
+[some servers](../platform-keys.md#who-hashes) do not sign a digest well. A message of
+more than 1 MiB is hashed in the program and sent as a digest too. `SignHash` of
 `ECDsa` does not say which hash it is, so its length does: 32, 48 or 64 bytes.
 
 `PrivateKeyId` is the identifier of the private key.
 
 `VerifyData` and `Encrypt` are done in the program with the public key. `Decrypt` is
-a *Decrypt* of the KMS, with OAEP only. .NET has no class for Ed25519.
+a *Decrypt* of the KMS, with OAEP only (SHA-1, SHA-256, SHA-384 or SHA-512). .NET has no class for Ed25519.
 
 ## Certificates and requests
 
@@ -70,6 +71,10 @@ the parameters of the key. With `KmipRsa` or `KmipECDsa` it throws a
 
 ## Errors
 
-What the KMS refuses, or a hash that is not in the table, is a `KmipException`, with its
-[kind](errors.md). Asking for the private key (`ExportParameters(true)`,
-`ExportPkcs8PrivateKey`) is a `CryptographicException`.
+| What is thrown | When |
+|---|---|
+| `KmipException` of kind `Configuration` | From `Read`: the public key is not RSA of 2048 bits or more, or not of P-256, P-384 or P-521. When signing: a hash that is not SHA-256, SHA-384 or SHA-512 ([what it signs with](../platform-keys.md#what-it-signs-with)). From `Decrypt`: a padding that is not OAEP, or another hash |
+| `KmipException` of kind `InvalidResponse` | The signature is not right for the public key, which is checked before it is given: the private key is of another pair, or the server hashed the digest again |
+| `KmipException` of another [kind](errors.md) | What the KMS refuses, or the connection |
+| `CryptographicException` | Asking for the private key (`ExportParameters(true)`, `ExportPkcs8PrivateKey`) |
+| `NotSupportedException` | `ImportParameters` and `GenerateKey`: the key is the one of the KMS |

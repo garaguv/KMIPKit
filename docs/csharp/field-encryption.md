@@ -123,6 +123,8 @@ The KMS is asked for it with the first value, not when the model is built, so
 - A property with a value of its own (`{ get; set; }`) is refused with an
   `ArgumentException`: what is read from the column is the fingerprint.
 - `Select(each => each.IbanSearch)` gives the fingerprint, not the value.
+- An encrypted `byte[]` has it too: the property is a `byte[]`, the column holds the
+  same 64 digits, and `Select` gives the 32 bytes they are.
 - **`ExecuteUpdate`, SQL by hand, and an entity attached with only `Iban` marked as
   modified** must set or mark both properties. So must a class that notifies its
   changes itself (`INotifyPropertyChanged`), for `IbanSearch` too.
@@ -146,6 +148,7 @@ public static class Fingerprints
         {
             byte[] iban = envelope.Open(client, Convert.FromBase64String(row.Iban), "accounts.iban"u8);
             string fingerprint = index.Fingerprint(iban);
+            Array.Clear(iban);
             if (fingerprint != row.IbanSearch2)
             {
                 database.Database.ExecuteSql(

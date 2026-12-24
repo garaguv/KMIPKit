@@ -38,8 +38,19 @@ if (report.Stopped is not null)
 | `RegisterOnly` | `false` | *Register* also where the target has *Import* |
 | `CheckUse` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |
 
-`TransferReport` has `Objects`, `Notes`, `Complete` and `Stopped`, and as text `Text`, `Json` and `Csv`. Of each
-`TransferredObject`, its `Outcome` is `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`.
+`TransferReport` has `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (the name) and `DryRun`, and as text `Text`,
+`Json` and `Csv`, the table of identifiers. Of each `TransferredObject` (null is what there is not):
+
+| `TransferredObject` | |
+|---|---|
+| `SourceId`, `TargetId` | Its identifier in each server |
+| `ObjectType`, `Name` | Its *Object Type*, by its name in KMIP, and its first *Name* |
+| `Outcome` | A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved` |
+| `Reason` | Why it was not moved, or differs |
+| `Way` | A `TransferWay`: `Import` or `Register` |
+| `Material` | A `TransferMaterial`: `Wrapped`, `AsStored`, `Public` or `Clear` |
+| `Lost` | What the target does not have of it, each with its reason |
+| `Compared`, `NotCompared` | What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `Compared` say that it is the same key |
 
 | `KmipException.Kind` | What happened |
 |---|---|

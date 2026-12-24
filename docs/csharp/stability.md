@@ -69,7 +69,8 @@ static string Advice(KmipException error) => error.Kind switch
 
 `KmipKit` targets **`net8.0`** (.NET 8 LTS), which runs on .NET 8 and newer
 runtimes (.NET 9, .NET 10, etc.). CI builds and tests against .NET 8 (`8.0.x`)
-on Linux x86-64, macOS arm64, and Windows x86-64
+on Linux x86-64, macOS arm64, and Windows x86-64, and of newer runtimes only the
+encrypted columns of `KmipKit.AspNetCore`, on .NET 10
 ([where it is tested](install.md#where-it-is-tested)).
 
 ## Upgrading from one release to another

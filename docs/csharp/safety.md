@@ -23,7 +23,7 @@ native side is KMIPKit's Rust library and the OpenSSL it links to.
 
 ## Closing
 
-Six types own native handles and implement `IDisposable` (`AsyncPool` also
+Eight types own native handles and implement `IDisposable` (`AsyncPool` also
 implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 
 | `Dispose()` of | Does | Waits for |
@@ -35,11 +35,18 @@ implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 | `Batch` | Frees native batch handle. | Any active call on the batch. |
 | `Listener` | Signals `kmip_listener_close` so waiting `Accept()` throws `ErrorKind.ListenerClosed` promptly, then frees listener. | Any in-progress `Accept()`. Accepted `Connection`s are not touched. |
 | `Connection` | Ends an active `Serve(...)` (it fails with `ErrorKind.Connection`), then closes the accepted inbound connection. | That `Serve(...)`, which returns at once unless a handler's function is running. |
+| `Envelope` | Frees the envelope and erases the data keys it kept. | The calls running with it. |
+| `BlindIndex` | Frees the index and erases its key. | The calls running with it. |
+
+`KmipRsa` and `KmipECDsa` are `IDisposable` as every `RSA` and `ECDsa`:
+`Dispose()` frees their copy of the public key, and leaves the pool open. They
+and a `JwsKey`, which has no `Dispose()`, also have a native handle, with nothing
+secret in it: the garbage collector frees it.
 
 How `HandleLock` guards every handle:
 
 - **Disposing twice is a no-op.** `IsClosed` says whether it is disposed (not on
-  `Batch`).
+  `Batch` nor `BlindIndex`).
 - **Use-after-dispose is impossible in native code:** once `Dispose()` starts,
   `HandleLock` rejects new calls with `ObjectDisposedException` before touching
   native code (for `Listener.Accept()`, it throws `KmipLibraryException` with
@@ -48,7 +55,7 @@ How `HandleLock` guards every handle:
   native handle is freed. A `Batch` does not hold its `Client` or `AsyncPool`:
   sending it once they are closed throws `ObjectDisposedException`. A
   `Connection` does not need its `Listener`.
-- **Finalizer safety net:** all six types define finalizers calling
+- **Finalizer safety net:** all eight types define finalizers calling
   `HandleLock.FreeFromFinalizer()` so leaked handles are still freed by GC,
   a `Pool` after the clients it lent. They are freed on the `ThreadPool`, where
   the `Dispose()` of a transport is then called: that never blocks the GC
@@ -76,6 +83,7 @@ trampolines in `Upcalls`:
 | `Handler` (`OnPut`, `OnNotify`, `OnQuery`, `OnMessage`) | `Client.Serve`, `Connection.Serve`, `Kmip.Respond`. |
 | `ProbeOptions.Progress` | `Probe.Run` / `Probe.Cleanup`. |
 | `LogSink` | Any native log line when `Kmip.EnableLogging` is active. |
+| The two `Stream`s given to an `Envelope` | `SealStream` and `OpenStream`. |
 
 Safety guarantees on every upcall:
 
@@ -98,7 +106,8 @@ Safety guarantees on every upcall:
   exceptions are swallowed; what a request hook throws refuses the request, with
   what it threw as the reason; what `ITransport.Exchange` or
   `IAsyncTransport.ExchangeAsync` throws, or the task of the latter fails with,
-  fails the call with `KmipLibraryException`; `Handler` exceptions either translate `KmipRefusal` to
+  fails the call with `KmipLibraryException`; what a stream of an `Envelope`
+  throws, `SealStream` or `OpenStream` throws; `Handler` exceptions either translate `KmipRefusal` to
   the chosen KMIP `ResultReason` or redact unexpected exceptions to
   `ResultReason.GeneralFailure` with `"the client failed to handle the request"`,
   and write them to `System.Diagnostics.Trace`.

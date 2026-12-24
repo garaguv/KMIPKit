@@ -16,7 +16,8 @@ Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*).
 `Seal` seals bytes with one *Encrypt* of the client, bound to a
 *context*: bytes of yours, not stored, that must be the same to open.
 `Open` opens them with one *Decrypt*; the array it returns is yours to
-erase. `Dispose` frees the envelope and the data keys it kept.
+erase. `Dispose` frees the envelope and the data keys it kept, and
+`IsClosed` (from 1.3.0 on) says whether it was called.
 
 ```csharp
 using var envelope = new Envelope(key);
@@ -52,7 +53,8 @@ string fingerprint = ibans.Fingerprint("ES9121000418450200051332"); // 64 hexade
 ```
 
 It is of one column, serves many threads at once, and asks the KMS only when it is
-opened.
+opened. `Fingerprint` takes a text or a `byte[]`, and gives null for null; a text with
+half of a surrogate pair fails with `ErrorKind.InvalidArgument`.
 
 ## Settings
 

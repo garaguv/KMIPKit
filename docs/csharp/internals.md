@@ -34,6 +34,9 @@ bindings/csharp/
     Library.cs, HandleLock.cs, MarshalArena.cs,
     NativeRead.cs, Upcalls.cs, Logs.cs,
     CNames.cs, Show.cs, Verdict.cs             Hand-written runtime
+    Envelope.cs, BlindIndex.cs, Telemetry.cs,
+    Byok.cs, Transfer.cs, JwsKey.cs,
+    KmipRsa.cs, KmipECDsa.cs, SigningKey.cs    Hand-written: those with a guide of their own
     Vendors/CosmianCertificateAttributes.cs    Hand-written vendor structure builder
   tests/KmipKit.Tests/                         xUnit test suite
   examples/                                    Runnable example programs (one per task)
@@ -76,9 +79,11 @@ followed by `cargo xtask csharp` ([codegen.md](../codegen.md)).
   and wipes every arena block with `CryptographicOperations.ZeroMemory` before
   calling `NativeMemory.Free`.
 - **Handles (`HandleLock.cs`).** Guards every native handle (`Client`, `Pool`,
-  `AsyncPool`, `Batch`, `Listener`, `Connection`) against concurrent disposal,
-  use-after-dispose, closing a pool before the clients it lent, and same-thread
-  callback re-entry.
+  `AsyncPool`, `Batch`, `Listener`, `Connection`, `Envelope`, `BlindIndex`)
+  against concurrent disposal, use-after-dispose, closing a pool before the
+  clients it lent, and same-thread callback re-entry. The two whose native object
+  has nothing secret and nothing to close, `JwsKey` and `SigningKey` (inside
+  `KmipRsa` and `KmipECDsa`), only have a finalizer.
 - **Upcalls (`Upcalls.cs`).** Exposes static
   `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` trampolines for
   traces, request hooks, custom transports, async completions, server handlers,
@@ -117,13 +122,18 @@ dotnet test bindings/csharp/KmipKit.sln
 | `ProfilesAndProbeTest.cs` | Built-in and file-loaded profiles, settings precedence, `DetectProfile`, `Profile.Identify`, `Probe.Run`, `Probe.Cleanup`, `Probe.Command`, cancellation and cleanup; every [scenario](../../crates/kmipkit-probe/tests/scenarios/README.md) of the probe finds what it finds in the other languages. |
 | `ItemsStructuresSafetyTest.cs` | `Item` encode/decode across TTLV/JSON/XML, `Attributes`, `Structures`, `CryptographicParameters`, `CosmianCertificateAttributes`, vendor lookups, secret redaction in `ToString()`, `HandleLock` re-entry and disposal safety. |
 | `RequestHookTest.cs` | The request hook on `Client`, `Pool`, `AsyncPool` and batches: what it sees, refusing, filling, every way it can fail (each refuses), and that it is let go when replaced, closed, lost or not taken. |
+| `EnvelopeTest.cs`, `BlindIndexTest.cs` | [Envelope encryption](envelope.md) and the blind index: the vectors every language has, every size and every change of the sealed data, streams and files, the keys accepted, the rewrap of many files after a stop, the data keys kept and cleared, threads. |
+| `TelemetryTest.cs` | Every call is an event, a measure and an activity ([metrics and traces](telemetry.md)). |
+| `JwsKeyTest.cs`, `SigningKeyTest.cs` | Another library verifies each algorithm of the [tokens](jwt.md), and .NET what the [keys](platform-keys.md) sign, requests and certificates too; what would not verify is refused. |
+| `ByokTest.cs`, `TransferTest.cs` | A key [wrapped for each cloud](byok.md) opens; objects [moved](transfer.md) both ways between two servers, also at once and from a callback. |
+| `NativeLibrariesTest.cs` | Which of the libraries inside the package is taken. |
 | `LifetimeTest.cs` | Finalizers of lost handles, also of those their own functions refer to, and closing a `Pool`, `Client`, `AsyncPool` or `Listener` with clients, batches or connections still open. |
 | `ProcessTest.cs` | What needs a process of its own (`ChildProgram.cs`, the `Main` of the test assembly): loading, answers of the default depth, a log sink that never returns, signals during a probe. |
 | `CNamesTest.cs` | The names of C# in messages and hints: every hint of `crates/kmipkit-ffi/tests/hints.txt` and every name of `c-names.txt` is public. |
 | `SecretsTest.cs` | No `ToString()` of a request, response, item or options shows a secret. |
 | `LayoutTest.cs` | The native structs have the size and offsets of the C headers. |
-| `GuideTest.cs` | Every block of C# of `docs/csharp.md`, of `docs/csharp/` and of the binding's README compiles against it, without a warning about null: each page is a class, whose members are the methods and types its blocks declare, and what else a block has is the body of a method, with what [the guide says is given](../csharp.md#how-calls-work). An error names the page and its line. |
-| `ExamplesTest.cs` | Runs the runnable example programs in `bindings/csharp/examples/` end-to-end against `kmipkit-test-server`, and compares what two of them print with their pages (`<!-- output: ... -->`). |
+| `GuideTest.cs` | Every block of C# of `docs/csharp.md`, of `docs/csharp/` and of the binding's README compiles against it (the pages of the other two packages, `agility.md`, `aspnetcore.md` and `field-encryption.md`, are read by the tests of those), without a warning about null: each page is a class, whose members are the methods and types its blocks declare, and what else a block has is the body of a method, with what [the guide says is given](../csharp.md#how-calls-work). An error names the page and its line. |
+| `ExamplesTest.cs` | Runs programs of `bindings/csharp/examples/` end-to-end against `kmipkit-test-server`, and compares what five of them print with the pages that show it (`<!-- output: ... -->`): `ReencryptExample`, `RequestHookExample` and `SigningKeyExample` with those of C#, `JwtExample` and `PostQuantumExample` with those for every language (the last only if OpenSSL has ML-DSA). |
 
 All C# projects compile with `<Nullable>enable</Nullable>`, and all but the tests
 with `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`.

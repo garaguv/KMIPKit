@@ -30,8 +30,12 @@ over TLS 1.2+, the KMIP version the server prefers of those both speak, a persis
 connection, 30 s read/write timeout, 120 s exchange timeout, and one automatic
 retry of read-only requests.
 
-Every `With...` method returns the options instance for chaining; every setting
-also has a corresponding PascalCase property (`Host`, `Port`, `Timeout`, etc.).
+Every `With...` method returns the instance for chaining; one that takes a `bool`
+can be called without it, which is `true`. Most settings are also a property of
+the same name (`Host`, `Port`, `Timeout`, etc.). Those of a `Batch` are not, nor
+the `ExchangeTimeout` and the `KeepUnreadAnswer` of a `Call`. Anywhere else
+`KeepUnreadAnswer` is read-only, as are the lists (`Versions`, `Vendors`,
+`Extensions`): their methods set them.
 Options are read when `Client.Connect`, `Pool.Open`, or `AsyncPool.Open` is
 called.
 
@@ -57,7 +61,7 @@ See [Connecting](connecting.md) for usage examples.
 
 | `ClientOptions` | Default | What it decides |
 |---|---|---|
-| `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | Per-read and per-write socket timeout (including TLS handshake, and TCP connect unless `ConnectTimeout` is set). |
+| `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | How long each read and each write on the socket may take, and the whole TLS handshake; TCP connect too, unless `ConnectTimeout` is set. |
 | `ConnectTimeout` / `WithConnectTimeout(TimeSpan?)` | `Timeout` | TCP connect timeout per resolved address. |
 | `ExchangeTimeout` / `WithExchangeTimeout(TimeSpan?)` | 120 seconds | Total deadline for one full request+response exchange (writing request and reading entire response). Can also be overridden per call via `Call.WithExchangeTimeout` or `Batch.WithExchangeTimeout`. |
 | `PoolWait` / `WithPoolWait(TimeSpan?)` | infinite | Maximum wait in `Pool.Get()` before throwing `ErrorKind.PoolTimeout`. |
@@ -85,7 +89,7 @@ How `TimeSpan?` values are interpreted:
 | `Retry.Never()` | `0` attempts | Disable retries. |
 | `Retry.Times(uint attempts)` | `0` ms delay | Retry up to `attempts` times immediately. |
 | `Retry.Of(uint attempts, TimeSpan delay)` | | Retry up to `attempts` times starting with `delay`. |
-| `.Delay(TimeSpan)` | `0` ms | Initial wait before the first retry. |
+| `.Delay(TimeSpan)` | `0` ms | Initial wait before the first retry, in whole milliseconds: less than one is none. A negative one throws `ArgumentOutOfRangeException`. |
 | `.WithBackoff(uint multiplier)` | `0` (meaning `2`) | Exponential backoff factor (`1` = fixed delay). |
 | `.MaxDelay(TimeSpan)` | 30 s | Cap on backoff delay. Zero is 1 ms; a negative one throws `ArgumentOutOfRangeException`. |
 | `.WithAlso(params uint[] operations)` | none | Additional `KmipKit.Spec.Operation` codes allowed to be retried beyond read-only operations. |
@@ -254,7 +258,9 @@ methods:
 `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`,
 `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`,
 `WithClientCorrelationValue`, `WithSettings`), applied to the entire batch message and preserved if the batch
-is reused ([batches](batches.md#the-settings-of-a-batch)).
+is reused ([batches](batches.md#the-settings-of-a-batch)). Here
+`WithKeepUnreadAnswer` takes an `int`, not null, and
+`WithClientCorrelationValue(null)` throws `ArgumentNullException`.
 
 ## A listener
 
@@ -273,9 +279,9 @@ is reused ([batches](batches.md#the-settings-of-a-batch)).
 | `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). |
 | `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | Read/write timeout on accepted connections (`TimeSpan.Zero` refused). |
 | `HandshakeTimeout` / `WithHandshakeTimeout(TimeSpan?)` | `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. |
-| `MessageTimeout` / `WithMessageTimeout(TimeSpan?)` | 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on. With an older `kmipkit_c`, giving it throws `NotSupportedException`. |
-| `MinimumTlsVersion` / `WithMinimumTlsVersion(TlsVersion?)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on. With an older `kmipkit_c`, giving it throws `NotSupportedException`. |
-| `CipherList`, `CipherSuites` / `WithCipherList(string?)`, `WithCipherSuites(string?)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, giving either throws `NotSupportedException`. |
+| `MessageTimeout` / `WithMessageTimeout(TimeSpan?)` | 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if it is set. |
+| `MinimumTlsVersion` / `WithMinimumTlsVersion(TlsVersion?)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if it is set. |
+| `CipherList`, `CipherSuites` / `WithCipherList(string?)`, `WithCipherSuites(string?)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if either is set. |
 | `AcceptTimeout` / `WithAcceptTimeout(TimeSpan?)` | 5 minutes | Timeout for `Listener.Accept()` (`TimeSpan.Zero` refused). |
 | `MaxMessageSize` / `WithMaxMessageSize(nuint)` | 16 MiB | Largest accepted request. |
 | `MaxDepth` / `WithMaxDepth(nuint)` | 64 (max 128) | Maximum structure nesting depth. |
