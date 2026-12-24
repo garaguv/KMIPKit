@@ -214,7 +214,7 @@ def test_the_asynchronous_pool_asks_it_too(servers: Servers) -> None:
 
 
 def test_a_hook_of_a_pool_cannot_close_it_and_does_not_keep_it(servers: Servers) -> None:
-    async def run() -> None:
+    async def run() -> weakref.ref[AsyncPool]:
         box: dict[str, AsyncPool] = {}
 
         def closing(message: Item) -> Verdict:
@@ -228,11 +228,11 @@ def test_a_hook_of_a_pool_cannot_close_it_and_does_not_keep_it(servers: Servers)
         with pytest.raises(kmipkit.Refused, match="own thread"):
             await pool.create_aes_key(256)
         await pool.aclose()
-        # The hook refers to its pool, which still goes.
-        gone = weakref.ref(pool)
-        box.clear()
-        del pool
-        gc.collect()
-        assert gone() is None
+        return weakref.ref(pool)
 
-    asyncio.run(run())
+    # Looked at once the loop has ended, which waits for its threads: the one that
+    # ran `aclose` refers to the pool for a moment after the await.
+    gone = asyncio.run(run())
+    # The hook refers to its pool, which still goes.
+    gc.collect()
+    assert gone() is None
