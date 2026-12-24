@@ -474,6 +474,52 @@ public sealed class AgilityTest
         }
     }
 
+    [Fact]
+    public void ACentralServerTakesItsCertificateFromMemory()
+    {
+        TestServer server = TestServer.Get();
+        using var folder = new Folder();
+        Write(folder.Path, Version(1, "DES"));
+        File.WriteAllText(folder.At("clients.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        const string Passphrase = "kmipkit test passphrase";
+        byte[] archive = File.ReadAllBytes(server.File("server.p12"));
+        byte[] encrypted = File.ReadAllBytes(server.File("server-encrypted.key"));
+        byte[] certificate = File.ReadAllBytes(server.File("server.pem"));
+        byte[] authority = File.ReadAllBytes(server.File("ca.pem"));
+        CentralOptions Archive(string password, byte[]? authorities) => new(folder.Path)
+        {
+            Address = "127.0.0.1:0",
+            CaPem = authorities,
+            Pkcs12 = archive,
+            Pkcs12Password = password,
+        };
+        CentralOptions Pem(byte[]? key, string? passphrase) => new(folder.Path)
+        {
+            Address = "127.0.0.1:0",
+            CaPem = authority,
+            CertificatePem = certificate,
+            KeyPem = key,
+            KeyPassphrase = passphrase,
+        };
+
+        Assert.True(Agrees(Archive(Passphrase, authority), server.Options()));
+        Assert.True(Agrees(Pem(encrypted, Passphrase), server.Options()));
+        var files = new CentralOptions(
+            folder.Path, server.File("server.pem"), server.File("server-encrypted.key"), server.File("ca.pem"))
+        {
+            Address = "127.0.0.1:0",
+            KeyPassphrase = Passphrase,
+        };
+        Assert.True(Agrees(files, server.Options()));
+
+        Assert.Throws<AgilityException>(() => CentralServer.Start(Archive("wrong", authority)));
+        Assert.Throws<AgilityException>(() => CentralServer.Start(Pem(encrypted, null)));
+        // No certificate; half of one; nobody to accept.
+        Assert.Throws<AgilityException>(() => CentralServer.Start(new CentralOptions(folder.Path) { CaPem = authority }));
+        Assert.Throws<AgilityException>(() => CentralServer.Start(Pem(null, null)));
+        Assert.Throws<AgilityException>(() => CentralServer.Start(Archive(Passphrase, null)));
+    }
+
     /// <summary>The certificates of the tests have elliptic curve keys.</summary>
     [Fact]
     public void ACentralServerChoosesItsMinimumTlsVersionAndItsCiphers()

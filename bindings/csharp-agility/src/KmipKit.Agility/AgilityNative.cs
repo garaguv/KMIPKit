@@ -668,4 +668,10 @@ internal struct KmipAgilityCentralOptions
     public nint CipherSuites;
     public uint MinimumTlsVersion;
     public ulong MessageTimeoutMs;
+    public KmipBytes CertificatePem;
+    public KmipBytes KeyPem;
+    public KmipBytes Pkcs12;
+    public nint Pkcs12Password;
+    public nint KeyPassphrase;
+    public KmipBytes CaPem;
 }

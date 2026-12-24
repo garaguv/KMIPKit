@@ -19,8 +19,7 @@ It also has migration, re-encryption, two signatures and the check of what
 a KMS can make. As the C library, it does not have a central
 server's connections with the address of each (`clients` in Rust). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client), and those of a central server are PEM
-files too (in Rust, also PKCS#12 or PEM in memory).
+in PEM files (in Rust, with any client).
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -1001,6 +1000,18 @@ key and the authority of the clients' certificates, and may set `Address`,
 has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new
 version) and `Status()` (the JSON of its `status.json`). `Admin.Validate`,
 `Admin.Deprecate` and `Admin.Restore` are its commands.
+
+`new CentralOptions(folder)` is given what the other constructor takes as files:
+the certificate of the server in one of three ways, and the authorities of the
+clients:
+
+| Properties | What they are |
+|---|---|
+| `CertificateFile`, `KeyFile` | The certificate, and the chain after it, and its key: PEM files. |
+| `CertificatePem`, `KeyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `Pkcs12`, `Pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (null: an empty one). |
+| `KeyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
+| `CaFile`, `CaPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
 
 Four more options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
