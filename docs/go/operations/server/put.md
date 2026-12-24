@@ -105,7 +105,7 @@ to keep the keys after it stops writes them to disk, encrypted, before the
 | `UniqueIdentifier` | `ID` | **Required.** *Unique Identifier* of the object. |
 | `PutFunction` | `PutFunction` | **Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`. |
 | `ReplacedUniqueIdentifier` | `ID` | *Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it. |
-| `Object` | `*Item` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `Object` | `*Item` | **Required.** The object. An item whose tag is the type of the object. |
 | `Attributes` | `*Attributes` | *Attributes* the server sends with the object. |
 
 ## What the client answers

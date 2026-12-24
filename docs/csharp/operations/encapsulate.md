@@ -95,7 +95,7 @@ encapsulated data and one of the codes.
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `Id?` | **Required.** *Unique Identifier* of the public key to encapsulate for. |
-| `CryptographicParameters` | `Item?` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `Item?` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CryptographicParameters`. |
 | `Attributes` | `Attributes?` | *Attributes* of the new secret. |
 
 ## The response

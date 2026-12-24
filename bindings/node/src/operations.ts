@@ -448,7 +448,7 @@ export interface CreateCredentialFields {
   /**
    * The credential: a *Password Credential*, *Device Credential*, *Hashed
    * Password Credential*, *OTP Credential* or *Certificate*.
-   * The item of the object (Symmetric Key, Certificate...).
+   * An item whose tag is the type of the object.
    */
   credential?: Item | null | undefined;
 }
@@ -1350,7 +1350,7 @@ export interface ExportResponse {
   readonly attributes: Attributes;
   /**
    * The object.
-   * The item of the object (Symmetric Key, Certificate...).
+   * An item whose tag is the type of the object.
    */
   readonly object: Item;
 }
@@ -1426,7 +1426,7 @@ export interface GetResponse {
   readonly uniqueIdentifier: Identifier;
   /**
    * The object.
-   * The item of the object (Symmetric Key, Certificate...).
+   * An item whose tag is the type of the object.
    */
   readonly object: Item;
 }
@@ -1699,7 +1699,7 @@ export interface ImportFields {
   attributes?: Attributes | null | undefined;
   /**
    * The object.
-   * The item of the object (Symmetric Key, Certificate...).
+   * An item whose tag is the type of the object.
    */
   object?: Item | null | undefined;
 }
@@ -2566,7 +2566,7 @@ export interface PutFields {
   replacedUniqueIdentifier?: Identifier | null | undefined;
   /**
    * The object.
-   * The item of the object (Symmetric Key, Certificate...).
+   * An item whose tag is the type of the object.
    */
   object?: Item | null | undefined;
   /** *Attributes* the server sends with the object. */
@@ -3067,7 +3067,7 @@ export interface RegisterFields {
   attributes?: Attributes | null | undefined;
   /**
    * The object.
-   * The item of the object (Symmetric Key, Certificate...).
+   * An item whose tag is the type of the object.
    */
   object?: Item | null | undefined;
   /**

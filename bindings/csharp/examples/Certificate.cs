@@ -17,7 +17,8 @@ internal static class Certificate
         try
         {
             CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
-                .WithName("kmipkit-csharp-cert-key")
+                .WithPrivateKeyAttribute(Structures.Name("kmipkit-csharp-cert-key"))
+                .WithPublicKeyAttribute(Structures.Name("kmipkit-csharp-cert-key-public"))
                 .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
                 .Send();
             privId = pair.PrivateKeyUniqueIdentifier;

@@ -35,7 +35,7 @@ kmipkit::Secret encrypt_with_new_key(
 | **Needs** | A C++20 compiler (GCC 11+, Clang 15+, MSVC 19.30+), CMake 3.21+, and `kmipkit_c`: the archive of its C release (fetched by CMake with `KMIPKIT_CPP_FETCH_C` from 1.1.0 on), or built from the same commit (with Rust 1.94 and OpenSSL 3: [platforms.md](platforms.md)). |
 | **Systems** | Linux, macOS and Windows (x86-64 and arm64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
 | **Brings in** | Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](c/building.md#openssl-built-into-the-library)). |
-| **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server. Not a KMIP server. |
+| **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](cpp/envelope.md) and the check of a signature, which run in the program. Not a KMIP server. |
 | **State** | Version 1.3.0 (the first release was 1.0.0), tagged [`cpp-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. See [stability](cpp/stability.md). |
 | **License** | Apache-2.0. |
 

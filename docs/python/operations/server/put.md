@@ -116,7 +116,7 @@ Failure*, without the text of the error, and can send the key again.
 | `unique_identifier` | `str \| Id \| None` | **Required.** *Unique Identifier* of the object. |
 | `put_function` | `int` | **Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`. |
 | `replaced_unique_identifier` | `str \| Id \| None` | *Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it. |
-| `object` | `Item \| None` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item \| None` | **Required.** The object. An item whose tag is the type of the object. |
 | `attributes` | `Attributes \| None` | *Attributes* the server sends with the object. |
 
 ## What the client answers

@@ -15,7 +15,8 @@ internal static class Sign
         try
         {
             CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
-                .WithName("kmipkit-csharp-sign")
+                .WithPrivateKeyAttribute(Structures.Name("kmipkit-csharp-sign"))
+                .WithPublicKeyAttribute(Structures.Name("kmipkit-csharp-sign-public"))
                 .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
                 .Send();
             privId = pair.PrivateKeyUniqueIdentifier;

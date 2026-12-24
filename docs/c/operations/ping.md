@@ -62,7 +62,8 @@ static enum health check_health(kmip_client *client)
 
 The limit covers sending the request and reading the answer. If the
 connection was lost, opening it again has the limits of the connection
-(`connect_timeout_ms`), and `retry` may try again. A connection over a
+(`connect_timeout_ms`). A *Ping* whose connection fails is not sent again,
+unless the `also` of the connection's `retry` has it. A connection over a
 transport of the program's own (`kmip_client_over`) cannot limit one
 exchange: the call fails before anything is sent.
 

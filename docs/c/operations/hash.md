@@ -103,7 +103,7 @@ static kmip_status hash_file(kmip_client *client, FILE *in, uint8_t digest[32],
 
 | Field | Type | What it is |
 |---|---|---|
-| `cryptographic_parameters` | `const kmip_item *` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `const kmip_item *` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `kmip_data` | *Data* to hash. |
 | `correlation_value` | `kmip_bytes` | *Correlation Value*: continues the multi-part operation that returned this value. |
 | `init_indicator` | `const bool *` | *Init Indicator*: this is the first request of a multi-part operation. |

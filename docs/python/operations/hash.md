@@ -81,7 +81,7 @@ print(hash_file(Path("release-1.4.tar.gz")).hex())
 
 | Field | Type | What it is |
 |---|---|---|
-| `cryptographic_parameters` | `Item \| None` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `Item \| None` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `Bytes \| DataSource \| None` | *Data* to hash. |
 | `correlation_value` | `Bytes \| None` | *Correlation Value*: continues the multi-part operation that returned this value. |
 | `init_indicator` | `bool \| None` | *Init Indicator*: this is the first request of a multi-part operation. |

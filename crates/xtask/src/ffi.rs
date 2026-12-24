@@ -430,7 +430,7 @@ fn c_note(rust_type: &str, crossing: &Crossing, tag: Option<&str>) -> Option<Str
             tag.unwrap_or("?"),
             if optional { "; null if absent" } else { "" }
         ),
-        "object" => "the item of the object (Symmetric Key, Certificate...)".to_string(),
+        "object" => "an item whose tag is the type of the object".to_string(),
         "attribute" => "the item of one attribute".to_string(),
         "optional_attribute" => "the item of one attribute; null if absent".to_string(),
         "optional_masks" => "`items` null if absent".to_string(),

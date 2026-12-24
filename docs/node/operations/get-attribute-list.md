@@ -68,7 +68,7 @@ for (const identifier of uniqueIdentifiers ?? []) {
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the object. |
-| `attributeReferences` | `readonly Item[] \| null` | *Attribute Reference*: the attributes the object has. Items with tag `AttributeReference`. |
+| `attributeReferences` | `readonly Item[] \| null` | *Attribute Reference*: the attributes the object has. Items with tag `Tag.ATTRIBUTE_REFERENCE`. |
 
 ## What can go wrong
 

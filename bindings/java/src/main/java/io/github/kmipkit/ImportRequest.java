@@ -172,7 +172,7 @@ public final class ImportRequest extends Request<ImportResponse> {
 
     /**
      * The object.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      *
      * @return the value, as set
      */
@@ -182,7 +182,7 @@ public final class ImportRequest extends Request<ImportResponse> {
 
     /**
      * The object.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      *
      * @param value the value
      * @return this request

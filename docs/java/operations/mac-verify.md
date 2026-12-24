@@ -72,7 +72,7 @@ static Optional<String> acceptToken(Client client, String key, String token) {
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Id` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `OperationData` | *Data* that was authenticated. |
 | `macData` | `byte[]` | *MAC Data*: the code to verify. |
 | `correlationValue` | `byte[]` | *Correlation Value*: continues the multi-part operation that returned this value. |

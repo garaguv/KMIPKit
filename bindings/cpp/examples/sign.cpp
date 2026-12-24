@@ -8,7 +8,8 @@ int main() {
     auto client = Client::connect(examples::options_from_env());
 
     auto kp = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
-        .name("sign-demo")
+        .private_attribute(Structures::name("sign-demo"))
+        .public_attribute(Structures::name("sign-demo-public"))
         .curve(spec::RecommendedCurve::P256)
         .usage(spec::CryptographicUsageMask::Sign, spec::CryptographicUsageMask::Verify)
         .send();

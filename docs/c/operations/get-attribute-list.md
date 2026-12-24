@@ -97,7 +97,7 @@ between, *Add Attribute* does not change it.
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `kmip_id` | *Unique Identifier* of the object. |
-| `attribute_references` | `kmip_item_list` | *Attribute Reference*: the attributes the object has. Items with tag `AttributeReference`. |
+| `attribute_references` | `kmip_item_list` | *Attribute Reference*: the attributes the object has. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`. |
 
 ## What can go wrong
 

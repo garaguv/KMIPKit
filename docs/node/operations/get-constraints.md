@@ -81,7 +81,7 @@ No fields.
 
 | Field | Type | What it is |
 |---|---|---|
-| `constraints` | `Item \| null` | *Constraints* the server applies. An item with tag `Constraints`. |
+| `constraints` | `Item \| null` | *Constraints* the server applies. An item with tag `Tag.CONSTRAINTS`. |
 
 ## What can go wrong
 

@@ -22,7 +22,8 @@ import (
 
 // secret is the text of the secret that reference names: name=NAME, or a
 // Unique Identifier. It fails if there is not exactly one, if it was revoked,
-// if it is empty or if it is not text; no error has the value.
+// if its state cannot be read, if it is empty or if it is not text; no error
+// has the value.
 func secret(ctx context.Context, client *kmipkit.Client, reference string) (string, error) {
 	id := kmipkit.TextID(reference)
 	if name, ok := strings.CutPrefix(reference, "name="); ok {
@@ -39,6 +40,12 @@ func secret(ctx context.Context, client *kmipkit.Client, reference string) (stri
 		kmipkit.WithAttributeReference(kmipkit.TagState)))
 	if err != nil {
 		return "", fmt.Errorf("%s: %w", reference, err)
+	}
+	// Set apart, and not an error, with UnreadableAttributesKeep or a profile that has it.
+	for _, item := range read.UnreadAttributes {
+		if item.Tag == kmipkit.TagState {
+			return "", fmt.Errorf("%s: its state cannot be read", reference)
+		}
 	}
 	if state, ok := read.Attributes.Get(kmipkit.TagState).AsEnumeration(); ok &&
 		kmipkit.State(state) != kmipkit.StatePreActive && kmipkit.State(state) != kmipkit.StateActive {

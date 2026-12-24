@@ -20,6 +20,8 @@ static kmip_item *gcm(void)
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
+    const bool random_iv = true; /* the server makes the IV */
+    fields.random_iv = &random_iv;
     kmip_item *parameters = kmip_item_cryptographic_parameters(&fields);
     if (parameters == NULL) {
         fprintf(stderr, "could not build the cryptographic parameters\n");

@@ -43,7 +43,8 @@ jobs:
       # The workspace: the default feature of kmipkit-ffi, `async`, turns on
       # kmipkit's `tokio` for every crate built with it, so this is the
       # library with its asynchronous client. No job of this workflow turns
-      # on `vendored-openssl`: only the release workflow builds with it.
+      # on `vendored-openssl`: the release workflow builds with it, and those
+      # of the PKCS#11 module, Terraform and Kubernetes.
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Clippy, the library without the asynchronous client
@@ -192,9 +193,8 @@ jobs:
       # The workspace, with the asynchronous client (kmipkit-ffi's default
       # feature `async` turns on kmipkit's `tokio` for every crate built
       # with it), then the library alone without it, as a Rust program that
-      # does not ask for `tokio` builds it. Not `vendored-openssl`, which
-      # only the release workflow builds: CI tests against the OpenSSL of
-      # each system.
+      # does not ask for `tokio` builds it. Not `vendored-openssl`: this
+      # workflow tests against the OpenSSL of each system.
       - name: Test
         run: cargo test --workspace --locked
       - name: Test the library without the asynchronous client

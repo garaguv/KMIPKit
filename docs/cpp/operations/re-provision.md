@@ -55,8 +55,8 @@ if (res.unique_identifier) {
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificate_request` | `std::optional<Item>` | *Certificate Request* for the server to sign. An item with tag `CertificateRequest`. |
-| `certificate` | `std::optional<Item>` | *Certificate* to replace the current one with. An item with tag `Certificate`. |
+| `certificate_request` | `std::optional<Item>` | *Certificate Request* for the server to sign. An item with tag `Tag::CertificateRequest`. |
+| `certificate` | `std::optional<Item>` | *Certificate* to replace the current one with. An item with tag `Tag::Certificate`. |
 
 ## The response
 

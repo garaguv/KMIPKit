@@ -60,7 +60,7 @@ console.log('deactivated:', message !== null ? message.getText() : 'no message k
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | **Required.** *Unique Identifier* of the object to deactivate. |
-| `deactivationReason` | `Item` | *Deactivation Reason*. An item with tag `DeactivationReason`. |
+| `deactivationReason` | `Item` | *Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`. |
 | `deactivationDate` | `number \| bigint` | *Deactivation Date*: when the deactivation happened, in seconds since the Unix epoch. |
 
 ## The response

@@ -94,7 +94,7 @@ cache when you connect again.
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | **Required.** *Unique Identifier* of the object. |
 | `attributes` | `Attributes` | *Attributes* that changed, with their new values; the *Last Change Date* is among them. |
-| `deletedAttributes` | `readonly Item[]` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `AttributeReference`. |
+| `deletedAttributes` | `readonly Item[]` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.ATTRIBUTE_REFERENCE`. |
 
 ## What the client answers
 

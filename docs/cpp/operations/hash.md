@@ -66,7 +66,7 @@ auto final_digest = client.hash(fin_req);
 
 | Field | Type | What it is |
 |---|---|---|
-| `cryptographic_parameters` | `Item` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `Item` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag::CryptographicParameters`. |
 | `data` | `std::optional<OperationData>` | *Data* to hash. |
 | `correlation_value` | `std::optional<std::vector<std::uint8_t>>` | *Correlation Value*: continues the multi-part operation that returned this value. |
 | `init_indicator` | `std::optional<bool>` | *Init Indicator*: this is the first request of a multi-part operation. |

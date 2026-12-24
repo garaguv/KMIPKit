@@ -909,7 +909,7 @@ type CreateCredentialRequest struct {
 
 	// The credential: a *Password Credential*, *Device Credential*, *Hashed
 	// Password Credential*, *OTP Credential* or *Certificate*.
-	// The item of the object (Symmetric Key, Certificate...).
+	// An item whose tag is the type of the object.
 	Credential *Item
 }
 
@@ -2718,7 +2718,7 @@ type ExportResponse struct {
 	Attributes *Attributes
 
 	// The object.
-	// The item of the object (Symmetric Key, Certificate...).
+	// An item whose tag is the type of the object.
 	Object *Item
 
 	// ResponseInfo is what every response has: the message as it
@@ -2848,7 +2848,7 @@ type GetResponse struct {
 	UniqueIdentifier ID
 
 	// The object.
-	// The item of the object (Symmetric Key, Certificate...).
+	// An item whose tag is the type of the object.
 	Object *Item
 
 	// ResponseInfo is what every response has: the message as it
@@ -3457,7 +3457,7 @@ type ImportRequest struct {
 	Attributes *Attributes
 
 	// The object.
-	// The item of the object (Symmetric Key, Certificate...).
+	// An item whose tag is the type of the object.
 	Object *Item
 }
 
@@ -5352,7 +5352,7 @@ type PutRequest struct {
 	ReplacedUniqueIdentifier ID
 
 	// The object.
-	// The item of the object (Symmetric Key, Certificate...).
+	// An item whose tag is the type of the object.
 	Object *Item
 
 	// *Attributes* the server sends with the object.
@@ -6341,7 +6341,7 @@ type RegisterRequest struct {
 	Attributes *Attributes
 
 	// The object.
-	// The item of the object (Symmetric Key, Certificate...).
+	// An item whose tag is the type of the object.
 	Object *Item
 
 	// *Protection Storage Masks*: the acceptable ways of protecting the

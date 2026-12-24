@@ -79,13 +79,13 @@ methods for its requests; `on_query` receives it too.
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocol_versions` | `Sequence[Item] \| None` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `ProtocolVersion`. |
+| `protocol_versions` | `Sequence[Item] \| None` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## What the client answers
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocol_versions` | `tuple[Item, ...] \| None` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `ProtocolVersion`. |
+| `protocol_versions` | `tuple[Item, ...] \| None` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## What can go wrong
 

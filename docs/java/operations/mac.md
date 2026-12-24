@@ -74,7 +74,7 @@ static byte[] macOf(Client client, String key, java.io.InputStream stream) throw
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Id` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `OperationData` | *Data* to authenticate. |
 | `correlationValue` | `byte[]` | *Correlation Value*: continues the multi-part operation that returned this value. |
 | `initIndicator` | `Boolean` | *Init Indicator*: this is the first request of a multi-part operation. |

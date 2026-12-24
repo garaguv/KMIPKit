@@ -65,7 +65,7 @@ if (await chainWasValid(['signer.der', 'authority.der'], signedOn)) {
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificates` | `readonly Item[]` | *Certificate*: certificates of the chain, given by value. Items with tag `Certificate`. |
+| `certificates` | `readonly Item[]` | *Certificate*: certificates of the chain, given by value. Items with tag `Tag.CERTIFICATE`. |
 | `uniqueIdentifiers` | `readonly Identifier[]` | *Unique Identifier* of certificates of the chain the server holds. |
 | `validityDate` | `number \| bigint` | *Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch. |
 

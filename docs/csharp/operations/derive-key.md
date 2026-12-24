@@ -96,7 +96,7 @@ be active. The other keys cannot be used to find it.
 | `ObjectType` | `uint` | **Required.** *Object Type* to create: a symmetric key or secret data. Values of `ObjectType`. |
 | `UniqueIdentifiers` | `IReadOnlyList<Id>?` | *Unique Identifier* of each object to derive from; at least one. |
 | `DerivationMethod` | `uint` | **Required.** *Derivation Method*. Values of `DerivationMethod`. |
-| `DerivationParameters` | `Item?` | **Required.** *Derivation Parameters*. An item with tag `DerivationParameters`. |
+| `DerivationParameters` | `Item?` | **Required.** *Derivation Parameters*. An item with tag `Tag.DerivationParameters`. |
 | `Attributes` | `Attributes?` | *Attributes* of the new object; its length must be among them. |
 
 ## The response

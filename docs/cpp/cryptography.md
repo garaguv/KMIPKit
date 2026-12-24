@@ -4,8 +4,9 @@ Part of the [C++ guide](../cpp.md). Complete examples:
 [`encrypt.cpp`](../../bindings/cpp/examples/encrypt.cpp) and
 [`sign.cpp`](../../bindings/cpp/examples/sign.cpp).
 
-All cryptographic operations execute on the KMIP server; private and symmetric
-keys do not need to leave the KMS.
+Every operation on this page executes on the KMIP server; private and symmetric
+keys do not need to leave the KMS. To encrypt in the program, with a key that a
+key of the server protects, use the [envelope](envelope.md).
 
 ## Encrypt and decrypt
 

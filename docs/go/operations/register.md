@@ -93,7 +93,7 @@ A private key is stored in the same way, with `kmipkit.PrivateKey` and
 |---|---|---|
 | `ObjectType` | `ObjectType` | **Required.** *Object Type* of the object. Values of `ObjectType`. |
 | `Attributes` | `*Attributes` | *Attributes* to give the object. |
-| `Object` | `*Item` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `Object` | `*Item` | **Required.** The object. An item whose tag is the type of the object. |
 | `ProtectionStorageMasks` | `[]ProtectionStorageMask` | *Protection Storage Masks*: the acceptable ways of protecting the object in storage, any of which the server may use. |
 
 ## The response

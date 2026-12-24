@@ -430,7 +430,7 @@ fn crossing(rust_type: &str, tag: Option<&str>, names: &Names) -> Result<Crossin
         "ManagedObject" => wiped(
             with_note(
                 plain("*Item", "a.item({v})", "getItem({c})"),
-                Some("The item of the object (Symmetric Key, Certificate...).".into()),
+                Some("An item whose tag is the type of the object.".into()),
             ),
             "wipe",
         ),

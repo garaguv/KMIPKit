@@ -77,8 +77,8 @@ are the same.
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificateRequest` | `Item` | *Certificate Request* for the server to sign. An item with tag `CertificateRequest`. |
-| `certificate` | `Item` | *Certificate* to replace the current one with. An item with tag `Certificate`. |
+| `certificateRequest` | `Item` | *Certificate Request* for the server to sign. An item with tag `Tag.CERTIFICATE_REQUEST`. |
+| `certificate` | `Item` | *Certificate* to replace the current one with. An item with tag `Tag.CERTIFICATE`. |
 
 ## The response
 

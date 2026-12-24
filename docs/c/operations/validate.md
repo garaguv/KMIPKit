@@ -84,7 +84,7 @@ static kmip_status chain_was_valid(kmip_client *client, const kmip_bytes *chain,
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificates` | `kmip_item_list` | *Certificate*: certificates of the chain, given by value. Items with tag `Certificate`. |
+| `certificates` | `kmip_item_list` | *Certificate*: certificates of the chain, given by value. Items with tag `KMIP_TAG_CERTIFICATE`. |
 | `unique_identifiers` | `kmip_id_list` | *Unique Identifier* of certificates of the chain the server holds. |
 | `validity_date` | `const int64_t *` | *Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch. |
 

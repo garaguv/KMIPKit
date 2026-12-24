@@ -98,14 +98,16 @@ should do the same.
 
 ## Other key types
 
-A key pair is two objects. Each gets its own usage mask; what both share
-goes in the common attributes:
+A key pair is two objects. Each gets its own usage mask and its own name (a
+name is of one object only: `.name(...)` gives the same to both, which some
+servers refuse); what both share goes in the common attributes:
 
 ```java
-// The algorithm and the length go in the common attributes, as does a
-// name; usage gives the private key's mask, then the public key's.
+// The algorithm and the length go in the common attributes; usage gives the
+// private key's mask, then the public key's.
 CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
-    .name("signing-2026")
+    .privateKeyAttribute(Structures.name("signing-2026"))
+    .publicKeyAttribute(Structures.name("signing-2026-public"))
     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
     .send();
 Id signingKey = pair.privateKeyUniqueIdentifier();

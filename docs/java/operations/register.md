@@ -80,7 +80,7 @@ the file.
 |---|---|---|
 | `objectType` | `int` | **Required.** *Object Type* of the object. Values of `ObjectType`. |
 | `attributes` | `Attributes` | *Attributes* to give the object. |
-| `object` | `Item` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item` | **Required.** The object. An item whose tag is the type of the object. |
 | `protectionStorageMasks` | `List<Integer>` | *Protection Storage Masks*: the acceptable ways of protecting the object in storage, any of which the server may use. |
 
 ## The response

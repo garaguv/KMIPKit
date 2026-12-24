@@ -102,16 +102,16 @@ password.
 
 | Field | Type | What it is |
 |---|---|---|
-| `lease_time` | `Item \| None` | *Lease Time*: how long the ticket should last. An item with tag `LeaseTime`. |
+| `lease_time` | `Item \| None` | *Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`. |
 | `request_count` | `int \| None` | *Request Count*: how many requests may be made with the ticket. |
-| `usage_limits` | `Item \| None` | *Usage Limits* for the operations performed with the ticket. An item with tag `UsageLimits`. |
-| `rights` | `Item \| None` | **Required.** *Rights* the ticket gives its holder. An item with tag `Rights`. |
+| `usage_limits` | `Item \| None` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`. |
+| `rights` | `Item \| None` | **Required.** *Rights* the ticket gives its holder. An item with tag `Tag.RIGHTS`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `Item` | *Ticket*: the ticket. An item with tag `Ticket`. |
+| `ticket` | `Item` | *Ticket*: the ticket. An item with tag `Tag.TICKET`. |
 
 ## What can go wrong
 

@@ -109,7 +109,7 @@ static kmip_handler handler_for(struct store *store)
 | `unique_identifier` | `kmip_id` | **Required.** *Unique Identifier* of the object. |
 | `put_function` | `uint32_t` | **Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`. |
 | `replaced_unique_identifier` | `kmip_id` | *Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it. |
-| `object` | `const kmip_item *` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `const kmip_item *` | **Required.** The object. An item whose tag is the type of the object. |
 | `attributes` | `const kmip_attributes *` | *Attributes* the server sends with the object. |
 
 ## What the client answers

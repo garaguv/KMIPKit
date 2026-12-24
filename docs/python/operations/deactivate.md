@@ -59,7 +59,7 @@ print("deactivated:", message.get_text() if message is not None else "no message
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id \| None` | **Required.** *Unique Identifier* of the object to deactivate. |
-| `deactivation_reason` | `Item \| None` | *Deactivation Reason*. An item with tag `DeactivationReason`. |
+| `deactivation_reason` | `Item \| None` | *Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`. |
 | `deactivation_date` | `int \| None` | *Deactivation Date*: when the deactivation happened, in seconds since the Unix epoch. |
 
 ## The response

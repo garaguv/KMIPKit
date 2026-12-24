@@ -70,7 +70,7 @@ for found in client.locate(attributes=keys).unique_identifiers or ():
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id` | *Unique Identifier* of the object. |
-| `attribute_references` | `tuple[Item, ...] \| None` | *Attribute Reference*: the attributes the object has. Items with tag `AttributeReference`. |
+| `attribute_references` | `tuple[Item, ...] \| None` | *Attribute Reference*: the attributes the object has. Items with tag `Tag.ATTRIBUTE_REFERENCE`. |
 
 ## What can go wrong
 

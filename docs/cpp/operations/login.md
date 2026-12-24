@@ -59,15 +59,15 @@ client.remove_credential(credential);
 
 | Field | Type | What it is |
 |---|---|---|
-| `lease_time` | `std::optional<Item>` | *Lease Time*: how long the ticket should last. An item with tag `LeaseTime`. |
+| `lease_time` | `std::optional<Item>` | *Lease Time*: how long the ticket should last. An item with tag `Tag::LeaseTime`. |
 | `request_count` | `std::optional<std::int32_t>` | *Request Count*: how many requests may be made with the ticket. |
-| `usage_limits` | `std::optional<Item>` | *Usage Limits* for the operations performed with the ticket. An item with tag `UsageLimits`. |
+| `usage_limits` | `std::optional<Item>` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag::UsageLimits`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `Item` | *Ticket*: the ticket. An item with tag `Ticket`. |
+| `ticket` | `Item` | *Ticket*: the ticket. An item with tag `Tag::Ticket`. |
 
 ## What can go wrong
 

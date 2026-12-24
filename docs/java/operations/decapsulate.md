@@ -82,7 +82,7 @@ secret, and it is the decryption that fails.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Id` | **Required.** *Unique Identifier* of the private key. |
-| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `byte[]` | **Required.** *Data*: the encapsulated secret received from the peer. |
 | `attributes` | `Attributes` | *Attributes* of the new secret. |
 

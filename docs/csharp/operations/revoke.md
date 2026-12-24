@@ -80,7 +80,7 @@ The server does not replace the key: make a new one with
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `Id?` | *Unique Identifier* of the object to revoke. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `RevocationReason` | `Item?` | *Revocation Reason*. Required in KMIP 2.x. An item with tag `RevocationReason`. |
+| `RevocationReason` | `Item?` | *Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.RevocationReason`. |
 | `CompromiseOccurrenceDate` | `long?` | *Compromise Occurrence Date*: when the key was compromised, if that is the reason and it is known; in seconds since the Unix epoch. |
 
 ## The response

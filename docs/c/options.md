@@ -81,8 +81,8 @@ Guide: [connecting](connecting.md).
 | `exchange_timeout_ms` | 0: 120 seconds; negative: no bound beyond `timeout_ms` | `.exchange_timeout` |
 | `pool_wait_ms` | For as long as it takes (0 and negative are the same) | `.pool_wait` |
 
-`timeout_ms` bounds each read and each write (the TLS handshake, writing a
-request, each part of reading its response) and, unless
+`timeout_ms` bounds each read and each write (writing a request, each part of
+reading its response), the TLS handshake as a whole and, unless
 `connect_timeout_ms` is set, opening the connection; `connect_timeout_ms`
 bounds only opening the TCP connection, for each address of the host. Each
 is a limit on one wait, not on a whole call

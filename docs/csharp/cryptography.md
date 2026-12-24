@@ -26,7 +26,8 @@ Program: [`Encrypt.cs`](../../bindings/csharp/examples/Encrypt.cs).
 // AES in GCM mode, which also authenticates the ciphertext and AAD.
 var gcm = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
-    .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes);
+    .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
+    .WithRandomIv(true); // the server makes the IV
 
 byte[] plaintext = System.Text.Encoding.UTF8.GetBytes("the invoice of March");
 // Authenticated but not encrypted: decrypting with different AAD fails.
@@ -58,8 +59,9 @@ Console.WriteLine(System.Text.Encoding.UTF8.GetString(decrypted.Data!));
 - **Omitted fields are `null`.** `encrypted.IvCounterNonce` is `null` for modes
   without an IV, and `AuthenticatedEncryptionTag` is `null` for unauthenticated
   modes.
-- **IV selection.** If the mode requires an IV and `.WithIv(...)` is omitted,
-  the server generates one and returns it in `IvCounterNonce`.
+- **IV selection.** `.WithRandomIv(true)` asks the server to make the IV, which it
+  returns in `IvCounterNonce`. Without that and without `.WithIv(...)`, some
+  servers choose one and others refuse (Utimaco ESKM 8.54.9 does).
 - **Tampered ciphertext, tag, or AAD** causes the server to refuse *Decrypt*
   with `KmipServerException` (`ErrorKind.Server`).
 - **Plaintext in memory.** `ToString()` on requests and responses shows only

@@ -96,13 +96,13 @@ public sealed class PutRequest : Request<PutResponse>
 
     /// <summary>
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     /// </summary>
     public Item? Object { get; set; }
 
     /// <summary>
     /// The object.
-    /// The item of the object (Symmetric Key, Certificate...).
+    /// An item whose tag is the type of the object.
     /// </summary>
     public PutRequest WithObject(Item? value)
     {

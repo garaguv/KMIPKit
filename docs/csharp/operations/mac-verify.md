@@ -87,7 +87,7 @@ static byte[] DecodeBase64Url(string text)
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `Id?` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `CryptographicParameters` | `Item?` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `Item?` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CryptographicParameters`. |
 | `Data` | `OperationData?` | *Data* that was authenticated. |
 | `MacData` | `byte[]?` | *MAC Data*: the code to verify. |
 | `CorrelationValue` | `byte[]?` | *Correlation Value*: continues the multi-part operation that returned this value. |

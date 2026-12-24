@@ -54,7 +54,7 @@ auto res = client.decapsulate(req);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `Id` | **Required.** *Unique Identifier* of the private key. |
-| `cryptographic_parameters` | `std::optional<Item>` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `std::optional<Item>` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`. |
 | `data` | `Secret` | **Required.** *Data*: the encapsulated secret received from the peer. |
 | `attributes` | `std::optional<Attributes>` | *Attributes* of the new secret. |
 

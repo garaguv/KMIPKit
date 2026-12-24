@@ -92,7 +92,7 @@ interface KeyStore {
 | `uniqueIdentifier` | `Id` | **Required.** *Unique Identifier* of the object. |
 | `putFunction` | `int` | **Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`. |
 | `replacedUniqueIdentifier` | `Id` | *Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it. |
-| `object` | `Item` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item` | **Required.** The object. An item whose tag is the type of the object. |
 | `attributes` | `Attributes` | *Attributes* the server sends with the object. |
 
 ## What the client answers

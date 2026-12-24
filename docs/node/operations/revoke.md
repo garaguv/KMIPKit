@@ -76,7 +76,7 @@ compromise.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the object to revoke. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `revocationReason` | `Item` | *Revocation Reason*. Required in KMIP 2.x. An item with tag `RevocationReason`. |
+| `revocationReason` | `Item` | *Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.REVOCATION_REASON`. |
 | `compromiseOccurrenceDate` | `number \| bigint` | *Compromise Occurrence Date*: when the key was compromised, if that is the reason and it is known; in seconds since the Unix epoch. |
 
 ## The response

@@ -129,7 +129,7 @@ the same customer name.
 | `object_type` | `uint32_t` | **Required.** *Object Type* to create: a symmetric key or secret data. Values of `ObjectType`. |
 | `unique_identifiers` | `kmip_id_list` | *Unique Identifier* of each object to derive from; at least one. |
 | `derivation_method` | `uint32_t` | **Required.** *Derivation Method*. Values of `DerivationMethod`. |
-| `derivation_parameters` | `const kmip_item *` | **Required.** *Derivation Parameters*. An item with tag `DerivationParameters`. |
+| `derivation_parameters` | `const kmip_item *` | **Required.** *Derivation Parameters*. An item with tag `KMIP_TAG_DERIVATION_PARAMETERS`. |
 | `attributes` | `const kmip_attributes *` | *Attributes* of the new object; its length must be among them. |
 
 ## The response

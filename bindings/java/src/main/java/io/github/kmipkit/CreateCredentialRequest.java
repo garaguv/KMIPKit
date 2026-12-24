@@ -84,7 +84,7 @@ public final class CreateCredentialRequest extends Request<CreateCredentialRespo
     /**
      * The credential: a <em>Password Credential</em>, <em>Device Credential</em>, <em>Hashed</em>
      * Password Credential*, <em>OTP Credential</em> or <em>Certificate</em>.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      *
      * @return the value, as set
      */
@@ -95,7 +95,7 @@ public final class CreateCredentialRequest extends Request<CreateCredentialRespo
     /**
      * The credential: a <em>Password Credential</em>, <em>Device Credential</em>, <em>Hashed</em>
      * Password Credential*, <em>OTP Credential</em> or <em>Certificate</em>.
-     * The item of the object (Symmetric Key, Certificate...).
+     * An item whose tag is the type of the object.
      *
      * @param value the value
      * @return this request

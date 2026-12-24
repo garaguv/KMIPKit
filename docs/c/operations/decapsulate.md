@@ -118,7 +118,7 @@ static kmip_status receive_session_key(kmip_client *client, const char *private_
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `kmip_id` | **Required.** *Unique Identifier* of the private key. |
-| `cryptographic_parameters` | `const kmip_item *` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `const kmip_item *` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `kmip_bytes` | **Required.** *Data*: the encapsulated secret received from the peer. |
 | `attributes` | `const kmip_attributes *` | *Attributes* of the new secret. |
 

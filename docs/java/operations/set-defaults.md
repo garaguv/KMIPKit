@@ -76,7 +76,7 @@ static void protectPrivateKeys(Client client) {
 
 | Field | Type | What it is |
 |---|---|---|
-| `defaultsInformation` | `Item` | *Defaults Information*: the new defaults. If absent, the server returns to its own. An item with tag `DefaultsInformation`. |
+| `defaultsInformation` | `Item` | *Defaults Information*: the new defaults. If absent, the server returns to its own. An item with tag `Tag.DEFAULTS_INFORMATION`. |
 
 ## The response
 

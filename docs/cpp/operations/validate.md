@@ -48,7 +48,7 @@ auto res = client.validate(req);
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificates` | `std::vector<Item>` | *Certificate*: certificates of the chain, given by value. Items with tag `Certificate`. |
+| `certificates` | `std::vector<Item>` | *Certificate*: certificates of the chain, given by value. Items with tag `Tag::Certificate`. |
 | `unique_identifiers` | `std::vector<Id>` | *Unique Identifier* of certificates of the chain the server holds. |
 | `validity_date` | `std::optional<std::int64_t>` | *Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch. |
 

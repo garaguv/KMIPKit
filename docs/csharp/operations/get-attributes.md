@@ -71,7 +71,7 @@ object such an attribute.
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `Id?` | *Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `AttributeReferences` | `IReadOnlyList<Item>?` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `AttributeReference`. |
+| `AttributeReferences` | `IReadOnlyList<Item>?` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.AttributeReference`. |
 
 ## The response
 

@@ -2,13 +2,14 @@
 
 Part of the [C guide](../c-abi.md). What a person who writes a binding of
 KMIPKit for another language needs to know of the ABI, beyond what a C
-programmer does. Five bindings are built this way in this repository, and
+programmer does. Six bindings are built this way in this repository, and
 are the models to read: Java over the Foreign Function & Memory API
 ([java.md](../java.md), `bindings/java`), C# over `[LibraryImport]` P/Invoke
 ([csharp.md](../csharp.md), `bindings/csharp`), C++ over the header itself
 ([cpp.md](../cpp.md), `bindings/cpp`), Python over `ctypes`
-([python.md](../python.md), `bindings/python`) and Go over cgo
-([go.md](../go.md), `bindings/go`). Why they are shaped as they are is in
+([python.md](../python.md), `bindings/python`), Go over cgo
+([go.md](../go.md), `bindings/go`) and Node.js over an addon in C, through
+Node-API ([node.md](../node.md), `bindings/node`). Why they are shaped as they are is in
 [decision 0020](../decisions/0020-the-bindings.md).
 
 The rule they share: **a binding is on the C ABI and nothing else.** It
@@ -20,7 +21,7 @@ do is added to the ABI, for every language.
 | | |
 |---|---|
 | File | `libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows); installed, `libkmipkit_c.so.1` (macOS `libkmipkit_c.1.dylib`) is the name a program asks the loader for, the number being the ABI ([building](building.md)). |
-| ABI | `kmip_abi_version()` returns the number of the binary interface of the library, `KMIP_ABI_VERSION` in the header (`1`). A binding records the number it was generated for and refuses a library of another when it loads it, as the five bindings do ([the ABI](../releases.md#the-abi-of-the-c-library)). |
+| ABI | `kmip_abi_version()` returns the number of the binary interface of the library, `KMIP_ABI_VERSION` in the header (`1`). A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](../releases.md#the-abi-of-the-c-library)). |
 | Symbols | Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](../../crates/kmipkit-ffi/abi.txt) lists every one (its `function` lines; its `function-type` lines are the six function-pointer types of the header); the `kmip_async_*` ones are exported only by a build with the asynchronous pool, and the `kmip_probe_*` ones by a build with [the probe](probe.md). |
 | Initialisation | None: no init or shutdown function, nothing that must be called first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`). |
 | Calling convention | The platform's C convention. Every function returns or takes only fixed-width integers, `bool`, `size_t`, pointers and the structures of the header. |

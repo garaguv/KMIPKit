@@ -103,7 +103,7 @@ The caller reads `created->unique_identifier.text` and frees `created` with
 |---|---|---|
 | `credential_type` | `uint32_t` | **Required.** *Credential Type* of the credential. Values of `CredentialType`. |
 | `attributes` | `const kmip_attributes *` | *Attributes* to give the new object. |
-| `credential` | `const kmip_item *` | **Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. The item of the object (Symmetric Key, Certificate...). |
+| `credential` | `const kmip_item *` | **Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. An item whose tag is the type of the object. |
 
 ## The response
 

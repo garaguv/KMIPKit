@@ -3,9 +3,11 @@
 Part of the [C guide](../c-abi.md). The program sends data and gets the
 result back; the key never leaves the server.
 
-The library computes nothing itself. Every operation on this page is a
-request to the server, and which algorithms and modes exist is the
-server's to say ([what the server supports](connecting.md#what-the-server-supports)).
+Every operation on this page is a request to the server: the library only sends
+it and reads the answer. To encrypt in the program with a key that the server
+protects, see [envelope encryption](envelope.md). Which algorithms and modes
+exist is the server's to say
+([what the server supports](connecting.md#what-the-server-supports)).
 
 In the fragments, `client` is a connection, `error` a `kmip_error *` that
 starts null, and `key`, `private_key` and `public_key` identifiers of
@@ -33,6 +35,8 @@ without it, the server uses what the key's own attributes say.
 /* AES-GCM. A field left at 0 (or null) is not sent. */
 kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+const bool random_iv = true; /* the server makes the IV */
+gcm.random_iv = &random_iv;
 kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 bool built = parameters != NULL;
 
@@ -52,7 +56,7 @@ kmip_decrypt_response decrypted = KMIP_DECRYPT_RESPONSE_INIT;
 if (built && kmip_encrypt(client, &encrypt, &encrypted, &error) == KMIP_STATUS_OK) {
     /*
      * Three things come back and all three are needed to decrypt: the
-     * ciphertext, the IV the server chose and the tag. None is secret.
+     * ciphertext, the IV the server made and the tag. None is secret.
      */
     kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
     decrypt.unique_identifier.text = key;
@@ -79,6 +83,7 @@ kmip_item_free(parameters);
 | The data of a request | A `kmip_data`: a pointer and a length. The request only points to it ([data](messages.md#data-kmip_data)). |
 | The data of a response | A `kmip_bytes` that points into the response. A response's bytes can be given to the next request as they are, as above, while the response lives. |
 | A field the server did not return | Its `.data` is null: check before using an IV or a tag. |
+| The IV | `random_iv` asks the server to make it, and the response has it. Without that, and without `iv_counter_nonce` in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does). |
 | Decrypting with other additional data, or a changed ciphertext | The server refuses: `KMIP_STATUS_SERVER`. It is how tampering shows. |
 | The key | Needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` and `_DECRYPT` in its usage mask, and to be active. |
 

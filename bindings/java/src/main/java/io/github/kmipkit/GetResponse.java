@@ -18,7 +18,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  *
  * @param objectType <em>Object Type</em> of the object. Values of {@link io.github.kmipkit.spec.ObjectType}.
  * @param uniqueIdentifier <em>Unique Identifier</em> of the object.
- * @param object The object. The item of the object (Symmetric Key, Certificate...).
+ * @param object The object. An item whose tag is the type of the object.
  * @param rawTtlv the response message as it arrived, if it was TTLV; null otherwise
  * @param rawJson the response message as it arrived, if it was JSON; null otherwise
  * @param rawXml the response message as it arrived, if it was XML; null otherwise

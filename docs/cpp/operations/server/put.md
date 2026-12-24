@@ -77,7 +77,7 @@ handler.on_put = [&received](const kmipkit::PutRequest& req) {
 | `unique_identifier` | `Id` | **Required.** *Unique Identifier* of the object. |
 | `put_function` | `spec::PutFunction` | **Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`. |
 | `replaced_unique_identifier` | `std::optional<Id>` | *Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it. |
-| `object` | `Item` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item` | **Required.** The object. An item whose tag is the type of the object. |
 | `attributes` | `std::optional<Attributes>` | *Attributes* the server sends with the object. |
 
 ## What the client answers

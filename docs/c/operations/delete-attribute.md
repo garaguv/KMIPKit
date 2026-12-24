@@ -78,7 +78,7 @@ static kmip_status drop_name(kmip_client *client, const char *key, const char *n
 |---|---|---|
 | `unique_identifier` | `kmip_id` | *Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP 2.x, means the ID Placeholder. |
 | `current_attribute` | `const kmip_item *` | *Current Attribute*: the attribute and value to delete. The item of one attribute. |
-| `attribute_reference` | `const kmip_item *` | *Attribute Reference*: the attribute to delete, with all its values. An item with tag `AttributeReference`. |
+| `attribute_reference` | `const kmip_item *` | *Attribute Reference*: the attribute to delete, with all its values. An item with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`. |
 
 ## The response
 

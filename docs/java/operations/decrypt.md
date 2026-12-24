@@ -79,7 +79,7 @@ one yours gives before relying on it. To encrypt with additional data, use
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Id` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `OperationData` | *Data* to decrypt. |
 | `ivCounterNonce` | `byte[]` | *IV/Counter/Nonce* used to encrypt. |
 | `correlationValue` | `byte[]` | *Correlation Value*: continues the multi-part operation that returned this value. |

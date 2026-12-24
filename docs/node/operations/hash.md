@@ -79,7 +79,7 @@ console.log((await hashFile('release-1.4.tar.gz')).toString('hex'));
 
 | Field | Type | What it is |
 |---|---|---|
-| `cryptographicParameters` | `Item` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `Uint8Array \| DataSource` | *Data* to hash. |
 | `correlationValue` | `Uint8Array` | *Correlation Value*: continues the multi-part operation that returned this value. |
 | `initIndicator` | `boolean` | *Init Indicator*: this is the first request of a multi-part operation. |

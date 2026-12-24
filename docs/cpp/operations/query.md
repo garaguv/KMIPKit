@@ -60,7 +60,7 @@ if (!detected.profiles.empty()) {
 | Field | Type | What it is |
 |---|---|---|
 | `query_functions` | `std::vector<spec::QueryFunction>` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `object_groups` | `std::optional<Item>` | *Object Groups*: answer for the members of these groups only. An item with tag `ObjectGroups`. |
+| `object_groups` | `std::optional<Item>` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag::ObjectGroups`. |
 
 ## The response
 
@@ -69,18 +69,18 @@ if (!detected.profiles.empty()) {
 | `operations` | `std::vector<spec::Operation>` | *Operation*, once for each one supported. Values of `Operation`. |
 | `object_types` | `std::vector<spec::ObjectType>` | *Object Type*, once for each one supported. Values of `ObjectType`. |
 | `vendor_identification` | `std::optional<std::string>` | *Vendor Identification*: who made the server. |
-| `server_information` | `std::optional<Item>` | *Server Information*. An item with tag `ServerInformation`. |
+| `server_information` | `std::optional<Item>` | *Server Information*. An item with tag `Tag::ServerInformation`. |
 | `application_namespaces` | `std::vector<std::string>` | *Application Namespace*, once for each one supported. |
-| `extension_information` | `std::vector<Item>` | *Extension Information*, once for each extension. Items with tag `ExtensionInformation`. |
+| `extension_information` | `std::vector<Item>` | *Extension Information*, once for each extension. Items with tag `Tag::ExtensionInformation`. |
 | `attestation_types` | `std::vector<spec::AttestationType>` | *Attestation Type*, once for each one supported. Values of `AttestationType`. |
-| `rng_parameters` | `std::vector<Item>` | *RNG Parameters*, once for each random number generator. Items with tag `RngParameters`. |
-| `profile_information` | `std::vector<Item>` | *Profile Information*, once for each profile. Items with tag `ProfileInformation`. |
-| `validation_information` | `std::vector<Item>` | *Validation Information*, once for each validation. Items with tag `ValidationInformation`. |
-| `capability_information` | `std::vector<Item>` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `CapabilityInformation`. |
+| `rng_parameters` | `std::vector<Item>` | *RNG Parameters*, once for each random number generator. Items with tag `Tag::RNGParameters`. |
+| `profile_information` | `std::vector<Item>` | *Profile Information*, once for each profile. Items with tag `Tag::ProfileInformation`. |
+| `validation_information` | `std::vector<Item>` | *Validation Information*, once for each validation. Items with tag `Tag::ValidationInformation`. |
+| `capability_information` | `std::vector<Item>` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag::CapabilityInformation`. |
 | `client_registration_methods` | `std::vector<spec::ClientRegistrationMethod>` | *Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`. |
-| `defaults_information` | `std::optional<Item>` | *Defaults Information*. An item with tag `DefaultsInformation`. |
+| `defaults_information` | `std::optional<Item>` | *Defaults Information*. An item with tag `Tag::DefaultsInformation`. |
 | `protection_storage_masks` | `std::optional<std::vector<spec::ProtectionStorageMask>>` | *Protection Storage Masks* the server supports. |
-| `credential_information` | `std::optional<Item>` | *Credential Information*. KMIP 3.0. An item with tag `CredentialInformation`. |
+| `credential_information` | `std::optional<Item>` | *Credential Information*. KMIP 3.0. An item with tag `Tag::CredentialInformation`. |
 
 ## What can go wrong
 

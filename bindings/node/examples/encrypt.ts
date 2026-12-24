@@ -22,6 +22,7 @@ async function example(client: Client, key: string): Promise<void> {
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
+    randomIv: true, // the server makes the IV
   });
   const plaintext = Buffer.from('the invoice of March');
   // Data that is authenticated but not encrypted: decrypting with other

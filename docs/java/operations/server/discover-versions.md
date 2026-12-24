@@ -61,13 +61,13 @@ functions for its requests; it is also the second argument of `onQuery`.
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocolVersions` | `List<Item>` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `ProtocolVersion`. |
+| `protocolVersions` | `List<Item>` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## What the client answers
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocolVersions` | `List<Item>` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `ProtocolVersion`. |
+| `protocolVersions` | `List<Item>` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## What can go wrong
 

@@ -65,7 +65,7 @@ void copy_object(kmipkit::Client& source, kmipkit::Client& destination, const st
 | `replace_existing` | `std::optional<bool>` | *Replace Existing*: replace an object with the same identifier, if there is one, instead of failing. |
 | `key_wrap_type` | `std::optional<spec::KeyWrapType>` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`; 0 if absent. |
 | `attributes` | `Attributes` | *Attributes* of the object: all of them, as exported. |
-| `object` | `Item` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item` | **Required.** The object. An item whose tag is the type of the object. |
 
 ## The response
 

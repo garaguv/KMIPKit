@@ -57,7 +57,7 @@ auto res = client.export_object(req);
 | `key_format_type` | `std::optional<spec::KeyFormatType>` | *Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent. |
 | `key_wrap_type` | `std::optional<spec::KeyWrapType>` | *Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent. |
 | `key_compression_type` | `std::optional<spec::KeyCompressionType>` | *Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent. |
-| `key_wrapping_specification` | `std::optional<Item>` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `KeyWrappingSpecification`. |
+| `key_wrapping_specification` | `std::optional<Item>` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`. |
 
 ## The response
 
@@ -66,7 +66,7 @@ auto res = client.export_object(req);
 | `object_type` | `spec::ObjectType` | *Object Type* of the object. Values of `ObjectType`. |
 | `unique_identifier` | `Id` | *Unique Identifier* of the object. |
 | `attributes` | `Attributes` | *Attributes*: all those of the object. |
-| `object` | `Item` | The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item` | The object. An item whose tag is the type of the object. |
 
 ## What can go wrong
 

@@ -66,7 +66,7 @@ static boolean addContactIfMissing(Client client, String key, String contact) {
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Id` | *Unique Identifier* of the object. |
-| `attributeReferences` | `List<Item>` | *Attribute Reference*: the attributes the object has. Items with tag `AttributeReference`. |
+| `attributeReferences` | `List<Item>` | *Attribute Reference*: the attributes the object has. Items with tag `Tag.ATTRIBUTE_REFERENCE`. |
 
 ## What can go wrong
 

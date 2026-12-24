@@ -100,8 +100,8 @@ the server may refuse the old certificate.
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificate_request` | `const kmip_item *` | *Certificate Request* for the server to sign. An item with tag `CertificateRequest`. |
-| `certificate` | `const kmip_item *` | *Certificate* to replace the current one with. An item with tag `Certificate`. |
+| `certificate_request` | `const kmip_item *` | *Certificate Request* for the server to sign. An item with tag `KMIP_TAG_CERTIFICATE_REQUEST`. |
+| `certificate` | `const kmip_item *` | *Certificate* to replace the current one with. An item with tag `KMIP_TAG_CERTIFICATE`. |
 
 ## The response
 

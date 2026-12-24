@@ -1,9 +1,10 @@
 # Cryptography on the server
 
 The server encrypts, decrypts, signs, verifies, computes MACs and hashes and
-makes random bytes with keys that never leave it. Nothing is computed in
-Python or in the library: they send the data and return what the server
-answered. The programs are
+makes random bytes with keys that never leave it. On this page nothing is
+computed in Python or in the library: they send the data and return what the
+server answered. To encrypt in the program, with a key that a key of the server
+protects, use the [envelope](envelope.md). The programs are
 [`encrypt.py`](../../bindings/python/examples/encrypt.py) and
 [`sign.py`](../../bindings/python/examples/sign.py).
 
@@ -39,6 +40,7 @@ from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm
 gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
     cryptographic_algorithm=CryptographicAlgorithm.AES,
+    random_iv=True,  # the server makes the IV
 ).to_item()
 context = b"customer 42"  # authenticated, not encrypted: decrypting needs the same
 # Rust: client.encrypt(&key, data).parameters(gcm).additional_data(context)
@@ -65,9 +67,10 @@ except KmipError as refused:  # another context, or tampered data: the server re
     print(refused.message)
 ```
 
-- The server chooses the IV unless the request gives one
-  (`iv_counter_nonce`); a program that gives its own is responsible for
-  never repeating it with the same key.
+- `random_iv=True` asks the server to make the IV, and the answer has it.
+  Without that, and without an IV in the request, some servers choose one and
+  others refuse (Utimaco ESKM 8.54.9 does). A program that gives its own
+  (`iv_counter_nonce`) is responsible for never repeating it with the same key.
 - Other modes and paddings are other fields:
   `block_cipher_mode=BlockCipherMode.CBC` with
   `padding_method=PaddingMethod.PKCS5`, RSA with

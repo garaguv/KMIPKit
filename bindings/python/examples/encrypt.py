@@ -28,6 +28,7 @@ def gcm() -> Item:
     return CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
         cryptographic_algorithm=CryptographicAlgorithm.AES,
+        random_iv=True,  # the server makes the IV
     ).to_item()
 
 

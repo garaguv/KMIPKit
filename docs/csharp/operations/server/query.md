@@ -70,7 +70,7 @@ Each `With...` method returns a copy of the answer with one field changed.
 | Field | Type | What it is |
 |---|---|---|
 | `QueryFunctions` | `IReadOnlyList<uint>?` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `ObjectGroups` | `Item?` | *Object Groups*: answer for the members of these groups only. An item with tag `ObjectGroups`. |
+| `ObjectGroups` | `Item?` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag.ObjectGroups`. |
 
 ## What the client answers
 
@@ -79,18 +79,18 @@ Each `With...` method returns a copy of the answer with one field changed.
 | `Operations` | `IReadOnlyList<uint>?` | *Operation*, once for each one supported. Values of `Operation`. |
 | `ObjectTypes` | `IReadOnlyList<uint>?` | *Object Type*, once for each one supported. Values of `ObjectType`. |
 | `VendorIdentification` | `string?` | *Vendor Identification*: who made the server. |
-| `ServerInformation` | `Item?` | *Server Information*. An item with tag `ServerInformation`. |
+| `ServerInformation` | `Item?` | *Server Information*. An item with tag `Tag.ServerInformation`. |
 | `ApplicationNamespaces` | `IReadOnlyList<string>?` | *Application Namespace*, once for each one supported. |
-| `ExtensionInformation` | `IReadOnlyList<Item>?` | *Extension Information*, once for each extension. Items with tag `ExtensionInformation`. |
+| `ExtensionInformation` | `IReadOnlyList<Item>?` | *Extension Information*, once for each extension. Items with tag `Tag.ExtensionInformation`. |
 | `AttestationTypes` | `IReadOnlyList<uint>?` | *Attestation Type*, once for each one supported. Values of `AttestationType`. |
-| `RngParameters` | `IReadOnlyList<Item>?` | *RNG Parameters*, once for each random number generator. Items with tag `RngParameters`. |
-| `ProfileInformation` | `IReadOnlyList<Item>?` | *Profile Information*, once for each profile. Items with tag `ProfileInformation`. |
-| `ValidationInformation` | `IReadOnlyList<Item>?` | *Validation Information*, once for each validation. Items with tag `ValidationInformation`. |
-| `CapabilityInformation` | `IReadOnlyList<Item>?` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `CapabilityInformation`. |
+| `RngParameters` | `IReadOnlyList<Item>?` | *RNG Parameters*, once for each random number generator. Items with tag `Tag.RngParameters`. |
+| `ProfileInformation` | `IReadOnlyList<Item>?` | *Profile Information*, once for each profile. Items with tag `Tag.ProfileInformation`. |
+| `ValidationInformation` | `IReadOnlyList<Item>?` | *Validation Information*, once for each validation. Items with tag `Tag.ValidationInformation`. |
+| `CapabilityInformation` | `IReadOnlyList<Item>?` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag.CapabilityInformation`. |
 | `ClientRegistrationMethods` | `IReadOnlyList<uint>?` | *Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`. |
-| `DefaultsInformation` | `Item?` | *Defaults Information*. An item with tag `DefaultsInformation`. |
+| `DefaultsInformation` | `Item?` | *Defaults Information*. An item with tag `Tag.DefaultsInformation`. |
 | `ProtectionStorageMasks` | `IReadOnlyList<uint>?` | *Protection Storage Masks* the server supports. |
-| `CredentialInformation` | `Item?` | *Credential Information*. KMIP 3.0. An item with tag `CredentialInformation`. |
+| `CredentialInformation` | `Item?` | *Credential Information*. KMIP 3.0. An item with tag `Tag.CredentialInformation`. |
 
 ## What can go wrong
 

@@ -107,7 +107,7 @@ in use.
 |---|---|---|
 | `unique_identifier` | `kmip_id` | **Required.** *Unique Identifier* of the object. |
 | `attributes` | `const kmip_attributes *` | *Attributes* that changed, with their new values; the *Last Change Date* is among them. |
-| `deleted_attributes` | `kmip_item_list` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `AttributeReference`. |
+| `deleted_attributes` | `kmip_item_list` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`. |
 
 ## What the client answers
 

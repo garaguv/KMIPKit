@@ -55,7 +55,7 @@ auto conn = listener.accept();
 |---|---|---|
 | `unique_identifier` | `Id` | **Required.** *Unique Identifier* of the object. |
 | `attributes` | `std::optional<Attributes>` | *Attributes* that changed, with their new values; the *Last Change Date* is among them. |
-| `deleted_attributes` | `std::vector<Item>` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `AttributeReference`. |
+| `deleted_attributes` | `std::vector<Item>` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag::AttributeReference`. |
 
 ## What the client answers
 

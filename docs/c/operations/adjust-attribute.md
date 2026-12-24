@@ -106,9 +106,9 @@ static kmip_status shorten(kmip_client *client, const char *key, uint32_t days,
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `kmip_id` | *Unique Identifier* of the object to adjust. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `attribute_reference` | `const kmip_item *` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `AttributeReference`. |
+| `attribute_reference` | `const kmip_item *` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`. |
 | `adjustment_type` | `uint32_t` | **Required.** *Adjustment Type*: what to do to the value. Values of `AdjustmentType`. |
-| `adjustment_value` | `const kmip_item *` | *Adjustment Value*: by how much (one, if absent). An item with tag `AdjustmentValue`. |
+| `adjustment_value` | `const kmip_item *` | *Adjustment Value*: by how much (one, if absent). An item with tag `KMIP_TAG_ADJUSTMENT_VALUE`. |
 
 ## The response
 

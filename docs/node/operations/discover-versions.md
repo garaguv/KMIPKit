@@ -80,13 +80,13 @@ choose in another way.
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocolVersions` | `readonly Item[]` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `ProtocolVersion`. |
+| `protocolVersions` | `readonly Item[]` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocolVersions` | `readonly Item[] \| null` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `ProtocolVersion`. |
+| `protocolVersions` | `readonly Item[] \| null` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## What can go wrong
 

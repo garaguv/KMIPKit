@@ -43,7 +43,7 @@ auto res = client.delete_attribute(req);
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP 2.x, means the ID Placeholder. |
 | `current_attribute` | `std::optional<Item>` | *Current Attribute*: the attribute and value to delete. The item of one attribute. |
-| `attribute_reference` | `std::optional<Item>` | *Attribute Reference*: the attribute to delete, with all its values. An item with tag `AttributeReference`. |
+| `attribute_reference` | `std::optional<Item>` | *Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag::AttributeReference`. |
 
 ## The response
 

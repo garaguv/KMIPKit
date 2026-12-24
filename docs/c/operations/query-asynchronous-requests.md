@@ -90,14 +90,14 @@ static kmip_status check_stored(kmip_client *client, const kmip_bytes *stored, s
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronous_correlation_values` | `const kmip_item *` | *Asynchronous Correlation Values*: only these requests. An item with tag `AsynchronousCorrelationValues`. |
-| `operations` | `const kmip_item *` | *Operations*: only the requests of these operations. An item with tag `Operations`. |
+| `asynchronous_correlation_values` | `const kmip_item *` | *Asynchronous Correlation Values*: only these requests. An item with tag `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES`. |
+| `operations` | `const kmip_item *` | *Operations*: only the requests of these operations. An item with tag `KMIP_TAG_OPERATIONS`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronous_requests` | `kmip_item_list` | *Asynchronous Request*, once for each request that matches. Items with tag `AsynchronousRequest`. |
+| `asynchronous_requests` | `kmip_item_list` | *Asynchronous Request*, once for each request that matches. Items with tag `KMIP_TAG_ASYNCHRONOUS_REQUEST`. |
 
 ## What can go wrong
 

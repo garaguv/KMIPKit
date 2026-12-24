@@ -84,7 +84,7 @@ credential of a certificate is the *Certificate* itself.
 |---|---|---|
 | `credentialType` | `int` | **Required.** *Credential Type* of the credential. Values of `CredentialType`. |
 | `attributes` | `Attributes` | *Attributes* to give the new object. |
-| `credential` | `Item` | **Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. The item of the object (Symmetric Key, Certificate...). |
+| `credential` | `Item` | **Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. An item whose tag is the type of the object. |
 
 ## The response
 

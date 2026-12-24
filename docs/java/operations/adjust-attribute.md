@@ -74,9 +74,9 @@ Attribute](set-attribute.md) does it without the risk of changing it twice.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Id` | *Unique Identifier* of the object to adjust. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `attributeReference` | `Item` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `AttributeReference`. |
+| `attributeReference` | `Item` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.ATTRIBUTE_REFERENCE`. |
 | `adjustmentType` | `int` | **Required.** *Adjustment Type*: what to do to the value. Values of `AdjustmentType`. |
-| `adjustmentValue` | `Item` | *Adjustment Value*: by how much (one, if absent). An item with tag `AdjustmentValue`. |
+| `adjustmentValue` | `Item` | *Adjustment Value*: by how much (one, if absent). An item with tag `Tag.ADJUSTMENT_VALUE`. |
 
 ## The response
 

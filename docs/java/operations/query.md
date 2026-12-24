@@ -71,7 +71,7 @@ profile is a reason to look, not always a reason to stop.
 | Field | Type | What it is |
 |---|---|---|
 | `queryFunctions` | `List<Integer>` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `objectGroups` | `Item` | *Object Groups*: answer for the members of these groups only. An item with tag `ObjectGroups`. |
+| `objectGroups` | `Item` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`. |
 
 ## The response
 
@@ -80,18 +80,18 @@ profile is a reason to look, not always a reason to stop.
 | `operations` | `List<Integer>` | *Operation*, once for each one supported. Values of `Operation`. |
 | `objectTypes` | `List<Integer>` | *Object Type*, once for each one supported. Values of `ObjectType`. |
 | `vendorIdentification` | `String` | *Vendor Identification*: who made the server. |
-| `serverInformation` | `Item` | *Server Information*. An item with tag `ServerInformation`. |
+| `serverInformation` | `Item` | *Server Information*. An item with tag `Tag.SERVER_INFORMATION`. |
 | `applicationNamespaces` | `List<String>` | *Application Namespace*, once for each one supported. |
-| `extensionInformation` | `List<Item>` | *Extension Information*, once for each extension. Items with tag `ExtensionInformation`. |
+| `extensionInformation` | `List<Item>` | *Extension Information*, once for each extension. Items with tag `Tag.EXTENSION_INFORMATION`. |
 | `attestationTypes` | `List<Integer>` | *Attestation Type*, once for each one supported. Values of `AttestationType`. |
-| `rngParameters` | `List<Item>` | *RNG Parameters*, once for each random number generator. Items with tag `RngParameters`. |
-| `profileInformation` | `List<Item>` | *Profile Information*, once for each profile. Items with tag `ProfileInformation`. |
-| `validationInformation` | `List<Item>` | *Validation Information*, once for each validation. Items with tag `ValidationInformation`. |
-| `capabilityInformation` | `List<Item>` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `CapabilityInformation`. |
+| `rngParameters` | `List<Item>` | *RNG Parameters*, once for each random number generator. Items with tag `Tag.RNG_PARAMETERS`. |
+| `profileInformation` | `List<Item>` | *Profile Information*, once for each profile. Items with tag `Tag.PROFILE_INFORMATION`. |
+| `validationInformation` | `List<Item>` | *Validation Information*, once for each validation. Items with tag `Tag.VALIDATION_INFORMATION`. |
+| `capabilityInformation` | `List<Item>` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag.CAPABILITY_INFORMATION`. |
 | `clientRegistrationMethods` | `List<Integer>` | *Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`. |
-| `defaultsInformation` | `Item` | *Defaults Information*. An item with tag `DefaultsInformation`. |
+| `defaultsInformation` | `Item` | *Defaults Information*. An item with tag `Tag.DEFAULTS_INFORMATION`. |
 | `protectionStorageMasks` | `List<Integer>` | *Protection Storage Masks* the server supports. |
-| `credentialInformation` | `Item` | *Credential Information*. KMIP 3.0. An item with tag `CredentialInformation`. |
+| `credentialInformation` | `Item` | *Credential Information*. KMIP 3.0. An item with tag `Tag.CREDENTIAL_INFORMATION`. |
 
 ## What can go wrong
 

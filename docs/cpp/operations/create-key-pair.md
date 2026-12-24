@@ -23,11 +23,13 @@ wins over what is common.
 
 ## Basic example
 
-Generate an RSA-2048 key pair using the shortcut:
+Generate an RSA-2048 key pair using the shortcut. Each key gets a name of its
+own: `.name(...)` gives the same to both, which some servers refuse.
 
 ```cpp
 auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048)
-    .name("signing-pair")
+    .private_attribute(kmipkit::Structures::name("signing-private"))
+    .public_attribute(kmipkit::Structures::name("signing-public"))
     .usage(kmipkit::spec::CryptographicUsageMask::Sign,
            kmipkit::spec::CryptographicUsageMask::Verify)
     .send();

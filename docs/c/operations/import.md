@@ -111,7 +111,7 @@ Replacing is final: the object that was there, with its key, is gone.
 | `replace_existing` | `const bool *` | *Replace Existing*: replace an object with the same identifier, if there is one, instead of failing. |
 | `key_wrap_type` | `uint32_t` | *Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`; 0 if absent. |
 | `attributes` | `const kmip_attributes *` | *Attributes* of the object: all of them, as exported. |
-| `object` | `const kmip_item *` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `const kmip_item *` | **Required.** The object. An item whose tag is the type of the object. |
 
 ## The response
 

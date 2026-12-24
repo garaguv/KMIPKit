@@ -23,11 +23,12 @@ IV and, with GCM or another authenticated mode, the tag.
 
 ## Basic example
 
-Encrypt plaintext with AES-GCM using the shortcut:
+Encrypt plaintext with AES-GCM using the shortcut. The server makes the IV:
 
 ```cpp
 kmipkit::CryptographicParameters gcm{};
 gcm.block_cipher_mode = kmipkit::spec::BlockCipherMode::GCM;
+gcm.random_iv = true;
 
 auto res = client.encrypt(key, data)
     .cryptographic_parameters(gcm)
@@ -60,7 +61,7 @@ auto res = client.encrypt(req);
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographic_parameters` | `std::optional<Item>` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographic_parameters` | `std::optional<Item>` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`. |
 | `data` | `std::optional<OperationData>` | *Data* to encrypt. |
 | `iv_counter_nonce` | `std::optional<std::vector<std::uint8_t>>` | *IV/Counter/Nonce*, if the mode needs one and the server is not asked to generate it. |
 | `correlation_value` | `std::optional<std::vector<std::uint8_t>>` | *Correlation Value*: continues the multi-part operation that returned this value. |

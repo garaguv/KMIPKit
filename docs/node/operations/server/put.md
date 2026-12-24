@@ -87,7 +87,8 @@ class KeyFolder implements Handler {
 
     // A new file that only this user can read. Better still: encrypt it before writing it.
     const temporary = join(this.#folder, randomUUID());
-    // A Put does not say its version; the bytes of a symmetric key are the same in all.
+    // Any version will do (onMessage is told the real one): the bytes of a symmetric key
+    // are the same in all.
     const material = object.keyBytes(Version.V2_1);
     try {
       const file = await open(temporary, 'wx', 0o600);
@@ -122,7 +123,7 @@ Failure*, without the text of the error, and can send the key again.
 | `uniqueIdentifier` | `Identifier` | **Required.** *Unique Identifier* of the object. |
 | `putFunction` | `PutFunction` | **Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`. |
 | `replacedUniqueIdentifier` | `Identifier` | *Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it. |
-| `object` | `Item` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item` | **Required.** The object. An item whose tag is the type of the object. |
 | `attributes` | `Attributes` | *Attributes* the server sends with the object. |
 
 ## What the client answers

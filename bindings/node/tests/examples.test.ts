@@ -4,7 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { Client, KeyFormatType, Profile, secretData, SecretDataType } from '../src/index.ts';
+import {
+  Client,
+  Item,
+  KeyFormatType,
+  Profile,
+  secretData,
+  SecretDataType,
+  Tag,
+} from '../src/index.ts';
 import { environment, run, runListener } from './examples.ts';
 import { closing, ROOT, Server } from './server.ts';
 
@@ -96,7 +104,7 @@ test('a profile without a version is not cut', async () => {
   }
 });
 
-test('the secret to copy refuses an empty one and what is not text', async () => {
+test('the secret to copy refuses an empty one, what is not text and a state it cannot read', async () => {
   const env = { ...environment(server, server.tls), KMIP_PROFILE: 'Cosmian KMS 5.30.0' };
   Object.assign(process.env, env);
   // The example runs when it is imported, and gives its function.
@@ -115,6 +123,10 @@ test('the secret to copy refuses an empty one and what is not text', async () =>
     await assert.rejects(secret(client as never, String(uniqueIdentifier)), refused);
     await client.destroy(uniqueIdentifier);
   }
+  const unread = {
+    getAttributes: () => Promise.resolve({ unreadAttributes: [Item.text(Tag.STATE, 'Active')] }),
+  };
+  await assert.rejects(secret(unread as never, 'id'), /its state cannot be read/);
 });
 
 test('the example profiles talks to two servers', async () => {

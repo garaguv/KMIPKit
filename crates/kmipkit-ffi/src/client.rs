@@ -222,9 +222,9 @@ pub struct kmip_options {
     /// The versions of KMIP to accept (`KMIP_VERSION_*`). One: that one,
     /// without asking the server. None: the one the server prefers.
     pub versions: kmip_list<u32>,
-    /// How long to wait for each read and each write, in milliseconds: the
-    /// TLS handshake, writing a request, each part of reading its response,
-    /// and opening the connection unless `connect_timeout_ms` is set. A
+    /// How long to wait for each read and each write (writing a request, each
+    /// part of reading its response), for the whole TLS handshake, and for the
+    /// connection to open unless `connect_timeout_ms` is set, in milliseconds. A
     /// limit on each wait, not on a whole call. 0: the default, 30 seconds;
     /// negative: for ever.
     pub timeout_ms: i64,

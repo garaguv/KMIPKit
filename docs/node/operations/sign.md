@@ -90,7 +90,7 @@ programs expect.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `cryptographicParameters` | `Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`. |
 | `data` | `Uint8Array \| DataSource` | *Data* to sign. |
 | `digestedData` | `Uint8Array` | *Digested Data*: the digest of the data, instead of the data. |
 | `correlationValue` | `Uint8Array` | *Correlation Value*: continues the multi-part operation that returned this value. |

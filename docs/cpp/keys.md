@@ -90,7 +90,8 @@ to certify a public key from a PKCS#10 CSR:
 
 ```cpp
 auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048)
-    .name("tls-key")
+    .private_attribute(kmipkit::Structures::name("tls-key"))
+    .public_attribute(kmipkit::Structures::name("tls-key-public"))
     .usage(kmipkit::spec::CryptographicUsageMask::Sign,
            kmipkit::spec::CryptographicUsageMask::Verify)
     .send();

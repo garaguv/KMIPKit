@@ -80,7 +80,7 @@ auto res = client.derive_key(req);
 | `object_type` | `spec::ObjectType` | **Required.** *Object Type* to create: a symmetric key or secret data. Values of `ObjectType`. |
 | `unique_identifiers` | `std::vector<Id>` | *Unique Identifier* of each object to derive from; at least one. |
 | `derivation_method` | `spec::DerivationMethod` | **Required.** *Derivation Method*. Values of `DerivationMethod`. |
-| `derivation_parameters` | `Item` | **Required.** *Derivation Parameters*. An item with tag `DerivationParameters`. |
+| `derivation_parameters` | `Item` | **Required.** *Derivation Parameters*. An item with tag `Tag::DerivationParameters`. |
 | `attributes` | `Attributes` | *Attributes* of the new object; its length must be among them. |
 
 ## The response

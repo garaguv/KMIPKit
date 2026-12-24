@@ -92,7 +92,7 @@ should also have an end ([Obtain Lease](../obtain-lease.md#advanced-example)).
 |---|---|---|
 | `UniqueIdentifier` | `Id?` | **Required.** *Unique Identifier* of the object. |
 | `Attributes` | `Attributes?` | *Attributes* that changed, with their new values; the *Last Change Date* is among them. |
-| `DeletedAttributes` | `IReadOnlyList<Item>?` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `AttributeReference`. |
+| `DeletedAttributes` | `IReadOnlyList<Item>?` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.AttributeReference`. |
 
 ## What the client answers
 

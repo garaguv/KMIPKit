@@ -65,16 +65,16 @@ client.add_credential(kmipkit::Item::structure(kmipkit::Tag::Credential, {
 
 | Field | Type | What it is |
 |---|---|---|
-| `lease_time` | `std::optional<Item>` | *Lease Time*: how long the ticket should last. An item with tag `LeaseTime`. |
+| `lease_time` | `std::optional<Item>` | *Lease Time*: how long the ticket should last. An item with tag `Tag::LeaseTime`. |
 | `request_count` | `std::optional<std::int32_t>` | *Request Count*: how many requests may be made with the ticket. |
-| `usage_limits` | `std::optional<Item>` | *Usage Limits* for the operations performed with the ticket. An item with tag `UsageLimits`. |
-| `rights` | `Item` | **Required.** *Rights* the ticket gives its holder. An item with tag `Rights`. |
+| `usage_limits` | `std::optional<Item>` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag::UsageLimits`. |
+| `rights` | `Item` | **Required.** *Rights* the ticket gives its holder. An item with tag `Tag::Rights`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `ticket` | `Item` | *Ticket*: the ticket. An item with tag `Ticket`. |
+| `ticket` | `Item` | *Ticket*: the ticket. An item with tag `Tag::Ticket`. |
 
 ## What can go wrong
 

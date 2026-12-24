@@ -59,7 +59,8 @@ static Optional<Item> getIfAllowed(Client client, String name) {
         if (results.get(located).uniqueIdentifiers().size() != 1) {
             return Optional.empty();      // none, or several: there is no placeholder
         }
-        if (results.get(checked).cryptographicUsageMask() != null) {
+        CheckResponse answer = results.get(checked);
+        if (answer.uniqueIdentifier() == null || answer.cryptographicUsageMask() != null) {
             return Optional.empty();      // the key may not wrap
         }
         return Optional.of(results.get(got).object());

@@ -5,10 +5,11 @@ result back; the key never leaves the server. That is what a key management
 server is for: nothing that runs the program can leak the key, and the
 server decides who may use it.
 
-The library computes nothing itself, and neither does the JDK: no
-`javax.crypto` is involved. Every operation on this page is a request to
-the server, and what algorithms and modes exist is the server's to say
-(`client.query(...)`, in [Connecting](connecting.md#what-the-server-supports)).
+Every operation on this page is a request to the server: neither the library
+nor `javax.crypto` computes any of it. To encrypt in the program with a key that
+the server protects, see [envelope encryption](envelope.md). What algorithms and
+modes exist is the server's to say (`client.query(...)`, in
+[Connecting](connecting.md#what-the-server-supports)).
 
 The fragments use a connected `client` and a `key` that is active
 ([the life of a key](keys.md#the-life-of-a-key)). Each request starts with
@@ -26,6 +27,7 @@ Program: [`Encrypt.java`](../../bindings/java/examples/Encrypt.java).
 Item gcm = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
+    .randomIv(true)   // the server makes the IV
     .item();
 byte[] plaintext = "the invoice of March".getBytes(StandardCharsets.UTF_8);
 // Authenticated but not encrypted: decrypting with other additional data fails.
@@ -58,9 +60,10 @@ System.out.println(new String(decrypted.data(), StandardCharsets.UTF_8));
 - **A field the server did not send is null.** `encrypted.ivCounterNonce()`
   is null for a mode without an IV, `authenticatedEncryptionTag()` for one
   that does not authenticate.
-- **The IV.** If the mode needs one and the request gives none, the server
-  chooses it and returns it. `.iv(bytes)` on the *Encrypt* gives one
-  instead.
+- **The IV.** `.randomIv(true)` in the parameters asks the server to make it,
+  and the answer has it. Without that, and without an IV in the request, some
+  servers choose one and others refuse (Utimaco ESKM 8.54.9 does). `.iv(bytes)`
+  on the *Encrypt* gives one instead.
 - **A wrong tag or other additional data** makes the server refuse the
   decryption: a `KmipException` of the kind `SERVER`.
 - **The plaintext is in Java's memory**, in the array given and the array

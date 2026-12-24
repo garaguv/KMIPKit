@@ -81,9 +81,10 @@ func getToEncrypt(ctx context.Context, client *kmipkit.Client, name string) (*km
 	if err := results.Err(check); err != nil {
 		return nil, fmt.Errorf("check %q: %w", name, err)
 	}
-	if denied := checked.CryptographicUsageMask; denied != nil {
+	// A mask in the answer is a no, and one that does not name the key allows nothing.
+	if checked.UniqueIdentifier == (kmipkit.ID{}) || checked.CryptographicUsageMask != nil {
 		got.Wipe() // nothing, if the server follows KMIP
-		return nil, fmt.Errorf("%q may not be used to %v", name, *denied)
+		return nil, fmt.Errorf("%q may not be used to encrypt", name)
 	}
 	if err := results.Err(get); err != nil {
 		return nil, err

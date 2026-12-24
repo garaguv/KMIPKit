@@ -83,14 +83,14 @@ If the program saved its correlation values, it can ask for those only, with
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronous_correlation_values` | `Item \| None` | *Asynchronous Correlation Values*: only these requests. An item with tag `AsynchronousCorrelationValues`. |
-| `operations` | `Item \| None` | *Operations*: only the requests of these operations. An item with tag `Operations`. |
+| `asynchronous_correlation_values` | `Item \| None` | *Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`. |
+| `operations` | `Item \| None` | *Operations*: only the requests of these operations. An item with tag `Tag.OPERATIONS`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronous_requests` | `tuple[Item, ...] \| None` | *Asynchronous Request*, once for each request that matches. Items with tag `AsynchronousRequest`. |
+| `asynchronous_requests` | `tuple[Item, ...] \| None` | *Asynchronous Request*, once for each request that matches. Items with tag `Tag.ASYNCHRONOUS_REQUEST`. |
 
 ## What can go wrong
 

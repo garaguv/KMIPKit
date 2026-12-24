@@ -113,7 +113,7 @@ encrypt it in the program with a key made for it, and store that key
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `Id?` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `CryptographicParameters` | `Item?` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `Item?` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CryptographicParameters`. |
 | `Data` | `OperationData?` | *Data* to encrypt. |
 | `IvCounterNonce` | `byte[]?` | *IV/Counter/Nonce*, if the mode needs one and the server is not asked to generate it. |
 | `CorrelationValue` | `byte[]?` | *Correlation Value*: continues the multi-part operation that returned this value. |

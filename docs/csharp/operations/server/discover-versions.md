@@ -72,13 +72,13 @@ every message) and as the second argument of `OnQuery`.
 
 | Field | Type | What it is |
 |---|---|---|
-| `ProtocolVersions` | `IReadOnlyList<Item>?` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `ProtocolVersion`. |
+| `ProtocolVersions` | `IReadOnlyList<Item>?` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.ProtocolVersion`. |
 
 ## What the client answers
 
 | Field | Type | What it is |
 |---|---|---|
-| `ProtocolVersions` | `IReadOnlyList<Item>?` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `ProtocolVersion`. |
+| `ProtocolVersions` | `IReadOnlyList<Item>?` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.ProtocolVersion`. |
 
 ## What can go wrong
 

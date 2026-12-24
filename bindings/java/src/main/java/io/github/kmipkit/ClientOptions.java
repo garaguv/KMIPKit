@@ -399,9 +399,9 @@ public final class ClientOptions {
     }
 
     /**
-     * How long to wait for each read and each write: the TLS handshake,
-     * writing a request, each part of reading its response, and opening the
-     * connection unless {@link #connectTimeout} is set. A limit on each wait,
+     * How long to wait for each read and each write (writing a request, each
+     * part of reading its response), for the whole TLS handshake, and for the
+     * connection to open unless {@link #connectTimeout} is set. A limit on each wait,
      * not on a whole request: {@link #exchangeTimeout} is that. A negative duration waits for ever; null: the
      * library's default, 30 seconds (docs/configuration.md). Zero is refused:
      * every read would fail at once. Less than a millisecond is a millisecond;

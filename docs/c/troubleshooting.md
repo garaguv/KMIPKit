@@ -486,6 +486,7 @@ Open an issue in the repository with:
   it hides keys, data and passwords, but shows names and identifiers, so
   read it before posting it;
 - `kmip_library_version()` and `kmip_abi_version()`, the release the
-  library came from or the commit of the clone (`git rev-parse HEAD`),
-  `openssl version`, the system and the compiler;
+  library came from or the commit of the clone (`git rev-parse HEAD`), the
+  OpenSSL it runs with (`kmip_openssl_version()`, from 1.1.0 on), the system and
+  the compiler;
 - the server, its version, and the transport and encoding used.

@@ -88,7 +88,7 @@ static kmip_status deactivate_because(kmip_client *client, const char *key, cons
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `kmip_id` | **Required.** *Unique Identifier* of the object to deactivate. |
-| `deactivation_reason` | `const kmip_item *` | *Deactivation Reason*. An item with tag `DeactivationReason`. |
+| `deactivation_reason` | `const kmip_item *` | *Deactivation Reason*. An item with tag `KMIP_TAG_DEACTIVATION_REASON`. |
 | `deactivation_date` | `const int64_t *` | *Deactivation Date*: when the deactivation happened, in seconds since the Unix epoch. |
 
 ## The response

@@ -89,7 +89,7 @@ says with which class.
 |---|---|---|
 | `object_type` | `int` | **Required.** *Object Type* of the object. Values of `ObjectType`. |
 | `attributes` | `Attributes \| None` | *Attributes* to give the object. |
-| `object` | `Item \| None` | **Required.** The object. The item of the object (Symmetric Key, Certificate...). |
+| `object` | `Item \| None` | **Required.** The object. An item whose tag is the type of the object. |
 | `protection_storage_masks` | `Sequence[int] \| None` | *Protection Storage Masks*: the acceptable ways of protecting the object in storage, any of which the server may use. |
 
 ## The response
