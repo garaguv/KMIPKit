@@ -1,6 +1,9 @@
 #include "kmipkit/agility/guard.hpp"
 
 #include <cstddef>
+#include <exception>
+#include <memory>
+#include <type_traits>
 #include <utility>
 
 #include "detail/access.hpp"
@@ -76,23 +79,37 @@ struct Task {
     kmip_agility_task c = KMIP_AGILITY_TASK_INIT;
 };
 
-Done run_task(const std::shared_ptr<GuardState>& state, Client& client, const Task& task) {
-    // Held to the end: closed meanwhile, its hook refuses the requests left, and the task goes on
-    // to say what was made.
+/// Does `task` as `by` says, a `Now` or a `Later`: what `read` makes of what it gave.
+template <typename By, typename Read>
+auto run_task(
+    const std::shared_ptr<GuardState>& state, const By& by, const Task& task, const Read& read) {
+    // Held to the end, by `read`: closed meanwhile, its hook refuses the requests left, and the
+    // task goes on to say what was made.
     const auto guard = pointer(state);
-    return run(guard.get(), sender_of(client), task.c);
+    return by(
+        makes_a_key(task.c),
+        [&](std::uint32_t version, auto** out, auto** error) {
+            return kmip_agility_guard_start(guard.get(), &task.c, version, out, error);
+        },
+        [guard, read](Done done) { return read(std::move(done)); });
 }
 
-std::optional<Rotated> replace(
-    const std::shared_ptr<GuardState>& state, Client& client, std::uint32_t kind,
-    std::string_view recipe, std::string_view name, std::optional<std::chrono::seconds> offset) {
+/// What a task that replaces a key did; none if the key is as it should be.
+std::optional<Rotated> replaced(const Done& done) {
+    return done.json.empty() ? std::nullopt : std::optional(rotated_of(Json::read(done.json)));
+}
+
+template <typename By, typename Read>
+auto replace(
+    const std::shared_ptr<GuardState>& state, const By& by, std::uint32_t kind,
+    std::string_view recipe, std::string_view name, std::optional<std::chrono::seconds> offset,
+    const Read& read) {
     Task task(kind, recipe, name);
     const std::uint32_t seconds = offset ? c_offset(*offset) : 0;
     if (offset) {
         task.c.offset = &seconds;
     }
-    const Done done = run_task(state, client, task);
-    return done.json.empty() ? std::nullopt : std::optional(rotated_of(Json::read(done.json)));
+    return run_task(state, by, task, read);
 }
 
 } // namespace
@@ -322,6 +339,30 @@ std::string made(const Id& id) {
     return id.text;
 }
 
+Created created(const CreateResponse& response) {
+    return Created{made(response.unique_identifier), std::nullopt};
+}
+
+Created created(const CreateKeyPairResponse& response) {
+    return Created{
+        made(response.private_key_unique_identifier), made(response.public_key_unique_identifier)};
+}
+
+/// The same from the payload of the answer to a `Request`.
+template <typename Request>
+Created created_of(const Item& payload) {
+    const auto id = [&](Tag tag) {
+        const Item* field = payload.child(tag);
+        const auto text = field != nullptr ? field->as_text() : std::nullopt;
+        return made(Id::of(std::string(text.value_or(""))));
+    };
+    if constexpr (std::is_same_v<Request, CreateRequest>) {
+        return Created{id(Tag::UniqueIdentifier), std::nullopt};
+    } else {
+        return Created{id(Tag::PrivateKeyUniqueIdentifier), id(Tag::PublicKeyUniqueIdentifier)};
+    }
+}
+
 } // namespace
 
 Created Guard::create_key(
@@ -329,43 +370,177 @@ Created Guard::create_key(
     const kmipkit::detail::Bound<Client> open(client); // As in `sender_of`.
     const KeyRequest request = key_request(recipe, name, client.version());
     if (const auto* create = std::get_if<CreateRequest>(&request)) {
-        return Created{made(open.lock()->send(*create).unique_identifier), std::nullopt};
+        return created(open.lock()->send(*create));
     }
-    const auto pair = open.lock()->send(std::get<CreateKeyPairRequest>(request));
-    return Created{
-        made(pair.private_key_unique_identifier), made(pair.public_key_unique_identifier)};
+    return created(open.lock()->send(std::get<CreateKeyPairRequest>(request)));
 }
 
-std::string Guard::key(Client& client, std::string_view name) const {
+std::future<Created> Guard::create_key_async(
+    AsyncPool& pool, std::string_view recipe, std::string_view name, std::stop_token stop) const {
+    auto promise = std::make_shared<std::promise<Created>>();
+    auto future = promise->get_future();
+    std::visit(
+        [&]<typename Request>(const Request& request) {
+            // The typed answer is read from the payload: no other call of the pool gives it to a
+            // function.
+            pool.send_raw_then(
+                request, {}, stop,
+                [promise](Item payload) {
+                    try {
+                        promise->set_value(created_of<Request>(payload));
+                    } catch (...) {
+                        promise->set_exception(std::current_exception());
+                    }
+                },
+                [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
+        },
+        key_request(recipe, name, pool.version()));
+    return future;
+}
+
+namespace {
+
+// What each function does, with a `detail::Now` or a `detail::Later`.
+
+template <typename By>
+auto key_by(
+    const std::shared_ptr<detail::GuardState>& state, const By& by, std::string_view name) {
     const detail::Task task(KMIP_AGILITY_TASK_KEY, std::nullopt, name);
-    return detail::run_task(state_, client, task).key;
+    return detail::run_task(state, by, task, [](detail::Done done) { return std::move(done.key); });
+}
+
+template <typename By>
+auto rotate_by(
+    const std::shared_ptr<detail::GuardState>& state, const By& by, std::string_view recipe,
+    std::string_view name, std::optional<std::chrono::seconds> offset) {
+    return detail::replace(
+        state, by, KMIP_AGILITY_TASK_ROTATE, recipe, name, offset, [](const detail::Done& done) {
+            auto rotated = detail::replaced(done);
+            if (!rotated) {
+                detail::fail(
+                    Status::Internal, "the library does not say what the rotation did");
+            }
+            return std::move(*rotated);
+        });
+}
+
+template <typename By>
+auto inventory_by(
+    const std::shared_ptr<detail::GuardState>& state, const By& by, std::uint32_t page_size) {
+    detail::Task task(KMIP_AGILITY_TASK_INVENTORY, std::nullopt, std::nullopt);
+    task.c.page_size = page_size;
+    return detail::run_task(state, by, task, detail::inventory_in);
+}
+
+template <typename By>
+auto reencrypt_by(
+    const std::shared_ptr<detail::GuardState>& state, const By& by, std::string_view recipe,
+    std::string_view name, const Encrypted& data, const ReencryptOptions& options) {
+    detail::Task task(KMIP_AGILITY_TASK_REENCRYPT, recipe, name);
+    const detail::CEncrypted old(data);
+    const auto parameters = detail::c_item(options.cryptographic_parameters);
+    task.c.encrypted = &old.c;
+    task.c.cryptographic_parameters = detail::c_bytes(parameters);
+    task.c.options = options.through_the_client ? KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT : 0;
+    return detail::run_task(
+        state, by, task, [](detail::Done done) { return std::move(done.encrypted); });
+}
+
+template <typename By>
+auto sign_dual_by(
+    const std::shared_ptr<detail::GuardState>& state, const By& by,
+    const std::array<SignWith, 2>& keys, std::span<const std::uint8_t> data) {
+    detail::Task task(KMIP_AGILITY_TASK_SIGN_DUAL, std::nullopt, std::nullopt);
+    std::array<std::string, 4> texts;
+    std::array<std::optional<Secret>, 2> parameters;
+    std::array<kmip_agility_sign_with, 2> with{
+        KMIP_AGILITY_SIGN_WITH_INIT, KMIP_AGILITY_SIGN_WITH_INIT};
+    for (std::size_t index = 0; index < 2; ++index) {
+        texts[2 * index] = c_text(keys[index].recipe);
+        texts[2 * index + 1] = c_text(keys[index].name);
+        parameters[index] = detail::c_item(keys[index].cryptographic_parameters);
+        with[index].recipe = texts[2 * index].c_str();
+        with[index].name = texts[2 * index + 1].c_str();
+        with[index].cryptographic_parameters = detail::c_bytes(parameters[index]);
+        task.c.keys[index] = &with[index];
+    }
+    task.c.data = detail::c_bytes(data);
+    return detail::run_task(
+        state, by, task, [](detail::Done done) { return std::move(done.signatures); });
+}
+
+template <typename By>
+auto verify_dual_by(
+    const std::shared_ptr<detail::GuardState>& state, const By& by,
+    std::span<const std::uint8_t> data, const std::array<KeySignature, 2>& signatures,
+    const VerifyOptions& options) {
+    detail::Task task(KMIP_AGILITY_TASK_VERIFY_DUAL, std::nullopt, std::nullopt);
+    std::array<std::string, 2> keys;
+    std::array<std::optional<Secret>, 2> parameters;
+    std::array<kmip_agility_signature, 2> given{
+        KMIP_AGILITY_SIGNATURE_INIT, KMIP_AGILITY_SIGNATURE_INIT};
+    for (std::size_t index = 0; index < 2; ++index) {
+        keys[index] = c_text(signatures[index].public_key);
+        parameters[index] = detail::c_item(signatures[index].cryptographic_parameters);
+        given[index].public_key = keys[index].c_str();
+        given[index].signature = detail::c_bytes(std::span(signatures[index].signature));
+        given[index].cryptographic_parameters = detail::c_bytes(parameters[index]);
+        task.c.signatures[index] = &given[index];
+    }
+    task.c.data = detail::c_bytes(data);
+    task.c.options = (options.one_is_enough ? KMIP_AGILITY_OPTION_ONE_IS_ENOUGH : 0) |
+        (options.accept_denied ? KMIP_AGILITY_OPTION_ACCEPT_DENIED : 0) |
+        (options.without_private_key ? KMIP_AGILITY_OPTION_WITHOUT_PRIVATE_KEY : 0);
+    return detail::run_task(
+        state, by, task, [](detail::Done done) { return std::move(done.checks); });
+}
+
+} // namespace
+
+std::string Guard::key(Client& client, std::string_view name) const {
+    return key_by(state_, detail::Now{client}, name);
+}
+
+std::future<std::string> Guard::key_async(
+    AsyncPool& pool, std::string_view name, std::stop_token stop) const {
+    return key_by(state_, detail::Later{pool, std::move(stop)}, name);
 }
 
 Rotated Guard::rotate(
     Client& client, std::string_view recipe, std::string_view name,
     std::optional<std::chrono::seconds> offset) const {
-    auto rotated =
-        detail::replace(state_, client, KMIP_AGILITY_TASK_ROTATE, recipe, name, offset);
-    if (!rotated) {
-        detail::fail(Status::Internal, "the library does not say what the rotation did");
-    }
-    return std::move(*rotated);
+    return rotate_by(state_, detail::Now{client}, recipe, name, offset);
+}
+
+std::future<Rotated> Guard::rotate_async(
+    AsyncPool& pool, std::string_view recipe, std::string_view name,
+    std::optional<std::chrono::seconds> offset, std::stop_token stop) const {
+    return rotate_by(state_, detail::Later{pool, std::move(stop)}, recipe, name, offset);
 }
 
 std::optional<Rotated> Guard::rotate_if_due(
     Client& client, std::string_view recipe, std::string_view name,
     std::optional<std::chrono::seconds> offset) const {
     return detail::replace(
-        state_, client, KMIP_AGILITY_TASK_ROTATE_IF_DUE, recipe, name, offset);
+        state_, detail::Now{client}, KMIP_AGILITY_TASK_ROTATE_IF_DUE, recipe, name, offset,
+        detail::replaced);
+}
+
+std::future<std::optional<Rotated>> Guard::rotate_if_due_async(
+    AsyncPool& pool, std::string_view recipe, std::string_view name,
+    std::optional<std::chrono::seconds> offset, std::stop_token stop) const {
+    return detail::replace(
+        state_, detail::Later{pool, std::move(stop)}, KMIP_AGILITY_TASK_ROTATE_IF_DUE, recipe,
+        name, offset, detail::replaced);
 }
 
 Inventory Guard::inventory(Client& client, std::uint32_t page_size) const {
-    detail::Task task(KMIP_AGILITY_TASK_INVENTORY, std::nullopt, std::nullopt);
-    task.c.page_size = page_size;
-    std::string json = detail::run_task(state_, client, task).json;
-    Inventory inventory = detail::inventory_of(detail::Json::read(json));
-    inventory.json = std::move(json);
-    return inventory;
+    return inventory_by(state_, detail::Now{client}, page_size);
+}
+
+std::future<Inventory> Guard::inventory_async(
+    AsyncPool& pool, std::uint32_t page_size, std::stop_token stop) const {
+    return inventory_by(state_, detail::Later{pool, std::move(stop)}, page_size);
 }
 
 namespace {
@@ -396,63 +571,54 @@ std::string Inventory::cbom() const {
 std::optional<Rotated> Guard::migrate(
     Client& client, std::string_view recipe, std::string_view name) const {
     return detail::replace(
-        state_, client, KMIP_AGILITY_TASK_MIGRATE, recipe, name, std::nullopt);
+        state_, detail::Now{client}, KMIP_AGILITY_TASK_MIGRATE, recipe, name, std::nullopt,
+        detail::replaced);
+}
+
+std::future<std::optional<Rotated>> Guard::migrate_async(
+    AsyncPool& pool, std::string_view recipe, std::string_view name, std::stop_token stop) const {
+    return detail::replace(
+        state_, detail::Later{pool, std::move(stop)}, KMIP_AGILITY_TASK_MIGRATE, recipe, name,
+        std::nullopt, detail::replaced);
 }
 
 std::optional<Encrypted> Guard::reencrypt(
     Client& client, std::string_view recipe, std::string_view name, const Encrypted& data,
     const ReencryptOptions& options) const {
-    detail::Task task(KMIP_AGILITY_TASK_REENCRYPT, recipe, name);
-    const detail::CEncrypted old(data);
-    const auto parameters = detail::c_item(options.cryptographic_parameters);
-    task.c.encrypted = &old.c;
-    task.c.cryptographic_parameters = detail::c_bytes(parameters);
-    task.c.options = options.through_the_client ? KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT : 0;
-    return detail::run_task(state_, client, task).encrypted;
+    return reencrypt_by(state_, detail::Now{client}, recipe, name, data, options);
+}
+
+std::future<std::optional<Encrypted>> Guard::reencrypt_async(
+    AsyncPool& pool, std::string_view recipe, std::string_view name, const Encrypted& data,
+    const ReencryptOptions& options, std::stop_token stop) const {
+    return reencrypt_by(
+        state_, detail::Later{pool, std::move(stop)}, recipe, name, data, options);
 }
 
 std::array<KeySignature, 2> Guard::sign_dual(
     Client& client, const std::array<SignWith, 2>& keys,
     std::span<const std::uint8_t> data) const {
-    detail::Task task(KMIP_AGILITY_TASK_SIGN_DUAL, std::nullopt, std::nullopt);
-    std::array<std::string, 4> texts;
-    std::array<std::optional<Secret>, 2> parameters;
-    std::array<kmip_agility_sign_with, 2> with{
-        KMIP_AGILITY_SIGN_WITH_INIT, KMIP_AGILITY_SIGN_WITH_INIT};
-    for (std::size_t index = 0; index < 2; ++index) {
-        texts[2 * index] = c_text(keys[index].recipe);
-        texts[2 * index + 1] = c_text(keys[index].name);
-        parameters[index] = detail::c_item(keys[index].cryptographic_parameters);
-        with[index].recipe = texts[2 * index].c_str();
-        with[index].name = texts[2 * index + 1].c_str();
-        with[index].cryptographic_parameters = detail::c_bytes(parameters[index]);
-        task.c.keys[index] = &with[index];
-    }
-    task.c.data = detail::c_bytes(data);
-    return detail::run_task(state_, client, task).signatures;
+    return sign_dual_by(state_, detail::Now{client}, keys, data);
+}
+
+std::future<std::array<KeySignature, 2>> Guard::sign_dual_async(
+    AsyncPool& pool, const std::array<SignWith, 2>& keys, std::span<const std::uint8_t> data,
+    std::stop_token stop) const {
+    return sign_dual_by(state_, detail::Later{pool, std::move(stop)}, keys, data);
 }
 
 std::array<SignatureCheck, 2> Guard::verify_dual(
     Client& client, std::span<const std::uint8_t> data,
     const std::array<KeySignature, 2>& signatures, const VerifyOptions& options) const {
-    detail::Task task(KMIP_AGILITY_TASK_VERIFY_DUAL, std::nullopt, std::nullopt);
-    std::array<std::string, 2> keys;
-    std::array<std::optional<Secret>, 2> parameters;
-    std::array<kmip_agility_signature, 2> given{
-        KMIP_AGILITY_SIGNATURE_INIT, KMIP_AGILITY_SIGNATURE_INIT};
-    for (std::size_t index = 0; index < 2; ++index) {
-        keys[index] = c_text(signatures[index].public_key);
-        parameters[index] = detail::c_item(signatures[index].cryptographic_parameters);
-        given[index].public_key = keys[index].c_str();
-        given[index].signature = detail::c_bytes(std::span(signatures[index].signature));
-        given[index].cryptographic_parameters = detail::c_bytes(parameters[index]);
-        task.c.signatures[index] = &given[index];
-    }
-    task.c.data = detail::c_bytes(data);
-    task.c.options = (options.one_is_enough ? KMIP_AGILITY_OPTION_ONE_IS_ENOUGH : 0) |
-        (options.accept_denied ? KMIP_AGILITY_OPTION_ACCEPT_DENIED : 0) |
-        (options.without_private_key ? KMIP_AGILITY_OPTION_WITHOUT_PRIVATE_KEY : 0);
-    return detail::run_task(state_, client, task).checks;
+    return verify_dual_by(state_, detail::Now{client}, data, signatures, options);
+}
+
+std::future<std::array<SignatureCheck, 2>> Guard::verify_dual_async(
+    AsyncPool& pool, std::span<const std::uint8_t> data,
+    const std::array<KeySignature, 2>& signatures, const VerifyOptions& options,
+    std::stop_token stop) const {
+    return verify_dual_by(
+        state_, detail::Later{pool, std::move(stop)}, data, signatures, options);
 }
 
 } // namespace kmipkit::agility

@@ -322,8 +322,35 @@ the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `create_key`, take a `Client`, and wait. A client lent by
-a `Pool` is one; an `AsyncPool` is not: call them on a thread of the
-program's, with a client of its own.
+a `Pool` is one.
+
+### Without blocking a thread
+
+From 1.4.0 on, each has its pair with the same name and `_async` at the end,
+which takes an `AsyncPool` where the other takes the client, and a
+`std::stop_token` at the end, which may be left out. It returns a `std::future`
+that gives, or throws, the same. What it is given is copied before it returns.
+The hook of the pool sees each request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.create_key`, `guard.key` | `guard.create_key_async`, `guard.key_async` |
+| `guard.rotate`, `guard.rotate_if_due` | `guard.rotate_async`, `guard.rotate_if_due_async` |
+| `guard.migrate`, `guard.reencrypt` | `guard.migrate_async`, `guard.reencrypt_async` |
+| `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_async`, `guard.verify_dual_async` |
+| `guard.inventory`, [`agility::inventory`](#what-is-in-the-kms-without-policies) | `guard.inventory_async`, `agility::inventory_async` |
+| [`agility::certificates`, `agility::renew_certificate`](#certificates-that-expire-and-their-renewal) | `agility::certificates_async`, `agility::renew_certificate_async` |
+
+```cpp
+std::future<agility::Rotated> rotation = guard.rotate_async(pool, "orders-dek", "orders");
+// The program does something else, and asks for the result when it needs it.
+std::cout << "the new key is " << rotation.get().created.unique_identifier << "\n";
+```
+
+A stop is looked at before each request, and the one under way is waited for:
+the future then throws the pool's `TimeoutError`. If the server had
+already made the new key, or the new certificate, it does not throw, and gives
+it, with what was left to do in its `problems`.
 
 ## Certificates that expire, and their renewal
 
@@ -708,9 +735,10 @@ a Locate by it finds 1 key(s), fake-1 among them: true
 
 ## With an asynchronous pool
 
-`create_key` takes a client and waits, so with an `AsyncPool` the program asks
-the guard for the request (`key_request`) and gives it to the pool, whose
-answer is a `std::future`. The hook is in the options of the pool: every
+[`create_key_async`](#without-blocking-a-thread) makes a key over an
+`AsyncPool`. To send the request itself, or with an older version, the program
+asks the guard for it (`key_request`) and gives it to the pool, whose answer is
+a `std::future`. The hook is in the options of the pool: every
 connection asks the same guard, on the thread of the pool
 ([`policy_async.cpp`](../../bindings/cpp-agility/examples/policy_async.cpp)):
 

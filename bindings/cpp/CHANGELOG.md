@@ -21,6 +21,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   group) for the connections of an asynchronous pool.
 - `vendor_tags` and `vendor_values`: every tag and enumeration value
   that a vendor's product adds to KMIP, each a `VendorEntry`.
+- `AsyncPool::send_raw_then` and `Batch::send_async_then` give the answer to a function
+  instead of a future.
 
 ## [1.3.0] - 2026-12-24
 

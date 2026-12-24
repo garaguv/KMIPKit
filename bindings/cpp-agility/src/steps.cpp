@@ -1,6 +1,7 @@
 #include "detail/steps.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <exception>
 #include <map>
 #include <new>
@@ -90,21 +91,38 @@ Secret payload_of(const Response& response) {
     return Secret(payload.encode(Encoding::Ttlv));
 }
 
-/// Sends `step` and those that follow it in one message: the answer of each.
-std::vector<Answer> together(const kmip_agility_step& step, const Sender& sender) {
-    Batch batch = sender.batch();
-    std::vector<std::function<Secret(const BatchResults&)>> readers;
+/// The requests of a step that go in one message, and what reads the answer of each.
+struct Together {
+    Batch batch;
+    std::vector<std::function<Secret(const BatchResults&)>> readers{};
+
+    std::vector<Answer> answers(const BatchResults& results) const {
+        std::vector<Answer> answers;
+        for (const auto& read : readers) {
+            try {
+                answers.emplace_back(read(results));
+            } catch (const kmipkit::Error&) {
+                answers.emplace_back(current_failure());
+            }
+        }
+        return answers;
+    }
+};
+
+/// `step` and those that follow it, in `batch`.
+Together together(const kmip_agility_step& step, Batch batch) {
+    Together all{std::move(batch)};
     for (const kmip_agility_step* part = &step; part != nullptr; part = part->next) {
         std::visit(
             [&]<typename Request>(const Request& request) {
                 if constexpr (
                     std::is_same_v<Request, DecryptRequest> ||
                     std::is_same_v<Request, EncryptRequest>) {
-                    const auto receipt = batch.add(request);
+                    const auto receipt = all.batch.add(request);
                     if (part->ephemeral) {
-                        batch.ephemeral(receipt);
+                        all.batch.ephemeral(receipt);
                     }
-                    readers.emplace_back([receipt](const BatchResults& results) {
+                    all.readers.emplace_back([receipt](const BatchResults& results) {
                         return payload_of(results.get(receipt));
                     });
                 } else {
@@ -113,43 +131,184 @@ std::vector<Answer> together(const kmip_agility_step& step, const Sender& sender
             },
             request_of(*part));
     }
-    const BatchResults results = batch.send();
+    return all;
+}
+
+bool alone(const kmip_agility_step& step) { return step.next == nullptr && !step.ephemeral; }
+
+/// What a request threw as the answers of its step.
+std::vector<Answer> failed(Failure failure) {
     std::vector<Answer> answers;
-    for (const auto& read : readers) {
-        try {
-            answers.emplace_back(read(results));
-        } catch (const kmipkit::Error&) {
-            answers.emplace_back(current_failure());
-        }
-    }
+    answers.emplace_back(std::move(failure));
     return answers;
 }
 
-/// Sends the request of `step`, or all in one message if there are several, and tells the library
-/// their answers, or what was thrown instead: the first of these is returned.
-Failure exchange(kmip_agility_steps* steps, const kmip_agility_step& step, const Sender& sender) {
+std::vector<Answer> answered(const Item& payload) {
     std::vector<Answer> answers;
-    try {
-        if (step.next == nullptr && !step.ephemeral) {
-            answers.emplace_back(Secret(sender.send(request_of(step)).encode(Encoding::Ttlv)));
-        } else {
-            answers = together(step, sender);
-        }
-    } catch (...) {
-        Failure failure = current_failure();
-        answers.clear();
-        answers.emplace_back(failure);
-    }
-    Failure first{};
-    for (const Answer& answer : answers) {
-        tell(steps, answer);
-        if (const Failure* failure = std::get_if<Failure>(&answer);
-            failure != nullptr && first.thrown == nullptr) {
-            first = *failure;
-        }
-    }
-    return first;
+    answers.emplace_back(Secret(payload.encode(Encoding::Ttlv)));
+    return answers;
 }
+
+/// A task in progress: what the library asks for, and what it is told.
+class Progress {
+public:
+    Progress(Version version, bool makes, const Start& start) : makes_(makes) {
+        kmip_agility_steps* started = nullptr;
+        call_c([&](auto error) {
+            return start(static_cast<std::uint32_t>(version), &started, error);
+        });
+        steps_.reset(started);
+    }
+
+    /// Fills `step` with the next request, or what the task gave: true if it ended. Throws if it
+    /// ends without it.
+    bool next(Step& step) {
+        kmip_agility_error* error = nullptr;
+        const kmip_status status = kmip_agility_steps_next(steps_.get(), &step.value, &error);
+        if (status != KMIP_STATUS_OK) {
+            // The library may take a serious failure for less than it is.
+            const std::exception_ptr own = stopped_ != nullptr ? stopped_
+                : status == KMIP_AGILITY_STATUS_SENDING        ? failure_.thrown
+                                                               : nullptr;
+            if (own != nullptr) {
+                kmip_agility_error_free(error);
+                std::rethrow_exception(own);
+            }
+            throw_error(status, error);
+        }
+        return step.value.operation == 0;
+    }
+
+    /// Tells the library the answers of a step. Throws what is serious if no key is lost by it.
+    void tell(const std::vector<Answer>& answers) {
+        failure_ = {};
+        for (const Answer& answer : answers) {
+            detail::tell(steps_.get(), answer);
+            if (const Failure* failure = std::get_if<Failure>(&answer);
+                failure != nullptr && failure_.thrown == nullptr) {
+                failure_ = *failure;
+            }
+        }
+        if (failure_.serious) {
+            if (!makes_) {
+                std::rethrow_exception(failure_.thrown);
+            }
+            stopped_ = failure_.thrown;
+        }
+    }
+
+private:
+    Owned<kmip_agility_steps, kmip_agility_steps_free> steps_{nullptr};
+    bool makes_;
+    Failure failure_{};
+    std::exception_ptr stopped_{};
+};
+
+Done done_of(const kmip_agility_step& step);
+
+/// A task over a pool. Each answer goes on with it, on the thread that has it.
+class Async : public std::enable_shared_from_this<Async> {
+public:
+    Async(
+        AsyncSender sender, bool makes, const Start& start, std::function<void(Done)> on_done,
+        OnError on_error)
+        : sender_(std::move(sender)),
+          progress_(sender_.version, makes, start),
+          on_done_(std::move(on_done)),
+          on_error_(std::move(on_error)) {}
+
+    /// Goes on until an answer has to be waited for, or the end.
+    void go() noexcept {
+        std::optional<Done> done;
+        try {
+            while (true) {
+                Step step(KMIP_AGILITY_STEP_INIT);
+                if (progress_.next(step)) {
+                    done = done_of(step.value);
+                    break;
+                }
+                // The second of the two, this thread and the answer, goes on: an answer that is
+                // here already does not nest in the call that asked for it.
+                here_ = false;
+                send(step.value);
+                if (!here_.exchange(true)) {
+                    return;
+                }
+                progress_.tell(std::exchange(answers_, {}));
+            }
+        } catch (...) {
+            on_error_(std::current_exception());
+            return;
+        }
+        on_done_(std::move(*done));
+    }
+
+private:
+    void send(const kmip_agility_step& step) {
+        const auto self = shared_from_this();
+        const OnError on_error = [self](std::exception_ptr why) {
+            Failure failure{};
+            try {
+                std::rethrow_exception(std::move(why));
+            } catch (...) {
+                failure = current_failure();
+            }
+            // An order to stop ends what makes no key.
+            failure.serious = failure.serious || self->sender_.stop.stop_requested();
+            self->arrived(failed(std::move(failure)));
+        };
+        try {
+            if (alone(step)) {
+                sender_.send(
+                    request_of(step), [self](Item payload) { self->read([&] { return answered(payload); }); },
+                    on_error);
+                return;
+            }
+            const auto all = std::make_shared<Together>(together(step, sender_.batch()));
+            sender_.send_batch(
+                all->batch,
+                [self, all](BatchResults results) {
+                    self->read([&] { return all->answers(results); });
+                },
+                on_error);
+        } catch (...) {
+            // Neither function was called.
+            arrived(failed(current_failure()));
+        }
+    }
+
+    template <typename Read>
+    void read(const Read& read) noexcept {
+        std::vector<Answer> answers;
+        try {
+            answers = read();
+        } catch (...) {
+            answers = failed(current_failure());
+        }
+        arrived(std::move(answers));
+    }
+
+    void arrived(std::vector<Answer> answers) noexcept {
+        answers_ = std::move(answers);
+        if (!here_.exchange(true)) {
+            return;
+        }
+        try {
+            progress_.tell(std::exchange(answers_, {}));
+        } catch (...) {
+            on_error_(std::current_exception());
+            return;
+        }
+        go();
+    }
+
+    AsyncSender sender_;
+    Progress progress_;
+    std::function<void(Done)> on_done_;
+    OnError on_error_;
+    std::vector<Answer> answers_{};
+    std::atomic<bool> here_{false};
+};
 
 // ---- what a step has
 
@@ -396,48 +555,76 @@ Sender sender_of(Client& client) {
         [bound] { return bound.lock()->batch(); }};
 }
 
+AsyncSender sender_of(AsyncPool& pool, std::stop_token stop) {
+    // As above.
+    const kmipkit::detail::Bound<AsyncPool> bound(pool);
+    return AsyncSender{
+        pool.version(),
+        [bound, stop](const AnyRequest& any, std::function<void(Item)> on_ok, OnError on_error) {
+            const auto open = bound.lock();
+            std::visit(
+                [&](const auto& request) {
+                    open->send_raw_then(request, {}, stop, std::move(on_ok), std::move(on_error));
+                },
+                any);
+        },
+        [bound] { return bound.lock()->batch(); },
+        [stop](Batch& batch, std::function<void(BatchResults)> on_ok, OnError on_error) {
+            batch.send_async_then(stop, std::move(on_ok), std::move(on_error));
+        },
+        stop};
+}
+
+Inventory inventory_in(Done done) {
+    Inventory inventory = inventory_of(Json::read(done.json));
+    inventory.json = std::move(done.json);
+    return inventory;
+}
+
+bool makes_a_key(const kmip_agility_task& task) noexcept {
+    return task.kind == KMIP_AGILITY_TASK_ROTATE || task.kind == KMIP_AGILITY_TASK_ROTATE_IF_DUE ||
+        task.kind == KMIP_AGILITY_TASK_MIGRATE;
+}
+
 Done run(const kmip_agility_guard* guard, const Sender& sender, const kmip_agility_task& task) {
-    const bool makes = task.kind == KMIP_AGILITY_TASK_ROTATE ||
-        task.kind == KMIP_AGILITY_TASK_ROTATE_IF_DUE || task.kind == KMIP_AGILITY_TASK_MIGRATE;
-    return run(sender, makes, [&](std::uint32_t version, auto** out, auto** error) {
+    return run(sender, makes_a_key(task), [&](std::uint32_t version, auto** out, auto** error) {
         return kmip_agility_guard_start(guard, &task, version, out, error);
     });
 }
 
 Done run(const Sender& sender, bool makes, const Start& start) {
-    kmip_agility_steps* started = nullptr;
-    call_c([&](auto error) {
-        return start(static_cast<std::uint32_t>(sender.version), &started, error);
-    });
-    const Owned<kmip_agility_steps, kmip_agility_steps_free> steps(started);
-    Failure failure{};
-    std::exception_ptr stopped;
+    Progress progress(sender.version, makes, start);
     while (true) {
         Step step(KMIP_AGILITY_STEP_INIT);
-        kmip_agility_error* error = nullptr;
-        const kmip_status status = kmip_agility_steps_next(steps.get(), &step.value, &error);
-        if (status != KMIP_STATUS_OK) {
-            // The library may take a serious failure for less than it is.
-            const std::exception_ptr own = stopped != nullptr ? stopped
-                : status == KMIP_AGILITY_STATUS_SENDING       ? failure.thrown
-                                                              : nullptr;
-            if (own != nullptr) {
-                kmip_agility_error_free(error);
-                std::rethrow_exception(own);
-            }
-            throw_error(status, error);
-        }
-        if (step.value.operation == 0) {
+        if (progress.next(step)) {
             return done_of(step.value);
         }
-        failure = exchange(steps.get(), step.value, sender);
-        if (failure.serious) {
-            if (!makes) {
-                std::rethrow_exception(failure.thrown);
+        std::vector<Answer> answers;
+        try {
+            if (alone(step.value)) {
+                answers = answered(sender.send(request_of(step.value)));
+            } else {
+                Together all = together(step.value, sender.batch());
+                answers = all.answers(all.batch.send());
             }
-            stopped = failure.thrown;
+        } catch (...) {
+            answers = failed(current_failure());
         }
+        progress.tell(answers);
     }
+}
+
+void begin(
+    AsyncSender sender, bool makes, const Start& start, std::function<void(Done)> on_done,
+    OnError on_error) {
+    std::shared_ptr<Async> task;
+    try {
+        task = std::make_shared<Async>(std::move(sender), makes, start, std::move(on_done), on_error);
+    } catch (...) {
+        on_error(std::current_exception());
+        return;
+    }
+    task->go();
 }
 
 // ---- what a task is given
