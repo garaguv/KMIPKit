@@ -141,10 +141,9 @@ test('the names of a vendor', () => {
   assert.ok(Item.decode(named, Encoding.JSON, naming).equals(item));
   assert.throws(() => Item.decode(named, Encoding.JSON), k.KmipError);
   assert.throws(() => item.encode(Encoding.JSON, { nope: true } as never), /nope/);
-  const attributes = k.Cosmian.certificateAttributes({
-    subjectCn: 'backup-signer',
-    subjectC: 'ES',
-  });
+  // Its type has a name in the package too.
+  const fields: k.CertificateAttributesFields = { subjectCn: 'backup-signer', subjectC: 'ES' };
+  const attributes = k.Cosmian.certificateAttributes(fields);
   assert.equal(attributes.tag, k.Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
   assert.equal(attributes.length, 24);
 });

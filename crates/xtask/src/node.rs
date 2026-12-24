@@ -963,11 +963,15 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
             vendor.product
         );
         // What the binding writes by hand for the product: the functions
-        // that `vendor_<module>.ts` exports.
+        // that `vendor_<module>.ts` exports, and the types of what they take.
         let module = format!("vendor_{}", vendor.module);
         let helpers = root.join(OUT_DIR).join(format!("src/{module}.ts"));
         if let Ok(text) = fs::read_to_string(&helpers) {
             for line in text.lines() {
+                if let Some(rest) = line.strip_prefix("export type ") {
+                    let name = rest.split([' ', '<']).next().unwrap_or_default();
+                    let _ = writeln!(imports, "export type {{ {name} }} from './{module}.ts';");
+                }
                 let Some(rest) = line.strip_prefix("export function ") else {
                     continue;
                 };
