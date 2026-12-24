@@ -41,8 +41,8 @@ field has, and says when to use it.
 | [`TransferExample.java`](TransferExample.java) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/java/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
 | [`ListenerExample.java`](ListenerExample.java) | The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](#the-listener). |
 
-(Six names end with `Example` so that they do not hide the classes of the
-binding: `Pool`, `AsyncPool`, `Batch`, `Probe`, `Listener`, `RequestHook`.)
+(Many names end with `Example` so that they do not hide a class of the
+binding, such as `Pool` or `Envelope`.)
 
 ## Running them
 
@@ -195,11 +195,13 @@ timeout (`TIMEOUT`), after which it accepts again, and a closed listener
 The tests of the binding (`ExamplesTest`) compile every example with every
 warning an error, check that the table above lists each, and run
 `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`,
-`Profiles` (with the HTTPS port of the same server as its second server)
-and `ListenerExample` against the test server,
-each in a JVM of its own, comparing what they print with what the guide
-shows. The others need a real server: the table below is when they last
-ran against one.
+`Profiles` (with the HTTPS port of the same server as its second server),
+`ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if
+OpenSSL has ML-DSA) against the test server, each in a JVM of its own,
+comparing what they print with what the guide shows. They run
+`EnvelopeExample`, `ByokExample`, `TransferExample` and `ProbeExample` too, and
+look for what each must say. The others need a real server: the table below is
+when they last ran against one.
 
 ## Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS
 

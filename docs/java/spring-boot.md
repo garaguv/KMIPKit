@@ -88,8 +88,14 @@ repository, after the commands above, against a server of yours:
 
 ```sh
 mvn -f bindings/java-spring-boot/examples/pom.xml spring-boot:run \
-  -Dspring-boot.run.arguments="--kmipkit.host=localhost --kmipkit.ca=ca.pem --kmipkit.cert=client.pem --kmipkit.key=client.key --kmipkit.envelope.key=<id of an AES key>"
+  -Dspring-boot.run.arguments="--kmipkit.host=localhost --kmipkit.ca=/etc/kmip/ca.pem --kmipkit.cert=/etc/kmip/client.pem --kmipkit.key=/etc/kmip/client.key --kmipkit.envelope.key=<id of an AES key>"
 ```
+
+Give the paths of the PEM files whole: Maven runs the application in the folder
+of its `pom.xml`. That `pom.xml` names the C library of Linux; on macOS and
+Windows, add the path of the one just built, whole too:
+`-Dkmipkit.library=/path/to/KMIPKit/target/debug/libkmipkit_c.dylib`, or
+`kmipkit_c.dll`.
 
 Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 `KMIPKIT_ENVELOPE_KEY`.
@@ -107,7 +113,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.profile` | standard KMIP | The server's [profile](../profiles.md), product and version: `Cosmian KMS 5.30.0`. |
 | `kmipkit.profile-file` | none | A [profile file](../profiles/format.md) to load first; `kmipkit.profile` then names it. |
 | `kmipkit.transport` | `ttlv-tls` | `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. |
-| `kmipkit.timeout` | the library's | The time a request may take, connecting included: `10s`. |
+| `kmipkit.timeout` | the library's | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `kmipkit.connect-timeout` is set: `10s`. It is not the limit of a whole request: that is [`exchangeTimeout`](settings.md#timeouts), 120 seconds unless it is changed in code, as below. |
 | `kmipkit.connect-timeout` | the library's | The time connecting may take. |
 | `kmipkit.username`, `kmipkit.password` | none | A user name and password sent with every request, together. |
 | `kmipkit.pool.size` | 4 | The most connections at once. |

@@ -176,7 +176,14 @@ the whole program, before the entity manager factory is used:
 void start(Envelope envelope, Pool pool) {
     KmipFieldEncryption.use(envelope, pool);
 }
+
+void stop(Envelope envelope, Pool pool) {
+    KmipFieldEncryption.forget(envelope, pool); // before closing the two
+}
 ```
+
+`forget` also closes the indexes that `KmipFieldEncryption.index` made, which
+the program does not close. With Spring, the starter calls both.
 
 There is one envelope for all the converters of the program. In a program
 with several Spring contexts, it is that of the last one started, and when that

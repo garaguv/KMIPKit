@@ -285,7 +285,8 @@ static void stop(Listener listener, Thread accepting) throws InterruptedExceptio
 ```
 
 A handshake under way when the listener is closed is finished first; it
-has `ListenerOptions.timeout` for the whole handshake. `Thread.interrupt()` does not interrupt
+has `ListenerOptions.handshakeTimeout` (the `timeout` unless it is set) for
+the whole handshake. `Thread.interrupt()` does not interrupt
 `accept()` or `serve`, which wait in native code: `close()` is the way.
 `ListenerOptions.timeout` bounds how long `serve` waits for a server's next
 request (30 seconds unless said otherwise): past it, `serve` throws a

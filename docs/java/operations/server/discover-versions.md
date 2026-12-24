@@ -51,8 +51,9 @@ static void show() {
 }
 ```
 
-The version the server uses in its messages is known only in `onQuery`, whose
-second argument it is.
+The version the server uses in each message is told to
+[`onMessage`](../../server-requests.md#what-a-handlers-function-does), before the
+functions for its requests; it is also the second argument of `onQuery`.
 
 <!-- generated: reference -->
 

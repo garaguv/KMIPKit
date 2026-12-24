@@ -66,6 +66,7 @@ kind first; look at the rest only for what the kind does not say.
 |---|---|
 | `kind()` | The `ErrorKind`. |
 | `origin()` | `Origin.SERVER` or `Origin.LIBRARY` ([above](#the-servers-or-the-librarys)). |
+| `isServer()`, `isLibrary()` | Whether the origin is the one or the other. |
 | `getMessage()` | What happened, as text for a person. It starts with `KMIP server: ` or `KMIPKit: `. |
 | `hint()` | What may fix it, or null. |
 | `detail()` | The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; null if there is nothing to add. Never a secret. |
@@ -199,13 +200,13 @@ KMIP server: Check refused (Operation Not Supported): "Check is not supported"
 | `REFUSED` | 14 | The request hook (`ClientOptions.requestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No. |
 | `INTEGRITY` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `INVALID_ARGUMENT` | 100 | The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`). | No. |
-| `INTERNAL` | 101 | A defect of the library: it panicked, and the panic was caught at the C boundary. | Not known. |
+| `INTERNAL` | 101 | A defect of the library: it panicked, and the panic was caught at the C boundary. Or the system gave the library no thread, for an `AsyncPool` or for the probe. | Not known after a panic; nothing if there was no thread (`nothingWasSent()`). |
 
 The first fifteen are the library's, the same in every language; what to do
 about each is in
 [diagnostics.md](../diagnostics.md#error-kinds). The last two exist
 only across the C ABI. `INVALID_ARGUMENT` is a mistake of the program;
-`INTERNAL` is a bug to report
+`INTERNAL`, if its message says that the library panicked, is a bug to report
 ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
 
 A number this jar does not know (a kind added by a newer native library)
@@ -220,9 +221,9 @@ Java programs expect:
 
 | Exception | When |
 |---|---|
-| `IllegalStateException` | Using a `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener` or `Connection` after it was closed (`the client is closed`), except `listener.accept()`, which throws a `KmipException` of kind `LISTENER_CLOSED`. Using or closing an object from a function the library called during a call of that same object ([safety](safety.md#functions-the-library-calls)). `batch.send()` on a batch of an `AsyncPool`, `sendAsync()` on one of a `Client`. |
+| `IllegalStateException` | Using a `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Connection`, `Envelope` or `BlindIndex` after it was closed (`the client is closed`), except `listener.accept()`, which throws a `KmipException` of kind `LISTENER_CLOSED`. Using or closing an object from a function the library called during a call of that same object ([safety](safety.md#functions-the-library-calls)). `batch.send()` on a batch of an `AsyncPool`, `sendAsync()` on one of a `Client`. |
 | `NullPointerException` | A null where a value is required: a null request, null options. |
-| `IllegalArgumentException` | A `timeout`, `connectTimeout`, `exchangeTimeout`, `acceptTimeout` or `messageTimeout` of zero; `retire` given an `Id` that is not the text a server returned (`IdKind.TEXT`); a port outside 0 to 65535; a negative `keepUnreadAnswer`; a negative number or duration in a `Retry`; a `Receipt` given to the results of another batch. |
+| `IllegalArgumentException` | A `timeout`, `connectTimeout`, `exchangeTimeout`, `acceptTimeout`, `handshakeTimeout` or `messageTimeout` of zero; a negative `maxMessageSize`, `maxDepth` or size of a pool; a negative number or duration in the settings of an `Envelope`; `retire` given an `Id` that is not the text a server returned (`IdKind.TEXT`); a port outside 0 to 65535; a negative `keepUnreadAnswer`; a negative number or duration in a `Retry`; a `Receipt` given to the results of another batch; a certificate that is not of the key in `KmipKey.keyManager`, or none. |
 | `UnsupportedOperationException` | A function the loaded native library does not have: the library is older than the jar. |
 | `UnsatisfiedLinkError` | The native library cannot be used: it was not found, is not a file, cannot be loaded as a library, has another ABI than the jar ([troubleshooting](troubleshooting.md#the-library-has-another-abi)), or native access is denied ([troubleshooting](troubleshooting.md#unsatisfiedlinkerror-the-library-is-not-found)). Every use of the binding in that JVM throws the same, with the file and the reason. |
 

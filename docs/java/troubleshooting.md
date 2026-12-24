@@ -707,8 +707,9 @@ The issue tracker of the repository is where to report. Say:
 - The version of the jar and of the native library: `Kmip.libraryVersion()`
   and `Kmip.abiVersion()`, and the releases they came from or the commit
   both were built from (`git rev-parse HEAD` in the clone).
-- `java -version`, the system and processor, and the OpenSSL the library
-  loaded (`openssl version` on the machine).
+- `java -version`, the system and processor, the OpenSSL the library runs with
+  (`Kmip.openSslVersion()`; before 1.1.0, `openssl version` on the machine), and
+  from 1.3.0 on the file that was loaded (`Kmip.libraryPath()`).
 - The server, its version, and the KMIP version of the connection
   (`client.version()`).
 - The exception with its kind, message and hint (`error.toString()` has the

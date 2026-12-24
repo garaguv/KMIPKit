@@ -27,8 +27,10 @@ Every other object of the binding:
 | `Client` | Safe; one request at a time. `setSettings` and the other changes wait their turn like a request, and apply to the requests that start after. |
 | `Pool`, `AsyncPool` | Safe: that is what they are for. |
 | `Batch` | Its methods are synchronized, but a batch is built and sent by one piece of code: do not share it. |
-| `ClientOptions`, `ListenerOptions`, `Call`, `Handler`, a request, `Attributes` | Plain mutable objects with no lock. Build them in one thread; once built and no longer changed, any thread may read them. |
-| A response, `Item`, `Id`, `Retry`, `Vendor`, `Event`, `Settings`, `Profile`, `Profile.Detected` | Immutable. (The `byte[]` a response returns is the response's own array: a thread that changes it changes it for all.) |
+| `ClientOptions`, `ListenerOptions`, `ProbeOptions`, `TransferOptions`, `Call`, `Handler`, a request, `Attributes` | Plain mutable objects with no lock. Build them in one thread; once built and no longer changed, any thread may read them. |
+| A response, `Item`, `Id`, `Retry`, `Vendor`, `Event`, `Settings`, `Profile`, `Profile.Detected`, `ProbeResult`, `TransferReport` | Immutable. (The `byte[]` a response returns is the response's own array: a thread that changes it changes it for all.) |
+| `Envelope`, `BlindIndex` | Safe, each call with a client of its own. A setting of an `Envelope` waits for the calls running. |
+| `JwsKey`, `KmipKey` | Immutable: any thread signs with them. |
 | `Listener`, `Connection` | One thread accepts; each connection is served by one thread ([answering the server](server-requests.md#more-than-one-server-at-a-time)). |
 
 ## A request cannot be interrupted
@@ -89,7 +91,7 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   request that needs others says so with a `Call`. An `AsyncPool`
   [can be changed](#changing-the-asynchronous-pool).
 - `pool.size()` is the most connections it may have; `pool.idle()` how many
-  are open and not in use.
+  are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent.
 - Closing the pool closes the clients it lent first, waiting for a request
   one of them is making. Using one afterwards throws
   `IllegalStateException`, and so does a `pool.get()` that waits in another
@@ -236,7 +238,7 @@ static void createMany(ClientOptions options, CreateRequest request) {
 - **Batches.** `pool.batch()` makes a batch whose `sendAsync()` gives a
   `CompletableFuture<BatchResults>` ([batches](batches.md)).
 - **Counters.** `pool.inFlight()` is how many requests have not been
-  answered; `pool.size()` and `pool.idle()` are as in `Pool`.
+  answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`.
 - **Closing waits** for every answer, then stops the library's thread. From
   the moment closing starts, a request sent through the pool (also from
   what is chained to its futures) fails with `IllegalStateException` instead
@@ -369,6 +371,9 @@ None of those is tested by this project.
 | A `Transport` | The thread that called the client. |
 | An `AsyncTransport` | The library's thread; its `close` too, or the thread that closes the pool. Neither may block. |
 | The functions of a `Handler` | The thread that called `serve` (or `Kmip.respond`). |
+| `ProbeOptions.Progress` | The thread that measures, `kmipkit-probe`. |
+| The `System.Logger` of the library's logs | The thread that writes the line: the caller's, or one of the library's. |
+| The streams of `Envelope.sealStream` and `openStream` | The thread that called it. |
 | What is chained to a future of an `AsyncPool` | The pool's executor. |
 
 What these functions may and may not do is in
