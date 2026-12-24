@@ -72,8 +72,8 @@ hint: a function given to the client (`Options.RequestHook`) decided not to send
 ## Filling
 
 The `Item` the hook is given is its own, decoded for it: the hook can
-change it and return it in `Fill`, or build another. This one puts every
-new key in a group, unless the program named one
+change it and return it in `Fill`, or build another. This one puts the key
+of every *Create* in a group, unless the program named one
 (*Object Group*, which KMIP 3.0 does not have:
 [a request with it fails](../request-hook.md#filling)):
 
@@ -88,7 +88,7 @@ func withGroup(item *kmipkit.Item, group string) {
 	}
 }
 
-// grouped puts every new key in the group "by-policy", if the program named none.
+// grouped puts the key of every Create in the group "by-policy", if the program named none.
 func grouped(message *kmipkit.Item) kmipkit.Verdict {
 	for _, item := range message.Children(kmipkit.TagBatchItem) {
 		operation, _ := item.Child(kmipkit.TagOperation).AsEnumeration()
@@ -141,17 +141,23 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 
 ## A whole program
 
-A rule for every key the program has the server create: only AES, and every
-new key in a group. It runs against any server, and against the
+A rule for the keys the program asks the server to create: *Create* only with
+AES, and in a group; *Create Key Pair* never. **It is not a rule for every
+key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create
+Split Key* and *Join Split Key* also make keys, and this hook lets them
+through. A rule that has to be complete looks at them too. It runs against any
+server, and against the
 [test server](../../bindings/go/examples/README.md):
 
 <!-- go-example: bindings/go/examples/request_hook/main.go -->
 ```go
-// One rule for every key the program has the server create, in one place: a
-// function that sees each request before it leaves (Options.RequestHook).
+// A rule for the keys the program asks the server to create, in one place:
+// a function that sees each request before it leaves (Options.RequestHook).
 // This one refuses a Create of any algorithm but AES, or of none, and every
-// Create Key Pair, and puts every new key in a group when the program did
-// not name one.
+// Create Key Pair, and puts the key of a Create in a group when the program
+// did not name one. Register, Import, Derive Key, Re-key, Re-key Key Pair,
+// Create Split Key and Join Split Key also make keys, and it lets them
+// through: a rule that has to be complete looks at them too.
 //
 //	go run ./examples/request_hook
 package main

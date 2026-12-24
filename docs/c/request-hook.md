@@ -89,14 +89,14 @@ can be freed right after. To add a field to the tree that
 its structures as items that can be changed, and `kmip_item_add` adds to
 them. An item they give lasts until a structure that holds it is changed:
 adding to a structure may move the items in it, so find an item again
-after adding beside it. This hook puts every new key in a group, unless
+after adding beside it. This hook puts the key of every *Create* in a group, unless
 the program named one
 (*Object Group*, which KMIP 3.0 does not have:
 [a request with it fails](../request-hook.md#filling)):
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#hook-fill -->
 ```c
-/* Puts every new key in the group `user` points to, if the program did not say one. */
+/* Puts the key of every Create in the group `user` points to, if the program did not say one. */
 static void grouped(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
 {
     const char *group = user;

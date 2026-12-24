@@ -72,7 +72,7 @@ hint: a function given to the client (`ClientOptions.RequestHook`) decided not t
 
 An `Item` cannot change. A hook that adds fields builds the message to send,
 keeping the parts it does not change, and returns it with `Verdict.Fill`. This
-one puts every new key in a group, unless the program named one
+one puts the key of every *Create* in a group, unless the program named one
 (*Object Group*, which KMIP 3.0 does not have:
 [a request with it fails](../request-hook.md#filling)):
 
@@ -94,7 +94,7 @@ static Item WithGroup(Item item, string group)
 
 static Verdict Grouped(Item message)
 {
-    // Puts every new key in the group "by-policy", if the program named none.
+    // Puts the key of every Create in the group "by-policy", if the program named none.
     List<Item> filled = message.Children
         .Select(item => item.Child(Tag.Operation)?.EnumerationValue == Operation.Create
             ? WithGroup(item, "by-policy")
@@ -144,8 +144,11 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 
 ## A whole program
 
-A rule for every key the program has the server create: only AES, no key pairs,
-and every new key in a group.
+A rule for the keys the program asks the server to create: *Create* only with
+AES, and in a group; *Create Key Pair* never. **It is not a rule for every
+key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create
+Split Key* and *Join Split Key* also make keys, and this hook lets them
+through. A rule that has to be complete looks at them too.
 It runs against any server
 ([`RequestHookExample.cs`](../../bindings/csharp/examples/RequestHookExample.cs)),
 and against the [test server](../csharp.md) it prints:

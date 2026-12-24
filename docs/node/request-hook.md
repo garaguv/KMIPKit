@@ -53,8 +53,11 @@ KMIPKit: the request was refused before it was sent: this program never destroys
 The item the hook is given is a copy: changing it changes nothing. A hook that
 adds fields builds the message to send and returns it in `fill`:
 [`examples/request-hook.ts`](../../bindings/node/examples/request-hook.ts)
-puts every new key in a group, and refuses any algorithm but AES. A message
-that changes or takes away what the program wrote is `Refused`.
+puts the key of a *Create* in a group, and refuses any algorithm but AES and
+every *Create Key Pair*. It is not a rule for every key: *Register*, *Import*,
+*Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split
+Key* also make keys, and it lets them through. A message that changes or takes
+away what the program wrote is `Refused`.
 
 ## Giving it to a client
 

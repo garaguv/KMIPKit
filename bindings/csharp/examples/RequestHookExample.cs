@@ -9,10 +9,12 @@ using KmipKit.Spec;
 namespace KmipKit.Examples;
 
 /// <summary>
-/// One rule for every key the program has the server create, in one place: a function that sees each request before
+/// A rule for the keys the program asks the server to create, in one place: a function that sees each request before
 /// it leaves (ClientOptions.RequestHook). This one refuses a Create of any algorithm but AES, or of none, and every
-/// Create Key Pair, and puts every new key in a group when the program did not name one (Object Group, which KMIP 3.0
-/// does not have: there it refuses every key). It does not look at Register, Import and the rest.
+/// Create Key Pair, and puts the key of a Create in a group when the program did not name one (Object Group, which
+/// KMIP 3.0 does not have: there it refuses every Create). Register, Import, Derive Key, Re-key, Re-key Key Pair,
+/// Create Split Key and Join Split Key also make keys, and it lets them through: a rule that has to be complete looks
+/// at them too.
 /// </summary>
 internal static class RequestHookExample
 {

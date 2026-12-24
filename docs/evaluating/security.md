@@ -317,7 +317,7 @@ request into `main` must pass the check of the branch model
   attaches checksums and a build provenance attestation to every file, and
   an SBOM to the release of every package (from 1.2.0 on, of every package
   in every language, not only of the Rust crates, the C libraries and the
-  programs). The project has one signing key, a GPG key
+  programs; of the two editor plugins, after 1.2.0). The project has one signing key, a GPG key
   ([`docs/release-signing-key.asc`](../release-signing-key.asc)), and it
   signs only the files published to Maven Central; that of the Terraform
   Registry is not made yet
