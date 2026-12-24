@@ -129,6 +129,61 @@ void policies() {
     KMIP_CHECK(Guard(*copy, Mode::Enforce).mode() == Mode::Enforce);
 }
 
+/// What is inside a recipe.
+void recipes() {
+    const auto policy = Policy::from_yaml(R"(format: 1
+name: payments
+recipes:
+  dek:
+    object_type: Symmetric Key
+    attributes:
+      Cryptographic Algorithm: AES
+      Cryptographic Length: 256
+    rotate_every: 90 days
+  signing:
+    object_type: Key Pair
+    attributes:
+      Cryptographic Algorithm: RSA
+    private_key_attributes:
+      Cryptographic Usage Mask: Sign
+    public_key_attributes:
+      Cryptographic Usage Mask: Verify
+)");
+    const auto key = policy.recipe("dek");
+    KMIP_CHECK(key && key->name == "dek");
+    KMIP_CHECK(key->rotate_every == std::chrono::hours(90 * 24));
+    const auto& create = std::get<CreateRequest>(key->makes);
+    KMIP_CHECK(create.object_type == spec::ObjectType::SymmetricKey);
+    KMIP_CHECK(create.attributes.get(Tag::CryptographicLength)->as_integer() == 256);
+
+    const auto pair = policy.recipe("signing");
+    KMIP_CHECK(pair && !pair->rotate_every);
+    const auto& made = std::get<CreateKeyPairRequest>(pair->makes);
+    KMIP_CHECK(
+        made.private_key_attributes->get(Tag::CryptographicUsageMask)->as_integer() ==
+        static_cast<std::int32_t>(spec::CryptographicUsageMask::Sign));
+    KMIP_CHECK(
+        made.public_key_attributes->get(Tag::CryptographicUsageMask)->as_integer() ==
+        static_cast<std::int32_t>(spec::CryptographicUsageMask::Verify));
+    KMIP_CHECK(!policy.recipe("other"));
+}
+
+/// A policy under another: its rules are applied to what is sent.
+void under() {
+    const auto floor = Policy::from_yaml(
+        "format: 1\nname: rsa-only\nrules:\n  - rule: rsa\n"
+        "    field: Cryptographic Algorithm\n    allow: RSA\n");
+    const Policy limited = Policy::from_yaml("format: 1\nname: open\n").under(floor);
+    KMIP_CHECK_EQ(limited.name(), "open");
+    Guard guard(limited, Mode::Enforce);
+    std::vector<std::string> rules;
+    guard.on_finding([&](const Finding& finding) { rules.push_back(finding.rule); });
+    auto client = Client::connect(options(0, guard.hook()));
+    kmipkit::test::error_of<RefusedError>([&] { (void)client.send(aes(256)); }, ErrorKind::Refused);
+    KMIP_CHECK_EQ(rules, (std::vector<std::string>{"floor/rsa"}));
+    fails(Status::InvalidPolicy, [&] { (void)Policy::from_yaml(kPolicy).under(floor); });
+}
+
 void signatures() {
     const auto signing = SigningKey::from_pem(kPrivate);
     const auto trusted = TrustedKey::from_pem(kPublic);
@@ -137,6 +192,10 @@ void signatures() {
     KMIP_CHECK_EQ(Policy::from_signed_yaml(written, {stranger, trusted}).name(), "payments");
     fails(Status::InvalidPolicy, [&] { (void)Policy::from_signed_yaml(written, {stranger}); });
     fails(Status::InvalidPolicy, [&] { (void)Policy::from_signed_yaml(kPolicy, {trusted}); });
+    const std::string other = signing.sign_with(kPolicy, "sha384");
+    KMIP_CHECK(contains(other, "# kmipkit-signature: sha384:"));
+    KMIP_CHECK_EQ(Policy::from_signed_yaml(other, {trusted}).name(), "payments");
+    fails(Status::Signature, [&] { (void)signing.sign_with(kPolicy, "sha1"); });
     fails(Status::Signature, [] { (void)SigningKey::from_pem("not a key"); });
     fails(Status::Signature, [] { (void)TrustedKey::from_pem("not a key"); });
 }
@@ -1158,6 +1217,8 @@ int main() {
     return kmipkit::test::run_suite(
         "agility",
         {{"policies", policies},
+         {"recipes", recipes},
+         {"under", under},
          {"signatures", signatures},
          {"what_was_moved_from_is_not_left_out", what_was_moved_from_is_not_left_out},
          {"the_guard", the_guard},

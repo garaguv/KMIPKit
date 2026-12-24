@@ -166,6 +166,25 @@ std::vector<Item> items_of(const std::uint8_t* data, std::size_t len) {
     return std::move(Item::decode(Encoding::Ttlv, std::span(data, len)).children());
 }
 
+KeyRequest request_of(const kmip_agility_key_request& asked) {
+    if (is_key(asked.kind)) {
+        CreateRequest create{};
+        create.object_type = static_cast<spec::ObjectType>(asked.object_type);
+        create.attributes = Attributes(items_of(asked.attributes, asked.attributes_len));
+        return create;
+    }
+    const auto list = [](const std::uint8_t* data, std::size_t len) {
+        return len == 0 ? std::nullopt : std::optional(Attributes(items_of(data, len)));
+    };
+    CreateKeyPairRequest create{};
+    create.common_attributes = list(asked.attributes, asked.attributes_len);
+    create.private_key_attributes =
+        list(asked.private_key_attributes, asked.private_key_attributes_len);
+    create.public_key_attributes =
+        list(asked.public_key_attributes, asked.public_key_attributes_len);
+    return create;
+}
+
 } // namespace detail
 
 std::string_view to_string(Mode mode) noexcept {
@@ -288,23 +307,7 @@ KeyRequest Guard::key_request(
             guard.get(), by.c_str(), named.c_str(), static_cast<std::uint32_t>(version),
             &made.value, error);
     });
-    const auto& asked = made.value;
-    if (detail::is_key(asked.kind)) {
-        CreateRequest create{};
-        create.object_type = static_cast<spec::ObjectType>(asked.object_type);
-        create.attributes = Attributes(detail::items_of(asked.attributes, asked.attributes_len));
-        return create;
-    }
-    const auto list = [](const std::uint8_t* data, std::size_t len) {
-        return len == 0 ? std::nullopt : std::optional(Attributes(detail::items_of(data, len)));
-    };
-    CreateKeyPairRequest create{};
-    create.common_attributes = list(asked.attributes, asked.attributes_len);
-    create.private_key_attributes =
-        list(asked.private_key_attributes, asked.private_key_attributes_len);
-    create.public_key_attributes =
-        list(asked.public_key_attributes, asked.public_key_attributes_len);
-    return create;
+    return detail::request_of(made.value);
 }
 
 namespace {

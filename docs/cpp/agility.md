@@ -17,10 +17,7 @@ with their rotation and the inventory, the store, and the central server with
 its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. As the C library, it does not have a recipe's contents, a
-policy put under another (`Policy::under` in Rust), another digest than
-SHA-256 to sign a policy with (`sign_with` in Rust; the `openssl` command
-[takes others](../agility/policy-format.md#signed-policies)), nor a central
+a KMS can make. As the C library, it does not have a central
 server's connections with the address of each (`clients` in Rust). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
 in PEM files (in Rust, with any client), and those of a central server are PEM
@@ -94,8 +91,8 @@ core's ([where](install.md#runtime-library-path)).
 
 | Type | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `Policy::from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. It does not change, and copies share it. |
-| `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`), and a public key signed policies are checked with; both `from_pem`, of any algorithm. The program wipes the text of a private key (`kmipkit::secure_erase`). |
+| `Policy` | A policy, read and checked: `Policy::from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. It does not change, and copies share it. `recipe(name)` is what a recipe says: `makes`, the request that makes the key (a `KeyRequest`), and `rotate_every`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
+| `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or none for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both `from_pem`, of any algorithm. The program wipes the text of a private key (`kmipkit::secure_erase`). |
 | `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook()` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `decide`, `set_policy`, `set_mode`, `set_tag`, `policies()`. It moves and is not copied. |
 | `Mode` | `Off`, `Warn` (only report), `Enforce`. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default), `VendorAttribute`, `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |

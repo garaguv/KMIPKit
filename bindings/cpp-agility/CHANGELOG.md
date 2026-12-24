@@ -20,6 +20,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `Guard`: nothing is said of them (`MadeUnder::NotAsked`, `Answer::NotAsked`).
 - `InventoryCertificate` says `signature_algorithm`, `key_algorithm` and `key_length`,
   and `CertificateInventory` has its `json`. All of it needs `kmipkit_agility_c` 1.3.0.
+- `Policy::recipe` gives what a recipe says (a `Recipe`): the request that makes its key and
+  how often it is rotated. `Policy::under` limits a policy with another, the floor.
+  `SigningKey::sign_with` signs a policy with another digest than SHA-256. They need
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

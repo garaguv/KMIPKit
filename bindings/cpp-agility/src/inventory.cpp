@@ -1,10 +1,15 @@
 // What came with kmipkit_agility_c 1.3.0, apart from the rest: a program that does not use it links
 // with a C library without it.
 
+#include <algorithm>
+#include <chrono>
+#include <optional>
+#include <string>
 #include <utility>
 
 #include "detail/call.hpp"
 #include "detail/read.hpp"
+#include "detail/state.hpp"
 #include "detail/steps.hpp"
 #include "kmipkit/agility/certificates.hpp"
 
@@ -29,6 +34,46 @@ std::string Inventory::cbom(const CertificateInventory& certificates) const {
             its_keys.c_str(), its_certificates.c_str(), &written, error);
     });
     return detail::owned_text(written);
+}
+
+std::string SigningKey::sign_with(
+    std::string_view text, std::optional<std::string_view> digest) const {
+    const std::string policy = detail::c_text(text);
+    const auto named = detail::c_text(digest);
+    char* written = nullptr;
+    detail::call_c([&](auto error) {
+        return kmip_agility_signing_key_sign_with(
+            key_.get(), policy.c_str(), detail::c_str(named), &written, error);
+    });
+    return detail::owned_text(written);
+}
+
+std::optional<Recipe> Policy::recipe(std::string_view name) const {
+    if (std::find(recipes_.begin(), recipes_.end(), name) == recipes_.end()) {
+        return std::nullopt;
+    }
+    Recipe recipe;
+    recipe.name = name;
+    std::uint64_t seconds = 0;
+    detail::Filled<kmip_agility_key_request, kmip_agility_key_request_free> made(
+        KMIP_AGILITY_KEY_REQUEST_INIT);
+    detail::call_c([&](auto error) {
+        return kmip_agility_policy_recipe(
+            policy_.get(), recipe.name.c_str(), &made.value, &seconds, error);
+    });
+    recipe.makes = detail::request_of(made.value);
+    if (seconds != 0) {
+        recipe.rotate_every = std::chrono::seconds(seconds);
+    }
+    return recipe;
+}
+
+Policy Policy::under(const Policy& floor) const {
+    kmip_agility_policy* policy = nullptr;
+    detail::call_c([&](auto error) {
+        return kmip_agility_policy_under(policy_.get(), floor.policy_.get(), &policy, error);
+    });
+    return Policy(policy);
 }
 
 } // namespace kmipkit::agility
