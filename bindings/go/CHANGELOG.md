@@ -18,6 +18,14 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Fixed
+
+- `Close` and the settings of an `Envelope`, called from one of its own streams or from
+  another function that its call calls (a trace), are an error of kind
+  `StatusInvalidArgument`, as those of a `Client` are: they waited for ever. And a
+  stream that seals or opens with its own envelope no longer waits for ever while
+  another goroutine closes it.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

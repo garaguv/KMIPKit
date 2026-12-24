@@ -659,6 +659,28 @@ fn envelope_of_files() {
         2,
         "plaintext to the terminal without --show"
     );
+    let ran = lab.run(&["decrypt", &sealed, "--show", "--json", "--context", "c1"]);
+    assert_eq!(ran.code, 2, "the plaintext is not JSON");
+    assert_eq!(ran.out, "");
+    assert!(ran.err.contains("leave out --json"), "{}", ran.err);
+    let both = lab.path("both.txt");
+    let ran = lab.run(&[
+        "decrypt",
+        &sealed,
+        "--show",
+        "--out",
+        &both,
+        "--json",
+        "--context",
+        "c1",
+    ]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert_eq!(ran.json()["out"], both.as_str());
+    assert!(ran.err.contains("--show does nothing"), "{}", ran.err);
+    assert_eq!(
+        std::fs::read_to_string(&both).unwrap(),
+        "the secret plaintext"
+    );
     assert_eq!(
         lab.run(&["decrypt", &sealed, "--show", "--context", "c1"])
             .out,

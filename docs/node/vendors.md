@@ -78,7 +78,8 @@ await client.deleteAttribute(key, reference);
 
 Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of
 *Certify* and reads a structure of its own, with 24 fields.
-`Cosmian.certificateAttributes` builds it from those the program gives:
+`Cosmian.certificateAttributes` builds it from those the program gives (their
+type is `CertificateAttributesFields`, exported after 1.3.0):
 
 ```ts
 import { Attributes, Cosmian } from 'kmipkit';

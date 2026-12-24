@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A setting of an `Envelope`, changed from one of its own streams or from another
+  function that its call calls (a trace), throws `LibraryError`, as a `Client` does: it
+  waited for ever. And one of them that seals or opens with that envelope no longer
+  takes its lock twice.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

@@ -7,6 +7,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Fixed
+
+- The type `CertificateAttributesFields`, of what `Cosmian.certificateAttributes` takes, is
+  exported.
+
 ## [1.3.0] - 2026-12-24
 
 The first release.

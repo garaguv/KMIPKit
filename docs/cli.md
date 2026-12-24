@@ -344,8 +344,10 @@ to a text that must be given again to open it (a file name, a tenant).
 
 Opens a sealed file into `--out FILE`, a new file only its owner can read,
 written only once the whole file is verified. To the terminal only with
-`--show`; with both, only to the file. With `--key-id ID` it opens only what that key sealed; without, it
-opens with the key the file names. `--context` as when it was sealed.
+`--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to
+1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the
+file, and a line on standard error says so. With `--key-id ID` it opens only
+what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed.
 
 ### `kmipkit rewrap FILE`
 
@@ -580,7 +582,7 @@ later version; none is removed or changed (a MAJOR version would).
 | `certificate expiring` | `{"certificates": [CERTIFICATE, ...] (all of them), "complete", "within_days", "expiring": how many end within that time or have ended, "unknown": how many could not be read}` |
 | `certificate renew` | `{"replaced", "id", "certificate": CERTIFICATE, "problems": ["...", ...]}`; exit status 3 if `problems` is not empty |
 | `CERTIFICATE` | `{"id", "names", "state", "subject", "alternative_names", "issuer", "serial_number", "not_before", "not_after" (seconds since 1970), "public_key", "replaced_by", "expiring": true/false/null, "error"}`, null where it is not known |
-| `encrypt`, `decrypt` | `{"file", "out", "key"}`; of `decrypt --show` without `--out`, none: the output is the plaintext |
+| `encrypt`, `decrypt` | `{"file", "out", "key"}`; `decrypt --show --json` without `--out` is wrong usage |
 | `rewrap` | `{"file", "out", "from", "to"}` |
 | `rewrap-all` | `{"to", "from", "rewrapped", "already", "failed": [{"file", "kind", "message"}], "links_left_out": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty |
 | `inspect` | `{"file", "key", "segment_size", "header_size", "sealed_size", "plaintext_size"}` |

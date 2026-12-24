@@ -15,6 +15,12 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+### Fixed
+
+- `Envelope`, its `Info` and its `InfoFile`, with a `kmipkit_c` 1.0.0 of your own, throw
+  `NotSupportedException`, which says the release that has them, as everything else that
+  came later: it was `EntryPointNotFoundException`.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

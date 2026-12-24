@@ -898,14 +898,26 @@ fn seal(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             ))
         }
         "decrypt" => {
+            let (out, show) = (args.value("out"), args.on("show"));
+            if show && out.is_none() && args.on("json") {
+                return Err(Failure::Usage(
+                    "decrypt --show prints the plaintext as it is, not JSON: leave out --json, or write to --out FILE"
+                        .into(),
+                ));
+            }
             let info = envelope::info_file(source)?;
             let envelope = match args.value("key-id") {
                 Some(key) => Envelope::new(key),
                 None => Envelope::new(info.key.clone()).accept_any_key(),
             };
-            match (args.value("out"), args.on("show")) {
+            match (out, show) {
                 (Some(out), _) => {
                     envelope.open_file(client, source, out, context)?;
+                    if show {
+                        eprintln!(
+                            "kmipkit: --show does nothing with --out: the plaintext is only in {out}"
+                        );
+                    }
                     Ok(Done::ok(
                         json!({"file": source, "out": out, "key": info.key}),
                         format!("{source} opened with {} into {out}{OWNER_ONLY}\n", info.key),

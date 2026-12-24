@@ -3,6 +3,7 @@
 #include "test_harness.hpp"
 
 #include <fstream>
+#include <functional>
 #include <future>
 #include <sstream>
 #include <thread>
@@ -61,6 +62,15 @@ struct Late : std::streambuf {
     int underflow() override {
         reading.set_value();
         in_time = cleared.get_future().wait_for(std::chrono::seconds(10)) == std::future_status::ready;
+        return traits_type::eof();
+    }
+};
+
+/// A stream that calls a function, and is at its end.
+struct Calls : std::streambuf {
+    std::function<void()> function;
+    int underflow() override {
+        function();
         return traits_type::eof();
     }
 };
@@ -166,6 +176,46 @@ int main() {
                 ++files;
             }
             KMIP_CHECK_EQ(files, std::size_t{3});
+        }},
+        // Without the refusal it waits for ever: CTest ends it (TIMEOUT).
+        {"what_a_call_calls_cannot_change_its_envelope_but_may_use_it", [&] {
+            auto client = Client::connect(options);
+            auto other = Client::connect(options);
+            Envelope envelope(kms_key(client));
+            int refused = 0;
+            const auto tries = [&] {
+                const std::vector<std::function<void()>> changes = {
+                    [&] { envelope.accept("another"); },
+                    [&] { envelope.accept_any_key(); },
+                    [&] { envelope.segment_size(64); },
+                    [&] { envelope.reuse_data_key(5, std::chrono::minutes(1)); },
+                    [&] { envelope.reuse_data_key_bytes(5); },
+                    [&] { envelope.cache_data_keys(5, std::chrono::minutes(1)); },
+                };
+                for (const auto& change : changes) {
+                    const auto error = error_of(change);
+                    KMIP_CHECK(error.message().find("Envelope is in a call") != std::string::npos);
+                    ++refused;
+                }
+            };
+            Calls calls;
+            calls.function = [&] {
+                tries();
+                (void)envelope.seal(other, bytes(10), kContext);
+                // Still in the first call.
+                tries();
+            };
+            std::istream in(&calls);
+            std::ostringstream out;
+            envelope.seal_stream(client, in, out, kContext);
+            KMIP_CHECK_EQ(refused, 12);
+            client.set_trace([&](const auto&) { tries(); });
+            (void)envelope.seal(client, bytes(10), kContext);
+            client.set_trace({});
+            KMIP_CHECK(refused >= 18 && refused % 6 == 0);
+            // Once the call ends the settings change.
+            envelope.segment_size(64);
+            KMIP_CHECK_EQ(Envelope::info(envelope.seal(client, bytes(10), kContext)).segment_size, 64u);
         }},
         {"files_move_to_the_new_key_and_a_stopped_run_goes_on", [&] {
             auto client = Client::connect(options);

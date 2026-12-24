@@ -11,6 +11,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- `kmipkit decrypt --show --json`, without `--out`, is wrong usage (exit status 2): it
+  printed the plaintext as it is, which is not JSON. And with both `--show` and `--out`,
+  where the plaintext goes only to the file, a line on standard error says so.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added

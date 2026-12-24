@@ -51,6 +51,38 @@ type Envelope struct {
 	mu      sync.RWMutex
 	handle  *C.kmip_envelope
 	cleanup runtime.Cleanup
+	// callers are the threads of the calls that have mu shared.
+	callers sync.Map
+}
+
+// inCall is whether this goroutine is in a call of the envelope: in a function
+// that the call calls, where waiting for its end would be for ever.
+func (e *Envelope) inCall() bool {
+	// Or the goroutine could move, and find the call of another.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	_, in := e.callers.Load(uintptr(C.kmipkit_go_thread()))
+	return in
+}
+
+// share has the envelope shared until what it returns is called. A function
+// that a call calls has it already: asking again would wait for a Close that
+// waits for the call.
+func (e *Envelope) share() (leave func()) {
+	if e.inCall() {
+		return func() {}
+	}
+	e.mu.RLock()
+	return e.mu.RUnlock
+}
+
+// alone has the envelope for a change or its end, after the calls running.
+func (e *Envelope) alone() error {
+	if e.inCall() {
+		return argumentError("the envelope is in a call on this goroutine: a function it calls (a stream, a trace, a request hook, a transport) cannot close it or change its settings")
+	}
+	e.mu.Lock()
+	return nil
 }
 
 func envelopeMissing() *Error {
@@ -86,9 +118,13 @@ func NewEnvelope(key string) (*Envelope, error) {
 }
 
 // Close frees the envelope and the data keys it kept, after the calls
-// running. Closing again does nothing.
+// running. Closing again does nothing. It fails, and closes nothing, in a
+// function that a call of the envelope calls (its reader or writer, the trace
+// of the client).
 func (e *Envelope) Close() error {
-	e.mu.Lock()
+	if err := e.alone(); err != nil {
+		return err
+	}
 	defer e.mu.Unlock()
 	if e.handle != nil {
 		e.cleanup.Stop()
@@ -101,13 +137,14 @@ func (e *Envelope) Close() error {
 // Closed is whether it is closed. While it is being closed, or a setting is
 // changed, it waits for that. From 1.3.0 on.
 func (e *Envelope) Closed() bool {
-	e.mu.RLock()
-	defer e.mu.RUnlock()
+	defer e.share()()
 	return e.handle == nil
 }
 
 func (e *Envelope) set(f func(handle *C.kmip_envelope, a *arena, failure **C.kmip_error) C.kmip_status) error {
-	e.mu.Lock()
+	if err := e.alone(); err != nil {
+		return err
+	}
 	defer e.mu.Unlock()
 	if e.handle == nil {
 		return errClosed("envelope")
@@ -200,8 +237,7 @@ func (e *Envelope) ClearDataKeys() error {
 	if C.kmipkit_go_data_keys_present() == 0 {
 		return dataKeysMissing("ClearDataKeys")
 	}
-	e.mu.RLock()
-	defer e.mu.RUnlock()
+	defer e.share()()
 	if e.handle == nil {
 		return errClosed("envelope")
 	}
@@ -232,8 +268,15 @@ func (e *Envelope) call(client *Client, f func(handle *C.kmip_envelope, c *C.kmi
 	if client == nil {
 		return argumentError("no client")
 	}
-	e.mu.RLock()
-	defer e.mu.RUnlock()
+	defer e.share()()
+	// The functions the call calls run on its thread, which no other goroutine
+	// uses meanwhile.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	thread := uintptr(C.kmipkit_go_thread())
+	if _, nested := e.callers.LoadOrStore(thread, nil); !nested {
+		defer e.callers.Delete(thread)
+	}
 	if e.handle == nil {
 		return errClosed("envelope")
 	}

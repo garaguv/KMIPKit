@@ -23,9 +23,12 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
@@ -152,6 +155,46 @@ class EnvelopeTest {
                 assertEquals(3, left.count(), "no file is left behind");
             }
         }
+    }
+
+    @Test
+    void whatACallCallsCannotChangeNorCloseItsEnvelope() throws Exception {
+        Client client = Client.connect(options());
+        Envelope envelope = new Envelope(kmsKey(client));
+        AtomicInteger refused = new AtomicInteger();
+        List<Executable> changes = List.of(() -> envelope.accept("another"), envelope::acceptAnyKey,
+            () -> envelope.segmentSize(64), () -> envelope.reuseDataKey(5, Duration.ofMinutes(1)),
+            () -> envelope.reuseDataKeyBytes(5), () -> envelope.cacheDataKeys(5, Duration.ofMinutes(1)),
+            envelope::close);
+        Runnable tries = () -> {
+            for (Executable change : changes) {
+                assertTrue(assertThrows(IllegalStateException.class, change).getMessage().contains("in a call"));
+                refused.incrementAndGet();
+            }
+        };
+        InputStream stream = new InputStream() {
+            @Override
+            public int read() {
+                tries.run();
+                return -1;
+            }
+        };
+        FutureTask<Void> sealing = new FutureTask<>(() -> {
+            envelope.sealStream(client, stream, OutputStream.nullOutputStream(), CONTEXT);
+            client.setTrace(event -> tries.run());
+            envelope.seal(client, bytes(10), CONTEXT);
+            client.setTrace(null);
+            return null;
+        });
+        // A thread that does not hold up the end: without the refusal it waits for ever.
+        Thread.ofPlatform().daemon().start(sealing);
+        sealing.get(30, TimeUnit.SECONDS);
+        // The stream, and at least one event of the trace.
+        assertTrue(refused.get() >= 2 * changes.size(), refused::toString);
+        // Nothing was closed, and once the call ends the settings change again.
+        assertEquals(64, Envelope.info(envelope.segmentSize(64).seal(client, bytes(10), CONTEXT)).segmentSize());
+        envelope.close();
+        client.close();
     }
 
     @Test

@@ -11,6 +11,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- The documentation of `id` says that it is the private key's only for `kmip_key_pair`.
+
 ## [1.3.0] - 2026-12-24
 
 The first release.

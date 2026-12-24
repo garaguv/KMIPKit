@@ -76,7 +76,7 @@ extern "C" void kmipkit_cpp_request_hook(
         ErrorKind::InvalidArgument,
         std::string(what) +
             " is in a call on this thread: a function the library calls (trace, request "
-            "hook, transport, handler, logger) cannot use or close what it runs under");
+            "hook, transport, handler, stream, logger) cannot use or close what it runs under");
 }
 
 struct PoolState;

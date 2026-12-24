@@ -34,12 +34,13 @@ type object struct {
 	SkipDestroy      types.Bool   `tfsdk:"skip_destroy"`
 }
 
-// attributes is own with the attributes every resource has.
-func attributes(own map[string]schema.Attribute) map[string]schema.Attribute {
+// attributes is own with the attributes every resource has; id is what the
+// identifier is of.
+func attributes(id string, own map[string]schema.Attribute) map[string]schema.Attribute {
 	maps.Copy(own, map[string]schema.Attribute{
 		"id": schema.StringAttribute{Computed: true,
 			PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
-			Description:   "The *Unique Identifier* the server gave the object. Of a key pair, that of the private key."},
+			Description:   "The *Unique Identifier* of " + id + "."},
 		"activate": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(true),
 			Description: "Make the object *Active*, so that it can be used. With `false` Terraform leaves its state alone: a new object is *Pre-Active* unless the server says otherwise. An object that is Active stays so when this changes to `false`: KMIP has no way back. Default: `true`."},
 		"state": schema.StringAttribute{Computed: true,

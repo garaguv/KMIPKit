@@ -151,6 +151,50 @@ def test_streams_and_files(servers: Servers, tmp_path: Path) -> None:
         assert sorted(path.name for path in tmp_path.iterdir()) == ["opened", "plain", "sealed"]
 
 
+def test_what_a_call_calls_cannot_change_nor_close_its_envelope(servers: Servers) -> None:
+    refused: list[str] = []
+
+    def tries(*_: object) -> None:
+        for change in (
+            lambda: envelope.accept("another"),
+            envelope.accept_any_key,
+            lambda: envelope.segment_size(64),
+            lambda: envelope.reuse_data_key(5, 60),
+            lambda: envelope.reuse_data_key_bytes(5),
+            lambda: envelope.cache_data_keys(5, 60),
+            envelope.close,
+        ):
+            with pytest.raises(RuntimeError) as error:
+                change()
+            refused.append(str(error.value))
+
+    class Tries(io.BytesIO):
+        def read(self, size: int | None = -1) -> bytes:
+            tries()
+            return b""
+
+    def seal() -> None:
+        envelope.seal_stream(client, Tries(), io.BytesIO(), CONTEXT)
+        client.set_trace(tries)
+        envelope.seal(client, b"value", CONTEXT)
+        client.set_trace(None)
+
+    client = Client(options(servers))
+    envelope = Envelope(kms_key(client))
+    # On a thread that does not hold up the exit: without the refusal it waits for ever.
+    sealing = threading.Thread(target=seal, daemon=True)
+    sealing.start()
+    sealing.join(30)
+    assert not sealing.is_alive(), "it waits for itself"
+    # The stream, and at least one event of the trace.
+    assert len(refused) >= 14
+    # Nothing was closed, and once the call ends the settings change again.
+    envelope.segment_size(64)
+    assert Envelope.info(envelope.seal(client, b"value", CONTEXT)).segment_size == 64
+    envelope.close()
+    client.close()
+
+
 def test_files_move_to_the_new_key_and_a_stopped_run_goes_on(
     servers: Servers, tmp_path: Path
 ) -> None:

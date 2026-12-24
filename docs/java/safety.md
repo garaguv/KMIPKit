@@ -90,9 +90,9 @@ Rules for all of them:
   `peerCertificate()` are the exception). Doing so throws
   `IllegalStateException` in the function, instead of freeing memory the
   call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a
-  queue, a logger) they may use. A stream of an `Envelope` must not close that
-  envelope nor change its settings either: nothing refuses it, and it waits for
-  ever. Those of an `AsyncPool` may use the pool
+  queue, a logger) they may use. What a call of an `Envelope` calls, its streams
+  among them, cannot close that envelope nor change its settings either: the same
+  exception (up to 1.3.0, it waited for ever). Those of an `AsyncPool` may use the pool
   ([change it](concurrency.md#changing-the-asynchronous-pool), send a
   request) but not close it nor another `AsyncPool`, nor wait for an answer.
 - **Nothing they throw crosses into native code.** What a trace throws is
