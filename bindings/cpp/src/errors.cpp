@@ -83,6 +83,12 @@ std::string translate_c_names(std::string_view text) {
 
 namespace {
 
+/// None for 0, which is no value of any enumeration here.
+template <typename Enum>
+std::optional<Enum> known(std::uint32_t value) {
+    return value != 0 ? std::optional<Enum>(static_cast<Enum>(value)) : std::nullopt;
+}
+
 /// None with a kmipkit_c that is older than the function: an error is made with any.
 std::optional<ErrorValues> error_values(const kmip_error* err) {
     const auto get = reinterpret_cast<decltype(&kmip_error_get_values)>(find("kmip_error_get_values"));
@@ -98,9 +104,24 @@ std::optional<ErrorValues> error_values(const kmip_error* err) {
     if (v->waited_ms >= 0) {
         values.waited = std::chrono::milliseconds(v->waited_ms);
     }
-    values.vendor_item = get_text(v->vendor_item);
+    values.item_name = get_text(v->item_name);
+    values.kmip_version = get_text(v->kmip_version);
     values.product = get_text(v->product);
     values.product_version = get_text(v->product_version);
+    values.product_versions = get_texts(v->product_versions);
+    values.tag = known<Tag>(v->tag);
+    values.parent_tag = known<Tag>(v->parent_tag);
+    values.expected_tag = known<Tag>(v->expected_tag);
+    values.expected_type = known<ItemType>(v->expected_type);
+    values.found_type = known<ItemType>(v->found_type);
+    values.ttlv_problem = known<TtlvProblem>(v->ttlv_problem);
+    values.ttlv_value = v->ttlv_value;
+    if (v->ttlv_offset >= 0) {
+        values.ttlv_offset = static_cast<std::uint64_t>(v->ttlv_offset);
+    }
+    values.item_path = get_text(v->item_path);
+    values.problem = get_text(v->problem);
+    values.step = get_text(v->step);
     values.profile_file = get_text(v->profile_file);
     values.profile_line = v->profile_line;
     values.profile_column = v->profile_column;

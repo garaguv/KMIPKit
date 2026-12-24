@@ -112,6 +112,17 @@ number KMIP_TRANSFER_OUTCOME_NOT_MOVED 5
 number KMIP_TRANSFER_OUTCOME_WOULD_MOVE 3
 number KMIP_TRANSFER_WAY_IMPORT 1
 number KMIP_TRANSFER_WAY_REGISTER 2
+number KMIP_TTLV_PROBLEM_INVALID_BOOLEAN 8
+number KMIP_TTLV_PROBLEM_INVALID_LENGTH 7
+number KMIP_TTLV_PROBLEM_INVALID_TAG 5
+number KMIP_TTLV_PROBLEM_INVALID_UTF8 9
+number KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE 11
+number KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN 10
+number KMIP_TTLV_PROBLEM_TOO_DEEP 4
+number KMIP_TTLV_PROBLEM_TOO_LARGE 3
+number KMIP_TTLV_PROBLEM_TRAILING_BYTES 2
+number KMIP_TTLV_PROBLEM_TRUNCATED 1
+number KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE 6
 number KMIP_UNREADABLE_ATTRIBUTES_FAIL 1
 number KMIP_UNREADABLE_ATTRIBUTES_KEEP 2
 number KMIP_UNREAD_ANSWER_MAX 1048576
@@ -719,9 +730,22 @@ struct-sized kmip_error_values
     kmip_u32_list unreadable_attributes
     kmip_text_list server_versions
     int64_t waited_ms
-    const char * vendor_item
+    const char * item_name
+    const char * kmip_version
     const char * product
     const char * product_version
+    kmip_text_list product_versions
+    uint32_t tag
+    uint32_t parent_tag
+    uint32_t expected_tag
+    uint32_t expected_type
+    uint32_t found_type
+    uint32_t ttlv_problem
+    uint64_t ttlv_value
+    int64_t ttlv_offset
+    const char * item_path
+    const char * problem
+    const char * step
     const char * profile_file
     size_t profile_line
     size_t profile_column

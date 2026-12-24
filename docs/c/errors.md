@@ -145,7 +145,7 @@ detail: No such file or directory (os error 2)
 `kmip_error_get_values` gives what some failures know as values, so that a
 program does not look for them in the text: a `kmip_error_values`, which
 belongs to the error, or null if the failure has none. A field that is not of
-the failure is null, empty or 0 (`waited_ms`: negative).
+the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 
 | Fields | When | What |
 |---|---|---|
@@ -153,8 +153,29 @@ the failure is null, empty or 0 (`waited_ms`: negative).
 | `unreadable_attributes` | The answer has attributes that are not as KMIP defines them. | Their tags. |
 | `server_versions` | The server has no version of KMIP in common with the client. | Those it offered: `"1.4"`. |
 | `waited_ms` | Every connection of the pool was in use. | How long the call waited. |
-| `vendor_item`, `product`, `product_version` | The version of the vendor's product lacks something of the request. | What it lacks, and the product. |
+| `item_name`, `kmip_version` | The version of KMIP of the connection lacks something of the request. | What it lacks, and that version: `"2.1"`. Alone, `kmip_version` is one this library does not support. |
+| `item_name`, `product`, `product_version` | The version of the vendor's product lacks something of the request. | What it lacks, and the product. |
+| `product`, `product_version`, `product_versions` | There is no profile for that product, or for that version. | What was asked for, and the versions the profile knows. |
+| `tag`, `parent_tag`, `expected_tag`, `expected_type`, `found_type` | A message is not as KMIP defines it. | The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected. |
+| `ttlv_problem`, `ttlv_offset`, `ttlv_value` | The TTLV is wrong. | What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have. |
+| `item_path` | The JSON or XML is wrong. | Where: `"ResponseMessage/BatchItem/Operation"`. |
+| `problem` | A value of an item, a JSON or XML document, or a profile is wrong. | What is wrong, without where. |
+| `step` | Wrapping a key for a cloud failed. | What it was doing. The other fields are those of that failure. |
 | `profile_file`, `profile_line`, `profile_column`, `profile_key` | A profile was refused. | Where it is wrong. The file is null for a profile read from text. |
+
+| `ttlv_problem` | What is wrong with the TTLV |
+|---|---|
+| `KMIP_TTLV_PROBLEM_TRUNCATED` | The bytes end in the middle of an item. |
+| `KMIP_TTLV_PROBLEM_TRAILING_BYTES` | Bytes remain after the message. |
+| `KMIP_TTLV_PROBLEM_TOO_LARGE` | The message is larger than `max_message_size`, or an item to send than 4 GiB. |
+| `KMIP_TTLV_PROBLEM_TOO_DEEP` | Structures are nested deeper than `max_depth`. |
+| `KMIP_TTLV_PROBLEM_INVALID_TAG` | The tag is in a range KMIP leaves unused. |
+| `KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE` | The type is not one of KMIP. |
+| `KMIP_TTLV_PROBLEM_INVALID_LENGTH` | The type of the item cannot have that length. |
+| `KMIP_TTLV_PROBLEM_INVALID_BOOLEAN` | A boolean is neither 0 nor 1. |
+| `KMIP_TTLV_PROBLEM_INVALID_UTF8` | A text is not UTF-8. |
+| `KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN` | What a structure contains does not end where it does. |
+| `KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE` | The message does not start with a structure. |
 
 ```c
 const kmip_error_values *values = kmip_error_get_values(error);

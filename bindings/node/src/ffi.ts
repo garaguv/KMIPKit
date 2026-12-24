@@ -56,7 +56,7 @@ export const kmip_buffer = {
 } as const;
 
 export const kmip_error_values = {
-  size: 120,
+  size: 208,
   fields: {
     size: [0, 'z'],
     requested_identifier: [8, 'p'],
@@ -64,13 +64,26 @@ export const kmip_error_values = {
     unreadable_attributes: [24, kmip_u32_list],
     server_versions: [40, kmip_text_list],
     waited_ms: [56, 'l'],
-    vendor_item: [64, 'p'],
-    product: [72, 'p'],
-    product_version: [80, 'p'],
-    profile_file: [88, 'p'],
-    profile_line: [96, 'z'],
-    profile_column: [104, 'z'],
-    profile_key: [112, 'p'],
+    item_name: [64, 'p'],
+    kmip_version: [72, 'p'],
+    product: [80, 'p'],
+    product_version: [88, 'p'],
+    product_versions: [96, kmip_text_list],
+    tag: [112, 'u'],
+    parent_tag: [116, 'u'],
+    expected_tag: [120, 'u'],
+    expected_type: [124, 'u'],
+    found_type: [128, 'u'],
+    ttlv_problem: [132, 'u'],
+    ttlv_value: [136, 'U'],
+    ttlv_offset: [144, 'l'],
+    item_path: [152, 'p'],
+    problem: [160, 'p'],
+    step: [168, 'p'],
+    profile_file: [176, 'p'],
+    profile_line: [184, 'z'],
+    profile_column: [192, 'z'],
+    profile_key: [200, 'p'],
   },
 } as const;
 

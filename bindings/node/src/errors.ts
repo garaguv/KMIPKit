@@ -126,13 +126,45 @@ export interface ErrorValues {
   serverVersions: string[];
   /** Every connection of the pool was in use: how long the call waited, in milliseconds. */
   waitedMs: number | null;
-  /** The version of the vendor's product lacks something of the request: the name of the tag or
-   * value. */
-  vendorItem: string | null;
-  /** That product. */
+  /** The version of KMIP (`kmipVersion`), or that of the vendor's product (`productVersion`), lacks
+   * something of the request: the name of the field, tag or value. */
+  itemName: string | null;
+  /** The version of KMIP that lacks it, or the one of a message the library does not support:
+   * `'2.1'`. */
+  kmipVersion: string | null;
+  /** The vendor's product, or the one a profile was asked for. */
   product: string | null;
   /** Its version: `'5.30.0'`. */
   productVersion: string | null;
+  /** The profile is not prepared for that version: those it knows. */
+  productVersions: string[];
+  /** The tag of the item that is wrong, missing or not expected in a message. Null for any other
+   * failure. */
+  tag: number | null;
+  /** The tag of the structure that lacks it, or that it does not belong in. Null if the failure
+   * does not say. */
+  parentTag: number | null;
+  /** The tag that was expected instead of `tag`. Null if the failure is not that. */
+  expectedTag: number | null;
+  /** The type KMIP gives the item, which has another (`ItemType`); null if the failure is not
+   * that. */
+  expectedType: number | null;
+  /** The type the item has, or the number that is none; null if the failure does not say. */
+  foundType: number | null;
+  /** What is wrong with the TTLV (`TtlvProblem`); null for any other failure. */
+  ttlvProblem: number | null;
+  /** The number `ttlvProblem` is about: the length, the boolean, or the levels a message to send
+   * can have. 0 for the others. */
+  ttlvValue: bigint;
+  /** The byte of the message where the TTLV is wrong, from 0. Null for any other failure. */
+  ttlvOffset: number | null;
+  /** Where the JSON or XML is wrong: `'ResponseMessage/BatchItem/Operation'`. */
+  itemPath: string | null;
+  /** What is wrong, alone: with a value of an item, a JSON or XML document or a profile. */
+  problem: string | null;
+  /** What the wrapping of a key for a cloud was doing when it failed. The other values are those of
+   * that failure. */
+  step: string | null;
   /** A profile was refused: its file, if it was read from one. */
   profileFile: string | null;
   /** The line, from 1; 0 when it is about the whole profile. */
@@ -494,15 +526,29 @@ function readValues(handle: Pointer): ErrorValues | null {
   if (at === null) return null;
   const c = readSized(ffi.kmip_error_values, at);
   const waited = Number(c.get('waited_ms'));
+  const offset = Number(c.get('ttlv_offset'));
   return {
     requestedIdentifier: readText(c.get('requested_identifier')),
     answeredIdentifier: readText(c.get('answered_identifier')),
     unreadableAttributes: readNumbers(c.get('unreadable_attributes')),
     serverVersions: readTexts(c.get('server_versions')),
     waitedMs: waited < 0 ? null : waited,
-    vendorItem: readText(c.get('vendor_item')),
+    itemName: readText(c.get('item_name')),
+    kmipVersion: readText(c.get('kmip_version')),
     product: readText(c.get('product')),
     productVersion: readText(c.get('product_version')),
+    productVersions: readTexts(c.get('product_versions')),
+    tag: c.get('tag') || null,
+    parentTag: c.get('parent_tag') || null,
+    expectedTag: c.get('expected_tag') || null,
+    expectedType: c.get('expected_type') || null,
+    foundType: c.get('found_type') || null,
+    ttlvProblem: c.get('ttlv_problem') || null,
+    ttlvValue: c.get('ttlv_value'),
+    ttlvOffset: offset < 0 ? null : offset,
+    itemPath: readText(c.get('item_path')),
+    problem: readText(c.get('problem')),
+    step: readText(c.get('step')),
     profileFile: readText(c.get('profile_file')),
     profileLine: c.get('profile_line'),
     profileColumn: c.get('profile_column'),

@@ -159,6 +159,33 @@ public enum UnreadableAttributes : uint
     Keep = Abi.UnreadableAttributesKeep,
 }
 
+/// <summary>What is wrong with the TTLV of a message (<see cref="ErrorValues.TtlvProblem"/>). From 1.4.0 on.</summary>
+public enum TtlvProblem : uint
+{
+    /// <summary>The bytes end in the middle of an item.</summary>
+    Truncated = Abi.TtlvProblemTruncated,
+    /// <summary>Bytes remain after the message.</summary>
+    TrailingBytes = Abi.TtlvProblemTrailingBytes,
+    /// <summary>The message is larger than <see cref="ClientOptions.MaxMessageSize"/>, or an item to send than 4 GiB.</summary>
+    TooLarge = Abi.TtlvProblemTooLarge,
+    /// <summary>Structures are nested deeper than <see cref="ClientOptions.MaxDepth"/>.</summary>
+    TooDeep = Abi.TtlvProblemTooDeep,
+    /// <summary>The tag is in a range KMIP leaves unused.</summary>
+    InvalidTag = Abi.TtlvProblemInvalidTag,
+    /// <summary>The type is not one of KMIP.</summary>
+    UnknownItemType = Abi.TtlvProblemUnknownItemType,
+    /// <summary>The type of the item cannot have that length.</summary>
+    InvalidLength = Abi.TtlvProblemInvalidLength,
+    /// <summary>A boolean is neither 0 nor 1.</summary>
+    InvalidBoolean = Abi.TtlvProblemInvalidBoolean,
+    /// <summary>A text is not UTF-8.</summary>
+    InvalidUtf8 = Abi.TtlvProblemInvalidUtf8,
+    /// <summary>What a structure contains does not end where it does.</summary>
+    StructureOverrun = Abi.TtlvProblemStructureOverrun,
+    /// <summary>The message does not start with a structure.</summary>
+    NotAStructure = Abi.TtlvProblemNotAStructure,
+}
+
 /// <summary>Whether responses must echo the Unique Identifier requested.</summary>
 public enum IdentifierCheck : uint
 {

@@ -368,6 +368,36 @@ export const UnreadableAttributes = {
 } as const;
 export type UnreadableAttributes = Open<typeof UnreadableAttributes>;
 
+/** What is wrong with the TTLV of a message (`ErrorValues.ttlvProblem`). From 1.4.0 on. */
+export const TtlvProblem = {
+  /** The bytes end in the middle of an item (`ErrorValues.ttlvProblem`). */
+  TRUNCATED: 0x1,
+  /** Bytes remain after the message. */
+  TRAILING_BYTES: 0x2,
+  /**
+   * The message is larger than `max_message_size`, or an item to send than
+   * 4 GiB.
+   */
+  TOO_LARGE: 0x3,
+  /** Structures are nested deeper than `max_depth`. */
+  TOO_DEEP: 0x4,
+  /** The tag is in a range KMIP leaves unused. */
+  INVALID_TAG: 0x5,
+  /** The type is not one of KMIP. */
+  UNKNOWN_ITEM_TYPE: 0x6,
+  /** The type of the item cannot have that length. */
+  INVALID_LENGTH: 0x7,
+  /** A boolean is neither 0 nor 1. */
+  INVALID_BOOLEAN: 0x8,
+  /** A text is not UTF-8. */
+  INVALID_UTF8: 0x9,
+  /** What a structure contains does not end where it does. */
+  STRUCTURE_OVERRUN: 0xa,
+  /** The message does not start with a structure. */
+  NOT_A_STRUCTURE: 0xb,
+} as const;
+export type TtlvProblem = Open<typeof TtlvProblem>;
+
 /** Whether a response must be about the object its request named. */
 export const IdentifierCheck = {
   /**

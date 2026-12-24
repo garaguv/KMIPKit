@@ -263,6 +263,32 @@ func TestAProfileLoadedFromAFileIsTheLibrarys(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint(err))
 }
 
+// What is wrong with a document, or with the profile asked for, as values.
+func TestWhatIsWrongIsSaidAsValues(t *testing.T) {
+	valuesOf := func(err error) *kmipkit.ErrorValues {
+		t.Helper()
+		var failure *kmipkit.Error
+		if !errors.As(err, &failure) || failure.Values == nil {
+			t.Fatalf("no values: %v", err)
+		}
+		return failure.Values
+	}
+	_, err := kmipkit.FindProfile(cosmianKMS, "5.0.0")
+	asked := valuesOf(err)
+	expect(t, asked.Product == cosmianKMS && asked.ProductVersion == "5.0.0" &&
+		slices.Contains(asked.ProductVersions, cosmianKMSVersion), fmt.Sprint("the profile: ", asked))
+	// A BatchCount, an integer, of 3 bytes.
+	_, err = kmipkit.Decode(kmipkit.EncodingTTLV, []byte{0x42, 0, 0x0D, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0})
+	wrong := valuesOf(err)
+	expect(t, wrong.TTLVProblem == kmipkit.TTLVProblemInvalidLength && wrong.TTLVValue == 3 &&
+		wrong.FoundType == kmipkit.ItemTypeInteger && wrong.TTLVOffset >= 0, fmt.Sprint("the TTLV: ", wrong))
+	_, err = kmipkit.Decode(kmipkit.EncodingJSON,
+		[]byte(`{"tag":"RequestMessage","value":[{"tag":"BatchCount","type":"Integer","value":"x"}]}`))
+	text := valuesOf(err)
+	expect(t, text.ItemPath == "RequestMessage/BatchCount" && text.Problem != "" && text.TTLVOffset == -1,
+		fmt.Sprint("the JSON: ", text))
+}
+
 // A text that is not a profile is refused, and says where and why.
 func TestAProfileThatCannotBeLoadedIsRefusedWithWhereAndWhy(t *testing.T) {
 	never := "format: 1\n" +

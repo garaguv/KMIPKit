@@ -33,7 +33,10 @@ says so, and the heading of the release gives the new number.
 - `kmip_error_get_values`: what an error knows as values (a
   `kmip_error_values`): the identifiers of an answer about another object, the
   attributes not read, the versions the server offered, the time waited for a
-  pool, what a product lacks, and where a profile is wrong.
+  pool, what a version of KMIP or of a product lacks, the item of a message that
+  is not as KMIP defines it and what was expected, the byte where TTLV is wrong
+  and why, the place where JSON or XML is, the versions a profile knows, what the
+  wrapping of a key was doing, and where a profile is wrong.
 
 ## [1.3.0] - 2026-12-24
 

@@ -985,7 +985,7 @@ unsafe fn profile(
         (None, None) => Ok(None),
         (Some(product), Some(version)) => profiles::find(&product, &version)
             .map(Some)
-            .map_err(|error| Failure::argument(error.to_string())),
+            .map_err(|error| Failure::detailed(&error)),
         _ => Err(Failure::argument(
             "a profile is a product and its version: both are required",
         )),

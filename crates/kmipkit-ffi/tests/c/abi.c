@@ -3624,6 +3624,42 @@ static kmip_status get_elsewhere(kmip_client *client, const char *id, uint32_t c
     return status;
 }
 
+/* What an error knows of a document or a profile that is wrong. */
+static void test_error_values(void)
+{
+    /* A BatchCount, an integer, of 3 bytes. */
+    static const uint8_t ttlv[] = {0x42, 0x00, 0x0D, 0x02, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0};
+    kmip_error *error = NULL;
+    kmip_item *item = NULL;
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, ttlv, sizeof ttlv, &item, &error) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    const kmip_error_values *values = kmip_error_get_values(error);
+    CHECK(values != NULL && values->ttlv_problem == KMIP_TTLV_PROBLEM_INVALID_LENGTH);
+    CHECK(values->ttlv_value == 3 && values->found_type == KMIP_ITEM_TYPE_INTEGER);
+    CHECK(values->ttlv_offset >= 0 && values->problem == NULL);
+    kmip_error_free(error);
+    error = NULL;
+
+    static const char json[] = "{\"tag\":\"RequestMessage\",\"value\":["
+                               "{\"tag\":\"BatchCount\",\"type\":\"Integer\",\"value\":\"x\"}]}";
+    CHECK(kmip_item_decode(KMIP_ENCODING_JSON, (const uint8_t *)json, sizeof json - 1, &item,
+                           &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    values = kmip_error_get_values(error);
+    CHECK(values != NULL && strcmp(values->item_path, "RequestMessage/BatchCount") == 0);
+    CHECK(values->problem != NULL && values->ttlv_offset < 0);
+    kmip_error_free(error);
+    error = NULL;
+
+    const kmip_profile *profile = NULL;
+    CHECK(kmip_profile_find("Cosmian KMS", "1.0.0", &profile, &error) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    values = kmip_error_get_values(error);
+    CHECK(values != NULL && strcmp(values->product, "Cosmian KMS") == 0);
+    CHECK(strcmp(values->product_version, "1.0.0") == 0);
+    CHECK(values->product_versions.count > 0);
+    kmip_error_free(error);
+}
+
 /* A response about another object than the request named is an error,
  * unless the connection or the call says not to compare. */
 static void test_identifier_check(void)
@@ -4381,6 +4417,7 @@ int main(void)
     test_profile_list_and_live_settings();
     test_unread_answer();
     test_identifier_check();
+    test_error_values();
     test_profile_detect_and_load();
     test_async_check_inside();
     test_async_pool_changes();

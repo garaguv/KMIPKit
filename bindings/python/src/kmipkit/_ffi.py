@@ -133,9 +133,22 @@ class kmip_error_values(Structure):
         ("unreadable_attributes", kmip_u32_list),
         ("server_versions", kmip_text_list),
         ("waited_ms", c_int64),
-        ("vendor_item", c_char_p),
+        ("item_name", c_char_p),
+        ("kmip_version", c_char_p),
         ("product", c_char_p),
         ("product_version", c_char_p),
+        ("product_versions", kmip_text_list),
+        ("tag", c_uint32),
+        ("parent_tag", c_uint32),
+        ("expected_tag", c_uint32),
+        ("expected_type", c_uint32),
+        ("found_type", c_uint32),
+        ("ttlv_problem", c_uint32),
+        ("ttlv_value", c_uint64),
+        ("ttlv_offset", c_int64),
+        ("item_path", c_char_p),
+        ("problem", c_char_p),
+        ("step", c_char_p),
         ("profile_file", c_char_p),
         ("profile_line", c_size_t),
         ("profile_column", c_size_t),
@@ -2607,6 +2620,17 @@ KMIP_STATUS_INVALID_ARGUMENT = 0x64
 KMIP_STATUS_INTERNAL = 0x65
 KMIP_ORIGIN_LIBRARY = 0x1
 KMIP_ORIGIN_SERVER = 0x2
+KMIP_TTLV_PROBLEM_TRUNCATED = 0x1
+KMIP_TTLV_PROBLEM_TRAILING_BYTES = 0x2
+KMIP_TTLV_PROBLEM_TOO_LARGE = 0x3
+KMIP_TTLV_PROBLEM_TOO_DEEP = 0x4
+KMIP_TTLV_PROBLEM_INVALID_TAG = 0x5
+KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE = 0x6
+KMIP_TTLV_PROBLEM_INVALID_LENGTH = 0x7
+KMIP_TTLV_PROBLEM_INVALID_BOOLEAN = 0x8
+KMIP_TTLV_PROBLEM_INVALID_UTF8 = 0x9
+KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN = 0xa
+KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE = 0xb
 KMIP_LOG_OFF = 0x0
 KMIP_LOG_ERROR = 0x1
 KMIP_LOG_WARN = 0x2

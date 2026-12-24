@@ -84,7 +84,21 @@ kind first; look at the rest only for what the kind does not say.
 | `NothingWasSent` | Whether it is certain the server received nothing. |
 | `ConnectionFailure` | Whether the connection is what failed. |
 | `NotInVersion` | Whether the request uses what the connection's KMIP version lacks. |
-| `Values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `"1.4"`), `Waited` (for a pool whose connections were all in use), `VendorItem`, `Product` and `ProductVersion` (what the version of a vendor's product lacks), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). What is not of the failure is empty or 0. Nil if the failure has none of them, or if the library is older than 1.4.0. |
+| `Values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `"1.4"`), `Waited` (for a pool whose connections were all in use), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them, or if the library is older than 1.4.0. |
+
+| `Values.TTLVProblem` | What is wrong with the TTLV |
+|---|---|
+| `TTLVProblemTruncated` | The bytes end in the middle of an item. |
+| `TTLVProblemTrailingBytes` | Bytes remain after the message. |
+| `TTLVProblemTooLarge` | The message is larger than MaxMessageSize, or an item to send than 4 GiB. |
+| `TTLVProblemTooDeep` | Structures are nested deeper than MaxDepth. |
+| `TTLVProblemInvalidTag` | The tag is in a range KMIP leaves unused. |
+| `TTLVProblemUnknownItemType` | The type is not one of KMIP. |
+| `TTLVProblemInvalidLength` | The type of the item cannot have that length. |
+| `TTLVProblemInvalidBoolean` | A boolean is neither 0 nor 1. |
+| `TTLVProblemInvalidUTF8` | A text is not UTF-8. |
+| `TTLVProblemStructureOverrun` | What a structure contains does not end where it does. |
+| `TTLVProblemNotAStructure` | The message does not start with a structure. |
 
 and what is asked with a method:
 

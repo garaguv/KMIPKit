@@ -78,6 +78,20 @@ public sealed class ProfilesAndProbeTest
         Assert.True(bad.Values?.ProfileLine > 0);
         Assert.Equal(ErrorKind.InvalidArgument, bad.Kind);
 
+        var asked = Assert.Throws<KmipLibraryException>(() => Profile.Find("Cosmian KMS", "5.0.0")).Values;
+        Assert.Equal(("Cosmian KMS", "5.0.0"), (asked?.Product, asked?.ProductVersion));
+        Assert.Contains("5.30.0", asked!.ProductVersions);
+        // A BatchCount, an integer, of 3 bytes.
+        byte[] ttlv = [0x42, 0, 0x0D, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0];
+        var wrong = Assert.Throws<KmipLibraryException>(() => Item.Decode(Encoding.Ttlv, ttlv)).Values;
+        Assert.Equal((TtlvProblem.InvalidLength, 3ul, ItemType.Integer), (wrong!.TtlvProblem, wrong.TtlvValue, wrong.FoundType));
+        Assert.True(wrong.TtlvOffset >= 0);
+        byte[] json = System.Text.Encoding.UTF8.GetBytes(
+            "{\"tag\":\"RequestMessage\",\"value\":[{\"tag\":\"BatchCount\",\"type\":\"Integer\",\"value\":\"x\"}]}");
+        var text = Assert.Throws<KmipLibraryException>(() => Item.Decode(Encoding.Json, json)).Values;
+        Assert.Equal(("RequestMessage/BatchCount", -1L), (text?.ItemPath, text?.TtlvOffset));
+        Assert.NotNull(text?.Problem);
+
         var loaded = Profile.FromFile(examplePath, "1.2.0");
         Assert.False(loaded.BuiltIn);
         Assert.Equal("1.2.0", loaded.Version);
