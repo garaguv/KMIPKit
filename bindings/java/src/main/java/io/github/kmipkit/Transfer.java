@@ -59,6 +59,10 @@ public final class Transfer {
         if (source == target) {
             throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, "source and target are the same client");
         }
+        // Before either is held: waiting for the other here could be waiting for a
+        // transfer that waits for the call this one is in.
+        source.refuseReentry();
+        target.refuseReentry();
         // Always in the same order, or two transfers in opposite directions would wait for each other.
         boolean sourceFirst = source.pointer().address() < target.pointer().address();
         Client first = sourceFirst ? source : target;

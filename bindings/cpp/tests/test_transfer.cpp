@@ -6,11 +6,15 @@
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
+#include <functional>
 #include <future>
 #include <iostream>
+#include <memory>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 using namespace kmipkit;
 using namespace kmipkit::test;
@@ -131,6 +135,44 @@ int main(int argc, char** argv) {
                     std::_Exit(1); // Whatever waits for them waits for ever.
                 }
                 one.get();
+            }
+        }},
+        {"a_transfer_in_a_callback_of_a_client_does_not_wait_for_the_other", [&] {
+            struct Calling : CustomTransport {
+                explicit Calling(std::function<void()>& what) : call(what) {}
+                std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+                    call();
+                    return respond(Handler{}, request).response;
+                }
+                std::function<void()>& call;
+            };
+            std::function<void()> calls[2];
+            auto a = Client::over(std::make_unique<Calling>(calls[0]), Version::V2_1);
+            auto b = Client::over(std::make_unique<Calling>(calls[1]), Version::V2_1);
+            Client* clients[] = {&a, &b};
+            const std::string journal = (server.dir / "inside.journal").string();
+            // Whichever of them is the first to be taken.
+            for (const std::size_t in : {0u, 1u}) {
+                std::promise<void> held, done;
+                bool waited = true;
+                calls[1 - in] = [&] {
+                    held.set_value();
+                    waited = done.get_future().wait_for(std::chrono::seconds(10))
+                        != std::future_status::ready;
+                };
+                calls[in] = [&] {
+                    refused(ErrorKind::InvalidArgument,
+                        [&] { (void)Transfer::run(a, b, "old", journal); });
+                    refused(ErrorKind::InvalidArgument,
+                        [&] { (void)Transfer::run(b, a, "old", journal); });
+                    done.set_value();
+                };
+                auto other = std::async(std::launch::async,
+                    [&] { (void)clients[1 - in]->query(QueryRequest{}); });
+                held.get_future().get();
+                (void)clients[in]->query(QueryRequest{});
+                other.get();
+                KMIP_CHECK(!waited);
             }
         }},
         {"the_example_moves_a_key", [&] {

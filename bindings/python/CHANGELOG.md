@@ -68,6 +68,11 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- `Connection.peer` and `Connection.peer_certificate` answer inside a method of the
+  handler, where they raised, in another thread while `serve` runs, where they waited for
+  it, and once the connection is closed.
+- An empty `cipher_list` or `cipher_suites` of `ListenerOptions` with a native library
+  older than 1.2.0 fails, as any other value of them does, and is not left out without a word.
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves

@@ -404,7 +404,8 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
     let rest = name.trim_start_matches("kmip_");
     let methods = |rest: &str| -> Vec<String> {
         let mut methods = vec![lower_camel(rest)];
-        for suffix in ["_with", "_naming"] {
+        // Of a file, `Profile.load(path)` and `Envelope.info(path)`.
+        for suffix in ["_with", "_naming", "_file"] {
             if let Some(shorter) = rest.strip_suffix(suffix) {
                 methods.push(lower_camel(shorter));
             }
@@ -416,10 +417,6 @@ fn function_candidates(name: &str) -> Vec<(String, String)> {
         // A profile is checked by finding it (`Profile.find`).
         if rest == "check" {
             methods.push("find".into());
-        }
-        // A profile is loaded from a file by `Profile.load(path)`.
-        if rest == "load_file" {
-            methods.push("load".into());
         }
         methods
     };

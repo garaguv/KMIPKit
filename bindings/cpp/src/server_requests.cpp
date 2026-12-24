@@ -175,16 +175,22 @@ void Connection::close() {
     kmip_connection_free(use->handle.exchange(nullptr));
 }
 
+bool Connection::is_open() const noexcept {
+    return state_ && state_->handle.load() != nullptr;
+}
+
 std::string Connection::peer() const {
-    const detail::Use use(state_);
-    return detail::take_text(kmip_connection_peer(use.handle()));
+    if (!state_) {
+        detail::throw_closed("Connection");
+    }
+    return state_->peer;
 }
 
 std::vector<std::uint8_t> Connection::peer_certificate() const {
-    const detail::Use use(state_);
-    detail::Buffer buf;
-    kmip_connection_peer_certificate(use.handle(), &buf.value);
-    return buf.copy();
+    if (!state_) {
+        detail::throw_closed("Connection");
+    }
+    return state_->peer_certificate;
 }
 
 ServeEnd Connection::serve(const Handler& handler) {
@@ -233,6 +239,10 @@ Listener Listener::bind(const ListenerOptions& options) {
     return Listener(std::move(state));
 }
 
+bool Listener::is_open() const noexcept {
+    return state_ && !state_->closing;
+}
+
 std::uint16_t Listener::port() const noexcept {
     const detail::Share listener(state_);
     return listener.handle() != nullptr ? kmip_listener_port(listener.handle()) : 0;
@@ -255,6 +265,10 @@ Connection Listener::accept() const {
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
+    state->peer = detail::take_text(kmip_connection_peer(conn));
+    detail::Buffer certificate;
+    kmip_connection_peer_certificate(conn, &certificate.value);
+    state->peer_certificate = certificate.copy();
     return Connection(std::move(state));
 }
 

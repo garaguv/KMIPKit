@@ -8,15 +8,30 @@ import java.util.concurrent.locks.ReentrantLock;
  * A server connected to a {@link Listener} ({@code kmip_connection} in C).
  * One thread at a time uses it; the others wait. {@link #close()} from another
  * thread ends a {@link #serve} under way. A handler's function cannot use or
- * close the connection it is called for ({@link IllegalStateException}).
+ * close the connection it is called for ({@link IllegalStateException}), but
+ * {@link #peer} and {@link #peerCertificate} answer there too.
  */
 public final class Connection implements AutoCloseable {
     private final Handle handle;
     private final ReentrantLock lock = new ReentrantLock();
+    private final String peer;
+    private final byte[] peerCertificate;
 
     Connection(MemorySegment pointer, Listener listener) {
         // The listener stays reachable while a connection it accepted lives.
         this.handle = new Handle(this, pointer, Native::kmip_connection_free, listener);
+        // Read once, now: serve has the connection for as long as it lasts.
+        this.peer = Read.ownedText(Native.kmip_connection_peer(pointer));
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment buffer = marshal.sized(Structs.KMIP_BUFFER);
+            Native.kmip_connection_peer_certificate(pointer, buffer);
+            try {
+                byte[] der = Read.buffer(buffer);
+                this.peerCertificate = der == null || der.length == 0 ? null : der;
+            } finally {
+                Native.kmip_buffer_free(buffer);
+            }
+        }
     }
 
     private <T> T with(java.util.function.Function<MemorySegment, T> body) {
@@ -32,12 +47,14 @@ public final class Connection implements AutoCloseable {
     }
 
     /**
-     * The address of the server ({@code "192.0.2.1:40312"}).
+     * The address of the server ({@code "192.0.2.1:40312"}). This and
+     * {@link #peerCertificate()} answer in any thread, in a handler's function
+     * too, and also once the connection is closed.
      *
      * @return the address, or null if it cannot be known
      */
     public String peer() {
-        return with(connection -> Read.ownedText(Native.kmip_connection_peer(connection)));
+        return peer;
     }
 
     /**
@@ -46,18 +63,7 @@ public final class Connection implements AutoCloseable {
      * @return the certificate, or null if it gave none
      */
     public byte[] peerCertificate() {
-        return with(connection -> {
-            try (Marshal marshal = new Marshal()) {
-                MemorySegment buffer = marshal.sized(Structs.KMIP_BUFFER);
-                Native.kmip_connection_peer_certificate(connection, buffer);
-                try {
-                    byte[] der = Read.buffer(buffer);
-                    return der == null || der.length == 0 ? null : der;
-                } finally {
-                    Native.kmip_buffer_free(buffer);
-                }
-            }
-        });
+        return peerCertificate == null ? null : peerCertificate.clone();
     }
 
     /**
@@ -126,10 +132,6 @@ public final class Connection implements AutoCloseable {
         if (handle.isClosed()) {
             return "Connection[closed]";
         }
-        try {
-            return lock.isHeldByCurrentThread() ? "Connection[serving]" : "Connection[" + peer() + "]";
-        } catch (IllegalStateException closedMeanwhile) {
-            return "Connection[closed]";
-        }
+        return lock.isHeldByCurrentThread() ? "Connection[serving]" : "Connection[" + peer + "]";
     }
 }

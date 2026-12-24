@@ -11,7 +11,9 @@ Every native handle (`Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`,
 released when they are destroyed. An operation on a closed or moved-from handle
 throws `kmipkit::LibraryError` (`Listener::accept`, `ListenerClosedError`)
 rather than dereferencing null or freed memory; what only looks, such as
-`is_open()` or `Listener::port()`, answers false or 0.
+`is_open()` (from 1.3.0 on also of a `Pool`, a `Listener` and a `Connection`) or
+`Listener::port()`, answers false or 0. `Connection::peer()` and
+`peer_certificate()` still answer once it is closed.
 
 Objects may be destroyed in any order: a borrowed `Client` keeps its `Pool`
 alive, and a `Batch` keeps its client or pool. `pool.close()` waits for the

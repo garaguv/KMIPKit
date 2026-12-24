@@ -500,10 +500,12 @@ export class Item {
   encode(encoding: Encoding = Encoding.TTLV, naming?: Naming): Buffer {
     const as = number(encoding, 'uint32_t', 'the encoding');
     return withBuffer((out, arena) => {
+      // Before the handle is read: the getters of `naming` may dispose of this.
+      const names = naming === undefined ? null : namingToC(naming, arena);
       attempt(arena, (error) =>
-        naming === undefined
+        names === null
           ? lib().kmip_item_encode(this.handle, as, out, error)
-          : lib().kmip_item_encode_naming(this.handle, as, namingToC(naming, arena), out, error),
+          : lib().kmip_item_encode_naming(this.handle, as, names, out, error),
       );
     });
   }

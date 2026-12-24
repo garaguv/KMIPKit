@@ -1183,6 +1183,13 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
     let ran = run_program(&lab, &[("DB_PASSWORD", "kmip@name=revoked")], print);
     assert_eq!((ran.code, ran.out.as_str()), (1, ""));
     assert!(ran.err.contains("the State or the Name"), "{}", ran.err);
+    // Nor a Name, of one that is looked for by it.
+    lab.server.state.lock().unwrap().garbles = vec![Tag::Name];
+    let ran = run_program(&lab, &[("DB_PASSWORD", "kmip@name=db")], print);
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""));
+    assert!(ran.err.contains("the State or the Name"), "{}", ran.err);
+    let ran = run_program(&lab, &[("DB_PASSWORD", &format!("kmip@{id}"))], print);
+    assert_eq!(ran.code, 0, "{}", ran.err);
     lab.server.state.lock().unwrap().garbles.clear();
     // A name that is not UTF-8 is replaced like any other.
     #[cfg(unix)]

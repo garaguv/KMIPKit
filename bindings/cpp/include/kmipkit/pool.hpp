@@ -37,6 +37,9 @@ public:
     /// Borrows a client immediately if one is idle or capacity remains, else `std::nullopt`.
     [[nodiscard]] std::optional<Client> try_get() const;
 
+    /// Whether it is open: not closed, being closed, nor moved from. From 1.3.0 on.
+    [[nodiscard]] bool is_open() const noexcept;
+
     /// Maximum number of connections in the pool.
     [[nodiscard]] std::size_t size() const noexcept;
 

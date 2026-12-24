@@ -45,7 +45,8 @@ If two objects have the name, neither is taken: nothing says which one is right.
   destroyed one, by name and by identifier. One that is not active yet
   (*Pre-Active*) is accepted: it is how a server leaves what is registered, and
   KMIP limits what a key does in that state, not reading a secret. If the KMS writes
-  the *State* or the *Name* in a way that cannot be read, the object is refused too.
+  the *State* in a way that cannot be read, or the *Name* of an object that is looked
+  for by name, the object is refused too.
 - **Keys are refused.** A key is not text, and has no need to leave the KMS: the
   [library](README.md) uses it there.
 

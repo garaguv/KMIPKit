@@ -7,6 +7,7 @@ package kmipkit
 import "C"
 
 import (
+	"bytes"
 	"runtime"
 	"runtime/cgo"
 	"strconv"
@@ -381,6 +382,12 @@ func (l *Listener) Accept() (*Connection, error) {
 	c := &Connection{connection: connection}
 	c.self = c
 	c.cleanup = runtime.AddCleanup(c, func(connection *C.kmip_connection) { C.kmip_connection_free(connection) }, connection)
+	if text := C.kmip_connection_peer(connection); text != nil {
+		c.peer = takeText(text)
+	}
+	out := newBuffer()
+	C.kmip_connection_peer_certificate(connection, &out)
+	c.certificate = takeBuffer(&out)
 	return c, nil
 }
 
@@ -438,6 +445,10 @@ type Connection struct {
 	freeing    sync.Mutex
 	connection *C.kmip_connection
 	cleanup    runtime.Cleanup
+	// Read once, when it is accepted: Serve has the turn for as long as it
+	// lasts.
+	peer        string
+	certificate []byte
 }
 
 func (c *Connection) with(f func(connection *C.kmip_connection) error) error {
@@ -453,30 +464,13 @@ func (c *Connection) with(f func(connection *C.kmip_connection) error) error {
 }
 
 // Peer is the address of the server ("192.0.2.1:40312"); "" if it cannot
-// be known.
-func (c *Connection) Peer() string {
-	var peer string
-	_ = c.with(func(connection *C.kmip_connection) error {
-		if text := C.kmip_connection_peer(connection); text != nil {
-			peer = takeText(text)
-		}
-		return nil
-	})
-	return peer
-}
+// be known. It and PeerCertificate answer in any goroutine, in a function of
+// the handler too, and also once the connection is closed.
+func (c *Connection) Peer() string { return c.peer }
 
 // PeerCertificate is the certificate the server presented, in DER; nil if
 // it gave none.
-func (c *Connection) PeerCertificate() []byte {
-	var der []byte
-	_ = c.with(func(connection *C.kmip_connection) error {
-		out := newBuffer()
-		C.kmip_connection_peer_certificate(connection, &out)
-		der = takeBuffer(&out)
-		return nil
-	})
-	return der
-}
+func (c *Connection) PeerCertificate() []byte { return bytes.Clone(c.certificate) }
 
 // Serve answers what the server sends until it closes the connection or
 // gives the roles back, or until the server says nothing for

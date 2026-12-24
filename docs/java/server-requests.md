@@ -180,7 +180,9 @@ not accepted: KMIPKit: the TLS handshake failed: peer did not return a certifica
 ```
 
 `connection.peer()` (the address, as text) and
-`connection.peerCertificate()` (DER, or null) tell servers apart.
+`connection.peerCertificate()` (DER, or null) tell servers apart. From 1.3.0 on
+both answer in any thread, inside a function of the handler too, and once the
+connection is closed.
 `listener.port()` is the port it listens on, for an address given with port
 0.
 

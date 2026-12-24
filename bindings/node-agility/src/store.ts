@@ -9,6 +9,7 @@ import {
   long,
   number,
   Owned,
+  present,
   readSized,
   readText,
   text,
@@ -265,12 +266,12 @@ export class Store {
             'when_unavailable',
             number(given.whenUnavailable ?? 0, 'uint32_t', 'whenUnavailable'),
           );
-        if (given.floor !== undefined && given.floor !== null) {
-          c.set('floor', expect(Policy, given.floor, 'floor').life.handle);
-        }
         const keys = lend(given.signedBy, arena);
         try {
           c.set('signed_by', keys.array).set('signed_by_count', keys.count);
+          // The last one read: the getters of the options may dispose of it.
+          const { floor } = given;
+          if (present(floor)) c.set('floor', expect(Policy, floor, 'floor').life.handle);
           return made((_, out, error) =>
             lib().kmip_agility_store_new(source.take(), c.address, out, error),
           );

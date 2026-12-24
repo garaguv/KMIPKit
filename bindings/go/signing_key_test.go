@@ -143,6 +143,14 @@ func TestSigningKeyWhatWouldNotVerifyIsRefused(t *testing.T) {
 	if _, err := kmipkit.ReadSigningKey(pool, private, private); kindOf(err) != kmipkit.StatusConfiguration {
 		t.Errorf("a private key: %v", err)
 	}
+	for _, none := range []*kmipkit.SigningKey{nil, {}} {
+		if _, err := none.Sign(nil, make([]byte, 32), crypto.SHA256); kindOf(err) != kmipkit.StatusInvalidArgument {
+			t.Errorf("signed with no key: %v", err)
+		}
+		if _, err := none.Decrypter(); kindOf(err) != kmipkit.StatusInvalidArgument {
+			t.Errorf("a decrypter of no key: %v", err)
+		}
+	}
 	if _, err := kmipkit.ReadSigningKey(nil, private, public); kindOf(err) != kmipkit.StatusInvalidArgument {
 		t.Errorf("no pool: %v", err)
 	}

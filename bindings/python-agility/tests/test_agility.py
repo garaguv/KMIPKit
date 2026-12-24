@@ -545,6 +545,8 @@ def test_a_library_older_than_the_tls_of_a_central_server_is_refused(
         {"minimum_tls_version": TlsVersion.TLS_1_3},
         {"cipher_list": "AES256-SHA256"},
         {"cipher_suites": "TLS_AES_256_GCM_SHA384"},
+        {"cipher_list": ""},
+        {"cipher_suites": ""},
     ):
         with pytest.raises(NotImplementedError, match="would ignore them"):
             CentralServer("policies", "cert.pem", "key.pem", "ca.pem", **given)

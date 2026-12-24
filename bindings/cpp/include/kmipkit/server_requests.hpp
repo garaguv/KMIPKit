@@ -68,7 +68,11 @@ public:
     Connection& operator=(Connection&& other) noexcept;
     ~Connection() noexcept;
 
-    /// Returns the remote peer address (host:port).
+    /// Whether it is open: not closed, nor moved from. From 1.3.0 on.
+    [[nodiscard]] bool is_open() const noexcept;
+
+    /// Returns the remote peer address (host:port). It and `peer_certificate` answer in any
+    /// thread, in a function of the handler too, and also once the connection is closed.
     [[nodiscard]] std::string peer() const;
 
     /// Returns the DER-encoded peer certificate, or empty if none was presented.
@@ -104,6 +108,9 @@ public:
 
     /// Binds a listener according to `options`.
     [[nodiscard]] static Listener bind(const ListenerOptions& options);
+
+    /// Whether it is open: not closed, being closed, nor moved from. From 1.3.0 on.
+    [[nodiscard]] bool is_open() const noexcept;
 
     /// Returns the local TCP port bound by this listener.
     [[nodiscard]] std::uint16_t port() const noexcept;

@@ -458,7 +458,7 @@ int main() {
                 thread.join();
             }
             KMIP_CHECK_EQ(refused.load(), 3);
-            KMIP_CHECK(!lent.is_open());
+            KMIP_CHECK(!lent.is_open() && !pool.is_open());
             (void)error_of([&] { (void)lent.version(); });
             (void)error_of([&] { (void)pool.get(); });
             pool.close();

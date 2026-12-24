@@ -165,7 +165,8 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
         return lock.isHeldByCurrentThread();
     }
 
-    private void refuseReentry() {
+    /** Fails in a function that a call of this client on this thread is calling. */
+    void refuseReentry() {
         if (lock.isHeldByCurrentThread()) {
             throw new IllegalStateException("the client is in a call on this thread: a function the library "
                 + "calls (trace, request hook, transport, handler) cannot use or close the client it runs under");

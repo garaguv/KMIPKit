@@ -20,6 +20,7 @@ import {
   Source,
   Store,
 } from '../src/index.ts';
+import { lib } from '../src/library.ts';
 import { closing, connection, failed, folder, options, Server, until } from './helpers.ts';
 
 const ASKED = `\
@@ -79,7 +80,7 @@ test('whether the KMS of a client can make the keys', async () => {
   assert.equal(sent, 1);
 });
 
-test('the answer of a Query the program sent itself says the same', async () => {
+test('the answer of a Query the program sent itself says the same', async (t) => {
   const pool = closing(await AsyncPool.connect(options(server), 1));
   const client = closing(await Client.connect(options(server)));
   const policy = Policy.fromYaml(ASKED);
@@ -93,7 +94,20 @@ test('the answer of a Query the program sent itself says the same', async () => 
     () => policy.checkAnswer(Item.text(Tag.NAME_VALUE, 'x'), Version.V2_1),
     AgilityError,
   );
-  policy.dispose();
+  // Nor does the program's own `encode` have the policy freed under the call.
+  const own = answer.clone();
+  own.encode = () => {
+    policy.dispose();
+    return answer.encode();
+  };
+  const freed = t.mock.method(lib(), 'kmip_agility_policy_free');
+  const { kmip_agility_policy_report: read } = lib();
+  t.mock.method(lib(), 'kmip_agility_policy_report', (...given: Parameters<typeof read>) => {
+    assert.equal(freed.mock.callCount(), 0);
+    return read(...given);
+  });
+  checkReport(policy.checkAnswer(own, Version.V2_1));
+  await until(() => freed.mock.callCount() === 1);
   assert.throws(() => policy.checkAnswer(answer, Version.V2_1), /the policy is closed/);
 });
 

@@ -48,9 +48,13 @@ A program that changes nothing sees this:
 - `sign`, `signature_verify`, `mac` and `mac_verify` of a `Client` and an `AsyncPool` take an
   `OperationData` too, as `encrypt` and `decrypt`: the output of an earlier request of a
   batch ([docs/cpp/requests.md](../../docs/cpp/requests.md)).
+- `is_open` of `Pool`, `Listener` and `Connection`, as `Client` has it.
 
 ### Fixed
 
+- `Connection::peer` and `Connection::peer_certificate` answer inside a function of the
+  handler, where they threw, in another thread while `serve` runs, where they waited for
+  it, and once the connection is closed.
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves

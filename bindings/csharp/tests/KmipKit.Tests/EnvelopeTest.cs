@@ -45,6 +45,30 @@ public sealed class EnvelopeTest
         Assert.True(envelope.IsClosed);
     }
 
+    /// <summary>As soon as it is being closed, and it is not closed by what it waits for.</summary>
+    [Fact]
+    public async Task ItSaysThatItIsBeingClosed()
+    {
+        using var client = Client.Connect(Options());
+        var envelope = new Envelope(KmsKey(client));
+        Task closing = Task.CompletedTask;
+        Exception? refused = null;
+        bool closed = false;
+        client.SetTrace(_ =>
+        {
+            if (refused is null)
+            {
+                refused = Record.Exception(envelope.Dispose);
+                closing = Task.Run(envelope.Dispose);
+                closed = SpinWait.SpinUntil(() => envelope.IsClosed, TimeSpan.FromSeconds(10));
+            }
+        });
+        envelope.Seal(client, Bytes(1), Context);
+        await closing;
+        Assert.IsType<InvalidOperationException>(refused);
+        Assert.True(closed);
+    }
+
     [Fact]
     public void EverySizeOpensAndEveryChangeIsRefused()
     {

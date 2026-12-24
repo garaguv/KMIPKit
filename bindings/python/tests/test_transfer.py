@@ -4,19 +4,22 @@ the test server."""
 from __future__ import annotations
 
 import json
+import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 import kmipkit._library
-from kmipkit import Client, ConfigurationError, InvalidArgument, transfer
+from kmipkit import Client, ConfigurationError, Handler, InvalidArgument, transfer
 from kmipkit._life import Life
-from kmipkit.constants import TransferMaterial, TransferOutcome, TransferWay
+from kmipkit.constants import TransferMaterial, TransferOutcome, TransferWay, Version
 
 from .conftest import Servers
 from .test_docs import environment, run
 from .test_envelope import options
+from .test_server import LoopBack
 
 KEK = ("kek-source", "kek-target")
 
@@ -102,6 +105,55 @@ def test_both_directions_take_the_clients_in_the_same_order(
         monkeypatch.undo()
     assert len(set(taken)) == 2
     assert taken[:2] == taken[2:]
+
+
+def test_a_transfer_in_a_callback_does_not_wait_for_the_other_client(tmp_path: Path) -> None:
+    """It is refused at once, whichever client is the first to be taken."""
+    calls: list[Callable[[], None]] = [lambda: None, lambda: None]
+
+    class Calling(LoopBack):
+        def __init__(self, number: int) -> None:
+            super().__init__(Handler())
+            self.number = number
+
+        def exchange(self, request: bytes) -> bytes:
+            calls[self.number]()
+            return super().exchange(request)
+
+    with (
+        Client.over(Calling(0), Version.V2_1) as a,
+        Client.over(Calling(1), Version.V2_1) as b,
+    ):
+        clients = (a, b)
+        for inside in (0, 1):
+            held, done = threading.Event(), threading.Event()
+            in_time: list[bool] = []
+            refused: list[str] = []
+
+            def hold(
+                held: threading.Event = held,
+                done: threading.Event = done,
+                in_time: list[bool] = in_time,
+            ) -> None:
+                held.set()
+                in_time.append(done.wait(10))
+
+            def move(done: threading.Event = done, refused: list[str] = refused) -> None:
+                for source, target in ((a, b), (b, a)):
+                    with pytest.raises(RuntimeError) as error:
+                        transfer.run(source, target, "old", tmp_path / "old.journal")
+                    refused.append(str(error.value))
+                done.set()
+
+            calls[1 - inside], calls[inside] = hold, move
+            other = threading.Thread(target=clients[1 - inside].query)
+            other.start()
+            held.wait()
+            clients[inside].query()
+            other.join()
+            assert in_time == [True]
+            assert all("already in a call" in one for one in refused)
+            assert len(refused) == 2
 
 
 def test_an_older_library_says_so(servers: Servers, monkeypatch: pytest.MonkeyPatch) -> None:

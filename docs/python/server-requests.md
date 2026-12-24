@@ -214,7 +214,8 @@ A `Handler` is subclassed with the methods of the operations to answer:
   Whatever the handler does, the library gets a defined answer and the
   connection goes on.
 - A method runs on the thread that called `serve`, and cannot use or close
-  the `Connection` or `Client` that is serving (`RuntimeError`).
+  the `Connection` or `Client` that is serving (`RuntimeError`). It can read
+  `connection.peer` and `connection.peer_certificate`.
 
 ## What the listener accepts
 
@@ -275,7 +276,9 @@ with Listener(listen) as listener:
 handshake; it returns a `Connection`, whose `serve(handler)` answers until
 the server closes the connection (`ServeEnd.CLOSED`) or gives the roles
 back (`ServeEnd.ROLES_RESTORED`). `connection.peer` is the server's address
-and `connection.peer_certificate` the certificate it presented, in DER.
+and `connection.peer_certificate` the certificate it presented, in DER. From
+1.3.0 on both answer in any thread, inside a method of the handler too, and
+once the connection is closed.
 
 A server that fails the handshake makes `accept` raise `TlsError`, and an
 accept timeout (5 minutes unless `accept_timeout_ms` says otherwise)

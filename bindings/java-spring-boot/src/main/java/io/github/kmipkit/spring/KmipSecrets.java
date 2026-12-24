@@ -3,8 +3,10 @@ package io.github.kmipkit.spring;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.GetAttributesCall;
 import io.github.kmipkit.GetAttributesResponse;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
@@ -201,13 +203,15 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         } else {
             for (Id id : Objects.requireNonNullElse(client.locate().name(name).send().uniqueIdentifiers(),
                     List.<Id>of())) {
-                candidates.add(id.toString());
+                candidates.add(textOf(id));
             }
         }
         for (String id : candidates) {
             GetAttributesResponse answer;
             try {
-                answer = client.getAttributes(id).attribute(Tag.STATE).attribute(Tag.NAME).send();
+                GetAttributesCall<GetAttributesResponse> asked = client.getAttributes(id).attribute(Tag.STATE);
+                // Of one given by its identifier the Name is not looked at: it may be one that cannot be read.
+                answer = (name == null ? asked : asked.attribute(Tag.NAME)).send();
             } catch (KmipException failure) {
                 if (failure.resultReason() == ResultReason.ITEM_NOT_FOUND
                     || failure.resultReason() == ResultReason.OBJECT_NOT_FOUND
@@ -240,6 +244,14 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
                 + ": it is not to be used any more");
         }
         return found.stream().findFirst();
+    }
+
+    /** The identifier of an object found: what {@code toString} gives of another kind is not one. */
+    static String textOf(Id id) {
+        if (id.kind() != IdKind.TEXT && id.kind() != IdKind.REFERENCE) {
+            throw new IllegalStateException("the KMS answered with " + id + ", which is not the identifier of an object");
+        }
+        return id.text();
     }
 
     private static String nameOf(Item name) {

@@ -164,6 +164,26 @@ int main() {
                  client.mac("k", output()), pool.mac("k", output()));
             same(MACVerifyRequest{.unique_identifier = id, .data = output(), .mac_data = other},
                  client.mac_verify("k", output(), other), pool.mac_verify("k", output(), other));
+            // No bytes, as in 1.2.0.
+            KMIP_CHECK(client.sign("k", {}).request().data->kind == DataKind::Bytes);
+            KMIP_CHECK(client.mac("k", {}).request().data->kind == DataKind::Bytes);
+            (void)client.signature_verify("k", {}, other);
+            (void)client.mac_verify("k", {}, other);
+            (void)pool.sign("k", {});
+            (void)pool.mac("k", {});
+            (void)pool.signature_verify("k", {}, other);
+            (void)pool.mac_verify("k", {}, other);
+            // And what is bytes, and what is data, is taken as before.
+            const auto literal = OperationData::of(other);
+            auto changing = literal;
+            const auto bytes = client.preview_request(
+                SignRequest{.unique_identifier = id, .data = literal});
+            for (const auto& call : {client.sign("k", other), client.sign("k", {other}),
+                     client.sign("k", literal), client.sign("k", changing), client.sign(id, literal),
+                     client.sign("k", OperationData::of(other))}) {
+                KMIP_CHECK_EQ(call.preview(), bytes);
+            }
+            KMIP_CHECK_EQ(pool.sign("k", literal).preview(), pool.sign("k", other).preview());
         }},
         {"calls_carry_what_they_are_given", [&] {
             auto client = Client::over(std::make_unique<LoopBack>());

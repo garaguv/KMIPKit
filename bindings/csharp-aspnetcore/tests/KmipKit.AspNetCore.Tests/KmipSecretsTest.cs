@@ -165,13 +165,30 @@ public sealed class KmipSecretsTest
         {
             string why = $"does not write the State or the Name of {id}";
             Assert.Contains(why, Failure("name=" + name));
-            Assert.Contains(why, Failure(id, optional: true));
+            if (tag == "State")
+            {
+                Assert.Contains(why, Failure(id, optional: true));
+            }
+            else
+            {
+                // Its Name is not needed to find it by its identifier.
+                Assert.Equal("value", Password(id));
+            }
         }
         finally
         {
             TestServer.Get().Garbles("");
         }
         Assert.Equal("value", Password(id));
+    }
+
+    /// <summary>KMIP 3.0 may write an identifier as a Reference.</summary>
+    [Fact]
+    public void WhatIsFoundByNameIsAnIdentifier()
+    {
+        Assert.Equal("one", KmipSecretsProvider.TextOf(Id.Of("one")));
+        Assert.Equal("one", KmipSecretsProvider.TextOf(Id.Reference("one")));
+        Assert.All([Id.Name("one"), Id.Index(1), Id.Placeholder()], other => Assert.Null(KmipSecretsProvider.TextOf(other)));
     }
 
     [Fact]

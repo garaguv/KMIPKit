@@ -90,7 +90,7 @@ test('a profile without a version is not cut', async () => {
   const env = { ...environment(server, server.tls), KMIP_PROFILE: 'Cosmian' };
   for (const name of ['quickstart', 'connect', 'encrypt', 'profiles']) {
     await assert.rejects(run(`examples/${name}.ts`, env), (error: Error) => {
-      assert.doesNotMatch(String(error), /Cosmia\b/);
+      assert.match(String(error), /"Cosmian"/);
       return true;
     });
   }

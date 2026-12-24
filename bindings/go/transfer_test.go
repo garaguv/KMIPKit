@@ -167,6 +167,64 @@ func TestTransfersInOppositeDirections(t *testing.T) {
 	}
 }
 
+// calling is a transport that calls a function in each exchange.
+type calling struct {
+	loopBack
+	call func()
+}
+
+func (c *calling) Exchange(request []byte) ([]byte, error) {
+	c.call()
+	return c.loopBack.Exchange(request)
+}
+
+// TestATransferInACallbackOfAClient is refused at once, and does not wait for
+// the other client, whichever is the first to be taken.
+func TestATransferInACallbackOfAClient(t *testing.T) {
+	var transports [2]*calling
+	var clients [2]*kmipkit.Client
+	for n := range clients {
+		transports[n] = &calling{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		client, err := kmipkit.ClientOver(transports[n], kmipkit.Version21)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer client.Close()
+		clients[n] = client
+	}
+	for in := range clients {
+		held, done, answered := make(chan struct{}), make(chan struct{}), make(chan struct{})
+		transports[1-in].call = func() {
+			close(held)
+			select {
+			case <-done:
+			case <-time.After(10 * time.Second):
+				t.Error("it waits for the other client")
+			}
+		}
+		transports[in].call = func() {
+			for from := range clients {
+				_, err := kmipkit.Transfer(clients[from], clients[1-from], "old", "old.journal", nil)
+				if kindOf(err) != kmipkit.StatusInvalidArgument || !strings.Contains(err.Error(), "is in a call") {
+					t.Errorf("not refused: %v", err)
+				}
+			}
+			close(done)
+		}
+		go func() {
+			defer close(answered)
+			if _, err := clients[1-in].Query(ctx, &kmipkit.QueryRequest{}); err != nil {
+				t.Error(err)
+			}
+		}()
+		<-held
+		if _, err := clients[in].Query(ctx, &kmipkit.QueryRequest{}); err != nil {
+			t.Error(err)
+		}
+		<-answered
+	}
+}
+
 func TestTheExampleMovesAKey(t *testing.T) {
 	s, from, to := transferServers(t, "import")
 	dir := t.TempDir()

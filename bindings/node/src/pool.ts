@@ -475,7 +475,14 @@ export class AsyncPool extends Operations<'client'> {
   // ---- Changing it -------------------------------------------------------
 
   #change<T>(body: (handle: Pointer, keep: Keep) => T): T {
-    return keepingNow((keep) => body(this.#life.handle, keep));
+    const { handle } = this.#life;
+    // The getters of what is given may close the pool.
+    const release = this.#life.hold();
+    try {
+      return keepingNow((keep) => body(handle, keep));
+    } finally {
+      release();
+    }
   }
 
   /** Adds a credential sent with every request from now on: a *Credential* structure (the options

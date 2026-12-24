@@ -14,46 +14,63 @@ package kmipkit
 #include <windows.h>
 static char *kmipkit_go_library_file(void)
 {
+    // By its name: the address of a function of a DLL can be that of a jump in
+    // the program.
     HMODULE module = GetModuleHandleA("kmipkit_c.dll");
-    char *path;
+    WCHAR path[4096];
     DWORD length;
+    char *utf8;
+    int size;
     if (module == NULL) {
         return NULL;
     }
-    path = malloc(4096);
-    if (path == NULL) {
-        return NULL;
-    }
-    length = GetModuleFileNameA(module, path, 4096);
+    length = GetModuleFileNameW(module, path, 4096);
     if (length == 0 || length >= 4096) {
-        free(path);
         return NULL;
     }
-    return path;
+    size = WideCharToMultiByte(CP_UTF8, 0, path, -1, NULL, 0, NULL, NULL);
+    utf8 = size > 0 ? malloc((size_t)size) : NULL;
+    if (utf8 != NULL) {
+        WideCharToMultiByte(CP_UTF8, 0, path, -1, utf8, size, NULL, NULL);
+    }
+    return utf8;
 }
 #elif defined(__APPLE__)
-#include <mach-o/dyld.h>
+#include <dlfcn.h>
 static char *kmipkit_go_library_file(void)
 {
-    uint32_t count = _dyld_image_count();
-    for (uint32_t index = 0; index < count; index++) {
-        const char *name = _dyld_get_image_name(index);
-        if (name != NULL && strstr(name, "libkmipkit_c") != NULL) {
-            return strdup(name);
-        }
+    Dl_info library, here;
+    if (dladdr((const void *)&kmip_abi_version, &library) == 0 ||
+        dladdr((const void *)&kmipkit_go_library_file, &here) == 0 ||
+        library.dli_fbase == here.dli_fbase) {
+        return NULL;
     }
-    return NULL;
+    return strdup(library.dli_fname);
 }
 #else
 #include <link.h>
+static int kmipkit_go_holds(const struct dl_phdr_info *info, uintptr_t address)
+{
+    for (int i = 0; i < info->dlpi_phnum; i++) {
+        // Less than its size, also when the address is before it.
+        if (info->dlpi_phdr[i].p_type == PT_LOAD &&
+            address - (info->dlpi_addr + info->dlpi_phdr[i].p_vaddr) < info->dlpi_phdr[i].p_memsz) {
+            return 1;
+        }
+    }
+    return 0;
+}
+// Not dladdr, which older systems have in a library of its own.
 static int kmipkit_go_library_found(struct dl_phdr_info *info, size_t size, void *found)
 {
     (void)size;
-    if (info->dlpi_name != NULL && strstr(info->dlpi_name, "libkmipkit_c") != NULL) {
-        *(char **)found = strdup(info->dlpi_name);
-        return 1;
+    if (!kmipkit_go_holds(info, (uintptr_t)&kmip_abi_version)) {
+        return 0;
     }
-    return 0;
+    if (!kmipkit_go_holds(info, (uintptr_t)&kmipkit_go_library_found)) {
+        *(char **)found = strdup(info->dlpi_name);
+    }
+    return 1;
 }
 static char *kmipkit_go_library_file(void)
 {

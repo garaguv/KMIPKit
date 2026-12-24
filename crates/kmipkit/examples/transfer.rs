@@ -66,8 +66,11 @@ fn example(
     let options = TransferOptions::new()
         .wrapping_key(in_source, in_target)
         .only([key]);
-    let name = format!("kmipkit-example-{}.journal", std::process::id());
-    let journal = std::env::temp_dir().join(name);
+    // In a new folder: the temporary one is shared, and a file of that name
+    // could be there already.
+    let folder = std::env::temp_dir().join(common::unique_name("transfer"));
+    std::fs::create_dir(&folder).expect("a new temporary folder");
+    let journal = folder.join("old-kms.journal");
 
     let rehearsal = transfer(
         source,
@@ -88,7 +91,7 @@ fn example(
             common::retire(target, &id.as_str().into());
         }
     }
-    let _ = std::fs::remove_file(&journal);
+    let _ = std::fs::remove_dir_all(&folder);
     Ok(())
 }
 

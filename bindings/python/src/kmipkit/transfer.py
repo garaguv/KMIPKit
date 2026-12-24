@@ -182,6 +182,13 @@ def run(
         options.only.count = len(ids)
 
     error = c_void_p()
+    # Before either is held: waiting for the other here could be waiting for a
+    # transfer that waits for the call this one is in.
+    if source._life.here or target._life.here:
+        raise RuntimeError(
+            "the client is already in a call on this thread: a function "
+            "it calls (trace, request hook, transport, handler) cannot use it"
+        )
     # Always in the same order, or two transfers in opposite directions would
     # wait for each other. The same client twice is for the library to refuse.
     first, second = sorted((source, target), key=id)

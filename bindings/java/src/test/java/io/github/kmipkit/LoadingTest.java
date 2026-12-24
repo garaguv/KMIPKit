@@ -24,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
  * the binding throw: in a Java of its own, since a JVM loads it once.
  */
 class LoadingTest {
-    /** Uses the binding three times and prints what each use threw. */
+    /** Uses the binding four times and prints what each use threw. */
     public static final class Probe {
         private Probe() {}
 
@@ -32,7 +32,8 @@ class LoadingTest {
             List<Runnable> uses = List.of(
                 () -> Kmip.libraryVersion(),
                 () -> Kmip.tagName(0x420094),
-                () -> new ClientOptions().host("localhost").timeout(java.time.Duration.ofSeconds(1)));
+                () -> new ClientOptions().host("localhost").timeout(java.time.Duration.ofSeconds(1)),
+                () -> Kmip.libraryPath());
             for (Runnable use : uses) {
                 try {
                     use.run();
@@ -91,11 +92,11 @@ class LoadingTest {
         List<String> lines = probe(file.toString());
         String expected = "java.lang.UnsatisfiedLinkError: the system property kmipkit.library.path names "
             + file + ", which cannot be loaded as a library";
-        assertEquals(5, lines.size(), String.join("\n", lines));
-        assertEquals("failed 4, registered 0", lines.get(4));
+        assertEquals(6, lines.size(), String.join("\n", lines));
+        assertEquals("failed 4, registered 0", lines.get(5));
         // The options are Java: they are built without the library.
         assertEquals("no error", lines.get(2), String.join("\n", lines));
-        for (int n : new int[] {0, 1, 3}) {
+        for (int n : new int[] {0, 1, 3, 4}) {
             assertTrue(lines.get(n).startsWith(expected), lines.get(n));
             assertTrue(lines.get(n).endsWith(
                 " (docs/java/troubleshooting.md#the-library-is-found-but-cannot-be-loaded)"), lines.get(n));
@@ -113,7 +114,7 @@ class LoadingTest {
         List<String> lines = probe(file.toString());
         String expected = "java.lang.UnsatisfiedLinkError: the system property kmipkit.library.path names "
             + file + ", which is not a file";
-        assertEquals(List.of(expected, expected, "no error", expected, "failed 4, registered 0"), lines);
+        assertEquals(List.of(expected, expected, "no error", expected, expected, "failed 4, registered 0"), lines);
     }
 
     @Test

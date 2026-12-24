@@ -79,7 +79,8 @@ native code, inside a call the program made or on the thread of an
 Rules for all of them:
 
 - **They cannot use or close the object the call is for**: the client (and
-  its batch and its pool), the connection being served. Doing so throws
+  its batch and its pool), the connection being served (`peer()` and
+  `peerCertificate()` are the exception). Doing so throws
   `IllegalStateException` in the function, instead of freeing memory the
   call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a
   queue, a logger) they may use. Those of an `AsyncPool` may use the pool

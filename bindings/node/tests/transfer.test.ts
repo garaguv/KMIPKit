@@ -123,3 +123,42 @@ test('two transfers in opposite ways end, and other calls wait for them', async 
   assert.deepEqual([there.objects.length, back.objects.length], [1, 0]);
   assert.ok(asked.operations !== null);
 });
+
+test('a transfer in a function a call waits for does not wait for the other client', async () => {
+  const calls: (() => Promise<void>)[] = [];
+  const calling = async (number: number) =>
+    closing(
+      await Client.connect(
+        server.options({
+          timeoutMs: 10_000,
+          requestHook: async () => {
+            await calls[number]?.();
+            return 'send';
+          },
+        }),
+      ),
+    );
+  const [one, other] = [await calling(0), await calling(1)];
+  const held = Promise.withResolvers<void>();
+  const done = Promise.withResolvers<void>();
+  calls[1] = async () => {
+    held.resolve();
+    await done.promise;
+  };
+  const refused: unknown[] = [];
+  calls[0] = async () => {
+    for (const [source, target] of [
+      [one, other],
+      [other, one],
+    ] as const) {
+      const run = transfer.run(source, target, 'old', join(folder, 'inside.journal'));
+      refused.push(await run.catch((error: unknown) => (error as StateError).code));
+    }
+    done.resolve();
+  };
+  const busy = other.query();
+  await held.promise;
+  await one.query();
+  await busy;
+  assert.deepEqual(refused, ['ERR_KMIP_REENTRANT', 'ERR_KMIP_REENTRANT']);
+});

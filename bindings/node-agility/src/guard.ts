@@ -317,14 +317,14 @@ export class Guard extends Held {
 
   /** What the policies say of `message`: the answer of the request hook. Nothing is sent. */
   decide(message: Item): Exclude<Verdict, string> | 'send' {
-    const guard = this.life.handle;
     const encoded = message.encode();
     try {
       return withArena((arena) => {
         const decision = arena.struct(ffi.kmip_agility_decision);
         attempt(arena, (error) =>
           lib().kmip_agility_guard_decide(
-            guard,
+            // Read now: `message.encode` may be the program's, which may dispose of this.
+            this.life.handle,
             arena.bytes(encoded),
             encoded.length,
             decision.address,

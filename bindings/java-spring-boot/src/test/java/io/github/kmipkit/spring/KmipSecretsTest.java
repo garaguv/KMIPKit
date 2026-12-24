@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.Structures;
@@ -251,12 +252,26 @@ class KmipSecretsTest {
             for (String tag : List.of("State", "Name")) {
                 TestServer.get().garbles(tag);
                 assertThat(failure("kmip@name=" + name)).contains(why);
-                assertThat(failure("kmip-optional@" + id + ":none")).contains(why);
             }
+            // Its Name is not needed to find it by its identifier.
+            assertThat(password("kmip@" + id)).isEqualTo("value");
+            TestServer.get().garbles("State");
+            assertThat(failure("kmip-optional@" + id + ":none")).contains(why);
         } finally {
             TestServer.get().garbles("");
         }
         assertThat(password("kmip@" + id)).isEqualTo("value");
+    }
+
+    /** KMIP 3.0 may write an identifier as a Reference. */
+    @Test
+    void whatIsFoundByNameIsAnIdentifier() {
+        assertThat(KmipSecrets.textOf(Id.of("one"))).isEqualTo("one");
+        assertThat(KmipSecrets.textOf(Id.reference("one"))).isEqualTo("one");
+        for (Id other : List.of(Id.name("one"), Id.index(1), Id.placeholder(1))) {
+            assertThatThrownBy(() -> KmipSecrets.textOf(other)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("not the identifier of an object");
+        }
     }
 
     @Test

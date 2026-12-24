@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -98,6 +99,9 @@ struct ConnectionState {
     std::atomic<kmip_connection*> handle{nullptr};
     /// Had by whoever frees the handle, or ends a call that has `mutex`.
     std::mutex freeing;
+    /// Read once, when it is accepted: `serve` has `mutex` for as long as it lasts.
+    std::string peer;
+    std::vector<std::uint8_t> peer_certificate;
 
     ~ConnectionState() noexcept { kmip_connection_free(handle); }
 };

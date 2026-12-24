@@ -121,6 +121,17 @@ for (const [name, encoding] of Object.entries(Encoding)) {
   });
 }
 
+test('an item disposed of by the getters of a naming is not written', () => {
+  const item = Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 1);
+  const naming = {
+    get vendors() {
+      item.dispose();
+      return [];
+    },
+  };
+  assert.throws(() => item.encode(Encoding.JSON, naming), /the item was disposed of/);
+});
+
 test('the names of a vendor', () => {
   const item = Item.structure(k.Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
   assert.ok(item.encode(Encoding.JSON).includes('0x540001'));

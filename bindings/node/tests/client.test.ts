@@ -304,6 +304,28 @@ test('the hook sees each request, without its credentials, and judges it', async
   assert.ok(seen.every((message) => message.find(Tag.CREDENTIAL) === null));
 });
 
+test('a pool closed by the getters of its new settings is freed after they are set', async (t) => {
+  const pool = await AsyncPool.connect(server.options(), 1);
+  const freed = t.mock.method(library().later, 'kmip_async_pool_free');
+  const { kmip_async_pool_set_settings: set } = library().now;
+  t.mock.method(
+    library().now,
+    'kmip_async_pool_set_settings',
+    (...given: Parameters<typeof set>) => {
+      assert.equal(freed.mock.callCount(), 0);
+      return set(...given);
+    },
+  );
+  pool.setSettings({
+    get maskNames() {
+      void pool.close();
+      return undefined;
+    },
+  });
+  await pool.close();
+  assert.equal(freed.mock.callCount(), 1);
+});
+
 test('the hook a check in progress asks is kept until it ends', async (t) => {
   const released = t.mock.method(addon(), 'release');
   const pool = closing(await AsyncPool.connect(server.options(), 1));

@@ -594,6 +594,14 @@ public abstract class Response
         UnreadAttributes = Show.List(unreadAttributes);
     }
 
+    /// <summary>Erases the message as it arrived, for a response the program never sees.</summary>
+    internal void WipeRaw()
+    {
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(_rawTtlv);
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(_rawJson);
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(_rawXml);
+    }
+
     /// <summary>The raw response message in TTLV, or null if another encoding was used.</summary>
     public byte[]? RawTtlv => _rawTtlv is null ? null : (byte[])_rawTtlv.Clone();
 

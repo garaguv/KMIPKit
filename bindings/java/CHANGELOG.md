@@ -72,6 +72,9 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- `Connection.peer` and `Connection.peerCertificate` answer inside a function of the
+  handler, where they threw, in another thread while `serve` runs, where they waited for
+  it, and once the connection is closed.
 - The hint of an error of integrity names `Envelope.accept` and not the method of Rust
   (with the native library of this release).
 - On Windows, sealing, opening or rewrapping a file does not fail at once if

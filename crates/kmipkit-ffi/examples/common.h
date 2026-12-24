@@ -91,12 +91,12 @@ static inline kmip_options common_options(void)
      */
     static char product[128];
     const char *profile = common_variable("KMIP_PROFILE");
-    const char *space = profile != NULL ? strrchr(profile, ' ') : NULL;
-    if (space != NULL && (size_t)(space - profile) < sizeof product) {
-        memcpy(product, profile, (size_t)(space - profile));
-        product[space - profile] = '\0';
+    if (profile != NULL) {
+        const char *space = strrchr(profile, ' ');
+        size_t length = space != NULL ? (size_t)(space - profile) : strlen(profile);
+        snprintf(product, sizeof product, "%.*s", (int)length, profile);
         options.profile_product = product;
-        options.profile_version = space + 1;
+        options.profile_version = space != NULL ? space + 1 : "";
     }
     return options;
 }

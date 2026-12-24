@@ -111,7 +111,8 @@ pub struct RenewOptions {
     /// [`public_key`](RenewOptions::public_key) has the subject of the old
     /// certificate, as KMIP writes it. Give them if the server wants it
     /// another way. No *Name*: those of the old certificate move. No
-    /// *Activation Date* with an [`offset`](RenewOptions::offset).
+    /// *Activation Date* with an [`offset`](RenewOptions::offset), nor in a
+    /// *Re-certify* if the old certificate has a *Deactivation Date*.
     pub attributes: Vec<Attribute>,
 }
 
@@ -630,6 +631,10 @@ fn is_replaced(known: &Known, id: &str) -> Option<bool> {
     found
 }
 
+fn is_activation(attribute: &Attribute) -> bool {
+    attribute.tag() == Tag::ActivationDate
+}
+
 fn refuse(why: String) -> KeyError {
     KeyError::Client(Error::Refused(why))
 }
@@ -662,8 +667,7 @@ pub(crate) async fn renewed(
             "a Name was given for the new certificate: those of the old one move to it".to_string(),
         ));
     }
-    let dated = |own: &Attribute| own.tag() == Tag::ActivationDate;
-    if options.offset.is_some() && options.attributes.iter().any(dated) {
+    if options.offset.is_some() && options.attributes.iter().any(is_activation) {
         return Err(refuse(
             "an offset and an Activation Date were given for the new certificate: both say when it is Active, give one".to_string(),
         ));
@@ -808,7 +812,16 @@ async fn made_before(
     let mut found = Vec::new();
     for state in [State::Active, State::PreActive] {
         let also = [Tag::ObjectType.into()];
-        found.extend(search_all(client, &waiting, state, &also).await?);
+        let kind = Some(ObjectType::Certificate);
+        let named = search_all(client, &waiting, state, kind, &also).await?;
+        // The server did not look at the type, and it was asked for two.
+        if named.len() > 1 && named.iter().any(|(_, read)| is_another(read)) {
+            return Err(KeyError::NotKnown(format!(
+                "the server was asked for the certificates named {waiting:?} and gave other objects ({}, {}): whether one of them renews {id} is not known",
+                named[0].0, named[1].0
+            )));
+        }
+        found.extend(named);
     }
     found.retain(|(_, read)| !is_another(read));
     match &found[..] {
@@ -823,9 +836,11 @@ async fn made_before(
 
 /// The name of the new certificate until it has that of `old`; `None` if
 /// that has none. Of several, the same one each time: KMIP gives them in no
-/// order.
+/// order. What it was left with where a name cannot be deleted is not one.
 fn waiting(old: &Read) -> Option<String> {
-    let name = old.entry.names.iter().min()?;
+    let id = &old.entry.unique_identifier;
+    let own = old.entry.names.iter().filter(|name| !is_aside(name, id));
+    let name = own.min()?;
     Some(format!("{name}{RENEWING_SUFFIX}"))
 }
 
@@ -847,6 +862,11 @@ async fn issue(
         // KMIP copies the date if there is no Offset.
         let ends = date(&old.attributes, Tag::DeactivationDate).is_some()
             || unread(&old.attributes, &[Tag::DeactivationDate]).is_some();
+        if ends && attributes.iter().any(is_activation) {
+            return Err(refuse(format!(
+                "an Activation Date was given for the new certificate, and {id} has a Deactivation Date, which only an offset moves: give the offset instead"
+            )));
+        }
         let request = ReCertifyRequest {
             unique_identifier: Some(id.clone()),
             certificate_request_type: kind,
@@ -1068,6 +1088,7 @@ async fn settle(
             ),
         });
     }
+    let stays = waits > 0 || old.entry.state == Some(State::PreActive);
     // The first of the two dates that end it.
     let stops = date(&new.attributes, Tag::DeactivationDate);
     let ends = new.entry.not_after.into_iter().chain(stops).min();
@@ -1078,10 +1099,10 @@ async fn settle(
             let why = format!("the new certificate {id} ended at {end} {whose}");
             return Err((Dates, why));
         }
-        // With an Offset, it is of use from then on.
+        // One that is left to wait is of use from then on.
         let active = date(&new.attributes, Tag::ActivationDate);
         let active = active.unwrap_or_else(|| today() + i64::from(waits));
-        if waits > 0 && end <= active {
+        if stays && end <= active {
             let why = format!(
                 "the new certificate {id} ends at {end} {whose}, and it is not Active until {active}"
             );
@@ -1098,7 +1119,6 @@ async fn settle(
         }
     }
 
-    let stays = waits > 0 || old.entry.state == Some(State::PreActive);
     if new.entry.state == Some(State::PreActive) && !stays {
         let request = ActivateRequest {
             unique_identifier: Some(id.clone()),
@@ -1180,16 +1200,20 @@ async fn settle(
     }
 
     // Those the old one had, and those a renewal that stopped had taken.
-    if unread(&old.attributes, &[Tag::Name]).is_some() {
-        let why = format!("the names of {old_id} cannot be read: they may not have moved to {id}");
-        return Err((Unread, why));
+    for read in [old, &*new] {
+        if unread(&read.attributes, &[Tag::Name]).is_some() {
+            let whose = &read.entry.unique_identifier;
+            let why =
+                format!("the names of {whose} cannot be read: they may not have moved to {id}");
+            return Err((Unread, why));
+        }
     }
     let mut names = old.entry.names.clone();
     // What it was left with where a name cannot be deleted is not one of its.
     names.retain(|name| !is_aside(name, old_id));
     let has = new.entry.names.iter();
     for name in has.filter_map(|name| name.strip_suffix(RENEWING_SUFFIX)) {
-        if !names.iter().any(|own| own == name) {
+        if !is_aside(name, old_id) && !names.iter().any(|own| own == name) {
             names.push(name.to_string());
         }
     }

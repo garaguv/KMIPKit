@@ -210,13 +210,14 @@ int main(void)
      * named by its profile, which sets what it needs: the product and its
      * version. A server that follows KMIP needs none.
      */
-    char product[128] = "";
+    char product[128];
     const char *profile = getenv("KMIP_PROFILE");
-    const char *space = profile != NULL ? strrchr(profile, ' ') : NULL;
-    if (space != NULL && (size_t)(space - profile) < sizeof product) {
-        memcpy(product, profile, (size_t)(space - profile));
+    if (profile != NULL && profile[0] != '\0') {
+        const char *space = strrchr(profile, ' ');
+        size_t length = space != NULL ? (size_t)(space - profile) : strlen(profile);
+        snprintf(product, sizeof product, "%.*s", (int)length, profile);
         options.profile_product = product;
-        options.profile_version = space + 1;
+        options.profile_version = space != NULL ? space + 1 : "";
     }
 
     /* Connecting agrees on a KMIP version both ends speak. */

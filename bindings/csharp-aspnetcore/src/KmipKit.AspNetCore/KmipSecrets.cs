@@ -101,6 +101,9 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
     private static InvalidOperationException Wrong(string key, string why) =>
         KmipKitServiceCollectionExtensions.Wrong("Secrets:" + key, why);
 
+    /// <summary>The identifier of an object found; null of another kind.</summary>
+    internal static string? TextOf(Id id) => id.Kind is IdKind.Text or IdKind.Reference ? id.Text : null;
+
     private string? Read(Client client, string key, string reference)
     {
         InvalidOperationException Refused(string why) => Wrong(key, $"{reference}: {why}");
@@ -113,14 +116,18 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         }
         IEnumerable<string> candidates = name is null
             ? [reference]
-            : (client.Locate().WithName(name).Send().UniqueIdentifiers ?? []).Select(id => id.ToString()).Distinct();
+            : (client.Locate().WithName(name).Send().UniqueIdentifiers ?? [])
+                .Select(id => TextOf(id) ?? throw Refused($"the KMS answered with {id}, which is not the identifier of an object"))
+                .Distinct();
         var found = new List<(string Id, uint? State)>();
         foreach (string id in candidates)
         {
             GetAttributesResponse answer;
             try
             {
-                answer = client.GetAttributes(id).WithAttribute(Tag.State).WithAttribute(Tag.Name).Send();
+                var asked = client.GetAttributes(id).WithAttribute(Tag.State);
+                // Of one given by its identifier the Name is not looked at: it may be one that cannot be read.
+                answer = (name is null ? asked : asked.WithAttribute(Tag.Name)).Send();
             }
             catch (KmipException failure) when (failure.ResultReason
                 is ResultReason.ItemNotFound or ResultReason.ObjectNotFound or ResultReason.ObjectDestroyed)

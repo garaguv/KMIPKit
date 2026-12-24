@@ -47,6 +47,13 @@ TransferReport Transfer::run(Client& source, Client& target, std::string_view so
             given.only.items = kNone; // None of them, which is not all of them.
         }
     }
+    // Before either is held: waiting for the other here could be waiting for a transfer that
+    // waits for the call this one is in.
+    for (const Client* client : {&source, &target}) {
+        if (client->state_ && detail::Inside::of(client->state_.get())) {
+            detail::throw_inside("Client");
+        }
+    }
     // Always in the same order, or two transfers in opposite directions would wait for each other.
     const bool source_first = std::less<>()(source.state_.get(), target.state_.get());
     const detail::Use first(source_first ? source.state_ : target.state_);

@@ -601,6 +601,7 @@ func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {
 	expect(t, pool.Closed() && !held.Closed(), "the pool is closed, and the client it lent is not")
 	held.Close()
 	expect(t, held.Closed(), "the client is closed")
+	expect(t, (&kmipkit.Client{}).Closed() && (&kmipkit.Pool{}).Closed(), "what was never open")
 	for range 3 {
 		err := <-failures
 		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "waiting when it closed")
@@ -1270,8 +1271,11 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 	defer listener.Close()
 	client, connection := connected(t, s, listener, listener.Port())
 	served := make(chan error, 1)
+	inside := make(chan string, 1)
 	go func() {
-		_, err := connection.Serve(&kmipkit.Handler{})
+		_, err := connection.Serve(&kmipkit.Handler{OnMessage: func(kmipkit.Version) {
+			inside <- fmt.Sprintf("%s %x", connection.Peer(), connection.PeerCertificate())
+		}})
 		served <- err
 	}()
 	// Answered: it serves, and waits for the next one.
@@ -1293,7 +1297,10 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 		strings.Contains(failure.Hint, "Connection.Close"), fmt.Sprint("closed: ", err))
 	expect(t, <-closed == nil, "close")
 	expect(t, connection.Close() == nil, "close twice")
-	expect(t, connection.Peer() == "" && connection.Closed(), "closed")
+	expect(t, connection.Closed(), "closed")
+	peer := <-inside
+	expect(t, strings.HasPrefix(peer, "127.0.0.1:") && len(peer) > 200, "the peer in the handler: "+peer)
+	expect(t, peer == fmt.Sprintf("%s %x", connection.Peer(), connection.PeerCertificate()), "the peer once closed")
 }
 
 // The Client Correlation Value of a call, and of a batch, is in what is

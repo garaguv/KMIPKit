@@ -72,7 +72,8 @@ public final class Profiles {
         // A profile the library does not have, or a version it was not
         // prepared for, is an error here, before anything is sent: its message
         // names the versions the library knows.
-        Profile profile = Profile.find(named.substring(0, Math.max(space, 0)), named.substring(space + 1));
+        Profile profile = Profile.find(space < 0 ? named : named.substring(0, space),
+            space < 0 ? "" : named.substring(space + 1));
         ClientOptions profiled = Common.standardOptions().profile(profile);
         String port = Common.variable("KMIP_PROFILE_PORT");
         if (port != null) {

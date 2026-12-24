@@ -68,6 +68,12 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- `Connection.Peer` and `Connection.PeerCertificate` answer inside a function of the
+  handler, where they threw, in another thread while `Serve` runs, where they waited for
+  it, and once the connection is disposed.
+- `Envelope.Dispose` from inside a callback of a call of that envelope throws
+  `InvalidOperationException`, as the other objects do, and not
+  `LockRecursionException`.
 - `new Envelope(...)` that throws (a key that is null, a native library too old) no longer
   ends the process later, when its finalizer runs.
 - The hint of an error of integrity names `Envelope.Accept()` and not the method of Rust

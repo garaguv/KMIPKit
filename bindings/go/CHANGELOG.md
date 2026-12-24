@@ -67,6 +67,10 @@ A program that changes nothing sees this:
 
 ### Fixed
 
+- `Connection.Peer` and `Connection.PeerCertificate` answer inside a function of the
+  handler and once the connection is closed, where they gave `""` and `nil`, as if there
+  were no certificate, and in another goroutine while `Serve` runs, where they waited
+  for it.
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves

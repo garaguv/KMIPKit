@@ -94,6 +94,11 @@ auto end = conn.serve(handler);
 unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. The
 listener is still usable: a loop that serves calls `accept()` again.
 
+`conn.peer()` is the address of the server that connected, as text, and
+`conn.peer_certificate()` its certificate in DER (empty if it gave none). From
+1.3.0 on both answer in any thread, inside a function of the handler too, and once
+the connection is closed.
+
 `accept()` makes the TLS handshake too, so a server that connects holds it.
 `lopts.handshake_timeout` is how long the whole handshake may take, however its
 reads and writes are spread: past it, the handshake fails and the connection is

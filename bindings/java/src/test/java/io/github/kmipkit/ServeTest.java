@@ -381,7 +381,7 @@ class ServeTest {
             assertTrue(closed.getMessage().contains("closed by this program"), closed.getMessage());
             assertTrue(closed.hint().contains("Connection.close()"), closed.hint());
             connection.close();
-            assertThrows(IllegalStateException.class, connection::peer);
+            assertTrue(connection.peer().startsWith("127.0.0.1:"), connection.peer());
         }
     }
 

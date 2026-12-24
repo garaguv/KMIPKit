@@ -83,8 +83,11 @@ func Profile() *kmipkit.Profile {
 	if named == "" {
 		return nil
 	}
-	cut := strings.LastIndex(named, " ")
-	profile, err := kmipkit.FindProfile(named[:max(cut, 0)], named[cut+1:])
+	product, version := named, ""
+	if space := strings.LastIndex(named, " "); space >= 0 {
+		product, version = named[:space], named[space+1:]
+	}
+	profile, err := kmipkit.FindProfile(product, version)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "KMIP_PROFILE: %v\n", err)
 		os.Exit(1)
