@@ -31,16 +31,17 @@ await envelope.close(); // erases the data keys it kept
 ## Settings
 
 The second argument of `new Envelope(key, options)` (`EnvelopeOptions`), or
-the method of the same name, which waits for the calls running:
+a method of the envelope. Each method gives a promise, which waits for the
+calls running (`await envelope.accept(key)`):
 
-| Option | What it does | Default |
-|---|---|---|
-| `accept: [key]` | Also opens data sealed with another KMS key: an older one, after a rotation | Only the envelope's key |
-| `acceptAnyKey: true` | Opens data sealed with any key the client may use | Off |
-| `segmentSize` | The size of the segments it seals, 16 bytes to 16 MiB | 64 KiB |
-| `reuseDataKey: { messages, ms }` | One data key for up to so many messages, for so long | Off |
-| `reuseDataKeyBytes` | How many bytes that data key seals, up to 1 TiB | 1 GiB |
-| `cacheDataKeys: { entries, ms }` | Keeps so many opened data keys, each for so long | Off |
+| Option | Method | What it does | Default |
+|---|---|---|---|
+| `accept: [key]` | `accept(key)`, one key in each call | Also opens data sealed with another KMS key: an older one, after a rotation | Only the envelope's key |
+| `acceptAnyKey: true` | `acceptAnyKey()` | Opens data sealed with any key the client may use | Off |
+| `segmentSize` | `segmentSize(size)` | The size of the segments it seals, 16 bytes to 16 MiB | 64 KiB |
+| `reuseDataKey: { messages, ms }` | `reuseDataKey(messages, ms)` | One data key for up to so many messages, for so long | Off |
+| `reuseDataKeyBytes` | `reuseDataKeyBytes(size)` | How many bytes that data key seals, up to 1 TiB | 1 GiB |
+| `cacheDataKeys: { entries, ms }` | `cacheDataKeys(entries, ms)` | Keeps so many opened data keys, each for so long | Off |
 
 Reusing and caching save calls to the KMS.
 **While a data key is reused or cached, a KMS key that was revoked goes on
@@ -167,4 +168,5 @@ It is of one column, and asks the KMS only when it is opened: `fingerprint` is s
 `Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without
 the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`,
 `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the
-data is opened.
+data is opened. Both are synchronous: `infoFile` reads the header of the file
+on the event loop.

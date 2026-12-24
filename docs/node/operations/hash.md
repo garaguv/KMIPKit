@@ -37,7 +37,7 @@ console.log('digest:', answer.data?.toString('hex'));
 
 Computes the digest of a file in parts. It is for a program that has to use
 the cryptography of the server (a certified module, for example); if not,
-`hashlib` does the same without sending the file.
+`createHash` of `node:crypto` does the same without sending the file.
 
 ```ts
 import { createReadStream } from 'node:fs';

@@ -194,7 +194,7 @@ const PARTS: Record<string, () => Promise<void> | void> = {
       'a server that follows KMIP': options,
       'Cosmian KMS 5.30.0': {
         ...options,
-        port,
+        port, // the one where it speaks HTTPS
         https: true,
         encoding: Encoding.JSON,
         profile: Profile.find('Cosmian KMS', '5.30.0'),

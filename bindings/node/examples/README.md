@@ -7,13 +7,10 @@ any knowledge of the protocol. They are the examples of the C library
 the Rust library ([`crates/kmipkit/examples`](../../../crates/kmipkit/examples))
 written in TypeScript: the same steps, the same output. Node.js runs them as
 they are, with no compiler. The guide of the Node.js package
-([`docs/node.md`](../../../docs/node.md)) shows four of them
-whole, with what they print, and its tests run them and compare:
-`quickstart.ts` in [`docs/node.md`](../../../docs/node.md),
-`batch.ts` in [batches](../../../docs/node/batches.md), `listener.ts` in
-[answering the server](../../../docs/node/server-requests.md) and
-`profiles.ts` in [connecting](../../../docs/node/connecting.md). `profiles.ts` is
-`profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`,
+([`docs/node.md`](../../../docs/node.md)) shows `quickstart.ts` whole, with
+what it prints, and what `batch.ts` and `reencrypt.ts` print is in
+[batches](../../../docs/node/batches.md): its tests run the three and compare.
+`profiles.ts` is `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`,
 `profiles.py` and
 `examples/profiles` in the other languages ([profiles.md](../../../docs/profiles.md#in-each-language)).
 
@@ -102,8 +99,8 @@ not a cipher), *Discover Versions* and *Query* (without saying which
 product it is) ([how](../../../docs/testing.md#the-fake-server)): enough for
 `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`,
 `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `connect.ts`, `key-lifecycle.ts` and
-`config-secret.ts` (both with `KMIP_PROFILE="Cosmian KMS 5.30.0"`) and `profiles.ts` (its HTTPS port as the
-second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it
+`config-secret.ts` (these last two with `KMIP_PROFILE="Cosmian KMS 5.30.0"`) and `profiles.ts` (its HTTPS port
+as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it
 does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`,
 `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which
 does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it

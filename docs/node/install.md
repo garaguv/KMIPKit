@@ -25,7 +25,7 @@ The first version is 1.3.0:
 
 ```bash
 npm install kmipkit
-npm install kmipkit-agility     # only for crypto-agility; it brings nothing but itself
+npm install kmipkit-agility     # only for crypto-agility; it needs kmipkit and nothing else
 ```
 
 - **No script runs** when it is installed: `npm install --ignore-scripts`

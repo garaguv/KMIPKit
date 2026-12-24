@@ -28,9 +28,11 @@ await kms.close();
   your own.
 - `observePool` gives a function that stops reporting that pool. It does not
   keep the pool alive.
-- **The span of a call has no parent**: it is made when the call ends, from
-  what the library tells, outside the context of the request that made the
-  call. Its start and duration are the call's.
+- The span of a call of a `Client`, or of one lent by a `Pool`, has as its
+  parent the span that was active where the call was made. **The span of a
+  call of an `AsyncPool` has no parent**: what the library tells of it comes
+  outside the context of the call. The span is made when the call ends; its
+  start and duration are the call's.
 - No attribute has an identifier, a name or a secret.
 
 [`examples/telemetry.ts`](../../bindings/node/examples/telemetry.ts) keeps

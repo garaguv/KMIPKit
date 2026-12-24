@@ -51,11 +51,9 @@ async function setDefaultsOf(objectType: ObjectType, attributes: Item): Promise<
   const { defaultsInformation } = await client.query({
     queryFunctions: [QueryFunction.QUERY_DEFAULTS_INFORMATION],
   });
-  const kept = (defaultsInformation?.children(Tag.OBJECT_DEFAULTS) ?? [])
-    .filter(
-      (defaults) => defaults.child(Tag.OBJECT_TYPE)?.getEnumeration() !== objectType,
-    )
-    .map((defaults) => defaults.clone());
+  const kept = (defaultsInformation?.children(Tag.OBJECT_DEFAULTS) ?? []).filter(
+    (defaults) => defaults.child(Tag.OBJECT_TYPE)?.getEnumeration() !== objectType,
+  );
   const added = Item.structure(
     Tag.OBJECT_DEFAULTS,
     Item.enumeration(Tag.OBJECT_TYPE, objectType),

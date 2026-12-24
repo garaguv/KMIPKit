@@ -84,8 +84,8 @@ import {
 
 async function customerKey(masterId: string, customer: string): Promise<string> {
   const name = `customer-${customer}`;
-  const found = (await client.locate({ name })).uniqueIdentifiers;
-  if (found) {
+  const found = (await client.locate({ name })).uniqueIdentifiers ?? [];
+  if (found.length > 0) {
     return String(found[0]);
   }
   const parameters = Item.structure(

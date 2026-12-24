@@ -28,6 +28,8 @@ console.log('no contact any more');
 ```
 
 For an attribute with several values, this removes all of them.
+`client.deleteAttribute` takes a tag or an item; a `DeleteAttributeRequest`
+made by the program takes an item only (*Attribute Reference*).
 
 ## Advanced example
 

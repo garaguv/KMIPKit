@@ -77,7 +77,7 @@ async function restore(backup: ExportResponse, overwrite = false): Promise<boole
 }
 ```
 
-With `overwrite: true` the key that was there is lost. Read it with *Export*
+With `restore(backup, true)` the key that was there is lost. Read it with *Export*
 first if something may still need it.
 
 <!-- generated: reference -->

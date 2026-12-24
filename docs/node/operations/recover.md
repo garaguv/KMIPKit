@@ -65,7 +65,7 @@ console.log((await client.get(key)).uniqueIdentifier, 'is available');
 ```
 
 If the server has no asynchronous operations, give this call a longer limit
-of its own: `Call(exchangeTimeoutMs=...)` ([call](../settings.md#call)).
+of its own: `call: { exchangeTimeoutMs: 600_000 }` ([call](../settings.md#call)).
 Each read still waits `timeoutMs` of `Options` at most
 ([timeouts](../settings.md#timeouts)).
 

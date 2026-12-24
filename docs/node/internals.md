@@ -9,8 +9,8 @@ to decide whether to trust it. The reasons are in
 | Piece | What it is |
 |---|---|
 | `native/addon.c` | The addon, in C over Node-API: it opens `kmipkit_c`, calls its functions on the thread of JavaScript or on threads of its own, and brings to JavaScript the functions that the library calls back. It knows nothing of KMIP. |
-| `native/calls.h`, `src/ffi.ts` | Generated from the headers of the two C libraries: how each function is called, and where each field of each structure is |
-| `src/constants.ts`, `src/names.ts`, `src/operations.ts` | Generated: tags and enumerations; the JavaScript names of what the library names in its messages; the request and response classes and the methods |
+| `native/calls.h`, `src/ffi.ts` (and that of `bindings/node-agility`) | Generated from the headers of the two C libraries: how each function is called, and where each field of each structure is |
+| `src/constants.ts`, `src/vendors.ts`, `src/names.ts`, `src/operations.ts` | Generated: tags and enumerations; the vendor extensions; the JavaScript names of what the library names in its messages; the request and response classes and the methods |
 | `src/native.ts` | Finds and loads the library and the addon, and checks the ABI and the functions |
 | `src/values.ts`, `src/convert.ts` | Check each value before it crosses, copy it to memory of the call, erase it after, and turn a C response into its class |
 | `src/life.ts` | When a native object may be freed: the calls in progress, closing, and what was collected without being closed |

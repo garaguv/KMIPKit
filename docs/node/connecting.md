@@ -207,7 +207,7 @@ const servers: Record<string, Options> = {
   'a server that follows KMIP': options,
   'Cosmian KMS 5.30.0': {
     ...options,
-    port,
+    port, // the one where it speaks HTTPS
     https: true,
     encoding: Encoding.JSON,
     profile: Profile.find('Cosmian KMS', '5.30.0'),
@@ -449,6 +449,9 @@ await overTunnel.close();
 
 - `exchange` gives the response message or a promise of it. What it throws
   fails that request as a `ConnectionFailure` with the text of the error.
+- `exchange` also receives an `AbortSignal`, its second argument, of use in an
+  `AsyncPool` ([there](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own)):
+  a client waits for each exchange until it ends.
 - `version` is the KMIP version to speak; without it, the server is asked
   with a first exchange.
 - Nothing is sent twice and nothing is opened again. Once an exchange

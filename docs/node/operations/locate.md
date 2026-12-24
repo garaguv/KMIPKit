@@ -26,7 +26,7 @@ Finds the objects that have a name.
 
 ```ts
 const found = (await client.locate({ name: 'invoices-2026' })).uniqueIdentifiers ?? [];
-if (!found) {
+if (found.length === 0) {
   console.log('there is none');
 }
 for (const identifier of found) {

@@ -13,4 +13,6 @@ export const GIVEN: Record<string, string> = {
   signature: 'Buffer',
   certificateRequest: 'Buffer',
   handler: "import('kmipkit').Handler",
+  // The function that docs/node/keys.md shows whole before it is used.
+  secret: "(client: import('kmipkit').Client, reference: string) => Promise<string>",
 };

@@ -66,7 +66,6 @@ let reserved = 0;
 
 /** Takes one use from the block, and another block when it ends. */
 async function mayEncryptOne(): Promise<boolean> {
-  /*TODO global reserved*/
   if (reserved === 0) {
     try {
       await client.getUsageAllocation({

@@ -52,7 +52,7 @@ says how it ended and `problems` why.
 
 | Field | What it is | Default |
 |---|---|---|
-| `connection` | `Options` with the host, TLS, the times, the credential, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it. | Required |
+| `connection` | `Options` with the host, TLS, the times, the credential, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it. | Required |
 | `tlsPort`, `httpsPort` | The ports of KMIP over TLS and over HTTPS | 5696, 9998 |
 | `transports` | Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS` | The four |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `'cosmian'` | None |
