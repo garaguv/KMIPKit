@@ -663,13 +663,7 @@ pub unsafe extern "C" fn kmip_agility_guard_start(
                     if_due: task.kind == 3,
                 }
             }
-            4 => {
-                let mut options = InventoryOptions::default();
-                if task.page_size > 0 {
-                    options.page_size = task.page_size;
-                }
-                Asked::Inventory(options)
-            }
+            4 => Asked::Inventory(pages_of(task.page_size)),
             5 => Asked::Migrate {
                 recipe: recipe()?,
                 name: name()?,
@@ -738,6 +732,34 @@ fn started(steps: Steps, version: Version) -> *mut kmip_agility_steps {
     }))
 }
 
+/// Begins to read the keys of a server without policies, as
+/// `kmip_agility_guard_start` begins a task.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_inventory_start(
+    page_size: u32,
+    version: u32,
+    out: *mut *mut kmip_agility_steps,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(out, "out")?;
+        let version = version_of(version)?;
+        let steps = Steps::inventory(pages_of(page_size), version);
+        // SAFETY: checked not null.
+        unsafe { *out = started(steps, version) };
+        Ok(())
+    })
+}
+
+/// How an inventory is read; 0: the default.
+fn pages_of(page_size: u32) -> InventoryOptions {
+    let options = InventoryOptions::default();
+    match page_size {
+        0 => options,
+        size => options.page_size(size),
+    }
+}
+
 /// Begins to read the certificates of a server, as `kmip_agility_guard_start`
 /// begins a task: those that end in `within_seconds` are marked.
 #[unsafe(no_mangle)]
@@ -751,11 +773,8 @@ pub unsafe extern "C" fn kmip_agility_certificates_start(
     call(error, || {
         required(out, "out")?;
         let version = version_of(version)?;
-        let mut options = InventoryOptions::default();
-        if page_size > 0 {
-            options.page_size = page_size;
-        }
-        let steps = Steps::certificates(Duration::from_secs(within_seconds), options, version);
+        let within = Duration::from_secs(within_seconds);
+        let steps = Steps::certificates(within, pages_of(page_size), version);
         // SAFETY: checked not null.
         unsafe { *out = started(steps, version) };
         Ok(())

@@ -41,6 +41,13 @@ export interface InventoryCertificate {
   readonly expiring: boolean | null;
   /** Why it, or its *State*, could not be read. */
   readonly error: string | null;
+  /** What it was signed with, by its name in OpenSSL: `sha256WithRSAEncryption`. From 1.4.0 on, as the
+   * two after it, with kmipkit_agility_c 1.3.0. */
+  readonly signatureAlgorithm?: string | null;
+  /** The algorithm of its public key, by its name in KMIP: `RSA`, `EC`, `ML-DSA-65`. */
+  readonly keyAlgorithm?: string | null;
+  /** The bits of an RSA, a DSA or an EC key. */
+  readonly keyLength?: number | null;
 }
 
 /** The certificates a client sees. */
@@ -48,6 +55,8 @@ export interface CertificateInventory {
   readonly certificates: readonly InventoryCertificate[];
   /** False if the server did not give every certificate it says it has. */
   readonly complete: boolean;
+  /** The library's JSON of it, for `Inventory.cbom` (from 1.4.0 on); a copy of this does not have it. */
+  readonly json?: string | null;
 }
 
 /** What `renewCertificate` did: the server has the new certificate, `created`, whatever the `problems`
@@ -87,7 +96,9 @@ export async function certificates(
     lib().kmip_agility_certificates_start(within, size, client.version, out, error),
   );
   const answer = JSON.parse(json!) as { complete: boolean; certificates: CertificateJson[] };
-  return { certificates: answer.certificates.map(certificateOf), complete: answer.complete };
+  const found = { certificates: answer.certificates.map(certificateOf), complete: answer.complete };
+  // It says the same as the other two again: not shown nor compared.
+  return Object.defineProperty(found, 'json', { value: json });
 }
 
 /** How `renewCertificate` renews one. */
@@ -173,6 +184,9 @@ interface CertificateJson {
   replaced_by: string | null;
   expiring: boolean | null;
   error: string | null;
+  signature_algorithm?: string | null;
+  key_algorithm?: string | null;
+  key_length?: number | null;
 }
 
 function certificateOf(value: CertificateJson): InventoryCertificate {
@@ -191,5 +205,8 @@ function certificateOf(value: CertificateJson): InventoryCertificate {
     replacedBy: value.replaced_by,
     expiring: value.expiring,
     error: value.error,
+    signatureAlgorithm: value.signature_algorithm ?? null,
+    keyAlgorithm: value.key_algorithm ?? null,
+    keyLength: value.key_length ?? null,
   };
 }

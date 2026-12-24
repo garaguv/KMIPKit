@@ -216,6 +216,13 @@ def test_the_certificates(server: Server) -> None:
     assert len(run(server, "certificate_expiry.py", port=port)) == 1
 
 
+def test_the_cbom(server: Server) -> None:
+    printed = "\n".join(run(server, "kms_cbom.py", port=server.certificates()))
+    assert '"specVersion": "1.6"' in printed
+    assert '"assetType": "certificate"' in printed
+    assert '"name": "web-key"' in printed
+
+
 def test_the_central_server(server: Server) -> None:
     lines = run(server, "central.py")
     assert lines[0].startswith("the central server listens on 127.0.0.1:"), lines

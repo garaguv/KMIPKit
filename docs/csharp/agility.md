@@ -90,7 +90,7 @@ refuses, or warns of, a program that asks for another `KmipKit`.
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default), `VendorAttribute`, `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `Other`, as for `Mode`. |
 | `Finding` | What a rule did or found: the policy, the rule, its `FindingKind` (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `Other`, a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends, to send another way. |
-| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `ServerConnection`, `Store`, `StoreOptions`, `Change` (its `ChangeKind`; `Other` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
 | `Profiles` | `Load(path)` and `LoadText(text)`: a [server profile](../profiles/format.md) loaded into the agility library, for `ServerConnection.ProfileProduct`. Each library has its own: one loaded with the core's `Profile` is not seen here, so a program that needs one in both loads it in both. |
@@ -187,8 +187,8 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.Inventory(client, pageSize)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `Created` and `Replaced`, a `Created` each; `State`, `PublicState`, `ReplacedState` and `ReplacedPublicState`, read afterwards (null if one could not be read, or there is no public key); and `Problems`. |
 | `RotationProblem` | The `Message`, with the identifier of the key, and the `Kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `Csv()` and `Cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): with a `kmipkit_agility_c` older than 1.1.0 they throw `NotSupportedException`, and of an `Inventory` that your program made without its `Json`, `InvalidOperationException`. Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
-| `RulesToday` | Whether the rules would allow the key today: `Answer` (`Allowed`, `Refused`, `Unknown`), the `Policy` and the `Rule` that refuse it, and `Why`. |
+| `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `Csv()` and `Cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): with a `kmipkit_agility_c` older than 1.1.0 they throw `NotSupportedException`, and of an `Inventory` that your program made without its `Json`, `InvalidOperationException`. Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `Policies` and `Recipe` (those its mark names), `Today`, `Due` (null if it is not known) and `Error`, why it could not be read. |
+| `RulesToday` | Whether the rules would allow the key today: `Answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `Policy` and the `Rule` that refuse it, and `Why`. |
 | `MarkedPolicy` | The `Name`, `Version` and `Serial` of a policy in a mark. |
 
 What fails is an `AgilityException` whose `Status` is `NotFound` (no
@@ -312,7 +312,7 @@ policy nor a guard: a client is enough.
 | `Certificates.List(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `TimeSpan`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
 | `Certificates.Renew(client, id, options)` | Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `Certificates.RenewingSuffix` until it takes the name. |
 | `RenewOptions` | `Offset`, a `TimeSpan`; `PublicKey`, that of a new pair of the server; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. |
-| `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (null if it is not known) and `Error`. |
+| `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (null if it is not known) and `Error`; from 1.4.0 on, `SignatureAlgorithm` (its name in OpenSSL), `KeyAlgorithm` (that of its public key, its name in KMIP) and `KeyLength` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `Created` and `Replaced`, an `InventoryCertificate` each, read afterwards; and the `Problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -367,6 +367,41 @@ private static void Renew(Client client, string id)
     }
     // The old one is still in the server, and Active: revoke it once the
     // new one is installed everywhere.
+}
+```
+
+## What is in the KMS, without policies
+
+From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
+in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
+inventory without policies leaves out:
+[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
+[without policies](../agility.md#without-policies).
+
+| Item | What it is |
+|---|---|
+| `Inventory.Read(client, pageSize)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `MadeUnder` is `MadeUnder.NotAsked`, `Today.Answer` is `RulesAnswer.NotAsked`, `Policies` is empty, and `Recipe` and `Due` are null. `Error` also says which attribute the server gave and cannot be read. |
+| `inventory.Cbom(certificates)` | The CBOM with the `CertificateInventory` that `Certificates.List` gave, of this inventory or of a guard's. `inventory.Cbom()` has the keys only. No request is sent. `InvalidOperationException` if your program made one of the two without its `Json`. |
+
+With an older library both throw `NotSupportedException`.
+The texts of the inventory come from the server: escape them before they go to a terminal.
+The CBOM is JSON, and has them escaped as JSON does.
+[`KmsCbomExample.cs`](../../bindings/csharp-agility/examples/KmsCbomExample.cs) prints the CBOM of a KMS and changes nothing:
+
+<!-- csharp-example: bindings/csharp-agility/examples/KmsCbomExample.cs#cbom -->
+```csharp
+private static string Cbom(Client client)
+{
+    Inventory keys = Inventory.Read(client);
+    foreach (InventoryKey key in keys.Keys)
+    {
+        if (key.Error is not null)
+        {
+            Console.Error.WriteLine($"not read: {Common.Escaped(key.UniqueIdentifier)}: {Common.Escaped(key.Error)}");
+        }
+    }
+    // The time is for Expiring, which a CBOM does not say.
+    return keys.Cbom(Certificates.List(client, TimeSpan.Zero));
 }
 ```
 

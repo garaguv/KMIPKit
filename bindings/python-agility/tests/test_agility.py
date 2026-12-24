@@ -520,7 +520,11 @@ def test_a_library_older_than_the_certificates_loads_and_only_they_fail(
         """One of 1.1.0."""
 
         def __getattr__(self, name: str) -> Any:
-            if name in ("kmip_agility_certificates_start", "kmip_agility_renewal_start"):
+            if name in (
+                "kmip_agility_certificates_start",
+                "kmip_agility_renewal_start",
+                "kmip_agility_inventory_start",
+            ):
                 raise AttributeError(name)
             return super().__getattr__(name)
 
@@ -534,6 +538,8 @@ def test_a_library_older_than_the_certificates_loads_and_only_they_fail(
     ):
         with pytest.raises(NotImplementedError, match=r"older than 1\.2\.0"):
             call()
+    with pytest.raises(NotImplementedError, match=r"older than 1\.3\.0"):
+        agility.inventory(nobody)
 
 
 def test_a_library_older_than_the_tls_of_a_central_server_is_refused(

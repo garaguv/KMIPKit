@@ -28,6 +28,9 @@ never asked for: it stays in the KMS.
 | [Go](go/agility.md#certificates-that-expire-and-their-renewal) | `Certificates` | `RenewCertificate` |
 | [Node.js](node/agility.md#certificates-that-expire-and-their-renewal) | `certificates` | `renewCertificate` |
 
+The CBOM of the KMS can have the certificates too, with the keys
+([The certificates in the CBOM](agility.md#the-certificates-in-the-cbom)).
+
 ## Which end soon
 
 ```bash

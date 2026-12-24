@@ -287,6 +287,7 @@ sends](node/operations.md), and the ones
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import | [Taking a key to a cloud](node/byok.md) | [`byok.ts`](../bindings/node/examples/byok.ts) |
 | Move the keys of a server to another | [Moving keys to another server](node/transfer.md) | [`transfer.ts`](../bindings/node/examples/transfer.ts) |
 | Know which certificates of the KMS end soon, and have them issued again | [Certificates that expire, and their renewal](node/agility.md#certificates-that-expire-and-their-renewal) | [`certificate-expiry.ts`](../bindings/node-agility/examples/certificate-expiry.ts) |
+| Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on) | [What is in the KMS, without policies](node/agility.md#what-is-in-the-kms-without-policies) | [`kms-cbom.ts`](../bindings/node-agility/examples/kms-cbom.ts) |
 
 ### Guarantees and internals
 

@@ -10,6 +10,17 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `kmip_agility_inventory_cbom` writes the CBOM of an inventory with the certificates that
+  `kmip_agility_certificates` gave, each with its subject, issuer, dates, the algorithm
+  of its signature and its public key (docs/agility.md, "The certificates in the CBOM").
+  `kmip_agility_inventory_export` is as before.
+- `kmip_agility_inventory_without_policies` reads the keys of a server without a guard:
+  its JSON has no `made_under`, `policies`, `recipe`, `today` nor `due`. For a program
+  that sends the requests itself, `kmip_agility_inventory_start`.
+- The JSON of a certificate has `signature_algorithm`, `key_algorithm` and `key_length`.
+
 ### Fixed
 
 - A certificate whose *State* the server gives and cannot be read is not renewed:

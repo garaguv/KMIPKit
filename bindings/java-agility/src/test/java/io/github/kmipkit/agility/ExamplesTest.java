@@ -156,6 +156,14 @@ class ExamplesTest {
     }
 
     @Test
+    void theCbom() throws Exception {
+        String printed = String.join("\n", runOn(TestServer.get().certificates(), "KmsCbomExample"));
+        assertTrue(printed.contains("\"specVersion\": \"1.6\""), printed);
+        assertTrue(printed.contains("\"assetType\": \"certificate\""), printed);
+        assertTrue(printed.contains("\"name\": \"web-key\""), printed);
+    }
+
+    @Test
     void theAsynchronousPool() throws Exception {
         List<String> lines = run("PolicyAsyncExample");
         assertEquals(2, lines.size(), lines.toString());

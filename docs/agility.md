@@ -381,21 +381,99 @@ two formats, for a spreadsheet or for tools that read a bill of materials:
 Both are written by the library from the inventory already read: no new
 request is sent.
 
+#### The certificates in the CBOM
+
 Certificates have a list of their own, with the date each one ends, and are
 renewed in another way: [Certificates](certificates.md), which says from which version.
+From 1.4.0 on (1.3.0 of Rust, C and Go) the CBOM can have them too. The program
+reads the list and gives it to the inventory, which writes both; if it does not, the
+CBOM has the keys only, as before:
+
+| Language | The CBOM with the certificates | The inventory without policies |
+|---|---|---|
+| The command line | `--format cbom --certificates` | [`kmipkit inventory`](cli.md#kmipkit-inventory) |
+| [Rust](rust/agility.md#what-is-in-the-kms-without-policies) | `Inventory::cbom_with` | `inventory`, `inventory_async` |
+| [C](c/agility.md#what-is-in-the-kms-without-policies) | `kmip_agility_inventory_cbom` | `kmip_agility_inventory_without_policies` |
+| [Java](java/agility.md#what-is-in-the-kms-without-policies) | `Inventory.cbom(certificates)` | `Inventory.read` |
+| [C#](csharp/agility.md#what-is-in-the-kms-without-policies) | `Inventory.Cbom(certificates)` | `Inventory.Read` |
+| [C++](cpp/agility.md#what-is-in-the-kms-without-policies) | `Inventory::cbom(certificates)` | `inventory` |
+| [Python](python/agility.md#what-is-in-the-kms-without-policies) | `Inventory.cbom(certificates)` | `inventory` |
+| [Go](go/agility.md#what-is-in-the-kms-without-policies) | `Inventory.CBOMWith` | `ReadInventory` |
+| [Node.js](node/agility.md#what-is-in-the-kms-without-policies) | `Inventory.cbom(certificates)` | `inventory` |
+
+Each certificate is a `cryptographic-asset` of type `certificate`:
+
+```json
+{
+  "type": "cryptographic-asset",
+  "bom-ref": "certificate:5b2e90",
+  "name": "web",
+  "cryptoProperties": {
+    "assetType": "certificate",
+    "certificateProperties": {
+      "certificateFormat": "X.509",
+      "subjectName": "CN=web.example.com, O=Example",
+      "issuerName": "CN=Example CA",
+      "notValidBefore": "2026-01-01T09:30:00Z",
+      "notValidAfter": "2027-01-01T09:30:00Z",
+      "signatureAlgorithmRef": "algorithm:sha256WithRSAEncryption",
+      "subjectPublicKeyRef": "key:88c1d4"
+    }
+  },
+  "properties": [
+    { "name": "kmipkit:state", "value": "Active" },
+    { "name": "kmipkit:serial-number", "value": "1234" },
+    { "name": "kmipkit:alternative-name", "value": "DNS:web.example.com" }
+  ]
+}
+```
+
+- `subjectPublicKeyRef` is the public key of the server the certificate is
+  linked to. If it has no such link, or the inventory has not got that key, the key
+  is a component of its own, `certificate-key:` and the identifier of the
+  certificate, with the algorithm and the size the certificate says and whether it
+  resists a quantum computer; and `kmipkit:public-key` is the link, if there is one.
+- The algorithm of the signature has its name in OpenSSL. It is that of the
+  authority's key, not of the certificate's.
+- `kmipkit:alternative-name` is there once for each name, and
+  `kmipkit:replaced-by` is the certificate that replaces it.
+- One that could not be read, or is not X.509, has `kmipkit:error`, which says
+  why, and only what is known.
+- `kmipkit:complete` is `true` only if every key and every certificate was listed.
+- Whether it ends soon is not there: it depends on the day somebody asks. The
+  date is.
+
+The document follows the schema of CycloneDX 1.6 as we read it; the tests of the
+repository do not validate it against the schema.
+
+#### Without policies
+
+A program that has no policies can make the inventory too, from 1.4.0 on (1.3.0 of
+Rust, C and Go), with a client and no guard: to know what is in the KMS, or to
+write the CBOM. Of each key it says its type, names, state, algorithm and length,
+and whether it resists a quantum computer. **It says nothing of the policies**: not
+that a key is allowed, nor that it is not due. In the answer those fields say that it
+was not asked; the CBOM has not got them, and in the CSV, whose columns are always the
+same, they are empty.
+
+It asks for fewer attributes, and the rest is as above: every page, one request for each
+key, and a key that cannot be read is listed with its error. That error also says
+if the server gave one of those attributes in a way that cannot be read (`its State
+cannot be read`): a key whose state is not known may be a compromised one.
 
 #### From the terminal
 
 The command line [`kmipkit`](cli.md) (from 1.1.0 on) runs the same checks
 with no program to write: `policy validate` offline, `policy check` against
-the KMS, `policy inventory` (exit status 3 when a key breaks the policies)
+the KMS, `policy inventory` (exit status 3 when a key breaks the policies;
+[`kmipkit inventory`](cli.md#kmipkit-inventory) is the one without policies)
 and `policy rotate` of the keys that are due; `--policy` makes what any of
 its commands creates follow the policies.
 
 ```bash
 kmipkit policy validate policies/
 kmipkit policy inventory policies/ --json
-kmipkit policy inventory policies/ --format cbom > cbom.json
+kmipkit policy inventory policies/ --format cbom --certificates > cbom.json
 kmipkit policy rotate policies/ --dry-run
 kmipkit key create --policy policies/ --recipe payments-dek --name payments --activate
 ```
@@ -786,8 +864,7 @@ C ABI of its own, as they reach the library.
 
 Each is a whole program. In the seven languages on the C library, the tests
 of the package run it against the repository's test server; the nightly
-run against Cosmian KMS runs them in the eight, all but the last one, of the
-certificates:
+run against Cosmian KMS runs them in the eight:
 
 | What it shows | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|---|---|---|---|---|---|---|---|
@@ -805,6 +882,7 @@ certificates:
 | A key by name, rotation, the inventory | [`policy_rotate.rs`](../crates/kmipkit-agility/examples/policy_rotate.rs) | [`policy_rotate.c`](../crates/kmipkit-agility-ffi/examples/policy_rotate.c) | [`PolicyRotateExample.java`](../bindings/java-agility/examples/PolicyRotateExample.java) | [`PolicyRotateExample.cs`](../bindings/csharp-agility/examples/PolicyRotateExample.cs) | [`policy_rotate.cpp`](../bindings/cpp-agility/examples/policy_rotate.cpp) | [`policy_rotate.py`](../bindings/python-agility/examples/policy_rotate.py) | [`policy_rotate`](../bindings/go-agility/examples/policy_rotate/main.go) | [`policy-rotate.ts`](../bindings/node-agility/examples/policy-rotate.ts) |
 | Migration, re-encryption, two signatures | [`policy_migrate.rs`](../crates/kmipkit-agility/examples/policy_migrate.rs) | [`policy_migrate.c`](../crates/kmipkit-agility-ffi/examples/policy_migrate.c) | [`PolicyMigrateExample.java`](../bindings/java-agility/examples/PolicyMigrateExample.java) | [`PolicyMigrateExample.cs`](../bindings/csharp-agility/examples/PolicyMigrateExample.cs) | [`policy_migrate.cpp`](../bindings/cpp-agility/examples/policy_migrate.cpp) | [`policy_migrate.py`](../bindings/python-agility/examples/policy_migrate.py) | [`policy_migrate`](../bindings/go-agility/examples/policy_migrate/main.go) | [`policy-migrate.ts`](../bindings/node-agility/examples/policy-migrate.ts) |
 | The certificates that expire, and their renewal | [`certificate_expiry.rs`](../crates/kmipkit-agility/examples/certificate_expiry.rs) | [`certificate_expiry.c`](../crates/kmipkit-agility-ffi/examples/certificate_expiry.c) | [`CertificateExpiryExample.java`](../bindings/java-agility/examples/CertificateExpiryExample.java) | [`CertificateExpiryExample.cs`](../bindings/csharp-agility/examples/CertificateExpiryExample.cs) | [`certificate_expiry.cpp`](../bindings/cpp-agility/examples/certificate_expiry.cpp) | [`certificate_expiry.py`](../bindings/python-agility/examples/certificate_expiry.py) | [`certificate_expiry`](../bindings/go-agility/examples/certificate_expiry/main.go) | [`certificate-expiry.ts`](../bindings/node-agility/examples/certificate-expiry.ts) |
+| What is in the KMS, as a CBOM and without policies | [`kms_cbom.rs`](../crates/kmipkit-agility/examples/kms_cbom.rs) | [`kms_cbom.c`](../crates/kmipkit-agility-ffi/examples/kms_cbom.c) | [`KmsCbomExample.java`](../bindings/java-agility/examples/KmsCbomExample.java) | [`KmsCbomExample.cs`](../bindings/csharp-agility/examples/KmsCbomExample.cs) | [`kms_cbom.cpp`](../bindings/cpp-agility/examples/kms_cbom.cpp) | [`kms_cbom.py`](../bindings/python-agility/examples/kms_cbom.py) | [`kms_cbom`](../bindings/go-agility/examples/kms_cbom/main.go) | [`kms-cbom.ts`](../bindings/node-agility/examples/kms-cbom.ts) |
 
 ## What it is not
 

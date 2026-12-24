@@ -4,8 +4,9 @@ kmipkit_agility_c 1.2.0 or later."""
 
 from __future__ import annotations
 
+import json
 from ctypes import byref, c_uint32, pointer, sizeof
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -35,7 +36,11 @@ class InventoryCertificate:
     *Deactivation Date* of the object; `public_key` and `replaced_by` are
     identifiers. `expiring` says whether it ends within the time asked, or has
     ended: False if it is not in use, and None if it is not known, which is
-    not a no; `error`, why it, or its *State*, could not be read."""
+    not a no; `error`, why it, or its *State*, could not be read. `signature_algorithm`
+    is what it was signed with, by its name in OpenSSL
+    (`sha256WithRSAEncryption`); `key_algorithm`, that of its public key, by
+    its name in KMIP (`RSA`, `EC`); `key_length`, the bits of an RSA, a DSA or
+    an EC key (from 1.4.0 on, with kmipkit_agility_c 1.3.0)."""
 
     unique_identifier: str
     names: list[str]
@@ -50,15 +55,22 @@ class InventoryCertificate:
     replaced_by: str | None
     expiring: bool | None
     error: str | None
+    #: Not compared, nor the two after it: they follow from the certificate.
+    signature_algorithm: str | None = field(default=None, compare=False)
+    key_algorithm: str | None = field(default=None, compare=False)
+    key_length: int | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
 class CertificateInventory:
     """The `certificates` a client sees; not `complete` if the server did not
-    give every certificate it says it has."""
+    give every certificate it says it has. `json` is the library's JSON of it,
+    for `Inventory.cbom` (from 1.4.0 on)."""
 
     certificates: list[InventoryCertificate]
     complete: bool
+    #: Not compared nor shown: it says the same as the other two again.
+    json: str | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -91,7 +103,9 @@ def certificates(client: Client, within: timedelta, page_size: int = 500) -> Cer
         None,
     ).answer
     return CertificateInventory(
-        [_certificate(one) for one in answer["certificates"]], answer["complete"]
+        [_certificate(one) for one in answer["certificates"]],
+        answer["complete"],
+        json.dumps(answer),
     )
 
 
@@ -173,6 +187,9 @@ def _certificate(value: dict[str, Any]) -> InventoryCertificate:
         value["replaced_by"],
         value["expiring"],
         value["error"],
+        value.get("signature_algorithm"),
+        value.get("key_algorithm"),
+        value.get("key_length"),
     )
 
 

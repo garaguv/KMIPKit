@@ -562,6 +562,7 @@ fn check(rules: RulesToday) -> Option<SignatureCheck> {
             "policy {policy:?}, rule {rule:?}: {message}"
         ))),
         RulesToday::Unknown(why) => Some(SignatureCheck::Unknown(why)),
+        RulesToday::NotAsked => Some(SignatureCheck::Unknown("no rule was asked".to_string())),
     }
 }
 

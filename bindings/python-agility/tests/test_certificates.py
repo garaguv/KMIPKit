@@ -3,6 +3,7 @@ core's package and no guard, against a server that is an authority."""
 
 from __future__ import annotations
 
+import json
 import signal
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -21,10 +22,15 @@ import kmipkit_agility as agility
 from kmipkit_agility import (
     RENEWING_SUFFIX,
     AgilityError,
+    CertificateInventory,
     InventoryCertificate,
+    MadeUnder,
     Renewed,
     RotationProblemKind,
+    Rules,
+    RulesToday,
     certificates,
+    inventory,
     renew_certificate,
 )
 from kmipkit_agility.renewal import _date
@@ -68,6 +74,32 @@ def test_the_list_says_which_expire(server: Server) -> None:
         assert broken.expiring is None and broken.not_after is None and broken.error
         with pytest.raises(ValueError, match="within is negative"):
             certificates(client, -MONTH)
+
+
+def test_the_cbom_has_them_and_needs_no_policy(server: Server) -> None:
+    with connect(server) as client:
+        web = named(client, "web")
+        assert web.signature_algorithm == "ecdsa-with-SHA256"
+        assert (web.key_algorithm, web.key_length) == ("EC", 256)
+        keys = inventory(client, page_size=1)
+        assert keys.complete
+        (key,) = [key for key in keys.keys if key.names == ["web-key"]]
+        # The server does not say its algorithm: nor does the inventory.
+        assert (key.state, key.quantum_safe, key.error) == (State.ACTIVE, None, None)
+        assert key.made_under is MadeUnder.NOT_ASKED and key.today == RulesToday(Rules.NOT_ASKED)
+        assert (key.policies, key.recipe, key.due) == ([], None, None)
+        assert ",web-key,Active,,256,unknown,,,,,," in keys.csv()
+        assert "kmipkit:rules-today" not in keys.cbom()
+
+        found = certificates(client, timedelta())
+        cbom = json.loads(keys.cbom(found))
+        (its,) = [one for one in cbom["components"] if one["name"] == "web"]
+        its = its["cryptoProperties"]["certificateProperties"]
+        assert its["subjectName"] == "CN=web.example.com, O=Example"
+        assert its["subjectPublicKeyRef"] == f"key:{web.public_key}"
+        assert '"certificate"' not in keys.cbom()
+        with pytest.raises(ValueError, match="without its JSON"):
+            keys.cbom(CertificateInventory(found.certificates, True))
 
 
 def test_the_same_key_and_a_new_one(server: Server) -> None:

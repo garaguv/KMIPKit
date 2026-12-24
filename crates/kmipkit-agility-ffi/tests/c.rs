@@ -600,6 +600,22 @@ fn the_example_of_certificates_runs() {
     assert!(!run(&[]).contains(r#""expiring":true"#));
 }
 
+/// `examples/kms_cbom.c`: the keys and the certificates, without policies.
+#[test]
+fn the_example_of_a_cbom_runs() {
+    let certificates = Certificates::new();
+    let server = servers::serve_certificates(&certificates);
+    let printed = run_example_on("kms_cbom", &[], true, &certificates, &server);
+    for expected in [
+        r#""specVersion": "1.6""#,
+        r#""assetType": "certificate""#,
+        r#""name": "web-key""#,
+    ] {
+        assert!(printed.contains(expected), "{printed}");
+    }
+    assert!(!printed.contains("kmipkit:rules-today"), "{printed}");
+}
+
 /// `examples/policy_migrate.c`: a key replaced, its data under the new one,
 /// and two signatures, of which one altered is not enough.
 #[test]

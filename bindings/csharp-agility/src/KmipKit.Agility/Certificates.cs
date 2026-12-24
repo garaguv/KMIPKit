@@ -61,7 +61,26 @@ public sealed record InventoryCertificate(
         json.Text("public_key"),
         json.Text("replaced_by"),
         json.Value("expiring")?.GetBoolean(),
-        json.Text("error"));
+        json.Text("error"))
+    {
+        SignatureAlgorithm = json.Text("signature_algorithm"),
+        KeyAlgorithm = json.Text("key_algorithm"),
+        KeyLength = json.Value("key_length")?.GetInt32(),
+    };
+
+    /// <summary>
+    /// What it was signed with, by its name in OpenSSL (<c>sha256WithRSAEncryption</c>), or null. From 1.4.0 on, as
+    /// <see cref="KeyAlgorithm"/> and <see cref="KeyLength"/>, with kmipkit_agility_c 1.3.0.
+    /// </summary>
+    public string? SignatureAlgorithm { get; init; }
+
+    /// <summary>
+    /// The algorithm of its public key, by its name in KMIP (<c>RSA</c>, <c>EC</c>, <c>ML-DSA-65</c>), or null.
+    /// </summary>
+    public string? KeyAlgorithm { get; init; }
+
+    /// <summary>The bits of an RSA, a DSA or an EC key, or null.</summary>
+    public int? KeyLength { get; init; }
 
     // X.509 has a year 0, which .NET does not: one such date is not an error of the others.
     private static DateTimeOffset? Date(JsonElement? seconds) => seconds is { } value
@@ -75,7 +94,23 @@ public sealed record InventoryCertificate(
 public sealed record CertificateInventory(IReadOnlyList<InventoryCertificate> Certificates, bool Complete)
 {
     internal static CertificateInventory Of(JsonElement json) => new(
-        json.GetProperty("certificates").All(InventoryCertificate.Of), json.GetProperty("complete").GetBoolean());
+        json.GetProperty("certificates").All(InventoryCertificate.Of), json.GetProperty("complete").GetBoolean())
+    {
+        Json = json.GetRawText(),
+    };
+
+    /// <summary>The library's JSON of it, for <see cref="Inventory.Cbom(CertificateInventory)"/> (from 1.4.0 on).</summary>
+    public string? Json { get; init; }
+
+    /// <summary>Whether they have the same certificates and are as complete, as before 1.4.0: <see cref="Json"/> says the
+    /// same again, and is not compared.</summary>
+    public bool Equals(CertificateInventory? other) =>
+        other is not null
+        && EqualityComparer<IReadOnlyList<InventoryCertificate>>.Default.Equals(Certificates, other.Certificates)
+        && Complete == other.Complete;
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Certificates, Complete);
 }
 
 /// <summary>

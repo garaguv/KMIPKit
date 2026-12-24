@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -63,6 +64,46 @@ func TestTheListSaysWhichExpire(t *testing.T) {
 	}
 	if _, err := agility.Certificates(context.Background(), client, -month, nil); !is(err, agility.StatusInvalidArgument) {
 		t.Errorf("a negative time: %v", err)
+	}
+}
+
+func TestTheCBOMHasThemAndNeedsNoPolicy(t *testing.T) {
+	ctx, client := context.Background(), authority(t, nil)
+	web := named(t, client, "web")
+	if web.SignatureAlgorithm != "ecdsa-with-SHA256" || web.KeyAlgorithm != "EC" || web.KeyLength == nil || *web.KeyLength != 256 {
+		t.Errorf("web: %+v", web)
+	}
+	keys := must(agility.ReadInventory(ctx, client, &agility.InventoryOptions{PageSize: 1}))
+	if !keys.Complete || len(keys.Keys) != 2 {
+		t.Fatalf("%+v", keys)
+	}
+	for _, key := range keys.Keys {
+		if key.MadeUnder != agility.MadeUnderNotAsked || key.Today != (agility.RulesToday{Rules: agility.RulesNotAsked}) ||
+			key.Due != nil || key.Recipe != "" || len(key.Policies) != 0 || key.Failure != "" || !active(key.State) {
+			t.Errorf("%+v", key)
+		}
+	}
+	if csv := must(keys.CSV()); !strings.Contains(csv, ",web-key,Active,,256,unknown,,,,,,") {
+		t.Errorf("%s", csv)
+	}
+	alone := must(keys.CBOM())
+	if strings.Contains(alone, "kmipkit:rules-today") || strings.Contains(alone, `"certificate"`) {
+		t.Errorf("%s", alone)
+	}
+	cbom := must(keys.CBOMWith(must(agility.Certificates(ctx, client, 0, nil))))
+	for _, expected := range []string{"CN=web.example.com, O=Example", `"subjectPublicKeyRef": "key:` + web.PublicKey + `"`} {
+		if !strings.Contains(cbom, expected) {
+			t.Errorf("no %s in %s", expected, cbom)
+		}
+	}
+	if _, err := keys.CBOMWith(&agility.CertificateInventory{}); !is(err, agility.StatusInvalidArgument) {
+		t.Errorf("certificates without their JSON: %v", err)
+	}
+	if _, err := keys.CBOMWith(nil); !is(err, agility.StatusInvalidArgument) {
+		t.Errorf("no certificates: %v", err)
+	}
+	if _, err := agility.ReadInventory(ctx, nil, nil); !is(err, agility.StatusInvalidArgument) {
+		t.Errorf("no client: %v", err)
 	}
 }
 

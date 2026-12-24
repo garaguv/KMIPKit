@@ -20,7 +20,7 @@ use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{
     CertificateInventory, InventoryCertificate, InventoryOptions, KeyError, RenewOptions, Renewed,
-    RotationProblemKind, certificates, renew_certificate,
+    RotationProblemKind, certificates, inventory, renew_certificate,
 };
 use openssl::asn1::Asn1Time;
 use openssl::hash::MessageDigest;
@@ -1238,4 +1238,143 @@ fn the_names_of_the_new_one_that_cannot_be_read_are_told() {
     // Once they can be, the name moves.
     let renewed = renew_certificate(&mut client, &old, &options).unwrap();
     is_in_place(&mut client, &renewed, &old, "web");
+}
+
+/// The algorithm of the signature and that of the key, which are not the
+/// same thing: here all are signed by an EC key.
+#[test]
+fn it_says_the_algorithms_of_a_certificate() {
+    let (mut client, _) = connected(Version::V2_1);
+    let stock = within(&mut client, 0);
+    let web = named(&stock, "web");
+    assert_eq!(
+        web.signature_algorithm.as_deref(),
+        Some("ecdsa-with-SHA256")
+    );
+    assert_eq!(
+        (web.key_algorithm.as_deref(), web.key_length),
+        (Some("EC"), Some(256))
+    );
+    let broken = named(&stock, "broken");
+    assert_eq!(
+        (&broken.signature_algorithm, &broken.key_algorithm),
+        (&None, &None)
+    );
+
+    let rsa = PKey::from_rsa(openssl::rsa::Rsa::generate(2048).unwrap()).unwrap();
+    register(&mut client, "rsa", x509(&rsa, &["rsa"], -1, 9));
+    let ed25519 = PKey::generate_ed25519().unwrap();
+    let public = PKey::public_key_from_der(&ed25519.public_key_to_der().unwrap()).unwrap();
+    let subject = authority::subject("ed25519");
+    let end = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_secs()
+        + DAY;
+    let of_ed25519 = authority::certificate(&subject, &["ed25519"], &public, end as i64);
+    register(&mut client, "ed25519", of_ed25519);
+    let found = within(&mut client, 0);
+    let rsa = named(&found, "rsa");
+    assert_eq!(
+        rsa.signature_algorithm.as_deref(),
+        Some("sha256WithRSAEncryption")
+    );
+    assert_eq!(
+        (rsa.key_algorithm.as_deref(), rsa.key_length),
+        (Some("RSA"), Some(2048))
+    );
+    let ed25519 = named(&found, "ed25519");
+    assert_eq!(
+        (ed25519.key_algorithm.as_deref(), ed25519.key_length),
+        (Some("Ed25519"), None)
+    );
+}
+
+/// The CBOM of the keys and the certificates: every reference has its
+/// component, and what could not be read is said.
+#[test]
+fn the_cbom_has_the_certificates() {
+    for version in Version::ALL {
+        let (mut client, _) = connected(version);
+        let found = within(&mut client, 30);
+        let keys = inventory(&mut client, InventoryOptions::default()).unwrap();
+        assert!(!keys.cbom().contains("\"certificate\""), "not asked for");
+        let bom: serde_json::Value = serde_json::from_str(&keys.cbom_with(&found)).unwrap();
+        let components = bom["components"].as_array().unwrap();
+        let component = |reference: &str| {
+            let mut all = components.iter().filter(|it| it["bom-ref"] == reference);
+            let found = all
+                .next()
+                .unwrap_or_else(|| panic!("no {reference}: {bom:#}"));
+            assert!(all.next().is_none(), "{reference} twice");
+            found
+        };
+        let certificate = |name: &str| {
+            let id = &named(&found, name).unique_identifier;
+            let it = component(&format!("certificate:{id}"));
+            assert_eq!(it["cryptoProperties"]["assetType"], "certificate");
+            (it, &it["cryptoProperties"]["certificateProperties"])
+        };
+        let property = |it: &serde_json::Value, name: &str| {
+            let all = it["properties"].as_array().unwrap().iter();
+            let name = format!("kmipkit:{name}");
+            let its = all.filter(|one| one["name"] == name.as_str());
+            its.map(|one| one["value"].as_str().unwrap().to_string())
+                .collect::<Vec<_>>()
+        };
+
+        // Its key is in the inventory.
+        let (web, its) = certificate("web");
+        assert_eq!(web["name"], "web");
+        assert_eq!(its["subjectName"], "CN=web.example.com, O=Example");
+        assert_eq!(its["issuerName"], "CN=Fake authority");
+        assert_eq!(its["certificateFormat"], "X.509");
+        let end = its["notValidAfter"].as_str().unwrap();
+        assert!(end.len() == 20 && end.ends_with('Z'), "{end}");
+        assert!(its["notValidBefore"].as_str().unwrap() < end);
+        assert_eq!(its["signatureAlgorithmRef"], "algorithm:ecdsa-with-SHA256");
+        component("algorithm:ecdsa-with-SHA256");
+        let key = named(&found, "web").public_key.as_ref().unwrap();
+        assert_eq!(its["subjectPublicKeyRef"], format!("key:{key}"));
+        component(&format!("key:{key}"));
+        assert_eq!(property(web, "state"), ["Active"]);
+        assert_eq!(property(web, "serial-number"), ["1234"]);
+        assert!(property(web, "public-key").is_empty());
+
+        // That of this one is not: it is the one in the certificate.
+        let (shop, its) = certificate("shop");
+        assert_eq!(
+            property(shop, "alternative-name"),
+            ["DNS:shop.example.com", "DNS:www.shop.example.com"]
+        );
+        let key = component(its["subjectPublicKeyRef"].as_str().unwrap());
+        let material = &key["cryptoProperties"]["relatedCryptoMaterialProperties"];
+        assert_eq!(
+            (&material["type"], &material["size"]),
+            (&"public-key".into(), &256.into())
+        );
+        assert_eq!(material["algorithmRef"], "algorithm:EC");
+        component("algorithm:EC");
+        assert_eq!(property(key, "quantum-safe"), ["no"]);
+
+        let (broken, its) = certificate("broken");
+        assert!(its.is_null());
+        let why = property(broken, "error");
+        assert!(why[0].contains("not an X.509 certificate"), "{why:?}");
+
+        // No claim of a day, and complete only if both lists are.
+        assert!(!bom.to_string().contains("expiring"));
+        assert_eq!(bom["metadata"]["properties"][0]["value"], "true");
+        let mut some = found.clone();
+        some.complete = false;
+        let bom: serde_json::Value = serde_json::from_str(&keys.cbom_with(&some)).unwrap();
+        assert_eq!(bom["metadata"]["properties"][0]["value"], "false");
+
+        // A key that is not listed is told, and the certificate has it.
+        let mut none = keys.clone();
+        none.keys.clear();
+        let bom = none.cbom_with(&found);
+        assert!(!bom.contains("\"key:"), "{bom}");
+        assert!(bom.contains("kmipkit:public-key"), "{bom}");
+    }
 }

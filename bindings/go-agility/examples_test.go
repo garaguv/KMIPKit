@@ -237,6 +237,15 @@ func TestTheExampleOfTheCertificates(t *testing.T) {
 	}
 }
 
+func TestTheExampleOfACBOM(t *testing.T) {
+	printed := strings.Join(runOn(t, needServer(t).certificates(t), "kms_cbom"), "\n")
+	for _, expected := range []string{`"specVersion": "1.6"`, `"assetType": "certificate"`, `"name": "web-key"`} {
+		if !strings.Contains(printed, expected) {
+			t.Fatalf("no %s in %s", expected, printed)
+		}
+	}
+}
+
 func TestTheExampleOfACentralServer(t *testing.T) {
 	lines := run(t, "central", centralFolder(t))
 	if len(lines) < 5 || !strings.HasPrefix(lines[0], "the central server listens on 127.0.0.1:") ||

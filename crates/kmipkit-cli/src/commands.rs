@@ -21,8 +21,9 @@ use kmipkit::spec::{
 use kmipkit::transfer::{TransferOptions, transfer};
 use kmipkit::{Client, Secret, Version, profiles};
 use kmipkit_agility::{
-    Capability, Guard, InventoryCertificate, InventoryOptions, KeyError, MadeUnder, PUBLIC_SUFFIX,
-    Policy, RenewOptions, RotateOptions, RulesToday, certificates, renew_certificate,
+    Capability, Guard, Inventory, InventoryCertificate, InventoryOptions, KeyError, MadeUnder,
+    PUBLIC_SUFFIX, Policy, RenewOptions, RotateOptions, RulesToday, certificates,
+    renew_certificate,
 };
 use serde_json::{Value, json};
 
@@ -94,7 +95,13 @@ pub fn run(args: &Args) -> Result<Done, Failure> {
         "encrypt" | "decrypt" | "rewrap" => seal(args, client),
         "rewrap-all" => rewrap_all(args, client),
         "policy check" => check(args, client),
-        "policy inventory" => inventory(args, client),
+        "inventory" => match args.operands.first() {
+            None => inventory(args, client, None),
+            Some(path) => Err(Failure::Usage(format!(
+                "inventory looks at no policies: kmipkit policy inventory {path}"
+            ))),
+        },
+        "policy inventory" => inventory(args, client, Some(&policies(args)?)),
         "policy rotate" => rotate_due(args, client),
         other => unreachable!("{other} has no function"),
     }
@@ -1243,14 +1250,20 @@ fn check(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     })
 }
 
-/// Every key against the policies, and whether any breaks them.
-fn inventory_of(guard: &Guard, client: &mut Client) -> Result<(Vec<Value>, bool, bool), Failure> {
-    let inventory = guard.inventory(client, InventoryOptions::default())?;
+/// The keys of an inventory as `--json` writes them, and whether any breaks
+/// the policies, of which nothing is said if there were none.
+fn listed(inventory: &Inventory) -> (Vec<Value>, bool) {
     let mut broken = false;
     let keys = inventory
         .keys
         .iter()
         .map(|key| {
+            let mut json = json!({"id": key.unique_identifier.to_string(), "type": key.object_type.name(), "names": key.names,
+                "state": key.state.map(Enumeration::name), "algorithm": key.algorithm.map(|a| a.to_string()),
+                "length": key.length, "quantum_safe": key.quantum_safe, "error": key.error});
+            if key.made_under == MadeUnder::NotAsked {
+                return json;
+            }
             let (today, why) = match &key.today {
                 RulesToday::Allowed => ("allowed", None),
                 RulesToday::Refused { message, .. } => {
@@ -1266,45 +1279,57 @@ fn inventory_of(guard: &Guard, client: &mut Client) -> Result<(Vec<Value>, bool,
                 MadeUnder::Unmarked => "unmarked",
                 _ => "unknown",
             };
-            json!({"id": key.unique_identifier.to_string(), "type": key.object_type.name(), "names": key.names,
-                "state": key.state.map(Enumeration::name), "algorithm": key.algorithm.map(|a| a.to_string()),
-                "length": key.length, "quantum_safe": key.quantum_safe, "made_under": made_under, "recipe": key.recipe, "today": today, "why": why,
-                "due": key.due, "error": key.error})
+            json["made_under"] = json!(made_under);
+            json["recipe"] = json!(key.recipe);
+            json["today"] = json!(today);
+            json["why"] = json!(why);
+            json["due"] = json!(key.due);
+            json
         })
         .collect();
-    Ok((keys, broken, inventory.complete))
+    (keys, broken)
 }
 
 const NOT_COMPLETE: &str = "the server has keys that are not listed: the inventory is not complete";
 
-fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
-    let guard = policies(args)?;
+/// `inventory`, or, with the policies of `guard`, `policy inventory`.
+fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
     let format = args.value("format").unwrap_or("text");
-    if let Some(cbom) = match format {
-        "csv" => Some(false),
-        "cbom" => Some(true),
-        "text" | "json" => None,
-        other => {
-            return Err(Failure::Usage(format!(
-                "--format {other}: text, json, csv or cbom"
-            )));
-        }
-    } {
-        let inventory = guard.inventory(client, InventoryOptions::default())?;
-        let broken = inventory
-            .keys
-            .iter()
-            .any(|key| matches!(key.today, RulesToday::Refused { .. }));
-        let code = if broken { FINDINGS } else { crate::OK };
-        if cbom {
-            let json = serde_json::from_str(&inventory.cbom())
-                .map_err(|error| Failure::Other(error.to_string(), None))?;
-            return Ok(Done {
-                json,
-                text: String::new(),
-                code,
-            });
-        }
+    if !["text", "json", "csv", "cbom"].contains(&format) {
+        return Err(Failure::Usage(format!(
+            "--format {format}: text, json, csv or cbom"
+        )));
+    }
+    if args.on("certificates") && format != "cbom" {
+        return Err(Failure::Usage(
+            "--certificates is for --format cbom; kmipkit certificate expiring --json lists them"
+                .into(),
+        ));
+    }
+    let options = InventoryOptions::default();
+    let inventory = match guard {
+        Some(guard) => guard.inventory(client, options)?,
+        None => kmipkit_agility::inventory(client, options)?,
+    };
+    let (keys, broken) = listed(&inventory);
+    let code = if broken { FINDINGS } else { crate::OK };
+    if format == "cbom" {
+        let cbom = if args.on("certificates") {
+            // A CBOM has their dates, and not which end within a time.
+            let found = certificates(client, std::time::Duration::ZERO, options)?;
+            inventory.cbom_with(&found)
+        } else {
+            inventory.cbom()
+        };
+        let json =
+            serde_json::from_str(&cbom).map_err(|error| Failure::Other(error.to_string(), None))?;
+        return Ok(Done {
+            json,
+            text: String::new(),
+            code,
+        });
+    }
+    if format == "csv" {
         if !inventory.complete {
             eprintln!("kmipkit: warning: {NOT_COMPLETE}");
         }
@@ -1315,9 +1340,24 @@ fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             code,
         });
     }
-    let (keys, broken, complete) = inventory_of(&guard, client)?;
+    let yes_no = |value: &Value| {
+        value
+            .as_bool()
+            .map_or("unknown", |yes| if yes { "yes" } else { "no" })
+    };
     let mut text = String::new();
     for key in &keys {
+        if guard.is_none() {
+            let why = key["error"].as_str();
+            let why = why.map(|why| format!("  not read: {}", why.replace('\n', "\\n")));
+            text.push_str(&format!(
+                "{}  quantum-safe: {}{}\n",
+                line(key).trim_end(),
+                yes_no(&key["quantum_safe"]),
+                why.unwrap_or_default()
+            ));
+            continue;
+        }
         let names: Vec<&str> = key["names"]
             .as_array()
             .into_iter()
@@ -1338,25 +1378,22 @@ fn inventory(args: &Args, client: &mut Client) -> Result<Done, Failure> {
                 .as_str()
                 .map(|why| format!(" ({why})"))
                 .unwrap_or_default(),
-            key["due"]
-                .as_bool()
-                .map_or("unknown", |due| if due { "yes" } else { "no" }),
+            yes_no(&key["due"]),
         ));
     }
-    if !complete {
+    if !inventory.complete {
         text.push_str(&format!("{NOT_COMPLETE}\n"));
     }
-    let json = json!({"keys": keys, "complete": complete, "broken": broken});
-    Ok(Done {
-        json,
-        text,
-        code: if broken { FINDINGS } else { crate::OK },
-    })
+    let mut json = json!({"keys": keys, "complete": inventory.complete});
+    if guard.is_some() {
+        json["broken"] = json!(broken);
+    }
+    Ok(Done { json, text, code })
 }
 
 fn rotate_due(args: &Args, client: &mut Client) -> Result<Done, Failure> {
     let guard = policies(args)?;
-    let (keys, ..) = inventory_of(&guard, client)?;
+    let (keys, _) = listed(&guard.inventory(client, InventoryOptions::default())?);
     let due: Vec<(String, String, String)> = keys
         .iter()
         .filter(|key| key["due"] == json!(true))
@@ -1439,7 +1476,8 @@ fn certificate_json(one: &InventoryCertificate) -> Value {
     json!({"id": one.unique_identifier.to_string(), "names": one.names,
         "state": one.state.map(Enumeration::name), "subject": one.subject,
         "alternative_names": one.alternative_names, "issuer": one.issuer,
-        "serial_number": one.serial_number, "not_before": one.not_before,
+        "serial_number": one.serial_number, "signature_algorithm": one.signature_algorithm,
+        "key_algorithm": one.key_algorithm, "key_length": one.key_length, "not_before": one.not_before,
         "not_after": one.not_after,
         "public_key": one.public_key.as_ref().map(Identifier::to_string),
         "replaced_by": one.replaced_by.as_ref().map(Identifier::to_string),

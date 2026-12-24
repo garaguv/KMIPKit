@@ -149,6 +149,13 @@ pub const COMMANDS: &[Command] = &[
         "kmipkit key import payments.key --name payments-restored",
     ),
     command(
+        "inventory",
+        "",
+        &["format", "certificates"],
+        "Every key of the server, without any policy: its type, algorithm, length, state and names, and whether it resists a quantum computer. As a CBOM, with its certificates too.",
+        "kmipkit inventory --format cbom --certificates > cbom.json",
+    ),
+    command(
         "certificate expiring",
         "",
         &["within"],
@@ -232,7 +239,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy inventory",
         "PATH",
-        &["format"],
+        &["format", "certificates"],
         "Every key of the server against the policies: under which it was made, whether they allow it today, whether it is due to rotate.",
         "kmipkit policy inventory policies/ --json",
     ),
@@ -493,6 +500,11 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "FORMAT",
         "text (default), json, csv, or cbom (a CycloneDX 1.6 CBOM).",
     ),
+    (
+        "certificates",
+        "",
+        "With --format cbom: the certificates of the server too.",
+    ),
 ];
 
 /// The global flags: every command takes them.
@@ -502,6 +514,7 @@ pub const GLOBAL: usize = 19;
 const SWITCHES: &[&str] = &[
     "insecure",
     "json",
+    "certificates",
     "version",
     "help",
     "activate",

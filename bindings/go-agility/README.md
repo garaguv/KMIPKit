@@ -46,9 +46,11 @@ can make the keys of a policy),
 [`examples/policy_rotate`](examples/policy_rotate/main.go) (a key by its
 name, its rotation and the inventory),
 [`examples/policy_migrate`](examples/policy_migrate/main.go) (a key of
-another length, its data encrypted again, and two signatures) and
+another length, its data encrypted again, and two signatures),
 [`examples/certificate_expiry`](examples/certificate_expiry/main.go) (the
-certificates that expire soon, and their renewal). The tests run the
+certificates that expire soon, and their renewal) and
+[`examples/kms_cbom`](examples/kms_cbom/main.go) (the keys and the certificates
+of the KMS in a CBOM, without policies). The tests run the
 package and the examples against the fake server of the core's tests, and
 check that the guide shows what the package has. Changes:
 [CHANGELOG.md](CHANGELOG.md).

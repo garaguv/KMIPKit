@@ -55,6 +55,36 @@ void the_list_says_which_expire() {
     fails(Status::InvalidArgument, [&] { (void)certificates(client, -1s); });
 }
 
+void the_cbom_has_them_and_needs_no_policy() {
+    auto client = connect();
+    const auto web = named(client, "web");
+    KMIP_CHECK_EQ(web.signature_algorithm.value(), "ecdsa-with-SHA256");
+    KMIP_CHECK_EQ(web.key_algorithm.value(), "EC");
+    KMIP_CHECK_EQ(web.key_length.value(), 256);
+    const auto keys = inventory(client, 1);
+    KMIP_CHECK(keys.complete);
+    KMIP_CHECK_EQ(keys.keys.size(), 2u);
+    for (const auto& key : keys.keys) {
+        KMIP_CHECK(key.state == spec::State::Active && !key.error);
+        KMIP_CHECK_EQ(to_string(key.made_under), "NOT_ASKED");
+        KMIP_CHECK(key.today == RulesToday{RulesToday::Answer::NotAsked});
+        KMIP_CHECK(key.policies.empty() && !key.recipe && !key.due);
+    }
+    const auto has = [](const std::string& text, std::string_view part) {
+        return text.find(part) != std::string::npos;
+    };
+    KMIP_CHECK(has(keys.csv(), ",web-key,Active,,256,unknown,,,,,,"));
+    KMIP_CHECK(!has(keys.cbom(), "kmipkit:rules-today") && !has(keys.cbom(), "\"certificate\""));
+
+    const auto found = certificates(client, 0s);
+    const std::string cbom = keys.cbom(found);
+    KMIP_CHECK(has(cbom, "CN=web.example.com, O=Example"));
+    KMIP_CHECK(has(cbom, "\"subjectPublicKeyRef\": \"key:" + web.public_key.value() + "\""));
+    const CertificateInventory made{found.certificates, true};
+    KMIP_CHECK(made == found);
+    fails(Status::InvalidArgument, [&] { (void)keys.cbom(made); });
+}
+
 void the_same_key_and_a_new_one() {
     auto client = connect();
     const std::string old = named(client, "web").unique_identifier;
@@ -140,6 +170,7 @@ int main() {
     return kmipkit::test::run_suite(
         "certificates",
         {{"the_list_says_which_expire", the_list_says_which_expire},
+         {"the_cbom_has_them_and_needs_no_policy", the_cbom_has_them_and_needs_no_policy},
          {"the_same_key_and_a_new_one", the_same_key_and_a_new_one},
          {"what_cannot_be_renewed", what_cannot_be_renewed},
          {"an_error_after_the_re_certify_loses_nothing",

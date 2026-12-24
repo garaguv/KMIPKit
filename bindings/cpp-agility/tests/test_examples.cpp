@@ -252,6 +252,17 @@ void the_certificates() {
     KMIP_CHECK_EQ(run("certificate_expiry", port).size(), 1u);
 }
 
+void the_cbom() {
+    std::string printed;
+    for (const auto& line : run("kms_cbom", certificates_port())) {
+        printed += line + '\n';
+    }
+    for (const std::string_view part :
+         {R"("specVersion": "1.6")", R"("assetType": "certificate")", R"("name": "web-key")"}) {
+        KMIP_CHECK(printed.find(part) != std::string::npos);
+    }
+}
+
 /// The helper of the examples: what they print of others cannot act on a terminal.
 void the_text_of_others_is_escaped() {
     KMIP_CHECK_EQ(examples::escaped("a \"b\" \033[2J\n\xc2\x9b"), "a \"b\" \\x1b[2J\\x0a\\xc2\\x9b");
@@ -287,5 +298,6 @@ int main(int argc, char** argv) {
          {"the_rotation", the_rotation},
          {"the_migration", the_migration},
          {"the_certificates", the_certificates},
+         {"the_cbom", the_cbom},
          {"the_text_of_others_is_escaped", the_text_of_others_is_escaped}});
 }

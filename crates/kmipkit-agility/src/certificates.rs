@@ -14,10 +14,11 @@ use kmipkit::protocol::operations::{
     ReCertifyRequest,
 };
 use kmipkit::spec::{
-    CertificateRequestType, CertificateType, Enumeration, LinkType, ObjectType, State, Tag,
+    CertificateRequestType, CertificateType, CryptographicAlgorithm, Enumeration, LinkType,
+    ObjectType, State, Tag,
 };
 use kmipkit::{Client, Error};
-use openssl::asn1::{Asn1Time, Asn1TimeRef};
+use openssl::asn1::{Asn1Object, Asn1Time, Asn1TimeRef};
 use openssl::error::ErrorStack;
 use openssl::nid::Nid;
 use openssl::pkey::{PKey, Public};
@@ -70,6 +71,17 @@ pub struct InventoryCertificate {
     pub issuer: Option<String>,
     /// Its serial number, in hexadecimal.
     pub serial_number: Option<String>,
+    /// The algorithm it was signed with, by its name in OpenSSL:
+    /// `sha256WithRSAEncryption`, `ecdsa-with-SHA256`; the numbers of its OID
+    /// if it has none there (from 1.3.0 on).
+    pub signature_algorithm: Option<String>,
+    /// The algorithm of its public key: `RSA`, `EC`, `ML-DSA-65`, by its name
+    /// in KMIP; if it has none there, as the one of the signature (from 1.3.0
+    /// on).
+    pub key_algorithm: Option<String>,
+    /// The bits of its public key, if it is an RSA, a DSA or an EC one: the
+    /// name of the others says their size (from 1.3.0 on).
+    pub key_length: Option<u32>,
     /// From when it is valid, in seconds since 1970.
     pub not_before: Option<i64>,
     /// Until when it is valid, in seconds since 1970. It is the date in the
@@ -267,6 +279,9 @@ fn unknown(id: &Identifier) -> InventoryCertificate {
         alternative_names: Vec::new(),
         issuer: None,
         serial_number: None,
+        signature_algorithm: None,
+        key_algorithm: None,
+        key_length: None,
         not_before: None,
         not_after: None,
         public_key: None,
@@ -393,6 +408,12 @@ impl InventoryCertificate {
         self.issuer = Some(in_words(x509.issuer_name()));
         self.serial_number = Some(x509.serial_number().to_bn()?.to_hex_str()?.to_string());
         self.alternative_names = alternative_names(x509);
+        self.signature_algorithm = Some(x509.signature_algorithm().object().to_string());
+        self.key_algorithm = key_algorithm(&x509.to_der()?);
+        let sized = matches!(self.key_algorithm.as_deref(), Some("RSA" | "DSA" | "EC"));
+        // A key of a curve OpenSSL does not have is an error of its own.
+        let key = sized.then(|| x509.public_key().ok()).flatten();
+        self.key_length = key.map(|key| key.bits());
         Ok(())
     }
 
@@ -502,6 +523,54 @@ fn raw_alternative_names(der: &[u8]) -> Option<Vec<&[u8]>> {
         }
     }
     None
+}
+
+/// The algorithm of the public key of the certificate `der` (RFC 5280, 4.1):
+/// the openssl crate says it only of a few.
+fn key_algorithm(der: &[u8]) -> Option<String> {
+    const VERSION: u8 = 0xa0;
+    let certificate = elements(der)?.first()?.value;
+    let signed = elements(elements(certificate)?.first()?.value)?;
+    // After the serial number, the signature, the issuer, the dates and the
+    // subject.
+    let before = 5 + usize::from(signed.first()?.tag == VERSION);
+    let key = elements(signed.get(before)?.value)?;
+    let oid = elements(key.first()?.value)?.first()?.value;
+    let oid = Asn1Object::from_str(&dotted(oid)?).ok()?;
+    Some(match oid.nid() {
+        Nid::RSAENCRYPTION | Nid::RSASSAPSS => CryptographicAlgorithm::Rsa.name().to_string(),
+        Nid::DSA => CryptographicAlgorithm::Dsa.name().to_string(),
+        Nid::X9_62_ID_ECPUBLICKEY => CryptographicAlgorithm::Ec.name().to_string(),
+        _ => {
+            let name = oid.to_string();
+            let mut in_kmip = CryptographicAlgorithm::ENTRIES
+                .iter()
+                .map(|entry| entry.name);
+            // OpenSSL writes ED25519, and KMIP Ed25519.
+            let found = in_kmip.find(|known| known.eq_ignore_ascii_case(&name));
+            found.map_or(name, str::to_string)
+        }
+    })
+}
+
+/// The numbers of the OID whose DER has the value `oid`.
+fn dotted(oid: &[u8]) -> Option<String> {
+    let mut numbers = Vec::new();
+    let mut number: u64 = 0;
+    for byte in oid {
+        number = number.checked_mul(128)? + u64::from(byte & 0x7f);
+        if byte & 0x80 == 0 {
+            if numbers.is_empty() {
+                // The first two are in one.
+                let first = (number / 40).min(2);
+                numbers.push(first.to_string());
+                number -= first * 40;
+            }
+            numbers.push(number.to_string());
+            number = 0;
+        }
+    }
+    Some(numbers.join("."))
 }
 
 /// An element of DER, with a tag of one byte.
@@ -1294,4 +1363,19 @@ async fn reread(
         let why = format!("the new certificate {id} could not be read: {why}");
         (RotationProblemKind::Unread, why)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_oid_is_written_in_numbers() {
+        // id-ml-dsa-65, and one whose first number is 2 and second above 39.
+        let ml_dsa = [0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12];
+        assert_eq!(dotted(&ml_dsa).unwrap(), "2.16.840.1.101.3.4.3.18");
+        assert_eq!(dotted(&[0x88, 0x37]).unwrap(), "2.999");
+        assert_eq!(dotted(&[0x2b, 0x65, 0x70]).unwrap(), "1.3.101.112");
+        assert_eq!(dotted(&[0xff; 20]), None);
+    }
 }

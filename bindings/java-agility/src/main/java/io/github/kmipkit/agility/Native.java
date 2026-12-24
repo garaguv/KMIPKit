@@ -184,6 +184,18 @@ final class Native {
         }
     }
 
+    /** Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with certificates. */
+    static void requireInventory() {
+        requireInventory(LOOKUP);
+    }
+
+    static void requireInventory(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_agility_inventory_start").isEmpty()) {
+            throw new UnsupportedOperationException("an inventory without policies, and a CBOM with certificates, "
+                + "need kmipkit_agility_c 1.3.0 or later, and the library loaded is older");
+        }
+    }
+
     private static MethodHandle function(String name, FunctionDescriptor descriptor) {
         if (LOOKUP == null) {
             return failing(descriptor, FAILURE);
@@ -570,6 +582,8 @@ final class Native {
         function("kmip_agility_signing_key_sign", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle INVENTORY_EXPORT =
         function("kmip_agility_inventory_export", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+    static final MethodHandle INVENTORY_CBOM =
+        function("kmip_agility_inventory_cbom", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle SIGNING_KEY_FREE = function("kmip_agility_signing_key_free", ofVoid(ADDRESS));
     static final MethodHandle TRUSTED_KEY_FROM_PEM =
         function("kmip_agility_trusted_key_from_pem", of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
@@ -601,6 +615,8 @@ final class Native {
         "kmip_agility_guard_start", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle CERTIFICATES_START = function(
         "kmip_agility_certificates_start", of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+    static final MethodHandle INVENTORY_START = function(
+        "kmip_agility_inventory_start", of(JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle RENEWAL_START = function(
         "kmip_agility_renewal_start", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle STEPS_NEXT = function("kmip_agility_steps_next",

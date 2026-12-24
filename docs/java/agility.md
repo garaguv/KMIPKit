@@ -92,7 +92,7 @@ name where the system's loader looks, then in `java.library.path`, then
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `OTHER`, as for `Mode`. |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `OTHER`, a kind of a later library), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `createKey` made; the request it sends, to send another way. |
-| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees. |
+| `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its kind; `OTHER` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
 | `Profiles` | `load(path)` and `loadText(text)`: a [server profile](../profiles/format.md) loaded into the agility library, for `Connection.profile`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both. |
@@ -187,8 +187,8 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client)`, `inventory(client, pageSize)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created()` and `replaced()`, a `Created` each; `state()`, `publicState()`, `replacedState()` and `replacedPublicState()`, read afterwards (null if one could not be read, or there is no public key); and `problems()`. |
 | `RotationProblem` | The `message()`, with the identifier of the key, and the `kind()`: `NAME_NOT_MOVED`, `NOT_ACTIVE`, `DATES`, `REPLACED_NOT_ACTIVE`, `NOT_MARKED`, `UNREAD` ([what to do with each](../agility.md#rotating-a-key)); `OTHER`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys()`, and whether they are `complete()`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `uniqueIdentifier()`, `objectType()`, `names()`, `state()`, `algorithm()`, `length()`, `quantumSafe()` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `madeUnder()` (`IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`), `policies()` and `recipe()` (those its mark names), `today()`, `due()` (null if it is not known) and `error()`, why it could not be read. |
-| `RulesToday` | Whether the rules would allow the key today: `answer()` (`ALLOWED`, `REFUSED`, `UNKNOWN`), the `policy()` and the `rule()` that refuse it, and `why()`. |
+| `Inventory`, `InventoryKey` | The `keys()`, and whether they are `complete()`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on). Of each: `uniqueIdentifier()`, `objectType()`, `names()`, `state()`, `algorithm()`, `length()`, `quantumSafe()` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `madeUnder()` (`IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), `policies()` and `recipe()` (those its mark names), `today()`, `due()` (null if it is not known) and `error()`, why it could not be read. |
+| `RulesToday` | Whether the rules would allow the key today: `answer()` (`ALLOWED`, `REFUSED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), the `policy()` and the `rule()` that refuse it, and `why()`. |
 | `MarkedPolicy` | The `name()`, `version()` and `serial()` (unsigned) of a policy in a mark. |
 
 What fails is an `AgilityException` whose `status()` is `NOT_FOUND` (no
@@ -313,7 +313,7 @@ policy nor a guard: a client is enough.
 | `Certificates.list(client, within)`, `list(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
 | `Certificates.renew(client, id)`, `renew(client, id, options)` | Has the server issue it again: a `Renewed`. A new certificate made by a *Certify* is named with `Certificates.RENEWING_SUFFIX` until it takes the name. |
 | `RenewOptions` | `offset`, a `Duration`; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. |
-| `CertificateInventory`, `InventoryCertificate` | The `certificates()`, and whether they are `complete()`. Of each: `uniqueIdentifier()`, `names()`, `state()`, `subject()`, `alternativeNames()`, `issuer()`, `serialNumber()`, `notBefore()`, `notAfter()`, `publicKey()`, `replacedBy()`, `expiring()` (null if it is not known) and `error()`. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates()`, and whether they are `complete()`. Of each: `uniqueIdentifier()`, `names()`, `state()`, `subject()`, `alternativeNames()`, `issuer()`, `serialNumber()`, `notBefore()`, `notAfter()`, `publicKey()`, `replacedBy()`, `expiring()` (null if it is not known) and `error()`; from 1.4.0 on, `signatureAlgorithm()` (its name in OpenSSL), `keyAlgorithm()` (that of its public key, its name in KMIP) and `keyLength()` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created()` and `replaced()`, an `InventoryCertificate` each, read afterwards; and the `problems()`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -362,6 +362,39 @@ private static void renew(Client client, String id) {
     }
     // The old one is still in the server, and Active: revoke it once the
     // new one is installed everywhere.
+}
+```
+
+## What is in the KMS, without policies
+
+From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
+in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
+inventory without policies leaves out:
+[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
+[without policies](../agility.md#without-policies).
+
+| Item | What it is |
+|---|---|
+| `Inventory.read(client)`, `read(client, pageSize)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder()` is `MadeUnder.NOT_ASKED`, `today().answer()` is `Answer.NOT_ASKED`, `policies()` is empty, and `recipe()` and `due()` are null. `error()` also says which attribute the server gave and cannot be read. |
+| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `Certificates.list` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `IllegalStateException` if your program made one of the two without its `json()`. |
+
+With an older library both throw `UnsupportedOperationException`.
+The texts of the inventory come from the server: escape them before they go to a terminal.
+The CBOM is JSON, and has them escaped as JSON does.
+[`KmsCbomExample.java`](../../bindings/java-agility/examples/KmsCbomExample.java) prints the CBOM of a KMS and changes nothing:
+
+<!-- java-example: bindings/java-agility/examples/KmsCbomExample.java#cbom -->
+```java
+private static String cbom(Client client) {
+    Inventory keys = Inventory.read(client);
+    for (InventoryKey key : keys.keys()) {
+        if (key.error() != null) {
+            System.err.println("not read: " + Common.escaped(key.uniqueIdentifier()) + ": "
+                + Common.escaped(key.error()));
+        }
+    }
+    // The time is for expiring(), which a CBOM does not say.
+    return keys.cbom(Certificates.list(client, Duration.ZERO));
 }
 ```
 

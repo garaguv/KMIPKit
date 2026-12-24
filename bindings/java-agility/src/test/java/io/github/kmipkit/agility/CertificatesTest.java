@@ -1,6 +1,7 @@
 package io.github.kmipkit.agility;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -65,6 +67,40 @@ class CertificatesTest {
             assertThrows(IllegalArgumentException.class,
                 () -> Certificates.list(client, Duration.ofDays(-1)));
         }
+    }
+
+    @Test
+    void theCbomHasThemAndNeedsNoPolicy() throws Exception {
+        try (Client client = connect(TestServer.get().certificates(), null)) {
+            InventoryCertificate web = named(client, "web");
+            assertEquals("ecdsa-with-SHA256", web.signatureAlgorithm());
+            assertEquals("EC", web.keyAlgorithm());
+            assertEquals(256, web.keyLength());
+            Inventory keys = Inventory.read(client, 1);
+            assertTrue(keys.complete());
+            assertEquals(2, keys.keys().size());
+            for (InventoryKey key : keys.keys()) {
+                assertEquals(State.ACTIVE, key.state());
+                assertNull(key.error());
+                assertEquals(InventoryKey.MadeUnder.NOT_ASKED, key.madeUnder());
+                assertEquals(new RulesToday(RulesToday.Answer.NOT_ASKED, null, null, null), key.today());
+                assertEquals(List.of(), key.policies());
+                assertNull(key.recipe());
+                assertNull(key.due());
+            }
+            assertTrue(keys.csv().contains(",web-key,Active,,256,unknown,,,,,,"), keys.csv());
+            assertFalse(keys.cbom().contains("kmipkit:rules-today"));
+            assertFalse(keys.cbom().contains("\"certificate\""));
+
+            CertificateInventory found = Certificates.list(client, Duration.ZERO);
+            String cbom = keys.cbom(found);
+            assertTrue(cbom.contains("CN=web.example.com, O=Example"), cbom);
+            assertTrue(cbom.contains("\"subjectPublicKeyRef\": \"key:" + web.publicKey() + "\""), cbom);
+            CertificateInventory made = new CertificateInventory(found.certificates(), true);
+            assertEquals(found, made);
+            assertThrows(IllegalStateException.class, () -> keys.cbom(made));
+        }
+        assertThrows(UnsupportedOperationException.class, () -> Native.requireInventory(name -> Optional.empty()));
     }
 
     @Test

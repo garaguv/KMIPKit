@@ -348,6 +348,9 @@ public enum MadeUnder
 
     /// <summary>It has no mark.</summary>
     Unmarked,
+
+    /// <summary>Not looked at, in an inventory without policies (<see cref="Inventory.Read"/>). From 1.4.0 on.</summary>
+    NotAsked,
 }
 
 /// <summary>What the rules in force say of a key made today.</summary>
@@ -361,6 +364,9 @@ public enum RulesAnswer
 
     /// <summary>A rule refuses it.</summary>
     Refused,
+
+    /// <summary>They were not asked, in an inventory without policies (<see cref="Inventory.Read"/>). From 1.4.0 on.</summary>
+    NotAsked,
 }
 
 /// <summary>Whether the rules in force would allow a key to be made today.</summary>
@@ -390,7 +396,9 @@ public sealed record MarkedPolicy(string Name, string Version, ulong Serial);
 
 /// <summary>
 /// A key of an <see cref="Inventory"/>. Its texts come from the server: escape their control characters before a terminal
-/// sees them.
+/// sees them. In an inventory without policies (<see cref="Inventory.Read"/>) nothing is said of them:
+/// <c>MadeUnder</c> and <c>Today.Answer</c> are <c>NotAsked</c>, <c>Policies</c> is empty, and <c>Recipe</c> and
+/// <c>Due</c> are null.
 /// </summary>
 /// <param name="UniqueIdentifier">Its <i>Unique Identifier</i>.</param>
 /// <param name="ObjectType">Its type, a number of <see cref="Spec.ObjectType"/>.</param>
@@ -403,7 +411,10 @@ public sealed record MarkedPolicy(string Name, string Version, ulong Serial);
 /// <param name="Recipe">The recipe its mark names, or null.</param>
 /// <param name="Today">Whether the rules would allow it today.</param>
 /// <param name="Due">Whether it is older than its recipe's <c>rotate_every</c>; null if it is not known.</param>
-/// <param name="Error">Why the key could not be read, or null.</param>
+/// <param name="Error">
+/// Why the key could not be read, or null; in an inventory without policies, also which attribute the server gave and
+/// cannot be read.
+/// </param>
 public sealed record InventoryKey(
     string UniqueIdentifier,
     uint ObjectType,
@@ -425,17 +436,20 @@ public sealed record InventoryKey(
         json.Number("state"),
         json.Number("algorithm"),
         json.Value("length")?.GetInt32(),
-        json.Word("made_under") switch
+        json.Text("made_under") switch
         {
+            null => MadeUnder.NotAsked,
             "in force" => MadeUnder.InForce,
             "other" => MadeUnder.Other,
             "unmarked" => MadeUnder.Unmarked,
             _ => MadeUnder.Unknown,
         },
-        json.GetProperty("policies").All(policy => new MarkedPolicy(
-            policy.Word("name"), policy.Word("version"), policy.GetProperty("serial").GetUInt64())),
+        json.Value("policies")?.All(policy => new MarkedPolicy(
+            policy.Word("name"), policy.Word("version"), policy.GetProperty("serial").GetUInt64())) ?? [],
         json.Text("recipe"),
-        RulesToday.Of(json.GetProperty("today")),
+        json.Value("today") is { } today
+            ? RulesToday.Of(today)
+            : new RulesToday(RulesAnswer.NotAsked, null, null, null),
         json.Value("due")?.GetBoolean(),
         json.Text("error"))
     {
@@ -448,18 +462,43 @@ public sealed record InventoryKey(
     public bool? QuantumSafe { get; init; }
 }
 
-/// <summary>The keys a client sees (<see cref="Guard.Inventory"/>).</summary>
+/// <summary>
+/// The keys a client sees (<see cref="Guard.Inventory"/>, or <see cref="Read"/> without policies).
+/// </summary>
 /// <param name="Keys">The keys.</param>
 /// <param name="Complete">False if the server did not give every key it says it has.</param>
 public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
 {
+    /// <summary>
+    /// The keys <paramref name="client"/> sees, compared with nothing: for a program without policies that wants to know
+    /// what is in the server. It needs no <see cref="Guard"/>. It only reads: a <i>Locate</i> for each page of
+    /// <paramref name="pageSize"/> keys (0 for 500), then a request for each key. It fails only if the keys cannot be
+    /// listed: one that cannot be read has its <see cref="InventoryKey.Error"/>. From 1.4.0 on, with kmipkit_agility_c
+    /// 1.3.0 or later: with an older one it throws <see cref="NotSupportedException"/>.
+    /// </summary>
+    public static Inventory Read(Client client, int pageSize = 0)
+    {
+        AgilityNative.RequireInventory();
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
+        Steps.Done done = Steps.Run(client, makes: false, _ =>
+        {
+            AgilityException.Check(
+                AgilityNative.kmip_agility_inventory_start(
+                    (uint)pageSize, (uint)client.Version, out nint steps, out nint error),
+                error);
+            return steps;
+        });
+        return Agility.Json.Read(done.Json!, Of);
+    }
+
     internal static Inventory Of(JsonElement json) =>
         new(json.GetProperty("keys").All(InventoryKey.Of), json.GetProperty("complete").GetBoolean())
         {
             Json = json.GetRawText(),
         };
 
-    /// <summary>The library's JSON of it, which <see cref="Csv"/> and <see cref="Cbom"/> write out (from 1.2.0 on).</summary>
+    /// <summary>The library's JSON of it, which <see cref="Csv"/> and <see cref="Cbom()"/> write out (from 1.2.0 on).</summary>
     public string? Json { get; init; }
 
     /// <summary>Whether they have the same keys and are as complete, as before 1.2.0: <see cref="Json"/> says the same
@@ -479,18 +518,38 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// <exception cref="InvalidOperationException">It has no <see cref="Json"/>.</exception>
     public string Cbom() => Export(2);
 
+    /// <summary>
+    /// <see cref="Cbom()"/> with the certificates of the same server, that <see cref="Certificates.List"/> gave
+    /// (docs/agility.md, "The certificates in the CBOM"). No request is sent. From 1.4.0 on, with kmipkit_agility_c 1.3.0
+    /// or later: with an older one it throws <see cref="NotSupportedException"/>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">One of the two has no <c>Json</c>.</exception>
+    public string Cbom(CertificateInventory certificates)
+    {
+        AgilityNative.RequireInventory();
+        ArgumentNullException.ThrowIfNull(certificates);
+        using var arena = new MarshalArena();
+        AgilityException.Check(
+            AgilityNative.kmip_agility_inventory_cbom(
+                arena.Required(Written(Json)),
+                arena.Required(Written(certificates.Json)),
+                out nint written,
+                out nint error),
+            error);
+        return AgilityNative.Owned(written);
+    }
+
+    private static string Written(string? json) =>
+        json ?? throw new InvalidOperationException("an inventory made without its JSON cannot be written out");
+
     private string Export(uint format)
     {
-        if (Json is null)
-        {
-            throw new InvalidOperationException("an inventory made without its JSON cannot be written out");
-        }
-
+        string json = Written(Json);
         using var arena = new MarshalArena();
         try
         {
             AgilityException.Check(
-                AgilityNative.kmip_agility_inventory_export(arena.Required(Json), format, out nint written, out nint error),
+                AgilityNative.kmip_agility_inventory_export(arena.Required(json), format, out nint written, out nint error),
                 error);
             return AgilityNative.Owned(written);
         }

@@ -82,6 +82,8 @@ public sealed class LayoutTest
         nint core = NativeLibrary.Load(Environment.GetEnvironmentVariable(Library.EnvironmentVariable)!);
         NotSupportedException refused = Assert.Throws<NotSupportedException>(
             () => AgilityNative.RequireCertificates(core));
+        AgilityNative.RequireInventory();
+        Assert.Throws<NotSupportedException>(() => AgilityNative.RequireInventory(core));
         Assert.Contains("kmipkit_agility_c 1.2.0 or later", refused.Message, StringComparison.Ordinal);
     }
 

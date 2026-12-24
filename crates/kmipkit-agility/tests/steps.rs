@@ -11,9 +11,9 @@ use kmipkit::spec::{Operation, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 use kmipkit_agility::{
-    Asked, Done, Encrypted, Guard, InventoryOptions, KeyError, Mode, Next, Policy,
+    Asked, Done, Encrypted, Guard, Inventory, InventoryOptions, KeyError, Mode, Next, Policy,
     ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SignWith, SignatureCheck, Step,
-    Steps, StepsError, VerifyOptions,
+    Steps, StepsError, VerifyOptions, certificates, inventory,
 };
 
 const POLICY: &str = "format: 1
@@ -579,6 +579,29 @@ fn a_certificate_is_renewed_step_by_step() {
         assert_eq!(read["certificates"][1]["expiring"], false);
         assert!(read["certificates"][2]["expiring"].is_null());
         assert!(read["certificates"][2]["error"].is_string());
+        for (field, value) in [
+            ("signature_algorithm", "ecdsa-with-SHA256"),
+            ("key_algorithm", "EC"),
+        ] {
+            assert_eq!(web[field], value);
+        }
+        assert_eq!(web["key_length"], 256);
+
+        // The keys without policies: their JSON says nothing of them, and
+        // with that of the certificates it is the same CBOM.
+        let options = InventoryOptions::default();
+        let (done, _) = run_steps(Steps::inventory(options, version), &mut client, usize::MAX);
+        let keys = done.unwrap().json.unwrap();
+        for absent in ["made_under", "policies", "recipe", "today", "due"] {
+            assert!(!keys.contains(&format!("\"{absent}\"")), "{keys}");
+        }
+        let found = certificates(&mut client, within, options).unwrap();
+        let typed = inventory(&mut client, options).unwrap().cbom_with(&found);
+        assert_eq!(Inventory::cbom_json(&keys, &json).unwrap(), typed);
+        let why = Inventory::cbom_json(&json, &json).unwrap_err();
+        assert!(why.starts_with("inventory is not"), "{why}");
+        let why = Inventory::cbom_json(&keys, &keys).unwrap_err();
+        assert!(why.starts_with("certificates is not"), "{why}");
 
         let id = web["unique_identifier"].as_str().unwrap();
         shared.0.lock().unwrap().received.clear();

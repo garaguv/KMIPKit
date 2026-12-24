@@ -55,6 +55,8 @@ constexpr std::array kMadeUnder{
     Word<MadeUnder>{MadeUnder::Other, "other", "OTHER"},
     Word<MadeUnder>{MadeUnder::Unmarked, "unmarked", "UNMARKED"},
     Word<MadeUnder>{MadeUnder::Unknown, "unknown", "UNKNOWN"},
+    // No word says it: the key of the JSON is not there.
+    Word<MadeUnder>{MadeUnder::NotAsked, "", "NOT_ASKED"},
 };
 
 using Answer = RulesToday::Answer;
@@ -121,6 +123,9 @@ Created created_of(const Json& json) {
 }
 
 RulesToday today_of(const Json& json) {
+    if (json.is_null()) {
+        return RulesToday{Answer::NotAsked};
+    }
     return RulesToday{
         value_of(kAnswers, json["rules"], Answer::Unknown), json["policy"].optional_text(),
         json["rule"].optional_text(), json["why"].optional_text()};
@@ -136,10 +141,15 @@ InventoryKey key_of(const Json& json) {
     key.state = json["state"].optional_number<spec::State>();
     key.algorithm = json["algorithm"].optional_number<spec::CryptographicAlgorithm>();
     key.length = json["length"].optional_number<std::int32_t>();
-    key.made_under = value_of(kMadeUnder, json["made_under"], MadeUnder::Unknown);
-    for (const Json& policy : json["policies"].array()) {
-        key.policies.push_back(
-            {policy["name"].text(), policy["version"].text(), policy["serial"].number()});
+    const Json& made_under = json["made_under"];
+    key.made_under = made_under.is_null()
+        ? MadeUnder::NotAsked
+        : value_of(kMadeUnder, made_under, MadeUnder::Unknown);
+    if (const Json& policies = json["policies"]; !policies.is_null()) {
+        for (const Json& policy : policies.array()) {
+            key.policies.push_back(
+                {policy["name"].text(), policy["version"].text(), policy["serial"].number()});
+        }
     }
     key.recipe = json["recipe"].optional_text();
     key.today = today_of(json["today"]);

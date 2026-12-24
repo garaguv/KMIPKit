@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 #include <kmipkit/attributes.hpp>
@@ -52,8 +53,23 @@ struct InventoryCertificate {
     std::optional<bool> expiring{};
     /// Why it, or its *State*, could not be read.
     std::optional<std::string> error{};
+    /// What it was signed with, by its name in OpenSSL: `sha256WithRSAEncryption`. From 1.4.0 on, as
+    /// the two that follow, with kmipkit_agility_c 1.3.0.
+    std::optional<std::string> signature_algorithm{};
+    /// The algorithm of its public key, by its name in KMIP: `RSA`, `EC`, `ML-DSA-65`.
+    std::optional<std::string> key_algorithm{};
+    /// The bits of an RSA, a DSA or an EC key.
+    std::optional<std::int32_t> key_length{};
 
-    bool operator==(const InventoryCertificate&) const = default;
+    /// The three algorithms follow from the certificate, and are not compared.
+    bool operator==(const InventoryCertificate& other) const {
+        const auto compared = [](const InventoryCertificate& one) {
+            return std::tie(one.unique_identifier, one.names, one.state, one.subject,
+                one.alternative_names, one.issuer, one.serial_number, one.not_before, one.not_after,
+                one.public_key, one.replaced_by, one.expiring, one.error);
+        };
+        return compared(*this) == compared(other);
+    }
 };
 
 /// The certificates a client sees (`certificates`).
@@ -61,8 +77,13 @@ struct CertificateInventory {
     std::vector<InventoryCertificate> certificates{};
     /// False if the server did not give every certificate it says it has.
     bool complete{false};
+    /// The library's JSON of it, for `Inventory::cbom` (from 1.4.0 on).
+    std::string json{};
 
-    bool operator==(const CertificateInventory&) const = default;
+    /// `json` says the same as the other two again, and is not compared.
+    bool operator==(const CertificateInventory& other) const {
+        return certificates == other.certificates && complete == other.complete;
+    }
 };
 
 /// What `renew_certificate` did: the server has the new certificate, whatever the problems are.

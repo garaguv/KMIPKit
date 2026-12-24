@@ -77,6 +77,7 @@ from .rotation import (
     RotationProblemKind,
     Rules,
     RulesToday,
+    inventory,
 )
 from .store import (
     Change,
@@ -163,6 +164,7 @@ __all__ = [
     "certificates",
     "check_with_server",
     "deprecate",
+    "inventory",
     "load_library",
     "load_profile",
     "load_profile_text",

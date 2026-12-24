@@ -11,6 +11,16 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `kmipkit inventory`: the keys of the server, compared with no policies, as text, JSON,
+  CSV or a CycloneDX CBOM (`--format`). `kmipkit policy inventory PATH` compares them
+  with policies, as before.
+- `--certificates`, with `--format cbom`, of `kmipkit inventory` and of
+  `kmipkit policy inventory`: the CBOM has the certificates of the server too (docs/cli.md).
+- The JSON of `kmipkit certificate expiring` has the `signature_algorithm`,
+  `key_algorithm` and `key_length` of each certificate.
+
 ### Fixed
 
 - `kmipkit decrypt --show --json`, without `--out`, is wrong usage (exit status 2): it

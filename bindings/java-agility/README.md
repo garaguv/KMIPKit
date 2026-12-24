@@ -50,8 +50,10 @@ server, and a program that listens to it),
 [`examples/PolicyRotateExample.java`](examples/PolicyRotateExample.java) (a
 key by its name, its rotation and the inventory),
 [`examples/PolicyMigrateExample.java`](examples/PolicyMigrateExample.java) (a
-key of another length, its data encrypted again, and two signatures) and
+key of another length, its data encrypted again, and two signatures),
 [`examples/CertificateExpiryExample.java`](examples/CertificateExpiryExample.java)
-(the certificates that expire soon, and their renewal). The tests run the package and
+(the certificates that expire soon, and their renewal) and
+[`examples/KmsCbomExample.java`](examples/KmsCbomExample.java) (the keys and the
+certificates of the KMS in a CBOM, without policies). The tests run the package and
 the examples against the fake server of the core's tests, and check that
 the guide shows what the package has. Changes: [CHANGELOG.md](CHANGELOG.md).

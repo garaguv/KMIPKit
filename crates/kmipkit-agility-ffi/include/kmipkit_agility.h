@@ -852,6 +852,12 @@ static inline kmip_status kmip_agility_create_key(
  *                             not known
  *       "error"               why it could not be read, or null
  *
+ * One without policies (kmip_agility_inventory_without_policies, from 1.3.0
+ * on) says nothing of them: "made_under", "policies", "recipe", "today" and
+ * "due" are not there. Its "error" is also there if the server gave the names,
+ * the state, the algorithm or the length and they cannot be read ("its State
+ * cannot be read"): the rest is known.
+ *
  * The certificates of a server (from 1.2.0 on) are an object:
  *
  *     "complete"              as in an inventory
@@ -863,6 +869,14 @@ static inline kmip_status kmip_agility_create_key(
  *       "subject", "issuer"   text ("CN=web.example.com, O=Example") or null
  *       "alternative_names"   an array of texts ("DNS:web.example.com")
  *       "serial_number"       text, in hexadecimal, or null
+ *       "signature_algorithm" what it was signed with, by its name in OpenSSL
+ *                             ("sha256WithRSAEncryption"), or null (from
+ *                             1.3.0 on)
+ *       "key_algorithm"       that of its public key, by its name in KMIP
+ *                             ("RSA", "EC", "ML-DSA-65"), or null (from
+ *                             1.3.0 on)
+ *       "key_length"          the bits of an RSA, a DSA or an EC key, or null
+ *                             (from 1.3.0 on)
  *       "not_before",
  *       "not_after"           the dates in the certificate, in seconds since
  *                             1970, or null
@@ -1142,6 +1156,16 @@ typedef struct kmip_agility_steps kmip_agility_steps;
 kmip_status kmip_agility_guard_start(
     const kmip_agility_guard *guard,
     const kmip_agility_task *task,
+    uint32_t version,
+    kmip_agility_steps **out,
+    kmip_agility_error **error);
+
+/**
+ * The same, to read the keys of a server without policies; `page_size` is that
+ * of kmip_agility_inventory_without_policies. It needs no guard. From 1.3.0 on.
+ */
+kmip_status kmip_agility_inventory_start(
+    uint32_t page_size,
     uint32_t version,
     kmip_agility_steps **out,
     kmip_agility_error **error);
@@ -1845,6 +1869,33 @@ static inline kmip_status kmip_agility_inventory(
 }
 
 /**
+ * The keys of the server this client sees, compared with nothing, for a program
+ * without policies: `json` receives an inventory (above) that says nothing of
+ * them. No guard is needed; the rest is as in kmip_agility_inventory. From
+ * 1.3.0 on.
+ */
+static inline kmip_status kmip_agility_inventory_without_policies(
+    kmip_client *client,
+    uint32_t page_size,
+    char **json,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    if (json == NULL) {
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
+    kmip_status status = kmip_agility_inventory_start(
+        page_size, kmip_client_version(client), &steps, agility_error);
+    status = kmip_agility_finish_(client, status, steps, &done, agility_error, error);
+    *json = done.json;
+    done.json = NULL;
+    kmip_agility_step_free(&done);
+    return status;
+}
+
+/**
  * The certificates of the server this client sees: `json` receives them
  * (above), to be freed with kmip_agility_string_free. "expiring" is true for
  * those that end within `within_seconds`, or have ended. `page_size` is as in
@@ -1910,7 +1961,8 @@ static inline kmip_status kmip_agility_renew_certificate(
 #define KMIP_AGILITY_EXPORT_CBOM 2u
 
 /**
- * The inventory `inventory` (the JSON kmip_agility_inventory gave) written
+ * The inventory `inventory` (the JSON kmip_agility_inventory or
+ * kmip_agility_inventory_without_policies gave) written
  * as `format`, KMIP_AGILITY_EXPORT_CSV or KMIP_AGILITY_EXPORT_CBOM
  * (docs/agility.md, "The inventory"), in `out`, to be freed with
  * kmip_agility_string_free. No request is sent. From 1.1.0 on.
@@ -1920,6 +1972,19 @@ static inline kmip_status kmip_agility_renew_certificate(
 kmip_status kmip_agility_inventory_export(
     const char *inventory,
     uint32_t format,
+    char **out,
+    kmip_agility_error **error);
+
+/**
+ * The CBOM of `inventory`, as kmip_agility_inventory_export writes it, with the
+ * certificates of the same server: `certificates` is the JSON
+ * kmip_agility_certificates gave (docs/agility.md, "The inventory"). `out` is to
+ * be freed with kmip_agility_string_free. No request is sent. From 1.3.0 on.
+ * KMIP_STATUS_INVALID_ARGUMENT if one of them is not that JSON.
+ */
+kmip_status kmip_agility_inventory_cbom(
+    const char *inventory,
+    const char *certificates,
     char **out,
     kmip_agility_error **error);
 

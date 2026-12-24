@@ -54,6 +54,37 @@ public sealed class CertificatesTest
     }
 
     [Fact]
+    public void TheCbomHasThemAndNeedsNoPolicy()
+    {
+        using Client client = Connect();
+        InventoryCertificate web = Named(client, "web");
+        Assert.Equal(("ecdsa-with-SHA256", "EC", 256), (web.SignatureAlgorithm, web.KeyAlgorithm, web.KeyLength));
+        Inventory keys = Inventory.Read(client, 1);
+        Assert.True(keys.Complete);
+        Assert.Equal(2, keys.Keys.Count);
+        Assert.All(keys.Keys, key =>
+        {
+            Assert.Equal((State.Active, null, MadeUnder.NotAsked), (key.State, key.Error, key.MadeUnder));
+            Assert.Equal(new RulesToday(RulesAnswer.NotAsked, null, null, null), key.Today);
+            Assert.Empty(key.Policies);
+            Assert.Null(key.Recipe);
+            Assert.Null(key.Due);
+        });
+        Assert.Contains(",web-key,Active,,256,unknown,,,,,,", keys.Csv(), StringComparison.Ordinal);
+        Assert.DoesNotContain("kmipkit:rules-today", keys.Cbom(), StringComparison.Ordinal);
+        Assert.DoesNotContain("\"certificate\"", keys.Cbom(), StringComparison.Ordinal);
+
+        CertificateInventory found = Certificates.List(client, TimeSpan.Zero);
+        string cbom = keys.Cbom(found);
+        Assert.Contains("CN=web.example.com, O=Example", cbom, StringComparison.Ordinal);
+        Assert.Contains($"\"subjectPublicKeyRef\": \"key:{web.PublicKey}\"", cbom, StringComparison.Ordinal);
+        CertificateInventory made = new(found.Certificates, true);
+        Assert.Equal(found, made);
+        Assert.Throws<InvalidOperationException>(() => keys.Cbom(made));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Inventory.Read(client, -1));
+    }
+
+    [Fact]
     public void TheSameKeyAndANewOne()
     {
         using Client client = Connect();

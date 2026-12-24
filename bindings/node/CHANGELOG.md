@@ -7,6 +7,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Added
+
+- The addon has the functions of `kmipkit_agility_c` 1.3.0 that the next `kmipkit-agility`
+  calls: the inventory without policies and the CBOM with certificates.
+
 ### Fixed
 
 - The type `CertificateAttributesFields`, of what `Cosmian.certificateAttributes` takes, is

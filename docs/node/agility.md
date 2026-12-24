@@ -50,6 +50,7 @@ a commit that is not released, build it from the repository, as the
 | `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. |
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `ChangeKind`, `Stored`, `Unavailable` | [Policies kept outside the program](#policies-kept-outside-the-program-the-store). |
 | `certificates`, `renewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). |
+| `inventory`, `Inventory` | The keys a client sees, [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on) or [against those of a guard](#keys-by-name-rotation-and-the-inventory). |
 | `CentralServer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `checkWithServer` | [The central server](#a-central-server), and its commands. |
 | `loadProfile(path)`, `loadProfileText(text)` | Load a [server profile](../profiles/format.md) for the `profile` of a `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here. |
 | `AgilityError`, `AgilityStatus` | What went wrong: `status`, the same as text in `code` (`KMIP_AGILITY_INVALID_POLICY`), and for a policy that cannot be read, its `line`, `column` and `key` (`AgilityErrorFields`). What the server or the connection says is a `KmipError` of the core. |
@@ -150,8 +151,8 @@ it keeps the identifier of the key with the data it encrypts.
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `publicState`, `replacedState` and `replacedPublicState`, read afterwards (`null` if one could not be); and `problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `'name not moved'`, `'not active'`, `'dates'`, `'replaced not active'`, `'not marked'`, `'unread'`... ([what to do with each](../agility.md#rotating-a-key)); `'other'`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory)). Of each: `uniqueIdentifier`, `objectType`, `names`, `state`, `algorithm`, `length`, `quantumSafe`, `madeUnder`, `policies` and `recipe` (those its mark names), `today`, `due` and `error`, why it could not be read. What is not known is `null`. |
-| `MadeUnder` | `'in force'`, `'other'`, `'unmarked'`, `'unknown'`. |
-| `RulesToday` | Whether the rules would allow the key today: `rules` (`'allowed'`, `'refused'`, `'unknown'`), the `policy` and the `rule` that refuse it, and `why`. |
+| `MadeUnder` | `'in force'`, `'other'`, `'unmarked'`, `'unknown'`; `'not asked'`, [without policies](#what-is-in-the-kms-without-policies). |
+| `RulesToday` | Whether the rules would allow the key today: `rules` (`'allowed'`, `'refused'`, `'unknown'`; `'not asked'`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` (a `bigint`) of a policy in a mark. |
 
 What fails is an `AgilityError` whose `status` is `NOT_FOUND` (no *Active* key
@@ -254,7 +255,7 @@ policy nor a guard: a client is enough.
 |---|---|
 | `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500). |
 | `renewCertificate(client, certificate, options?)` | Has the server issue it again: a `Renewed`. `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request, an array of `Item`. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
-| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `uniqueIdentifier`, `names`, `state`, `subject`, `alternativeNames`, `issuer`, `serialNumber`, `notBefore`, `notAfter`, `publicKey`, `replacedBy`, `expiring` and `error`. What is not known is `null`. |
+| `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `uniqueIdentifier`, `names`, `state`, `subject`, `alternativeNames`, `issuer`, `serialNumber`, `notBefore`, `notAfter`, `publicKey`, `replacedBy`, `expiring` and `error`; from 1.4.0 on, `signatureAlgorithm` (its name in OpenSSL), `keyAlgorithm` (that of its public key, its name in KMIP) and `keyLength` (of an RSA, a DSA or an EC key). What is not known is `null`. |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `'not as replaced'` is only of a renewal. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -302,6 +303,37 @@ async function renew(client: Client, identifier: string): Promise<void> {
   }
   // The old one is still in the server, and Active: revoke it once the new one
   // is installed everywhere.
+}
+```
+
+## What is in the KMS, without policies
+
+From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
+in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
+inventory without policies leaves out:
+[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
+[without policies](../agility.md#without-policies).
+
+| Item | What it is |
+|---|---|
+| `inventory(client, pageSize?)` | Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read. |
+| `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `TypeError` if one of the two has no `json`, as one your program made or copied. |
+
+With an older library both throw an error whose `code` is `ERR_KMIP_LIBRARY_TOO_OLD`.
+The texts of the inventory come from the server: escape them before they go to a terminal.
+The CBOM is JSON, and has them escaped as JSON does.
+[`kms-cbom.ts`](../../bindings/node-agility/examples/kms-cbom.ts) prints the CBOM of a KMS and changes nothing:
+
+<!-- node-example: bindings/node-agility/examples/kms-cbom.ts#cbom -->
+```ts
+async function cbom(client: Client): Promise<string> {
+  const keys = await inventory(client);
+  for (const { uniqueIdentifier, error } of keys.keys) {
+    // `inspect` escapes the server's text.
+    if (error !== null) console.error(`not read: ${inspect(uniqueIdentifier)}: ${inspect(error)}`);
+  }
+  // The time is for `expiring`, which a CBOM does not say.
+  return keys.cbom(await certificates(client, 0));
 }
 ```
 

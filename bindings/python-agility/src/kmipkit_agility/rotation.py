@@ -12,7 +12,7 @@ from contextlib import contextmanager, nullcontext
 from ctypes import byref, c_uint32, c_void_p, pointer, sizeof, string_at
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from kmipkit import Attributes, Batch, Client, DataSource, Item, KmipError, Request
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag
@@ -41,6 +41,9 @@ from ._ffi import lib
 from ._owned import Owned, c_text, known, made, owned_text, read_item, whole
 from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
+
+if TYPE_CHECKING:
+    from .renewal import CertificateInventory
 
 
 @dataclass(frozen=True)
@@ -132,6 +135,8 @@ class MadeUnder(Enum):
     #: Its mark cannot be read; or an answer of a newer library that this
     #: package does not know.
     UNKNOWN = "unknown"
+    #: Not looked at: an `inventory` without policies (from 1.4.0 on).
+    NOT_ASKED = "not asked"
 
     @classmethod
     def _missing_(cls, value: object) -> MadeUnder:
@@ -149,6 +154,8 @@ class Rules(Enum):
     #: Something is not known; or an answer of a newer library that this
     #: package does not know.
     UNKNOWN = "unknown"
+    #: They were not asked: an `inventory` without policies (from 1.4.0 on).
+    NOT_ASKED = "not asked"
 
     @classmethod
     def _missing_(cls, value: object) -> Rules:
@@ -184,7 +191,12 @@ class InventoryKey:
     `rotate_every` has passed (None: not known); `error`, why the key could
     not be read; `quantum_safe`, whether it resists a quantum computer, from
     its algorithm and length (None: not known; from 1.2.0 on). The texts
-    come from the server: escape them before a terminal sees them."""
+    come from the server: escape them before a terminal sees them.
+
+    In an `inventory` without policies nothing is said of them: `made_under`
+    and `today` are NOT_ASKED, `policies` is empty, and `recipe` and `due`
+    are None. There `error` also says which attribute the server gave and
+    cannot be read."""
 
     unique_identifier: str
     object_type: ObjectType | int
@@ -218,10 +230,19 @@ class Inventory:
         request is sent. From 1.2.0 on."""
         return self._export(1)
 
-    def cbom(self) -> str:
-        """The inventory as a CycloneDX 1.6 CBOM in JSON. No request is
+    def cbom(self, certificates: CertificateInventory | None = None) -> str:
+        """The inventory as a CycloneDX 1.6 CBOM in JSON, with the
+        `certificates` of the same server if they are given (from 1.4.0 on;
+        docs/agility.md, "The certificates in the CBOM"). No request is
         sent. From 1.2.0 on."""
-        return self._export(2)
+        if certificates is None:
+            return self._export(2)
+        if self.json is None or certificates.json is None:
+            raise ValueError("an inventory made without its JSON cannot be written out")
+        _needs_130("kmip_agility_inventory_cbom")
+        out, keys, others = c_void_p(), c_text(self.json), c_text(certificates.json)
+        check(lambda error: lib().kmip_agility_inventory_cbom(keys, others, byref(out), error))
+        return owned_text(out)
 
     def _export(self, format: int) -> str:
         if self.json is None:
@@ -231,6 +252,27 @@ class Inventory:
         out, given = c_void_p(), c_text(self.json)
         check(lambda error: lib().kmip_agility_inventory_export(given, format, byref(out), error))
         return owned_text(out)
+
+
+def inventory(client: Client, page_size: int = 500) -> Inventory:
+    """The keys `client` sees, compared with nothing: for a program without
+    policies that wants to know what is in the server. No `Guard` is needed.
+
+    It only reads: a *Locate* for each page of `page_size` keys, then a *Get
+    Attributes* for each key. It fails only if they cannot be listed: a key
+    that cannot be read has its `error`. From 1.4.0 on, with
+    kmipkit_agility_c 1.3.0 or later."""
+    _needs_130("kmip_agility_inventory_start")
+    size = whole(page_size, "page_size")
+    done = run_steps(
+        client, lambda _, version: made(lib().kmip_agility_inventory_start, size, version), None
+    )
+    return inventory_of(done.answer)
+
+
+def _needs_130(function: str) -> None:
+    if not hasattr(lib(), function):
+        raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")
 
 
 KEY, ROTATE, ROTATE_IF_DUE, INVENTORY = 1, 2, 3, 4
@@ -629,7 +671,8 @@ def inventory_of(value: dict[str, Any]) -> Inventory:
 
 
 def _inventory_key(key: dict[str, Any]) -> InventoryKey:
-    today, algorithm = key["today"], key["algorithm"]
+    # Without policies, what is said of them is not there.
+    today, algorithm = key.get("today", {"rules": "not asked"}), key["algorithm"]
     return InventoryKey(
         key["unique_identifier"],
         known(ObjectType, key["object_type"]),
@@ -637,11 +680,14 @@ def _inventory_key(key: dict[str, Any]) -> InventoryKey:
         state_of(key["state"]),
         None if algorithm is None else known(CryptographicAlgorithm, algorithm),
         key["length"],
-        MadeUnder(key["made_under"]),
-        [MarkedPolicy(one["name"], one["version"], one["serial"]) for one in key["policies"]],
-        key["recipe"],
+        MadeUnder(key.get("made_under", "not asked")),
+        [
+            MarkedPolicy(one["name"], one["version"], one["serial"])
+            for one in key.get("policies", [])
+        ],
+        key.get("recipe"),
         RulesToday(Rules(today["rules"]), today.get("policy"), today.get("rule"), today.get("why")),
-        key["due"],
+        key.get("due"),
         key["error"],
         key.get("quantum_safe"),
     )

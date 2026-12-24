@@ -265,6 +265,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_signing_key_from_pem": (_S, (_P, c_size_t, _PP, _PP)),
     "kmip_agility_signing_key_sign": (_S, (_P, c_char_p, _PP, _PP)),
     "kmip_agility_inventory_export": (_S, (c_char_p, c_uint32, _PP, _PP)),
+    "kmip_agility_inventory_cbom": (_S, (c_char_p, c_char_p, _PP, _PP)),
+    "kmip_agility_inventory_start": (_S, (c_uint32, c_uint32, _PP, _PP)),
     "kmip_agility_certificates_start": (_S, (c_uint64, c_uint32, c_uint32, _PP, _PP)),
     "kmip_agility_renewal_start": (_S, (POINTER(Renewal), c_uint32, _PP, _PP)),
     "kmip_agility_signing_key_free": (None, (_P,)),
@@ -341,11 +343,13 @@ def _file_names() -> list[str]:
     return ["libkmipkit_agility_c.so", f"libkmipkit_agility_c.so.{ABI}"]
 
 
-#: The functions added after 1.0.0, in 1.1.0 and in 1.3.0: an older library
+#: The functions added after 1.0.0, from 1.1.0 of the library on: an older library
 #: lacks them, and only their calls fail.
 LATER = frozenset(
     {
         "kmip_agility_inventory_export",
+        "kmip_agility_inventory_cbom",
+        "kmip_agility_inventory_start",
         "kmip_agility_certificates_start",
         "kmip_agility_renewal_start",
     }

@@ -954,6 +954,36 @@ fn policies() {
     assert!(names(&json), "{json}");
     let wrong = lab.run(&["policy", "inventory", &policy, "--format", "xml"]);
     assert_eq!(wrong.code, 2, "{}", wrong.err);
+    let with = |rest: &[&str]| lab.run(&[&["policy", "inventory", &policy], rest].concat());
+    let cbom = with(&["--format", "cbom", "--certificates"]);
+    assert_eq!(cbom.code, 3, "{}", cbom.err);
+    assert!(cbom.out.contains("kmipkit:rules-today"), "{}", cbom.out);
+    let wrong = with(&["--certificates"]);
+    assert_eq!(wrong.code, 2, "{}", wrong.err);
+
+    // Without policies nothing breaks them, and nothing is said of them.
+    let all = lab.ok(&["inventory", "--json"]);
+    assert_eq!(all["keys"].as_array().unwrap().len(), keys.len());
+    assert_eq!(all["complete"], true);
+    let text = lab.run(&["inventory"]);
+    assert_eq!(text.code, 0, "{}", text.err);
+    assert!(
+        text.out.contains("  weak  quantum-safe: yes\n"),
+        "{}",
+        text.out
+    );
+    assert!(!text.out.contains(['\u{7f}', '\u{9b}']), "{}", text.out);
+    let csv = lab.run(&["inventory", "--format", "csv"]);
+    assert!(csv.out.contains(",AES,128,yes,,,,,,\n"), "{}", csv.out);
+    let cbom = lab.run(&["inventory", "--format", "cbom"]);
+    assert_eq!((csv.code, cbom.code), (0, 0));
+    for of_policies in ["broken", "made_under", "today", "due", "made-under"] {
+        assert!(!all.to_string().contains(of_policies), "{all}");
+        assert!(!cbom.out.contains(of_policies), "{}", cbom.out);
+    }
+    // A path would be ignored: it is not.
+    let wrong = lab.run(&["inventory", &policy]);
+    assert_eq!(wrong.code, 2, "{}", wrong.err);
 
     let due = lab.ok(&["policy", "rotate", &policy, "--dry-run", "--json"]);
     assert!(due["due"].is_array() && due["rotated"] == serde_json::json!([]));
@@ -1282,6 +1312,16 @@ fn certificates_that_expire_and_their_renewal() {
     assert_eq!(unknown.code, 1, "{}", unknown.out);
     let wrong = lab.run(&["certificate", "expiring", "--within", "soon"]);
     assert_eq!(wrong.code, 2);
+
+    assert_eq!(shop["key_algorithm"], "EC");
+
+    // In the CBOM, if they are asked for.
+    let cbom =
+        |arguments: &[&str]| lab.ok(&[&["inventory", "--format", "cbom"], arguments].concat());
+    assert!(!cbom(&[]).to_string().contains("\"certificate\""));
+    let cbom = cbom(&["--certificates"]).to_string();
+    assert!(cbom.contains("CN=web.example.com, O=Example"), "{cbom}");
+    assert!(cbom.contains("not an X.509 certificate"), "{cbom}");
 
     let renewed = lab.ok(&["certificate", "renew", "fake-3", "--json"]);
     assert_eq!(renewed["replaced"], "fake-3");

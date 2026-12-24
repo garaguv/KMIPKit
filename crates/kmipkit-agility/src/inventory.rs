@@ -1,5 +1,6 @@
-//! The keys of a server, against the policies in force (decision 0039):
-//! read only. What could not be read is said, never taken for right.
+//! The keys of a server, against the policies in force (decision 0039) or
+//! with none, and what is written of them, also with the certificates: read
+//! only. What could not be read is said, never taken for right.
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -18,10 +19,10 @@ use kmipkit::{Client, Error, Version};
 use crate::engine;
 use crate::policy::{Effect, Rule, SET_BY_THE_SERVER, Values};
 use crate::rotation::{AnyClient, Failed, TO_ROTATE, now, state, to_compare, would_rotate};
-use crate::{Guard, Makes, MarkedPolicy, Policy, PolicyTag, names, tag};
+use crate::{CertificateInventory, Guard, Makes, MarkedPolicy, Policy, PolicyTag, names, tag};
 
-/// How a [`Guard::inventory`], or the [`certificates`](crate::certificates)
-/// of a server, are read.
+/// How a [`Guard::inventory`], an [`inventory`] without policies, or the
+/// [`certificates`](crate::certificates) of a server, are read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct InventoryOptions {
@@ -87,6 +88,15 @@ const STRUCTURES: [Tag; 6] = [
     Tag::UsageLimits,
 ];
 
+/// What each key is asked for when no policy looks at it.
+const WITHOUT_POLICIES: [Tag; 5] = [
+    Tag::ObjectType,
+    Tag::Name,
+    Tag::State,
+    Tag::CryptographicAlgorithm,
+    Tag::CryptographicLength,
+];
+
 /// What an inventory cannot know: the attributes of vendors, which are asked
 /// for by name; the links, which the server writes; and what a *Create* has
 /// outside its attributes, which a key does not show.
@@ -104,7 +114,7 @@ const NOT_READ: [Tag; 11] = [
     Tag::PublicProtectionStorageMasks,
 ];
 
-/// The keys of a server, as [`Guard::inventory`] read them.
+/// The keys of a server, as [`Guard::inventory`] or [`inventory`] read them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Inventory {
@@ -120,7 +130,9 @@ pub struct Inventory {
     pub complete: bool,
 }
 
-/// A key of a server, against the policies in force.
+/// A key of a server, against the policies in force. In an [`inventory`]
+/// without policies nothing is said of them: `made_under` and `today` are
+/// `NotAsked`, `policies` is empty, and `recipe` and `due` are `None`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct InventoryKey {
@@ -162,7 +174,9 @@ pub struct InventoryKey {
     /// rotates with its private key.
     pub due: Option<bool>,
     /// Why its attributes could not be read: then nothing above is known but
-    /// its identifier and the type it was found by.
+    /// its identifier and the type it was found by. In an [`inventory`]
+    /// without policies, also which of them the server gave and cannot be
+    /// read (`its State cannot be read`): the others are known.
     pub error: Option<String>,
 }
 
@@ -180,6 +194,8 @@ pub enum MadeUnder {
     Unmarked,
     /// Not known: its attributes, or its mark, could not be read.
     Unknown,
+    /// Not looked at: an [`inventory`] without policies.
+    NotAsked,
 }
 
 /// Whether the rules in force would let a key be made as it is, with a
@@ -201,6 +217,8 @@ pub enum RulesToday {
     /// Not known, and why: no rule refuses what was read, and one looks at
     /// something that was not; or there is no policy in force.
     Unknown(String),
+    /// Not looked at: an [`inventory`] without policies.
+    NotAsked,
 }
 
 /// The most objects of one type taken from a server: one that gives others
@@ -834,52 +852,16 @@ impl Against {
             })
     }
 
-    /// `None` for an object that is not a key: the server did not look at
-    /// the type it was asked for.
-    fn key(
-        &self,
-        kind: ObjectType,
-        id: Identifier,
-        read: Result<GetAttributesResponse, String>,
-    ) -> Option<InventoryKey> {
-        let mut key = InventoryKey {
-            unique_identifier: id,
-            object_type: kind,
-            names: Vec::new(),
-            state: None,
-            algorithm: None,
-            length: None,
-            quantum_safe: None,
-            made_under: MadeUnder::Unknown,
-            policies: Vec::new(),
-            recipe: None,
-            today: RulesToday::Unknown("its attributes could not be read".to_string()),
-            due: None,
-            error: None,
+    /// Compares `key` with the policies; `read` is what the server says of it.
+    fn judge(&self, key: &mut InventoryKey, read: &Result<GetAttributesResponse, String>) {
+        let Ok(read) = read else {
+            key.made_under = MadeUnder::Unknown;
+            key.today = RulesToday::Unknown("its attributes could not be read".to_string());
+            return;
         };
-        let read = match read {
-            Ok(read) => read,
-            Err(error) => {
-                key.error = Some(error);
-                return Some(key);
-            }
-        };
-        for attribute in &read.attributes {
-            match attribute {
-                Attribute::ObjectType(found) => {
-                    key.object_type = found.known().filter(|found| KINDS.contains(found))?;
-                }
-                Attribute::Name(name) => key.names.push(name.value.clone()),
-                Attribute::CryptographicAlgorithm(found) => key.algorithm = Some(*found),
-                Attribute::CryptographicLength(length) => key.length = Some(*length),
-                _ => {}
-            }
-        }
-        key.state = state(&read.attributes);
-        key.quantum_safe = quantum_safe(key.algorithm, key.length);
-        (key.made_under, key.policies, key.recipe) = self.mark(&read);
+        (key.made_under, key.policies, key.recipe) = self.mark(read);
         key.today = if self.any() {
-            self.rules(key.object_type, &read, |_| true)
+            self.rules(key.object_type, read, |_| true)
         } else {
             RulesToday::Unknown("no policy is in force".to_string())
         };
@@ -896,14 +878,70 @@ impl Against {
                 Some(every) if key.object_type != ObjectType::PublicKey => match key.state? {
                     State::Active if name_unread => None,
                     State::Active if !unnamed => {
-                        would_rotate(&read, recipe, every, self.tag, self.version)
+                        would_rotate(read, recipe, every, self.tag, self.version)
                     }
                     _ => Some(false),
                 },
                 _ => Some(false),
             });
-        Some(key)
     }
+}
+
+/// What the server says of a key, and nothing of the policies. `None` for an
+/// object that is not a key: the server did not look at the type it was asked
+/// for.
+fn key(
+    kind: ObjectType,
+    id: Identifier,
+    read: &Result<GetAttributesResponse, String>,
+) -> Option<InventoryKey> {
+    let mut key = InventoryKey {
+        unique_identifier: id,
+        object_type: kind,
+        names: Vec::new(),
+        state: None,
+        algorithm: None,
+        length: None,
+        quantum_safe: None,
+        made_under: MadeUnder::NotAsked,
+        policies: Vec::new(),
+        recipe: None,
+        today: RulesToday::NotAsked,
+        due: None,
+        error: None,
+    };
+    let read = match read {
+        Ok(read) => read,
+        Err(error) => {
+            key.error = Some(error.clone());
+            return Some(key);
+        }
+    };
+    for attribute in &read.attributes {
+        match attribute {
+            Attribute::ObjectType(found) => {
+                key.object_type = found.known().filter(|found| KINDS.contains(found))?;
+            }
+            Attribute::Name(name) => key.names.push(name.value.clone()),
+            Attribute::CryptographicAlgorithm(found) => key.algorithm = Some(*found),
+            Attribute::CryptographicLength(length) => key.length = Some(*length),
+            _ => {}
+        }
+    }
+    key.state = state(&read.attributes);
+    key.quantum_safe = quantum_safe(key.algorithm, key.length);
+    Some(key)
+}
+
+/// Which attributes of a key came and cannot be read, in words.
+fn cannot_be_read(read: &GetAttributesResponse) -> Option<String> {
+    let unread = |tag: &Tag| read.unread_attributes.iter().any(|item| item.tag == *tag);
+    let unread: Vec<&str> = WITHOUT_POLICIES
+        .into_iter()
+        .filter(unread)
+        .map(|tag| tag.name())
+        .collect();
+    (!unread.is_empty()).then(|| format!("its {} cannot be read", unread.join(", ")))
 }
 
 /// Whether a key of `algorithm` and `length` bits resists a quantum
@@ -983,7 +1021,13 @@ fn name_of<T: Enumeration>(value: &serde_json::Value) -> String {
         .unwrap_or_default()
 }
 
-/// The CSV of an inventory in its JSON (that of the C ABI).
+/// Whether an inventory in its JSON says something of the policies of `key`.
+fn was_judged(key: &serde_json::Value) -> bool {
+    !key["made_under"].is_null()
+}
+
+/// The CSV of an inventory in its JSON (that of the C ABI). Without policies
+/// their columns are empty.
 fn csv_of(inventory: &serde_json::Value) -> String {
     let mut csv = String::from(
         "unique_identifier,object_type,names,state,algorithm,length,quantum_safe,\
@@ -1013,7 +1057,11 @@ fn csv_of(inventory: &serde_json::Value) -> String {
             text(&key["recipe"]),
             text(&key["today"]["rules"]),
             text(&key["today"]["why"]),
-            yes_no(&key["due"]).to_string(),
+            if was_judged(key) {
+                yes_no(&key["due"]).to_string()
+            } else {
+                String::new()
+            },
             text(&key["error"]),
         ];
         let row: Vec<String> = row.iter().map(|value| cell(value)).collect();
@@ -1023,9 +1071,144 @@ fn csv_of(inventory: &serde_json::Value) -> String {
     csv
 }
 
-/// The CycloneDX 1.6 CBOM of an inventory in its JSON: a
-/// `cryptographic-asset` for each key, and one for each algorithm.
-fn cbom_of(inventory: &serde_json::Value) -> String {
+/// `seconds` since 1970 as RFC 3339 writes it; `None` out of its years, 0 to
+/// 9999.
+fn rfc3339(seconds: i64) -> Option<String> {
+    // Howard Hinnant's days-to-civil.
+    let z = seconds.div_euclid(86_400) + 719_468;
+    let (era, doe) = (z.div_euclid(146_097), z.rem_euclid(146_097));
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    let of_day = seconds.rem_euclid(86_400);
+    let (hour, minute, second) = (of_day / 3_600, of_day / 60 % 60, of_day % 60);
+    (0..=9999)
+        .contains(&year)
+        .then(|| format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z"))
+}
+
+/// A property of a component: `kmipkit:` and `name`.
+fn property(name: &str, value: &str) -> serde_json::Value {
+    serde_json::json!({ "name": format!("kmipkit:{name}"), "value": value })
+}
+
+/// The `bom-ref` of the algorithm `name`, whose component is written later.
+fn algorithm_ref(algorithms: &mut Vec<String>, name: &str) -> String {
+    if !algorithms.iter().any(|known| known == name) {
+        algorithms.push(name.to_string());
+    }
+    format!("algorithm:{name}")
+}
+
+/// The components of the certificate `one`, in its JSON: itself and, unless
+/// its public key is one of the `keys` of the inventory, that key, as the
+/// certificate has it.
+fn certificate_components(
+    one: &serde_json::Value,
+    keys: &HashSet<&str>,
+    algorithms: &mut Vec<String>,
+) -> Vec<serde_json::Value> {
+    use serde_json::json;
+    let text = |field: &str| one[field].as_str().filter(|text| !text.is_empty());
+    let id = one["unique_identifier"].as_str().unwrap_or_default();
+    let mut certificate = json!({});
+    // It has a value that was read, and so what follows is from it.
+    let was_read = one["subject"].is_string();
+    if was_read {
+        certificate["certificateFormat"] = json!("X.509");
+    }
+    for (field, name) in [("subject", "subjectName"), ("issuer", "issuerName")] {
+        if let Some(value) = one[field].as_str() {
+            certificate[name] = json!(value);
+        }
+    }
+    for (field, name) in [
+        ("not_before", "notValidBefore"),
+        ("not_after", "notValidAfter"),
+    ] {
+        if let Some(date) = one[field].as_i64().and_then(rfc3339) {
+            certificate[name] = json!(date);
+        }
+    }
+    if let Some(name) = text("signature_algorithm") {
+        certificate["signatureAlgorithmRef"] = json!(algorithm_ref(algorithms, name));
+    }
+    let mut properties = Vec::new();
+    let mut public_key = None;
+    match text("public_key") {
+        Some(key) if keys.contains(key) => {
+            certificate["subjectPublicKeyRef"] = json!(format!("key:{key}"));
+        }
+        linked => {
+            // Not in the inventory: no component has it.
+            properties.extend(linked.map(|key| property("public-key", key)));
+            if was_read {
+                let reference = format!("certificate-key:{id}");
+                certificate["subjectPublicKeyRef"] = json!(reference);
+                let mut material = json!({ "type": "public-key" });
+                let algorithm = text("key_algorithm");
+                let length = one["key_length"].as_i64();
+                if let Some(name) = algorithm {
+                    material["algorithmRef"] = json!(algorithm_ref(algorithms, name));
+                }
+                if let Some(length) = length {
+                    material["size"] = json!(length);
+                }
+                let known = algorithm.and_then(CryptographicAlgorithm::from_name);
+                let safe = quantum_safe(
+                    known.map(Into::into),
+                    length.and_then(|length| i32::try_from(length).ok()),
+                );
+                public_key = Some(json!({
+                    "type": "cryptographic-asset",
+                    "bom-ref": reference,
+                    "name": format!("public key of {}", text("subject").unwrap_or(id)),
+                    "cryptoProperties": {
+                        "assetType": "related-crypto-material",
+                        "relatedCryptoMaterialProperties": material,
+                    },
+                    "properties": [property("quantum-safe", yes_no(&json!(safe)))],
+                }));
+            }
+        }
+    }
+    let state = name_of::<State>(&one["state"]);
+    if !state.is_empty() {
+        properties.push(property("state", &state));
+    }
+    for (field, name) in [
+        ("serial_number", "serial-number"),
+        ("replaced_by", "replaced-by"),
+        ("error", "error"),
+    ] {
+        properties.extend(text(field).map(|value| property(name, value)));
+    }
+    let alternative = one["alternative_names"].as_array().into_iter().flatten();
+    let alternative = alternative.filter_map(|name| name.as_str());
+    properties.extend(alternative.map(|name| property("alternative-name", name)));
+    let name = one["names"][0].as_str().filter(|name| !name.is_empty());
+    let name = name.or(text("subject")).unwrap_or(id);
+    let mut its = json!({ "assetType": "certificate" });
+    if certificate != json!({}) {
+        its["certificateProperties"] = certificate;
+    }
+    let itself = json!({
+        "type": "cryptographic-asset",
+        "bom-ref": format!("certificate:{id}"),
+        "name": name,
+        "cryptoProperties": its,
+        "properties": properties,
+    });
+    std::iter::once(itself).chain(public_key).collect()
+}
+
+/// The CycloneDX 1.6 CBOM of an inventory in its JSON, and of the
+/// `certificates` in theirs: a `cryptographic-asset` for each key and each
+/// certificate, and one for each algorithm.
+fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Value>) -> String {
     use serde_json::{Value as Json, json};
     let mut components = Vec::new();
     let mut algorithms = Vec::new();
@@ -1057,29 +1240,19 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
         }
         let algorithm = name_of::<CryptographicAlgorithm>(&key["algorithm"]);
         if !algorithm.is_empty() {
-            let reference = format!("algorithm:{algorithm}");
-            material["algorithmRef"] = json!(reference);
-            if !algorithms.contains(&algorithm) {
-                algorithms.push(algorithm);
-            }
+            material["algorithmRef"] = json!(algorithm_ref(&mut algorithms, &algorithm));
         }
-        let property =
-            |name: &str, value: &str| json!({ "name": format!("kmipkit:{name}"), "value": value });
-        let mut properties = vec![
-            property("quantum-safe", yes_no(&key["quantum_safe"])),
-            property(
-                "made-under",
-                &key["made_under"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .replace(' ', "-"),
-            ),
-            property(
-                "rules-today",
-                key["today"]["rules"].as_str().unwrap_or_default(),
-            ),
-            property("due", yes_no(&key["due"])),
-        ];
+        let mut properties = vec![property("quantum-safe", yes_no(&key["quantum_safe"]))];
+        if let Some(made_under) = key["made_under"].as_str() {
+            properties.extend([
+                property("made-under", &made_under.replace(' ', "-")),
+                property(
+                    "rules-today",
+                    key["today"]["rules"].as_str().unwrap_or_default(),
+                ),
+                property("due", yes_no(&key["due"])),
+            ]);
+        }
         if !state.is_empty() {
             properties.push(property("state", &state));
         }
@@ -1101,6 +1274,22 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
             "properties": properties,
         }));
     }
+    let is_complete = |of: &Json| of["complete"].as_bool().unwrap_or(false);
+    let mut complete = is_complete(inventory);
+    if let Some(certificates) = certificates {
+        complete &= is_complete(certificates);
+        let keys = inventory["keys"].as_array().into_iter().flatten();
+        let keys = keys
+            .filter_map(|key| key["unique_identifier"].as_str())
+            .collect();
+        for one in certificates["certificates"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            components.extend(certificate_components(one, &keys, &mut algorithms));
+        }
+    }
     components.extend(algorithms.iter().map(|algorithm| {
         json!({
             "type": "cryptographic-asset",
@@ -1121,7 +1310,7 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
             }]},
             "properties": [{
                 "name": "kmipkit:complete",
-                "value": inventory["complete"].as_bool().unwrap_or(false).to_string(),
+                "value": complete.to_string(),
             }],
         },
         "components": components,
@@ -1132,7 +1321,9 @@ fn cbom_of(inventory: &serde_json::Value) -> String {
 impl Inventory {
     /// The inventory as CSV (RFC 4180, from 1.1.0 on): a header and one
     /// row for each key; names are joined by `;`, and a cell that a
-    /// spreadsheet would take for a formula begins with `'`.
+    /// spreadsheet would take for a formula begins with `'`. The columns
+    /// are always the same: those of the policies are empty if there were
+    /// none.
     pub fn csv(&self) -> String {
         csv_of(&crate::steps::inventory_json(self))
     }
@@ -1142,24 +1333,55 @@ impl Inventory {
     /// and algorithm), one for each algorithm, and the rest of what the
     /// inventory says in `kmipkit:` properties (`quantum-safe`,
     /// `made-under`, `rules-today`, `due`, `state`, `recipe`, `error`).
+    /// Without policies, `made-under`, `rules-today`, `due` and `recipe` are
+    /// not there.
     pub fn cbom(&self) -> String {
-        cbom_of(&crate::steps::inventory_json(self))
+        cbom_of(&crate::steps::inventory_json(self), None)
+    }
+
+    /// [`cbom`](Inventory::cbom), with the `certificates` that
+    /// [`certificates`](crate::certificates) read from the same server (from
+    /// 1.3.0 on): a component of the type `certificate` for each one, with
+    /// its subject, its issuer, its dates, the algorithm of its signature and
+    /// its public key: the key of this inventory it is linked to or, if there
+    /// is none, a component of its own. In `kmipkit:` properties, its `state`,
+    /// `serial-number`, `alternative-name` (one for each), `replaced-by`, the
+    /// `public-key` it is linked to if this inventory has not got it, and
+    /// `error`, why it could not be read. It is `complete` if both are.
+    /// Whether one [expires](crate::InventoryCertificate::expiring) is left
+    /// out: that is an answer about a day, and the date is there.
+    pub fn cbom_with(&self, certificates: &CertificateInventory) -> String {
+        let certificates = crate::steps::certificates_json(certificates);
+        cbom_of(&crate::steps::inventory_json(self), Some(&certificates))
     }
 
     /// For the C ABI: the CSV (`cbom` false) or the CBOM of an inventory in
     /// its JSON; `None` if `json` is not one.
     #[doc(hidden)]
     pub fn export_json(json: &str, cbom: bool) -> Option<String> {
-        let inventory: serde_json::Value = serde_json::from_str(json).ok()?;
-        if !(inventory["keys"].is_array() && inventory["complete"].is_boolean()) {
-            return None;
-        }
+        let inventory = listed(json, "keys")?;
         Some(if cbom {
-            cbom_of(&inventory)
+            cbom_of(&inventory, None)
         } else {
             csv_of(&inventory)
         })
     }
+
+    /// For the C ABI: [`cbom_with`](Inventory::cbom_with) of an inventory and
+    /// of certificates in their JSON. An error: which of them is not one.
+    #[doc(hidden)]
+    pub fn cbom_json(json: &str, certificates: &str) -> Result<String, &'static str> {
+        let inventory = listed(json, "keys").ok_or("inventory is not the JSON of an inventory")?;
+        let certificates = listed(certificates, "certificates")
+            .ok_or("certificates is not the JSON of the certificates of a server")?;
+        Ok(cbom_of(&inventory, Some(&certificates)))
+    }
+}
+
+/// The JSON of an inventory whose list is `of`; `None` if it is not one.
+fn listed(json: &str, of: &str) -> Option<serde_json::Value> {
+    let read: serde_json::Value = serde_json::from_str(json).ok()?;
+    (read[of].is_array() && read["complete"].is_boolean()).then_some(read)
 }
 
 /// The operation that makes an object of type `kind`.
@@ -1215,30 +1437,79 @@ impl Guard {
         options: InventoryOptions,
     ) -> Result<Inventory, Error> {
         let against = Against::new(self, client.version());
-        let wanted = against.wanted();
-        let (found, complete) = locate(client, &KINDS, options).await?;
-        let mut keys = Vec::new();
-        // The client has tried again by itself: asking for each key left
-        // would wait for the same failure each time.
-        let mut lost: Option<String> = None;
-        for (kind, id) in found {
-            let read = match &lost {
-                Some(error) => Err(error.clone()),
-                None => client
-                    .attributes(&id, wanted.clone())
-                    .await
-                    .map_err(|error| {
-                        let text = error.to_string();
-                        if error.lost() {
-                            lost = Some(text.clone());
-                        }
-                        text
-                    }),
-            };
-            keys.extend(against.key(kind, id, read));
-        }
-        Ok(Inventory { keys, complete })
+        Ok(keys_of(client, Some(&against), options).await?)
     }
+}
+
+/// Reads the keys the client can see, as [`Guard::inventory`] does, and
+/// compares them with nothing: for a program that has no policies and wants to
+/// know what is in the server (from 1.3.0 on). Of each key it asks for its
+/// type, its names, its state, its algorithm and its length, and says
+/// [whether it resists a quantum computer](InventoryKey::quantum_safe).
+/// [`Inventory::csv`], [`Inventory::cbom`] and [`Inventory::cbom_with`] write
+/// it out.
+///
+/// It changes nothing, and it fails only if a *Locate* does: a key that cannot
+/// be read is listed with the [error](InventoryKey::error), which also says
+/// if the server gave one of those attributes and it cannot be read.
+///
+/// If the client has the hook of a [`Guard`], its requests pass it as any
+/// other.
+pub fn inventory(client: &mut Client, options: InventoryOptions) -> Result<Inventory, Error> {
+    let client = &mut AnyClient::Sync(client);
+    Ok(now(keys_of(client, None, options))?)
+}
+
+/// [`inventory`], with the asynchronous client.
+#[cfg(feature = "tokio")]
+pub async fn inventory_async(
+    client: &mut kmipkit::aio::Client,
+    options: InventoryOptions,
+) -> Result<Inventory, Error> {
+    let client = &mut AnyClient::Async(client);
+    Ok(keys_of(client, None, options).await?)
+}
+
+/// The keys of the server; `against`: the policies they are compared with.
+pub(crate) async fn keys_of(
+    client: &mut AnyClient<'_>,
+    against: Option<&Against>,
+    options: InventoryOptions,
+) -> Result<Inventory, Failed> {
+    let wanted = against.map_or_else(
+        || WITHOUT_POLICIES.into_iter().map(Into::into).collect(),
+        Against::wanted,
+    );
+    let (found, complete) = locate(client, &KINDS, options).await?;
+    let mut keys = Vec::new();
+    // The client has tried again by itself: asking for each key left
+    // would wait for the same failure each time.
+    let mut lost: Option<String> = None;
+    for (kind, id) in found {
+        let read = match &lost {
+            Some(error) => Err(error.clone()),
+            None => client
+                .attributes(&id, wanted.clone())
+                .await
+                .map_err(|error| {
+                    let text = error.to_string();
+                    if error.lost() {
+                        lost = Some(text.clone());
+                    }
+                    text
+                }),
+        };
+        let Some(mut key) = key(kind, id, &read) else {
+            continue;
+        };
+        match (against, &read) {
+            (Some(against), _) => against.judge(&mut key, &read),
+            (None, Ok(read)) => key.error = cannot_be_read(read),
+            (None, Err(_)) => {}
+        }
+        keys.push(key);
+    }
+    Ok(Inventory { keys, complete })
 }
 
 #[cfg(test)]
@@ -1273,6 +1544,20 @@ mod tests {
             None
         );
         assert_eq!(quantum_safe(None, Some(256)), None);
+    }
+
+    #[test]
+    fn a_date_is_that_of_rfc_3339() {
+        let of = |seconds| rfc3339(seconds).unwrap();
+        assert_eq!(of(0), "1970-01-01T00:00:00Z");
+        assert_eq!(of(951_782_399), "2000-02-28T23:59:59Z");
+        assert_eq!(of(951_782_400), "2000-02-29T00:00:00Z");
+        assert_eq!(of(-1), "1969-12-31T23:59:59Z");
+        // The last date of X.509, and no year of five digits.
+        assert_eq!(of(253_402_300_799), "9999-12-31T23:59:59Z");
+        assert_eq!(rfc3339(253_402_300_800), None);
+        assert_eq!(rfc3339(i64::MIN), None);
+        assert_eq!(rfc3339(i64::MAX), None);
     }
 
     #[test]

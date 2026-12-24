@@ -10,6 +10,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `Inventory.cbom` takes the `CertificateInventory` of `certificates`, and then the CBOM
+  has the certificates too, each with its subject, issuer, dates, the algorithm of its
+  signature and its public key (docs/agility.md, "The certificates in the CBOM").
+  Without it the CBOM is as before.
+- `inventory` reads the keys of a server without policies and without a `Guard`:
+  nothing is said of them (`MadeUnder.NOT_ASKED`, `Rules.NOT_ASKED`).
+- `InventoryCertificate` says `signature_algorithm`, `key_algorithm` and
+  `key_length`. All of it needs `kmipkit_agility_c` 1.3.0.
+
 ### Fixed
 
 - A certificate whose *State* the server gives and cannot be read is not renewed:

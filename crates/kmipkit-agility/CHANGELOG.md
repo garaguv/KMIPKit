@@ -10,6 +10,16 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `Inventory::cbom_with` writes the CBOM with the certificates that `certificates` gave,
+  each with its subject, issuer, dates, the algorithm of its signature and its public
+  key (docs/agility.md, "The certificates in the CBOM"). `Inventory::cbom` is as before.
+- The functions `inventory` and `inventory_async`, and `Steps::inventory`, read the
+  keys of a server without policies and without a `Guard`: nothing is said of them
+  (`MadeUnder::NotAsked`, `RulesToday::NotAsked`).
+- `InventoryCertificate` says `signature_algorithm`, `key_algorithm` and `key_length`.
+
 ### Fixed
 
 - A certificate whose *State* the server gives and cannot be read is not renewed:

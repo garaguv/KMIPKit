@@ -274,12 +274,14 @@ export interface Functions {
   kmip_agility_key_request_free(request: Memory): undefined;
   kmip_agility_step_free(step: Memory): undefined;
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
+  kmip_agility_inventory_start(pageSize: number, version: number, out: Memory, error: Memory): number;
   kmip_agility_certificates_start(withinSeconds: bigint, pageSize: number, version: number, out: Memory, error: Memory): number;
   kmip_agility_renewal_start(renewal: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number, failure: Memory, connectionLost: boolean): undefined;
   kmip_agility_steps_next(steps: Memory, out: Memory, error: Memory): number;
   kmip_agility_steps_free(steps: Memory): undefined;
   kmip_agility_inventory_export(inventory: Memory, format: number, out: Memory, error: Memory): number;
+  kmip_agility_inventory_cbom(inventory: Memory, certificates: Memory, out: Memory, error: Memory): number;
   kmip_agility_profile_load_file(path: Memory, error: Memory): number;
   kmip_agility_profile_load_text(text: Memory, error: Memory): number;
   kmip_agility_source_folder(path: Memory, out: Memory, error: Memory): number;
@@ -320,9 +322,11 @@ export interface Functions {
 /** The functions a library may lack: the feature it was built without, or the
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
+  kmip_agility_inventory_start: '1.3.0',
   kmip_agility_certificates_start: '1.2.0',
   kmip_agility_renewal_start: '1.2.0',
   kmip_agility_inventory_export: '1.1.0',
+  kmip_agility_inventory_cbom: '1.3.0',
 };
 
 export const KMIP_AGILITY_ABI_VERSION = 1;
