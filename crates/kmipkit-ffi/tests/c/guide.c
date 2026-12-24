@@ -371,7 +371,10 @@ static void on_created(void *user, kmip_status status, const void *response,
     if (status == KMIP_STATUS_OK) {
         /* Lent for this call only: copy what is kept, and do not free it. */
         const kmip_create_response *created = response;
-        snprintf(outcome->id, sizeof outcome->id, "%s", created->unique_identifier.text);
+        const char *id = created->unique_identifier.text;
+        if ((size_t)snprintf(outcome->id, sizeof outcome->id, "%s", id) >= sizeof outcome->id) {
+            outcome->id[0] = '\0'; /* no room for all of it: a part names nothing */
+        }
     } else {
         outcome->error = kmip_error_clone(error); /* a copy the program frees */
     }
@@ -908,13 +911,15 @@ static void checking_requests(kmip_options options)
     part("hook-refused");
     /* [hook-change] */
     /* From now on, every Destroy of this client is refused before it leaves. */
-    kmip_client_set_request_hook(client, no_destroy, NULL, &error);
+    kmip_status status = kmip_client_set_request_hook(client, no_destroy, NULL, &error);
     kmip_destroy_request destroying = KMIP_DESTROY_REQUEST_INIT;
     destroying.unique_identifier.text = id;
     kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-    kmip_status status = kmip_destroy(client, &destroying, &destroyed, &error);
-    if (status == KMIP_STATUS_REFUSED) {
-        /* Nothing was sent: the hook's reason is in the message. */
+    if (status == KMIP_STATUS_OK) { /* without the hook, this would destroy the key */
+        status = kmip_destroy(client, &destroying, &destroyed, &error);
+    }
+    if (status != KMIP_STATUS_OK) {
+        /* REFUSED: nothing was sent, and the hook's reason is in the message. */
         printf("%s: %s\n", kmip_status_name(status), kmip_error_message(error));
         kmip_error_free(error);
         error = NULL;

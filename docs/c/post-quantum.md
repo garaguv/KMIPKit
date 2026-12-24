@@ -109,5 +109,6 @@ a message that one side encrypts and the other decrypts. How to run it, and
 its variables, are in the [README of the examples](../../crates/kmipkit-ffi/examples/README.md).
 
 ```sh
+cargo build -p kmipkit-ffi
 make -C crates/kmipkit-ffi/examples && crates/kmipkit-ffi/examples/post_quantum
 ```

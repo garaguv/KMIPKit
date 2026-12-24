@@ -54,7 +54,10 @@ static kmip_status get_if_it_encrypts(kmip_client *client, const char *name, kmi
                                       kmip_error **error)
 {
     kmip_attributes *wanted = kmip_attributes_new();
-    kmip_attributes_add_name(wanted, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    if (!kmip_attributes_add_name(wanted, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING)) {
+        kmip_attributes_free(wanted); /* without the name, Locate finds every object */
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
     kmip_locate_request locate = KMIP_LOCATE_REQUEST_INIT;
     locate.attributes = wanted;
 

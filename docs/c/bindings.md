@@ -22,7 +22,7 @@ do is added to the ABI, for every language.
 |---|---|
 | File | `libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows); installed, `libkmipkit_c.so.1` (macOS `libkmipkit_c.1.dylib`) is the name a program asks the loader for, the number being the ABI ([building](building.md)). |
 | ABI | `kmip_abi_version()` returns the number of the binary interface of the library, `KMIP_ABI_VERSION` in the header (`1`). A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](../releases.md#the-abi-of-the-c-library)). |
-| Symbols | Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](../../crates/kmipkit-ffi/abi.txt) lists every one (its `function` lines; its `function-type` lines are the six function-pointer types of the header); the `kmip_async_*` ones are exported only by a build with the asynchronous pool, and the `kmip_probe_*` ones by a build with [the probe](probe.md). |
+| Symbols | Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](../../crates/kmipkit-ffi/abi.txt) lists every one (its `function` lines; its `function-type` lines are the eight function-pointer types of the header); the `kmip_async_*` ones are exported only by a build with the asynchronous pool, and the `kmip_probe_*` ones by a build with [the probe](probe.md). |
 | Initialisation | None: no init or shutdown function, nothing that must be called first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`). |
 | Calling convention | The platform's C convention. Every function returns or takes only fixed-width integers, `bool`, `size_t`, pointers and the structures of the header. |
 | Without the asynchronous pool or the probe | A library built with `--no-default-features` lacks every `kmip_async_*` and `kmip_probe_*` symbol. A binding that loads functions by name can look for `kmip_async_pool_new` and `kmip_probe_run` to know which build it has, as the Python binding does. |
@@ -79,8 +79,9 @@ macro does; the library writes only the fields that fit in it.
 Everything a binding marshals is in the three headers, and they keep to a
 small part of C that a program can read: `typedef struct name { fields }
 name;`, function types `typedef void (*name)(...)`, `#define` numbers, and
-the declarations of the functions. The generators of the Java, C# and Python
-bindings parse them (`crates/xtask/src/java.rs`, `csharp.rs`, `python_c.rs`);
+the declarations of the functions. The generators of the Java, C#, Python and Node.js
+bindings parse them (`java.rs`, `csharp.rs`, `python_c.rs` and `node.rs` of
+`crates/xtask/src`);
 the C++ binding and Go's cgo read them with the compiler. **Read the layout from the headers, never
 from the Rust source**: the headers are what the C compiler sees, and CI
 checks they are what the Rust source generates.
@@ -93,7 +94,7 @@ checks they are what the Rust source generates.
 | `kmip_id`, `kmip_data` | A text or a number, with a `kind` that says which ([identifiers](messages.md#identifiers-kmip_id), [data](messages.md#data-kmip_data)). |
 | `kmip_u32_list`, `kmip_text_list`... | `{ items; size_t count; }` ([lists](messages.md#lists)). |
 | An optional number | A pointer to one; null is absent. |
-| `size` (first field) | Of every structure passed by pointer (the values inside a structure, `kmip_bytes`, `kmip_id`, `kmip_data`, the lists, have none): every request and response, `kmip_buffer`, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (each element of a list), `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`, and the lent `kmip_event`, `kmip_profile_entry`, `kmip_probe_finding`, `kmip_probe_object` and `kmip_probe_lost`. The binding sets it, in what it gives the library, to the size of the structure as its own layout has it, as the `_INIT` macro does in C; in what the library lends, the library has set it. |
+| `size` (first field) | Of every structure passed by pointer but `kmip_sealed_info`, which the library makes and which has none, as the values inside a structure have none (`kmip_bytes`, `kmip_id`, `kmip_data`, the lists). So: every request and response, `kmip_buffer`, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (each element of a list), `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_transfer_options`, `kmip_probe_options`, `kmip_profile_identity`, and the lent `kmip_event`, `kmip_profile_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost`. The binding sets it, in what it gives the library, to the size of the structure as its own layout has it, as the `_INIT` macro does in C; in what the library lends, the library has set it. |
 | `owner` (second field, after `size`) | Of every response: what its other fields point into, freed by `kmip_response_free`. |
 
 **What `size` buys.** The library reads only `size` bytes of a structure
@@ -126,7 +127,9 @@ binding is where the values live.
 - **What the binding gives is read during the call.** Strings and arrays
   marshalled for a request can be released when the function returns.
   The exceptions are the items given to `kmip_item_add`,
-  `kmip_attributes_add_item` and `kmip_attributes_add_raw`, which take
+  `kmip_attributes_add_item` and `kmip_attributes_add_raw`, and the key block
+  given to `kmip_item_symmetric_key`, `kmip_item_private_key`,
+  `kmip_item_public_key` and `kmip_item_secret_data`. These functions take
   ownership even when they fail: the binding must not free them again.
 - **Text** is UTF-8 with a zero byte at its end, both ways, except what
   `kmip_item_get_text` gives, which is a `kmip_bytes` without one. A zero byte
@@ -143,8 +146,8 @@ binding is where the values live.
 
 ## Functions the library calls
 
-Eight kinds of function of the program are called from inside the library.
-Each has a `user` pointer (`context` for the logs), given back as its first
+Nine kinds of function of the program are called from inside the library.
+Each has a `user` pointer (`context` for the logs and the streams), given back as its first
 argument, which is how a binding finds its own object again.
 
 | Function type | Called on | Lives until |
@@ -157,6 +160,7 @@ argument, which is how a binding finds its own object again.
 | `on_put`, `on_notify`, `on_query`, `on_message` of `kmip_handler` | The thread inside `kmip_connection_serve`, `kmip_client_serve` or `kmip_respond`. | That call returns. |
 | `kmip_log_function` | Any thread, perhaps several at once. | A later `kmip_log_set`, called from outside the function, returns ([the library's logs](diagnostics.md#the-librarys-logs)). |
 | `kmip_probe_progress` | The thread that called `kmip_probe_run`. | `kmip_probe_run` returns. |
+| `kmip_read_function`, `kmip_write_function` | The thread inside `kmip_envelope_seal_stream` or `kmip_envelope_open_stream`. They return 0, or another number to fail the call. | That call returns. |
 
 What that asks of a binding:
 
@@ -165,7 +169,9 @@ What that asks of a binding:
   language's nor the program's. The language must accept a call from such
   a thread: an upcall stub in Java, an `[UnmanagedCallersOnly]` method in
   C#, a plain function in C++, a `CFUNCTYPE` in Python (which takes
-  the interpreter lock), an exported function in Go.
+  the interpreter lock), an exported function in Go. In Node.js, a function of
+  the addon, which passes it to the thread of JavaScript through a thread-safe
+  function of Node-API.
 - **Keep the function and its `user` alive.** A function pointer made for
   a closure, and the object `user` names, must not be collected while the
   library may call them. Java makes its stubs in a global arena; the
@@ -173,14 +179,15 @@ What that asks of a binding:
   C++ keeps the object on the heap until the last call; Go gives
   C a `cgo.Handle`, a small integer, instead of a Go pointer; Python keeps
   the `CFUNCTYPE` object of each function referenced for as long as C may
-  call it.
+  call it; the addon of Node.js gives C a small structure with a number, the key
+  of a table in JavaScript, and frees it when C calls it no more.
 - **Nothing may unwind into the library.** An exception, a panic or a
   `longjmp` that leaves a callback crosses frames of Rust, which is
   undefined behaviour. Catch everything inside the callback and carry it
   to the caller's side.
 - **Return soon from a completion.** The pool's one thread delivers every
   answer: hand the response to the language's own machinery
-  (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel) and return.
+  (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return.
 - **What a callback is called with is lent.** Copy what is kept before
   returning ([what is lent](memory.md#what-is-lent)).
 
@@ -189,7 +196,7 @@ must live](safety.md#callbacks-and-how-long-they-must-live)).
 
 ## Mapping statuses to errors
 
-A status is a number that does not change meaning: 1 to 14 are the kinds
+A status is a number that does not change meaning: 1 to 15 are the kinds
 of error of every language, 100 and 101 the ABI's own
 ([every status](errors.md#every-status)). A binding maps them to its
 language's errors and keeps the number, the message, the hint, whether
@@ -202,7 +209,7 @@ replaces them with its own names: the bindings do it with a table
 from C names to theirs that their generators write
 (`c-names.txt` in Java and C#, read by `CNames.java` and `CNames.cs`,
 `src/generated/c_names.cpp` in C++, `_names.py` in Python, `hints_gen.go`
-in Go), so the hints
+in Go, `src/names.ts` in Node.js), so the hints
 stay right when the ABI changes.
 
 ## What is generated, and what is written by hand
@@ -211,7 +218,7 @@ stay right when the ABI changes.
 |---|---|
 | The request and response of every operation, the tags, enumerations, masks and vendors' constants, the layout of every C structure, the table of names for the hints. | Loading the library; clients and pools that close in the language's way; errors; the asynchronous pool in the language's idiom; copying values in and out; the shortcuts of the Rust client ([shortcuts.md](../shortcuts.md)). |
 
-`cargo xtask java`, `csharp`, `cpp`, `python` and `go` write the
+`cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` write the
 generated part; each has `--check`, which CI runs, so an operation added
 to the library reaches a binding by running one command, and cannot be
 forgotten. A new binding is best made the same way: a generator in
@@ -239,7 +246,7 @@ those are decided once, by the library.
   is the one in C).
 - **The documentation.** A binding checks the code of its guide:
   `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++,
-  `docs_test.go` in Go, the docs test of Python
+  `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js
   ([testing.md](../testing.md#the-examples-of-the-documentation)).
 - **Everything Rust can do.** A binding is complete or it is not done:
   every operation, setting, pool, batch, trace, vendor extension, the

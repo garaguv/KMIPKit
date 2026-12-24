@@ -23,7 +23,8 @@ The library reads no file of its own, and no environment variable but
 [its logs](diagnostics.md#the-librarys-logs) on. Unless they are on, it
 writes nothing anywhere by itself, except the message of a panic (a
 defect), on standard error ([safety](safety.md#what-a-program-can-make-the-library-do)). OpenSSL reads `SSL_CERT_FILE` and
-`SSL_CERT_DIR` to find the system's authorities.
+`SSL_CERT_DIR` to find the system's authorities, and `kmip_probe_command` reads
+its options in the variables [`KMIPKIT_PROBE_*`](probe.md#the-command).
 
 ## A connection: `kmip_options`
 
@@ -249,7 +250,9 @@ opens.
 ```c
 kmip_settings settings = KMIP_SETTINGS_INIT;   /* the size, and nothing said */
 settings.mask_names = KMIP_MASK_NAMES_NUMBER;  /* from now on, masks as numbers */
-kmip_client_set_settings(client, &settings, &error);
+if (kmip_client_set_settings(client, &settings, &error) != KMIP_STATUS_OK) {
+    fprintf(stderr, "%s\n", kmip_error_message(error)); /* nothing changed */
+}
 ```
 
 A structure the library fills starts from `KMIP_SETTINGS_INIT` too: its
@@ -438,7 +441,7 @@ Given to `kmip_listener_bind`
 | `timeout_ms` | 30 seconds |
 | `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
 | `handshake_timeout_ms` | 0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write |
-| `message_timeout_ms` | 0: a whole message may take 120 seconds on a connection, from its first byte to its last; negative: no bound beyond `timeout_ms` for each read and write |
+| `message_timeout_ms` | 0: a whole message may take 120 seconds on a connection, from its first byte to its last, or `timeout_ms` if that is longer or for ever; negative: no bound beyond `timeout_ms` for each read and write |
 | `minimum_tls_version` | 0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake |
 | `cipher_list`, `cipher_suites` | null: the TLS 1.2 list of Mozilla's "intermediate" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3 |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels; the depth is at most 128 |
@@ -457,7 +460,14 @@ its `size` set.
 | `kmip_transport` | `size`, `user`, `exchange`, `close` | [Custom transports](connecting.md#custom-transports) |
 | `kmip_async_transport` | `size`, `user`, `exchange`, `close` | [A transport of your own](pools.md#a-transport-of-your-own) |
 | `kmip_handler` | `size`, `user`, `on_put`, `on_notify`, `on_query`, `on_message` | [The handler](server-requests.md#the-handler) |
-| `kmip_event` | `size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint`: filled by the library, read by a trace function | [Tracing every exchange](diagnostics.md#tracing-every-exchange) |
+| `kmip_event` | `size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint` and, from 1.2.0 on, `operation`, `duration_us`, `error_kind`, `result_reason` (what [metrics](telemetry.md) need): filled by the library, read by a trace function | [Tracing every exchange](diagnostics.md#tracing-every-exchange) |
+
+## Envelopes and transfers
+
+The settings of an envelope are functions, `kmip_envelope_set_*` and
+`kmip_envelope_accept`: [each with its default](envelope.md#settings). Those of
+a transfer to another server are `kmip_transfer_options`, from
+`KMIP_TRANSFER_OPTIONS_INIT`: [its fields and their defaults](transfer.md).
 
 ## The probe
 

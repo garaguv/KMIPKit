@@ -213,12 +213,20 @@ if (kmip_encrypt(client, &first, &one, &error) == KMIP_STATUS_OK &&
     last.data.len = 8;
     last.correlation_value = one.correlation_value;
     last.final_indicator = &yes;             /* nothing follows */
-    kmip_encrypt(client, &last, &two, &error);
+    if (kmip_encrypt(client, &last, &two, &error) == KMIP_STATUS_OK) {
+        /* one.data and then two.data: the whole ciphertext, only if both calls worked. */
+        printf("%zu bytes\n", one.data.len + two.data.len);
+    }
 }
-/* one.data and two.data: the ciphertext of what the server processed so far. */
 kmip_response_free(&two);
 kmip_response_free(&one);
 ```
+
+**Keep the IV and the tag too**, if the mode has them, as AES-GCM does: without
+them the data cannot be decrypted. An IV that the server chose comes in the
+`iv_counter_nonce` of an answer, and the tag in the
+`authenticated_encryption_tag` of the last one. The whole loop, with both, is in
+[Encrypt](operations/encrypt.md#advanced-example).
 
 A request in the middle has the correlation value and neither indicator.
 *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have

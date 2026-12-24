@@ -60,15 +60,20 @@ static kmip_status find_current(kmip_client *client, const char *name, char *cur
                                 size_t size, kmip_error **error)
 {
     kmip_attributes *wanted = kmip_attributes_new();
-    kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE, KMIP_OBJECT_TYPE_CERTIFICATE);
-    kmip_attributes_add_name(wanted, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    bool built = kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE,
+                                                 KMIP_OBJECT_TYPE_CERTIFICATE);
+    built &= kmip_attributes_add_name(wanted, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
     kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
     request.attributes = wanted;
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
-    kmip_status status = kmip_locate(client, &request, &found, error);
+    /* Without the name, it would find the certificates of any name. */
+    kmip_status status =
+        built ? kmip_locate(client, &request, &found, error) : KMIP_STATUS_INVALID_ARGUMENT;
     current[0] = '\0'; /* empty: no certificate has the name */
-    if (status == KMIP_STATUS_OK && found.unique_identifiers.count > 0) {
-        snprintf(current, size, "%s", found.unique_identifiers.items[0].text);
+    if (status == KMIP_STATUS_OK && found.unique_identifiers.count > 0 &&
+        (size_t)snprintf(current, size, "%s", found.unique_identifiers.items[0].text) >= size) {
+        current[0] = '\0'; /* cut, it would name another object, or none */
+        status = KMIP_STATUS_INVALID_ARGUMENT;
     }
     kmip_response_free(&found);
     kmip_attributes_free(wanted);

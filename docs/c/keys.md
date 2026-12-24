@@ -52,7 +52,9 @@ char made[128] = "";
 if (status == KMIP_STATUS_OK &&
     kmip_create(client, &request, &created, &error) == KMIP_STATUS_OK) {
     /* The identifier belongs to the response: copy it to keep it. */
-    snprintf(made, sizeof made, "%s", created.unique_identifier.text);
+    if ((size_t)snprintf(made, sizeof made, "%s", created.unique_identifier.text) >= sizeof made) {
+        made[0] = '\0'; /* longer than the room for it: never use one that was cut */
+    }
 }
 kmip_response_free(&created);
 kmip_attributes_free(attributes);
@@ -188,15 +190,16 @@ kmip_attributes *common = kmip_attributes_new();
 kmip_attributes *for_private = kmip_attributes_new();
 kmip_attributes *for_public = kmip_attributes_new();
 kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
-kmip_create_key_pair_request_set_algorithm(&request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,
-                                           2048, &error);
+kmip_status status = kmip_create_key_pair_request_set_algorithm(
+    &request, common, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, &error);
 kmip_attributes_add_usage(for_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN);
 kmip_attributes_add_usage(for_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY);
 
 request.private_key_attributes = for_private;
 request.public_key_attributes = for_public;
 kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
-if (kmip_create_key_pair(client, &request, &pair, &error) == KMIP_STATUS_OK) {
+if (status == KMIP_STATUS_OK &&
+    kmip_create_key_pair(client, &request, &pair, &error) == KMIP_STATUS_OK) {
     printf("private %s, public %s\n", pair.private_key_unique_identifier.text,
            pair.public_key_unique_identifier.text);
 }
@@ -354,13 +357,16 @@ their identifiers.
 
 ```c
 kmip_attributes *wanted = kmip_attributes_new();
-kmip_attributes_add_name(wanted, "payments-2027", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
-kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE, KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
+/* An attribute that is not added is not looked for: Locate would find more objects. */
+bool built =
+    kmip_attributes_add_name(wanted, "payments-2027", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+built &= kmip_attributes_add_enumeration(wanted, KMIP_TAG_OBJECT_TYPE,
+                                         KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
 
 kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
 request.attributes = wanted;
 kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
-if (kmip_locate(client, &request, &found, &error) == KMIP_STATUS_OK) {
+if (built && kmip_locate(client, &request, &found, &error) == KMIP_STATUS_OK) {
     for (size_t i = 0; i < found.unique_identifiers.count; i++) {
         printf("%s\n", found.unique_identifiers.items[i].text);
     }

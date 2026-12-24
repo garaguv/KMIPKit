@@ -85,7 +85,11 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      *    objects wanted have.
      */
     kmip_attributes *named = kmip_attributes_new();
-    kmip_attributes_add_name(named, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    if (!kmip_attributes_add_name(named, name, KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING)) {
+        kmip_attributes_free(named); /* without the name, Locate finds every object */
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+        goto done;
+    }
     kmip_locate_request locate = KMIP_LOCATE_REQUEST_INIT;
     locate.attributes = named;
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;

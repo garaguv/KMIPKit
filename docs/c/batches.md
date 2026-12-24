@@ -11,6 +11,7 @@ the test server of the repository
 ([how to start it](../c-abi.md#without-a-kmip-server)):
 
 ```bash
+cargo build -p kmipkit-ffi
 make -C crates/kmipkit-ffi/examples batch
 crates/kmipkit-ffi/examples/batch
 ```
@@ -31,7 +32,7 @@ knowing its identifier yet.
 /* A request filled by a shortcut is batched as any other (shortcuts.md). */
 kmip_attributes *attributes = kmip_attributes_new();
 kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
-kmip_create_request_set_aes_key(&create, attributes, 256, &error);
+kmip_status status = kmip_create_request_set_aes_key(&create, attributes, 256, &error);
 
 kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
 activate.unique_identifier.kind = KMIP_ID_PLACEHOLDER;   /* the object Create made */
@@ -42,7 +43,8 @@ kmip_batch_results *results = NULL;
 size_t created = 0, activated = 0;
 kmip_create_response key_made = KMIP_CREATE_RESPONSE_INIT;
 kmip_activate_response key_active = KMIP_ACTIVATE_RESPONSE_INIT;
-if (kmip_batch_add_create(batch, &create, &created, &error) == KMIP_STATUS_OK &&
+if (status == KMIP_STATUS_OK &&
+    kmip_batch_add_create(batch, &create, &created, &error) == KMIP_STATUS_OK &&
     kmip_batch_add_activate(batch, &activate, &activated, &error) == KMIP_STATUS_OK &&
     kmip_batch_send(batch, &results, &error) == KMIP_STATUS_OK) {   /* one message */
     if (kmip_batch_get_create(results, created, &key_made, &error) == KMIP_STATUS_OK &&
@@ -147,6 +149,7 @@ it, with *Continue*, and prints the two outcomes shown at the top.
 Program: [`reencrypt.c`](../../crates/kmipkit-ffi/examples/reencrypt.c).
 
 ```bash
+cargo build -p kmipkit-ffi
 make -C crates/kmipkit-ffi/examples reencrypt
 crates/kmipkit-ffi/examples/reencrypt
 ```
@@ -278,17 +281,13 @@ kmip_status status =
     kmip_send_with(client, KMIP_OPERATION_CREATE, &request, &call, &created, &error);
 
 if (status == KMIP_STATUS_PENDING) {
-    /* Not a failure: the server gives a value to ask with later. */
-    uint8_t value[64];
-    kmip_bytes given = kmip_error_correlation_value(error);
-    size_t len = given.len < sizeof value ? given.len : sizeof value;
-    memcpy(value, given.data, len);   /* it belongs to the error: copy it */
-    kmip_error_free(error);
+    /* Not a failure: the server gives a value to ask with later. It belongs to
+     * the error, which is kept until there is no more to ask. */
+    kmip_error *pending = error;
     error = NULL;
 
     kmip_poll_request poll = KMIP_POLL_REQUEST_INIT;
-    poll.asynchronous_correlation_value.data = value;
-    poll.asynchronous_correlation_value.len = len;
+    poll.asynchronous_correlation_value = kmip_error_correlation_value(pending);
     kmip_poll_response polled = KMIP_POLL_RESPONSE_INIT;
     for (;;) {
         /* ... wait a moment ... */
@@ -310,6 +309,7 @@ if (status == KMIP_STATUS_PENDING) {
         }
     }
     kmip_response_free(&polled);
+    kmip_error_free(pending);
 }
 kmip_response_free(&created);
 ```
@@ -320,9 +320,13 @@ kmip_response_free(&created);
 | `KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL` | May answer *Operation Pending*: the call returns `KMIP_STATUS_PENDING`, and the error has the *Asynchronous Correlation Value*. |
 | `KMIP_ASYNCHRONOUS_INDICATOR_MANDATORY` | Must perform it asynchronously. |
 
-`KMIP_STATUS_PENDING` is the one status other than `KMIP_STATUS_OK` that
-is not a failure. The response structure is not filled, so there is
+For an operation, `KMIP_STATUS_PENDING` is the one status other than
+`KMIP_STATUS_OK` that is not a failure. The response structure is not filled, so there is
 nothing in it to free.
+
+The server chooses the length of the correlation value. A program that stores it,
+to ask after a restart, stores all of its bytes: with a part of them the result
+is lost.
 
 With the correlation value: `kmip_poll` asks for the result, `kmip_cancel`
 asks the server to stop and, from KMIP 2.1, `kmip_process` asks it to

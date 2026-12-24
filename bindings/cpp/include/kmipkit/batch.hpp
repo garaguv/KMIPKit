@@ -104,7 +104,8 @@ public:
     /// Says whether the server may answer later.
     Batch& asynchronous(spec::AsynchronousIndicator indicator);
 
-    /// Sets per-batch call options (settings, timeout). A batch takes no extensions.
+    /// Sets per-batch call options (settings, timeout). A batch takes no
+    /// `extensions` and no `values_as_given`: it throws `InvalidArgumentError`.
     Batch& call_options(const CallOptions& call);
 
     /// Sets server-compatibility settings on this batch.

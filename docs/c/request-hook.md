@@ -59,13 +59,15 @@ The call fails with `KMIP_STATUS_REFUSED`, and nothing is sent:
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#hook-change -->
 ```c
 /* From now on, every Destroy of this client is refused before it leaves. */
-kmip_client_set_request_hook(client, no_destroy, NULL, &error);
+kmip_status status = kmip_client_set_request_hook(client, no_destroy, NULL, &error);
 kmip_destroy_request destroying = KMIP_DESTROY_REQUEST_INIT;
 destroying.unique_identifier.text = id;
 kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-kmip_status status = kmip_destroy(client, &destroying, &destroyed, &error);
-if (status == KMIP_STATUS_REFUSED) {
-    /* Nothing was sent: the hook's reason is in the message. */
+if (status == KMIP_STATUS_OK) { /* without the hook, this would destroy the key */
+    status = kmip_destroy(client, &destroying, &destroyed, &error);
+}
+if (status != KMIP_STATUS_OK) {
+    /* REFUSED: nothing was sent, and the hook's reason is in the message. */
     printf("%s: %s\n", kmip_status_name(status), kmip_error_message(error));
     kmip_error_free(error);
     error = NULL;
@@ -179,18 +181,23 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 
 ## A whole program
 
-A rule for every key the program makes: only AES, and every new key in a
-group. It runs against any server, and against the
+A rule for the keys the program asks the server to create: *Create* only with
+AES, and in a group; *Create Key Pair* never. **It is not a rule for every
+key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*,
+*Create Split Key* and *Join Split Key* also make keys, and this hook lets them
+through. A rule that has to be complete looks at them too. It runs against any server, and against the
 [test server](../../crates/kmipkit-ffi/examples/README.md):
 
 <!-- c-example: crates/kmipkit-ffi/examples/request_hook.c -->
 ```c
 /*
- * One rule for every key the program makes, in one place: a function that
- * sees each request before it leaves (kmip_options.request_hook). This one
- * refuses a Create of any algorithm but AES, or of none, and every Create
- * Key Pair, and puts every new key in a group when the program did not name
- * one.
+ * A rule for the keys the program asks the server to create, in one place: a
+ * function that sees each request before it leaves (kmip_options.request_hook).
+ * This one refuses a Create of any algorithm but AES, or of none, and every
+ * Create Key Pair, and puts the key of a Create in a group when the program did
+ * not name one. Register, Import, Derive Key, Re-key, Re-key Key Pair, Create
+ * Split Key and Join Split Key also make keys, and it lets them through: a rule
+ * that has to be complete looks at them too.
  *
  *   ./request_hook
  */

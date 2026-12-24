@@ -36,7 +36,9 @@ both speak: the first of the server's list, which is usually the newest.
 Only `host` is required. The library reads no configuration
 file, and no environment variable but the two of
 [its logs](diagnostics.md#the-librarys-logs): what is not in the options
-is the default.
+is the default. OpenSSL reads `SSL_CERT_FILE` and `SSL_CERT_DIR` to find the
+system's authorities, which it trusts when there is no `ca_file`, and
+[`kmip_probe_command`](probe.md#the-command) reads its `KMIPKIT_PROBE_*`.
 
 ## The server's certificate
 
@@ -596,6 +598,7 @@ response message, also in TTLV.
 ```c
 struct tunnel {
     int descriptor;
+    uint8_t response[65536]; /* one for each client: two threads may be in `exchange` */
 };
 
 /* Sends `len` bytes and reads one whole response; written by the program. */
@@ -604,10 +607,10 @@ int tunnel_exchange(struct tunnel *tunnel, const uint8_t *request, size_t len,
 
 static void exchange(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
 {
-    static uint8_t response[65536];
-    size_t response_len = sizeof response;
-    if (tunnel_exchange(user, request, len, response, &response_len) == 0) {
-        kmip_reply_set(reply, response, response_len); /* copied before this returns */
+    struct tunnel *tunnel = user;
+    size_t response_len = sizeof tunnel->response;
+    if (tunnel_exchange(tunnel, request, len, tunnel->response, &response_len) == 0) {
+        kmip_reply_set(reply, tunnel->response, response_len); /* copied before this returns */
     } else {
         kmip_reply_fail(reply, "the tunnel is down");  /* becomes KMIP_STATUS_CONNECTION */
     }
@@ -615,7 +618,13 @@ static void exchange(void *user, const uint8_t *request, size_t len, kmip_reply 
 
 static void close_tunnel(void *user)
 {
-    free(user);
+    struct tunnel *tunnel = user;
+    /* It held keys. `volatile`: the compiler cannot leave the zeros out. */
+    volatile uint8_t *held = tunnel->response;
+    for (size_t i = 0; i < sizeof tunnel->response; i++) {
+        held[i] = 0;
+    }
+    free(tunnel);
 }
 
 static kmip_status connect_over(struct tunnel *tunnel, kmip_client **client, kmip_error **error)
@@ -628,6 +637,9 @@ static kmip_status connect_over(struct tunnel *tunnel, kmip_client **client, kmi
     return kmip_client_over(&transport, KMIP_VERSION_2_1, client, error);
 }
 ```
+
+An answer that does not fit in `response` has to fail (`tunnel_exchange` returns
+another number), never be cut.
 
 | | |
 |---|---|

@@ -380,7 +380,8 @@ same setters, `tagNames`, `enumerationNames`, `maskNames`,
 `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`,
 `exchangeTimeout` and `clientCorrelationValue`, and `settings(Settings)`
 for the twelve of `Settings` at once, which return the
-batch ([batches](batches.md#the-settings-of-a-batch)). Each comes before
+batch ([batches](batches.md#the-settings-of-a-batch)). It has no `extension`
+and no `valuesAsGiven`: a request that needs one is sent alone. Each comes before
 the connection's for the batch's message, adds to those given before, and
 stays for the next time the batch is sent. None of them takes null, which in
 a `Call` leaves the setting to the connection: it is a

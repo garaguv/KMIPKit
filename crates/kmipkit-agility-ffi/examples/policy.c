@@ -39,10 +39,12 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     /* 2. A DES key: the rule "no-des" refuses it, and nothing is sent. */
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request legacy = KMIP_CREATE_REQUEST_INIT;
-    kmip_create_request_set_symmetric_key(&legacy, attributes,
-                                          KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, &error);
+    status = kmip_create_request_set_symmetric_key(&legacy, attributes,
+                                                   KMIP_CRYPTOGRAPHIC_ALGORITHM_DES, 64, &error);
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    status = kmip_create(client, &legacy, &created, &error);
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_create(client, &legacy, &created, &error);
+    }
     int outcome = EXIT_SUCCESS;
     if (status == KMIP_STATUS_REFUSED) {
         printf("refused, as the policy says: %s\n", kmip_error_message(error));

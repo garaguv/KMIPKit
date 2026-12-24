@@ -27,8 +27,10 @@ fields and what can go wrong. In the examples:
   it and free it as above: the examples do not repeat that part.
 - `key`, `private_key`, `public_key` and `id` are identifiers of objects that
   exist.
-- A function that returns a `kmip_status` gives its caller the status and the
-  error of the call that failed ([errors](errors.md)).
+- A function that returns a `kmip_status` gives its caller the status and, if a
+  call of the library failed, its error ([errors](errors.md)). When the example
+  itself finds the problem, `error` stays `NULL`, and `kmip_error_message(NULL)`
+  is `NULL`: print `kmip_status_name(status)` then.
 
 <!-- generated: index -->
 

@@ -68,8 +68,12 @@ if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
                        &error) == KMIP_STATUS_OK) {
     /* Write: bind stored.data, stored.len (sqlite3_bind_blob, PQexecParams...).
        Read: the bytes of the column, with the same context. */
-    kmip_envelope_open(envelope, client, stored.data, stored.len, (const uint8_t *)column,
-                       sizeof column - 1, &opened, &error);
+    if (kmip_envelope_open(envelope, client, stored.data, stored.len, (const uint8_t *)column,
+                           sizeof column - 1, &opened, &error) == KMIP_STATUS_OK) {
+        printf("%.*s\n", (int)opened.len, (const char *)opened.data);
+    } else { /* KMIP_STATUS_INTEGRITY: it was changed, or is of another column */
+        fprintf(stderr, "%s\n", kmip_error_message(error));
+    }
 }
 kmip_buffer_free(&opened);
 kmip_buffer_free(&stored);
@@ -83,18 +87,43 @@ queries compare. **It shows which rows have equal values**: read
 [what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
 use it, before anything else.
 
+**Once**, by hand or when the column is made, make the key of the fingerprints
+and store it, sealed, with the settings of every program that uses the column.
+**Do not make another**: it gives other fingerprints, and the rows already
+written are not found any more.
+
+```c
+kmip_envelope *envelope = NULL;
+kmip_buffer sealed_key = KMIP_BUFFER_INIT;
+if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+    kmip_blind_index_new_key(envelope, client, &sealed_key, &error) == KMIP_STATUS_OK) {
+    FILE *file = fopen("iban-index.key", "wbx"); /* x: fail if there is one already */
+    bool stored = file != NULL && fwrite(sealed_key.data, 1, sealed_key.len, file) == sealed_key.len;
+    if ((file != NULL && fclose(file) != 0) || !stored) {
+        fprintf(stderr, "the new key was not stored: do not use it\n");
+    }
+}
+kmip_buffer_free(&sealed_key);
+kmip_envelope_free(envelope);
+```
+
+**When the program starts**, read those bytes and open them, once for each
+column: it is one *Decrypt*.
+
 ```c
 static const char column[] = "customers.iban";
 static const char iban[] = "ES9121000418450200051332"; /* always written the same way */
+uint8_t sealed_key[4096];
+FILE *file = fopen("iban-index.key", "rb"); /* the stored one, never a new one */
+size_t sealed_len = file != NULL ? fread(sealed_key, 1, sizeof sealed_key, file) : 0;
+if (file != NULL) {
+    fclose(file);
+}
 kmip_envelope *envelope = NULL;
 kmip_blind_index *ibans = NULL;
-kmip_buffer sealed_key = KMIP_BUFFER_INIT;
 char *fingerprint = NULL;
-/* Once: keep sealed_key with the settings of every program that uses the column. */
 if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
-    kmip_blind_index_new_key(envelope, client, &sealed_key, &error) == KMIP_STATUS_OK &&
-    /* When the program starts, for each column: one Decrypt. */
-    kmip_blind_index_open(envelope, client, sealed_key.data, sealed_key.len,
+    kmip_blind_index_open(envelope, client, sealed_key, sealed_len,
                           (const uint8_t *)column, sizeof column - 1, &ibans,
                           &error) == KMIP_STATUS_OK &&
     kmip_blind_index_fingerprint(ibans, (const uint8_t *)iban, sizeof iban - 1, &fingerprint,
@@ -106,7 +135,6 @@ if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
 }
 kmip_string_free(fingerprint);
 kmip_blind_index_free(ibans);
-kmip_buffer_free(&sealed_key);
 kmip_envelope_free(envelope);
 ```
 
@@ -164,6 +192,9 @@ is authenticated before it is written, but data cut short is found only
 at the end: when `kmip_envelope_open_stream` fails, discard everything it
 wrote.
 
+`KMIP_STATUS_OK` says that your function took the bytes. A `FILE` may still hold
+the last of them: check that `fclose(out)` returns 0 before you trust the file.
+
 ## Files
 
 `kmip_envelope_seal_file` and `kmip_envelope_open_file` take two paths.
@@ -194,8 +225,12 @@ kmip_envelope *rotated = NULL;
 kmip_buffer rewrapped = KMIP_BUFFER_INIT;
 if (kmip_envelope_new("new-key-id", &rotated, &error) == KMIP_STATUS_OK &&
     kmip_envelope_accept(rotated, "old-key-id", &error) == KMIP_STATUS_OK) {
-    kmip_envelope_rewrap(rotated, client, sealed.data, sealed.len, "new-key-id", &rewrapped,
-                         &error);
+    if (kmip_envelope_rewrap(rotated, client, sealed.data, sealed.len, "new-key-id", &rewrapped,
+                             &error) == KMIP_STATUS_OK) {
+        printf("%zu bytes to store in place of the old ones\n", rewrapped.len);
+    } else { /* keep the old ones: there is nothing to replace them with */
+        fprintf(stderr, "%s\n", kmip_error_message(error));
+    }
 }
 kmip_buffer_free(&rewrapped);
 kmip_envelope_free(rotated);
