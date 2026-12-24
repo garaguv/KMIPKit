@@ -3,7 +3,7 @@
 name = "kmipkit-agility-ffi"
 description = "The C ABI of kmipkit-agility: policies kept outside the program, behind a C header."
 # The version of the C library of agility, released as `c-agility-vX.Y.Z`.
-version = "1.1.0"
+version = "1.2.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

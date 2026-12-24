@@ -10,6 +10,8 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-24
+
 ### Added
 
 - Snippets for TypeScript and JavaScript, with `kmipkit` for Node.js.
@@ -29,5 +31,6 @@ A change to the extension adds a line under **Unreleased** in the same commit.
   `kmipkit.path`, `kmipkit.server`, `kmipkit.config` and
   `kmipkit.validateOnSave`. Nothing runs in a workspace that is not trusted.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/vscode-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/vscode-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/vscode-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/vscode-v1.1.0

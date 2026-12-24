@@ -29,7 +29,10 @@ kubectl apply -f $files/csi-provider.yaml   # the provider, in kmipkit-csi
 ```
 
 They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a
-release name the image by its digest. Those of the repository
+release name the image by its digest. The image of a release is on `ghcr.io` a
+little after its files; while pulling it answers `denied`, copy
+`kmipkit-kubernetes-1.3.0-image.tar` of the release to a registry of yours, and
+name it there in the `image:` of the last two. Those of the repository
 ([`manifests/`](../crates/kmipkit-kubernetes/manifests)) name it by its version.
 
 ### Let it into a namespace

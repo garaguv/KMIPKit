@@ -10,6 +10,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 ### Added
 
 - `Certificates.List` gives the certificates of a server and says which end
@@ -113,7 +115,8 @@ package carries.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-agility-v1.0.0

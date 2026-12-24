@@ -23,11 +23,13 @@ is: [decision 0050](decisions/0050-terraform-provider.md).
 
 The settings of the provider are in
 [index.md](../bindings/go-terraform/docs/index.md#arguments). These pages are
-the ones the registry shows.
+written for the registry too.
 
 ## Install
 
-Once it is on the registry, `terraform init` downloads it:
+**The provider is not in the Terraform Registry yet**, nor in that of OpenTofu:
+take it from its [GitHub release](#without-the-registry). The configuration is
+the same, and once it is there `terraform init` downloads it by itself:
 
 ```terraform
 terraform {
@@ -42,9 +44,11 @@ terraform {
 }
 ```
 
-Without the registry (it is not there yet, or the machine has no Internet), put
-the zip of your platform, from the
-[GitHub release](https://github.com/garaguv/KMIPKit/releases) `terraform-vX.Y.Z`,
+### Without the registry
+
+Until it is there, or on a machine with no Internet, put the zip of your
+platform, from the [GitHub release](https://github.com/garaguv/KMIPKit/releases)
+`terraform-v1.3.0`,
 in one of the directories Terraform looks in, with this path and without
 unpacking it:
 

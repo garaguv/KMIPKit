@@ -11,7 +11,7 @@
     <IsAotCompatible>true</IsAotCompatible>
 
     <PackageId>KmipKit.Agility</PackageId>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Authors>The KMIPKit contributors</Authors>
     <Description>Crypto-agility for KmipKit: policies kept outside the program, applied to every KMIP request.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>

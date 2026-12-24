@@ -27,7 +27,7 @@ reading; nothing is a plan.
   C#, C++, Python, Go and Node.js. Not a server, not KMIP 1.x, no cryptography on the client
   ([scope](adoption.md#what-it-is-and-what-it-is-not)).
 - **Maturity.** Complete against the specification and its 609 OASIS test
-  cases; young in every other way. Version 1.2.0 (the first stable
+  cases; young in every other way. Version 1.3.0 (the first stable
   release was 1.0.0); history since 2026-12-07, three real servers tested
   ([interop](../interop/README.md)). The interface is settled: from 1.0.0 on,
   only a MAJOR release breaks a program
@@ -132,14 +132,14 @@ reading; nothing is a plan.
   regenerate the library is in the repository.
 - **Support.** The issue tracker, best effort. No contract, no response
   times ([support](governance.md#support)).
-- **Releases.** Thirteen packages, and seven of crypto-agility, each with its
-  own version, changelog and tag, built and published by CI. Seven releases of
-  five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.2.0, besides
-  fixes; three of the profile probe; three of C#, C++ and crypto-agility, from
-  1.0.0 on; two of the command line and the integrations with frameworks, from
-  1.1.0 on; one, 1.1.0, of the plugins of the editors
-  ([releases](governance.md#releases-and-versions)). The two packages of
-  Node.js are written and tested, and not released yet.
+- **Releases.** Seventeen packages, and eight of crypto-agility, each with its
+  own version, changelog and tag, built and published by CI. Eight releases of
+  five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.3.0, besides
+  fixes; four of the profile probe; four of C#, C++ and crypto-agility, from
+  1.0.0 on; three of the command line and the integrations with frameworks, from
+  1.1.0 on; two of the plugins of the editors, 1.1.0 and 1.2.0; one, 1.3.0, of
+  Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11
+  module ([releases](governance.md#releases-and-versions)).
 - **Telemetry.** None. It connects only to the server it is given, reads
   only the certificate and profile files it is given, writes nothing
   but its logs, if they are turned on, and the files of the probe, if it is
@@ -156,8 +156,8 @@ the current state is described.
 
 | A reviewer will look for | State today |
 |---|---|
-| A release, a tag | 1.2.0 of every package but the probe (1.0.0), the plugins of the editors (1.1.0) and the crypto-agility of Rust, C and Go (1.1.0). Before it, 1.1.0 of all but the probe and those three; before that, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0. A short history: all of December 2026. [Governance](governance.md#releases-and-versions) |
-| Packages on crates.io, Maven Central, PyPI, NuGet; a Go module tag | Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](../releases.md#registries) |
+| A release, a tag | 1.3.0 of every package but the probe (1.1.0), the plugins of the editors and the crypto-agility of Rust, C and Go (1.2.0). Before it, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](governance.md#releases-and-versions) |
+| Packages on crates.io, Maven Central, PyPI, NuGet; a Go module tag | Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (the first time by hand, after its release), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](../releases.md#registries) |
 | Signed artifacts, checksums, an SBOM, SLSA provenance | Every release has `SHA256SUMS`, an SBOM and a build provenance attestation signed by GitHub; PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. No SLSA level is claimed. [Supply chain](supply-chain.md#known-gaps) |
 | A second maintainer; an organisation; adopters | None named. [Governance](governance.md#who-maintains-it) |
 | Review of every change by a second person | No. Contributions come as pull requests that the maintainer reviews; the maintainer's own commits go to `main` directly, which is not protected yet beyond a check of branch names on pull requests. [Governance](governance.md#how-changes-are-made) |

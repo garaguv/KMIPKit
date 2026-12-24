@@ -777,7 +777,7 @@ registers no KMS answers that it has none to check.
 | C++ | Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: package `kmipkit-agility-cpp` (`kmipkit::agility_cpp`), on the C library | [Crypto-agility in C++](cpp/agility.md) |
 | Python | Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: package `kmipkit-agility` (module `kmipkit_agility`), on the C library | [Crypto-agility in Python](python/agility.md) |
 | Go | Policies, signatures, the guard, keys by recipe, the store, the central server and its commands, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: module `github.com/garaguv/KMIPKit/bindings/go-agility`, on the C library | [Crypto-agility in Go](go/agility.md) |
-| Node.js | The same as Python: package `kmipkit-agility`, on the C library ([not on npm yet](node/install.md#from-npm)) | [Crypto-agility in Node.js](node/agility.md) |
+| Node.js | The same as Python: package `kmipkit-agility`, on the C library | [Crypto-agility in Node.js](node/agility.md) |
 
 The engine is written once, in Rust; the other languages reach it through a
 C ABI of its own, as they reach the library.

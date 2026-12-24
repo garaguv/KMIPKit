@@ -5,7 +5,7 @@ readme = "README.md"
 keywords = ["kmip", "key-management", "kms", "cryptography"]
 categories = ["cryptography", "network-programming"]
 # Its own version, released as `rust-vX.Y.Z` (docs/releases.md).
-version = "1.2.0"
+version = "1.3.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

@@ -24,15 +24,15 @@ The package imports nothing outside the standard library: `go.mod` has no
 
 The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires
 of a module in a subdirectory of its repository); the first was
-`bindings/go/v0.1.0`, the latest is `bindings/go/v1.2.0`. Two things are
+`bindings/go/v0.1.0`, the latest is `bindings/go/v1.3.0`. Two things are
 needed: the Go package, which `go get` fetches, and the native library
 `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it
 without making every download of the repository heavy). From 1.1.0 on one
 command fetches it:
 
 ```bash
-go get github.com/garaguv/KMIPKit/bindings/go@v1.2.0
-eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.2.0)"
+go get github.com/garaguv/KMIPKit/bindings/go@v1.3.0
+eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.3.0)"
 go run .
 ```
 
@@ -53,8 +53,8 @@ user's cache directory (`~/.cache/kmipkit` on Linux,
 and prints, for a POSIX shell, what to set:
 
 ```text
-export PKG_CONFIG_PATH='/home/me/.cache/kmipkit/kmipkit_c-1.2.0-linux-x86_64/lib/pkgconfig'"${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-export CGO_LDFLAGS='-Wl,-rpath,/home/me/.cache/kmipkit/kmipkit_c-1.2.0-linux-x86_64/lib'"${CGO_LDFLAGS:+ $CGO_LDFLAGS}"
+export PKG_CONFIG_PATH='/home/me/.cache/kmipkit/kmipkit_c-1.3.0-linux-x86_64/lib/pkgconfig'"${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+export CGO_LDFLAGS='-Wl,-rpath,/home/me/.cache/kmipkit/kmipkit_c-1.3.0-linux-x86_64/lib'"${CGO_LDFLAGS:+ $CGO_LDFLAGS}"
 ```
 
 `PKG_CONFIG_PATH` is for `go build`; the rpath lets the program find the
@@ -78,21 +78,21 @@ without the C library. What it does by hand is the next section.
 
 #### From a release archive
 
-Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.2.0`), has
+Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.3.0`), has
 an archive per platform on its
 [GitHub release](https://github.com/garaguv/KMIPKit/releases):
-`kmipkit_c-1.2.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`,
-`macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.2.0-windows-x86_64.zip`
+`kmipkit_c-1.3.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`,
+`macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.3.0-windows-x86_64.zip`
 ([what it holds](../releases.md#what-a-release-contains),
 [how to check a download](../releases.md#checking-a-download)). The
-archives of 1.2.0 are of ABI 1, the ABI the module 1.2.0 is built for;
-the module 1.2.0 calls functions that the older libraries do not have,
-so it needs the library 1.2.0 or newer.
+archives of 1.3.0 are of ABI 1, the ABI the module 1.3.0 is built for;
+the module 1.3.0 calls functions that the older libraries do not have,
+so take the library 1.3.0 or newer with it.
 No Rust, cargo or clone is needed:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.2.0/kmipkit_c-1.2.0-linux-x86_64.tar.gz
-tar -xzf kmipkit_c-1.2.0-linux-x86_64.tar.gz      # the directory kmipkit_c-1.2.0-linux-x86_64
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/c-v1.3.0/kmipkit_c-1.3.0-linux-x86_64.tar.gz
+tar -xzf kmipkit_c-1.3.0-linux-x86_64.tar.gz      # the directory kmipkit_c-1.3.0-linux-x86_64
 ```
 
 Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its
@@ -130,11 +130,11 @@ where the library comes from, build once with `go build -a`
 
 For a platform without an archive, a library with other features, or a
 change not released yet: build it from a clone, at the tag of a release
-(`c-v1.2.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with
+(`c-v1.3.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with
 its headers ([platforms.md](../platforms.md#what-every-language-needs)).
 
 ```bash
-git clone --branch c-v1.2.0 https://github.com/garaguv/KMIPKit
+git clone --branch c-v1.3.0 https://github.com/garaguv/KMIPKit
 make -C KMIPKit/crates/kmipkit-ffi install PREFIX=$HOME/.local
 ```
 
@@ -154,7 +154,7 @@ export LD_LIBRARY_PATH=$HOME/.local/lib              # for running, on Linux
 ### The package, with go get
 
 ```bash
-go get github.com/garaguv/KMIPKit/bindings/go@v1.2.0
+go get github.com/garaguv/KMIPKit/bindings/go@v1.3.0
 ```
 
 The path `github.com/garaguv/KMIPKit/bindings/go` is that of 1.0.0 and the
@@ -163,13 +163,13 @@ versions after it. Version 0.4.0 and the older ones have
 after them. A program that moves from one to the other changes its imports
 ([how](stability.md#from-04-to-10)).
 
-`@v1.2.0` is the tag `bindings/go/v1.2.0`, published with 1.2.0. When it
+`@v1.3.0` is the tag `bindings/go/v1.3.0`, published with 1.3.0. When it
 made the tag, the release workflow asked proxy.golang.org for the version,
 so that the proxy keeps it and pkg.go.dev lists it
 ([releases](../releases.md#go)). With no version, `go get` takes the
 newest release. `@main`, or `@<commit>`, takes a commit that is not
 released, as a pseudo-version (for a commit after the tag,
-`v1.2.1-0.<date and time>-<commit>`), and needs a native library built
+`v1.3.1-0.<date and time>-<commit>`), and needs a native library built
 from the same commit.
 
 `go get` brings only the Go package: until the native library is

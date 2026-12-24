@@ -19,6 +19,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 ### Changed
 
 A program that changes nothing sees this:
@@ -33,20 +35,18 @@ A program that changes nothing sees this:
   keys and other objects of a KMIP server to another, wrapped on the way, with a
   rehearsal, a run that can be stopped, a report and the table of old and new
   identifiers ([docs/java/transfer.md](../../docs/java/transfer.md)). Of the real servers, it has run
-  on Cosmian KMS only. It needs a kmipkit_c of 1.3.0 or later.
+  on Cosmian KMS and Utimaco ESKM.
 - `Byok.wrap` and `Cloud`: takes a key of the KMS to AWS KMS, Azure Key Vault or
   Google Cloud KMS, wrapped by the KMS in the file that the cloud imports
-  ([docs/java/byok.md](../../docs/java/byok.md)). It needs a kmipkit_c of 1.3.0 or later.
+  ([docs/java/byok.md](../../docs/java/byok.md)).
 - `KmipKey` and `KmipProvider`: a private key that stays in the KMS as a
   `java.security.PrivateKey`, with the provider of the JCA that signs with it and
   a key manager for `SSLContext`
-  ([docs/java/platform-keys.md](../../docs/java/platform-keys.md)). It needs a kmipkit_c of 1.3.0 or
-  later.
+  ([docs/java/platform-keys.md](../../docs/java/platform-keys.md)).
 - `JwsKey`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
   writes it and checked before it is given; the example has the signer for Nimbus JOSE + JWT
-  ([docs/java/jwt.md](../../docs/java/jwt.md)). It needs a kmipkit_c of 1.3.0 or
-  later.
+  ([docs/java/jwt.md](../../docs/java/jwt.md)).
 - `BlindIndex`: finding a row by the exact value of an encrypted
   column, through a second column with a keyed fingerprint of the value
   (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
@@ -59,7 +59,9 @@ A program that changes nothing sees this:
   and `cacheDataKeys`, so that a KMS key revoked stops working at
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/java/envelope.md](../../docs/java/envelope.md)).
-  Both need a kmipkit_c of 1.3.0 or later.
+- `Transfer`, `Byok`, `KmipKey`, `JwsKey`, `BlindIndex`, `Envelope.reuseDataKeyBytes` and
+  `Envelope.clearDataKeys` need a kmipkit_c of 1.3.0 or later, which the jar has inside:
+  with an older one of yours only they fail.
 - `encrypt`, `decrypt`, `sign`, `signatureVerify`, `mac` and `macVerify` of a `Client` and an
   `AsyncPool` take an `OperationData` too: the output of an earlier request of a batch
   ([docs/java/shortcuts.md](../../docs/java/shortcuts.md)). A `null` written as is for the
@@ -734,7 +736,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   one, and otherwise build it with cargo; they delete the directories they
   make in the system's temporary directory.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.2.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.1.1
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/java-v1.1.0

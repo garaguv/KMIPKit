@@ -10,6 +10,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-24
+
 ### Added
 
 - `certificates` reads the certificates of a server and says which end within a
@@ -121,7 +123,8 @@ is](https://github.com/garaguv/KMIPKit/blob/rust-agility-v1.0.0/docs/agility.md)
   `Guard::steps` gives them a request at a time, for a client of another
   language.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.1.0
 [1.0.2]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.0.2
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.0.1

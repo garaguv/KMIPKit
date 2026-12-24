@@ -8,20 +8,23 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
+The first release.
+
 ### Added
 
-- The first version of the package: everything the other packages of
-  crypto-agility have at 1.3.0, for Node.js 22.13 or later. Policies, signed
-  or not, applied by a guard to every request of a client or a pool; keys by
-  recipe and by name, their rotation, their migration and the inventory, as
-  CSV and as a CBOM; two signatures of two algorithms; stores that follow a
-  folder, a KMS or a central server; and the central server itself.
-- `certificates` gives the certificates of a server and says which end within
-  a time (`InventoryCertificate.expiring`), and `renewCertificate` renews
-  one, for the same key pair or for another (docs/certificates.md). Neither
-  needs a `Guard`. They need `kmipkit_agility_c` 1.2.0, which the package has inside.
-- `Policy.checkAnswer` gives the report of `check` from the answer to a *Query* of
-  `Policy.CHECK_ASKS` that the program sent itself, with `sendRaw` of an `AsyncPool`
-  for example.
-- `RENEWING_SUFFIX`: what is added to the name of a certificate while
-  its renewal has a *Certify* make the new one.
+- Crypto-agility for Node.js 22.13 or later, with what the other packages of it have at
+  1.3.0: policies, signed or not, applied by a guard to every request of a client or a pool;
+  keys by recipe and by name, their rotation, their migration and the inventory, as CSV and
+  as a CBOM; two signatures of two algorithms; whether a KMS can make the keys of a policy;
+  stores that follow a folder, a KMS or a central server; and the central server itself
+  ([docs/node/agility.md](../../docs/node/agility.md)).
+- `certificates` and `renewCertificate`: which certificates of a server end soon, and their
+  renewal, for the same key pair or for another. Neither needs a `Guard`
+  ([docs/certificates.md](../../docs/certificates.md)).
+- It needs `kmipkit` of the same minor version, and has its own native library inside, for
+  the same systems.
+
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-agility-v1.3.0

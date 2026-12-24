@@ -11,7 +11,7 @@
 
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit-spring-boot-starter</artifactId>
-  <version>1.2.0</version>
+  <version>1.3.0</version>
   <packaging>jar</packaging>
 
   <name>KMIPKit Spring Boot starter</name>
@@ -75,13 +75,13 @@
     <dependency>
       <groupId>io.github.kmipkit</groupId>
       <artifactId>kmipkit</artifactId>
-      <version>1.2.0</version>
+      <version>1.3.0</version>
     </dependency>
     <!-- Used when the program has it: the policies of kmipkit.agility. -->
     <dependency>
       <groupId>io.github.kmipkit</groupId>
       <artifactId>kmipkit-agility</artifactId>
-      <version>1.2.0</version>
+      <version>1.3.0</version>
       <optional>true</optional>
     </dependency>
     <dependency>

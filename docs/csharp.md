@@ -31,7 +31,7 @@ static byte[] EncryptWithNewKey(ClientOptions options, byte[] data)
 | **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with .NET 8, on every change ([where it is tested](csharp/install.md#where-it-is-tested)). |
 | **Brings in** | Zero external NuGet runtime dependencies: only the .NET 8 BCL. One native library, which, built from source, links to the system's OpenSSL; the C release's archives for macOS and Windows have OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure managed C#. A `System.Security.Cryptography` provider or key store: it computes nothing itself, the server does. A KMIP server. |
-| **State** | Version 1.2.0 (the first release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.2.0`, with a [changelog](../bindings/csharp/CHANGELOG.md). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 1), released apart as `c-v1.2.0` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against real servers ([what was tested](interop.md)). See [stability](csharp/stability.md). |
+| **State** | Version 1.3.0 (the first release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.3.0`, with a [changelog](../bindings/csharp/CHANGELOG.md). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 1), released apart as `c-v1.3.0` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against real servers ([what was tested](interop.md)). See [stability](csharp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -49,7 +49,7 @@ Or in your `.csproj`:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="KmipKit" Version="1.2.0" />
+  <PackageReference Include="KmipKit" Version="1.3.0" />
 </ItemGroup>
 ```
 

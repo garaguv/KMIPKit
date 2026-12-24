@@ -2,7 +2,7 @@
   "name": "kmipkit",
   "displayName": "KMIPKit",
   "publisher": "kmipkit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "KMIP and crypto-agility in the editor: schemas of policies and profiles, snippets for Rust, C, C++, Java, C#, Python, Go, TypeScript and JavaScript, and the kmipkit tool's checks.",
   "license": "Apache-2.0",
   "icon": "icon.png",

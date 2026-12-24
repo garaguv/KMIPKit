@@ -37,7 +37,7 @@ The package is on Maven Central from 1.0.0 on, and brings the core's jar:
 <dependency>
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit-agility</artifactId>
-  <version>1.2.0</version>
+  <version>1.3.0</version>
 </dependency>
 ```
 
@@ -70,7 +70,7 @@ libraries:
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=target/debug/libkmipkit_c.so \
      -Dkmipkit.agility.library.path=target/debug/libkmipkit_agility_c.so \
-     -cp bindings/java/target/kmipkit-1.2.0.jar:bindings/java-agility/target/kmipkit-agility-1.2.0.jar:. \
+     -cp bindings/java/target/kmipkit-1.3.0.jar:bindings/java-agility/target/kmipkit-agility-1.3.0.jar:. \
      Program
 ```
 
@@ -1195,7 +1195,7 @@ cd bindings/java-agility
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
      -Dkmipkit.agility.library.path=../../target/debug/libkmipkit_agility_c.so \
-     -cp ../java/target/kmipkit-1.2.0.jar:target/kmipkit-agility-1.2.0.jar \
+     -cp ../java/target/kmipkit-1.3.0.jar:target/kmipkit-agility-1.3.0.jar \
      examples/PolicyExample.java ../../docs/agility/samples/payments.yaml
 ```
 

@@ -512,5 +512,5 @@ KMIP is written by hand in the package:
 At run time, `ValueName(tag, value)` names a value of the enumeration (or a
 bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit,
 both from a number. `LibraryVersion()` is the version of the native library
-(`1.2.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
+(`1.3.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
 interface (`1`, which must be `ABI`), and `ModuleVersion` the version of this module.

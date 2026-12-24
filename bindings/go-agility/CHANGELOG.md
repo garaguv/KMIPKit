@@ -10,6 +10,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-24
+
 ### Added
 
 - `Certificates` gives the certificates of a server and says which end within
@@ -104,7 +106,8 @@ of those ABIs.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `*Error`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.1.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.2.0...HEAD
+[1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.1.0
 [1.0.1]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.0.1
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go-agility/v1.0.0

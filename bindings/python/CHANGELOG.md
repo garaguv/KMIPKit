@@ -18,6 +18,8 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
 ### Changed
 
 A program that changes nothing sees this:
@@ -32,22 +34,18 @@ A program that changes nothing sees this:
   another, wrapped on the way, with a rehearsal, a run that can be stopped, a report
   and the table of old and new identifiers
   ([docs/python/transfer.md](../../docs/python/transfer.md)). Of the real servers, it has run
-  on Cosmian KMS only. It needs a kmipkit_c of 1.3.0 or later.
+  on Cosmian KMS and Utimaco ESKM.
 - `kmipkit.byok.wrap` and `kmipkit.constants.Cloud`: takes a key of the KMS to AWS
   KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS in the file that the
-  cloud imports ([docs/python/byok.md](../../docs/python/byok.md)). It needs a kmipkit_c of 1.3.0 or
-  later.
+  cloud imports ([docs/python/byok.md](../../docs/python/byok.md)).
 - `kmipkit.cryptography.private_key`, with the extra `kmipkit[cryptography]`: a
   private key that stays in the KMS as one of the package `cryptography`, for
   certificates, requests and PKCS#7. The module `ssl` does not take it: the page
   says what to use ([docs/python/platform-keys.md](../../docs/python/platform-keys.md)).
-  It needs a kmipkit_c of 1.3.0 or
-  later.
 - `JwsKey` and `jwk_set`: signing JSON Web Tokens with a private key that never leaves
   the KMS, and publishing its public key as a JWK Set. The signature is as JWS
   writes it and checked before it is given; the example has the signer for PyJWT
-  ([docs/python/jwt.md](../../docs/python/jwt.md)). It needs a kmipkit_c of 1.3.0 or
-  later.
+  ([docs/python/jwt.md](../../docs/python/jwt.md)).
 - `BlindIndex`: finding a row by the exact value of an encrypted
   column, through a second column with a keyed fingerprint of the value
   (HMAC-SHA-256). Its key is made once, kept sealed by the envelope, and used
@@ -62,7 +60,9 @@ A program that changes nothing sees this:
   and `cache_data_keys`, so that a KMS key revoked stops working at
   once instead of when their time passes. A process made with `fork` starts
   with none ([docs/python/envelope.md](../../docs/python/envelope.md)).
-  Both need a kmipkit_c of 1.3.0 or later.
+- `transfer`, `byok`, `kmipkit.cryptography`, `JwsKey`, `BlindIndex`,
+  `Envelope.reuse_data_key_bytes` and `Envelope.clear_data_keys` need a kmipkit_c of 1.3.0 or
+  later, which the wheels have inside: with an older one of yours only they fail.
 - `closed` of `Pool`, `AsyncPool`, `Listener`, `Connection` and `Envelope`, as `Client` has it.
 - `library_path`: the file the native library was loaded from.
 
@@ -73,6 +73,11 @@ A program that changes nothing sees this:
   it, and once the connection is closed.
 - An empty `cipher_list` or `cipher_suites` of `ListenerOptions` with a native library
   older than 1.2.0 fails, as any other value of them does, and is not left out without a word.
+- The hint of an error of integrity names `Envelope.accept` and not the method of Rust
+  (with the native library of this release).
+- With `KMIPKIT_LOG`, a line is written without a lock. A process made with `fork` while
+  another thread wrote one waited for ever at its own first line. With the native library
+  of this release.
 - On Windows, sealing, opening or rewrapping a file does not fail at once if
   another program (a reader, a backup, an antivirus) has the file it replaces
   open: the replacing is tried for a second. After that it fails and leaves
@@ -736,7 +741,8 @@ Cosmian KMS 5.30.0.
 - `examples/profiles.py`: two servers, one with its profile, and one call
   with a setting of its own.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/python-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.3.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.1.0
 [1.0.0]: https://github.com/garaguv/KMIPKit/releases/tag/python-v1.0.0

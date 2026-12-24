@@ -708,26 +708,20 @@ fn install(package: &str, version: &str, repo: &str) -> Install {
         },
         "vscode" => Install {
             name: "VS Code",
-            registry: Some((
-                "Visual Studio Marketplace",
-                "https://marketplace.visualstudio.com/items?itemName=kmipkit.kmipkit".to_string(),
-            )),
+            // Not in its marketplaces yet: with a link here, it would lead nowhere.
+            registry: None,
             guide: "docs/editors.md#vs-code",
         },
         "jetbrains" => Install {
             name: "JetBrains IDEs",
-            registry: Some((
-                "JetBrains Marketplace",
-                "https://plugins.jetbrains.com/plugin/io.github.kmipkit".to_string(),
-            )),
+            // As the one of VS Code.
+            registry: None,
             guide: "docs/editors.md#jetbrains-ides",
         },
         "terraform" => Install {
             name: "Terraform",
-            registry: Some((
-                "Terraform Registry",
-                format!("https://registry.terraform.io/providers/kmipkit/kmip/{version}"),
-            )),
+            // Not in the registry yet.
+            registry: None,
             guide: "docs/terraform.md",
         },
         "kubernetes" => Install {
@@ -952,13 +946,13 @@ fn head(
         "java" => out.push_str(&format!(
             "```xml\n<dependency>\n  <groupId>io.github.kmipkit</groupId>\n  \
              <artifactId>kmipkit</artifactId>\n  <version>{version}</version>\n</dependency>\n```\n\n\
-             The jar holds no native library: it also needs `kmipkit_c` of ABI {abi}, \
-             {c_archives}.\n"
+             The jar carries the C library for Linux, macOS and Windows: nothing else to install. \
+             Start Java with `--enable-native-access=ALL-UNNAMED`.\n"
         )),
         "csharp" => out.push_str(&format!(
             "```bash\ndotnet add package KmipKit --version {version}\n```\n\n\
-             The NuGet package holds no native library: it also needs `kmipkit_c` of ABI {abi}, \
-             {c_archives}.\n"
+             The package carries the C library for Linux, macOS and Windows: nothing else to \
+             install.\n"
         )),
         "cpp" => out.push_str(&format!(
             "Download `kmipkit-cpp-{version}.tar.gz` below (CMake 3.21+ source package with \
@@ -1045,8 +1039,9 @@ fn head(
         "java-agility" => out.push_str(&format!(
             "```xml\n<dependency>\n  <groupId>io.github.kmipkit</groupId>\n  \
              <artifactId>kmipkit-agility</artifactId>\n  <version>{version}</version>\n\
-             </dependency>\n```\n\nIt brings the jar `kmipkit`. Neither holds a native \
-             library: they also need {both_libraries}.\n"
+             </dependency>\n```\n\nIt brings the jar `kmipkit`. Both carry their C \
+             library for Linux, macOS and Windows: nothing else to install. Start Java with \
+             `--enable-native-access=ALL-UNNAMED`.\n"
         )),
         "java-spring-boot" => out.push_str(&format!(
             "```xml\n<dependency>\n  <groupId>io.github.kmipkit</groupId>\n  \
@@ -1060,8 +1055,8 @@ fn head(
         )),
         "csharp-agility" => out.push_str(&format!(
             "```bash\ndotnet add package KmipKit.Agility --version {version}\n```\n\n\
-             It brings `KmipKit`, at exactly the version it was built with. Neither holds a \
-             native library: they also need {both_libraries}.\n"
+             It brings `KmipKit`, at exactly the version it was built with. Both carry their C \
+             library for Linux, macOS and Windows: nothing else to install.\n"
         )),
         "cpp-agility" => out.push_str(&format!(
             "Download `kmipkit-agility-cpp-{version}.tar.gz` below (CMake 3.21+ source package \
@@ -1443,7 +1438,10 @@ mod tests {
         assert!(go.ends_with("\n## What changed\n\n"));
         let java = head("java", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
         assert!(java.contains("<version>0.1.0</version>"));
-        assert!(java.contains("a build of it from the source"));
+        assert!(java.contains("The jar carries the C library"));
+        assert!(!java.contains("kmipkit_c"));
+        let go = head("go", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
+        assert!(go.contains("a build of it from the source"));
         let csharp = head("csharp", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
         assert!(csharp.contains("dotnet add package KmipKit --version 0.1.0"));
         let python = head("python", "0.1.0", &packages, None, None, ["1", "7"], "o/r");
@@ -1472,9 +1470,9 @@ mod tests {
         );
         assert!(cpp.contains("kmipkit-cpp-0.1.0.tar.gz"));
         assert!(cpp.contains("ABI 1"));
-        let java = |c_agility| {
+        let go = |c_agility| {
             head(
-                "java-agility",
+                "go-agility",
                 "1.0.0",
                 &packages,
                 Some("0.1.1"),
@@ -1483,16 +1481,16 @@ mod tests {
                 "o/r",
             )
         };
-        let released = java(Some("1.0.1"));
+        let released = go(Some("1.0.1"));
         assert!(released.contains("`kmipkit_c` of ABI 1, "));
         assert!(released.contains("`kmipkit_agility_c` of ABI 7, "));
-        assert!(released.contains("<artifactId>kmipkit-agility</artifactId>"));
+        assert!(released.contains("/bindings/go-agility@v1.0.0"));
         assert!(released.contains("/download/c-v0.1.1/kmipkit_c-0.1.1-linux-x86_64.tar.gz"));
         assert!(
             released
                 .contains("/download/c-agility-v1.0.1/kmipkit_agility_c-1.0.1-linux-x86_64.tar.gz")
         );
-        assert!(java(None).contains("a build of it from the source (docs/c/agility.md)"));
+        assert!(go(None).contains("a build of it from the source (docs/c/agility.md)"));
         // Each package says how to install itself, and not how Go is; and is
         // in the list once.
         for package in &PACKAGES {

@@ -7,38 +7,33 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
+The first release.
+
 ### Added
 
-- The first version of the package: everything the other bindings of
-  KMIPKit have at 1.3.0, for Node.js 22.13 or later. Every operation of
-  KMIP 2.0, 2.1 and 3.0 over TLS or HTTPS, in TTLV, JSON or XML; pools and
-  batches; profiles and vendor extensions; answering a server; envelope
-  encryption with files and streams; the probe; logs, traces and
-  OpenTelemetry. Every call to a server gives a promise, and none of them
-  holds the thread of JavaScript.
-- `transfer.run`: moves the keys and other objects of a KMIP server to
-  another, wrapped on the way, with a rehearsal, a run that can be stopped, a report
-  and the table of old and new identifiers
-  ([docs/node/transfer.md](../../docs/node/transfer.md)). It has not run on a
-  real server from Node.js; the library that does it has, on Cosmian KMS and Utimaco ESKM.
-- `byok.wrap` and `Cloud`: takes a key of the KMS to AWS
-  KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS in the file that the
-  cloud imports ([docs/node/byok.md](../../docs/node/byok.md)).
-- `KmipKey`: a private key that stays in the KMS and signs, RSA, EC or Ed25519, for
-  a library that asks the program for the signature. Its `privateKeyId` is the
-  identifier of the private key. `node:tls` does not take it: the
-  page says what to use ([docs/node/platform-keys.md](../../docs/node/platform-keys.md)).
-- `JwsKey` and `jwkSet`: signing JSON Web Tokens with a private key that never leaves
-  the KMS, and publishing its public key as a JWK Set. The signature is as JWS
-  writes it and checked before it is given
-  ([docs/node/jwt.md](../../docs/node/jwt.md)).
-- `BlindIndex`: finding a row by the exact value of an encrypted
-  column, through a second column with a keyed fingerprint of the value
-  (HMAC-SHA-256). Read first
+- A client of KMIP 2.0, 2.1 and 3.0 for Node.js 22.13 or later, in TypeScript and
+  JavaScript, with what the other bindings of KMIPKit have at 1.3.0: every operation, over
+  TLS or HTTPS, in TTLV, JSON or XML; pools and batches; profiles and vendor extensions;
+  answering a server; the probe; logs, traces and OpenTelemetry. Every call to a server
+  gives a promise, and none of them holds the thread of JavaScript.
+- `Envelope`: envelope encryption of data, files and streams, with a limit for the data
+  keys it reuses and `clearDataKeys()` ([docs/node/envelope.md](../../docs/node/envelope.md));
+  and `BlindIndex`, which finds a row by the exact value of an encrypted column. Read first
   [what it reveals](../../docs/blind-index.md#what-it-reveals).
-- `reuseDataKeyBytes` of `Envelope`: how many bytes of data a data key reused by
-  `reuseDataKey` seals, 1 GiB unless told otherwise; and `clearDataKeys()`, which
-  erases the data keys kept, so that a KMS key revoked stops working at
-  once ([docs/node/envelope.md](../../docs/node/envelope.md)).
-- What came with `kmipkit_c` 1.3.0 needs a library of 1.3.0 or later, which the package has
-  inside: with an older one of yours it is a `LibraryError`, and the rest works.
+- Keys that stay in the KMS and sign: `JwsKey` and `jwkSet`, for JSON Web Tokens
+  ([docs/node/jwt.md](../../docs/node/jwt.md)), and `KmipKey`, for a library that asks the
+  program for the signature. `node:tls` does not take it: the page says what to use
+  ([docs/node/platform-keys.md](../../docs/node/platform-keys.md)).
+- Keys that leave it wrapped: `byok.wrap`, to AWS KMS, Azure Key Vault or Google Cloud KMS
+  ([docs/node/byok.md](../../docs/node/byok.md)), and `transfer.run`, which moves the keys and
+  other objects to another KMIP server ([docs/node/transfer.md](../../docs/node/transfer.md)).
+  The transfer has not run on a real server from Node.js; the library that does it has, on
+  Cosmian KMS and Utimaco ESKM.
+- The native library is in the package, for Linux (x86-64 and arm64), macOS (both) and
+  Windows (x86-64). With an older one of yours, what it lacks is a `LibraryError`, and the
+  rest works.
+
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-v1.3.0

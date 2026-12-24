@@ -6,7 +6,7 @@ module github.com/garaguv/KMIPKit/bindings/go/otel
 go 1.26.0
 
 require (
-	github.com/garaguv/KMIPKit/bindings/go v1.2.0
+	github.com/garaguv/KMIPKit/bindings/go v1.3.0
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/metric v1.48.0
 	go.opentelemetry.io/otel/sdk v1.48.0
