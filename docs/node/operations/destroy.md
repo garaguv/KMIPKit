@@ -77,7 +77,8 @@ for (const identifier of [privateKey, publicKey]) {
 
 It sends up to three messages. If one fails, what was done before it stays
 done, and calling it again goes on from there. If the program knows the
-state, `state: State.ACTIVE` saves the first message.
+state, it is the third argument, which saves the first message:
+`client.retire(identifier, reason, State.ACTIVE)`.
 
 <!-- generated: reference -->
 

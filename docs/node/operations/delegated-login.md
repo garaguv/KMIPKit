@@ -98,7 +98,7 @@ async function ticketForJob(dataKey: string, oldKey: string): Promise<Item> {
 /** What the job does when it receives the ticket. */
 async function openJobClient(jobOptions: Options, ticket: Item): Promise<Client> {
   const job = await Client.connect(jobOptions);
-  job.addCredential(
+  await job.addCredential(
     Item.structure(
       Tag.CREDENTIAL,
       Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.TICKET),

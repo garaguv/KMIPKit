@@ -25,7 +25,7 @@ The first version is 1.3.0:
 
 ```bash
 npm install kmipkit
-npm install kmipkit-agility     # only for crypto-agility; it brings nothing but itself
+npm install kmipkit-agility     # only for crypto-agility; it needs kmipkit and nothing else
 ```
 
 - **No script runs** when it is installed: `npm install --ignore-scripts`
@@ -35,12 +35,11 @@ npm install kmipkit-agility     # only for crypto-agility; it brings nothing but
   `node_modules` made on one system serves on another
   ([why](../decisions/0063-the-node-binding.md)). An image for one platform
   may delete the other folders of `node_modules/kmipkit/prebuilt/`.
-- **The file of a release** can be installed as well: `npm install
-  ./kmipkit-1.3.0.tgz`, downloaded from the GitHub release `node-v1.3.0`
+- **The file of a release** can be installed as well, without a connection to
+  npm or to check where it was made: `npm install ./kmipkit-1.3.0.tgz`,
+  downloaded from the GitHub release `node-v1.3.0`
   ([how to check it](../releases.md#checking-a-download)). It is the same file.
-  This first version is published to npm by hand after its GitHub release:
-  while `npm install` answers `404`, take it from there
-  (`kmipkit-agility-1.3.0.tgz`, from `node-agility-v1.3.0`).
+  That of `kmipkit-agility` is in `node-agility-v1.3.0`.
 
 ## ES modules and CommonJS
 

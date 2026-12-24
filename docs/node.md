@@ -39,7 +39,7 @@ try {
 | **Brings in** | No dependency. `@opentelemetry/api` is an optional peer, only for `kmipkit/telemetry`. |
 | **Modules** | ES modules, with their TypeScript declarations. A CommonJS program loads them with `require` ([how](node/install.md#es-modules-and-commonjs)). |
 | **Is not** | A KMIP server or proxy. A package for the browser. A cryptography library: the server computes, except for the [envelope](node/envelope.md), which encrypts in the program. |
-| **State** | Version 1.3.0, its first release: on npm as `kmipkit` ([if npm does not have it yet](node/install.md#from-npm)), tagged `node-v1.3.0`, with a [changelog](../bindings/node/CHANGELOG.md). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](node/stability.md)). |
+| **State** | Version 1.3.0, its first release: on npm as [`kmipkit`](https://www.npmjs.com/package/kmipkit) ([install](node/install.md#from-npm)), tagged `node-v1.3.0`, with a [changelog](../bindings/node/CHANGELOG.md). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](node/stability.md)). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),

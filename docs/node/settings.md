@@ -140,9 +140,10 @@ console.log((await client.settings()).maskNames === MaskNames.NUMBER);
 | `addVendor(vendor)` | The products the server is |
 | `setTrace(trace)`, `setRequestHook(hook)` | The trace and the hook; `null` for none |
 
-`Client` and `AsyncPool` have them. On a client lent by a `Pool`, they last
-until it is given back. The rest of the options (TLS, the version) belong to
-a connection that is open already.
+`Client` and `AsyncPool` have them: those of a client give a promise, and
+those of an `AsyncPool` act at once, without one. On a client lent by a
+`Pool`, they last until it is given back. The rest of the options (TLS, the
+version) belong to a connection that is open already.
 
 ## Retry
 

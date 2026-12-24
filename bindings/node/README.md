@@ -1,7 +1,7 @@
 # KMIPKit for Node.js
 
 A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and
-3.0) for Node.js 22 and later, in TypeScript and JavaScript: every operation
+3.0) for Node.js 22.13 and later, in TypeScript and JavaScript: every operation
 of the specification, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a
 pool of clients, an asynchronous pool, and answers to what a server sends to
 the client. No call that waits for the server blocks the event loop: each one
@@ -55,9 +55,12 @@ Only a MAJOR version breaks a program
 npm install kmipkit
 ```
 
-The package carries the native library, with OpenSSL built in, and the addon
-that reaches it, for the systems below. Nothing is compiled and no script runs
-when it is installed: `--ignore-scripts` changes nothing.
+The package carries the native library and the addon that reaches it, for the
+systems below. On Linux there are two libraries: the one linked to the
+system's OpenSSL 3 is tried first, and the one with OpenSSL built in is used
+where the first does not load; macOS and Windows have the second only.
+Nothing is compiled and no script runs when it is installed:
+`--ignore-scripts` changes nothing.
 
 | System | Architecture |
 |---|---|

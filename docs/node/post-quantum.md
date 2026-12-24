@@ -53,11 +53,15 @@ import {
   cryptographicParameters,
   CryptographicUsageMask,
   KemAlgorithm,
+  Tag,
 } from 'kmipkit';
 
 const how = {
   cryptographicParameters: cryptographicParameters({ kemAlgorithm: KemAlgorithm.MLKEM }),
-  attributes: new Attributes().addUsage(CryptographicUsageMask.DERIVE_KEY),
+  attributes: new Attributes()
+    .addUsage(CryptographicUsageMask.DERIVE_KEY)
+    // Active from now on: a key is derived only from an Active secret.
+    .addDateTime(Tag.ACTIVATION_DATE, Math.floor(Date.now() / 1000)),
 };
 const sent = await client.encapsulate({ uniqueIdentifier: publicKey, ...how });
 // sent.data goes to the receiver, who has the private key.

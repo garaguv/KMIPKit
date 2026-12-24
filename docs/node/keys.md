@@ -264,7 +264,14 @@ Identifier. The rules it follows, and how to change a secret, are in
 [secrets in a program's configuration](../config-secrets.md). It takes a
 *Secret Data*, and no other object of that page. Copy this
 function, from
-[`config-secret.ts`](../../bindings/node/examples/config-secret.ts):
+[`config-secret.ts`](../../bindings/node/examples/config-secret.ts), with the
+imports it needs:
+
+```ts
+import { isUtf8 } from 'node:buffer';
+
+import { type Client, State, Tag } from 'kmipkit';
+```
 
 <!-- node-example: bindings/node/examples/config-secret.ts#secret -->
 ```ts
@@ -303,8 +310,6 @@ value of a schema after `dotenv` or `convict` read the rest. In an ES module, re
 level, before the server listens:
 
 ```ts
-declare function secret(client: import('kmipkit').Client, reference: string): Promise<string>;
-
 const settings = {
   user: process.env['DB_USER'],
   password: await secret(client, process.env['DB_PASSWORD_REF'] ?? 'name=database-password'),

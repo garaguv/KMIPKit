@@ -45,17 +45,18 @@ try {
 - `size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can
   still count a request for a moment after its promise resolves: `close()` is
   what waits for all of them.
-- `sendBatch`, `send`, `retire`, `detectProfile`, `validateRequest` and
-  `previewRequest` are there too. `serve` is not: it needs a connection of
-  its own.
+- `sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`,
+  `validateRequest` and `previewRequest` are there too. `serve` is not: it
+  needs a connection of its own.
 - In `Promise.all`, the first request that fails rejects, and the others go
   on: `Promise.allSettled` tells the outcome of each.
 
 ### Changing the asynchronous pool
 
-`setSettings`, `addCredential`, `removeCredential`, `addVendor`, `setTrace`
-and `setRequestHook` act at once, without a promise, on the requests that
-take a connection after them.
+`setSettings`, `setUnreadableAttributes`, `addCredential`,
+`removeCredential`, `addVendor`, `setTrace` and `setRequestHook` act at once,
+without a promise, on the requests that take a connection after them.
+`settings()` gives the settings, without a promise too.
 
 ### The asynchronous pool over a transport of your own
 
@@ -132,7 +133,8 @@ or DNS.
 
 What runs on the event loop is short: checking and copying the arguments,
 and copying the answer. What asks nothing of the network is synchronous:
-`Item`, `Attributes`, `Envelope.info`, the profiles.
+`Item`, `Attributes`, `Envelope.info`, the profiles. So is what reads a small
+file: `Envelope.infoFile`, `Profile.fromFile`.
 
 **Worker threads.** Each loads the package for itself; the native library is
 one for the process. An object of the package cannot be sent to another

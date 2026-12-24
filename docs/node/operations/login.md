@@ -64,11 +64,11 @@ async function session<T>(
   try {
     const limited = await Client.connect(ticketOptions);
     try {
-      limited.addCredential(
+      await limited.addCredential(
         Item.structure(
           Tag.CREDENTIAL,
           Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.TICKET),
-          Item.structure(Tag.CREDENTIAL_VALUE, ticket.clone()),
+          Item.structure(Tag.CREDENTIAL_VALUE, ticket),
         ),
       );
       return await body(limited);
@@ -85,9 +85,8 @@ await session(options, async (limited) => {
 });
 ```
 
-`clone` makes a copy of the ticket, because an item belongs to the structure
-it is put in. *Logout* is sent by the client that logged in, so it does not
-spend a request of the ticket.
+*Logout* is sent by the client that logged in, so it does not spend a
+request of the ticket.
 
 <!-- generated: reference -->
 

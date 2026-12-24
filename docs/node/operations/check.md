@@ -81,6 +81,12 @@ async function keyToEncrypt(name: string): Promise<Buffer | null> {
     console.log('the check failed:', denied.message);
     return null;
   }
+  // Without an error, the answer says what is denied, as in the basic example.
+  const answer = results.get(checked);
+  if (answer.uniqueIdentifier === null || answer.cryptographicUsageMask !== null) {
+    console.log('the key may not encrypt');
+    return null;
+  }
   return results.get(fetched).object.keyBytes(client.version);
 }
 ```

@@ -65,7 +65,9 @@ await client.serve({
 });
 ```
 
-Change only what the server asked for: that is what the two `if` are for.
+Change only what the server asked for: `operations` stays `null` if it did
+not ask for them, and the `if` leaves out the server information if it did
+not ask for that.
 
 <!-- generated: reference -->
 

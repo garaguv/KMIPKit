@@ -98,12 +98,12 @@ finance
 | `addDateTime(tag, seconds)`, `addInterval(tag, seconds)` | a Date Time, an Interval |
 | `addItem(item)` | any item: a structure (*Cryptographic Parameters*, *Link*, a vendor's attribute) or a value built with `Item` |
 | `addRaw(item)` | any item, sent as it is and not checked: for what a server accepts that KMIP does not say |
-| `addCopies(attributes)` | a copy of each attribute of another list |
 
 `new Attributes(...items)` makes a list with copies of the items. A list is
 read with `length`, `at(index)`, iteration, `has(tag)`, `get(tag)` (the
 first with that tag, or `null`), `getAll(tag)` and `name` (the text of the
-first *Name*). What is read is a copy.
+first *Name*). What is read is a copy. `clone()` copies the list, to change
+it apart.
 
 ## Items
 
@@ -244,9 +244,9 @@ type, so `State` is also the type of a field.
   `KeyFormatType`, `KeyRoleType`, `KeyValueLocationType`, `KeyWrapType`,
   `LinkType`, `MaskGenerator`, `NameType`, `NistKeyType`, `ObjectClass`,
   `ObjectGroupMember`, `ObjectType`, `Operation`, `OtpAlgorithm`,
-  `PaddingMethod`, `ProcessingStage`, `ProfileName`, `ProtectionLevel`,
-  `PutFunction`, `QueryFunction`, `RecommendedCurve`, `ResultReason`,
-  `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`,
+  `PaddingMethod`, `Pkcs11Function`, `ProcessingStage`, `ProfileName`,
+  `ProtectionLevel`, `PutFunction`, `QueryFunction`, `RecommendedCurve`,
+  `ResultReason`, `ResultStatus`, `RevocationReasonCode`, `RngAlgorithm`, `RngMode`,
   `RotateNameType`, `SecretDataType`, `ShreddingAlgorithm`,
   `SplitKeyMethod`, `SplitKeyPolynomial`, `State`, `TicketType`,
   `UniqueIdentifier`, `UnwrapMode`, `UsageLimitsUnit`,

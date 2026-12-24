@@ -22,10 +22,12 @@ to choose one; a program needs it only to show them.
 Prints the KMIP versions of the server, the preferred one first.
 
 ```ts
+import { versionName } from 'kmipkit';
+
 const answer = await client.discoverVersions();
 for (const item of answer.protocolVersions ?? []) {
   const version = item.getProtocolVersion();
-  console.log('KMIP', version);
+  if (version !== null) console.log('KMIP', versionName(version));
 }
 ```
 
@@ -36,7 +38,7 @@ preferred one first, and the server answers with those it has too. Then the
 program connects with the one that was chosen.
 
 ```ts
-import { Client, Item, type Options, Version } from 'kmipkit';
+import { Client, Item, type Options, Version, versionName } from 'kmipkit';
 
 const ACCEPTED = [Version.V3_0, Version.V2_1]; // in the order this program prefers
 
@@ -62,7 +64,7 @@ async function connectWithCommonVersion(settings: Options): Promise<Client> {
 
 const chosen = await connectWithCommonVersion(options);
 try {
-  console.log('connected with KMIP', chosen.version);
+  console.log('connected with KMIP', versionName(chosen.version));
 } finally {
   await chosen.close();
 }

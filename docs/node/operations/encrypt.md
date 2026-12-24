@@ -43,7 +43,7 @@ const encrypted = await client.encrypt(key, Buffer.from('order 1234'), {
   cryptographicParameters: gcm,
 });
 
-// All three are needed to decrypt. null of them is a secret.
+// All three are needed to decrypt. None of them is a secret.
 console.log('ciphertext:', encrypted.data?.toString('hex'));
 console.log('iv:', encrypted.ivCounterNonce?.toString('hex'));
 console.log('tag:', encrypted.authenticatedEncryptionTag?.toString('hex'));

@@ -57,9 +57,9 @@ function isFor(rule: Item, objectType: ObjectType): boolean {
 
 async function setSymmetricRule(attributes: Item): Promise<void> {
   const { constraints } = await client.getConstraints();
-  const others = (constraints?.children(Tag.CONSTRAINT) ?? [])
-    .filter((rule) => !isFor(rule, ObjectType.SYMMETRIC_KEY))
-    .map((rule) => rule.clone());
+  const others = (constraints?.children(Tag.CONSTRAINT) ?? []).filter(
+    (rule) => !isFor(rule, ObjectType.SYMMETRIC_KEY),
+  );
   const types = Item.structure(
     Tag.OBJECT_TYPES,
     Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY),

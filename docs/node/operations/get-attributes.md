@@ -40,7 +40,9 @@ if (length !== null) {
 ```
 
 An attribute that the object does not have is absent from the answer: `get`
-returns `null`.
+returns `null`. `client.getAttributes` takes tags and items; a
+`GetAttributesRequest` made by the program takes items only (*Attribute
+Reference*, as in the advanced example).
 
 ## Advanced example
 
