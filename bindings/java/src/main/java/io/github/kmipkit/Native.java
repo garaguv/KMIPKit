@@ -2219,8 +2219,9 @@ final class Native {
 
     /**
      * Adds a credential sent with every request from now on: a <em>Credential</em>
-     * structure built with {@code kmip_item_*} (the options cover user and
-     * password; this covers the rest: device, attestation, ticket...).
+     * structure built with {@code kmip_item_*}. For one the program has from the
+     * start, {@code credentials} of {@code kmip_options}; this is for one it gets later,
+     * such as the ticket of a <em>Login</em>.
      */
     static int kmip_client_add_credential(MemorySegment client, MemorySegment credential, MemorySegment error) {
         try {

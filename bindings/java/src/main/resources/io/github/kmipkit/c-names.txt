@@ -1999,6 +1999,7 @@ kmip_options.cipher_suites	ClientOptions.cipherSuites
 kmip_options.connect_retry	ClientOptions.connectRetry
 kmip_options.connect_timeout_ms	ClientOptions.connectTimeout
 kmip_options.connection	ClientOptions.connection
+kmip_options.credentials	ClientOptions.credential
 kmip_options.encoding	ClientOptions.encoding
 kmip_options.enumeration_names	ClientOptions.enumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.exchangeTimeout

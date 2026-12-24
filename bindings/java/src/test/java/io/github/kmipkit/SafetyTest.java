@@ -321,6 +321,31 @@ class SafetyTest {
         }
     }
 
+    /** A credential of the options is in every connection of a pool, and nothing shows its secret. */
+    @Test
+    void aCredentialOfAnyTypeInTheOptions() throws Exception {
+        Item device = Item.structure(Tag.CREDENTIAL,
+            Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
+            Item.structure(Tag.CREDENTIAL_VALUE,
+                Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042"), Item.text(Tag.PASSWORD, "hunter2")));
+        ClientOptions options = TestServer.get().options().credential("someone", null).credential(device);
+        assertFalse(options.toString().contains("hunter2"), options.toString());
+        try (Pool pool = Pool.open(options, 2); Client one = pool.get(); Client two = pool.get()) {
+            for (Client client : List.of(one, two)) {
+                String preview = client.previewRequest(QUERY);
+                assertTrue(preview.contains("SN-0042") && preview.contains("someone"), preview);
+                assertFalse(preview.contains("hunter2"), preview);
+                client.query(QUERY);
+            }
+        }
+        try (AsyncPool pool = AsyncPool.open(options, 1)) {
+            assertTrue(pool.removeCredential(device));
+        }
+        ClientOptions wrong = TestServer.get().options().credential(Item.text(Tag.USERNAME, "not a credential"));
+        KmipException refused = assertThrows(KmipException.class, () -> Client.connect(wrong));
+        assertEquals(ErrorKind.INVALID_ARGUMENT, refused.kind());
+    }
+
     @Test
     void aPendingAnswerGivesItsCorrelationValue() {
         byte[] correlation = {1, 2, 3, 4};

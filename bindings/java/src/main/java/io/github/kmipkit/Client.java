@@ -356,8 +356,9 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
 
     /**
      * Adds a credential sent with every request from now on: a
-     * <em>Credential</em> structure (the options cover user and password; this
-     * covers the rest: device, attestation, ticket...).
+     * <em>Credential</em> structure. For one the program has from the start,
+     * {@link ClientOptions#credential(Item)}; this is for one it gets later,
+     * such as the ticket of a <em>Login</em>.
      *
      * @param credential the <em>Credential</em> item
      * @throws KmipException if it is not one
