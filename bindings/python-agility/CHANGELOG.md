@@ -28,6 +28,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   archive, an encrypted key with its passphrase, and the authorities of the clients from
   memory (`CentralServer`: `certificate_pem`, `key_pem`, `pkcs12`, `key_passphrase` and `ca_pem`). They need
   `kmipkit_agility_c` 1.3.0.
+- `CentralServer.clients` gives what the server knows of each connection (a `ClientReport`): from
+  where it connected, whether it listens, and the version of each policy it was sent (a
+  `Delivery`), with its answer. It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

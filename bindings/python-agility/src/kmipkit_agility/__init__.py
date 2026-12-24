@@ -8,7 +8,16 @@ object's `close()` waits for the calls in progress on it.
 """
 
 from ._ffi import load_library
-from .central import CentralServer, check_with_server, deprecate, restore, validate
+from .central import (
+    CentralServer,
+    ClientReport,
+    Delivery,
+    DeliveryAnswer,
+    check_with_server,
+    deprecate,
+    restore,
+    validate,
+)
 from .checks import (
     Capability,
     CheckAnswer,
@@ -126,8 +135,11 @@ __all__ = [
     "CheckAnswer",
     "CheckOutcome",
     "CheckState",
+    "ClientReport",
     "Connection",
     "Created",
+    "Delivery",
+    "DeliveryAnswer",
     "Encrypted",
     "Finding",
     "FindingKind",
