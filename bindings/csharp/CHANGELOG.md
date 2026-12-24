@@ -21,6 +21,16 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   `NotSupportedException`, which says the release that has them, as everything else that
   came later: it was `EntryPointNotFoundException`.
 
+### Added
+
+- `ClientOptions.Credentials` and `WithCredential(Item)`: credentials of any type (device,
+  attestation, one-time password, ticket...) sent by every connection made with the options,
+  those of a `Pool` or an `AsyncPool` included.
+- `AsyncPool.TlsDetails()`: what TLS agreed on (version, cipher suite, key exchange
+  group) for the connections of an asynchronous pool.
+- `Kmip.VendorTags` and `Kmip.VendorValues`: every tag and enumeration value
+  that a vendor's product adds to KMIP, each a `VendorEntry`.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

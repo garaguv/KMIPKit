@@ -80,11 +80,13 @@ export {
   valueName,
   vendorProduct,
   vendorProducts,
+  vendorTags,
+  vendorValues,
   vendorTag,
   vendorValue,
   versionName,
 } from './item.ts';
-export type { ItemValue, Naming } from './item.ts';
+export type { ItemValue, Naming, VendorEntry } from './item.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export * from './operations.ts';

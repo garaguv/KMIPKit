@@ -52,6 +52,22 @@ fn discover() -> DiscoverVersionsRequest {
     }
 }
 
+/// What TLS agreed on is that of an idle connection; asking takes none away.
+#[tokio::test]
+async fn a_pool_says_what_tls_agreed_on() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server).pool_async(1);
+    assert_eq!(pool.tls_details(), None, "none is open");
+    let client = pool.get().await.unwrap();
+    let details = client.tls_details();
+    assert_eq!(pool.tls_details(), None, "it is in use");
+    drop(client);
+    assert_eq!(details.as_ref().unwrap().version, "TLSv1.3");
+    assert_eq!(pool.tls_details(), details);
+    assert_eq!((pool.idle(), pool.in_use()), (1, 0));
+}
+
 #[tokio::test]
 async fn a_credential_changed_on_the_pool_goes_with_every_later_client() {
     let certificates = Certificates::new();

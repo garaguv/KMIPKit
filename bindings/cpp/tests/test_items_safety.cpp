@@ -92,6 +92,26 @@ int main() {
             auto vendors = vendor_products();
             KMIP_CHECK(!vendors.empty());
             KMIP_CHECK(!vendor_product("cosmian").empty());
+            int listed = 0;
+            for (const auto& entry : vendor_tags("cosmian")) {
+                if (entry.wire_name == "CertificateAttributes") {
+                    ++listed;
+                    KMIP_CHECK_EQ(entry.value, vendor_tag("Cosmian KMS", "CertificateAttributes"));
+                    KMIP_CHECK(entry.item_type == ItemType::Structure);
+                    KMIP_CHECK_EQ(entry.since, "5.30.0");
+                    KMIP_CHECK(!entry.introduced && entry.enumeration.empty());
+                }
+            }
+            for (const auto& entry : vendor_values("cosmian")) {
+                if (entry.wire_name == "GCMSIV") {
+                    ++listed;
+                    KMIP_CHECK_EQ(entry.enumeration, "Block Cipher Mode");
+                    KMIP_CHECK(entry.tags == std::vector<Tag>{Tag::BlockCipherMode});
+                    KMIP_CHECK(!entry.item_type.has_value());
+                }
+            }
+            KMIP_CHECK_EQ(listed, 2);
+            KMIP_CHECK(vendor_tags("no such product").empty());
 
             KMIP_CHECK(!library_version().empty());
             KMIP_CHECK(openssl_version().rfind("OpenSSL ", 0) == 0);

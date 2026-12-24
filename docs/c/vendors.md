@@ -32,6 +32,27 @@ product chosen then:
 | `kmip_vendor_product(name)` | The full name of a product from its name or its first word: `"Cosmian KMS"` for `"cosmian"`. Null if the library knows none called so. |
 | `kmip_vendor_tag(product, name)` | The number of a tag from the name the vendor writes it with in JSON and XML: `kmip_vendor_tag("Cosmian KMS", "CertificateAttributes")`. 0 if not known. |
 | `kmip_vendor_value(product, tag, name)` | The number of a value the vendor adds to the enumeration of the standard tag `tag`. 0 if not known. |
+| `kmip_vendor_tag_count(product)`, `kmip_vendor_tag_at(product, index)` | Every tag the product adds, each a `kmip_vendor_entry`: its number, names and type, and the versions of the product that have it. From 1.4.0 on. |
+| `kmip_vendor_value_count(product)`, `kmip_vendor_value_at(product, index)` | The same for every value it adds to an enumeration, with the name of the enumeration and its tags. From 1.4.0 on. |
+
+A `kmip_vendor_entry` is lent by the library, for as long as the program
+runs:
+
+| Field | What |
+|---|---|
+| `value` | The number of the tag, or of the value. |
+| `item_type` | The type of a tag's value (`KMIP_ITEM_TYPE_*`); 0 for an enumeration value. |
+| `name`, `wire_name` | A name for people, and the one the product uses in JSON and XML (null if it is always written in hexadecimal). |
+| `enumeration`, `tags` | For a value: the name of its enumeration, and the standard tags that hold it. |
+| `since`, `introduced`, `until` | The first version of the product known to have it, whether it was introduced there or that is only the oldest version checked, and the last version that has it (null while it is still there). |
+
+```c
+size_t count = kmip_vendor_value_count("Cosmian KMS");
+for (size_t i = 0; i < count; i++) {
+    const kmip_vendor_entry *entry = kmip_vendor_value_at("Cosmian KMS", i);
+    printf("%s: 0x%08X %s\n", entry->enumeration, entry->value, entry->name);
+}
+```
 
 ## Sending
 

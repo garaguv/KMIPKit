@@ -510,6 +510,18 @@ internal static unsafe partial class Native
     internal static partial nint kmip_vendor_product_at(nuint index);
 
     [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_vendor_tag_count(nint product);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_vendor_tag_at(nint product, nuint index);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_vendor_value_count(nint product);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_vendor_value_at(nint product, nuint index);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_vendor_tag(nint product, nint name);
 
     [LibraryImport(LibraryName)]
@@ -583,6 +595,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_idle(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_async_pool_copy_tls_detail(nint poolPointer, uint detail);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_in_use(nint poolPointer);
@@ -1159,6 +1174,10 @@ internal static unsafe partial class Native
         "kmip_vendor_product",
         "kmip_vendor_product_count",
         "kmip_vendor_product_at",
+        "kmip_vendor_tag_count",
+        "kmip_vendor_tag_at",
+        "kmip_vendor_value_count",
+        "kmip_vendor_value_at",
         "kmip_vendor_tag",
         "kmip_vendor_value",
         "kmip_send",
@@ -1184,6 +1203,7 @@ internal static unsafe partial class Native
         "kmip_async_pool_in_flight",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
+        "kmip_async_pool_copy_tls_detail",
         "kmip_async_pool_in_use",
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",
@@ -1331,6 +1351,7 @@ internal static unsafe partial class Native
         ("kmip_async_pool_in_flight", "async"),
         ("kmip_async_pool_size", "async"),
         ("kmip_async_pool_idle", "async"),
+        ("kmip_async_pool_copy_tls_detail", "async"),
         ("kmip_async_pool_in_use", "async"),
         ("kmip_async_pool_add_credential", "async"),
         ("kmip_async_pool_remove_credential", "async"),

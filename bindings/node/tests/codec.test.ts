@@ -26,6 +26,22 @@ test('names and numbers', () => {
   assert.equal(k.versionName(0x104), '1.4');
   assert.equal(k.enumName(k.State, k.State.PRE_ACTIVE), 'PRE_ACTIVE');
   assert.deepEqual(k.vendorProducts(), ['Cosmian KMS']);
+  const tag = k.vendorTags('cosmian').find((e) => e.wireName === 'CertificateAttributes');
+  assert.deepEqual(tag, {
+    value: k.vendorTag('Cosmian KMS', 'CertificateAttributes'),
+    name: 'Certificate Attributes',
+    wireName: 'CertificateAttributes',
+    itemType: k.ItemType.STRUCTURE,
+    enumeration: null,
+    tags: [],
+    since: '5.30.0',
+    introduced: false,
+    until: null,
+  });
+  const value = k.vendorValues('cosmian').find((e) => e.wireName === 'GCMSIV');
+  assert.equal(value?.enumeration, 'Block Cipher Mode');
+  assert.deepEqual(value?.tags, [k.Tag.BLOCK_CIPHER_MODE]);
+  assert.deepEqual(k.vendorTags('no such product'), []);
   assert.equal(k.vendorProduct('cosmian'), k.Cosmian.PRODUCT);
   assert.equal(k.vendorProduct('nobody'), null);
   assert.equal(

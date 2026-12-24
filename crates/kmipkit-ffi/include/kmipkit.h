@@ -2288,6 +2288,16 @@ typedef struct kmip_options {
      * on.
      */
     const char *groups;
+    /**
+     * More credentials sent with every request, after that of `username`:
+     * *Credential* structures built with `kmip_item_*`, of any type
+     * (device, attestation, one-time password, ticket...). Every
+     * connection has them: those of a pool, synchronous or asynchronous,
+     * and those opened again. They are copied, and the copies erased when
+     * freed; the caller frees its items. One that is not a credential of
+     * any version of `versions` fails with `KMIP_STATUS_INVALID_ARGUMENT`.
+     */
+    kmip_item_list credentials;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -2893,7 +2903,7 @@ uint32_t kmip_client_version(kmip_client *client);
 
 /**
  * The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
- * for `kmip_client_copy_tls_detail`.
+ * for `kmip_client_copy_tls_detail` and `kmip_async_pool_copy_tls_detail`.
  */
 #define KMIP_TLS_DETAIL_VERSION 1u
 
@@ -2923,8 +2933,9 @@ char *kmip_client_copy_tls_detail(kmip_client *client, uint32_t detail);
 
 /**
  * Adds a credential sent with every request from now on: a *Credential*
- * structure built with `kmip_item_*` (the options cover user and
- * password; this covers the rest: device, attestation, ticket...).
+ * structure built with `kmip_item_*`. For one the program has from the
+ * start, `credentials` of `kmip_options`; this is for one it gets later,
+ * such as the ticket of a *Login*.
  */
 kmip_status kmip_client_add_credential(
     kmip_client *client,
@@ -3148,6 +3159,88 @@ size_t kmip_vendor_product_count(void);
  * `kmip_vendor_product_count() - 1`), or null beyond.
  */
 const char *kmip_vendor_product_at(size_t index);
+
+/**
+ * One tag, or one enumeration value, that a vendor's product adds to KMIP.
+ * The library makes it, and every text in it, once, and never frees them; a
+ * later release may add fields at its end.
+ */
+typedef struct kmip_vendor_entry {
+    /**
+     * `sizeof(kmip_vendor_entry)` of the library that made it: a field that
+     * does not fit in it is not there (a program built with a newer header
+     * than the library reads a field only if `offsetof` it is below
+     * `size`).
+     */
+    size_t size;
+    /**
+     * The number of the tag, or of the value.
+     */
+    uint32_t value;
+    /**
+     * The type of a tag's value (`KMIP_ITEM_TYPE_*`); 0 for an enumeration
+     * value.
+     */
+    uint32_t item_type;
+    /**
+     * A name for people: `"Certificate Attributes"`.
+     */
+    const char *name;
+    /**
+     * The name the product uses in JSON and XML, which `kmip_vendor_tag`
+     * and `kmip_vendor_value` take. Null if the product's name is one KMIP
+     * gives to something else: it is always written in hexadecimal.
+     */
+    const char *wire_name;
+    /**
+     * The name of the enumeration in the specification (`"Block Cipher
+     * Mode"`); null for a tag.
+     */
+    const char *enumeration;
+    /**
+     * The standard tags whose values are of that enumeration; empty for a
+     * tag.
+     */
+    kmip_u32_list tags;
+    /**
+     * The first version of the product known to have it: `"5.30.0"`.
+     */
+    const char *since;
+    /**
+     * Whether the product introduced it in `since`. If not, `since` is the
+     * oldest version checked, and whether earlier ones have it is not
+     * known.
+     */
+    bool introduced;
+    /**
+     * The last version that has it, or null while it is still there.
+     */
+    const char *until;
+} kmip_vendor_entry;
+
+/**
+ * How many tags a vendor's product adds, from its name; 0 if the product is
+ * not known.
+ */
+size_t kmip_vendor_tag_count(const char *product);
+
+/**
+ * The tag at `index` (from 0 to `kmip_vendor_tag_count - 1`) of those the
+ * product adds, or null beyond. It lives as long as the program.
+ */
+const kmip_vendor_entry *kmip_vendor_tag_at(const char *product, size_t index);
+
+/**
+ * How many values a vendor's product adds to the enumerations of KMIP, from
+ * its name; 0 if the product is not known.
+ */
+size_t kmip_vendor_value_count(const char *product);
+
+/**
+ * The value at `index` (from 0 to `kmip_vendor_value_count - 1`) of those
+ * the product adds, or null beyond. It lives as long as the program.
+ */
+const kmip_vendor_entry *kmip_vendor_value_at(const char *product, size_t index);
 
 /**
  * The number of a tag of a vendor from the name of its product and the
@@ -3545,6 +3638,16 @@ size_t kmip_async_pool_size(const kmip_async_pool *pool_pointer);
  * How many connections are open and waiting to be used.
  */
 size_t kmip_async_pool_idle(const kmip_async_pool *pool_pointer);
+
+/**
+ * What TLS agreed on for the pool's connections, as text for the caller to
+ * free with `kmip_string_free`: `detail` is one of `KMIP_TLS_DETAIL_*`, as
+ * for `kmip_client_copy_tls_detail`. It is that of the connection used
+ * last; while all are in use, that of the last one seen, which there is
+ * from the moment the pool is made. Null when the transport is not TLS, and
+ * in the other cases of `kmip_client_copy_tls_detail`. From 1.4.0 on.
+ */
+char *kmip_async_pool_copy_tls_detail(const kmip_async_pool *pool_pointer, uint32_t detail);
 
 /**
  * How many connections the pool has lent to requests running now. From
@@ -5464,7 +5567,7 @@ typedef struct kmip_probe_options {
      * `insecure_skip_verification`, `cipher_*`, `groups`,
      * `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
      * `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
-     * `password`, `https_path`, and in `versions` the versions of KMIP to
+     * `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
      * measure (none: every one the server answers in). The probe opens
      * every connection and tries every setting itself, so any other field
      * that is set is refused

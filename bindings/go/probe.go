@@ -112,7 +112,7 @@ const (
 type ProbeOptions struct {
 	// Connection is the server and how to reach it: Host, the fields of
 	// TLS, the waiting (Timeout, ConnectTimeout, ExchangeTimeout), Username
-	// and Password, HTTPSPath, and in Versions the versions of KMIP to
+	// and Password or one item in Credentials, HTTPSPath, and in Versions the versions of KMIP to
 	// measure (none: every one the server answers in). The probe opens
 	// every connection and tries every setting itself, so any other field
 	// that is set is a StatusInvalidArgument that names it.

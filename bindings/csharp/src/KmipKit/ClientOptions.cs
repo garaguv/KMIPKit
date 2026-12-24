@@ -14,6 +14,7 @@ namespace KmipKit;
 public sealed class ClientOptions
 {
     private readonly List<KmipVersion> _versions = new();
+    private readonly List<Item> _credentials = new();
     private readonly List<Vendor> _vendors = new();
     private byte[]? _caPem;
     private byte[]? _certificatePem;
@@ -141,6 +142,13 @@ public sealed class ClientOptions
 
     /// <summary>Password for the KMIP Username and Password credential.</summary>
     public string? Password { get; set; }
+
+    /// <summary>
+    /// More credentials sent with every request, of any type (device, attestation, one-time password, ticket...):
+    /// <em>Credential</em> structures, sent after that of <see cref="Username"/>. Every connection made with these
+    /// options sends them: those of a pool, synchronous or asynchronous, and those opened again.
+    /// </summary>
+    public IReadOnlyList<Item> Credentials => _credentials;
 
     /// <summary>Vendor extension products enabled on this connection.</summary>
     public IReadOnlyList<Vendor> Vendors => _vendors;
@@ -328,6 +336,17 @@ public sealed class ClientOptions
     {
         Username = username;
         Password = password;
+        return this;
+    }
+
+    /// <summary>
+    /// Adds a <em>Credential</em> structure to <see cref="Credentials"/>. An item that is not one fails when
+    /// connecting, with <see cref="ErrorKind.InvalidArgument"/>.
+    /// </summary>
+    public ClientOptions WithCredential(Item credential)
+    {
+        ArgumentNullException.ThrowIfNull(credential);
+        _credentials.Add(credential);
         return this;
     }
 
@@ -522,6 +541,7 @@ public sealed class ClientOptions
         o->PoolWaitMs = ToMillis(PoolWait);
         o->Username = arena.WriteText(Username, "ClientOptions.Username");
         o->Password = arena.WriteText(Password, "ClientOptions.Password");
+        o->Credentials = arena.WriteItems(_credentials.Count == 0 ? null : _credentials);
         o->Vendors = arena.WriteVendors(_vendors, "ClientOptions.Vendors");
         o->ExtensionNames = (uint)(ExtensionNames ?? 0);
         o->EnumerationNames = (uint)(EnumerationNames ?? 0);
@@ -589,6 +609,7 @@ public sealed class ClientOptions
         "PoolWait", PoolWait,
         "Username", Username,
         "Password", Password is null ? null : "<set>",
+        "Credentials", _credentials.Count == 0 ? null : "<set>",
         "Vendors", _vendors.Count == 0 ? null : _vendors,
         "Profile", Profile,
         "TagNames", TagNames,

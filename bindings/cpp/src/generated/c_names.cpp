@@ -744,6 +744,7 @@ constexpr CNameMapping kCNames[] = {
     {"KMIP_VALIDITY_INDICATOR_INVALID", "spec::ValidityIndicator::Invalid"},
     {"KMIP_VALIDITY_INDICATOR_UNKNOWN", "spec::ValidityIndicator::Unknown"},
     {"kmip_async_get_usage_allocation", "AsyncPool::get_usage_allocation"},
+    {"kmip_async_pool_copy_tls_detail", "AsyncPool::tls_details"},
     {"kmip_batch_add_adjust_attribute", "Batch::add_adjust_attribute"},
     {"kmip_batch_add_create_split_key", "Batch::add_create_split_key"},
     {"kmip_batch_add_delete_attribute", "Batch::add_delete_attribute"},

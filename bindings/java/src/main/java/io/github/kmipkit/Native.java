@@ -2219,8 +2219,9 @@ final class Native {
 
     /**
      * Adds a credential sent with every request from now on: a <em>Credential</em>
-     * structure built with {@code kmip_item_*} (the options cover user and
-     * password; this covers the rest: device, attestation, ticket...).
+     * structure built with {@code kmip_item_*}. For one the program has from the
+     * start, {@code credentials} of {@code kmip_options}; this is for one it gets later,
+     * such as the ticket of a <em>Login</em>.
      */
     static int kmip_client_add_credential(MemorySegment client, MemorySegment credential, MemorySegment error) {
         try {
@@ -2545,6 +2546,66 @@ final class Native {
     static MemorySegment kmip_vendor_product_at(long index) {
         try {
             return (MemorySegment) KMIP_VENDOR_PRODUCT_AT.invokeExact(index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_TAG_COUNT =
+        Library.function("kmip_vendor_tag_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many tags a vendor's product adds, from its name; 0 if the product is
+     * not known.
+     */
+    static long kmip_vendor_tag_count(MemorySegment product) {
+        try {
+            return (long) KMIP_VENDOR_TAG_COUNT.invokeExact(product);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_TAG_AT =
+        Library.function("kmip_vendor_tag_at", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The tag at {@code index} (from 0 to {@code kmip_vendor_tag_count - 1}) of those the
+     * product adds, or null beyond. It lives as long as the program.
+     */
+    static MemorySegment kmip_vendor_tag_at(MemorySegment product, long index) {
+        try {
+            return (MemorySegment) KMIP_VENDOR_TAG_AT.invokeExact(product, index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_VALUE_COUNT =
+        Library.function("kmip_vendor_value_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * How many values a vendor's product adds to the enumerations of KMIP, from
+     * its name; 0 if the product is not known.
+     */
+    static long kmip_vendor_value_count(MemorySegment product) {
+        try {
+            return (long) KMIP_VENDOR_VALUE_COUNT.invokeExact(product);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_VALUE_AT =
+        Library.function("kmip_vendor_value_at", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+
+    /**
+     * The value at {@code index} (from 0 to {@code kmip_vendor_value_count - 1}) of those
+     * the product adds, or null beyond. It lives as long as the program.
+     */
+    static MemorySegment kmip_vendor_value_at(MemorySegment product, long index) {
+        try {
+            return (MemorySegment) KMIP_VENDOR_VALUE_AT.invokeExact(product, index);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -2975,6 +3036,27 @@ final class Native {
     static long kmip_async_pool_idle(MemorySegment poolPointer) {
         try {
             return (long) KMIP_ASYNC_POOL_IDLE.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_POOL_COPY_TLS_DETAIL =
+        Library.function("kmip_async_pool_copy_tls_detail", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT));
+
+    /**
+     * What TLS agreed on for the pool's connections, as text for the caller to
+     * free with {@code kmip_string_free}: {@code detail} is one of {@code KMIP_TLS_DETAIL_*}, as
+     * for {@code kmip_client_copy_tls_detail}. It is that of the connection used
+     * last; while all are in use, that of the last one seen, which there is
+     * from the moment the pool is made. Null when the transport is not TLS, and
+     * in the other cases of {@code kmip_client_copy_tls_detail}. From 1.4.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static MemorySegment kmip_async_pool_copy_tls_detail(MemorySegment poolPointer, int detail) {
+        try {
+            return (MemorySegment) KMIP_ASYNC_POOL_COPY_TLS_DETAIL.invokeExact(poolPointer, detail);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -5831,6 +5913,10 @@ final class Native {
         "kmip_vendor_product",
         "kmip_vendor_product_count",
         "kmip_vendor_product_at",
+        "kmip_vendor_tag_count",
+        "kmip_vendor_tag_at",
+        "kmip_vendor_value_count",
+        "kmip_vendor_value_at",
         "kmip_vendor_tag",
         "kmip_vendor_value",
         "kmip_send",
@@ -5856,6 +5942,7 @@ final class Native {
         "kmip_async_pool_in_flight",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
+        "kmip_async_pool_copy_tls_detail",
         "kmip_async_pool_in_use",
         "kmip_async_pool_add_credential",
         "kmip_async_pool_remove_credential",

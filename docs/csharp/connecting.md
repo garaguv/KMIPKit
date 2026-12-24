@@ -190,6 +190,9 @@ static string? AgreedGroup(Client client) =>
   finite-field Diffie-Hellman. Over HTTPS, the details are those of the last
   connection opened.
 
+An `AsyncPool` has it too (`pool.TlsDetails()`, from 1.4.0 on): what was agreed on for its
+connection used last, which is known from the moment the pool is made.
+
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
@@ -381,9 +384,22 @@ var withPassword = new ClientOptions("kms.example.com")
     .WithCredential("ana", "the password");
 ```
 
-`ClientOptions` takes only these two. Other KMIP credential types (device,
-attestation, one-time password, hashed password, ticket) are built as `Item`
-structures and added to a connected client:
+Other KMIP credential types (device, attestation, one-time password, hashed
+password, ticket) are built as `Item` structures and given to the options too,
+one call for each:
+
+```csharp
+var asDevice = new ClientOptions("kms.example.com")
+    .WithCredential(Item.Structure(Tag.Credential,
+        Item.Enumeration(Tag.CredentialType, CredentialType.Device),
+        Item.Structure(Tag.CredentialValue, Item.Text(Tag.DeviceSerialNumber, "SN-0042"))));
+```
+
+Every connection made with the options sends them: those of a `Pool` or an
+`AsyncPool`, and those opened again after a failure.
+
+A credential the program gets later, such as the ticket of a *Login*, is added
+to a connected client:
 
 ```csharp
 Item ticket = client.Login(new LoginRequest()).Ticket!;

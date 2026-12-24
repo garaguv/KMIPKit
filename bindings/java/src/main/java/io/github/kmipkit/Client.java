@@ -311,19 +311,7 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      *     failure, until the next request opens another)
      */
     public java.util.Optional<TlsDetails> tlsDetails() {
-        return with(() -> {
-            String version = detail(Abi.TLS_DETAIL_VERSION);
-            if (version == null) {
-                return java.util.Optional.<TlsDetails>empty();
-            }
-            return java.util.Optional.of(new TlsDetails(version,
-                    java.util.Optional.ofNullable(detail(Abi.TLS_DETAIL_CIPHER_SUITE)),
-                    java.util.Optional.ofNullable(detail(Abi.TLS_DETAIL_GROUP))));
-        });
-    }
-
-    private String detail(int which) {
-        return Read.ownedText(Native.kmip_client_copy_tls_detail(pointer(), which));
+        return with(() -> TlsDetails.read(which -> Native.kmip_client_copy_tls_detail(pointer(), which)));
     }
 
     /**
@@ -356,8 +344,9 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
 
     /**
      * Adds a credential sent with every request from now on: a
-     * <em>Credential</em> structure (the options cover user and password; this
-     * covers the rest: device, attestation, ticket...).
+     * <em>Credential</em> structure. For one the program has from the start,
+     * {@link ClientOptions#credential(Item)}; this is for one it gets later,
+     * such as the ticket of a <em>Login</em>.
      *
      * @param credential the <em>Credential</em> item
      * @throws KmipException if it is not one

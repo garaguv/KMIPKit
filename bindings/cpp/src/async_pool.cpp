@@ -75,6 +75,7 @@ void AsyncReply::fail(std::string_view) const {}
 void AsyncPool::close() {}
 bool AsyncPool::is_open() const noexcept { return false; }
 Version AsyncPool::version() const { throw_no_async(); }
+std::optional<TlsDetails> AsyncPool::tls_details() const { throw_no_async(); }
 std::size_t AsyncPool::size() const noexcept { return 0; }
 std::size_t AsyncPool::idle() const noexcept { return 0; }
 std::size_t AsyncPool::in_use() const { return 0; }
@@ -478,6 +479,16 @@ Version AsyncPool::version() const {
         detail::throw_closed("AsyncPool");
     }
     return static_cast<Version>(kmip_async_pool_version(pool.handle()));
+}
+
+std::optional<TlsDetails> AsyncPool::tls_details() const {
+    const detail::Share pool(state_);
+    if (pool.handle() == nullptr) {
+        detail::throw_closed("AsyncPool");
+    }
+    return detail::tls_details([&pool](std::uint32_t which) {
+        return KMIPKIT_C(kmip_async_pool_copy_tls_detail)(pool.handle(), which);
+    });
 }
 
 std::size_t AsyncPool::size() const noexcept {

@@ -26,6 +26,14 @@ public sealed class ItemsStructuresSafetyTest
         Assert.True(Kmip.TagInVersion(Tag.UniqueIdentifier, KmipVersion.V2_1));
         Assert.Equal("Cosmian KMS", Kmip.VendorProduct("cosmian"));
         Assert.Contains("Cosmian KMS", Kmip.VendorProducts());
+        var tag = Assert.Single(Kmip.VendorTags("cosmian"), e => e.WireName == "CertificateAttributes");
+        Assert.Equal(Kmip.VendorTag("Cosmian KMS", "CertificateAttributes"), tag.Value);
+        Assert.Equal((KmipKit.Spec.ItemType.Structure, "5.30.0", false), (tag.ItemType, tag.Since, tag.Introduced));
+        Assert.Null(tag.Enumeration);
+        var value = Assert.Single(Kmip.VendorValues("cosmian"), e => e.WireName == "GCMSIV");
+        Assert.Equal("Block Cipher Mode", value.Enumeration);
+        Assert.Equal([KmipKit.Spec.Tag.BlockCipherMode], value.Tags);
+        Assert.Empty(Kmip.VendorTags("no such product"));
         Assert.Equal(Cosmian.TagCertificateAttributes, Kmip.VendorTag("Cosmian KMS", "CertificateAttributes"));
         Assert.NotNull(Kmip.StatusName((uint)ErrorKind.Server));
 

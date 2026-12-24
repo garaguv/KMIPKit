@@ -12,6 +12,7 @@
 #include <string_view>
 
 #include "kmipkit/batch.hpp"
+#include "kmipkit/client.hpp"
 #include "kmipkit/enums.hpp"
 #include "kmipkit/generated/operations.hpp"
 #include "kmipkit/item.hpp"
@@ -57,6 +58,10 @@ public:
 
     [[nodiscard]] bool is_open() const noexcept;
     [[nodiscard]] Version version() const;
+    /// What TLS agreed on for the pool's connections: that of the one used last, known from the
+    /// moment the pool is opened. None when the transport is not TLS. From 1.4.0 on:
+    /// `LibraryError` with an older kmipkit_c.
+    [[nodiscard]] std::optional<TlsDetails> tls_details() const;
     [[nodiscard]] std::size_t size() const noexcept;
     [[nodiscard]] std::size_t idle() const noexcept;
     /// Number of connections lent to requests running now. From 1.2.0 on:

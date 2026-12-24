@@ -80,7 +80,7 @@ that was stopped are results: `result.exit` says how it ended and
 
 | Field | What it is | Default |
 |---|---|---|
-| `connection` | `Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `username` and `password`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name. | Required. |
+| `connection` | `Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `username` and `password` or one item in `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name. | Required. |
 | `tls_port`, `https_port` | The ports of KMIP over TLS and over HTTPS. | 5696, 9998 |
 | `transports` | Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. Keep one in TTLV: JSON and XML are compared with it. | The four. |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `"cosmian"`. | None, and `extension_names` is not measured. |

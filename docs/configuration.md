@@ -1,10 +1,9 @@
 # Configuration
 
 Every setting of a client: what it decides, its default, and when to change
-it. The settings and their defaults are the same in every language, but for
-[the credential](#server-address-and-client-identity), which outside Rust is
-a user name and a password; the names here are the Rust ones, and each language's settings page says how
-it spells them and where each is given ([Rust](rust/settings.md),
+it. The settings and their defaults are the same in every language; the
+names here are the Rust ones, and each language's settings page says how it
+spells them and where each is given ([Rust](rust/settings.md),
 [C](c/options.md), [Java](java/settings.md), [C#](csharp/settings.md), [C++](cpp/settings.md), [Python](python/settings.md),
 [Go](go/settings.md), [Node.js](node/settings.md)).
 
@@ -37,7 +36,7 @@ lost, a 30-second timeout, and one retry of read-only requests.
 | `TlsConfig::key_passphrase(text)` | none: an encrypted PEM key is an error at once | The passphrase of an encrypted PEM private key. The library never lets OpenSSL ask for it on the terminal. | The key file is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`). A PKCS#12 archive has its own password instead. |
 | `TlsConfig::server_name(name)` | the host, an IPv6 address without its zone | The name the server's certificate must have. | Connecting by IP address or through a tunnel. |
 | `TlsConfig::insecure_skip_verification()` | verify | Whether the server's certificate is checked at all. | Only in a test with throwaway certificates. |
-| `.credential(Credential)` | none | A KMIP credential sent with every request. Of any type in Rust. In the other languages the setting is a user name and a password; any other credential is added to a client or an asynchronous pool once it is made (`add_credential`). | The server wants a user name and password, or another credential, besides or instead of the certificate. |
+| `.credential(Credential)` | none | A KMIP credential sent with every request, of any type; each call adds one. In the other languages, a user name and a password have settings of their own, and the rest are a list of *Credential* structures. | The server wants a user name and password, or another credential, besides or instead of the certificate. |
 
 The [probe](probe.md) connects with these same settings and the timeouts
 below. It decides everything else itself, since that is what it measures,
