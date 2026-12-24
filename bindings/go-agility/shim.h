@@ -53,4 +53,7 @@ kmip_status kmipkit_agility_go_sign_with(const kmip_agility_signing_key *key, co
                                          const char *digest, char **out,
                                          kmip_agility_error **error);
 
+kmip_status kmipkit_agility_go_central_clients(const kmip_agility_central *central, char **json,
+                                               kmip_agility_error **error);
+
 #endif
