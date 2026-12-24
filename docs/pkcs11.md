@@ -67,8 +67,11 @@ If the server has `username` and no `password-file`, the token needs a PIN: it i
 password of that user, and it is checked with the KMS. Until then the token looks
 empty. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not
 Successful*, as KMIP says. One that answers something else gives another error, and
-the log says what it answered. This has not been tried against a real KMS. A
-`password-file` without `username` is an error.
+the log says what it answered. A `password-file` without `username` is an error.
+
+> **The PIN protects only what the KMS checks.** Cosmian KMS 5.30.0 knows a client by
+> its certificate and does not look at the password: there, any PIN opens the
+> token, an empty one too. Try a wrong one before you count on it.
 
 On a token that needs a PIN, `C_Logout` ends the operations and the searches of
 objects that are on in every session of the token, but for the hashes, which are made
@@ -149,7 +152,7 @@ module works before you give it to another program.
 Give `--encrypt` and `--decrypt` a file of less than 1 KiB. The tool sends a longer one
 in parts and, as far as we know, has a buffer of 1 KiB for the last of the result. The
 module gives the whole result there ([why](#functions-and-mechanisms)), so it answers
-`CKR_BUFFER_TOO_SMALL`. The tool itself has not been tried with a longer file.
+`CKR_BUFFER_TOO_SMALL`. With OpenSC 0.26.1, a file of 1000 bytes works and one of 1500 does not.
 
 ### OpenSSL
 
@@ -224,6 +227,16 @@ The configuration and its certificates are read when nginx starts, as root, and 
 workers go on with what was read: they do not need to be able to read them. After a
 change, restart nginx.
 
+With an RSA key, TLS 1.3 signs with PSS, and so does TLS 1.2 if the client can. A server that
+cannot make the PSS of TLS, such as Utimaco ESKM 8.54.9
+([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)), fails every such handshake.
+Use an EC key there. If it must be RSA, let nginx sign only as TLS 1.2 did before:
+
+```nginx
+ssl_protocols TLSv1.2;
+ssl_conf_command SignatureAlgorithms RSA+SHA256:RSA+SHA384:RSA+SHA512;
+```
+
 Each handshake that is not resumed is a signature of the KMS, and the worker of nginx
 that asks for it waits and does nothing else meanwhile: not even for the connections it
 already has. If the KMS does not answer, that is up to twice the `timeout`, 30 seconds
@@ -256,7 +269,8 @@ ssh-keygen -Y sign -n file -f key.pub document         # key.pub: a line of ssh-
 ```
 
 If the token asks for a [PIN](#the-pin), use the agent: `ssh-add` gives the PIN before
-it looks for the keys. `ssh-keygen -D` does not, and finds none. `ssh` without the
+it looks for the keys. `ssh-keygen -D` finds none until it has asked for the PIN, and it asks
+only on a terminal or through `SSH_ASKPASS` (tried with OpenSSH 10.2). `ssh` without the
 agent has not been tried with such a token.
 
 SSH makes the hash itself and has it signed. A server that hashes it again cannot
@@ -392,5 +406,23 @@ with pairs made there and pairs registered with `register.rs`, and SSH and Java 
 (`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over
 KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the
 `KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them,
-nor PSS but with the longest salt. `pkcs11-tool`, OpenSSL, nginx and a token with
-PIN have not been tried against a real KMS.
+nor PSS but with the longest salt.
+
+On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Cosmian KMS
+5.30.0 with a token that asks for a PIN: `C_Login`, the agent of SSH and its signatures,
+`ssh-keygen -D`, `keytool -list` and AES-GCM from Java work with it. A wrong PIN could not be tried,
+since that server takes [any](#the-pin).
+
+The same day and with the same file, `pkcs11-tool`, OpenSSL (`dgst`, `s_server`, and `req -x509` to make a
+certificate) and nginx were tried against both servers as this page says, with the packages of
+Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) and nginx 1.31.11, without a PIN:
+
+| | Cosmian KMS 5.30.0 | Utimaco ESKM 8.54.9 |
+|---|---|---|
+| `pkcs11-tool` | Works | Works but for PSS, which it asks for with the salt of the size of the hash |
+| `openssl dgst -sign`, `openssl req -x509` | Work, RSA and EC | Work, RSA and EC |
+| TLS 1.2 and 1.3 with an EC key, in `s_server` and nginx | Work | Work |
+| TLS 1.2 and 1.3 with an RSA key | Work | Fail, for PSS. In nginx, TLS 1.2 with the two lines [above](#nginx) works |
+
+On ESKM the EC keys were registered, since it makes none. No PIN has been tried there, nor
+has any server refused one.

@@ -109,6 +109,12 @@ The names, the custom attributes and the activation change in place. KMIP lets
 nobody change the algorithm, the length, the curve, the usage or the value of an
 object: changing one **replaces** the object, with a warning.
 
+> **Two names on Utimaco ESKM 8.54.9.** That server answers that it changed a name and may
+> keep the old one too. After the first change of the `name` of an object it is right; from
+> the second on, the object has the new name and the one before
+> ([E30](interop/utimaco-eskm-8.54.9.md#e30-modify-attribute-of-a-name-may-leave-the-old-one)). Terraform says nothing: the name wanted is there. The old one
+> still finds the object, and no other object can have it.
+
 A custom attribute `team` is the attribute `team` of the vendor `x`, the one
 KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`.
 The provider changes and removes only the ones the configuration has, or had.
@@ -158,6 +164,9 @@ Write in the configuration what the key is. `prevent_destroy` stops it too.
 
 Destroying a resource, or replacing it, revokes the object if it is *Active*
 (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back.
+A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the
+object and the state stay as they were, and with `kmip_version = "2.1"` in the provider it is
+destroyed.
 The plan warns with the identifier of each object, and there are three ways not
 to:
 
@@ -216,6 +225,33 @@ of the repository, without Terraform. One, `TestAcceptance`, runs `terraform` or
 and is skipped if neither is in `PATH`; the workflow
 [`terraform.yml`](../.github/workflows/terraform.yml) runs it with the oldest and
 the newest of both, and with the program of each platform as it is released.
+
+On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu
+1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as
+[above](#without-the-registry). What this page says of its use works there, without a profile:
+the examples, with other names; a second plan with nothing to do; the
+changes in place and the replacements; the imports; what was revoked, destroyed or
+renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521
+and Ed25519. With the KMS stopped in the middle of an apply, what had been
+made was in the state, and the next apply made the rest and nothing twice (if the answer
+of the server is what is lost, [look first](#adopt-keys-that-exist)). Two things to know
+of that server:
+
+- Over `json-https` it needs `profile = "Cosmian KMS 5.30.0"`.
+- ML-DSA and ML-KEM cannot be made: they are of KMIP 3.0, which it does not speak.
+
+The same day it was tried against Utimaco ESKM 8.54.9, over KMIP 3.0, which is what the two
+agree on, and over 2.1, without a profile. The same works (it offers no KMIP over HTTPS), and also a connection cut in the
+middle of an apply, but for this:
+
+- Over KMIP 3.0 no *Active* object can be destroyed nor replaced
+  ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)).
+  Give the provider `kmip_version = "2.1"`, with which everything else here was tried too.
+- It makes no EC pairs ([E6](interop/utimaco-eskm-8.54.9.md#e6-no-ec-key-pair-can-be-created)), such as that of
+  the example: only RSA was made.
+- A second change of a name leaves the one before ([above](#use-it)).
+
+Terraform itself has not been tried against a real KMS, only OpenTofu.
 
 To use a program built here, tell Terraform where it is, in `~/.terraformrc`,
 and skip `terraform init`:

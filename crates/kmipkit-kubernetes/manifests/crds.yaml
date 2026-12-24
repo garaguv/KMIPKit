@@ -59,7 +59,6 @@ spec:
                 type: string
               port:
                 description: "Its port. Default: 5696, or 9998 over HTTPS."
-                format: uint16
                 maximum: 65535.0
                 minimum: 1.0
                 nullable: true
@@ -73,7 +72,6 @@ spec:
               refreshSeconds:
                 default: 3600
                 description: How often the connection is tried again, in seconds.
-                format: uint32
                 minimum: 10.0
                 type: integer
               secretName:
@@ -502,7 +500,6 @@ spec:
               refreshSeconds:
                 default: 3600
                 description: How often the object is looked at again, in seconds.
-                format: uint32
                 minimum: 10.0
                 type: integer
               secretData:
@@ -849,7 +846,6 @@ spec:
               refreshSeconds:
                 default: 3600
                 description: How often the KMS is asked again, in seconds.
-                format: uint32
                 minimum: 10.0
                 type: integer
               secretName:

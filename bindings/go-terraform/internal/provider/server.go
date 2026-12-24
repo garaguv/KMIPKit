@@ -343,9 +343,30 @@ func (s *server) destroy(ctx context.Context, id string) error {
 		Code:    kmipkit.RevocationReasonCodeCessationOfOperation,
 		Message: "destroyed by Terraform",
 	}
-	_, err := s.Retire(ctx, kmipkit.TextID(id), reason.Item())
+	client, err := s.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer client.Close()
+	_, err = client.Retire(ctx, kmipkit.TextID(id), reason.Item())
 	if gone(err) {
 		return nil
+	}
+	// INTEROP
+	// Date:     2026-12-24
+	// Server:   Utimaco ESKM 8.54.9
+	// Change:   the error names the setting to try. The version is not changed
+	//           nor the request sent again: whoever configures it decides.
+	// Reason:   over KMIP 3.0 it denies Deactivate to every user, and over 2.1
+	//           the same user may Revoke and Destroy (E10 of its page).
+	// Standard: KMIP 3.0, 6.1.14, has Permission Denied among the errors of
+	//           Deactivate; who may do it is for the server to say.
+	// Tested:   TestDestroyRefusedOver30; docs/interop.md.
+	var failure *kmipkit.Error
+	if errors.As(err, &failure) && failure.ResultReason == kmipkit.ResultReasonPermissionDenied &&
+		client.Version() == kmipkit.Version30 {
+		failure.Hint = strings.TrimSpace(failure.Hint + "\n\nThe connection speaks KMIP 3.0, and some servers let nobody do this " +
+			"over it (Utimaco ESKM 8.54.9). Try `kmip_version = \"2.1\"` in the provider.")
 	}
 	return err
 }

@@ -16,6 +16,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The documentation of `id` says that it is the private key's only for `kmip_key_pair`.
 - A *State* that the server gives and cannot be read is said with a warning, in the
   resources and in `kmip_object`: the object may have been revoked outside Terraform.
+- When a server denies the destruction of an object over KMIP 3.0, the error says to try
+  `kmip_version = "2.1"`: Utimaco ESKM 8.54.9 lets nobody deactivate over 3.0.
 
 ## [1.3.0] - 2026-12-24
 

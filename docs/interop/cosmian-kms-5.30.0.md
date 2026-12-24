@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Server | Cosmian KMS 5.30.0, the Docker image, non-FIPS build, mutual TLS |
-| When | 2026-12-07 to 2026-12-23 |
+| When | 2026-12-07 to 2026-12-24 |
 | KMIP versions | 2.0 and 2.1. The server does not offer 3.0. |
 | Transports and encodings | TTLV over TLS, TTLV over HTTPS, JSON over HTTPS. The server offers no XML, and JSON only over HTTPS. |
 | Checks | 633 in each of the six configurations: 3798 |
@@ -55,6 +55,16 @@ metrics and traces, and the encrypted columns of a database, in each language
 that has them, with the KMS key changed. The post-quantum examples need KMIP
 3.0, which this server does not offer: the library refuses their first request
 without sending it.
+
+**Note of 2026-12-24**, with the released files of KMIPKit 1.3.0, tried by hand over
+TTLV on TLS in KMIP 2.1:
+
+| | |
+|---|---|
+| [Terraform](../terraform.md#build-and-test-it), with OpenTofu 1.13.13 | Works, all of its page, without a profile. Over JSON it needs the [profile](#its-profile). No ML-DSA nor ML-KEM ([D22](#d22-post-quantum-algorithms)) |
+| [Kubernetes](../kubernetes.md#build-and-test-it) 1.37.0, the operator and the CSI provider | Works, without a profile; over JSON tried with it |
+| [PKCS#11](../pkcs11.md#how-it-is-tested), a token with a PIN | Works, but the server does not check the password of a client that it knows by its certificate: any PIN is good |
+| [PKCS#11](../pkcs11.md#how-it-is-tested) in `pkcs11-tool`, OpenSSL and nginx | Works: signatures, a certificate made with the key in the KMS, and TLS 1.2 and 1.3, with RSA and EC |
 
 ## Its profile
 

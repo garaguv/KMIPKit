@@ -131,7 +131,8 @@ refuses any other.
 | `Destroy` | The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again |
 
 With `Destroy`, the resource stays until the KMS has destroyed the object. If
-the KMS is gone for good, set `Retain` and the resource goes. What is destroyed
+the KMS is gone for good, set `Retain` and the resource goes, once the attempt that
+is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed
 is the object in the status, or, if it was rotated since the last look, the one
 object that has the name now and is as declared. The ones before it, which lost
 the name, stay. If the operator never had the object as declared, nothing is
@@ -156,6 +157,7 @@ change any annotation: `kubectl annotate kmipobject payments look=1`.
 | Reason | Ready | |
 |---|---|---|
 | `Created`, `Found` | True | It was made, or it was there |
+| `AsDeclared` | True | It is as declared again, after a failure |
 | `Rotated` | True | The name leads to another object: the status has the new identifier |
 | `Mismatch` | False | The object with that name is not as declared: another algorithm, length, usage. Nothing is changed |
 | `Revoked`, `Missing` | False | Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name |
@@ -197,6 +199,9 @@ exists already and is not its own is not touched (`SecretNotOurs`).
   and the status says `Restored` and when.
 - **If the KMS does not answer**, or the object was revoked, the Secret stays as
   it was and the status says why.
+- **What it says**: `Synced`, `Restored`, or `AsDeclared` after a failure; and
+  `NotFound` if no object has the name. The others are those of
+  [a declared key](#what-it-says).
 - An object that is not active yet (*Pre-Active*) is given: KMIP limits what a key
   does in that state, not reading it.
 
@@ -347,3 +352,40 @@ The workflow
 [`kubernetes-build.yml`](../.github/workflows/kubernetes-build.yml) builds the
 image as it is released and runs it in a cluster made with kind, with the driver
 installed.
+
+On 2026-12-24 the files of the release 1.3.0, with the image from `ghcr.io`, were
+tried in a cluster of Kubernetes 1.37.0 made with kind, with the driver 1.6.2, against
+Cosmian KMS 5.30.0, over KMIP 2.1. All that was tried works, without a profile:
+
+- the connection, and also over `json-https` with `profile: Cosmian KMS 5.30.0`;
+- a key, a pair and a `secretData`, and what the operator says when one is changed,
+  revoked, destroyed, rotated, or has its name twice;
+- `Retain` and `Destroy`, also with the KMS stopped;
+- a Secret kept in step, with a password and with an AES key, changed and deleted by
+  hand, and through a rotation;
+- the files of a pod, by name and by identifier, their rotation (within 40 seconds, with
+  the driver looking every 10), and the driver's Secret besides them;
+- the KMS stopped, and one that takes the connection and does not answer: the Secrets
+  and the files stay, the status and the events say why, and all goes on by
+  itself when it is back;
+- the operator without the RoleBinding: `Forbidden`.
+
+The pod of the example ran with another image than `busybox`. Certificates in a Secret
+or a file, a `username` and arm64 have not been tried against a real KMS.
+
+The same day the same image was tried against Utimaco ESKM 8.54.9, over KMIP 3.0 and 2.1, without a
+profile and **without a cluster**: the operator ran as a container, with the
+permissions of the manifests, against the API server of Kubernetes 1.37.0 alone, and the CSI
+provider was called through its socket as the driver does. What the operator says and does
+in the list above works there, with a KMS that could not be reached in place of a stopped one. (That
+server has no KMIP over HTTPS, and gives a name to one object only.) The provider gives the files by
+name and by identifier. But:
+
+- **`deletionPolicy: Destroy` needs `kmipVersion: "2.1"`** in the `KmipConnection`. Over KMIP 3.0,
+  which is what the two agree on, that server lets nobody deactivate
+  ([E10](interop/utimaco-eskm-8.54.9.md#e10-the-operations-of-kmip-30-on-users-groups-credentials-and-deactivate-and-obliterate-are-denied)):
+  the `KmipObject` stays, not Ready, and the message says it. With the version changed, the
+  operator destroys the object by itself.
+- It makes no EC pairs ([E6](interop/utimaco-eskm-8.54.9.md#e6-no-ec-key-pair-can-be-created)); RSA works.
+
+Not tried with that server: the files mounted in a pod, their rotation there, and the driver's own Secret.

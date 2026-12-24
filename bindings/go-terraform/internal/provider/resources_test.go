@@ -440,6 +440,38 @@ func TestFailures(t *testing.T) {
 	says(t, diagnostics, "The key pair was not made", "KMIP server: ")
 }
 
+// A server that lets nobody Deactivate over KMIP 3.0, as Utimaco ESKM 8.54.9:
+// the error names the argument to try, and with it the object goes.
+func TestDestroyRefusedOver30(t *testing.T) {
+	kms := startFake(t)
+	fmt.Fprintln(kms.in, "refuses Deactivate")
+	var port int
+	if _, err := fmt.Fscanf(kms.out, "refuses %d\n", &port); err != nil {
+		t.Fatal(err)
+	}
+	c := kms.core(t, port)
+	state := c.make(symmetric, aes("stuck"))
+	left, diagnostics := c.apply(symmetric, state, c.plan(symmetric, state, nil), nil)
+	says(t, diagnostics, "was not destroyed", "Deactivate refused (Permission Denied)", `kmip_version = "2.1"`)
+	if left.IsNull() {
+		t.Fatal("not destroyed, and out of the state")
+	}
+	kms.core(t, port, values{"kmip_version": "2.1"}).destroy(symmetric, left)
+
+	// Over 2.1 it is not the version.
+	fmt.Fprintln(kms.in, "refuses Revoke")
+	if _, err := fmt.Fscanf(kms.out, "refuses %d\n", &port); err != nil {
+		t.Fatal(err)
+	}
+	c = kms.core(t, port, values{"kmip_version": "2.1"})
+	state = c.make(symmetric, aes("denied"))
+	_, diagnostics = c.apply(symmetric, state, c.plan(symmetric, state, nil), nil)
+	says(t, diagnostics, "Revoke refused (Permission Denied)")
+	if strings.Contains(said(diagnostics), "kmip_version") {
+		t.Fatal(said(diagnostics))
+	}
+}
+
 // What a connection that drops in the middle leaves: a key that was made is
 // said to be perhaps there, and half a pair destroyed stays in the state, with
 // its private key, for the next destroy.

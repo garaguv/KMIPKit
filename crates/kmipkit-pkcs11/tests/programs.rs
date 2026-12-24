@@ -456,7 +456,8 @@ fn agent_with_keys(kms: &Kms, agent: &Path, add: &Path, pin: &str) -> (Running, 
     (running, socket)
 }
 
-/// With a token that asks for a PIN, only the agent gives it.
+/// With a token that asks for a PIN, the agent gives it. `ssh-keygen -D` has to
+/// ask for it, and here there is no terminal.
 #[test]
 fn ssh_with_a_pin() {
     let (Some(keygen), Some(agent), Some(add)) = (

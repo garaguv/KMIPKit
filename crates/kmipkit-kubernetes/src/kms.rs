@@ -728,6 +728,30 @@ fn create(
     }
 }
 
+/// Why an object was not destroyed, with the field to try if it may be the
+/// version of KMIP.
+fn not_retired(error: Error, version: Version) -> Failure {
+    // INTEROP
+    // Date:     2026-12-24
+    // Server:   Utimaco ESKM 8.54.9
+    // Change:   the condition names the field to try. The version is not
+    //           changed nor the request sent again: whoever declares the
+    //           connection decides.
+    // Reason:   over KMIP 3.0 it denies Deactivate to every user, and over 2.1
+    //           the same user may Revoke and Destroy (E10 of its page).
+    // Standard: KMIP 3.0, 6.1.14, has Permission Denied among the errors of
+    //           Deactivate; who may do it is for the server to say.
+    // Tested:   a_destroy_refused_over_kmip_3_0; docs/interop.md.
+    let denied = matches!(&error, Error::Server { reason: Some(reason), .. }
+        if *reason == ResultReason::PermissionDenied);
+    let mut failure = Failure::from(error);
+    if denied && version == Version::V3_0 {
+        failure.message += ". The connection speaks KMIP 3.0, and some servers let nobody do \
+             this over it (Utimaco ESKM 8.54.9): try kmipVersion: \"2.1\" in the KmipConnection";
+    }
+    failure
+}
+
 /// Revokes and destroys the objects `spec` declares, if they are those the
 /// operator had seen, or what a rotation of them left under their name.
 /// Gives the identifiers destroyed; the rest is not touched.
@@ -746,7 +770,9 @@ pub fn destroy(
         for object in found {
             if known.contains(&object.id) || (only && one.differences(&object).is_empty()) {
                 let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
-                client.retire(object.id.as_str(), reason).send()?;
+                let version = client.version();
+                let retired = client.retire(object.id.as_str(), reason).send();
+                retired.map_err(|error| not_retired(error, version))?;
                 destroyed.push(object.id);
             }
         }

@@ -401,7 +401,15 @@ pub fn crds() -> String {
         String::from("# Made from src/api.rs by `kmipkit-kubernetes crds`: do not edit.\n");
     for crd in crds {
         text.push_str("---\n");
-        text.push_str(&serde_saphyr::to_string(&crd).expect("a CRD is YAML"));
+        let yaml = serde_saphyr::to_string(&crd).expect("a CRD is YAML");
+        // Kubernetes knows no unsigned format, and `kubectl apply` warns of each.
+        for line in yaml
+            .lines()
+            .filter(|line| !line.trim().starts_with("format: uint"))
+        {
+            text.push_str(line);
+            text.push('\n');
+        }
     }
     text
 }
