@@ -605,6 +605,26 @@ static void tls_of_a_server(kmip_agility_central_options options,
     kmip_agility_error_free(error);
 }
 
+/* Whether what the server knows of its connections has all of `texts`, in the
+ * end: a store listens on a thread of its own. */
+static int knows(const kmip_agility_central *central, const char *const *texts, size_t count)
+{
+    for (int tries = 0; tries < 200; tries++) {
+        char *json = NULL;
+        CHECK(kmip_agility_central_clients(central, &json, NULL) == KMIP_STATUS_OK);
+        size_t found = 0;
+        while (json != NULL && found < count && strstr(json, texts[found]) != NULL) {
+            found++;
+        }
+        if (found == count || tries == 199) {
+            return had(json, texts, count);
+        }
+        kmip_agility_string_free(json);
+        pause_ms(50);
+    }
+    return 0;
+}
+
 int main(void)
 {
     const char *folder = getenv("KMIP_TEST_FOLDER");
@@ -655,6 +675,11 @@ int main(void)
     }
     CHECK(status == KMIP_STATUS_OK);
     CHECK(in_force(store, guard) == 1);
+    static const char *const connected[] = {
+        "\"number\":1", "\"identity\":\"CN=client", "\"address\":\"127.0.0.1:",
+        "\"connected\":true", "\"listening\":true", "\"policies\":[\"payments\"]",
+    };
+    CHECK(knows(central, connected, 6));
 
     /* Deprecated: no longer applied. */
     char *written = NULL;
@@ -668,6 +693,14 @@ int main(void)
     CHECK(kmip_agility_restore(folder, "payments", NULL, NULL, NULL) == KMIP_STATUS_OK);
     CHECK(refreshed(central, "payments"));
     CHECK(in_force(store, guard) == 3);
+    static const char *const delivered[] = {
+        "\"policy\":\"payments\"", "\"object\":\"payments-", "\"answer\":\"applied\"",
+        "\"why\":null",
+    };
+    CHECK(knows(central, delivered, 4));
+    CHECK(kmip_agility_central_clients(central, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_central_clients(NULL, &(char *){NULL}, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
 
     /* A policy that is not there. */
     CHECK(kmip_agility_deprecate(folder, "nothing", NULL, NULL, &error)

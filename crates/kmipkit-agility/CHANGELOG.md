@@ -19,6 +19,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   keys of a server without policies and without a `Guard`: nothing is said of them
   (`MadeUnder::NotAsked`, `RulesToday::NotAsked`).
 - `InventoryCertificate` says `signature_algorithm`, `key_algorithm` and `key_length`.
+- `ClientReport::to_json` writes what a central server knows of a connection, as the C
+  library gives it.
 
 ### Fixed
 

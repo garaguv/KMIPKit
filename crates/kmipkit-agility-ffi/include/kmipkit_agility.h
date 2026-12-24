@@ -2726,6 +2726,27 @@ kmip_status kmip_agility_central_status(
     kmip_agility_error **error);
 
 /**
+ * What it knows of each connection, those open and the last 256 that ended:
+ * `json` receives an array, for the caller to free with
+ * kmip_agility_string_free. Each is an object with "number", from 1, in the
+ * order they were accepted; "identity", the subject of the client's
+ * certificate; "address", from where it connected ("10.0.0.7:51234"), or
+ * null; "connected", whether it is open; "listening", whether new versions
+ * are pushed on it; "policies", the names its line of clients.yaml gives it,
+ * or null if no line matches and it is refused; and "deliveries", the last
+ * version of each policy sent: "policy", "object" (the Unique Identifier of
+ * the version, the "version" of that policy in kmip_agility_central_status),
+ * "answer" ("applied", "refused", "failed": it could not be sent, or the
+ * answer read; or "kept": the policy is no longer given, and the program
+ * keeps it) and "why", null if "applied". Another key, or another answer, may
+ * be added. From 1.3.0 on.
+ */
+kmip_status kmip_agility_central_clients(
+    const kmip_agility_central *central,
+    char **json,
+    kmip_agility_error **error);
+
+/**
  * Asks the programs that listen, and whose Common Name matches `cn` (where
  * `*` stands for any text), whether the KMSs they registered
  * (kmip_agility_store_check_with) can make the keys of `policy`: the text of

@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsVersion;
-use kmipkit_agility::{CentralServer, CheckAnswer, SigningKey};
+use kmipkit_agility::{CentralServer, CheckAnswer, ClientReport, SigningKey};
 use zeroize::Zeroizing;
 
 use crate::steps::kmip_bytes;
@@ -519,6 +519,25 @@ pub unsafe extern "C" fn kmip_agility_central_status(
         let status = unsafe { central_at(central) }?.server.status().to_json();
         // SAFETY: checked not null.
         unsafe { *json = text(status).into_raw() };
+        Ok(())
+    })
+}
+
+/// What it knows of each connection, a JSON array, for the caller to free
+/// with `kmip_agility_string_free`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_central_clients(
+    central: *const kmip_agility_central,
+    json: *mut *mut c_char,
+    error: *mut *mut kmip_agility_error,
+) -> kmip_status {
+    call(error, || {
+        required(json, "json")?;
+        // SAFETY: the header's contract for `central`.
+        let clients = unsafe { central_at(central) }?.server.clients();
+        let clients: Vec<String> = clients.iter().map(ClientReport::to_json).collect();
+        // SAFETY: checked not null.
+        unsafe { *json = text(format!("[{}]", clients.join(","))).into_raw() };
         Ok(())
     })
 }
