@@ -63,7 +63,7 @@ How to use each: [Connecting](connecting.md).
 
 | `Options` | Default | What it decides |
 |---|---|---|
-| `Timeout` | 30 seconds | How long to wait for each read and write on the connection, the TLS handshake's too ([which timeout applies where](#which-timeout-applies-where)). |
+| `Timeout` | 30 seconds | How long to wait for each read and write on the connection, and for the TLS handshake as a whole ([which timeout applies where](#which-timeout-applies-where)). |
 | `ConnectTimeout` | the timeout | How long to wait for the TCP connection to open, to each address of the host. |
 | `ExchangeTimeout` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole response. Negative: no bound beyond `Timeout`. When it passes, the call fails with `StatusTimeout`, and is sent again as `Retry` says. |
 | `PoolWait` | for as long as it takes | How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. |
@@ -89,7 +89,7 @@ exchange as a whole (120 seconds by default; negative, no bound beyond
 |---|---|---|
 | Waiting for a free connection of a `Pool` | `PoolWait` | Before anything is opened or sent. `StatusPoolTimeout`. |
 | Opening the TCP connection | `ConnectTimeout`, or `Timeout` when it is 0 | For each address the host has, one after the other: a host with two addresses that do not answer can take twice as long. Resolving the name is the system's and has no limit here. |
-| The TLS handshake | `Timeout` | For each read and each write of the handshake. |
+| The TLS handshake | `Timeout` | For the handshake as a whole, not for each read and write of it. |
 | Sending the request, reading the answer | `Timeout`, and `ExchangeTimeout` | `Timeout` for each read and each write, not for the request as a whole: a server that sends a long answer slowly, a little within each `Timeout`, can take longer. `ExchangeTimeout` bounds the whole: the request written and the whole answer read. `StatusTimeout`; the connection is closed and opened again for the next request. |
 | Waiting before sending again | `Retry.Delay`, `Backoff`, `MaxDelay` | Between attempts; each attempt has the waits above again. |
 

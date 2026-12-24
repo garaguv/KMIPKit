@@ -38,7 +38,8 @@ go run .
 
 On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which
 must be installed; on macOS and Windows it carries its own.
-`kmipkit.OpenSSLVersion()` says which OpenSSL the program runs with.
+`kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with, or an
+error if the library cannot say it (one linked statically, or older than 1.1.0).
 
 ### The native library
 
@@ -86,7 +87,7 @@ an archive per platform on its
 ([what it holds](../releases.md#what-a-release-contains),
 [how to check a download](../releases.md#checking-a-download)). The
 archives of 1.3.0 are of ABI 1, the ABI the module 1.3.0 is built for;
-the module 1.3.0 calls functions that the older libraries do not have,
+the module 1.3.0 does not compile against the headers of an older one,
 so take the library 1.3.0 or newer with it.
 No Rust, cargo or clone is needed:
 

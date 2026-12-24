@@ -107,7 +107,7 @@ func accept(
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | **Required.** *Unique Identifier* of the public key to encapsulate for. |
-| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`. |
 | `Attributes` | `*Attributes` | *Attributes* of the new secret. |
 
 ## The response

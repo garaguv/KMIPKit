@@ -68,7 +68,7 @@ func deactivateBecause(ctx context.Context, client *kmipkit.Client, key kmipkit.
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | **Required.** *Unique Identifier* of the object to deactivate. |
-| `DeactivationReason` | `*Item` | *Deactivation Reason*. An item with tag `DeactivationReason`. |
+| `DeactivationReason` | `*Item` | *Deactivation Reason*. An item with tag `TagDeactivationReason`. |
 | `DeactivationDate` | `*int64` | *Deactivation Date*: when the deactivation happened, in seconds since the Unix epoch. |
 
 ## The response

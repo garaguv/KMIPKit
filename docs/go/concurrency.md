@@ -101,7 +101,7 @@ starts another thread for the other goroutines. Which calls:
 | `Pool.Acquire` (and the methods of a `Pool`, its `ValidateRequest` and `PreviewRequest` too) | a free connection, up to `Options.PoolWait`, then the request |
 | `Client.Close` | the TLS close, a short write |
 | `AsyncPool.Close` | every request in flight to be answered |
-| `Listener.Accept` | the next connection and its TLS handshake, up to `ListenerOptions.AcceptTimeout` (5 minutes by default); `Listener.Close` interrupts it within a few milliseconds |
+| `Listener.Accept` | the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds; then its TLS handshake, up to `ListenerOptions.HandshakeTimeout` |
 | `Connection.Serve` | the server's requests, until it ends the connection |
 | **Not** in C | `AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client`, building requests, `Encode`, `Decode` (short C calls that return at once) |
 
@@ -208,13 +208,15 @@ takes the requests the others build, as a `Client` does.
   never closed is given back when the garbage collector finds it, which
   may be much later: until then the pool has one connection fewer.
 - **`Size`** is the most connections the pool may have, **`Idle`** how
-  many are open and free.
+  many are open and free, and **`InUse`** (from 1.2.0 on; -1 with an older
+  `kmipkit_c`) how many are lent. **`Closed`** (from 1.3.0 on) is whether
+  the pool is closed.
 - **`ValidateRequest` and `PreviewRequest`** are those of a client
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))
   on a connection of the pool: each takes one, waiting as `Acquire` does,
   checks against its KMIP version without sending anything, and gives it
-  back. Java, C#, C++ and Python do the same on a client the pool lends; Rust's
-  `Pool` does it without taking one.
+  back. Java, C#, C++ and Python do the same on a client the pool lends; the
+  pools of Rust and Node.js do it without taking one.
 - **`Pool.Close`** closes the pool. A client still lent keeps working; the
   pool's memory goes when the last one is given back.
 - **What is changed on a lent client** (`SetSettings`, `SetTrace`,
@@ -309,8 +311,9 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) ([][
   ([a server's profile](connecting.md#detecting-the-profile-of-a-server)):
   its *Query* goes on a connection of the pool, and it waits as `Send`
   does. Only a suggestion: the pool goes on as it was.
-- **`InFlight`** is how many requests are in flight, **`Size`** and
-  **`Idle`** as for a `Pool`, **`Version`** the KMIP version agreed when
+- **`InFlight`** is how many requests are in flight, **`Size`**,
+  **`Idle`**, **`InUse`** and **`Closed`** as for a `Pool`,
+  **`Version`** the KMIP version agreed when
   the pool was made. `ValidateRequest` and `PreviewRequest` are those of a
   client ([diagnostics](diagnostics.md#checking-and-previewing-a-request)),
   against that version: they need no connection of the pool, so they do

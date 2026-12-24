@@ -84,7 +84,7 @@ at once can undo each other's change.
 
 | Field | Type | What it is |
 |---|---|---|
-| `Constraints` | `*Item` | *Constraints* to apply from now on. An item with tag `Constraints`. |
+| `Constraints` | `*Item` | *Constraints* to apply from now on. An item with tag `TagConstraints`. |
 
 ## The response
 

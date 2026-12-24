@@ -378,8 +378,7 @@ KeyMaterial: (32 bytes, hidden)
 
 That is what `fmt` prints for an `Item` and an `*Item` with any verb
 (`%v`, `%+v`, `%#v`, `%s`, `%x`), and what `encoding/json` writes for one
-(as a string): an item that holds a key can go to a log. The description
-ends with a line feed.
+(as a string): an item that holds a key can go to a log.
 
 **Encoding.** `Encode(item, encoding)` writes an item in TTLV, JSON or XML
 (`EncodingTTLV`, `EncodingJSON`, `EncodingXML`), as the KMIP profiles

@@ -77,13 +77,13 @@ list there, the library does all of this when it connects.
 
 | Field | Type | What it is |
 |---|---|---|
-| `ProtocolVersions` | `[]*Item` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `ProtocolVersion`. |
+| `ProtocolVersions` | `[]*Item` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `TagProtocolVersion`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `ProtocolVersions` | `[]*Item` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `ProtocolVersion`. |
+| `ProtocolVersions` | `[]*Item` | *Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `TagProtocolVersion`. |
 
 ## What can go wrong
 

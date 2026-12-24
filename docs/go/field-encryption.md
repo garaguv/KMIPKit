@@ -95,6 +95,8 @@ func openIBANs(envelope *kmipkit.Envelope, client *kmipkit.Client, sealedKey []b
 }
 ```
 
+`defer index.Close()` where the program uses it: it erases the key.
+
 The context of the index is that of the column, without the row: with
 `customers.iban.42` nothing would be found.
 

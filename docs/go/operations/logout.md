@@ -61,7 +61,7 @@ func nightlyReport(ctx context.Context, client *kmipkit.Client, report func(tick
 
 | Field | Type | What it is |
 |---|---|---|
-| `Ticket` | `*Item` | **Required.** *Ticket* to invalidate. An item with tag `Ticket`. |
+| `Ticket` | `*Item` | **Required.** *Ticket* to invalidate. An item with tag `TagTicket`. |
 
 ## The response
 

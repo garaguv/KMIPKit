@@ -37,7 +37,8 @@ func decrypt(
 	if err != nil {
 		return nil, err
 	}
-	return decrypted.Data, nil // the caller erases it: Wipe()
+	decrypted.ResponseInfo.Wipe() // the message as it arrived has the plaintext too
+	return decrypted.Data, nil    // the caller erases it: Wipe()
 }
 ```
 
@@ -71,6 +72,7 @@ func decryptRecord(
 	if err != nil {
 		return nil, err // the key, the permissions or the connection
 	}
+	decrypted.ResponseInfo.Wipe() // the message as it arrived
 	return decrypted.Data, nil
 }
 ```
@@ -85,7 +87,7 @@ KMIP has *Cryptographic Failure* for this. Some servers give another
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`. |
 | `Data` | `OperationData` | *Data* to decrypt. |
 | `IVCounterNonce` | `[]byte` | *IV/Counter/Nonce* used to encrypt. |
 | `CorrelationValue` | `[]byte` | *Correlation Value*: continues the multi-part operation that returned this value. |

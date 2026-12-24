@@ -2,7 +2,7 @@
 
 The verification battery of KMIPKit, written in Go with the Go package
 (`bindings/go`). It is the counterpart of `verifications/rust` and
-`verifications/c`: the same command line, the same claims files
+of those of the other languages: the same command line, the same claims files
 (`verifications/claims`), the same catalogue of checks and the same report,
 so that the reports of one server can be compared line by line. What the
 battery is and how to read its report is in [`../README.md`](../README.md).
@@ -96,6 +96,7 @@ verifications/go/kmipkit-verify-go \
 | `report.go` | The report | `report.rs` |
 | `checks_operations.go` | One check or more for every operation | `checks/operations.rs` |
 | `checks_messages.go` | Batches and the Asynchronous Indicator | `checks/messages.rs` |
+| `checks_connection.go` | The versions of TLS the server accepts, the hybrid post-quantum key exchange, and reaching it at an IPv6 address | `checks/connection.rs` |
 | `checks_objects.go` | Object types, key formats, transparent keys | `checks/objects.rs` |
 | `checks_algorithms.go` | Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping | `checks/algorithms.rs` |
 | `checks_attributes.go` | Every attribute, set by the client and by the server | `checks/attributes.rs` |

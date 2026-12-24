@@ -81,15 +81,15 @@ func withTicket(ctx context.Context, client, worker *kmipkit.Client, task func(*
 
 | Field | Type | What it is |
 |---|---|---|
-| `LeaseTime` | `*Item` | *Lease Time*: how long the ticket should last. An item with tag `LeaseTime`. |
+| `LeaseTime` | `*Item` | *Lease Time*: how long the ticket should last. An item with tag `TagLeaseTime`. |
 | `RequestCount` | `*int32` | *Request Count*: how many requests may be made with the ticket. |
-| `UsageLimits` | `*Item` | *Usage Limits* for the operations performed with the ticket. An item with tag `UsageLimits`. |
+| `UsageLimits` | `*Item` | *Usage Limits* for the operations performed with the ticket. An item with tag `TagUsageLimits`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `Ticket` | `*Item` | *Ticket*: the ticket. An item with tag `Ticket`. |
+| `Ticket` | `*Item` | *Ticket*: the ticket. An item with tag `TagTicket`. |
 
 ## What can go wrong
 

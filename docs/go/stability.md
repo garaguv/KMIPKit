@@ -14,7 +14,7 @@ is what they mean for a Go program.
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0 and 1.3.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](../releases.md#go)). |
 | Changelog | [`bindings/go/CHANGELOG.md`](../../bindings/go/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
 | Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing. |
-| The package and the native library | Compiled against the C headers, for their ABI (`kmipkit.ABI`, `1`). When the program starts, a library of another ABI stops it ([troubleshooting](troubleshooting.md#the-library-has-another-abi)). They work together when they have the same ABI and the library is the release of the headers or newer; an older library of the same ABI shows as a link error (a function that is not there). |
+| The package and the native library | Compiled against the C headers, for their ABI (`kmipkit.ABI`, `1`). When the program starts, a library of another ABI stops it ([troubleshooting](troubleshooting.md#the-library-has-another-abi)). They work together when they have the same ABI and the library is the release of the headers or newer. With an older one, from 1.0.0 on, the program still runs, and what that library lacks returns an error ([below](#how-the-interface-grows-without-breaking)); one older than 1.0.0 is a link error (a function that is not there). |
 
 A program that uses a release has its version in `go.mod`
 (`github.com/garaguv/KMIPKit/bindings/go v1.3.0`; up to 0.4.0 the path
@@ -129,8 +129,8 @@ go mod tidy      # removes the old path from go.mod
 ```
 
 (On macOS, `sed -i ''`.) Take the native library 1.3.0 (`c-v1.3.0`) or newer
-with it: the module calls functions the older ones do not have. What else may
-stop compiling:
+with it: the module does not compile against the headers of an older one. What
+else may stop compiling:
 
 | What changed | What to write |
 |---|---|

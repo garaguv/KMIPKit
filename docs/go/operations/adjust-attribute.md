@@ -90,9 +90,9 @@ A Boolean is changed with `AdjustmentTypeNegate` and no value.
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | *Unique Identifier* of the object to adjust. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `AttributeReference` | `*Item` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `AttributeReference`. |
+| `AttributeReference` | `*Item` | **Required.** *Attribute Reference*: the attribute to adjust. An item with tag `TagAttributeReference`. |
 | `AdjustmentType` | `AdjustmentType` | **Required.** *Adjustment Type*: what to do to the value. Values of `AdjustmentType`. |
-| `AdjustmentValue` | `*Item` | *Adjustment Value*: by how much (one, if absent). An item with tag `AdjustmentValue`. |
+| `AdjustmentValue` | `*Item` | *Adjustment Value*: by how much (one, if absent). An item with tag `TagAdjustmentValue`. |
 
 ## The response
 

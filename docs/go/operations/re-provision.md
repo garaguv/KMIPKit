@@ -94,8 +94,8 @@ func changeCertificate(
 
 | Field | Type | What it is |
 |---|---|---|
-| `CertificateRequest` | `*Item` | *Certificate Request* for the server to sign. An item with tag `CertificateRequest`. |
-| `Certificate` | `*Item` | *Certificate* to replace the current one with. An item with tag `Certificate`. |
+| `CertificateRequest` | `*Item` | *Certificate Request* for the server to sign. An item with tag `TagCertificateRequest`. |
+| `Certificate` | `*Item` | *Certificate* to replace the current one with. An item with tag `TagCertificate`. |
 
 ## The response
 

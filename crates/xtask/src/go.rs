@@ -189,6 +189,12 @@ fn payload_name(payload: &Payload, operation: &Operation, go: &str) -> String {
     }
 }
 
+/// The Go name of every tag (`RNGParameters`, whose constant is
+/// `TagRNGParameters`), by its letters in small letters.
+pub(crate) fn tag_names(spec: &Spec) -> Result<BTreeMap<String, String>, String> {
+    Ok(Names::new(spec)?.tags)
+}
+
 /// `unique_identifier` → `UniqueIdentifier`.
 pub(crate) fn field_name(snake: &str) -> String {
     let mut out = String::new();

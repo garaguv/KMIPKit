@@ -88,14 +88,14 @@ To ask by operation instead, fill `Operations` with a
 
 | Field | Type | What it is |
 |---|---|---|
-| `AsynchronousCorrelationValues` | `*Item` | *Asynchronous Correlation Values*: only these requests. An item with tag `AsynchronousCorrelationValues`. |
-| `Operations` | `*Item` | *Operations*: only the requests of these operations. An item with tag `Operations`. |
+| `AsynchronousCorrelationValues` | `*Item` | *Asynchronous Correlation Values*: only these requests. An item with tag `TagAsynchronousCorrelationValues`. |
+| `Operations` | `*Item` | *Operations*: only the requests of these operations. An item with tag `TagOperations`. |
 
 ## The response
 
 | Field | Type | What it is |
 |---|---|---|
-| `AsynchronousRequests` | `[]*Item` | *Asynchronous Request*, once for each request that matches. Items with tag `AsynchronousRequest`. |
+| `AsynchronousRequests` | `[]*Item` | *Asynchronous Request*, once for each request that matches. Items with tag `TagAsynchronousRequest`. |
 
 ## What can go wrong
 

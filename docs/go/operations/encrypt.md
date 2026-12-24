@@ -109,7 +109,7 @@ was written: without the tag it cannot be checked.
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`. |
 | `Data` | `OperationData` | *Data* to encrypt. |
 | `IVCounterNonce` | `[]byte` | *IV/Counter/Nonce*, if the mode needs one and the server is not asked to generate it. |
 | `CorrelationValue` | `[]byte` | *Correlation Value*: continues the multi-part operation that returned this value. |

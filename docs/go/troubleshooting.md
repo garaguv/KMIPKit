@@ -230,8 +230,9 @@ One of:
 `kmipkit.ABIVersion()` is the ABI of the library loaded,
 `kmipkit.LibraryVersion()` its version and, from 1.3.0 on,
 `kmipkit.LibraryPath()` its file. A library of the program's ABI but
-older than its headers is seen differently: the loader, or the linker,
-says a function is missing.
+older than its headers is seen differently: what it lacks returns an error
+that names the version it needs, and with one older than 1.0.0 the loader,
+or the linker, says a function is missing.
 
 ## The build does not find OpenSSL
 
@@ -605,8 +606,10 @@ The issue tracker of the repository is where to report. Say:
   a C release, with its platform, or the commit it was built from:
   `git rev-parse HEAD` in the clone); and the module's version as `go.mod`
   has it (`v1.3.0`, or a pseudo-version for a commit not released).
-- `go version`, `go env CGO_ENABLED CC`, the system and processor, and the
-  OpenSSL the library loaded (`openssl version` on the machine).
+- `go version`, `go env CGO_ENABLED CC`, the system and processor, the
+  OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`; if it returns an
+  error, how the library was built), and from 1.3.0 on the file that was
+  loaded (`kmipkit.LibraryPath()`).
 - The server, its version, and the KMIP version of the connection
   (`client.Version()`).
 - The error with its kind, message, hint and detail (`failure.Kind`,

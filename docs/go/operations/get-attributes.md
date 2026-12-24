@@ -88,7 +88,7 @@ func tierOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (string,
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | *Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `AttributeReferences` | `[]*Item` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `AttributeReference`. |
+| `AttributeReferences` | `[]*Item` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `TagAttributeReference`. |
 
 ## The response
 

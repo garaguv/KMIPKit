@@ -85,7 +85,7 @@ func verifyDigest(
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`. |
 | `Data` | `OperationData` | *Data* that was signed. |
 | `DigestedData` | `[]byte` | *Digested Data*: the digest of the data, instead of the data. |
 | `SignatureData` | `[]byte` | *Signature Data*: the signature to verify. |

@@ -79,7 +79,7 @@ func serveAsPayments(client *kmipkit.Client, onPut func(*kmipkit.PutRequest) *km
 | Field | Type | What it is |
 |---|---|---|
 | `QueryFunctions` | `[]QueryFunction` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `ObjectGroups` | `*Item` | *Object Groups*: answer for the members of these groups only. An item with tag `ObjectGroups`. |
+| `ObjectGroups` | `*Item` | *Object Groups*: answer for the members of these groups only. An item with tag `TagObjectGroups`. |
 
 ## What the client answers
 
@@ -88,18 +88,18 @@ func serveAsPayments(client *kmipkit.Client, onPut func(*kmipkit.PutRequest) *km
 | `Operations` | `[]Operation` | *Operation*, once for each one supported. Values of `Operation`. |
 | `ObjectTypes` | `[]ObjectType` | *Object Type*, once for each one supported. Values of `ObjectType`. |
 | `VendorIdentification` | `*string` | *Vendor Identification*: who made the server. |
-| `ServerInformation` | `*Item` | *Server Information*. An item with tag `ServerInformation`. |
+| `ServerInformation` | `*Item` | *Server Information*. An item with tag `TagServerInformation`. |
 | `ApplicationNamespaces` | `[]string` | *Application Namespace*, once for each one supported. |
-| `ExtensionInformation` | `[]*Item` | *Extension Information*, once for each extension. Items with tag `ExtensionInformation`. |
+| `ExtensionInformation` | `[]*Item` | *Extension Information*, once for each extension. Items with tag `TagExtensionInformation`. |
 | `AttestationTypes` | `[]AttestationType` | *Attestation Type*, once for each one supported. Values of `AttestationType`. |
-| `RNGParameters` | `[]*Item` | *RNG Parameters*, once for each random number generator. Items with tag `RngParameters`. |
-| `ProfileInformation` | `[]*Item` | *Profile Information*, once for each profile. Items with tag `ProfileInformation`. |
-| `ValidationInformation` | `[]*Item` | *Validation Information*, once for each validation. Items with tag `ValidationInformation`. |
-| `CapabilityInformation` | `[]*Item` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `CapabilityInformation`. |
+| `RNGParameters` | `[]*Item` | *RNG Parameters*, once for each random number generator. Items with tag `TagRNGParameters`. |
+| `ProfileInformation` | `[]*Item` | *Profile Information*, once for each profile. Items with tag `TagProfileInformation`. |
+| `ValidationInformation` | `[]*Item` | *Validation Information*, once for each validation. Items with tag `TagValidationInformation`. |
+| `CapabilityInformation` | `[]*Item` | *Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `TagCapabilityInformation`. |
 | `ClientRegistrationMethods` | `[]ClientRegistrationMethod` | *Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`. |
-| `DefaultsInformation` | `*Item` | *Defaults Information*. An item with tag `DefaultsInformation`. |
+| `DefaultsInformation` | `*Item` | *Defaults Information*. An item with tag `TagDefaultsInformation`. |
 | `ProtectionStorageMasks` | `[]ProtectionStorageMask` | *Protection Storage Masks* the server supports. |
-| `CredentialInformation` | `*Item` | *Credential Information*. KMIP 3.0. An item with tag `CredentialInformation`. |
+| `CredentialInformation` | `*Item` | *Credential Information*. KMIP 3.0. An item with tag `TagCredentialInformation`. |
 
 ## What can go wrong
 

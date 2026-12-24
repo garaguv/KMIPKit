@@ -964,7 +964,7 @@ names are unique on a server:
 // The new version, which also refuses ChaCha20. Names are unique on a
 // server, so the old object is removed first, then the new one added. A
 // Refresh in between finds no policy, and keeps the version in force (or
-// refuses, with UnavailableRefuse) until the next.
+// refuses, with RefuseAll) until the next.
 second := strings.Replace(first, "[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]", 1)
 old := kept
 kept = ""
