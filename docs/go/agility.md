@@ -342,7 +342,38 @@ the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `CreateKey`, take a `*kmipkit.Client`, and wait. A client
-lent by a `Pool` (`Acquire`) is one; a `Pool` itself or an `AsyncPool` is not.
+lent by a `Pool` (`Acquire`) is one; a `Pool` itself is not.
+
+### Without blocking a thread
+
+From 1.3.0 on, each has its pair with the same name and `Async` at the end,
+which takes a `*kmipkit.AsyncPool` where the other takes the client, and gives
+the same. The goroutine waits for the end, and no thread of the system waits
+with it, so thousands of them may be under way. The hook of the pool sees each
+request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.CreateKey`, `guard.Key` | `guard.CreateKeyAsync`, `guard.KeyAsync` |
+| `guard.Rotate`, `guard.RotateIfDue` | `guard.RotateAsync`, `guard.RotateIfDueAsync` |
+| `guard.Migrate`, `guard.Reencrypt` | `guard.MigrateAsync`, `guard.ReencryptAsync` |
+| `guard.SignDual`, `guard.VerifyDual` | `guard.SignDualAsync`, `guard.VerifyDualAsync` |
+| `guard.Inventory`, [`agility.ReadInventory`](#what-is-in-the-kms-without-policies) | `guard.InventoryAsync`, `agility.ReadInventoryAsync` |
+| [`agility.Certificates`, `agility.RenewCertificate`](#certificates-that-expire-and-their-renewal) | `agility.CertificatesAsync`, `agility.RenewCertificateAsync` |
+
+With both, `ctx` is looked at before each request: the one under way is waited
+for, within the [timeouts](settings.md#timeouts) of the pool, because its
+answer may be the identifier of a new key.
+
+```go
+func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Guard) (string, error) {
+	rotated, err := guard.RotateAsync(ctx, pool, "orders-dek", "orders", nil)
+	if err != nil {
+		return "", err
+	}
+	return rotated.Created.UniqueIdentifier, nil
+}
+```
 
 ## Certificates that expire, and their renewal
 
