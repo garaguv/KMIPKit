@@ -142,7 +142,9 @@ def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
             running = asyncio.ensure_future(guard.rotate_async(pool, "dek", "python-cancelled"))
             with pytest.raises(asyncio.CancelledError) as cancelled:
                 await running
-            rotated: Rotated = cancelled.value.rotated  # type: ignore[attr-defined]
+            # Up to Python 3.10, who awaits the task gets another error, caused by that of the task.
+            carrier = cancelled.value if sys.version_info >= (3, 11) else cancelled.value.__context__
+            rotated: Rotated = carrier.rotated  # type: ignore[union-attr]
             assert sent[-1] == Operation.RE_KEY, "nothing is sent after it"
             assert rotated.created.unique_identifier == guard.key(client, "python-cancelled")
 
