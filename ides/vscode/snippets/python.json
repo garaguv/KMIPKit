@@ -28,6 +28,7 @@
       "parameters = CryptographicParameters(",
       "    block_cipher_mode=BlockCipherMode.GCM,",
       "    cryptographic_algorithm=CryptographicAlgorithm.AES,",
+      "    random_iv=True,",
       ").to_item()",
       "encrypted = client.encrypt(",
       "    ${1:key},",

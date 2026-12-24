@@ -36,7 +36,7 @@ let gcm = || CryptographicParameters {
 };
 let encrypted = client
     .encrypt(${1:key}, &${2:plaintext}[..])
-    .parameters(gcm())
+    .parameters(gcm().random_iv(true))
     .additional_data(&${3:context}[..])
     .send()?;
 let ciphertext = encrypted.data.expect("the server returns the ciphertext");
@@ -107,6 +107,8 @@ from: crates/kmipkit-ffi/examples/encrypt.c
 kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
 fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
+const bool random_iv = true;
+fields.random_iv = &random_iv;
 kmip_item *parameters = kmip_item_cryptographic_parameters(&fields);
 kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
 kmip_decrypt_response decrypted = KMIP_DECRYPT_RESPONSE_INIT;
@@ -234,6 +236,7 @@ from: bindings/java/examples/Encrypt.java
 Item parameters = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
+    .randomIv(true)
     .item();
 EncryptResponse encrypted = client.encrypt(${1:key}, ${2:plaintext})
     .parameters(parameters)
@@ -337,6 +340,7 @@ from: bindings/python/examples/encrypt.py
 parameters = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
     cryptographic_algorithm=CryptographicAlgorithm.AES,
+    random_iv=True,
 ).to_item()
 encrypted = client.encrypt(
     ${1:key},
@@ -390,9 +394,11 @@ $0
 
 === go kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
 from: bindings/go/examples/encrypt/main.go
+var randomIV = true
 var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+	RandomIV:               &randomIV,
 }.Item())
 encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(${1:id}, ${2:plaintext}, gcm,
 	kmipkit.WithAdditionalData(${3:context42})))
@@ -447,6 +453,7 @@ from: bindings/node/examples/encrypt.ts
 const gcm = cryptographicParameters({
   blockCipherMode: BlockCipherMode.GCM,
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
+  randomIv: true,
 });
 const encrypted = await client.encrypt(${1:key}, ${2:plaintext}, {
   cryptographicParameters: gcm,

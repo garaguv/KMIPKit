@@ -33,6 +33,7 @@
       "const gcm = cryptographicParameters({",
       "  blockCipherMode: BlockCipherMode.GCM,",
       "  cryptographicAlgorithm: CryptographicAlgorithm.AES,",
+      "  randomIv: true,",
       "});",
       "const encrypted = await client.encrypt(${1:key}, ${2:plaintext}, {",
       "  cryptographicParameters: gcm,",
