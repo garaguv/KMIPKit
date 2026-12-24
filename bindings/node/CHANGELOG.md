@@ -14,6 +14,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   policy under another and another digest to sign one with.
 - The addon has the options of a central server of `kmipkit_agility_c` 1.3.0: its certificate
   from memory or in PKCS#12, and an encrypted key.
+- The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
+  central server.
 
 ### Fixed
 

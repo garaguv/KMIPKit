@@ -5,7 +5,7 @@ import type { Arena, Pointer } from 'kmipkit/internal';
 import { fields, hold, Life, number, present, readText, text } from 'kmipkit/internal';
 
 import type { AnswerJson, CheckAnswer } from './checks.ts';
-import { answersOf, ownedJson, wait } from './checks.ts';
+import { answersOf, ownedJson, wait, word } from './checks.ts';
 import * as ffi from './ffi.ts';
 import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
 import { lib, needs, off } from './library.ts';
@@ -143,6 +143,49 @@ function optionsToC(options: CentralOptions, arena: Arena) {
     .set('message_timeout_ms', duration(given.messageTimeoutMs, 'messageTimeoutMs'));
 }
 
+/**
+ * What a program answered when it was sent a version of a policy:
+ *
+ * - `applied`: it is in force there.
+ * - `refused`: it refused it: invalid, not signed, older than the version in force, or below its
+ *   floor.
+ * - `failed`: it could not be sent, or the answer read: the connection ended.
+ * - `kept`: the policy is no longer given to it, and it keeps it: signatures, or another policy needs
+ *   it.
+ * - `other`: an answer of a newer library that this package does not know.
+ */
+export type DeliveryAnswer = 'applied' | 'refused' | 'failed' | 'kept' | 'other';
+
+/** The last version of a policy that a central server sent to a program, and its answer. */
+export interface Delivery {
+  /** The name of the policy. */
+  readonly policy: string;
+  /** The *Unique Identifier* of the version sent, the `version` of that policy in
+   * `CentralServer.status`. */
+  readonly object: string;
+  readonly answer: DeliveryAnswer;
+  /** Why; null if it is `applied`. */
+  readonly why: string | null;
+}
+
+/** What a central server knows of a connection (`CentralServer.clients`). */
+export interface ClientReport {
+  /** Its number, from 1, in the order they were accepted. */
+  readonly number: number;
+  /** The subject of the client's certificate (`CN=payments, O=Example`). */
+  readonly identity: string;
+  /** From where it connected, `host:port`; null if it is not known. */
+  readonly address: string | null;
+  /** Whether the connection is open. */
+  readonly connected: boolean;
+  /** Whether new versions are pushed on it. */
+  readonly listening: boolean;
+  /** The policies `clients.yaml` gives it; null if no line matches it: it is refused. */
+  readonly policies: readonly string[] | null;
+  /** The last version of each policy sent, and the answer. */
+  readonly deliveries: readonly Delivery[];
+}
+
 /** The servers that run: nothing else refers to one that the program does not keep, and collecting
  * it would stop it. */
 const running = new Set<object>();
@@ -223,6 +266,24 @@ export class CentralServer {
         madeOff((_, out, error) => off().kmip_agility_central_status(central, out, error)),
       ),
     );
+  }
+
+  /** What it knows of each connection, those open and the last 256 that ended, in the order they were
+   * accepted: from where each program connects, whether it listens, and the version of each policy it
+   * was sent. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later. */
+  async clients(): Promise<ClientReport[]> {
+    const clients = ownedJson<(ClientReport & { deliveries: (Delivery & { answer: string })[] })[]>(
+      await this.#life.use((central) =>
+        madeOff((_, out, error) => off().kmip_agility_central_clients(central, out, error)),
+      ),
+    );
+    return clients.map((client) => ({
+      ...client,
+      deliveries: client.deliveries.map((sent) => ({
+        ...sent,
+        answer: word(sent.answer, ['applied', 'refused', 'failed', 'kept'], 'other'),
+      })),
+    }));
   }
 
   /** Asks the programs that listen, and whose Common Name matches `cn` (where `*` stands for any

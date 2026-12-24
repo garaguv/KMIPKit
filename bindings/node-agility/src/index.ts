@@ -14,7 +14,13 @@
  * @module
  */
 
-export type { CentralOptions, ValidateOptions } from './central.ts';
+export type {
+  CentralOptions,
+  ClientReport,
+  Delivery,
+  DeliveryAnswer,
+  ValidateOptions,
+} from './central.ts';
 export { CentralServer, checkWithServer, deprecate, restore, validate } from './central.ts';
 export type {
   CertificateInventory,
