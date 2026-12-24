@@ -901,6 +901,13 @@ fn the_central_server() {
         path
     };
     let (signing, trusted) = policy_keys();
+    let archive = openssl::pkcs12::Pkcs12::builder()
+        .pkey(&certificates.server.key)
+        .cert(&certificates.server.certificate)
+        .build2(certificates::KEY_PASSPHRASE)
+        .unwrap()
+        .to_der()
+        .unwrap();
     let program = directory.join("central");
     let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     compile(
@@ -933,6 +940,11 @@ fn the_central_server() {
             "KMIP_TEST_SERVER_KEY",
             write("server.key", certificates.server.key_pem()),
         )
+        .env(
+            "KMIP_TEST_SERVER_KEY_ENCRYPTED",
+            write("encrypted.key", certificates.server.encrypted_key_pem()),
+        )
+        .env("KMIP_TEST_SERVER_PKCS12", write("server.p12", archive))
         .env(
             "ASAN_OPTIONS",
             if cfg!(target_os = "linux") {

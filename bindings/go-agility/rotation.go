@@ -292,9 +292,8 @@ func (i *Inventory) CBOMWith(certificates *CertificateInventory) (string, error)
 }
 
 func before130() error {
-	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: an inventory without " +
-		"policies, and a CBOM with certificates, need kmipkit_agility_c 1.3.0 or later, and the " +
-		"library loaded is older"}
+	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: this needs " +
+		"kmipkit_agility_c 1.3.0 or later, and the library loaded is older"}
 }
 
 // from110 says whether the library is 1.1.0 or later: that function came with

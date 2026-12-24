@@ -348,6 +348,11 @@ func (g *Guard) KeyRequest(recipe, name string, version kmipkit.Version) (KeyReq
 		return KeyRequest{}, err
 	}
 	defer C.kmip_agility_key_request_free(&made)
+	return keyRequestOf(&made)
+}
+
+// keyRequestOf is the request the library wrote in made.
+func keyRequestOf(made *C.kmip_agility_key_request) (KeyRequest, error) {
 	key, err := isKey(uint32(made.kind))
 	if err != nil {
 		return KeyRequest{}, err

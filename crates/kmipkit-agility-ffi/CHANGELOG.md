@@ -20,6 +20,14 @@ A change to the library adds a line under **Unreleased** in the same commit.
   its JSON has no `made_under`, `policies`, `recipe`, `today` nor `due`. For a program
   that sends the requests itself, `kmip_agility_inventory_start`.
 - The JSON of a certificate has `signature_algorithm`, `key_algorithm` and `key_length`.
+- `kmip_agility_policy_recipe` gives what a recipe says: what it makes, its attributes
+  and its `rotate_every`. `kmip_agility_policy_under` limits a policy with another, the
+  floor. `kmip_agility_signing_key_sign_with` signs a policy with another digest than
+  SHA-256.
+- A central server takes its certificate and its key from memory, in PEM or in a PKCS#12
+  archive, an encrypted key with its passphrase, and the authorities of the clients from
+  memory (`kmip_agility_central_options`: `certificate_pem`, `key_pem`, `pkcs12`,
+  `pkcs12_password`, `key_passphrase` and `ca_pem`).
 
 ### Fixed
 

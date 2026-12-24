@@ -341,6 +341,20 @@ kmip_status kmip_agility_policy_from_signed_yaml(
     kmip_agility_policy **out,
     kmip_agility_error **error);
 
+/**
+ * `policy` under `floor`, for the caller to free: the floor's rules come
+ * first and are always applied, with `floor/` before their names; then the
+ * policy's own. The floor's recipes are not used. Of a policy that says
+ * `deprecated: true`, only the floor is left. Fails with
+ * KMIP_AGILITY_STATUS_INVALID_POLICY if a recipe of `policy` breaks a rule
+ * of the floor. From 1.3.0 on.
+ */
+kmip_status kmip_agility_policy_under(
+    const kmip_agility_policy *policy,
+    const kmip_agility_policy *floor,
+    kmip_agility_policy **out,
+    kmip_agility_error **error);
+
 /** Its `name`. */
 const char *kmip_agility_policy_name(const kmip_agility_policy *policy);
 /**
@@ -354,7 +368,10 @@ uint64_t kmip_agility_policy_serial(const kmip_agility_policy *policy);
 bool kmip_agility_policy_deprecated(const kmip_agility_policy *policy);
 /** How many recipes it has. */
 size_t kmip_agility_policy_recipe_count(const kmip_agility_policy *policy);
-/** The name of its recipe `index`; null past the last. */
+/**
+ * The name of its recipe `index`; null past the last. What the recipe says
+ * is in kmip_agility_policy_recipe, below.
+ */
 const char *kmip_agility_policy_recipe_name(const kmip_agility_policy *policy, size_t index);
 /**
  * A copy of `policy`, for the caller to free; null for null. For a policy
@@ -378,6 +395,20 @@ kmip_status kmip_agility_signing_key_from_pem(
 kmip_status kmip_agility_signing_key_sign(
     const kmip_agility_signing_key *key,
     const char *text,
+    char **signed_text,
+    kmip_agility_error **error);
+
+/**
+ * As kmip_agility_signing_key_sign, which signs the SHA-256, with the digest
+ * named `digest`: "sha256", "sha384", "sha512", "sha3-256", "sha3-384",
+ * "sha3-512" or "sm3"; no other is accepted. Null for a key that signs the
+ * text itself, as Ed25519 and ML-DSA. KMIP_AGILITY_STATUS_SIGNATURE if the
+ * key does not sign that way. From 1.3.0 on.
+ */
+kmip_status kmip_agility_signing_key_sign_with(
+    const kmip_agility_signing_key *key,
+    const char *text,
+    const char *digest,
     char **signed_text,
     kmip_agility_error **error);
 
@@ -646,6 +677,21 @@ kmip_status kmip_agility_guard_key_request(
     const char *name,
     uint32_t version,
     kmip_agility_key_request *out,
+    kmip_agility_error **error);
+
+/**
+ * What the recipe `recipe` of `policy` says, in `out`: what it makes and the
+ * attributes it sets, as written, without a name or a mark. How old a key may
+ * be before it is rotated (`rotate_every`) goes in `*rotate_every`, in
+ * seconds, 0 if it is never due; `rotate_every` may be null.
+ * KMIP_STATUS_INVALID_ARGUMENT if the policy does not have the recipe. Freed
+ * with kmip_agility_key_request_free. From 1.3.0 on.
+ */
+kmip_status kmip_agility_policy_recipe(
+    const kmip_agility_policy *policy,
+    const char *recipe,
+    kmip_agility_key_request *out,
+    uint64_t *rotate_every,
     kmip_agility_error **error);
 
 /** Frees what a key request points to, and empties it. Null is accepted. */
@@ -2555,11 +2601,18 @@ typedef struct kmip_agility_central_options {
     size_t size;
     /** The folder of the policies. Required. */
     const char *folder;
-    /** The server's certificate, PEM. Required. */
+    /**
+     * The server's certificate (and its chain), a PEM file, with key_file.
+     * The certificate is required, in one of three ways: these two files,
+     * certificate_pem with key_pem, or pkcs12.
+     */
     const char *certificate_file;
-    /** Its key, PEM. Required. */
+    /** Its key, a PEM file. If it is encrypted, key_passphrase is required. */
     const char *key_file;
-    /** The authorities of the clients' certificates, PEM. Required: every client shows one. */
+    /**
+     * The authorities of the clients' certificates, a PEM file. This, ca_pem
+     * or both: every client shows a certificate.
+     */
     const char *ca_file;
     /** Where it listens; null: "0.0.0.0:5696". */
     const char *address;
@@ -2604,6 +2657,26 @@ typedef struct kmip_agility_central_options {
      * then cannot hold it. 0: 120 seconds.
      */
     uint64_t message_timeout_ms;
+    /**
+     * The certificate (and its chain), PEM in memory, with key_pem. The
+     * library copies what it is given, and erases its copy of a key. This
+     * field and those after it are from 1.3.0 on: an older library refuses
+     * them (KMIP_STATUS_INVALID_ARGUMENT).
+     */
+    kmip_bytes certificate_pem;
+    /** Its key, PEM in memory. If it is encrypted, key_passphrase is required. */
+    kmip_bytes key_pem;
+    /** The certificate, its chain and its key as a PKCS #12 archive. */
+    kmip_bytes pkcs12;
+    /** The password of the archive; null: "". */
+    const char *pkcs12_password;
+    /**
+     * The passphrase of the key of key_file or key_pem. An encrypted key
+     * without it fails: nothing asks for it on the terminal.
+     */
+    const char *key_passphrase;
+    /** The authorities of the clients' certificates, PEM in memory. */
+    kmip_bytes ca_pem;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */

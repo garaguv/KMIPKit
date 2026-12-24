@@ -6,14 +6,14 @@ import contextlib
 import json
 import os
 from collections.abc import Sequence
-from ctypes import byref, c_size_t, c_void_p, sizeof
+from ctypes import addressof, byref, c_size_t, c_void_p, sizeof
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 from . import _ffi
 from ._ffi import lib
-from ._owned import Owned, expect, made, owned_text, strings, whole
+from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
 from .checks import CheckAnswer, answers_of, asked, wait_ms
 from .errors import check
@@ -30,9 +30,9 @@ class CentralServer(Owned):
     def __init__(
         self,
         folder: str | os.PathLike[str],
-        certificate_file: str | os.PathLike[str],
-        key_file: str | os.PathLike[str],
-        ca_file: str | os.PathLike[str],
+        certificate_file: str | os.PathLike[str] | None = None,
+        key_file: str | os.PathLike[str] | None = None,
+        ca_file: str | os.PathLike[str] | None = None,
         *,
         address: str | None = None,
         every: timedelta | None = None,
@@ -47,6 +47,12 @@ class CentralServer(Owned):
         cipher_list: str | None = None,
         cipher_suites: str | None = None,
         message_timeout: timedelta | None = None,
+        certificate_pem: bytes | bytearray | memoryview | None = None,
+        key_pem: bytes | bytearray | memoryview | None = None,
+        pkcs12: bytes | bytearray | memoryview | None = None,
+        pkcs12_password: str | None = None,
+        key_passphrase: str | None = None,
+        ca_pem: bytes | bytearray | memoryview | None = None,
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -74,7 +80,15 @@ class CentralServer(Owned):
         spread (None: 120 seconds): past it the connection is closed, so
         that whoever sends a byte now and then cannot hold it. The last four
         are from 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, it
-        raises `NotImplementedError`."""
+        raises `NotImplementedError`.
+
+        The certificate is required, in one of three ways: `certificate_file`
+        and `key_file`; the same in memory, `certificate_pem` and `key_pem`;
+        or `pkcs12`, an archive, with its `pkcs12_password`. So are the
+        authorities of the clients: `ca_file`, `ca_pem` or both.
+        `key_passphrase` is that of an encrypted key: without it, one is an
+        error. All but the files are from 1.4.0 on, with kmipkit_agility_c
+        1.3.0 or later."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
         options = _ffi.CentralOptions(
@@ -105,10 +119,28 @@ class CentralServer(Owned):
                 "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
                 "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later"
             )
-        with keys_array(signed_by) as (options.signed_by, options.signed_by_count):
-            super().__init__(
-                made(lib().kmip_agility_central_start, byref(options)), "kmip_agility_central_free"
-            )
+        options.pkcs12_password = _c(pkcs12_password)
+        options.key_passphrase = _c(key_passphrase)
+        copies = []
+        try:
+            for name, given in (
+                ("certificate_pem", certificate_pem),
+                ("key_pem", key_pem),
+                ("pkcs12", pkcs12),
+                ("ca_pem", ca_pem),
+            ):
+                if given is not None:
+                    array, length = c_bytes(given)
+                    copies.append(array)
+                    setattr(options, name, _ffi.Bytes(addressof(array), length))
+            with keys_array(signed_by) as (options.signed_by, options.signed_by_count):
+                super().__init__(
+                    made(lib().kmip_agility_central_start, byref(options)),
+                    "kmip_agility_central_free",
+                )
+        finally:
+            for array in copies:
+                wipe(array)
 
     @property
     def address(self) -> str:

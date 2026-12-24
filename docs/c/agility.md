@@ -17,17 +17,13 @@ written with the functions of `kmipkit.h`.
 It has what a program uses of the Rust crate: policies, signatures, the
 guard, keys by recipe, keys by name with their rotation and the inventory,
 migration, re-encryption and two signatures, the store, the central server with its commands, and whether a KMS can make
-the keys. Not yet: a recipe's contents, `Policy::under`, `sign_with` (a
-policy is signed with SHA-256, if its key signs a digest; the `openssl` command
-[takes others](../agility/policy-format.md#signed-policies)), and the central
+the keys. Not yet: the central
 server's `policies` and `clients`: its status, as JSON, says the policies and
 the programs, but not from which address each connects, whether it listens, nor
 the *Unique Identifier* of what it was sent.
 
 A store connects to its server with TTLV over mutual TLS, with a certificate and
-a key in PEM files (`kmip_agility_connection`; in Rust, with any client), and
-those of a central server are PEM files too (`kmip_agility_central_options`; in
-Rust, also PKCS#12 or PEM in memory).
+a key in PEM files (`kmip_agility_connection`; in Rust, with any client).
 
 What crypto-agility does not do, in any language (it reads no calendar,
 rotates nothing by itself, destroys no key):
@@ -101,6 +97,8 @@ of a release archive, on Linux and macOS.
 |---|---|
 | `kmip_agility_policy_from_file(path, &policy, &error)`, `kmip_agility_policy_from_yaml(text, ...)` | Reads a policy and checks it whole. Fails with `KMIP_AGILITY_STATUS_IO` if the file cannot be read, and `KMIP_AGILITY_STATUS_INVALID_POLICY` if it is not a valid policy: `kmip_agility_error_line`, `_column` and `_key` say where, `kmip_agility_error_message` why. |
 | `kmip_agility_policy_name`, `_version`, `_serial`, `_deprecated`, `_recipe_count`, `_recipe_name` | What a policy says. The version is the first 16 hexadecimal digits of the SHA-256 of its text, signature included. |
+| `kmip_agility_policy_recipe(policy, recipe, &request, &rotate_every, &error)` | What the recipe says: what it makes and the attributes it sets, in a `kmip_agility_key_request` (each list in TTLV, for `kmip_item_decode`), and its `rotate_every` in seconds, 0 if it has none. As written: with no name and no mark. Freed with `kmip_agility_key_request_free`. From 1.3.0 on, as the next. |
+| `kmip_agility_policy_under(policy, floor, &limited, &error)` | A new policy: `policy` limited by `floor`, whose rules come first, are always applied, and are named `floor/<rule>`. Its recipes are not used. `KMIP_AGILITY_STATUS_INVALID_POLICY` if a recipe of `policy` breaks one. |
 | `kmip_agility_guard_new(policy, mode, &guard, &error)` | A guard with a copy of `policy`, in `KMIP_AGILITY_MODE_ENFORCE`, `_WARN` (every rule is reported, past a refusal) or `_OFF`. Its functions may be called from any thread. |
 | `kmip_agility_hook`, with the guard as its `user` | The request hook to give to `kmip_client_set_request_hook`, or in `kmip_options` (`request_hook`, `request_hook_user`) for a pool: every request of the client goes through the policy. A message the guard cannot read is refused, not sent. |
 | `kmip_agility_guard_set_policy`, `_set_mode`, `_mode`, `_policy_count`, `_policy` | Another policy, another mode, for the requests from now on; the policies in force. |
@@ -110,7 +108,8 @@ of a release archive, on Linux and macOS.
 | `kmip_agility_create_key(client, guard, recipe, name, &created, &agility_error, &error)` | Makes the key the recipe says, named `name` (a pair: the private key `name`, the public key `name` + `KMIP_AGILITY_PUBLIC_SUFFIX`), and gives its identifiers in a `kmip_agility_created`, freed with `kmip_agility_created_free`. On failure `agility_error` is set if the guard refused before anything was sent (no such recipe, or its policy deprecated: `KMIP_STATUS_REFUSED`), `error` if sending failed. |
 | `kmip_agility_guard_key_request(guard, recipe, name, version, &request, &error)` | The request `kmip_agility_create_key` sends, with the mark: each list of attributes in TTLV, for a batch or a pool. Freed with `kmip_agility_key_request_free`. |
 | `kmip_agility_guard_decide(guard, message, len, &decision, &error)` | What the policies say of a request message, however large: what the hook answers. For a binding that writes its own hook. `decision` is emptied first, without freeing what it pointed to; a verdict the library does not know is `KMIP_AGILITY_VERDICT_REFUSE`, and the hook sends a message only on `KMIP_AGILITY_VERDICT_SEND` or `_FILL`. `kmip_agility_decision_free` wipes the message to send, which may hold a key. |
-| `kmip_agility_signing_key_from_pem`, `kmip_agility_signing_key_sign` | Signs a policy: its text with the signature as the last line ([signed policies](../agility/policy-format.md#signed-policies)). |
+| `kmip_agility_signing_key_from_pem`, `kmip_agility_signing_key_sign` | Signs a policy: its text with the signature as the last line ([signed policies](../agility/policy-format.md#signed-policies)), with SHA-256 if its key signs a digest. |
+| `kmip_agility_signing_key_sign_with(key, text, digest, &signed_text, &error)` | The same with another digest, `"sha384"` for example ([which ones](../agility/policy-format.md#signed-policies)); null for a key that signs the text itself. From 1.3.0 on. |
 | `kmip_agility_trusted_key_from_pem`, `kmip_agility_policy_from_signed_yaml(text, keys, count, ...)` | Reads a policy that must be signed by one of `keys`. |
 
 Every object is freed by its `_free` function; text the library returns
@@ -1207,7 +1206,7 @@ Common Name of their certificates, and pushes each new version.
 
 | Function | What it does |
 |---|---|
-| `kmip_agility_central_start(&options, &central, &error)` | Starts it: `kmip_agility_central_options` (from `KMIP_AGILITY_CENTRAL_OPTIONS_INIT`) has `folder`, `certificate_file`, `key_file` and `ca_file` (required: every client shows a certificate), `address` (null: `0.0.0.0:5696`), `every_ms`, `ping_ms`, `signed_by` and `signed_by_count`, `clients_file`, `state_folder`, the caps on handshakes and connections, and which TLS it accepts (below). Fails if the folder or `clients.yaml` cannot be published, or if it cannot listen. |
+| `kmip_agility_central_start(&options, &central, &error)` | Starts it: `kmip_agility_central_options` (from `KMIP_AGILITY_CENTRAL_OPTIONS_INIT`) has `folder`, its certificate and the authorities of the clients (required, below: every client shows a certificate), `address` (null: `0.0.0.0:5696`), `every_ms`, `ping_ms`, `signed_by` and `signed_by_count`, `clients_file`, `state_folder`, the caps on handshakes and connections, and which TLS it accepts (below). Fails if the folder or `clients.yaml` cannot be published, or if it cannot listen. |
 | `kmip_agility_central_address`, `kmip_agility_central_port` | Where it listens: with port 0 asked for, the port given. |
 | `kmip_agility_central_refresh(central, &names, &error)` | Reads the folder now, as it does every `every_ms`, and pushes what changed; `names` (a `kmip_agility_strings`) are the policies with a new version. |
 | `kmip_agility_central_status(central, &json, &error)` | What it knows, in the JSON of its `status.json`: the policies and their state, each program and the state of each of its policies there. |
@@ -1215,7 +1214,21 @@ Common Name of their certificates, and pushes each new version.
 | `kmip_agility_validate(folder, clients_file, keys, count, state_folder, &mistakes, &error)` | Checks a folder as the server would publish it, without starting anything: one line per mistake, as a compiler writes them. |
 | `kmip_agility_deprecate(folder, name, signing, &written, &error)`, `kmip_agility_restore(...)` | A new version of the policy's file, deprecated or restored, its serial raised by one; signed again with `signing` if the file is signed. `KMIP_AGILITY_STATUS_FAILED` if it cannot be written. |
 
-Four fields of the options are those of [a listener](server-requests.md): which
+The certificate of the server is given in one of three ways; two of them at
+once, or none, are `KMIP_STATUS_INVALID_ARGUMENT`:
+
+| Fields | What they are |
+|---|---|
+| `certificate_file`, `key_file` | The certificate, and the chain after it, and its key: PEM files. |
+| `certificate_pem`, `key_pem` | The same, in memory (`kmip_bytes`), for a key that a secrets manager gives and no file has. From 1.3.0 on, as the rows below. |
+| `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (null: an empty one). |
+| `key_passphrase` | The passphrase of `key_file` or `key_pem`, if the key is encrypted. An encrypted key without it fails: nothing asks for it on the terminal. |
+| `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+
+The library copies what it is given, and erases its copies of a key. One older
+than 1.3.0 refuses what is not a file (`KMIP_STATUS_INVALID_ARGUMENT`).
+
+Four more fields are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
 and how long a whole message may take:
 

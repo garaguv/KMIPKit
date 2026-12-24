@@ -6,24 +6,65 @@ using System.Runtime.CompilerServices;
 
 namespace KmipKit.Agility;
 
-/// <summary>How a <see cref="CentralServer"/> starts; every setting but the four given has a default.</summary>
+/// <summary>
+/// How a <see cref="CentralServer"/> starts. It needs a certificate, given in one of three ways (<see cref="CertificateFile"/>
+/// and <see cref="KeyFile"/>, <see cref="CertificatePem"/> and <see cref="KeyPem"/>, or <see cref="Pkcs12"/>), and the
+/// authorities of the clients (<see cref="CaFile"/>, <see cref="CaPem"/> or both). Every other setting has a default.
+/// </summary>
 /// <param name="folder">The folder of the policies.</param>
-/// <param name="certificateFile">The server's certificate, PEM.</param>
-/// <param name="keyFile">Its key, PEM.</param>
-/// <param name="caFile">The authorities of the clients' certificates, PEM: every client shows a certificate.</param>
-public sealed class CentralOptions(string folder, string certificateFile, string keyFile, string caFile)
+public sealed class CentralOptions(string folder)
 {
+    /// <summary>With the certificate, its key and the authorities in PEM files.</summary>
+    /// <param name="folder">The folder of the policies.</param>
+    /// <param name="certificateFile">The server's certificate, PEM.</param>
+    /// <param name="keyFile">Its key, PEM.</param>
+    /// <param name="caFile">The authorities of the clients' certificates, PEM: every client shows a certificate.</param>
+    public CentralOptions(string folder, string certificateFile, string keyFile, string caFile)
+        : this(folder)
+    {
+        ArgumentNullException.ThrowIfNull(certificateFile);
+        ArgumentNullException.ThrowIfNull(keyFile);
+        ArgumentNullException.ThrowIfNull(caFile);
+        CertificateFile = certificateFile;
+        KeyFile = keyFile;
+        CaFile = caFile;
+    }
+
     /// <summary>The folder of the policies.</summary>
     public string Folder { get; } = folder;
 
-    /// <summary>The server's certificate, PEM.</summary>
-    public string CertificateFile { get; } = certificateFile;
+    /// <summary>The server's certificate, and the chain after it: a PEM file, with <see cref="KeyFile"/>.</summary>
+    public string? CertificateFile { get; init; }
 
-    /// <summary>Its key, PEM.</summary>
-    public string KeyFile { get; } = keyFile;
+    /// <summary>Its key, a PEM file. If it is encrypted, <see cref="KeyPassphrase"/> is its passphrase.</summary>
+    public string? KeyFile { get; init; }
 
-    /// <summary>The authorities of the clients' certificates, PEM.</summary>
-    public string CaFile { get; } = caFile;
+    /// <summary>
+    /// The certificate, and the chain after it, in memory (PEM), with <see cref="KeyPem"/>. From 1.4.0 on, with
+    /// kmipkit_agility_c 1.3.0 or later, as the five settings after it.
+    /// </summary>
+    public byte[]? CertificatePem { get; init; }
+
+    /// <summary>Its key, in memory (PEM).</summary>
+    public byte[]? KeyPem { get; init; }
+
+    /// <summary>The certificate, its chain and its key as a PKCS#12 archive.</summary>
+    public byte[]? Pkcs12 { get; init; }
+
+    /// <summary>The password of <see cref="Pkcs12"/>; null for an empty one.</summary>
+    public string? Pkcs12Password { get; init; }
+
+    /// <summary>
+    /// The passphrase of the key, if it is encrypted. An encrypted key without it is an error of
+    /// <see cref="CentralServer.Start"/>: nothing asks for it on the terminal.
+    /// </summary>
+    public string? KeyPassphrase { get; init; }
+
+    /// <summary>The authorities of the clients' certificates, in memory (PEM).</summary>
+    public byte[]? CaPem { get; init; }
+
+    /// <summary>The authorities of the clients' certificates, a PEM file: every client shows a certificate.</summary>
+    public string? CaFile { get; init; }
 
     /// <summary>Where it listens; <c>0.0.0.0:5696</c> by default. Port 0 is any free port.</summary>
     public string? Address { get; init; }
@@ -123,9 +164,15 @@ public sealed unsafe class CentralServer : NativeObject
         KmipAgilityCentralOptions made = default;
         made.Size = (nuint)sizeof(KmipAgilityCentralOptions);
         made.Folder = arena.Required(options.Folder);
-        made.CertificateFile = arena.Required(options.CertificateFile);
-        made.KeyFile = arena.Required(options.KeyFile);
-        made.CaFile = arena.Required(options.CaFile);
+        made.CertificateFile = arena.WriteText(options.CertificateFile, nameof(options.CertificateFile));
+        made.KeyFile = arena.WriteText(options.KeyFile, nameof(options.KeyFile));
+        made.CaFile = arena.WriteText(options.CaFile, nameof(options.CaFile));
+        made.CertificatePem = arena.WriteBytes(options.CertificatePem);
+        made.KeyPem = arena.WriteBytes(options.KeyPem);
+        made.Pkcs12 = arena.WriteBytes(options.Pkcs12);
+        made.Pkcs12Password = arena.WriteText(options.Pkcs12Password, nameof(options.Pkcs12Password));
+        made.KeyPassphrase = arena.WriteText(options.KeyPassphrase, nameof(options.KeyPassphrase));
+        made.CaPem = arena.WriteBytes(options.CaPem);
         made.Address = arena.WriteText(options.Address, nameof(options.Address));
         made.EveryMs = Given.Millis(options.Every);
         made.PingMs = Given.Millis(options.PingEvery);

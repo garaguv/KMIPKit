@@ -238,4 +238,7 @@ Change change_of(const kmip_agility_change& changed);
 /// The attributes of a list in TTLV; empty for none.
 std::vector<Item> items_of(const std::uint8_t* data, std::size_t len);
 
+/// The request the library wrote in `asked`.
+KeyRequest request_of(const kmip_agility_key_request& asked);
+
 } // namespace kmipkit::agility::detail
