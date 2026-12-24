@@ -55,6 +55,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -471,6 +472,19 @@ class AgilityTest {
         }
     }
 
+    /** The connection {@code which} says, once there is one: a store listens on a thread of its own. */
+    private static ClientReport client(CentralServer central, Predicate<ClientReport> which)
+        throws InterruptedException {
+        for (int tries = 0; ; tries++) {
+            Optional<ClientReport> found = central.clients().stream().filter(which).findFirst();
+            if (found.isPresent()) {
+                return found.get();
+            }
+            assertTrue(tries < 200, central::status);
+            Thread.sleep(50);
+        }
+    }
+
     @Test
     void theCentralServer(@TempDir Path folder) throws Exception {
         TestServer server = TestServer.get();
@@ -481,6 +495,11 @@ class AgilityTest {
             assertFalse(Admin.validate(folder.resolve("nothing"), null, List.of(), null).isEmpty());
             assertTrue(central.address().startsWith("127.0.0.1:"), central.address());
             assertEquals(1, serial(guard));
+            ClientReport listening = client(central, ClientReport::listening);
+            assertTrue(listening.identity().contains("client"), listening.identity());
+            assertTrue(listening.address().startsWith("127.0.0.1:"), listening.address());
+            assertTrue(listening.connected() && listening.number() > 0);
+            assertEquals(List.of("payments"), listening.policies());
 
             // Deprecated: no longer applied.
             Path written = Admin.deprecate(folder, "payments", null);
@@ -494,6 +513,11 @@ class AgilityTest {
             assertEquals(List.of("payments"), central.refresh());
             store.refresh();
             assertEquals(3, serial(guard));
+            // The answer to the version in force, which may come after the store has it.
+            Delivery delivery = client(central, report -> report.deliveries().stream()
+                .anyMatch(sent -> central.status().contains(sent.object()))).deliveries().get(0);
+            assertEquals("payments", delivery.policy());
+            assertEquals(Delivery.Answer.APPLIED, delivery.answer(), delivery.why());
 
             assertEquals(AgilityException.FAILED, assertThrows(AgilityException.class,
                 () -> Admin.deprecate(folder, "nothing", null)).status());

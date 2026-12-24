@@ -16,8 +16,7 @@ rotation and the inventory, the store, and the central server with its
 commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. As the C library, it does not have a central
-server's connections with the address of each (`clients` in Rust). A store
+a KMS can make. A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
 in PEM files (in Rust, with any client).
 
@@ -92,7 +91,7 @@ name where the system's loader looks, then in `java.library.path`, then
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its kind; `OTHER` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
 | `Profiles` | `load(path)` and `loadText(text)`: a [server profile](../profiles/format.md) loaded into the agility library, for `Connection.profile`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both. |
-| `CentralServer`, `Admin` | The central server, and the commands validate, deprecate, restore and check. |
+| `CentralServer`, `ClientReport`, `Delivery`, `Admin` | The central server, and the commands validate, deprecate, restore and check. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
 | `AgilityException` | What went wrong: its `status()` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is the core's `KmipException`. |
 
@@ -972,6 +971,14 @@ the folder or `clients.yaml` cannot be published. It has `address()`,
 `port()`, `refresh()` (the names of the policies with a new version) and
 `status()` (the JSON of its `status.json`). `Admin.validate`,
 `Admin.deprecate` and `Admin.restore` are its commands.
+
+`central.clients()` gives what it knows of each connection, those open and the last
+256 that ended, a `ClientReport` for each: `number()`, `identity()` (the subject of its
+certificate), `address()` (from where it connected), `connected()`, `listening()`,
+`policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A
+`Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its
+*Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`) and `why()`.
+From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 `CentralServer.builder(folder)` is given what the other `builder` takes as files:
 the certificate of the server in one of three ways, and the authorities of the

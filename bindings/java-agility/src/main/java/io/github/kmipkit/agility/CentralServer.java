@@ -462,6 +462,22 @@ public final class CentralServer extends Owned {
     }
 
     /**
+     * What it knows of each connection, those open and the last 256 that
+     * ended: from where each program connects, whether it listens, and the
+     * version of each policy it was sent. From 1.4.0 on, with
+     * kmipkit_agility_c 1.3.0 or later.
+     *
+     * @return one report for each connection, in the order they were accepted
+     */
+    public List<ClientReport> clients() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(ADDRESS);
+            Native.check(arena, error -> (int) Native.CENTRAL_CLIENTS.invokeExact(pointer(), out, error), this);
+            return ClientReport.all(Native.owned(out.get(ADDRESS, 0)));
+        }
+    }
+
+    /**
      * Asks the programs that listen, and whose Common Name matches
      * {@code cn}, whether the KMSs they registered ({@link Store#checkWith})
      * can make the keys of {@code policy}. No program applies it.
