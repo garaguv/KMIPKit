@@ -95,7 +95,7 @@ message that decrypts with AES-GCM does, or a MAC
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | **Required.** *Unique Identifier* of the private key. |
-| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`. |
 | `Data` | `Secret` | **Required.** *Data*: the encapsulated secret received from the peer. |
 | `Attributes` | `*Attributes` | *Attributes* of the new secret. |
 

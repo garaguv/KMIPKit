@@ -159,7 +159,7 @@ pub(crate) fn run(root: &Path, check: bool) -> Result<(), String> {
     };
     let mut summary = read(root, SUMMARY)?;
     for language in LANGUAGES {
-        let sources = Sources::load(root, language)?;
+        let sources = Sources::load(root, language, &spec)?;
         let mut spelled = BTreeMap::new();
         for operation in &operations {
             spelled.insert(
@@ -619,9 +619,15 @@ struct Sources {
 }
 
 impl Sources {
-    fn load(root: &Path, language: Language) -> Result<Sources, String> {
+    fn load(root: &Path, language: Language, spec: &Spec) -> Result<Sources, String> {
         let header = read(root, "crates/kmipkit-ffi/include/kmipkit_operations.h")?;
-        let (structures, texts) = c_structures(&header);
+        let (structures, mut texts) = c_structures(&header);
+        if language == Language::Go {
+            let tags = go::tag_names(spec)?;
+            for text in texts.values_mut() {
+                *text = go_tag(text, &tags);
+            }
+        }
         let types = match language {
             Language::Rust => BTreeMap::new(),
             Language::C => structures,
@@ -819,6 +825,19 @@ fn c_structures(
         }
     }
     (types, texts)
+}
+
+/// A text of the header with the tag it names as Go's constant:
+/// `RngParameters`, `TagRNGParameters`.
+fn go_tag(text: &str, tags: &BTreeMap<String, String>) -> String {
+    let Some((before, rest)) = text.split_once("with tag `") else {
+        return text.to_string();
+    };
+    let tag = rest.split('`').next().unwrap_or(rest);
+    let name = tags
+        .get(&tag.to_ascii_lowercase())
+        .map_or(tag, String::as_str);
+    format!("{before}with tag `Tag{name}{}", &rest[tag.len()..])
 }
 
 /// The dataclasses of `operations.py`: `    name: type = default`.
@@ -1251,6 +1270,16 @@ mod tests {
                 "std::optional<OperationData>".to_string()
             )]
         );
+    }
+
+    #[test]
+    fn a_page_of_go_names_the_constant_of_a_tag() {
+        let tags = BTreeMap::from([("rngparameters".to_string(), "RNGParameters".to_string())]);
+        assert_eq!(
+            go_tag("One. Items with tag `RngParameters`.", &tags),
+            "One. Items with tag `TagRNGParameters`."
+        );
+        assert_eq!(go_tag("The `Data`.", &tags), "The `Data`.");
     }
 
     #[test]

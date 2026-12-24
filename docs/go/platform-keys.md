@@ -18,8 +18,11 @@ func certificate(pool *kmipkit.Pool, chain [][]byte) (tls.Certificate, error) {
 ```
 
 `key.Public()` is the public key, read once, and `key.PrivateKeyID()` the identifier of the
-private one. That is all that `crypto/tls` needs, in a server and in a client with a certificate, and
-so `net/http`. `x509.CreateCertificate`, `CreateCertificateRequest` and
+private one. There is nothing to close, and many goroutines may use one key at once: each call
+takes a client of the pool, so **keep the pool open for as long as the key is used**.
+
+`Public()` and `Sign` are all that `crypto/tls` needs, in a server and in a client with a
+certificate, and so `net/http`. `x509.CreateCertificate`, `CreateCertificateRequest` and
 `CreateRevocationList` take the key in their last argument.
 [The example](../../bindings/go/examples/tls_key/main.go) makes a certificate and serves TLS
 with it:
@@ -41,9 +44,11 @@ the longest salt there is, and is refused.
 
 ## Decrypting
 
-`key.Decrypter()` gives the `crypto.Decrypter` of an RSA key, with `*rsa.OAEPOptions`
-only. The key itself is not one: `crypto/tls` would take it as good for the key exchange of
-TLS 1.2 with RSA, which needs PKCS#1 v1.5.
+`key.Decrypter()` returns the `crypto.Decrypter` of an RSA key, and an error of kind
+`StatusConfiguration` for any other key. It takes `*rsa.OAEPOptions` only, with SHA-1,
+SHA-256, SHA-384 or SHA-512 and no `Label`, and the private key needs *Decrypt* in its
+*Cryptographic Usage Mask*. The key itself is not a `crypto.Decrypter`: `crypto/tls` would
+take it as good for the key exchange of TLS 1.2 with RSA, which needs PKCS#1 v1.5.
 
 ## Time
 

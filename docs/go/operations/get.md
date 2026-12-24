@@ -95,7 +95,7 @@ The wrapping key needs the usage *Wrap Key*, and has to be Active.
 | `KeyFormatType` | `KeyFormatType` | *Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent. |
 | `KeyWrapType` | `KeyWrapType` | *Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent. |
 | `KeyCompressionType` | `KeyCompressionType` | *Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent. |
-| `KeyWrappingSpecification` | `*Item` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `KeyWrappingSpecification`. |
+| `KeyWrappingSpecification` | `*Item` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`. |
 
 ## The response
 

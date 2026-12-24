@@ -81,7 +81,7 @@ func contactIfMissing(
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | *Unique Identifier* of the object. |
-| `AttributeReferences` | `[]*Item` | *Attribute Reference*: the attributes the object has. Items with tag `AttributeReference`. |
+| `AttributeReferences` | `[]*Item` | *Attribute Reference*: the attributes the object has. Items with tag `TagAttributeReference`. |
 
 ## What can go wrong
 

@@ -71,7 +71,7 @@ func openToken(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, toke
 | Field | Type | What it is |
 |---|---|---|
 | `UniqueIdentifier` | `ID` | *Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `*Item` | *Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`. |
 | `Data` | `OperationData` | *Data* that was authenticated. |
 | `MACData` | `[]byte` | *MAC Data*: the code to verify. |
 | `CorrelationValue` | `[]byte` | *Correlation Value*: continues the multi-part operation that returned this value. |

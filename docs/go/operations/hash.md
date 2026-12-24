@@ -92,7 +92,7 @@ Not every server takes data in parts.
 
 | Field | Type | What it is |
 |---|---|---|
-| `CryptographicParameters` | `*Item` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `CryptographicParameters`. |
+| `CryptographicParameters` | `*Item` | **Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `TagCryptographicParameters`. |
 | `Data` | `OperationData` | *Data* to hash. |
 | `CorrelationValue` | `[]byte` | *Correlation Value*: continues the multi-part operation that returned this value. |
 | `InitIndicator` | `*bool` | *Init Indicator*: this is the first request of a multi-part operation. |

@@ -162,7 +162,9 @@ can be asked at any moment:
 [the rule is that of every language](../probe.md#stopping-a-run).
 
 The end of the context stops it: what is under way is waited for (at most
-`Connection.ExchangeTimeout`), no other request is sent but those of the cleanup, and
+`Connection.Timeout` without hearing from the server, and
+`Connection.ExchangeTimeout` for a request and its whole answer), no other
+request is sent but those of the cleanup, and
 `Probe` returns **both** a result and an error, also if the context had ended
 before the call, when nothing is sent. The error is the context's for
 `errors.Is` (`context.Canceled`, `context.DeadlineExceeded`); the result has

@@ -20,8 +20,10 @@ func header(client *kmipkit.Client, publicKey string) (string, error) {
 ```
 
 An RSA key signs with RS256; for another algorithm of RSA, say which in place of
-`""`: `"PS256"`. A `JWSKey` has nothing to close, and many goroutines use one at
-once, each with a client of the [pool](concurrency.md).
+`""`: `"RS384"`, `"RS512"`, `"PS256"`, `"PS384"` or `"PS512"`. An Ed25519 or Ed448 key
+says `EdDSA`, or its own name if you ask for it: `"Ed25519"`. A `JWSKey` has nothing to
+close, and many goroutines use one at once, each with a client of the
+[pool](concurrency.md).
 
 ## With go-jose
 
@@ -65,7 +67,17 @@ func published(current, previous *kmipkit.JWSKey) (string, error) {
 }
 ```
 
-`key.JWK()` is the JSON Web Key of one alone.
+The same key given twice is there once. `key.JWK()` is the JSON Web Key of one
+alone.
+
+## Errors
+
+An `*Error`, of these [kinds](errors.md) besides those of any request:
+
+| `Kind` | What happened |
+|---|---|
+| `StatusConfiguration` | From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits |
+| `StatusInvalidResponse` | From `Sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way |
 
 ## The whole of it
 

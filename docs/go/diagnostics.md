@@ -377,6 +377,7 @@ line or a bug report: it says which native library the program was linked
 with, and `kmipkit.ABIVersion()` its binary interface (`1`) ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
 `kmipkit.LibraryPath()` (from 1.3.0 on) is the file it was loaded from, `""`
 when it is linked into the program.
-`kmipkit.OpenSSLVersion()` (from 1.1.0 on) says which OpenSSL that library
+`kmipkit.OpenSSLVersion()` (from 1.1.0 on) returns which OpenSSL that library
 runs with, to know whether an advisory of OpenSSL concerns the program
-([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).
+([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)), and an error:
+a library older than 1.1.0, or linked statically, does not say it.

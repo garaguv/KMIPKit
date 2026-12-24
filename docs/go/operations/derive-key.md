@@ -109,7 +109,7 @@ func customerKey(
 | `ObjectType` | `ObjectType` | **Required.** *Object Type* to create: a symmetric key or secret data. Values of `ObjectType`. |
 | `UniqueIdentifiers` | `[]ID` | *Unique Identifier* of each object to derive from; at least one. |
 | `DerivationMethod` | `DerivationMethod` | **Required.** *Derivation Method*. Values of `DerivationMethod`. |
-| `DerivationParameters` | `*Item` | **Required.** *Derivation Parameters*. An item with tag `DerivationParameters`. |
+| `DerivationParameters` | `*Item` | **Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`. |
 | `Attributes` | `*Attributes` | *Attributes* of the new object; its length must be among them. |
 
 ## The response

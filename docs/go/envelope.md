@@ -10,8 +10,10 @@ It is synchronous only: it takes no `context.Context`, and a call cannot
 be cancelled. The example is
 [`envelope`](../../bindings/go/examples/envelope/main.go). Its functions
 are not linked as the others are (weak references on Unix, looked up in
-`kmipkit_c.dll` on Windows): with a `kmipkit_c` older than 1.1.0 the
-program still loads, and `NewEnvelope` fails with `StatusConfiguration`.
+`kmipkit_c.dll` on Windows): with an older `kmipkit_c` the program still
+loads, and what that library lacks fails with `StatusConfiguration`:
+`NewEnvelope` before 1.1.0, `RewrapFiles` before 1.2.0, and
+`ReuseDataKeyBytes`, `ClearDataKeys` and the blind index before 1.3.0.
 
 ## Sealing and opening bytes
 
@@ -20,7 +22,8 @@ Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*).
 `Seal` seals bytes with one *Encrypt* of the client, bound to a
 *context*: bytes of yours, not stored, that must be the same to open.
 `Open` opens them with one *Decrypt*, into a `Secret` (`Wipe` erases it).
-`Close` frees the envelope and the data keys it kept.
+`Close` frees the envelope and the data keys it kept; `Closed` (from 1.3.0
+on) is whether it is closed.
 
 ```go
 func sealIBAN(client *kmipkit.Client, key string, iban []byte) ([]byte, error) {
@@ -76,7 +79,7 @@ func fingerprintOf(envelope *kmipkit.Envelope, client *kmipkit.Client, iban stri
 ```
 
 It is of one column, serves many goroutines at once, and asks the KMS only when it is
-opened.
+opened. `Close` erases its key.
 
 ## Settings
 
@@ -87,9 +90,13 @@ Each waits for the calls running.
 | `Accept(key)` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
 | `AcceptAnyKey()` | Opens data sealed with any key the client may use. | Off. |
 | `SetSegmentSize(bytes)` | The size of the segments it seals, 16 bytes to 16 MiB. | 64 KiB. |
-| `ReuseDataKey(messages, time)` | One data key for up to `messages` messages and a `time.Duration`. | Off. |
-| `ReuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). | 1 GiB. |
+| `ReuseDataKey(messages, time)` | One data key for up to `messages` messages (2^32 at most) and a `time.Duration`. | Off. |
+| `ReuseDataKeyBytes(bytes)` | How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off. | 1 GiB. |
 | `CacheDataKeys(entries, time)` | Keeps up to `entries` opened data keys, each for a `time.Duration`. | Off. |
+
+Zero for the number or the time of `ReuseDataKey` or `CacheDataKeys` turns it
+off. So does a time that is negative or under a millisecond: here it does not
+mean what it does in [`Options`](settings.md#timeouts-and-retries).
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on)
@@ -118,7 +125,9 @@ func busyEnvelope(key string) (*kmipkit.Envelope, error) {
 
 `SealStream` and `OpenStream` read an `io.Reader` to its end and write an
 `io.Writer`, a segment at a time. What a stream fails with, the call fails
-with; what it panics with, the call panics with (from 1.1.1 on).
+with; what it panics with, the call panics with (from 1.1.1 on). A stream
+cannot use the client of the call (an error), and must not close the envelope
+nor change its settings: that would wait for the call for ever.
 
 **Opening a stream writes data before its end is verified.** Each segment
 is authenticated before it is written, but data cut short is found only

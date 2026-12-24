@@ -94,8 +94,8 @@ and what is asked with a method:
 | `UnreadAnswer()` | The start of an answer that could not be read, when `KeepUnreadAnswer` asked for it; `nil` otherwise ([below](#an-answer-that-cannot-be-read)). |
 
 `err.Error()` is the message, the same text Rust's `Display`, Java's
-`getMessage()`, C#'s `Message` and Python's `message` give (C++'s `what()` adds
-the hint after it): it starts with where the error
+`getMessage()`, C#'s `Message` and the `message` of Python and Node.js give
+(C++'s `what()` adds the hint after it): it starts with where the error
 comes from, so a log line that has only the error says it. The kind is not
 in it: a program that logs it writes `failure.Kind` too.
 
@@ -215,12 +215,12 @@ is the program's to keep out of logs
 | `Status` | Number | `String()` | It means | Sent? |
 |---|---|---|---|---|
 | `StatusOK` | 0 | `OK` | Not a failure: no `*Error` has it. | |
-| `StatusConfiguration` | 1 | `CONFIGURATION` | A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). | No. |
+| `StatusConfiguration` | 1 | `CONFIGURATION` | A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). A key that cannot be used as asked: sealed data under a KMS key the [envelope](envelope.md) does not accept, a key that [tokens](jwt.md#errors), [`crypto/tls`](platform-keys.md), [a cloud](byok.md) or [a transfer](transfer.md) cannot use. Or what the program uses is not in its `kmipkit_c`, which is older. | No, or only requests that read. |
 | `StatusConnection` | 2 | `CONNECTION` | The connection could not be opened, or was lost while in use; for a client or an asynchronous pool over a transport of the program's own (`ClientOver`, `AsyncPoolOver`), every call after an exchange that failed. | Perhaps. |
 | `StatusTimeout` | 3 | `TIMEOUT` | The server did not answer in the time allowed (`Options.Timeout` for each read and write, `Options.ExchangeTimeout` for a whole exchange). From `listener.Accept()`: no server connected in the `AcceptTimeout` (5 minutes by default); the listener is still usable, accept again. | Perhaps (nothing, from `Accept`, or if it was the connection or its TLS handshake that took too long: `NothingWasSent`). |
 | `StatusTLS` | 4 | `TLS` | The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. | No. |
 | `StatusInvalidRequest` | 5 | `INVALID_REQUEST` | The request cannot be written in the connection's KMIP version or in its XML (a control character in a text), is too large, or uses what the declared product lacks. | No. |
-| `StatusInvalidResponse` | 6 | `INVALID_RESPONSE` | What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](troubleshooting.md#the-server-answers-something-the-library-does-not-read)), or a response about another object than the one the request named ([troubleshooting](troubleshooting.md#the-response-is-about-another-object); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](settings.md#a-response-about-another-object)). | Yes. |
+| `StatusInvalidResponse` | 6 | `INVALID_RESPONSE` | What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](troubleshooting.md#the-server-answers-something-the-library-does-not-read)), or a response about another object than the one the request named ([troubleshooting](troubleshooting.md#the-response-is-about-another-object); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](settings.md#a-response-about-another-object)). Also a signature that the public key does not verify (`JWSKey`, `SigningKey`), and a key that was not wrapped as `BYOKWrap` asked. | Yes. |
 | `StatusServer` | 7 | `SERVER` | The server refused or failed. | Yes. |
 | `StatusPending` | 8 | `PENDING` | The server will perform the request later: not a failure ([batches](batches.md#asynchronous-operations)). | Yes. |
 | `StatusNotPerformed` | 9 | `NOT_PERFORMED` | A request of a batch the server skipped after an earlier one failed. | Yes, and not done. |
@@ -229,7 +229,7 @@ is the program's to keep out of logs
 | `StatusHTTP` | 12 | `HTTP` | The HTTPS request was answered with a status other than 200, or with something that is not HTTP. | Perhaps. |
 | `StatusListenerClosed` | 13 | `LISTENER_CLOSED` | `listener.Accept()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting. | No. |
 | `StatusRefused` | 14 | `REFUSED` | The request hook (`Options.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No. |
-| `StatusIntegrity` | 15 | `INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
+| `StatusIntegrity` | 15 | `INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `StatusInvalidArgument` | 100 | `INVALID_ARGUMENT` | The program gave something that cannot be passed on: no host in the options, a field the operation requires left out, a text with a zero byte, a nil request, a response of another operation, a negative size, a product the library has no tables for, a profile the library does not have or a version not written `major.minor.patch` (`FindProfile`), a profile file that cannot be read or is refused, or that lacks the version asked for (`LoadProfile`, `LoadProfileFile`, `ValidateProfile`), an object used after `Close` (except `listener.Accept()`, which fails with `StatusListenerClosed`). | No. |
 | `StatusInternal` | 101 | `INTERNAL` | A defect of the library: it panicked, and the panic was caught at the C boundary. Only a function that returns a status gives it; a getter gives an empty value instead ([safety](safety.md#c-code-in-a-go-program)). | Not known. |
 
@@ -275,7 +275,10 @@ hint: the connection speaks the KMIP version `Client.Version` says, agreed with 
 
 | Error | When |
 |---|---|
-| `context.Canceled`, `context.DeadlineExceeded` | The context of the call had ended before it was sent, or ended while an `AsyncPool` call waited ([what a context does](concurrency.md#what-a-context-does)). Returned as the context gives it, not wrapped. |
+| `context.Canceled`, `context.DeadlineExceeded` | The context of the call had ended before it was sent, or ended while an `AsyncPool` call waited ([what a context does](concurrency.md#what-a-context-does)). Returned as the context gives it, not wrapped; only [`Probe`](probe.md#stopping-it) wraps it. `errors.Is` finds it in both. |
+| the error of an `io.Reader` or an `io.Writer` | `SealStream` and `OpenStream` return what the stream failed with, as it is ([streams](envelope.md#streams)). |
+| `encrypted column customers.iban: ...` | An [encrypted column](field-encryption.md): it wraps the `*kmipkit.Error`, if there is one (`errors.As` finds it). There is none for a text that is not UTF-8, a column that is not base64, or a `NULL` scanned with `String`. |
+| `kmipkit: the C library does not say which OpenSSL it runs with` | `OpenSSLVersion()` with a library older than 1.1.0, or linked statically. |
 | a panic: `kmipkit: the done channel of an asynchronous request is unbuffered` | `AsyncPool.Go` or `GoBatch` given an unbuffered channel: a mistake in the program, found the first time it runs. |
 | a build error: `kmipkit needs cgo` | The package was built without cgo ([troubleshooting](troubleshooting.md#kmipkit-needs-cgo-cgo-is-off)). |
 

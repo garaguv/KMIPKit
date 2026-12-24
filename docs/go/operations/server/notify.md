@@ -95,7 +95,7 @@ empty the cache.
 |---|---|---|
 | `UniqueIdentifier` | `ID` | **Required.** *Unique Identifier* of the object. |
 | `Attributes` | `*Attributes` | *Attributes* that changed, with their new values; the *Last Change Date* is among them. |
-| `DeletedAttributes` | `[]*Item` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `AttributeReference`. |
+| `DeletedAttributes` | `[]*Item` | *Attribute Reference*, once for each attribute that was deleted. Items with tag `TagAttributeReference`. |
 
 ## What the client answers
 

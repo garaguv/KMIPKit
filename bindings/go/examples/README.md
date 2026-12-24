@@ -29,14 +29,14 @@ the package is [`docs/go.md`](../../../docs/go.md).
 | [`async_pool`](async_pool/main.go) | The asynchronous pool: many requests in flight, collected from a channel. |
 | [`profiles`](profiles/main.go) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it (`client.DetectProfile()`), which it prints. |
 | [`diagnostics`](diagnostics/main.go) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_SLOG` set for `kmipkit.EnableLogging`). The request is written in the request form, every field by hand, beside the shortcut that builds it. |
-| [`probe`](probe/main.go) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/go/probe.md)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables. The command [`cmd/kmipkit-probe`](../cmd/kmipkit-probe/main.go) is the same as a program. |
+| [`probe`](probe/main.go) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/go/probe.md)); Ctrl-C stops it and nothing is left on the server. Its own variables are `KMIP_HTTPS_PORT`, `KMIP_PROBE_READ_ONLY`, and what the server is, if it does not say it: `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` and `KMIP_PROBE_VENDOR` (whose extensions to try). The command [`cmd/kmipkit-probe`](../cmd/kmipkit-probe/main.go) is the same as a program. |
 | [`request_hook`](request_hook/main.go) | One rule for every key the program has the server create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts every new key in a group (`Options.RequestHook`, [the guide](../../../docs/go/request-hook.md)). |
 | [`telemetry`](telemetry/main.go) | Metrics of every call from the events of the trace, and the connections a pool has lent; the module `bindings/go/otel` makes OpenTelemetry metrics and spans of them ([the guide](../../../docs/go/telemetry.md)). From 1.2.0 on. |
 | [`post_quantum`](post_quantum/main.go) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/go/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`jwt`](jwt/main.go) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with go-jose, so it is a module of its own (`cd examples/jwt && go run .`) ([the guide](../../../docs/go/jwt.md)). From 1.3.0 on |
 | [`tls_key`](tls_key/main.go) | A TLS server whose private key never leaves the KMS, with `crypto/tls`, and its certificate, with `crypto/x509` ([the guide](../../../docs/go/platform-keys.md)). From 1.3.0 on |
 | [`byok`](byok/main.go) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/go/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
-| [`transfer`](transfer/main.go) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/go/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
+| [`transfer`](transfer/main.go) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/go/transfer.md)). It needs a second server, `KMIP_TARGET_HOST` (and `KMIP_TARGET_PORT`, `KMIP_TARGET_CA`, `KMIP_TARGET_CERT` and `KMIP_TARGET_KEY`, if they are not those of the first), and the identifier of the wrapping key in each: `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`. From 1.3.0 on |
 | [`listener`](listener/main.go) | Be the end a server connects to: accept its connections and answer its *Put* and *Notify*. Runs until stopped (five minutes with no server is `StatusTimeout`, and it accepts again; `StatusListenerClosed` ends it); uses nothing of the others. |
 
 ## Building them
@@ -88,7 +88,9 @@ reads its own:
 
 Without a server of your own, the test server of the repository answers
 `quickstart`, `batch`, `reencrypt`, `pool`, `async_pool`, `diagnostics`,
-`request_hook` and `profiles` (its HTTPS port as the second server of `profiles`). It carries out
+`request_hook`, `telemetry`, `config_secret` (with
+`KMIP_PROFILE="Cosmian KMS 5.30.0"`) and `profiles` (its HTTPS port as the second server of `profiles`),
+and its `--identity` ports `envelope` and `field_encryption`. The first server carries out
 *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*,
 *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete
 Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR
@@ -96,7 +98,9 @@ with the key, not a cipher), *Discover Versions* and *Query* (without
 saying which product it is)
 ([how](../../../docs/testing.md#the-fake-server)). `sign`, `certificate`,
 `encrypt` and `wrap_export` need what it does not have (key pairs, *Sign*,
-AES-GCM, key wrapping, certificates); `connect` and `key_lifecycle` have
+AES-GCM, key wrapping, certificates); for `post_quantum`, `jwt`, `tls_key`, `byok`
+and `transfer`, the tests of the binding start others of its servers; `connect` and
+`key_lifecycle` have
 not been run against it.
 [The first request](../../../docs/go.md#the-first-request) says how to
 start it, and shows what the quickstart prints.
@@ -120,4 +124,4 @@ object); it is not an example.
 | Date | Server | Result |
 |---|---|---|
 | 2026-12-08 | Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1 | All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet. |
-| every change | The test server of the repository, in the tests of the binding | `quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](../../../docs/go.md#the-first-request) shows; a test plays a server against `listener`. |
+| every change | The test server of the repository, in the tests of the binding | `quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](../../../docs/go.md#the-first-request) shows; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `transfer` and `probe` run too; a test plays a server against `listener`. |

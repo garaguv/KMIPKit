@@ -72,7 +72,7 @@ func validateChain(ctx context.Context, client *kmipkit.Client, chain []*x509.Ce
 
 | Field | Type | What it is |
 |---|---|---|
-| `Certificates` | `[]*Item` | *Certificate*: certificates of the chain, given by value. Items with tag `Certificate`. |
+| `Certificates` | `[]*Item` | *Certificate*: certificates of the chain, given by value. Items with tag `TagCertificate`. |
 | `UniqueIdentifiers` | `[]ID` | *Unique Identifier* of certificates of the chain the server holds. |
 | `ValidityDate` | `*int64` | *Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch. |
 
