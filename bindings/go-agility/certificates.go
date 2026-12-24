@@ -21,7 +21,9 @@ const RenewingSuffix = "-renewing"
 type InventoryCertificate struct {
 	UniqueIdentifier string `json:"unique_identifier"`
 	// Names is empty in one that was renewed.
-	Names []string       `json:"names"`
+	Names []string `json:"names"`
+	// State is nil if the server does not say it, or if it cannot be read,
+	// which Failure says.
 	State *kmipkit.State `json:"state"`
 	// Subject is as CN=web.example.com, O=Example.
 	Subject string `json:"subject"`
@@ -43,7 +45,7 @@ type InventoryCertificate struct {
 	// Expiring is whether it ends within the time asked, or has ended; false
 	// if it is not in use; nil if it is not known, which is not a no.
 	Expiring *bool `json:"expiring"`
-	// Failure is why it could not be read, or "".
+	// Failure is why it, or its State, could not be read, or "".
 	Failure string `json:"error"`
 }
 

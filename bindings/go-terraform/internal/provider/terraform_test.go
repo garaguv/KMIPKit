@@ -364,7 +364,7 @@ func (c *core) data(config values) (value, []*tfprotov6.Diagnostic) {
 	if failed(answer.Diagnostics) {
 		return wanted, answer.Diagnostics
 	}
-	return wanted.of(c.t, answer.State), nil
+	return wanted.of(c.t, answer.State), answer.Diagnostics
 }
 
 func failed(diagnostics []*tfprotov6.Diagnostic) bool {

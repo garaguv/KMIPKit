@@ -98,6 +98,7 @@ func (d *objectData) Read(ctx context.Context, request datasource.ReadRequest, r
 	told.Name = refreshName(told.Name, f)
 	told.ObjectType = refreshValue(told.ObjectType, kmipkit.TagObjectType, uint32(f.objectType))
 	told.State = stateName(f.state)
+	warnUnread(id, f, &response.Diagnostics)
 	told.Algorithm = refreshValue(types.StringNull(), kmipkit.TagCryptographicAlgorithm, f.algorithm)
 	told.Length = refreshLength(types.Int32Null(), f.length)
 	told.Usage = refreshUsage(types.SetNull(types.StringType), f.usage)

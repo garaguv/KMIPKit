@@ -127,6 +127,7 @@ func (o *object) refresh(ctx context.Context, f *facts, diagnostics *diag.Diagno
 		}
 		o.CustomAttributes = types.MapValueMust(types.StringType, values)
 	}
+	warnUnread(o.ID.ValueString(), f, diagnostics)
 	if f.state == kmipkit.StateDeactivated || f.state == kmipkit.StateCompromised {
 		diagnostics.AddWarning(fmt.Sprintf("The object %s is %s", o.ID.ValueString(), f.state),
 			"It was revoked outside Terraform, and KMIP has no way back to Active. Terraform does not replace it by itself: "+
@@ -134,7 +135,18 @@ func (o *object) refresh(ctx context.Context, f *facts, diagnostics *diag.Diagno
 	}
 }
 
-// stateName is the state as an attribute; null if the server does not say.
+// warnUnread says that the State of the object cannot be read: null alone would
+// be as if the server did not say it.
+func warnUnread(id string, f *facts, diagnostics *diag.Diagnostics) {
+	if f.stateUnread {
+		diagnostics.AddWarning(fmt.Sprintf("The State of the object %s cannot be read", id),
+			"The server gave it, and not as KMIP says: the object may have been revoked outside Terraform. "+
+				"Look at it on the server before you rely on it.")
+	}
+}
+
+// stateName is the state as an attribute; null if the server does not say, or
+// if it cannot be read, which warnUnread says.
 func stateName(state kmipkit.State) types.String {
 	if state == 0 {
 		return types.StringNull()

@@ -452,6 +452,17 @@ func TestDocumentationOutputs(t *testing.T) {
 		!strings.Contains(string(out), "would not start") {
 		t.Errorf("config_secret: %v\n%s", err, out)
 	}
+	// A State that cannot be read may be that of a revoked secret. The profile
+	// sets apart what cannot be read, instead of an error.
+	s.ask(t, "garbles State")
+	defer s.ask(t, "garbles ")
+	unread := example(dir, "config_secret", append(append([]string{}, server...),
+		"KMIP_PORT="+strconv.Itoa(int(s.identityPorts[cosmianServer])), "KMIP_PROFILE=Cosmian KMS 5.30.0")...)
+	unread.Stderr = nil
+	said, err := unread.CombinedOutput()
+	if err == nil || !strings.Contains(string(said), "its state cannot be read") {
+		t.Errorf("config_secret with a State that cannot be read: %v\n%s", err, said)
+	}
 
 	// The listener, in a process of its own; this test plays the server
 	// that pushes to it.

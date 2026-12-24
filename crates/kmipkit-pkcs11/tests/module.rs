@@ -21,7 +21,7 @@ use cryptoki::object::{Attribute, AttributeInfo, AttributeType, ObjectClass, Obj
 use cryptoki::session::{Session, SessionState, UserType};
 use cryptoki::slot::Slot;
 use cryptoki::types::AuthPin;
-use kmipkit::spec::{CryptographicAlgorithm, Operation};
+use kmipkit::spec::{CryptographicAlgorithm, Operation, Tag};
 use openssl::hash::{MessageDigest, hash};
 use openssl::nid::Nid;
 
@@ -40,24 +40,27 @@ struct World {
     links: Kms,
     /// `young`: one that leaves *Pre-Active* what it makes.
     young: Kms,
+    /// `garbled`: one whose *State* cannot be read.
+    garbled: Kms,
 }
 
 fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        let (kms, again, user, moody, links, young) = (
+        let (kms, again, user, moody, links, young, garbled) = (
             Kms::new("module"),
             Kms::new("module-again"),
             Kms::new("module-user"),
             Kms::new("module-moody"),
             Kms::new("module-links"),
             Kms::new("module-young"),
+            Kms::new("module-garbled"),
         );
         young.server.state.lock().unwrap().active_keys = false;
         again.server.state.lock().unwrap().hashes_digests_again = true;
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -65,6 +68,7 @@ fn world() -> &'static World {
             moody.settings(moody.server.port),
             links.settings(links.server.port),
             young.settings(young.server.port),
+            garbled.settings(garbled.server.port),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -81,6 +85,7 @@ fn world() -> &'static World {
             moody,
             links,
             young,
+            garbled,
         }
     })
 }
@@ -154,6 +159,7 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("default", false),
         ("again", false),
         ("down", false),
+        ("garbled", false),
         ("links", false),
         ("moody", false),
         ("user", true),
@@ -498,6 +504,30 @@ fn a_public_key_verifies_once_it_is_active() {
     let session = world.session("young");
     find(&session, ObjectClass::PRIVATE_KEY, "young");
     let public = find(&session, ObjectClass::PUBLIC_KEY, "young");
+    let read = session.get_attributes(public, &[AttributeType::Verify]);
+    assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
+    assert_eq!(
+        code(session.verify(&Mechanism::Sha256RsaPkcs, public, b"data", &[0; 256])),
+        RvError::KeyFunctionNotPermitted
+    );
+}
+
+/// A *State* that cannot be read is not one the KMS does not say: it may be that
+/// of a key KMIP lets do nothing.
+#[test]
+fn a_key_whose_state_cannot_be_read_does_nothing() {
+    let world = world();
+    world
+        .garbled
+        .pair("garbled", CryptographicAlgorithm::Rsa, 2048);
+    world.garbled.aes("sealed", 256);
+    world.garbled.server.state.lock().unwrap().garbles = vec![Tag::State];
+    let session = world.session("garbled");
+    for class in [ObjectClass::PRIVATE_KEY, ObjectClass::SECRET_KEY] {
+        let found = session.find_objects(&[Attribute::Class(class)]).unwrap();
+        assert_eq!(found, [], "{class}");
+    }
+    let public = find(&session, ObjectClass::PUBLIC_KEY, "garbled");
     let read = session.get_attributes(public, &[AttributeType::Verify]);
     assert_eq!(read.unwrap(), [Attribute::Verify(false)]);
     assert_eq!(

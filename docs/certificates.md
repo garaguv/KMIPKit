@@ -40,7 +40,7 @@ Every certificate has one of three answers:
 |---|---|
 | yes | It ends within that time, or has ended already. |
 | no | It lasts longer; or it is out of use in the KMS: it was revoked, its *Deactivation Date* has passed, or another one that is in use replaces it. |
-| not known | Its value or its dates could not be read, or it ends within that time and the one that replaces it could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too. |
+| not known | Its value or its dates could not be read, or it ends within that time and the one that replaces it, or the *State* of that one, could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too. |
 
 The answer is about the KMS, which does not know where a certificate is
 installed. One whose *Deactivation Date* passed is a no although the certificate
@@ -56,6 +56,9 @@ The dates are read by OpenSSL from the certificate itself. So it costs a
 *Locate* for each page and, for each certificate, a *Get Attributes* and a *Get*:
 once a day is plenty. It changes nothing on the server. A certificate that is
 not X.509 (PGP) is told as not known.
+
+If the server gives a *State* that cannot be read, `state` is empty and `error`
+says it: the certificate may be revoked. It still warns if it ends.
 
 ### From a monitor
 
@@ -125,7 +128,8 @@ copies them.
 ### What it does, in this order
 
 1. It reads the old certificate. If it cannot, it stops: nobody could say
-   whether the new one is right.
+   whether the new one is right. The same if its *State* cannot be read: it may be
+   *Compromised*, and that key is not to be used again.
 2. It asks the server for the new one. **Until here an error is an error**, and
    nothing has changed.
 3. It reads the new one, and compares it: the same subject, at least the same

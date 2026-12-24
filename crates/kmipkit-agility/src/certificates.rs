@@ -58,7 +58,8 @@ pub struct InventoryCertificate {
     pub unique_identifier: Identifier,
     /// Its names; one that was renewed has none.
     pub names: Vec<String>,
-    /// Its state; `None` if the server does not say.
+    /// Its state; `None` if the server does not say, or if it could not be
+    /// read, which [`error`](InventoryCertificate::error) tells.
     pub state: Option<State>,
     /// Its subject: `CN=web.example.com, O=Example`.
     pub subject: Option<String>,
@@ -86,8 +87,8 @@ pub struct InventoryCertificate {
     /// one is out of use, or [`certificates`] does not find it, it is as if
     /// nothing replaced this.
     pub expiring: Option<bool>,
-    /// Why its attributes or its value could not be read, or that those of
-    /// the one that replaces it could not.
+    /// Why its attributes, its *State* or its value could not be read, or that
+    /// those of the one that replaces it could not.
     pub error: Option<String>,
 }
 
@@ -333,7 +334,12 @@ impl Read {
         });
         match parsed {
             Ok(x509) => read.x509 = Some(x509),
-            Err(why) => read.entry.error = Some(why),
+            Err(why) => {
+                read.entry.error = Some(match read.entry.error.take() {
+                    Some(state) => format!("{state}; {why}"),
+                    None => why,
+                });
+            }
         }
         read.entry
             .judge(within, Some(read.entry.replaced_by.is_some()));
@@ -345,6 +351,9 @@ impl Read {
         let read = &self.attributes;
         self.entry.names = names_in(&read.attributes);
         self.entry.state = state(&read.attributes);
+        if unread(read, &[Tag::State]).is_some() {
+            self.entry.error = Some("its State cannot be read".to_string());
+        }
         self.entry.public_key = public_key(&read.attributes);
         self.entry.replaced_by = links(read, LinkType::ReplacementObjectLink)
             .pop()
@@ -704,6 +713,11 @@ pub(crate) async fn renewed(
         (None, Some((_, its))) if !its.public_eq(&key) => Some(Of::Key(its.clone())),
         _ => None,
     };
+    if unread(&old.attributes, &[Tag::State]).is_some() {
+        return Err(KeyError::NotKnown(format!(
+            "{id} is not renewed: its State cannot be read, and it may be Compromised"
+        )));
+    }
     let compromised = matches!(
         old.entry.state,
         Some(State::Compromised | State::DestroyedCompromised)
@@ -996,6 +1010,15 @@ async fn finish(
             });
         }
     }
+    if unread(&old.attributes, &[Tag::State]).is_some() {
+        problems.push(RotationProblem {
+            kind: Unread,
+            message: format!(
+                "the State of the old certificate {} cannot be read afterwards: the server may have left it out of use",
+                old.entry.unique_identifier
+            ),
+        });
+    }
     if let Some(state) = old
         .entry
         .state
@@ -1133,6 +1156,10 @@ async fn settle(
     match new.entry.state {
         Some(State::Active) => {}
         Some(State::PreActive) if stays => {}
+        None if unread(&new.attributes, &[Tag::State]).is_some() => {
+            let why = format!("the State of the new certificate {id} cannot be read");
+            return Err((Unread, why));
+        }
         state => {
             let found = state.map_or("not said", State::name);
             let why = format!("the state of the new certificate {id} is {found}");

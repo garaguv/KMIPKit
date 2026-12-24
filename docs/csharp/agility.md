@@ -319,7 +319,7 @@ The list fails only if the certificates cannot be listed. One whose dates are no
 known is not one that lasts: tell somebody of it too.
 
 What a renewal fails with, before there is a new certificate, is
-an `AgilityException` whose `Status` is `NotKnown` (the certificate cannot be read),
+an `AgilityException` whose `Status` is `NotKnown` (the certificate or its *State* cannot be read),
 `Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done);
 or what the request threw, as it is. With a `kmipkit_agility_c` older than 1.2.0, both
 throw `NotSupportedException`, which says so.

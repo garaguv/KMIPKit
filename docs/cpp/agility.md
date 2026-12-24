@@ -347,7 +347,7 @@ The list fails only if the certificates cannot be listed. One whose dates are no
 known is not one that lasts: tell somebody of it too.
 
 What a renewal fails with, before there is a new certificate, is
-an `AgilityError` whose `status()` is `NotKnown` (the certificate cannot be read),
+an `AgilityError` whose `status()` is `NotKnown` (the certificate or its *State* cannot be read),
 `Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done);
 or what the request threw, as it is.
 Once there is one it does not fail: look at the problems before you install it.

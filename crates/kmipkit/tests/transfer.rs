@@ -1729,6 +1729,58 @@ fn a_wrapping_key_with_another_digest() {
     }
 }
 
+/// A *State* that came and cannot be read is not one the server does not say:
+/// a wrapping key with one is refused, and of an object it is told.
+#[test]
+fn a_state_that_cannot_be_read_is_not_taken_for_nothing() {
+    let moves = Moves::ExportAndImport;
+    for (source, place) in [(true, "source"), (false, "target")] {
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        let garble = |server: &mut FakeServer| server.garbles = vec![Tag::State];
+        match source {
+            true => pair.source(garble),
+            false => pair.target(garble),
+        }
+        let error = pair.try_run(&wrapped().only(["aes"])).unwrap_err();
+        let error = error.to_string();
+        let says = format!("of the {place} has a State that cannot be read");
+        assert!(error.contains(&says), "{error}");
+    }
+
+    for dry_run in [true, false] {
+        let clear = TransferOptions::new().allow_clear_material(true);
+        let clear = clear.only(["aes", "aes-leaked"]).dry_run(dry_run);
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        pair.source(|source| {
+            source.garbles = vec![Tag::State];
+            let (its, ..) = source.look("aes").unwrap();
+            let key = KeyBlock::raw(AES.to_vec(), CryptographicAlgorithm::Aes, 256);
+            source.place(
+                "aes",
+                ManagedObject::SymmetricKey(key),
+                State::Destroyed,
+                its,
+            );
+        });
+        let report = pair.run(&clear);
+        for id in ["aes", "aes-leaked"] {
+            let told = of(&report, id).lost.iter();
+            let told = told.filter(|lost| lost.starts_with("State: "));
+            assert_eq!(told.count(), 1, "{report:#?}");
+        }
+    }
+
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.target(|target| target.garbles = vec![Tag::State]);
+    let clear = TransferOptions::new().allow_clear_material(true);
+    let report = pair.run(&clear.only(["aes-leaked"]));
+    let told = &of(&report, "aes-leaked").not_compared;
+    assert!(
+        told.contains(&"State: it cannot be read in the target".to_string()),
+        "{told:?}"
+    );
+}
+
 /// The attribute `extra`, in the object `id` of a server, instead of its own.
 fn say(server: &mut FakeServer, id: &str, extra: Attribute) {
     let (mut its, state, bytes) = server.look(id).unwrap();

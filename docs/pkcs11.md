@@ -91,7 +91,8 @@ tells programs to finish them before.
   key it is its own. In a `pkcs11:` address, `id=` followed by it.
 - A key must be *Active* to sign or encrypt. One that is *Deactivated* or
   *Compromised* only opens what it closed. Others are not shown, but for a public
-  key, which verifies nothing until it is *Active*.
+  key, which verifies nothing until it is *Active*. If the KMS gives a *State* that
+  cannot be read, the key is as one that is not *Active* yet, and the log says it.
 - What a key may do is its *Cryptographic Usage Mask*.
 
 Make a pair with the [command line](cli.md):

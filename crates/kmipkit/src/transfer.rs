@@ -1142,6 +1142,12 @@ impl Run<'_> {
                 "Unwrap Key",
             ),
         ] {
+            if key.unread.iter().any(|tag| *tag == Tag::State) {
+                return wrong(format!(
+                    "the wrapping key `{id}` of the {place} has a State that cannot be read: it \
+                     may not be Active"
+                ));
+            }
             if key.state().is_some() && !key.is(State::Active) {
                 return wrong(format!(
                     "the wrapping key `{id}` of the {place} is not Active"
@@ -1374,6 +1380,13 @@ impl Run<'_> {
             return Err(Why::No(
                 "it is destroyed: the source has only its record".into(),
             ));
+        }
+        if its.unread.iter().any(|tag| *tag == Tag::State) {
+            object.lost.push(
+                "State: it cannot be read in the source, where the object may be revoked or \
+                 destroyed"
+                    .into(),
+            );
         }
         if let Some((in_source, in_target)) = &self.options.wrapping_key
             && *in_source == id
@@ -2156,6 +2169,9 @@ impl Run<'_> {
                     shown(&own),
                     shown(&other)
                 )),
+                (Some(_), None) if there.unread.iter().any(|unread| *unread == tag) => object
+                    .not_compared
+                    .push(format!("{}: it cannot be read in the target", tag.name())),
                 (Some(_), None) => object
                     .not_compared
                     .push(format!("{}: the target does not say it", tag.name())),
@@ -2251,10 +2267,11 @@ impl Run<'_> {
         Ok(())
     }
 
-    /// Attributes that the source writes against KMIP are not sent.
+    /// Attributes that the source writes against KMIP are not sent. Of the
+    /// *State*, `object` says it before it asks for anything.
     fn unread(&self, object: &mut TransferredObject, its: &Described) {
         for tag in &its.unread {
-            if !tag.known().is_some_and(is_of_the_place) {
+            if *tag != Tag::State && !tag.known().is_some_and(is_of_the_place) {
                 object
                     .lost
                     .push(format!("{tag}: the source does not write it as KMIP says"));

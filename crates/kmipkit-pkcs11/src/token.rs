@@ -13,6 +13,7 @@ use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, Enumeration, KeyFormatType, LinkType, Mask,
     ObjectType, RecommendedCurve, ResultReason, State, Tag,
 };
+use kmipkit::ttlv::Ttlv;
 use openssl::asn1::Asn1Object;
 use openssl::bn::{BigNum, BigNumContext, BigNumRef};
 use openssl::ec::{EcGroup, EcKey, EcPoint, PointConversionForm};
@@ -431,7 +432,7 @@ impl Search<'_> {
             class,
             kind,
             id,
-            active: read.state.is_none_or(|state| state == State::Active),
+            active: usable && read.state.is_none_or(|state| state == State::Active),
             usable,
             names: read.names,
             usage: read.usage,
@@ -534,7 +535,14 @@ impl Search<'_> {
         let answer = call
             .unreadable_attributes(UnreadableAttributes::Keep)
             .send()?;
-        let mut read = Read::default();
+        let state = |item: &Ttlv| item.tag == Tag::State;
+        let mut read = Read {
+            state_unread: answer.unread_attributes.iter().any(state),
+            ..Read::default()
+        };
+        if read.state_unread {
+            log::warn!("the State of {uid} cannot be read: it is not used");
+        }
         for attribute in answer.attributes {
             if let Some(link) = attribute.as_link() {
                 let to = Some(link.linked_object.to_string());
@@ -584,6 +592,8 @@ fn every_one(page: impl FnMut(usize) -> Rv<(Vec<String>, Option<i32>)>) -> Rv<Ve
 struct Read {
     class: Option<CK_OBJECT_CLASS>,
     state: Option<Enumerated<State>>,
+    /// It came, and is not as KMIP says.
+    state_unread: bool,
     names: Vec<String>,
     algorithm: Option<CryptographicAlgorithm>,
     length: Option<i32>,
@@ -597,11 +607,12 @@ struct Read {
 
 impl Read {
     /// Whether KMIP lets the key be used, for all or only for what was made with
-    /// it before.
+    /// it before. Not if its *State* cannot be read: it may be one that lets it
+    /// do nothing.
     fn usable(&self) -> bool {
         let states = [State::Active, State::Deactivated, State::Compromised];
-        self.state
-            .is_none_or(|state| states.iter().any(|of| state == *of))
+        let lets = |state| states.iter().any(|of| state == *of);
+        !self.state_unread && self.state.is_none_or(lets)
     }
 }
 

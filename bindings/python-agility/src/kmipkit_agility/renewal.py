@@ -35,7 +35,7 @@ class InventoryCertificate:
     *Deactivation Date* of the object; `public_key` and `replaced_by` are
     identifiers. `expiring` says whether it ends within the time asked, or has
     ended: False if it is not in use, and None if it is not known, which is
-    not a no; `error`, why it could not be read."""
+    not a no; `error`, why it, or its *State*, could not be read."""
 
     unique_identifier: str
     names: list[str]

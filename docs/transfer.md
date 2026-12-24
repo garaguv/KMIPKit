@@ -220,6 +220,7 @@ some thousands of objects take.
 | Users, groups and credentials of KMIP 3.0 | They are told, and not moved: make them in the target |
 | Who may use each key: KMIP has no attribute for it | Give the permissions in the target with its own tools |
 | A state the target does not let be reached | It is told as `differs` |
+| A *State* the source gives and cannot be read | It is told under `lost`: the object may be revoked or destroyed there. See its state in the target before you use it |
 | A link to an object that was not moved | It is told. It is written if a later run moves that object |
 | Attributes of a KMIP version the target does not speak | They are told as lost. Between 2.x and 3.0 the links and the names are translated |
 | Two servers used at once, with keys that change in both | It copies what is missing, and does not follow changes |
@@ -235,5 +236,6 @@ What stops it before the first object. What happens to each object is in the rep
 | `this journal is of the source ...`, `is not a journal of a transfer` | It is another file. Each source has its own |
 | `another run is using this journal` | Wait for it, or stop it |
 | `the wrapping key ... is not ...` | It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing |
+| `the wrapping key ... has a State that cannot be read` | The server does not write it as KMIP says, so that the key may not be Active. Use another key |
 | `the target has no operation this can make an object with` | Your user there has neither *Import* nor *Register* |
 | A refusal of *Locate* | Your user cannot list the source |
