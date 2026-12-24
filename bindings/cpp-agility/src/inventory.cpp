@@ -21,11 +21,12 @@ Inventory inventory(Client& client, std::uint32_t page_size) {
 }
 
 std::string Inventory::cbom(const CertificateInventory& certificates) const {
-    const std::string keys = detail::c_text(json);
-    const std::string others = detail::c_text(certificates.json);
+    const std::string its_keys = detail::c_text(json);
+    const std::string its_certificates = detail::c_text(certificates.json);
     char* written = nullptr;
     detail::call_c([&](auto error) {
-        return kmip_agility_inventory_cbom(keys.c_str(), others.c_str(), &written, error);
+        return kmip_agility_inventory_cbom(
+            its_keys.c_str(), its_certificates.c_str(), &written, error);
     });
     return detail::owned_text(written);
 }

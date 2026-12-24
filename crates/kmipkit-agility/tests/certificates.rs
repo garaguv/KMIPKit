@@ -1360,7 +1360,7 @@ fn the_cbom_has_the_certificates() {
         let (broken, its) = certificate("broken");
         assert!(its.is_null(), "{its}");
         let why = property(broken, "error");
-        assert!(why[0].contains("not an X.509 certificate"), "{why:?}");
+        assert!(why[0].contains("not an X.509 certificate"));
 
         // No claim of a day, and complete only if both lists are.
         assert!(!bom.to_string().contains("expiring"));
