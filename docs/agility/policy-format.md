@@ -82,8 +82,10 @@ A key the format does not have is a mistake, not ignored: a misspelt
 
 ## Recipes
 
-A recipe says how one kind of key is made. A program asks for it by name
-(`create_key("payments-dek")`, [in Rust](../rust/agility.md)) and the key is
+A recipe says how one kind of key is made. A program asks for it by name, and
+gives the name of the new key
+(`guard.create_key(&mut client, "payments-dek", "payments-2026")`,
+[in Rust](../rust/agility.md)), and the key is
 made exactly as the recipe says: the program names no algorithm, so
 changing the algorithm is changing the policy.
 

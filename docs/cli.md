@@ -215,8 +215,8 @@ $ kmipkit key list --state active --algorithm aes
 
 ### `kmipkit key show ID`
 
-The attributes of one key, as `key list` shows them, and its usage. Never
-its material.
+The attributes of one key, as `key list` shows them; with `--json`, its usage and
+its *Object Group* too. Never its material.
 
 ### `kmipkit key activate ID`
 
@@ -344,7 +344,7 @@ to a text that must be given again to open it (a file name, a tenant).
 
 Opens a sealed file into `--out FILE`, a new file only its owner can read,
 written only once the whole file is verified. To the terminal only with
-`--show`. With `--key-id ID` it opens only what that key sealed; without, it
+`--show`; with both, only to the file. With `--key-id ID` it opens only what that key sealed; without, it
 opens with the key the file names. `--context` as when it was sealed.
 
 ### `kmipkit rewrap FILE`
@@ -580,12 +580,12 @@ later version; none is removed or changed (a MAJOR version would).
 | `certificate expiring` | `{"certificates": [CERTIFICATE, ...] (all of them), "complete", "within_days", "expiring": how many end within that time or have ended, "unknown": how many could not be read}` |
 | `certificate renew` | `{"replaced", "id", "certificate": CERTIFICATE, "problems": ["...", ...]}`; exit status 3 if `problems` is not empty |
 | `CERTIFICATE` | `{"id", "names", "state", "subject", "alternative_names", "issuer", "serial_number", "not_before", "not_after" (seconds since 1970), "public_key", "replaced_by", "expiring": true/false/null, "error"}`, null where it is not known |
-| `encrypt`, `decrypt` | `{"file", "out", "key"}` |
+| `encrypt`, `decrypt` | `{"file", "out", "key"}`; of `decrypt --show` without `--out`, none: the output is the plaintext |
 | `rewrap` | `{"file", "out", "from", "to"}` |
 | `rewrap-all` | `{"to", "from", "rewrapped", "already", "failed": [{"file", "kind", "message"}], "links_left_out": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty |
 | `inspect` | `{"file", "key", "segment_size", "header_size", "sealed_size", "plaintext_size"}` |
 | `transfer` | `{"source", "dry_run", "complete", "stopped": why it did not get to the end, or null, "notes": [...], "objects": [{"source_id", "target_id", "object_type", "name", "outcome": "moved"/"already_there"/"would_move"/"differs"/"not_moved", "reason", "way": "import"/"register", "material": "wrapped"/"as_stored"/"public"/"clear", "lost": [...], "compared": [...], "not_compared": [...]}]}`; exit status 1 if not `complete` |
-| `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}` |
+| `policy validate` | `{"path", "valid", "problems": [{"file", "line", "column", "message"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
 | `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}` |

@@ -118,7 +118,7 @@ Disk...*. When it is on the JetBrains Marketplace, it is found there as
   is mapped in *Settings | Languages & Frameworks | Schemas and DTDs | JSON
   Schema Mappings*, with the schema's address.
 - Live templates, the same as the snippets of VS Code (one source for
-  both), but for C# and TypeScript: Rider's C# templates are ReSharper's, which a plugin
+  both), but for C#, TypeScript and JavaScript: Rider's C# templates are ReSharper's, which a plugin
   of the platform does not give.
 - *Tools | KMIPKit: Validate This Policy* (also in the editor's menu): it
   saves the file and runs `kmipkit policy validate FILE --json`. The

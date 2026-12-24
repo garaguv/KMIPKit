@@ -24,7 +24,7 @@ reading; nothing is a plan.
 
 - **What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every
   operation, TTLV, JSON and XML, over TLS and HTTPS, from Rust, C, Java,
-  C#, C++, Python, Go and Node.js. Not a server, not KMIP 1.x, no cryptography on the client
+  C#, C++, Python, Go and Node.js. Not a server, not KMIP 1.x, not a cryptographic library
   ([scope](adoption.md#what-it-is-and-what-it-is-not)).
 - **Maturity.** Complete against the specification and its 609 OASIS test
   cases; young in every other way. Version 1.3.0 (the first stable
@@ -36,8 +36,9 @@ reading; nothing is a plan.
   language that starts from a program that runs, a program per task
   ([adoption](adoption.md#what-it-costs-to-learn)).
 - **Cost to leave.** Low. Keys stay in the server as standard KMIP
-  objects; identifiers are the server's text; nothing of the library is
-  stored. A sketch of an interface of your own that hides it is in
+  objects; identifiers are the server's text. Only data sealed with
+  [envelope encryption](../envelope.md) is in a format of the library's,
+  which is [documented](../envelope/format.md). A sketch of an interface of your own that hides it is in
   [adoption](adoption.md#keeping-it-behind-an-interface-of-your-own).
 - **When not to use it:** [the list](adoption.md#when-not-to-use-it).
 
@@ -48,9 +49,9 @@ reading; nothing is a plan.
   library with their language's own mechanism. No logic is written twice
   ([diagram](adoption.md#one-core-under-every-language),
   [architecture](../architecture.md)).
-- **What it brings in.** OpenSSL for TLS: the system's, when built from
-  source; built into the library in the macOS and Windows archives of a
-  release and in every Python wheel
+- **What it brings in.** OpenSSL: the system's, when built from source and in
+  the Linux archives of a release; built in, in the macOS and Windows
+  archives and in the packages of the other languages
   ([which and why](../releases.md#openssl-in-the-prebuilt-libraries)). In
   Rust, 15 linked crates (21 with the optional asynchronous client). In
   Java, C#, C++, Python, Go and Node.js: one native library and no other package
@@ -59,11 +60,12 @@ reading; nothing is a plan.
   logs go to the `log` facade, to the logger the program chooses), no
   serialization framework, no async runtime unless asked for.
 - **Duplication.** Built from source, it uses the OpenSSL you already
-  have; the prebuilt macOS and Windows libraries and the wheels carry a
-  copy of their own. In a product that is rustls-only it adds OpenSSL, by
+  have; the [prebuilt files that have it built
+  in](../releases.md#openssl-in-the-prebuilt-libraries) carry a copy of their
+  own. In a product that is rustls-only it adds OpenSSL, by
   a recorded decision ([0008](../decisions/0008-tls-with-openssl.md)).
 - **Platforms.** Tested on Linux, macOS and Windows on every change;
-  Rust 1.94+, Java 22+, .NET 8+, C++20, Python 3.10+, Go 1.24+
+  Rust 1.94+, Java 22+, .NET 8+, C++20, Python 3.10+, Go 1.24+, Node.js 22.13+
   ([platforms](../platforms.md)).
 
 ### Application security: vulnerability history, supply chain, attack surface, transitive dependencies?
@@ -77,7 +79,7 @@ reading; nothing is a plan.
   HTTP/1.1 and KMIP messages; TLS itself is OpenSSL's. With the feature
   `profile-files`, also the server profile files a program loads. All of it bounded
   in size, depth and time ([what is read](security.md#what-is-read-from-the-network)).
-- **Fuzzing.** Ten fuzzers over all of that, on every change and every
+- **Fuzzing.** Eleven fuzzers over all of that, on every change and every
   night ([`fuzz.yml`](../../.github/workflows/fuzz.yml),
   [how](security.md#how-it-is-fuzzed)); the files of crypto-agility, a
   package apart, are not fuzzed.
@@ -90,9 +92,10 @@ reading; nothing is a plan.
 - **Supply chain.** crates.io only, lock file committed, `--locked`
   builds, cargo-deny daily against RustSec, Dependabot weekly, actions
   pinned by commit, CodeQL, SonarCloud and zizmor. No secret in any workflow that
-  checks a change; the release workflow uses four, all in its job of
-  Maven Central, in a GitHub environment that needs the maintainer's
-  approval; crates.io, PyPI and NuGet are published to without one
+  checks a change; the release workflow has those of the registries that
+  need one, each in a GitHub environment: four for Maven Central, and, not set
+  yet, those of the editors' marketplaces and of the Terraform registries;
+  crates.io, PyPI, npm and NuGet take trusted publishing, without a secret
   ([policy](supply-chain.md#the-policy-and-who-enforces-it),
   [CI](security.md#what-ci-checks)).
 - **Verifying a build.** Every file of a release has its SHA-256 in
@@ -106,18 +109,21 @@ reading; nothing is a plan.
 
 - **Licence.** Apache-2.0 for everything in the project
   ([`LICENSE`](../../LICENSE)).
-- **Dependencies.** All available under MIT or Apache-2.0; no copyleft in
-  what is linked; enforced by a job
-  ([the list](licensing.md#the-licences-of-the-dependencies)).
+- **Dependencies.** Those of the library, all available under MIT or
+  Apache-2.0; no copyleft in what is linked; enforced by a job
+  ([the list](licensing.md#the-licences-of-the-dependencies)). The Terraform
+  provider, a program apart, has [modules under
+  MPL-2.0](licensing.md#the-terraform-provider-and-the-image-for-kubernetes).
 - **Attribution.** No `NOTICE` file and no copyright headers exist;
   collect the dependencies' notices with your usual tool
   ([details](licensing.md#the-licence-of-kmipkit)).
 - **Patents.** The Apache-2.0 grant from contributors. KMIP itself is an
   OASIS standard under OASIS's IPR policy, which the project cannot speak
   for ([details](licensing.md#kmip-and-patents)).
-- **Export.** It implements no cryptographic algorithm; it uses OpenSSL
-  for TLS and asks a server for everything else. No classification has
-  been obtained ([the facts](licensing.md#cryptography-for-an-export-or-compliance-review)).
+- **Export.** It implements no cryptographic algorithm of its own. It uses
+  OpenSSL's, for TLS and, on the program's side, for envelope encryption
+  (AES-256-GCM), hashes, HMAC and the verification of signatures. No
+  classification has been obtained ([the facts](licensing.md#cryptography-for-an-export-or-compliance-review)).
 - **Third-party content.** OASIS test cases and tables extracted from the
   OASIS specification are in the repository, under OASIS's terms, and are
   not linked into programs ([what and where](licensing.md#what-is-in-the-repository-that-is-not-kmipkits)).
@@ -140,10 +146,8 @@ reading; nothing is a plan.
   1.1.0 on; two of the plugins of the editors, 1.1.0 and 1.2.0; one, 1.3.0, of
   Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11
   module ([releases](governance.md#releases-and-versions)).
-- **Telemetry.** None. It connects only to the server it is given, reads
-  only the certificate and profile files it is given, writes nothing
-  but its logs, if they are turned on, and the files of the probe, if it is
-  run
+- **Telemetry.** None. It connects only to the server it is given, and
+  reads and writes only the files it is given
   ([privacy](governance.md#privacy-and-telemetry)).
 - **Known to work with.** Three server products, with a report of each in this
   repository and every difference found; a program to produce the same report for yours
@@ -157,7 +161,7 @@ the current state is described.
 | A reviewer will look for | State today |
 |---|---|
 | A release, a tag | 1.3.0 of every package but the probe (1.1.0), the plugins of the editors and the crypto-agility of Rust, C and Go (1.2.0). Before it, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](governance.md#releases-and-versions) |
-| Packages on crates.io, Maven Central, PyPI, NuGet; a Go module tag | Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (the first time by hand, after its release), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](../releases.md#registries) |
+| Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag | Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (from 1.3.0 on, that one by hand), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](../releases.md#registries) |
 | Signed artifacts, checksums, an SBOM, SLSA provenance | Every release has `SHA256SUMS`, an SBOM and a build provenance attestation signed by GitHub; PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. No SLSA level is claimed. [Supply chain](supply-chain.md#known-gaps) |
 | A second maintainer; an organisation; adopters | None named. [Governance](governance.md#who-maintains-it) |
 | Review of every change by a second person | No. Contributions come as pull requests that the maintainer reviews; the maintainer's own commits go to `main` directly, which is not protected yet beyond a check of branch names on pull requests. [Governance](governance.md#how-changes-are-made) |

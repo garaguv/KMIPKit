@@ -6,8 +6,9 @@ an interface of your own, and what leaving it involves.
 
 ## What it is, and what it is not
 
-The scope was decided at the start and has not moved
-([decision 0002](../decisions/0002-scope.md)):
+The scope was decided at the start
+([decision 0002](../decisions/0002-scope.md)); envelope encryption came later
+([decision 0043](../decisions/0043-envelope-encryption.md)):
 
 | In scope | |
 |---|---|
@@ -15,14 +16,15 @@ The scope was decided at the start and has not moved
 | KMIP **2.0, 2.1 and 3.0** | One code base; the version is agreed with the server. 3.0 follows the OASIS draft. |
 | **TTLV, JSON and XML**, over **TLS** and **HTTPS** | Every combination. |
 | A **high-level interface** | An application does not need to know a tag, TTLV or a batch item. The lower layers are public too, for who needs them. |
+| **[Envelope encryption](../envelope.md)** | Data encrypted in the program, with a data key that the KMS protects. |
 | **Rust, C, Java, C#, C++, Python, Go, Node.js** | One implementation, in Rust; the others call it. |
 
 | Out of scope | |
 |---|---|
 | A KMIP **server**, a proxy, a gateway | The repository has a small server for its own tests. It is not a product. |
 | **KMIP 1.x** | Not written, not read. A server that only speaks 1.x cannot be used. |
-| **Cryptography on the client** | It asks the server to encrypt or sign; it does not do it locally. It has no cipher of its own ([licensing](licensing.md#cryptography-for-an-export-or-compliance-review)). |
-| **A key store, a cache, a policy engine** | It keeps no state between calls except connections. What to do with a key once fetched is the application's. |
+| **A cryptographic library** | *Encrypt*, *Sign* and the rest are requests to the server. It has no cipher of its own: what it does compute in the program (envelope encryption, blind indexes, hashes, the verification of a signature) is OpenSSL's ([the whole list](licensing.md#cryptography-for-an-export-or-compliance-review)). |
+| **A key store, a cache, a policy engine** | It keeps no state between calls except connections, and the data keys of an envelope if [the program asks](../decisions/0054-limits-of-a-reused-data-key.md). What to do with a key once fetched is the application's. Policies are in a package apart, [crypto-agility](../agility.md). |
 | **The non-KMIP interfaces of a product** | A vendor's own REST API is not KMIP. What a vendor adds *inside* KMIP is covered ([vendors.md](../vendors.md)). |
 
 No claim of conformance to a named KMIP profile is made. The library reads
@@ -44,10 +46,9 @@ evidence, not a certificate.
   library does not exist.
 - **You need a FIPS-validated client stack with papers.** Built from
   source, the library uses the OpenSSL of the system, and has not been
-  tested with its FIPS provider. The prebuilt macOS and Windows libraries
-  and the Python wheels of a release carry their own OpenSSL, with no FIPS
-  provider
-  ([releases](../releases.md#openssl-in-the-prebuilt-libraries)).
+  tested with its FIPS provider. The files of a release that carry their own
+  OpenSSL ([which](../releases.md#openssl-in-the-prebuilt-libraries)) have no
+  FIPS provider.
 - **Your key manager is not a KMIP server.** The key services of the large
   cloud providers have their own protocols and SDKs. KMIP is for servers
   that implement it: many HSMs and on-premises key managers.
@@ -57,7 +58,8 @@ evidence, not a certificate.
 - **Your platform is not among the tested ones** and you cannot test it
   yourself ([platforms](../platforms.md#what-is-not-tested)).
 - **Your Java is older than 22**, your .NET older than 8, your C++ compiler
-  without C++20, your Python older than 3.10 or your Go older than 1.24.
+  without C++20, your Python older than 3.10, your Go older than 1.24 or your Node.js
+  older than 22.13.
 - **You only need to read one key once.** A dependency with a native
   library is a lot for that; your server's command-line tool may do.
 
@@ -72,10 +74,9 @@ Windows on the processors the release builds for) or build from source.
 It replaces a KMIP client, not a TLS stack or a cryptographic library:
 
 - If your product already links OpenSSL, KMIPKit built from source uses
-  that same OpenSSL; it does not bring a second TLS implementation. The
-  macOS and Windows libraries and the Python wheels of a release carry
-  a copy of their own
-  ([releases](../releases.md#openssl-in-the-prebuilt-libraries)).
+  that same OpenSSL; it does not bring a second TLS implementation. Many
+  files of a release carry a copy of their own
+  ([which](../releases.md#openssl-in-the-prebuilt-libraries)).
 - If your product is rustls-only, KMIPKit adds OpenSSL to it. That is the
   cost of the decision above.
 - It brings no HTTP client, no async runtime unless you ask for one
@@ -95,6 +96,7 @@ flowchart TD
     CPP["C++ (C ABI)"] --> F
     P["Python (ctypes)"] --> F
     G["Go (cgo)"] --> F
+    N["Node.js (Node-API)"] --> F
     F["kmipkit_c: the C ABI<br/>no behaviour of its own"] --> K
     K["kmipkit: the Rust library"] --> O["OpenSSL: the system's,<br/>or built into kmipkit_c"]
     O --> S[("KMIP server")]
@@ -118,7 +120,7 @@ on the machine where it runs.
   program per task to copy from (connecting, the life of a key, encrypting,
   signing, wrapping, certificates, pools, diagnostics):
   [Rust](../rust.md), [C](../c-abi.md), [Java](../java.md),
-  [C#](../csharp.md), [C++](../cpp.md), [Python](../python.md), [Go](../go.md).
+  [C#](../csharp.md), [C++](../cpp.md), [Python](../python.md), [Go](../go.md), [Node.js](../node.md).
 - **KMIP itself** is the larger part of what there is to learn: what an
   object's state allows, which attributes a server sets. [What KMIP
   is](../kmip.md) and the [glossary](../glossary.md) are the start; the
@@ -191,7 +193,8 @@ impl KeyService for KmipKeys {
 What makes this easy with KMIPKit:
 
 - **Identifiers are text**, the server's own. Nothing of the library is
-  stored with your data.
+  stored with your data, unless you seal it with
+  [envelope encryption](../envelope.md).
 - **Keys and data come out as bytes.** (`to_vec()` above makes a copy that
   is yours to erase; see [secrets.md](../secrets.md).)
 - **Errors reduce to a number**: fifteen kinds, the same in every language
@@ -220,7 +223,7 @@ What you would have to change, and what you would not:
 | **Your code** | The type behind your interface, if you made one; otherwise every place that calls the library. The calls map one to one to KMIP operations, so they translate to any client that has them. |
 | **Options you turned on for a server** (`EnumerationNames`, `UnreadableAttributes`, vendor tables) | They compensate for what your server does differently from the standard. Another client will meet the same server: the report of what it does differently ([`docs/interop/`](../interop/README.md), or your own run of the verification) is what you take with you. |
 | **Your build** | Remove the native library and, if nothing else uses it, OpenSSL. |
-| **Data formats, files, services** | None to migrate. The library keeps nothing in files and runs no service. A server profile you made is a YAML file in [an open format](../profiles/format.md). |
+| **Data formats, files, services** | None to migrate, unless you used [envelope encryption](../envelope.md) or [blind indexes](../blind-index.md): that data is in a format of KMIPKit's, [documented](../envelope/format.md) and with test vectors, so open it with the library before you leave, or write a reader. The library runs no service. A server profile you made is a YAML file in [an open format](../profiles/format.md). |
 
 And the other way of leaving, if the project stops: the licence lets you
 keep the code and change it, and the repository has everything needed to

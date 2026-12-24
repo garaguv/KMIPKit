@@ -21,9 +21,11 @@ it; what a release is and how it is made, in [releases](releases.md).
 | `release/<name>` (any other name) | Stabilising a release of several packages: every package whose version is bumped on it | `main` | After the release, back into `main` | The maintainer; others by pull request |
 | `hotfix/<package>-X.Y.Z` | An urgent fix of a published version (a PATCH) | The tag of that version | After the release, back into `main`, or the fix goes to `main` apart | The maintainer; others by pull request |
 
-`<package>` is one of `rust`, `c`, `java`, `csharp`, `cpp`, `python`, `go`, `probe`,
-or one of these with `-agility` after it but `probe` (`python-agility`:
-crypto-agility in that language), and X.Y.Z the
+`<package>` is one of [the packages](releases.md#each-package-has-its-own-version):
+`rust`, `c`, `java`, `csharp`, `cpp`, `python`, `go` or `node`, one of these with
+`-agility` after it (`python-agility`: crypto-agility in that language), `probe`,
+`cli`, `java-spring-boot`, `csharp-aspnetcore`, `vscode`, `jetbrains`,
+`terraform`, `kubernetes` or `pkcs11`; and X.Y.Z is the
 version that package will have: `release/rust-0.2.0`, `hotfix/c-0.1.1`.
 The tags these lead to are the packages' own
 ([releases](releases.md#each-package-has-its-own-version)): `rust-v0.2.0`,
@@ -354,6 +356,8 @@ secret scanning, with push protection; private vulnerability reporting
 ([SECURITY.md](../SECURITY.md)); actions must be pinned to a commit; the
 workflows of a first-time contributor wait for the maintainer's approval;
 the token of a workflow is read-only unless the workflow asks for more.
-The registries' environments (`crates-io`, `pypi`, `maven-central`, `nuget`)
-accept `main`, `release/*` and `hotfix/*`, and each waits for the
-maintainer's approval ([registries](releases.md#environments-and-secrets)).
+The registries' environments (`crates-io`, `pypi`, `npm`, `maven-central`,
+`nuget`, `terraform-registry`, `ghcr`) accept `main`, `release/*` and
+`hotfix/*`, and each waits for the maintainer's approval; that of the editors'
+marketplaces (`marketplaces`) has no protection yet, and no secret
+([registries](releases.md#environments-and-secrets)).

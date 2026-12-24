@@ -98,10 +98,10 @@ vendor gives to values of its own are known too.
 
 ## Arguments
 
-Each can come from the environment variable named in its description, the same
-ones as those of the
-[command line `kmipkit`](https://github.com/garaguv/KMIPKit/blob/main/docs/cli.md);
-the configuration wins. All must be known when Terraform plans: a server made
+One whose description names an environment variable can come from it; the
+configuration wins. They are those of the
+[command line `kmipkit`](https://github.com/garaguv/KMIPKit/blob/main/docs/cli.md),
+and `KMIP_KEY_PASSPHRASE`. `insecure`, `timeout` and `vendors` have none. All must be known when Terraform plans: a server made
 by the same configuration needs an apply of its own first.
 
 <!-- begin: arguments -->

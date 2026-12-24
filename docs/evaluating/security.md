@@ -48,10 +48,9 @@ it:
 Outside what the library defends: the security of the KMIP server; a
 host that is already compromised; the application's own handling of what
 it receives; timing and other side channels of the server's operations;
-vulnerabilities in OpenSSL, which is the system's to patch (except where a
-release carries OpenSSL built in: the macOS and Windows libraries and the
-Python wheels, which a new release of KMIPKit patches;
-[releases](../releases.md#openssl-in-the-prebuilt-libraries)).
+vulnerabilities in OpenSSL, which is the system's to patch (except in the
+files of a release that carry OpenSSL built in, which a new release of KMIPKit
+patches: [which they are](../releases.md#openssl-in-the-prebuilt-libraries)).
 
 **The caller is trusted.** The application, and in C the caller of the
 ABI, is inside the trust boundary: the library validates what comes from
@@ -209,13 +208,14 @@ key from a certificate.
 
 ## What CI checks
 
-Twelve workflows in [`.github/workflows/`](../../.github/workflows) check
-changes (one of them, `docs.yml`, also publishes the website); `interop.yml`
-verifies Cosmian KMS every night, never on a change; two more
-make releases and comment on pull requests between branches the branch
-model does not allow. "Every change" below is every
-pull request and every push to `main`, `release/*` and `hotfix/*`. The
-ones that matter here:
+Seventeen workflows in [`.github/workflows/`](../../.github/workflows) check
+changes: thirteen of them any change (one, `docs.yml`, also publishes the
+website; another, `branches.yml`, looks only at the branches of a pull
+request), and four only a change of what they check. `interop.yml`
+verifies Cosmian KMS every night, never on a change, and `release.yml` makes
+the releases ([all of them](../testing.md#continuous-integration)). "Every
+change" below is every pull request and every push to `main`, `release/*` and
+`hotfix/*`. The ones that matter here:
 
 | Workflow | What it checks | When |
 |---|---|---|
@@ -224,7 +224,8 @@ ones that matter here:
 | `codeql.yml` | GitHub's CodeQL static analysis of the Rust code and of the workflows. | Every change but a pull request from a fork (which has no permission to publish findings), and weekly. |
 | `zizmor.yml` | [zizmor](https://github.com/zizmorcore/zizmor) audits the workflows themselves: permissions, unpinned actions, injection. | Every change, and weekly. On a pull request from a fork, which has no permission to publish findings, they are in the log and one of low severity or more fails the job. |
 | `ci.yml` | Clippy with warnings as errors; the tests on Linux, macOS and Windows; the C test program under the sanitizers; that generated code and headers are what the sources generate; that no protocol number is typed by hand. | Every change, and weekly. |
-| `java.yml`, `csharp.yml`, `cpp.yml`, `python.yml`, `go.yml` | Each binding's tests on the three systems; Go also under the race detector. | Every change, and weekly. |
+| `java.yml`, `csharp.yml`, `cpp.yml`, `python.yml`, `go.yml`, `node.yml` | Each binding's tests on the three systems; Go also under the race detector. | Every change, and weekly. |
+| `terraform.yml`, `kubernetes.yml`, `pkcs11.yml`, `ides.yml` | The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors. | A change of the files each one names. |
 
 The rules the workflows themselves keep
 ([testing.md](../testing.md#continuous-integration)):
@@ -233,15 +234,19 @@ The rules the workflows themselves keep
   (and the repository's settings refuse an action that is not);
 - `permissions` are `contents: read`, or nothing; only the two analysis
   jobs may write, and only security findings; in the release workflow,
-  only the job that makes the tags and releases writes them; and `deploy`
+  only the job that makes the tags and releases (`publish`) writes them, and
+  only `ghcr` writes a package (`packages: write`), the image for Kubernetes;
+  and `deploy`
   of `docs.yml` may publish the website (`pages: write`, below), nothing
   else;
 - `id-token: write`, which lets a job ask GitHub for an OpenID Connect
-  token that names the workflow and the commit, is given to five jobs:
-  four of the release workflow, `publish` (the build provenance
+  token that names the workflow and the commit, is given to seven jobs:
+  six of the release workflow, `publish` (the build provenance
   attestations, with `attestations: write`), `crates-io` (crates.io's
   trusted publishing), `pypi` (PyPI's trusted publishing and the
-  attestations of its files) and `nuget` (NuGet's trusted publishing); and
+  attestations of its files), `npm` (npm's trusted publishing), `nuget`
+  (NuGet's trusted publishing) and `ghcr` (the attestation of the image, with
+  `attestations: write`); and
   `deploy` of `docs.yml`, with
   `pages: write`, which GitHub Pages requires to publish the website.
   That job runs only on `main`, after the site is built and checked, and
@@ -314,13 +319,15 @@ request into `main` must pass the check of the branch model
   in every language, not only of the Rust crates, the C libraries and the
   programs). The project has one signing key, a GPG key
   ([`docs/release-signing-key.asc`](../release-signing-key.asc)), and it
-  signs only the files published to Maven Central
+  signs only the files published to Maven Central; that of the Terraform
+  Registry is not made yet
   ([the key](../releases.md#a-signature-from-maven-central),
   [supply chain](supply-chain.md#known-gaps)).
 - FIPS validation. Built from source, the library uses whatever OpenSSL
   the system has; with OpenSSL's FIPS provider it has not been tested. The
-  OpenSSL built into the macOS and Windows libraries and the wheels of a
-  release has no FIPS provider.
+  OpenSSL [built into files of a
+  release](../releases.md#openssl-in-the-prebuilt-libraries) has no FIPS
+  provider.
 - Memory protection beyond erasing: no `mlock`, no guard pages.
 - Envelope encryption has not been reviewed by anyone outside the project,
   and no other tool reads its format yet.

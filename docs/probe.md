@@ -535,7 +535,8 @@ that is missing its value (a value that begins with `--` is given as
 | `--product NAME`, `--product-version X.Y.Z`, `--product-vendor NAME` | What the profile says the product is, instead of what the server says. Required when [the server does not say it](#what-the-server-says-it-is). |
 | `--read-only` | Send nothing that creates or changes anything. |
 | `--out DIR` | Where the files go, never over one that is there. Default: the current directory. |
-| `--cleanup`, `--run ID` | [Finish a run that was cut](#if-a-run-is-cut). Without `--cleanup`, `--run` sets the identifier of this run. Not with `--replay` or `--transcript`. |
+| `--cleanup` | [Finish a run that was cut](#if-a-run-is-cut). Not with `--read-only`, `--replay` or `--transcript`. |
+| `--run ID` | With `--cleanup`, the run to finish. Without it, the identifier of this run. |
 | `--transcript FILE` | Also write every exchange in a new file, [without credentials or key material](#what-a-transcript-has), to play the run back. |
 | `--replay FILE`, `--date YYYY-MM-DD` | Play a transcript back instead of talking to a server: the same `--run`, `--date`, `--vendor`... as the run it records. Not with `--transcript`. |
 
