@@ -599,6 +599,35 @@ class AgilityTest {
         }
     }
 
+    @Test
+    void aCentralServerTakesItsCertificateFromMemory(@TempDir Path folder) throws Exception {
+        TestServer server = TestServer.get();
+        write(folder, version(1, "DES"));
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        String passphrase = "kmipkit test passphrase";
+        byte[] archive = Files.readAllBytes(server.file("server.p12"));
+        byte[] encrypted = Files.readAllBytes(server.file("server-encrypted.key"));
+        byte[] certificate = Files.readAllBytes(server.file("server.pem"));
+        byte[] authority = Files.readAllBytes(server.file("ca.pem"));
+        Supplier<CentralServer.Builder> central =
+            () -> CentralServer.builder(folder).caPem(authority).address("127.0.0.1:0");
+
+        assertTrue(agrees(central.get().pkcs12(archive, passphrase), server.options()));
+        assertTrue(agrees(central.get().certificatePem(certificate).keyPem(encrypted).keyPassphrase(passphrase),
+            server.options()));
+        assertTrue(agrees(CentralServer.builder(folder, server.file("server.pem"),
+            server.file("server-encrypted.key"), server.file("ca.pem"))
+            .keyPassphrase(passphrase).address("127.0.0.1:0"), server.options()));
+
+        assertThrows(AgilityException.class, central.get().pkcs12(archive, "wrong")::start);
+        assertThrows(AgilityException.class, central.get().certificatePem(certificate).keyPem(encrypted)::start);
+        // No certificate; half of one; nobody to accept.
+        assertThrows(AgilityException.class, central.get()::start);
+        assertThrows(AgilityException.class, central.get().certificatePem(certificate)::start);
+        assertThrows(AgilityException.class, CentralServer.builder(folder).pkcs12(archive, passphrase)::start);
+    }
+
     /** The certificates of the tests have elliptic curve keys. */
     @Test
     void aCentralServerChoosesItsMinimumTlsVersionAndItsCiphers(@TempDir Path folder) throws Exception {

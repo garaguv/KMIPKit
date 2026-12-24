@@ -314,7 +314,9 @@ final class Native {
         JAVA_LONG.withName("handshake_timeout_ms"), JAVA_LONG.withName("max_connections"),
         ADDRESS.withName("cipher_list"), ADDRESS.withName("cipher_suites"),
         JAVA_INT.withName("minimum_tls_version"), MemoryLayout.paddingLayout(4),
-        JAVA_LONG.withName("message_timeout_ms"));
+        JAVA_LONG.withName("message_timeout_ms"), BYTES.withName("certificate_pem"),
+        BYTES.withName("key_pem"), BYTES.withName("pkcs12"), ADDRESS.withName("pkcs12_password"),
+        ADDRESS.withName("key_passphrase"), BYTES.withName("ca_pem"));
 
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {
