@@ -20,7 +20,7 @@ use kmipkit_probe::{
 };
 
 use crate::client::{
-    credential_of, host_of, kmip_options, tls_of, version_number, versions_of, wait,
+    credentials_of, host_of, kmip_options, tls_of, version_number, versions_of, wait,
 };
 use crate::memory::{self, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_pointer, guard_value, guard_void};
@@ -464,7 +464,13 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
     // SAFETY: the same.
     read.tls = waiting(unsafe { tls_of(&connection) }?, &connection);
     // SAFETY: the same.
-    read.credential = unsafe { credential_of(&connection) }?;
+    let mut credentials = unsafe { credentials_of(&connection) }?;
+    if credentials.len() > 1 {
+        return Err(Failure::argument(
+            "connection.credentials: a probe takes one credential, that of username included",
+        ));
+    }
+    read.credential = credentials.pop();
     // SAFETY: the same.
     read.versions = unsafe { versions_of(&connection.versions) }?;
     // SAFETY: the same.

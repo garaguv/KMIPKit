@@ -383,12 +383,12 @@ sends a KMIP *Credential* of type *Username and Password* with every
 request, besides or instead of the client certificate. `password` needs
 `username`.
 
-The options take no other. Any other credential (device, attestation,
-ticket) is a *Credential* structure built as an item
-([items](messages.md#items-any-structure-of-kmip)) and added to the client
-after connecting, to an asynchronous pool (`kmip_async_pool_add_credential`),
-or to each client taken from a pool, where it lasts until the client is given
-back:
+Any other credential (device, attestation, one-time password, ticket) is a
+*Credential* structure built as an item
+([items](messages.md#items-any-structure-of-kmip)) and given in
+`credentials`, as many as needed. Every connection made with the options
+sends them: each one of a pool, synchronous or asynchronous, and those
+opened again after a failure.
 
 ```c
 kmip_item *value = kmip_item_structure(KMIP_TAG_CREDENTIAL_VALUE);
@@ -400,11 +400,20 @@ built &= kmip_item_add(credential, kmip_item_enumeration(KMIP_TAG_CREDENTIAL_TYP
                                                          KMIP_CREDENTIAL_TYPE_DEVICE));
 built &= kmip_item_add(credential, value);
 
-if (built && kmip_client_add_credential(client, credential, &error) == KMIP_STATUS_OK) {
-    /* Sent with every request from now on. */
+const kmip_item *credentials[] = {credential};
+options.credentials.items = credentials;
+options.credentials.count = 1;
+if (built) {
+    kmip_status status = kmip_connect(&options, &client, &error);
+    /* Sent with every request, that of the version included. */
 }
 kmip_item_free(credential); /* the client has its own copy */
 ```
+
+A credential the program gets later, such as the ticket of a *Login*, is
+added to the client with `kmip_client_add_credential`, or to an asynchronous
+pool with `kmip_async_pool_add_credential`. On a client taken from a pool it
+lasts until the client is given back.
 
 `kmip_client_remove_credential` stops sending it: it removes every
 credential equal to the item given, added this way or given in the

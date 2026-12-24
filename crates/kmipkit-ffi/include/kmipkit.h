@@ -2288,6 +2288,16 @@ typedef struct kmip_options {
      * on.
      */
     const char *groups;
+    /**
+     * More credentials sent with every request, after that of `username`:
+     * *Credential* structures built with `kmip_item_*`, of any type
+     * (device, attestation, one-time password, ticket...). Every
+     * connection has them: those of a pool, synchronous or asynchronous,
+     * and those opened again. They are copied, and the copies erased when
+     * freed; the caller frees its items. One that is not a credential of
+     * any version of `versions` fails with `KMIP_STATUS_INVALID_ARGUMENT`.
+     */
+    kmip_item_list credentials;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -2923,8 +2933,9 @@ char *kmip_client_copy_tls_detail(kmip_client *client, uint32_t detail);
 
 /**
  * Adds a credential sent with every request from now on: a *Credential*
- * structure built with `kmip_item_*` (the options cover user and
- * password; this covers the rest: device, attestation, ticket...).
+ * structure built with `kmip_item_*`. For one the program has from the
+ * start, `credentials` of `kmip_options`; this is for one it gets later,
+ * such as the ticket of a *Login*.
  */
 kmip_status kmip_client_add_credential(
     kmip_client *client,

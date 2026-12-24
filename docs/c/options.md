@@ -69,7 +69,8 @@ settings.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
 | `key_passphrase` | Null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | `TlsConfig::key_passphrase` |
 | `server_name` | `host`, an IPv6 address without its zone | `TlsConfig::server_name` |
 | `insecure_skip_verification` | `false`: verify | `TlsConfig::insecure_skip_verification` |
-| `username` and `password` | No credential | `.credential`, for a user name and password. Any other credential: `kmip_client_add_credential`. |
+| `username` and `password` | No credential | `.credential`, for a user name and password |
+| `credentials` | None | `.credential`, for any other: *Credential* items, sent after that of `username` ([how](connecting.md#user-names-passwords-and-other-credentials)). One that is not a *Credential* is `KMIP_STATUS_INVALID_ARGUMENT` |
 
 Guide: [connecting](connecting.md).
 

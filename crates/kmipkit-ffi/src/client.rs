@@ -347,6 +347,14 @@ pub struct kmip_options {
     /// connecting. `kmip_client_copy_tls_detail` says which one TLS agreed
     /// on.
     pub groups: *const c_char,
+    /// More credentials sent with every request, after that of `username`:
+    /// *Credential* structures built with `kmip_item_*`, of any type
+    /// (device, attestation, one-time password, ticket...). Every
+    /// connection has them: those of a pool, synchronous or asynchronous,
+    /// and those opened again. They are copied, and the copies erased when
+    /// freed; the caller frees its items. One that is not a credential of
+    /// any version of `versions` fails with `KMIP_STATUS_INVALID_ARGUMENT`.
+    pub credentials: kmip_list<*const kmip_item>,
 }
 
 /// KMIP 2.0.
@@ -1681,21 +1689,42 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     }
 }
 
-/// The credential of the options, if they have one.
+/// The credentials of the options: the user name and password, if any, and
+/// then those of `credentials`.
 ///
 /// # Safety
-/// The texts of `options` are null or C text.
-pub(crate) unsafe fn credential_of(options: &kmip_options) -> Result<Option<Credential>, Failure> {
+/// The texts of `options` are null or C text, and its lists point to as many
+/// values as they say.
+pub(crate) unsafe fn credentials_of(options: &kmip_options) -> Result<Vec<Credential>, Failure> {
     // SAFETY: the caller's promise.
     let text = |pointer| unsafe { memory::text(pointer) };
+    let mut credentials = Vec::new();
     match text(options.username)? {
-        Some(username) => Ok(Some(Credential::UsernameAndPassword {
+        Some(username) => credentials.push(Credential::UsernameAndPassword {
             username,
             password: text(options.password)?.map(Secret::new),
-        })),
-        None if options.password.is_null() => Ok(None),
-        None => Err(Failure::argument("password needs username")),
+        }),
+        None if options.password.is_null() => {}
+        None => return Err(Failure::argument("password needs username")),
     }
+    // SAFETY: the caller's promise.
+    let mut versions = unsafe { versions_of(&options.versions) }?;
+    if versions.is_empty() {
+        versions = Version::ALL.to_vec();
+    }
+    // SAFETY: the caller's promise.
+    for item in unsafe { options.credentials.values() } {
+        // The version is not agreed yet: one of those it can be will do.
+        let mut read = Err(Failure::argument("no version"));
+        for version in &versions {
+            read = credential(*item, *version);
+            if read.is_ok() {
+                break;
+            }
+        }
+        credentials.push(read.map_err(|failure| failure.at("credentials"))?);
+    }
+    Ok(credentials)
 }
 
 /// The server of the options: the one thing they must say.
@@ -1780,8 +1809,8 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if let Some(patience) = wait(options.pool_wait_ms) {
         builder = builder.pool_wait(patience);
     }
-    // SAFETY: the texts of the options are null or C text.
-    if let Some(credential) = unsafe { credential_of(&options) }? {
+    // SAFETY: the texts and the lists of the options are the caller's.
+    for credential in unsafe { credentials_of(&options) }? {
         builder = builder.credential(credential);
     }
     // SAFETY: a list of the caller, of structures that start with their size.
@@ -1945,8 +1974,9 @@ pub unsafe extern "C" fn kmip_client_copy_tls_detail(
 }
 
 /// Adds a credential sent with every request from now on: a *Credential*
-/// structure built with `kmip_item_*` (the options cover user and
-/// password; this covers the rest: device, attestation, ticket...).
+/// structure built with `kmip_item_*`. For one the program has from the
+/// start, `credentials` of `kmip_options`; this is for one it gets later,
+/// such as the ticket of a *Login*.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_client_add_credential(
     client: *mut kmip_client,

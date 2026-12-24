@@ -2655,6 +2655,34 @@ static void test_async_pool_changes(void)
     OK(kmip_async_pool_remove_credential(pool, eva, &removed, &error));
     CHECK(removed);
     CHECK(!would_send(pool, "eva"));
+    /* One of the options is in a pool from its first request, and in every
+     * client a synchronous pool lends, one after another. */
+    const kmip_item *given[] = {eva};
+    kmip_options with = opts;
+    with.credentials.items = given;
+    with.credentials.count = 1;
+    kmip_async_pool *knows = NULL;
+    OK(kmip_async_pool_new(&with, 1, &knows, &error));
+    CHECK(would_send(knows, "eva"));
+    kmip_async_pool_free(knows);
+    kmip_pool *lends = NULL;
+    OK(kmip_pool_new(&with, 2, &lends, &error));
+    for (int i = 0; i < 2; i++) {
+        kmip_client *lent = NULL;
+        OK(kmip_pool_get(lends, &lent, &error));
+        OK(kmip_client_remove_credential(lent, eva, &removed, &error));
+        CHECK(removed);
+        kmip_client_free(lent);
+    }
+    kmip_pool_free(lends);
+    /* What is not a credential is refused before anything is opened. */
+    kmip_item *other = kmip_item_text(KMIP_TAG_USERNAME, "eva");
+    given[0] = other;
+    REFUSED(kmip_pool_new(&with, 2, &lends, &error));
+    given[0] = NULL;
+    REFUSED(kmip_pool_new(&with, 2, &lends, &error));
+    kmip_item_free(other);
+
     /* No function: nobody is told. */
     OK(kmip_async_pool_set_trace(pool, NULL, NULL, &error));
     ask_versions(pool, NULL, &outcomes);

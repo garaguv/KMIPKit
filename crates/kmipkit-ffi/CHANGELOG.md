@@ -19,6 +19,13 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Added
+
+- `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time
+  password, ticket...) sent by every connection made with the options, those of a pool,
+  synchronous or asynchronous, included. A probe takes one, of any type
+  ([docs/c/connecting.md](../../docs/c/connecting.md#user-names-passwords-and-other-credentials)).
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

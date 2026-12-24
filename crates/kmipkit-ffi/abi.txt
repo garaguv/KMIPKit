@@ -1212,6 +1212,7 @@ struct-sized kmip_options
     kmip_request_hook request_hook
     void * request_hook_user
     const char * groups
+    kmip_item_list credentials
 opaque kmip_owner
 struct-sized kmip_ping_request
     size_t size
