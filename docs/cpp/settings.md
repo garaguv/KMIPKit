@@ -11,8 +11,9 @@ TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of
 those both speak, a connection that stays open and is opened again when lost, a
 30-second timeout, and one retry of the requests that only read.
 
-A field that is an empty `std::optional`, an empty vector or 0 is "not set":
-the default of the table holds.
+A field that is an empty `std::optional`, an empty vector or an empty `Secret` is
+"not set": the default of the table holds. So is a 0 in `port`,
+`max_message_size` and `max_depth`. In the others, the table says what 0 does.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
@@ -35,7 +36,7 @@ the default of the table holds.
 | `connect_timeout` | the same | as `timeout` | The wait for the connection to open. |
 | `exchange_timeout` | the same | 120 seconds | The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`. |
 | `pool_wait` | the same | for as long as it takes | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero: one millisecond, the shortest wait; `Pool::try_get()` does not wait. |
-| `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested response read. The depth is at most 128. |
+| `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested response read. A depth of more than 128 is taken as 128. |
 | `username` / `password` | `std::optional<std::string>` / `std::optional<Secret>` | no credential | A *Username and Password* credential sent with every request. |
 | `vendors` | `std::vector<Vendor>` | none, or the profile's product | The products the server is: `Vendor::of("cosmian")`, or with a version, `Vendor::of("cosmian", 5, 30, 0)` ([vendors](vendors.md)). |
 | `connection` | `std::optional<ConnectionMode>` | `ConnectionMode::Persistent` | Or `PerRequest`: a connection opened and closed for each request. |
@@ -83,14 +84,15 @@ connection, then its profile, then the standard
 | `text_reading` | `TextReading::Lenient` | `Strict` |
 | `unreadable_attributes` | `UnreadableAttributes::Fail` | `Keep`: they are in `info.unread_attributes` of the response |
 | `identifier_check` | `IdentifierCheck::Match`: a response about another object than the request named throws `InvalidResponseError` | `Off` |
-| `keep_unread_answer` | nothing is kept | A number of bytes, at most `UnreadAnswer::kMaxBytes` (1 MiB): the start of an answer that cannot be read is kept in the error ([diagnostics](diagnostics.md#keeping-unreadable-responses)). Negative: nothing, to turn it off for one call. It can hold secrets. |
+| `keep_unread_answer` | nothing is kept | A number of bytes, at most `UnreadAnswer::kMaxBytes` (1 MiB): the start of an answer that cannot be read is kept in the error ([diagnostics](diagnostics.md#keeping-unreadable-responses)). 0 or negative: nothing, to turn it off for one call. It can hold secrets: only while diagnosing. |
 | `negotiation` (`ClientOptions` only) | `Negotiation::UnreadableIsRefusal` | `OnlyRefusals` |
 
 `set_settings` changes them on a connected `Client` or an `AsyncPool`
 ([changing the pool](concurrency.md#changing-the-asynchronous-pool)), and
 `settings()` reads back what one uses; a `Pool` has nothing to change once
 made. `opts.with_settings(s)` and `call.with_settings(s)` copy the fields a
-`Settings` has set.
+`Settings` has set, and `s.or_else(fallback)` gives a `Settings` whose empty
+fields are those of `fallback`.
 
 ## `CallOptions`
 
@@ -99,33 +101,35 @@ Per-request overrides passed to `client.send(req, call)`,
 `.call(call)` on any shortcut:
 
 - `asynchronous` (`std::optional<spec::AsynchronousIndicator>`): whether the server may answer later: `Optional`, `Mandatory` or `Prohibited`.
-- `extensions` (`std::vector<Item>`): vendor extension items appended to the payload.
-- `values_as_given` (`bool`): send enumeration values and masks as given, without checking that the KMIP version of the connection has them.
+- `extensions` (`std::vector<Item>`): vendor extension items appended to the payload. A batch refuses them (`InvalidArgumentError`).
+- `values_as_given` (`bool`): send enumeration values and masks as given, without checking that the KMIP version of the connection has them. A batch refuses it too.
 - `exchange_timeout` (`std::optional<std::chrono::milliseconds>`): the longest the exchange of this call may take, instead of the connection's; negative: no limit; zero is refused. `Client::over` refuses it, since its transport cannot limit one exchange; `AsyncPool::over` does limit it.
 - `client_correlation_value` (`std::optional<std::string>`): the *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it.
 - All 12 `Settings` fields (or apply a bundle via `call.with_settings(s)`).
 
 ## `ListenerOptions`
 
-Given to `Listener::bind` ([answering the server](server-requests.md)).
+Given to `Listener::bind` ([answering the server](server-requests.md)). Zero in
+any of its four timeouts is refused (`InvalidArgumentError`). `lopts.wipe()`
+overwrites its secrets with zeros.
 
-| Field | Default | Meaning |
-|---|---|---|
-| `address` | `"127.0.0.1:0"` | Where to listen. Port 0 lets the system choose: `listener.port()` says which. |
-| `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | none: one of the three is required | The certificate and private key this end presents. |
-| `key_passphrase` | none | The passphrase of an encrypted PEM key. |
-| `ca_file` / `ca_pem` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. |
-| `insecure_accept_anyone` | `false` | Accepts any peer, with or without a certificate. Only for tests. |
-| `encoding` | `Encoding::Ttlv` | The encoding of the messages. |
-| `https` / `https_path` | `false` / `"/kmip"` | Messages arrive as HTTPS `POST` requests to that path. |
-| `timeout` | 30 seconds | How long to wait for a server to speak. Negative: for ever. |
-| `accept_timeout` | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. Negative: for ever. |
-| `handshake_timeout` | `timeout` | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |
-| `message_timeout` | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on. With an older `kmipkit_c`, `Listener::bind` throws `LibraryError` if it is given. |
-| `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on. With an older `kmipkit_c`, `Listener::bind` throws `LibraryError` if it is given. |
-| `cipher_list` / `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, `Listener::bind` throws `LibraryError` if either is given. |
-| `max_message_size` / `max_depth` | 16 MiB / 64 levels | The largest and the most deeply nested request read. |
-| `naming` | none: the forms of the standard | In JSON and XML, a `Naming`: how the answers are written and the requests read. |
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `address` | `std::string` | `"127.0.0.1:0"` | Where to listen. Port 0 lets the system choose: `listener.port()` says which. |
+| `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | as in `ClientOptions` | none: one of the three is required | The certificate and private key this end presents. |
+| `key_passphrase` | `std::optional<Secret>` | none | The passphrase of an encrypted PEM key. |
+| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::vector<std::uint8_t>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. |
+| `insecure_accept_anyone` | `bool` | `false` | Accepts any peer, with or without a certificate. Only for tests. |
+| `encoding` | `Encoding` | `Encoding::Ttlv` | The encoding of the messages. |
+| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Messages arrive as HTTPS `POST` requests to that path. |
+| `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | How long to wait for a server to speak. Negative: for ever. |
+| `accept_timeout` | the same | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. Negative: for ever. |
+| `handshake_timeout` | the same | `timeout` | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |
+| `message_timeout` | the same | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on. With an older `kmipkit_c`, `Listener::bind` throws `LibraryError` if it is given. |
+| `minimum_tls_version` | `std::optional<TlsVersion>` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on. With an older `kmipkit_c`, `Listener::bind` throws `LibraryError` if it is given. |
+| `cipher_list` / `cipher_suites` | `std::optional<std::string>` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, `Listener::bind` throws `LibraryError` if either is given. |
+| `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested request read. 0: the default. A depth of more than 128 is taken as 128. |
+| `naming` | `std::optional<Naming>` | none: the forms of the standard | In JSON and XML, a `Naming`: how the answers are written and the requests read. |
 
 ## `Naming`
 
@@ -143,3 +147,14 @@ the standard.
 | `structure_types` | Structures are written with their type. |
 | `xml_namespace` | XML only: the root element is in KMIP's namespace. |
 | `strict_reading` | Only the forms of the Profiles are read. |
+
+## Environment variables
+
+The binding reads none. `kmipkit_c` reads two, once, when it is first used:
+`KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to
+instead of the standard error ([the library's logs](diagnostics.md#the-librarys-logs)).
+`Probe::command` reads the options of the command from `KMIPKIT_PROBE_...` too
+([the probe](probe.md#running-the-cli-entry-point)). OpenSSL reads its own
+(`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the authorities of the system. The
+examples read `KMIP_HOST` and its like
+([examples](../../bindings/cpp/examples/README.md)).

@@ -52,9 +52,9 @@ res.wipe();
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `std::optional<Id>` | *Unique Identifier* of the object to return. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `key_format_type` | `std::optional<spec::KeyFormatType>` | *Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent. |
-| `key_wrap_type` | `std::optional<spec::KeyWrapType>` | *Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent. |
-| `key_compression_type` | `std::optional<spec::KeyCompressionType>` | *Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent. |
+| `key_format_type` | `std::optional<spec::KeyFormatType>` | *Key Format Type*: the format to return the key in. Values of `KeyFormatType`. |
+| `key_wrap_type` | `std::optional<spec::KeyWrapType>` | *Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`. |
+| `key_compression_type` | `std::optional<spec::KeyCompressionType>` | *Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`. |
 | `key_wrapping_specification` | `std::optional<Item>` | *Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`. |
 
 ## The response

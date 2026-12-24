@@ -48,7 +48,7 @@ auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 | `add_attribute(id, attr)` | Add Attribute | `client.add_attribute(key, attr).send()` |
 | `set_attribute(id, attr)` | Set Attribute | `client.set_attribute(key, attr).send()` |
 | `modify_attribute(id, attr)` | Modify Attribute | `client.modify_attribute(key, attr).send()` |
-| `delete_attribute(id, tag)` | Delete Attribute | `client.delete_attribute(key, spec::Tag::Comment).send()` |
+| `delete_attribute(id, tag)` | Delete Attribute | `client.delete_attribute(key, spec::Tag::Comment).send()`; for a vendor's attribute, a [reference](vendors.md#vendor-attributes-by-vendor-and-name) instead of the tag |
 | `re_key(id)` | Re-key | `client.re_key(key).send()` |
 | `re_key_key_pair(priv_id)` | Re-key Key Pair | `client.re_key_key_pair(priv).send()` |
 | `certify(id)` | Certify | `client.certify(pub).certificate_request_type(type).certificate_request(csr).send()` |
@@ -85,5 +85,6 @@ client.retire(
         kmipkit::spec::RevocationReasonCode::CessationOfOperation));
 ```
 
-If `reason` is omitted (`std::nullopt`), `retire` defaults to
+`retire` takes the identifier as a text only, not as an `Id`: of a response, pass
+`created.unique_identifier.text`. If `reason` is omitted (`std::nullopt`), `retire` defaults to
 `RevocationReasonCode::CessationOfOperation`.

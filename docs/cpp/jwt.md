@@ -15,8 +15,10 @@ const std::string header =
     R"({"alg":")" + signer.algorithm() + R"(","typ":"JWT","kid":")" + signer.kid() + R"("})";
 ```
 
-An RSA key signs with RS256; for another algorithm of RSA, say which:
-`kmipkit::JwsKey signer(client, id, "PS256")`. A `JwsKey` does not change, its
+An RSA key signs with RS256, and an Ed25519 or Ed448 key with `EdDSA`; for another
+algorithm of the key, say which: `kmipkit::JwsKey signer(client, id, "PS256")`, or
+`"Ed25519"`, the name of the key. `signer.jwk()` is the public key as a JSON Web Key.
+A `JwsKey` does not change, its
 copies are the same key, and many threads use one at once, each with a client of
 the [pool](concurrency.md).
 

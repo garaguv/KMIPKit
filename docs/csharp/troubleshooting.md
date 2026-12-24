@@ -212,7 +212,8 @@ handling them in C#.
    `WithProfile(Profile.Find(...))` or run `client.DetectProfile()` / `Probe.Run`.
 4. To inspect the raw unreadable bytes while diagnosing, set
    `WithKeepUnreadAnswer(4096)` and read `error.UnreadAnswer?.Text()`, then call
-   `error.UnreadAnswer?.Erase()`.
+   `error.UnreadAnswer?.Erase()`. It can hold keys and passwords: do not write it
+   to a log.
 5. Over TTLV, use `client.SendRaw(request)` to view the payload as raw `Item`s.
 
 ## The response is about another object

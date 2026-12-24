@@ -35,16 +35,31 @@ if (end == kmipkit::ServeEnd::RolesRestored) {
 
 ## Advanced example
 
-Accept a server connection on a `Listener` and see how it ended:
+A program that must always be ready for the server handles both endings. If the
+server gave the role back, it does its own work and serves again on the same
+connection. If the connection was closed or failed, it connects again after a
+pause.
 
 ```cpp
-kmipkit::Handler handler{};
-
-auto conn = listener.accept();
-if (conn.serve(handler) == kmipkit::ServeEnd::RolesRestored) {
-    std::cout << "Server gave the roles back\n";
+opts.timeout = std::chrono::milliseconds(-1); // wait for a request as long as it takes
+opts.exchange_timeout = std::chrono::milliseconds(-1);
+for (;;) {
+    try {
+        auto connected = kmipkit::Client::connect(opts);
+        while (connected.serve(handler) == kmipkit::ServeEnd::RolesRestored) {
+            connected.ping(kmipkit::PingRequest{}); // this end is the client: its own work
+        }
+        std::cout << "the server closed the connection\n";
+    } catch (const kmipkit::Error& error) {
+        std::cerr << "the connection failed: " << error.message() << '\n';
+    }
+    std::this_thread::sleep_for(std::chrono::seconds(10));
 }
 ```
+
+With no `timeout`, a server that disappears without closing the connection is not
+noticed. Give a limit that is longer than the silences you expect, if that
+matters: `serve` then throws `TimeoutError`.
 
 <!-- generated: reference -->
 

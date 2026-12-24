@@ -157,8 +157,10 @@ The client answers these ([how](server-requests.md)).
 ## Notes on naming
 
 Three KMIP operation names are reserved keywords in C++ (`register`, `export`,
-and `import`). On `Client`, `AsyncPool`, and `Batch`, they are named:
+and `import`). They are named:
 
-- `register_object(RegisterRequest)`
-- `export_object(ExportRequest)`
-- `import_object(ImportRequest)`
+| On `Client` and `AsyncPool` | On `Batch` |
+|---|---|
+| `register_object(RegisterRequest)` | `add_register_object(RegisterRequest)` |
+| `export_object(ExportRequest)` | `add_export_object(ExportRequest)` |
+| `import_object(ImportRequest)` | `add_import_object(ImportRequest)` |

@@ -206,7 +206,9 @@ catch (KmipException error) when (error.UnreadAnswer is not null)
 }
 ```
 
-See [exceptions](errors.md#the-answer-that-could-not-be-read) and
+The answer can hold keys and passwords: keep it only while diagnosing, and do
+not write `Bytes()` or `Text()` to a log. See
+[exceptions](errors.md#the-answer-that-could-not-be-read) and
 [settings](settings.md#an-answer-that-cannot-be-read).
 
 ## Without a server

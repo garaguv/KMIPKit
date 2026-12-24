@@ -20,33 +20,46 @@ negated. One the object does not have counts as zero, or false.
 
 ## Basic example
 
-Increment a numeric counter attribute on an object without reading it first:
+Make the *Protection Period* of a key one day longer, without reading it first:
 
 ```cpp
 kmipkit::AdjustAttributeRequest req{};
 req.unique_identifier = kmipkit::Id::of(key);
 req.attribute_reference = kmipkit::Structures::attribute_reference(
-    kmipkit::spec::Tag::RotateGeneration);
+    kmipkit::spec::Tag::ProtectionPeriod);
 req.adjustment_type = kmipkit::spec::AdjustmentType::Increment;
+req.adjustment_value = kmipkit::Item::interval(
+    kmipkit::spec::Tag::AdjustmentValue, 24 * 60 * 60); // in seconds
 auto res = client.adjust_attribute(req);
 ```
 
 ## Advanced example
 
-Adjust an attribute by an explicit delta value and supply per-call options:
+Make it 30 days shorter, with an option of the call, and read what is left, which
+the answer does not have:
 
 ```cpp
 kmipkit::AdjustAttributeRequest req{};
 req.unique_identifier = kmipkit::Id::of(key);
 req.attribute_reference = kmipkit::Structures::attribute_reference(
-    kmipkit::spec::Tag::RotateGeneration);
-req.adjustment_type = kmipkit::spec::AdjustmentType::Increment;
-req.adjustment_value = kmipkit::Item::integer(kmipkit::spec::Tag::AdjustmentValue, 5);
+    kmipkit::spec::Tag::ProtectionPeriod);
+req.adjustment_type = kmipkit::spec::AdjustmentType::Decrement;
+req.adjustment_value = kmipkit::Item::interval(
+    kmipkit::spec::Tag::AdjustmentValue, 30 * 24 * 60 * 60);
 
 kmipkit::CallOptions call{};
 call.exchange_timeout = std::chrono::milliseconds(5000);
-auto res = client.send(req, call);
+(void)client.send(req, call);
+
+auto left = client.get_attributes(key).attribute(kmipkit::spec::Tag::ProtectionPeriod).send();
+if (const auto* period = left.attributes.get(kmipkit::spec::Tag::ProtectionPeriod)) {
+    std::cout << period->as_interval().value_or(0) / (24 * 60 * 60) << " days\n";
+}
 ```
+
+The type of the amount is that of the attribute: `Item::interval`,
+`Item::integer` or `Item::long_integer`. Without it the change is of 1. A Boolean
+attribute takes `AdjustmentType::Negate` and no amount.
 
 <!-- generated: reference -->
 

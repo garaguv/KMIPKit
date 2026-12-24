@@ -95,5 +95,11 @@ so that if a server replies with malformed or unexpected TTLV/JSON/XML, the
 thrown `kmipkit::Error` carries the exact bytes in `err.unread_answer()`. The
 `UnreadAnswer` has `bytes()` (the start of the answer, as many as were asked
 for), `length()` (how long the whole answer was), `truncated()`, `encoding()`
-and `text()` (the bytes as text, for a log). It can hold key material:
-`erase()` overwrites it, as its destructor does.
+and `text()` (the bytes for a person: JSON and XML as they are, TTLV in
+hexadecimal).
+
+It is off by default, and only for diagnosing: the answer can hold keys,
+passwords and plaintext, and nothing hides them in `bytes()` or `text()`. Do not
+write them to a log. The message, the hint and `what()` of the error, the trace
+and the library's logs never have them. `erase()` overwrites both, as the
+destructor does ([secrets](../secrets.md)).

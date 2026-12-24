@@ -4,10 +4,12 @@ Part of the [C++ guide](../cpp.md). Complete example:
 [`bindings/cpp/examples/probe.cpp`](../../bindings/cpp/examples/probe.cpp). See
 also [the profile probe](../probe.md).
 
-When `kmipkit::has_probe()` is true (the default in release builds of
-`kmipkit_c`), the C++ binding exposes `kmipkit::Probe` to measure what a KMIP
-server supports and generate a profile YAML and Markdown report without leaving
-test objects behind on the server.
+`kmipkit::Probe` measures what a KMIP server supports and generates a profile
+YAML and Markdown report without leaving test objects behind on the server.
+`kmipkit::has_probe()` is false, and its functions throw `LibraryError`, only if
+`kmipkit::cpp` was compiled with `KMIP_NO_PROBE` defined, as it must be for a
+`kmipkit_c` [built without the probe](../c/building.md#without-the-asynchronous-pool-or-the-probe).
+The releases have it.
 
 ## Running a probe programmatically
 
@@ -35,8 +37,8 @@ The ports are `opts.tls_port` and `opts.https_port`. `opts.connection.port`
 stays 0, as `ProbeOptions` leaves it: set it back to 0 if you assign the whole
 `opts.connection`. It has no `trace` either: `Probe::run` refuses one.
 
-To interrupt a long probe cleanly from another thread, pass a
-`kmipkit::ProbeStop` via `opts.stop` and call `stop.stop()`. The request under
+To interrupt a long probe cleanly from another thread, give the address of a
+`kmipkit::ProbeStop` in `opts.stop` and call its `stop()`. The request under
 way is waited for and the objects of the run are destroyed before `Probe::run`
 returns, with `report.stopped` true and no profile.
 
@@ -55,6 +57,7 @@ returns, with `report.stopped` true and no profile.
 | `record` | Keep every exchange, without credentials or key material, in `report.transcript`. | `false` |
 | `replay` | A transcript to play back instead of talking to a server, with the `run_id` and the `date` of its run. | Talk to the server. |
 | `progress` | A function told the number and the text of each request before it is sent. | Nobody is told. |
+| `stop` | The address of the `ProbeStop` that stops `Probe::run`. It must live until `run` returns. `Probe::cleanup` does not look at it: it runs to its end. | Nothing stops it. |
 
 ### The report
 
@@ -93,3 +96,5 @@ the same flags as the standalone binary (pass arguments without `argv[0]`):
 ```cpp
 std::int32_t exit_code = kmipkit::Probe::command({"--help"});
 ```
+
+A second argument, the address of a `ProbeStop`, lets another thread stop it.

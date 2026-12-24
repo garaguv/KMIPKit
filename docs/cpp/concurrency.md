@@ -38,7 +38,7 @@ What is set on a borrowed client (`set_trace`, `set_request_hook`,
 ## Without blocking: the asynchronous pool
 
 `kmipkit::AsyncPool` is backed by the asynchronous Tokio runtime inside
-`kmipkit_c` (when `kmipkit::has_async()` is true) and exposes every KMIP
+`kmipkit_c` and exposes every KMIP
 operation and all 24 fluent shortcuts returning `std::future<Response>`:
 
 ```cpp
@@ -56,6 +56,11 @@ auto r2 = f2.get();
 `AsyncPool` also supports `send(req, call_opts, stop_token)`,
 `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`,
 `detect_profile(stop_token)`, and `retire(id, reason, state, stop_token)`.
+`in_flight()` is how many requests and batches sent with it have not finished.
+
+`kmipkit::has_async()` is false, and `AsyncPool::open` throws `LibraryError`, only if
+`kmipkit::cpp` was compiled with `KMIP_NO_ASYNC` defined, as it must be for a
+`kmipkit_c` [built without the pool](../c/building.md#without-the-asynchronous-pool-or-the-probe).
 
 A [request hook](request-hook.md) and a trace of an `AsyncPool` run on the
 library's own thread: they must be quick and must not block, nor wait for a

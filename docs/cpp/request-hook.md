@@ -124,8 +124,10 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 - **With an `AsyncPool` it runs on the library's thread**: it must not block,
   nor wait for a future of the pool. `validate_request` and `preview_request`
   run it on the thread that calls them.
-- **It cannot use or close its client or pool**: that throws `LibraryError`
-  inside the hook, which refuses the request.
+- **It cannot use or close its `Client`, nor close its `Pool` or wait in its
+  `get()`**: that throws `LibraryError` inside the hook, which refuses the request.
+  That of an `AsyncPool` may use the pool, but not close it nor wait for an answer
+  ([what is safe](safety.md#raii-and-ownership)).
 - **What it captures** lives until the hook is replaced, or its client or pool
   is closed or destroyed. On an `AsyncPool`, one that was replaced lives until the
   requests sent before are answered.

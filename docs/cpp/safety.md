@@ -75,5 +75,5 @@ with `secure_zero` on destruction, reassignment, or explicit `.wipe()`. An
 are a `Secret`. The request a transport is handed is the library's own buffer, which it
 erases; a copy that the transport keeps is its own to erase. Plain copies are yours to erase: `Item::encode`,
 `Secret::to_utf8`, and a preview. Every
-request struct, response struct, `ClientOptions`, `ListenerOptions`, and
-`UnreadAnswer` also provides `.wipe()` / `.erase()` to clear secrets in place.
+request struct, response struct, `ClientOptions` and `ListenerOptions` has
+`.wipe()`, and `UnreadAnswer` has `.erase()`, to clear the secrets in place.

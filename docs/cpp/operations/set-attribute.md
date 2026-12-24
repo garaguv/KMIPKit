@@ -27,7 +27,7 @@ auto res = client.set_attribute(
 
 ## Advanced example
 
-Set a boolean attribute such as *Always Sensitive* or *Extractable* using `SetAttributeRequest`:
+Say with `SetAttributeRequest` that the server may no longer give the key out (*Extractable*):
 
 ```cpp
 kmipkit::SetAttributeRequest req{};
