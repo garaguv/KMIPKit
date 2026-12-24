@@ -12,6 +12,7 @@ product, Cosmian KMS. This page is how Go spells it.
 | `kmipkit.VendorTag(product, name)` | A vendor's tag, found by the name the product gives it, as a `kmipkit.Tag`. |
 | `kmipkit.VendorValue(product, tag, name)` | A vendor's value of an enumeration, as a number. |
 | `kmipkit.VendorProduct(name)`, `kmipkit.VendorProducts()` | The full name of a product from its first word; every product the library has tables for. |
+| `kmipkit.VendorTags(product)`, `kmipkit.VendorValues(product)` | Everything the product adds, each a `kmipkit.VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on). |
 | `kmipkit.Vendor{Product: ..., Versioned: true, Major: 5, Minor: 30}` | "The server is this product", in any version or in that one. |
 | `Options.Vendors`, `client.AddVendor(vendor)` | Tells a client. |
 | `Attributes.Add(item)` | A vendor's attribute, sent among the others. |

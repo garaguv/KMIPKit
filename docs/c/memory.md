@@ -220,7 +220,7 @@ function:
 | What | Returned by | Freed with |
 |---|---|---|
 | `kmip_buffer` (bytes), started from `KMIP_BUFFER_INIT` (a `size` of 0 is refused) | `kmip_object_key_bytes`, `kmip_item_encode`, `kmip_item_encode_naming`, `kmip_respond`, `kmip_connection_peer_certificate`, `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`, `kmip_blind_index_new_key`, `kmip_jws_key_sign`, `kmip_signing_key_sign`, `kmip_byok_wrap` | `kmip_buffer_free` |
-| `char *` (text) | `kmip_item_describe`, `kmip_item_copy_text`, `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`, `kmip_mask_describe`, `kmip_request_preview`, `kmip_async_request_preview`, `kmip_client_copy_tls_detail`, `kmip_connection_peer`, `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set` | `kmip_string_free` |
+| `char *` (text) | `kmip_item_describe`, `kmip_item_copy_text`, `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`, `kmip_mask_describe`, `kmip_request_preview`, `kmip_async_request_preview`, `kmip_client_copy_tls_detail`, `kmip_async_pool_copy_tls_detail`, `kmip_connection_peer`, `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set` | `kmip_string_free` |
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#memory-buffer -->
 ```c

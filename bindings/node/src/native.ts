@@ -631,6 +631,15 @@ export function readSized<L extends Layout>(layout: L, at: Pointer): Struct<L> {
   return new Struct(layout, memory, 0, at);
 }
 
+/** The numbers of a list of C. */
+export function readNumbers(of: Struct<typeof ffi.kmip_u32_list>): number[] {
+  const count = of.get('count');
+  const at = of.get('items');
+  if (at === null) return [];
+  const memory = addon().read(at, count * 4);
+  return Array.from({ length: count }, (_, index) => memory.readUInt32LE(index * 4));
+}
+
 /** Writes `bytes` in memory of C. */
 export function writeBytes(at: Pointer, bytes: Uint8Array): void {
   addon().write(at, bytes);

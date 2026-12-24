@@ -16,6 +16,13 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   from memory or in PKCS#12, and an encrypted key.
 - The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
   central server.
+- `Options.credentials`: credentials of any type (device, attestation, one-time password,
+  ticket...) sent by every connection made with the options, those of a `Pool` or an
+  `AsyncPool` included.
+- `AsyncPool.tlsDetails`: what TLS agreed on (version, cipher suite, key exchange
+  group) for the connections of an asynchronous pool.
+- `vendorTags` and `vendorValues`: every tag and enumeration value
+  that a vendor's product adds to KMIP, each a `VendorEntry`.
 
 ### Fixed
 

@@ -134,6 +134,20 @@ func (p *AsyncPool) Closed() bool {
 // Version is the version of KMIP the pool speaks.
 func (p *AsyncPool) Version() Version { return p.version }
 
+// TLSDetails is what TLS agreed on for the pool's connections: that of the one
+// used last, known from the moment the pool is made. false when the transport
+// is not TLS, the pool is closed or kmipkit_c is older than 1.4.0.
+func (p *AsyncPool) TLSDetails() (TLSDetails, bool) {
+	var details TLSDetails
+	err := p.with(func(pool *C.kmip_async_pool) error {
+		details = readTLSDetails(func(which C.uint32_t) *C.char {
+			return C.kmipkit_go_async_pool_copy_tls_detail(pool, which)
+		})
+		return nil
+	})
+	return details, err == nil && details.Version != ""
+}
+
 // InFlight is how many requests and batches sent with the pool are not
 // finished. A request counts until the library's completion function, which
 // hands its answer to the waiting call, has returned: the call can resume

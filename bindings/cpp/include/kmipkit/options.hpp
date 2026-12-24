@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "kmipkit/enums.hpp"
+#include "kmipkit/item.hpp"
 #include "kmipkit/logs.hpp"
 #include "kmipkit/profile.hpp"
 #include "kmipkit/request_hook.hpp"
@@ -60,6 +61,10 @@ struct ClientOptions {
 
     std::optional<std::string> username{};
     std::optional<Secret> password{};
+    /// More credentials sent with every request, of any type (device, attestation, one-time password,
+    /// ticket...): *Credential* structures, sent after that of `username`. Every connection made with
+    /// these options sends them: those of a pool, synchronous or asynchronous, and those opened again.
+    std::vector<Item> credentials{};
 
     std::vector<Vendor> vendors{};
     std::optional<ConnectionMode> connection{};
@@ -121,6 +126,7 @@ struct ClientOptions {
         pkcs12.wipe();
         if (pkcs12_password) pkcs12_password->wipe();
         if (password) password->wipe();
+        for (Item& credential : credentials) credential.wipe();
     }
 };
 

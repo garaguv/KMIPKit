@@ -304,6 +304,21 @@ impl Pool {
         self.shared.size - self.shared.permits.available_permits()
     }
 
+    /// What TLS agreed on for the pool's connection used last, of those
+    /// nobody is using now: what
+    /// [`aio::Client::tls_details`](Client::tls_details) says of the one a
+    /// client has. `None` when all are in use, none is open, or it is not
+    /// TLS.
+    pub fn tls_details(&self) -> Option<crate::transport::tls::TlsDetails> {
+        // Taken out and put back: a transport of the program may answer this,
+        // and none of its functions runs with the state locked.
+        let _permit = self.shared.permits.try_acquire().ok()?;
+        let client = self.shared.state().idle.pop()?;
+        let details = client.tls_details();
+        self.shared.state().idle.push(client);
+        details
+    }
+
     /// Where the pool is: what tells it from any other alive.
     #[cfg(feature = "opentelemetry")]
     pub(crate) fn address(&self) -> usize {

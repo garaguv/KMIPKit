@@ -14,7 +14,16 @@ import { attempt, constantName, KmipError, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Owned } from './life.ts';
 import type { Arena, Pointer, Struct } from './native.ts';
-import { lib, library, LibraryError, readBytes, readText, readValue } from './native.ts';
+import {
+  lib,
+  library,
+  LibraryError,
+  readBytes,
+  readNumbers,
+  readSized,
+  readText,
+  readValue,
+} from './native.ts';
 import { bytes, fields, flag, kindOf, list, long, number, snake, text } from './values.ts';
 
 /** `value` as a tag. @internal */
@@ -688,6 +697,69 @@ export function vendorProducts(): string[] {
   return Array.from({ length: count }, (_, index) =>
     readText(lib().kmip_vendor_product_at(index))!,
   );
+}
+
+/** One tag, or one enumeration value, that a vendor's product adds to KMIP (`vendorTags`,
+ * `vendorValues`). */
+export interface VendorEntry {
+  /** The number of the tag, or of the value. */
+  value: number;
+  /** A name for people: `'Certificate Attributes'`. */
+  name: string;
+  /** The name the product uses in JSON and XML, or null if it is always written in hexadecimal,
+   * because the product's name is one KMIP gives to something else. */
+  wireName: string | null;
+  /** The type of a tag's value (`ItemType`); null for an enumeration value. */
+  itemType: number | null;
+  /** The name of the enumeration in the specification; null for a tag. */
+  enumeration: string | null;
+  /** The standard tags whose values are of that enumeration; empty for a tag. */
+  tags: number[];
+  /** The first version of the product known to have it. */
+  since: string;
+  /** Whether the product introduced it in `since`; if not, that is the oldest version checked. */
+  introduced: boolean;
+  /** The last version that has it, or null while it is still there. */
+  until: string | null;
+}
+
+function vendorEntry(at: Pointer): VendorEntry {
+  const c = readSized(ffi.kmip_vendor_entry, at);
+  return {
+    value: c.get('value'),
+    name: readText(c.get('name'))!,
+    wireName: readText(c.get('wire_name')),
+    itemType: c.get('item_type') || null,
+    enumeration: readText(c.get('enumeration')),
+    tags: readNumbers(c.get('tags')),
+    since: readText(c.get('since'))!,
+    introduced: c.get('introduced'),
+    until: readText(c.get('until')),
+  };
+}
+
+/** Every tag a vendor's product adds to KMIP; empty if the product is not known. It needs kmipkit_c
+ * 1.4.0. */
+export function vendorTags(product: string): VendorEntry[] {
+  const given = text(product, 'the name of a product');
+  return withArena((arena) => {
+    const of = arena.text(given);
+    return Array.from({ length: lib().kmip_vendor_tag_count(of) }, (_, index) =>
+      vendorEntry(lib().kmip_vendor_tag_at(of, index)!),
+    );
+  });
+}
+
+/** Every value a vendor's product adds to the enumerations of KMIP; empty if the product is not
+ * known. It needs kmipkit_c 1.4.0. */
+export function vendorValues(product: string): VendorEntry[] {
+  const given = text(product, 'the name of a product');
+  return withArena((arena) => {
+    const of = arena.text(given);
+    return Array.from({ length: lib().kmip_vendor_value_count(of) }, (_, index) =>
+      vendorEntry(lib().kmip_vendor_value_at(of, index)!),
+    );
+  });
 }
 
 /** The number of a vendor's tag from the name of its product and the name the vendor writes it with

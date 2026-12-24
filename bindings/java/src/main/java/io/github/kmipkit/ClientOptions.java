@@ -61,6 +61,7 @@ public final class ClientOptions {
     private static final long POOL_WAIT = offset("pool_wait_ms");
     private static final long USERNAME = offset("username");
     private static final long PASSWORD = offset("password");
+    private static final long CREDENTIALS = offset("credentials");
     private static final long VENDORS = offset("vendors");
     private static final long EXTENSION_NAMES = offset("extension_names");
     private static final long ENUMERATION_NAMES = offset("enumeration_names");
@@ -121,6 +122,7 @@ public final class ClientOptions {
     private Duration poolWait;
     private String username;
     private String password;
+    private final List<Item> credentials = new ArrayList<>();
     private final List<Vendor> vendors = new ArrayList<>();
     private ExtensionNames extensionNames;
     private EnumerationNames enumerationNames;
@@ -502,6 +504,23 @@ public final class ClientOptions {
     public ClientOptions credential(String username, String password) {
         this.username = username;
         this.password = password;
+        return this;
+    }
+
+    /**
+     * One more credential sent with every request, of any type (device,
+     * attestation, one-time password, ticket...): a <em>Credential</em>
+     * structure. Every connection made with these options sends it: those of
+     * a pool, synchronous or asynchronous, and those opened again. They are
+     * sent after that of {@link #credential(String, String)}, in the order
+     * they were added.
+     *
+     * @param credential the <em>Credential</em> item; what is not one fails
+     *     when connecting, with {@link ErrorKind#INVALID_ARGUMENT}
+     * @return these options
+     */
+    public ClientOptions credential(Item credential) {
+        this.credentials.add(Objects.requireNonNull(credential, "credential"));
         return this;
     }
 
@@ -936,6 +955,9 @@ public final class ClientOptions {
         o.set(JAVA_LONG, POOL_WAIT, millis(poolWait));
         o.set(ADDRESS, USERNAME, marshal.cText(username, "ClientOptions.username"));
         o.set(ADDRESS, PASSWORD, marshal.cText(password, "ClientOptions.password"));
+        if (!credentials.isEmpty()) {
+            marshal.items(o, CREDENTIALS, credentials);
+        }
         int vendorCount = vendors.size();
         if (vendorCount > 0) {
             MemorySegment array = marshal.allocate(
@@ -1002,6 +1024,7 @@ public final class ClientOptions {
             "exchangeTimeout", exchangeTimeout,
             "username", username,
             "password", password == null ? null : "<set>",
+            "credentials", credentials.isEmpty() ? null : "<set>",
             "vendors", vendors.isEmpty() ? null : vendors,
             "profile", profile,
             "tagNames", tagNames,

@@ -188,6 +188,14 @@ name)` and `vendor_value(product, tag, name)` turn the names a vendor
 writes into numbers (0 if not known), and `Naming` does for `Item.decode`
 and `Item.encode` what `Options` does for a connection.
 
+`vendor_tags(product)` and `vendor_values(product)` list everything the
+product adds, each a `VendorEntry` with its number (`value`), its names
+(`name` for people, `wire_name` in JSON and XML), the type of a tag
+(`item_type`) or the enumeration of a value (`enumeration`, and the `tags`
+that hold it), and the versions of the product that have it (`since`, `until`;
+`introduced`, whether it appeared in the first or that is only the oldest one
+checked) (from 1.4.0 on).
+
 ## Limits
 
 These are the library's, the same in every language

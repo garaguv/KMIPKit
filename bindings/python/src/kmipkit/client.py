@@ -130,7 +130,8 @@ Trace = Callable[[Event], None]
 
 @dataclass(frozen=True)
 class TlsDetails:
-    """What TLS agreed on for a connection (`Client.tls_details`): a program
+    """What TLS agreed on for a connection (`Client.tls_details`,
+    `AsyncPool.tls_details`): a program
     checks with it that a server accepted what was asked of it, such as a
     post-quantum group (`Options.groups`).
 
@@ -149,6 +150,17 @@ class TlsDetails:
     version: str
     cipher_suite: str | None
     group: str | None
+
+
+def _tls_details(copy: Callable[[int], Any]) -> TlsDetails | None:
+    """What a function of the library says of each detail; None without a version."""
+    version, suite, group = (
+        _take_string(copy(detail))
+        for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
+    )
+    if version is None:
+        return None
+    return TlsDetails(version=version, cipher_suite=suite, group=group)
 
 
 @dataclass(frozen=True)
@@ -682,6 +694,11 @@ class Options:
             in milliseconds. 0: the default (for ever); negative: for ever.
         username: *Username* of a credential sent with every request.
         password: Its *Password*.
+        credentials: More credentials sent with every request, of any type
+            (device, attestation, one-time password, ticket...):
+            *Credential* structures, sent after that of `username`. Every
+            connection made with these options sends them: those of a pool,
+            synchronous or asynchronous, and those opened again.
         vendors: The products the server is (`Vendor`, or the name).
         extension_names: `ExtensionNames`: how a vendor's items are written.
         enumeration_names: `EnumerationNames`: how enumerations are written.
@@ -769,6 +786,7 @@ class Options:
     pool_wait_ms: int = 0
     username: str | None = None
     password: str | None = field(default=None, repr=False)
+    credentials: Sequence[Item] = field(default_factory=tuple, repr=False)
     vendors: Sequence[Vendor | str] = field(default_factory=tuple)
     extension_names: int = 0
     enumeration_names: int = 0
@@ -1026,6 +1044,10 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.text(value, f"Options.{name}"))
+    if options.credentials:
+        _convert.to_c_field(
+            c, "credentials", "items", options.credentials, keep, what="Options.credentials"
+        )
     if options.vendors:
         vendors = [_vendor(v, keep) for v in options.vendors]
         c.vendors.items = keep.array(_ffi.kmip_vendor, vendors)
@@ -1136,8 +1158,9 @@ class _Changeable(Uncopied):
 
     def add_credential(self, credential: Item) -> None:
         """Adds a credential sent with every request from now on: a
-        *Credential* structure (the options cover user and password; this
-        covers the rest: device, attestation, ticket...)."""
+        *Credential* structure. For one the program gets once connected, such
+        as the ticket of a *Login*; one it has from the start goes in
+        `Options.credentials`."""
         if not isinstance(credential, Item):
             raise TypeError(f"a credential is an Item, not {type(credential).__name__}")
         # A copy: another thread may be changing it.
@@ -1321,13 +1344,7 @@ class Client(_Changeable, Operations):
         those of the last connection opened. None when no connection is open
         (after a failure, until the next request opens another)."""
         with self._life.call() as handle:
-            version, suite, group = (
-                _take_string(_lib().kmip_client_copy_tls_detail(handle, detail))
-                for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
-            )
-        if version is None:
-            return None
-        return TlsDetails(version=version, cipher_suite=suite, group=group)
+            return _tls_details(lambda detail: _lib().kmip_client_copy_tls_detail(handle, detail))
 
     # ---- Sending ---------------------------------------------------------
 

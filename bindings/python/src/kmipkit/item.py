@@ -812,6 +812,79 @@ def vendor_products() -> list[str]:
     return [bytes(c.kmip_vendor_product_at(index)).decode("utf-8") for index in range(count)]
 
 
+@dataclass(frozen=True)
+class VendorEntry:
+    """One tag, or one enumeration value, that a vendor's product adds to KMIP
+    (`vendor_tags`, `vendor_values`).
+
+    Attributes:
+        value: The number of the tag, or of the value.
+        name: A name for people: `"Certificate Attributes"`.
+        wire_name: The name the product uses in JSON and XML. None if it is
+            always written in hexadecimal, because the product's name is one
+            KMIP gives to something else.
+        item_type: The type of a tag's value; None for an enumeration value.
+        enumeration: The name of the enumeration in the specification; None
+            for a tag.
+        tags: The standard tags whose values are of that enumeration; empty
+            for a tag.
+        since: The first version of the product known to have it.
+        introduced: Whether the product introduced it in `since`; if not,
+            that is the oldest version checked.
+        until: The last version that has it, or None while it is still there.
+    """
+
+    value: int
+    name: str
+    wire_name: str | None
+    item_type: ItemType | None
+    enumeration: str | None
+    tags: tuple[Tag, ...]
+    since: str
+    introduced: bool
+    until: str | None
+
+
+def _said(text: bytes | None) -> str | None:
+    return None if text is None else text.decode("utf-8")
+
+
+def _vendor_entries(product: str, count: Any, at: Any) -> list[VendorEntry]:
+    of = _text(product)
+    entries = []
+    for index in range(count(of)):
+        entry = at(of, index).contents
+        entries.append(
+            VendorEntry(
+                value=entry.value,
+                name=_said(entry.name) or "",
+                wire_name=_said(entry.wire_name),
+                item_type=ItemType(entry.item_type) if entry.item_type else None,
+                enumeration=_said(entry.enumeration),
+                tags=tuple(Tag(entry.tags.items[n]) for n in range(entry.tags.count)),
+                since=_said(entry.since) or "",
+                introduced=entry.introduced,
+                until=_said(entry.until),
+            )
+        )
+    return entries
+
+
+def vendor_tags(product: str) -> list[VendorEntry]:
+    """Every tag a vendor's product adds to KMIP; empty if the product is not
+    known. From 1.4.0 on: `NotImplementedError` with an older kmipkit_c."""
+    c = _library.lib_since("1.4.0")
+    return _vendor_entries(product, c.kmip_vendor_tag_count, c.kmip_vendor_tag_at)
+
+
+def vendor_values(product: str) -> list[VendorEntry]:
+    """Every value a vendor's product adds to the enumerations of KMIP; empty
+    if the product is not known. From 1.4.0 on: `NotImplementedError` with an
+    older kmipkit_c."""
+    c = _library.lib_since("1.4.0")
+    return _vendor_entries(product, c.kmip_vendor_value_count, c.kmip_vendor_value_at)
+
+
 def vendor_tag(product: str, name: str) -> int:
     """The number of a vendor's tag from the name of its product and the name
     the vendor writes it with in JSON and XML; 0 if either is not known."""
@@ -829,6 +902,7 @@ def vendor_value(product: str, tag: int, name: str) -> int:
 __all__ = [
     "Item",
     "Naming",
+    "VendorEntry",
     "abi_version",
     "library_version",
     "mask_describe",
@@ -839,7 +913,9 @@ __all__ = [
     "vendor_product",
     "vendor_products",
     "vendor_tag",
+    "vendor_tags",
     "vendor_value",
+    "vendor_values",
 ]
 
 

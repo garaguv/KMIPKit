@@ -261,6 +261,19 @@ static int misuse(void)
     connection.password = "hunter2";
     refused(&options, "password needs username");
     connection.password = NULL;
+    kmip_item *device = kmip_item_structure(KMIP_TAG_CREDENTIAL);
+    kmip_item_add(device, kmip_item_enumeration(KMIP_TAG_CREDENTIAL_TYPE,
+                                                KMIP_CREDENTIAL_TYPE_DEVICE));
+    kmip_item_add(device, kmip_item_structure(KMIP_TAG_CREDENTIAL_VALUE));
+    const kmip_item *credentials[] = {device};
+    connection.credentials.items = credentials;
+    connection.credentials.count = 1;
+    connection.username = "alice";
+    refused(&options, "a probe takes one credential");
+    connection.username = NULL;
+    kmip_item_free(device);
+    connection.credentials.items = NULL;
+    connection.credentials.count = 0;
 
     const uint32_t five = 5;
     options.transports.items = &five;

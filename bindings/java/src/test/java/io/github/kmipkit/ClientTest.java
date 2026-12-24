@@ -269,6 +269,9 @@ class ClientTest {
             assertEquals("TLSv1.3", details.version());
             assertTrue(details.cipherSuite().isPresent());
             assertEquals(java.util.Optional.of("secp384r1"), details.group());
+            try (AsyncPool pool = AsyncPool.open(TestServer.get().options().groups("secp384r1"), 1)) {
+                assertEquals(java.util.Optional.of(details), pool.tlsDetails());
+            }
         }
         KmipException refused = assertThrows(KmipException.class,
             () -> Client.connect(TestServer.get().options().groups("NO-SUCH-GROUP")));

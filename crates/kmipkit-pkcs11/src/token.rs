@@ -745,11 +745,10 @@ impl Object {
         let public = match &self.kind {
             Kind::Aes(length) if kind == CKA_VALUE_LEN => return number(ulong(*length)),
             Kind::Rsa(key) => rsa_attribute(key, kind),
-            Kind::Ec(key, curve) => match (kind, self.class) {
-                // The point is of the public key alone.
-                (CKA_EC_POINT, CKO_PRIVATE_KEY) => Ok(None),
-                _ => ec_attribute(key, *curve, kind),
-            },
+            // The point also with the private key: PKCS#11 has it in the public
+            // one alone, but the provider of OpenSSL reads the public half of a
+            // private key from it, and without it .NET takes no EC key for TLS.
+            Kind::Ec(key, curve) => ec_attribute(key, *curve, kind),
             _ => Ok(None),
         };
         match public {

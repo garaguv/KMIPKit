@@ -337,6 +337,7 @@ class kmip_options(Structure):
         ("request_hook", kmip_request_hook),
         ("request_hook_user", c_void_p),
         ("groups", c_char_p),
+        ("credentials", kmip_item_list),
     ]
 
 
@@ -390,6 +391,21 @@ class kmip_transport(Structure):
         ("user", c_void_p),
         ("exchange", CFUNCTYPE(None, c_void_p, c_void_p, c_size_t, c_void_p)),
         ("close", CFUNCTYPE(None, c_void_p)),
+    ]
+
+
+class kmip_vendor_entry(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("value", c_uint32),
+        ("item_type", c_uint32),
+        ("name", c_char_p),
+        ("wire_name", c_char_p),
+        ("enumeration", c_char_p),
+        ("tags", kmip_u32_list),
+        ("since", c_char_p),
+        ("introduced", c_bool),
+        ("until", c_char_p),
     ]
 
 
@@ -2255,6 +2271,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_vendor_product": (c_char_p, (c_char_p,)),
     "kmip_vendor_product_count": (c_size_t, ()),
     "kmip_vendor_product_at": (c_char_p, (c_size_t,)),
+    "kmip_vendor_tag_count": (c_size_t, (c_char_p,)),
+    "kmip_vendor_tag_at": (POINTER(kmip_vendor_entry), (c_char_p, c_size_t)),
+    "kmip_vendor_value_count": (c_size_t, (c_char_p,)),
+    "kmip_vendor_value_at": (POINTER(kmip_vendor_entry), (c_char_p, c_size_t)),
     "kmip_vendor_tag": (c_uint32, (c_char_p, c_char_p)),
     "kmip_vendor_value": (c_uint32, (c_char_p, c_uint32, c_char_p)),
     "kmip_send": (c_uint32, (c_void_p, c_uint32, c_void_p, c_void_p, POINTER(c_void_p))),
@@ -2280,6 +2300,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_pool_in_flight": (c_size_t, (c_void_p,)),
     "kmip_async_pool_size": (c_size_t, (c_void_p,)),
     "kmip_async_pool_idle": (c_size_t, (c_void_p,)),
+    "kmip_async_pool_copy_tls_detail": (c_void_p, (c_void_p, c_uint32)),
     "kmip_async_pool_in_use": (c_size_t, (c_void_p,)),
     "kmip_async_pool_add_credential": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_async_pool_remove_credential": (c_uint32, (c_void_p, c_void_p, c_void_p, POINTER(c_void_p))),
@@ -2425,11 +2446,16 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 OPTIONAL: dict[str, str] = {
     "kmip_openssl_version": "1.1.0",
     "kmip_pool_in_use": "1.2.0",
+    "kmip_vendor_tag_count": "1.4.0",
+    "kmip_vendor_tag_at": "1.4.0",
+    "kmip_vendor_value_count": "1.4.0",
+    "kmip_vendor_value_at": "1.4.0",
     "kmip_async_pool_new": "async",
     "kmip_async_pool_version": "async",
     "kmip_async_pool_in_flight": "async",
     "kmip_async_pool_size": "async",
     "kmip_async_pool_idle": "async",
+    "kmip_async_pool_copy_tls_detail": "async 1.4.0",
     "kmip_async_pool_in_use": "async 1.2.0",
     "kmip_async_pool_add_credential": "async",
     "kmip_async_pool_remove_credential": "async",

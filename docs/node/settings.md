@@ -52,6 +52,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `encoding` | `Encoding.TTLV` | `Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML` |
 | `versions` | the one the server prefers | The KMIP versions to accept. One: that one, without asking. |
 | `username`, `password` | none | A credential sent with every request |
+| `credentials` | none | More credentials, of any type: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)) |
 | `connection` | `Connection.PERSISTENT` | One connection kept open, or one per request (`Connection.PER_REQUEST`) |
 
 ### Timeouts

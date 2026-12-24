@@ -1,10 +1,12 @@
 package io.github.kmipkit;
 
+import java.lang.foreign.MemorySegment;
 import java.util.Optional;
+import java.util.function.IntFunction;
 
 /**
  * What TLS agreed on for a connection: the version, the cipher suite and the
- * key exchange group ({@link Client#tlsDetails()}). A program checks with it
+ * key exchange group ({@link Client#tlsDetails()}, {@link AsyncPool#tlsDetails()}). A program checks with it
  * that a server accepted what was asked of it, such as a post-quantum group
  * ({@link ClientOptions#groups(String)}).
  *
@@ -19,4 +21,12 @@ import java.util.Optional;
  *     Empty when the key exchange used no group (TLS 1.2 with RSA key
  *     transport or finite-field Diffie-Hellman)
  */
-public record TlsDetails(String version, Optional<String> cipherSuite, Optional<String> group) {}
+public record TlsDetails(String version, Optional<String> cipherSuite, Optional<String> group) {
+    /** What {@code copy}, a function of the library, says of each detail; empty without a version. */
+    static Optional<TlsDetails> read(IntFunction<MemorySegment> copy) {
+        String version = Read.ownedText(copy.apply(Abi.TLS_DETAIL_VERSION));
+        return version == null ? Optional.empty() : Optional.of(new TlsDetails(version,
+            Optional.ofNullable(Read.ownedText(copy.apply(Abi.TLS_DETAIL_CIPHER_SUITE))),
+            Optional.ofNullable(Read.ownedText(copy.apply(Abi.TLS_DETAIL_GROUP)))));
+    }
+}

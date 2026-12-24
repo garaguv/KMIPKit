@@ -131,6 +131,7 @@ from .errors import (
 from .item import (
     Item,
     Naming,
+    VendorEntry,
     abi_version,
     library_path,
     library_version,
@@ -143,7 +144,9 @@ from .item import (
     vendor_product,
     vendor_products,
     vendor_tag,
+    vendor_tags,
     vendor_value,
+    vendor_values,
 )
 from .jws import JwsKey, jwk_set
 from .probe import (
@@ -259,6 +262,7 @@ __all__ = [
     "Transport",
     "UnreadAnswer",
     "Vendor",
+    "VendorEntry",
     "Verdict",
     "abi_version",
     "disable_logging",
@@ -278,5 +282,7 @@ __all__ = [
     "vendor_product",
     "vendor_products",
     "vendor_tag",
+    "vendor_tags",
     "vendor_value",
+    "vendor_values",
 ]

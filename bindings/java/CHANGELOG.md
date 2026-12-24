@@ -25,6 +25,16 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   another function that its call calls (a trace), throw `IllegalStateException`, as
   those of a `Client` do: they waited for ever.
 
+### Added
+
+- `ClientOptions.credential(Item)`: a credential of any type (device, attestation, one-time
+  password, ticket...) sent by every connection made with the options, those of a `Pool` or
+  an `AsyncPool` included.
+- `AsyncPool.tlsDetails()`: what TLS agreed on (version, cipher suite, key exchange
+  group) for the connections of an asynchronous pool.
+- `Kmip.vendorTags` and `Kmip.vendorValues`: every tag and enumeration value
+  that a vendor's product adds to KMIP, each a `VendorEntry`.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed

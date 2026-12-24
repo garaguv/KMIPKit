@@ -196,6 +196,9 @@ static Optional<String> agreedGroup(Client client) {
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
 
+An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its
+connection used last, which is known from the moment the pool is made.
+
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
@@ -546,9 +549,21 @@ ClientOptions withPassword = new ClientOptions().host("kms.example.com")
     .credential("ana", "the password");
 ```
 
-The options take only these two. The other kinds KMIP defines (device,
-attestation, one-time password, hashed password, ticket) are built as the
-*Credential* structure they are and added to a client that is connected. A
+The other kinds KMIP defines (device, attestation, one-time password, hashed
+password, ticket) are built as the *Credential* structure they are, and given
+to the options too, one call for each:
+
+```java
+ClientOptions asDevice = new ClientOptions().host("kms.example.com")
+    .credential(Item.structure(Tag.CREDENTIAL,
+        Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
+        Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042"))));
+```
+
+Every connection made with the options sends them: those of a `Pool` or an
+`AsyncPool`, and those opened again after a failure.
+
+A credential the program gets later is added to a client that is connected. A
 ticket comes from the server:
 
 ```java

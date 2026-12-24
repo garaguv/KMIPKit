@@ -128,6 +128,7 @@ which one was agreed on, is a setting:
 |---|---|---|
 | `groups` | OpenSSL's | The groups to offer, in OpenSSL's syntax. |
 | `kmip_client_copy_tls_detail(client, detail)` | | What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`"TLSv1.3"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`"TLS_AES_256_GCM_SHA384"`) or `KMIP_TLS_DETAIL_GROUP` (`"X25519MLKEM768"`). Null when no connection is open, or there is no group. |
+| `kmip_async_pool_copy_tls_detail(pool, detail)` | | The same of an asynchronous pool, for the connection used last. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on. |
 
 ```c
 options.groups = "X25519MLKEM768:x25519";  /* hybrid first, x25519 if not */
@@ -383,12 +384,12 @@ sends a KMIP *Credential* of type *Username and Password* with every
 request, besides or instead of the client certificate. `password` needs
 `username`.
 
-The options take no other. Any other credential (device, attestation,
-ticket) is a *Credential* structure built as an item
-([items](messages.md#items-any-structure-of-kmip)) and added to the client
-after connecting, to an asynchronous pool (`kmip_async_pool_add_credential`),
-or to each client taken from a pool, where it lasts until the client is given
-back:
+Any other credential (device, attestation, one-time password, ticket) is a
+*Credential* structure built as an item
+([items](messages.md#items-any-structure-of-kmip)) and given in
+`credentials`, as many as needed. Every connection made with the options
+sends them: each one of a pool, synchronous or asynchronous, and those
+opened again after a failure.
 
 ```c
 kmip_item *value = kmip_item_structure(KMIP_TAG_CREDENTIAL_VALUE);
@@ -400,11 +401,20 @@ built &= kmip_item_add(credential, kmip_item_enumeration(KMIP_TAG_CREDENTIAL_TYP
                                                          KMIP_CREDENTIAL_TYPE_DEVICE));
 built &= kmip_item_add(credential, value);
 
-if (built && kmip_client_add_credential(client, credential, &error) == KMIP_STATUS_OK) {
-    /* Sent with every request from now on. */
+const kmip_item *credentials[] = {credential};
+options.credentials.items = credentials;
+options.credentials.count = 1;
+if (built) {
+    kmip_status status = kmip_connect(&options, &client, &error);
+    /* Sent with every request, that of the version included. */
 }
 kmip_item_free(credential); /* the client has its own copy */
 ```
+
+A credential the program gets later, such as the ticket of a *Login*, is
+added to the client with `kmip_client_add_credential`, or to an asynchronous
+pool with `kmip_async_pool_add_credential`. On a client taken from a pool it
+lasts until the client is given back.
 
 `kmip_client_remove_credential` stops sending it: it removes every
 credential equal to the item given, added this way or given in the

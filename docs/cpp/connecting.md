@@ -66,6 +66,9 @@ if (const auto tls = client.tls_details()) { // nothing: no connection open
   finite-field Diffie-Hellman. Over HTTPS, the details are those of the last
   connection opened.
 
+An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its
+connection used last, which is known from the moment the pool is made.
+
 ## Transports and encodings
 
 The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`,
@@ -102,14 +105,27 @@ opts.username = "service-account";
 opts.password = kmipkit::Secret("s3cr3t");
 ```
 
-Additional KMIP credentials (such as a ticket from *Login* or a
-`Structures::username_password_credential(...)` item) can be attached to an open
-connection with `client.add_credential(item)` and removed with
+The other types of KMIP (device, attestation, one-time password, hashed password,
+ticket) are *Credential* structures, given as items:
+
+```cpp
+using namespace kmipkit;
+opts.credentials.push_back(Item::structure(
+    Tag::Credential,
+    {Item::enumeration(Tag::CredentialType, spec::CredentialType::Device),
+     Item::structure(
+         Tag::CredentialValue, {Item::text(Tag::DeviceSerialNumber, "SN-0042")})}));
+```
+
+Every connection made with the options sends them: those of a `Pool` or an
+`AsyncPool`, and those opened again after a failure.
+
+A credential the program gets later, such as the ticket of a *Login*, is attached
+to an open connection with `client.add_credential(item)` and removed with
 `client.remove_credential(item)`. An `AsyncPool` has both too, for every thread
 that shares it ([changing the pool](concurrency.md#changing-the-asynchronous-pool)).
-`ClientOptions` takes only the user name and the password: with a `Pool`, add
-any other credential to each client it lends, where it lasts until the client is
-returned.
+With a `Pool`, it is added to each client it lends, where it lasts until the
+client is returned.
 
 `Structures::username_password_credential` copies the password into an `Item`,
 which erases it when destroyed.

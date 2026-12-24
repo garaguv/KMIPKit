@@ -55,6 +55,23 @@ func TestNamesAndStatuses(t *testing.T) {
 	_, ok = kmipkit.VendorProduct("no such product")
 	expect(t, !ok, "no vendor product")
 	expect(t, len(kmipkit.VendorProducts()) >= 1 && kmipkit.VendorProducts()[0] == "Cosmian KMS", "products")
+	var listed int
+	for _, entry := range kmipkit.VendorTags("cosmian") {
+		if entry.WireName == "CertificateAttributes" {
+			listed++
+			tag, _ := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
+			expect(t, entry.Value == uint32(tag) && entry.ItemType == kmipkit.ItemTypeStructure &&
+				entry.Since == "5.30.0" && !entry.Introduced && entry.Enumeration == "", "a tag of a vendor")
+		}
+	}
+	for _, entry := range kmipkit.VendorValues("cosmian") {
+		if entry.WireName == "GCMSIV" {
+			listed++
+			expect(t, entry.Enumeration == "Block Cipher Mode" && len(entry.Tags) == 1 &&
+				entry.Tags[0] == kmipkit.TagBlockCipherMode, "a value of a vendor")
+		}
+	}
+	expect(t, listed == 2 && len(kmipkit.VendorTags("no such product")) == 0, "what a vendor adds")
 	tag, ok := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
 	expect(t, ok && tag == kmipkit.CosmianTagCertificateAttributes, "vendor tag")
 	expect(t, tag >= kmipkit.TagExtensionFirst && tag <= kmipkit.TagExtensionLast, "vendor range")
@@ -1498,4 +1515,42 @@ func TestAnOptionalFieldHasAGetter(t *testing.T) {
 	expect(t, (&kmipkit.QueryResponse{}).GetVendorIdentification() == "", "a field that is absent")
 	var none *kmipkit.QueryResponse
 	expect(t, none.GetVendorIdentification() == "", "a nil response")
+}
+
+// A credential of the options is in every connection of a pool, and nothing
+// shows its secret.
+func TestCredentialsOfTheOptions(t *testing.T) {
+	device := kmipkit.Structure(kmipkit.TagCredential,
+		kmipkit.Enumeration(kmipkit.TagCredentialType, kmipkit.CredentialTypeDevice),
+		kmipkit.Structure(kmipkit.TagCredentialValue,
+			kmipkit.Text(kmipkit.TagDeviceSerialNumber, "SN-0042"),
+			kmipkit.Text(kmipkit.TagPassword, "hunter2")))
+	options := needServer(t).options()
+	options.Username = "someone"
+	options.Credentials = []*kmipkit.Item{device}
+	expect(t, !strings.Contains(fmt.Sprintf("%+v", options), "hunter2"), "the options print no password")
+	pool, err := kmipkit.NewPool(options, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	for range 2 {
+		client, err := pool.Acquire(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer client.Close()
+		preview, err := client.PreviewRequest(&kmipkit.DiscoverVersionsRequest{}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expect(t, strings.Contains(preview, "SN-0042") && strings.Contains(preview, "someone"), preview)
+		expect(t, !strings.Contains(preview, "hunter2"), "a preview shows no password")
+		if _, err := client.DiscoverVersions(context.Background(), &kmipkit.DiscoverVersionsRequest{}); err != nil {
+			t.Error(err)
+		}
+	}
+	options.Credentials = []*kmipkit.Item{kmipkit.Text(kmipkit.TagUsername, "not a credential")}
+	_, err = kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "not a credential")
 }

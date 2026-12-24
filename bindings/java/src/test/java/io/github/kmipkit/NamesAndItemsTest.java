@@ -42,6 +42,16 @@ class NamesAndItemsTest {
         assertEquals("Cosmian KMS", Kmip.vendorProduct("cosmian"));
         assertNull(Kmip.vendorProduct("no such product"));
         assertEquals("Cosmian KMS", Kmip.vendorProducts().get(0));
+        VendorEntry tag = Kmip.vendorTags("cosmian").stream()
+            .filter(entry -> "CertificateAttributes".equals(entry.wireName())).findFirst().orElseThrow();
+        assertEquals(new VendorEntry(Kmip.vendorTag("Cosmian KMS", "CertificateAttributes"), "Certificate Attributes",
+            "CertificateAttributes", io.github.kmipkit.spec.ItemType.STRUCTURE, null, java.util.List.of(), "5.30.0",
+            false, null), tag);
+        VendorEntry value = Kmip.vendorValues("cosmian").stream()
+            .filter(entry -> "GCMSIV".equals(entry.wireName())).findFirst().orElseThrow();
+        assertEquals("Block Cipher Mode", value.enumeration());
+        assertEquals(java.util.List.of(io.github.kmipkit.spec.Tag.BLOCK_CIPHER_MODE), value.tags());
+        assertEquals(java.util.List.of(), Kmip.vendorTags("no such product"));
         assertEquals(Cosmian.TAG_CERTIFICATE_ATTRIBUTES, Kmip.vendorTag("Cosmian KMS", "CertificateAttributes"));
         assertEquals(0, Kmip.vendorTag("Cosmian KMS", "NoSuchTag"));
         assertTrue(Cosmian.TAG_CERTIFICATE_ATTRIBUTES >= Extensions.TAG_FIRST

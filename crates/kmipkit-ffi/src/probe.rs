@@ -20,7 +20,7 @@ use kmipkit_probe::{
 };
 
 use crate::client::{
-    credential_of, host_of, kmip_options, tls_of, version_number, versions_of, wait,
+    credentials_of, host_of, kmip_options, tls_of, version_number, versions_of, wait,
 };
 use crate::memory::{self, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_pointer, guard_value, guard_void};
@@ -107,7 +107,7 @@ pub struct kmip_probe_options {
     /// `insecure_skip_verification`, `cipher_*`, `groups`,
     /// `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
     /// `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
-    /// `password`, `https_path`, and in `versions` the versions of KMIP to
+    /// `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
     /// measure (none: every one the server answers in). The probe opens
     /// every connection and tries every setting itself, so any other field
     /// that is set is refused
@@ -464,7 +464,13 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
     // SAFETY: the same.
     read.tls = waiting(unsafe { tls_of(&connection) }?, &connection);
     // SAFETY: the same.
-    read.credential = unsafe { credential_of(&connection) }?;
+    let mut credentials = unsafe { credentials_of(&connection) }?;
+    if credentials.len() > 1 {
+        return Err(Failure::argument(
+            "connection.credentials: a probe takes one credential, that of username included",
+        ));
+    }
+    read.credential = credentials.pop();
     // SAFETY: the same.
     read.versions = unsafe { versions_of(&connection.versions) }?;
     // SAFETY: the same.

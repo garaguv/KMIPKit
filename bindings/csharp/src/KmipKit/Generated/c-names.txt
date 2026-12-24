@@ -1547,6 +1547,7 @@ kmip_async_pkcs11	AsyncPool.Pkcs11Async
 kmip_async_poll	AsyncPool.PollAsync
 kmip_async_pool_add_credential	AsyncPool.AddCredential()
 kmip_async_pool_add_vendor	AsyncPool.AddVendor()
+kmip_async_pool_copy_tls_detail	AsyncPool.TlsDetails()
 kmip_async_pool_idle	AsyncPool.Idle
 kmip_async_pool_in_flight	AsyncPool.InFlight
 kmip_async_pool_in_use	AsyncPool.InUse
@@ -2077,6 +2078,7 @@ kmip_options.cipher_suites	ClientOptions.CipherSuites
 kmip_options.connect_retry	ClientOptions.ConnectRetry
 kmip_options.connect_timeout_ms	ClientOptions.ConnectTimeout
 kmip_options.connection	ClientOptions.Connection
+kmip_options.credentials	ClientOptions.Credentials
 kmip_options.encoding	ClientOptions.Encoding
 kmip_options.enumeration_names	ClientOptions.EnumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.ExchangeTimeout
@@ -2322,6 +2324,16 @@ kmip_vendor.minor	Vendor.Minor
 kmip_vendor.patch	Vendor.Patch
 kmip_vendor.product	Vendor.Product
 kmip_vendor.versioned	Vendor.Versioned
+kmip_vendor_entry	VendorEntry
+kmip_vendor_entry.enumeration	VendorEntry.Enumeration
+kmip_vendor_entry.introduced	VendorEntry.Introduced
+kmip_vendor_entry.item_type	VendorEntry.ItemType
+kmip_vendor_entry.name	VendorEntry.Name
+kmip_vendor_entry.since	VendorEntry.Since
+kmip_vendor_entry.tags	VendorEntry.Tags
+kmip_vendor_entry.until	VendorEntry.Until
+kmip_vendor_entry.value	VendorEntry.Value
+kmip_vendor_entry.wire_name	VendorEntry.WireName
 kmip_vendor_product	Kmip.VendorProduct()
 kmip_vendor_tag	Kmip.VendorTag()
 kmip_vendor_value	Kmip.VendorValue()
