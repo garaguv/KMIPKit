@@ -114,6 +114,7 @@ package kmipkit
 #include <stdlib.h>
 #include <string.h>
 #include "kmipkit.h"
+#include "shim.h"
 
 // kmip_openssl_version is looked up when it is called, not linked: a
 // kmipkit_c older than 1.1.0 lacks it, and the package still builds and
@@ -142,6 +143,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 	"unsafe"
 )
 
@@ -304,12 +306,79 @@ type Error struct {
 	// NotInVersion is true when the request was refused because something
 	// it uses does not exist in the version of KMIP the connection speaks.
 	NotInVersion bool
+	// Values is what the error knows as values, apart from its text: the
+	// identifiers of an answer about another object, the versions the server
+	// offered, where a profile is wrong... Nil if it has none of them, or if
+	// kmipkit_c is older than 1.4.0.
+	Values *ErrorValues
 
 	// unread is what UnreadAnswer gives: unexported, so that no verb of
 	// fmt and no encoding/json shows it.
 	unread *UnreadAnswer
 	// detail is what Detail gives.
 	detail string
+}
+
+// ErrorValues is what an error knows as values, apart from its text
+// (Error.Values). What is not of the failure is empty or 0.
+type ErrorValues struct {
+	// RequestedIdentifier: the answer is about another object, and this is
+	// the identifier the request named.
+	RequestedIdentifier string
+	// AnsweredIdentifier is the identifier that answer carries.
+	AnsweredIdentifier string
+	// UnreadableAttributes are the tags of the attributes of the answer that
+	// are not as KMIP defines them.
+	UnreadableAttributes []Tag
+	// ServerVersions: no version of KMIP in common, and these are those the
+	// server offered, as "1.4".
+	ServerVersions []string
+	// Waited is how long the call waited for a pool whose connections were
+	// all in use (StatusPoolTimeout).
+	Waited time.Duration
+	// VendorItem: the version of the vendor's product lacks something of the
+	// request, and this is the name of the tag or value.
+	VendorItem string
+	// Product is that product.
+	Product string
+	// ProductVersion is its version: "5.30.0".
+	ProductVersion string
+	// ProfileFile: a profile was refused, and this is its file, if it was
+	// read from one.
+	ProfileFile string
+	// ProfileLine is the line, from 1; 0 when it is about the whole profile.
+	ProfileLine int
+	// ProfileColumn is the column, from 1; 0 with no line.
+	ProfileColumn int
+	// ProfileKey is the key the problem is in: "settings[2].value".
+	ProfileKey string
+}
+
+// getErrorValues copies the values an error has, or nil if it has none.
+func getErrorValues(failure *C.kmip_error) *ErrorValues {
+	v := C.kmipkit_go_error_get_values(failure)
+	if v == nil {
+		return nil
+	}
+	values := &ErrorValues{
+		RequestedIdentifier: goText(v.requested_identifier),
+		AnsweredIdentifier:  goText(v.answered_identifier),
+		ServerVersions:      getTexts(v.server_versions),
+		VendorItem:          goText(v.vendor_item),
+		Product:             goText(v.product),
+		ProductVersion:      goText(v.product_version),
+		ProfileFile:         goText(v.profile_file),
+		ProfileLine:         int(v.profile_line),
+		ProfileColumn:       int(v.profile_column),
+		ProfileKey:          goText(v.profile_key),
+	}
+	if v.waited_ms > 0 {
+		values.Waited = time.Duration(v.waited_ms) * time.Millisecond
+	}
+	for _, tag := range unsafe.Slice(v.unreadable_attributes.items, int(v.unreadable_attributes.count)) {
+		values.UnreadableAttributes = append(values.UnreadableAttributes, Tag(tag))
+	}
+	return values
 }
 
 // Origin is where the error comes from: OriginServer if the server answered
@@ -492,6 +561,7 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		NothingWasSent:    bool(C.kmip_error_nothing_was_sent(failure)),
 		ConnectionFailure: bool(C.kmip_error_is_connection_failure(failure)),
 		NotInVersion:      bool(C.kmip_error_is_not_in_version(failure)),
+		Values:            getErrorValues(failure),
 		unread:            getUnreadAnswer(failure),
 		detail:            goText(C.kmip_error_detail(failure)),
 	}

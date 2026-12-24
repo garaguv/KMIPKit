@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -79,6 +80,36 @@ private:
     std::string text_;
 };
 
+/// What an error knows as values, apart from its text (`Error::values`). What is not of the failure
+/// is empty or 0.
+struct ErrorValues {
+    /// The answer is about another object: the identifier the request named.
+    std::string requested_identifier{};
+    /// The identifier that answer carries.
+    std::string answered_identifier{};
+    /// The tags of the attributes of the answer that are not as KMIP defines them.
+    std::vector<Tag> unreadable_attributes{};
+    /// No version of KMIP in common: those the server offered, as `"1.4"`.
+    std::vector<std::string> server_versions{};
+    /// Every connection of the pool was in use: how long the call waited.
+    std::optional<std::chrono::milliseconds> waited{};
+    /// The version of the vendor's product lacks something of the request: the name of the tag or
+    /// value.
+    std::string vendor_item{};
+    /// That product.
+    std::string product{};
+    /// Its version: `"5.30.0"`.
+    std::string product_version{};
+    /// A profile was refused: its file, if it was read from one.
+    std::string profile_file{};
+    /// The line, from 1; 0 when it is about the whole profile.
+    std::size_t profile_line{0};
+    /// The column, from 1; 0 with no line.
+    std::size_t profile_column{0};
+    /// The key the problem is in: `"settings[2].value"`.
+    std::string profile_key{};
+};
+
 /// Base exception thrown for all KMIPKit errors.
 class Error : public std::runtime_error {
 public:
@@ -96,6 +127,7 @@ public:
         bool connection_failure{false};
         bool not_in_version{false};
         std::optional<UnreadAnswer> unread_answer;
+        std::optional<ErrorValues> values;
     };
 
     explicit Error(Fields fields);
@@ -122,6 +154,12 @@ public:
     [[nodiscard]] bool nothing_was_sent() const noexcept { return fields_.nothing_was_sent; }
     [[nodiscard]] bool is_connection_failure() const noexcept { return fields_.connection_failure; }
     [[nodiscard]] bool is_not_in_version() const noexcept { return fields_.not_in_version; }
+    /// What the error knows as values, apart from its text: the identifiers of an answer about
+    /// another object, the versions the server offered, where a profile is wrong... None if it has
+    /// none of them, or if kmipkit_c is older than 1.4.0.
+    [[nodiscard]] const std::optional<ErrorValues>& values() const noexcept {
+        return fields_.values;
+    }
     [[nodiscard]] const std::optional<UnreadAnswer>& unread_answer() const noexcept {
         return fields_.unread_answer;
     }

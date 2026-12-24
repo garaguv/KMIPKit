@@ -39,6 +39,46 @@ from ._names import CONSTANT_PREFIXES, NAMES
 from .constants import Encoding, Origin, Status
 
 
+@dataclass(frozen=True, kw_only=True)
+class ErrorValues:
+    """What an error knows as values, apart from its text
+    (`KmipError.values`). What is not of the failure is None, empty or 0.
+
+    Attributes:
+        requested_identifier: The answer is about another object: the
+            identifier the request named.
+        answered_identifier: The identifier that answer carries.
+        unreadable_attributes: The tags of the attributes of the answer that
+            are not as KMIP defines them.
+        server_versions: No version of KMIP in common: those the server
+            offered, as `"1.4"`.
+        waited_ms: Every connection of the pool was in use: how long the call
+            waited, in milliseconds.
+        vendor_item: The version of the vendor's product lacks something of
+            the request: the name of the tag or value.
+        product: That product.
+        product_version: Its version: `"5.30.0"`.
+        profile_file: A profile was refused: its file, if it was read from
+            one.
+        profile_line: The line, from 1; 0 when it is about the whole profile.
+        profile_column: The column, from 1; 0 with no line.
+        profile_key: The key the problem is in: `"settings[2].value"`.
+    """
+
+    requested_identifier: str | None = None
+    answered_identifier: str | None = None
+    unreadable_attributes: tuple[int, ...] = ()
+    server_versions: tuple[str, ...] = ()
+    waited_ms: int | None = None
+    vendor_item: str | None = None
+    product: str | None = None
+    product_version: str | None = None
+    profile_file: str | None = None
+    profile_line: int = 0
+    profile_column: int = 0
+    profile_key: str | None = None
+
+
 @dataclass(frozen=True, kw_only=True, repr=False)
 class UnreadAnswer:
     """The start of an answer that arrived whole and could not be read (TTLV
@@ -124,6 +164,11 @@ class KmipError(Exception):
         is_connection_failure: Whether the connection is what failed.
         is_not_in_version: Whether the request uses something the KMIP
             version of the connection does not have.
+        values: What the error knows as values, apart from its text
+            (`ErrorValues`): the identifiers of an answer about another
+            object, the versions the server offered, where a profile is
+            wrong... None if it has none of them, or if the library is older
+            than 1.4.0.
         unread_answer: The start of an answer that arrived whole and could
             not be read (`InvalidResponse`), if the client was told to keep
             it (`keep_unread_answer`); None otherwise. It can hold secrets:
@@ -149,6 +194,7 @@ class KmipError(Exception):
     is_connection_failure: bool
     is_not_in_version: bool
     unread_answer: UnreadAnswer | None
+    values: ErrorValues | None
 
     #: The kind of an error a program makes without saying which.
     _kind: ClassVar[Status] = Status.INVALID_ARGUMENT
@@ -168,6 +214,7 @@ class KmipError(Exception):
         is_connection_failure: bool = False,
         is_not_in_version: bool = False,
         unread_answer: UnreadAnswer | None = None,
+        values: ErrorValues | None = None,
     ) -> None:
         super().__init__(message)
         if kind is None:
@@ -193,6 +240,7 @@ class KmipError(Exception):
         self.is_connection_failure = is_connection_failure
         self.is_not_in_version = is_not_in_version
         self.unread_answer = unread_answer
+        self.values = values
 
     @property
     def origin(self) -> Origin:
@@ -423,6 +471,33 @@ def _unread_answer(c: Any, handle: int) -> UnreadAnswer | None:
     )
 
 
+def _values(c: Any, handle: int) -> ErrorValues | None:
+    """A copy of what the error knows as values; None with a library older
+    than the function: an error is made with any."""
+    pointer = c.kmip_error_get_values(handle) if _library.has_release("1.4.0") else None
+    if not pointer:
+        return None
+    v = pointer.contents
+    return ErrorValues(
+        requested_identifier=_text(v.requested_identifier),
+        answered_identifier=_text(v.answered_identifier),
+        unreadable_attributes=tuple(
+            v.unreadable_attributes.items[n] for n in range(v.unreadable_attributes.count)
+        ),
+        server_versions=tuple(
+            _text(v.server_versions.items[n]) or "" for n in range(v.server_versions.count)
+        ),
+        waited_ms=None if v.waited_ms < 0 else v.waited_ms,
+        vendor_item=_text(v.vendor_item),
+        product=_text(v.product),
+        product_version=_text(v.product_version),
+        profile_file=_text(v.profile_file),
+        profile_line=v.profile_line,
+        profile_column=v.profile_column,
+        profile_key=_text(v.profile_key),
+    )
+
+
 def error_from(status: int, handle: int | None) -> KmipError:
     """The exception of a failed call, read from its `kmip_error` (which is
     not freed here; it may be null)."""
@@ -457,6 +532,7 @@ def error_from(status: int, handle: int | None) -> KmipError:
         is_connection_failure=bool(c.kmip_error_is_connection_failure(handle)),
         is_not_in_version=bool(c.kmip_error_is_not_in_version(handle)),
         unread_answer=_unread_answer(c, handle),
+        values=_values(c, handle),
     )
 
 

@@ -75,6 +75,7 @@ public sealed class ProfilesAndProbeTest
         Profile.Validate(yaml);
 
         var bad = Assert.Throws<KmipLibraryException>(() => Profile.Validate("not: [valid: profile"));
+        Assert.True(bad.Values?.ProfileLine > 0);
         Assert.Equal(ErrorKind.InvalidArgument, bad.Kind);
 
         var loaded = Profile.FromFile(examplePath, "1.2.0");

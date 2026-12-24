@@ -126,6 +126,7 @@ sent: True
 | `nothing_was_sent` | Whether it is certain that the server received nothing, so that the request can be sent again safely. |
 | `is_connection_failure` | Whether the connection is what failed. |
 | `is_not_in_version` | Whether the request uses what the KMIP version of the connection does not have. |
+| `values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `"1.4"`), `waited_ms` (for a pool whose connections were all in use), `vendor_item`, `product` and `product_version` (what the version of a vendor's product lacks), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them, or if the library is older than 1.4.0. |
 | `unread_answer` | For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](#an-answer-that-cannot-be-read), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets. |
 
 - `str(error)` is the message, and the hint on a second line. `error.args`

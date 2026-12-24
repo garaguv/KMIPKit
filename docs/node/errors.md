@@ -114,6 +114,7 @@ nothing was sent: false
 | `nothingWasSent` | Whether it is certain that the server received nothing |
 | `isConnectionFailure` | Whether the connection is what failed |
 | `isNotInVersion` | Whether the request uses what the KMIP version of the connection does not have |
+| `values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `"1.4"`), `waitedMs` (for a pool whose connections were all in use), `vendorItem`, `product` and `productVersion` (what the version of a vendor's product lacks), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them, or if the library is older than 1.4.0. |
 | `unreadAnswer` | [Below](#an-answer-that-cannot-be-read); or `null` |
 
 The texts are for people and change between versions: decide by the class,

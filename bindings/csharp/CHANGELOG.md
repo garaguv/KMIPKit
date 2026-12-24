@@ -30,6 +30,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   group) for the connections of an asynchronous pool.
 - `Kmip.VendorTags` and `Kmip.VendorValues`: every tag and enumeration value
   that a vendor's product adds to KMIP, each a `VendorEntry`.
+- `KmipException.Values`: what an error knows as values, an
+  `ErrorValues`: the identifiers of an answer about another object, the
+  attributes not read, the versions the server offered, the time waited for a
+  pool, what a product lacks, and where a profile is wrong.
 
 ## [1.3.0] - 2026-12-24
 

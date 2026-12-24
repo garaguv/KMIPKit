@@ -124,6 +124,24 @@ class kmip_buffer(Structure):
 
 kmip_status = c_uint32
 
+
+class kmip_error_values(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("requested_identifier", c_char_p),
+        ("answered_identifier", c_char_p),
+        ("unreadable_attributes", kmip_u32_list),
+        ("server_versions", kmip_text_list),
+        ("waited_ms", c_int64),
+        ("vendor_item", c_char_p),
+        ("product", c_char_p),
+        ("product_version", c_char_p),
+        ("profile_file", c_char_p),
+        ("profile_line", c_size_t),
+        ("profile_column", c_size_t),
+        ("profile_key", c_char_p),
+    ]
+
 kmip_log_function = CFUNCTYPE(None, c_void_p, c_uint32, c_char_p, c_char_p)
 
 
@@ -2134,6 +2152,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_error_unread_answer_length": (c_size_t, (c_void_p,)),
     "kmip_error_unread_answer_encoding": (c_uint32, (c_void_p,)),
     "kmip_error_unread_answer_text": (c_char_p, (c_void_p,)),
+    "kmip_error_get_values": (POINTER(kmip_error_values), (c_void_p,)),
     "kmip_error_clone": (c_void_p, (c_void_p,)),
     "kmip_error_free": (None, (c_void_p,)),
     "kmip_status_name": (c_char_p, (c_uint32,)),
@@ -2444,6 +2463,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
 # The functions a library built without one of its features lacks, and the
 # feature.
 OPTIONAL: dict[str, str] = {
+    "kmip_error_get_values": "1.4.0",
     "kmip_openssl_version": "1.1.0",
     "kmip_pool_in_use": "1.2.0",
     "kmip_vendor_tag_count": "1.4.0",

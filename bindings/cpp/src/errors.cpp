@@ -1,5 +1,6 @@
 #include "kmipkit/errors.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 
 #include <cctype>
 #include <string>
@@ -82,6 +83,31 @@ std::string translate_c_names(std::string_view text) {
 
 namespace {
 
+/// None with a kmipkit_c that is older than the function: an error is made with any.
+std::optional<ErrorValues> error_values(const kmip_error* err) {
+    const auto get = reinterpret_cast<decltype(&kmip_error_get_values)>(find("kmip_error_get_values"));
+    const kmip_error_values* v = get != nullptr ? get(err) : nullptr;
+    if (v == nullptr) {
+        return std::nullopt;
+    }
+    ErrorValues values{};
+    values.requested_identifier = get_text(v->requested_identifier);
+    values.answered_identifier = get_text(v->answered_identifier);
+    values.unreadable_attributes = get_u32_list<Tag>(v->unreadable_attributes);
+    values.server_versions = get_texts(v->server_versions);
+    if (v->waited_ms >= 0) {
+        values.waited = std::chrono::milliseconds(v->waited_ms);
+    }
+    values.vendor_item = get_text(v->vendor_item);
+    values.product = get_text(v->product);
+    values.product_version = get_text(v->product_version);
+    values.profile_file = get_text(v->profile_file);
+    values.profile_line = v->profile_line;
+    values.profile_column = v->profile_column;
+    values.profile_key = get_text(v->profile_key);
+    return values;
+}
+
 Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
     Error::Fields fields{};
     fields.kind = static_cast<ErrorKind>(err != nullptr ? kmip_error_status(err) : status);
@@ -114,6 +140,7 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
         fields.nothing_was_sent = kmip_error_nothing_was_sent(err);
         fields.connection_failure = kmip_error_is_connection_failure(err);
         fields.not_in_version = kmip_error_is_not_in_version(err);
+        fields.values = error_values(err);
 
         const kmip_bytes unread = kmip_error_unread_answer(err);
         const std::size_t orig_len = kmip_error_unread_answer_length(err);

@@ -59,6 +59,7 @@ try {
 - `result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them.
 - `correlation_value()`: asynchronous correlation token on `PendingError`.
 - `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates.
+- `values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `"1.4"`), `waited` (for a pool whose connections were all in use), `vendor_item`, `product` and `product_version` (what the version of a vendor's product lacks), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them, or if the library is older than 1.4.0.
 - `unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](diagnostics.md#keeping-unreadable-responses)).
 
 ## Was anything sent?

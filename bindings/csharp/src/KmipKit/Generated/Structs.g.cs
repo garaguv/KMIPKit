@@ -50,6 +50,24 @@ internal unsafe struct KmipBuffer
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipErrorValues
+{
+    public nuint Size;
+    public nint RequestedIdentifier;
+    public nint AnsweredIdentifier;
+    public KmipU32List UnreadableAttributes;
+    public KmipTextList ServerVersions;
+    public long WaitedMs;
+    public nint VendorItem;
+    public nint Product;
+    public nint ProductVersion;
+    public nint ProfileFile;
+    public nuint ProfileLine;
+    public nuint ProfileColumn;
+    public nint ProfileKey;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipId
 {
     public nint Text;

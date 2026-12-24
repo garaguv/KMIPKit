@@ -185,6 +185,9 @@ def test_a_refused_profile_says_where_and_why(tmp_path: Path) -> None:
         message = refused.value.message
         assert "line 6" in message
         assert "settings[0].setting" in message and "identifier_check" in message
+        values = refused.value.values
+        assert values is not None
+        assert (values.profile_line, values.profile_key) == (6, "settings[0].setting")
     with pytest.raises(kmipkit.InvalidArgument):
         Profile.from_text(NEVER, "1.0.0")
     with pytest.raises(kmipkit.InvalidArgument):

@@ -208,6 +208,9 @@ test('an answer about another object is refused, unless told', async () => {
   await assert.rejects(other.get(id), (error) => {
     assert.ok(error instanceof k.InvalidResponse);
     assert.ok(error.message.includes(`\`${id}-other\``));
+    assert.equal(error.values?.requestedIdentifier, id);
+    assert.equal(error.values?.answeredIdentifier, `${id}-other`);
+    assert.equal(error.values?.waitedMs, null);
     assert.match(error.hint!, /`identifierCheck: IdentifierCheck\.OFF` in `Options` or `Call`/);
     assert.ok(!/kmip_|KMIP_|::/.test(error.message + error.hint!));
     return true;

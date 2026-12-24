@@ -18,6 +18,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   group) for the connections of an asynchronous pool.
 - `vendorTags` and `vendorValues`: every tag and enumeration value
   that a vendor's product adds to KMIP, each a `VendorEntry`.
+- `KmipError.values`: what an error knows as values, an
+  `ErrorValues`: the identifiers of an answer about another object, the
+  attributes not read, the versions the server offered, the time waited for a
+  pool, what a product lacks, and where a profile is wrong.
 
 ### Fixed
 

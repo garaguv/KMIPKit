@@ -84,6 +84,7 @@ kind first; look at the rest only for what the kind does not say.
 | `NothingWasSent` | Whether it is certain the server received nothing. |
 | `ConnectionFailure` | Whether the connection is what failed. |
 | `NotInVersion` | Whether the request uses what the connection's KMIP version lacks. |
+| `Values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `"1.4"`), `Waited` (for a pool whose connections were all in use), `VendorItem`, `Product` and `ProductVersion` (what the version of a vendor's product lacks), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). What is not of the failure is empty or 0. Nil if the failure has none of them, or if the library is older than 1.4.0. |
 
 and what is asked with a method:
 

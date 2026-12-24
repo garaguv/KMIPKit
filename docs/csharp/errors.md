@@ -81,6 +81,7 @@ catch (KmipException error)
 | `NothingWasSent` | `true` when it is certain the request never reached the server. |
 | `IsConnectionFailure` | `true` for transport/connection failures. |
 | `IsNotInVersion` | `true` when a feature is absent from the negotiated KMIP version. |
+| `Values` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `"1.4"`), `Waited` (for a pool whose connections were all in use), `VendorItem`, `Product` and `ProductVersion` (what the version of a vendor's product lacks), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). What is not of the failure is null, empty or 0. `null` if the failure has none of them, or if the library is older than 1.4.0. |
 | `UnreadAnswer` | `UnreadAnswer?` for `ErrorKind.InvalidResponse` when `KeepUnreadAnswer` was enabled; `null` otherwise. |
 | `KmipException.From(Exception?)` | Unwraps a single-inner `AggregateException` to extract a `KmipException?`. |
 | `ToString()` | `KmipServerException[Server]: ...` or `KmipLibraryException[Tls]: ...`, with the hint, `(hint: ...)`, and the stack trace. |

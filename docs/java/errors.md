@@ -75,6 +75,7 @@ kind first; look at the rest only for what the kind does not say.
 | `nothingWasSent()` | Whether it is certain the server received nothing. |
 | `isConnectionFailure()` | Whether the connection is what failed. |
 | `isNotInVersion()` | Whether the request uses what the connection's KMIP version lacks. |
+| `values()` | What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `"1.4"`), `waited` (for a pool whose connections were all in use), `vendorItem`, `product` and `productVersion` (what the version of a vendor's product lacks), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). What is not of the failure is null, empty or 0. Empty if the failure has none of them, or if the library is older than 1.4.0. |
 | `unreadAnswer()` | For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](#the-answer-that-could-not-be-read)); empty otherwise. It can hold secrets. |
 | `status()`, `statusName()` | The number and short name of the kind (`7`, `"SERVER"`), as the C ABI has them. |
 | `toString()` | `KmipServerException[SERVER]: the message (hint: the hint)`, for a log. |

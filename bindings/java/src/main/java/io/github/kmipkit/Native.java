@@ -325,6 +325,22 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ERROR_GET_VALUES =
+        Library.function("kmip_error_get_values", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * What the error knows as values, apart from its text: the identifiers of
+     * an answer about another object, the versions the server offered, where a
+     * profile is wrong... Null if it has none of them. It belongs to the error.
+     */
+    static MemorySegment kmip_error_get_values(MemorySegment error) {
+        try {
+            return (MemorySegment) KMIP_ERROR_GET_VALUES.invokeExact(error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ERROR_CLONE =
         Library.function("kmip_error_clone", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
@@ -5776,6 +5792,7 @@ final class Native {
         "kmip_error_unread_answer_length",
         "kmip_error_unread_answer_encoding",
         "kmip_error_unread_answer_text",
+        "kmip_error_get_values",
         "kmip_error_clone",
         "kmip_error_free",
         "kmip_status_name",
