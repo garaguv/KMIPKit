@@ -217,8 +217,8 @@ language have a type as objects.
 | These tasks without blocking a thread [(22)](#notes) | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ |
 | Whether a server can make the keys of a policy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Its certificate in PKCS#12 or from memory [(23)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| All its reports: address of each client, whether it listens, the object of each delivery [(24)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Its certificate in PKCS#12 or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| All its reports: address of each client, whether it listens, the object of each delivery [(23)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 What plugs into the libraries of one language is not here: Spring Boot,
@@ -249,8 +249,7 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 20. In C and C++, with the TLS libraries that sign through a callback. The TLS of .NET, Python and Node.js does not take such a key ([platform keys](platform-keys.md)).
 21. TTLV over TLS with PEM files only. A policy can also be read with a client of the program's own and given to the guard, without the refresh.
 22. The task takes a synchronous client: in a thread, or a goroutine in Go, with a client of its own. In C they go step by step over any connection. In Node.js every call of a client is a promise.
-23. PEM files only.
-24. The state it gives has the rest.
+23. The state it gives has the rest.
 
 ## How it is known
 

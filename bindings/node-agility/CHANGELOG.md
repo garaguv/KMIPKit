@@ -22,6 +22,10 @@ follow [Semantic Versioning](https://semver.org/) as
   how often it is rotated. `Policy.under` limits a policy with another, the floor.
   `SigningKey.signWith` signs a policy with another digest than SHA-256. They need
   `kmipkit_agility_c` 1.3.0.
+- A central server takes its certificate and its key from memory, in PEM or in a PKCS#12
+  archive, an encrypted key with its passphrase, and the authorities of the clients from
+  memory (`CentralOptions`: `certificatePem`, `keyPem`, `pkcs12`, `keyPassphrase` and `caPem`). They need
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

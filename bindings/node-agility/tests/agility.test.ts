@@ -648,6 +648,40 @@ test('the options of a central server arrive', async () => {
   await until(() => existsSync(join(elsewhere, 'state', 'status.json')));
 });
 
+test('a central server takes its certificate from memory', async () => {
+  const where = folder();
+  await write(where, version(1, 'DES'));
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const passphrase = 'kmipkit test passphrase';
+  const read = (name: string) => readFileSync(server.file(name));
+  const none = { certificateFile: null, keyFile: null, caFile: null };
+  const memory = { ...none, caPem: read('ca.pem') };
+  const pkcs12 = read('server.p12');
+  const certificatePem = read('server.pem');
+  const keyPem = read('server-encrypted.key');
+  const encrypted = server.file('server-encrypted.key');
+  for (const given of [
+    { ...memory, pkcs12, pkcs12Password: passphrase },
+    { ...memory, certificatePem, keyPem, keyPassphrase: passphrase },
+    { keyFile: encrypted, keyPassphrase: passphrase },
+  ]) {
+    const central = await started(where, given);
+    // It agrees on a version of KMIP, which the server answers.
+    await (await Client.connect(options(server, { port: central.port }))).close();
+    await central.close();
+  }
+  for (const given of [
+    { ...memory, pkcs12, pkcs12Password: 'wrong' },
+    { ...memory, certificatePem, keyPem },
+    // No certificate; half of one; nobody to accept.
+    memory,
+    { ...memory, certificatePem },
+    { ...none, pkcs12, pkcs12Password: passphrase },
+  ]) {
+    await assert.rejects(started(where, given), AgilityError);
+  }
+});
+
 test('a central server chooses its minimum TLS version and its ciphers', async () => {
   const where = folder();
   await write(where, version(1, 'DES'));

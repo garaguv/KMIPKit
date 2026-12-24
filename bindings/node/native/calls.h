@@ -3077,7 +3077,7 @@ static void call_kmip_agility_restore(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, const char *, const kmip_agility_signing_key *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
-_Static_assert(sizeof(kmip_agility_central_options) == 160, "kmip_agility_central_options");
+_Static_assert(sizeof(kmip_agility_central_options) == 240, "kmip_agility_central_options");
 _Static_assert(offsetof(kmip_agility_central_options, size) == 0, "kmip_agility_central_options.size");
 _Static_assert(offsetof(kmip_agility_central_options, folder) == 8, "kmip_agility_central_options.folder");
 _Static_assert(offsetof(kmip_agility_central_options, certificate_file) == 16, "kmip_agility_central_options.certificate_file");
@@ -3098,6 +3098,12 @@ _Static_assert(offsetof(kmip_agility_central_options, cipher_list) == 128, "kmip
 _Static_assert(offsetof(kmip_agility_central_options, cipher_suites) == 136, "kmip_agility_central_options.cipher_suites");
 _Static_assert(offsetof(kmip_agility_central_options, minimum_tls_version) == 144, "kmip_agility_central_options.minimum_tls_version");
 _Static_assert(offsetof(kmip_agility_central_options, message_timeout_ms) == 152, "kmip_agility_central_options.message_timeout_ms");
+_Static_assert(offsetof(kmip_agility_central_options, certificate_pem) == 160, "kmip_agility_central_options.certificate_pem");
+_Static_assert(offsetof(kmip_agility_central_options, key_pem) == 176, "kmip_agility_central_options.key_pem");
+_Static_assert(offsetof(kmip_agility_central_options, pkcs12) == 192, "kmip_agility_central_options.pkcs12");
+_Static_assert(offsetof(kmip_agility_central_options, pkcs12_password) == 208, "kmip_agility_central_options.pkcs12_password");
+_Static_assert(offsetof(kmip_agility_central_options, key_passphrase) == 216, "kmip_agility_central_options.key_passphrase");
+_Static_assert(offsetof(kmip_agility_central_options, ca_pem) == 224, "kmip_agility_central_options.ca_pem");
 static void call_kmip_agility_central_start(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_central_options *, kmip_agility_central **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);

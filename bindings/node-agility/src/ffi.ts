@@ -201,7 +201,7 @@ export const kmip_agility_change = {
 } as const;
 
 export const kmip_agility_central_options = {
-  size: 160,
+  size: 240,
   fields: {
     size: [0, 'z'],
     folder: [8, 'p'],
@@ -223,6 +223,12 @@ export const kmip_agility_central_options = {
     cipher_suites: [136, 'p'],
     minimum_tls_version: [144, 'u'],
     message_timeout_ms: [152, 'U'],
+    certificate_pem: [160, ffi.kmip_bytes],
+    key_pem: [176, ffi.kmip_bytes],
+    pkcs12: [192, ffi.kmip_bytes],
+    pkcs12_password: [208, 'p'],
+    key_passphrase: [216, 'p'],
+    ca_pem: [224, ffi.kmip_bytes],
   },
 } as const;
 
