@@ -1000,7 +1000,7 @@ fn configuration_file_and_precedence() {
     });
     std::fs::create_dir_all(&folder).unwrap();
     let config = format!(
-        "default: lab\nservers:\n  lab:\n    host: localhost\n    port: 1\n    ca: {}\n    cert: {}\n    key: {}\n  other:\n    host: elsewhere.invalid\n",
+        "default: lab\nservers:\n  lab:\n    host: localhost\n    port: 1\n    ca: {}\n    cert: {}\n    key: {}\n  other:\n    host: elsewhere.invalid\n    insecure: true\n",
         lab.path("ca.pem"),
         lab.path("client.pem"),
         lab.path("client.key")
@@ -1033,6 +1033,7 @@ fn configuration_file_and_precedence() {
         other.json()["settings"]["host"]["value"],
         "elsewhere.invalid"
     );
+    assert_eq!(other.json()["settings"]["insecure"]["from"], "file");
     assert_eq!(lab.bare(&["info", "--server", "nowhere"], &[]).code, 1);
 
     // A password: never in the file, never shown, from a file only its owner reads.
@@ -1242,6 +1243,11 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
     assert!(ran.err.contains("the State or the Name"), "{}", ran.err);
     let ran = run_program(&lab, &[("DB_PASSWORD", &format!("kmip@{id}"))], print);
     assert_eq!(ran.code, 0, "{}", ran.err);
+    // Nor is the Name of one given by its identifier, if the server sends it unasked.
+    lab.server.state.lock().unwrap().sends_names = true;
+    let ran = run_program(&lab, &[("DB_PASSWORD", &format!("kmip@{id}"))], print);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    lab.server.state.lock().unwrap().sends_names = false;
     lab.server.state.lock().unwrap().garbles.clear();
     // A name that is not UTF-8 is replaced like any other.
     #[cfg(unix)]

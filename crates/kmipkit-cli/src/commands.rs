@@ -209,7 +209,6 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
             }) => continue,
             answer => answer?,
         };
-        let needed = [Tag::ObjectType, Tag::State, Tag::Name];
         if (answer.unread_attributes.iter())
             .any(|unread| needed.iter().any(|tag| unread.tag == *tag))
         {
@@ -1364,8 +1363,9 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
             .flatten()
             .filter_map(Value::as_str)
             .collect();
-        text.push_str(&format!(
-            "{}  {}  made under: {}  today: {}{}  due: {}\n",
+        // What the server says (an identifier, a name) does not end the line.
+        let one = format!(
+            "{}  {}  made under: {}  today: {}{}  due: {}",
             key["id"].as_str().unwrap_or_default(),
             if names.is_empty() {
                 "-".into()
@@ -1379,7 +1379,8 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
                 .map(|why| format!(" ({why})"))
                 .unwrap_or_default(),
             yes_no(&key["due"]),
-        ));
+        );
+        text.push_str(&(one.replace('\n', "\\n") + "\n"));
     }
     if !inventory.complete {
         text.push_str(&format!("{NOT_COMPLETE}\n"));
