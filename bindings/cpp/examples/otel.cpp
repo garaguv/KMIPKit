@@ -3,7 +3,6 @@
 
 #include "common.hpp"
 
-#include <iostream>
 #include <memory>
 
 #include <kmipkit/telemetry.hpp>
@@ -58,8 +57,8 @@ int main() {
     kmipkit::Telemetry telemetry{
         shared_ptr<opentelemetry::metrics::MeterProvider>(meters),
         shared_ptr<otel::TracerProvider>(tracers)};
-    try {
-        auto options = kmipkit::examples::options_from_env();
+    return examples::guarded([&] {
+        auto options = examples::options_from_env();
         options.trace = telemetry.trace();
         auto pool = kmipkit::AsyncPool::open(options, 2);
         const auto observed = telemetry.observe_async_pool("kms", pool);
@@ -74,9 +73,5 @@ int main() {
         span->End();
         // Prints the metrics, while the pool is observed.
         meters->ForceFlush();
-    } catch (const kmipkit::KmipError& error) {
-        std::cerr << error.what() << '\n';
-        return 1;
-    }
-    return 0;
+    });
 }

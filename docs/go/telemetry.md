@@ -89,24 +89,16 @@ func ExampleTelemetry_Record() {
 ### The parent of a span
 
 From 1.4.0 on, `Event.Context` is the `context.Context` of the call the event
-is of, and `Record` makes the span of the call under the span of that context:
-
-```go
-ctx, span := tracer.Start(ctx, "sign the invoice")
-defer span.End()
-answer, err := client.Get(ctx, &kmipkit.GetRequest{UniqueIdentifier: id})
-```
+is of, and `Record` makes the span of the call under the span of that context.
+The second example above does it.
 
 - What takes a `ctx` uses it: the operations, `Send`, `SendRaw`, `SendBatch`,
   those of a `Pool` and an `AsyncPool`, and every request of a crypto-agility
   task.
 - What takes a client and no `ctx` (an `Envelope`, a `JWSKey`, `Transfer`,
   `BYOKWrap`, `DetectProfile`) and what takes no `ctx` at all (`AsyncPool.Go`,
-  the `Sign` of a `SigningKey`) uses that of **`WithContext`**:
-
-  ```go
-  sealed, err := envelope.Seal(client.WithContext(ctx), data, nil)
-  ```
+  the `Sign` of a `SigningKey`) uses that of **`WithContext`**, as in
+  `envelope.Seal(client.WithContext(ctx), data, nil)`.
 
 `WithContext` gives a view: the same client, `Pool`, `AsyncPool` or
 `SigningKey`, whose calls have that context. It opens nothing and is cheap:

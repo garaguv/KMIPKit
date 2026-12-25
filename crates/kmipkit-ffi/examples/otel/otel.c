@@ -47,8 +47,8 @@ static void ask_twice(void *user)
     struct work *work = user;
     kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
     const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_OPERATIONS};
-    query.query_functions.data = functions;
-    query.query_functions.len = 1;
+    query.query_functions.items = functions;
+    query.query_functions.count = 1;
 
     /* A call of a client: its span is under the active one with no more to do. */
     kmip_query_response response = KMIP_QUERY_RESPONSE_INIT;

@@ -326,7 +326,7 @@ void launch(
             detail::throw_closed("AsyncPool");
         }
         completion->functions = state->functions_now();
-        if (completion->functions.trace) {
+        if (completion->functions.trace && completion->functions.trace->function) {
             if (auto how = detail::trace_context_now()) {
                 try {
                     completion->made_in = {how, how->capture()};

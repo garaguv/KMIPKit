@@ -118,6 +118,13 @@ private:
     std::shared_ptr<Asked> asked_;
 };
 
+/// Exports what is measured now, alone: the exporter keeps the first value of each it is given.
+void export_to(
+    memory::SimpleAggregateInMemoryMetricData& data, sdk::metrics::MeterProvider& meters) {
+    data.Clear();
+    meters.ForceFlush();
+}
+
 /// How many measures the histogram `name` has, over all its attributes.
 std::uint64_t measures(memory::SimpleAggregateInMemoryMetricData& data, const std::string& name) {
     std::uint64_t count = 0;
@@ -232,7 +239,7 @@ int main() {
             KMIP_CHECK(!missing.reason.empty());
             KMIP_CHECK(one(calls, "KMIP Batch").parent == program);
 
-            meters->ForceFlush();
+            export_to(*metrics, *meters);
             KMIP_CHECK_EQ(measures(*metrics, "rpc.client.call.duration"), std::uint64_t{3});
         }},
         {"a_request_of_an_asynchronous_pool_is_under_the_span_where_it_was_made", [&] {
@@ -316,12 +323,12 @@ int main() {
                 {"kmip.pool.name", "kms"}, {"kmip.client.connection.state", "used"}};
             {
                 auto client = pool.get();
-                meters->ForceFlush();
+                export_to(*metrics, *meters);
                 KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 1);
                 KMIP_CHECK_EQ(
                     value(*metrics, "kmip.client.connection.max", {{"kmip.pool.name", "kms"}}), 3);
             }
-            meters->ForceFlush();
+            export_to(*metrics, *meters);
             KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), 0);
             KMIP_CHECK_EQ(
                 value(
@@ -331,8 +338,7 @@ int main() {
                 1);
             // Stopped, the pool is not read any more, and may go.
             observed.stop();
-            metrics->Clear();
-            meters->ForceFlush();
+            export_to(*metrics, *meters);
             KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), -1);
         }},
         {"in_c_a_call_is_a_measure_and_a_span_where_it_was_made", [&] {
@@ -344,7 +350,8 @@ int main() {
             const auto given = server.tls_options();
             const kmip_options options = in_c(given, in_use);
             (void)ended(*spans);
-            metrics->Clear();
+            export_to(*metrics, *meters);
+            const std::uint64_t before = measures(*metrics, "rpc.client.call.duration");
 
             kmip_client* client = nullptr;
             KMIP_CHECK_EQ(kmip_connect(&options, &client, nullptr), KMIP_STATUS_OK);
@@ -364,14 +371,14 @@ int main() {
             KMIP_CHECK(missing.is_client && missing.failed);
             KMIP_CHECK_EQ(missing.error, std::string("SERVER"));
             KMIP_CHECK(!missing.reason.empty());
-            meters->ForceFlush();
-            KMIP_CHECK_EQ(measures(*metrics, "rpc.client.call.duration"), std::uint64_t{1});
+            export_to(*metrics, *meters);
+            KMIP_CHECK_EQ(measures(*metrics, "rpc.client.call.duration"), before + 1);
 
             kmip_async_pool* pool = nullptr;
             KMIP_CHECK_EQ(kmip_async_pool_new(&options, 2, &pool, nullptr), KMIP_STATUS_OK);
             kmip_otel_observation* observed = kmip_otel_observe_async_pool(in_use, "c", pool);
             KMIP_CHECK(observed != nullptr);
-            meters->ForceFlush();
+            export_to(*metrics, *meters);
             KMIP_CHECK_EQ(
                 value(*metrics, "kmip.client.connection.max", {{"kmip.pool.name", "c"}}), 2);
             kmip_otel_observation_free(observed);
