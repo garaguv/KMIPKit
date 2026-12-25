@@ -276,8 +276,9 @@ pub struct kmip_agility_central_options {
     /// `cipher_suites` and `minimum_tls_version`, and says nothing.
     pub message_timeout_ms: u64,
     /// The certificate (and its chain), PEM in memory, with `key_pem`: in
-    /// place of `certificate_file` and `key_file`. A library older than
-    /// 1.3.0 does not know this field nor those after it, and refuses them.
+    /// place of `certificate_file` and `key_file`. A library from 1.1.0 to
+    /// 1.2.x does not know this field nor those after it, and refuses them;
+    /// 1.0.x ignores them, and says nothing.
     pub certificate_pem: kmip_bytes,
     /// Its key, PEM in memory.
     pub key_pem: kmip_bytes,

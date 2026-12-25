@@ -13,7 +13,8 @@ use kmipkit::protocol::attributes::{Attribute, Link, Name, RevocationReason};
 use kmipkit::protocol::objects::{Certificate, ManagedObject};
 use kmipkit::protocol::operations::{AddAttributeRequest, DeleteAttributeRequest, RegisterRequest};
 use kmipkit::spec::{
-    CertificateType, CryptographicAlgorithm, LinkType, ObjectType, Operation, RevocationReasonCode,
+    CertificateType, CryptographicAlgorithm, Enumeration, LinkType, ObjectType, Operation,
+    RevocationReasonCode,
     State, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
@@ -677,6 +678,51 @@ fn a_renewal_that_stops_is_gone_on_with() {
                 assert!(turn > 5, "{turn}");
                 break;
             }
+        }
+    }
+}
+
+/// A server that writes one link only, on the key: when the key cannot be
+/// read, whose the new certificate is is not known, which is not to say that
+/// it is of another key.
+#[test]
+fn a_key_that_cannot_be_read_is_not_another_key() {
+    let one_link = |shared: &Shared| {
+        keys::Answers(shared.clone(), |_, _, payload: &mut Vec<Ttlv>| {
+            for item in payload {
+                if let (true, Value::Structure(all)) =
+                    (item.tag == Tag::Attributes, &mut item.value)
+                {
+                    let kind = Value::Enumeration(Enumeration::value(LinkType::PublicKeyLink));
+                    all.retain(|one| !matches!(&one.value, Value::Structure(link) if link[0].value == kind));
+                }
+            }
+        })
+    };
+    for (turn, lost) in turns().flat_map(|turn| [(turn, false), (turn, true)]) {
+        let (mut client, shared) = connected(Version::V2_1);
+        let old = id_of(&mut client, "web");
+        let options = RenewOptions::default().public_key(new_pair(&mut client));
+        let cut = Dropping {
+            inner: one_link(&shared),
+            after: turn,
+            lost,
+        };
+        let first = renew_certificate(&mut Client::over(cut, Version::V2_1), &old, &options);
+        let said = match &first {
+            Ok(renewed) => format!("{:?}", renewed.problems),
+            Err(why) => why.to_string(),
+        };
+        assert!(!said.contains("no link says"), "{turn} {lost}: {said}");
+        assert!(!said.contains("NotAsReplaced"), "{turn} {lost}: {said}");
+        // Called again once the server answers, it ends as if never cut.
+        let mut whole = Client::over(one_link(&shared), Version::V2_1);
+        let renewed = renew_certificate(&mut whole, &old, &options);
+        let renewed = renewed.unwrap_or_else(|why| panic!("{turn} {lost}: {why}"));
+        assert_eq!(renewed.problems, [], "{turn} {lost}");
+        if matches!(&first, Ok(renewed) if renewed.problems.is_empty()) {
+            assert!(turn > 5, "{turn}");
+            break;
         }
     }
 }

@@ -114,6 +114,21 @@ internal static class Library
     }
 
     /// <summary>
+    /// Fails if the library is from before 1.2.0, which passes over what it does not know: every request would
+    /// leave without the credentials, and no word of it. A later one that does not know them refuses them itself.
+    /// </summary>
+    internal static void RequireCredentials()
+    {
+        EnsureLoaded();
+        if (!NativeLibrary.TryGetExport(_handle, "kmip_client_set_request_hook", out _))
+        {
+            throw new NotSupportedException(
+                "the KMIPKit library is older than the credentials of ClientOptions, and would send every request "
+                + "without them: use kmipkit_c 1.4.0 or later");
+        }
+    }
+
+    /// <summary>
     /// Fails if the library is from before the request hook and the groups of TLS: it would pass over those
     /// options without a word, and a request the program forbids would be sent.
     /// </summary>

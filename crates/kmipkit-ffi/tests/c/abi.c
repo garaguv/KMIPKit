@@ -2770,13 +2770,13 @@ static void test_async_pool_changes(void)
     /* What is not a credential is refused before anything is opened. */
     kmip_item *other = kmip_item_text(KMIP_TAG_USERNAME, "eva");
     given[0] = other;
-    CHECK(kmip_pool_new(&with, 2, &lends, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error *not_one = NULL;
+    CHECK(kmip_pool_new(&with, 2, &lends, &not_one) == KMIP_STATUS_INVALID_ARGUMENT);
     /* With the tag it has and the one it should have, as values. */
-    const kmip_error_values *wrong = kmip_error_get_values(error);
+    const kmip_error_values *wrong = kmip_error_get_values(not_one);
     CHECK(wrong != NULL && wrong->expected_tag == KMIP_TAG_CREDENTIAL);
     CHECK(wrong != NULL && wrong->tag == KMIP_TAG_USERNAME);
-    kmip_error_free(error);
-    error = NULL;
+    kmip_error_free(not_one);
     given[0] = NULL;
     REFUSED(kmip_pool_new(&with, 2, &lends, &error));
     kmip_item_free(other);

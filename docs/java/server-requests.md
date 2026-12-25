@@ -260,7 +260,8 @@ import io.github.kmipkit.Listener;
 class HandshakeApart {
     static void serveNext(Listener listener, Handler handler) {
         Incoming incoming = listener.incoming();
-        Thread.startVirtualThread(() -> {
+        // A platform thread: the handshake and `serve` wait in native code.
+        Thread.ofPlatform().start(() -> {
             try (incoming; Connection connection = incoming.handshake()) {
                 connection.serve(handler);
             } catch (KmipException e) {

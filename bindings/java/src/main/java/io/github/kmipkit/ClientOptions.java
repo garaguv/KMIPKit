@@ -953,6 +953,9 @@ public final class ClientOptions {
         if (groups != null || requestHook != null) {
             Library.requireRequestHook();
         }
+        if (!credentials.isEmpty()) {
+            Library.requireCredentials();
+        }
         o.set(ADDRESS, GROUPS, marshal.cText(groups, "ClientOptions.groups"));
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         o.set(JAVA_INT, MAXIMUM_TLS, maximumTlsVersion == null ? 0 : maximumTlsVersion.number());

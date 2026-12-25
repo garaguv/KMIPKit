@@ -198,8 +198,11 @@ final class OaepCipher extends CipherSpi {
     }
 
     @Override
-    protected int engineGetKeySize(Key given) {
-        return ((RSAKey) given).getModulus().bitLength();
+    protected int engineGetKeySize(Key given) throws InvalidKeyException {
+        if (!(given instanceof RSAKey rsa)) {
+            throw new InvalidKeyException("not an RSA key");
+        }
+        return rsa.getModulus().bitLength();
     }
 
     @Override

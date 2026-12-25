@@ -159,6 +159,11 @@ public sealed unsafe class CentralServer : NativeObject
         {
             AgilityNative.RequireCentralSettings();
         }
+        if (options.CertificatePem is not null || options.KeyPem is not null || options.Pkcs12 is not null
+            || options.Pkcs12Password is not null || options.KeyPassphrase is not null || options.CaPem is not null)
+        {
+            AgilityNative.RequireCentralInMemory();
+        }
         using var arena = new MarshalArena();
         using var holds = new Holds();
         KmipAgilityCentralOptions made = default;

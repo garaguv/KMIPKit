@@ -71,6 +71,8 @@ public final class KmipKey {
             case ECPublicKey ec -> new Ec(this, ec.getParams());
             default -> new Ed25519(this);
         };
+        // The cleaner must not free it while it is read here.
+        Reference.reachabilityFence(this);
     }
 
     /**

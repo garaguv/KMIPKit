@@ -497,11 +497,16 @@ impl Steps {
         if let Some(why) = misused {
             return Err(StepsError::Misused(why));
         }
-        let failed = |answer: &SendAnswer<'_>| matches!(answer, SendAnswer::Failed { .. });
-        let told = match &answer {
-            Some(SendAnswer::Together(all)) => all.iter().any(failed),
-            Some(answer) => failed(answer),
-            None => false,
+        // What the caller says failed: the procedure may end with it as it
+        // came, or with what it makes of it, which the caller does not know.
+        let failed = |answer: &SendAnswer<'_>| match answer {
+            SendAnswer::Failed { message, .. } => Some(message.to_string()),
+            _ => None,
+        };
+        let told: Vec<String> = match &answer {
+            Some(SendAnswer::Together(all)) => all.iter().filter_map(failed).collect(),
+            Some(answer) => failed(answer).into_iter().collect(),
+            None => Vec::new(),
         };
         self.mail.open().answer = answer.map(|answer| match answer {
             SendAnswer::Together(all) => Ok(all.iter().map(one).collect()),
@@ -525,7 +530,9 @@ impl Steps {
                 result
                     .map(|done| Next::Done(Box::new(done)))
                     .map_err(|error| match error {
-                        KeyError::Client(_) if told => StepsError::Sending,
+                        KeyError::Client(Error::Refused(message)) if told.contains(&message) => {
+                            StepsError::Sending
+                        }
                         error => StepsError::Key(error),
                     })
             }

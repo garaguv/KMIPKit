@@ -370,6 +370,10 @@ public final class CentralServer extends Owned {
             if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {
                 Native.requireCentralSettings();
             }
+            if (certificatePem != null || keyPem != null || pkcs12 != null || pkcs12Password != null
+                || keyPassphrase != null || caPem != null) {
+                Native.requireCentralInMemory();
+            }
             try (Arena arena = Native.wiped(Arena.ofConfined())) {
                 MemorySegment options = arena.allocate(Native.CENTRAL_OPTIONS);
                 options.set(JAVA_LONG, 0, Native.CENTRAL_OPTIONS.byteSize());
