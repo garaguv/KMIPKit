@@ -78,6 +78,7 @@ language, and `code` its name (`'KMIP_TIMEOUT'`).
 | `Integrity` | `INTEGRITY` | Sealed data of the [envelope](envelope.md) does not open: it was changed, or the context or the key is another. One message for all, which does not say which. | *Decrypt* of the data key, perhaps |
 | `InvalidArgument` | `INVALID_ARGUMENT` | The program gave something only the library can check: a required field left out, a profile it does not have | No |
 | `InternalError` | `INTERNAL` | A defect of the library, to report | Maybe |
+| none | `CANCELLED` | The request was cancelled: it fails with the `reason` of its signal, not with a `KmipError` ([cancelling](concurrency.md#cancelling-a-request)) | Maybe |
 
 ## What a `KmipError` says
 

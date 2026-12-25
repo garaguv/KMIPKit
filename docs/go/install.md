@@ -440,11 +440,9 @@ long as it waits, as every cgo call does; [goroutines, pools and
 contexts](concurrency.md#what-blocks-in-c) says which calls and how to keep
 the number of threads bounded.
 
-Sizes, measured on Linux x86-64 with Go 1.27.5 and the release library of
-`make install`, for the quickstart: 5.4 MB linked with the shared library
-(a Go program that prints a line is 2.4 MB), plus the 11.2 MB of
-the shared library to ship next to it; 20.4 MB with the library linked
-statically. The library holds the client, the tables of the specification
+A program linked with the shared library ships that library next to it;
+with the library linked statically it is one file, and a larger one. The
+library holds the client, the tables of the specification
 and, unless built without it, the tokio runtime of the asynchronous pool;
 OpenSSL stays a shared library of the system.
 

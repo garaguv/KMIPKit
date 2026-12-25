@@ -59,6 +59,9 @@ says so, and the heading of the release gives the new number.
 - `kmip_listener_is_closed`, whether a listener was closed, and
   `kmip_listener_options_verifies_clients`, whether its options ask whoever connects for
   a certificate ([docs/c/server-requests.md](../../docs/c/server-requests.md)).
+- `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
+  given with a `user`. Their completion functions are called with the new status
+  `KMIP_STATUS_CANCELLED`, which no time that ran out has.
 
 ## [1.3.0] - 2026-12-24
 

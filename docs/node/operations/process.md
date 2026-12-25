@@ -66,8 +66,9 @@ async function finishAll(): Promise<void> {
 await finishAll();
 ```
 
-Each *Process* waits until its request is done, so the whole list can take a
-long time: use a client with longer [time limits](../settings.md#timeouts).
+After a *Process* the server finishes the request before it answers the
+*Poll*, so the whole list can take a long time: use a client with longer
+[time limits](../settings.md#timeouts).
 
 <!-- generated: reference -->
 

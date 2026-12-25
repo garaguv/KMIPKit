@@ -6,7 +6,8 @@ as the standard says. This page is about meeting real ones:
 - [Standard first, flexible on request](#standard-first-flexible-on-request):
   what the library does when a server is not strict.
 - [Quick tests against a real server](#quick-tests-against-a-real-server):
-  six tests of the library, a minute.
+  six tests of the library, and one more of its asynchronous client; a
+  minute.
 - [Verifying a server completely](#verifying-a-server-completely): some
   620 checks and a report.
 - [Servers tested](#servers-tested): the record. Three so far: Cosmian KMS
@@ -105,6 +106,7 @@ cargo test -p kmipkit --test interop -- --ignored --nocapture --test-threads 1
 | `a_batch_creates_activates_and_reads_a_key` | Create, Activate and Get in one message, the last two on the ID Placeholder. |
 | `the_server_encrypts_and_decrypts` | Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy. |
 | `cosmian_takes_and_gives_its_own_items` | Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Cosmian's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Cosmian's. In JSON it needs `EXTENSION_NAMES=names` (see below). |
+| `the_asynchronous_client_does_the_same` | Only with `--features tokio`: the asynchronous client and its pool. Create, Get, Locate, Activate; Get Attributes and Get Attribute List in one message; Encrypt and Decrypt (AES-GCM) from six tasks over three connections; Revoke, Destroy. |
 
 Each test creates the objects it uses, with names starting with
 `kmipkit-interop-`, and destroys them at the end. A test that fails halfway
@@ -224,6 +226,7 @@ needs nothing else.
 | In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`). | `TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores. The encoders write the normalized name. | `text_reading` |
 | In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](interop/cosmian-kms-5.30.0.md#the-differences). It reads the numbers. | **Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too. | `enumeration_names` |
 | *Certify* reads the subject only from a structure with a tag of its own (`540001`, *Certificate Attributes*); in JSON, only when that tag is written by name, not in hexadecimal as the Profiles say. Its JSON responses name its own enumeration values (`CURVEED25519`). | Not an accommodation of the standard code: the items are in `vendors/cosmian/`, used through `vendors::cosmian` ([vendors.md](vendors.md)); `cosmian::CertificateAttributes` builds the structure with every field the server requires ([by name](vendors.md#vendor-structures-by-name)), in every binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` reads the names (the profile tells it) and `.extension_names(ExtensionNames::ByName)` writes them. | `extension_names` |
+| *Certify* of a public key, in a request that names no authority, gives a self-signed certificate: its issuer is its subject, and its signature is verified with its own public key. Not a difference from the standard: KMIP leaves to the server which authority signs then. Measured on 2026-12-25 over KMIP 2.1, TTLV over TLS, with `bindings/python/examples/certificate.py`. | Nothing. The certificate examples of Rust, C, Java, Python, Go and Node.js make that private key with *Certificate Sign*. | none needed |
 | The TLS port keeps the connection open after a response. | Nothing: the client reuses it. | none needed |
 | In JSON, a *Unique Identifier* written as the Enumeration `IDPlaceholder` is taken for the text of an identifier ("object not found for identifier IDPlaceholder"). In TTLV the same request works, and in JSON so does leaving the identifier out (valid in KMIP 2.x only). | The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `"0x00000001"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2). | `enumeration_names` |
 | Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9). | **Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails. | `unreadable_attributes` |

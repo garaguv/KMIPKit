@@ -100,6 +100,7 @@ first failure is the one that counts. Code adapted to one server carries an
 ## Checking the code
 
 ```sh
+uv pip install --require-hashes -r requirements-dev.txt   # ruff and mypy, once
 .venv/bin/ruff check src && .venv/bin/ruff format --check src && .venv/bin/mypy
 ```
 
@@ -110,7 +111,7 @@ server. Against a server it runs [every night](../README.md#every-night).
 
 ## Tested against
 
-The last runs, of every language against three servers, are in
+The last runs, against the three servers, are in
 [the status of the battery](../README.md#status). The first ones of this program:
 
 | Date | Server | Result |

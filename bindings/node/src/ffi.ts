@@ -2407,6 +2407,7 @@ export interface Functions {
   kmip_async_pool_new(options: Memory, size: number, poolOut: Memory, error: Memory): number;
   kmip_async_pool_version(poolPointer: Memory): number;
   kmip_async_pool_in_flight(poolPointer: Memory): number;
+  kmip_async_pool_cancel(poolPointer: Memory, user: Memory): number;
   kmip_async_pool_size(poolPointer: Memory): number;
   kmip_async_pool_idle(poolPointer: Memory): number;
   kmip_async_pool_copy_tls_detail(poolPointer: Memory, detail: number): Pointer | null;
@@ -2573,6 +2574,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_pool_new: 'async',
   kmip_async_pool_version: 'async',
   kmip_async_pool_in_flight: 'async',
+  kmip_async_pool_cancel: 'async 1.4.0',
   kmip_async_pool_size: 'async',
   kmip_async_pool_idle: 'async',
   kmip_async_pool_copy_tls_detail: 'async 1.4.0',

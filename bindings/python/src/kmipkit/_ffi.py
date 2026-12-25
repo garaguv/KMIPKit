@@ -2334,6 +2334,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_pool_new": (c_uint32, (POINTER(kmip_options), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_async_pool_version": (c_uint32, (c_void_p,)),
     "kmip_async_pool_in_flight": (c_size_t, (c_void_p,)),
+    "kmip_async_pool_cancel": (c_size_t, (c_void_p, c_void_p)),
     "kmip_async_pool_size": (c_size_t, (c_void_p,)),
     "kmip_async_pool_idle": (c_size_t, (c_void_p,)),
     "kmip_async_pool_copy_tls_detail": (c_void_p, (c_void_p, c_uint32)),
@@ -2500,6 +2501,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_pool_new": "async",
     "kmip_async_pool_version": "async",
     "kmip_async_pool_in_flight": "async",
+    "kmip_async_pool_cancel": "async 1.4.0",
     "kmip_async_pool_size": "async",
     "kmip_async_pool_idle": "async",
     "kmip_async_pool_copy_tls_detail": "async 1.4.0",
@@ -2640,6 +2642,7 @@ KMIP_STATUS_INTEGRITY = 0xf
 KMIP_STATUS_OK = 0x0
 KMIP_STATUS_INVALID_ARGUMENT = 0x64
 KMIP_STATUS_INTERNAL = 0x65
+KMIP_STATUS_CANCELLED = 0x66
 KMIP_ORIGIN_LIBRARY = 0x1
 KMIP_ORIGIN_SERVER = 0x2
 KMIP_TTLV_PROBLEM_TRUNCATED = 0x1

@@ -266,6 +266,8 @@ int kmipkit_go_connection_close_present(void);
 int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool);
 /* NULL, if the library is older than 1.4.0. */
 char *kmipkit_go_async_pool_copy_tls_detail(const kmip_async_pool *pool, uint32_t detail);
+/* 0, if the library is older than 1.4.0. */
+size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user);
 #endif
 int kmipkit_go_rewrap_files_present(void);
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,

@@ -21,10 +21,10 @@ your data. Stated as it is.
 ## Who maintains it
 
 One maintainer: the owner of the repository,
-[garaguv](https://github.com/garaguv) on GitHub. Every commit so
-far is his (`git shortlog -sn` shows it). There is no second maintainer, no
-company, foundation or sponsor named behind the project, and no list of
-adopters.
+[garaguv](https://github.com/garaguv) on GitHub, who commits to `main` and
+reviews and merges every pull request. `git shortlog -sn` shows two authors:
+the maintainer and Dependabot. There is no second maintainer, no company,
+foundation or sponsor named behind the project, and no list of adopters.
 
 For a dependency in a product, that is the main risk of this project, and
 there is no way to write around it. What limits it:
@@ -85,8 +85,8 @@ amended by [decision 0027](../decisions/0027-branch-names-and-merges.md);
   check, as around the other rules
   ([what checks the names](../branching.md#what-checks-the-names)).
 - **Who reviews what** is in [`.github/CODEOWNERS`](../../.github/CODEOWNERS):
-  one person today, written per area (the library, C, each binding, the
-  tables, the workflows) so that another can take one on.
+  one person today, written per area (the library, C, each binding but that of
+  Node.js, the tables, the workflows) so that another can take one on.
 - **Contributors sign off** every commit (the [Developer Certificate of
   Origin](https://developercertificate.org), checked by CI); there is no
   contributor licence agreement. Everyone who takes part follows the

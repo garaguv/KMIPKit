@@ -11,6 +11,9 @@ namespace kmipkit {
 
 namespace {
 
+/// The status of a request that was cancelled, thrown as a `CancelledError`.
+constexpr auto kCancelled = static_cast<ErrorKind>(KMIP_STATUS_CANCELLED);
+
 std::string format_what(const Error::Fields& f) {
     std::string out = f.message;
     if (!f.hint.empty()) {
@@ -183,6 +186,10 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
 }
 
 [[noreturn]] void throw_fields(Error::Fields fields) {
+    if (fields.kind == kCancelled) {
+        fields.kind = ErrorKind::Timeout;
+        throw CancelledError(std::move(fields));
+    }
     switch (fields.kind) {
     case ErrorKind::Configuration: throw ConfigurationError(std::move(fields));
     case ErrorKind::Connection: throw ConnectionError(std::move(fields));
@@ -236,7 +243,7 @@ std::exception_ptr binding_error(ErrorKind kind, const std::string& message, std
 std::exception_ptr cancelled_error() {
     try {
         auto fields = make_library_fields(
-            ErrorKind::Timeout, "the request was cancelled before it was sent", {});
+            kCancelled, "the request was cancelled before it was sent", {});
         fields.nothing_was_sent = true;
         throw_fields(std::move(fields));
     } catch (...) {

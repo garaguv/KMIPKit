@@ -202,10 +202,11 @@ KMIP server: Check refused (Operation Not Supported): "Check is not supported"
 | `INTEGRITY` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `INVALID_ARGUMENT` | 100 | The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`). | No. |
 | `INTERNAL` | 101 | A defect of the library: it panicked, and the panic was caught at the C boundary. Or the system gave the library no thread, for an `AsyncPool` or for the probe. | Not known after a panic; nothing if there was no thread (`nothingWasSent()`). |
+| `CANCELLED` | 102 | The request was cancelled. No exception has it: a future that was cancelled ends with a `CancellationException` ([cancelling](concurrency.md#without-blocking-the-asynchronous-pool)), and `TIMEOUT` is only for a time that ran out. From 1.4.0 on. | |
 
 The first fifteen are the library's, the same in every language; what to do
 about each is in
-[diagnostics.md](../diagnostics.md#error-kinds). The last two exist
+[diagnostics.md](../diagnostics.md#error-kinds). The last three exist
 only across the C ABI. `INVALID_ARGUMENT` is a mistake of the program;
 `INTERNAL`, if its message says that the library panicked, is a bug to report
 ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).

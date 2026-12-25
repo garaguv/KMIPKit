@@ -215,6 +215,13 @@ public:
     using Error::Error;
 };
 
+/// The `std::stop_token` of the call was stopped: no time ran out. It is a `TimeoutError`, of that
+/// `kind()`, for the programs that catch that since before 1.4.0; catch this one first.
+class CancelledError : public TimeoutError {
+public:
+    using TimeoutError::TimeoutError;
+};
+
 class TlsError : public Error {
 public:
     using Error::Error;

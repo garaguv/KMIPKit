@@ -2631,6 +2631,7 @@ struct outcomes {
     pthread_cond_t changed;
     int arrived;
     kmip_status last;
+    bool nothing_was_sent;
     char sent[8192];
 };
 
@@ -2655,6 +2656,7 @@ static void on_outcome(void *user, kmip_status status, const void *response,
     pthread_mutex_lock(&outcomes->lock);
     outcomes->arrived++;
     outcomes->last = status;
+    outcomes->nothing_was_sent = kmip_error_nothing_was_sent(error);
     /* What the echo server says it received. */
     const char *message = error != NULL ? kmip_error_result_message(error) : NULL;
     snprintf(outcomes->sent, sizeof outcomes->sent, "%s", message != NULL ? message : "");
@@ -3088,6 +3090,47 @@ static void test_async_pool_request_hook(void)
     kmip_async_pool_free(pool);
     tunnel_end(&tunnel);
     outcomes_end(&outcomes);
+}
+
+/* A request that the server does not answer is cancelled by its `user`, and
+ * so is one that waits for the connection, of which nothing was sent. */
+static void test_async_cancel(void)
+{
+    struct outcomes under_way, waiting, other;
+    struct tunnel tunnel;
+    outcomes_start(&under_way);
+    outcomes_start(&waiting);
+    outcomes_start(&other);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    CHECK(kmip_async_pool_cancel(pool, &under_way) == 0);
+    CHECK(kmip_async_pool_cancel(NULL, &under_way) == 0);
+    ask_versions(pool, NULL, &under_way);
+    wait_asked(&tunnel, 1);
+    ask_versions(pool, NULL, &waiting);
+    ask_versions(pool, NULL, &other);
+    CHECK(kmip_async_pool_in_flight(pool) == 3);
+
+    CHECK(kmip_async_pool_cancel(pool, &waiting) == 1);
+    CHECK(outcome(&waiting, 1) == KMIP_STATUS_CANCELLED);
+    CHECK(waiting.nothing_was_sent);
+    CHECK(tunnel.closed == 0);
+
+    CHECK(kmip_async_pool_cancel(pool, &under_way) == 1);
+    CHECK(outcome(&under_way, 1) == KMIP_STATUS_CANCELLED);
+    CHECK(!under_way.nothing_was_sent);
+    CHECK(tunnel.closed == 1);
+    /* Its transport is gone, and the one that nobody cancelled says so. */
+    CHECK(outcome(&other, 1) == KMIP_STATUS_CONNECTION);
+
+    /* Its answer comes late, and is dropped. */
+    answer_kept(&tunnel);
+    kmip_async_pool_free(pool);
+    CHECK(under_way.arrived == 1 && waiting.arrived == 1);
+    tunnel_end(&tunnel);
+    outcomes_end(&other);
+    outcomes_end(&waiting);
+    outcomes_end(&under_way);
 }
 
 static void test_async_transport(void)
@@ -4528,6 +4571,7 @@ int main(void)
     test_async_pool_changes();
     test_async_pool_changed_by_threads();
     test_async_pool_request_hook();
+    test_async_cancel();
     test_async_transport();
     test_async_pool_changes_in_flight();
     test_exchange_timeout();

@@ -38,7 +38,7 @@ func onlyAES256(ctx context.Context, client *kmipkit.Client) error {
 ```
 
 KMIP does not say whether the server takes the length as the only one or as
-the shortest one: look in its manual.
+the shortest one: see what your server does.
 
 ## Advanced example
 

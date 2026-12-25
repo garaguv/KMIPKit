@@ -32,11 +32,11 @@ kmipkit::Secret encrypt_with_new_key(
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 via OpenSSL inside `kmipkit_c`. |
 | **Shape** | Blocking RAII `Client`, thread-safe `Pool`, and non-blocking `AsyncPool` returning `std::future<T>`. Move-only handles; `Secret` erases its buffer on destruction. |
 | **How it is made** | A C++20 wrapper over the Rust library behind its [C ABI](c-abi.md). Public headers under `include/kmipkit/` never include `<kmipkit.h>`, preventing C macro pollution. |
-| **Needs** | A C++20 compiler (GCC 11+, Clang 15+, MSVC 19.30+), CMake 3.21+, and `kmipkit_c`: the archive of its C release (fetched by CMake with `KMIPKIT_CPP_FETCH_C` from 1.1.0 on), or built from the same commit (with Rust 1.94 and OpenSSL 3: [platforms.md](platforms.md)). |
+| **Needs** | A C++20 compiler with its standard library (built and tested with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest`; no older one is tried), CMake 3.21+, and `kmipkit_c`: the archive of its C release (fetched by CMake with `KMIPKIT_CPP_FETCH_C` from 1.1.0 on), or built from the same commit (with Rust 1.94 and OpenSSL 3: [platforms.md](platforms.md)). |
 | **Systems** | Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
 | **Brings in** | Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](c/building.md#openssl-built-into-the-library)). |
 | **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](cpp/envelope.md) and the check of a signature, which run in the program. Not a KMIP server. |
-| **State** | Version 1.3.0 (the first release was 1.0.0), tagged [`cpp-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. See [stability](cpp/stability.md). |
+| **State** | Version 1.3.0 (the first stable release was 1.0.0), tagged [`cpp-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/cpp-v1.3.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -139,7 +139,9 @@ int main() {
 cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs
 ```
 
-Then run the compiled example with the printed TLS port:
+Then, with the binding and its examples built in the clone
+([how](cpp/install.md#from-a-repository-clone)), run the example with the
+first port it printed, which is KMIP over TLS:
 
 ```bash
 export KMIP_HOST=localhost KMIP_PORT=<tls-port>
@@ -262,6 +264,18 @@ examples: [all operations](cpp/operations.md), including
 | Reconnection, retries and pools | [connections.md](connections.md) |
 | Every operation and its method | [cpp/operations.md](cpp/operations.md) |
 | Every shortcut across languages | [cpp/shortcuts.md](cpp/shortcuts.md), [shortcuts.md](shortcuts.md) |
+| Every exception, its cause and what to do | [cpp/errors.md](cpp/errors.md), [diagnostics.md](diagnostics.md#error-kinds) |
 | RAII, thread safety, callbacks and `Secret` zeroization | [cpp/safety.md](cpp/safety.md), [secrets.md](secrets.md) |
-| Versioning and compatibility guarantees | [cpp/stability.md](cpp/stability.md) |
+| KMIP versions: how one is chosen, what differs | [versioning.md](versioning.md) |
+| What is stable, what may change, supported compilers | [cpp/stability.md](cpp/stability.md) |
 | How the binding is generated and tested | [cpp/internals.md](cpp/internals.md) |
+
+## Switching to another library
+
+A program that wants to be able to move to another library keeps this one behind
+an interface of its own with the few things it does (`encrypt`, `decrypt`,
+`new_key`...); [adoption](evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)
+shows how. Nothing in the library works against that: identifiers are text, and
+keys and data come out as bytes. What stays on the other side of the server
+(the keys, their names and attributes) is KMIP's, not this library's: any other
+KMIP client reads it.

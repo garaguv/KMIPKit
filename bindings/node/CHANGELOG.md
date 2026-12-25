@@ -40,6 +40,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   ([docs/node/server-requests.md](../../docs/node/server-requests.md)).
 - `KmipKey.decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `Call.signal`: an `AbortSignal` that cancels a request of an `AsyncPool`; `retire`, `sendBatch` and
+  `detectProfile` take one too.
 
 ### Fixed
 

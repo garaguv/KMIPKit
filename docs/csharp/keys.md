@@ -93,8 +93,8 @@ leave nothing behind on the server.
 ## Other key types
 
 A key pair creates two objects. Each gets its own usage mask and its own name (a
-name is of one object only: `.WithName(...)` gives the same to both, which some
-servers refuse); shared attributes go in *Common Attributes*:
+name is of one object only, and Utimaco ESKM 8.54.9 holds to it, `NOT_UNIQUE`:
+`.WithName(...)` gives the same to both); shared attributes go in *Common Attributes*:
 
 ```csharp
 // Algorithm and length go in Common Attributes; WithUsage takes the

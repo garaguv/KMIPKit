@@ -178,6 +178,11 @@ export interface Call extends Settings {
    * server may write in its logs, to find there what this call did. Not the correlation value of an
    * asynchronous operation. It needs kmipkit_c 1.2.0. */
   clientCorrelationValue?: string | null | undefined;
+  /** Cancels a request of an `AsyncPool` when it is aborted, which fails with its `reason`. One that
+   * waits for a connection is not sent; one already sent is abandoned: its connection is closed, and
+   * the server may have done it. An error in the request of a `Client`, which nothing can interrupt.
+   * It needs kmipkit_c 1.4.0. */
+  signal?: AbortSignal | null | undefined;
 }
 
 /** The fields of `Call`. */
@@ -188,6 +193,7 @@ export const CALL_FIELDS: ReadonlySet<string> = new Set([
   'valuesAsGiven',
   'exchangeTimeoutMs',
   'clientCorrelationValue',
+  'signal',
 ]);
 
 /** A copy of `given` (`Options`, a `Call`, other `Settings`) with what `settings` says over its own

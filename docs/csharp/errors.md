@@ -201,6 +201,7 @@ to its specification name.
 | `Integrity` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `InvalidArgument` | 100 | Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML. | No. |
 | `Internal` | 101 | Library panic caught at C boundary (a bug to report) or OS thread spawn failure. | Unknown (`NothingWasSent` clarifies). |
+| `Cancelled` | 102 | The request was cancelled. No exception has it: a cancelled token ends the task with an `OperationCanceledException` ([cancelling](concurrency.md)), and `Timeout` is only for a time that ran out. From 1.4.0 on. | |
 
 ## Exceptions that are not `KmipException`
 

@@ -52,8 +52,8 @@ verifications/c/kmipkit-verify-c \
 `--help` lists every option; they are those of the Rust battery, and each one
 can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is
 written to `<output>/<name>-results.md`. The program ends with 0 when the
-battery ran, whatever the server answered, and with an error when it could not
-run (wrong options, no connection).
+battery ran, whatever the server answered, and with 1 when it could not
+run (wrong options, no connection) or it left objects on the server.
 
 `--profile FILE` gives a [server profile](../../docs/profiles/format.md),
 such as the one [`kmipkit-probe`](../../docs/probe.md) writes. The flexible

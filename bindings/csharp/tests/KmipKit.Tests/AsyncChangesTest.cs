@@ -320,6 +320,35 @@ public sealed class AsyncChangesTest
         }
     }
 
+    /// <summary>A token cancels a request the server does not answer, and one that waits for the connection.</summary>
+    [Fact]
+    public async Task ACancelledTokenAbandonsARequestInFlight()
+    {
+        var held = new Held();
+        using var transport = new Carried(held.Answer);
+        await using var pool = AsyncPool.Over(transport, KmipVersion.V2_1);
+        using var underWay = new CancellationTokenSource();
+        using var waiting = new CancellationTokenSource();
+        Task sent = pool.DiscoverVersionsAsync(new DiscoverVersionsRequest(), underWay.Token);
+        await held.Asked.WaitAsync();
+        Task queued = pool.Locate().Send(waiting.Token);
+        using var batch = pool.Batch();
+        batch.Add(new DiscoverVersionsRequest());
+        Task last = batch.SendAsync(waiting.Token);
+        waiting.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => queued);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => last);
+        Assert.Equal(0, transport.Closed);
+        underWay.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sent);
+
+        // Nothing told the answer, and none is waited for.
+        await pool.DisposeAsync();
+        Assert.Equal(1, transport.Closed);
+        Assert.Single(transport.Handed);
+        held.Tell();
+    }
+
     [Fact]
     public async Task ARequestInFlightKeepsTheTraceItHad()
     {

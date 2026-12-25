@@ -21,6 +21,7 @@ import {
   callToC,
   keeping,
   keepingNow,
+  needs,
   requestToC,
   responseFromC,
   specificationOf,
@@ -45,7 +46,11 @@ import { DestroyResponse, Operations } from './operations.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
-import { callable, number } from './values.ts';
+import { callable, checkSignal, number } from './values.ts';
+
+/** `call` for C, which is told of its signal in another way. */
+const withoutSignal = (call: Call | null | undefined) =>
+  call?.signal ? { ...call, signal: null } : call;
 
 /**
  * Connections to one server, at most `size`, opened as they are needed, which are lent one by one:
@@ -622,7 +627,11 @@ export class AsyncPool extends Operations<'client'> {
       keep: Keep,
     ) => number,
     read: (answer: Pointer) => T,
+    signal: AbortSignal | null | undefined,
   ): Promise<T> {
+    checkSignal(signal);
+    if (signal) needs('1.4.0', 'signal');
+    signal?.throwIfAborted();
     // Until the first `await`, this runs before `#submit` returns.
     return this.#use(async (pool) => {
       const { promise, resolve, reject } = Promise.withResolvers<T>();
@@ -632,21 +641,27 @@ export class AsyncPool extends Operations<'client'> {
           // The thread of the pool waits: what is lent is copied.
           try {
             if (status === 0) resolve(read(answer!));
-            else reject(errorFrom(status, error));
+            else reject(signal?.aborted ? signal.reason : errorFrom(status, error));
           } catch (failed) {
             reject(failed);
           }
         },
       );
       const drop = hold();
+      // The completion comes all the same, soon after, and says that it was cancelled.
+      const cancel = () => {
+        lib().kmip_async_pool_cancel(pool, completion.user);
+      };
       try {
         // The library copies what it is given before this returns, and never
         // calls the completion of a request it did not take.
         keepingNow((keep) => {
           attempt(keep, (error) => submit(pool, completion.function, completion.user, error, keep));
         });
+        signal?.addEventListener('abort', cancel);
         return await promise;
       } finally {
+        signal?.removeEventListener('abort', cancel);
         drop();
         completion.release();
       }
@@ -669,7 +684,7 @@ export class AsyncPool extends Operations<'client'> {
       'kmip_completion',
       (pool, completion, user, error, keep) => {
         const c = requestToC(request, keep).address;
-        const given = callToC(call, keep);
+        const given = callToC(withoutSignal(call), keep);
         return lib().kmip_async_send_with(pool, operation, c, given, completion, user, error);
       },
       (answer) =>
@@ -677,6 +692,7 @@ export class AsyncPool extends Operations<'client'> {
           Class,
           readStruct((Class as unknown as typeof Response).SPECIFICATION.struct, answer),
         ),
+      call?.signal,
     );
   }
 
@@ -688,21 +704,24 @@ export class AsyncPool extends Operations<'client'> {
       'kmip_completion',
       (pool, completion, user, error, keep) => {
         const c = requestToC(request, keep).address;
-        const given = callToC(call, keep);
+        const given = callToC(withoutSignal(call), keep);
         return lib().kmip_async_send_raw(pool, operation, c, given, completion, user, error);
       },
       // The payload is lent for this call: copied.
       (payload) => Item.copyOf(payload)!,
+      call?.signal,
     );
   }
 
   /** `Client.retire` through a connection of the pool: revokes the object if it is Active, then
    * destroys it. The requests go one after the other on one connection, each in a message of its own.
-   * The first that fails is the error, and what was done stays done. */
+   * The first that fails is the error, and what was done stays done. `signal` cancels it, as that of
+   * a `Call`: the requests it had not sent yet are not sent. */
   async retire(
     uniqueIdentifier: string,
     reason: Item,
     state?: State | null,
+    { signal }: Pick<Call, 'signal'> = {},
   ): Promise<DestroyResponse> {
     return await this.#submit(
       'kmip_completion',
@@ -711,11 +730,12 @@ export class AsyncPool extends Operations<'client'> {
         return lib().kmip_async_retire(pool, identifier, given, known, completion, user, error);
       },
       (answer) => responseFromC(DestroyResponse, readStruct(ffi.kmip_destroy_response, answer)),
+      signal,
     );
   }
 
-  /** Sends the requests of a batch in one message. */
-  async sendBatch(batch: Batch): Promise<BatchResults> {
+  /** Sends the requests of a batch in one message. `signal` cancels it, as that of a `Call`. */
+  async sendBatch(batch: Batch, { signal }: Pick<Call, 'signal'> = {}): Promise<BatchResults> {
     batchOf(batch);
     // It has nothing of the pool but how messages are written.
     const c = lib().kmip_async_batch_new(this.#life.handle);
@@ -727,19 +747,22 @@ export class AsyncPool extends Operations<'client'> {
         (pool, completion, user, error) =>
           lib().kmip_async_batch_send(pool, c, completion, user, error),
         (results) => readBatch(results, given),
+        signal,
       );
     } finally {
       lib().kmip_batch_free(c);
     }
   }
 
-  /** Asks the server what it is and which profile there is for it, as `Client.detectProfile`. */
-  async detectProfile(): Promise<DetectedProfile> {
+  /** Asks the server what it is and which profile there is for it, as `Client.detectProfile`.
+   * `signal` cancels it, as that of a `Call`. */
+  async detectProfile({ signal }: Pick<Call, 'signal'> = {}): Promise<DetectedProfile> {
     return await this.#submit(
       'kmip_completion',
       (pool, completion, user, error) =>
         lib().kmip_async_detect_profile(pool, completion, user, error),
       (detected) => new DetectedProfile(detected),
+      signal,
     );
   }
 
@@ -750,7 +773,7 @@ export class AsyncPool extends Operations<'client'> {
     // Off this thread: it asks the request hook.
     await keeping(async (keep) => {
       const c = requestToC(request, keep).address;
-      const given = callToC(call, keep);
+      const given = callToC(withoutSignal(call), keep);
       await this.#use((pool) =>
         attemptOff(keep, (error) =>
           off().kmip_async_request_validate(pool, operation, c, given, error),
@@ -765,7 +788,7 @@ export class AsyncPool extends Operations<'client'> {
     const { operation } = specificationOf(request);
     return await keeping(async (keep) => {
       const c = requestToC(request, keep).address;
-      const given = callToC(call, keep);
+      const given = callToC(withoutSignal(call), keep);
       const said = keep.cell('p');
       await this.#use((pool) =>
         attemptOff(keep, (error) =>

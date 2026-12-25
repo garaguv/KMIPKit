@@ -142,11 +142,12 @@ reading; nothing is a plan.
 - **Releases.** Seventeen packages, and eight of crypto-agility, each with its
   own version, changelog and tag, built and published by CI. Eight releases of
   five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.3.0, besides
-  fixes; four of the profile probe; four of C#, C++ and crypto-agility, from
-  1.0.0 on; three of the command line and the integrations with frameworks, from
-  1.1.0 on; two of the plugins of the editors, 1.1.0 and 1.2.0; one, 1.3.0, of
-  Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11
-  module ([releases](governance.md#releases-and-versions)).
+  fixes; four of the profile probe; four of C# and C++ and of the
+  crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and three of the
+  crypto-agility of Rust, C and Go, up to 1.2.0; three of the command line and
+  the integrations with frameworks, from 1.1.0 on; two of the plugins of the
+  editors, 1.1.0 and 1.2.0; one, 1.3.0, of Node.js and its crypto-agility, the
+  Terraform provider, the image for Kubernetes and the PKCS#11 module ([releases](governance.md#releases-and-versions)).
 - **Telemetry.** None. It connects only to the server it is given, and
   reads and writes only the files it is given
   ([privacy](governance.md#privacy-and-telemetry)).
@@ -175,11 +176,11 @@ the current state is described.
 | A statement of conformance to a KMIP profile | None; the OASIS test cases are the evidence. [Adoption](adoption.md#what-it-is-and-what-it-is-not) |
 | More than two real servers tested | Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](../interop/README.md) |
 | Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server | None: KMIP 3.0 met two servers (Utimaco ESKM and PQCToday), over TTLV; no server tested offers XML. |
-| Benchmarks | On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python and Go bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](../performance.md) |
+| Benchmarks | On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](../performance.md) |
 | A `NOTICE` file, copyright headers, a contributor licence agreement | None; contributions are signed off under the DCO instead. [Licensing](licensing.md#the-licence-of-kmipkit) |
 | An export classification | None obtained. [Licensing](licensing.md#cryptography-for-an-export-or-compliance-review) |
 | Static analysis of the Java, C, C# and C++ code | CodeQL covers Rust and the workflows; SonarCloud covers Rust, Python, Go, TypeScript and the workflows. What SonarCloud does with the C# and the C++ has not been checked. [Security](security.md#sonarcloud) |
-| Hosted API documentation | Rust: docs.rs builds it from the published crate. Go: pkg.go.dev, from the module. Java: the Javadoc is a jar on Maven Central, not a site of the project. C, C#, C++ and Python: none hosted apart from their guides, which are on [the website](https://garaguv.github.io/KMIPKit/) with the rest of the documentation; and `cargo doc` in a clone. [API references](../README.md#api-references) |
+| Hosted API documentation | Rust: docs.rs builds it from the published crate. Go: pkg.go.dev, from the module. Java: the Javadoc is a jar on Maven Central, not a site of the project. C, C#, C++, Python and Node.js: none hosted apart from their guides, which are on [the website](https://garaguv.github.io/KMIPKit/) with the rest of the documentation; and `cargo doc` in a clone. [API references](../README.md#api-references) |
 
 ## Checking it yourself
 

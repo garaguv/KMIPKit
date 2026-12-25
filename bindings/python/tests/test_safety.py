@@ -827,14 +827,19 @@ def test_an_async_pool_lives_while_its_cancelled_requests_run(
 
     monkeypatch.setattr(aio, "_free_holding", spy)
 
+    traced, go_on = threading.Event(), threading.Event()
+
     def slow(event: kmipkit.Event) -> None:
         # Keeps the requests in C while the test drops the pool.
-        time.sleep(0.05)
+        traced.set()
+        go_on.wait(30)
 
     async def main() -> weakref.ref[AsyncPool]:
-        pool = AsyncPool(options(servers, trace=slow), 1)
+        pool = AsyncPool(options(servers), 1)
+        pool.set_trace(slow)
         tasks = [asyncio.ensure_future(pool.discover_versions()) for _ in range(3)]
-        await asyncio.sleep(0)
+        while not traced.is_set():
+            await asyncio.sleep(0.001)
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
@@ -843,6 +848,7 @@ def test_an_async_pool_lives_while_its_cancelled_requests_run(
         gc.collect()
         # Nobody refers to the pool but its requests in flight.
         assert gone() is not None
+        go_on.set()
         return gone
 
     gone = asyncio.run(main())
@@ -874,12 +880,13 @@ def test_an_async_pool_collected_on_its_own_thread(servers: Servers) -> None:
                 print("freed on", threading.current_thread().name,
                       threading.current_thread().daemon, flush=True)
             aio._free_holding = spy
-            real = _convert.payload_from_c
-            def collecting(cls, c):
-                # On the pool's thread, after the request let go of its pool.
-                gc.collect()
-                return real(cls, c)
-            _convert.payload_from_c = collecting
+            # What reads the answer, or that it was cancelled.
+            for module, name in ((_convert, "payload_from_c"), (aio, "error_from")):
+                def collecting(*given, real=getattr(module, name)):
+                    # On the pool's thread, after the request let go of its pool.
+                    gc.collect()
+                    return real(*given)
+                setattr(module, name, collecting)
             async def main():
                 pool = AsyncPool(options(trace=lambda event: time.sleep(0.05)), 1)
                 pool.__dict__["cycle"] = pool
@@ -926,7 +933,9 @@ def test_a_trace_that_drops_or_closes_its_async_pool(servers: Servers, does: str
             aio._free_holding = spy
             box = []
             armed = []
+            traced = threading.Event()
             def trace(event):
+                traced.set()
                 time.sleep(0.05)
                 if not (armed and box):
                     return
@@ -944,8 +953,10 @@ def test_a_trace_that_drops_or_closes_its_async_pool(servers: Servers, does: str
                 box.append(pool)
                 gone = weakref.ref(pool)
                 armed.append(True)
+                traced.clear()
                 task = asyncio.ensure_future(pool.discover_versions())
-                await asyncio.sleep(0)
+                while not traced.is_set():
+                    await asyncio.sleep(0.001)
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
                 del pool, task
@@ -987,7 +998,7 @@ def test_cancelling_a_task_that_awaits_an_answer(servers: Servers) -> None:
             task.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await task
-            # The answer still comes, and is dropped; the pool goes on.
+            # The pool goes on, with another connection if it was sent.
             assert (await pool.discover_versions()).protocol_versions
         assert not aio._pending
 

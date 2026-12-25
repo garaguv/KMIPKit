@@ -60,6 +60,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - An RSA `KmipKey` decrypts with OAEP: with a `Cipher` of the `KmipProvider`, and with
   `KmipKey.decrypt` ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
+### Changed
+
+- Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
+  connection is closed. It went on, and only its answer was dropped.
+
 ## [1.3.0] - 2026-12-24
 
 ### Changed
