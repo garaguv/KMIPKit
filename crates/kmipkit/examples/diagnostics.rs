@@ -46,8 +46,8 @@ fn main() -> ExitCode {
     }
 
     // 1. A trace: every message, as it is exchanged. The text has no
-    //    secrets in it (keys, data and passwords are shown as their size),
-    //    so it can go to a log.
+    //    secrets in it (keys and data are shown as their size, a password as
+    //    `(hidden)`), so it can go to a log.
     let builder = common::builder().trace(|event| eprintln!("{event}\n"));
     match builder
         .connect()

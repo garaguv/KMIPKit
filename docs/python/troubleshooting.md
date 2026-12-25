@@ -258,7 +258,7 @@ hint: the server closed the connection. If it happens on the first request, it m
 ```
 
 Ask the server's administrator which port speaks what: 5696 is KMIP's port
-for TTLV over TLS; HTTPS is usually on another, with `https=True` and
+for TTLV over TLS; HTTPS may be on another, with `https=True` and
 perhaps another `https_path`.
 
 ## The KMIP version

@@ -13,8 +13,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   takes its lock twice.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
   an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one. With `kmipkit_c` 1.4.0.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both. With `kmipkit_c` 1.4.0.
 
 ### Added
+
+What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
+([the list](../../docs/cpp/stability.md)).
 
 - `ClientOptions::credentials`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a `Pool` or

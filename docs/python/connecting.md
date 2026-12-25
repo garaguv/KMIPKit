@@ -237,7 +237,7 @@ connection used last, which is known from the moment the pool is made. It is
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may offer
-KMIP in HTTPS requests too (usually on another port), and in JSON or XML:
+KMIP in HTTPS requests too (its port may be another), and in JSON or XML:
 
 | Option | Default | Meaning |
 |---|---|---|

@@ -22,6 +22,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   came later: it was `EntryPointNotFoundException`.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
   an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
 
 ### Added
 
