@@ -23,7 +23,7 @@ another server, with every attribute as it was, use *Import*.
 
 ## Basic example
 
-Register an existing 256-bit AES key using the shortcut (note the C++ keyword escape `register_object`):
+Register an existing 256-bit AES key using the shortcut (the method is `register_object`: `register` is a keyword of C++):
 
 ```cpp
 auto obj = kmipkit::Structures::symmetric_key(
