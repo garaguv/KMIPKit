@@ -12,6 +12,7 @@ cargo-fuzz = true
 [dependencies]
 kmipkit = { path = "../crates/kmipkit", features = ["profile-files"] }
 libfuzzer-sys = "0.4"
+openssl = "0.10"
 
 # On its own: it needs a nightly compiler, and the workspace must build
 # without one.
@@ -91,6 +92,13 @@ bench = false
 [[bin]]
 name = "envelope"
 path = "fuzz_targets/envelope.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "address"
+path = "fuzz_targets/address.rs"
 test = false
 doc = false
 bench = false

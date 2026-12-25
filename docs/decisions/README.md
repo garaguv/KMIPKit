@@ -71,6 +71,7 @@ under the table says so.
 | [0061](0061-bring-your-own-key.md) | Bring your own key: the KMS wraps it for the cloud, in one function without options | Accepted |
 | [0062](0062-moving-keys-between-servers.md) | Moving the keys of a server to another: a transfer, in one function of the core | Accepted |
 | [0063](0063-the-node-binding.md) | The Node.js binding: an addon in C that loads the C library, and promises | Accepted |
+| [0064](0064-openssl-provider.md) | The PKCS#11 module is also a provider of OpenSSL | Accepted |
 | [0066](0066-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
@@ -177,6 +178,11 @@ deleted.
 [0063](0063-the-node-binding.md) applies
 [0020](0020-the-bindings.md) and [0042](0042-the-c-library-inside-the-packages.md)
 to Node.js.
+[0064](0064-openssl-provider.md) amends
+[0060](0060-platform-keys.md) on a provider of OpenSSL of our own, which is
+now made (its point 10 says that it is not), and
+[0055](0055-pkcs11-module.md) on what the module exports: two functions,
+and not one.
 [0066](0066-the-context-of-a-request.md) changes
 [0047](0047-metrics-and-traces.md).
 
@@ -201,7 +207,7 @@ to Node.js.
 | How does a program get its passwords from the KMS, and what if the KMS is down? | [0057](0057-secrets-in-configuration.md) |
 | How does a program sign its JWT with a key of the KMS, and who publishes the public key? | [0058](0058-signing-tokens.md) |
 | Who says that a certificate of the KMS is about to end, and how is it renewed? | [0059](0059-certificates-expiry-and-renewal.md) |
-| How does a TLS server, or a library that makes certificates, sign with a key of the KMS without knowing KMIP? | [0060](0060-platform-keys.md) |
+| How does a TLS server, or a library that makes certificates, sign with a key of the KMS without knowing KMIP? | [0060](0060-platform-keys.md), [0064](0064-openssl-provider.md) |
 | How is a key of the KMS taken to AWS, Azure or Google without being in clear? | [0061](0061-bring-your-own-key.md) |
 | How are the keys of a server moved to another, and what is lost? | [0062](0062-moving-keys-between-servers.md) |
 | How does an administrator or a script manage keys and policies without writing a program? | [0044](0044-the-command-line.md) |
