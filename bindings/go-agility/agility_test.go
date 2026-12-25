@@ -497,6 +497,22 @@ func centralAndStore(t *testing.T, folder string) (*agility.CentralServer, *agil
 	return central, store
 }
 
+// clientOf is the connection which says, once there is one: a store listens on
+// a thread of its own.
+func clientOf(t *testing.T, central *agility.CentralServer, which func(agility.ClientReport) bool) agility.ClientReport {
+	t.Helper()
+	for range 200 {
+		for _, client := range must(central.Clients()) {
+			if which(client) {
+				return client
+			}
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Fatalf("no such connection: %+v", must(central.Clients()))
+	return agility.ClientReport{}
+}
+
 func TestTheCentralServer(t *testing.T) {
 	folder := t.TempDir()
 	central, store := centralAndStore(t, folder)
@@ -511,6 +527,11 @@ func TestTheCentralServer(t *testing.T) {
 	defer guard.Close()
 	if !strings.HasPrefix(central.Address(), "127.0.0.1:") || serial(t, guard) != 1 {
 		t.Fatalf("address %s, serial %d", central.Address(), serial(t, guard))
+	}
+	listening := clientOf(t, central, func(client agility.ClientReport) bool { return client.Listening })
+	if !strings.Contains(listening.Identity, "client") || !strings.HasPrefix(listening.Address, "127.0.0.1:") ||
+		!listening.Connected || listening.Number == 0 || !reflect.DeepEqual(listening.Policies, []string{"payments"}) {
+		t.Fatalf("listening %+v", listening)
 	}
 
 	// Deprecated: no longer applied.
@@ -534,6 +555,14 @@ func TestTheCentralServer(t *testing.T) {
 	must(store.Refresh())
 	if serial(t, guard) != 3 {
 		t.Fatalf("serial %d", serial(t, guard))
+	}
+
+	// The answer to the version in force, which may come after the store has it.
+	sent := clientOf(t, central, func(client agility.ClientReport) bool {
+		return len(client.Deliveries) != 0 && strings.Contains(must(central.Status()), client.Deliveries[0].Object)
+	}).Deliveries[0]
+	if sent.Policy != "payments" || sent.Answer != agility.DeliveryApplied || sent.Why != "" {
+		t.Fatalf("delivery %+v", sent)
 	}
 
 	if _, err := agility.Deprecate(folder, "nothing", nil); kindOf(err) != agility.StatusFailed {

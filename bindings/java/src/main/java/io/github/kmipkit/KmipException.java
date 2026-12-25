@@ -54,6 +54,7 @@ public class KmipException extends RuntimeException {
     private final boolean notInVersion;
     /** Transient: serializing the exception does not carry the answer, which can hold secrets. */
     private final transient UnreadAnswer unreadAnswer;
+    private final ErrorValues values;
 
     /**
      * An error made by a program, with nothing from the library: its message
@@ -82,6 +83,7 @@ public class KmipException extends RuntimeException {
         this.connectionFailure = false;
         this.notInVersion = false;
         this.unreadAnswer = null;
+        this.values = null;
     }
 
     /**
@@ -121,6 +123,7 @@ public class KmipException extends RuntimeException {
         this.connectionFailure = Native.kmip_error_is_connection_failure(error);
         this.notInVersion = Native.kmip_error_is_not_in_version(error);
         this.unreadAnswer = unreadAnswer(error);
+        this.values = ErrorValues.of(error);
     }
 
     /**
@@ -376,6 +379,18 @@ public class KmipException extends RuntimeException {
      */
     public boolean isNotInVersion() {
         return notInVersion;
+    }
+
+    /**
+     * What the error knows as values, apart from its text: the identifiers
+     * of an answer about another object, the versions the server offered,
+     * where a profile is wrong... From 1.4.0 on.
+     *
+     * @return the values; empty if the failure has none of them, or if the
+     *     library is older
+     */
+    public Optional<ErrorValues> values() {
+        return Optional.ofNullable(values);
     }
 
     /**

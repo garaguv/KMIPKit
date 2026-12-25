@@ -626,7 +626,8 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                         "kmip_agility_certificates_start" | "kmip_agility_renewal_start" => {
                             Some("1.2.0")
                         }
-                        "kmip_agility_inventory_cbom"
+                        "kmip_agility_central_clients"
+                        | "kmip_agility_inventory_cbom"
                         | "kmip_agility_inventory_start"
                         | "kmip_agility_policy_recipe"
                         | "kmip_agility_policy_under"
@@ -876,6 +877,9 @@ fn constants(
             "TransferWay" => "How an object is made in the target (`transfer`). From 1.3.0 on.",
             "TransferMaterial" => "How its material travels (`transfer`). From 1.3.0 on.",
             "ProbeTransport" => "A way of talking to a server that the probe measures (`probe`).",
+            "TtlvProblem" => {
+                "What is wrong with the TTLV of a message (`ErrorValues.ttlvProblem`). From 1.4.0 on."
+            }
             "TlsDetail" => {
                 "Which detail of what TLS agreed on the library gives: what\n\
                  `Client.tlsDetails` reads."

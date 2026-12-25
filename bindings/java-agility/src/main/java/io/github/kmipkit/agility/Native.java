@@ -702,6 +702,8 @@ final class Native {
         function("kmip_agility_central_refresh", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_STATUS =
         function("kmip_agility_central_status", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle CENTRAL_CLIENTS =
+        function("kmip_agility_central_clients", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_CHECK = function(
         "kmip_agility_central_check", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle CHECK_WITH_SERVER = function(

@@ -108,6 +108,7 @@ from .envelope import Envelope, RewrapReport, SealedInfo
 from .errors import (
     ConfigurationError,
     ConnectionFailure,
+    ErrorValues,
     HttpError,
     Integrity,
     InternalError,
@@ -197,6 +198,7 @@ __all__ = [
     "DataSource",
     "DetectedProfile",
     "Envelope",
+    "ErrorValues",
     "Event",
     "Fill",
     "Handler",

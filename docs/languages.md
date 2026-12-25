@@ -182,7 +182,7 @@ language have a type as objects.
 | Errors and what is seen | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... [(14)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A hook that sees, fills or refuses each request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A log, and an event for each call and each wait | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An adapter for OpenTelemetry [(15)](#notes) | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
@@ -219,7 +219,7 @@ language have a type as objects.
 | Whether a server can make the keys of a policy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its certificate in PKCS#12 or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| All its reports: address of each client, whether it listens, the object of each delivery [(25)](#notes) | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| All its reports: address of each client, whether it listens, the object of each delivery | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 What plugs into the libraries of one language is not here: Spring Boot,
@@ -240,7 +240,6 @@ A note keeps its number when another goes, so some are missing.
 - **(10)** Nothing instead.
 - **(12)** One that is not critical is ignored. With a critical one, the message is refused.
 - **(13)** The two are one call, with a time limit. The listener says its port.
-- **(14)** The rest is in the text of the error.
 - **(15)** C and C++ have the events, and no adapter.
 - **(16)** In Go no span of a call has a parent. C and C++ have no adapter.
 - **(17)** The span has no parent; C and C++ have no adapter.
@@ -250,7 +249,6 @@ A note keeps its number when another goes, so some are missing.
 - **(21)** In C and C++, with the TLS libraries that sign through a callback. The TLS of .NET, Python and Node.js takes no such key there, or it has not been tried ([platform keys](platform-keys.md)).
 - **(22)** TTLV over TLS with PEM files only. A policy can also be read with a client of the program's own and given to the guard, without the refresh.
 - **(23)** The task takes a synchronous client: in a thread, or a goroutine in Go, with a client of its own. In C they go step by step over any connection. In Node.js every call of a client is a promise.
-- **(25)** The state it gives has the rest.
 
 ## How it is known
 

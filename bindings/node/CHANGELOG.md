@@ -14,6 +14,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   policy under another and another digest to sign one with.
 - The addon has the options of a central server of `kmipkit_agility_c` 1.3.0: its certificate
   from memory or in PKCS#12, and an encrypted key.
+- The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
+  central server.
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
@@ -21,6 +23,13 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   group) for the connections of an asynchronous pool.
 - `vendorTags` and `vendorValues`: every tag and enumeration value
   that a vendor's product adds to KMIP, each a `VendorEntry`.
+- `KmipError.values`: what an error knows as values, an
+  `ErrorValues`: the identifiers of an answer about another object, the
+  attributes not read, the versions the server offered, the time waited for a
+  pool, what a version of KMIP or of a product lacks, the item of a message that
+  is not as KMIP defines it and what was expected, the byte where TTLV is wrong
+  and why, the place where JSON or XML is, the versions a profile knows, what the
+  wrapping of a key was doing, and where a profile is wrong.
 
 ### Fixed
 

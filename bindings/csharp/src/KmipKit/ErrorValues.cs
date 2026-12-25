@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using KmipKit.Spec;
+
+namespace KmipKit;
+
+/// <summary>
+/// What an error knows as values, apart from its text (<see cref="KmipException.Values"/>). What is not of the failure
+/// is null, empty or 0.
+/// </summary>
+/// <param name="RequestedIdentifier">The answer is about another object: the identifier the request named.</param>
+/// <param name="AnsweredIdentifier">The identifier that answer carries.</param>
+/// <param name="UnreadableAttributes">The tags of the attributes of the answer that are not as KMIP defines them.</param>
+/// <param name="ServerVersions">No version of KMIP in common: those the server offered, as <c>"1.4"</c>.</param>
+/// <param name="Waited">Every connection of the pool was in use: how long the call waited.</param>
+/// <param name="ItemName">
+/// The version of KMIP (<paramref name="KmipVersion"/>), or that of the vendor's product (<paramref
+/// name="ProductVersion"/>), lacks something of the request: the name of the field, tag or value.
+/// </param>
+/// <param name="KmipVersion">
+/// The version of KMIP that lacks it, or the one of a message the library does not support: <c>"2.1"</c>.
+/// </param>
+/// <param name="Product">The vendor's product, or the one a profile was asked for.</param>
+/// <param name="ProductVersion">Its version: <c>"5.30.0"</c>.</param>
+/// <param name="ProductVersions">The profile is not prepared for that version: those it knows.</param>
+/// <param name="Tag">
+/// The tag of the item that is wrong, missing or not expected in a message. 0 for any other failure.
+/// </param>
+/// <param name="ParentTag">
+/// The tag of the structure that lacks it, or that it does not belong in. 0 if the failure does not say.
+/// </param>
+/// <param name="ExpectedTag">
+/// The tag that was expected instead of <paramref name="Tag"/>. 0 if the failure is not that.
+/// </param>
+/// <param name="ExpectedType">
+/// The type KMIP gives the item, which has another (<see cref="ItemType"/>); 0 if the failure is not that.
+/// </param>
+/// <param name="FoundType">The type the item has, or the number that is none; 0 if the failure does not say.</param>
+/// <param name="TtlvProblem">What is wrong with the TTLV. Null for any other failure.</param>
+/// <param name="TtlvValue">
+/// The number <paramref name="TtlvProblem"/> is about: the length, the boolean, or the levels a message to send can
+/// have. 0 for the others.
+/// </param>
+/// <param name="TtlvOffset">The byte of the message where the TTLV is wrong, from 0. -1 for any other failure.</param>
+/// <param name="ItemPath">Where the JSON or XML is wrong: <c>"ResponseMessage/BatchItem/Operation"</c>.</param>
+/// <param name="Problem">What is wrong, alone: with a value of an item, a JSON or XML document or a profile.</param>
+/// <param name="Step">
+/// What the wrapping of a key for a cloud was doing when it failed. The other values are those of that failure.
+/// </param>
+/// <param name="ProfileFile">A profile was refused: its file, if it was read from one.</param>
+/// <param name="ProfileLine">The line, from 1; 0 when it is about the whole profile.</param>
+/// <param name="ProfileColumn">The column, from 1; 0 with no line.</param>
+/// <param name="ProfileKey">The key the problem is in: <c>"settings[2].value"</c>.</param>
+public sealed record ErrorValues(
+    string? RequestedIdentifier,
+    string? AnsweredIdentifier,
+    IReadOnlyList<uint> UnreadableAttributes,
+    IReadOnlyList<string> ServerVersions,
+    TimeSpan? Waited,
+    string? ItemName,
+    string? KmipVersion,
+    string? Product,
+    string? ProductVersion,
+    IReadOnlyList<string> ProductVersions,
+    uint Tag,
+    uint ParentTag,
+    uint ExpectedTag,
+    uint ExpectedType,
+    uint FoundType,
+    TtlvProblem? TtlvProblem,
+    ulong TtlvValue,
+    long TtlvOffset,
+    string? ItemPath,
+    string? Problem,
+    string? Step,
+    string? ProfileFile,
+    int ProfileLine,
+    int ProfileColumn,
+    string? ProfileKey)
+{
+    /// <summary>A copy of the values the error has, or null: also with a library older than 1.4.0.</summary>
+    internal static unsafe ErrorValues? Of(nint error)
+    {
+        nint pointer = Library.Has("kmip_error_get_values") ? Native.kmip_error_get_values(error) : 0;
+        if (pointer == 0)
+        {
+            return null;
+        }
+        var v = *(KmipErrorValues*)pointer;
+        return new ErrorValues(
+            NativeRead.Text(v.RequestedIdentifier),
+            NativeRead.Text(v.AnsweredIdentifier),
+            NativeRead.UIntList(v.UnreadableAttributes) ?? [],
+            NativeRead.Texts(v.ServerVersions) ?? [],
+            v.WaitedMs < 0 ? null : TimeSpan.FromMilliseconds(v.WaitedMs),
+            NativeRead.Text(v.ItemName),
+            NativeRead.Text(v.KmipVersion),
+            NativeRead.Text(v.Product),
+            NativeRead.Text(v.ProductVersion),
+            NativeRead.Texts(v.ProductVersions) ?? [],
+            v.Tag,
+            v.ParentTag,
+            v.ExpectedTag,
+            v.ExpectedType,
+            v.FoundType,
+            v.TtlvProblem == 0 ? null : (TtlvProblem)v.TtlvProblem,
+            v.TtlvValue,
+            v.TtlvOffset,
+            NativeRead.Text(v.ItemPath),
+            NativeRead.Text(v.Problem),
+            NativeRead.Text(v.Step),
+            NativeRead.Text(v.ProfileFile),
+            (int)v.ProfileLine,
+            (int)v.ProfileColumn,
+            NativeRead.Text(v.ProfileKey));
+    }
+}

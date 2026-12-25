@@ -216,4 +216,23 @@ class NamesAndItemsTest {
         OperationData data = OperationData.of(new byte[] {1, 2, 3});
         assertFalse(data.toString().contains("010203"), data.toString());
     }
+
+    /** What is wrong with a document, and where, as values. */
+    @Test
+    void aDocumentThatIsWrongSaysWhereAsValues() {
+        // A BatchCount, an integer, of 3 bytes.
+        byte[] ttlv = {0x42, 0, 0x0D, 2, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0};
+        ErrorValues values = assertThrows(KmipException.class, () -> Item.decode(Encoding.TTLV, ttlv))
+            .values().orElseThrow();
+        assertEquals(TtlvProblem.INVALID_LENGTH, values.ttlvProblem());
+        assertEquals(3, values.ttlvValue());
+        assertEquals(io.github.kmipkit.spec.ItemType.INTEGER, values.foundType());
+        assertTrue(values.ttlvOffset() >= 0, values.toString());
+        byte[] json = "{\"tag\":\"RequestMessage\",\"value\":[{\"tag\":\"BatchCount\",\"type\":\"Integer\",\"value\":\"x\"}]}"
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        values = assertThrows(KmipException.class, () -> Item.decode(Encoding.JSON, json)).values().orElseThrow();
+        assertEquals("RequestMessage/BatchCount", values.itemPath());
+        assertFalse(values.problem().isEmpty());
+        assertEquals(-1, values.ttlvOffset());
+    }
 }

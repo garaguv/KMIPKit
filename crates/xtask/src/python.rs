@@ -199,6 +199,12 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "What a client does with an attribute of a response it cannot read.",
     ),
     (
+        "KMIP_TTLV_PROBLEM_",
+        "TtlvProblem",
+        "",
+        "What is wrong with the TTLV of a message (`ErrorValues.ttlv_problem`). From 1.4.0 on.",
+    ),
+    (
         "KMIP_IDENTIFIER_CHECK_",
         "IdentifierCheck",
         "",
@@ -976,6 +982,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
         "kmip_async_pool_copy_tls_detail"
+        | "kmip_error_get_values"
         | "kmip_vendor_tag_count"
         | "kmip_vendor_tag_at"
         | "kmip_vendor_value_count"

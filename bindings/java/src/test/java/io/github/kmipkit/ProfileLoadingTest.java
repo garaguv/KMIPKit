@@ -122,6 +122,8 @@ class ProfileLoadingTest {
             assertEquals(ErrorKind.INVALID_ARGUMENT, error.kind());
             assertTrue(error.getMessage().contains("line 6"), error.getMessage());
             assertTrue(error.getMessage().contains("settings[0].setting"), error.getMessage());
+            assertEquals(6, error.values().orElseThrow().profileLine());
+            assertEquals("settings[0].setting", error.values().orElseThrow().profileKey());
             assertTrue(error.getMessage().contains("never"), error.getMessage());
         }
         assertThrows(KmipException.class, () -> Profile.find("Bad KMS", "1.0.0"));

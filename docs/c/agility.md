@@ -17,10 +17,7 @@ written with the functions of `kmipkit.h`.
 It has what a program uses of the Rust crate: policies, signatures, the
 guard, keys by recipe, keys by name with their rotation and the inventory,
 migration, re-encryption and two signatures, the store, the central server with its commands, and whether a KMS can make
-the keys. Not yet: the central
-server's `policies` and `clients`: its status, as JSON, says the policies and
-the programs, but not from which address each connects, whether it listens, nor
-the *Unique Identifier* of what it was sent.
+the keys.
 
 A store connects to its server with TTLV over mutual TLS, with a certificate and
 a key in PEM files (`kmip_agility_connection`; in Rust, with any client).
@@ -1210,6 +1207,7 @@ Common Name of their certificates, and pushes each new version.
 | `kmip_agility_central_address`, `kmip_agility_central_port` | Where it listens: with port 0 asked for, the port given. |
 | `kmip_agility_central_refresh(central, &names, &error)` | Reads the folder now, as it does every `every_ms`, and pushes what changed; `names` (a `kmip_agility_strings`) are the policies with a new version. |
 | `kmip_agility_central_status(central, &json, &error)` | What it knows, in the JSON of its `status.json`: the policies and their state, each program and the state of each of its policies there. |
+| `kmip_agility_central_clients(central, &json, &error)` | What it knows of each connection, those open and the last 256 that ended, a JSON array: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`, the last version of each policy sent: `policy`, `object` (its *Unique Identifier*), `answer` (`applied`, `refused`, `failed` or `kept`) and `why`. From 1.3.0 on. |
 | `kmip_agility_central_free(central)` | Stops it: the port is released, the connections that listen are closed. It does not wait for the threads of the other connections, which end at their next request or when their wait ends. |
 | `kmip_agility_validate(folder, clients_file, keys, count, state_folder, &mistakes, &error)` | Checks a folder as the server would publish it, without starting anything: one line per mistake, as a compiler writes them. |
 | `kmip_agility_deprecate(folder, name, signing, &written, &error)`, `kmip_agility_restore(...)` | A new version of the policy's file, deprecated or restored, its serial raised by one; signed again with `signing` if the file is signed. `KMIP_AGILITY_STATUS_FAILED` if it cannot be written. |

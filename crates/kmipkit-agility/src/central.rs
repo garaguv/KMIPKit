@@ -198,6 +198,41 @@ pub struct ClientReport {
     pub deliveries: Vec<Delivery>,
 }
 
+impl ClientReport {
+    /// As JSON: what the C library gives its callers. Its format is in
+    /// `kmipkit_agility.h`: a key may be added, not changed.
+    pub fn to_json(&self) -> String {
+        let deliveries: Vec<serde_json::Value> = self
+            .deliveries
+            .iter()
+            .map(|delivery| {
+                let (answer, why) = match &delivery.answer {
+                    Answer::Applied => ("applied", None),
+                    Answer::Refused(why) => ("refused", Some(why)),
+                    Answer::Failed(why) => ("failed", Some(why)),
+                    Answer::Kept(why) => ("kept", Some(why)),
+                };
+                serde_json::json!({
+                    "policy": delivery.policy,
+                    "object": delivery.object,
+                    "answer": answer,
+                    "why": why,
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "number": self.number,
+            "identity": self.identity,
+            "address": self.address.map(|address| address.to_string()),
+            "connected": self.connected,
+            "listening": self.listening,
+            "policies": self.policies,
+            "deliveries": deliveries,
+        })
+        .to_string()
+    }
+}
+
 /// What a connection that listens is told to do.
 enum Order {
     /// Send the version in force of this policy.
@@ -2431,5 +2466,56 @@ impl State {
                 log::error!(target: LOG_TARGET, "{}: {error}", path.display());
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every binding reads this text: its names and its words are the format.
+    #[test]
+    fn a_client_report_as_json() {
+        let delivery = |policy: &str, answer| Delivery {
+            policy: policy.into(),
+            object: format!("{policy}-1"),
+            answer,
+        };
+        let mut report = ClientReport {
+            number: 7,
+            identity: "CN=payments".into(),
+            address: Some(([127, 0, 0, 1], 5000).into()),
+            connected: true,
+            listening: false,
+            policies: Some(vec!["a".into()]),
+            deliveries: vec![
+                delivery("a", Answer::Applied),
+                delivery("b", Answer::Refused("older".into())),
+                delivery("c", Answer::Failed("lost".into())),
+                delivery("d", Answer::Kept("signed".into())),
+            ],
+        };
+        let json = |report: &ClientReport| -> serde_json::Value {
+            serde_json::from_str(&report.to_json()).unwrap()
+        };
+        assert_eq!(
+            json(&report),
+            serde_json::json!({
+                "number": 7,
+                "identity": "CN=payments",
+                "address": "127.0.0.1:5000",
+                "connected": true,
+                "listening": false,
+                "policies": ["a"],
+                "deliveries": [
+                    {"policy": "a", "object": "a-1", "answer": "applied", "why": null},
+                    {"policy": "b", "object": "b-1", "answer": "refused", "why": "older"},
+                    {"policy": "c", "object": "c-1", "answer": "failed", "why": "lost"},
+                    {"policy": "d", "object": "d-1", "answer": "kept", "why": "signed"},
+                ],
+            })
+        );
+        (report.address, report.policies) = (None, None);
+        assert!(json(&report)["address"].is_null() && json(&report)["policies"].is_null());
     }
 }

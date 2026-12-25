@@ -6,11 +6,13 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "detail/call.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
 #include "detail/steps.hpp"
+#include "kmipkit/agility/central.hpp"
 #include "kmipkit/agility/certificates.hpp"
 
 namespace kmipkit::agility {
@@ -66,6 +68,14 @@ std::optional<Recipe> Policy::recipe(std::string_view name) const {
         recipe.rotate_every = std::chrono::seconds(seconds);
     }
     return recipe;
+}
+
+std::vector<ClientReport> CentralServer::clients() const {
+    const auto central = detail::central_pointer(state_);
+    char* json = nullptr;
+    detail::call_c(
+        [&](auto error) { return kmip_agility_central_clients(central.get(), &json, error); });
+    return detail::clients_of(detail::Json::read(detail::owned_text(json)));
 }
 
 Policy Policy::under(const Policy& floor) const {

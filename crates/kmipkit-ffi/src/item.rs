@@ -13,7 +13,8 @@ use kmipkit::ttlv::{self, TagId, Ttlv, Value};
 
 use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list};
 use crate::status::{
-    Failure, guard, guard_pointer, guard_value, guard_version, guard_void, kmip_error, kmip_status,
+    Details, Failure, guard, guard_pointer, guard_value, guard_version, guard_void, kmip_error,
+    kmip_status,
 };
 
 /// An item of a message: a value with its tag, or a structure of items.
@@ -560,8 +561,8 @@ fn unknown_encoding() -> Failure {
     Failure::argument("the encoding is not one of KMIP_ENCODING_*")
 }
 
-fn codec_failure(error: impl std::fmt::Display) -> Failure {
-    Failure::argument(error.to_string())
+fn codec_failure(error: impl Details) -> Failure {
+    Failure::detailed(&error)
 }
 
 /// Writes an item in one of the three encodings: the bytes of TTLV, or the

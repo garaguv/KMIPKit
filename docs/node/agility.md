@@ -7,8 +7,7 @@ from a folder, a KMS or a [central server](../agility/central-server.md). A
 program that does not use it does not install it.
 
 It has what the C library of crypto-agility has
-([its guide](../c/agility.md)). As that one, it does not have a central
-server's connections with the address of each (`clients` in Rust). A store
+([its guide](../c/agility.md)). A store
 connects to its server with TTLV over mutual TLS, with a certificate and a key
 in PEM files (in Rust, with any client).
 
@@ -47,7 +46,7 @@ a commit that is not released, build it from the repository, as the
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `ChangeKind`, `Stored`, `Unavailable` | [Policies kept outside the program](#policies-kept-outside-the-program-the-store). |
 | `certificates`, `renewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). |
 | `inventory`, `Inventory` | The keys a client sees, [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on) or [against those of a guard](#keys-by-name-rotation-and-the-inventory). |
-| `CentralServer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `checkWithServer` | [The central server](#a-central-server), and its commands. |
+| `CentralServer`, `ClientReport`, `Delivery`, `DeliveryAnswer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `checkWithServer` | [The central server](#a-central-server), and its commands. |
 | `loadProfile(path)`, `loadProfileText(text)` | Load a [server profile](../profiles/format.md) for the `profile` of a `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here. |
 | `AgilityError`, `AgilityStatus` | What went wrong: `status`, the same as text in `code` (`KMIP_AGILITY_INVALID_POLICY`), and for a policy that cannot be read, its `line`, `column` and `key` (`AgilityErrorFields`). What the server or the connection says is a `KmipError` of the core. |
 
@@ -896,6 +895,14 @@ the clients, in one of two or in both:
 | `pkcs12`, `pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (not given: an empty one). |
 | `keyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `caFile`, `caPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+
+`central.clients()` gives what it knows of each connection, those open and the last
+256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its
+certificate), `address` (from where it connected), `connected`, `listening`,
+`policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A
+`Delivery` is the last version of a policy sent to it: `policy`, `object` (its
+*Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`.
+From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 A central server and a program of the same process that listens to it
 ([`central.ts`](../../bindings/node-agility/examples/central.ts)):

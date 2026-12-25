@@ -27,6 +27,62 @@ public static class Abi
     public const uint OriginServer = 2u;
 
     /// <summary>
+    /// The bytes end in the middle of an item (<c>kmip_error_values.ttlv_problem</c>).
+    /// </summary>
+    public const uint TtlvProblemTruncated = 1u;
+
+    /// <summary>
+    /// Bytes remain after the message.
+    /// </summary>
+    public const uint TtlvProblemTrailingBytes = 2u;
+
+    /// <summary>
+    /// The message is larger than <c>max_message_size</c>, or an item to send than
+    /// 4 GiB.
+    /// </summary>
+    public const uint TtlvProblemTooLarge = 3u;
+
+    /// <summary>
+    /// Structures are nested deeper than <c>max_depth</c>.
+    /// </summary>
+    public const uint TtlvProblemTooDeep = 4u;
+
+    /// <summary>
+    /// The tag is in a range KMIP leaves unused.
+    /// </summary>
+    public const uint TtlvProblemInvalidTag = 5u;
+
+    /// <summary>
+    /// The type is not one of KMIP.
+    /// </summary>
+    public const uint TtlvProblemUnknownItemType = 6u;
+
+    /// <summary>
+    /// The type of the item cannot have that length.
+    /// </summary>
+    public const uint TtlvProblemInvalidLength = 7u;
+
+    /// <summary>
+    /// A boolean is neither 0 nor 1.
+    /// </summary>
+    public const uint TtlvProblemInvalidBoolean = 8u;
+
+    /// <summary>
+    /// A text is not UTF-8.
+    /// </summary>
+    public const uint TtlvProblemInvalidUtf8 = 9u;
+
+    /// <summary>
+    /// What a structure contains does not end where it does.
+    /// </summary>
+    public const uint TtlvProblemStructureOverrun = 10u;
+
+    /// <summary>
+    /// The message does not start with a structure.
+    /// </summary>
+    public const uint TtlvProblemNotAStructure = 11u;
+
+    /// <summary>
     /// No logs: the default.
     /// </summary>
     public const uint LogOff = 0u;

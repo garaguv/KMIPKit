@@ -28,6 +28,62 @@ public final class Abi {
     public static final int ORIGIN_SERVER = 2;
 
     /**
+     * The bytes end in the middle of an item ({@code kmip_error_values.ttlv_problem}).
+     */
+    public static final int TTLV_PROBLEM_TRUNCATED = 1;
+
+    /**
+     * Bytes remain after the message.
+     */
+    public static final int TTLV_PROBLEM_TRAILING_BYTES = 2;
+
+    /**
+     * The message is larger than {@code max_message_size}, or an item to send than
+     * 4 GiB.
+     */
+    public static final int TTLV_PROBLEM_TOO_LARGE = 3;
+
+    /**
+     * Structures are nested deeper than {@code max_depth}.
+     */
+    public static final int TTLV_PROBLEM_TOO_DEEP = 4;
+
+    /**
+     * The tag is in a range KMIP leaves unused.
+     */
+    public static final int TTLV_PROBLEM_INVALID_TAG = 5;
+
+    /**
+     * The type is not one of KMIP.
+     */
+    public static final int TTLV_PROBLEM_UNKNOWN_ITEM_TYPE = 6;
+
+    /**
+     * The type of the item cannot have that length.
+     */
+    public static final int TTLV_PROBLEM_INVALID_LENGTH = 7;
+
+    /**
+     * A boolean is neither 0 nor 1.
+     */
+    public static final int TTLV_PROBLEM_INVALID_BOOLEAN = 8;
+
+    /**
+     * A text is not UTF-8.
+     */
+    public static final int TTLV_PROBLEM_INVALID_UTF8 = 9;
+
+    /**
+     * What a structure contains does not end where it does.
+     */
+    public static final int TTLV_PROBLEM_STRUCTURE_OVERRUN = 10;
+
+    /**
+     * The message does not start with a structure.
+     */
+    public static final int TTLV_PROBLEM_NOT_A_STRUCTURE = 11;
+
+    /**
      * No logs: the default.
      */
     public static final int LOG_OFF = 0;

@@ -1553,6 +1553,35 @@ fn generate_c_names_cpp(
             "KMIP_NEGOTIATION_ONLY_REFUSALS",
             "Negotiation::OnlyRefusals",
         ),
+        ("KMIP_TTLV_PROBLEM_TRUNCATED", "TtlvProblem::Truncated"),
+        (
+            "KMIP_TTLV_PROBLEM_TRAILING_BYTES",
+            "TtlvProblem::TrailingBytes",
+        ),
+        ("KMIP_TTLV_PROBLEM_TOO_LARGE", "TtlvProblem::TooLarge"),
+        ("KMIP_TTLV_PROBLEM_TOO_DEEP", "TtlvProblem::TooDeep"),
+        ("KMIP_TTLV_PROBLEM_INVALID_TAG", "TtlvProblem::InvalidTag"),
+        (
+            "KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE",
+            "TtlvProblem::UnknownItemType",
+        ),
+        (
+            "KMIP_TTLV_PROBLEM_INVALID_LENGTH",
+            "TtlvProblem::InvalidLength",
+        ),
+        (
+            "KMIP_TTLV_PROBLEM_INVALID_BOOLEAN",
+            "TtlvProblem::InvalidBoolean",
+        ),
+        ("KMIP_TTLV_PROBLEM_INVALID_UTF8", "TtlvProblem::InvalidUtf8"),
+        (
+            "KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN",
+            "TtlvProblem::StructureOverrun",
+        ),
+        (
+            "KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE",
+            "TtlvProblem::NotAStructure",
+        ),
         ("KMIP_IDENTIFIER_CHECK_MATCH", "IdentifierCheck::Match"),
         ("KMIP_IDENTIFIER_CHECK_OFF", "IdentifierCheck::Off"),
         ("KMIP_CLOUD_AWS", "Cloud::Aws"),

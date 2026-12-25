@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -79,6 +80,65 @@ private:
     std::string text_;
 };
 
+/// What an error knows as values, apart from its text (`Error::values`). What is not of the failure
+/// is empty or 0.
+struct ErrorValues {
+    /// The answer is about another object: the identifier the request named.
+    std::string requested_identifier{};
+    /// The identifier that answer carries.
+    std::string answered_identifier{};
+    /// The tags of the attributes of the answer that are not as KMIP defines them.
+    std::vector<Tag> unreadable_attributes{};
+    /// No version of KMIP in common: those the server offered, as `"1.4"`.
+    std::vector<std::string> server_versions{};
+    /// Every connection of the pool was in use: how long the call waited.
+    std::optional<std::chrono::milliseconds> waited{};
+    /// The version of KMIP (`kmip_version`), or that of the vendor's product (`product_version`),
+    /// lacks something of the request: the name of the field, tag or value.
+    std::string item_name{};
+    /// The version of KMIP that lacks it, or the one of a message the library does not support:
+    /// `"2.1"`.
+    std::string kmip_version{};
+    /// The vendor's product, or the one a profile was asked for.
+    std::string product{};
+    /// Its version: `"5.30.0"`.
+    std::string product_version{};
+    /// The profile is not prepared for that version: those it knows.
+    std::vector<std::string> product_versions{};
+    /// The tag of the item that is wrong, missing or not expected in a message.
+    std::optional<Tag> tag{};
+    /// The tag of the structure that lacks it, or that it does not belong in.
+    std::optional<Tag> parent_tag{};
+    /// The tag that was expected instead of `tag`.
+    std::optional<Tag> expected_tag{};
+    /// The type KMIP gives the item, which has another.
+    std::optional<ItemType> expected_type{};
+    /// The type the item has, or the number that is none.
+    std::optional<ItemType> found_type{};
+    /// What is wrong with the TTLV.
+    std::optional<TtlvProblem> ttlv_problem{};
+    /// The number `ttlv_problem` is about: the length, the boolean, or the levels a message to send
+    /// can have.
+    std::uint64_t ttlv_value{0};
+    /// The byte of the message where the TTLV is wrong, from 0.
+    std::optional<std::uint64_t> ttlv_offset{};
+    /// Where the JSON or XML is wrong: `"ResponseMessage/BatchItem/Operation"`.
+    std::string item_path{};
+    /// What is wrong, alone: with a value of an item, a JSON or XML document or a profile.
+    std::string problem{};
+    /// What the wrapping of a key for a cloud was doing when it failed. The other values are those
+    /// of that failure.
+    std::string step{};
+    /// A profile was refused: its file, if it was read from one.
+    std::string profile_file{};
+    /// The line, from 1; 0 when it is about the whole profile.
+    std::size_t profile_line{0};
+    /// The column, from 1; 0 with no line.
+    std::size_t profile_column{0};
+    /// The key the problem is in: `"settings[2].value"`.
+    std::string profile_key{};
+};
+
 /// Base exception thrown for all KMIPKit errors.
 class Error : public std::runtime_error {
 public:
@@ -96,6 +156,7 @@ public:
         bool connection_failure{false};
         bool not_in_version{false};
         std::optional<UnreadAnswer> unread_answer;
+        std::optional<ErrorValues> values;
     };
 
     explicit Error(Fields fields);
@@ -122,6 +183,12 @@ public:
     [[nodiscard]] bool nothing_was_sent() const noexcept { return fields_.nothing_was_sent; }
     [[nodiscard]] bool is_connection_failure() const noexcept { return fields_.connection_failure; }
     [[nodiscard]] bool is_not_in_version() const noexcept { return fields_.not_in_version; }
+    /// What the error knows as values, apart from its text: the identifiers of an answer about
+    /// another object, the versions the server offered, where a profile is wrong... None if it has
+    /// none of them, or if kmipkit_c is older than 1.4.0.
+    [[nodiscard]] const std::optional<ErrorValues>& values() const noexcept {
+        return fields_.values;
+    }
     [[nodiscard]] const std::optional<UnreadAnswer>& unread_answer() const noexcept {
         return fields_.unread_answer;
     }

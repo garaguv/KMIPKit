@@ -559,6 +559,8 @@ public sealed class ServeAndDiagnosticsTest
 
         var mismatch = Assert.Throws<KmipLibraryException>(() => strict.Get(id).Send());
         Assert.Equal(ErrorKind.InvalidResponse, mismatch.Kind);
+        Assert.Equal((id.Text, id.Text + "-other"), (mismatch.Values?.RequestedIdentifier, mismatch.Values?.AnsweredIdentifier));
+        Assert.Null(mismatch.Values?.Waited);
 
         var okPerCall = strict.Send(new GetRequest().WithUniqueIdentifier(id), new Call().WithIdentifierCheck(IdentifierCheck.Off));
         Assert.Equal(id.Text + "-other", okPerCall.UniqueIdentifier?.Text);

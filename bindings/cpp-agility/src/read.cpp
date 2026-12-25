@@ -264,6 +264,40 @@ std::vector<CheckAnswer> answers_of(const Json& json) {
     return answers;
 }
 
+std::vector<ClientReport> clients_of(const Json& json) {
+    std::vector<ClientReport> clients;
+    for (const Json& said : json.array()) {
+        ClientReport client{};
+        client.number = said["number"].number();
+        client.identity = said["identity"].text();
+        client.address = said["address"].optional_text();
+        client.connected = said["connected"].boolean();
+        client.listening = said["listening"].boolean();
+        if (const Json& policies = said["policies"]; !policies.is_null()) {
+            client.policies.emplace();
+            for (const Json& name : policies.array()) {
+                client.policies->push_back(name.text());
+            }
+        }
+        for (const Json& sent : said["deliveries"].array()) {
+            using Said = Delivery::Answer; // MSVC: `Answer` would hide another
+            const std::string& answer = sent["answer"].text();
+            client.deliveries.push_back({
+                .policy = sent["policy"].text(),
+                .object = sent["object"].text(),
+                .answer = answer == "applied" ? Said::Applied
+                    : answer == "refused"     ? Said::Refused
+                    : answer == "failed"      ? Said::Failed
+                    : answer == "kept"        ? Said::Kept
+                                              : Said::Other,
+                .why = sent["why"].optional_text(),
+            });
+        }
+        clients.push_back(std::move(client));
+    }
+    return clients;
+}
+
 } // namespace detail
 
 } // namespace kmipkit::agility

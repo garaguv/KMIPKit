@@ -1,5 +1,6 @@
 #include "kmipkit/errors.hpp"
 #include "detail/convert.hpp"
+#include "detail/look_up.hpp"
 
 #include <cctype>
 #include <string>
@@ -82,6 +83,52 @@ std::string translate_c_names(std::string_view text) {
 
 namespace {
 
+/// None for 0, which is no value of any enumeration here.
+template <typename Enum>
+std::optional<Enum> known(std::uint32_t value) {
+    return value != 0 ? std::optional<Enum>(static_cast<Enum>(value)) : std::nullopt;
+}
+
+/// None with a kmipkit_c that is older than the function: an error is made with any.
+std::optional<ErrorValues> error_values(const kmip_error* err) {
+    const auto get = reinterpret_cast<decltype(&kmip_error_get_values)>(find("kmip_error_get_values"));
+    const kmip_error_values* v = get != nullptr ? get(err) : nullptr;
+    if (v == nullptr) {
+        return std::nullopt;
+    }
+    ErrorValues values{};
+    values.requested_identifier = get_text(v->requested_identifier);
+    values.answered_identifier = get_text(v->answered_identifier);
+    values.unreadable_attributes = get_u32_list<Tag>(v->unreadable_attributes);
+    values.server_versions = get_texts(v->server_versions);
+    if (v->waited_ms >= 0) {
+        values.waited = std::chrono::milliseconds(v->waited_ms);
+    }
+    values.item_name = get_text(v->item_name);
+    values.kmip_version = get_text(v->kmip_version);
+    values.product = get_text(v->product);
+    values.product_version = get_text(v->product_version);
+    values.product_versions = get_texts(v->product_versions);
+    values.tag = known<Tag>(v->tag);
+    values.parent_tag = known<Tag>(v->parent_tag);
+    values.expected_tag = known<Tag>(v->expected_tag);
+    values.expected_type = known<ItemType>(v->expected_type);
+    values.found_type = known<ItemType>(v->found_type);
+    values.ttlv_problem = known<TtlvProblem>(v->ttlv_problem);
+    values.ttlv_value = v->ttlv_value;
+    if (v->ttlv_offset >= 0) {
+        values.ttlv_offset = static_cast<std::uint64_t>(v->ttlv_offset);
+    }
+    values.item_path = get_text(v->item_path);
+    values.problem = get_text(v->problem);
+    values.step = get_text(v->step);
+    values.profile_file = get_text(v->profile_file);
+    values.profile_line = v->profile_line;
+    values.profile_column = v->profile_column;
+    values.profile_key = get_text(v->profile_key);
+    return values;
+}
+
 Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
     Error::Fields fields{};
     fields.kind = static_cast<ErrorKind>(err != nullptr ? kmip_error_status(err) : status);
@@ -114,6 +161,7 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
         fields.nothing_was_sent = kmip_error_nothing_was_sent(err);
         fields.connection_failure = kmip_error_is_connection_failure(err);
         fields.not_in_version = kmip_error_is_not_in_version(err);
+        fields.values = error_values(err);
 
         const kmip_bytes unread = kmip_error_unread_answer(err);
         const std::size_t orig_len = kmip_error_unread_answer_length(err);

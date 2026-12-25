@@ -16,7 +16,7 @@ import subprocess
 import threading
 import time
 import weakref
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -54,7 +54,10 @@ from kmipkit_agility import (
     AgilityError,
     CentralServer,
     ChangeKind,
+    ClientReport,
     Connection,
+    Delivery,
+    DeliveryAnswer,
     FindingKind,
     Guard,
     Mode,
@@ -462,12 +465,28 @@ def central_and_store(folder: Path, server: Server) -> Iterator[tuple[CentralSer
         yield central, store
 
 
+def client_of(central: CentralServer, which: Callable[[ClientReport], bool]) -> ClientReport:
+    """The connection `which` says, once there is one: a store listens on a
+    thread of its own."""
+    for _ in range(200):
+        for client in central.clients():
+            if which(client):
+                return client
+        time.sleep(0.05)
+    raise AssertionError(central.clients())
+
+
 def test_the_central_server(tmp_path: Path, server: Server) -> None:
     with central_and_store(tmp_path, server) as (central, store), store.guard() as guard:
         assert agility.validate(tmp_path) == []
         assert agility.validate(tmp_path / "nothing") != []
         assert central.address.startswith("127.0.0.1:"), central.address
         assert serial(guard) == 1
+        listening = client_of(central, lambda client: client.listening)
+        assert "client" in listening.identity
+        assert listening.address and listening.address.startswith("127.0.0.1:")
+        assert listening.connected and listening.number > 0
+        assert listening.policies == ["payments"]
 
         # Deprecated: no longer applied.
         written = agility.deprecate(tmp_path, "payments")
@@ -481,6 +500,10 @@ def test_the_central_server(tmp_path: Path, server: Server) -> None:
         assert central.refresh() == ["payments"]
         store.refresh()
         assert serial(guard) == 3
+        # The answer to the version in force, which may come after the store has it.
+        version = central.status()["policies"][0]["version"]
+        applied = Delivery("payments", version, DeliveryAnswer.APPLIED, None)
+        assert client_of(central, lambda client: applied in client.deliveries).listening
 
         with pytest.raises(AgilityError) as failed:
             agility.deprecate(tmp_path, "nothing")
