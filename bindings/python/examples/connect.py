@@ -55,8 +55,8 @@ def example() -> None:
     if os.environ.get("KMIP_TRACE"):
         options.trace = trace
 
-    # Connecting agrees on the newest KMIP version both ends speak. The
-    # connection is closed when the `with` block ends.
+    # Connecting agrees on the KMIP version the server prefers of those both
+    # ends speak. The connection is closed when the `with` block ends.
     with Client(options) as client:
         # A `Version`: printed as people write it, "2.1".
         print(f"connected to {host}, speaking KMIP {client.version}")
