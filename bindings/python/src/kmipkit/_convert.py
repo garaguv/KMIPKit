@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from ctypes import (
     POINTER,
     Array,
+    addressof,
     byref,
     c_bool,
     c_char_p,
@@ -29,13 +30,14 @@ from ctypes import (
     sizeof,
     string_at,
 )
-from typing import Any, TypeVar
+from typing import Any, ClassVar, TypeVar
 
-from . import _ffi
+from . import _ffi, _library
 from ._core import CALL_SETTINGS, Call, DataSource, Id, Request, Response
 from ._values import buffer, flag, number, set_field, text, wipe
 from .attributes import Attributes
 from .constants import DataKind, IdKind
+from .errors import check
 from .item import Item
 
 _NUMBERS: dict[str, Any] = {
@@ -46,6 +48,21 @@ _NUMBERS: dict[str, Any] = {
 }
 
 _SECRET = frozenset({"secret", "optional_secret", "secrets"})
+
+#: The kinds that are an item.
+_ITEMS = frozenset(
+    {
+        "attribute",
+        "optional_attribute",
+        "object",
+        "structure",
+        "optional_structure",
+        "optional_item",
+    }
+)
+
+#: The kinds that are several values: a tuple once in a `Structure`.
+_LISTS = ("ids", "bytes_list", "secrets", "texts", "items", "enumerations", "nested_list")
 
 
 class Keep:
@@ -66,6 +83,14 @@ class Keep:
         if secret:
             self.secrets.append(array)
         return _ffi.kmip_bytes(cast(array, POINTER(c_uint8)), length)
+
+    def secret_text(self, value: str, what: str) -> Any:
+        """A C text whose copy is erased."""
+        encoded = text(value, what)
+        array = (c_uint8 * (len(encoded) + 1)).from_buffer_copy(encoded + b"\0")
+        self.alive.append(array)
+        self.secrets.append(array)
+        return cast(array, c_char_p)
 
     def text(self, value: str, what: str = "a text") -> bytes:
         encoded = text(value, what)
@@ -158,6 +183,9 @@ def to_c_field(c: Any, name: str, kind: str, value: Any, keep: Keep, *, what: st
     elif kind in ("text", "optional_text"):
         if value is not None:
             setattr(c, name, keep.text(value, what))
+    elif kind in ("secret_text", "optional_secret_text"):
+        if value is not None:
+            setattr(c, name, keep.secret_text(value, what))
     elif kind == "texts":
         if value is not None:
             texts = [keep.text(v, what) for v in _sequence(value, what)]
@@ -165,7 +193,7 @@ def to_c_field(c: Any, name: str, kind: str, value: Any, keep: Keep, *, what: st
             setattr(c, name, _list(_ffi.kmip_text_list, array, len(texts)))
     elif kind in ("attributes", "optional_attributes"):
         setattr(c, name, _handle(value, Attributes, keep, what))
-    elif kind in ("attribute", "optional_attribute", "object", "structure", "optional_structure"):
+    elif kind in _ITEMS:
         setattr(c, name, _handle(value, Item, keep, what))
     elif kind in ("items", "structures"):
         if value is not None:
@@ -197,12 +225,21 @@ def to_c_field(c: Any, name: str, kind: str, value: Any, keep: Keep, *, what: st
             setattr(c, name, pointer(mask))
     elif kind.startswith("value:"):
         setattr(c, name, _number(value, _NUMBERS[kind.split(":", 1)[1]], what))
-    elif kind.startswith("optional:"):
-        if value is not None:
+    elif kind.startswith(("optional:", "positive:")):
+        if value is not None and (value != 0 or kind.startswith("optional:")):
             ctype = _NUMBERS[kind.split(":", 1)[1]]
             given_number = ctype(_number(value, ctype, what))
             keep.alive.append(given_number)
             setattr(c, name, pointer(given_number))
+    elif kind.startswith(("nested:", "optional_nested:")):
+        if value is not None:
+            setattr(c, name, pointer(_nested_to_c(value, kind, keep, what)))
+    elif kind.startswith("nested_list:"):
+        given = [
+            addressof(_nested_to_c(each, kind, keep, what)) for each in _sequence(value or (), what)
+        ]
+        items = cast(keep.array(c_void_p, given), POINTER(c_void_p))
+        setattr(c, name, _list(dict(c._fields_)[name], items, len(given)))
     else:
         raise AssertionError(f"no conversion for the kind {kind}")
 
@@ -321,7 +358,7 @@ def from_c_field(c: Any, name: str, kind: str) -> Any:
         return tuple(_read_bytes(value.items[i]) or b"" for i in range(value.count))
     if kind == "text":
         return _read_text(value) or ""
-    if kind == "optional_text":
+    if kind in ("optional_text", "secret_text", "optional_secret_text"):
         return _read_text(value)
     if kind == "texts":
         if not value.items:
@@ -332,7 +369,7 @@ def from_c_field(c: Any, name: str, kind: str) -> Any:
         if found_attributes is None and kind == "attributes":
             return Attributes()
         return found_attributes
-    if kind in ("attribute", "optional_attribute", "object", "structure", "optional_structure"):
+    if kind in _ITEMS:
         return Item._copy_of(value)
     if kind in ("items", "structures"):
         return _items(value) if value.items else None
@@ -346,9 +383,129 @@ def from_c_field(c: Any, name: str, kind: str) -> Any:
         if not value.items:
             return None
         return tuple(value.items[i] for i in range(value.count))
-    if kind == "optional_mask" or kind.startswith("optional:"):
+    if kind == "optional_mask" or kind.startswith(("optional:", "positive:")):
         return value[0] if value else None
+    if kind.startswith(("nested:", "optional_nested:")):
+        return _nested_from_c(value[0], kind) if value else None
+    if kind.startswith("nested_list:"):
+        c_type = _STRUCTURES[kind.split(":", 1)[1]]._C
+        return tuple(
+            _nested_from_c(cast(value.items[i], POINTER(c_type))[0], kind)
+            for i in range(value.count)
+        )
     raise AssertionError(f"no conversion for the kind {kind}")
+
+
+# ---------------------------------------------------------------------------
+# The structures of KMIP
+# ---------------------------------------------------------------------------
+
+#: The classes of `structures.py`, by name: a field says which one it is.
+_STRUCTURES: dict[str, type[Structure]] = {}
+
+_S = TypeVar("_S", bound="Structure")
+
+
+class Structure:
+    """What the classes of `kmipkit.structures` do: a structure of KMIP by
+    its fields, which becomes the item of a request and is read from the one
+    of a response.
+
+    The library writes and reads the items, as it does in Rust:
+
+    - No version of KMIP is asked for. A request sends the structure as the
+      version of its connection writes it, and fails, before anything
+      leaves, if that version does not have something it says.
+    - A value of an enumeration the library does not know is its number,
+      read and written.
+    - A field the class has no place for, or a required one that is absent,
+      is an `InvalidArgument` that names it: nothing an item says is lost
+      without a word, and the item can still be read by tag.
+
+    An object does not change. What may be absent is None, 0 for an
+    enumeration and an empty tuple for several values. A secret (the
+    material of a key, a password) is not in its `repr`."""
+
+    _TYPE: ClassVar[int]
+    _C: ClassVar[Any]
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]]
+    _C_NAMES: ClassVar[dict[str, str]] = {}
+
+    def __init_subclass__(cls) -> None:
+        _STRUCTURES.setdefault(cls.__name__, cls)
+
+    def __post_init__(self) -> None:
+        # Several values as a tuple, which nobody can change afterwards and
+        # is equal to the one read from an item.
+        for name, kind in self._FIELDS:
+            value = getattr(self, name)
+            if kind.split(":", 1)[0] in _LISTS and (value is None or isinstance(value, list)):
+                object.__setattr__(self, name, tuple(value or ()))
+
+    def to_item(self) -> Item:
+        """The structure as an item. Raises `TypeError` or `ValueError` if a
+        field is not what it must be, and `KmipError` if the fields cannot
+        go together."""
+        keep = Keep()
+        out, error = c_void_p(), c_void_p()
+        try:
+            c = _structure_to_c(self, keep)
+            check(
+                _library.lib().kmip_type_to_item(self._TYPE, byref(c), byref(out), byref(error)),
+                error,
+            )
+        finally:
+            keep.wipe()
+        return Item._own(out.value, type(self).__name__)
+
+    @classmethod
+    def from_item(cls: type[_S], item: Item) -> _S:
+        """What an item says: a field of a response, an attribute, an object.
+        Raises `InvalidArgument` if it is another structure, lacks a required
+        field or has one the class has no place for."""
+        if not isinstance(item, Item):
+            raise TypeError(f"expected an Item, not {type(item).__name__}")
+        lib = _library.lib()
+        # Another thread may change it meanwhile.
+        copy = item.clone()
+        c, error = cls._C(), c_void_p()
+        c.size = sizeof(c)
+        check(lib.kmip_type_from_item(cls._TYPE, copy._handle, byref(c), byref(error)), error)
+        try:
+            return _structure_from_c(cls, c)
+        finally:
+            lib.kmip_type_free(cls._TYPE, byref(c))
+
+
+def _structure_to_c(value: Structure, keep: Keep) -> Any:
+    c = value._C()
+    c.size = sizeof(c)
+    keep.alive.append(c)
+    owner = type(value).__name__
+    for name, kind in value._FIELDS:
+        given, what = getattr(value, name), f"{owner}.{name}"
+        if kind == "enumeration" and given == 0:
+            raise ValueError(f"{what} is required, not 0")
+        to_c_field(c, value._C_NAMES.get(name, name), kind, given, keep, what=what)
+    return c
+
+
+def _nested_to_c(value: Any, kind: str, keep: Keep, what: str) -> Any:
+    name = kind.split(":", 1)[1]
+    if not isinstance(value, _STRUCTURES[name]):
+        raise TypeError(f"{what} is {name}, not {type(value).__name__}")
+    return _structure_to_c(value, keep)
+
+
+def _structure_from_c(cls: type[_S], c: Any) -> _S:
+    fields = {
+        name: from_c_field(c, cls._C_NAMES.get(name, name), kind) for name, kind in cls._FIELDS
+    }
+    return cls(**fields)
+
+
+def _nested_from_c(c: Any, kind: str) -> Structure:
+    return _structure_from_c(_STRUCTURES[kind.split(":", 1)[1]], c)
 
 
 _P = TypeVar("_P")
