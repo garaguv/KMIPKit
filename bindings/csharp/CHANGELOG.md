@@ -29,6 +29,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- `KmipEd25519`: an Ed25519 private key that stays in the KMS. .NET has no class for one,
+  so it is a type of KMIPKit: it signs data and, with its `X509SignatureGenerator`,
+  certificates and revocation lists, and from .NET 10 on the requests and certificates
+  of its own key
+  ([docs/csharp/platform-keys.md](../../docs/csharp/platform-keys.md#ed25519)).
 - `ClientOptions.Credentials` and `WithCredential(Item)`: credentials of any type (device,
   attestation, one-time password, ticket...) sent by every connection made with the options,
   those of a `Pool` or an `AsyncPool` included.
