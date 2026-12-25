@@ -6,10 +6,12 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.JAVA_SHORT;
 
+import io.github.kmipkit.spec.Tag;
 import java.lang.foreign.MemorySegment;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -899,6 +901,19 @@ public final class ClientOptions {
 
     private static String path(Path path) {
         return path == null ? null : path.toString();
+    }
+
+    /** Takes the credentials out of {@code written}, what {@link #write} gave: a {@code kmip_bytes} of them in TTLV. */
+    MemorySegment credentialsApart(Marshal marshal, MemorySegment written) {
+        MemorySegment apart = marshal.allocate(Structs.KMIP_BYTES);
+        if (!credentials.isEmpty()) {
+            written.asSlice(CREDENTIALS, Structs.KMIP_ITEM_LIST.byteSize()).fill((byte) 0);
+            byte[] encoded = Item.structure(Tag.AUTHENTICATION, credentials).encode(Encoding.TTLV);
+            apart.set(ADDRESS, 0, marshal.cBytes(encoded));
+            apart.set(JAVA_LONG, ADDRESS.byteSize(), encoded.length);
+            Arrays.fill(encoded, (byte) 0);
+        }
+        return apart;
     }
 
     /**

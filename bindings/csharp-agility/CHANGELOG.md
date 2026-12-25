@@ -36,6 +36,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `InventoryAsync`, `MigrateAsync`, `ReencryptAsync`, `SignDualAsync` and
   `VerifyDualAsync`, `Inventory.ReadAsync`, `Certificates.ListAsync` and
   `Certificates.RenewAsync`. A cancelled one does not lose the key the server had made.
+- `new ServerConnection(options)` takes the whole `ClientOptions` of
+  `kmipkit`: a store reads its policies from a KMS, and checks one, over any
+  connection (HTTPS, JSON, XML, a certificate from memory or in PKCS#12,
+  credentials, a profile). It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

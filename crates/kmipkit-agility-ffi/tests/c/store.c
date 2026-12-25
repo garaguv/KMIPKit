@@ -63,6 +63,12 @@ static char *read_file(const char *path)
     return data;
 }
 
+static void unused_trace(void *user, const kmip_event *event)
+{
+    (void)user;
+    (void)event;
+}
+
 static int seen[8];
 
 static void count(void *user, const kmip_agility_change *change)
@@ -374,8 +380,83 @@ static void kmip(void)
     kmip_agility_store_free(store);
 }
 
+/* The whole options of a connection: JSON over HTTPS, with a PKCS #12
+ * archive, a user name and a password. */
+static void whole(void)
+{
+    char *archive = read_file(getenv("KMIP_TEST_PKCS12"));
+    kmip_options server = KMIP_OPTIONS_INIT;
+    server.host = "localhost";
+    server.port = (uint16_t)atoi(getenv("KMIP_TEST_HTTPS_PORT"));
+    server.ca_file = getenv("KMIP_TEST_CA");
+    server.pkcs12.data = (const uint8_t *)archive;
+    server.pkcs12.len = (size_t)atoi(getenv("KMIP_TEST_PKCS12_LEN"));
+    server.pkcs12_password = "kmipkit test passphrase";
+    server.https = true;
+    server.encoding = KMIP_ENCODING_JSON;
+    server.username = "alice";
+    server.password = "secret";
+    kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
+    connection.options = &server;
+    const char *names[] = {"payments"};
+    kmip_agility_source *source = NULL;
+    kmip_agility_error *error = NULL;
+    kmip_status status = kmip_agility_source_kmip(&connection, names, 1, &source, &error);
+    if (status != KMIP_STATUS_OK) {
+        fprintf(stderr, "source: %s\n", kmip_agility_error_message(error));
+        kmip_agility_error_free(error);
+    }
+    CHECK(status == KMIP_STATUS_OK);
+    /* Copied: what it was made of is not looked at again. */
+    memset(archive, 0, server.pkcs12.len);
+    server.host = "nowhere.invalid";
+    kmip_agility_store *store = NULL;
+    CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
+    kmip_agility_guard *guard = NULL;
+    CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(guard != NULL && serial_in_force(guard) == 5);
+    kmip_agility_guard_free(guard);
+    kmip_agility_store_free(store);
+
+    /* One or the other, and nothing nobody would look at. */
+    source = NULL;
+    server.pkcs12.data = NULL;
+    server.pkcs12.len = 0;
+    connection.port = 5696;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    connection.port = 0;
+    static const uint8_t not_ttlv[] = {1, 2, 3};
+    connection.credentials.data = not_ttlv;
+    connection.credentials.len = sizeof not_ttlv;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    connection.options = NULL;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    connection.options = &server;
+    connection.credentials.data = NULL;
+    connection.credentials.len = 0;
+    server.credentials.count = 1;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    server.credentials.count = 0;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_source_free(source);
+    source = NULL;
+    server.trace = unused_trace;
+    CHECK(kmip_agility_source_central(&connection, &source, &error)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(source == NULL && strstr(kmip_agility_error_message(error), "trace") != NULL);
+    kmip_agility_error_free(error);
+    server.trace = NULL;
+    server.encoding = 9;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    server.encoding = 0;
+    server.host = NULL;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+}
+
 int main(void)
 {
+    whole();
     folder();
     options();
     mistakes();

@@ -37,6 +37,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `reencrypt_async`, `sign_dual_async` and `verify_dual_async`, and the functions
   `inventory_async`, `certificates_async` and `renew_certificate_async`. One that is
   stopped does not lose the key the server had made. They need `kmipkit-cpp` 1.4.0.
+- `Connection::options` takes the whole `ClientOptions` of `kmipkit`: a store
+  reads its policies from a KMS, and checks one, over any connection (HTTPS,
+  JSON, XML, a certificate from memory or in PKCS#12, credentials, a profile).
+  It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

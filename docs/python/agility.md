@@ -16,9 +16,7 @@ recipe, keys by name with their rotation and the inventory, the store, and
 the central server with its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -763,6 +761,28 @@ the profile has none), and not a `kmipkit.Profile`.
 
 Every duration of this package is a `timedelta`, here and in a central server;
 only the `offset` of a rotation or a renewal is a number of seconds.
+
+Instead of a `Connection`, the `Options` of the core can be given, and
+nothing else beside it: the whole of a connection, over HTTPS, in JSON or
+XML, with a certificate from memory or in PKCS#12, credentials, a profile.
+The store reads the policies with it, and `store.check_with` checks a KMS
+with it. A trace and a request hook are of a client, and are refused here. A
+profile is one that the crypto-agility library knows. A central server
+speaks TTLV over TLS only. From 1.4.0 on; it needs `kmipkit_agility_c`
+1.3.0.
+
+```python
+kms = Options(
+    host="kms.example.com",
+    port=9998,
+    https=True,
+    encoding=Encoding.JSON,
+    ca_file="ca.pem",
+    certificate_file="client.pem",
+    key_file="client.key",
+)
+store = Store(Source.kmip(kms, ["payments"]))
+```
 
 A folder, changed while the program runs
 ([`store.py`](../../bindings/python-agility/examples/store.py)):

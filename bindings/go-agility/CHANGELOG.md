@@ -36,6 +36,10 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `VerifyDualAsync`, and the functions `ReadInventoryAsync`, `CertificatesAsync` and
   `RenewCertificateAsync`. As with a `Client`, the end of `ctx` does not lose the key
   the server had made.
+- `Connection.Options` takes the whole `Options` of `kmipkit`: a store reads
+  its policies from a KMS, and checks one, over any connection (HTTPS, JSON,
+  XML, a certificate from memory or in PKCS#12, credentials, a profile). It
+  needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

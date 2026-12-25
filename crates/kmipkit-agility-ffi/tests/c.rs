@@ -797,21 +797,32 @@ fn the_store() {
     let library = library_dir();
     let certificates = Certificates::new();
     let server = servers::serve(&certificates, 0);
-    let mut admin = kmipkit::Client::builder("localhost")
-        .port(server.port)
-        .tls(certificates.config())
-        .version(kmipkit::Version::V2_1)
-        .connect()
-        .unwrap();
+    let (https, seen) = servers::serve_https(&certificates, servers::Reply::KeepAlive);
     let policy = "format: 1\nname: payments\nserial: 5\nrules:\n  - rule: no-des\n    \
                   field: Cryptographic Algorithm\n    deny: [DES]\n";
-    admin
-        .register(ManagedObject::OpaqueObject(OpaqueObject {
-            opaque_data_type: 0x8000_0001,
-            opaque_data_value: policy.as_bytes().to_vec().into(),
-        }))
-        .name("payments")
-        .send()
+    let builder = kmipkit::Client::builder("localhost")
+        .tls(certificates.config())
+        .version(kmipkit::Version::V2_1);
+    for builder in [
+        builder.clone().port(server.port),
+        builder.port(https).https(),
+    ] {
+        let mut admin = builder.connect().unwrap();
+        admin
+            .register(ManagedObject::OpaqueObject(OpaqueObject {
+                opaque_data_type: 0x8000_0001,
+                opaque_data_value: policy.as_bytes().to_vec().into(),
+            }))
+            .name("payments")
+            .send()
+            .unwrap();
+    }
+    let archive = openssl::pkcs12::Pkcs12::builder()
+        .pkey(&certificates.client.key)
+        .cert(&certificates.client.certificate)
+        .build2(certificates::KEY_PASSPHRASE)
+        .unwrap()
+        .to_der()
         .unwrap();
 
     let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join("agility-store");
@@ -839,6 +850,9 @@ fn the_store() {
         .env("KMIP_TEST_SIGNING_KEY", write("signing.pem", signing))
         .env("KMIP_TEST_TRUSTED_KEY", write("trusted.pem", trusted))
         .env("KMIP_TEST_PORT", server.port.to_string())
+        .env("KMIP_TEST_HTTPS_PORT", https.to_string())
+        .env("KMIP_TEST_PKCS12_LEN", archive.len().to_string())
+        .env("KMIP_TEST_PKCS12", write("client.p12", archive))
         .env(
             "KMIP_TEST_CA",
             write("ca.pem", certificates.authority.certificate_pem()),
@@ -868,6 +882,13 @@ fn the_store() {
         String::from_utf8_lossy(&output.stderr)
     );
     assert_eq!(String::from_utf8_lossy(&output.stdout), "store: ok\n");
+    // The policy was read in JSON.
+    let seen = seen.lock().unwrap();
+    assert!(
+        seen.iter()
+            .any(|(_, content)| content == "application/json"),
+        "{seen:?}"
+    );
     let logs = String::from_utf8_lossy(&output.stderr);
     assert!(
         logs.contains("kmipkit_agility_c: conn=- call=- logs at info"),

@@ -1167,25 +1167,61 @@ recipes:
     KMIP_CHECK(contains(not_there.what(), "Rotate Automatic"));
 }
 
-void a_policy_kept_in_a_kms() {
+void kept_in(const ClientOptions& admin, const Connection& kms) {
     const std::string name = "kept-in-the-kms";
     const std::string text = replaced(version(5, "DES"), "payments", name);
-    auto client = Client::connect(options(0, {}));
-    RegisterRequest keep{};
-    keep.object_type = spec::ObjectType::OpaqueObject;
-    keep.attributes.name(name);
-    keep.object = Item::structure(
-        Tag::OpaqueObject,
-        {Item::enumeration(Tag::OpaqueDataType, 0x80000001u),
-         Item::bytes(Tag::OpaqueDataValue, std::vector<std::uint8_t>(text.begin(), text.end()))});
-    (void)client.send(keep);
-    Connection kms = connection(server().port);
-    kms.version = Version::V2_1;
-    kms.timeout = 10s;
+    {
+        auto client = Client::connect(admin);
+        RegisterRequest keep{};
+        keep.object_type = spec::ObjectType::OpaqueObject;
+        keep.attributes.name(name);
+        keep.object = Item::structure(
+            Tag::OpaqueObject,
+            {Item::enumeration(Tag::OpaqueDataType, 0x80000001u),
+             Item::bytes(
+                 Tag::OpaqueDataValue, std::vector<std::uint8_t>(text.begin(), text.end()))});
+        (void)client.send(keep);
+    }
     const Store store(Source::kmip(kms, {name}));
     const Guard guard = store.guard(Mode::Enforce);
     KMIP_CHECK_EQ(guard.policies().at(0).name(), name);
     KMIP_CHECK_EQ(serial(guard), 5u);
+}
+
+void a_policy_kept_in_a_kms() {
+    Connection kms = connection(server().port);
+    kms.version = Version::V2_1;
+    kms.timeout = 10s;
+    kept_in(options(0, {}), kms);
+
+    // Any other connection: here JSON over HTTPS, with the certificate from memory.
+    const auto pem = [](const char* name) {
+        const std::string held = read(file(name));
+        return std::vector<std::uint8_t>(held.begin(), held.end());
+    };
+    ClientOptions https = server().https_options(Encoding::Json);
+    https.certificate_file.reset();
+    https.key_file.reset();
+    https.certificate_pem = pem("client.pem");
+    https.key_pem = Secret(pem("client.key"));
+    https.username = "alice";
+    https.password = Secret("secret");
+    https.versions = {Version::V2_1};
+    https.credentials = {Item::structure(
+        Tag::Credential,
+        {Item::enumeration(
+             Tag::CredentialType, static_cast<std::uint32_t>(spec::CredentialType::Device)),
+         Item::structure(
+             Tag::CredentialValue, {Item::text(Tag::DeviceSerialNumber, "SN-0042")})})};
+    Connection whole{};
+    whole.options = https;
+    kept_in(https, whole);
+    whole.port = 1;
+    fails(Status::InvalidArgument, [&] { (void)Source::central(whole); });
+    whole.port = 0;
+    whole.options->credentials = {Item::text(Tag::Username, "not a credential")};
+    const auto why = fails(Status::InvalidArgument, [&] { (void)Source::central(whole); });
+    KMIP_CHECK(std::string(why.what()).find("connection.credentials") != std::string::npos);
 }
 
 void each_change_of_a_folder_and_what_a_floor_refuses() {

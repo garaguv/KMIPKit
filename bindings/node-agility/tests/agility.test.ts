@@ -11,14 +11,16 @@ import { after, before, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
-import type { Verdict } from 'kmipkit';
+import type { Options, Verdict } from 'kmipkit';
 import {
   Attributes,
   Client,
   ConnectionFailure,
   CreateKeyPairRequest,
   CreateRequest,
+  CredentialType,
   CryptographicUsageMask,
+  Encoding,
   GetAttributesRequest,
   Id,
   Item,
@@ -509,23 +511,55 @@ test('each change of a folder, and what a floor refuses', async () => {
 
 test('a policy kept in a KMS', async () => {
   const text = version(5, 'DES').replace('name: payments', 'name: kept-in-the-kms');
-  const client = closing(await Client.connect(options(server)));
-  await client.register(
-    Item.structure(
-      Tag.OPAQUE_OBJECT,
-      Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
-      Item.bytes(Tag.OPAQUE_DATA_VALUE, Buffer.from(text)),
-    ),
-    { name: 'kept-in-the-kms' },
-  );
+  // Any other connection: here JSON over HTTPS, with the certificate from memory.
+  const https: Options = {
+    host: 'localhost',
+    port: server.https,
+    https: true,
+    encoding: Encoding.JSON,
+    caFile: server.file('ca.pem'),
+    certificatePem: readFileSync(server.file('client.pem')),
+    keyPem: readFileSync(server.file('client.key')),
+    username: 'alice',
+    password: 'secret',
+    credentials: [
+      Item.structure(
+        Tag.CREDENTIAL,
+        Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),
+        Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, 'SN-0042')),
+      ),
+    ],
+    versions: [Version.V2_1],
+  };
   const kms = { ...connection(server, server.tls), version: Version.V2_1, timeoutMs: 10_000 };
-  const store = closing(new Store(Source.kmip(kms, ['kept-in-the-kms'])));
-  const guard = await store.guard();
-  assert.deepEqual(
-    guard.policies().map(({ name }) => name),
-    ['kept-in-the-kms'],
-  );
-  assert.equal(serial(guard), 5);
+  for (const [admin, reached] of [
+    [options(server), kms],
+    [https, { options: https }],
+  ] as const) {
+    const client = await Client.connect(admin);
+    await client.register(
+      Item.structure(
+        Tag.OPAQUE_OBJECT,
+        Item.enumeration(Tag.OPAQUE_DATA_TYPE, 0x80000001),
+        Item.bytes(Tag.OPAQUE_DATA_VALUE, Buffer.from(text)),
+      ),
+      { name: 'kept-in-the-kms' },
+    );
+    await client.close();
+    const store = closing(new Store(Source.kmip(reached, ['kept-in-the-kms'])));
+    const guard = await store.guard();
+    assert.deepEqual(
+      guard.policies().map(({ name }) => name),
+      ['kept-in-the-kms'],
+    );
+    assert.equal(serial(guard), 5);
+  }
+  const traced = { options: { ...https, trace: () => undefined } };
+  assert.throws(() => Source.central(traced), TypeError);
+  const both = { ...kms, options: https };
+  assert.throws(() => Source.central(both), TypeError);
+  const wrong = { ...https, credentials: [Item.text(Tag.USERNAME, 'not a credential')] };
+  assert.throws(() => Source.central({ options: wrong }), /connection\.credentials/);
 });
 
 test('the central server gives its policies to a store', async () => {

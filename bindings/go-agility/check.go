@@ -277,12 +277,13 @@ func (s *Store) CheckWith(name string, connection Connection) error {
 	var texts cstrings
 	defer texts.free()
 	cName := texts.text(name)
-	c, err := connection.toC(&texts)
-	if err != nil {
-		return err
+	if texts.err != nil {
+		return texts.err
 	}
-	return call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_store_check_with(pointer, cName, &c, e)
+	return connection.withC(&texts, func(c *C.kmip_agility_connection) error {
+		return call(func(e **C.kmip_agility_error) C.kmip_status {
+			return C.kmip_agility_store_check_with(pointer, cName, c, e)
+		})
 	})
 }
 

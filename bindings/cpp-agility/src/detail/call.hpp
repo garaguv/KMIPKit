@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <chrono>
 #include <cstdint>
 #include <memory>
@@ -106,6 +107,11 @@ private:
     std::optional<std::string> ca_, product_, version_;
     kmip_agility_connection value_ = KMIP_AGILITY_CONNECTION_INIT;
 };
+
+/// Calls `use` with the `kmip_agility_connection` of `connection`, which lives until it returns.
+void with_connection(
+    const Connection& connection,
+    const std::function<void(const kmip_agility_connection*)>& use);
 
 /// Whether a field of `Field` at `offset` is within `size`: an older library's structure is
 /// smaller.

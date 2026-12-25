@@ -1172,24 +1172,56 @@ recipes:
 func TestAPolicyKeptInAKMS(t *testing.T) {
 	s := needServer(t)
 	const name = "kept-in-the-kms"
-	client := must(kmipkit.Connect(s.options(nil)))
-	defer client.Close()
-	check(t, client.Send(context.Background(), &kmipkit.RegisterRequest{
-		ObjectType: kmipkit.ObjectTypeOpaqueObject,
-		Attributes: kmipkit.NewAttributes().AddName(name, 0),
-		Object: kmipkit.Structure(kmipkit.TagOpaqueObject,
-			kmipkit.Enumeration(kmipkit.TagOpaqueDataType, uint32(0x80000001)),
-			kmipkit.Bytes(kmipkit.TagOpaqueDataValue,
-				[]byte(strings.Replace(version(5, "DES"), "payments", name, 1)))),
-	}, &kmipkit.RegisterResponse{}))
 	kms := s.connection(s.port)
 	kms.Version, kms.Timeout = kmipkit.Version21, 10*time.Second
-	store := must(agility.NewStore(must(agility.SourceKMIP(kms, []string{name})), nil))
-	defer store.Close()
-	guard := must(store.Guard(agility.ModeEnforce))
-	defer guard.Close()
-	if held := must(guard.Policies()); len(held) != 1 || held[0].Name() != name || held[0].Serial() != 5 {
-		t.Fatalf("held %v", held)
+	// Any other connection: here JSON over HTTPS, with the certificate from memory.
+	https := &kmipkit.Options{
+		Host: "localhost", Port: s.https, HTTPS: true, Encoding: kmipkit.EncodingJSON,
+		CAFile:         s.file("ca.pem"),
+		CertificatePEM: must(os.ReadFile(s.file("client.pem"))),
+		KeyPEM:         must(os.ReadFile(s.file("client.key"))),
+		Username:       "alice", Password: "secret",
+		Versions: []kmipkit.Version{kmipkit.Version21},
+		Credentials: []*kmipkit.Item{kmipkit.Structure(kmipkit.TagCredential,
+			kmipkit.Enumeration(kmipkit.TagCredentialType, uint32(kmipkit.CredentialTypeDevice)),
+			kmipkit.Structure(kmipkit.TagCredentialValue,
+				kmipkit.Text(kmipkit.TagDeviceSerialNumber, "SN-0042")))},
+	}
+	for _, test := range []struct {
+		admin *kmipkit.Options
+		kms   agility.Connection
+	}{{s.options(nil), kms}, {https, agility.Connection{Options: https}}} {
+		client := must(kmipkit.Connect(test.admin))
+		check(t, client.Send(context.Background(), &kmipkit.RegisterRequest{
+			ObjectType: kmipkit.ObjectTypeOpaqueObject,
+			Attributes: kmipkit.NewAttributes().AddName(name, 0),
+			Object: kmipkit.Structure(kmipkit.TagOpaqueObject,
+				kmipkit.Enumeration(kmipkit.TagOpaqueDataType, uint32(0x80000001)),
+				kmipkit.Bytes(kmipkit.TagOpaqueDataValue,
+					[]byte(strings.Replace(version(5, "DES"), "payments", name, 1)))),
+		}, &kmipkit.RegisterResponse{}))
+		client.Close()
+		store := must(agility.NewStore(must(agility.SourceKMIP(test.kms, []string{name})), nil))
+		guard := must(store.Guard(agility.ModeEnforce))
+		if held := must(guard.Policies()); len(held) != 1 || held[0].Name() != name || held[0].Serial() != 5 {
+			t.Fatalf("held %v", held)
+		}
+		guard.Close()
+		store.Close()
+	}
+	if _, err := agility.SourceCentral(agility.Connection{Options: https, Port: 1}); err == nil {
+		t.Fatal("two connections in one")
+	}
+	traced := *https
+	traced.Trace = func(kmipkit.Event) {}
+	if _, err := agility.SourceCentral(agility.Connection{Options: &traced}); err == nil {
+		t.Fatal("a trace nobody calls")
+	}
+	wrong := *https
+	wrong.Credentials = []*kmipkit.Item{kmipkit.Text(kmipkit.TagUsername, "not a credential")}
+	if _, err := agility.SourceCentral(agility.Connection{Options: &wrong}); err == nil ||
+		!strings.Contains(err.Error(), "connection.credentials") {
+		t.Fatalf("not a credential: %v", err)
 	}
 }
 
