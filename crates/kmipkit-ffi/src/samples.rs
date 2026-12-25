@@ -6,6 +6,7 @@
 #![allow(clippy::useless_conversion)]
 
 use kmipkit::Secret;
+use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::{Enumerated, Identifier};
 
 use crate::generated::types;
@@ -2108,6 +2109,508 @@ pub(crate) fn all() -> Vec<Sample> {
             "MessageExtension minimal",
             "vendor_identification text x.vendor_1\ncriticality_indicator boolean true\n",
             &message_extension_minimal(),
+        ),
+    ]
+}
+
+/// A value of every attribute, and the start of its line in `tests/attributes.txt`:
+/// its name, that name in small letters, the kind of its value and that value.
+pub(crate) fn attributes() -> Vec<(&'static str, Attribute)> {
+    vec![
+        (
+            "ActivationDate\tactivation_date\tdate\t1",
+            Attribute::ActivationDate(1),
+        ),
+        (
+            "AlternativeName\talternative_name\tstructure\tAlternativeName full",
+            Attribute::AlternativeName(alternative_name_full().try_into().unwrap()),
+        ),
+        (
+            "AlwaysSensitive\talways_sensitive\tboolean\ttrue",
+            Attribute::AlwaysSensitive(true),
+        ),
+        (
+            "ApplicationSpecificInformation\tapplication_specific_information\tstructure\tApplicationSpecificInformation full",
+            Attribute::ApplicationSpecificInformation(
+                application_specific_information_full().try_into().unwrap(),
+            ),
+        ),
+        (
+            "ArchiveDate\tarchive_date\tdate\t5",
+            Attribute::ArchiveDate(5),
+        ),
+        (
+            "CertificateSubjectCn\tcertificate_subject_cn\ttext\tcertificate_subject_cn é",
+            Attribute::CertificateSubjectCn("certificate_subject_cn é".into()),
+        ),
+        (
+            "CertificateSubjectO\tcertificate_subject_o\ttext\tcertificate_subject_o é",
+            Attribute::CertificateSubjectO("certificate_subject_o é".into()),
+        ),
+        (
+            "CertificateSubjectOu\tcertificate_subject_ou\ttext\tcertificate_subject_ou é",
+            Attribute::CertificateSubjectOu("certificate_subject_ou é".into()),
+        ),
+        (
+            "CertificateSubjectEmail\tcertificate_subject_email\ttext\tcertificate_subject_email é",
+            Attribute::CertificateSubjectEmail("certificate_subject_email é".into()),
+        ),
+        (
+            "CertificateSubjectC\tcertificate_subject_c\ttext\tcertificate_subject_c é",
+            Attribute::CertificateSubjectC("certificate_subject_c é".into()),
+        ),
+        (
+            "CertificateSubjectSt\tcertificate_subject_st\ttext\tcertificate_subject_st é",
+            Attribute::CertificateSubjectSt("certificate_subject_st é".into()),
+        ),
+        (
+            "CertificateSubjectL\tcertificate_subject_l\ttext\tcertificate_subject_l é",
+            Attribute::CertificateSubjectL("certificate_subject_l é".into()),
+        ),
+        (
+            "CertificateSubjectUid\tcertificate_subject_uid\ttext\tcertificate_subject_uid é",
+            Attribute::CertificateSubjectUid("certificate_subject_uid é".into()),
+        ),
+        (
+            "CertificateSubjectSerialNumber\tcertificate_subject_serial_number\ttext\tcertificate_subject_serial_number é",
+            Attribute::CertificateSubjectSerialNumber("certificate_subject_serial_number é".into()),
+        ),
+        (
+            "CertificateSubjectTitle\tcertificate_subject_title\ttext\tcertificate_subject_title é",
+            Attribute::CertificateSubjectTitle("certificate_subject_title é".into()),
+        ),
+        (
+            "CertificateSubjectDc\tcertificate_subject_dc\ttext\tcertificate_subject_dc é",
+            Attribute::CertificateSubjectDc("certificate_subject_dc é".into()),
+        ),
+        (
+            "CertificateSubjectDnQualifier\tcertificate_subject_dn_qualifier\ttext\tcertificate_subject_dn_qualifier é",
+            Attribute::CertificateSubjectDnQualifier("certificate_subject_dn_qualifier é".into()),
+        ),
+        (
+            "CertificateSubjectDn\tcertificate_subject_dn\ttext\tcertificate_subject_dn é",
+            Attribute::CertificateSubjectDn("certificate_subject_dn é".into()),
+        ),
+        (
+            "CertificateIssuerCn\tcertificate_issuer_cn\ttext\tcertificate_issuer_cn é",
+            Attribute::CertificateIssuerCn("certificate_issuer_cn é".into()),
+        ),
+        (
+            "CertificateIssuerO\tcertificate_issuer_o\ttext\tcertificate_issuer_o é",
+            Attribute::CertificateIssuerO("certificate_issuer_o é".into()),
+        ),
+        (
+            "CertificateIssuerOu\tcertificate_issuer_ou\ttext\tcertificate_issuer_ou é",
+            Attribute::CertificateIssuerOu("certificate_issuer_ou é".into()),
+        ),
+        (
+            "CertificateIssuerEmail\tcertificate_issuer_email\ttext\tcertificate_issuer_email é",
+            Attribute::CertificateIssuerEmail("certificate_issuer_email é".into()),
+        ),
+        (
+            "CertificateIssuerC\tcertificate_issuer_c\ttext\tcertificate_issuer_c é",
+            Attribute::CertificateIssuerC("certificate_issuer_c é".into()),
+        ),
+        (
+            "CertificateIssuerSt\tcertificate_issuer_st\ttext\tcertificate_issuer_st é",
+            Attribute::CertificateIssuerSt("certificate_issuer_st é".into()),
+        ),
+        (
+            "CertificateIssuerL\tcertificate_issuer_l\ttext\tcertificate_issuer_l é",
+            Attribute::CertificateIssuerL("certificate_issuer_l é".into()),
+        ),
+        (
+            "CertificateIssuerUid\tcertificate_issuer_uid\ttext\tcertificate_issuer_uid é",
+            Attribute::CertificateIssuerUid("certificate_issuer_uid é".into()),
+        ),
+        (
+            "CertificateIssuerSerialNumber\tcertificate_issuer_serial_number\ttext\tcertificate_issuer_serial_number é",
+            Attribute::CertificateIssuerSerialNumber("certificate_issuer_serial_number é".into()),
+        ),
+        (
+            "CertificateIssuerTitle\tcertificate_issuer_title\ttext\tcertificate_issuer_title é",
+            Attribute::CertificateIssuerTitle("certificate_issuer_title é".into()),
+        ),
+        (
+            "CertificateIssuerDc\tcertificate_issuer_dc\ttext\tcertificate_issuer_dc é",
+            Attribute::CertificateIssuerDc("certificate_issuer_dc é".into()),
+        ),
+        (
+            "CertificateIssuerDnQualifier\tcertificate_issuer_dn_qualifier\ttext\tcertificate_issuer_dn_qualifier é",
+            Attribute::CertificateIssuerDnQualifier("certificate_issuer_dn_qualifier é".into()),
+        ),
+        (
+            "CertificateIssuerDn\tcertificate_issuer_dn\ttext\tcertificate_issuer_dn é",
+            Attribute::CertificateIssuerDn("certificate_issuer_dn é".into()),
+        ),
+        (
+            "CertificateType\tcertificate_type\tnumber\t1",
+            Attribute::CertificateType(Enumerated::from_value(1)),
+        ),
+        (
+            "CertificateLength\tcertificate_length\tinteger\t33",
+            Attribute::CertificateLength(33),
+        ),
+        (
+            "Comment\tcomment\ttext\tcomment é",
+            Attribute::Comment("comment é".into()),
+        ),
+        (
+            "CompromiseDate\tcompromise_date\tdate\t35",
+            Attribute::CompromiseDate(35),
+        ),
+        (
+            "CompromiseOccurrenceDate\tcompromise_occurrence_date\tdate\t36",
+            Attribute::CompromiseOccurrenceDate(36),
+        ),
+        (
+            "ContactInformation\tcontact_information\ttext\tcontact_information é",
+            Attribute::ContactInformation("contact_information é".into()),
+        ),
+        (
+            "CertifyCounter\tcertify_counter\tlong\t38",
+            Attribute::CertifyCounter(38),
+        ),
+        (
+            "DecryptCounter\tdecrypt_counter\tlong\t39",
+            Attribute::DecryptCounter(39),
+        ),
+        (
+            "EncryptCounter\tencrypt_counter\tlong\t40",
+            Attribute::EncryptCounter(40),
+        ),
+        (
+            "SignCounter\tsign_counter\tlong\t41",
+            Attribute::SignCounter(41),
+        ),
+        (
+            "SignatureVerifyCounter\tsignature_verify_counter\tlong\t42",
+            Attribute::SignatureVerifyCounter(42),
+        ),
+        (
+            "CredentialType\tcredential_type\tnumber\t1",
+            Attribute::CredentialType(Enumerated::from_value(1)),
+        ),
+        (
+            "CryptographicAlgorithm\tcryptographic_algorithm\tnumber\t1",
+            Attribute::CryptographicAlgorithm(Enumerated::from_value(1)),
+        ),
+        (
+            "CryptographicDomainParameters\tcryptographic_domain_parameters\tstructure\tCryptographicDomainParameters full",
+            Attribute::CryptographicDomainParameters(
+                cryptographic_domain_parameters_full().try_into().unwrap(),
+            ),
+        ),
+        (
+            "CryptographicLength\tcryptographic_length\tinteger\t46",
+            Attribute::CryptographicLength(46),
+        ),
+        (
+            "CryptographicParameters\tcryptographic_parameters\tstructure\tCryptographicParameters full",
+            Attribute::CryptographicParameters(cryptographic_parameters_full().try_into().unwrap()),
+        ),
+        (
+            "CryptographicUsageMask\tcryptographic_usage_mask\tmask\t3",
+            Attribute::CryptographicUsageMask(
+                <kmipkit::spec::CryptographicUsageMask as kmipkit::spec::Mask>::from_bits(3),
+            ),
+        ),
+        (
+            "DeactivationDate\tdeactivation_date\tdate\t49",
+            Attribute::DeactivationDate(49),
+        ),
+        (
+            "DeactivationReason\tdeactivation_reason\tstructure\tDeactivationReason full",
+            Attribute::DeactivationReason(deactivation_reason_full().try_into().unwrap()),
+        ),
+        (
+            "Description\tdescription\ttext\tdescription é",
+            Attribute::Description("description é".into()),
+        ),
+        (
+            "DestroyDate\tdestroy_date\tdate\t52",
+            Attribute::DestroyDate(52),
+        ),
+        (
+            "Digest\tdigest\tstructure\tDigest full",
+            Attribute::Digest(digest_full().try_into().unwrap()),
+        ),
+        (
+            "DigitalSignatureAlgorithm\tdigital_signature_algorithm\tnumber\t1",
+            Attribute::DigitalSignatureAlgorithm(Enumerated::from_value(1)),
+        ),
+        (
+            "Extractable\textractable\tboolean\ttrue",
+            Attribute::Extractable(true),
+        ),
+        ("Fresh\tfresh\tboolean\ttrue", Attribute::Fresh(true)),
+        (
+            "InitialDate\tinitial_date\tdate\t57",
+            Attribute::InitialDate(57),
+        ),
+        (
+            "KeyFormatType\tkey_format_type\tnumber\t1",
+            Attribute::KeyFormatType(Enumerated::from_value(1)),
+        ),
+        (
+            "KeyPartIdentifier\tkey_part_identifier\tinteger\t59",
+            Attribute::KeyPartIdentifier(59),
+        ),
+        (
+            "KeyValueLocation\tkey_value_location\tstructure\tKeyValueLocation full",
+            Attribute::KeyValueLocation(key_value_location_full().try_into().unwrap()),
+        ),
+        (
+            "KeyValuePresent\tkey_value_present\tboolean\ttrue",
+            Attribute::KeyValuePresent(true),
+        ),
+        (
+            "LastChangeDate\tlast_change_date\tdate\t62",
+            Attribute::LastChangeDate(62),
+        ),
+        (
+            "LeaseTime\tlease_time\tinterval\t63",
+            Attribute::LeaseTime(63),
+        ),
+        (
+            "Link\tlink\tstructure\tLink full",
+            Attribute::Link(link_full().try_into().unwrap()),
+        ),
+        (
+            "CertificateLink\tcertificate_link\ttext\tid-65",
+            Attribute::CertificateLink(Identifier::Reference("id-65".into())),
+        ),
+        (
+            "CertificateRequestLink\tcertificate_request_link\ttext\tid-66",
+            Attribute::CertificateRequestLink(Identifier::Reference("id-66".into())),
+        ),
+        (
+            "ChildLink\tchild_link\ttext\tid-67",
+            Attribute::ChildLink(Identifier::Reference("id-67".into())),
+        ),
+        (
+            "CredentialLink\tcredential_link\ttext\tid-68",
+            Attribute::CredentialLink(Identifier::Reference("id-68".into())),
+        ),
+        (
+            "DerivationObjectLink\tderivation_object_link\ttext\tid-69",
+            Attribute::DerivationObjectLink(Identifier::Reference("id-69".into())),
+        ),
+        (
+            "DerivedObjectLink\tderived_object_link\ttext\tid-70",
+            Attribute::DerivedObjectLink(Identifier::Reference("id-70".into())),
+        ),
+        (
+            "GroupLink\tgroup_link\ttext\tid-71",
+            Attribute::GroupLink(Identifier::Reference("id-71".into())),
+        ),
+        (
+            "JoinedSplitKeyPartsLink\tjoined_split_key_parts_link\ttext\tid-72",
+            Attribute::JoinedSplitKeyPartsLink(Identifier::Reference("id-72".into())),
+        ),
+        (
+            "NextLink\tnext_link\ttext\tid-73",
+            Attribute::NextLink(Identifier::Reference("id-73".into())),
+        ),
+        (
+            "ParentLink\tparent_link\ttext\tid-74",
+            Attribute::ParentLink(Identifier::Reference("id-74".into())),
+        ),
+        (
+            "PasswordLink\tpassword_link\ttext\tid-75",
+            Attribute::PasswordLink(Identifier::Reference("id-75".into())),
+        ),
+        (
+            "Pkcs12CertificateLink\tpkcs12_certificate_link\ttext\tid-76",
+            Attribute::Pkcs12CertificateLink(Identifier::Reference("id-76".into())),
+        ),
+        (
+            "Pkcs12PasswordLink\tpkcs12_password_link\ttext\tid-77",
+            Attribute::Pkcs12PasswordLink(Identifier::Reference("id-77".into())),
+        ),
+        (
+            "PreviousLink\tprevious_link\ttext\tid-78",
+            Attribute::PreviousLink(Identifier::Reference("id-78".into())),
+        ),
+        (
+            "PrivateKeyLink\tprivate_key_link\ttext\tid-79",
+            Attribute::PrivateKeyLink(Identifier::Reference("id-79".into())),
+        ),
+        (
+            "PublicKeyLink\tpublic_key_link\ttext\tid-80",
+            Attribute::PublicKeyLink(Identifier::Reference("id-80".into())),
+        ),
+        (
+            "ReplacedObjectLink\treplaced_object_link\ttext\tid-81",
+            Attribute::ReplacedObjectLink(Identifier::Reference("id-81".into())),
+        ),
+        (
+            "ReplacementObjectLink\treplacement_object_link\ttext\tid-82",
+            Attribute::ReplacementObjectLink(Identifier::Reference("id-82".into())),
+        ),
+        (
+            "SplitKeyBaseLink\tsplit_key_base_link\ttext\tid-83",
+            Attribute::SplitKeyBaseLink(Identifier::Reference("id-83".into())),
+        ),
+        (
+            "WrappingKeyLink\twrapping_key_link\ttext\tid-84",
+            Attribute::WrappingKeyLink(Identifier::Reference("id-84".into())),
+        ),
+        (
+            "Name\tname\tstructure\tName full",
+            Attribute::Name(name_full().try_into().unwrap()),
+        ),
+        (
+            "NeverExtractable\tnever_extractable\tboolean\ttrue",
+            Attribute::NeverExtractable(true),
+        ),
+        (
+            "NistKeyType\tnist_key_type\tnumber\t1",
+            Attribute::NistKeyType(Enumerated::from_value(1)),
+        ),
+        (
+            "NistSecurityCategory\tnist_security_category\tinteger\t88",
+            Attribute::NistSecurityCategory(88),
+        ),
+        (
+            "ObjectClass\tobject_class\tnumber\t1",
+            Attribute::ObjectClass(Enumerated::from_value(1)),
+        ),
+        (
+            "ObjectGroup\tobject_group\ttext\tobject_group é",
+            Attribute::ObjectGroup("object_group é".into()),
+        ),
+        (
+            "ObjectType\tobject_type\tnumber\t1",
+            Attribute::ObjectType(Enumerated::from_value(1)),
+        ),
+        (
+            "OpaqueDataType\topaque_data_type\tnumber\t92",
+            Attribute::OpaqueDataType(92),
+        ),
+        (
+            "OriginalCreationDate\toriginal_creation_date\tdate\t93",
+            Attribute::OriginalCreationDate(93),
+        ),
+        (
+            "OtpCounter\totp_counter\tbytes\t0102FF",
+            Attribute::OtpCounter(vec![1, 2, 255]),
+        ),
+        (
+            "Pkcs12FriendlyName\tpkcs12_friendly_name\ttext\tpkcs12_friendly_name é",
+            Attribute::Pkcs12FriendlyName("pkcs12_friendly_name é".into()),
+        ),
+        (
+            "ProcessStartDate\tprocess_start_date\tdate\t96",
+            Attribute::ProcessStartDate(96),
+        ),
+        (
+            "ProtectStopDate\tprotect_stop_date\tdate\t97",
+            Attribute::ProtectStopDate(97),
+        ),
+        (
+            "ProtectionLevel\tprotection_level\tnumber\t1",
+            Attribute::ProtectionLevel(Enumerated::from_value(1)),
+        ),
+        (
+            "ProtectionPeriod\tprotection_period\tinterval\t99",
+            Attribute::ProtectionPeriod(99),
+        ),
+        (
+            "ProtectionStorageMask\tprotection_storage_mask\tmask\t3",
+            Attribute::ProtectionStorageMask(
+                <kmipkit::spec::ProtectionStorageMask as kmipkit::spec::Mask>::from_bits(3),
+            ),
+        ),
+        (
+            "QuantumSafe\tquantum_safe\tboolean\ttrue",
+            Attribute::QuantumSafe(true),
+        ),
+        (
+            "RandomNumberGenerator\trandom_number_generator\tstructure\tRngParameters full",
+            Attribute::RandomNumberGenerator(rng_parameters_full().try_into().unwrap()),
+        ),
+        (
+            "RevocationReason\trevocation_reason\tstructure\tRevocationReason full",
+            Attribute::RevocationReason(revocation_reason_full().try_into().unwrap()),
+        ),
+        (
+            "RotateAutomatic\trotate_automatic\tboolean\ttrue",
+            Attribute::RotateAutomatic(true),
+        ),
+        (
+            "RotateDate\trotate_date\tdate\t105",
+            Attribute::RotateDate(105),
+        ),
+        (
+            "RotateGeneration\trotate_generation\tinteger\t106",
+            Attribute::RotateGeneration(106),
+        ),
+        (
+            "RotateInterval\trotate_interval\tinterval\t107",
+            Attribute::RotateInterval(107),
+        ),
+        (
+            "RotateLatest\trotate_latest\tboolean\ttrue",
+            Attribute::RotateLatest(true),
+        ),
+        (
+            "RotateName\trotate_name\tstructure\tRotateName full",
+            Attribute::RotateName(rotate_name_full().try_into().unwrap()),
+        ),
+        (
+            "RotateOffset\trotate_offset\tinterval\t110",
+            Attribute::RotateOffset(110),
+        ),
+        (
+            "Sensitive\tsensitive\tboolean\ttrue",
+            Attribute::Sensitive(true),
+        ),
+        (
+            "ShortUniqueIdentifier\tshort_unique_identifier\tbytes\t0102FF",
+            Attribute::ShortUniqueIdentifier(vec![1, 2, 255]),
+        ),
+        (
+            "SplitKeyPolynomial\tsplit_key_polynomial\tnumber\t1",
+            Attribute::SplitKeyPolynomial(Enumerated::from_value(1)),
+        ),
+        (
+            "SplitKeyMethod\tsplit_key_method\tnumber\t1",
+            Attribute::SplitKeyMethod(Enumerated::from_value(1)),
+        ),
+        (
+            "SplitKeyParts\tsplit_key_parts\tinteger\t115",
+            Attribute::SplitKeyParts(115),
+        ),
+        (
+            "SplitKeyThreshold\tsplit_key_threshold\tinteger\t116",
+            Attribute::SplitKeyThreshold(116),
+        ),
+        (
+            "State\tstate\tnumber\t1",
+            Attribute::State(Enumerated::from_value(1)),
+        ),
+        (
+            "UniqueIdentifier\tunique_identifier\ttext\tid-118",
+            Attribute::UniqueIdentifier(Identifier::Id("id-118".into())),
+        ),
+        (
+            "UsageLimits\tusage_limits\tstructure\tUsageLimits full",
+            Attribute::UsageLimits(usage_limits_full().try_into().unwrap()),
+        ),
+        (
+            "X509CertificateIdentifier\tx509_certificate_identifier\tstructure\tX509CertificateIdentifier full",
+            Attribute::X509CertificateIdentifier(
+                x509_certificate_identifier_full().try_into().unwrap(),
+            ),
+        ),
+        (
+            "X509CertificateIssuer\tx509_certificate_issuer\tstructure\tX509CertificateIssuer full",
+            Attribute::X509CertificateIssuer(x509_certificate_issuer_full().try_into().unwrap()),
+        ),
+        (
+            "X509CertificateSubject\tx509_certificate_subject\tstructure\tX509CertificateSubject full",
+            Attribute::X509CertificateSubject(x509_certificate_subject_full().try_into().unwrap()),
         ),
     ]
 }

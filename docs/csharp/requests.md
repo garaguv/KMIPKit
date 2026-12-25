@@ -147,6 +147,27 @@ Responses return the same `Attributes` class: inspect it with `First(tag)`,
 `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()`, or `foreach`. See
 [Keys](keys.md#attributes) for reading and modifying attributes on the server.
 
+### Every attribute by its name
+
+Each attribute of KMIP also has a method that adds it, with the type of its
+value, and one of the same name that reads it, so that no tag is needed:
+
+```csharp
+var limited = new Attributes()
+    .AddComment("rotated each quarter")
+    .AddActivationDate(1767225600)
+    .AddUsageLimits(new UsageLimits { Total = 1000, Unit = UsageLimitsUnit.Object });
+long? activation = limited.ActivationDate();
+UsageLimits? limits = limited.UsageLimits();
+Console.WriteLine($"{limited.Comment()} {limits?.Total} {activation is not null}");
+```
+
+The first attribute of that name is read, and `null` if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure throws what `Of` does ([below](#every-structure-as-a-class)).
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items: any structure of KMIP
 
 An `Item` is an immutable tagged KMIP value (scalar or structure of child

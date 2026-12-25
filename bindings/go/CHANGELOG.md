@@ -34,6 +34,10 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `Attributes` has a method for each of the 122 attributes of KMIP, to add it
+  (`AddActivationDate`, `AddUsageLimits`...), and what reads it (`ActivationDate()`, `UsageLimits()`...), with
+  no tag
+  ([docs/go/requests.md](../../docs/go/requests.md#every-attribute-by-its-name)).
 - A struct for each structure of KMIP (`UsageLimits`, `KeyWrappingSpecification`,
   `SplitKey`, `OpaqueObject`, `Digest`, the transparent keys, every credential...), with a
   field for each of its own. `ToItem` makes the item a request takes, and says why when it

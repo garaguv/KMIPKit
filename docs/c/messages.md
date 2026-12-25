@@ -266,6 +266,40 @@ kmip_response_free(&response);
 All of them accept a null list (a response without attributes) and answer
 null or 0.
 
+### Every attribute by its name
+
+Each attribute of KMIP also has a function that adds it, with the type of its
+value, and one that reads it, so that no tag is needed:
+`kmip_attributes_add_<name>` and `kmip_attributes_get_<name>`, or
+`kmip_attributes_copy_<name>` for a text, to free with `kmip_string_free`:
+
+```c
+kmip_attributes *limited = kmip_attributes_new();
+kmip_attributes_add_comment(limited, "rotated each quarter");
+kmip_attributes_add_activation_date(limited, 1767225600);
+
+kmip_usage_limits limits = KMIP_USAGE_LIMITS_INIT;
+limits.total = 1000;
+limits.unit = KMIP_USAGE_LIMITS_UNIT_OBJECT;
+if (kmip_attributes_add_usage_limits(limited, &limits, &error) == KMIP_STATUS_OK) {
+    kmip_usage_limits read = KMIP_USAGE_LIMITS_INIT;
+    bool found = false;
+    if (kmip_attributes_get_usage_limits(limited, &read, &found, &error) == KMIP_STATUS_OK &&
+        found) {
+        printf("%lld\n", (long long)read.total);
+        kmip_usage_limits_free(&read);
+    }
+}
+kmip_attributes_free(limited);
+```
+
+The first attribute of that name is read, and `false` (a null pointer for a text or bytes) if the list has none, or
+has it as another type than KMIP says: its item is still there, by tag. One that
+is a structure ([below](#every-structure-as-a-structure-of-c)) says in `found`
+whether it is there, and fails if it cannot be read.
+The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an
+attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1.
+
 ## Items: any structure of KMIP
 
 A field that is a structure of the specification (*Cryptographic

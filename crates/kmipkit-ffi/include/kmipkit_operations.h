@@ -4761,6 +4761,2368 @@ static inline void kmip_message_extension_free(kmip_message_extension *value)
     kmip_type_free(KMIP_TYPE_MESSAGE_EXTENSION, value);
 }
 
+/* ---- the attributes ------------------------------------------------------ */
+
+/*
+ * Each attribute of KMIP by its name: kmip_attributes_add_<name> adds it,
+ * and kmip_attributes_get_<name> reads the first one: false if the list
+ * has none, or has it as another type (kmip_attributes_get gives its
+ * item). A text is copied by kmip_attributes_copy_<name>, for the caller
+ * to free with kmip_string_free.
+ */
+
+/**
+ * *Activation Date*: when the object may begin to be used.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_activation_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_ACTIVATION_DATE, seconds);
+}
+
+/**
+ * *Activation Date*: when the object may begin to be used.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_activation_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_ACTIVATION_DATE), out);
+}
+
+/**
+ * *Alternative Name*.
+ */
+static inline kmip_status kmip_attributes_add_alternative_name(
+    kmip_attributes *attributes, const kmip_alternative_name *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_alternative_name_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Alternative Name*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_alternative_name_free`.
+ */
+static inline kmip_status kmip_attributes_get_alternative_name(
+    const kmip_attributes *attributes, kmip_alternative_name *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_ALTERNATIVE_NAME);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_alternative_name_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Always Sensitive*: whether *Sensitive* has always been true.
+ */
+static inline bool kmip_attributes_add_always_sensitive(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_ALWAYS_SENSITIVE, value);
+}
+
+/**
+ * *Always Sensitive*: whether *Sensitive* has always been true.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_always_sensitive(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_ALWAYS_SENSITIVE), out);
+}
+
+/**
+ * *Application Specific Information*.
+ */
+static inline kmip_status kmip_attributes_add_application_specific_information(
+    kmip_attributes *attributes, const kmip_application_specific_information *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_application_specific_information_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Application Specific Information*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_application_specific_information_free`.
+ */
+static inline kmip_status kmip_attributes_get_application_specific_information(
+    const kmip_attributes *attributes, kmip_application_specific_information *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_application_specific_information_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Archive Date*.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_archive_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_ARCHIVE_DATE, seconds);
+}
+
+/**
+ * *Archive Date*.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_archive_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_ARCHIVE_DATE), out);
+}
+
+/**
+ * *Certificate Attributes*: *Certificate Subject CN*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_cn(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_CN, text);
+}
+
+/**
+ * *Certificate Attributes*: *Certificate Subject CN*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_cn(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_CN));
+}
+
+/**
+ * *Certificate Subject O*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_o(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_O, text);
+}
+
+/**
+ * *Certificate Subject O*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_o(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_O));
+}
+
+/**
+ * *Certificate Subject OU*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_ou(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_OU, text);
+}
+
+/**
+ * *Certificate Subject OU*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_ou(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_OU));
+}
+
+/**
+ * *Certificate Subject Email*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_email(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_EMAIL, text);
+}
+
+/**
+ * *Certificate Subject Email*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_email(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_EMAIL));
+}
+
+/**
+ * *Certificate Subject C*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_c(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_C, text);
+}
+
+/**
+ * *Certificate Subject C*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_c(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_C));
+}
+
+/**
+ * *Certificate Subject ST*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_st(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_ST, text);
+}
+
+/**
+ * *Certificate Subject ST*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_st(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_ST));
+}
+
+/**
+ * *Certificate Subject L*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_l(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_L, text);
+}
+
+/**
+ * *Certificate Subject L*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_l(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_L));
+}
+
+/**
+ * *Certificate Subject UID*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_uid(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_UID, text);
+}
+
+/**
+ * *Certificate Subject UID*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_uid(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_UID));
+}
+
+/**
+ * *Certificate Subject Serial Number*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_serial_number(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_SERIAL_NUMBER, text);
+}
+
+/**
+ * *Certificate Subject Serial Number*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_serial_number(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_SERIAL_NUMBER));
+}
+
+/**
+ * *Certificate Subject Title*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_title(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_TITLE, text);
+}
+
+/**
+ * *Certificate Subject Title*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_title(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_TITLE));
+}
+
+/**
+ * *Certificate Subject DC*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_dc(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_DC, text);
+}
+
+/**
+ * *Certificate Subject DC*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_dc(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_DC));
+}
+
+/**
+ * *Certificate Subject DN Qualifier*.
+ */
+static inline bool kmip_attributes_add_certificate_subject_dn_qualifier(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_DN_QUALIFIER, text);
+}
+
+/**
+ * *Certificate Subject DN Qualifier*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_dn_qualifier(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_DN_QUALIFIER));
+}
+
+/**
+ * *Certificate Subject DN*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_certificate_subject_dn(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_DN, text);
+}
+
+/**
+ * *Certificate Subject DN*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_subject_dn(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_SUBJECT_DN));
+}
+
+/**
+ * *Certificate Attributes*: *Certificate Issuer CN*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_cn(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_CN, text);
+}
+
+/**
+ * *Certificate Attributes*: *Certificate Issuer CN*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_cn(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_CN));
+}
+
+/**
+ * *Certificate Issuer O*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_o(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_O, text);
+}
+
+/**
+ * *Certificate Issuer O*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_o(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_O));
+}
+
+/**
+ * *Certificate Issuer OU*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_ou(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_OU, text);
+}
+
+/**
+ * *Certificate Issuer OU*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_ou(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_OU));
+}
+
+/**
+ * *Certificate Issuer Email*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_email(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_EMAIL, text);
+}
+
+/**
+ * *Certificate Issuer Email*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_email(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_EMAIL));
+}
+
+/**
+ * *Certificate Issuer C*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_c(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_C, text);
+}
+
+/**
+ * *Certificate Issuer C*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_c(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_C));
+}
+
+/**
+ * *Certificate Issuer ST*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_st(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_ST, text);
+}
+
+/**
+ * *Certificate Issuer ST*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_st(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_ST));
+}
+
+/**
+ * *Certificate Issuer L*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_l(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_L, text);
+}
+
+/**
+ * *Certificate Issuer L*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_l(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_L));
+}
+
+/**
+ * *Certificate Issuer UID*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_uid(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_UID, text);
+}
+
+/**
+ * *Certificate Issuer UID*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_uid(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_UID));
+}
+
+/**
+ * *Certificate Issuer Serial Number*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_serial_number(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_SERIAL_NUMBER, text);
+}
+
+/**
+ * *Certificate Issuer Serial Number*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_serial_number(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_SERIAL_NUMBER));
+}
+
+/**
+ * *Certificate Issuer Title*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_title(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_TITLE, text);
+}
+
+/**
+ * *Certificate Issuer Title*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_title(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_TITLE));
+}
+
+/**
+ * *Certificate Issuer DC*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_dc(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_DC, text);
+}
+
+/**
+ * *Certificate Issuer DC*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_dc(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_DC));
+}
+
+/**
+ * *Certificate Issuer DN Qualifier*.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_dn_qualifier(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_DN_QUALIFIER, text);
+}
+
+/**
+ * *Certificate Issuer DN Qualifier*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_dn_qualifier(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_DN_QUALIFIER));
+}
+
+/**
+ * *Certificate Issuer DN*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_certificate_issuer_dn(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CERTIFICATE_ISSUER_DN, text);
+}
+
+/**
+ * *Certificate Issuer DN*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_issuer_dn(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_ISSUER_DN));
+}
+
+/**
+ * *Certificate Type*.
+ * Values of `CertificateType`.
+ */
+static inline bool kmip_attributes_add_certificate_type(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_CERTIFICATE_TYPE, value);
+}
+
+/**
+ * *Certificate Type*.
+ * Values of `CertificateType`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_certificate_type(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_TYPE), out);
+}
+
+/**
+ * *Certificate Length*, in bytes.
+ */
+static inline bool kmip_attributes_add_certificate_length(kmip_attributes *attributes, int32_t value)
+{
+    return kmip_attributes_add_integer(attributes, KMIP_TAG_CERTIFICATE_LENGTH, value);
+}
+
+/**
+ * *Certificate Length*, in bytes.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_certificate_length(const kmip_attributes *attributes, int32_t *out)
+{
+    return kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_LENGTH), out);
+}
+
+/**
+ * *Comment*.
+ */
+static inline bool kmip_attributes_add_comment(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_COMMENT, text);
+}
+
+/**
+ * *Comment*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_comment(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_COMMENT));
+}
+
+/**
+ * *Compromise Date*: when the object entered the compromised state.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_compromise_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_COMPROMISE_DATE, seconds);
+}
+
+/**
+ * *Compromise Date*: when the object entered the compromised state.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_compromise_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_COMPROMISE_DATE), out);
+}
+
+/**
+ * *Compromise Occurrence Date*: when it was first believed compromised.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_compromise_occurrence_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_COMPROMISE_OCCURRENCE_DATE, seconds);
+}
+
+/**
+ * *Compromise Occurrence Date*: when it was first believed compromised.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_compromise_occurrence_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_COMPROMISE_OCCURRENCE_DATE), out);
+}
+
+/**
+ * *Contact Information*.
+ */
+static inline bool kmip_attributes_add_contact_information(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_CONTACT_INFORMATION, text);
+}
+
+/**
+ * *Contact Information*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_contact_information(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CONTACT_INFORMATION));
+}
+
+/**
+ * *Counters*: *Certify Counter*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_certify_counter(kmip_attributes *attributes, int64_t value)
+{
+    return kmip_attributes_add_long_integer(attributes, KMIP_TAG_CERTIFY_COUNTER, value);
+}
+
+/**
+ * *Counters*: *Certify Counter*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_certify_counter(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_long_integer(kmip_attributes_get(attributes, KMIP_TAG_CERTIFY_COUNTER), out);
+}
+
+/**
+ * *Decrypt Counter*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_decrypt_counter(kmip_attributes *attributes, int64_t value)
+{
+    return kmip_attributes_add_long_integer(attributes, KMIP_TAG_DECRYPT_COUNTER, value);
+}
+
+/**
+ * *Decrypt Counter*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_decrypt_counter(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_long_integer(kmip_attributes_get(attributes, KMIP_TAG_DECRYPT_COUNTER), out);
+}
+
+/**
+ * *Encrypt Counter*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_encrypt_counter(kmip_attributes *attributes, int64_t value)
+{
+    return kmip_attributes_add_long_integer(attributes, KMIP_TAG_ENCRYPT_COUNTER, value);
+}
+
+/**
+ * *Encrypt Counter*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_encrypt_counter(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_long_integer(kmip_attributes_get(attributes, KMIP_TAG_ENCRYPT_COUNTER), out);
+}
+
+/**
+ * *Sign Counter*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_sign_counter(kmip_attributes *attributes, int64_t value)
+{
+    return kmip_attributes_add_long_integer(attributes, KMIP_TAG_SIGN_COUNTER, value);
+}
+
+/**
+ * *Sign Counter*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_sign_counter(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_long_integer(kmip_attributes_get(attributes, KMIP_TAG_SIGN_COUNTER), out);
+}
+
+/**
+ * *Signature Verify Counter*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_signature_verify_counter(kmip_attributes *attributes, int64_t value)
+{
+    return kmip_attributes_add_long_integer(attributes, KMIP_TAG_SIGNATURE_VERIFY_COUNTER, value);
+}
+
+/**
+ * *Signature Verify Counter*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_signature_verify_counter(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_long_integer(kmip_attributes_get(attributes, KMIP_TAG_SIGNATURE_VERIFY_COUNTER), out);
+}
+
+/**
+ * *Credential Type*. KMIP 3.0.
+ * Values of `CredentialType`.
+ */
+static inline bool kmip_attributes_add_credential_type(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_CREDENTIAL_TYPE, value);
+}
+
+/**
+ * *Credential Type*. KMIP 3.0.
+ * Values of `CredentialType`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_credential_type(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_CREDENTIAL_TYPE), out);
+}
+
+/**
+ * *Cryptographic Algorithm*.
+ * Values of `CryptographicAlgorithm`.
+ */
+static inline bool kmip_attributes_add_cryptographic_algorithm(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM, value);
+}
+
+/**
+ * *Cryptographic Algorithm*.
+ * Values of `CryptographicAlgorithm`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_cryptographic_algorithm(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM), out);
+}
+
+/**
+ * *Cryptographic Domain Parameters*.
+ */
+static inline kmip_status kmip_attributes_add_cryptographic_domain_parameters(
+    kmip_attributes *attributes, const kmip_cryptographic_domain_parameters *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_cryptographic_domain_parameters_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Cryptographic Domain Parameters*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_cryptographic_domain_parameters_free`.
+ */
+static inline kmip_status kmip_attributes_get_cryptographic_domain_parameters(
+    const kmip_attributes *attributes, kmip_cryptographic_domain_parameters *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_DOMAIN_PARAMETERS);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_cryptographic_domain_parameters_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Cryptographic Length*, in bits.
+ */
+static inline bool kmip_attributes_add_cryptographic_length(kmip_attributes *attributes, int32_t value)
+{
+    return kmip_attributes_add_integer(attributes, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, value);
+}
+
+/**
+ * *Cryptographic Length*, in bits.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_cryptographic_length(const kmip_attributes *attributes, int32_t *out)
+{
+    return kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_LENGTH), out);
+}
+
+/**
+ * *Cryptographic Parameters*.
+ */
+static inline kmip_status kmip_attributes_add_cryptographic_parameters(
+    kmip_attributes *attributes, const kmip_cryptographic_parameters *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_cryptographic_parameters_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Cryptographic Parameters*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_cryptographic_parameters_free`.
+ */
+static inline kmip_status kmip_attributes_get_cryptographic_parameters(
+    const kmip_attributes *attributes, kmip_cryptographic_parameters *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_cryptographic_parameters_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Cryptographic Usage Mask*: what the object may be used for.
+ * Bits of `CryptographicUsageMask`.
+ */
+static inline bool kmip_attributes_add_cryptographic_usage_mask(kmip_attributes *attributes, uint32_t bits)
+{
+    return kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, bits);
+}
+
+/**
+ * *Cryptographic Usage Mask*: what the object may be used for.
+ * Bits of `CryptographicUsageMask`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_cryptographic_usage_mask(const kmip_attributes *attributes, uint32_t *out)
+{
+    int32_t bits = 0;
+    bool found = kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK), &bits);
+    if (found) {
+        *out = (uint32_t)bits;
+    }
+    return found;
+}
+
+/**
+ * *Deactivation Date*.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_deactivation_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_DEACTIVATION_DATE, seconds);
+}
+
+/**
+ * *Deactivation Date*.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_deactivation_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_DEACTIVATION_DATE), out);
+}
+
+/**
+ * *Deactivation Reason*. KMIP 3.0.
+ */
+static inline kmip_status kmip_attributes_add_deactivation_reason(
+    kmip_attributes *attributes, const kmip_deactivation_reason *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_deactivation_reason_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Deactivation Reason*. KMIP 3.0.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_deactivation_reason_free`.
+ */
+static inline kmip_status kmip_attributes_get_deactivation_reason(
+    const kmip_attributes *attributes, kmip_deactivation_reason *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_DEACTIVATION_REASON);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_deactivation_reason_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Description*.
+ */
+static inline bool kmip_attributes_add_description(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_DESCRIPTION, text);
+}
+
+/**
+ * *Description*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_description(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_DESCRIPTION));
+}
+
+/**
+ * *Destroy Date*.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_destroy_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_DESTROY_DATE, seconds);
+}
+
+/**
+ * *Destroy Date*.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_destroy_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_DESTROY_DATE), out);
+}
+
+/**
+ * *Digest*.
+ */
+static inline kmip_status kmip_attributes_add_digest(
+    kmip_attributes *attributes, const kmip_digest *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_digest_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Digest*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_digest_free`.
+ */
+static inline kmip_status kmip_attributes_get_digest(
+    const kmip_attributes *attributes, kmip_digest *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_DIGEST);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_digest_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Digital Signature Algorithm*.
+ * Values of `DigitalSignatureAlgorithm`.
+ */
+static inline bool kmip_attributes_add_digital_signature_algorithm(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_DIGITAL_SIGNATURE_ALGORITHM, value);
+}
+
+/**
+ * *Digital Signature Algorithm*.
+ * Values of `DigitalSignatureAlgorithm`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_digital_signature_algorithm(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_DIGITAL_SIGNATURE_ALGORITHM), out);
+}
+
+/**
+ * *Extractable*: whether the key material may leave the server.
+ */
+static inline bool kmip_attributes_add_extractable(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_EXTRACTABLE, value);
+}
+
+/**
+ * *Extractable*: whether the key material may leave the server.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_extractable(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_EXTRACTABLE), out);
+}
+
+/**
+ * *Fresh*: whether the key material has never been given to a client.
+ */
+static inline bool kmip_attributes_add_fresh(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_FRESH, value);
+}
+
+/**
+ * *Fresh*: whether the key material has never been given to a client.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_fresh(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_FRESH), out);
+}
+
+/**
+ * *Initial Date*: when the object was created or registered.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_initial_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_INITIAL_DATE, seconds);
+}
+
+/**
+ * *Initial Date*: when the object was created or registered.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_initial_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_INITIAL_DATE), out);
+}
+
+/**
+ * *Key Format Type*.
+ * Values of `KeyFormatType`.
+ */
+static inline bool kmip_attributes_add_key_format_type(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_KEY_FORMAT_TYPE, value);
+}
+
+/**
+ * *Key Format Type*.
+ * Values of `KeyFormatType`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_key_format_type(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_KEY_FORMAT_TYPE), out);
+}
+
+/**
+ * *Key Part Identifier*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_key_part_identifier(kmip_attributes *attributes, int32_t value)
+{
+    return kmip_attributes_add_integer(attributes, KMIP_TAG_KEY_PART_IDENTIFIER, value);
+}
+
+/**
+ * *Key Part Identifier*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_key_part_identifier(const kmip_attributes *attributes, int32_t *out)
+{
+    return kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_KEY_PART_IDENTIFIER), out);
+}
+
+/**
+ * *Key Value Location*.
+ */
+static inline kmip_status kmip_attributes_add_key_value_location(
+    kmip_attributes *attributes, const kmip_key_value_location *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_key_value_location_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Key Value Location*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_key_value_location_free`.
+ */
+static inline kmip_status kmip_attributes_get_key_value_location(
+    const kmip_attributes *attributes, kmip_key_value_location *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_KEY_VALUE_LOCATION);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_key_value_location_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Key Value Present*: whether the server holds the key material.
+ */
+static inline bool kmip_attributes_add_key_value_present(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_KEY_VALUE_PRESENT, value);
+}
+
+/**
+ * *Key Value Present*: whether the server holds the key material.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_key_value_present(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_KEY_VALUE_PRESENT), out);
+}
+
+/**
+ * *Last Change Date*.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_last_change_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_LAST_CHANGE_DATE, seconds);
+}
+
+/**
+ * *Last Change Date*.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_last_change_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_LAST_CHANGE_DATE), out);
+}
+
+/**
+ * *Lease Time*, in seconds.
+ * In seconds.
+ */
+static inline bool kmip_attributes_add_lease_time(kmip_attributes *attributes, uint32_t seconds)
+{
+    return kmip_attributes_add_interval(attributes, KMIP_TAG_LEASE_TIME, seconds);
+}
+
+/**
+ * *Lease Time*, in seconds.
+ * In seconds.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_lease_time(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_interval(kmip_attributes_get(attributes, KMIP_TAG_LEASE_TIME), out);
+}
+
+/**
+ * *Link*. KMIP 2.0 and 2.1.
+ */
+static inline kmip_status kmip_attributes_add_link(
+    kmip_attributes *attributes, const kmip_link *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_link_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Link*. KMIP 2.0 and 2.1.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_link_free`.
+ */
+static inline kmip_status kmip_attributes_get_link(
+    const kmip_attributes *attributes, kmip_link *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_LINK);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_link_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Links*: *Certificate Link*. KMIP 3.0, like every link below.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_certificate_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_CERTIFICATE_LINK, text));
+}
+
+/**
+ * *Links*: *Certificate Link*. KMIP 3.0, like every link below.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_LINK));
+}
+
+/**
+ * *Certificate Request Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_certificate_request_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_CERTIFICATE_REQUEST_LINK, text));
+}
+
+/**
+ * *Certificate Request Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_certificate_request_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CERTIFICATE_REQUEST_LINK));
+}
+
+/**
+ * *Child Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_child_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_CHILD_LINK, text));
+}
+
+/**
+ * *Child Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_child_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CHILD_LINK));
+}
+
+/**
+ * *Credential Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_credential_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_CREDENTIAL_LINK, text));
+}
+
+/**
+ * *Credential Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_credential_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_CREDENTIAL_LINK));
+}
+
+/**
+ * *Derivation Base Object Link* (the tag table calls it *Derivation
+ * Object Link*).
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_derivation_object_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_DERIVATION_OBJECT_LINK, text));
+}
+
+/**
+ * *Derivation Base Object Link* (the tag table calls it *Derivation
+ * Object Link*).
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_derivation_object_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_DERIVATION_OBJECT_LINK));
+}
+
+/**
+ * *Derived Object Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_derived_object_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_DERIVED_OBJECT_LINK, text));
+}
+
+/**
+ * *Derived Object Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_derived_object_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_DERIVED_OBJECT_LINK));
+}
+
+/**
+ * *Group Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_group_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_GROUP_LINK, text));
+}
+
+/**
+ * *Group Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_group_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_GROUP_LINK));
+}
+
+/**
+ * *Joined Split Key Parts Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_joined_split_key_parts_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_JOINED_SPLIT_KEY_PARTS_LINK, text));
+}
+
+/**
+ * *Joined Split Key Parts Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_joined_split_key_parts_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_JOINED_SPLIT_KEY_PARTS_LINK));
+}
+
+/**
+ * *Next Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_next_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_NEXT_LINK, text));
+}
+
+/**
+ * *Next Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_next_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_NEXT_LINK));
+}
+
+/**
+ * *Parent Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_parent_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_PARENT_LINK, text));
+}
+
+/**
+ * *Parent Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_parent_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_PARENT_LINK));
+}
+
+/**
+ * *Password Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_password_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_PASSWORD_LINK, text));
+}
+
+/**
+ * *Password Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_password_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_PASSWORD_LINK));
+}
+
+/**
+ * *PKCS#12 Certificate Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_pkcs12_certificate_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_PKCS_12_CERTIFICATE_LINK, text));
+}
+
+/**
+ * *PKCS#12 Certificate Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_pkcs12_certificate_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_PKCS_12_CERTIFICATE_LINK));
+}
+
+/**
+ * *PKCS#12 Password Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_pkcs12_password_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_PKCS_12_PASSWORD_LINK, text));
+}
+
+/**
+ * *PKCS#12 Password Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_pkcs12_password_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_PKCS_12_PASSWORD_LINK));
+}
+
+/**
+ * *Previous Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_previous_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_PREVIOUS_LINK, text));
+}
+
+/**
+ * *Previous Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_previous_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_PREVIOUS_LINK));
+}
+
+/**
+ * *Private Key Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_private_key_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_PRIVATE_KEY_LINK, text));
+}
+
+/**
+ * *Private Key Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_private_key_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_PRIVATE_KEY_LINK));
+}
+
+/**
+ * *Public Key Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_public_key_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_PUBLIC_KEY_LINK, text));
+}
+
+/**
+ * *Public Key Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_public_key_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_PUBLIC_KEY_LINK));
+}
+
+/**
+ * *Replaced Object Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_replaced_object_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_REPLACED_OBJECT_LINK, text));
+}
+
+/**
+ * *Replaced Object Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_replaced_object_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_REPLACED_OBJECT_LINK));
+}
+
+/**
+ * *Replacement Object Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_replacement_object_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_REPLACEMENT_OBJECT_LINK, text));
+}
+
+/**
+ * *Replacement Object Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_replacement_object_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_REPLACEMENT_OBJECT_LINK));
+}
+
+/**
+ * *Split Key Base Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_split_key_base_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_SPLIT_KEY_BASE_LINK, text));
+}
+
+/**
+ * *Split Key Base Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_split_key_base_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_SPLIT_KEY_BASE_LINK));
+}
+
+/**
+ * *Wrapping Key Link*.
+ * The unique identifier of the object.
+ */
+static inline bool kmip_attributes_add_wrapping_key_link(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_item(attributes, kmip_item_reference(KMIP_TAG_WRAPPING_KEY_LINK, text));
+}
+
+/**
+ * *Wrapping Key Link*.
+ * The unique identifier of the object.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_wrapping_key_link(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_WRAPPING_KEY_LINK));
+}
+
+/**
+ * *Never Extractable*: whether *Extractable* has always been false.
+ */
+static inline bool kmip_attributes_add_never_extractable(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_NEVER_EXTRACTABLE, value);
+}
+
+/**
+ * *Never Extractable*: whether *Extractable* has always been false.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_never_extractable(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_NEVER_EXTRACTABLE), out);
+}
+
+/**
+ * *NIST Key Type*.
+ * Values of `NistKeyType`.
+ */
+static inline bool kmip_attributes_add_nist_key_type(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_NIST_KEY_TYPE, value);
+}
+
+/**
+ * *NIST Key Type*.
+ * Values of `NistKeyType`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_nist_key_type(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_NIST_KEY_TYPE), out);
+}
+
+/**
+ * *NIST Security Category*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_nist_security_category(kmip_attributes *attributes, int32_t value)
+{
+    return kmip_attributes_add_integer(attributes, KMIP_TAG_NIST_SECURITY_CATEGORY, value);
+}
+
+/**
+ * *NIST Security Category*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_nist_security_category(const kmip_attributes *attributes, int32_t *out)
+{
+    return kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_NIST_SECURITY_CATEGORY), out);
+}
+
+/**
+ * *Object Class*. KMIP 3.0.
+ * Values of `ObjectClass`.
+ */
+static inline bool kmip_attributes_add_object_class(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_OBJECT_CLASS, value);
+}
+
+/**
+ * *Object Class*. KMIP 3.0.
+ * Values of `ObjectClass`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_object_class(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_OBJECT_CLASS), out);
+}
+
+/**
+ * *Object Group*. KMIP 2.0 and 2.1.
+ */
+static inline bool kmip_attributes_add_object_group(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, text);
+}
+
+/**
+ * *Object Group*. KMIP 2.0 and 2.1.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_object_group(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_OBJECT_GROUP));
+}
+
+/**
+ * *Object Type*.
+ * Values of `ObjectType`.
+ */
+static inline bool kmip_attributes_add_object_type(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_OBJECT_TYPE, value);
+}
+
+/**
+ * *Object Type*.
+ * Values of `ObjectType`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_object_type(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_OBJECT_TYPE), out);
+}
+
+/**
+ * *Opaque Data Type*: the specification defines no values, only the
+ * extension range.
+ */
+static inline bool kmip_attributes_add_opaque_data_type(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_OPAQUE_DATA_TYPE, value);
+}
+
+/**
+ * *Opaque Data Type*: the specification defines no values, only the
+ * extension range.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_opaque_data_type(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_OPAQUE_DATA_TYPE), out);
+}
+
+/**
+ * *Original Creation Date*.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_original_creation_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_ORIGINAL_CREATION_DATE, seconds);
+}
+
+/**
+ * *Original Creation Date*.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_original_creation_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_ORIGINAL_CREATION_DATE), out);
+}
+
+/**
+ * *OTP Counter*. KMIP 3.0.
+ */
+static inline bool kmip_attributes_add_otp_counter(kmip_attributes *attributes, const uint8_t *data, size_t len)
+{
+    return kmip_attributes_add_bytes(attributes, KMIP_TAG_OTP_COUNTER, data, len);
+}
+
+/**
+ * *OTP Counter*. KMIP 3.0.
+ * The first one, if there are several.
+ */
+static inline kmip_bytes kmip_attributes_get_otp_counter(const kmip_attributes *attributes)
+{
+    return kmip_item_get_bytes(kmip_attributes_get(attributes, KMIP_TAG_OTP_COUNTER));
+}
+
+/**
+ * *PKCS#12 Friendly Name*.
+ */
+static inline bool kmip_attributes_add_pkcs12_friendly_name(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_PKCS_12_FRIENDLY_NAME, text);
+}
+
+/**
+ * *PKCS#12 Friendly Name*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_pkcs12_friendly_name(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_PKCS_12_FRIENDLY_NAME));
+}
+
+/**
+ * *Process Start Date*: when the key may begin to process (decrypt,
+ * unwrap) protected data.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_process_start_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_PROCESS_START_DATE, seconds);
+}
+
+/**
+ * *Process Start Date*: when the key may begin to process (decrypt,
+ * unwrap) protected data.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_process_start_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_PROCESS_START_DATE), out);
+}
+
+/**
+ * *Protect Stop Date*: when the key must stop protecting (encrypting,
+ * wrapping) data.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_protect_stop_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_PROTECT_STOP_DATE, seconds);
+}
+
+/**
+ * *Protect Stop Date*: when the key must stop protecting (encrypting,
+ * wrapping) data.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_protect_stop_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_PROTECT_STOP_DATE), out);
+}
+
+/**
+ * *Protection Level*.
+ * Values of `ProtectionLevel`.
+ */
+static inline bool kmip_attributes_add_protection_level(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_PROTECTION_LEVEL, value);
+}
+
+/**
+ * *Protection Level*.
+ * Values of `ProtectionLevel`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_protection_level(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_PROTECTION_LEVEL), out);
+}
+
+/**
+ * *Protection Period*, in seconds.
+ * In seconds.
+ */
+static inline bool kmip_attributes_add_protection_period(kmip_attributes *attributes, uint32_t seconds)
+{
+    return kmip_attributes_add_interval(attributes, KMIP_TAG_PROTECTION_PERIOD, seconds);
+}
+
+/**
+ * *Protection Period*, in seconds.
+ * In seconds.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_protection_period(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_interval(kmip_attributes_get(attributes, KMIP_TAG_PROTECTION_PERIOD), out);
+}
+
+/**
+ * *Protection Storage Mask*.
+ * Bits of `ProtectionStorageMask`.
+ */
+static inline bool kmip_attributes_add_protection_storage_mask(kmip_attributes *attributes, uint32_t bits)
+{
+    return kmip_attributes_add_mask(attributes, KMIP_TAG_PROTECTION_STORAGE_MASK, bits);
+}
+
+/**
+ * *Protection Storage Mask*.
+ * Bits of `ProtectionStorageMask`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_protection_storage_mask(const kmip_attributes *attributes, uint32_t *out)
+{
+    int32_t bits = 0;
+    bool found = kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_PROTECTION_STORAGE_MASK), &bits);
+    if (found) {
+        *out = (uint32_t)bits;
+    }
+    return found;
+}
+
+/**
+ * *Quantum Safe*.
+ */
+static inline bool kmip_attributes_add_quantum_safe(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_QUANTUM_SAFE, value);
+}
+
+/**
+ * *Quantum Safe*.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_quantum_safe(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_QUANTUM_SAFE), out);
+}
+
+/**
+ * *Random Number Generator*: the generator that made the object.
+ */
+static inline kmip_status kmip_attributes_add_random_number_generator(
+    kmip_attributes *attributes, const kmip_rng_parameters *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_rng_parameters_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK) {
+        /* The same fields, with the tag of the attribute. */
+        kmip_item *own = kmip_item_structure(KMIP_TAG_RANDOM_NUMBER_GENERATOR);
+        size_t index;
+        for (index = 0; index < kmip_item_count(item); index++) {
+            (void)kmip_item_add(own, kmip_item_clone(kmip_item_at(item, index)));
+        }
+        kmip_item_free(item);
+        item = own;
+    }
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Random Number Generator*: the generator that made the object.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_rng_parameters_free`.
+ */
+static inline kmip_status kmip_attributes_get_random_number_generator(
+    const kmip_attributes *attributes, kmip_rng_parameters *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_RANDOM_NUMBER_GENERATOR);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_rng_parameters_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Revocation Reason*.
+ */
+static inline kmip_status kmip_attributes_add_revocation_reason(
+    kmip_attributes *attributes, const kmip_revocation_reason *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_revocation_reason_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Revocation Reason*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_revocation_reason_free`.
+ */
+static inline kmip_status kmip_attributes_get_revocation_reason(
+    const kmip_attributes *attributes, kmip_revocation_reason *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_REVOCATION_REASON);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_revocation_reason_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Rotate Automatic*. KMIP 2.1 and 3.0, like every rotate attribute.
+ */
+static inline bool kmip_attributes_add_rotate_automatic(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_ROTATE_AUTOMATIC, value);
+}
+
+/**
+ * *Rotate Automatic*. KMIP 2.1 and 3.0, like every rotate attribute.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_rotate_automatic(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_ROTATE_AUTOMATIC), out);
+}
+
+/**
+ * *Rotate Date*.
+ * In seconds since 1970.
+ */
+static inline bool kmip_attributes_add_rotate_date(kmip_attributes *attributes, int64_t seconds)
+{
+    return kmip_attributes_add_date_time(attributes, KMIP_TAG_ROTATE_DATE, seconds);
+}
+
+/**
+ * *Rotate Date*.
+ * In seconds since 1970.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_rotate_date(const kmip_attributes *attributes, int64_t *out)
+{
+    return kmip_item_get_date_time(kmip_attributes_get(attributes, KMIP_TAG_ROTATE_DATE), out);
+}
+
+/**
+ * *Rotate Generation*.
+ */
+static inline bool kmip_attributes_add_rotate_generation(kmip_attributes *attributes, int32_t value)
+{
+    return kmip_attributes_add_integer(attributes, KMIP_TAG_ROTATE_GENERATION, value);
+}
+
+/**
+ * *Rotate Generation*.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_rotate_generation(const kmip_attributes *attributes, int32_t *out)
+{
+    return kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_ROTATE_GENERATION), out);
+}
+
+/**
+ * *Rotate Interval*, in seconds.
+ * In seconds.
+ */
+static inline bool kmip_attributes_add_rotate_interval(kmip_attributes *attributes, uint32_t seconds)
+{
+    return kmip_attributes_add_interval(attributes, KMIP_TAG_ROTATE_INTERVAL, seconds);
+}
+
+/**
+ * *Rotate Interval*, in seconds.
+ * In seconds.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_rotate_interval(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_interval(kmip_attributes_get(attributes, KMIP_TAG_ROTATE_INTERVAL), out);
+}
+
+/**
+ * *Rotate Latest*.
+ */
+static inline bool kmip_attributes_add_rotate_latest(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_ROTATE_LATEST, value);
+}
+
+/**
+ * *Rotate Latest*.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_rotate_latest(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_ROTATE_LATEST), out);
+}
+
+/**
+ * *Rotate Name*.
+ */
+static inline kmip_status kmip_attributes_add_rotate_name(
+    kmip_attributes *attributes, const kmip_rotate_name *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_rotate_name_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Rotate Name*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_rotate_name_free`.
+ */
+static inline kmip_status kmip_attributes_get_rotate_name(
+    const kmip_attributes *attributes, kmip_rotate_name *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_ROTATE_NAME);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_rotate_name_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *Rotate Offset*, in seconds.
+ * In seconds.
+ */
+static inline bool kmip_attributes_add_rotate_offset(kmip_attributes *attributes, uint32_t seconds)
+{
+    return kmip_attributes_add_interval(attributes, KMIP_TAG_ROTATE_OFFSET, seconds);
+}
+
+/**
+ * *Rotate Offset*, in seconds.
+ * In seconds.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_rotate_offset(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_interval(kmip_attributes_get(attributes, KMIP_TAG_ROTATE_OFFSET), out);
+}
+
+/**
+ * *Sensitive*: whether the key material must be wrapped when it leaves
+ * the server.
+ */
+static inline bool kmip_attributes_add_sensitive(kmip_attributes *attributes, bool value)
+{
+    return kmip_attributes_add_boolean(attributes, KMIP_TAG_SENSITIVE, value);
+}
+
+/**
+ * *Sensitive*: whether the key material must be wrapped when it leaves
+ * the server.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_sensitive(const kmip_attributes *attributes, bool *out)
+{
+    return kmip_item_get_boolean(kmip_attributes_get(attributes, KMIP_TAG_SENSITIVE), out);
+}
+
+/**
+ * *Short Unique Identifier*.
+ */
+static inline bool kmip_attributes_add_short_unique_identifier(kmip_attributes *attributes, const uint8_t *data, size_t len)
+{
+    return kmip_attributes_add_bytes(attributes, KMIP_TAG_SHORT_UNIQUE_IDENTIFIER, data, len);
+}
+
+/**
+ * *Short Unique Identifier*.
+ * The first one, if there are several.
+ */
+static inline kmip_bytes kmip_attributes_get_short_unique_identifier(const kmip_attributes *attributes)
+{
+    return kmip_item_get_bytes(kmip_attributes_get(attributes, KMIP_TAG_SHORT_UNIQUE_IDENTIFIER));
+}
+
+/**
+ * *Split Key Polynomial*. KMIP 3.0, like every split key attribute.
+ * Values of `SplitKeyPolynomial`.
+ */
+static inline bool kmip_attributes_add_split_key_polynomial(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_SPLIT_KEY_POLYNOMIAL, value);
+}
+
+/**
+ * *Split Key Polynomial*. KMIP 3.0, like every split key attribute.
+ * Values of `SplitKeyPolynomial`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_split_key_polynomial(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_SPLIT_KEY_POLYNOMIAL), out);
+}
+
+/**
+ * *Split Key Method*.
+ * Values of `SplitKeyMethod`.
+ */
+static inline bool kmip_attributes_add_split_key_method(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_SPLIT_KEY_METHOD, value);
+}
+
+/**
+ * *Split Key Method*.
+ * Values of `SplitKeyMethod`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_split_key_method(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_SPLIT_KEY_METHOD), out);
+}
+
+/**
+ * *Split Key Parts*.
+ */
+static inline bool kmip_attributes_add_split_key_parts(kmip_attributes *attributes, int32_t value)
+{
+    return kmip_attributes_add_integer(attributes, KMIP_TAG_SPLIT_KEY_PARTS, value);
+}
+
+/**
+ * *Split Key Parts*.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_split_key_parts(const kmip_attributes *attributes, int32_t *out)
+{
+    return kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_SPLIT_KEY_PARTS), out);
+}
+
+/**
+ * *Split Key Threshold*.
+ */
+static inline bool kmip_attributes_add_split_key_threshold(kmip_attributes *attributes, int32_t value)
+{
+    return kmip_attributes_add_integer(attributes, KMIP_TAG_SPLIT_KEY_THRESHOLD, value);
+}
+
+/**
+ * *Split Key Threshold*.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_split_key_threshold(const kmip_attributes *attributes, int32_t *out)
+{
+    return kmip_item_get_integer(kmip_attributes_get(attributes, KMIP_TAG_SPLIT_KEY_THRESHOLD), out);
+}
+
+/**
+ * *State*.
+ * Values of `State`.
+ */
+static inline bool kmip_attributes_add_state(kmip_attributes *attributes, uint32_t value)
+{
+    return kmip_attributes_add_enumeration(attributes, KMIP_TAG_STATE, value);
+}
+
+/**
+ * *State*.
+ * Values of `State`.
+ * The first one, if there are several.
+ */
+static inline bool kmip_attributes_get_state(const kmip_attributes *attributes, uint32_t *out)
+{
+    return kmip_item_get_enumeration(kmip_attributes_get(attributes, KMIP_TAG_STATE), out);
+}
+
+/**
+ * *Unique Identifier*.
+ */
+static inline bool kmip_attributes_add_unique_identifier(kmip_attributes *attributes, const char *text)
+{
+    return kmip_attributes_add_text(attributes, KMIP_TAG_UNIQUE_IDENTIFIER, text);
+}
+
+/**
+ * *Unique Identifier*.
+ * The first one, if there are several.
+ */
+static inline char *kmip_attributes_copy_unique_identifier(const kmip_attributes *attributes)
+{
+    return kmip_item_copy_text(kmip_attributes_get(attributes, KMIP_TAG_UNIQUE_IDENTIFIER));
+}
+
+/**
+ * *Usage Limits*.
+ */
+static inline kmip_status kmip_attributes_add_usage_limits(
+    kmip_attributes *attributes, const kmip_usage_limits *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_usage_limits_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *Usage Limits*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_usage_limits_free`.
+ */
+static inline kmip_status kmip_attributes_get_usage_limits(
+    const kmip_attributes *attributes, kmip_usage_limits *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_USAGE_LIMITS);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_usage_limits_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *X.509 Certificate Identifier*.
+ */
+static inline kmip_status kmip_attributes_add_x509_certificate_identifier(
+    kmip_attributes *attributes, const kmip_x509_certificate_identifier *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_x509_certificate_identifier_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *X.509 Certificate Identifier*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_x509_certificate_identifier_free`.
+ */
+static inline kmip_status kmip_attributes_get_x509_certificate_identifier(
+    const kmip_attributes *attributes, kmip_x509_certificate_identifier *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_IDENTIFIER);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_identifier_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *X.509 Certificate Issuer*.
+ */
+static inline kmip_status kmip_attributes_add_x509_certificate_issuer(
+    kmip_attributes *attributes, const kmip_x509_certificate_issuer *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_x509_certificate_issuer_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *X.509 Certificate Issuer*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_x509_certificate_issuer_free`.
+ */
+static inline kmip_status kmip_attributes_get_x509_certificate_issuer(
+    const kmip_attributes *attributes, kmip_x509_certificate_issuer *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_ISSUER);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_issuer_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
+/**
+ * *X.509 Certificate Subject*.
+ */
+static inline kmip_status kmip_attributes_add_x509_certificate_subject(
+    kmip_attributes *attributes, const kmip_x509_certificate_subject *value, kmip_error **error)
+{
+    kmip_item *item = NULL;
+    kmip_status status = kmip_x509_certificate_subject_to_item(value, &item, error);
+    if (status == KMIP_STATUS_OK && !kmip_attributes_add_item(attributes, item)) {
+        status = KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    return status;
+}
+
+/**
+ * *X.509 Certificate Subject*.
+ * The first one, if there are several.
+ * `found` says whether there is one; `value` is then to be freed with `kmip_x509_certificate_subject_free`.
+ */
+static inline kmip_status kmip_attributes_get_x509_certificate_subject(
+    const kmip_attributes *attributes, kmip_x509_certificate_subject *value, bool *found, kmip_error **error)
+{
+    const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_SUBJECT);
+    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_subject_from_item(item, value, error);
+    *found = item != NULL && status == KMIP_STATUS_OK;
+    return status;
+}
+
 /* ---- Activate -------------------------------------------------------------- */
 
 /**

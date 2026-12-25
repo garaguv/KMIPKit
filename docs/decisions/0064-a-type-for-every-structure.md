@@ -112,6 +112,23 @@ and one with the required ones. Rust builds each and writes its bytes in
 same value with its own types, compares the bytes, and reads them back field
 by field.
 
+### 6. The attributes
+
+The table of attributes of the Rust library makes, in each language, a method
+that adds each attribute and one that reads it (functions of the header in C,
+properties in Python and Node.js). Each is one line over what adds or reads an
+item of its type, so the C library has no function more.
+
+- It reads the first attribute of its name, and says there is none when it is
+  absent or of another type; the item is still in the list. One that is a
+  structure is read as section 3 says.
+- What had a method already (*Name*, in all of them; fifteen others in C++)
+  keeps that one. *Cryptographic Usage Mask* has both.
+- *Random Number Generator* has the fields of *RNG Parameters*, and its item
+  the tag of the attribute.
+- `crates/kmipkit-ffi/tests/attributes.txt` is to them what `types.txt` is to
+  the structures.
+
 ## Consequences
 
 - A structure or a field added to Rust is in the eight languages when the

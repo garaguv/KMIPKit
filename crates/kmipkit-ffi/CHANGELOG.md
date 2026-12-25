@@ -30,6 +30,11 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- A function for each of the 122 attributes of KMIP, to add it to a list
+  (`kmip_attributes_add_activation_date`...) and to read it
+  (`kmip_attributes_get_activation_date`, `kmip_attributes_copy_comment`...), over those
+  that take a tag. They are in the headers alone
+  ([docs/c/messages.md](../../docs/c/messages.md#every-attribute-by-its-name)).
 - `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a pool,
   synchronous or asynchronous, included. A probe takes one, of any type
