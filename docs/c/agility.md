@@ -866,9 +866,9 @@ kms.host = "kms.example.com";
 kms.port = 9998;
 kms.https = true;
 kms.encoding = KMIP_ENCODING_JSON;
-kms.pkcs12.data = archive;
-kms.pkcs12.len = archive_len;
-kms.pkcs12_password = "the password";
+kms.ca_file = "ca.pem";
+kms.certificate_file = "client.pem";
+kms.key_file = "client.key";
 kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
 connection.options = &kms; /* copied by the call that takes the connection */
 ```
