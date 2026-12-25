@@ -126,6 +126,12 @@ public enum ErrorKind : uint
     /// </summary>
     Internal = 101u,
 
+    /// <summary>
+    /// The program cancelled the request (<c>AsyncPool.CancelAsync()</c>): not
+    /// <c>ErrorKind.Timeout</c>, for no time ran out. From 1.4.0 on.
+    /// </summary>
+    Cancelled = 102u,
+
 }
 
 /// <summary>
@@ -156,6 +162,7 @@ public static class ErrorKindExtensions
         15u => ErrorKind.Integrity,
         100u => ErrorKind.InvalidArgument,
         101u => ErrorKind.Internal,
+        102u => ErrorKind.Cancelled,
         _ => ErrorKind.Internal,
     };
 }

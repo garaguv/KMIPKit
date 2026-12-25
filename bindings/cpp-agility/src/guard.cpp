@@ -384,7 +384,7 @@ std::future<Created> Guard::create_key_async(
             // The typed answer is read from the payload: no other call of the pool gives it to a
             // function.
             pool.send_raw_then(
-                request, {}, stop,
+                request, {}, detail::before(stop),
                 [promise](Item payload) {
                     try {
                         promise->set_value(created_of<Request>(payload));

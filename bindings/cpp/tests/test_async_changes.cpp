@@ -439,6 +439,29 @@ int main() {
             KMIP_CHECK_EQ(changed->load(), 0);
             KMIP_CHECK_EQ(old.use_count(), 1L);
         }},
+        {"a_stop_token_abandons_a_request_in_flight", [&] {
+            Held held;
+            const auto seen = std::make_shared<Seen>();
+            auto pool = AsyncPool::over(std::make_unique<Carried>(seen, held.answer));
+            std::stop_source under_way;
+            std::stop_source waiting;
+            auto sent = pool.query(query_operations(), {}, under_way.get_token());
+            auto [request, reply] = held.asked.get_future().get();
+            auto queued = pool.locate().send(waiting.get_token());
+            waiting.request_stop();
+            const auto unsent =
+                error_of<CancelledError>([&] { (void)queued.get(); }, ErrorKind::Timeout);
+            KMIP_CHECK(unsent.nothing_was_sent());
+            KMIP_CHECK_EQ(sent.wait_for(std::chrono::seconds(0)), std::future_status::timeout);
+            under_way.request_stop();
+            const auto abandoned =
+                error_of<CancelledError>([&] { (void)sent.get(); }, ErrorKind::Timeout);
+            KMIP_CHECK(!abandoned.nothing_was_sent());
+            // Nobody answered, and closing does not wait for it.
+            pool.close();
+            KMIP_CHECK_EQ(seen->size(), std::size_t{1});
+            answer_now(request, reply);
+        }},
         {"the_trace_may_change_the_pool_and_not_close_it", [&] {
             std::atomic<int> changed{0};
             const auto seen = std::make_shared<Seen>();

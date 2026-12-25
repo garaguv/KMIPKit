@@ -43,7 +43,7 @@ import {
 } from './native.ts';
 import type { Options } from './options.ts';
 import { numbersToC, optionsToC, scalarsToC } from './options.ts';
-import { callable, fields, kindOf, list, present, text } from './values.ts';
+import { callable, checkSignal, fields, list, present, text } from './values.ts';
 
 /** What a run of the probe is told. Only `connection` is required: what is 0, empty or not given is
  * the default. */
@@ -249,9 +249,7 @@ async function stoppable<T>(
       'ERR_KMIP_LIBRARY_TOO_OLD',
     );
   }
-  if (signal !== undefined && signal !== null && !(signal instanceof AbortSignal)) {
-    throw new TypeError(`signal is an AbortSignal, not ${kindOf(signal)}`);
-  }
+  checkSignal(signal);
   const stop = lib().kmip_probe_stop_new();
   if (stop === null) throw new Error('kmip_probe_stop_new gave nothing');
   const now = () => {

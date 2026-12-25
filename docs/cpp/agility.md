@@ -346,7 +346,7 @@ std::cout << "the new key is " << rotation.get().created.unique_identifier << "\
 ```
 
 A stop is looked at before each request, and the one under way is waited for:
-the future then throws the pool's `TimeoutError`. If the server had
+the future then throws a `CancelledError` (a `TimeoutError`). If the server had
 already made the new key, or the new certificate, it does not throw, and gives
 it, with what was left to do in its `problems`.
 

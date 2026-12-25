@@ -564,13 +564,14 @@ AsyncSender sender_of(AsyncPool& pool, std::stop_token stop) {
             const auto open = bound.lock();
             std::visit(
                 [&](const auto& request) {
-                    open->send_raw_then(request, {}, stop, std::move(on_ok), std::move(on_error));
+                    open->send_raw_then(
+                        request, {}, before(stop), std::move(on_ok), std::move(on_error));
                 },
                 any);
         },
         [bound] { return bound.lock()->batch(); },
         [stop](Batch& batch, std::function<void(BatchResults)> on_ok, OnError on_error) {
-            batch.send_async_then(stop, std::move(on_ok), std::move(on_error));
+            batch.send_async_then(before(stop), std::move(on_ok), std::move(on_error));
         },
         stop};
 }

@@ -146,7 +146,7 @@ Inherited from `Shortcut<TRequest, TResult, TSelf>`:
 
 | Rust | C# | Does |
 |---|---|---|
-| `.send()` | `.Send()` | Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`, where `.Send(cancellationToken)`, from 1.3.0 on, sends nothing if the token is cancelled already). |
+| `.send()` | `.Send()` | Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`, where `.Send(cancellationToken)` takes [a token that cancels it](concurrency.md)). |
 | `.request()`, `.into_request()` | `.Request` | The underlying request object, to pass to a [batch](#in-a-batch), send later, or inspect. |
 | `.with(change)` | `.With(req => ...)` | Mutates any field of `.Request` ([below](#a-field-no-shortcut-covers)). |
 | per-call settings | `.WithCall(call)` | Sets the [`Call`](requests.md#more-than-the-fields-a-call) for this send. |

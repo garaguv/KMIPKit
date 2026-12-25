@@ -28,9 +28,12 @@ import (
 // and returns at once, as net/rpc's Client.Go does: the Pending it returns
 // is sent on a channel when the answer arrives.
 //
-// A request is never taken back once given: a Send whose context ends
-// returns the context's error, and the request goes on; its answer is
-// dropped and its response left as it was.
+// A Send whose context ends returns the context's error, leaves its
+// response as it was and abandons the request: one that waits for a
+// connection is not sent; the connection of one already sent is closed, and
+// the server may have done it. What Go gave is abandoned with
+// Pending.Cancel. With a kmipkit_c older than 1.4.0 the request goes on, and
+// only its answer is dropped.
 //
 // What the Options said can be changed while the pool is used
 // (AddCredential, SetSettings, SetTrace, SetRequestHook...). AsyncPoolOver
@@ -197,8 +200,11 @@ func (p *AsyncPool) with(f func(pool *C.kmip_async_pool) error) error {
 // handle is what the completion of pending is given, inside with. From here
 // until then the request may call the functions the pool has now.
 func (p *AsyncPool) handle(pending *Pending) cgo.Handle {
-	pending.functions = original(p.self, p).held.functions
-	return cgo.NewHandle(pending)
+	held := original(p.self, p).held
+	pending.functions = held.functions
+	pending.pool = held.pool
+	pending.user = cgo.NewHandle(pending)
+	return pending.user
 }
 
 // Pending is a request given to an AsyncPool. When its answer arrives the
@@ -230,6 +236,10 @@ type Pending struct {
 	detected *DetectedProfile
 	// functions keeps what the request may call until it is completed.
 	functions asyncFunctions
+	// pool and user are what the request was given with, for Cancel. user is
+	// 0, and pool may be freed, once its completion is called.
+	pool *C.kmip_async_pool
+	user cgo.Handle
 	// mu makes the answer and the abandonment of a Send whose context
 	// ended exclusive: an abandoned Pending's response is not written.
 	mu        sync.Mutex
@@ -295,6 +305,28 @@ func (p *Pending) complete(write func()) {
 	case p.Done <- p:
 	default:
 	}
+}
+
+// ended is the handle of a request deleted, as its completion is called.
+func (p *Pending) ended() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.user.Delete()
+	p.user = 0
+	p.functions = asyncFunctions{}
+}
+
+// Cancel abandons the request, and says whether it was still in flight. The
+// Pending is sent on Done all the same, soon after, with an Err of kind
+// StatusCancelled (unless its answer arrived first). One that was waiting for a connection was not sent
+// (Error.NothingWasSent); the connection of one already sent is closed, and
+// the server may have done it. From 1.4.0 on: with an older kmipkit_c it does
+// nothing and returns false.
+func (p *Pending) Cancel() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	// The completion waits for mu, and so the pool is not freed meanwhile.
+	return p.user != 0 && C.kmipkit_go_async_pool_cancel(p.pool, C.uintptr_t(p.user)) != 0
 }
 
 // abandon makes sure the answer is not written, unless it already was:
@@ -377,13 +409,13 @@ func wait(ctx context.Context, pending *Pending) error {
 			// reported as abandoned.
 			return pending.Err
 		}
+		pending.Cancel()
 		return ctx.Err()
 	}
 }
 
 // Send sends the request through the pool and waits for the answer, or
-// for the end of the context (then the request goes on and its answer is
-// dropped).
+// for the end of the context (then the request is abandoned: see AsyncPool).
 func (p *AsyncPool) Send(ctx context.Context, request Request, response Response) error {
 	return p.SendWith(ctx, request, response, nil)
 }
@@ -440,8 +472,8 @@ func (p *AsyncPool) GoRaw(request Request, options *CallOptions, done chan *Pend
 
 // SendRaw is Client.SendRaw through the pool: it sends the request and
 // waits for the payload of the response as the server sent it (see GoRaw),
-// or for the end of the context (then the request goes on and its answer
-// is dropped).
+// or for the end of the context (then the request is abandoned: see
+// AsyncPool).
 func (p *AsyncPool) SendRaw(ctx context.Context, request Request, options *CallOptions) (*Item, error) {
 	if err := check(ctx, request, nil); err != nil {
 		return nil, err
@@ -563,8 +595,7 @@ func (p *AsyncPool) PreviewRequest(request Request, options *CallOptions) (strin
 func goCompletion(user C.uintptr_t, status C.kmip_status, response unsafe.Pointer, failure *C.kmip_error) {
 	handle := cgo.Handle(user)
 	pending := handle.Value().(*Pending)
-	handle.Delete()
-	pending.functions = asyncFunctions{}
+	pending.ended()
 	pending.complete(func() {
 		if status != C.KMIP_STATUS_OK {
 			pending.Err = readError(status, failure)
@@ -584,8 +615,7 @@ func goCompletion(user C.uintptr_t, status C.kmip_status, response unsafe.Pointe
 func goBatchCompletion(user C.uintptr_t, status C.kmip_status, results *C.kmip_batch_results, failure *C.kmip_error) {
 	handle := cgo.Handle(user)
 	pending := handle.Value().(*Pending)
-	handle.Delete()
-	pending.functions = asyncFunctions{}
+	pending.ended()
 	pending.complete(func() {
 		if status != C.KMIP_STATUS_OK {
 			pending.Err = readError(status, failure)

@@ -345,6 +345,12 @@ export function callToC(call: Call | null | undefined, keep: Keep): Pointer | nu
     const value = text(given.clientCorrelationValue, 'Call.clientCorrelationValue');
     c.set('client_correlation_value', keep.text(value));
   }
+  if (given.signal !== undefined && given.signal !== null) {
+    throw new TypeError(
+      'Call.signal is of a request of an AsyncPool, given in its own call: nothing interrupts one of ' +
+        'a Client, whose exchangeTimeoutMs bounds it',
+    );
+  }
   extensionsToC(c, given.extensions, keep, 'Call');
   return c.address;
 }
