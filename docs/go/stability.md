@@ -102,7 +102,8 @@ called instead of linking it: the module still builds and runs with a
 a library linked statically, where it cannot be looked up). What came later
 is referenced so that it may be missing too: with an older library the
 [envelope](envelope.md), `RewrapFiles` and what came with 1.3.0 (transfers,
-`BYOKWrap`, the keys that sign, `BlindIndex`) return an error, and `Pool.InUse`
+`BYOKWrap`, the keys that sign, `BlindIndex`) and the `ToItem` and `FromItem`
+of the structures, of 1.4.0, return an error, and `Pool.InUse`
 and `AsyncPool.InUse`, of 1.2.0, are -1.
 
 ## Go itself

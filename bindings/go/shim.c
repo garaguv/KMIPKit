@@ -348,6 +348,9 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_vendor_value_count
 #pragma weak kmip_vendor_value_at
 #pragma weak kmip_connection_close
+#pragma weak kmip_type_to_item
+#pragma weak kmip_type_from_item
+#pragma weak kmip_type_free
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_pool_in_use
 #pragma weak kmip_async_pool_copy_tls_detail
@@ -814,4 +817,27 @@ const kmip_error *kmipkit_go_rewrap_report_failed_error(const kmip_rewrap_report
 void kmipkit_go_rewrap_report_free(kmip_rewrap_report *report)
 {
     KMIPKIT_GO_C(kmip_rewrap_report_free)(report);
+}
+
+int kmipkit_go_types_present(void)
+{
+    return KMIPKIT_GO_C(kmip_type_to_item) != NULL && KMIPKIT_GO_C(kmip_type_from_item) != NULL
+        && KMIPKIT_GO_C(kmip_type_free) != NULL;
+}
+
+kmip_status kmipkit_go_type_to_item(uint32_t type, const void *value, kmip_item **item,
+                                    kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_type_to_item)(type, value, item, error);
+}
+
+kmip_status kmipkit_go_type_from_item(uint32_t type, const kmip_item *item, void *value,
+                                      kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_type_from_item)(type, item, value, error);
+}
+
+void kmipkit_go_type_free(uint32_t type, void *value)
+{
+    KMIPKIT_GO_C(kmip_type_free)(type, value);
 }

@@ -262,4 +262,12 @@ const kmip_error *kmipkit_go_rewrap_report_failed_error(const kmip_rewrap_report
                                                          size_t index);
 void kmipkit_go_rewrap_report_free(kmip_rewrap_report *report);
 
+/* The structures of KMIP (types.go), of 1.4.0. */
+int kmipkit_go_types_present(void);
+kmip_status kmipkit_go_type_to_item(uint32_t type, const void *value, kmip_item **item,
+                                    kmip_error **error);
+kmip_status kmipkit_go_type_from_item(uint32_t type, const kmip_item *item, void *value,
+                                      kmip_error **error);
+void kmipkit_go_type_free(uint32_t type, void *value);
+
 #endif /* KMIPKIT_GO_SHIM_H */
