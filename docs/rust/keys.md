@@ -25,15 +25,19 @@ used, and must be taken out of use before it is destroyed. KMIP destroys an obje
 only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a
 Compromised one becomes Destroyed Compromised (the state model, §4.57), so
 an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP
-3.0. The library does not check the state; the
-server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
-[verification](../interop/README.md)), and it also refuses to revoke a key
-that is still Pre-Active, unless the reason is a compromise: the only
-*Revoke* the state model has for that state. *Re-key* does not change the
-state of the old key (KMIP 2.1 §6.1.46), but a server may: Cosmian KMS 5.30.0
-leaves it Deactivated ([what was tested](../interop.md#servers-tested)), and
-then it is destroyed without revoking it. `client.retire(&key, reason)` does the
-right thing in every state (below).
+3.0. The library does not check the state; the server does, and a server
+may not enforce the rule. Cosmian KMS 5.30.0:
+
+- enforces it: it refuses with *Wrong Key Lifecycle State*
+  ([verification](../interop/README.md));
+- refuses to revoke a key that is still Pre-Active, unless the reason is a
+  compromise: the only *Revoke* the state model has for that state;
+- leaves the old key Deactivated after a *Re-key*
+  ([what was tested](../interop.md#servers-tested)), so it is destroyed
+  without revoking it. KMIP itself says nothing that changes the state of
+  the old key (KMIP 2.1 §6.1.46).
+
+`client.retire(&key, reason)` does the right thing in every state (below).
 
 **In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the
 reason (§6.1.51). To end the use of a key that is not compromised there is
