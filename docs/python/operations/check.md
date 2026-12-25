@@ -46,10 +46,12 @@ print("may encrypt" if allowed else "may not encrypt")
 
 What *Check* was made for: find a key by its name, check it and read it, in
 one message. Each request works on the object of the one before
-(`Id.placeholder()`). If the check says no, the server forgets that object
-and the *Get* fails, so the key is not sent. That is what KMIP asks of the
-server, and no verification here measures that one does it: look at the
-answer to the *Check* before using the key.
+(`Id.placeholder()`). The batch stops at the first failure, so a key that
+may not be used is not sent:
+Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0
+refuse the *Check*. KMIP has another answer for a use that is denied, a
+success with the values denied and no identifier, after which the *Get* has
+no object to read: look at the answer to the *Check* before using the key.
 
 ```python
 from kmipkit import Batch, Id

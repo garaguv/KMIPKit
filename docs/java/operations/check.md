@@ -24,7 +24,10 @@ fails, the rest has no object to work on.
 ## Basic example
 
 Asks whether a key may be used to encrypt. The answer repeats a value of the
-request only if it is the reason to say no.
+request only if it is the reason to say no. A server may refuse instead, and
+then the call throws a `KmipServerException` (*Incompatible Cryptographic
+Usage Mask*): Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP
+0.17.0 do.
 
 ```java
 CheckResponse checked = client.check(new CheckRequest()
@@ -39,10 +42,12 @@ System.out.println(mayEncrypt ? "the key may encrypt" : "the key may not encrypt
 
 Finds a key by its name, checks that it may wrap, and reads it, all in one
 message. Each request acts on the object of the one before, the *ID
-Placeholder*. If the check says no, the server forgets that object and the
-*Get* fails, so the key is not returned. That is what KMIP asks of the
-server, and no verification here measures that one does it: look at the
-answer to the *Check* before using the key.
+Placeholder*. The batch stops at the first failure, so a key that may not
+be used is not returned:
+Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0
+refuse the *Check*. KMIP has another answer for a use that is denied, a
+success with the values denied and no identifier, after which the *Get* has
+no object to read: look at the answer to the *Check* before using the key.
 
 ```java
 static Optional<Item> getIfAllowed(Client client, String name) {
