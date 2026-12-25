@@ -1616,7 +1616,7 @@ static void test_incoming(void)
 
     struct sockaddr_in to = {0};
     to.sin_family = AF_INET;
-    to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    to.sin_addr.s_addr = inet_addr("127.0.0.1");
     to.sin_port = htons(kmip_listener_port(listener));
     int silent = socket(AF_INET, SOCK_STREAM, 0);
     int gone = socket(AF_INET, SOCK_STREAM, 0);

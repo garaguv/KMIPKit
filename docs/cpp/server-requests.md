@@ -114,7 +114,7 @@ server holds no other. It fails as `accept()` does, but for the handshake.
 Destroying an `Incoming` whose handshake was not made closes its connection:
 
 ```cpp
-std::thread serving([&handler, incoming = listener.incoming()]() mutable {
+std::thread serving([&, incoming = listener.incoming()]() mutable {
     try {
         auto apart = incoming.handshake();
         (void)apart.serve(handler);
