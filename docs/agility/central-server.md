@@ -351,8 +351,8 @@ opened by the program, so that firewalls and NAT are no obstacle.
   its bytes are spread), within 10 if it has and sends no request
   (`--timeout`), within 120 if it has begun one and its bytes trickle
   (`--message-timeout`), and when it does not answer the server's question if it
-  listens. At most 64 handshakes are made at once, 8 from one address; a
-  connection past those is closed at once. Many addresses can still take
+  listens. At most 64 handshakes are made at once, 8 from one address (of IPv6, one
+  network of 64 bits); a connection past those is closed at once. Many addresses can still take
   them all for 5 seconds at a time: keep the port behind a firewall where
   others than the programs can reach it.
 - A policy in the client is a guard rail for the program, not a security

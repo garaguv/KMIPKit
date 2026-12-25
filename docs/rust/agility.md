@@ -1639,7 +1639,7 @@ with its settings on the command line. A store listens to it with
 | `.ping_every(interval)` | How often each store that listens is asked (*Query*) whether it is there, when nothing else was sent: `DEFAULT_PING`, 10 seconds, by default. Keep it well under the stores' client timeout (30 seconds by default). |
 | `.signed_by(trusted_key)` | Publishes only policies signed by `trusted_key` (or another key given the same way). The stores check signatures themselves. |
 | `.handshakes(number)` | How many TLS handshakes are made at once, each on a thread of its own: `DEFAULT_HANDSHAKES`, 64, by default. A connection past it is closed at once. |
-| `.handshakes_per_address(number)` | How many of them from one address: `DEFAULT_HANDSHAKES_PER_ADDRESS`, 8, by default. |
+| `.handshakes_per_address(number)` | How many of them from one address: `DEFAULT_HANDSHAKES_PER_ADDRESS`, 8, by default. Of IPv6, one address is its network of 64 bits. |
 | `.handshake_timeout(duration)` | How long a whole TLS handshake may take, however its bytes are spread: `DEFAULT_HANDSHAKE_TIMEOUT`, 5 seconds, by default. It is the listener's `handshake_timeout`. |
 | `.state(path)` | The server's own folder ([what it keeps](../agility/central-server.md#what-the-server-keeps)): `history/`, `journal.jsonl` and `STATUS_FILE` (`status.json`). `STATE_FOLDER` (`.state`) in the folder of the policies by default. It must be writable, or `start` fails with `Configuration`. |
 | `.max_connections(number)` | How many connections are kept open at once: `DEFAULT_MAX_CONNECTIONS`, 2048, by default. Past it, new ones wait. |
