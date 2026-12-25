@@ -16,6 +16,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::codegen::Spec;
+use crate::ffi;
 use crate::ffi_header;
 use crate::ident;
 
@@ -243,6 +244,19 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
         operations_interface(&operations, true),
     ));
 
+    let types = ffi::load_types(root)?;
+    for each in &types {
+        // Written by hand: a version is compared, and printed as people do;
+        // the other was released with methods of its own.
+        if each.payload.name == "ProtocolVersion" || each.payload.name == ffi::BY_HAND {
+            continue;
+        }
+        files.push((
+            format!("Types/{}.g.cs", each.payload.name),
+            type_class(each, &classes).map_err(|e| format!("{}: {e}", each.payload.name))?,
+        ));
+    }
+
     for class in &constants {
         files.push((
             format!("{}/{}.g.cs", class.sub_dir, class.class),
@@ -251,7 +265,15 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
     }
 
     let c_constants = read(CONSTANTS_HEADER)?;
-    let names = c_names(root, &files, &header, &operations, &constants, &c_constants)?;
+    let names = c_names(
+        root,
+        &files,
+        &header,
+        &operations,
+        &types,
+        &constants,
+        &c_constants,
+    )?;
     if let Some((_, text)) = files.iter_mut().find(|(path, _)| path == "ErrorKind.g.cs") {
         *text = in_csharp_names(text, &names);
     }
@@ -1082,7 +1104,12 @@ const COMMON: [&str; 7] = [
 
 fn parse_operations(text: &str) -> Result<Vec<Operation>, String> {
     let mut operations = Vec::new();
-    for section in text.split("\n/* ---- ").skip(1) {
+    // The sections of the types ([`ffi::load_types`]) are not operations.
+    let sections = text
+        .split("\n/* ---- ")
+        .skip(1)
+        .filter(|section| !section.contains("#define KMIP_TYPE_"));
+    for section in sections {
         let mut structures = Vec::new();
         let mut docs = Vec::new();
         let mut lines = section.lines();
@@ -1575,6 +1602,228 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
          /// <inheritdoc />\n    public override string ToString() => Show.Structure(\"{class}\"{to_string_args});\n}}",
         hash_args = hash_args.join(", ")
     );
+    Ok(out)
+}
+
+// ---------------------------------------------------------------------------
+// The structures of KMIP as types
+// ---------------------------------------------------------------------------
+
+/// The property of a field of a type: C# has no member with the name of its
+/// class, so the only list of a type of the same name is its `Values`.
+fn type_property(class: &str, field: &ffi::Field) -> String {
+    let name = upper_camel(&field.name);
+    if name == class { "Values".into() } else { name }
+}
+
+/// How a field of a type is written and read in C#.
+struct TypeField {
+    property: String,
+    /// The name of its native field: the one it has in C.
+    member: String,
+    /// Its type, that of its native field, and what it is until it is set.
+    csharp: String,
+    native: &'static str,
+    unset: &'static str,
+    /// The expressions that write it and read it.
+    write: String,
+    read: String,
+}
+
+fn type_field(class: &str, field: &ffi::Field) -> Result<TypeField, String> {
+    use ffi::Kind;
+    let property = type_property(class, field);
+    let member = upper_camel(&field.name);
+    let nested = ffi::element(&field.rust_type);
+    let one = |csharp: &str, native, name: &str| (csharp.to_string(), native, name.to_string());
+    let optional = |name: &str| (name.to_string(), "nint", "Optional");
+    let label = format!(", \"{class}.{property}\"");
+    let value = |csharp: &str| TypeField {
+        property: property.clone(),
+        member: member.clone(),
+        csharp: csharp.into(),
+        native: match csharp {
+            "int" => "int",
+            "uint" => "uint",
+            "long" => "long",
+            _ => "byte",
+        },
+        unset: "",
+        write: if csharp == "bool" {
+            format!("{property} ? (byte)1 : (byte)0")
+        } else {
+            property.clone()
+        },
+        read: if csharp == "bool" {
+            format!("native->{member} != 0")
+        } else {
+            format!("native->{member}")
+        },
+    };
+    let kind = field.kind()?;
+    let ((csharp, native, function), takes_label) = match kind {
+        Kind::Int => return Ok(value("int")),
+        Kind::Unsigned | Kind::Enumeration => return Ok(value("uint")),
+        Kind::Long => return Ok(value("long")),
+        Kind::Bool => return Ok(value("bool")),
+        Kind::OptionalInt | Kind::OptionalUnsigned | Kind::OptionalLong | Kind::OptionalBool => {
+            let (csharp, native, _) = optional(match kind {
+                Kind::OptionalInt => "int",
+                Kind::OptionalUnsigned => "uint",
+                Kind::OptionalLong => "long",
+                _ => "bool",
+            });
+            let function = match kind {
+                Kind::OptionalInt => "OptionalInt",
+                Kind::OptionalUnsigned => "OptionalUInt",
+                Kind::OptionalLong => "OptionalLong",
+                _ => "OptionalBool",
+            };
+            (one(&csharp, native, function), false)
+        }
+        Kind::Id => (one("Id", "KmipId", "Id"), true),
+        Kind::Ids => (one("Id", "KmipIdList", "Ids"), true),
+        Kind::Bytes => (one("byte[]", "KmipBytes", "Bytes"), false),
+        Kind::BytesList => (one("byte[]", "KmipBytesList", "BytesList"), false),
+        Kind::Text => (one("string", "nint", "Text"), true),
+        Kind::Texts => (one("string", "KmipTextList", "Texts"), true),
+        Kind::Enumerations => (one("uint", "KmipU32List", "UIntList"), false),
+        Kind::Attributes => (one("Attributes", "nint", "Attributes"), false),
+        Kind::Item => (one("Item", "nint", "Item"), false),
+        Kind::Items => (one("Item", "KmipItemList", "Items"), false),
+        Kind::Nested => (one(nested, "nint", "Structure"), false),
+        Kind::NestedList => (one(nested, "KmipItemList", "Structures"), true),
+    };
+    let several = matches!(
+        kind,
+        Kind::Ids
+            | Kind::BytesList
+            | Kind::Texts
+            | Kind::Enumerations
+            | Kind::Items
+            | Kind::NestedList
+    );
+    let of = if matches!(kind, Kind::Nested | Kind::NestedList) {
+        format!("<{nested}>")
+    } else {
+        String::new()
+    };
+    let read = format!("NativeRead.{function}{of}(native->{member})");
+    let label = if takes_label { label.as_str() } else { "" };
+    Ok(TypeField {
+        native,
+        write: format!("arena.Write{function}({property}{label})"),
+        read: match (several, field.is_required()) {
+            (true, _) => format!("{read} ?? []"),
+            (false, true) => format!("{read}!"),
+            (false, false) => read,
+        },
+        csharp: match (several, field.is_required()) {
+            (true, _) => format!("IReadOnlyList<{csharp}>"),
+            (false, true) => csharp,
+            (false, false) => format!("{csharp}?"),
+        },
+        unset: match (several, field.is_required()) {
+            (true, _) => " = [];",
+            (false, true) => " = null!;",
+            (false, false) => "",
+        },
+        property,
+        member,
+    })
+}
+
+fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, String> {
+    let class = &each.payload.name;
+    let mut fields = Vec::new();
+    for field in &each.payload.fields {
+        fields.push((field, type_field(class, field)?));
+    }
+    let mut out = file_start(
+        &[
+            "System.Collections.Generic",
+            "System.Runtime.InteropServices",
+        ],
+        &format!("{NAMESPACE}.Types"),
+    );
+    let mut docs = each.payload.docs.clone();
+    docs.push(String::new());
+    docs.push("`ToItem` gives its item and `Of` reads one; `KmipStructure` says the rest.".into());
+    xml_summary(&mut out, "", &docs);
+    let _ = writeln!(
+        out,
+        "public sealed class {class} : KmipStructure\n{{\n    \
+         [StructLayout(LayoutKind.Sequential)]\n    internal struct NativeStruct\n    {{\n        \
+         public nuint Size;\n        public nint Owner;"
+    );
+    for (_, field) in &fields {
+        let _ = writeln!(out, "        public {} {};", field.native, field.member);
+    }
+    out.push_str("    }\n\n");
+    for (rust, field) in &fields {
+        let mut docs = rust.plain_docs();
+        if let Some(values) = rust.enumeration() {
+            docs.push(if classes.contains(values) {
+                format!("Values of `{NAMESPACE}.Spec.{values}`.")
+            } else {
+                format!("Values of `{values}`.")
+            });
+        }
+        let number = matches!(field.csharp.as_str(), "int" | "uint" | "long" | "bool");
+        docs.push(match (number, rust.is_required()) {
+            (true, _) if rust.enumeration().is_none() => String::new(),
+            (true, true) => "Required: 0 is none.".into(),
+            (true, false) => "0 if absent.".into(),
+            (false, true) => "Required.".into(),
+            (false, false) if field.csharp.starts_with("IReadOnlyList") => {
+                "Empty if there are none.".into()
+            }
+            (false, false) => "Null if absent.".into(),
+        });
+        docs.retain(|line| !line.is_empty());
+        xml_summary(&mut out, "    ", &docs);
+        let _ = writeln!(
+            out,
+            "    public {} {} {{ get; set; }}{}\n",
+            field.csharp, field.property, field.unset
+        );
+    }
+    let _ = writeln!(
+        out,
+        "    /// <summary>What an item says: a field of a response, an attribute, an object.</summary>\n    \
+         /// <exception cref=\"KmipException\">The item is another structure, lacks a required field\n    \
+         /// or has one this class has no place for: the message names it.</exception>\n    \
+         public static {class} Of(Item item) => Read(new {class}(), item);\n\n    \
+         private protected override uint StructureType => {};\n\n    \
+         private protected override unsafe nuint NativeSize => (nuint)sizeof(NativeStruct);\n\n    \
+         private protected override unsafe void WriteFields(MarshalArena arena, nint pointer)\n    {{\n        \
+         var native = (NativeStruct*)pointer;",
+        each.number
+    );
+    for (_, field) in &fields {
+        let _ = writeln!(out, "        native->{} = {};", field.member, field.write);
+    }
+    out.push_str(
+        "    }\n\n    \
+         private protected override unsafe void ReadFields(nint pointer)\n    {\n        \
+         var native = (NativeStruct*)pointer;\n",
+    );
+    for (_, field) in &fields {
+        let _ = writeln!(out, "        {} = {};", field.property, field.read);
+    }
+    out.push_str(
+        "    }\n\n    private protected override (string Name, object? Value, object? Shown)[] Fields =>\n    [\n",
+    );
+    for (rust, field) in &fields {
+        let property = &field.property;
+        let shown = match rust.enumeration() {
+            Some(_) if field.csharp == "uint" => format!("Number({property})"),
+            _ if rust.is_secret() && field.native == "nint" => format!("Secret({property})"),
+            _ => property.clone(),
+        };
+        let _ = writeln!(out, "        (nameof({property}), {property}, {shown}),");
+    }
+    out.push_str("    ];\n}\n");
     Ok(out)
 }
 
@@ -2086,6 +2335,7 @@ fn c_names(
     files: &[(String, String)],
     header: &Header,
     operations: &[Operation],
+    types: &[ffi::Type],
     constants: &[ConstantClass],
     c_constants: &str,
 ) -> Result<String, String> {
@@ -2140,6 +2390,15 @@ fn c_names(
                 if let Some(cs) = found {
                     bare.entry(field.to_string()).or_default().insert(cs);
                 }
+            }
+        }
+    }
+    for each in types {
+        let class = &each.payload.name;
+        names.insert(format!("kmip_{}", each.snake), class.clone());
+        for field in each.payload.fields.iter().filter(|f| f.name.contains('_')) {
+            if let Some(cs) = member(&sources, class, &type_property(class, field)) {
+                bare.entry(field.name.clone()).or_default().insert(cs);
             }
         }
     }

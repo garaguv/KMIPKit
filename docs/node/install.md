@@ -59,7 +59,7 @@ an instance of the same class in both. In TypeScript, use
 |---|---|
 | `kmipkit` | Everything but what follows |
 | `kmipkit/constants` | The tags and enumerations only, which `kmipkit` has too: it does not load the native library |
-| `kmipkit/operations`, `kmipkit/vendors` | The request and response classes, the vendor extensions; `kmipkit` has them too |
+| `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors` | The request and response classes, the structures of KMIP by their fields (`types` in `kmipkit`), the vendor extensions; `kmipkit` has them too |
 | `kmipkit/probe` | [The probe](probe.md) |
 | `kmipkit/telemetry` | [Metrics and traces](telemetry.md); it needs `@opentelemetry/api` |
 | `kmipkit/internal` | What `kmipkit-agility` uses. Not for programs: it changes without notice |

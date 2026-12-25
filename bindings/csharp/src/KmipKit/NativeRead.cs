@@ -246,6 +246,27 @@ internal static unsafe class NativeRead
         return result;
     }
 
+    internal static T? Structure<T>(nint ptr) where T : KmipStructure, new()
+    {
+        if (ptr == 0)
+        {
+            return null;
+        }
+        var structure = new T();
+        structure.Fill(ptr);
+        return structure;
+    }
+
+    internal static IReadOnlyList<T> Structures<T>(KmipItemList raw) where T : KmipStructure, new()
+    {
+        var list = new T[raw.Items == 0 ? 0 : checked((int)raw.Count)];
+        for (int i = 0; i < list.Length; i++)
+        {
+            list[i] = Structure<T>(((nint*)raw.Items)[i])!;
+        }
+        return Array.AsReadOnly(list);
+    }
+
     internal static Attributes? Attributes(nint ptr) =>
         ptr == 0 ? null : KmipKit.Attributes.FromNative(ptr);
 

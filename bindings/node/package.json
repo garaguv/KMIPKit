@@ -25,6 +25,7 @@
     ".": "./dist/index.js",
     "./constants": "./dist/constants.js",
     "./operations": "./dist/operations.js",
+    "./types": "./dist/types.js",
     "./vendors": "./dist/vendors.js",
     "./probe": "./dist/probe.js",
     "./telemetry": "./dist/telemetry.js",

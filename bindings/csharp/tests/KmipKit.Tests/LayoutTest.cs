@@ -65,7 +65,7 @@ public sealed class LayoutTest
     }
 
     private static string Camel(string snake) =>
-        string.Concat(snake.Split('_').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+        string.Concat(snake.Split('_', StringSplitOptions.RemoveEmptyEntries).Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
 
     [Fact]
     public void TheStructuresAreLaidOutAsInTheHeader()
@@ -81,6 +81,7 @@ public sealed class LayoutTest
         {
             // KmipOptions is kmip_options; EncryptRequest.NativeStruct, kmip_encrypt_request.
             string name = type.Name == "NativeStruct" ? "Kmip" + type.DeclaringType!.Name : type.Name;
+            name = name == "KmipProfileVersion" ? "KmipProfileVersionNumber" : name;
             if (!names.TryGetValue(name, out string? c))
             {
                 Assert.NotEqual("NativeStruct", type.Name);
@@ -94,6 +95,6 @@ public sealed class LayoutTest
                 fields.ToDictionary(one => one.Name, one => (int)Marshal.OffsetOf(type, one.Name)).OrderBy(one => one.Key));
             checkedOnes++;
         }
-        Assert.True(checkedOnes > 140, $"checked {checkedOnes}");
+        Assert.True(checkedOnes > 210, $"checked {checkedOnes}");
     }
 }

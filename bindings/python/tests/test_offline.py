@@ -15,6 +15,7 @@ import pytest
 
 import kmipkit
 from kmipkit import Attributes, Id, Item, Naming, Options, _ffi, _library, constants, operations
+from kmipkit._convert import _STRUCTURES
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
@@ -405,7 +406,9 @@ def test_attributes() -> None:
 
 
 def test_the_generated_operations_cover_the_abi() -> None:
-    requests = {name for name in dir(_ffi) if name.endswith("_request")}
+    # Two are structures of KMIP: Asynchronous Request and Certificate Request.
+    types = {each._C.__name__ for each in _STRUCTURES.values()}
+    requests = {name for name in dir(_ffi) if name.endswith("_request")} - types
     assert len(operations.REQUESTS) == len(requests)
     for number, request in operations.REQUESTS.items():
         assert number == request.OPERATION

@@ -7,47 +7,6 @@
 
 namespace kmipkit {
 
-Item CryptographicParameters::to_item() const {
-    detail::Arena arena;
-    kmip_cryptographic_parameters c = {};
-    c.size = sizeof(c);
-    if (block_cipher_mode) c.block_cipher_mode = spec::to_raw(*block_cipher_mode);
-    if (padding_method) c.padding_method = spec::to_raw(*padding_method);
-    if (hashing_algorithm) c.hashing_algorithm = spec::to_raw(*hashing_algorithm);
-    if (key_role_type) c.key_role_type = spec::to_raw(*key_role_type);
-    if (digital_signature_algorithm) {
-        c.digital_signature_algorithm = spec::to_raw(*digital_signature_algorithm);
-    }
-    if (cryptographic_algorithm) {
-        c.cryptographic_algorithm = spec::to_raw(*cryptographic_algorithm);
-    }
-    c.random_iv = arena.optional_bool(random_iv);
-    c.iv_length = arena.optional_i32(iv_length);
-    c.tag_length = arena.optional_i32(tag_length);
-    c.fixed_field_length = arena.optional_i32(fixed_field_length);
-    c.invocation_field_length = arena.optional_i32(invocation_field_length);
-    c.counter_length = arena.optional_i32(counter_length);
-    c.initial_counter_value = arena.optional_i32(initial_counter_value);
-    c.salt_length = arena.optional_i32(salt_length);
-    if (mask_generator) c.mask_generator = spec::to_raw(*mask_generator);
-    if (mask_generator_hashing_algorithm) {
-        c.mask_generator_hashing_algorithm = spec::to_raw(*mask_generator_hashing_algorithm);
-    }
-    c.p_source = arena.bytes(p_source);
-    c.trailer_field = arena.optional_i32(trailer_field);
-    if (kem_algorithm) c.kem_algorithm = spec::to_raw(*kem_algorithm);
-    c.deterministic = arena.optional_bool(deterministic);
-    c.context_string = arena.bytes(context_string);
-    c.input_key_material = arena.secret(input_key_material);
-    c.internal = arena.optional_bool(internal);
-    c.external_mu = arena.optional_bool(external_mu);
-    c.random = arena.secret(random);
-
-    return detail::owned_item(
-        kmip_item_cryptographic_parameters(&c),
-        "the Cryptographic Parameters");
-}
-
 namespace Structures {
 
 Item cryptographic_parameters(const CryptographicParameters& params) {

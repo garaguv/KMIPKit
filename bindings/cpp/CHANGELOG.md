@@ -27,6 +27,11 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   the deepest nesting; `Item::describe(const Naming&)`: the text of an item with what is a
   vendor's by its name; and `ListenerOptions::verifies_clients()`, whether the options ask
   whoever connects for a certificate.
+- `kmipkit::types` (`kmipkit/generated/types.hpp`): a structure for each one of KMIP
+  (`UsageLimits`, `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the
+  transparent keys, every credential...), with a member for each field. `to_item()` makes
+  the item a request takes and `from_item(item)` reads the one of a response.
+  `CryptographicParameters` has `from_item` and `wipe` too.
 - `ClientOptions::credentials`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a `Pool` or
   an `AsyncPool` included. They need `kmipkit_c` 1.4.0: an older one is

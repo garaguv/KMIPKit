@@ -1571,6 +1571,75 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_TYPE_TO_ITEM =
+        Library.function("kmip_type_to_item", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * The item of a structure: what the field of a request, a list of
+     * attributes or another item takes. {@code structure} points to the structure of
+     * the type {@code structure_type} ({@code KMIP_TYPE_*}), and {@code item} receives the item,
+     * for the caller to free with {@code kmip_item_free}; the structure is only read,
+     * and needed no more. The typed {@code kmip_&lt;structure&gt;_to_item} functions call
+     * this.
+     *
+     * No version of KMIP is asked for. The item is written as KMIP 2.1 writes
+     * it, or as the first of 2.0 and 3.0 that has all it says; a request
+     * accepts it in any of these forms, and sends it as the version of its
+     * connection writes it, or fails if that version cannot say it. A field
+     * that is required and absent is an error that names it.
+     */
+    static int kmip_type_to_item(int structureType, MemorySegment structure, MemorySegment item, MemorySegment error) {
+        try {
+            return (int) KMIP_TYPE_TO_ITEM.invokeExact(structureType, structure, item, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TYPE_FROM_ITEM =
+        Library.function("kmip_type_from_item", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Fills a structure with what an item says: a field of a response, an
+     * attribute, an object. {@code structure} points to the structure of the type
+     * {@code structure_type} ({@code KMIP_TYPE_*}), started from its {@code _INIT} macro; what
+     * its fields point to is the structure's own, whatever becomes of the
+     * item, until {@code kmip_type_free}. The typed {@code kmip_&lt;structure&gt;_from_item}
+     * functions call this.
+     *
+     * The item is read as any of the versions of KMIP writes it. The number of
+     * an enumeration the library does not know is given as it is. An item that
+     * has a field the structure has no place for, that lacks a required one or
+     * that repeats one that cannot be is an error that names the field, and
+     * the structure is left as it was: nothing the item says is lost without a
+     * word, and the item can still be read with the {@code kmip_item_*} functions.
+     */
+    static int kmip_type_from_item(int structureType, MemorySegment item, MemorySegment structure, MemorySegment error) {
+        try {
+            return (int) KMIP_TYPE_FROM_ITEM.invokeExact(structureType, item, structure, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TYPE_FREE =
+        Library.function("kmip_type_free", FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS));
+
+    /**
+     * Frees what {@code kmip_type_from_item} gave a structure, and overwrites the
+     * secrets it had. The other fields are left as they were and must not be
+     * used afterwards. Null, a structure never filled and one already freed
+     * are accepted, as well as one the program filled itself: nothing of the
+     * program is freed. The typed {@code kmip_&lt;structure&gt;_free} functions call this.
+     */
+    static void kmip_type_free(int structureType, MemorySegment structure) {
+        try {
+            KMIP_TYPE_FREE.invokeExact(structureType, structure);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ATTRIBUTES_NEW =
         Library.function("kmip_attributes_new", FunctionDescriptor.of(ADDRESS));
 
@@ -6079,6 +6148,9 @@ final class Native {
         "kmip_item_get_protocol_version",
         "kmip_version_name",
         "kmip_item_cosmian_certificate_attributes",
+        "kmip_type_to_item",
+        "kmip_type_from_item",
+        "kmip_type_free",
         "kmip_attributes_new",
         "kmip_attributes_free",
         "kmip_attributes_add_integer",

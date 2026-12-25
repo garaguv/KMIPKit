@@ -28,6 +28,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 ### Added
 
 - `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
+- `Credential::Password` and `Credential::Certificate`: the two types of credential of
+  KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
+  have the fields of the *Password Credential* and *Certificate* objects, and one with
+  others is still a `Credential::Other`. A program that matched `Credential::Other` for
+  those two types gets the new variants.
+- `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
 - `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
   program that acts as the server.
 - `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP

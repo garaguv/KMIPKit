@@ -4,6 +4,7 @@
 /src/ffi.ts
 /src/names.ts
 /src/operations.ts
+/src/types.ts
 /src/vendors.ts
 /tests/fixtures/
 *.md

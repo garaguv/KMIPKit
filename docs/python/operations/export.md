@@ -41,31 +41,29 @@ Moves a key to another server without showing it to the program: it travels
 wrapped by a key that both servers have, with the same identifier in both.
 
 ```python
-from kmipkit import Client, CryptographicParameters, Item
+from kmipkit import Client, CryptographicParameters
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
     EncodingOption,
     KeyWrapType,
-    Tag,
     WrappingMethod,
 )
+from kmipkit.structures import KeyInformation, KeyWrappingSpecification
 
 
 def move_wrapped(source: Client, target: Client, identifier: str, shared_key: str) -> None:
-    specification = Item.structure(
-        Tag.KEY_WRAPPING_SPECIFICATION,
-        Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-        Item.structure(
-            Tag.ENCRYPTION_KEY_INFORMATION,
-            Item.unique_identifier(Tag.UNIQUE_IDENTIFIER, shared_key, source.version),
-            CryptographicParameters(
+    specification = KeyWrappingSpecification(
+        wrapping_method=WrappingMethod.ENCRYPT,
+        encryption_key_information=KeyInformation(
+            unique_identifier=shared_key,
+            cryptographic_parameters=CryptographicParameters(
                 block_cipher_mode=BlockCipherMode.NISTKEYWRAP,
                 cryptographic_algorithm=CryptographicAlgorithm.AES,
-            ).to_item(),
+            ),
         ),
-        Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING),
-    )
+        encoding_option=EncodingOption.NO_ENCODING,
+    ).to_item()
     exported = source.export(unique_identifier=identifier, key_wrapping_specification=specification)
     target.import_(
         unique_identifier=exported.unique_identifier,
