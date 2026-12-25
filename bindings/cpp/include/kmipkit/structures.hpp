@@ -44,6 +44,11 @@ struct CryptographicParameters {
     Secret random{};
 
     [[nodiscard]] Item to_item() const;
+    /// What an item says: a field of a response, an attribute. Throws `InvalidArgumentError` if it
+    /// is another structure or has a field this one has no place for.
+    [[nodiscard]] static CryptographicParameters from_item(const Item& item);
+    /// Overwrites its secrets with zeros.
+    void wipe() noexcept;
 };
 
 /// Helpers for constructing and inspecting standard KMIP composite structures.

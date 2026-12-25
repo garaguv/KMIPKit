@@ -35,7 +35,7 @@ ignored. What was added
 after 1.0.0 (`openssl_version` and the envelope in 1.1.0; `rewrap_files` and
 the `in_use` of the pools in 1.2.0; transfers, `Byok`, `KmipKey`, `JwsKey`,
 `BlindIndex`, and `reuse_data_key_bytes` and `clear_data_keys` of the envelope in
-1.3.0) is looked up when it is called instead of
+1.3.0; the structures of `kmipkit::types` in 1.4.0) is looked up when it is called instead of
 linked, so the binding still builds and runs with the older library, and only
 that call throws `LibraryError`. It cannot be looked up in a `kmipkit_c` linked
 statically: there the call throws too. `Connection::close()` never throws for this:

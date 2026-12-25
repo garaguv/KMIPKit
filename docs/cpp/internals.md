@@ -8,10 +8,10 @@ Part of the [C++ guide](../cpp.md).
 bindings ([decision 0020](../decisions/0020-the-bindings.md)):
 
 1. **Generated layer** (`cargo xtask cpp`, implemented in `crates/xtask/src/cpp.rs`):
-   reads `spec/`, `vendors/`, and the C ABI operation metadata to generate 8
+   reads `spec/`, `vendors/`, and the C ABI operation metadata to generate 11
    files covering all 66 KMIP operations, every tag/enumeration/mask, vendor
-   constants, `Client` / `AsyncPool` / `Batch` operation methods, and C-to-C++
-   symbol translation tables for error hints:
+   constants, the structures of KMIP (from the types of Rust), `Client` /
+   `AsyncPool` / `Batch` operation methods, and C-to-C++ symbol translation tables for error hints:
    - `include/kmipkit/generated/constants.hpp`
    - `include/kmipkit/generated/operations.hpp`
    - `include/kmipkit/generated/client_ops.inc`
@@ -19,6 +19,9 @@ bindings ([decision 0020](../decisions/0020-the-bindings.md)):
    - `include/kmipkit/generated/batch_ops.inc`
    - `src/generated/constants.cpp`
    - `src/generated/operations.cpp`
+   - `include/kmipkit/generated/types.hpp`
+   - `src/generated/types.cpp`
+   - `tests/types_fields.hpp`
    - `src/generated/c_names.cpp`
 2. **Hand-written C++20 runtime** (`include/kmipkit/*.hpp`, `src/*.cpp`,
    `src/detail/{arena,convert,look_up,state}.hpp`): RAII handles, `Secret`, typed exceptions,
@@ -41,7 +44,9 @@ grows.
   (`test_client`, `test_async_pool`, `test_async_changes`, `test_shortcuts`, `test_profiles_probe`,
   `test_serve_diagnostics`, `test_items_safety`, `test_request_hook`, `test_envelope`,
   `test_kmip_key`, `test_byok`, `test_transfer`, `test_jws` and `test_post_quantum`, which also run
-  the example of each, `test_hints` (every hint of
+  the example of each, `test_types` (every structure of `kmipkit::types` is built from
+  `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back field by
+  field), `test_hints` (every hint of
   `crates/kmipkit-ffi/tests/hints.txt`, with no name of C left), `test_windows_macros`, which
   only compiles the headers after the macros of `windows.h`, and `test_types_header`, which
   includes `types.hpp` alone) compiled with `-Wall -Wextra

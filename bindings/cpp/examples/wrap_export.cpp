@@ -18,20 +18,27 @@ int main() {
     client.activate(kek.unique_identifier.text).send();
     client.activate(dek.unique_identifier.text).send();
 
-    CryptographicParameters wrap_params{};
-    wrap_params.block_cipher_mode = spec::BlockCipherMode::NISTKeyWrap;
+    // Encrypt the key with the wrapping key, using AES Key Wrap (RFC 3394).
+    types::KeyInformation with;
+    with.unique_identifier = kek.unique_identifier;
+    with.cryptographic_parameters = CryptographicParameters{
+        .block_cipher_mode = spec::BlockCipherMode::NISTKeyWrap};
+    types::KeyWrappingSpecification how;
+    how.wrapping_method = spec::WrappingMethod::Encrypt;
+    how.encryption_key_information = with;
+    // The bytes of the key alone, as any other program unwraps them.
+    how.encoding_option = spec::EncodingOption::NoEncoding;
 
-    auto wrap_spec = Structures::key_wrapping_specification(
-        spec::WrappingMethod::Encrypt,
-        kek.unique_identifier.text,
-        wrap_params,
-        std::nullopt,
-        client.version()); // KMIP 3.0 gives the identifier another type.
-
-    auto wrapped = client.get(dek.unique_identifier.text)
-        .key_wrapping_specification(wrap_spec)
+    auto got = client.get(dek.unique_identifier.text)
+        .key_wrapping_specification(how.to_item())
         .send();
-    std::cout << "Wrapped object description:\n" << wrapped.object.describe() << '\n';
+    const auto wrapped = types::SymmetricKey::from_item(got.object);
+    if (wrapped.key_block.wrapped_key_value) {
+        std::cout << "Wrapped key: " << wrapped.key_block.wrapped_key_value->size()
+                  << " bytes\n";
+    } else {
+        std::cout << "The server gave the key in the clear\n";
+    }
 
     client.retire(dek.unique_identifier.text);
     client.retire(kek.unique_identifier.text);

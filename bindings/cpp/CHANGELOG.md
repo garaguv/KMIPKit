@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `kmipkit::types` (`kmipkit/generated/types.hpp`): a structure for each one of KMIP
+  (`UsageLimits`, `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the
+  transparent keys, every credential...), with a member for each field. `to_item()` makes
+  the item a request takes and `from_item(item)` reads the one of a response.
+  `CryptographicParameters` has `from_item` and `wipe` too.
 - `ClientOptions::credentials`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a `Pool` or
   an `AsyncPool` included.

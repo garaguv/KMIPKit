@@ -11,6 +11,7 @@
 #include "kmipkit/errors.hpp"
 #include "kmipkit/generated/constants.hpp"
 #include "kmipkit/generated/operations.hpp"
+#include "kmipkit/generated/types.hpp"
 #include "kmipkit/item.hpp"
 #include "kmipkit/jws.hpp"
 #include "kmipkit/byok.hpp"
