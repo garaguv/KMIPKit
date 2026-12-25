@@ -69,7 +69,7 @@ for (const identifier of [privateKey, publicKey]) {
     if (!NOT_THERE.includes(error.resultReason)) {
       throw error;
     }
-    // Some servers destroy both keys of a pair with the first one.
+    // It is not there: nothing to destroy.
     console.log(identifier, 'was already gone');
   }
 }

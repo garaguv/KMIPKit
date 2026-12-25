@@ -70,9 +70,10 @@ async function issue(
 console.log('issued:', await issue('partner.csr', privateKey));
 ```
 
-Servers differ in how they choose the issuer and the dates of the
-certificate. Read it after issuing it, and look in the documentation of the
-server ([vendors](../vendors.md)).
+Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named
+in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with
+an authority of its own. Read the certificate after issuing it, and look in
+the documentation of the server ([vendors](../vendors.md)).
 
 <!-- generated: reference -->
 

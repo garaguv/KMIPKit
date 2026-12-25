@@ -38,8 +38,6 @@ await client.interop({
 console.log(which, 'done with', created.uniqueIdentifier);
 ```
 
-A server in production does not have this operation.
-
 ## Advanced example
 
 A small program that runs several cases. Before each one it puts the server

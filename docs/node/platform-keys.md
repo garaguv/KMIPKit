@@ -30,7 +30,7 @@ The options of `sign` (`SignOptions`):
 |---|---|
 | `hashingAlgorithm` | `SHA_256`, `SHA_384` or `SHA_512`; none for Ed25519 |
 | `paddingMethod` | Of an RSA key, `PKCS1_V1_5` or `PSS`; none for the others |
-| `digested` | What is given is the digest already, not the message. The message is better: [some servers](../platform-keys.md#who-hashes) do not sign a digest well |
+| `digested` | What is given is the digest already, not the message. The message is better: Utimaco ESKM 8.54.9 [does not sign a digest well](../platform-keys.md#who-hashes) |
 
 Of an RSA key, with a library that gives only the digest:
 

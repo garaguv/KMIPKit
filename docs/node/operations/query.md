@@ -97,9 +97,10 @@ const lacks = await missing({
 if (lacks.length > 0) throw new Error(`the server does not have: ${lacks.join(', ')}`);
 ```
 
-Some servers do not list everything they do, and an operation may be there
-but not be allowed to this client. Treat the answer as a help, and the error
-of the operation as what counts.
+What a server lists and what it does are not always the same: Utimaco ESKM
+8.54.9 does *Set Defaults* and does not list it, and lists *Adjust
+Attribute* and denies it. Treat the answer as a help, and the error of the
+operation as what counts.
 
 <!-- generated: reference -->
 

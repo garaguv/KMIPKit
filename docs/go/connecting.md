@@ -320,7 +320,7 @@ func createEverywhere(ctx context.Context) error {
 		return err
 	}
 	servers := []*kmipkit.Options{
-		// Cosmian KMS takes JSON over HTTPS only, on its port 9998.
+		// Cosmian KMS takes JSON only over HTTPS, on its port 9998.
 		{Host: "kms-a.example.com", Port: 9998, HTTPS: true, Encoding: kmipkit.EncodingJSON, CAFile: "ca.pem", Profile: cosmian},
 		{Host: "kms-b.example.com", HTTPS: true, Encoding: kmipkit.EncodingJSON, CAFile: "ca.pem"}, // the standard
 	}

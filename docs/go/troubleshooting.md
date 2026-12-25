@@ -255,8 +255,8 @@ The words in parentheses are OpenSSL's reason. `self-signed certificate in
 certificate chain` and `unable to get local issuer certificate` mean that
 the authority that signed the server's certificate is not one the client
 trusts. Without `CAFile` the client trusts the authorities OpenSSL finds on
-the machine; a KMIP server's certificate is usually signed by a private
-one. Give it:
+the machine, and the one that signed the server's certificate may be a
+private one. Give it:
 
 ```go
 func trusting() *kmipkit.Options {
@@ -381,7 +381,7 @@ otherwise) and fails with the kind `TIMEOUT`;
 ## The first request fails or hangs
 
 The client and the server do not speak the same thing on that port. KMIP
-travels straight over TLS or as HTTPS requests, each usually on its own
+travels straight over TLS or as HTTPS requests, which may be on another
 port, and in three encodings:
 
 | The client | The port | What is seen |

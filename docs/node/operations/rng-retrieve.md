@@ -27,8 +27,8 @@ console.log(random.length, 'random bytes');
 
 ## Advanced example
 
-Asks for many bytes, in blocks, because a server has a limit for one answer.
-A server may also return fewer than it was asked for.
+Asks for many bytes, in blocks: a server may have a limit for one answer,
+and may return fewer than it was asked for.
 
 ```ts
 async function randomFromServer(count: number, block = 1024): Promise<Buffer> {
