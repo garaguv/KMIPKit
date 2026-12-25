@@ -12,7 +12,7 @@ below, a version this page names or its count of the packages of
 | Question | Answer |
 |---|---|
 | How many crates does the Rust library bring? | 20 on Linux: 5 chosen, 15 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more. |
-| And the native library every other language loads? | Those 26, and the 5 of [profile files](#with-profile-files): 31, and nothing else. |
+| And the native library every other language loads? | Those 26, the 5 of [profile files](#with-profile-files) and, on Linux and macOS, `nix`, which the probe uses: 32, and nothing else. |
 | What does each binding add? | Nothing beyond its language's standard library. |
 | What native code? | Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](../releases.md#openssl-in-the-prebuilt-libraries)). |
 | Where do dependencies come from? | crates.io only. A git or other registry source fails the build of the policy. |
@@ -163,8 +163,10 @@ asynchronous client and profile files, and on `tokio` and `zeroize`, which
 are already there, and on `log`, which is too: 31 crates, the 26 of the
 asynchronous client and the 5 of profile files. It also depends on
 `kmipkit-probe`, the [profile probe](../probe.md), which is of this
-repository and brings no other crate: what it uses is there already, and the
-handling of signals is only in its program.
+repository and, on Linux and macOS, brings one crate more: `nix`, with only
+its `user` part, to know whose process it is before it reads the ledger of
+a run; what `nix` needs is there already. That makes 32. The handling of
+signals is only in the probe's program.
 
 ```bash
 cargo tree -p kmipkit-ffi -e normal --locked

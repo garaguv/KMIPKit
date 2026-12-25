@@ -53,7 +53,7 @@ What a reviewer will notice, said here first:
 ## The licences of the dependencies
 
 The crates a program links when it uses the library, with the asynchronous
-client and profile files included (the 31 of [the dependency tree](supply-chain.md#the-native-library-of-the-other-languages),
+client and profile files included (the 32 of [the dependency tree](supply-chain.md#the-native-library-of-the-other-languages),
 on Linux):
 
 ```bash
@@ -64,7 +64,7 @@ cargo tree -p kmipkit-ffi -e normal --locked --prefix none --format "{p} {l}"
 |---|---|
 | `MIT OR Apache-2.0` (also written `MIT/Apache-2.0`, `Apache-2.0 OR MIT`) | `arraydeque`, `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `openssl-macros`, `pin-project-lite`, `proc-macro2`, `quote`, `roxmltree`, `saphyr-parser`, `serde_core`, `serde_json`, `socket2`, `syn` (two versions), `thiserror`, `thiserror-impl`, `tokio-openssl`, `zeroize` |
 | `Apache-2.0` | `openssl` |
-| `MIT` | `bytes`, `mio`, `openssl-sys`, `tokio`, `zmij` |
+| `MIT` | `bytes`, `mio`, `nix`, `openssl-sys`, `tokio`, `zmij` |
 | `Unlicense OR MIT` | `memchr` |
 | `(MIT OR Apache-2.0) AND Unicode-3.0` | `unicode-ident` (used only by the compiler; the Unicode licence covers the character tables it carries) |
 
@@ -72,7 +72,7 @@ Every one can be taken under MIT or Apache-2.0. Without the asynchronous
 client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and
 `tokio-openssl` are not there; without profile files (the Rust library
 by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl`
-and the second `syn`.
+and the second `syn`. `nix` is the probe's, on Linux and macOS.
 
 MIT and Apache-2.0 both ask that their notice travel with copies. If you
 ship a binary that contains KMIPKit, your usual tool for collecting the

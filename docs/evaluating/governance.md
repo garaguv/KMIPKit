@@ -22,7 +22,7 @@ your data. Stated as it is.
 
 One maintainer: the owner of the repository,
 [garaguv](https://github.com/garaguv) on GitHub. Every commit so
-far is his (`git shortlog -sn` shows it). There is no second maintainer, no
+far is his or Dependabot's (`git shortlog -sn` shows it). There is no second maintainer, no
 company, foundation or sponsor named behind the project, and no list of
 adopters.
 
@@ -85,8 +85,8 @@ amended by [decision 0027](../decisions/0027-branch-names-and-merges.md);
   check, as around the other rules
   ([what checks the names](../branching.md#what-checks-the-names)).
 - **Who reviews what** is in [`.github/CODEOWNERS`](../../.github/CODEOWNERS):
-  one person today, written per area (the library, C, each binding, the
-  tables, the workflows) so that another can take one on.
+  one person today, written per area (the library, C, each binding but that of
+  Node.js, the tables, the workflows) so that another can take one on.
 - **Contributors sign off** every commit (the [Developer Certificate of
   Origin](https://developercertificate.org), checked by CI); there is no
   contributor licence agreement. Everyone who takes part follows the
