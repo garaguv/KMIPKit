@@ -62,7 +62,8 @@ await client.retire(String(made), reason);
   ([what is sent again](../connections.md#what-is-sent-again-and-what-is-not)).
 
 Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a
-Pre-Active key, leaves the old key of a *Re-key* Deactivated, and refuses a
+Pre-Active key unless the reason is a compromise, leaves the old key of a
+*Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a
 *Get* of a Deactivated key with *Permission Denied*: `client.export({
 uniqueIdentifier: key })` gives it
 ([D17](../interop/cosmian-kms-5.30.0.md#d17-get-of-a-deactivated-key-is-denied)).
@@ -94,7 +95,7 @@ console.log('private key', ec.privateKeyUniqueIdentifier);
 
 `privateKeyAttributes` and `publicKeyAttributes` are for one key only: a name
 goes there, since KMIP gives a name to one object only, and `name` gives the
-same to both, which some servers refuse;
+same to both, which Utimaco ESKM 8.54.9 refuses;
 `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another
 is *[Derive Key](operations/derive-key.md)*, and a split key *[Create Split
 Key](operations/create-split-key.md)*. A secret that is not a key (a
@@ -340,8 +341,9 @@ const { object } = await client.get(certified.uniqueIdentifier);
 const der = object?.child(Tag.CERTIFICATE_VALUE)?.getBytes(); // the certificate, in DER
 ```
 
-Without an issuer the certificate is self-signed with the private key of the
-pair. A request made elsewhere is given as `certificateRequestType` and
+KMIP does not say who signs the certificate: the server decides. Cosmian KMS
+5.30.0 signs it with the private key of the pair (self-signed) when the
+request names no issuer. A request made elsewhere is given as `certificateRequestType` and
 `certificateRequestValue`, without the public key. Servers differ in how they
 read the subject: Cosmian KMS 5.30.0 reads a structure of its own
 ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)).

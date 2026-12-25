@@ -95,8 +95,8 @@ are the same.
 ## What can go wrong
 
 - **The old certificate stops working**: the new one, with its key, has to be stored before closing the connection.
-- **It is too late**: servers refuse it when the current certificate has expired or was revoked.
-- **Few servers have it.**
+- **It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired.
+- **None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it.
 
 ## Related
 

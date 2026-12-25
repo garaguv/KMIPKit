@@ -105,8 +105,9 @@ console.log(await decryptRow(7, stored)); // ES91 0000
 console.log(await decryptRow(8, stored)); // undefined
 ```
 
-Not every server gives *Cryptographic Failure* for a wrong tag. Whatever the
-reason, an error means that there is no data: never use a part of it.
+KMIP has *Cryptographic Failure* for a wrong tag, and Cosmian KMS 5.30.0
+gives it. Whatever the reason, an error means that there is no data: never
+use a part of it.
 
 <!-- generated: reference -->
 

@@ -86,7 +86,6 @@ Each read still waits `timeoutMs` of `Options` at most
 ## What can go wrong
 
 - **It takes longer than the client waits**: raise the timeout for this call, or send it asynchronously and *Poll*.
-- **The object is not archived**: servers refuse it.
 
 ## Related
 

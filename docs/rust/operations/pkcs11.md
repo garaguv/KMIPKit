@@ -104,8 +104,8 @@ check("C_Finalize", ended.return_code)?;
 ## What can go wrong
 
 - **The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`.
-- **The correlation value has to be sent back**: it is the session of PKCS#11.
-- **Few servers have it.**
+- **The correlation value has to be sent back**: the one an answer brings goes in the next request.
+- **None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP.
 
 ## Related
 

@@ -50,9 +50,10 @@ func mayEncrypt(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) (bo
 Finds a key by its name, checks it and reads it, in one message. Each
 request acts on the object of the one before it (the *ID Placeholder*).
 The batch stops at the first failure, so a key that may not be used is not
-returned. Not every server does that: some deny
-the use and answer the *Get* all the same, so look at the answer to the
-*Check* before using the key.
+returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0
+refuse the *Check*. KMIP has another answer for a use that is denied, a
+success with the values denied and no identifier, after which the *Get* has
+no object to read: look at the answer to the *Check* before using the key.
 
 ```go
 func getToEncrypt(ctx context.Context, client *kmipkit.Client, name string) (*kmipkit.GetResponse, error) {
@@ -116,7 +117,7 @@ func getToEncrypt(ctx context.Context, client *kmipkit.Client, name string) (*km
 ## What can go wrong
 
 - **A denial may come without an error**: look at the fields of the answer. One that repeats a value of the request is saying no to it.
-- **Servers differ**: some refuse the operation instead of answering with the values.
+- **A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values.
 - **It reserves nothing**: what was allowed may not be a moment later. *Get Usage Allocation* reserves.
 
 ## Related

@@ -77,8 +77,8 @@ func decryptRecord(
 }
 ```
 
-KMIP has *Cryptographic Failure* for this. Some servers give another
-*Result Reason*: whatever it is, there is no data to use.
+KMIP has *Cryptographic Failure* for this, and Cosmian KMS 5.30.0 gives it.
+Whatever the *Result Reason* is, there is no data to use.
 
 <!-- generated: reference -->
 

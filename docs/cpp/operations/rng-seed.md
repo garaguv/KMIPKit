@@ -56,7 +56,6 @@ std::cout << "Seeded " << res.data_length << " bytes\n";
 ## What can go wrong
 
 - **Zero bytes used**: the server does not take seeds from clients.
-- **Few servers allow it.**
 
 ## Related
 

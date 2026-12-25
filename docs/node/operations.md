@@ -192,8 +192,8 @@ a `TypeError`, not ignored.
 - **An operation that the KMIP version of the connection does not have** is
   refused before anything is sent. The column *KMIP* of the tables says which
   versions have it, from the tables of the specification in `spec/`.
-- **An operation that the server does not have** is refused by the server,
-  and most servers have only a part of them. *[Query](operations/query.md)*
+- **An operation that the server does not have** is refused by the server:
+  none of the servers tested has all of them. *[Query](operations/query.md)*
   with `QueryFunction.QUERY_OPERATIONS` asks it, and the
   [verification battery](../../verifications/node/README.md) tries them.
 

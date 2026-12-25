@@ -4,8 +4,9 @@
 
 Part of the [Node.js guide](../../node.md): [every operation](../operations.md).
 
-For the interoperability tests of OASIS: the server puts itself in a
-known state before each case. A server in production must not have it.
+For the interoperability tests of OASIS: the client says that a test
+case begins or has ended, and *Reset* takes the server back to the state
+it had when the tests began. A server in production must not have it.
 
 | | |
 |---|---|
@@ -36,8 +37,6 @@ await client.interop({
 });
 console.log(which, 'done with', created.uniqueIdentifier);
 ```
-
-A server in production does not have this operation.
 
 ## Advanced example
 

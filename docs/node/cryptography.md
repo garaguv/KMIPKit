@@ -43,8 +43,8 @@ console.log(decrypted.data?.toString()); // the invoice of March
 ```
 
 - `randomIv: true` asks the server to make the IV, and the answer has it.
-  Without that, and without an IV in the request, some servers choose one and
-  others refuse (Utimaco ESKM 8.54.9 does). A program that gives its own
+  Without that, and without an IV in the request, Utimaco ESKM 8.54.9
+  refuses. A program that gives its own
   (`ivCounterNonce`) must never repeat it with the same key.
 - Other modes are other fields: `BlockCipherMode.CBC` with
   `paddingMethod: PaddingMethod.PKCS5`; for RSA, `PaddingMethod.OAEP` with a
@@ -133,7 +133,8 @@ for (const [index, part] of parts.entries()) {
 ```
 
 *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and
-*Hash* have the three fields. Not every server offers it. A part cannot be
+*Hash* have the three fields. Not every server offers it: PQCToday KMIP
+0.17.0 does not. A part cannot be
 repeated, so after a lost connection the library never sends one again: the
 program starts over. For large data, the
 [envelope](envelope.md#large-data-and-files) needs one small request.

@@ -23,9 +23,9 @@ Making and storing objects:
       gives an *Activation Date* that has come; it has to be Active to be used.
     wrong:
       - "**The key cannot be used**: it is still Pre-Active. Send *Activate*, or give an *Activation Date* when making it."
-      - "**An operation with the key is refused**: its *Cryptographic Usage Mask* does not allow it. The mask is given when the key is made, and many servers do not let it be changed."
+      - "**An operation with the key is refused**: its *Cryptographic Usage Mask* does not allow it. The mask is given when the key is made: KMIP does not let a client change it."
       - "**The server refuses the algorithm or the length.** Ask it what it supports with *Query*."
-      - "**The name is taken**: many servers want each *Name* to be of one object."
+      - "**The name is taken**: KMIP wants each *Name* to be of one object in a server."
     related: [activate, get, encrypt, create_key_pair, register]
   create_key_pair:
     short: Makes a public and a private key on the server.
@@ -38,8 +38,8 @@ Making and storing objects:
       private key, *Verify* for the public one), and what is given for one key
       wins over what is common.
     wrong:
-      - "**A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*. Some servers refuse *Sign* on a public key."
-      - "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*; not every server takes it from the length."
+      - "**A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*: one mask for both asks each key for what the other does."
+      - "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 gives an X25519 key for EC with the length 256 and no curve."
       - "**Neither key can be used yet**: both are made Pre-Active, and each is activated on its own."
     related: [activate, sign, signature_verify, certify, re_key_key_pair]
   register:
@@ -55,7 +55,7 @@ Making and storing objects:
     wrong:
       - "**The object and its attributes disagree**: the algorithm and the length are in the object and in the attributes, and they have to be the same."
       - "**The key crosses the network**, protected by TLS alone. To protect it further, register it wrapped by a key both ends have."
-      - "**The type is refused**: not every server stores every object type, or every *Key Format Type*. *Query* says which types it has."
+      - "**The type is refused**: not every server stores every object type, or every *Key Format Type* (Cosmian KMS 5.30.0 stores no *Certificate Request*). *Query* says which types it has."
     related: [import, get, create, activate]
   import:
     short: Stores an object with its identifier and all its attributes, as they were in another server.
@@ -69,7 +69,6 @@ Making and storing objects:
     wrong:
       - "**The object already exists**: *Replace Existing* was not given, or the server does not allow it."
       - "**The state comes with it**: an object exported Active is Active here at once. One exported Destroyed has no key."
-      - "**Not allowed to everybody**: an import can write any attribute, so servers often want a special permission."
     related: [export, register, get]
   derive_key:
     short: Makes a key or a secret from others the server has.
@@ -85,7 +84,7 @@ Making and storing objects:
     wrong:
       - "**The base object is refused**: its *Cryptographic Usage Mask* does not have *Derive Key*."
       - "**The length is missing**: the attributes of the new object have to give its *Cryptographic Length*, and its algorithm if it is a symmetric key."
-      - "**The method is not supported**: servers differ much here."
+      - "**The method is not supported**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Cosmian has HKDF."
     related: [create, encrypt, hash, mac]
   create_split_key:
     short: Makes a key in parts, or splits one the server has.
@@ -98,7 +97,7 @@ Making and storing objects:
       a different person or server.
     wrong:
       - "**The threshold and the method do not agree**: with XOR every part is needed, so the threshold is the number of parts."
-      - "**The method is not supported**: many servers have XOR alone."
+      - "**The method is not supported**: Cosmian KMS 5.30.0 has XOR alone."
       - "**The original key is still there**: splitting a key does not destroy it."
     related: [join_split_key, create, get]
   join_split_key:
@@ -136,7 +135,7 @@ Reading and finding objects:
       *Import* needs to store the object in another server as it was, with the
       same identifier.
     wrong:
-      - "**The server refuses**: exporting is often a permission of its own, and a key that is not *Extractable* is never given."
+      - "**The server refuses**: a key that is not *Extractable* is never given."
       - "**The object is destroyed**: its attributes come back, its key does not."
       - "**Some attributes mean nothing elsewhere**: a *Link* names an object of the first server."
     related: [import, get, get_attributes]
@@ -167,7 +166,7 @@ Reading and finding objects:
       fails, the rest has no object to work on.
     wrong:
       - "**A denial may come without an error**: look at the fields of the answer. One that repeats a value of the request is saying no to it."
-      - "**Servers differ**: some refuse the operation instead of answering with the values."
+      - "**A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values."
       - "**It reserves nothing**: what was allowed may not be a moment later. *Get Usage Allocation* reserves."
     related: [get_usage_allocation, obtain_lease, locate, get]
 
@@ -178,7 +177,7 @@ Life of an object:
       Moves an object from the state Pre-Active to Active, with its
       *Activation Date* now. Only an Active key encrypts, signs or derives.
     wrong:
-      - "**It is not Pre-Active**: an object is activated once. One that is already Active is refused by most servers."
+      - "**It is not Pre-Active**: an object is activated once, and KMIP allows it only in that state."
       - "**A pair is two objects**: the private and the public key are activated each on its own."
     related: [create, encrypt, revoke, destroy]
   revoke:
@@ -219,7 +218,7 @@ Life of an object:
     wrong:
       - "**It is still Active**: revoke it first (*Revoke*, or *Deactivate* in 3.0)."
       - "**It cannot be undone**: what only that key could decrypt is lost."
-      - "**A pair is two objects**: some servers destroy both keys with one, and others do not."
+      - "**A pair is two objects**: each key is destroyed with a request of its own."
       - "**The name may stay taken** by the record of the destroyed object."
     related: [revoke, deactivate, obliterate, archive]
   obliterate:
@@ -230,7 +229,7 @@ Life of an object:
       another object may use it. It is new in KMIP 3.0.
     wrong:
       - "**The connection is in 2.0 or 2.1**: the library refuses it before sending anything."
-      - "**The server refuses**: the standard asks for a special permission, and a server may keep it for its administrators."
+      - "**The server refuses**: KMIP asks for a special permission, and Utimaco ESKM 8.54.9 denies the operation."
       - "**It cannot be undone, and leaves no record** of the object."
     related: [destroy, deactivate]
   archive:
@@ -242,7 +241,7 @@ Life of an object:
     wrong:
       - "**Nothing seems to change**: the server may archive it later, or never."
       - "**Later operations fail**: an archived object is not found by *Locate*, unless asked for, nor returned by *Get*."
-      - "**Few servers have it.** *Query* says so."
+      - "**Not every server has it**: Cosmian KMS 5.30.0 does not. *Query* lists the operations of a server."
     related: [recover, locate, destroy]
   recover:
     short: Brings an archived object back.
@@ -252,7 +251,6 @@ Life of an object:
       answer later, to a request sent asynchronously.
     wrong:
       - "**It takes longer than the client waits**: raise the timeout for this call, or send it asynchronously and *Poll*."
-      - "**The object is not archived**: servers refuse it."
     related: [archive, get, poll]
   re_key:
     short: Replaces a symmetric key with a new one that has its attributes.
@@ -366,12 +364,13 @@ Attributes:
     about: |
       The server does the sum, so two programs that count on the same object
       do not overwrite each other, as they would reading and then setting.
-      Numbers and intervals are incremented and decremented; a Boolean is
-      negated. One the object does not have counts as zero, or false.
+      Numbers, intervals and dates are incremented and decremented; a number
+      or a Boolean is negated. One the object does not have counts as zero, or
+      false.
     wrong:
       - "**The attribute has several values**: the server refuses."
-      - "**The attribute is not a number or a Boolean**, or is read-only."
-      - "**Few servers have it.** *Query* says so."
+      - "**The attribute is not a number, an interval, a date or a Boolean**, or is read-only."
+      - "**None of the servers tested carried it out**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
     related: [set_attribute, modify_attribute, get_attributes]
 
 Cryptography on the server:
@@ -482,11 +481,10 @@ Cryptography on the server:
   rng_retrieve:
     short: Returns random bytes of the server.
     about: |
-      Random data from the server's generator, usually that of its
-      cryptographic module. To make a key, use *Create*: it does not leave
-      the server.
+      Random data from the server's generator. To make a key, use *Create*:
+      it does not leave the server.
     wrong:
-      - "**Too many at once**: servers limit how many bytes they return. Ask several times."
+      - "**The length is in bytes**, not in bits."
     related: [rng_seed, create]
   rng_seed:
     short: Gives the server's random generator more seed.
@@ -495,20 +493,19 @@ Cryptography on the server:
       and answer zero, which is not an error.
     wrong:
       - "**Zero bytes used**: the server does not take seeds from clients."
-      - "**Few servers allow it.**"
     related: [rng_retrieve]
 
 Certificates:
   certify:
     short: Issues a certificate for a public key.
     about: |
-      The server signs a certificate, with the authority it is configured
-      with, and stores it. The request names a public key of the server or
-      brings a certificate request (PKCS#10) made elsewhere. The certificate
-      is then read with *Get*.
+      The server signs a certificate and stores it; who signs is the server's
+      to say. The request names a public key of the server or brings a
+      certificate request (PKCS#10) made elsewhere. The certificate is then
+      read with *Get*.
     wrong:
       - "**No authority is configured** in the server, or this client may not use it."
-      - "**The subject is missing**: without a certificate request, it goes in the attributes, and servers differ in how they want it."
+      - "**The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own."
       - "**The request and the attributes disagree**: the certificate request wins."
     related: [re_certify, get, validate, create_key_pair]
   re_certify:
@@ -541,8 +538,8 @@ Certificates:
       makes the key too, and its private key is read with *Get*.
     wrong:
       - "**The old certificate stops working**: the new one, with its key, has to be stored before closing the connection."
-      - "**It is too late**: servers refuse it when the current certificate has expired or was revoked."
-      - "**Few servers have it.**"
+      - "**It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired."
+      - "**None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it."
     related: [certify, get]
 
 The server and the session:
@@ -564,7 +561,7 @@ The server and the session:
       the server has to say.
     wrong:
       - "**A part is missing**: the server has nothing to say of that function, or does not know it. It is not an error."
-      - "**What it lists and what it does are not always the same**: a server may list an operation and refuse it to this client, or for this type of key."
+      - "**What it lists and what it does are not always the same**: Utimaco ESKM 8.54.9 lists *Adjust Attribute* and *Set Endpoint Role*, and denies both."
     related: [discover_versions, ping]
   ping:
     short: Checks that the server answers.
@@ -593,7 +590,7 @@ The server and the session:
     wrong:
       - "**The ticket is a credential**: who has it is the client. Keep it as a password, and end it with *Logout*."
       - "**The ticket is not sent by itself**: it goes as a credential in the requests that follow."
-      - "**Few servers have it**: most authenticate with the certificate of the TLS connection."
+      - "**The ticket may not be what authenticates**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 give a ticket, and also do the request without any credential."
     related: [logout, delegated_login]
   delegated_login:
     short: Gets a ticket for somebody else, for only some operations.
@@ -604,14 +601,14 @@ The server and the session:
     wrong:
       - "**A right that says too much**: one without objects is a right over every object."
       - "**The ticket is a credential**: send it by a safe way."
-      - "**Few servers have it.**"
+      - "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 and PQCToday KMIP 0.17.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
     related: [login, logout]
   logout:
     short: Ends a ticket.
     about: |
       The server stops accepting the ticket of *Login* or *Delegated Login*.
     wrong:
-      - "**The ticket already expired**: servers may refuse it, and there is nothing to do."
+      - "**The ticket already expired**: there is nothing left to end, and a refusal needs no action."
     related: [login, delegated_login]
   set_endpoint_role:
     short: Exchanges the roles of client and server on this connection.
@@ -623,7 +620,7 @@ The server and the session:
     wrong:
       - "**The connection has to stay open**: with one connection for each request there is nobody to ask."
       - "**Nothing else can be sent meanwhile**: until the roles are exchanged back, this end only answers."
-      - "**Few servers have it.**"
+      - "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
     related: [put, notify, query]
   get_constraints:
     short: Asks what limits the server puts on the attributes of new objects.
@@ -670,14 +667,15 @@ The server and the session:
       not read them.
     wrong:
       - "**The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`."
-      - "**The correlation value has to be sent back**: it is the session of PKCS#11."
-      - "**Few servers have it.**"
+      - "**The correlation value has to be sent back**: the one an answer brings goes in the next request."
+      - "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
     related: [query]
   interop:
     short: Tells a server under test where a test case begins and ends.
     about: |
-      For the interoperability tests of OASIS: the server puts itself in a
-      known state before each case. A server in production must not have it.
+      For the interoperability tests of OASIS: the client says that a test
+      case begins or has ended, and *Reset* takes the server back to the state
+      it had when the tests began. A server in production must not have it.
     wrong:
       - "**The server refuses it**: that is how it should be outside a test."
       - "***Reset* may empty the server**: never send it to one with keys that matter."
@@ -694,7 +692,7 @@ Requests answered later:
     wrong:
       - "**Asking without a pause**: wait between one and the next."
       - "**A limit looked at between requests**: one on its way can take as long as the timeout of the connection."
-      - "**The value is of no use twice**: once the result is given, the server forgets it."
+      - "**The value may be of no use twice**: once the result is given, the server may forget it."
       - "**The server did it at once**: one that is asked to answer later may not, and the first answer is the result."
     related: [cancel, process, query_asynchronous_requests]
   cancel:

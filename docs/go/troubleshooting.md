@@ -255,8 +255,8 @@ The words in parentheses are OpenSSL's reason. `self-signed certificate in
 certificate chain` and `unable to get local issuer certificate` mean that
 the authority that signed the server's certificate is not one the client
 trusts. Without `CAFile` the client trusts the authorities OpenSSL finds on
-the machine; a KMIP server's certificate is usually signed by a private
-one. Give it:
+the machine, and the one that signed the server's certificate may be a
+private one. Give it:
 
 ```go
 func trusting() *kmipkit.Options {
@@ -302,13 +302,13 @@ sees:
 error: KMIPKit: the other end closed the connection
 ```
 
-Other servers send a TLS alert, which the message has by its name in
+A server may send a TLS alert instead, which the message has by its name in
 OpenSSL:
 `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad
 certificate`, `alert certificate expired`
 ([as the Rust guide shows](../rust/troubleshooting.md#the-server-does-not-accept-the-client)).
 The server asks every client for a certificate, and this one sent none or
-one it does not trust. Most KMIP servers know the user by that certificate:
+one it does not trust. A KMIP server knows the user by that certificate:
 `CertificateFile` and `KeyFile` ([mutual TLS](connecting.md#client-certificates-mutual-tls)).
 
 With TLS 1.3 the refusal arrives after the handshake, with the first
@@ -381,7 +381,7 @@ otherwise) and fails with the kind `TIMEOUT`;
 ## The first request fails or hangs
 
 The client and the server do not speak the same thing on that port. KMIP
-travels straight over TLS or as HTTPS requests, each usually on its own
+travels straight over TLS or as HTTPS requests, which may be on another
 port, and in three encodings:
 
 | The client | The port | What is seen |

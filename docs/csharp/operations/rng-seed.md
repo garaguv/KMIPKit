@@ -68,7 +68,6 @@ static byte[] SeedAndRetrieve(Client client, byte[] fromHardware, int length)
 ## What can go wrong
 
 - **Zero bytes used**: the server does not take seeds from clients.
-- **Few servers allow it.**
 
 ## Related
 

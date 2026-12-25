@@ -99,8 +99,9 @@ func encryptStream(
 }
 ```
 
-Not every server takes data in parts. If it fails halfway, throw away what
-was written: without the tag it cannot be checked.
+Not every server takes data in parts: PQCToday KMIP 0.17.0 does not. If it
+fails halfway, throw away what was written: without the tag it cannot be
+checked.
 
 <!-- generated: reference -->
 
