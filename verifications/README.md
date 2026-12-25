@@ -112,7 +112,7 @@ time, because some checks change what the whole server does for a moment.
 | C | `make`, a C compiler, OpenSSL with its headers | `CC` |
 | Java | JDK 22 or later and Maven | `JAVA_HOME`, `MVN` |
 | C# | .NET 8 SDK | `DOTNET` |
-| C++ | `cmake`, a C++20 compiler with `std::format` (GCC 13, Clang 17 or later), OpenSSL with its headers | `CMAKE`, `CXX` |
+| C++ | `cmake`, a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), OpenSSL with its headers | `CMAKE`, `CXX` |
 | Python | `verifications/python/.venv`, [installed once](python/README.md#installing) | |
 | Go | `go`, `pkg-config`, a C compiler | `GO` |
 | Node.js | Node.js 22.18 or later with npm, a C compiler | `NODE`, `NPM` |

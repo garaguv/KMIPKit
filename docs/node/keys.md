@@ -94,8 +94,8 @@ console.log('private key', ec.privateKeyUniqueIdentifier);
 ```
 
 `privateKeyAttributes` and `publicKeyAttributes` are for one key only: a name
-goes there, since KMIP gives a name to one object only, and `name` gives the
-same to both, which Utimaco ESKM 8.54.9 refuses;
+goes there, since KMIP gives a name to one object only (Utimaco ESKM 8.54.9
+holds to it, `NOT_UNIQUE`), and `name` gives the same to both;
 `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another
 is *[Derive Key](operations/derive-key.md)*, and a split key *[Create Split
 Key](operations/create-split-key.md)*. A secret that is not a key (a

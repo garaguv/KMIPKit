@@ -104,8 +104,8 @@ A key pair is created in one request, with attributes for both halves and
 for each: the algorithm and the length, and `WithName` and `WithAttribute`,
 go in the common attributes; `WithKeyPairUsage(private, public)`,
 `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key.
-A name is of one object only, so give each key its own: `WithName` gives the
-same to both, which Utimaco ESKM 8.54.9 refuses:
+In KMIP a name is of one object only, and Utimaco ESKM 8.54.9 holds to it
+(`NOT_UNIQUE`), so give each key its own: `WithName` gives the same to both:
 
 ```go
 func rsaKeyPair(ctx context.Context, client *kmipkit.Client) (private, public kmipkit.ID, err error) {
