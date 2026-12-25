@@ -362,8 +362,7 @@ issue one for a public key it holds (or for a certificate request);
 *Get* returns it in DER.
 
 ```java
-// Without an issuer, the certificate is signed with the private key of the
-// same pair: self-signed. The subject is one attribute per field.
+// The subject is one attribute per field.
 Id issued = client.certify(publicKey)
     .attribute(Item.enumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509))
     .attribute(Item.text(Tag.CERTIFICATE_SUBJECT_CN, "service.example.com"))
@@ -379,6 +378,11 @@ if (fetched.objectType() == ObjectType.CERTIFICATE) {
 
 The DER bytes are what `java.security.cert.CertificateFactory` reads, for a
 program that wants an `X509Certificate`.
+
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed), which is why the program makes that key with *Certificate
+Sign*.
 
 - `client.reCertify(...)` renews one. `client.validate(...)` asks the server
   to validate a chain, given as certificates or as identifiers.

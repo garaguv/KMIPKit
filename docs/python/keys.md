@@ -418,8 +418,10 @@ value = got.object.child(Tag.CERTIFICATE_VALUE)
 der = value.get_bytes() if value is not None else None   # the certificate, in DER
 ```
 
-Without an issuer the certificate is self-signed with the private key of
-the pair. A certificate request made elsewhere is given as
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed), which is why that key was made with *Certificate Sign*. A
+certificate request made elsewhere is given as
 `certificate_request_type` and `certificate_request_value` instead of the
 public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0
 refuses the attributes of KMIP for it and reads a structure of its own,

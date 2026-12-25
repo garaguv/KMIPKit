@@ -60,9 +60,9 @@ def example(client: Client, private_key: str, public_key: str) -> str:
     common_name = unique_name("certificate")
 
     # Certify the public key. The request names no authority, and KMIP leaves
-    # to the server which one signs then: it may be the private key of the
-    # same pair (self-signed), which is why that key was made with
-    # Certificate Sign.
+    # to the server which one signs then. Cosmian KMS 5.30.0 signs with the
+    # private key of the same pair (self-signed), which is why that key was
+    # made with Certificate Sign.
     if for_cosmian():
         # A vendor's attribute goes in the list as the item it is.
         attributes = Attributes().add_item(cosmian_subject(common_name))
@@ -91,7 +91,7 @@ def show(client: Client, certificate: str) -> None:
 
 
 def with_key_pair(client: Client) -> None:
-    # The private key signs the certificate (CERTIFICATE_SIGN); the public
+    # The private key may sign certificates (CERTIFICATE_SIGN); the public
     # key is the one certified.
     pair = client.create_key_pair(
         CryptographicAlgorithm.RSA,

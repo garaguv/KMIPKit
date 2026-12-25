@@ -350,6 +350,10 @@ if (fetched.ObjectType == ObjectType.Certificate)
 
 The DER bytes can be loaded directly into `new X509Certificate2(der)` if needed.
 
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed).
+
 - `client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the
   server to validate a certificate chain.
 - An existing certificate is stored with
