@@ -85,8 +85,10 @@ static void pair(kmip_client *client, uint32_t algorithm, int32_t length, char *
     if (length > 0) {
         CHECK(kmip_attributes_add_integer(common, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, length));
     }
-    CHECK(kmip_attributes_add_usage(of_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN));
-    CHECK(kmip_attributes_add_usage(of_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY));
+    CHECK(kmip_attributes_add_usage(of_private, KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN |
+                                                    KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT));
+    CHECK(kmip_attributes_add_usage(of_public, KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY |
+                                                   KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT));
     kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
     request.common_attributes = common;
     request.private_key_attributes = of_private;
@@ -96,11 +98,13 @@ static void pair(kmip_client *client, uint32_t algorithm, int32_t length, char *
     ids[0] = strdup(made.private_key_unique_identifier.text);
     ids[1] = strdup(made.public_key_unique_identifier.text);
     kmip_response_free(&made);
-    kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
-    activate.unique_identifier.text = ids[0];
-    kmip_activate_response active = KMIP_ACTIVATE_RESPONSE_INIT;
-    OK(kmip_activate(client, &activate, &active, &error));
-    kmip_response_free(&active);
+    for (int at = 0; at < 2; at++) {
+        kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
+        activate.unique_identifier.text = ids[at];
+        kmip_activate_response active = KMIP_ACTIVATE_RESPONSE_INIT;
+        OK(kmip_activate(client, &activate, &active, &error));
+        kmip_response_free(&active);
+    }
     kmip_attributes_free(common);
     kmip_attributes_free(of_private);
     kmip_attributes_free(of_public);
@@ -185,6 +189,63 @@ static void every_scheme(kmip_client *client)
     free_ids(ids);
 }
 
+/* What the server encrypts with the public key, decrypted with the private one:
+ * with the same hash in the mask, which is 0, and with another. */
+static void decrypts(kmip_client *client)
+{
+    static const uint8_t plain[] = {1, 2, 3, 4, 5};
+    const uint32_t hash = KMIP_HASHING_ALGORITHM_SHA_256;
+    const uint32_t masks[] = {0, KMIP_HASHING_ALGORITHM_SHA_1};
+    char *ids[2];
+    kmip_signing_key *key = NULL;
+    kmip_buffer out = KMIP_BUFFER_INIT;
+    kmip_error *error = NULL;
+    pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, ids);
+    OK(kmip_signing_key_read(client, ids[0], ids[1], &key, &error));
+    for (size_t at = 0; at < 2; at++) {
+        kmip_cryptographic_parameters oaep = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+        oaep.padding_method = KMIP_PADDING_METHOD_OAEP;
+        oaep.hashing_algorithm = hash;
+        oaep.mask_generator_hashing_algorithm = masks[at] != 0 ? masks[at] : hash;
+        kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
+        request.unique_identifier.text = ids[1];
+        kmip_item *parameters = kmip_item_cryptographic_parameters(&oaep);
+        request.cryptographic_parameters = parameters;
+        request.data.data = plain;
+        request.data.len = sizeof plain;
+        kmip_encrypt_response sealed = KMIP_ENCRYPT_RESPONSE_INIT;
+        OK(kmip_encrypt(client, &request, &sealed, &error));
+        OK(kmip_signing_key_decrypt(key, client, hash, masks[at], sealed.data.data,
+                                    sealed.data.len, &out, &error));
+        CHECK(out.len == sizeof plain && memcmp(out.data, plain, sizeof plain) == 0);
+        kmip_buffer_free(&out);
+        /* With the other mask it is not right, which the server says. */
+        CHECK(STATUS(kmip_signing_key_decrypt(key, client, hash, masks[1 - at], sealed.data.data,
+                                              sealed.data.len, &out, &error)) ==
+              KMIP_STATUS_SERVER);
+        CHECK(out.data == NULL);
+        kmip_response_free(&sealed);
+        kmip_item_free(parameters);
+    }
+    CHECK(STATUS(kmip_signing_key_decrypt(key, client, 0, 0, plain, 5, &out, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_signing_key_decrypt(key, client, hash, 0x7777, plain, 5, &out, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(STATUS(kmip_signing_key_decrypt(key, client, KMIP_HASHING_ALGORITHM_MD5, 0, plain, 5,
+                                          &out, &error)) == KMIP_STATUS_CONFIGURATION);
+    CHECK(STATUS(kmip_signing_key_decrypt(NULL, client, hash, 0, plain, 5, &out, &error)) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_signing_key_free(key);
+    free_ids(ids);
+    /* An EC key does not decrypt. */
+    pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, ids);
+    OK(kmip_signing_key_read(client, ids[0], ids[1], &key, &error));
+    CHECK(STATUS(kmip_signing_key_decrypt(key, client, hash, 0, plain, 5, &out, &error)) ==
+          KMIP_STATUS_CONFIGURATION);
+    kmip_signing_key_free(key);
+    free_ids(ids);
+}
+
 static void refusals(kmip_client *client)
 {
     kmip_error *error = NULL;
@@ -243,6 +304,7 @@ int main(void)
     OK(kmip_connect(&given, &client, &error));
     if (client != NULL) {
         every_scheme(client);
+        decrypts(client);
         refusals(client);
     }
     kmip_client_free(client);

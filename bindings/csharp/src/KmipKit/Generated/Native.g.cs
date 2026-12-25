@@ -903,6 +903,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_signing_key_sign(nint key, nint client, uint hashingAlgorithm, uint paddingMethod, [MarshalAs(UnmanagedType.U1)] bool digested, nint data, nuint dataLen, nint signature, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_signing_key_decrypt(nint key, nint client, uint hashingAlgorithm, uint maskHashingAlgorithm, nint ciphertext, nuint ciphertextLen, nint plaintext, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_signing_key_free(nint key);
 
     [LibraryImport(LibraryName)]
@@ -1323,6 +1326,7 @@ internal static unsafe partial class Native
         "kmip_signing_key_private_key",
         "kmip_signing_key_public_key",
         "kmip_signing_key_sign",
+        "kmip_signing_key_decrypt",
         "kmip_signing_key_free",
         "kmip_byok_wrap",
         "kmip_transfer",

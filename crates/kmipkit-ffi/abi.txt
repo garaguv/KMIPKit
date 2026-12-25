@@ -1766,6 +1766,7 @@ struct-sized kmip_signature_verify_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
 opaque kmip_signing_key
+function kmip_signing_key_decrypt(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_signing_key_free(kmip_signing_key *) -> void
 function kmip_signing_key_private_key(const kmip_signing_key *) -> const char *
 function kmip_signing_key_public_key(const kmip_signing_key *, size_t *) -> const uint8_t *

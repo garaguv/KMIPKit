@@ -2459,6 +2459,10 @@ static void call_kmip_signing_key_sign(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, bool, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, (uint32_t)a[3].u, a[4].b, a[5].p, (size_t)a[6].u, a[7].p, a[8].p);
 }
+static void call_kmip_signing_key_decrypt(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, (uint32_t)a[3].u, a[4].p, (size_t)a[5].u, a[6].p, a[7].p);
+}
 static void call_kmip_signing_key_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_signing_key *))f)(a[0].p);
@@ -3512,6 +3516,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_signing_key_private_key", call_kmip_signing_key_private_key, "p", 'p'},
     {"kmip_signing_key_public_key", call_kmip_signing_key_public_key, "pp", 'p'},
     {"kmip_signing_key_sign", call_kmip_signing_key_sign, "ppuubpzpp", 'u'},
+    {"kmip_signing_key_decrypt", call_kmip_signing_key_decrypt, "ppuupzpp", 'u'},
     {"kmip_signing_key_free", call_kmip_signing_key_free, "p", 'v'},
     {"kmip_byok_wrap", call_kmip_byok_wrap, "ppupzppp", 'u'},
     {"kmip_transfer", call_kmip_transfer, "ppppppp", 'u'},

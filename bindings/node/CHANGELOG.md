@@ -33,6 +33,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `Listener.incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
   server holds no other; and `Listener.address`, the whole address a listener is at
   ([docs/node/server-requests.md](../../docs/node/server-requests.md)).
+- `KmipKey.decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
 ### Fixed
 

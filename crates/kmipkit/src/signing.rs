@@ -1,5 +1,5 @@
 //! A private key that stays in the KMS, for the libraries and the TLS stacks
-//! that sign with a key they are given.
+//! that sign, or decrypt, with a key they are given.
 //!
 //! [`SigningKey`] asks the KMS for the signature, and has it as those
 //! libraries want it: RSA PKCS#1 v1.5 and PSS, ECDSA in DER, and Ed25519. It
@@ -38,12 +38,12 @@ use openssl::sign::{RsaPssSaltlen, Verifier};
 
 use crate::protocol::attributes::CryptographicParameters;
 use crate::protocol::objects::{KeyMaterial, ManagedObject};
-use crate::protocol::operations::{Data, SignRequest};
+use crate::protocol::operations::{Data, DecryptRequest, SignRequest};
 use crate::spec::{
     CryptographicAlgorithm, DigitalSignatureAlgorithm, HashingAlgorithm, KeyFormatType,
     MaskGenerator, PaddingMethod, RecommendedCurve,
 };
-use crate::{Client, Error};
+use crate::{Client, Error, Secret};
 
 /// The shortest RSA key that signs here: what JWS (RFC 7518 §3.3 and §3.5) and
 /// NIST SP 800-131A ask for.
@@ -177,6 +177,53 @@ impl SigningKey {
             )));
         }
         self.signed(client, scheme, Input::Digest(digest))
+    }
+
+    /// What `ciphertext` has, with one *Decrypt*: RSA-OAEP, for whoever
+    /// encrypted with the public key. The private key must have *Decrypt* in
+    /// its *Cryptographic Usage Mask*.
+    ///
+    /// `hash` is SHA-1, SHA-256, SHA-384 or SHA-512; `mask` is that of MGF1, one
+    /// of the same, and `None` for the same as `hash`. Another hash, and a key
+    /// that is not RSA, fail with [`Error::Key`], and nothing is sent.
+    ///
+    /// There is no PKCS#1 v1.5: who can see whether it failed can decrypt what
+    /// others encrypted. Nor is there a label.
+    pub fn decrypt(
+        &self,
+        client: &mut Client,
+        hash: HashingAlgorithm,
+        mask: Option<HashingAlgorithm>,
+        ciphertext: &[u8],
+    ) -> Result<Secret<Vec<u8>>, Error> {
+        use HashingAlgorithm::{Sha1, Sha256, Sha384, Sha512};
+        if self.public.key.id() != Id::RSA {
+            return Err(Error::Key("only an RSA key decrypts".into()));
+        }
+        let mask = mask.unwrap_or(hash);
+        for hash in [hash, mask] {
+            if !matches!(hash, Sha1 | Sha256 | Sha384 | Sha512) {
+                return Err(Error::Key(format!(
+                    "RSA-OAEP takes SHA-1, SHA-256, SHA-384 or SHA-512, not {hash:?}"
+                )));
+            }
+        }
+        let answer = client.send(&DecryptRequest {
+            unique_identifier: Some(self.private_key.as_str().into()),
+            cryptographic_parameters: Some(CryptographicParameters {
+                padding_method: Some(PaddingMethod::Oaep.into()),
+                hashing_algorithm: Some(hash.into()),
+                cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
+                mask_generator: Some(MaskGenerator::Mgf1.into()),
+                mask_generator_hashing_algorithm: Some(mask.into()),
+                ..Default::default()
+            }),
+            data: Some(Data::from(ciphertext)),
+            ..Default::default()
+        })?;
+        answer
+            .data
+            .ok_or_else(|| Error::UnexpectedResponse("the KMS's Decrypt has no Data".into()))
     }
 
     fn signed(

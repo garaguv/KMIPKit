@@ -1,4 +1,4 @@
-// A private key that stays in the KMS and signs, by the name it has there
+// A private key that stays in the KMS and signs, or decrypts, by the name it has there
 // (docs/platform-keys.md). Node.js has no interface for a key like it: what
 // takes a function that signs can call it, and `node:tls` cannot.
 
@@ -29,6 +29,24 @@ export interface SignOptions {
 }
 const OPTIONS: ReadonlySet<string> = new Set(['hashingAlgorithm', 'paddingMethod', 'digested']);
 
+/** How a `KmipKey` of RSA decrypts: with OAEP, whose mask is MGF1. */
+export interface OaepOptions {
+  /** SHA-1, SHA-256, SHA-384 or SHA-512. */
+  hashingAlgorithm: HashingAlgorithm;
+  /** That of the mask, one of the same; none for the same as `hashingAlgorithm`. */
+  maskHashingAlgorithm?: HashingAlgorithm | null | undefined;
+}
+const OAEP_OPTIONS: ReadonlySet<string> = new Set(['hashingAlgorithm', 'maskHashingAlgorithm']);
+
+type Ask = (
+  key: Pointer,
+  client: Pointer,
+  data: Pointer,
+  length: number,
+  out: Pointer,
+  error: Pointer,
+) => Promise<number>;
+
 /**
  * A pair of the KMS that signs: its private key by its name, and its public key.
  *
@@ -36,7 +54,7 @@ const OPTIONS: ReadonlySet<string> = new Set(['hashingAlgorithm', 'paddingMethod
  *     const signature = await key.sign(message, { hashingAlgorithm: HashingAlgorithm.SHA_256 });
  *     verify('sha256', message, key.publicKey, signature); // of node:crypto
  *
- * RSA of 2048 bits or more, P-256, P-384, P-521 and Ed25519. Each signature is one *Sign* with a
+ * RSA of 2048 bits or more, which also decrypts, P-256, P-384, P-521 and Ed25519. Each signature is one *Sign* with a
  * client of the pool, which is the program's to close, once nothing uses the key. The key does not
  * change, has nothing secret and nothing to close. It needs kmipkit_c 1.3.0.
  */
@@ -88,27 +106,35 @@ export class KmipKey {
     const hash = number(hashingAlgorithm ?? 0, 'uint32_t', 'SignOptions.hashingAlgorithm');
     const padding = number(paddingMethod ?? 0, 'uint32_t', 'SignOptions.paddingMethod');
     const isDigest = flag(digested ?? false, 'SignOptions.digested');
+    return await this.#ask(bytes(data, 'data'), (key, of, d, dl, out, error) =>
+      off().kmip_signing_key_sign(key, of, hash, padding, isDigest, d, dl, out, error),
+    );
+  }
+
+  /** What `data` has, with one *Decrypt*: RSA-OAEP without a label, for whoever encrypted with
+   * `publicKey`. The private key must have *Decrypt* in its *Cryptographic Usage Mask*. Another hash,
+   * and a key that is not RSA, are a `ConfigurationError`, and nothing is sent. The plaintext is the
+   * program's to erase. It needs kmipkit_c 1.4.0. */
+  async decrypt(data: Uint8Array, options: OaepOptions): Promise<Buffer> {
+    const { hashingAlgorithm, maskHashingAlgorithm } = fields(options, OAEP_OPTIONS, 'OaepOptions');
+    const hash = number(hashingAlgorithm, 'uint32_t', 'OaepOptions.hashingAlgorithm');
+    const mask = number(maskHashingAlgorithm ?? 0, 'uint32_t', 'OaepOptions.maskHashingAlgorithm');
+    return await this.#ask(bytes(data, 'data'), (key, of, d, dl, out, error) =>
+      off().kmip_signing_key_decrypt(key, of, hash, mask, d, dl, out, error),
+    );
+  }
+
+  /** What `call` leaves in its `kmip_buffer`, with a client of the pool. */
+  async #ask(data: Uint8Array, call: Ask): Promise<Buffer> {
     // Copied before anything waits for a client.
-    const given = Buffer.from(bytes(data, 'data'));
+    const given = Buffer.from(data);
     try {
       return await this.#life.use((key) =>
         this.#pool.use((client) =>
           Client.within(client, async (of, keep) => {
             const out = keep.struct(ffi.kmip_buffer);
             const [d, dl] = [keep.bytes(given), given.length];
-            await attemptOff(keep, (error) =>
-              off().kmip_signing_key_sign(
-                key,
-                of,
-                hash,
-                padding,
-                isDigest,
-                d,
-                dl,
-                out.address,
-                error,
-              ),
-            );
+            await attemptOff(keep, (error) => call(key, of, d, dl, out.address, error));
             return takeBuffer(out);
           }),
         ),

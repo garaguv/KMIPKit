@@ -5354,6 +5354,30 @@ kmip_status kmip_signing_key_sign(
     kmip_error **error);
 
 /**
+ * Decrypts with one *Decrypt* of `client`, with RSA-OAEP, what was encrypted
+ * with the public key. `plaintext` receives it: `kmip_buffer_free` erases it. The
+ * private key must have *Decrypt* in its *Cryptographic Usage Mask*.
+ *
+ * `hashing_algorithm` is `KMIP_HASHING_ALGORITHM_SHA_1`, `..._SHA_256`,
+ * `..._SHA_384` or `..._SHA_512`; `mask_hashing_algorithm` is that of MGF1, one of
+ * the same, and 0 for the same as `hashing_algorithm`. Another value of KMIP, and
+ * a key that is not RSA, fail with `KMIP_STATUS_CONFIGURATION`, and a number that
+ * is none with `KMIP_STATUS_INVALID_ARGUMENT`; nothing is sent.
+ *
+ * There is no PKCS#1 v1.5: who can see whether it failed can decrypt what others
+ * encrypted. Nor is there a label.
+ */
+kmip_status kmip_signing_key_decrypt(
+    const kmip_signing_key *key,
+    kmip_client *client,
+    uint32_t hashing_algorithm,
+    uint32_t mask_hashing_algorithm,
+    const uint8_t *ciphertext,
+    size_t ciphertext_len,
+    kmip_buffer *plaintext,
+    kmip_error **error);
+
+/**
  * Frees a key. Null is accepted.
  */
 void kmip_signing_key_free(kmip_signing_key *key);

@@ -1289,6 +1289,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_mac_verify_response", "MACVerifyResponse"},
     {"kmip_obliterate_response", "ObliterateResponse"},
     {"kmip_re_certify_response", "ReCertifyResponse"},
+    {"kmip_signing_key_decrypt", "KmipKey::decrypt"},
     {"KMIP_DRBG_ALGORITHM_CTR", "spec::DRBGAlgorithm::CTR"},
     {"KMIP_ITEM_TYPE_INTERVAL", "spec::ItemType::Interval"},
     {"KMIP_KEY_ROLE_TYPE_MKAC", "spec::KeyRoleType::MKAC"},

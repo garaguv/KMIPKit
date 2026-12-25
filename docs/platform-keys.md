@@ -101,8 +101,22 @@ It is synchronous, but in Node.js, where `sign` gives a promise.
 
 ## Decrypting
 
-An RSA key also decrypts in C#, Python and Go, whose interface for keys has it: **with
-OAEP only**, with one *Decrypt*. In the other languages use *Decrypt* itself.
+An RSA key also decrypts, **with OAEP only**, with one *Decrypt* of the KMS. The private key
+needs *Decrypt* in its *Cryptographic Usage Mask*, and whoever encrypts needs only the public key.
+
+| Language | How |
+|---|---|
+| Rust | [`SigningKey::decrypt`](rust/platform-keys.md#decrypting), from 1.4.0 on |
+| C | [`kmip_signing_key_decrypt`](c/platform-keys.md#decrypting), from 1.4.0 on |
+| Java | [A `Cipher`, or `KmipKey.decrypt`](java/platform-keys.md#decrypting), from 1.4.0 on |
+| C# | [`Decrypt` of `KmipRsa`](csharp/platform-keys.md) |
+| C++ | [`KmipKey::decrypt`](cpp/platform-keys.md#decrypting), from 1.4.0 on |
+| Python | [`decrypt` of the key](python/platform-keys.md) |
+| Go | [`Decrypter`](go/platform-keys.md#decrypting) |
+| Node.js | [`KmipKey.decrypt`](node/platform-keys.md#decrypting), from 1.4.0 on |
+
+The hash is SHA-1, SHA-256, SHA-384 or SHA-512, and so is that of the mask (MGF1), which can be
+another. Both sides have to say the same: what was encrypted with other hashes is an error of the KMS.
 
 PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what
 others encrypted, one question at a time, and a KMS says whether it failed. TLS
@@ -132,7 +146,7 @@ Each guide says how: [Python](python/platform-keys.md#tls), [Node.js](node/platf
 - **Exporting it**, in any form: PEM, PKCS#8, PKCS#12, a `KeyStore` file, `pickle`.
 - **.NET, to join it to a certificate** (`CopyWithPrivateKey`): it copies the parameters
   of the private key. [What to do](csharp/platform-keys.md#tls).
-- **ECDH and the RSA key exchange**: these keys sign.
+- **ECDH and the RSA key exchange of TLS 1.2**: these keys sign, and decrypt OAEP.
 
 If TLS has no way in your language, end it in front of the program, in a proxy that
 takes the key by PKCS#11, such as nginx.

@@ -4925,6 +4925,31 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_SIGNING_KEY_DECRYPT =
+        Library.function("kmip_signing_key_decrypt", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Decrypts with one <em>Decrypt</em> of {@code client}, with RSA-OAEP, what was encrypted
+     * with the public key. {@code plaintext} receives it: {@code kmip_buffer_free} erases it. The
+     * private key must have <em>Decrypt</em> in its <em>Cryptographic Usage Mask</em>.
+     *
+     * {@code hashing_algorithm} is {@code KMIP_HASHING_ALGORITHM_SHA_1}, {@code ..._SHA_256},
+     * {@code ..._SHA_384} or {@code ..._SHA_512}; {@code mask_hashing_algorithm} is that of MGF1, one of
+     * the same, and 0 for the same as {@code hashing_algorithm}. Another value of KMIP, and
+     * a key that is not RSA, fail with {@code KMIP_STATUS_CONFIGURATION}, and a number that
+     * is none with {@code KMIP_STATUS_INVALID_ARGUMENT}; nothing is sent.
+     *
+     * There is no PKCS#1 v1.5: who can see whether it failed can decrypt what others
+     * encrypted. Nor is there a label.
+     */
+    static int kmip_signing_key_decrypt(MemorySegment key, MemorySegment client, int hashingAlgorithm, int maskHashingAlgorithm, MemorySegment ciphertext, long ciphertextLen, MemorySegment plaintext, MemorySegment error) {
+        try {
+            return (int) KMIP_SIGNING_KEY_DECRYPT.invokeExact(key, client, hashingAlgorithm, maskHashingAlgorithm, ciphertext, ciphertextLen, plaintext, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_SIGNING_KEY_FREE =
         Library.function("kmip_signing_key_free", FunctionDescriptor.ofVoid(ADDRESS));
 
@@ -6144,6 +6169,7 @@ final class Native {
         "kmip_signing_key_private_key",
         "kmip_signing_key_public_key",
         "kmip_signing_key_sign",
+        "kmip_signing_key_decrypt",
         "kmip_signing_key_free",
         "kmip_byok_wrap",
         "kmip_transfer",

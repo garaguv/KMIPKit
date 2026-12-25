@@ -30,6 +30,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
+import javax.crypto.BadPaddingException;
+import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.ShortBufferException;
+import javax.crypto.spec.OAEPParameterSpec;
+import javax.crypto.spec.PSource;
+import javax.crypto.spec.SecretKeySpec;
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
@@ -253,6 +260,74 @@ class KmipKeyTest {
             SignatureException failed = assertThrows(SignatureException.class, wrong::sign);
             assertEquals(ErrorKind.INVALID_RESPONSE, assertInstanceOf(KmipException.class, failed.getCause()).kind());
         }
+    }
+
+    private static OAEPParameterSpec oaep(String hash, String mask) {
+        return new OAEPParameterSpec(hash, "MGF1", new MGF1ParameterSpec(mask), PSource.PSpecified.DEFAULT);
+    }
+
+    /** The JDK encrypts with the public key, and the KMS decrypts, by the same name and parameters. */
+    @Test
+    void anRsaKeyDecryptsWithOaep() throws Exception {
+        KmipKey rsa = key(CryptographicAlgorithm.RSA, 2048);
+        byte[] plain = "a data key".getBytes();
+        for (String hash : List.of("SHA-1", "SHA-256", "SHA-384", "SHA-512")) {
+            for (String padding : List.of("OAEPPadding", "OAEPWith" + hash + "AndMGF1Padding")) {
+                // Without parameters, those of the name.
+                for (OAEPParameterSpec parameters : new OAEPParameterSpec[] {null, oaep(hash, hash)}) {
+                    Cipher encrypter = Cipher.getInstance("RSA/ECB/" + padding);
+                    encrypter.init(Cipher.ENCRYPT_MODE, rsa.publicKey(), parameters);
+                    assertEquals("SunJCE", encrypter.getProvider().getName());
+                    byte[] sealed = encrypter.doFinal(plain);
+                    Cipher decrypter = Cipher.getInstance("RSA/ECB/" + padding);
+                    decrypter.init(Cipher.DECRYPT_MODE, rsa.privateKey(), encrypter.getParameters());
+                    assertEquals("KMIPKit", decrypter.getProvider().getName());
+                    decrypter.update(sealed, 0, 100);
+                    assertArrayEquals(plain, decrypter.doFinal(sealed, 100, 156));
+                    decrypter.init(Cipher.DECRYPT_MODE, rsa.privateKey(), parameters);
+                    byte[] output = new byte[256];
+                    assertEquals(plain.length, decrypter.doFinal(sealed, 0, 256, output, 0));
+                    assertArrayEquals(plain, java.util.Arrays.copyOf(output, plain.length));
+                    assertThrows(ShortBufferException.class, () -> decrypter.doFinal(sealed, 0, 256, plain, 0));
+                    if (parameters != null) {
+                        assertArrayEquals(plain, rsa.decrypt(sealed, parameters));
+                    }
+                }
+            }
+        }
+        Cipher wrapper = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+        wrapper.init(Cipher.WRAP_MODE, rsa.publicKey());
+        SecretKeySpec secret = new SecretKeySpec(new byte[32], "AES");
+        byte[] wrapped = wrapper.wrap(secret);
+        Cipher unwrapper = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+        unwrapper.init(Cipher.UNWRAP_MODE, rsa.privateKey());
+        assertEquals(secret, unwrapper.unwrap(wrapped, "AES", Cipher.SECRET_KEY));
+        assertThrows(InvalidKeyException.class, () -> unwrapper.unwrap(wrapped, "RSA", Cipher.PRIVATE_KEY));
+        assertThrows(InvalidKeyException.class, () -> unwrapper.unwrap(new byte[256], "AES", Cipher.SECRET_KEY));
+    }
+
+    @Test
+    void whatOaepDoesNotDecryptIsRefused() throws Exception {
+        KmipKey rsa = key(CryptographicAlgorithm.RSA, 2048);
+        Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPPadding", "KMIPKit");
+        assertThrows(InvalidKeyException.class, () -> cipher.init(Cipher.ENCRYPT_MODE, rsa.privateKey()));
+        assertThrows(InvalidKeyException.class, () -> cipher.init(Cipher.DECRYPT_MODE, rsa.publicKey()));
+        for (OAEPParameterSpec refused : List.of(oaep("SHA-224", "SHA-1"), oaep("SHA-256", "MD5"),
+            new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256,
+                new PSource.PSpecified(new byte[] {1})),
+            new OAEPParameterSpec("SHA-256", "MGF2", MGF1ParameterSpec.SHA256, PSource.PSpecified.DEFAULT))) {
+            assertThrows(InvalidAlgorithmParameterException.class,
+                () -> cipher.init(Cipher.DECRYPT_MODE, rsa.privateKey(), refused));
+            assertThrows(InvalidAlgorithmParameterException.class, () -> rsa.decrypt(new byte[256], refused));
+        }
+        cipher.init(Cipher.DECRYPT_MODE, rsa.privateKey());
+        assertThrows(IllegalBlockSizeException.class, () -> cipher.doFinal(new byte[255]));
+        assertThrows(IllegalBlockSizeException.class, () -> cipher.doFinal(new byte[1 << 20]));
+        BadPaddingException failed = assertThrows(BadPaddingException.class, () -> cipher.doFinal(new byte[256]));
+        assertEquals(ErrorKind.SERVER, assertInstanceOf(KmipException.class, failed.getCause()).kind());
+        KmipException error = assertThrows(KmipException.class,
+            () -> key(CryptographicAlgorithm.EC, 256).decrypt(new byte[256], oaep("SHA-256", "SHA-256")));
+        assertEquals(ErrorKind.CONFIGURATION, error.kind());
     }
 
     @Test

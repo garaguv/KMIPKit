@@ -7,7 +7,7 @@ From 1.3.0 on. What it signs with, who hashes and what does not work are on the
 
 A `KmipKey` is a pair of the KMS. Its `privateKey()` is a `java.security.PrivateKey`
 without material (`getEncoded()` is `null`), and `KmipProvider` is the provider of
-the JCA that signs with it. `privateKeyId()` is the identifier of the private key, and
+the JCA that signs, and decrypts, with it. `privateKeyId()` is the identifier of the private key, and
 `publicKey()` the `java.security.PublicKey` of the pair. Register the provider once:
 
 ```java
@@ -56,6 +56,43 @@ than 1 MiB is hashed in the program and sent as a digest too.
 With `RSASSA-PSS` and `NONEwithRSAandMGF1`, call `initSign` before `setParameter`: until it
 has a key, Java does not know which provider it is for.
 
+## Decrypting
+
+An RSA key also decrypts, from 1.4.0 on, with [OAEP only](../platform-keys.md#decrypting). The same
+`Cipher` that encrypts with the public key, in the JDK, decrypts with the key of the KMS:
+
+```java
+import io.github.kmipkit.KmipKey;
+import java.security.GeneralSecurityException;
+import java.security.spec.MGF1ParameterSpec;
+import javax.crypto.Cipher;
+import javax.crypto.spec.OAEPParameterSpec;
+import javax.crypto.spec.PSource;
+
+class Decrypts {
+    static final OAEPParameterSpec SHA256 =
+        new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256, PSource.PSpecified.DEFAULT);
+
+    static byte[] decrypt(KmipKey key, byte[] ciphertext) throws GeneralSecurityException {
+        Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+        cipher.init(Cipher.DECRYPT_MODE, key.privateKey(), SHA256);
+        return cipher.doFinal(ciphertext);
+    }
+
+    static byte[] withoutACipher(KmipKey key, byte[] ciphertext) throws GeneralSecurityException {
+        return key.decrypt(ciphertext, SHA256);
+    }
+}
+```
+
+- The names are `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`, those with `SHA-1`, `SHA-384` and `SHA-512`,
+  and `RSA/ECB/OAEPPadding`, which is SHA-1. **Without parameters the mask has SHA-1**, whatever
+  the name says, as in the JDK; most other libraries use one hash for both, so give the parameters.
+- `Cipher.UNWRAP_MODE` gives a `SecretKey`, and no other kind of key.
+- **The JDK of Oracle loads a `Cipher` only from a provider that they have signed**, and that of
+  KMIPKit is not. There, call `key.decrypt`. OpenJDK (Temurin, Corretto, the packages of the
+  distributions...) has no such limit.
+
 ## TLS
 
 `keyManager` is what `SSLContext` takes, for a server or for a client with a
@@ -100,5 +137,6 @@ and serves TLS.
 A `SignatureException` whose cause is the `KmipException`, which says the
 [kind](errors.md); if the pool is closed, its cause is an `IllegalStateException`. In TLS, the `SSLException` of the handshake has it among its causes.
 
-There is no `Cipher`: the JDK of Oracle loads one only from a provider signed by a
-certificate of theirs. To decrypt, use [*Decrypt*](operations/decrypt.md).
+A `Cipher` throws a `BadPaddingException` with the same causes, also when it is not the padding what
+failed, or an `InvalidKeyException` when it unwraps. `KmipKey.decrypt` throws the `KmipException`
+itself. Parameters that are not of OAEP with those hashes are an `InvalidAlgorithmParameterException`.

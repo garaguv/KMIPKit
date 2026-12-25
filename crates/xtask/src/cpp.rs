@@ -1340,6 +1340,7 @@ fn generate_c_names_cpp(
         ("kmip_signing_key_private_key", "KmipKey::private_key"),
         ("kmip_signing_key_public_key", "KmipKey::public_key"),
         ("kmip_signing_key_sign", "KmipKey::sign"),
+        ("kmip_signing_key_decrypt", "KmipKey::decrypt"),
         ("kmip_signing_key_free", "~KmipKey"),
         ("kmip_byok_wrap", "Byok::wrap"),
         ("kmip_transfer", "Transfer::run"),

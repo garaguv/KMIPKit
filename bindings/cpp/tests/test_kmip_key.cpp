@@ -105,6 +105,31 @@ int main(int argc, char** argv) {
             const auto signature = key.sign(client, std::nullopt, std::nullopt, message);
             KMIP_CHECK(verified("none", false, key.public_key(), text, signature));
         }},
+        {"an_rsa_key_decrypts_with_oaep", [&] {
+            auto client = connected();
+            const auto rsa = pair_of(client, Algorithm::RSA, 2048);
+            const KmipKey key(client, rsa.first, rsa.second);
+            for (const auto& mask : {std::optional<Hash>{}, std::optional{Hash::SHA1}}) {
+                CryptographicParameters oaep;
+                oaep.padding_method = Padding::OAEP;
+                oaep.hashing_algorithm = Hash::SHA256;
+                oaep.mask_generator_hashing_algorithm = mask.value_or(Hash::SHA256);
+                EncryptRequest request;
+                request.unique_identifier = Id::of(rsa.second);
+                request.cryptographic_parameters = oaep.to_item();
+                request.data = OperationData::of(std::span<const std::uint8_t>(message));
+                const auto sealed = client.encrypt(request).data.value();
+                KMIP_CHECK_EQ(hex(key.decrypt(client, Hash::SHA256, sealed.span(), mask).span()), hex(message));
+                (void)error_of<Error>([&] { (void)key.decrypt(client, Hash::SHA384, sealed.span(), mask); },
+                    ErrorKind::Server);
+            }
+            (void)error_of<Error>([&] { (void)key.decrypt(client, Hash::MD5, message); },
+                ErrorKind::Configuration);
+            const auto curve = pair_of(client, Algorithm::EC, 256);
+            const KmipKey other(client, curve.first, curve.second);
+            (void)error_of<Error>([&] { (void)other.decrypt(client, Hash::SHA256, message); },
+                ErrorKind::Configuration);
+        }},
         {"what_would_not_verify_is_refused", [&] {
             auto client = connected();
             const auto pair = pair_of(client, Algorithm::EC, 256);
