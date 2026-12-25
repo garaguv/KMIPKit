@@ -1,4 +1,4 @@
-# 0064. A type for every structure of KMIP, generated, in every language
+# 0065. A type for every structure of KMIP, generated, in every language
 
 **Status:** Accepted · 2026-12-25. Applies [0020](0020-the-bindings.md) (a
 binding offers all that Rust offers) and adds to

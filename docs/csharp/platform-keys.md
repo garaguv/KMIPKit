@@ -27,7 +27,8 @@ more than 1 MiB is hashed in the program and sent as a digest too. `SignHash` of
 `PrivateKeyId` is the identifier of the private key.
 
 `VerifyData` and `Encrypt` are done in the program with the public key. `Decrypt` is
-a *Decrypt* of the KMS, with OAEP only (SHA-1, SHA-256, SHA-384 or SHA-512). .NET has no class for Ed25519.
+a *Decrypt* of the KMS, with OAEP only (SHA-1, SHA-256, SHA-384 or SHA-512). For
+Ed25519 there is [another type](#ed25519).
 
 ## Certificates and requests
 
@@ -57,17 +58,75 @@ a request for CN=web.example.com
 a certificate of CN=web.example.com, issued by CN=Example CA
 ```
 
+## Ed25519
+
+From 1.4.0 on. .NET has no class for an Ed25519 key
+([dotnet/runtime#63174](https://github.com/dotnet/runtime/issues/63174)), so `KmipEd25519`
+is a type of KMIPKit. It signs data, and requests, certificates and revocation lists with
+the `X509SignatureGenerator` it gives:
+
+```csharp
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using KmipKit;
+
+static byte[] RequestOfEd25519(Pool pool)
+{
+    KmipEd25519 key = KmipEd25519.Read(pool, "the-private-key-id", "the-public-key-id");
+    byte[] signature = key.SignData([1, 2, 3]); // 64 bytes
+    X509SignatureGenerator generator = key.CreateSignatureGenerator();
+    var request = new CertificateRequest(
+        new X500DistinguishedName("CN=web.example.com"), generator.PublicKey, HashAlgorithmName.SHA512);
+    return request.CreateSigningRequest(generator); // PKCS#10, for your authority
+}
+```
+
+- **A request or a certificate of the Ed25519 key itself needs .NET 10 or later.** .NET 8
+  and 9 cannot write its public key, and `generator.PublicKey` throws a
+  `NotSupportedException` there. In them it signs data, revocation lists, and, as an
+  authority, the certificates of RSA and EC keys.
+- .NET asks for a hash, and Ed25519 takes none: give SHA-512, which it uses inside.
+  Another is an `ArgumentException`.
+- The message is always sent whole, whatever its size: there is no digest to send instead.
+- **What takes an `RSA` or an `ECDsa` by its type has no place for it**: `CmsSigner` and
+  `SignedXml`, for example.
+- For a JWT, use a [`JwsKey`](jwt.md).
+- It does not verify. `ExportPublicKey` gives the 32 bytes of the public key, and
+  `ExportSubjectPublicKeyInfo` its DER, for a library that does.
+
 ## TLS
 
-**`SslStream`, Kestrel and `HttpClient` cannot use these classes, on any system.** They want
-an `X509Certificate2` with its private key, and `CopyWithPrivateKey` makes one by copying
-the parameters of the key. With `KmipRsa` or `KmipECDsa` it throws a
-`CryptographicException` that says so.
+**`SslStream`, Kestrel (`UseHttps`) and `HttpClient` cannot use these classes, on any system.**
+They want an `X509Certificate2` with its private key, and .NET joins a key to a certificate
+only when it is a key of the system (of CNG on Windows, of the keychain on macOS, of
+OpenSSL on Linux) or by copying its parameters, which a key of the KMS does not give. With
+`KmipRsa` or `KmipECDsa`, `CopyWithPrivateKey` throws a `CryptographicException` that says so.
 
 | System | What to use |
 |---|---|
-| Linux, .NET 9 or later | The PKCS#11 module of KMIPKit, [as below](#tls-on-linux) |
-| Linux with .NET 8, Windows and macOS | A proxy in front that ends TLS, such as nginx with the PKCS#11 module. On Windows a key is remote only through a provider of CNG, and KMIPKit has none |
+| Windows, macOS and Linux | The TLS of Bouncy Castle, which asks an interface for each signature, [as below](#tls-with-bouncy-castle) |
+| Linux, .NET 9 or later | Also `SslStream` and Kestrel, with the PKCS#11 module of KMIPKit, [as below](#tls-on-linux) |
+| Any | A proxy in front that ends TLS, such as nginx with the PKCS#11 module |
+
+### TLS with Bouncy Castle
+
+The package `BouncyCastle.Cryptography` has a TLS 1.3 and 1.2 of its own, all in .NET, the
+same on every system, and its server takes the key as an interface, `TlsCredentialedSigner`.
+[The example](../../bindings/csharp/examples/TlsKeyExample.cs) has the two classes a program
+needs, to copy:
+
+- `KmsSigner`, the key: the handshake gives it the whole message, and it calls `SignData` of
+  the `KmipECDsa`, so the KMS hashes and **each handshake is one *Sign***.
+- `Server`, a `DefaultTlsServer` that gives that key and its certificate.
+
+`new TlsServerProtocol(stream).Accept(server)` does the handshake over any `Stream`, and its
+`Stream` is the connection. The example serves an `SslStream` that knows nothing of the KMS,
+and prints the line of [the page for every language](../platform-keys.md); it is run on
+Linux, Windows and macOS in every change. `SslStream` of macOS does not do TLS 1.3 unless it is asked to, so it prints
+`TLSv1.2` there.
+
+It is a `Stream` and not a web server: Kestrel does its own TLS with `SslStream`, and
+KMIPKit has no middleware that puts this one in its place.
 
 ### TLS on Linux
 
@@ -91,8 +150,8 @@ and of EC.
 
 | What is thrown | When |
 |---|---|
-| `KmipException` of kind `Configuration` | From `Read`: the public key is not RSA of 2048 bits or more, or not of P-256, P-384 or P-521. When signing: a hash that is not SHA-256, SHA-384 or SHA-512 ([what it signs with](../platform-keys.md#what-it-signs-with)). From `Decrypt`: a padding that is not OAEP, or another hash |
+| `KmipException` of kind `Configuration` | From `Read`: the public key is not RSA of 2048 bits or more, not of P-256, P-384 or P-521, or not of Ed25519. When signing: a hash that is not SHA-256, SHA-384 or SHA-512 ([what it signs with](../platform-keys.md#what-it-signs-with)). From `Decrypt`: a padding that is not OAEP, or another hash |
 | `KmipException` of kind `InvalidResponse` | The signature is not right for the public key, which is checked before it is given: the private key is of another pair, or the server hashed the digest again |
 | `KmipException` of another [kind](errors.md) | What the KMS refuses, or the connection |
 | `CryptographicException` | Asking for the private key (`ExportParameters(true)`, `ExportPkcs8PrivateKey`) |
-| `NotSupportedException` | `ImportParameters` and `GenerateKey`: the key is the one of the KMS |
+| `NotSupportedException` | `ImportParameters` and `GenerateKey`: the key is the one of the KMS. The `PublicKey` of the generator of a `KmipEd25519`, before .NET 10 |

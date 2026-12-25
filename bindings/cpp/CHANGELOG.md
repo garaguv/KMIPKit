@@ -27,6 +27,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 
+- `Item::decode_with`: an item read within limits of the program's own, the most bytes and
+  the deepest nesting; `Item::describe(const Naming&)`: the text of an item with what is a
+  vendor's by its name; and `ListenerOptions::verifies_clients()`, whether the options ask
+  whoever connects for a certificate.
 - `kmipkit::types` (`kmipkit/generated/types.hpp`): a structure for each one of KMIP
   (`UsageLimits`, `KeyWrappingSpecification`, `SplitKey`, `OpaqueObject`, `Digest`, the
   transparent keys, every credential...), with a member for each field. `to_item()` makes

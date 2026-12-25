@@ -207,6 +207,7 @@ Encrypt | Decrypt
 | KMIP 3.0's Identifier, Reference, Name Reference | `Item.identifier`, `Item.reference`, `Item.name_reference` |
 | An object's identifier, typed as a version writes it | `Item.unique_identifier(tag, text, version)` |
 | An item from TTLV, JSON or XML | `Item.decode(data, encoding, naming=None)` |
+| The same, from data the program does not trust | `Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. Unset, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
 
 | To read | Use |
 |---|---|
@@ -214,7 +215,7 @@ Encrypt | Decrypt
 | A value | `get_integer()`, `get_long_integer()`, `get_enumeration()`, `get_boolean()`, `get_date_time()`, `get_interval()`, `get_text()`, `get_bytes()`; or `value`, whatever the type |
 | What is inside a structure | `len(item)`, `item[i]`, iteration, `child(tag)` (the first directly inside), `children(tag)` (all of them), `find(tag)` (the first at any depth) |
 | The key of an object | `item.key_bytes(version)`: the *Key Material* of a Symmetric Key, a Secret Data, a key in PKCS #8... in a format whose material is bytes, as long as it is not wrapped. Anything else (a certificate, a wrapped key, a transparent format) raises `InvalidArgument`, whose message says why and whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`) |
-| It as text for a person | `item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password |
+| It as text for a person | `item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on) |
 | It encoded | `item.encode(encoding, naming=None)`: TTLV, or the UTF-8 text of JSON or XML |
 
 - What is read from an item (`item[0]`, `child`, `find`, iterating) is a
@@ -373,7 +374,7 @@ The rest, by where they go (*Protocol Version* is a `Version`, above):
 `Structure` is the base of them all.
 
 What to know of them
-([decision 0064](../decisions/0064-a-type-for-every-structure.md)):
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 
 - **The version is not asked for.** An item is written as KMIP 2.1 writes it,
   or as 3.0 if it has something only 3.0 has, and a request sends it as its

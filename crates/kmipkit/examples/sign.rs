@@ -57,7 +57,7 @@ fn example(client: &mut Client, private: &Identifier, public: &Identifier) -> Re
         .send()?;
     let signature = signed
         .signature_data
-        .expect("the server returns the signature");
+        .ok_or_else(|| common::missing("the signature"))?;
     println!("signature of {} bytes", signature.len());
 
     // Anyone with the public key can verify: here the server does. (The

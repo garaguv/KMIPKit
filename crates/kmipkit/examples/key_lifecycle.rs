@@ -16,15 +16,24 @@ mod common;
 
 use std::process::ExitCode;
 
+use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, RevocationReason};
 use kmipkit::spec::{CryptographicUsageMask, RevocationReasonCode, Tag};
 use kmipkit::{Client, Error};
 
 fn main() -> ExitCode {
-    common::run(example)
+    common::run(|client| {
+        let mut made = Vec::new();
+        let result = example(client, &mut made);
+        // Only what a failure left behind.
+        for key in &made {
+            common::retire(client, key);
+        }
+        result
+    })
 }
 
-fn example(client: &mut Client) -> Result<(), Error> {
+fn example(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), Error> {
     // 1. Create. The server makes the key; it never has to leave it. The
     //    usage mask says what the key may do, and the server refuses the
     //    rest.
@@ -35,6 +44,7 @@ fn example(client: &mut Client) -> Result<(), Error> {
         .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
         .send()?;
     let key = created.unique_identifier;
+    made.push(key.clone());
     println!("created {key}");
 
     // 2. Find it again. A program usually keeps the name, not the
@@ -51,6 +61,7 @@ fn example(client: &mut Client) -> Result<(), Error> {
     // 4. Rotate: a new key with the same attributes replaces this one. The
     //    server links the two, so the old one can still decrypt old data.
     let rotated = client.re_key(&key).send()?.unique_identifier;
+    made.push(rotated.clone());
     println!("rotated: {key} is replaced by {rotated}");
 
     // 5. Retire both. KMIP does not let an Active key be destroyed: it is
@@ -64,11 +75,12 @@ fn example(client: &mut Client) -> Result<(), Error> {
             .message("the example is over");
         client.retire(id, reason).send()?;
         println!("destroyed {id}");
+        made.retain(|left| left != id);
     }
     Ok(())
 }
 
-fn print_state(client: &mut Client, key: &kmipkit::protocol::Identifier) -> Result<(), Error> {
+fn print_state(client: &mut Client, key: &Identifier) -> Result<(), Error> {
     // Ask for the attributes wanted, by tag; without any, the server
     // returns all of them.
     let read = client.get_attributes(key).attribute(Tag::State).send()?;

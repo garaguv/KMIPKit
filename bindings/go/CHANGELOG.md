@@ -46,6 +46,10 @@ its shared library: the notes of each release say which release of
 - `Options.Credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
+- `DecodeWith`: an item read within limits of the program's own, the most bytes and the
+  deepest nesting; `Item.DescribeNaming`: the text of an item with what is a vendor's by
+  its name; and `ListenerOptions.VerifiesClients`, whether the options ask whoever
+  connects for a certificate.
 - `AsyncPool.TLSDetails`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
 - `VendorTags` and `VendorValues`: every tag and enumeration value

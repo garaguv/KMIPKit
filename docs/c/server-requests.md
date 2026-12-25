@@ -294,6 +294,8 @@ authority gets in**: what arrives here is key material to trust.
 | `kmip_listener_bind` | Starts listening. |
 | `kmip_listener_port` | The port it listens at. |
 | `kmip_listener_address` | The whole address, `"127.0.0.1:5697"`, to free with `kmip_string_free`. From 1.4.0 on. |
+| `kmip_listener_is_closed` | Whether `kmip_listener_close` was called: nothing is accepted any more. Any thread may ask. From 1.4.0 on. |
+| `kmip_listener_options_verifies_clients` | Whether a listener with those `kmip_listener_options` asks whoever connects for a certificate its authorities sign: true unless `insecure_accept_anyone` is set. For a program that takes its options from elsewhere and must not start open to anyone. From 1.4.0 on. |
 | `kmip_listener_accept` | Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`. |
 | `kmip_listener_incoming` | The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on. |
 | `kmip_incoming_peer` | The address that server connected from, to free with `kmip_string_free`. |

@@ -276,7 +276,7 @@ is reused ([batches](batches.md#the-settings-of-a-batch)). Here
 | `Pkcs12`, `Pkcs12Password` / `WithPkcs12` | | Same, as PKCS#12. |
 | `KeyPassphrase` / `WithKeyPassphrase` | `null` | Passphrase for an encrypted PEM private key. |
 | `CaFile` / `WithCaFile`, `CaPem` / `WithCaPem` | required (one form) | Trusted CA certificates for verifying connecting servers. |
-| `InsecureAcceptAnyone` / `WithInsecureAcceptAnyone(bool)` | `false` | Accept any peer without client cert verification. Tests only. |
+| `InsecureAcceptAnyone` / `WithInsecureAcceptAnyone(bool)` | `false` | Accept any peer without client cert verification. Tests only. `options.VerifiesClients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `Encoding` / `WithEncoding(Encoding?)` | `Encoding.Ttlv` | Wire encoding over raw TLS. |
 | `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). |
 | `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | Read/write timeout on accepted connections (`TimeSpan.Zero` refused). |

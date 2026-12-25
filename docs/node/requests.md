@@ -165,6 +165,7 @@ true
 | *Link* | `Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version |
 | *Protocol Version* | `Item.protocolVersion(version)`; read with `getProtocolVersion()` |
 | An item from TTLV, JSON or XML | `Item.decode(data, encoding?, naming?)` |
+| The same, from data the program does not trust | `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. Left out, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
 
 | To read | Use |
 |---|---|
@@ -172,7 +173,7 @@ true
 | A value | `getInteger()`, `getLongInteger()`, `getEnumeration()`, `getBoolean()`, `getDateTime()`, `getInterval()`, `getText()`, `getBytes()`: `null` if it is not of that type. Or `value`, whatever the type. |
 | What is inside a structure | `length`, `at(index)`, iteration, `child(tag)` (the first directly inside), `children(tag)`, `find(tag)` (the first at any depth) |
 | The key of an object | `item.keyBytes(version)`: the *Key Material* of a key or a secret, in a format whose material is bytes, not wrapped. Anything else is an `InvalidArgument` whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`). |
-| It as text for a person | `item.describe()`, one item on each line; `String(item)`, all on one line |
+| It as text for a person | `item.describe()`, one item on each line; `String(item)`, all on one line. `item.describe({ vendors: [Cosmian.PRODUCT] })` writes what is of those products by its name instead of its number (from 1.4.0 on) |
 | It encoded | `item.encode(encoding?, naming?)`: a `Buffer` of TTLV, or of the UTF-8 text of JSON or XML |
 
 - What is read from an item is a copy: changing it does not change its
@@ -274,7 +275,7 @@ const limits = types.usageLimits.toItem({ total: 1000, unit: UsageLimitsUnit.OBJ
 ```
 
 What to know of them
-([decision 0064](../decisions/0064-a-type-for-every-structure.md)):
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 
 - **Two types for each**: `types.UsageLimits` is what `fromItem` gives, every
   field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>`

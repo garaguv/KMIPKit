@@ -40,9 +40,9 @@ implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 | `BlindIndex` | Frees the index and erases its key. | The calls running with it. |
 
 `KmipRsa` and `KmipECDsa` are `IDisposable` as every `RSA` and `ECDsa`:
-`Dispose()` frees their copy of the public key, and leaves the pool open. They
-and a `JwsKey`, which has no `Dispose()`, also have a native handle, with nothing
-secret in it: the garbage collector frees it.
+`Dispose()` frees their copy of the public key, and leaves the pool open. They,
+and a `KmipEd25519` and a `JwsKey`, which have no `Dispose()`, also have a native
+handle, with nothing secret in it: the garbage collector frees it.
 
 How `HandleLock` guards every handle:
 

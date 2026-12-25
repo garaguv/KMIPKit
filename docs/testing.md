@@ -339,14 +339,15 @@ server:
 
 ## Fuzzing
 
-`fuzz/` has eleven fuzzers ([cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz))
+`fuzz/` has twelve fuzzers ([cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz))
 for everything the library reads from the other end: the three encodings,
 messages, the payload of every operation in every version, the whole
 client against a server that answers anything, the client answering a
 server, HTTP and the framing of messages on a stream; and the server
 profile files a program loads (`profiles`), which start from the profiles
-of the repository; and sealed data of envelope encryption (`envelope`), from
-its test vectors. Whatever arrives, a
+of the repository; sealed data of envelope encryption (`envelope`), from
+its test vectors; and the file with the address of a key that the PKCS#11 module
+reads (`address`). Whatever arrives, a
 call ends in a response or in an error, never in a panic: that is what
 lets other languages call the library through C.
 [`fuzz/README.md`](../fuzz/README.md) has the list and how to run them.
@@ -377,8 +378,8 @@ true. Every code block of the documentation is checked by something:
 | Rust, every call | [`rust/operations.md`](rust/operations.md) lists the call of every operation. | `cargo xtask doc-examples --check` fails when a method of `Client` that starts a call is not in it. |
 | C | Every ```` ```c ```` block of `docs/c-abi.md`, of `docs/c/` and of the READMEs of `crates/kmipkit-ffi` compiles against the header with the repository's warnings; a block marked `c-example` is the file it names, to the letter; the outputs shown are what `tests/c/guide.c` and the examples print, run with the sanitizers; every name of the header is in the guide. | `cargo test -p kmipkit-ffi` ([below](#the-c-abi)) |
 | Java | Every block of `docs/java.md`, of `docs/java/` and of the READMEs compiles, and so does every program of `bindings/java/examples`, with every warning an error; a block marked `java-example` is the file it names; the outputs of the examples and the errors shown (`error`, `error-hint`) are what the programs and the library say; every operation, setter and kind of error is in the guide. | `GuideTest` and `ExamplesTest` in `bindings/java` ([how](java/internals.md)) |
-| C# | Every program of `bindings/csharp/examples` builds with warnings as errors; sixteen run against the test server, and what five of them print is what their page shows (`<!-- output: ... -->`). Every block of `docs/csharp.md`, of `docs/csharp/` and of the README compiles. | `GuideTest` and `ExamplesTest` in `bindings/csharp` ([how](csharp/internals.md#how-it-is-tested)) |
-| C++ | Every program of `bindings/cpp/examples` builds with the tests. The blocks of `docs/cpp.md`, of `docs/cpp/` and of the README compile; a block marked `cpp-example` is the file it names. | The test `guide` in `bindings/cpp/tests` ([how](cpp/internals.md#testing)) |
+| C# | Every program of `bindings/csharp/examples` builds with warnings as errors; nineteen run against the test server, and what five of them print is what their page shows (`<!-- output: ... -->`). Every block of `docs/csharp.md`, of `docs/csharp/` and of the README compiles. | `GuideTest` and `ExamplesTest` in `bindings/csharp` ([how](csharp/internals.md#how-it-is-tested)) |
+| C++ | Every program of `bindings/cpp/examples` builds with the tests; those that the test server can answer run against it. The blocks of `docs/cpp.md`, of `docs/cpp/` and of the README compile; a block marked `cpp-example` is the file it names. | The tests `guide` and `test_examples` in `bindings/cpp/tests` ([how](cpp/internals.md#testing)) |
 | Java, C#, C++, Python, Go and Node.js, crypto-agility | Every block of `docs/<language>/agility.md` and of the README of `bindings/<language>-agility` is compiled or type-checked; a block marked as an example is the file it names. | `GuideTest` (Java, C#), `test_guide` (C++), `test_guide.py` (Python), `guide_test.go` (Go) and `docs.test.ts` (Node.js), in `bindings/<language>-agility` |
 | Python | The blocks of `docs/python.md`, of `docs/python/` and of the READMEs compile and are type-checked; a block marked `python-example` is the file it names; the outputs shown (`python-output`) are what the examples and `tests/guide.py` print against the test server; every public name is in the guide. | `tests/test_docs.py` in `bindings/python` ([how](python/internals.md)) |
 | Go | The blocks of `docs/go.md`, of `docs/go/` and of the READMEs compile against the package (`go vet`); a block marked `go-example` is the file it names; the outputs (`go-output`) and errors (`go-error`, `go-error-hint`) shown are what the examples and the library say; the modules shown (`go-module`, `go-work`) build; every operation, setting and exported name is in the guide. | `docs_test.go` in `bindings/go` ([how](go/internals.md)) |
@@ -530,7 +531,8 @@ is released (`kubernetes-build.yml`, the same way) and tried in a cluster made w
 kind; and [`pkcs11.yml`](../.github/workflows/pkcs11.yml), the
 [PKCS#11 module](pkcs11.md#how-it-is-tested): its file for each platform, built as it
 is released (`pkcs11-build.yml`, the same way) and driven through its functions, and
-OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux.
+OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; and, as a provider of
+OpenSSL, in Python and Node.js on Linux, macOS and Windows.
 
 One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the eight above

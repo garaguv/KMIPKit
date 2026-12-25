@@ -7,45 +7,74 @@ using KmipKit.Types;
 
 namespace KmipKit.Examples;
 
+/// <summary>Take a key out of the server safely: wrapped (encrypted) with another key, so that it never travels or rests in
+/// the clear.</summary>
+/// <remarks>
+/// <para>The usual reason is moving a key to another system that holds the same wrapping key, or keeping a backup that is
+/// useless without the server. Common.cs says which variables name the server.</para>
+/// <code>dotnet run --project bindings/csharp/examples -- WrapExport</code>
+/// </remarks>
 internal static class WrapExport
 {
     internal static int Run() => Common.Run(client =>
     {
-        Id? kek = null;
-        Id? target = null;
+        Id? wrappingKey = null;
+        Id? dataKey = null;
         try
         {
-            kek = client.CreateAesKey(256)
-                .WithName("kmipkit-csharp-kek")
-                .WithUsage(CryptographicUsageMask.WrapKey | CryptographicUsageMask.UnwrapKey)
-                .Send().UniqueIdentifier;
-            client.Activate(kek!).Send();
-
-            target = client.CreateAesKey(256)
-                .WithName("kmipkit-csharp-wrapped-key")
-                .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
-                .WithAttribute(Item.Bool(Tag.Extractable, true))
-                .Send().UniqueIdentifier;
-
-            var wrapSpec = new KeyWrappingSpecification
-            {
-                WrappingMethod = WrappingMethod.Encrypt,
-                EncryptionKeyInformation = new KeyInformation
-                {
-                    UniqueIdentifier = kek!,
-                    CryptographicParameters = new CryptographicParameters()
-                        .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap),
-                },
-            };
-
-            GetResponse wrapped = client.Get(target!).WithWrappedWith(wrapSpec.ToItem()).Send();
-            byte[]? key = SymmetricKey.Of(wrapped.Object!).KeyBlock.WrappedKeyValue;
-            Console.WriteLine(key is null ? "the key came in the clear" : $"wrapped key: {key.Length} bytes");
+            // The wrapping key: it may wrap and unwrap other keys, nothing else.
+            wrappingKey = Common.CreateAesKey(client, Common.UniqueName("wrapping"),
+                CryptographicUsageMask.WrapKey | CryptographicUsageMask.UnwrapKey);
+            // The key to take out.
+            dataKey = Common.CreateAesKey(client, Common.UniqueName("data"),
+                CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt);
+            Example(client, wrappingKey, dataKey);
         }
         finally
         {
-            Common.Remove(client, target);
-            Common.Remove(client, kek);
+            Common.Remove(client, dataKey);
+            Common.Remove(client, wrappingKey);
         }
     });
+
+    /// <summary>How to wrap: encrypt the key bytes with the wrapping key, using AES Key Wrap (RFC 3394), the algorithm made
+    /// for this.</summary>
+    private static Item Specification(Id wrappingKey) => new KeyWrappingSpecification
+    {
+        WrappingMethod = WrappingMethod.Encrypt,
+        EncryptionKeyInformation = new KeyInformation
+        {
+            UniqueIdentifier = wrappingKey,
+            CryptographicParameters = new CryptographicParameters()
+                .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap)
+                .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes),
+        },
+        // Wrap the key bytes alone, not a TTLV structure around them: what any other implementation of RFC 3394 unwraps.
+        EncodingOption = EncodingOption.NoEncoding,
+    }.ToItem();
+
+    private static void Example(Client client, Id wrappingKey, Id dataKey)
+    {
+        client.Activate(wrappingKey).Send();
+        client.Activate(dataKey).Send();
+
+        GetResponse wrapped = client.Get(dataKey).WithWrappedWith(Specification(wrappingKey)).Send();
+        KeyBlock block = SymmetricKey.Of(wrapped.Object!).KeyBlock;
+        // The key block says how it was wrapped, for whoever unwraps it.
+        if (block.WrappedKeyValue is not { } value || block.KeyWrappingData is not { } how)
+        {
+            throw new InvalidOperationException("the server returned the key unwrapped");
+        }
+        // 32 bytes of key become 40: RFC 3394 adds 8 of integrity check.
+        Console.WriteLine($"the key, wrapped: {value.Length} bytes");
+        Console.WriteLine("wrapping method: " + Common.NameOf(Tag.WrappingMethod, how.WrappingMethod));
+
+        // For comparison, the same key in the clear. A server lets a key out like this only if it is extractable and not
+        // sensitive; many keys should be neither.
+        GetResponse plain = client.Get(dataKey).Send();
+        // The bytes of the key, whatever the format the server sent it in.
+        byte[] key = client.KeyBytes(plain.Object!);
+        Console.WriteLine($"the key, in the clear: {key.Length} bytes");
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(key);
+    }
 }

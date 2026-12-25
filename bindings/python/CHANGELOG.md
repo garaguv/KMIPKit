@@ -43,6 +43,10 @@ of the package (docs/releases.md).
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
+- `Item.decode(..., max_message_size=, max_depth=)`: an item read within limits of the
+  program's own, the most bytes and the deepest nesting; `Item.describe(naming)`: the text
+  of an item with what is a vendor's by its name; and `ListenerOptions.verifies_clients`,
+  whether the options ask whoever connects for a certificate.
 - `AsyncPool.tls_details`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
 - `vendor_tags` and `vendor_values`: every tag and enumeration value

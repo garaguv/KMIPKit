@@ -40,9 +40,19 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   now: it is read from an item too, `Equals` and `GetHashCode` compare its fields, where they
   compared the object, and `ToString` says what they are.
 - `ProtocolVersion.ToItem()`: the item that *Discover Versions* takes.
+- `KmipEd25519`: an Ed25519 private key that stays in the KMS. .NET has no class for one,
+  so it is a type of KMIPKit: it signs data and, with its `X509SignatureGenerator`,
+  certificates and revocation lists, and from .NET 10 on the requests and certificates
+  of its own key
+  ([docs/csharp/platform-keys.md](../../docs/csharp/platform-keys.md#ed25519)).
 - `ClientOptions.Credentials` and `WithCredential(Item)`: credentials of any type (device,
   attestation, one-time password, ticket...) sent by every connection made with the options,
   those of a `Pool` or an `AsyncPool` included.
+- `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)`: an item read within
+  limits of the program's own, the most bytes and the deepest nesting;
+  `Item.Describe(Naming)`: the text of an item with what is a vendor's by its name; and
+  `ListenerOptions.VerifiesClients`, whether the options ask whoever connects for a
+  certificate.
 - `AsyncPool.TlsDetails()`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
 - `Kmip.VendorTags` and `Kmip.VendorValues`: every tag and enumeration value

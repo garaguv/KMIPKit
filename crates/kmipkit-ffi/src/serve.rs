@@ -616,6 +616,37 @@ pub unsafe extern "C" fn kmip_listener_address(
     })
 }
 
+/// Whether the listener was closed (`kmip_listener_close`): no
+/// `kmip_listener_accept` nor `kmip_listener_incoming` gives a server any
+/// more. Any thread may ask. True for null, with which none does either.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_listener_is_closed(listener_pointer: *const kmip_listener) -> bool {
+    guard_value(true, || {
+        listening(listener_pointer).map_or(true, |listening| listening.listener.is_closed())
+    })
+}
+
+/// Whether a listener with these options asks whoever connects for a
+/// certificate that its authorities sign: true unless
+/// `insecure_accept_anyone` is set. True for null, and for options that are
+/// not a `kmip_listener_options` (`kmip_listener_bind` refuses those).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_listener_options_verifies_clients(
+    options: *const kmip_listener_options,
+) -> bool {
+    guard_value(true, || {
+        // SAFETY: null or options of the caller (kmipkit.h).
+        let anyone = unsafe { memory::sized::<kmip_listener_options>(options) }
+            .is_ok_and(|options| options.insecure_accept_anyone);
+        let config = ListenerConfig::new();
+        if anyone {
+            config.insecure_accept_anyone().verifies_clients()
+        } else {
+            config.verifies_clients()
+        }
+    })
+}
+
 /// Waits for a server to connect, as `kmip_listener_accept` does (its time
 /// limit, its statuses, and how closing the listener ends it), and gives it
 /// before the TLS handshake: `incoming` receives it. A program that serves

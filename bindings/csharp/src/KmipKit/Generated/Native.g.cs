@@ -223,6 +223,12 @@ internal static unsafe partial class Native
     internal static partial uint kmip_item_decode_naming(uint encodingNumber, nint data, nuint len, nint names, nint @out, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_item_decode_with(uint encodingNumber, nint data, nuint len, nint names, nuint maxMessageSize, nuint maxDepth, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_item_describe_naming(nint item, nint names);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_mask_describe(uint tag, uint bits);
 
     [LibraryImport(LibraryName)]
@@ -699,6 +705,14 @@ internal static unsafe partial class Native
     internal static partial nint kmip_listener_address(nint listenerPointer);
 
     [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_listener_is_closed(nint listenerPointer);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_listener_options_verifies_clients(nint options);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_listener_incoming(nint listenerPointer, nint incoming, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1117,6 +1131,8 @@ internal static unsafe partial class Native
         "kmip_item_decode",
         "kmip_item_encode_naming",
         "kmip_item_decode_naming",
+        "kmip_item_decode_with",
+        "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",
         "kmip_tag_in_version",
@@ -1270,6 +1286,8 @@ internal static unsafe partial class Native
         "kmip_listener_bind",
         "kmip_listener_port",
         "kmip_listener_address",
+        "kmip_listener_is_closed",
+        "kmip_listener_options_verifies_clients",
         "kmip_listener_incoming",
         "kmip_incoming_peer",
         "kmip_incoming_handshake",

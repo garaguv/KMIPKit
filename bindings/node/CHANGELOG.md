@@ -28,6 +28,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
+- `Item.decode(data, encoding, naming, limits)`: an item read within limits of the
+  program's own, the most bytes and the deepest nesting; `item.describe(naming)`: the text
+  of an item with what is a vendor's by its name; and `verifiesClients(options)`, whether
+  the options of a listener ask whoever connects for a certificate.
 - `AsyncPool.tlsDetails`: what TLS agreed on (version, cipher suite, key exchange
   group) for the connections of an asynchronous pool.
 - `vendorTags` and `vendorValues`: every tag and enumeration value

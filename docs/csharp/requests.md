@@ -206,7 +206,15 @@ Console.WriteLine(Kmip.MaskDescribe(Tag.CryptographicUsageMask, 12)); // "Encryp
   specification order.
 - `Equals` and `GetHashCode` compare `Tag`, `Type`, and value recursively.
 - `ToString()` and `Describe()` show byte lengths and redact passwords, never
-  revealing secret bytes ([secrets](safety.md#secrets)).
+  revealing secret bytes ([secrets](safety.md#secrets)). `Describe(naming)`
+  writes what is of the products of a `Naming` by its name instead of its
+  number. From 1.4.0 on.
+- `Item.Decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to
+  16 MiB, nested up to 64 levels. For bytes the program does not trust,
+  `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within
+  limits: the most bytes, in the three encodings, and the deepest nesting (at
+  most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one
+  is `ErrorKind.InvalidArgument`. From 1.4.0 on.
 - Inside a hand-built structure, build identifiers with
   `client.UniqueIdentifier(tag, text)` (or `Item.UniqueIdentifier(tag, text, version)`)
   so the item uses `TextString` in KMIP 2.x and `Identifier` in KMIP 3.0.
@@ -272,7 +280,7 @@ Console.WriteLine($"{wrapped.KeyBlock.WrappedKeyValue?.Length} bytes of wrapped 
 ```
 
 What to know of them
-([decision 0064](../decisions/0064-a-type-for-every-structure.md)):
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 
 - **The version is not asked for.** An item is written as KMIP 2.1 writes it,
   or as 3.0 if it has something only 3.0 has, and a request sends it as its

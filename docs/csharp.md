@@ -30,7 +30,7 @@ static byte[] EncryptWithNewKey(ClientOptions options, byte[] data)
 | **Needs** | .NET 8 (LTS) or later. The native library `kmipkit_c`: inside the package from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](platforms.md)). |
 | **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with .NET 8, on every change ([where it is tested](csharp/install.md#where-it-is-tested)). |
 | **Brings in** | Zero external NuGet runtime dependencies: only the .NET 8 BCL. One native library: the package's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
-| **Is not** | Pure managed C#. A key store, or a provider that `SslStream` could use: the operations are the server's. Two classes of `System.Security.Cryptography`, [`KmipRsa` and `KmipECDsa`](csharp/platform-keys.md), use keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](csharp/envelope.md), what needs only the public key of those two classes or of a [`JwsKey`](csharp/jwt.md), and the hash of a long message to sign. A KMIP server. |
+| **Is not** | Pure managed C#. A key store, or a provider that `SslStream` could use: the operations are the server's. Two classes of `System.Security.Cryptography`, [`KmipRsa` and `KmipECDsa`](csharp/platform-keys.md), use keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](csharp/envelope.md), what needs only the public key of those two classes, of a `KmipEd25519` or of a [`JwsKey`](csharp/jwt.md), and the hash of a long message to sign. An Ed25519 key, for which .NET has no class, is a [`KmipEd25519`](csharp/platform-keys.md#ed25519). A KMIP server. |
 | **State** | Version 1.3.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.3.0`, with a [changelog](../bindings/csharp/CHANGELOG.md). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 1), released apart as `c-v1.3.0` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](csharp/stability.md). |
 | **License** | Apache-2.0. |
 
@@ -84,7 +84,8 @@ NativeAOT compatibility, what to ship, and the systems tested.
 
 A whole program: connect, have the server make a key, read it back, destroy it.
 It is what [`examples/Quickstart.cs`](../bindings/csharp/examples/Quickstart.cs)
-does, written here as the `Program.cs` of a new project.
+does, written here as the `Program.cs` of a new project; the example also takes the
+server's profile from `KMIP_PROFILE`.
 
 ```csharp
 using System;
@@ -111,22 +112,26 @@ if (!string.IsNullOrEmpty(cert) && !string.IsNullOrEmpty(key))
 try
 {
     using var client = Client.Connect(opts);
-    Console.WriteLine($"connected (KMIP {client.Version.Label()})");
+    Console.WriteLine($"connected, speaking KMIP {client.Version.Label()}");
 
     CreateResponse created = client.CreateAesKey(256)
-        .WithName("kmipkit-csharp-quickstart")
         .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
         .Send();
     Id id = created.UniqueIdentifier!;
     Console.WriteLine($"created {id}");
 
-    GetResponse got = client.Get(id).Send();
-    byte[] keyBytes = client.KeyBytes(got.Object!);
-    Console.WriteLine($"read key ({keyBytes.Length * 8} bits)");
-    CryptographicOperations.ZeroMemory(keyBytes);
-
-    client.Destroy(id).Send();
-    Console.WriteLine($"destroyed {id}");
+    try
+    {
+        GetResponse got = client.Get(id).Send();
+        byte[] keyBytes = client.KeyBytes(got.Object!);
+        Console.WriteLine($"read it back: {keyBytes.Length} bytes of key");
+        CryptographicOperations.ZeroMemory(keyBytes);
+    }
+    finally
+    {
+        client.Destroy(id).Send();
+        Console.WriteLine($"destroyed {id}");
+    }
 }
 catch (KmipException ex)
 {
@@ -165,9 +170,9 @@ dotnet run --project bindings/csharp/examples -- Quickstart
 ```
 
 ```text
-connected (KMIP 2.1)
+connected, speaking KMIP 2.1
 created fake-1
-read key (256 bits)
+read it back: 32 bytes of key
 destroyed fake-1
 ```
 
@@ -341,6 +346,7 @@ is needed to start.
 | Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0) | [Post-quantum keys](csharp/post-quantum.md) | [`PostQuantumExample.cs`](../bindings/csharp/examples/PostQuantumExample.cs) |
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](csharp/jwt.md) | [`JwtExample.cs`](../bindings/csharp/examples/JwtExample.cs) |
 | Give `CertificateRequest`, or what takes an `RSA` or an `ECDsa`, a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](csharp/platform-keys.md) | [`SigningKeyExample.cs`](../bindings/csharp/examples/SigningKeyExample.cs) |
+| Serve TLS with a private key that stays in the KMS, on Windows, macOS and Linux | [TLS with Bouncy Castle](csharp/platform-keys.md#tls-with-bouncy-castle) | [`TlsKeyExample.cs`](../bindings/csharp/examples/TlsKeyExample.cs) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](csharp/byok.md) | [`ByokExample.cs`](../bindings/csharp/examples/ByokExample.cs) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](csharp/transfer.md) | [`TransferExample.cs`](../bindings/csharp/examples/TransferExample.cs) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on) | [Certificates that expire, and their renewal](csharp/agility.md#certificates-that-expire-and-their-renewal) | [`CertificateExpiryExample.cs`](../bindings/csharp-agility/examples/CertificateExpiryExample.cs) |

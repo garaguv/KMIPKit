@@ -71,7 +71,8 @@ static kmip_status example(kmip_client *client, const char *wrapping_key, const 
     const kmip_key_wrapping_data *how = key.key_block->key_wrapping_data;
     if (how == NULL) {
         fprintf(stderr, "the server returned the key unwrapped\n");
-        exit(EXIT_FAILURE);
+        status = KMIP_STATUS_INVALID_RESPONSE;
+        goto done;
     }
     /* 32 bytes of key become 40: RFC 3394 adds 8 of integrity check. */
     printf("the key, wrapped: %zu bytes\n", key.key_block->wrapped_key_value.len);

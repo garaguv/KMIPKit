@@ -1,7 +1,7 @@
 //! The attributes of KMIP, from the `attributes!` table of `kmipkit`: a
 //! function (a method, a property) of its own for each in every language, to
 //! add it to a list and to read it. Each is one line over what adds or reads
-//! an item of its type. Decided in docs/decisions/0064.
+//! an item of its type. Decided in docs/decisions/0065.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

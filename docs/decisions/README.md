@@ -71,7 +71,8 @@ under the table says so.
 | [0061](0061-bring-your-own-key.md) | Bring your own key: the KMS wraps it for the cloud, in one function without options | Accepted |
 | [0062](0062-moving-keys-between-servers.md) | Moving the keys of a server to another: a transfer, in one function of the core | Accepted |
 | [0063](0063-the-node-binding.md) | The Node.js binding: an addon in C that loads the C library, and promises | Accepted |
-| [0064](0064-a-type-for-every-structure.md) | A type for every structure of KMIP, generated, in every language | Accepted |
+| [0064](0064-openssl-provider.md) | The PKCS#11 module is also a provider of OpenSSL | Accepted |
+| [0065](0065-a-type-for-every-structure.md) | A type for every structure of KMIP, generated, in every language | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -177,7 +178,12 @@ deleted.
 [0063](0063-the-node-binding.md) applies
 [0020](0020-the-bindings.md) and [0042](0042-the-c-library-inside-the-packages.md)
 to Node.js.
-[0064](0064-a-type-for-every-structure.md) adds to
+[0064](0064-openssl-provider.md) amends
+[0060](0060-platform-keys.md) on a provider of OpenSSL of our own, which is
+now made (its point 10 says that it is not), and
+[0055](0055-pkcs11-module.md) on what the module exports: two functions,
+and not one.
+[0065](0065-a-type-for-every-structure.md) adds to
 [0019](0019-the-c-abi.md) and [0021](0021-versions-and-releases.md).
 
 ## By question
@@ -193,7 +199,7 @@ to Node.js.
 | What happens to a request when the connection drops? | [0014](0014-connections-reconnect-retry-pool.md) |
 | How does the client know a response is the one to its request? | [0029](0029-a-response-names-the-object-of-its-request.md) |
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
-| How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0064](0064-a-type-for-every-structure.md) |
+| How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
 | How much may one data key seal, and what happens to it when the KMS key is revoked? | [0054](0054-limits-of-a-reused-data-key.md) |
@@ -201,7 +207,7 @@ to Node.js.
 | How does a program get its passwords from the KMS, and what if the KMS is down? | [0057](0057-secrets-in-configuration.md) |
 | How does a program sign its JWT with a key of the KMS, and who publishes the public key? | [0058](0058-signing-tokens.md) |
 | Who says that a certificate of the KMS is about to end, and how is it renewed? | [0059](0059-certificates-expiry-and-renewal.md) |
-| How does a TLS server, or a library that makes certificates, sign with a key of the KMS without knowing KMIP? | [0060](0060-platform-keys.md) |
+| How does a TLS server, or a library that makes certificates, sign with a key of the KMS without knowing KMIP? | [0060](0060-platform-keys.md), [0064](0064-openssl-provider.md) |
 | How is a key of the KMS taken to AWS, Azure or Google without being in clear? | [0061](0061-bring-your-own-key.md) |
 | How are the keys of a server moved to another, and what is lost? | [0062](0062-moving-keys-between-servers.md) |
 | How does an administrator or a script manage keys and policies without writing a program? | [0044](0044-the-command-line.md) |

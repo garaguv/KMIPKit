@@ -416,7 +416,14 @@ That is what `fmt` prints for an `Item` and an `*Item` with any verb
 (`EncodingTTLV`, `EncodingJSON`, `EncodingXML`), as the KMIP profiles
 define them, and `Decode(encoding, data)` reads one; `EncodeNaming` and
 `DecodeNaming` take a `*Naming` that says how a vendor's names are written
-([vendors](vendors.md#json-and-xml)). In JSON the structure above is:
+([vendors](vendors.md#json-and-xml)). For data the program does not trust,
+`DecodeWith(encoding, data, naming, maxMessageSize, maxDepth)` reads within
+limits: the most bytes, in the three encodings, and the deepest nesting (at
+most 128); 0 is the default of each, 16 MiB and 64 levels, and what is
+beyond one is an error of kind `StatusInvalidArgument`. `Decode` reads TTLV
+of any size. And `item.DescribeNaming(naming)` is the text of `String()`
+with what is of the products in `naming.Vendors` by its name instead of its
+number. Both from 1.4.0 on. In JSON the structure above is:
 
 ```text
 {"tag":"CryptographicParameters","value":[{"tag":"BlockCipherMode","type":"Enumeration","value":"GCM"},{"tag":"CryptographicAlgorithm","type":"Enumeration","value":"AES"},{"tag":"TagLength","type":"Integer","value":16}]}
@@ -468,7 +475,7 @@ func digestOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (*kmip
 has one inside another.
 
 What to know of them
-([decision 0064](../decisions/0064-a-type-for-every-structure.md)):
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 
 - **The version is not asked for.** An item is written as KMIP 2.1 writes it,
   or as 3.0 if it has something only 3.0 has, and a request sends it as its

@@ -3158,6 +3158,8 @@ export interface Functions {
   kmip_item_decode(encodingNumber: number, data: Memory, len: number, out: Memory, error: Memory): number;
   kmip_item_encode_naming(item: Memory, encodingNumber: number, names: Memory, out: Memory, error: Memory): number;
   kmip_item_decode_naming(encodingNumber: number, data: Memory, len: number, names: Memory, out: Memory, error: Memory): number;
+  kmip_item_decode_with(encodingNumber: number, data: Memory, len: number, names: Memory, maxMessageSize: number, maxDepth: number, out: Memory, error: Memory): number;
+  kmip_item_describe_naming(item: Memory, names: Memory): Pointer | null;
   kmip_mask_describe(tag: number, bits: number): Pointer | null;
   kmip_tag_name(tag: number): Pointer | null;
   kmip_tag_in_version(tag: number, version: number): boolean;
@@ -3311,6 +3313,8 @@ export interface Functions {
   kmip_listener_bind(options: Memory, listener: Memory, error: Memory): number;
   kmip_listener_port(listenerPointer: Memory): number;
   kmip_listener_address(listenerPointer: Memory): Pointer | null;
+  kmip_listener_is_closed(listenerPointer: Memory): boolean;
+  kmip_listener_options_verifies_clients(options: Memory): boolean;
   kmip_listener_incoming(listenerPointer: Memory, incoming: Memory, error: Memory): number;
   kmip_incoming_peer(incoming: Memory): Pointer | null;
   kmip_incoming_handshake(incoming: Memory, connection: Memory, error: Memory): number;
@@ -3433,6 +3437,8 @@ export interface Functions {
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_error_get_values: '1.4.0',
+  kmip_item_decode_with: '1.4.0',
+  kmip_item_describe_naming: '1.4.0',
   kmip_openssl_version: '1.1.0',
   kmip_type_to_item: '1.4.0',
   kmip_type_from_item: '1.4.0',
@@ -3472,6 +3478,8 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_batch_new: 'async',
   kmip_async_batch_send: 'async',
   kmip_listener_address: '1.4.0',
+  kmip_listener_is_closed: '1.4.0',
+  kmip_listener_options_verifies_clients: '1.4.0',
   kmip_listener_incoming: '1.4.0',
   kmip_incoming_peer: '1.4.0',
   kmip_incoming_handshake: '1.4.0',
