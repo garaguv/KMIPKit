@@ -91,9 +91,9 @@ core's ([where](install.md#runtime-library-path)).
 |---|---|
 | `Policy` | A policy, read and checked: `Policy::from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. It does not change, and copies share it. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key (a `KeyRequest`), and `rotate_every`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or none for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both `from_pem`, of any algorithm. The program wipes the text of a private key (`kmipkit::secure_erase`). |
-| `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook()` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `decide`, `set_policy`, `set_mode`, `set_tag`, `policies()`. It moves and is not copied. |
+| `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook()` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `decide`, `set_policy`, `set_mode` and `mode()`, `set_tag` and `tag()`, `policies()`. Of a pair, `create_key` names the private key `name` and the public one `name` + `Guard::kPublicSuffix` (`-public`). It moves and is not copied. |
 | `Mode` | `Off`, `Warn` (only report), `Enforce`. |
-| `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default), `VendorAttribute`, `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
+| `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default, with the namespace `Guard::kTagNamespace`), `VendorAttribute` (`Guard::kTagVendor`, `Guard::kTagAttribute`), `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `create_key` made; the request it sends, to send another way. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
@@ -833,6 +833,14 @@ static void told(const agility::Change& change) {
     }
 }
 ```
+
+`store.refresh()` returns what happened, a `Change` for each policy that
+changed, and `on_change` tells a listener the same: the `policy`, a `message`
+and the `kind`, which is `Applied`, `Invalid` (the previous version stays),
+`Unavailable`, `Available`, `Deprecated`, `Withdrawn` (the source no longer
+gives it) or `Kept` (it no longer gives it, and it stays in force).
+`store.policies()` is every policy the store holds, deprecated ones too, each
+a `Stored`: the `policy` and its `fingerprint`.
 
 The listener of `on_change` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the

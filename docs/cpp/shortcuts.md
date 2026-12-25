@@ -64,10 +64,30 @@ Every builder also takes what is said for one call: `.call(CallOptions)`,
 `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`,
 `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)` and
 `.client_correlation_value(...)`.
-`.name(...)` names the new object of *Create*, *Create Key Pair*, *Register*,
-*Re-key* and *Certify*, and `.compromised_at(when)` goes with *Revoke*. For any
-other field, take the request with `.into_request()`, change it and send it
-with `client.send(req)`.
+
+Each builder has methods for the fields of its own request:
+
+| Builder of | Its methods |
+|---|---|
+| *Create* | `name`, `usage`, `object_group`, `attribute(item)`, `attributes(list)`, `protection_storage_masks` |
+| *Create Key Pair* | `name`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)` |
+| *Register* | `object_type`, `name`, `usage`, `attribute(item)`, `attributes(list)` |
+| *Locate* | `name`, `object_type`, `state`, `cryptographic_algorithm`, `object_group`, `attribute(item)`, `maximum_items`, `offset_items`, `storage_status_mask` |
+| *Get* | `key_format_type`, `key_wrap_type`, `key_compression_type`, `key_wrapping_specification` |
+| *Get Attributes* | `attribute(tag)`, `attribute(reference)`, `custom_attribute(vendor, name)`: the attributes asked for; none asks for all |
+| *Revoke* | `compromise_occurrence_date(seconds)`, or `compromised_at(when)` with a time point |
+| *Modify Attribute* | `current_attribute(item)`: the value to change, of an attribute that has several |
+| *Re-key* | `offset(seconds)`, `name`, `attribute(item)` |
+| *Certify* | `certificate_request_type`, `certificate_request(bytes)`, `name`, `attribute(item)` |
+| *Encrypt*, *Decrypt* | `cryptographic_parameters`, `iv`, `authenticated_encryption_additional_data`, and for *Decrypt* `authenticated_encryption_tag` |
+| *Sign*, *Signature Verify*, *MAC*, *MAC Verify* | `cryptographic_parameters` |
+
+The six cryptographic ones work in parts too: `first_part()` on the first
+request (*Init Indicator*), `correlation_value(bytes)` with the value the
+answer before gave, and `last_part()` on the last (*Final Indicator*).
+
+For any other field, take the request with `.into_request()`, change it and
+send it with `client.send(req)`.
 
 ## Retiring an object
 

@@ -30,7 +30,8 @@ std::cout << "New key: " << rotated.unique_identifier.text << '\n';
 
 ## Advanced example
 
-Rotate a symmetric key with a 1-hour activation offset and updated name using `ReKeyRequest`:
+Rotate a symmetric key with a 1-hour activation offset and one more name using `ReKeyRequest`.
+The new key takes the names of the old one, which is left without them (KMIP 2.1 §6.1.46):
 
 ```cpp
 kmipkit::ReKeyRequest req{};

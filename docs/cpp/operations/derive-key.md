@@ -24,7 +24,8 @@ has to be derived again.
 
 ## Basic example
 
-Derive a 256-bit AES key from an existing base key using PBKDF2:
+Derive a 256-bit AES key with PBKDF2 from a key or a secret that the server has, which must have
+the usage *Derive Key*:
 
 ```cpp
 kmipkit::DeriveKeyRequest req{};

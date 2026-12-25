@@ -39,6 +39,10 @@ Each `results.get(receipt)` returns the typed response or rethrows the specific
 `kmipkit::Error` for that batch item if it failed while earlier or later items
 succeeded under `BatchErrorContinuationOption::Continue`.
 
+`results.count()` is how many answers the batch has, and
+`results.raw(encoding)` the whole response as it arrived, a `Secret`: empty
+for an encoding it did not arrive in.
+
 `Batch::id_placeholder()` names the object the request before made or found
 (the *ID Placeholder*), and `Batch::id_at(index)` the nth identifier of the
 batch ([identifiers](requests.md#identifiers-id)).
@@ -138,5 +142,6 @@ try {
 ```
 
 Use `client.cancel(CancelRequest)` to abort a pending server-side operation,
-`client.process(ProcessRequest)` to trigger immediate execution (KMIP 2.1+), or
-`client.query_asynchronous_requests(...)` to list pending tasks.
+`client.process(ProcessRequest)` to trigger immediate execution, or
+`client.query_asynchronous_requests(...)` to list pending tasks (the last two
+from KMIP 2.1 on).

@@ -22,7 +22,7 @@ take from the limit themselves.
 
 ## Basic example
 
-Reserve a quota of 1,000 operations against a key's *Usage Limits*:
+Reserve 1,000 units of a key's *Usage Limits*: bytes or objects, as its *Usage Limits Unit* says:
 
 ```cpp
 kmipkit::GetUsageAllocationRequest req{};
