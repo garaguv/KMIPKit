@@ -837,9 +837,9 @@ class VendorEntry:
     value: int
     name: str
     wire_name: str | None
-    item_type: ItemType | None
+    item_type: ItemType | int | None
     enumeration: str | None
-    tags: tuple[Tag, ...]
+    tags: tuple[Tag | int, ...]
     since: str
     introduced: bool
     until: str | None
@@ -849,19 +849,27 @@ def _said(text: bytes | None) -> str | None:
     return None if text is None else text.decode("utf-8")
 
 
-def _vendor_entries(product: str, count: Any, at: Any) -> list[VendorEntry]:
-    of = _text(product)
+def _known(kind: Any, number: int) -> Any:
+    """`number` as one of `kind`, or the number itself: a newer library may
+    have a tag or a type this package has no name for."""
+    try:
+        return kind(number)
+    except ValueError:
+        return number
+
+
+def _vendor_entries(found: list[Any]) -> list[VendorEntry]:
     entries = []
-    for index in range(count(of)):
-        entry = at(of, index).contents
+    for one in found:
+        entry = one.contents
         entries.append(
             VendorEntry(
                 value=entry.value,
                 name=_said(entry.name) or "",
                 wire_name=_said(entry.wire_name),
-                item_type=ItemType(entry.item_type) if entry.item_type else None,
+                item_type=_known(ItemType, entry.item_type) if entry.item_type else None,
                 enumeration=_said(entry.enumeration),
-                tags=tuple(Tag(entry.tags.items[n]) for n in range(entry.tags.count)),
+                tags=tuple(_known(Tag, entry.tags.items[n]) for n in range(entry.tags.count)),
                 since=_said(entry.since) or "",
                 introduced=entry.introduced,
                 until=_said(entry.until),
@@ -874,7 +882,10 @@ def vendor_tags(product: str) -> list[VendorEntry]:
     """Every tag a vendor's product adds to KMIP; empty if the product is not
     known. From 1.4.0 on: `NotImplementedError` with an older kmipkit_c."""
     c = _library.lib_since("1.4.0")
-    return _vendor_entries(product, c.kmip_vendor_tag_count, c.kmip_vendor_tag_at)
+    of = _text(product)
+    return _vendor_entries(
+        [c.kmip_vendor_tag_at(of, index) for index in range(c.kmip_vendor_tag_count(of))]
+    )
 
 
 def vendor_values(product: str) -> list[VendorEntry]:
@@ -882,7 +893,10 @@ def vendor_values(product: str) -> list[VendorEntry]:
     if the product is not known. From 1.4.0 on: `NotImplementedError` with an
     older kmipkit_c."""
     c = _library.lib_since("1.4.0")
-    return _vendor_entries(product, c.kmip_vendor_value_count, c.kmip_vendor_value_at)
+    of = _text(product)
+    return _vendor_entries(
+        [c.kmip_vendor_value_at(of, index) for index in range(c.kmip_vendor_value_count(of))]
+    )
 
 
 def vendor_tag(product: str, name: str) -> int:

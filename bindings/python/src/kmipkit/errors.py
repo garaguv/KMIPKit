@@ -36,7 +36,7 @@ from typing import Any, ClassVar
 
 from . import _ffi, _library, constants
 from ._names import CONSTANT_PREFIXES, NAMES
-from .constants import Encoding, Origin, Status
+from .constants import Encoding, Origin, Status, TtlvProblem
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -73,8 +73,8 @@ class ErrorValues:
             (`ItemType`); None if the failure is not that.
         found_type: The type the item has, or the number that is none; None if
             the failure does not say.
-        ttlv_problem: What is wrong with the TTLV (`TtlvProblem`); None for
-            any other failure.
+        ttlv_problem: What is wrong with the TTLV (`TtlvProblem`, or the
+            number of one a newer library says); None for any other failure.
         ttlv_value: The number `ttlv_problem` is about: the length, the
             boolean, or the levels a message to send can have. 0 for the
             others.
@@ -108,7 +108,7 @@ class ErrorValues:
     expected_tag: int | None = None
     expected_type: int | None = None
     found_type: int | None = None
-    ttlv_problem: int | None = None
+    ttlv_problem: TtlvProblem | int | None = None
     ttlv_value: int = 0
     ttlv_offset: int | None = None
     item_path: str | None = None
@@ -386,8 +386,9 @@ class HttpError(KmipLibraryError):
 
 
 class ListenerClosed(KmipLibraryError):
-    """`Listener.accept` on a listener that was closed (`Listener.close`),
-    before or while it waited. Not a failure: the end of accepting."""
+    """`Listener.accept` or `Listener.incoming` on a listener that was closed
+    (`Listener.close`), before or while it waited. Not a failure: the end of
+    accepting."""
 
 
 class Refused(KmipLibraryError):
@@ -516,6 +517,15 @@ def _texts(values: Any) -> tuple[str, ...]:
     return tuple(_text(values.items[n]) or "" for n in range(values.count))
 
 
+def _problem(number: int) -> TtlvProblem | int | None:
+    """`number` as a `TtlvProblem`; the number itself if a newer library says
+    one this package has no name for, and None for 0."""
+    try:
+        return TtlvProblem(number) if number else None
+    except ValueError:
+        return number
+
+
 def _values(c: Any, handle: int) -> ErrorValues | None:
     """A copy of what the error knows as values; None with a library older
     than the function: an error is made with any."""
@@ -536,12 +546,15 @@ def _values(c: Any, handle: int) -> ErrorValues | None:
         product=_text(v.product),
         product_version=_text(v.product_version),
         product_versions=_texts(v.product_versions),
-        tag=v.tag or None,
+        # Zero is a value when it is what is wrong, and no value otherwise.
+        tag=v.tag if v.tag or v.ttlv_problem == TtlvProblem.INVALID_TAG else None,
         parent_tag=v.parent_tag or None,
         expected_tag=v.expected_tag or None,
         expected_type=v.expected_type or None,
-        found_type=v.found_type or None,
-        ttlv_problem=v.ttlv_problem or None,
+        found_type=v.found_type
+        if v.found_type or v.ttlv_problem == TtlvProblem.UNKNOWN_ITEM_TYPE
+        else None,
+        ttlv_problem=_problem(v.ttlv_problem),
         ttlv_value=v.ttlv_value,
         ttlv_offset=None if v.ttlv_offset < 0 else v.ttlv_offset,
         item_path=_text(v.item_path),
@@ -621,7 +634,9 @@ def check(status: int, error: c_void_p) -> None:
 __all__ = [
     "ConfigurationError",
     "ConnectionFailure",
+    "ErrorValues",
     "HttpError",
+    "Integrity",
     "InternalError",
     "InvalidArgument",
     "InvalidRequest",
@@ -629,10 +644,12 @@ __all__ = [
     "KmipError",
     "KmipLibraryError",
     "KmipServerError",
+    "ListenerClosed",
     "NoCommonVersion",
     "NotPerformed",
     "Pending",
     "PoolTimeout",
+    "Refused",
     "ServerError",
     "TimeoutFailure",
     "TlsError",

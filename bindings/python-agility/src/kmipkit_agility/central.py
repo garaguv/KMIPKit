@@ -182,7 +182,8 @@ class CentralServer(Owned):
             # It would start without the authorities, or the passphrase, it was given.
             raise NotImplementedError(
                 "the kmipkit_agility_c library is older than certificate_pem, key_pem, pkcs12, "
-                "pkcs12_password, key_passphrase and ca_pem, and would ignore them: use 1.3.0 or later"
+                "pkcs12_password, key_passphrase and ca_pem, and would ignore them: "
+                "use 1.3.0 or later"
             )
         options.pkcs12_password = _c(pkcs12_password)
         options.key_passphrase = _c(key_passphrase)

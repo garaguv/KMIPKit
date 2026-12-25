@@ -14,7 +14,7 @@ from kmipkit import AsyncPool, Client, Item, KmipError, Verdict
 from kmipkit.constants import Operation, Tag
 
 import kmipkit_agility as agility
-from kmipkit_agility import AgilityError, Guard, Rotated, SignWith
+from kmipkit_agility import AgilityError, Created, Guard, Rotated, SignWith
 
 from .conftest import Server
 from .test_agility import options
@@ -135,10 +135,18 @@ def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
             assert operation is not None
             sent.append(operation.get_enumeration())
             if sent[-1] == cancelled_at:
-                loop.call_soon_threadsafe(running.cancel)
+                loop.call_soon_threadsafe(stop)
             return guard.decide(message)
 
+        def stop() -> None:
+            for task in asyncio.all_tasks(loop) if everyone else [running]:
+                if task is not waiting:
+                    task.cancel()
+
+        waiting, everyone = asyncio.current_task(), False
+
         async with await AsyncPool.connect(options(server, request_hook=hook), 1) as pool:
+            running: asyncio.Future[Any]
             running = asyncio.ensure_future(guard.rotate_async(pool, "dek", "python-cancelled"))
             with pytest.raises(asyncio.CancelledError) as cancelled:
                 await running
@@ -156,6 +164,30 @@ def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
             with pytest.raises(asyncio.CancelledError) as cancelled:
                 await running
             assert not hasattr(cancelled.value, "rotated") and sent[-1] == Operation.LOCATE
+
+            # A key that is being made is not lost either.
+            cancelled_at = Operation.CREATE
+            running = asyncio.ensure_future(guard.create_key_async(pool, "dek", "python-new"))
+            with pytest.raises(asyncio.CancelledError) as cancelled:
+                await running
+            carrier = (
+                cancelled.value if sys.version_info >= (3, 11) else cancelled.value.__context__
+            )
+            created: Created = carrier.created  # type: ignore[union-attr]
+            client.activate(created.unique_identifier)
+            assert guard.key(client, "python-new") == created.unique_identifier
+
+            # Nor when every task is cancelled, as the end of the event loop does.
+            everyone = True
+            running = asyncio.ensure_future(guard.rotate_async(pool, "dek", "python-new"))
+            cancelled_at = Operation.RE_KEY
+            with pytest.raises(asyncio.CancelledError) as cancelled:
+                await running
+            carrier = (
+                cancelled.value if sys.version_info >= (3, 11) else cancelled.value.__context__
+            )
+            rotated = carrier.rotated  # type: ignore[union-attr]
+            assert rotated.created.unique_identifier == guard.key(client, "python-new")
 
     with connected(server) as (guard, client):
         make(guard, client, "dek", "python-cancelled")

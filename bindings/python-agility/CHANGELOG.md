@@ -44,6 +44,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `Guard.create_key`: what a signal raises (`KeyboardInterrupt`, with Ctrl+C) while
+  the server makes the key is raised once the request is answered, and has the key
+  in its attribute `created`. It was raised at once, and the identifier of the key
+  was lost.
 - `renew_certificate` with a server that writes the link between a certificate and its key on
   the key only: when that key could not be read (a connection that drops), the new
   certificate was said not to be of the key asked for, as if it were of another. It is

@@ -305,7 +305,7 @@ raises the same. The hook of the pool sees each request.
 A task of asyncio that is cancelled meanwhile ends once the request under way
 is answered or fails, and sends nothing after it. If the server had made the
 new key, or the new certificate, the `asyncio.CancelledError` has it in its
-attribute `rotated`, or `renewed`. With `asyncio.timeout` that error is the
+attribute `rotated`, `renewed` or, of `create_key_async`, `created`. With `asyncio.timeout` that error is the
 `__cause__` of the `TimeoutError`. Do not use `asyncio.wait_for` before Python
 3.12: if the program cancels it, it raises an error of its own, without them.
 With Python 3.10, who awaits a task that was cancelled gets another

@@ -200,19 +200,22 @@ class Policy(Owned):
     def recipe(self, name: str) -> Recipe | None:
         """What its recipe `name` says; None if it does not have it. From 1.4.0
         on, with kmipkit_agility_c 1.3.0 or later."""
-        if name not in self.recipes:
-            return None
         needs_130("kmip_agility_policy_recipe")
         made_request, seconds = _ffi.KeyRequest(size=sizeof(_ffi.KeyRequest)), c_uint64()
         given = _c(name)
         with self._use() as handle:
+            # After what fails for any name: a closed policy does not say it has none.
+            if name not in self.recipes:
+                return None
             check(
                 lambda error: lib().kmip_agility_policy_recipe(
                     handle, given, byref(made_request), byref(seconds), error
                 )
             )
         try:
-            every = timedelta(seconds=seconds.value) if seconds.value else None
+            # More than a timedelta holds (999 999 999 days) is that.
+            longest = timedelta.max // timedelta(seconds=1)
+            every = timedelta(seconds=min(seconds.value, longest)) if seconds.value else None
             return Recipe(name, read_key_request(made_request), every)
         finally:
             lib().kmip_agility_key_request_free(byref(made_request))

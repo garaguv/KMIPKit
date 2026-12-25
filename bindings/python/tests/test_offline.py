@@ -109,6 +109,14 @@ def test_a_library_older_than_1_2_0(monkeypatch: pytest.MonkeyPatch) -> None:
     ):
         with pytest.raises(NotImplementedError, match=r"1\.2\.0"):
             kmipkit.Listener(kmipkit.ListenerOptions(address="127.0.0.1:0", **given))
+    # Nor does it send every request without the credentials of the options.
+    credential = Item.structure(
+        Tag.CREDENTIAL,
+        Item.enumeration(Tag.CREDENTIAL_TYPE, constants.CredentialType.DEVICE),
+        Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042")),
+    )
+    with pytest.raises(NotImplementedError, match=r"Options\.credentials.*1\.4\.0"):
+        kmipkit.Client(Options(host="localhost", credentials=[credential]))
     assert _library.has_async()
 
 

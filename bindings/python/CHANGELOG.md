@@ -20,6 +20,10 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- A function given to `set_trace` or `set_request_hook` of an `AsyncPool` that is
+  closed, or that refuses it, is not kept.
+- `from kmipkit.errors import *` brings `Integrity`, `ListenerClosed` and `Refused`
+  too.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
   whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
   as a *Name* is: it was refused when the two differed.

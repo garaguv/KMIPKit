@@ -326,6 +326,12 @@ def test_a_request_in_flight_keeps_the_trace_it_had() -> None:
         await request
         assert len(old) > before and not new
         await pool.aclose()
+        # A closed pool keeps nothing of a function it does not take.
+        with pytest.raises(ValueError):
+            pool.set_trace(new.append)
+        with pytest.raises(ValueError):
+            pool.set_request_hook(lambda _request: kmipkit.Send())
+        assert not pool._held
 
     asyncio.run(main())
 
