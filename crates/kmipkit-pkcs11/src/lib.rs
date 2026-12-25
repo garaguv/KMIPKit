@@ -5,7 +5,8 @@
 //!
 //! Only `C_GetFunctionList` is exported: a program reaches the others through
 //! the list it gives, and those of another module in the same process are not
-//! taken for these.
+//! taken for these. With it, `OSSL_provider_init`, for an OpenSSL that loads this
+//! same file as a provider (`provider/`).
 //!
 //! This file has the functions of PKCS#11 and nothing else: each checks what it
 //! is given (`memory.rs`) and calls `module.rs`, where there are no pointers.
@@ -21,6 +22,7 @@ mod memory;
 mod module;
 mod operation;
 mod process;
+mod provider;
 #[path = "../../kmipkit-ffi/src/stack.rs"]
 #[allow(dead_code)]
 mod stack;
@@ -36,6 +38,7 @@ use zeroize::Zeroizing;
 use crate::memory::{Output, Rv, ulong};
 use crate::module::{Module, Session};
 use crate::operation::{Job, MECHANISMS};
+use crate::process::PKCS11;
 use crate::token::Token;
 
 /// Who makes the module, for the fields that ask.
@@ -47,13 +50,14 @@ const VERSION: CK_VERSION = CK_VERSION {
     minor: 40,
 };
 
-/// What every function does: its body, with the caller's stack ready and the
-/// logs the environment asks for, and no panic out of it. The body has a frame
-/// of its own, so that nothing large is on the stack before `stack::ready`.
-fn guard(body: impl FnOnce() -> Rv) -> CK_RV {
+/// What every function that a program calls does: its body, with the caller's
+/// stack ready and the logs the environment asks for, and no panic out of it: it
+/// is nothing. The body has a frame of its own, so that nothing large is on the
+/// stack before `stack::ready`.
+fn caught<T>(body: impl FnOnce() -> T) -> Option<T> {
     #[inline(never)]
-    fn within(body: impl FnOnce() -> Rv) -> CK_RV {
-        let done = catch_unwind(AssertUnwindSafe(|| {
+    fn within<T>(body: impl FnOnce() -> T) -> Option<T> {
+        catch_unwind(AssertUnwindSafe(|| {
             static LOGS: Once = Once::new();
             LOGS.call_once(|| {
                 // The environment of a setuid program is somebody else's, and
@@ -63,20 +67,25 @@ fn guard(body: impl FnOnce() -> Rv) -> CK_RV {
                 }
             });
             body()
-        }));
-        match done {
-            Ok(Ok(())) => CKR_OK,
-            Ok(Err(code)) => code,
-            Err(_) => CKR_GENERAL_ERROR,
-        }
+        }))
+        .ok()
     }
     stack::ready();
     within(body)
 }
 
+/// The same for a function of PKCS#11, with its number.
+fn guard(body: impl FnOnce() -> Rv) -> CK_RV {
+    match caught(body) {
+        Some(Ok(())) => CKR_OK,
+        Some(Err(code)) => code,
+        None => CKR_GENERAL_ERROR,
+    }
+}
+
 /// The same for a function that needs the module initialized.
 fn with(body: impl FnOnce(&'static Module) -> Rv) -> CK_RV {
-    guard(|| body(process::current()?))
+    guard(|| body(PKCS11.current()?))
 }
 
 /// The same for a function of a session.
@@ -222,13 +231,13 @@ unsafe extern "C" fn initialize(arguments: *mut c_void) -> CK_RV {
                 return Err(CKR_CANT_LOCK);
             }
         }
-        process::initialize()
+        PKCS11.initialize()
     })
 }
 
 unsafe extern "C" fn finalize(reserved: *mut c_void) -> CK_RV {
     guard(|| match reserved.is_null() {
-        true => process::finalize(),
+        true => PKCS11.finalize(),
         false => Err(CKR_ARGUMENTS_BAD),
     })
 }

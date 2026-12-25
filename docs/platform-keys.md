@@ -131,12 +131,16 @@ OpenSSL takes no key from a program: its keys come from a *provider*. Everything
 it is the same: the module `ssl` of Python and pyOpenSSL, `SslStream` of .NET on
 Linux, nginx, Node.js, a server in C with `SSL_CTX_use_PrivateKey`.
 
-The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`, from 1.3.0 on) with the
-[provider of PKCS#11 for OpenSSL](https://github.com/latchset/pkcs11-provider). The key
-is an address, `pkcs11:token=default;object=web;type=private`, and also a PEM file that
-has that address, which any program that reads its key from a file takes without
-knowing. It has RSA and EC keys, and not Ed25519. It is all configuration, and works on
-the systems that have the provider: on Linux it is a package of the distribution.
+The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`). From 1.4.0 on it is itself a
+[provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl), on Linux, macOS and Windows. The key is then
+a PEM file that has an address, `pkcs11:token=default;object=web;type=private`, which any program that
+reads its key from a file takes without knowing. It has RSA and EC keys, and not Ed25519. It is all
+configuration.
+
+.NET and the command `openssl` want the address and not the file. They need
+[pkcs11-provider](https://github.com/latchset/pkcs11-provider) between OpenSSL and the module, on Linux,
+where it is a package of the distribution. [Which one takes each
+program](pkcs11.md#which-provider).
 
 Each guide says how: [Python](python/platform-keys.md#tls), [Node.js](node/platform-keys.md#tls),
 [C#](csharp/platform-keys.md#tls-on-linux) and [nginx](pkcs11.md#nginx).

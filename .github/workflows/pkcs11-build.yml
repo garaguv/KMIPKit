@@ -49,12 +49,14 @@ jobs:
           - platform: macos-arm64
             runs-on: macos-15
             rust-target: aarch64-apple-darwin
+            provider: true
           - platform: macos-x86_64
             runs-on: macos-15
             rust-target: x86_64-apple-darwin
           - platform: windows-x86_64
             runs-on: windows-2025
             rust-target: x86_64-pc-windows-msvc
+            provider: true
     runs-on: ${{ matrix.runs-on }}
     container: ${{ matrix.container }}
     permissions:
@@ -144,6 +146,55 @@ jobs:
           export KMIPKIT_PKCS11_MODULE="$PWD/$MODULE"
           cargo test --release --locked -p kmipkit-pkcs11 --features vendored-openssl --target "$RUST_TARGET" \
             --test module --test hostile
+      # As a provider of OpenSSL, in the Python of python.org and the Node.js of
+      # nodejs.org, each with an OpenSSL of its own, and in the OpenSSL of the
+      # runner. Python 3.11 has the oldest OpenSSL it is for, 3.0. Linux has its
+      # programs below.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: python-old
+        if: matrix.provider
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: python-new
+        if: matrix.provider
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.provider
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Which Node.js 22
+        if: matrix.provider
+        run: echo "NODE_22=$(node -p process.execPath)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.provider
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Try it as a provider of OpenSSL
+        if: matrix.provider
+        env:
+          OPENSSL_SRC_PERL: ${{ runner.os == 'Windows' && 'C:\Strawberry\perl\bin\perl.exe' || 'perl' }}
+          PYTHON_OLD: ${{ steps.python-old.outputs.python-path }}
+          PYTHON_NEW: ${{ steps.python-new.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          export KMIPKIT_PKCS11_MODULE="$PWD/$MODULE"
+          node_24="$(node -p process.execPath)"
+          if [ "$RUNNER_OS" = Windows ]; then
+            KMIPKIT_PKCS11_MODULE="$(cygpath -m "$PWD")/$MODULE"
+            export KMIPKIT_PROVIDER_PYTHONS="$PYTHON_OLD;$PYTHON_NEW" KMIPKIT_PROVIDER_NODES="$NODE_22;$node_24"
+            export KMIPKIT_PROVIDER_OPENSSLS='C:\Program Files\OpenSSL\bin\openssl.exe'
+          else
+            export KMIPKIT_PROVIDER_PYTHONS="$PYTHON_OLD:$PYTHON_NEW" KMIPKIT_PROVIDER_NODES="$NODE_22:$node_24"
+            brew install --quiet openssl@3 openssl@4
+            KMIPKIT_PROVIDER_OPENSSLS="$(brew --prefix openssl@3)/bin/openssl:$(brew --prefix openssl@4)/bin/openssl"
+            export KMIPKIT_PROVIDER_OPENSSLS
+          fi
+          cargo test --release --locked -p kmipkit-pkcs11 --features vendored-openssl --target "$RUST_TARGET" \
+            --test provider --no-fail-fast -- --nocapture --test-threads=1
       - name: The archive
         run: |
           set -euo pipefail
@@ -192,9 +243,11 @@ jobs:
           rustup default "$toolchain"
           mkdir unpacked
           tar -C unpacked --strip-components 1 -xzf built/pkcs11/*.tar.gz
-          cargo test --locked -p kmipkit-pkcs11 --test programs --no-run --message-format=json \
-            | jq -r 'select(.target.name? == "programs") | .executable // empty' > programs.path
-          [ -x "$(cat programs.path)" ]
+          for test in programs provider; do
+            cargo test --locked -p kmipkit-pkcs11 --test "$test" --no-run --message-format=json \
+              | jq -r --arg test "$test" 'select(.target.name? == $test) | .executable // empty' > "$test.path"
+            [ -x "$(cat "$test.path")" ]
+          done
       # The Node.js of nodejs.org, with its own OpenSSL inside, and .NET 10, the first that
       # is supported for long with a key of a provider. The rest is of Debian.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -214,7 +267,7 @@ jobs:
             --env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 --env DOTNET_ROOT=/opt/dotnet \
             --env KMIPKIT_PKCS11_MODULE="$PWD/unpacked/libkmipkit_pkcs11.so" \
             --env KMIPKIT_PKCS11_PROGRAMS=all \
-            --env PROGRAMS="$(cat programs.path)" "$IMAGE" bash -euc '
+            --env PROGRAMS="$(cat programs.path)" --env PROVIDER="$(cat provider.path)" "$IMAGE" bash -euc '
               export DEBIAN_FRONTEND=noninteractive
               apt-get update -qq
               apt-get install -y -qq --no-install-recommends \
@@ -224,7 +277,8 @@ jobs:
               export PATH="$PATH:/opt/node/bin:/opt/dotnet"
               node --version; dotnet --version
               mkdir -p /run/sshd
-              "$PROGRAMS" --nocapture --test-threads=1'
+              "$PROGRAMS" --nocapture --test-threads=1
+              "$PROVIDER" --nocapture --test-threads=1'
 
   # What is in the module, as cargo resolves it, with OpenSSL (CycloneDX).
   sbom:

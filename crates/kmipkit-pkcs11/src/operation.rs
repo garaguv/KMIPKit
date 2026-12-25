@@ -31,7 +31,7 @@ use crate::token::{Kind, Object, Token, failed};
 /// The most data of one operation: it is kept until the last part comes, since
 /// KMIP servers need not take it in parts, and it is what fits in a message of
 /// the library's default limit with room for the rest of it.
-const MOST: usize = 15 << 20;
+pub const MOST: usize = 15 << 20;
 
 /// The block of AES.
 const BLOCK: usize = 16;
