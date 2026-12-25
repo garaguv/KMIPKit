@@ -60,6 +60,8 @@ its shared library: the notes of each release say which release of
   the requests of the server for `Client.Serve`. They need kmipkit_c 1.4.0.
 - `MessageLength`: the size of the TTLV message that starts with a header, for a transport
   that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.OnMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 
 ### Changed
 

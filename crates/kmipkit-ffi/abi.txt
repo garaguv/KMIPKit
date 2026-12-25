@@ -867,6 +867,7 @@ struct-sized kmip_handler
     uint32_t (*on_notify)(void *, const kmip_notify_request *, kmip_refusal *)
     uint32_t (*on_query)(void *, const kmip_query_request *, uint32_t, kmip_query_response *, kmip_refusal *)
     void (*on_message)(void *, uint32_t)
+    uint32_t (*on_message_extension)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item **, kmip_refusal *)
 struct-sized kmip_hash_request
     size_t size
     const kmip_item * cryptographic_parameters

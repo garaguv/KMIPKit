@@ -237,6 +237,29 @@ func goOnNotify(user C.uintptr_t, request *C.kmip_notify_request, refusal *C.kmi
 	return refuse(refusal, state, state.handler.OnNotify(notify))
 }
 
+//export goOnMessageExtension
+func goOnMessageExtension(user C.uintptr_t, operation C.uint32_t, extension *C.kmip_item, version C.uint32_t,
+	answer **C.kmip_item, refusal *C.kmip_refusal) (reason C.uint32_t) {
+	state := cgo.Handle(user).Value().(*handlerState)
+	state.begin()
+	defer recovered(refusal, state, &reason)
+	given, r := state.handler.OnMessageExtension(Operation(operation), getItem(extension), Version(version))
+	if r == nil && given != nil {
+		a := state.keep()
+		c := a.ownedItem(given)
+		if a.err != nil {
+			C.kmip_item_free(c)
+			r = &Refusal{
+				Reason:  ResultReasonGeneralFailure,
+				Message: "the answer of OnMessageExtension cannot be written: " + unprefixed(a.err),
+			}
+		} else {
+			*answer = c
+		}
+	}
+	return refuse(refusal, state, r)
+}
+
 //export goOnMessage
 func goOnMessage(user C.uintptr_t, version C.uint32_t) {
 	state := cgo.Handle(user).Value().(*handlerState)

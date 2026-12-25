@@ -553,6 +553,9 @@ internal static unsafe class Upcalls
     internal static nint OnMessagePtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, uint, void>)&OnMessage;
 
+    internal static nint OnMessageExtensionPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, uint, nint, uint, nint, nint, uint>)&OnMessageExtension;
+
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static uint OnPut(nint user, nint requestPtr, nint refusal)
     {
@@ -632,6 +635,41 @@ internal static unsafe class Upcalls
                     // Memory owned by state.QueryArena lives until the next callback or serve() ends.
                     state.ResetQueryArena();
                     updated.Write(state.QueryArena, responsePtr);
+                }
+                result = 0;
+            }
+            catch (KmipRefusal r)
+            {
+                SetRefusal(refusal, r.Message);
+                result = r.Reason;
+            }
+            catch (Exception failure)
+            {
+                result = Unexpected(refusal, failure);
+            }
+        });
+        return result;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static uint OnMessageExtension(
+        nint user, uint operation, nint extension, uint version, nint answerPtr, nint refusal)
+    {
+        uint result = ResultReason.GeneralFailure;
+        Guarded(() =>
+        {
+            if (Get(user) is not HandlerState state || state.Handler.MessageExtensionHandler is null)
+            {
+                result = ResultReason.UnknownMessageExtension;
+                return;
+            }
+            try
+            {
+                var answer = state.Handler.MessageExtensionHandler(
+                    operation, Item.FromNative(extension), KmipVersionExtensions.FromNumber(version));
+                if (answer is not null)
+                {
+                    *(nint*)answerPtr = answer.ToNative();
                 }
                 result = 0;
             }

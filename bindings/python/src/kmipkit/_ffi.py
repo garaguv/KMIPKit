@@ -2010,6 +2010,7 @@ class kmip_handler(Structure):
         ("on_notify", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_notify_request), c_void_p)),
         ("on_query", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_query_request), c_uint32, POINTER(kmip_query_response), c_void_p)),
         ("on_message", CFUNCTYPE(None, c_void_p, c_uint32)),
+        ("on_message_extension", CFUNCTYPE(c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, POINTER(c_void_p), c_void_p)),
     ]
 
 

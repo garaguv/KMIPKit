@@ -20,9 +20,28 @@ to undo is refused whole (*Feature Not Supported*), because what a handler
 did cannot be undone.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the
-whole message is refused with *Unknown Message Extension*, as KMIP asks,
-and nothing of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `onMessageExtension` of the `Handler`. It is
+called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (*Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns the extension to put in the response, or null. If
+not, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`:
+that extension is ignored, or the message refused if it is critical. Any other
+refusal refuses the whole message.
+
+```java
+handler.onMessageExtension((operation, extension, version) -> {
+    if (!"acme".equals(extension.child(Tag.VENDOR_IDENTIFICATION).textValue())) {
+        throw new KmipRefusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION, "not ours");
+    }
+    note(extension.child(Tag.VENDOR_EXTENSION));
+    return null; // no extension in the response
+});
+```
 
 A `Handler` says what to do with them. It serves in one of three places:
 connections a server opens to a `Listener`, the client's own connection

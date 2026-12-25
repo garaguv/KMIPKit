@@ -2072,7 +2072,7 @@ export const kmip_validate_response = {
 } as const;
 
 export const kmip_handler = {
-  size: 48,
+  size: 56,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -2080,6 +2080,7 @@ export const kmip_handler = {
     on_notify: [24, 'p'],
     on_query: [32, 'p'],
     on_message: [40, 'p'],
+    on_message_extension: [48, 'p'],
   },
 } as const;
 

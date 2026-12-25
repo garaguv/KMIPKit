@@ -58,6 +58,10 @@ const ASKED: &[(&str, &str)] = &[
         "kmip_handler.on_query",
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),
+    (
+        "kmip_handler.on_message_extension",
+        "KMIP_RESULT_REASON_GENERAL_FAILURE",
+    ),
     ("kmip_read_function", "1"),
     ("kmip_write_function", "1"),
     // What it is told may stop the run before that request.

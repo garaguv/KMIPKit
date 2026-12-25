@@ -569,6 +569,56 @@ int main() {
             KMIP_CHECK(!client.query(query_operations()).operations.empty());
             KMIP_CHECK_EQ(asked, 1);
         }},
+        {"message_extensions_of_the_server", [&] {
+            const auto extension = [](const char* vendor, bool critical) {
+                return Item::structure(Tag::MessageExtension,
+                    {Item::text(Tag::VendorIdentification, vendor),
+                     Item::boolean(Tag::CriticalityIndicator, critical),
+                     Item::structure(Tag::VendorExtension, {Item::text(Tag::Comment, "ticket")})});
+            };
+            // The answer to a Discover Versions with an extension of "acme" and one of `vendor`.
+            const auto answered = [&](const Handler& handler, const char* vendor, bool critical) {
+                const Item request = Item::structure(Tag::RequestMessage,
+                    {Item::structure(Tag::RequestHeader,
+                         {Item::structure(Tag::ProtocolVersion,
+                              {Item::integer(Tag::ProtocolVersionMajor, 2),
+                               Item::integer(Tag::ProtocolVersionMinor, 1)}),
+                          Item::integer(Tag::BatchCount, 1)}),
+                     Item::structure(Tag::BatchItem,
+                         {Item::enumeration(Tag::Operation, spec::Operation::DiscoverVersions),
+                          Item::structure(Tag::RequestPayload), extension("acme", true),
+                          extension(vendor, critical)})});
+                const auto reply = respond(handler, request.encode(Encoding::Ttlv)).response;
+                return *Item::decode(Encoding::Ttlv, reply).child(Tag::BatchItem);
+            };
+            const auto refused = [&](const Item& answer, spec::ResultReason reason) {
+                KMIP_CHECK(answer.child(Tag::ResultReason)->as_enumeration() == spec::to_raw(reason));
+                KMIP_CHECK(answer.children_with(Tag::MessageExtension).empty());
+            };
+            int asked = 0;
+            Handler acme{};
+            acme.on_message_extension = [&](spec::Operation operation, const Item& given,
+                                            Version version) -> std::optional<Item> {
+                KMIP_CHECK(operation == spec::Operation::DiscoverVersions);
+                KMIP_CHECK(version == Version::V2_1);
+                ++asked;
+                const auto vendor = given.child(Tag::VendorIdentification)->as_text();
+                if (vendor == "broken") throw std::runtime_error("a secret of the program");
+                if (vendor != "acme") throw Refusal(spec::ResultReason::UnknownMessageExtension);
+                return given;
+            };
+            const Item answer = answered(acme, "other", false);
+            KMIP_CHECK_EQ(asked, 2);
+            KMIP_CHECK(answer.child(Tag::ResultReason) == nullptr);
+            const auto extensions = answer.children_with(Tag::MessageExtension);
+            KMIP_CHECK(extensions.size() == 1 && *extensions[0] == extension("acme", true));
+            // One it does not understand and is critical refuses the message; so does a failure.
+            refused(answered(acme, "other", true), spec::ResultReason::UnknownMessageExtension);
+            refused(answered(acme, "broken", false), spec::ResultReason::GeneralFailure);
+            // Without the function none is understood, and that of "acme" is critical.
+            refused(answered(Handler{}, "other", false),
+                spec::ResultReason::UnknownMessageExtension);
+        }},
         {"a_logger_may_be_changed_from_anywhere", [&] {
             // From the callback itself, and while another thread waits for that callback.
             std::atomic<int> lines{0};

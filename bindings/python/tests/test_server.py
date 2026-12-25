@@ -41,6 +41,7 @@ from kmipkit.constants import (
     ItemType,
     KeyFormatType,
     ObjectType,
+    Operation,
     PutFunction,
     QueryFunction,
     ResultReason,
@@ -1160,3 +1161,71 @@ def test_message_length() -> None:
     for wrong, limit in ((header, 23), (header[:7], 0), (bytes.fromhex("42007b0200000004"), 0)):
         with pytest.raises(kmipkit.KmipError):
             kmipkit.message_length(wrong, limit)
+
+
+def extended(vendor: str, critical: bool) -> bytes:
+    """A *Discover Versions* of a server with two extensions: one of "acme"
+    and one of `vendor`."""
+
+    def extension(name: str, critical: bool) -> Item:
+        return Item.structure(
+            Tag.MESSAGE_EXTENSION,
+            Item.text(Tag.VENDOR_IDENTIFICATION, name),
+            Item.boolean(Tag.CRITICALITY_INDICATOR, critical),
+            Item.structure(Tag.VENDOR_EXTENSION, Item.text(Tag.COMMENT, "ticket")),
+        )
+
+    return Item.structure(
+        Tag.REQUEST_MESSAGE,
+        Item.structure(
+            Tag.REQUEST_HEADER,
+            Item.protocol_version(Version.V2_1),
+            Item.integer(Tag.BATCH_COUNT, 1),
+        ),
+        Item.structure(
+            Tag.BATCH_ITEM,
+            Item.enumeration(Tag.OPERATION, Operation.DISCOVER_VERSIONS),
+            Item.structure(Tag.REQUEST_PAYLOAD),
+            extension("acme", True),
+            extension(vendor, critical),
+        ),
+    ).encode()
+
+
+def test_message_extensions_of_the_server() -> None:
+    class Acme(Handler):
+        def __init__(self) -> None:
+            self.asked: list[tuple[int, Version]] = []
+
+        def on_message_extension(
+            self, operation: int, extension: Item, version: Version
+        ) -> Item | None:
+            self.asked.append((operation, version))
+            vendor = extension.child(Tag.VENDOR_IDENTIFICATION)
+            assert vendor is not None
+            if vendor.get_text() == "broken":
+                raise RuntimeError("a secret of the program")
+            if vendor.get_text() != "acme":
+                raise Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
+            return extension
+
+    def answered(handler: Handler, vendor: str, critical: bool) -> tuple[int | None, list[Item]]:
+        response, _role = kmipkit.respond(handler, extended(vendor, critical))
+        item = Item.decode(response).child(Tag.BATCH_ITEM)
+        assert item is not None
+        reason = item.child(Tag.RESULT_REASON)
+        extensions = item.children(Tag.MESSAGE_EXTENSION)
+        return (None if reason is None else reason.get_enumeration()), extensions
+
+    acme = Acme()
+    reason, extensions = answered(acme, "other", False)
+    assert reason is None
+    assert acme.asked == [(Operation.DISCOVER_VERSIONS, Version.V2_1)] * 2
+    assert [text and text.get_text() for text in (e.find(Tag.COMMENT) for e in extensions)] == [
+        "ticket"
+    ]
+    # One it does not understand and is critical refuses the message; so does a failure.
+    assert answered(acme, "other", True) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])
+    assert answered(acme, "broken", False) == (ResultReason.GENERAL_FAILURE, [])
+    # Without the method none is understood, and that of "acme" is critical.
+    assert answered(Handler(), "other", False) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])

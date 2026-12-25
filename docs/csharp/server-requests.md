@@ -122,9 +122,30 @@ key bytes with `Kmip.ObjectKeyBytes(put.Object!, version)` or
 `put.Object!.Find(Tag.KeyMaterial)`.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the whole
-message is refused with *Unknown Message Extension*, as KMIP asks, and nothing
-of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `OnMessageExtension` of the `Handler`. It is
+called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (*Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns the extension to put in the response, or null. If
+not, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`: that
+extension is ignored, or the message refused if it is critical. Any other
+refusal refuses the whole message.
+
+```csharp
+handler.OnMessageExtension((operation, extension, version) =>
+{
+    if (extension.Child(Tag.VendorIdentification)!.TextValue != "acme")
+    {
+        throw new KmipRefusal(ResultReason.UnknownMessageExtension);
+    }
+    Note(extension.Child(Tag.VendorExtension)!);
+    return null; // no extension in the response
+});
+```
 
 `OnMessage` (`Action<KmipVersion>`) fires when each server message arrives,
 before its items are dispatched, so your `OnPut` callback knows the message's

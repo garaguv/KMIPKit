@@ -1514,6 +1514,104 @@ static void test_message_length(void)
     CHECK(kmip_message_length(header, 8, 0, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
 }
 
+static kmip_item *new_extension(const char *vendor, bool critical)
+{
+    kmip_item *extension = kmip_item_structure(KMIP_TAG_MESSAGE_EXTENSION);
+    kmip_item *inside = kmip_item_structure(KMIP_TAG_VENDOR_EXTENSION);
+    CHECK(kmip_item_add(inside, kmip_item_text(KMIP_TAG_COMMENT, "ticket")));
+    CHECK(kmip_item_add(extension, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, vendor)));
+    CHECK(kmip_item_add(extension, kmip_item_boolean(KMIP_TAG_CRITICALITY_INDICATOR, critical)));
+    CHECK(kmip_item_add(extension, inside));
+    return extension;
+}
+
+/* Knows the extensions of "acme", which it answers with one of its own. */
+static uint32_t on_extension(void *user, uint32_t operation, const kmip_item *extension,
+                             uint32_t version, kmip_item **answer, kmip_refusal *refusal)
+{
+    int *asked = user;
+    (*asked)++;
+    CHECK(operation == KMIP_OPERATION_DISCOVER_VERSIONS && version == KMIP_VERSION_2_1);
+    CHECK(*answer == NULL);
+    char *vendor = kmip_item_copy_text(kmip_item_child(extension, KMIP_TAG_VENDOR_IDENTIFICATION));
+    const bool known = vendor != NULL && strcmp(vendor, "acme") == 0;
+    const bool forbidden = vendor != NULL && strcmp(vendor, "forbidden") == 0;
+    kmip_string_free(vendor);
+    if (forbidden) {
+        kmip_refusal_set_message(refusal, "not this vendor");
+        return KMIP_RESULT_REASON_PERMISSION_DENIED;
+    }
+    if (!known) {
+        return KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION;
+    }
+    *answer = new_extension("acme", false);
+    return 0;
+}
+
+/* The reason of the answer to a Discover Versions with an extension of
+ * "acme" and one of `vendor`, and how many extensions the answer has. */
+static uint32_t extended(const kmip_handler *handler, const char *vendor, bool critical,
+                         size_t *extensions)
+{
+    kmip_item *message = kmip_item_structure(KMIP_TAG_REQUEST_MESSAGE);
+    kmip_item *header = kmip_item_structure(KMIP_TAG_REQUEST_HEADER);
+    kmip_item *version = kmip_item_structure(KMIP_TAG_PROTOCOL_VERSION);
+    kmip_item *batch = kmip_item_structure(KMIP_TAG_BATCH_ITEM);
+    CHECK(kmip_item_add(version, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MAJOR, 2)));
+    CHECK(kmip_item_add(version, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MINOR, 1)));
+    CHECK(kmip_item_add(header, version));
+    CHECK(kmip_item_add(header, kmip_item_integer(KMIP_TAG_BATCH_COUNT, 1)));
+    CHECK(kmip_item_add(batch, kmip_item_enumeration(KMIP_TAG_OPERATION,
+                                                     KMIP_OPERATION_DISCOVER_VERSIONS)));
+    CHECK(kmip_item_add(batch, kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD)));
+    CHECK(kmip_item_add(batch, new_extension("acme", true)));
+    CHECK(kmip_item_add(batch, new_extension(vendor, critical)));
+    CHECK(kmip_item_add(message, header));
+    CHECK(kmip_item_add(message, batch));
+
+    kmip_buffer request = KMIP_BUFFER_INIT;
+    kmip_buffer response = KMIP_BUFFER_INIT;
+    kmip_item *decoded = NULL;
+    OK(kmip_item_encode(message, KMIP_ENCODING_TTLV, &request, &error));
+    const kmip_bytes sent = {request.data, request.len};
+    OK(kmip_respond(handler, sent, &response, NULL, &error));
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, response.data, response.len, &decoded, &error));
+    const kmip_item *item = kmip_item_child(decoded, KMIP_TAG_BATCH_ITEM);
+    uint32_t reason = 0;
+    (void)kmip_item_get_enumeration(kmip_item_child(item, KMIP_TAG_RESULT_REASON), &reason);
+    *extensions = 0;
+    for (size_t i = 0; i < kmip_item_count(item); i++) {
+        *extensions += kmip_item_tag(kmip_item_at(item, i)) == KMIP_TAG_MESSAGE_EXTENSION;
+    }
+    kmip_item_free(decoded);
+    kmip_buffer_free(&response);
+    kmip_buffer_free(&request);
+    kmip_item_free(message);
+    return reason;
+}
+
+static void test_message_extensions(void)
+{
+    int asked = 0;
+    size_t extensions = 0;
+    kmip_handler handler = KMIP_HANDLER_INIT;
+    /* Without the function none is understood, and that of "acme" is critical. */
+    CHECK(extended(&handler, "other", false, &extensions) ==
+          KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION);
+    CHECK(extensions == 0);
+    handler.user = &asked;
+    handler.on_message_extension = on_extension;
+    CHECK(extended(&handler, "other", false, &extensions) == 0);
+    CHECK(extensions == 1 && asked == 2);
+    /* One it does not understand and is critical refuses the message. */
+    CHECK(extended(&handler, "other", true, &extensions) ==
+          KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION);
+    CHECK(extensions == 0);
+    CHECK(extended(&handler, "forbidden", false, &extensions) ==
+          KMIP_RESULT_REASON_PERMISSION_DENIED);
+    CHECK(extensions == 0);
+}
+
 static void test_transport_in_text(void)
 {
     const uint32_t encodings[] = {KMIP_ENCODING_JSON, KMIP_ENCODING_XML};
@@ -4698,6 +4796,7 @@ int main(void)
     test_transport_and_handler();
     test_transport_in_text();
     test_message_length();
+    test_message_extensions();
     test_identifier_with_a_zero_byte();
     test_pending();
     test_listener();

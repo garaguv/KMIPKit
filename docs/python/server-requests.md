@@ -14,9 +14,27 @@ to undo is refused whole (*Feature Not Supported*), because what a handler
 did cannot be undone.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the
-whole message is refused with *Unknown Message Extension*, as KMIP asks,
-and nothing of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `on_message_extension` of the `Handler`. It
+is called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (*Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns the extension to put in the response, or `None`. If
+not, it raises `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: that
+extension is ignored, or the message refused if it is critical. Any other
+refusal refuses the whole message.
+
+```python
+class Acme(kmipkit.Handler):
+    def on_message_extension(self, operation, extension, version):
+        if extension.child(Tag.VENDOR_IDENTIFICATION).get_text() != "acme":
+            raise kmipkit.Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
+        note(extension.child(Tag.VENDOR_EXTENSION))
+        return None  # no extension in the response
+```
 
 | To | Read |
 |---|---|
@@ -193,6 +211,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `on_notify(request)` | a `NotifyRequest`: `unique_identifier`, `attributes` (the changed ones, with their new values), `deleted_attributes` | return | raise `Refusal` |
 | `on_query(request, version, response)` | a `QueryRequest`, the KMIP version (a `Version`), and the library's answer | return `None`, or another `QueryResponse` ([below](#customising-the-query-answer)) | raise `Refusal` |
 | `on_message(version)` | the KMIP version (a `Version`) of each message the server sends, before the methods above are called for its requests | return | nothing to refuse: an exception is logged, and the serving goes on |
+| `on_message_extension(operation, extension, version)` | the operation, the extension (an `Item`) and the version, for each *Message Extension*, before the requests of the message | return `None`, or the *Message Extension* to answer with | raise `Refusal`: with `UNKNOWN_MESSAGE_EXTENSION`, only if it is critical |
 
 - The methods are functions, not coroutines (`async def`): a `TypeError`
   when the handler is given. One that returns an awaitable refuses the

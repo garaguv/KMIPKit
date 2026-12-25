@@ -435,6 +435,8 @@ final class Upcalls {
         static final MemorySegment NOTIFY = stub("notify", Native.KMIP_HANDLER_ON_NOTIFY, Handlers.class);
         static final MemorySegment QUERY = stub("query", Native.KMIP_HANDLER_ON_QUERY, Handlers.class);
         static final MemorySegment MESSAGE = stub("message", Native.KMIP_HANDLER_ON_MESSAGE, Handlers.class);
+        static final MemorySegment MESSAGE_EXTENSION =
+            stub("extension", Native.KMIP_HANDLER_ON_MESSAGE_EXTENSION, Handlers.class);
 
         private Handlers() {}
 
@@ -449,6 +451,12 @@ final class Upcalls {
         static int query(MemorySegment user, MemorySegment request, int version, MemorySegment response,
                          MemorySegment refusal) {
             return reason(() -> ((Handler.Session) target(user)).query(request, version, response, refusal));
+        }
+
+        static int extension(MemorySegment user, int operation, MemorySegment extension, int version,
+                             MemorySegment answer, MemorySegment refusal) {
+            return reason(() ->
+                ((Handler.Session) target(user)).extension(operation, extension, version, answer, refusal));
         }
 
         static void message(MemorySegment user, int version) {

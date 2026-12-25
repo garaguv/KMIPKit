@@ -36,6 +36,7 @@ public final class Handler {
     private static final long ON_NOTIFY = Layouts.offset(Structs.KMIP_HANDLER, "on_notify");
     private static final long ON_QUERY = Layouts.offset(Structs.KMIP_HANDLER, "on_query");
     private static final long ON_MESSAGE = Layouts.offset(Structs.KMIP_HANDLER, "on_message");
+    private static final long ON_MESSAGE_EXTENSION = Layouts.offset(Structs.KMIP_HANDLER, "on_message_extension");
 
     /** What answers a Query. */
     @FunctionalInterface
@@ -51,10 +52,26 @@ public final class Handler {
         QueryResponse query(QueryRequest request, KmipVersion version, QueryResponse answer);
     }
 
+    /** What reads a Message Extension. */
+    @FunctionalInterface
+    public interface OnMessageExtension {
+        /**
+         * Reads a Message Extension, or throws {@link KmipRefusal}: with
+         * {@link ResultReason#UNKNOWN_MESSAGE_EXTENSION} it does not understand it.
+         *
+         * @param operation the operation of the request that carries it ({@link io.github.kmipkit.spec.Operation})
+         * @param extension a structure with Vendor Identification, Criticality Indicator and Vendor Extension
+         * @param version the KMIP version of the message
+         * @return the Message Extension to put in the response, or null for none
+         */
+        Item extension(int operation, Item extension, KmipVersion version);
+    }
+
     private volatile Consumer<PutRequest> onPut;
     private volatile Consumer<NotifyRequest> onNotify;
     private volatile OnQuery onQuery;
     private volatile Consumer<KmipVersion> onMessage;
+    private volatile OnMessageExtension onMessageExtension;
 
     /** A handler that sets nothing: the library's answers. */
     public Handler() {}
@@ -107,6 +124,24 @@ public final class Handler {
         return this;
     }
 
+    /**
+     * What a vendor adds to a request, a Message Extension: called for each
+     * one, before any request of the message is performed. A function that
+     * does not understand it throws {@link KmipRefusal} with
+     * {@link ResultReason#UNKNOWN_MESSAGE_EXTENSION}: the extension is
+     * ignored, or the whole message refused if it is critical, as KMIP asks.
+     * Any other refusal refuses the whole message, of which nothing is
+     * performed. Without a function none is understood. From 1.4.0 on: with
+     * an older kmipkit_c, serving is an {@link UnsupportedOperationException}.
+     *
+     * @param onMessageExtension the function, or null
+     * @return this handler
+     */
+    public Handler onMessageExtension(OnMessageExtension onMessageExtension) {
+        this.onMessageExtension = onMessageExtension;
+        return this;
+    }
+
     /** A call of the library that serves with a {@code kmip_handler}: its status. */
     interface Serving {
         int call(MemorySegment handler, MemorySegment how, MemorySegment error);
@@ -133,7 +168,11 @@ public final class Handler {
      */
     <T> T with(Use<T> use) {
         // The functions it has now: one changed while it serves is not used.
-        Handler set = new Handler().onPut(onPut).onNotify(onNotify).onQuery(onQuery).onMessage(onMessage);
+        Handler set = new Handler().onPut(onPut).onNotify(onNotify).onQuery(onQuery).onMessage(onMessage)
+            .onMessageExtension(onMessageExtension);
+        if (set.onMessageExtension != null) {
+            Library.needs140("not call onMessageExtension");
+        }
         Session session = new Session(set);
         MemorySegment user = Upcalls.register(session);
         try (Marshal marshal = new Marshal()) {
@@ -143,6 +182,8 @@ public final class Handler {
             handler.set(ADDRESS, ON_NOTIFY, set.onNotify == null ? MemorySegment.NULL : Upcalls.Handlers.NOTIFY);
             handler.set(ADDRESS, ON_QUERY, set.onQuery == null ? MemorySegment.NULL : Upcalls.Handlers.QUERY);
             handler.set(ADDRESS, ON_MESSAGE, set.onMessage == null ? MemorySegment.NULL : Upcalls.Handlers.MESSAGE);
+            handler.set(ADDRESS, ON_MESSAGE_EXTENSION,
+                set.onMessageExtension == null ? MemorySegment.NULL : Upcalls.Handlers.MESSAGE_EXTENSION);
             return use.run(marshal, handler);
         } finally {
             Upcalls.unregister(user);
@@ -188,6 +229,17 @@ public final class Handler {
                 if (given != null && !given.equals(library)) {
                     answered = new Marshal();
                     given.write(answered, structure);
+                }
+            });
+        }
+
+        int extension(int operation, MemorySegment extension, int version, MemorySegment answer,
+                      MemorySegment refusal) {
+            OnMessageExtension function = handler.onMessageExtension;
+            return answer(refusal, () -> {
+                Item given = function.extension(operation, Item.read(extension), KmipVersion.of(version));
+                if (given != null) {
+                    answer.reinterpret(ADDRESS.byteSize()).set(ADDRESS, 0, given.toNative());
                 }
             });
         }

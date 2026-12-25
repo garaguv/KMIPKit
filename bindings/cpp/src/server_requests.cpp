@@ -96,6 +96,22 @@ extern "C" std::uint32_t on_query_trampoline(
     });
 }
 
+extern "C" std::uint32_t on_message_extension_trampoline(
+    void* user,
+    std::uint32_t operation,
+    const kmip_item* extension,
+    std::uint32_t version,
+    kmip_item** out,
+    kmip_refusal* refusal) {
+    const auto* ctx = static_cast<const HandlerContext*>(user);
+    return answer(refusal, [&] {
+        const std::optional<Item> given = ctx->handler.on_message_extension(
+            static_cast<spec::Operation>(operation), detail::get_item(extension),
+            static_cast<Version>(version));
+        if (given) *out = detail::to_c_item(*given).release();
+    });
+}
+
 extern "C" void on_message_trampoline(void* user, std::uint32_t version) {
     try {
         static_cast<const HandlerContext*>(user)->handler.on_message(
@@ -115,6 +131,14 @@ kmip_handler make_c_handler(HandlerContext& ctx) {
     if (ctx.handler.on_notify) c.on_notify = &on_notify_trampoline;
     if (ctx.handler.on_query) c.on_query = &on_query_trampoline;
     if (ctx.handler.on_message) c.on_message = &on_message_trampoline;
+    if (ctx.handler.on_message_extension) {
+        if (detail::older_than_1_4()) {
+            throw LibraryError(ErrorKind::Internal,
+                "the kmipkit_c library is older than 1.4.0 and would not call on_message_extension: "
+                "use kmipkit_c 1.4.0 or later");
+        }
+        c.on_message_extension = &on_message_extension_trampoline;
+    }
     return c;
 }
 

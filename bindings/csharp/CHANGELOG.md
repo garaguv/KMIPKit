@@ -52,6 +52,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   They need kmipkit_c 1.4.0.
 - `Kmip.MessageLength`: the size of the TTLV message that starts with a header, for a transport
   that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.OnMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 
 ### Changed
 

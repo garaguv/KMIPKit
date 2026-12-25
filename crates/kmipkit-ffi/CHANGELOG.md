@@ -61,6 +61,8 @@ says so, and the heading of the release gives the new number.
   (`receive`, `reply`). `kmip_async_transport` has the encoding and the TLS details too.
 - `kmip_message_length`: the size of the TTLV message that starts with a header, for a
   transport of the program that reads from a stream.
+- `on_message_extension` of `kmip_handler`: the program reads the *Message Extensions* a server
+  puts in its requests, and may answer them.
 
 ## [1.3.0] - 2026-12-24
 

@@ -461,7 +461,8 @@ final class Structs {
         ADDRESS.withName("on_put"),
         ADDRESS.withName("on_notify"),
         ADDRESS.withName("on_query"),
-        ADDRESS.withName("on_message"));
+        ADDRESS.withName("on_message"),
+        ADDRESS.withName("on_message_extension"));
 
     /**
      * Where servers connect to: what {@code kmip_listener_bind} needs to know.

@@ -5964,6 +5964,24 @@ final class Native {
     static final FunctionDescriptor KMIP_HANDLER_ON_MESSAGE =
         FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT);
 
+    /**
+     * A <em>Message Extension</em>, what a vendor adds to a request: called for
+     * each one, before any request of the message is performed. It is
+     * given the operation of the request ({@code KMIP_OPERATION_*}), the
+     * extension (an item with <em>Vendor Identification</em>, <em>Criticality</em>
+     * Indicator* and <em>Vendor Extension</em>) and the version of KMIP of the
+     * message. It returns 0 if it understood it, and may leave in the item
+     * pointer, null when it is called, the <em>Message Extension</em> to put in
+     * the response: the library frees it. It returns
+     * {@code KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION} if it does not
+     * understand it, which ignores it, or refuses the whole message if it
+     * is critical, as KMIP asks. Any other reason refuses the whole
+     * message: nothing of it is performed. Null: none is understood. Since
+     * 1.4.0: an older library does not call it.
+     */
+    static final FunctionDescriptor KMIP_HANDLER_ON_MESSAGE_EXTENSION =
+        FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
     /** The name of every function of the header, in its order. */
     static final List<String> FUNCTIONS = List.of(
         "kmip_buffer_free",

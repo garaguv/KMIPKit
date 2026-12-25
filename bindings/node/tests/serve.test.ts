@@ -354,3 +354,62 @@ test('the size of a message', () => {
   header[3] = 2; // no structure
   assert.throws(() => k.messageLength(header), k.KmipError);
 });
+
+test('the message extensions of the server', async () => {
+  const extension = (vendor: string, critical: boolean) =>
+    k.Item.structure(
+      Tag.MESSAGE_EXTENSION,
+      k.Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+      k.Item.boolean(Tag.CRITICALITY_INDICATOR, critical),
+      k.Item.structure(Tag.VENDOR_EXTENSION, k.Item.text(Tag.COMMENT, 'ticket')),
+    );
+  // The answer to a Discover Versions with an extension of "acme" and one of `vendor`.
+  const answered = async (handler: k.Handler, vendor: string, critical: boolean) => {
+    const request = k.Item.structure(
+      Tag.REQUEST_MESSAGE,
+      k.Item.structure(
+        Tag.REQUEST_HEADER,
+        k.Item.protocolVersion(Version.V2_1),
+        k.Item.integer(Tag.BATCH_COUNT, 1),
+      ),
+      k.Item.structure(
+        Tag.BATCH_ITEM,
+        k.Item.enumeration(Tag.OPERATION, k.Operation.DISCOVER_VERSIONS),
+        k.Item.structure(Tag.REQUEST_PAYLOAD),
+        extension('acme', true),
+        extension(vendor, critical),
+      ),
+    ).encode();
+    const { response } = await k.respond(handler, request);
+    const item = k.Item.decode(response).child(Tag.BATCH_ITEM)!;
+    return {
+      reason: item.child(Tag.RESULT_REASON)?.getEnumeration(),
+      extensions: item.children(Tag.MESSAGE_EXTENSION).map(String),
+    };
+  };
+  const asked: unknown[] = [];
+  const acme: k.Handler = {
+    async onMessageExtension(operation, extension, version) {
+      asked.push([operation, version]);
+      await sleep(1);
+      const vendor = extension.child(Tag.VENDOR_IDENTIFICATION)!.getText();
+      if (vendor === 'broken') throw new Error('a secret of the program');
+      if (vendor !== 'acme') throw new k.Refusal(k.ResultReason.UNKNOWN_MESSAGE_EXTENSION);
+      return extension;
+    },
+  };
+  assert.deepEqual(await answered(acme, 'other', false), {
+    reason: undefined,
+    extensions: [String(extension('acme', true))],
+  });
+  assert.deepEqual(asked, Array(2).fill([k.Operation.DISCOVER_VERSIONS, Version.V2_1]));
+  // One it does not understand and is critical refuses the message; so does a failure.
+  const unknown = { reason: k.ResultReason.UNKNOWN_MESSAGE_EXTENSION, extensions: [] };
+  assert.deepEqual(await answered(acme, 'other', true), unknown);
+  assert.deepEqual(await answered(acme, 'broken', false), {
+    reason: k.ResultReason.GENERAL_FAILURE,
+    extensions: [],
+  });
+  // Without the function none is understood, and that of "acme" is critical.
+  assert.deepEqual(await answered({}, 'other', false), unknown);
+});

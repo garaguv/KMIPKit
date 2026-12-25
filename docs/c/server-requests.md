@@ -20,9 +20,38 @@ to undo is refused whole (*Feature Not Supported*), because what a handler
 did cannot be undone.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the
-whole message is refused with *Unknown Message Extension*, as KMIP asks,
-and nothing of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `on_message_extension` of `kmip_handler`. It
+is called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (*Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns 0, and may leave in `answer` the extension to put
+in the response, which the library frees. If not, it returns
+`KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`: that extension is ignored, or
+the message refused if it is critical. Any other refusal refuses the whole
+message.
+
+```c
+static uint32_t on_extension(void *user, uint32_t operation, const kmip_item *extension,
+                             uint32_t version, kmip_item **answer, kmip_refusal *refusal)
+{
+    (void)user, (void)operation, (void)version;
+    (void)answer, (void)refusal; /* no extension in the response, no message */
+    char *vendor = kmip_item_copy_text(
+        kmip_item_child(extension, KMIP_TAG_VENDOR_IDENTIFICATION));
+    const bool known = vendor != NULL && strcmp(vendor, "acme") == 0;
+    kmip_string_free(vendor);
+    if (!known) {
+        return KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION;
+    }
+    printf("acme says %zu things\n",
+           kmip_item_count(kmip_item_child(extension, KMIP_TAG_VENDOR_EXTENSION)));
+    return 0;
+}
+```
 
 ## Running a listener
 

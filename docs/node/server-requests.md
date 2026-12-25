@@ -11,9 +11,29 @@ a `Listener` of the program, or over the client's own connection after the
 two exchange roles.
 
 A server may put a *Message Extension*, what a vendor adds to KMIP, in a
-request. The library ignores them, unless one is marked critical: then the
-whole message is refused with *Unknown Message Extension*, as KMIP asks,
-and nothing of it is performed.
+request. Unless the program reads them, the library ignores them, or, if one
+is marked critical, refuses the whole message with *Unknown Message
+Extension*, as KMIP asks, and nothing of it is performed.
+
+To read them (from 1.4.0 on), set `onMessageExtension` of the handler. It is
+called for each extension, before any request of the message is performed,
+with the operation of its request, the extension (*Vendor Identification*,
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
+understands it, it returns the extension to put in the response, or nothing.
+If not, it throws `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`:
+that extension is ignored, or the message refused if it is critical. Any other
+refusal refuses the whole message.
+
+```js
+const handler = {
+  onMessageExtension(operation, extension, version) {
+    if (extension.child(Tag.VENDOR_IDENTIFICATION).getText() !== 'acme') {
+      throw new Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION);
+    }
+    note(extension.child(Tag.VENDOR_EXTENSION));
+  },
+};
+```
 
 | To | Read |
 |---|---|
@@ -93,6 +113,7 @@ operation to answer:
 | `onNotify(request)` | a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes` | return | the same |
 | `onQuery(request, version, response)` | a `QueryRequest`, the KMIP version, and the library's answer | return nothing, or another `QueryResponse` | the same |
 | `onMessage(version)` | the KMIP version of each message, before the others | | nothing waits for it |
+| `onMessageExtension(operation, extension, version)` | each *Message Extension*, before the requests of the message | nothing, or the one to answer with | `throw new Refusal(reason, message)` |
 
 - They may be asynchronous: the answer to the server waits for the promise.
 - A function that is not there is refused as not supported (*Put*, *Notify*)

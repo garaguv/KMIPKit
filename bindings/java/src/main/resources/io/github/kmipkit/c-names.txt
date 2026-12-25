@@ -1913,6 +1913,7 @@ kmip_get_usage_allocation_request	GetUsageAllocationRequest
 kmip_get_usage_allocation_response	GetUsageAllocationResponse
 kmip_handler	Handler
 kmip_handler.on_message	Handler.onMessage
+kmip_handler.on_message_extension	Handler.onMessageExtension
 kmip_handler.on_notify	Handler.onNotify
 kmip_handler.on_put	Handler.onPut
 kmip_handler.on_query	Handler.onQuery

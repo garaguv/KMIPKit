@@ -67,7 +67,7 @@ kmip_status kmipkit_go_client_over(uintptr_t handle, const kmipkit_go_carried *c
 }
 
 void kmipkit_go_handler(kmip_handler *handler, uintptr_t handle, int on_put, int on_notify,
-                        int on_query, int on_message)
+                        int on_query, int on_message, int on_message_extension)
 {
     handler->size = sizeof *handler;
     handler->user = (void *)handle;
@@ -75,6 +75,7 @@ void kmipkit_go_handler(kmip_handler *handler, uintptr_t handle, int on_put, int
     handler->on_notify = on_notify ? kmipkit_go_on_notify : NULL;
     handler->on_query = on_query ? kmipkit_go_on_query : NULL;
     handler->on_message = on_message ? kmipkit_go_on_message : NULL;
+    handler->on_message_extension = on_message_extension ? kmipkit_go_on_message_extension : NULL;
 }
 
 uintptr_t kmipkit_go_thread(void)
@@ -155,6 +156,12 @@ uint32_t kmipkit_go_on_query(void *user, const kmip_query_request *request, uint
                              kmip_query_response *response, kmip_refusal *refusal)
 {
     return goOnQuery((uintptr_t)user, (kmip_query_request *)request, version, response, refusal);
+}
+
+uint32_t kmipkit_go_on_message_extension(void *user, uint32_t operation, const kmip_item *extension,
+                                         uint32_t version, kmip_item **answer, kmip_refusal *refusal)
+{
+    return goOnMessageExtension((uintptr_t)user, operation, (kmip_item *)extension, version, answer, refusal);
 }
 
 void kmipkit_go_on_message(void *user, uint32_t version)

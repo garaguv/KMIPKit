@@ -410,6 +410,7 @@ internal unsafe struct KmipHandler
     public nint OnNotify;
     public nint OnQuery;
     public nint OnMessage;
+    public nint OnMessageExtension;
 }
 
 [StructLayout(LayoutKind.Sequential)]

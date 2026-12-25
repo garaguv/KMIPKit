@@ -36,6 +36,18 @@ type Handler struct {
 	// they receive is written in that version. A panic in it is logged and
 	// does not stop the serving.
 	OnMessage func(version Version)
+	// OnMessageExtension is given each Message Extension, what a vendor adds
+	// to a request, before any request of the message is performed: the
+	// operation of the request and the extension, a structure with Vendor
+	// Identification, Criticality Indicator and Vendor Extension. It returns
+	// the Message Extension to put in the response, or nil. For one it does
+	// not understand it returns a Refusal with
+	// ResultReasonUnknownMessageExtension: the extension is ignored, or the
+	// whole message refused if it is critical, as KMIP asks. Any other
+	// Refusal refuses the whole message, of which nothing is performed. Nil:
+	// none is understood. It needs kmipkit_c 1.4.0 or later: with an older
+	// one, serving fails.
+	OnMessageExtension func(operation Operation, extension *Item, version Version) (*Item, *Refusal)
 }
 
 // Refusal is how a handler refuses a request.
@@ -113,6 +125,9 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 	// The functions it has now: one changed while it serves is for the next time.
 	set := *h
 	h = &set
+	if h.OnMessageExtension != nil && C.kmipkit_go_since_1_4() == 0 {
+		return argumentError("OnMessageExtension needs kmipkit_c 1.4.0 or later")
+	}
 	state := &handlerState{handler: h}
 	handle := cgo.NewHandle(state)
 	defer handle.Delete()
@@ -127,7 +142,7 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 		}
 		return 0
 	}
-	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnMessage != nil))
+	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnMessage != nil), flag(h.OnMessageExtension != nil))
 	return f(c)
 }
 

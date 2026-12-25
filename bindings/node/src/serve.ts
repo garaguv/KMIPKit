@@ -1,6 +1,13 @@
 // What a server sends to the client: *Put*, *Notify* and *Query*.
 
-import type { Encoding, EndpointRole, ServeEnd, TlsVersion, Version } from './constants.ts';
+import type {
+  Encoding,
+  EndpointRole,
+  Operation,
+  ServeEnd,
+  TlsVersion,
+  Version,
+} from './constants.ts';
 import { ResultReason, Status } from './constants.ts';
 import type { ResponseValues, Specification } from './core.ts';
 import { Request, Response } from './core.ts';
@@ -18,7 +25,7 @@ import {
 import { attempt, attemptOff, ListenerClosed, StateError } from './errors.ts';
 import * as ffi from './ffi.ts';
 import type { Naming } from './item.ts';
-import { namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
+import { Item, namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
 import { Life, Owned, reasonOf, tell, Turns } from './life.ts';
 import type { Layout, Pointer } from './native.ts';
 import { callbacks, lib, library, off, readSized, Struct, writeBytes } from './native.ts';
@@ -72,6 +79,18 @@ export interface Handler {
   /** Told the KMIP `version` of each message the server sends, before the functions above are called
    * for its requests: what they receive is written in that version. Nothing waits for it. */
   onMessage?(version: Version): unknown;
+  /** A *Message Extension*, what a vendor adds to a request: called for each one, before any request
+   * of the message is performed. `operation` is that of the request, and `extension` a structure with
+   * *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*. Return the *Message
+   * Extension* to put in the response, or nothing. For one it does not understand, throw a `Refusal`
+   * with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: the extension is ignored, or the whole message
+   * refused if it is critical, as KMIP asks. Any other refusal refuses the whole message, of which
+   * nothing is performed. From 1.4.0 on: with an older kmipkit_c, serving is a `LibraryError`. */
+  onMessageExtension?(
+    operation: Operation,
+    extension: Item,
+    version: Version,
+  ): Item | null | undefined | void | Promise<Item | null | undefined | void>;
 }
 
 // What the server is told when a handler fails with something other than a
@@ -100,7 +119,11 @@ export async function serveWith<T extends number>(
     on_notify: handler.onNotify && callable(handler.onNotify, 'Handler.onNotify'),
     on_query: handler.onQuery && callable(handler.onQuery, 'Handler.onQuery'),
     on_message: handler.onMessage && callable(handler.onMessage, 'Handler.onMessage'),
+    on_message_extension:
+      handler.onMessageExtension &&
+      callable(handler.onMessageExtension, 'Handler.onMessageExtension'),
   };
+  if (defined.on_message_extension) needs('1.4.0', 'Handler.onMessageExtension');
   // The last answer to Query and what it points to: the library reads it after
   // the function returns. Kept until the next answer, or the end of serving.
   let answered = new Kept();
@@ -139,6 +162,27 @@ export async function serveWith<T extends number>(
     'kmip_handler.on_message': (version: number) => {
       tell('Handler.onMessage', () => handler.onMessage?.(version));
     },
+    'kmip_handler.on_message_extension': (
+      operation: number,
+      extension: Pointer,
+      version: number,
+      given: Pointer,
+      refusal: Pointer | null,
+    ) =>
+      answer(refusal, async () => {
+        const said = await handler.onMessageExtension?.(
+          operation,
+          Item.own(lib().kmip_item_clone(extension)),
+          version,
+        );
+        if (said === undefined || said === null) return;
+        if (!(said instanceof Item)) {
+          throw new TypeError(`onMessageExtension returns an Item, not ${kindOf(said)}`);
+        }
+        const address = Buffer.alloc(8);
+        address.writeBigUInt64LE(said.copied() ?? 0n);
+        writeBytes(given, address);
+      }),
     'kmip_handler.on_query': (
       request: Pointer,
       version: number,
@@ -181,7 +225,13 @@ export async function serveWith<T extends number>(
   try {
     return await keeping(async (keep) => {
       const c = keep.struct(ffi.kmip_handler).set('user', called.user);
-      for (const name of ['on_put', 'on_notify', 'on_query', 'on_message'] as const) {
+      for (const name of [
+        'on_put',
+        'on_notify',
+        'on_query',
+        'on_message',
+        'on_message_extension',
+      ] as const) {
         if (defined[name]) c.set(name, called.function(`kmip_handler.${name}`));
       }
       const how = keep.cell('u');

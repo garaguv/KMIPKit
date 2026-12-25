@@ -4389,6 +4389,22 @@ typedef struct kmip_handler {
      * told.
      */
     void (*on_message)(void *, uint32_t);
+    /**
+     * A *Message Extension*, what a vendor adds to a request: called for
+     * each one, before any request of the message is performed. It is
+     * given the operation of the request (`KMIP_OPERATION_*`), the
+     * extension (an item with *Vendor Identification*, *Criticality
+     * Indicator* and *Vendor Extension*) and the version of KMIP of the
+     * message. It returns 0 if it understood it, and may leave in the item
+     * pointer, null when it is called, the *Message Extension* to put in
+     * the response: the library frees it. It returns
+     * `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it does not
+     * understand it, which ignores it, or refuses the whole message if it
+     * is critical, as KMIP asks. Any other reason refuses the whole
+     * message: nothing of it is performed. Null: none is understood. Since
+     * 1.4.0: an older library does not call it.
+     */
+    uint32_t (*on_message_extension)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item **, kmip_refusal *);
 } kmip_handler;
 
 /** A `kmip_handler` with nothing set. */

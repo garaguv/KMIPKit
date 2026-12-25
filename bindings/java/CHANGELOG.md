@@ -60,6 +60,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   They need kmipkit_c 1.4.0.
 - `Kmip.messageLength`: the size of the TTLV message that starts with a header, for a transport
   that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.onMessageExtension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 
 ### Changed
 

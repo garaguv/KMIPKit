@@ -54,6 +54,8 @@ of the package (docs/releases.md).
   `Client.serve` (`receive`, `reply`). `AsyncTransport` has the first two. They need kmipkit_c 1.4.0.
 - `message_length`: the size of the TTLV message that starts with a header, for a transport
   that reads from a stream. It needs kmipkit_c 1.4.0.
+- `Handler.on_message_extension`: reads the *Message Extensions* a server puts in its
+  requests, and may answer them. It needs kmipkit_c 1.4.0.
 
 ### Changed
 

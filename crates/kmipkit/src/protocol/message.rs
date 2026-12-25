@@ -720,7 +720,9 @@ impl ResponseBatchItem {
 // --- Shared pieces ----------------------------------------------------------------
 
 impl MessageExtension {
-    fn encode(&self, version: Version) -> Result<Ttlv> {
+    // For the C library, whose handler is given the item.
+    #[doc(hidden)]
+    pub fn encode(&self, version: Version) -> Result<Ttlv> {
         let mut extension = Writer::new(Tag::MessageExtension, version)?;
         extension.put(
             Tag::VendorIdentification,
@@ -737,7 +739,8 @@ impl MessageExtension {
         Ok(extension.finish())
     }
 
-    fn decode(item: &Ttlv, version: Version) -> Result<MessageExtension> {
+    #[doc(hidden)]
+    pub fn decode(item: &Ttlv, version: Version) -> Result<MessageExtension> {
         let mut extension = Reader::new(item, Tag::MessageExtension, version)?;
         let decoded = MessageExtension {
             vendor_identification: fields::text(extension.required(Tag::VendorIdentification)?)?,
