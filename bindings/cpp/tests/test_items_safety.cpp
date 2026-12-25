@@ -190,7 +190,7 @@ int main() {
                 static_cast<Tag>(vendor_tag("Cosmian KMS", "CertificateAttributes")));
             KMIP_CHECK(theirs.describe().find("Certificate Attributes") == std::string::npos);
             Naming names;
-            names.vendors = {"cosmian"};
+            names.vendors = {"Cosmian KMS"};
             KMIP_CHECK_EQ(theirs.describe(names), std::string("Certificate Attributes\n"));
             names.vendors = {"no such product"};
             (void)error_of<InvalidArgumentError>(
