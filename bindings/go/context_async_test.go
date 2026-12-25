@@ -21,7 +21,7 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 	view := pool.WithContext(task("view"))
 	batch := func() *kmipkit.Batch {
 		b := &kmipkit.Batch{}
-		b.Add(serverQuery)
+		b.Add(serverQuery, nil)
 		return b
 	}
 	for name, call := range map[string]func(*kmipkit.AsyncPool, context.Context) error{

@@ -51,6 +51,12 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
 - `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `kmipkit::Telemetry`, of the new header `<kmipkit/telemetry.hpp>`: metrics and spans of
+  every call through opentelemetry-cpp, each under the span of the program, also in an
+  `AsyncPool`. Only a program that includes it needs opentelemetry-cpp
+  ([docs/cpp/telemetry.md](../../docs/cpp/telemetry.md#opentelemetry)).
+- `set_trace_context`: what the program keeps of where a request of an `AsyncPool` was made
+  and puts back while its trace runs. `Telemetry` sets it.
 
 ### Changed
 

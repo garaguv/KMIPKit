@@ -92,7 +92,7 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
 	batch := func() *kmipkit.Batch {
 		b := &kmipkit.Batch{}
-		b.Add(query)
+		b.Add(query, nil)
 		return b
 	}
 	raw := func(client *kmipkit.Client, ctx context.Context) error {

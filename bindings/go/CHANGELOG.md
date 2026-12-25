@@ -59,6 +59,12 @@ its shared library: the notes of each release say which release of
   ([docs/go/server-requests.md](../../docs/go/server-requests.md)).
 - `Pending.Cancel`, and `StatusCancelled`: a request given with `Go`, `GoRaw` or `GoBatch` can be
   abandoned.
+- `Event.Context`: the `context.Context` of the call an event is of, for a client, a pool and
+  an `AsyncPool`; and `Client.WithContext`, `Pool.WithContext`, `AsyncPool.WithContext` and
+  `SigningKey.WithContext`, a view whose calls have a context, for what takes a client and no
+  `ctx` (an `Envelope`, `Transfer`). `Record` of the module `otel` makes the span of each call under
+  that of its context. It had no parent
+  ([docs/go/telemetry.md](../../docs/go/telemetry.md#the-parent-of-a-span)).
 
 ### Changed
 

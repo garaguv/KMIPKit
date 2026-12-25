@@ -66,6 +66,9 @@ says so, and the heading of the release gives the new number.
   function of the request of an asynchronous pool the event is of; null in the events of a
   client. With it a trace function knows which request each event belongs to, and so
   where the request was made ([docs/c/telemetry.md](../../docs/c/telemetry.md)).
+- `kmipkit_otel.h`, beside `kmipkit.h`: an optional adapter that makes metrics and spans of
+  every call through opentelemetry-cpp, for a program in C. The library does not depend on it
+  ([docs/c/telemetry.md](../../docs/c/telemetry.md#opentelemetry)).
 
 ### Changed
 

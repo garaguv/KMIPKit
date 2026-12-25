@@ -62,11 +62,13 @@ every language.
 | `kmip.client.connection.count` | Gauge (an up-down counter read when exported) | `{connection}` | `kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle` |
 | `kmip.client.connection.max` | The same | `{connection}` | `kmip.pool.name` |
 
-The two histograms ask the SDK for buckets in seconds, from 0.1 ms to one
-minute, those the conventions give for `rpc.client.call.duration`: 0.0001,
+The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001,
 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1,
-2.5, 5, 10, 30, 60. A view of the program's own comes before them. In C#
-the program gives them, with a view ([C#](csharp/telemetry.md)).
+2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the
+library asks the SDK for them, and a view of the program's own comes before. In
+[C](c/telemetry.md#opentelemetry), [C#](csharp/telemetry.md) and
+[C++](cpp/telemetry.md#opentelemetry), OpenTelemetry has no way to ask: the
+program gives them, with a view.
 
 The number of calls, and of failures, is the count of the histogram: a
 backend counts its measures (in Prometheus,
@@ -86,13 +88,16 @@ made**, in every language, from 1.4.0 on:
   through them (the envelope, moving keys, a signing key, a crypto-agility
   task): the trace function is called by the thread that makes the call, and
   the adapter finds the span of the program there. In Go it is the span of the
-  `ctx` the call was given.
+  `ctx` the call was given, or that of `WithContext`
+  ([Go](go/telemetry.md#the-parent-of-a-span)).
 - A request of an asynchronous pool: its events are told on a thread of the
   library, so each binding takes the context where the request is made, keeps
   it with the request until its answer is delivered, and runs the trace
   function in it. Nothing is kept after the answer, and nothing is taken when
-  no trace is set. It needs `kmipkit_c` 1.4.0: with an older library the span
-  has no parent. In Rust the trace is called in the task that made the call.
+  no trace is set. In C, `kmip_otel_call` does it, which the program calls for
+  each request ([C](c/telemetry.md#the-parent-of-a-span)). It needs `kmipkit_c`
+  1.4.0: with an older library the span has no parent. In Rust the trace is
+  called in the task that made the call.
 
 How each language takes the context, and what a program that wraps the adapter
 in its own trace function does to keep it, is on its page.
@@ -104,17 +109,16 @@ an RPC client, kept because the names were released in 1.2.0:
   the method alone (`Create`), which `rpc.method` has.
 - The spans and the measures have no `server.address` nor `server.port`, which
   the conventions ask for when they are available: the events do not say which
-  server the call went to. A program that needs them adds them to its
-  resource, or gives each pool its own name.
+  server the call went to.
 
 The pool's gauges are given the name the program gives the pool, so that
 several pools can be told apart: give each its own, since a backend adds up
-those of one name. A pool is reported once: observed again, under its last
-name. In Java, C#, Python, Go and Node.js, what `observePool` returns
-stops them, to put another pool under a name; in Rust, dropping the pool
-does. They do not keep the pool open, except in
-Go, which holds it until it is closed or the function `ObservePool` returned
-is called.
+those of one name. What `observePool` returns stops them, to put another pool
+under a name; in Rust, dropping the pool does. In C and C++ it must be stopped
+before the pool goes, and each time a pool is observed it is reported; in the
+others a pool is reported once: observed again, under its last name. They do not
+keep the pool open, except in Go, which holds it until it is closed or the
+function `ObservePool` returned is called.
 
 ## The calls an envelope makes
 

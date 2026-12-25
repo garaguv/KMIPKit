@@ -4,7 +4,6 @@ read back from the SDK's in-memory reader and exporter."""
 from __future__ import annotations
 
 import asyncio
-import contextvars
 import gc
 from ctypes import byref, sizeof
 from dataclasses import replace
@@ -205,13 +204,15 @@ def test_the_span_of_a_request_of_an_async_pool_is_under_where_it_was_made(
             batch = Batch()
             batch.add(QueryRequest())
             # In flight at once, those of the other task too.
-            await asyncio.gather(pool.query(), pool.send_raw(QueryRequest()), pool.send_batch(batch))
+            await asyncio.gather(
+                pool.query(), pool.send_raw(QueryRequest()), pool.send_batch(batch)
+            )
             await pool.query()
             return task.get_span_context().span_id
 
     async def main() -> list[int]:
         async with await AsyncPool.connect(options(servers, trace=telemetry), 2) as pool:
-            return await asyncio.gather(work(pool, "first"), work(pool, "second"))
+            return list(await asyncio.gather(work(pool, "first"), work(pool, "second")))
 
     tasks = asyncio.run(main())
     assert under(spans) == {task: ["Batch", "Query", "Query", "Query"] for task in tasks}
@@ -238,29 +239,27 @@ def test_a_cancelled_request_is_a_span_with_its_error() -> None:
     assert not aio._pending
 
 
-def test_the_context_is_kept_only_for_a_trace(monkeypatch: pytest.MonkeyPatch) -> None:
-    copied: list[contextvars.Context] = []
+def test_the_context_is_kept_only_for_a_trace() -> None:
+    kept: list[bool] = []
 
-    def copy_context() -> contextvars.Context:
-        copied.append(contextvars.Context())
-        return copied[-1]
+    class Watched(InMemory):
+        async def exchange(self, request: bytes) -> bytes:
+            kept.extend(entry[6] is not None for entry in aio._pending.values())
+            return await super().exchange(request)
 
     async def main() -> None:
-        async with await AsyncPool.over(InMemory(), Version.V2_1) as pool:
-            before = len(copied)
+        async with await AsyncPool.over(Watched(), Version.V2_1) as pool:
             await pool.query()
-            assert len(copied) == before
             pool.set_trace(lambda event: None)
             await pool.query()
-            assert len(copied) == before + 1
 
-    monkeypatch.setattr(aio.contextvars, "copy_context", copy_context)
     asyncio.run(asyncio.wait_for(main(), 30))
+    assert kept == [False, True]
 
 
 def test_an_event_of_an_older_library_has_no_request() -> None:
     asked: list[int] = []
-    called = _trace_function(lambda event: None, lambda user: asked.append(user))
+    called = _trace_function(lambda event: None, asked.append)
     event = _ffi.kmip_event(size=sizeof(_ffi.kmip_event), kind=EventKind.CALL, call_user=7)
     called(None, byref(event))
     event.size = _ffi.kmip_event.call_user.offset

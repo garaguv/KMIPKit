@@ -136,7 +136,8 @@ public:
 
     /// Reports the connections of `pool` as `kmip.client.connection.count` (`used` and `idle`) and
     /// `kmip.client.connection.max`, with `kmip.pool.name` `name`, until what it returns is
-    /// destroyed: before the pool, which is read when the metrics are collected. With a
+    /// destroyed: before the pool, which is read when the metrics are collected, and which is not
+    /// moved meanwhile. With a
     /// `kmipkit_c` older than 1.2.0, which does not say how many are used, the others are
     /// reported.
     [[nodiscard]] Observation observe_pool(std::string name, const Pool& pool) {

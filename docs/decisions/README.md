@@ -71,6 +71,7 @@ under the table says so.
 | [0061](0061-bring-your-own-key.md) | Bring your own key: the KMS wraps it for the cloud, in one function without options | Accepted |
 | [0062](0062-moving-keys-between-servers.md) | Moving the keys of a server to another: a transfer, in one function of the core | Accepted |
 | [0063](0063-the-node-binding.md) | The Node.js binding: an addon in C that loads the C library, and promises | Accepted |
+| [0066](0066-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -176,6 +177,8 @@ deleted.
 [0063](0063-the-node-binding.md) applies
 [0020](0020-the-bindings.md) and [0042](0042-the-c-library-inside-the-packages.md)
 to Node.js.
+[0066](0066-the-context-of-a-request.md) changes
+[0047](0047-metrics-and-traces.md).
 
 ## By question
 
@@ -189,6 +192,7 @@ to Node.js.
 | How does a program find out which profile its server needs, or use one the library does not have? | [0031](0031-discovering-and-loading-server-profiles.md) |
 | What happens to a request when the connection drops? | [0014](0014-connections-reconnect-retry-pool.md) |
 | How does the client know a response is the one to its request? | [0029](0029-a-response-names-the-object-of-its-request.md) |
+| Which span is the parent of the span of a call, and how does it get there? | [0066](0066-the-context-of-a-request.md) |
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |

@@ -1,6 +1,8 @@
 # 0047. Metrics and traces: one more event of the trace, and an optional adapter per language
 
-**Status:** Accepted · 2026-12-19. Adds to
+**Status:** Accepted · 2026-12-19. Changed by
+[0066](0066-the-context-of-a-request.md) (an adapter for C and C++, and the
+parent of a span). Adds to
 [0019](0019-the-c-abi.md) (two kinds of event, four fields at the end of
 `kmip_event`, `kmip_pool_in_use`) and
 [0032](0032-where-an-error-comes-from-and-the-librarys-logs.md)

@@ -689,7 +689,8 @@ jobs:
             echo "Source: https://github.com/$GITHUB_REPOSITORY, tag c-v$VERSION."
             echo "TLS: $openssl."
             echo
-            echo "include/  kmipkit.h (include this), kmipkit_operations.h, kmipkit_constants.h"
+            echo "include/  kmipkit.h (include this), kmipkit_operations.h, kmipkit_constants.h;"
+            echo "          kmipkit_otel.h is the adapter for OpenTelemetry, with its source"
             case "$PLATFORM" in
               windows-*)
                 echo "bin/      kmipkit_c.dll"

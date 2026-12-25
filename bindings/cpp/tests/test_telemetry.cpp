@@ -1,5 +1,6 @@
-// The adapter for OpenTelemetry (kmipkit/telemetry.hpp), against the SDK of opentelemetry-cpp
-// with its exporters in memory. Built only where opentelemetry-cpp is found.
+// The adapters for OpenTelemetry, of C++ (kmipkit/telemetry.hpp) and of C (kmipkit_otel.h),
+// against the SDK of opentelemetry-cpp with its exporters in memory. Built only with
+// KMIPKIT_CPP_OPENTELEMETRY.
 #include "test_harness.hpp"
 
 #include <algorithm>
@@ -14,6 +15,9 @@
 #include <vector>
 
 #include <kmipkit/telemetry.hpp>
+
+#define KMIPKIT_OTEL_IMPLEMENTATION
+#include <kmipkit_otel.h>
 
 #include <opentelemetry/exporters/memory/in_memory_metric_data.h>
 #include <opentelemetry/exporters/memory/in_memory_metric_exporter_factory.h>
@@ -140,6 +144,37 @@ std::int64_t value(
     }
     return -1;
 }
+
+/// The options of the C library for the test server; their texts are those of `given`.
+kmip_options in_c(const ClientOptions& given, kmip_otel* telemetry) {
+    kmip_options options = KMIP_OPTIONS_INIT;
+    options.host = given.host.c_str();
+    options.port = given.port;
+    options.server_name = given.server_name->c_str();
+    options.ca_file = given.ca_file->c_str();
+    options.certificate_file = given.certificate_file->c_str();
+    options.key_file = given.key_file->c_str();
+    options.trace = &kmip_otel_trace;
+    options.trace_user = telemetry;
+    return options;
+}
+
+/// A completion of C: how it ended, and the span that was active in it.
+struct Ended {
+    std::promise<std::pair<kmip_status, otel::SpanId>> told;
+
+    static void now(void* user, kmip_status status) {
+        static_cast<Ended*>(user)->told.set_value(
+            {status, otel::Tracer::GetCurrentSpan()->GetContext().span_id()});
+    }
+    static void one(void* user, kmip_status status, const void*, const kmip_error*) {
+        now(user, status);
+    }
+    static void batch(
+        void* user, kmip_status status, const kmip_batch_results*, const kmip_error*) {
+        now(user, status);
+    }
+};
 
 } // namespace
 
@@ -299,6 +334,109 @@ int main() {
             metrics->Clear();
             meters->ForceFlush();
             KMIP_CHECK_EQ(value(*metrics, "kmip.client.connection.count", used), -1);
+        }},
+        {"in_c_a_call_is_a_measure_and_a_span_where_it_was_made", [&] {
+            opentelemetry::metrics::Provider::SetMeterProvider(
+                nostd::shared_ptr<opentelemetry::metrics::MeterProvider>(meters));
+            otel::Provider::SetTracerProvider(nostd::shared_ptr<otel::TracerProvider>(tracers));
+            kmip_otel* in_use = kmip_otel_new();
+            KMIP_CHECK(in_use != nullptr);
+            const auto given = server.tls_options();
+            const kmip_options options = in_c(given, in_use);
+            (void)ended(*spans);
+            metrics->Clear();
+
+            kmip_client* client = nullptr;
+            KMIP_CHECK_EQ(kmip_connect(&options, &client, nullptr), KMIP_STATUS_OK);
+            kmip_get_request get = KMIP_GET_REQUEST_INIT;
+            get.unique_identifier.text = "no-such-object";
+            kmip_get_response got = KMIP_GET_RESPONSE_INIT;
+            otel::SpanId program;
+            {
+                const Program active(*tracer);
+                program = active.id();
+                KMIP_CHECK_EQ(kmip_get(client, &get, &got, nullptr), KMIP_STATUS_SERVER);
+            }
+            kmip_client_free(client);
+            auto calls = ended(*spans);
+            const Call& missing = one(calls, "KMIP Get");
+            KMIP_CHECK(missing.parent == program);
+            KMIP_CHECK(missing.is_client && missing.failed);
+            KMIP_CHECK_EQ(missing.error, std::string("SERVER"));
+            KMIP_CHECK(!missing.reason.empty());
+            meters->ForceFlush();
+            KMIP_CHECK_EQ(measures(*metrics, "rpc.client.call.duration"), std::uint64_t{1});
+
+            kmip_async_pool* pool = nullptr;
+            KMIP_CHECK_EQ(kmip_async_pool_new(&options, 2, &pool, nullptr), KMIP_STATUS_OK);
+            kmip_otel_observation* observed = kmip_otel_observe_async_pool(in_use, "c", pool);
+            KMIP_CHECK(observed != nullptr);
+            meters->ForceFlush();
+            KMIP_CHECK_EQ(
+                value(*metrics, "kmip.client.connection.max", {{"kmip.pool.name", "c"}}), 2);
+            kmip_otel_observation_free(observed);
+
+            // Two in flight, each made under its own span, and one that takes none along.
+            const kmip_locate_request locate = KMIP_LOCATE_REQUEST_INIT;
+            Ended first;
+            Ended second;
+            Ended plain;
+            otel::SpanId other;
+            {
+                const Program active(*tracer);
+                program = active.id();
+                KMIP_CHECK_EQ(
+                    kmip_async_get(
+                        pool, &get, &kmip_otel_completion, kmip_otel_call(&Ended::one, &first),
+                        nullptr),
+                    KMIP_STATUS_OK);
+            }
+            {
+                const Program active(*tracer);
+                other = active.id();
+                KMIP_CHECK_EQ(
+                    kmip_async_locate(
+                        pool, &locate, &kmip_otel_completion, kmip_otel_call(&Ended::one, &second),
+                        nullptr),
+                    KMIP_STATUS_OK);
+            }
+            KMIP_CHECK(first.told.get_future().get() == std::pair(KMIP_STATUS_SERVER, program));
+            KMIP_CHECK(second.told.get_future().get() == std::pair(KMIP_STATUS_OK, other));
+            calls = ended(*spans);
+            KMIP_CHECK(one(calls, "KMIP Get").parent == program);
+            KMIP_CHECK(one(calls, "KMIP Locate").parent == other);
+            {
+                const Program active(*tracer);
+                KMIP_CHECK_EQ(
+                    kmip_async_locate(pool, &locate, &Ended::one, &plain, nullptr), KMIP_STATUS_OK);
+            }
+            KMIP_CHECK_EQ(plain.told.get_future().get().first, KMIP_STATUS_OK);
+            calls = ended(*spans);
+            KMIP_CHECK(!one(calls, "KMIP Locate").parent.IsValid());
+
+            kmip_batch* batch = kmip_async_batch_new(pool);
+            KMIP_CHECK_EQ(kmip_batch_add_locate(batch, &locate, nullptr, nullptr), KMIP_STATUS_OK);
+            Ended batched;
+            {
+                const Program active(*tracer);
+                program = active.id();
+                KMIP_CHECK_EQ(
+                    kmip_async_batch_send(
+                        pool, batch, &kmip_otel_batch_completion,
+                        kmip_otel_batch_call(&Ended::batch, &batched), nullptr),
+                    KMIP_STATUS_OK);
+            }
+            KMIP_CHECK(batched.told.get_future().get() == std::pair(KMIP_STATUS_OK, program));
+            kmip_batch_free(batch);
+            calls = ended(*spans);
+            KMIP_CHECK(one(calls, "KMIP Batch").parent == program);
+
+            // Never sent: nothing is left of it. Nothing is made for no completion.
+            kmip_otel_call_drop(kmip_otel_call(&Ended::one, &plain));
+            KMIP_CHECK(kmip_otel_call(nullptr, nullptr) == nullptr);
+            KMIP_CHECK(kmipkit_otel_detail::calls().waiting.empty());
+            kmip_async_pool_free(pool);
+            kmip_otel_free(in_use);
         }},
     });
 }

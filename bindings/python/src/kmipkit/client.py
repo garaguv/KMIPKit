@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import contextvars
 import dataclasses
-import functools
 import os
 import threading
 import weakref
@@ -902,28 +901,30 @@ def _trace_function(
         last = _ffi.kmip_event.call_user
         request = e.call_user if e.size >= last.offset + last.size else None
         context = made_in(request) if made_in and request else None
+        told = Event(
+            kind=kind,  # type: ignore[arg-type]
+            text=_event_text(text(e.text) or ""),
+            message=text(e.message),
+            elapsed_us=e.elapsed_us,
+            host=text(e.host),
+            port=e.port,
+            attempt=e.attempt,
+            attempts=e.attempts,
+            error=text(e.error),
+            # The hint is the library's own words, written for C: with
+            # the Python names.
+            hint=None if hint is None else in_python(hint),
+            operation=text(e.operation) if call else None,
+            duration_us=e.duration_us if call else 0,
+            error_kind=failed,
+            result_reason=text(e.result_reason) if call else None,
+        )
         # An exception is reported by ctypes (sys.unraisablehook) and goes
         # no further: the client carries on.
-        (trace if context is None else functools.partial(context.run, trace))(
-            Event(
-                kind=kind,  # type: ignore[arg-type]
-                text=_event_text(text(e.text) or ""),
-                message=text(e.message),
-                elapsed_us=e.elapsed_us,
-                host=text(e.host),
-                port=e.port,
-                attempt=e.attempt,
-                attempts=e.attempts,
-                error=text(e.error),
-                # The hint is the library's own words, written for C: with
-                # the Python names.
-                hint=None if hint is None else in_python(hint),
-                operation=text(e.operation) if call else None,
-                duration_us=e.duration_us if call else 0,
-                error_kind=failed,
-                result_reason=text(e.result_reason) if call else None,
-            )
-        )
+        if context is None:
+            trace(told)
+        else:
+            context.run(trace, told)
 
     return _ffi.kmip_trace_function(called)
 
