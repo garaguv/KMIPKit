@@ -302,13 +302,13 @@ sees:
 error: KMIPKit: the other end closed the connection
 ```
 
-Other servers send a TLS alert, which the message has by its name in
+A server may send a TLS alert instead, which the message has by its name in
 OpenSSL:
 `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad
 certificate`, `alert certificate expired`
 ([as the Rust guide shows](../rust/troubleshooting.md#the-server-does-not-accept-the-client)).
 The server asks every client for a certificate, and this one sent none or
-one it does not trust. Most KMIP servers know the user by that certificate:
+one it does not trust. A KMIP server knows the user by that certificate:
 `CertificateFile` and `KeyFile` ([mutual TLS](connecting.md#client-certificates-mutual-tls)).
 
 With TLS 1.3 the refusal arrives after the handshake, with the first

@@ -9,9 +9,9 @@ written with the [shortcuts](shortcuts.md), Rust's calls:
 `kmipkit.NewEncryptRequest(key, data, kmipkit.WithIV(iv))` is
 `client.encrypt(key, data).iv(iv)`.
 
-Which algorithms, modes and paddings a server does is the server's to say,
-and servers differ more here than anywhere else. The examples use what most
-do: AES-GCM, RSA-PSS with SHA-256. The key must be *Active* and its usage
+Which algorithms, modes and paddings a server does is the server's to say
+([what the servers tested do](../interop.md#servers-tested)). The examples
+use AES-GCM and RSA-PSS with SHA-256. The key must be *Active* and its usage
 mask must allow the operation, or the server refuses with
 `ResultReasonPermissionDenied`, `ResultReasonIncompatibleCryptographicUsageMask`
 or a reason of its own.
@@ -74,10 +74,9 @@ func roundTrip(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, plai
 ```
 
 `RandomIV` asks the server to make the IV, and the answer has it. Without that,
-and without an IV in the request, some servers choose one and others refuse
-(Utimaco ESKM 8.54.9 does). A program that must choose it
-gives `kmipkit.WithIV(iv)` to *Encrypt* (the field `IVCounterNonce`); most
-servers refuse a GCM IV of the wrong length. With no
+and without an IV in the request, Utimaco ESKM 8.54.9 refuses. A program
+that must choose it gives `kmipkit.WithIV(iv)` to *Encrypt* (the field
+`IVCounterNonce`). With no
 `CryptographicParameters`, the server uses those
 the key was created with, if it has any. A field of KMIP 3.0
 (`Deterministic`, `KEMAlgorithm`...) makes a request of an older version

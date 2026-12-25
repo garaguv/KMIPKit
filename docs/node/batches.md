@@ -63,7 +63,7 @@ because an earlier one failed. **A program that does not call `get` or
 
 KMIP's default is to stop at the first failure.
 `BatchErrorContinuationOption.CONTINUE` goes on, and `UNDO` asks the server
-to undo what was done, which not every server does.
+to undo what was done.
 
 ## Chaining requests
 
@@ -76,8 +76,11 @@ A request can name what an earlier one of the same batch made:
 | *Data* | `DataSource.outputOf(Data.ENCRYPT)` | What an earlier *Encrypt* gave (`Data.DECRYPT`, `Data.HASH`...) |
 | *Data* | `DataSource.index(n)` | The `n`th data of the batch |
 
-Not every server has these references: the
-[battery](../../verifications/node/README.md) says which does.
+Not every server has these references: Cosmian KMS 5.30.0 takes the one to
+an earlier output for the data itself
+([below](#keeping-an-output-on-the-server-ephemeral)). The
+[battery](../../verifications/node/README.md) says what a server does with
+them.
 
 ### Keeping an output on the server (Ephemeral)
 

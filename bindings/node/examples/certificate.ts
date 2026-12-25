@@ -33,8 +33,9 @@ async function issue(client: Client, privateKey: Identifier, publicKey: Identifi
   await client.activate(publicKey);
   const commonName = uniqueName('certificate');
 
-  // Certify the public key. Without an issuer, the certificate is signed with
-  // the private key of the same pair: self-signed.
+  // Certify the public key. Who signs is the server's choice: Cosmian KMS
+  // 5.30.0, without an issuer, signs with the private key of the same pair
+  // (self-signed).
   const attributes = new Attributes();
   if (forCosmian()) {
     // A vendor's attribute goes in the list as the item it is: the subject as

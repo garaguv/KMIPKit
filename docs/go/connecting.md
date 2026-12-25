@@ -103,7 +103,8 @@ certificates, and for nothing else.
 
 ## Client certificates: mutual TLS
 
-Most KMIP servers identify the user by the certificate the client presents.
+A KMIP server identifies the user by the certificate the client presents:
+the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it.
 The certificate and its private key are given in one of three forms:
 
 ```go
