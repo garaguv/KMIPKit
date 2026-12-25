@@ -41,6 +41,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- A `Worker` that ends while a connection it serves answers a *Query*
+  (`Handler.onQuery`) no longer frees the answer the library is reading.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
   whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
   as a *Name* is: it was refused when the two differed.

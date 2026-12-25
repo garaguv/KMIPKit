@@ -221,12 +221,16 @@ test('a silent server holds no other: the handshakes are apart', async () => {
     server.options({ port: listener.port, versions: [Version.V2_1] }),
   );
   const second = await listener.incoming();
+  assert.equal(second.closed, false);
   const connection = closing(await second.handshake());
+  assert.equal(second.closed, true);
   closing(await connecting);
   assert.equal(connection.peer, second.peer);
   second.close();
   await assert.rejects(second.handshake(), k.StateError);
+  assert.equal(first.closed, false);
   first.close();
+  assert.equal(first.closed, true);
   await assert.rejects(first.handshake(), k.StateError);
   silent.destroy();
 });
