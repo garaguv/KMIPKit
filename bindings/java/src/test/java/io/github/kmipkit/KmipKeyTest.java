@@ -295,6 +295,15 @@ class KmipKeyTest {
                 }
             }
         }
+        // What was encrypted may be nothing: no bytes, and not null.
+        OAEPParameterSpec sha256 = oaep("SHA-256", "SHA-256");
+        Cipher sealer = Cipher.getInstance("RSA/ECB/OAEPPadding");
+        sealer.init(Cipher.ENCRYPT_MODE, rsa.publicKey(), sha256);
+        byte[] nothing = sealer.doFinal(new byte[0]);
+        assertArrayEquals(new byte[0], rsa.decrypt(nothing, sha256));
+        Cipher opener = Cipher.getInstance("RSA/ECB/OAEPPadding", "KMIPKit");
+        opener.init(Cipher.DECRYPT_MODE, rsa.privateKey(), sha256);
+        assertEquals(0, opener.doFinal(nothing, 0, 256, new byte[256], 0));
         Cipher wrapper = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
         wrapper.init(Cipher.WRAP_MODE, rsa.publicKey());
         SecretKeySpec secret = new SecretKeySpec(new byte[32], "AES");

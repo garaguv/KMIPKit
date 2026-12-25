@@ -41,6 +41,18 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `setTrace(null)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.tlsDetails()`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `null`, because no connection is open
+  between requests.
 - The type `CertificateAttributesFields`, of what `Cosmian.certificateAttributes` takes, is
   exported.
 - The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring

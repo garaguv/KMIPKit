@@ -367,7 +367,8 @@ type TLSDetails struct {
 }
 
 // TLSDetails is what TLS agreed on for the connection the client has open.
-// Over HTTPS, that of the last connection opened. false when no connection
+// Over HTTPS, that of the last connection opened; with a connection for each
+// request, that of the last one closed after its request. false when no connection
 // is open (after a failure, until the next request opens another) or the
 // client is closed.
 func (c *Client) TLSDetails() (TLSDetails, bool) {

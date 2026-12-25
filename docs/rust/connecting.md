@@ -182,6 +182,8 @@ if let Some(details) = client.tls_details() {               // None: no connecti
   number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
+  With a connection for each request, they are those of the last one
+  closed after its request.
 
 ## HTTPS, JSON and XML
 

@@ -196,7 +196,7 @@ unsafe fn read(options: *const kmip_transfer_options) -> Result<TransferOptions,
         return Err(Failure::argument("only: the items are required"));
     }
     if !options.only.is_none() {
-        let only = unsafe { options.only.values() }
+        let only = unsafe { options.only.values() }?
             .iter()
             .map(|id| unsafe { required_text(*id) })
             .collect::<Result<Vec<_>, _>>()

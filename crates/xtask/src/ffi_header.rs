@@ -567,7 +567,8 @@ fn list(out: &mut String, element: &str) {
             let space = if c.ends_with('*') { "" } else { " " };
             let _ = writeln!(
                 out,
-                "/** Several values in a row. `items` null: none, not even an empty list. */\n\
+                "/** Several values in a row. `items` null: none, not even an empty list;\n \
+                 * with a `count` that is not 0, the list is refused. */\n\
                  typedef struct {name} {{\n    const {c}{space}*items;\n    size_t count;\n}} {name};\n",
             );
             // `const const char * *` is not what is meant.

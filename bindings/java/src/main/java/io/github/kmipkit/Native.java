@@ -2216,7 +2216,9 @@ final class Native {
     /**
      * What TLS agreed on for the connection the client has open, as text for
      * the caller to free with {@code kmip_string_free}: {@code detail} is one of
-     * {@code KMIP_TLS_DETAIL_*}. Over HTTPS, that of the last connection opened.
+     * {@code KMIP_TLS_DETAIL_*}. Over HTTPS, that of the last connection opened;
+     * with {@code KMIP_CONNECTION_PER_REQUEST}, that of the last one closed after its
+     * request.
      * Null when no connection is open (after a failure, until the next request
      * opens another), when the transport is not TLS, when the key exchange used
      * no group (TLS 1.2 with RSA key transport or finite-field Diffie-Hellman),

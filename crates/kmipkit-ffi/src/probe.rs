@@ -484,7 +484,7 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
         read.https_port = options.https_port;
     }
     // SAFETY: a list of the caller.
-    let transports = unsafe { options.transports.values() };
+    let transports = unsafe { options.transports.values() }.map_err(|failure| failure.at("transports"))?;
     if !transports.is_empty() {
         read.channels = Vec::new();
         for number in transports {
@@ -873,7 +873,7 @@ pub unsafe extern "C" fn kmip_probe_command(
             return Err(Failure::argument("arguments is required"));
         }
         // SAFETY: the caller gave `count` texts (kmipkit.h).
-        let arguments = unsafe { list.values() }
+        let arguments = unsafe { list.values() }?
             .iter()
             // SAFETY: each is C text.
             .map(|text| unsafe { memory::required_text(*text) })

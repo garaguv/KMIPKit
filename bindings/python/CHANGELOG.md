@@ -20,6 +20,18 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems.
+- `set_trace(None)` removes the trace in the library as well: an empty one stayed there,
+  for which the text of every exchange was still made.
+- `client.tls_details`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave `None`, because no connection is open
+  between requests.
 - A setting of an `Envelope`, changed from one of its own streams or from another
   function that its call calls (a trace), raises `RuntimeError`, as `close` did: it
   waited for ever.

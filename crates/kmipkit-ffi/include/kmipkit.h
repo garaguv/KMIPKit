@@ -404,19 +404,22 @@ typedef struct kmip_probe_result kmip_probe_result;
 
 #endif /* KMIP_NO_PROBE */
 
-/** Several values in a row. `items` null: none, not even an empty list. */
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
 typedef struct kmip_u32_list {
     const uint32_t *items;
     size_t count;
 } kmip_u32_list;
 
-/** Several values in a row. `items` null: none, not even an empty list. */
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
 typedef struct kmip_text_list {
     const char *const *items;
     size_t count;
 } kmip_text_list;
 
-/** Several values in a row. `items` null: none, not even an empty list. */
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
 typedef struct kmip_item_list {
     const kmip_item *const *items;
     size_t count;
@@ -439,7 +442,8 @@ typedef struct kmip_bytes {
     size_t len;
 } kmip_bytes;
 
-/** Several values in a row. `items` null: none, not even an empty list. */
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
 typedef struct kmip_bytes_list {
     const kmip_bytes *items;
     size_t count;
@@ -972,7 +976,8 @@ typedef struct kmip_id {
     int32_t number;
 } kmip_id;
 
-/** Several values in a row. `items` null: none, not even an empty list. */
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
 typedef struct kmip_id_list {
     const kmip_id *items;
     size_t count;
@@ -2104,7 +2109,8 @@ typedef struct kmip_vendor {
 #define KMIP_VENDOR_INIT { .size = sizeof(kmip_vendor) }
 #endif
 
-/** Several values in a row. `items` null: none, not even an empty list. */
+/** Several values in a row. `items` null: none, not even an empty list;
+ * with a `count` that is not 0, the list is refused. */
 typedef struct kmip_vendor_list {
     const kmip_vendor *items;
     size_t count;
@@ -3131,7 +3137,9 @@ uint32_t kmip_client_version(kmip_client *client);
 /**
  * What TLS agreed on for the connection the client has open, as text for
  * the caller to free with `kmip_string_free`: `detail` is one of
- * `KMIP_TLS_DETAIL_*`. Over HTTPS, that of the last connection opened.
+ * `KMIP_TLS_DETAIL_*`. Over HTTPS, that of the last connection opened;
+ * with `KMIP_CONNECTION_PER_REQUEST`, that of the last one closed after its
+ * request.
  * Null when no connection is open (after a failure, until the next request
  * opens another), when the transport is not TLS, when the key exchange used
  * no group (TLS 1.2 with RSA key transport or finite-field Diffie-Hellman),

@@ -2770,10 +2770,19 @@ static void test_async_pool_changes(void)
     /* What is not a credential is refused before anything is opened. */
     kmip_item *other = kmip_item_text(KMIP_TAG_USERNAME, "eva");
     given[0] = other;
-    REFUSED(kmip_pool_new(&with, 2, &lends, &error));
+    CHECK(kmip_pool_new(&with, 2, &lends, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    /* With the tag it has and the one it should have, as values. */
+    const kmip_error_values *wrong = kmip_error_get_values(error);
+    CHECK(wrong != NULL && wrong->expected_tag == KMIP_TAG_CREDENTIAL);
+    CHECK(wrong != NULL && wrong->tag == KMIP_TAG_USERNAME);
+    kmip_error_free(error);
+    error = NULL;
     given[0] = NULL;
     REFUSED(kmip_pool_new(&with, 2, &lends, &error));
     kmip_item_free(other);
+    /* A list that counts one and points to none is not an empty list. */
+    with.credentials.items = NULL;
+    REFUSED(kmip_pool_new(&with, 2, &lends, &error));
 
     /* No function: nobody is told. */
     OK(kmip_async_pool_set_trace(pool, NULL, NULL, &error));
@@ -4007,6 +4016,10 @@ static void test_profile_detect_and_load(void)
     /* A version the file does not have. */
     CHECK(kmip_profile_load_file(env("KMIP_TEST_PROFILE_FILE"), "9.9.9", &again, &error) ==
           KMIP_STATUS_INVALID_ARGUMENT);
+    /* Those it has are in the values, as when one is looked for. */
+    values = kmip_error_get_values(error);
+    CHECK(values != NULL && values->product_versions.count > 0);
+    CHECK(values != NULL && strcmp(values->product_version, "9.9.9") == 0);
     kmip_error_free(error);
 }
 

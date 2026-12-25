@@ -251,11 +251,23 @@ impl Credential {
         let raw = credential.required(Tag::CredentialValue)?;
         credential.finish()?;
 
-        let Enumerated::Known(known) = credential_type else {
-            return Ok(Credential::Other {
-                credential_type,
-                value: raw.clone(),
-            });
+        // Only for these does KMIP say what the value is, a structure: the
+        // value of any other type is kept as it came, whatever its type.
+        let known = match credential_type {
+            Enumerated::Known(
+                known @ (CredentialType::UsernameAndPassword
+                | CredentialType::Device
+                | CredentialType::Attestation
+                | CredentialType::OneTimePassword
+                | CredentialType::HashedPassword
+                | CredentialType::Ticket),
+            ) => known,
+            _ => {
+                return Ok(Credential::Other {
+                    credential_type,
+                    value: raw.clone(),
+                });
+            }
         };
         let mut value = Reader::new(raw, Tag::CredentialValue, version)?;
         let decoded = match known {
@@ -313,6 +325,7 @@ impl Credential {
             CredentialType::Ticket => {
                 Credential::Ticket(Ticket::decode(value.required(Tag::Ticket)?, version)?)
             }
+            // Chosen above: none comes here.
             _ => {
                 return Ok(Credential::Other {
                     credential_type,

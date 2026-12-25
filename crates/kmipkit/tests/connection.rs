@@ -261,7 +261,9 @@ fn a_connection_can_be_opened_and_closed_for_each_request() {
         .trace(move |event| log.lock().unwrap().push(event.clone()))
         .connect()
         .unwrap();
-    // Connecting checked that the server is there, and kept nothing open.
+    // Connecting checked that the server is there, and kept nothing open:
+    // only what TLS agreed on for that connection.
+    assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
 
     // There is no connection to receive requests on: the server is not asked.
     let refused = client.serve(&mut Nobody).unwrap_err();

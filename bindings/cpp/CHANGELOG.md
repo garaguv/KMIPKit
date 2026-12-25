@@ -7,6 +7,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- A request message whose *Credential* is of a type for which KMIP gives no structure
+  (any but Username and Password, Device, Attestation, One Time Password, Hashed
+  Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
+  as it came: one that was not a structure was refused, and the whole message with it.
+  With `kmipkit_c` 1.4.0.
+- A listener on macOS does not fail with an error of the connection when a server is
+  gone just after connecting: it is the handshake of that connection that fails, as on
+  the other systems. With `kmipkit_c` 1.4.0.
+- `set_trace` with an empty function removes the trace in the library as well: an empty
+  one stayed there, for which the text of every exchange was still made. With `kmipkit_c`
+  1.4.0.
+- `Client::tls_details`, with a connection for each request, gives what TLS agreed on for
+  the last one, closed after its request: it gave no value, because no connection is open
+  between requests. With `kmipkit_c` 1.4.0.
 - A setting of an `Envelope`, changed from one of its own streams or from another
   function that its call calls (a trace), throws `LibraryError`, as a `Client` does: it
   waited for ever. And one of them that seals or opens with that envelope no longer

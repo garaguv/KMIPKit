@@ -533,17 +533,27 @@ fn credentials_round_trip() {
 
 #[test]
 fn credential_types_without_a_layout_are_kept_whole() {
-    // KMIP 3.0 defines the Password credential type but no value layout.
-    let tree = Ttlv::structure(
-        Tag::Credential,
-        vec![
-            Ttlv::new(
-                Tag::CredentialType,
-                Value::Enumeration(CredentialType::Password.value()),
-            ),
-            Ttlv::structure(Tag::CredentialValue, vec![]),
-        ],
-    );
+    // KMIP 3.0 defines the Password credential type but no value layout:
+    // the value may be a structure or not.
+    let of = |value: Ttlv| {
+        Ttlv::structure(
+            Tag::Credential,
+            vec![
+                Ttlv::new(
+                    Tag::CredentialType,
+                    Value::Enumeration(CredentialType::Password.value()),
+                ),
+                value,
+            ],
+        )
+    };
+    let text = of(Ttlv::new(
+        Tag::CredentialValue,
+        Value::TextString("secret".into()),
+    ));
+    let read = Credential::decode(&text, Version::V3_0).unwrap();
+    assert_eq!(read.encode(Version::V3_0), Ok(text));
+    let tree = of(Ttlv::structure(Tag::CredentialValue, vec![]));
     let credential = Credential::decode(&tree, Version::V3_0).unwrap();
     assert!(matches!(credential, Credential::Other { .. }));
     assert_eq!(credential.encode(Version::V3_0), Ok(tree));

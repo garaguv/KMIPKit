@@ -20,21 +20,24 @@ final class Structs {
     private Structs() {}
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_U32_LIST = Layouts.struct("kmip_u32_list",
         ADDRESS.withName("items"),
         JAVA_LONG.withName("count"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_TEXT_LIST = Layouts.struct("kmip_text_list",
         ADDRESS.withName("items"),
         JAVA_LONG.withName("count"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_ITEM_LIST = Layouts.struct("kmip_item_list",
         ADDRESS.withName("items"),
@@ -49,7 +52,8 @@ final class Structs {
         JAVA_LONG.withName("len"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_BYTES_LIST = Layouts.struct("kmip_bytes_list",
         ADDRESS.withName("items"),
@@ -107,7 +111,8 @@ final class Structs {
         JAVA_INT.withName("number"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_ID_LIST = Layouts.struct("kmip_id_list",
         ADDRESS.withName("items"),
@@ -233,7 +238,8 @@ final class Structs {
         JAVA_SHORT.withName("patch"));
 
     /**
-     * Several values in a row. {@code items} null: none, not even an empty list.
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
      */
     static final StructLayout KMIP_VENDOR_LIST = Layouts.struct("kmip_vendor_list",
         ADDRESS.withName("items"),

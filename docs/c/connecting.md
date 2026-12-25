@@ -127,7 +127,7 @@ which one was agreed on, is a setting:
 | Field or function | Default | Meaning |
 |---|---|---|
 | `groups` | OpenSSL's | The groups to offer, in OpenSSL's syntax. |
-| `kmip_client_copy_tls_detail(client, detail)` | | What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`"TLSv1.3"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`"TLS_AES_256_GCM_SHA384"`) or `KMIP_TLS_DETAIL_GROUP` (`"X25519MLKEM768"`). Null when no connection is open, or there is no group. |
+| `kmip_client_copy_tls_detail(client, detail)` | | What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`"TLSv1.3"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`"TLS_AES_256_GCM_SHA384"`) or `KMIP_TLS_DETAIL_GROUP` (`"X25519MLKEM768"`). Null when no connection is open, or there is no group. With `KMIP_CONNECTION_PER_REQUEST`, that of the last connection closed after its request. |
 | `kmip_async_pool_copy_tls_detail(pool, detail)` | | The same of an asynchronous pool, for the connection used last. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on. |
 
 ```c
@@ -155,6 +155,8 @@ if (group != NULL) {                       /* "X25519MLKEM768" */
   number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport
   or finite-field Diffie-Hellman. Over HTTPS, the details are those of the
   last connection opened.
+  With a connection for each request, they are those of the last one
+  closed after its request.
 
 ## HTTPS, JSON and XML
 
