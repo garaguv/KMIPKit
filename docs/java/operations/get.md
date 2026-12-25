@@ -42,24 +42,22 @@ to give it to a device that has the wrapping key. The wrapping is AES Key
 Wrap (RFC 3394).
 
 ```java
-Item specification = Item.structure(Tag.KEY_WRAPPING_SPECIFICATION,
-    Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-    Item.structure(Tag.ENCRYPTION_KEY_INFORMATION,
-        client.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, wrappingKey),
-        new CryptographicParameters()
+KeyWrappingSpecification specification = new KeyWrappingSpecification()
+    .wrappingMethod(WrappingMethod.ENCRYPT)
+    .encryptionKeyInformation(new KeyInformation()
+        .uniqueIdentifier(wrappingKey)
+        .cryptographicParameters(new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.NISTKEYWRAP)
-            .cryptographicAlgorithm(CryptographicAlgorithm.AES)
-            .item()),
+            .cryptographicAlgorithm(CryptographicAlgorithm.AES)))
     // The bytes of the key alone, as any other program unwraps them.
-    Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING));
+    .encodingOption(EncodingOption.NO_ENCODING);
 
-Item wrapped = client.get(key).wrappedWith(specification).send().object();
-Item block = wrapped.child(Tag.KEY_BLOCK);
-if (block.child(Tag.KEY_WRAPPING_DATA) == null) {
+SymmetricKey wrapped = SymmetricKey.of(client.get(key).wrappedWith(specification.item()).send().object());
+KeyBlock block = wrapped.keyBlock();
+if (block.keyWrappingData() == null) {
     throw new IllegalStateException("the server returned the key in the clear");
 }
-// The Key Value of a wrapped key is a Byte String.
-Files.write(Path.of("data-key.wrapped"), block.child(Tag.KEY_VALUE).bytesValue());
+Files.write(Path.of("data-key.wrapped"), block.wrappedKeyValue());
 ```
 
 The wrapping key must be active, with *Wrap Key* in its *Cryptographic Usage

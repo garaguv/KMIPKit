@@ -40,19 +40,18 @@ key.
 
 ```java
 static Id moveWrapped(Client source, Client target, String key, String wrappingKey) {
-    Item specification = Item.structure(Tag.KEY_WRAPPING_SPECIFICATION,
-        Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-        Item.structure(Tag.ENCRYPTION_KEY_INFORMATION,
-            source.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, wrappingKey),
-            new CryptographicParameters()
+    KeyWrappingSpecification specification = new KeyWrappingSpecification()
+        .wrappingMethod(WrappingMethod.ENCRYPT)
+        .encryptionKeyInformation(new KeyInformation()
+            .uniqueIdentifier(wrappingKey)
+            .cryptographicParameters(new CryptographicParameters()
                 .blockCipherMode(BlockCipherMode.NISTKEYWRAP)
-                .cryptographicAlgorithm(CryptographicAlgorithm.AES)
-                .item()),
-        Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING));
+                .cryptographicAlgorithm(CryptographicAlgorithm.AES)))
+        .encodingOption(EncodingOption.NO_ENCODING);
 
     ExportResponse exported = source.export(new ExportRequest()
         .uniqueIdentifier(key)
-        .keyWrappingSpecification(specification));
+        .keyWrappingSpecification(specification.item()));
     if (exported.object().find(Tag.KEY_WRAPPING_DATA) == null) {
         throw new IllegalStateException("the server returned the key in the clear");
     }

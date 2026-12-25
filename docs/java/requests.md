@@ -31,6 +31,7 @@ what the other pages start with. The request form is the one to use:
 | `Id` | A *Unique Identifier*: a text, or one of the special forms. | `kmip_id` |
 | `Attributes` | The attributes of an object: a list of items. | `kmip_attributes` |
 | `Item` | Any structure of KMIP that is not a field of a request. | `kmip_item` |
+| `io.github.kmipkit.types` | A class for each structure, that makes an `Item` or reads one ([below](#every-structure-as-a-class)). | `kmip_usage_limits`... |
 | `io.github.kmipkit.spec` | Every tag, enumeration and mask of the specification, as `int` constants. | `KMIP_*` |
 | `Kmip` | Names of tags and values, the library's version. | `kmip_tag_name`... |
 
@@ -222,6 +223,58 @@ System.out.println("the server speaks KMIP " + versions);       // [2.1, 2.0]
 
 Each gives an ordinary `Item`: what it built can be read, changed with
 `with`, or sent where any item goes.
+
+### Every structure as a class
+
+Each structure of KMIP the Rust API has as a type is a class of
+`io.github.kmipkit.types`, with the same fields: `UsageLimits`,
+`KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock`
+and the rest. A field is set with the method of its name and read with the
+one without argument, `item()` makes the item that a request, a list of
+attributes or another item takes, and `of(item)` reads the one of a response.
+One inside another is given as it is, with no item in between:
+
+```java
+// Ask for a key wrapped with AES Key Wrap by the key `wrappingKey`.
+KeyWrappingSpecification wrapping = new KeyWrappingSpecification()
+    .wrappingMethod(WrappingMethod.ENCRYPT)
+    .encryptionKeyInformation(new KeyInformation()
+        .uniqueIdentifier(wrappingKey)
+        .cryptographicParameters(new CryptographicParameters()
+            .blockCipherMode(BlockCipherMode.NISTKEYWRAP)));
+GetResponse got = client.get(new GetRequest()
+    .uniqueIdentifier(key)
+    .keyWrappingSpecification(wrapping.item()));
+SymmetricKey wrapped = SymmetricKey.of(got.object());
+System.out.println(wrapped.keyBlock().wrappedKeyValue().length + " bytes of wrapped key");
+```
+
+What to know of them
+([decision 0064](../decisions/0064-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is its number. A field the class has no place for, a required
+  one that is absent or one repeated where it cannot be is a `KmipException`
+  (`INVALID_ARGUMENT`) that names it, and the item can still be read by tag.
+- **The key of a `KeyBlock` is one of three**: `keyMaterial`, the bytes of
+  most formats; `keyMaterialStructure`, an item that
+  `TransparentRsaPrivateKey` and the other transparent formats make and read
+  (and `SeedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`.
+- **A credential for a request's header** is `CredentialDevice`,
+  `CredentialAttestation`, `CredentialOneTimePassword`,
+  `CredentialHashedPassword`, `CredentialTicket` or
+  `CredentialUsernameAndPassword`: its item goes in `ClientOptions.credential`
+  or `client.addCredential`. The credentials KMIP 3.0 stores as objects are
+  `PasswordCredential`, `DeviceCredential`, `OtpCredential` and
+  `HashedPasswordCredential`.
+- **Secrets are not shown.** `toString()` says how many bytes there are and
+  that there is a password, not what they are ([secrets](safety.md#secrets)).
+- `equals` compares the fields. Bytes and lists are copied when they are set
+  and when they are read.
 
 ## More than the fields: a `Call`
 

@@ -43,7 +43,7 @@ labels), since the jar in the local Maven repository does not carry it.
 
 `io.github.kmipkit:kmipkit:<version>`, and the Java package
 `io.github.kmipkit` (with `io.github.kmipkit.spec`,
-`io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic
+`io.github.kmipkit.types`, `io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic
 module.
 
 **They are expected to move.** `io.github.kmipkit` is the namespace that the

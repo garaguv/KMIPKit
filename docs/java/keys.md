@@ -286,27 +286,23 @@ collector frees it; Java cannot erase it for you
 
 **Out, wrapped.** The server encrypts the key with another key before
 returning it, so it never travels or rests in the clear. *Key Wrapping
-Specification* is a structure, built as an item:
+Specification* is a structure with a [class of its
+own](requests.md#every-structure-as-a-class):
 
 ```java
-Item specification = Item.structure(Tag.KEY_WRAPPING_SPECIFICATION,
-    Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-    Item.structure(Tag.ENCRYPTION_KEY_INFORMATION,
-        // Inside an item, the client gives an identifier the type its
-        // KMIP version uses.
-        client.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, wrappingKey),
-        new CryptographicParameters()
+KeyWrappingSpecification specification = new KeyWrappingSpecification()
+    .wrappingMethod(WrappingMethod.ENCRYPT)
+    .encryptionKeyInformation(new KeyInformation()
+        .uniqueIdentifier(wrappingKey)
+        .cryptographicParameters(new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.NISTKEYWRAP)      // RFC 3394
-            .cryptographicAlgorithm(CryptographicAlgorithm.AES)
-            .item()),
+            .cryptographicAlgorithm(CryptographicAlgorithm.AES)))
     // The key bytes alone, not a TTLV structure around them: what any
     // other implementation of RFC 3394 unwraps.
-    Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING));
-Item wrapped = client.get(key).wrappedWith(specification).send().object();
-// The Key Value of a wrapped key is a Byte String; of one in the clear, a
-// structure with the Key Material in it.
-Item value = wrapped.child(Tag.KEY_BLOCK).child(Tag.KEY_VALUE);
-System.out.println(value.bytesValue().length + " bytes, wrapped");
+    .encodingOption(EncodingOption.NO_ENCODING);
+Item object = client.get(key).wrappedWith(specification.item()).send().object();
+KeyBlock wrapped = SymmetricKey.of(object).keyBlock();
+System.out.println(wrapped.wrappedKeyValue().length + " bytes, wrapped");
 ```
 
 The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be

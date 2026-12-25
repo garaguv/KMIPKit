@@ -180,6 +180,16 @@ final class Read {
         return Collections.unmodifiableList(items);
     }
 
+    /** The addresses of a list of structures; none if it has no array. */
+    static List<MemorySegment> pointers(MemorySegment structure, long offset) {
+        MemorySegment array = array(structure, offset, ADDRESS.byteSize());
+        List<MemorySegment> pointers = new ArrayList<>();
+        for (long index = 0; array != null && index < count(structure, offset); index++) {
+            pointers.add(array.getAtIndex(ADDRESS, index));
+        }
+        return pointers;
+    }
+
     static OperationData data(MemorySegment structure, long offset) {
         byte[] bytes = cBytes(structure.get(ADDRESS, offset + DATA_DATA), structure.get(JAVA_LONG, offset + DATA_LEN));
         DataKind kind = DataKind.of(structure.get(JAVA_INT, offset + DATA_KIND));
