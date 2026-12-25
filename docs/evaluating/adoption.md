@@ -218,7 +218,7 @@ What you would have to change, and what you would not:
 
 | | |
 |---|---|
-| **Your keys** | Nothing. They are in the server, as standard KMIP objects with standard attributes. Any other KMIP client, or the server's own tools, reads them. KMIPKit adds no attribute or naming scheme of its own. |
+| **Your keys** | Nothing. They are in the server, as standard KMIP objects with standard attributes. Any other KMIP client, or the server's own tools, reads them. KMIPKit adds no attribute or naming scheme of its own; only its package of crypto-agility, if you use it, writes on each object made under its policies [which ones they were](../agility.md#which-policies-each-object-was-made-under), and finds the keys it rotates [by their names](../agility.md#keys-by-name-rotation-and-the-inventory): standard attributes both. |
 | **Your stored identifiers** | Nothing. They are the server's *Unique Identifiers*, as text. |
 | **Your code** | The type behind your interface, if you made one; otherwise every place that calls the library. The calls map one to one to KMIP operations, so they translate to any client that has them. |
 | **Options you turned on for a server** (`EnumerationNames`, `UnreadableAttributes`, vendor tables) | They compensate for what your server does differently from the standard. Another client will meet the same server: the report of what it does differently ([`docs/interop/`](../interop/README.md), or your own run of the verification) is what you take with you. |

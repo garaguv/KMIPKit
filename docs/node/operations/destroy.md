@@ -50,7 +50,7 @@ import {
   ServerError,
 } from 'kmipkit';
 
-// What the two versions of the specification call an object that is not there.
+// The two reasons KMIP has for an object that is not there: a server gives one or the other.
 const NOT_THERE: number[] = [
   ResultReason.ITEM_NOT_FOUND,
   ResultReason.OBJECT_NOT_FOUND,
@@ -69,7 +69,7 @@ for (const identifier of [privateKey, publicKey]) {
     if (!NOT_THERE.includes(error.resultReason)) {
       throw error;
     }
-    // It is not there: nothing to destroy.
+    // Not there any more: another program destroyed it, or the server did.
     console.log(identifier, 'was already gone');
   }
 }
