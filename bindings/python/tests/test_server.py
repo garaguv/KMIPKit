@@ -720,8 +720,10 @@ def test_closing_interrupts_an_accept_that_waits(servers: Servers, accept_timeou
     thread = threading.Thread(target=accept)
     thread.start()
     time.sleep(0.1)
+    assert not listener.closed
     closing = time.monotonic()
     listener.close()
+    assert listener.closed
     thread.join(5)
     assert not thread.is_alive()
     assert returned and returned[0] - closing < 1.0

@@ -165,6 +165,13 @@ public sealed class ListenerOptions
     /// <summary>Accepts any peer regardless of client certificate. For tests only.</summary>
     public bool InsecureAcceptAnyone { get; set; }
 
+    /// <summary>
+    /// Whether a listener with these options asks whoever connects for a certificate that its authorities sign: true
+    /// unless <see cref="InsecureAcceptAnyone"/> is set. For a program that takes its options from elsewhere and must not
+    /// start open to anyone. From 1.4.0 on.
+    /// </summary>
+    public bool VerifiesClients => !InsecureAcceptAnyone;
+
     /// <summary>Message wire encoding (default: <see cref="Encoding.Ttlv"/>).</summary>
     public Encoding? Encoding { get; set; }
 

@@ -51,7 +51,7 @@ fn signatures(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), Err
         .sign(&private, &document[..])
         .send()?
         .signature_data
-        .expect("the server returns the signature");
+        .ok_or_else(|| common::missing("the signature"))?;
     println!("ML-DSA-65: a signature of {} bytes", signature.len());
 
     for (what, data) in [
@@ -118,7 +118,9 @@ fn key_agreement(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), 
         .encrypt(&sender_key, &b"hello, receiver"[..])
         .parameters(gcm.clone())
         .send()?;
-    let ciphertext = encrypted.data.expect("the server returns the ciphertext");
+    let ciphertext = encrypted
+        .data
+        .ok_or_else(|| common::missing("the ciphertext"))?;
     let decrypted = client
         .decrypt(&receiver_key, ciphertext)
         .parameters(gcm)
@@ -127,7 +129,9 @@ fn key_agreement(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), 
             request.authenticated_encryption_tag = encrypted.authenticated_encryption_tag;
         })
         .send()?;
-    let text = decrypted.data.expect("the server returns the plaintext");
+    let text = decrypted
+        .data
+        .ok_or_else(|| common::missing("the plaintext"))?;
     println!("the receiver reads: {}", String::from_utf8_lossy(&text));
     Ok(())
 }

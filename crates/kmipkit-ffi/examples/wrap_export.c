@@ -85,7 +85,8 @@ static kmip_status example(kmip_client *client, const char *wrapping_key, const 
     const kmip_item *value = kmip_item_child(block, KMIP_TAG_KEY_VALUE);
     if (kmip_item_type(value) != KMIP_ITEM_TYPE_BYTE_STRING) {
         fprintf(stderr, "the server returned the key unwrapped\n");
-        exit(EXIT_FAILURE);
+        status = KMIP_STATUS_INVALID_RESPONSE;
+        goto done;
     }
     /* 32 bytes of key become 40: RFC 3394 adds 8 of integrity check. */
     printf("the key, wrapped: %zu bytes\n", kmip_item_get_bytes(value).len);
@@ -95,7 +96,8 @@ static kmip_status example(kmip_client *client, const char *wrapping_key, const 
     uint32_t method = 0;
     if (!kmip_item_get_enumeration(kmip_item_child(how, KMIP_TAG_WRAPPING_METHOD), &method)) {
         fprintf(stderr, "the wrapped key does not say how it was wrapped\n");
-        exit(EXIT_FAILURE);
+        status = KMIP_STATUS_INVALID_RESPONSE;
+        goto done;
     }
     printf("wrapping method: %s\n", common_value_name(KMIP_TAG_WRAPPING_METHOD, method));
 

@@ -64,7 +64,8 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
     if (encrypted.data.data == NULL || encrypted.iv_counter_nonce.data == NULL ||
         encrypted.authenticated_encryption_tag.data == NULL) {
         fprintf(stderr, "the server did not return the ciphertext, an IV and a tag\n");
-        exit(EXIT_FAILURE);
+        status = KMIP_STATUS_INVALID_RESPONSE;
+        goto done;
     }
     printf("%zu bytes encrypted to %zu (IV %zu bytes, tag %zu bytes)\n", plaintext_len,
            encrypted.data.len, encrypted.iv_counter_nonce.len,
@@ -90,7 +91,8 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
     if (decrypted.data.len != plaintext_len ||
         memcmp(decrypted.data.data, plaintext, plaintext_len) != 0) {
         fprintf(stderr, "the server did not return the plaintext\n");
-        exit(EXIT_FAILURE);
+        status = KMIP_STATUS_INVALID_RESPONSE;
+        goto done;
     }
     printf("decrypted: %.*s\n", (int)decrypted.data.len, (const char *)decrypted.data.data);
     kmip_response_free(&decrypted);
@@ -102,7 +104,8 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
     kmip_status tampered = kmip_decrypt(client, &decrypt, &decrypted, &refusal);
     if (tampered == KMIP_STATUS_OK) {
         fprintf(stderr, "with another context: accepted\n");
-        exit(EXIT_FAILURE);
+        status = KMIP_STATUS_INVALID_RESPONSE;
+        goto done;
     }
     printf("with another context: refused (%s)\n",
            refusal != NULL ? kmip_error_message(refusal) : kmip_status_name(tampered));

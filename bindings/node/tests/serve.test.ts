@@ -332,7 +332,9 @@ test('closing interrupts an accept and a serve that wait', async () => {
   await serving;
   const waiting = assert.rejects(listener.accept(), k.ListenerClosed);
   await sleep(30);
+  assert.ok(connection.closed && !listener.closed);
   await listener.close();
+  assert.ok(listener.closed);
   await waiting;
   await assert.rejects(listener.accept(), k.ListenerClosed);
 });

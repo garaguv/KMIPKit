@@ -117,6 +117,19 @@ pub fn run_example_with(
     port: u16,
     more: &[(&str, String)],
 ) -> String {
+    let output = example_output(name, certificates, port, more);
+    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).replace("\r\n", "\n");
+    assert!(output.status.success(), "{}", text(&output.stderr));
+    text(&output.stdout)
+}
+
+/// [`run_example_with`], whether it ends well or not.
+pub fn example_output(
+    name: &str,
+    certificates: &Certificates,
+    port: u16,
+    more: &[(&str, String)],
+) -> std::process::Output {
     let folder = std::env::temp_dir().join(format!("kmipkit-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     let write = |name: &str, contents: Vec<u8>| {
@@ -146,9 +159,7 @@ pub fn run_example_with(
         .output()
         .unwrap();
     std::fs::remove_dir_all(&folder).unwrap();
-    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).replace("\r\n", "\n");
-    assert!(output.status.success(), "{}", text(&output.stderr));
-    text(&output.stdout)
+    output
 }
 
 /// The two servers of a transfer ([`crate::fake::moving`]): the source, with

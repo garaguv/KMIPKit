@@ -262,6 +262,13 @@ size_t kmipkit_go_vendor_value_count(const char *product);
 const kmip_vendor_entry *kmipkit_go_vendor_value_at(const char *product, size_t index);
 /* NULL, if the library is older than 1.4.0. */
 char *kmipkit_go_listener_address(const kmip_listener *listener);
+/* Whether the library has each (1.4.0), and the function itself. */
+int kmipkit_go_item_decode_with_present(void);
+kmip_status kmipkit_go_item_decode_with(uint32_t encoding, const uint8_t *data, size_t len,
+                                        const kmip_naming *names, size_t max_message_size,
+                                        size_t max_depth, kmip_item **out, kmip_error **error);
+int kmipkit_go_item_describe_naming_present(void);
+char *kmipkit_go_item_describe_naming(const kmip_item *item, const kmip_naming *names);
 /* Whether the library has it, and so those that follow. */
 kmip_status kmipkit_go_message_length(const uint8_t *header, size_t len, size_t max_message_size,
                                       size_t *out, kmip_error **error);
