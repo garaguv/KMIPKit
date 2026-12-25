@@ -58,8 +58,8 @@ Why it is made so: [decision 0058](decisions/0058-signing-tokens.md).
 RSA and the Edwards curves have more than one name, and the program chooses in
 its settings, when it reads the key. **If you have no reason for another, use P-256 (`ES256`)**:
 every library verifies it and its signatures are small. RFC 9864 replaces
-`EdDSA` by the name of the curve, but most libraries know only the old name
-today, so that is what an unset name means.
+`EdDSA` by the name of the curve, but a library written before it knows only
+the old name, so that is what an unset name means.
 
 - **An RSA key of less than 2048 bits is refused**, as RFC 7518 says.
 - Any other key is refused too, such as secp256k1, which has a name in JOSE but
@@ -68,7 +68,7 @@ today, so that is what an unset name means.
   the same key under two algorithms has two entries with one `kid`.
 - ML-DSA needs a [KMIP 3.0 server](post-quantum.md), OpenSSL 3.5 or later in the
   program (to verify each signature), and a receiver that knows RFC 9964, of 2026:
-  few libraries do yet. A token of ML-DSA-65 has 4,412 characters of signature.
+  see that its library does. A token of ML-DSA-65 has 4,412 characters of signature.
 
 **`HS256` is not here.** It is a MAC: who verifies a token has the key that signs
 it, so there is nothing to publish, and the key would have to leave the KMS or the
@@ -97,8 +97,8 @@ minutes is a good start. It is a balance:
 - longer, and a new key takes longer to be in use;
 - shorter, and a receiver notices sooner that the address is down, and asks more.
 
-`max-age` is only what you ask. A receiver may keep the set longer: many libraries
-read it again on a calendar of their own, or when they see a `kid` they do not
+`max-age` is only what you ask. A receiver may keep the set longer: a library may
+read it again on a calendar of its own, or only when it sees a `kid` it does not
 know. Find out what yours do, and **count a day if you cannot**.
 
 ## Changing the key
@@ -139,13 +139,13 @@ the new key **at once**, and here the new key must be published first. So:
   which length, and `rotate_every` still says when it is due;
 - do not count on `rotate` with an *Offset* for the wait. The new key is not
   *Active* until it passes, which is right for this, but the name has moved already,
-  and some servers stop the old key at once.
+  and a server may stop the old key at once, as Cosmian KMS 5.30.0 does
+  ([interop](interop.md#servers-tested)).
 
 ## What it costs
 
-**One *Sign* for each token**, and nothing to publish or to verify. A call to a KMS
-takes milliseconds, and the KMS has a limit of signatures each second; RSA is the
-dearest. Reading the public key is one *Get* when the program starts.
+**One *Sign* for each token**, and nothing to publish or to verify. Each is a
+round trip to the KMS, which can make only so many signatures each second. Reading the public key is one *Get* when the program starts.
 
 That is fine for a sign-in, and often not for a token for each request between
 services. Then, in this order:
@@ -170,8 +170,8 @@ verified.
   ESKM) and the signature of another (PQCToday) is not of the message either. So
   the KMS sees the claims of each token.
 - **ECDSA is given as JWS wants it**: R and S, each of the size of the curve.
-  Servers answer in DER, with integers that are shorter or longer; one that
-  answers with R and S already is taken too.
+  A server may answer in DER, with integers that are shorter or longer, or
+  with R and S already: both are taken.
 - **Each signature is verified in the program before it is given**, with the
   public key it has already read. It costs no call. What fails: a private
   key that is not of that public key (a mistake in the settings), or a server

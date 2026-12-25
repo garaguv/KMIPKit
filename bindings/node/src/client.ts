@@ -68,7 +68,7 @@ export interface Transport {
    * `request` is the whole message, key material included: the package erases its own copies of it,
    * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
    * same holds of what this returns. `signal` is aborted when nobody waits for the answer any more:
-   * the exchange of an `AsyncPool` ran out of time, or the pool was closed. */
+   * the exchange of an `AsyncPool` ran out of time or was cancelled, or the pool was closed. */
   exchange(request: Buffer, signal: AbortSignal): Uint8Array | Promise<Uint8Array>;
   /** Called once: when the client is closed, or as soon as an exchange fails (`exchange` threw, or
    * what it returned is not bytes), since a late answer must not be read as the answer to the next

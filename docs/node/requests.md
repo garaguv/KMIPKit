@@ -267,7 +267,7 @@ And the numbers of the library itself:
 
 | Table | Members | Used by |
 |---|---|---|
-| `Status` | `OK`, `CONFIGURATION`, `CONNECTION`, `TIMEOUT`, `TLS`, `INVALID_REQUEST`, `INVALID_RESPONSE`, `SERVER`, `PENDING`, `NOT_PERFORMED`, `POOL_TIMEOUT`, `NO_COMMON_VERSION`, `HTTP`, `LISTENER_CLOSED`, `REFUSED`, `INVALID_ARGUMENT`, `INTERNAL`, `INTEGRITY` | `error.kind` ([errors](errors.md)) |
+| `Status` | `OK`, `CONFIGURATION`, `CONNECTION`, `TIMEOUT`, `TLS`, `INVALID_REQUEST`, `INVALID_RESPONSE`, `SERVER`, `PENDING`, `NOT_PERFORMED`, `POOL_TIMEOUT`, `NO_COMMON_VERSION`, `HTTP`, `LISTENER_CLOSED`, `REFUSED`, `INVALID_ARGUMENT`, `INTERNAL`, `INTEGRITY`, `CANCELLED` | `error.kind` ([errors](errors.md)) |
 | `Version` | `V2_0`, `V2_1`, `V3_0`: the major in the high byte, the minor in the low (`0x0201`) | `options.versions`, `client.version` |
 | `Encoding` | `TTLV`, `JSON`, `XML` | `options.encoding`, `item.encode` |
 | `TlsVersion` | `TLS_1_2`, `TLS_1_3` | `options.minimumTlsVersion`, `options.maximumTlsVersion` |
@@ -352,6 +352,7 @@ try {
 | `extensions` | none | Items with a vendor's tag, sent after the fields of the request ([vendors](vendors.md)) |
 | `valuesAsGiven` | `false` | Send enumeration values as given, without checking that the KMIP version in use defines them |
 | `exchangeTimeoutMs` | the connection's | The longest the exchange of this request may take, in milliseconds |
+| `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | The *Client Correlation Value* of the header: a text a server may write in its logs |
 | the fields of `Settings` | the connection's | How this request is written and read ([settings](settings.md#call)) |
 

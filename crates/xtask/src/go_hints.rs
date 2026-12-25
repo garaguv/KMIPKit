@@ -381,6 +381,7 @@ pub(super) fn file(
         "kmip_async_pool_copy_tls_detail".into(),
         "AsyncPool.TLSDetails".into(),
     );
+    table.insert("kmip_async_pool_cancel".into(), "Pending.Cancel".into());
 
     // Structures and their fields.
     let mut types: BTreeMap<&str, String> = BTreeMap::new();

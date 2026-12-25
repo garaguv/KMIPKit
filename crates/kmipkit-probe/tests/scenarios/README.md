@@ -30,7 +30,7 @@ date `2026-12-10`.
 
 The lines after `expect`, in this order. The parts of a line are separated by
 tabs; what the result does not have is an empty part. The version of the
-probe (`kmipkit-probe 0.1.0`) is written `kmipkit-probe X.Y.Z`.
+probe, whatever it is, is written `kmipkit-probe X.Y.Z`.
 
 | Line | Parts |
 | --- | --- |

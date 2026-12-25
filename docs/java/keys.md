@@ -100,8 +100,8 @@ should do the same.
 ## Other key types
 
 A key pair is two objects. Each gets its own usage mask and its own name (a
-name is of one object only: `.name(...)` gives the same to both, which some
-servers refuse); what both share goes in the common attributes:
+name is of one object only, and Utimaco ESKM 8.54.9 holds to it, `NOT_UNIQUE`:
+`.name(...)` gives the same to both); what both share goes in the common attributes:
 
 ```java
 // The algorithm and the length go in the common attributes; usage gives the

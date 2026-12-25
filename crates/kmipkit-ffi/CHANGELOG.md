@@ -52,6 +52,9 @@ says so, and the heading of the release gives the new number.
   ([docs/c/server-requests.md](../../docs/c/server-requests.md)).
 - `kmip_signing_key_decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
+  given with a `user`. Their completion functions are called with the new status
+  `KMIP_STATUS_CANCELLED`, which no time that ran out has.
 
 ## [1.3.0] - 2026-12-24
 

@@ -55,6 +55,7 @@ says what to do about each). 100 and 101 are the header's own.
 | 15 | `KMIP_STATUS_INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | 100 | `KMIP_STATUS_INVALID_ARGUMENT` | The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing. | No. Every argument is checked before anything is sent, the places for the answer too (a null or `{0}` response, a null `payload` or `results`): `kmip_error_nothing_was_sent` is true, and the server did nothing. |
 | 101 | `KMIP_STATUS_INTERNAL` | A defect of the library: it panicked. The panic does not cross into the program ([what a function returns then](safety.md#what-a-program-can-make-the-library-do)). Or the system gave no thread for [a probe](probe.md). | Not known; nothing, if there was no thread (`kmip_error_nothing_was_sent`). |
+| 102 | `KMIP_STATUS_CANCELLED` | The program cancelled the request with `kmip_async_pool_cancel` ([pools](pools.md#cancelling-a-request)). No time ran out: that is `KMIP_STATUS_TIMEOUT`. From 1.4.0 on. | Perhaps; `kmip_error_nothing_was_sent` says if it was still waiting for a connection. |
 
 `kmip_status_name` gives the name of a status without its prefix
 (`"TIMEOUT"`), or null for a number that is not one.

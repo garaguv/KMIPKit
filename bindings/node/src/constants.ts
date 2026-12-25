@@ -112,6 +112,11 @@ export const Status = {
    * and nothing was sent (`kmip_error_nothing_was_sent`).
    */
   INTERNAL: 0x65,
+  /**
+   * The program cancelled the request (`Call.signal`): not
+   * `KMIP_STATUS_TIMEOUT`, for no time ran out. From 1.4.0 on.
+   */
+  CANCELLED: 0x66,
 } as const;
 export type Status = Open<typeof Status>;
 

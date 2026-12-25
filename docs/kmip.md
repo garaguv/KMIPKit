@@ -50,8 +50,9 @@ usually on port 5696, where the client is identified by its certificate
 - A **message** carries one or more operations (a *batch*) and a header
   with the protocol version and, if the server wants them, credentials.
 
-A server implements the part of KMIP it needs: almost none implements all
-of it. *Query* says which operations and object types a server offers.
+A server implements the part of KMIP it needs: none of the
+[servers tested](interop.md#servers-tested) implements all of it. *Query*
+says which operations and object types a server offers.
 
 ## Versions, encodings and transports
 
@@ -61,8 +62,8 @@ match each:
 | | The choices | What servers do |
 |---|---|---|
 | Version | KMIP 1.0 to 1.4, 2.0, 2.1, and 3.0 (a draft) | A client asks with *Discover Versions* and both use the first of the server's list that the client also has. The 2.x messages are not the 1.x ones, and 3.0 changes the layout again. |
-| Encoding | **TTLV**, a binary format of KMIP's own (Tag, Type, Length, Value); **JSON**; **XML** | Every server speaks TTLV. JSON and XML are the same messages as text, defined by the KMIP *Profiles*; some servers offer them. |
-| Transport | Straight over **TLS** (port 5696), or as **HTTPS** `POST` requests | Every server offers TLS. HTTPS is a profile some offer, often for JSON. |
+| Encoding | **TTLV**, a binary format of KMIP's own (Tag, Type, Length, Value); **JSON**; **XML** | Every server speaks TTLV: the *Profiles* require it. JSON and XML are the same messages as text, defined by the *Profiles* too; a server may offer them (Cosmian KMS 5.30.0 has JSON). |
+| Transport | Straight over **TLS** (port 5696), or as **HTTPS** `POST` requests | Every server offers TLS: the *Profiles* require it. HTTPS is a profile a server may offer (Cosmian KMS 5.30.0 does, for TTLV and JSON). |
 
 KMIPKit speaks KMIP 2.0, 2.1 and 3.0, the three encodings and both
 transports. It does not speak KMIP 1.x

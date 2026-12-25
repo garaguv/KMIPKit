@@ -609,6 +609,11 @@ fn c_names(
             names.insert(function.name.clone(), java);
         }
     }
+    // Not `AsyncPool.cancel`, the operation: the future of the request.
+    names.insert(
+        "kmip_async_pool_cancel".into(),
+        "CompletableFuture.cancel".into(),
+    );
     // A vendor's structure from named fields, `kmip_item_<vendor>_<structure>`:
     // the `item()` of its class in `vendors/` (`kmip_item_cosmian_certificate_attributes`
     // is `CosmianCertificateAttributes.item()`).
