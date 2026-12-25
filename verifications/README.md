@@ -7,7 +7,7 @@ The same checks for every server, so that the documents can be compared.
 Use one before you depend on a server: to know which operations, object
 types, algorithms and attributes it really has, in which KMIP versions and
 encodings, and where it departs from the standard. A report looks like
-[the one of Cosmian KMS 5.30.0](../docs/interop/README.md).
+[the one of Cosmian KMS 5.30.0](../docs/interop/cosmian-kms-5.30.0.md).
 
 **Run it against a test server.** The checks create, revoke and destroy
 objects, and try operations such as *Archive* and *Re-key*.
@@ -173,13 +173,14 @@ published in `docs/interop/`.
 The table *Connection* is about how the server is reached, not about a
 message: whether it accepts TLS 1.2 when nothing newer is offered, and TLS
 1.3 when nothing older is accepted (KMIP allows nothing older than 1.2, so
-nothing older is tried), and whether it answers at an IPv6 address. Each
-sends *Query* on a connection of its own. One of them failing to connect is
+nothing older is tried), whether it agrees on the group `X25519MLKEM768` in
+TLS 1.3 (tried with OpenSSL 3.5 or later), and whether it answers at an IPv6
+address. Each sends *Query* on a connection of its own. One of them failing to connect is
 its result, not a server out of reach: it does not make the run end with 1.
 
-Two checks of the *Credential* row change the credential of the run: one
-sends a *Device* credential, one sends none even if `--username` gives one,
-as servers that let *Query* through without authentication allow.
+Three checks of the *Credential* row send *Query* with another credential
+than the run's: a *Username and Password* of their own, a *Device* credential,
+and none, even if `--username` gives one.
 
 ## Tokens
 
@@ -316,7 +317,7 @@ forgotten one is noticed
 ([decision 0020](../docs/decisions/0020-the-bindings.md)).
 
 A new row goes in the catalogue of every language: `cargo xtask check`
-fails, naming each row that differs, unless the eight catalogues
+fails, naming each row that differs, unless the seven catalogues
 (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`,
 `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) hold the same tables and the same rows in the same order.
 It compares the rows, not the checks of each row: those are code, and only
@@ -326,8 +327,10 @@ a run against a server shows a check that one program lacks.
 
 Three servers have been verified
 ([the record](../docs/interop.md#servers-tested)). Every check had the
-same outcome in every program: the seven, against the three, on 2026-12-22. The ten checks of 1.3.0 have been
-run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23).
+same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been
+run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The
+program of Node.js came after: it has met Cosmian KMS alone, [every night](#every-night),
+where the eight said the same on 2026-12-24.
 
 - **Cosmian KMS 5.30.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3798
   checks, 1880 pass the standard way and 833 more only the flexible way, 443
