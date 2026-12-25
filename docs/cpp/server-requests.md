@@ -116,7 +116,8 @@ From 1.4.0 on `listener.incoming()` only waits for a server to connect, and
 gives an `Incoming`: its `peer()` is the address of the server, and its
 `handshake()`, in a thread of its own, gives the `Connection`, so that a slow
 server holds no other. It fails as `accept()` does, but for the handshake.
-Destroying an `Incoming` whose handshake was not made closes its connection:
+Destroying an `Incoming` whose handshake was not made closes its connection,
+and so does its `close()`; `is_open()` says whether the handshake can still be made:
 
 ```cpp
 std::thread serving([&, incoming = listener.incoming()]() mutable {
@@ -145,8 +146,8 @@ until the server returns the role or closes the connection.
 
 ## Stopping
 
-Call `listener.close()` from another thread to interrupt a blocked `accept()`
-(which throws `kmipkit::ListenerClosedError`) and release the listening socket.
+Call `listener.close()` from another thread to interrupt a blocked `accept()` or
+`incoming()` (which throws `kmipkit::ListenerClosedError`) and release the listening socket.
 The connections already accepted go on. `connection.close()`, from another
 thread, ends a `serve()` in progress: it throws `kmipkit::ConnectionError` at
 once, or when the handler's function it is in returns, and `close()` waits for

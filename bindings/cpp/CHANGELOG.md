@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- An `Envelope` destroyed, or assigned to, in a function that one of its calls calls
+  (a stream, the trace of the client) lives until that call ends, as the
+  documentation says. The call went on with an envelope that was freed.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
   whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
   as a *Name* is: it was refused when the two differed. With `kmipkit_c` 1.4.0.

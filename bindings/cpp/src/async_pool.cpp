@@ -270,10 +270,28 @@ extern "C" void completion_trampoline(
     const std::unique_ptr<Completion> completion(static_cast<Completion*>(user));
     completion->functions = {};
     completion->flight->answered();
-    if (status == KMIP_STATUS_OK) {
-        completion->on_ok(response);
-    } else {
-        completion->on_err(detail::make_error_ptr(status, err));
+    // What a function of the program throws does not go on into C.
+    try {
+        if (status == KMIP_STATUS_OK) {
+            completion->on_ok(response);
+        } else {
+            completion->on_err(detail::make_error_ptr(status, err));
+        }
+    } catch (const std::exception& failure) {
+        detail::log_failure("a function given for an answer failed", failure.what());
+    } catch (...) {
+        detail::log_failure("a function given for an answer failed", "not a std::exception");
+    }
+}
+
+/// Fails if one of the two functions of `what` is empty: the answer would have nowhere to go.
+void require_both(
+    const char* what,
+    const std::function<void(std::exception_ptr)>& on_err,
+    bool has_on_ok) {
+    if (!has_on_ok || !on_err) {
+        throw LibraryError(
+            ErrorKind::InvalidArgument, std::string(what) + " needs on_ok and on_err");
     }
 }
 
@@ -644,6 +662,7 @@ void AsyncPool::send_raw_then_c(
     std::stop_token stop,
     std::function<void(Item)> on_ok,
     std::function<void(std::exception_ptr)> on_err) const {
+    require_both("send_raw_then", on_err, static_cast<bool>(on_ok));
     detail::Arena arena;
     launch(
         state_,
@@ -771,6 +790,7 @@ void Batch::send_async_then(
             ErrorKind::InvalidArgument,
             "this Batch belongs to a synchronous Client; call send() instead");
     }
+    require_both("send_async_then", on_err, static_cast<bool>(on_ok));
     const auto state = async_pool_;
     launch(
         state,
@@ -781,10 +801,13 @@ void Batch::send_async_then(
             on_err),
         on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            // Taken before it is sent: a function may run, and destroy this batch or put another
+            // in it, before the call returns. Once sent, C left it empty, and it is freed here.
+            Batch sent(std::move(*this));
             const kmip_status st =
                 kmip_async_batch_send(pool, batch, &batch_completion_trampoline, user, err);
-            if (st == KMIP_STATUS_OK) {
-                const Batch sent(std::move(*this)); // frees it: C left it empty
+            if (st != KMIP_STATUS_OK) {
+                *this = std::move(sent); // nothing began, and no function runs
             }
             return st;
         });

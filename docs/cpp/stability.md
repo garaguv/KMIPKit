@@ -44,7 +44,7 @@ rules](../releases.md#the-abi-of-the-c-library)):
   | 1.3.0 | `Transfer`, `Byok`, `KmipKey`, `JwsKey`, `BlindIndex`, and `reuse_data_key_bytes` and `clear_data_keys` of the envelope |
   | 1.4.0 | `AsyncPool::tls_details`, `Listener::incoming` and `address`, `KmipKey::decrypt`, `vendor_tags` and `vendor_values` |
 
-  Two do not throw: `Error::values()` is none with a library older than 1.4.0,
+  Two do not throw: `Error::values()` is none with a library older than 1.4.0 or linked statically,
   and `Connection::close()`, with one older than 1.2.0 or linked statically,
   waits for the `serve()` in progress
   ([stopping](server-requests.md#stopping)).

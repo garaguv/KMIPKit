@@ -58,12 +58,13 @@ compiled `.cpp` translation units, preventing macro leakage into user code.
 
 Exceptions thrown from C++ callbacks passed across the FFI boundary
 (`Handler`, `TraceCallback`, `RequestHook`, `LogCallback`, `CustomTransport`,
-`AsyncTransport`) are caught
+`AsyncTransport`, and the two functions given to `AsyncPool::send_raw_then` or
+`Batch::send_async_then`) are caught
 before crossing back into C: `Refusal` exceptions in `Handler` turn into the
 corresponding KMIP refusal, and what a request hook throws refuses the request,
 with its `what()` as the reason; what a transport throws fails the exchange, with its
 `what()` in the message; any other exception of a `Handler` is
-[logged on this side](server-requests.md#configuring-a-handler); any other exception is redacted to a generic error
+[logged on this side](server-requests.md#configuring-a-handler), and so is what a function given for an answer throws; any other exception is redacted to a generic error
 so internal details are never leaked and undefined behavior never occurs across
 `extern "C"`.
 
