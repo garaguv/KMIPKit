@@ -576,9 +576,9 @@ AsyncSender sender_of(AsyncPool& pool, std::stop_token stop) {
 }
 
 Inventory inventory_in(Done done) {
-    Inventory inventory = inventory_of(Json::read(done.json));
-    inventory.json = std::move(done.json);
-    return inventory;
+    Inventory found = inventory_of(Json::read(done.json));
+    found.json = std::move(done.json);
+    return found;
 }
 
 bool makes_a_key(const kmip_agility_task& task) noexcept {

@@ -353,8 +353,8 @@ template <typename Request>
 Created created_of(const Item& payload) {
     const auto id = [&](Tag tag) {
         const Item* field = payload.child(tag);
-        const auto text = field != nullptr ? field->as_text() : std::nullopt;
-        return made(Id::of(std::string(text.value_or(""))));
+        const auto identifier = field != nullptr ? field->as_text() : std::nullopt;
+        return made(Id::of(std::string(identifier.value_or(""))));
     };
     if constexpr (std::is_same_v<Request, CreateRequest>) {
         return Created{id(Tag::UniqueIdentifier), std::nullopt};
