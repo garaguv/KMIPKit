@@ -173,7 +173,8 @@ final class Structs {
         Structs.KMIP_BYTES.withName("input_key_material"),
         ADDRESS.withName("internal"),
         ADDRESS.withName("external_mu"),
-        Structs.KMIP_BYTES.withName("random"));
+        Structs.KMIP_BYTES.withName("random"),
+        ADDRESS.withName("owner"));
 
     /**
      * The fields of Cosmian KMS's <em>Certificate Attributes</em> (its tag 0x540001):

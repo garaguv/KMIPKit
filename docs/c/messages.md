@@ -509,6 +509,81 @@ kmip_buffer_free(&ttlv);
 kmip_item_free(written);
 ```
 
+### Every structure as a structure of C
+
+Each structure of KMIP the Rust API has as a type is a structure of C too,
+with the same fields: `kmip_usage_limits`, `kmip_key_wrapping_specification`,
+`kmip_digest`, `kmip_split_key`, `kmip_opaque_object`, `kmip_key_block` and
+the rest, all in `kmipkit_operations.h`. Each has three functions:
+
+| Function | What it does |
+|---|---|
+| `kmip_usage_limits_to_item(&value, &item, &error)` | Makes the item that a request, a list of attributes or another item takes, to free with `kmip_item_free` |
+| `kmip_usage_limits_from_item(item, &value, &error)` | Fills the structure with what an item of a response says |
+| `kmip_usage_limits_free(&value)` | Frees what `_from_item` gave, and erases its secrets |
+
+A structure starts from its `_INIT` macro, and an absent field is what it is
+in a request: 0 for an enumeration, a null pointer for a number, a text or a
+structure, null `data` for bytes. One inside another is given by its address,
+with no item in between:
+
+```c
+/* Ask for a key wrapped with AES Key Wrap by the key `wrapping_key`. */
+kmip_cryptographic_parameters key_wrap = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+key_wrap.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_NISTKEYWRAP;
+kmip_key_information with = KMIP_KEY_INFORMATION_INIT;
+with.unique_identifier.text = wrapping_key;
+with.cryptographic_parameters = &key_wrap;
+kmip_key_wrapping_specification wrapping = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+wrapping.wrapping_method = KMIP_WRAPPING_METHOD_ENCRYPT;
+wrapping.encryption_key_information = &with;
+
+kmip_item *specification = NULL;
+if (kmip_key_wrapping_specification_to_item(&wrapping, &specification, &error) ==
+    KMIP_STATUS_OK) {
+    kmip_get_request get = KMIP_GET_REQUEST_INIT;
+    get.unique_identifier.text = key;
+    get.key_wrapping_specification = specification;
+    kmip_get_response got = KMIP_GET_RESPONSE_INIT;
+    kmip_symmetric_key wrapped = KMIP_SYMMETRIC_KEY_INIT;
+    if (kmip_get(client, &get, &got, &error) == KMIP_STATUS_OK &&
+        kmip_symmetric_key_from_item(got.object, &wrapped, &error) == KMIP_STATUS_OK) {
+        printf("%zu bytes of wrapped key\n", wrapped.key_block->wrapped_key_value.len);
+    }
+    kmip_symmetric_key_free(&wrapped);
+    kmip_response_free(&got);
+}
+kmip_item_free(specification);
+```
+
+What to know of them
+([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+
+- **The version is not asked for.** An item is written as KMIP 2.1 writes it,
+  or as 3.0 if it has something only 3.0 has, and a request sends it as its
+  connection's version does, or fails if that version cannot say it. One of a
+  response is read whatever its version.
+- **Nothing is lost without a word.** A value of an enumeration the library
+  does not know is given as its number. A field the structure has no place
+  for, a required one that is absent or one repeated where it cannot be is an
+  error that names it, `KMIP_STATUS_INVALID_ARGUMENT`: the structure is left as
+  it was and the item can still be read with `kmip_item_*`.
+- **The key of a `kmip_key_block` is one of three**: `key_material`, the
+  bytes of most formats; `key_material_structure`, an item that
+  `kmip_transparent_rsa_private_key` and the other transparent formats make
+  and read (and `kmip_seed_private_key`); or `wrapped_key_value`, with
+  `key_wrapping_data`.
+- **A credential for a request's header** is `kmip_credential_device`,
+  `kmip_credential_attestation`, `kmip_credential_one_time_password`,
+  `kmip_credential_hashed_password`, `kmip_credential_ticket` or
+  `kmip_credential_username_and_password`: its item goes in `credentials` of
+  `kmip_options` or in `kmip_client_add_credential`. The credentials KMIP 3.0
+  stores as objects are `kmip_password_credential`, `kmip_device_credential`,
+  `kmip_otp_credential` and `kmip_hashed_password_credential`.
+- `kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free` are the
+  functions behind all of them, with the number of the type
+  (`KMIP_TYPE_USAGE_LIMITS`...): what a binding for another language calls.
+
 ## More than the fields of a request
 
 Three things travel with a request that are not fields of its payload, and

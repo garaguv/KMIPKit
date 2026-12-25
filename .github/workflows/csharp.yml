@@ -108,6 +108,10 @@ jobs:
           cd bindings/csharp-aspnetcore/tests/KmipKit.AspNetCore.Tests
           dotnet test -p:EfCoreVersion=9.0.23 --filter FieldEncryptionTest
           dotnet test -p:TestFramework=net10.0 -p:EfCoreVersion=10.0.16 --filter FieldEncryptionTest
+      # .NET 8 cannot write a request of an Ed25519 key (docs/csharp/platform-keys.md).
+      - name: The keys of the KMS with .NET 10
+        if: runner.os == 'Linux'
+        run: dotnet test bindings/csharp/tests/KmipKit.Tests -p:TestFramework=net10.0 --filter SigningKeyTest
 
   verifier:
     name: battery (C#) / Linux

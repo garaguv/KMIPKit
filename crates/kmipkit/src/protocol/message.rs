@@ -753,6 +753,16 @@ impl MessageExtension {
     }
 }
 
+impl fields::Item for MessageExtension {
+    fn encode(&self, _tag: Tag, version: Version) -> Result<Ttlv> {
+        MessageExtension::encode(self, version)
+    }
+
+    fn decode(item: &Ttlv, _tag: Tag, version: Version) -> Result<MessageExtension> {
+        MessageExtension::decode(item, version)
+    }
+}
+
 /// Checks that each of several requests of a message has a *Unique Batch
 /// Item ID* of its own, where the version has them: "REQUIRED if Batch Count
 /// > 1", to tell whose each answer is.

@@ -315,6 +315,15 @@ internal static unsafe partial class Native
     internal static partial nint kmip_item_cosmian_certificate_attributes(nint attributes);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_type_to_item(uint structureType, nint structure, nint item, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_type_from_item(uint structureType, nint item, nint structure, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_type_free(uint structureType, nint structure);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_attributes_new();
 
     [LibraryImport(LibraryName)]
@@ -1155,6 +1164,9 @@ internal static unsafe partial class Native
         "kmip_item_get_protocol_version",
         "kmip_version_name",
         "kmip_item_cosmian_certificate_attributes",
+        "kmip_type_to_item",
+        "kmip_type_from_item",
+        "kmip_type_free",
         "kmip_attributes_new",
         "kmip_attributes_free",
         "kmip_attributes_add_integer",

@@ -22,6 +22,7 @@ use crate::ident;
 
 const OPERATIONS_DIR: &str = "crates/kmipkit/src/protocol/operations";
 const RUST_OUT: &str = "crates/kmipkit-ffi/src/generated.rs";
+const SAMPLES_OUT: &str = "crates/kmipkit-ffi/src/samples.rs";
 const OPERATIONS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_operations.h";
 const CONSTANTS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_constants.h";
 
@@ -57,6 +58,20 @@ pub(crate) struct Operation {
     pub(crate) response: Payload,
 }
 
+/// A structure of KMIP that is a structure of C ([`TYPES`]).
+pub(crate) struct Type {
+    /// Its number, `KMIP_TYPE_*`.
+    pub(crate) number: usize,
+    /// `usage_limits`: `kmip_usage_limits` in C.
+    pub(crate) snake: String,
+    /// The path of the Rust type.
+    pub(crate) path: String,
+    /// The tags its item may have.
+    pub(crate) tags: &'static [&'static str],
+    /// Its name, documentation and fields.
+    pub(crate) payload: Payload,
+}
+
 /// How a Rust type crosses: the type of the C field, in Rust and in C, and
 /// the function of `convert` that converts it.
 pub(crate) struct Crossing {
@@ -66,13 +81,124 @@ pub(crate) struct Crossing {
     pub(crate) with_tag: bool,
 }
 
+/// The structures of KMIP that are a structure of C (`KMIP_TYPE_*`): the type
+/// of `kmipkit` (or of `mirror.rs`) and the tags its item may have. The
+/// number of each is its place here, from 1, and is part of the ABI: a new
+/// one goes at the end. One that has another inside comes after it.
+const TYPES: [(&str, &[&str]); 76] = [
+    ("ProtocolVersion", &["ProtocolVersion"]),
+    ("Name", &["Name"]),
+    ("RotateName", &["RotateName"]),
+    ("AlternativeName", &["AlternativeName"]),
+    (
+        "ApplicationSpecificInformation",
+        &["ApplicationSpecificInformation"],
+    ),
+    (
+        "CryptographicDomainParameters",
+        &["CryptographicDomainParameters"],
+    ),
+    ("CryptographicParameters", &["CryptographicParameters"]),
+    ("Digest", &["Digest"]),
+    ("KeyValueLocation", &["KeyValueLocation"]),
+    ("Link", &["Link"]),
+    ("RngParameters", &["RngParameters"]),
+    ("RevocationReason", &["RevocationReason"]),
+    ("DeactivationReason", &["DeactivationReason"]),
+    ("UsageLimits", &["UsageLimits"]),
+    ("X509CertificateIdentifier", &["X509CertificateIdentifier"]),
+    ("X509CertificateIssuer", &["X509CertificateIssuer"]),
+    ("X509CertificateSubject", &["X509CertificateSubject"]),
+    ("VendorAttribute", &["Attribute"]),
+    (
+        "KeyInformation",
+        &["EncryptionKeyInformation", "MacSignatureKeyInformation"],
+    ),
+    ("KeyWrappingData", &["KeyWrappingData"]),
+    ("KeyWrappingSpecification", &["KeyWrappingSpecification"]),
+    ("TransparentSymmetricKey", &["KeyMaterial"]),
+    ("TransparentDsaPrivateKey", &["KeyMaterial"]),
+    ("TransparentDsaPublicKey", &["KeyMaterial"]),
+    ("TransparentRsaPrivateKey", &["KeyMaterial"]),
+    ("TransparentRsaPublicKey", &["KeyMaterial"]),
+    ("TransparentDhPrivateKey", &["KeyMaterial"]),
+    ("TransparentDhPublicKey", &["KeyMaterial"]),
+    ("TransparentEcPrivateKey", &["KeyMaterial"]),
+    ("TransparentEcPublicKey", &["KeyMaterial"]),
+    ("SeedPrivateKey", &["KeyMaterial"]),
+    ("KeyBlock", &["KeyBlock"]),
+    ("Certificate", &["Certificate"]),
+    ("CertificateRequest", &["CertificateRequest"]),
+    ("OpaqueObject", &["OpaqueObject"]),
+    ("PgpKey", &["PgpKey"]),
+    ("PrivateKey", &["PrivateKey"]),
+    ("PublicKey", &["PublicKey"]),
+    ("SecretData", &["SecretData"]),
+    ("SplitKey", &["SplitKey"]),
+    ("SymmetricKey", &["SymmetricKey"]),
+    ("PasswordCredential", &["PasswordCredential"]),
+    ("DeviceCredential", &["DeviceCredential"]),
+    ("OtpCredential", &["OtpCredential"]),
+    ("HashedPasswordCredential", &["HashedPasswordCredential"]),
+    ("Nonce", &["Nonce"]),
+    ("Ticket", &["Ticket"]),
+    ("CredentialUsernameAndPassword", &["Credential"]),
+    ("CredentialDevice", &["Credential"]),
+    ("CredentialAttestation", &["Credential"]),
+    ("CredentialOneTimePassword", &["Credential"]),
+    ("CredentialHashedPassword", &["Credential"]),
+    ("CredentialTicket", &["Credential"]),
+    ("CredentialPassword", &["Credential"]),
+    ("CredentialCertificate", &["Credential"]),
+    ("DerivationParameters", &["DerivationParameters"]),
+    ("Operations", &["Operations"]),
+    ("ObjectTypes", &["ObjectTypes"]),
+    ("ObjectGroups", &["ObjectGroups"]),
+    ("ObjectDefaults", &["ObjectDefaults"]),
+    ("DefaultsInformation", &["DefaultsInformation"]),
+    ("Constraint", &["Constraint"]),
+    ("Constraints", &["Constraints"]),
+    ("Objects", &["Objects"]),
+    ("Right", &["Right"]),
+    ("Rights", &["Rights"]),
+    ("ServerInformation", &["ServerInformation"]),
+    ("ExtensionInformation", &["ExtensionInformation"]),
+    ("ProfileVersion", &["ProfileVersion"]),
+    ("ProfileInformation", &["ProfileInformation"]),
+    ("ValidationInformation", &["ValidationInformation"]),
+    ("CapabilityInformation", &["CapabilityInformation"]),
+    ("CredentialInformation", &["CredentialInformation"]),
+    (
+        "AsynchronousCorrelationValues",
+        &["AsynchronousCorrelationValues"],
+    ),
+    ("AsynchronousRequest", &["AsynchronousRequest"]),
+    ("MessageExtension", &["MessageExtension"]),
+];
+
+/// The structure of C written by hand in `structures.rs`, released before
+/// the others were generated.
+pub(crate) const BY_HAND: &str = "CryptographicParameters";
+
 /// Generates the three files, or with `check` fails if any is out of date.
 pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let spec = Spec::load(&root.join("spec"))?;
     let operations = load(root)?;
+    let types = load_types(root)?;
+    every_structure_has_a_type(&operations)?;
     let files = [
-        (RUST_OUT, codegen::rustfmt(root, &rust(&operations)?)?),
-        (OPERATIONS_HEADER, operations_header(&operations, &spec)?),
+        (
+            RUST_OUT,
+            codegen::rustfmt(root, &rust(&operations, &types)?)?,
+        ),
+        (
+            SAMPLES_OUT,
+            codegen::rustfmt(root, &crate::samples::rust(&types, &spec, NOTICE)?)?,
+        ),
+        (
+            OPERATIONS_HEADER,
+            operations_header(&operations, &types, &spec)?,
+        ),
         (CONSTANTS_HEADER, constants_header(root, &spec)?),
         (
             crate::ffi_header::HEADER,
@@ -168,7 +294,260 @@ pub(crate) fn load(root: &Path) -> Result<Vec<Operation>, String> {
     Ok(operations)
 }
 
+/// Where the types of [`TYPES`] are declared, and the path each has from
+/// the C ABI. Those of `mirror.rs` go before the ones of `kmipkit` they
+/// stand for.
+const TYPE_SOURCES: [(&str, &str); 10] = [
+    ("crates/kmipkit-ffi/src/mirror.rs", "crate::mirror"),
+    (
+        "crates/kmipkit/src/protocol/attributes/structures.rs",
+        "kmipkit::protocol::attributes",
+    ),
+    (
+        "crates/kmipkit/src/protocol/objects.rs",
+        "kmipkit::protocol::objects",
+    ),
+    (
+        "crates/kmipkit/src/protocol/credential.rs",
+        "kmipkit::protocol::credential",
+    ),
+    (
+        "crates/kmipkit/src/protocol/message.rs",
+        "kmipkit::protocol::message",
+    ),
+    ("crates/kmipkit/src/protocol/operations/data.rs", OPERATIONS),
+    (
+        "crates/kmipkit/src/protocol/operations/query.rs",
+        OPERATIONS,
+    ),
+    (
+        "crates/kmipkit/src/protocol/operations/delegated_login.rs",
+        OPERATIONS,
+    ),
+    (
+        "crates/kmipkit/src/protocol/operations/discover_versions.rs",
+        OPERATIONS,
+    ),
+    (
+        "crates/kmipkit/src/protocol/operations/query_asynchronous_requests.rs",
+        OPERATIONS,
+    ),
+];
+
+/// The structures of [`TYPES`], in the order of their numbers.
+pub(crate) fn load_types(root: &Path) -> Result<Vec<Type>, String> {
+    let mut declared = Vec::new();
+    for (file, path) in TYPE_SOURCES {
+        let source = fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"))?;
+        declared.extend(payloads(&source).into_iter().map(|found| (path, found)));
+    }
+    let mut types = Vec::new();
+    for (index, (name, tags)) in TYPES.iter().enumerate() {
+        let found = declared.iter().position(|(_, found)| found.name == *name);
+        let found = found.ok_or_else(|| format!("no file of TYPE_SOURCES declares `{name}`"))?;
+        let (path, mut payload) = declared.swap_remove(found);
+        // A link is of rustdoc alone.
+        let fields = payload.fields.iter_mut().flat_map(|field| &mut field.docs);
+        for line in payload.docs.iter_mut().chain(fields) {
+            *line = line.replace("[`", "`").replace("`]", "`");
+        }
+        types.push(Type {
+            number: index + 1,
+            snake: type_snake(name),
+            path: format!("{path}::{name}"),
+            tags,
+            payload,
+        });
+    }
+    Ok(types)
+}
+
+/// What a payload has as an item and is not a structure of KMIP: one value
+/// in one of several forms, which `kmip_item_*` reads.
+const VALUES: [&str; 3] = ["AttributeReference", "AdjustmentValue", "LeaseTime"];
+
+/// Fails if a payload has a structure that is not in [`TYPES`]: one added to
+/// the library is a type in every language, or is said here not to be.
+fn every_structure_has_a_type(operations: &[Operation]) -> Result<(), String> {
+    for operation in operations {
+        for payload in [&operation.request, &operation.response] {
+            for field in &payload.fields {
+                let name = element(&field.rust_type);
+                if crossing(&field.rust_type).with_tag && !VALUES.contains(&name) && !is_type(name)
+                {
+                    return Err(format!(
+                        "{}::{} is a `{name}`, which is not in TYPES of ffi.rs",
+                        payload.name, field.name
+                    ));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The name of a type in C, without `kmip_`. A function has the name one of
+/// them would have.
+fn type_snake(name: &str) -> String {
+    match name {
+        "ProfileVersion" => "profile_version_number".to_string(),
+        name => snake(name),
+    }
+}
+
+pub(crate) fn is_type(name: &str) -> bool {
+    TYPES.iter().any(|(known, _)| *known == name)
+}
+
+/// `Option<X>` and `Vec<X>` → `X`.
+pub(crate) fn element(rust_type: &str) -> &str {
+    ["Option<", "Vec<"]
+        .iter()
+        .find_map(|outer| rust_type.strip_prefix(outer)?.strip_suffix('>'))
+        .unwrap_or(rust_type)
+}
+
+/// How a field of a structure of [`TYPES`] crosses: as one of a payload does,
+/// except that a structure inside it is the structure of C, not an item, and
+/// that a text that does not fit in C text is refused.
+pub(crate) fn type_crossing(rust_type: &str) -> Crossing {
+    let plain = |rust: &str, c: &str, function| Crossing {
+        rust: rust.into(),
+        c: c.into(),
+        function,
+        with_tag: false,
+    };
+    let (text, item) = ("*const c_char", "*const kmip_item");
+    let name = element(rust_type);
+    match rust_type {
+        "Secret<String>" => return plain(text, "const char *", "secret_text"),
+        "Option<Secret<String>>" => return plain(text, "const char *", "optional_secret_text"),
+        "Option<Ttlv>" => return plain(item, "const kmip_item *", "optional_item"),
+        "Vec<Attribute>" => {
+            let mut attributes = crossing(rust_type);
+            attributes.function = "attributes_if_any";
+            return attributes;
+        }
+        _ if !is_type(name) => {}
+        _ => {
+            let name = format!("kmip_{}", type_snake(name));
+            let pointer = (format!("*const {name}"), format!("const {name} *"));
+            return if rust_type.starts_with("Vec<") {
+                let list = format!("kmip_list<{}>", pointer.0);
+                plain(&list, &format!("{name}_list"), "nested_list")
+            } else if rust_type.starts_with("Option<") {
+                plain(&pointer.0, &pointer.1, "optional_nested")
+            } else {
+                plain(&pointer.0, &pointer.1, "nested")
+            };
+        }
+    }
+    crossing(rust_type)
+}
+
+/// What a field of a type ([`TYPES`]) is, for the languages other than C:
+/// each writes and reads a kind in one way.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Int,
+    Long,
+    Unsigned,
+    Bool,
+    OptionalInt,
+    OptionalLong,
+    OptionalUnsigned,
+    OptionalBool,
+    Enumeration,
+    Enumerations,
+    Id,
+    Ids,
+    Bytes,
+    BytesList,
+    Text,
+    Texts,
+    Attributes,
+    Item,
+    Items,
+    /// Another type.
+    Nested,
+    NestedList,
+}
+
 impl Field {
+    /// The kind of a field of a type.
+    pub(crate) fn kind(&self) -> Result<Kind, String> {
+        Ok(
+            match (
+                type_crossing(&self.rust_type).function,
+                element(&self.rust_type),
+            ) {
+                ("value", "i32") => Kind::Int,
+                ("value", "i64") => Kind::Long,
+                ("value", "u32") => Kind::Unsigned,
+                ("value", "bool") => Kind::Bool,
+                ("optional", "i32") => Kind::OptionalInt,
+                ("optional", "i64") => Kind::OptionalLong,
+                ("optional", "u32") => Kind::OptionalUnsigned,
+                ("optional", "bool") => Kind::OptionalBool,
+                ("enumeration" | "optional_enumeration", _) => Kind::Enumeration,
+                ("enumerations", _) => Kind::Enumerations,
+                ("id" | "optional_id", _) => Kind::Id,
+                ("ids", _) => Kind::Ids,
+                ("bytes" | "optional_bytes" | "secret" | "optional_secret", _) => Kind::Bytes,
+                ("bytes_list" | "secrets", _) => Kind::BytesList,
+                ("text" | "optional_text" | "secret_text" | "optional_secret_text", _) => {
+                    Kind::Text
+                }
+                ("texts", _) => Kind::Texts,
+                ("attributes_if_any" | "optional_attributes", _) => Kind::Attributes,
+                ("optional_item", _) => Kind::Item,
+                ("items", _) => Kind::Items,
+                ("nested" | "optional_nested", _) => Kind::Nested,
+                ("nested_list", _) => Kind::NestedList,
+                (function, _) => {
+                    return Err(format!(
+                        "{}: no kind for a `{}` ({function})",
+                        self.name, self.rust_type
+                    ));
+                }
+            },
+        )
+    }
+
+    /// Whether what it has must not be shown.
+    pub(crate) fn is_secret(&self) -> bool {
+        self.rust_type.contains("Secret<")
+    }
+
+    /// Whether it must be given: a list may always be empty, and a number is
+    /// there with any value.
+    pub(crate) fn is_required(&self) -> bool {
+        !self.rust_type.starts_with("Option<")
+            && (self.rust_type == "Vec<u8>" || !self.rust_type.starts_with("Vec<"))
+    }
+
+    /// The enumeration its values are of, if it is one or a list of them.
+    pub(crate) fn enumeration(&self) -> Option<&str> {
+        element(&self.rust_type)
+            .strip_prefix("Enumerated<")?
+            .strip_suffix('>')
+    }
+
+    /// Its documentation as a language other than C and Rust says it: what is
+    /// absent is said by each in its own words.
+    pub(crate) fn plain_docs(&self) -> Vec<String> {
+        let docs = self.docs.iter();
+        docs.map(|line| line.replace("`None`", "Absent")).collect()
+    }
+
+    /// Its name in the structure of C, which a C++ program includes too.
+    pub(crate) fn c_name(&self) -> String {
+        match self.name.as_str() {
+            "namespace" => "namespace_".to_string(),
+            name => name.to_string(),
+        }
+    }
+
     fn copy(&self) -> Field {
         Field {
             docs: self.docs.clone(),
@@ -433,6 +812,10 @@ fn c_note(rust_type: &str, crossing: &Crossing, tag: Option<&str>) -> Option<Str
         "object" => "an item whose tag is the type of the object".to_string(),
         "attribute" => "the item of one attribute".to_string(),
         "optional_attribute" => "the item of one attribute; null if absent".to_string(),
+        "nested" => "required".to_string(),
+        "optional_nested" => "null if absent".into(),
+        "optional_item" => "an item; null if absent".into(),
+        "optional_secret_text" => "null if absent".into(),
         "optional_masks" => "`items` null if absent".to_string(),
         "optional_bytes" | "optional_secret" => "`data` null if absent".into(),
         "optional_data" => "`kind` KMIP_DATA_BYTES and `data` null if absent".into(),
@@ -449,14 +832,15 @@ fn c_note(rust_type: &str, crossing: &Crossing, tag: Option<&str>) -> Option<Str
 // The Rust side
 // ---------------------------------------------------------------------------
 
-fn rust(operations: &[Operation]) -> Result<String, String> {
+fn rust(operations: &[Operation], types: &[Type]) -> Result<String, String> {
     let mut out = format!(
         "// {NOTICE}\n\n\
          //! The C structure of every request and response, and how each is\n\
          //! converted to and from the Rust one.\n\n\
          #![allow(missing_docs, unused_imports, unused_variables)]\n\n\
          use kmipkit::spec;\n\n\
-         use crate::operations::{{Structure, Visitor}};\n\n"
+         use crate::operations::{{Structure, Visitor}};\n\
+         use crate::types::TypeVisitor;\n\n"
     );
     for operation in operations {
         let _ = writeln!(out, "pub mod {} {{", operation.snake);
@@ -472,8 +856,23 @@ fn rust(operations: &[Operation]) -> Result<String, String> {
              use crate::operations::Structure;\n\
              use crate::status::Failure;\n\n",
         );
-        rust_structure(&mut out, &operation.snake, &operation.request, false);
-        rust_structure(&mut out, &operation.snake, &operation.response, true);
+        let name = |kind| format!("kmip_{}_{kind}", operation.snake);
+        let path = |payload: &Payload| format!("{OPERATIONS}::{}", payload.name);
+        let (request, response) = (&operation.request, &operation.response);
+        rust_structure(
+            &mut out,
+            &name("request"),
+            &path(request),
+            request,
+            Shape::Request,
+        );
+        rust_structure(
+            &mut out,
+            &name("response"),
+            &path(response),
+            response,
+            Shape::Response,
+        );
         out.push_str("}\n\n");
     }
     out.push_str(
@@ -497,42 +896,95 @@ fn rust(operations: &[Operation]) -> Result<String, String> {
     }
     out.push_str(
         "// An operation of the specification the library does not have yet.\n\
-         #[allow(unreachable_patterns)]\n_ => return None,\n})\n}\n",
+         #[allow(unreachable_patterns)]\n_ => return None,\n})\n}\n\n",
     );
+    rust_types(&mut out, types);
     Ok(out)
 }
 
-fn rust_structure(out: &mut String, snake: &str, payload: &Payload, response: bool) {
-    let kind = if response { "response" } else { "request" };
-    let name = format!("kmip_{snake}_{kind}");
-    for doc in &payload.docs {
-        let _ = writeln!(out, "/// {doc}");
+/// The structures of [`TYPES`], and what finds each from its number.
+fn rust_types(out: &mut String, types: &[Type]) {
+    out.push_str(
+        "/// The structures of KMIP a program builds and reads on their own.\n\
+         pub mod types {\nuse std::ffi::c_char;\n\n\
+         use crate::attributes::kmip_attributes;\n\
+         use crate::convert::{Context, get, kmip_id, put};\n\
+         use crate::item::kmip_item;\n\
+         use crate::memory::{kmip_bytes, kmip_list, kmip_owner};\n\
+         use crate::operations::Structure;\n\
+         use crate::status::Failure;\n\
+         use crate::structures::kmip_cryptographic_parameters;\n\
+         use crate::types::Typed;\n\n",
+    );
+    for each in types {
+        let name = format!("kmip_{}", each.snake);
+        rust_structure(out, &name, &each.path, &each.payload, Shape::Type);
+        let tags: Vec<String> = each
+            .tags
+            .iter()
+            .map(|tag| format!("kmipkit::spec::Tag::{tag}"))
+            .collect();
+        let _ = writeln!(
+            out,
+            "impl Typed for {name} {{\n\
+             const TAGS: &'static [kmipkit::spec::Tag] = &[{}];\n\
+             const OWNER: usize = std::mem::offset_of!({name}, owner);\n}}\n",
+            tags.join(", ")
+        );
     }
-    let _ = writeln!(out, "#[repr(C)]\n#[derive(Debug, Clone, Copy)]");
-    let _ = writeln!(out, "pub struct {name} {{");
-    out.push_str(if response {
-        "pub size: usize,\npub owner: *mut kmip_owner,\n"
-    } else {
-        "pub size: usize,\n"
-    });
+    out.push_str(
+        "}\n\n\
+         /// Calls `visitor` with the C structure of a type; `None` if the number\n\
+         /// is of none.\n\
+         pub(crate) fn dispatch_type<V: TypeVisitor>(number: u32, visitor: V) \
+         -> Option<V::Output> {\nSome(match number {\n",
+    );
+    for each in types {
+        let path = if each.payload.name == BY_HAND {
+            "crate::structures"
+        } else {
+            "types"
+        };
+        let _ = writeln!(
+            out,
+            "{} => visitor.visit::<{path}::kmip_{}>(),",
+            each.number, each.snake
+        );
+    }
+    out.push_str("_ => return None,\n})\n}\n");
+}
+
+/// Which structure of C a payload becomes.
+#[derive(Clone, Copy, PartialEq)]
+enum Shape {
+    /// Only the caller fills it.
+    Request,
+    /// Only the library fills it, and it has what every response has.
+    Response,
+    /// Either fills it ([`TYPES`]).
+    Type,
+}
+
+impl Shape {
+    fn crossing(self, rust_type: &str) -> Crossing {
+        let of_payload = crossing(rust_type);
+        match self {
+            Shape::Type => type_crossing(rust_type),
+            _ => of_payload,
+        }
+    }
+}
+
+fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, shape: Shape) {
+    let response = shape == Shape::Response;
     let crossings: Vec<Crossing> = payload
         .fields
         .iter()
-        .map(|field| crossing(&field.rust_type))
+        .map(|field| shape.crossing(&field.rust_type))
         .collect();
-    for (field, crossing) in payload.fields.iter().zip(&crossings) {
-        let _ = writeln!(out, "pub {}: {},", field.name, crossing.rust);
+    if payload.name != BY_HAND {
+        rust_declaration(out, name, payload, &crossings, shape);
     }
-    if response {
-        out.push_str(
-            "pub raw_ttlv: kmip_bytes,\n\
-             pub raw_json: kmip_bytes,\n\
-             pub raw_xml: kmip_bytes,\n\
-             pub extensions: kmip_list<*const kmip_item>,\n\
-             pub unread_attributes: kmip_list<*const kmip_item>,\n",
-        );
-    }
-    out.push_str("}\n\n");
 
     let tag = |field: &Field, crossing: &Crossing| match (&field.tag, crossing.with_tag) {
         (Some(tag), true) => format!("kmipkit::spec::Tag::{tag}, "),
@@ -542,18 +994,18 @@ fn rust_structure(out: &mut String, snake: &str, payload: &Payload, response: bo
         out,
         "// SAFETY: integers, booleans and pointers: all valid when zero.\n\
          unsafe impl Structure for {name} {{\n\
-         type Rust = {OPERATIONS}::{};\n\n\
+         type Rust = {path};\n\n\
          fn read(&self, context: Context) -> Result<Self::Rust, Failure> {{\n\
-         Ok({OPERATIONS}::{} {{",
-        payload.name, payload.name
+         Ok({path} {{"
     );
     for (field, crossing) in payload.fields.iter().zip(&crossings) {
         let _ = writeln!(
             out,
-            "{f}: get::{}(&self.{f}, {}context).map_err(|failure| failure.at(\"{f}\"))?,",
+            "{f}: get::{}(&self.{c}, {}context).map_err(|failure| failure.at(\"{f}\"))?,",
             crossing.function,
             tag(field, crossing),
-            f = field.name
+            f = field.name,
+            c = field.c_name()
         );
     }
     if response {
@@ -573,10 +1025,16 @@ fn rust_structure(out: &mut String, snake: &str, payload: &Payload, response: bo
     for (field, crossing) in payload.fields.iter().zip(&crossings) {
         let _ = writeln!(
             out,
-            "self.{f} = put::{}(&rust.{f}, {}owner, context)?;",
-            crossing.function,
+            "self.{c} = put::{}(&rust.{f}, {}owner, context)?;",
+            match (shape, crossing.function) {
+                (Shape::Type, "text") => "whole_text",
+                (Shape::Type, "optional_text") => "optional_whole_text",
+                (Shape::Type, "texts") => "whole_texts",
+                (_, function) => function,
+            },
             tag(field, crossing),
-            f = field.name
+            f = field.name,
+            c = field.c_name()
         );
     }
     if response {
@@ -592,6 +1050,39 @@ fn rust_structure(out: &mut String, snake: &str, payload: &Payload, response: bo
     // the caller's or one the library lends.
     out.push_str("self.size = size_of::<Self>();\n");
     out.push_str("Ok(())\n}\n}\n\n");
+}
+
+fn rust_declaration(
+    out: &mut String,
+    name: &str,
+    payload: &Payload,
+    crossings: &[Crossing],
+    shape: Shape,
+) {
+    let response = shape == Shape::Response;
+    for doc in &payload.docs {
+        let _ = writeln!(out, "/// {doc}");
+    }
+    let _ = writeln!(out, "#[repr(C)]\n#[derive(Debug, Clone, Copy)]");
+    let _ = writeln!(out, "pub struct {name} {{");
+    out.push_str(if shape != Shape::Request {
+        "pub size: usize,\npub owner: *mut kmip_owner,\n"
+    } else {
+        "pub size: usize,\n"
+    });
+    for (field, crossing) in payload.fields.iter().zip(crossings) {
+        let _ = writeln!(out, "pub {}: {},", field.c_name(), crossing.rust);
+    }
+    if response {
+        out.push_str(
+            "pub raw_ttlv: kmip_bytes,\n\
+             pub raw_json: kmip_bytes,\n\
+             pub raw_xml: kmip_bytes,\n\
+             pub extensions: kmip_list<*const kmip_item>,\n\
+             pub unread_attributes: kmip_list<*const kmip_item>,\n",
+        );
+    }
+    out.push_str("}\n\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -618,7 +1109,11 @@ fn c_comment(out: &mut String, indent: &str, lines: &[String]) {
     *out = out.replace(" * \n", " *\n");
 }
 
-fn operations_header(operations: &[Operation], spec: &Spec) -> Result<String, String> {
+fn operations_header(
+    operations: &[Operation],
+    types: &[Type],
+    spec: &Spec,
+) -> Result<String, String> {
     let table = spec
         .enumerations
         .get("Operation")
@@ -626,10 +1121,13 @@ fn operations_header(operations: &[Operation], spec: &Spec) -> Result<String, St
     let mut out = format!(
         "/* {NOTICE} */\n\n\
          /*\n \
-         * The operations of KMIP: for each, the structure of its request, the\n \
-         * structure of its response and the functions that send it: alone\n \
-         * (kmip_<operation>), without waiting (kmip_async_<operation>) or in a\n \
-         * batch (kmip_batch_add_<operation>, kmip_batch_get_<operation>).\n \
+         * The structures of KMIP a program builds and reads on their own\n \
+         * (kmip_usage_limits, kmip_key_block...), with what makes an item of\n \
+         * each and reads it from one; and the operations: for each, the\n \
+         * structure of its request, the structure of its response and the\n \
+         * functions that send it: alone (kmip_<operation>), without waiting\n \
+         * (kmip_async_<operation>) or in a batch\n \
+         * (kmip_batch_add_<operation>, kmip_batch_get_<operation>).\n \
          *\n \
          * Included by kmipkit.h, which says how the structures are used.\n \
          *\n \
@@ -648,6 +1146,7 @@ fn operations_header(operations: &[Operation], spec: &Spec) -> Result<String, St
          #pragma push_macro(\"interface\")\n#undef interface\n\n\
          #ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n"
     );
+    c_types(&mut out, types)?;
     for operation in operations {
         let mut constant = None;
         for entry in table.entries.values() {
@@ -664,8 +1163,19 @@ fn operations_header(operations: &[Operation], spec: &Spec) -> Result<String, St
             operation.variant,
             "-".repeat(70usize.saturating_sub(operation.variant.len()))
         );
-        c_structure(&mut out, snake, &operation.request, false)?;
-        c_structure(&mut out, snake, &operation.response, true)?;
+        let name = |kind| format!("kmip_{snake}_{kind}");
+        c_structure(
+            &mut out,
+            &name("request"),
+            &operation.request,
+            Shape::Request,
+        )?;
+        c_structure(
+            &mut out,
+            &name("response"),
+            &operation.response,
+            Shape::Response,
+        )?;
         let _ = writeln!(
             out,
             "/** Sends *{v}* and waits for the answer. */\n\
@@ -699,26 +1209,83 @@ fn operations_header(operations: &[Operation], spec: &Spec) -> Result<String, St
     Ok(out)
 }
 
+/// The structures of [`TYPES`], each with its number and its functions.
+fn c_types(out: &mut String, types: &[Type]) -> Result<(), String> {
+    let in_a_list = |name: &str| {
+        let list = format!("Vec<{name}>");
+        let mut fields = types.iter().flat_map(|each| &each.payload.fields);
+        fields.any(|field| field.rust_type == list)
+    };
+    for each in types {
+        let (name, title) = (format!("kmip_{}", each.snake), &each.payload.name);
+        let constant = format!("KMIP_TYPE_{}", each.snake.to_ascii_uppercase());
+        let _ = writeln!(
+            out,
+            "/* ---- {title} {} */\n\n\
+             /** The number of `{name}` for `kmip_type_to_item` and the others. */\n\
+             #define {constant} {}u\n",
+            "-".repeat(70usize.saturating_sub(title.len())),
+            each.number
+        );
+        if *title != BY_HAND {
+            c_structure(out, &name, &each.payload, Shape::Type)?;
+        }
+        if in_a_list(title) {
+            let _ = writeln!(
+                out,
+                "/** Several in a row, each by its address. */\n\
+                 typedef struct {name}_list {{\n    const {name} *const *items;\n    \
+                 size_t count;\n}} {name}_list;\n"
+            );
+        }
+        let _ = writeln!(
+            out,
+            "/** The item `value` says, for the caller to free with `kmip_item_free`\n \
+             * (`kmip_type_to_item`). */\n\
+             static inline kmip_status {name}_to_item(\n    \
+             const {name} *value, kmip_item **item, kmip_error **error)\n{{\n    \
+             return kmip_type_to_item({constant}, value, item, error);\n}}\n\n\
+             /** Fills `value` with what `item` says, until `{name}_free`\n \
+             * (`kmip_type_from_item`). */\n\
+             static inline kmip_status {name}_from_item(\n    \
+             const kmip_item *item, {name} *value, kmip_error **error)\n{{\n    \
+             return kmip_type_from_item({constant}, item, value, error);\n}}\n\n\
+             /** Frees what `{name}_from_item` gave `value`, and erases its secrets. */\n\
+             static inline void {name}_free({name} *value)\n{{\n    \
+             kmip_type_free({constant}, value);\n}}\n"
+        );
+    }
+    Ok(())
+}
+
 fn c_structure(
     out: &mut String,
-    snake: &str,
+    name: &str,
     payload: &Payload,
-    response: bool,
+    shape: Shape,
 ) -> Result<(), String> {
-    let kind = if response { "response" } else { "request" };
-    let name = format!("kmip_{snake}_{kind}");
+    let response = shape == Shape::Response;
     c_comment(out, "", &payload.docs);
     let _ = writeln!(out, "typedef struct {name} {{");
-    out.push_str(if response {
-        "    /**\n     \
-         * sizeof this structure: set by the _INIT macro. The library writes\n     \
-         * only the fields that fit in it.\n     \
-         */\n    \
-         size_t size;\n    \
-         /** What the fields point into: freed by kmip_response_free. */\n    \
-         kmip_owner *owner;\n"
-    } else {
-        "    /** sizeof this structure: set by the _INIT macro. */\n    size_t size;\n"
+    out.push_str(match shape {
+        Shape::Response => {
+            "    /**\n     \
+             * sizeof this structure: set by the _INIT macro. The library writes\n     \
+             * only the fields that fit in it.\n     \
+             */\n    \
+             size_t size;\n    \
+             /** What the fields point into: freed by kmip_response_free. */\n    \
+             kmip_owner *owner;\n"
+        }
+        Shape::Request => {
+            "    /** sizeof this structure: set by the _INIT macro. */\n    size_t size;\n"
+        }
+        Shape::Type => {
+            "    /** sizeof this structure: set by the _INIT macro. */\n    size_t size;\n    \
+             /** What the fields point into, if the library filled it; null if the\n     \
+             * program did. */\n    \
+             kmip_owner *owner;\n"
+        }
     });
     for field in &payload.fields {
         if C_KEYWORDS.contains(&field.name.as_str()) {
@@ -727,12 +1294,18 @@ fn c_structure(
                 payload.name, field.name
             ));
         }
-        let crossing = crossing(&field.rust_type);
+        let crossing = shape.crossing(&field.rust_type);
+        if shape == Shape::Type && crossing.with_tag {
+            return Err(format!(
+                "{}::{} is a structure that is not in TYPES of ffi.rs",
+                payload.name, field.name
+            ));
+        }
         let mut docs = field.docs.clone();
         docs.extend(c_note(&field.rust_type, &crossing, field.tag.as_deref()));
         c_comment(out, "    ", &docs);
         let space = if crossing.c.ends_with('*') { "" } else { " " };
-        let _ = writeln!(out, "    {}{space}{};", crossing.c, field.name);
+        let _ = writeln!(out, "    {}{space}{};", crossing.c, field.c_name());
     }
     if response {
         out.push_str(
@@ -754,7 +1327,7 @@ fn c_structure(
     } else {
         "with nothing set"
     };
-    let _ = writeln!(out, "/** A `{name}` {what}. */\n{}", init_macro(&name));
+    let _ = writeln!(out, "/** A `{name}` {what}. */\n{}", init_macro(name));
     Ok(())
 }
 
@@ -848,6 +1421,32 @@ fn constants_header(root: &Path, spec: &Spec) -> Result<String, String> {
     }
     out.push_str("#endif /* KMIPKIT_CONSTANTS_H */\n");
     Ok(out)
+}
+
+/// The types with each after those it has inside: a member needs the whole of
+/// its type. Without *Protocol Version*, which every binding has as a version.
+pub(crate) fn in_order(types: &[Type]) -> Vec<&Type> {
+    let mut order: Vec<&Type> = Vec::new();
+    let mut known = BTreeSet::new();
+    while order.len() < types.len() {
+        let before = order.len();
+        for each in types {
+            let name = each.payload.name.as_str();
+            let ready = each.payload.fields.iter().all(|field| {
+                let of = element(&field.rust_type);
+                !is_type(of) || known.contains(of)
+            });
+            if ready && known.insert(name) {
+                order.push(each);
+            }
+        }
+        assert!(
+            order.len() > before,
+            "a structure of KMIP has itself inside"
+        );
+    }
+    order.retain(|each| each.payload.name != "ProtocolVersion");
+    order
 }
 
 #[cfg(test)]

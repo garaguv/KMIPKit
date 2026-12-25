@@ -170,5 +170,17 @@ class LayoutTest {
             checked++;
         }
         assertTrue(checked > 140, "checked " + checked + " structures");
+
+        // The structures of KMIP, whose fields have in Java the names of Java:
+        // the same places in the same order.
+        for (KmipStructure each : TypesTest.oneOfEach()) {
+            StructLayout java = each.shape.layout();
+            CLayout c = layout(java.name().orElseThrow());
+            assertEquals(c.size(), java.byteSize(), java.name().get() + ": size");
+            assertEquals(List.copyOf(c.offsets().values()), java.memberLayouts().stream()
+                .filter(m -> !(m instanceof java.lang.foreign.PaddingLayout))
+                .map(m -> java.byteOffset(MemoryLayout.PathElement.groupElement(m.name().orElseThrow())))
+                .toList(), java.name().get() + ": fields");
+        }
     }
 }

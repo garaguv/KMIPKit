@@ -15,11 +15,12 @@ bindings/go/
   Makefile                      builds the library with cargo, writes .pkgconfig/kmipkit.pc, runs go
   constants_gen.go              generated: every tag, enumeration and mask
   operations_gen.go             generated: a request and a response per operation, and its method
+  types_gen.go                  generated: a struct per structure of KMIP (and types_gen_test.go)
   hints_gen.go                  generated: C name -> Go name, for messages and hints
   kmipkit.go, abi.go, version.go, options.go, profiles.go, detect.go,
   detect_async.go, client.go, pool.go, async.go, async_change.go,
   async_over.go, batch.go, serve.go, item.go, attributes.go, structures.go,
-  shortcuts.go, retire.go, retire_async.go, request_hook.go, vendors.go,
+  types.go, shortcuts.go, retire.go, retire_async.go, request_hook.go, vendors.go,
   envelope.go, blind_index.go, jws.go, signing_key.go, byok.go, transfer.go,
   probe.go, memory.go, callbacks.go, names.go, hints.go, logs.go
                                 written by hand
@@ -139,6 +140,7 @@ cannot be built or does not start (`server_test.go`).
 | `detect_test.go`, `detect_async_test.go` | Detecting the profile of a server, against the servers started with `--identity`: a known product at a known version gives its profile and changes no setting of the connection; a newer version gives none, only the nearest older one; an unknown product, and the first server, which says nothing of itself, give no product; `IdentifyProfile` on an answer to *Query* of a client and of an `AsyncPool`, and on one with a value no C structure could hold where it reads nothing; `AsyncPool.DetectProfile`, and with a context already done. Loading the example profile file (`crates/kmipkit/tests/profile-files/example-kms.yaml`): found by `FindProfile`, listed once by `Profiles` after the built-in ones, not `BuiltIn`, the same when loaded again from the file or its text, detected on its server and used there; a refused text names the line and the key; a file that is not there; `Source`, `BuiltIn` and `Identifies` of a built-in profile. |
 | `shortcuts_test.go`, `shortcuts_async_test.go` | Every shortcut builds the request the request form builds, as a Go value and as the message it sends; each is sent to the test server ([where they are tested](shortcuts.md#where-they-are-tested)); every start of [shortcuts.md](../shortcuts.md) marked "all" is in the package; an option given to a request it does not refine does not compile; the methods of the shortcuts, `Go`, `ValidateRequest` and `PreviewRequest` of an `AsyncPool`. |
 | `request_hook_test.go`, `request_hook_async_test.go` | The request hook, against the test server: what it is given, without the credentials; a request refused, which is not sent; one filled, sent and previewed with what was added; a hook that changes what the program wrote, or panics, refuses; every client of a `Pool` and an `AsyncPool` ask it; a function of a client that uses that client is an error. |
+| `types_test.go` | Every structure of KMIP, built from `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back; what has no place is an error that names it; no verb prints a secret. |
 | `structures_test.go` | The typed structures (`Name`, `RevocationReason`, `CryptographicParameters`, `CryptographicDomainParameters`, the objects for *Register*, `CosmianCertificateAttributes`) as they are put on the wire, read back from a transport of the test's own; `Item.AsProtocolVersion`; required and optional fields; an enumeration value no version defines, sent as given. |
 | `abi_test.go` | Every function of `kmipkit.h` is called by the binding, or is listed as one it does not need. |
 | `gc_test.go`, `gc_async_test.go` | Every function that gives C a handle, under a garbage collector running in a loop and stacks that move. (That a client never closed is freed is in `kmipkit_test.go`.) |

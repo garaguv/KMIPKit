@@ -405,7 +405,9 @@ let mut client = Client::builder("kms.example.com")
 ```
 
 `Credential` has the other kinds KMIP defines: device, attestation, one-time
-password, hashed password and ticket. A ticket comes from the server
+password, hashed password and ticket; and the two of KMIP 3.0 that it names
+without saying their fields, password and certificate, which have those of the
+*Password Credential* and *Certificate* objects. A ticket comes from the server
 (`client.login().send()?.ticket`) and is added to a client that is already
 connected with `client.add_credential(Credential::Ticket(ticket))`.
 `client.remove_credential(&credential)` stops sending it, for example after

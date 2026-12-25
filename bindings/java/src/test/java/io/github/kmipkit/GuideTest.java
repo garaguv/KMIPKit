@@ -66,6 +66,7 @@ class GuideTest {
     private static final String IMPORTS = """
         import io.github.kmipkit.*;
         import io.github.kmipkit.spec.*;
+        import io.github.kmipkit.types.*;
         import io.github.kmipkit.vendors.*;
         import java.nio.charset.StandardCharsets;
         import java.nio.file.Files;

@@ -40,11 +40,8 @@ It gives the server its list; the answer has the ones both speak.
 ```csharp
 static KmipVersion? Common(Client client)
 {
-    static Item VersionItem(int major, int minor) => Item.Structure(Tag.ProtocolVersion,
-        Item.Integer(Tag.ProtocolVersionMajor, major),
-        Item.Integer(Tag.ProtocolVersionMinor, minor));
-
-    IReadOnlyList<Item> accepted = [VersionItem(2, 1), VersionItem(2, 0)]; // the preferred one first
+    IReadOnlyList<Item> accepted = // the preferred one first
+        [new ProtocolVersion(2, 1).ToItem(), new ProtocolVersion(2, 0).ToItem()];
     var both = new HashSet<ProtocolVersion>();
     foreach (Item item in client.DiscoverVersions(
         new DiscoverVersionsRequest().WithProtocolVersions(accepted)).ProtocolVersions ?? [])

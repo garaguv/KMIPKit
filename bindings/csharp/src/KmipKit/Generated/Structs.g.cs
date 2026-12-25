@@ -149,6 +149,7 @@ internal unsafe struct KmipCryptographicParameters
     public nint Internal;
     public nint ExternalMu;
     public KmipBytes Random;
+    public nint Owner;
 }
 
 [StructLayout(LayoutKind.Sequential)]

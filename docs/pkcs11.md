@@ -514,3 +514,8 @@ has any server refused one.
 On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried
 against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an
 EC key only from 1.4.0 on. They have not been tried against ESKM.
+
+On 2026-12-26 the module as a [provider of OpenSSL](#as-a-provider-of-openssl) was tried against Cosmian
+KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and
+with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the
+process too. This has not been tried against ESKM either.

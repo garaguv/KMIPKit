@@ -233,6 +233,24 @@ internal sealed unsafe class MarshalArena : IDisposable
         return new KmipItemList { Items = (nint)arr, Count = (nuint)count };
     }
 
+    internal nint WriteStructure(KmipStructure? structure) => structure is null ? 0 : structure.Write(this);
+
+    internal KmipItemList WriteStructures(IReadOnlyList<KmipStructure>? list, string field)
+    {
+        if (list is null)
+        {
+            return default;
+        }
+        int count = list.Count;
+        var arr = AllocArray<nint>(count);
+        for (int i = 0; i < count; i++)
+        {
+            var entry = list[i] ?? throw KmipException.OfBinding(ErrorKind.InvalidArgument, $"{field}: null in the list");
+            arr[i] = WriteStructure(entry);
+        }
+        return new KmipItemList { Items = (nint)arr, Count = (nuint)count };
+    }
+
     internal nint WriteAttributes(Attributes? attributes)
     {
         if (attributes is null)

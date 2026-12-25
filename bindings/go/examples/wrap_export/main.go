@@ -17,26 +17,21 @@ import (
 )
 
 // specification is how to wrap: encrypt the key bytes with the wrapping key,
-// using AES Key Wrap (RFC 3394), the algorithm made for this. Key Wrapping
-// Specification is a structure built as an item, with two more inside.
-func specification(client *kmipkit.Client, wrappingKey string) (*kmipkit.Item, error) {
-	// Inside an item, an identifier has the type the version of KMIP of the
-	// connection gives it; this function chooses it.
-	identifier, err := kmipkit.UniqueIdentifierItem(kmipkit.TagUniqueIdentifier, wrappingKey, client.Version())
-	if err != nil {
-		return nil, err
-	}
-	return kmipkit.Structure(kmipkit.TagKeyWrappingSpecification,
-		kmipkit.Enumeration(kmipkit.TagWrappingMethod, kmipkit.WrappingMethodEncrypt),
-		kmipkit.Structure(kmipkit.TagEncryptionKeyInformation,
-			identifier,
-			kmipkit.CryptographicParameters{
+// using AES Key Wrap (RFC 3394), the algorithm made for this.
+func specification(wrappingKey string) (*kmipkit.Item, error) {
+	return kmipkit.KeyWrappingSpecification{
+		WrappingMethod: kmipkit.WrappingMethodEncrypt,
+		EncryptionKeyInformation: &kmipkit.KeyInformation{
+			UniqueIdentifier: kmipkit.TextID(wrappingKey),
+			CryptographicParameters: &kmipkit.CryptographicParameters{
 				BlockCipherMode:        kmipkit.BlockCipherModeNISTKeyWrap,
 				CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-			}.Item()),
+			},
+		},
 		// Wrap the key bytes alone, not a TTLV structure around them: what
 		// any other implementation of RFC 3394 unwraps.
-		kmipkit.Enumeration(kmipkit.TagEncodingOption, kmipkit.EncodingOptionNoEncoding)), nil
+		EncodingOption: kmipkit.EncodingOptionNoEncoding,
+	}.ToItem()
 }
 
 func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey string) error {
@@ -46,7 +41,7 @@ func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey s
 	if err := common.Activate(ctx, client, dataKey); err != nil {
 		return err
 	}
-	wrapping, err := specification(client, wrappingKey)
+	wrapping, err := specification(wrappingKey)
 	if err != nil {
 		return err
 	}
@@ -56,23 +51,19 @@ func example(ctx context.Context, client *kmipkit.Client, wrappingKey, dataKey s
 	}
 	// Wrapped, it is no secret; a server may have returned it unwrapped.
 	defer wrapped.Wipe()
-	// The object is an item: a Symmetric Key, with a Key Block inside. The
-	// Key Value of a wrapped key is a Byte String; of one in the clear, a
-	// structure with the Key Material in it.
-	block := wrapped.Object.Child(kmipkit.TagKeyBlock)
-	value, ok := block.Child(kmipkit.TagKeyValue).AsBytes()
-	if !ok {
+	var object kmipkit.SymmetricKey
+	if err := object.FromItem(wrapped.Object); err != nil {
+		return err
+	}
+	block := object.KeyBlock
+	if block.WrappedKeyValue == nil || block.KeyWrappingData == nil {
 		return errors.New("the server returned the key unwrapped")
 	}
 	// 32 bytes of key become 40: RFC 3394 adds 8 of integrity check.
-	fmt.Printf("the key, wrapped: %d bytes\n", len(value))
+	fmt.Printf("the key, wrapped: %d bytes\n", len(block.WrappedKeyValue))
 
 	// The key block says how it was wrapped, for whoever unwraps it.
-	method, ok := block.Child(kmipkit.TagKeyWrappingData).Child(kmipkit.TagWrappingMethod).AsEnumeration()
-	if !ok {
-		return errors.New("the wrapped key does not say how it was wrapped")
-	}
-	fmt.Printf("wrapping method: %s\n", kmipkit.WrappingMethod(method))
+	fmt.Printf("wrapping method: %s\n", block.KeyWrappingData.WrappingMethod)
 
 	// For comparison, the same key in the clear. A server lets a key out
 	// like this only if it is extractable and not sensitive; many keys

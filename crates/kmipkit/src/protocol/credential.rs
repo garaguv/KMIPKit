@@ -7,7 +7,11 @@
 //! Specification: KMIP 2.0, 2.1 and 3.0, *Message Data Structures*,
 //! *Credential* (the six layouts are the same in the three versions). KMIP 3.0
 //! adds the *Password* and *Certificate* credential types without giving them
-//! a *Credential Value* layout; they, and vendor types, are kept as
+//! a *Credential Value* layout. [`Credential::Password`] and
+//! [`Credential::Certificate`] give them the fields of the objects that hold
+//! the same: *Password Credential*, "for the Credential Type of Password",
+//! and *Certificate*, the other object *Create Credential* takes. One that
+//! says something else, and a vendor's type, are kept as
 //! [`Credential::Other`].
 //!
 //! `Debug` output never shows passwords, hashes or ticket values.
@@ -15,7 +19,8 @@
 use crate::Secret;
 use std::fmt;
 
-use super::fields::{self, Reader, Result, Writer};
+use super::fields::{self, Item, Reader, Result, Writer};
+use super::objects::{Certificate, PasswordCredential};
 use super::{Enumerated, Error};
 use crate::Version;
 use crate::spec::{AttestationType, CredentialType, HashingAlgorithm, Tag, TicketType};
@@ -103,6 +108,15 @@ pub enum Credential {
     },
     /// *Ticket*: a ticket obtained from a previous *Login*.
     Ticket(Ticket),
+    /// *Password*: a password alone, in the clear or salted. KMIP 3.0, which
+    /// names the type and gives its value no layout: these are the fields of
+    /// the *Password Credential* object. Either the password or the salted
+    /// password is required.
+    Password(PasswordCredential),
+    /// *Certificate*: the certificate of who sends the request. KMIP 3.0,
+    /// which names the type and gives its value no layout: these are the
+    /// fields of the *Certificate* object.
+    Certificate(Certificate),
     /// A credential type whose value this library does not model. `value` is
     /// the whole *Credential Value* item.
     Other {
@@ -142,6 +156,8 @@ impl Credential {
             Credential::OneTimePassword { .. } => CredentialType::OneTimePassword.into(),
             Credential::HashedPassword { .. } => CredentialType::HashedPassword.into(),
             Credential::Ticket(_) => CredentialType::Ticket.into(),
+            Credential::Password(_) => CredentialType::Password.into(),
+            Credential::Certificate(_) => CredentialType::Certificate.into(),
             Credential::Other {
                 credential_type, ..
             } => *credential_type,
@@ -228,6 +244,20 @@ impl Credential {
                 )?;
             }
             Credential::Ticket(ticket) => value.put_item(ticket.encode(version)?),
+            Credential::Password(password) => {
+                if !says_a_password(password) {
+                    return Err(Error::Missing {
+                        parent: Tag::CredentialValue.into(),
+                        tag: Tag::Password,
+                    });
+                }
+                credential.put_item(password.encode(Tag::CredentialValue, version)?);
+                return Ok(credential.finish());
+            }
+            Credential::Certificate(certificate) => {
+                credential.put_item(certificate.encode(Tag::CredentialValue, version)?);
+                return Ok(credential.finish());
+            }
             Credential::Other { value: raw, .. } => {
                 if raw.tag != Tag::CredentialValue {
                     return Err(Error::WrongTag {
@@ -313,16 +343,37 @@ impl Credential {
             CredentialType::Ticket => {
                 Credential::Ticket(Ticket::decode(value.required(Tag::Ticket)?, version)?)
             }
-            _ => {
-                return Ok(Credential::Other {
+            // KMIP does not say what these two hold: anything else that a
+            // peer puts in them is kept, not refused.
+            known => {
+                let read = match known {
+                    CredentialType::Password => {
+                        PasswordCredential::decode(raw, Tag::CredentialValue, version)
+                            .ok()
+                            .filter(says_a_password)
+                            .map(Credential::Password)
+                    }
+                    CredentialType::Certificate => {
+                        Certificate::decode(raw, Tag::CredentialValue, version)
+                            .ok()
+                            .map(Credential::Certificate)
+                    }
+                    _ => None,
+                };
+                return Ok(read.unwrap_or_else(|| Credential::Other {
                     credential_type,
                     value: raw.clone(),
-                });
+                }));
             }
         };
         value.finish()?;
         Ok(decoded)
     }
+}
+
+/// Whether a *Password* credential has a password, in either form.
+fn says_a_password(credential: &PasswordCredential) -> bool {
+    credential.password.is_some() || credential.salted_password.is_some()
 }
 
 impl Ticket {
@@ -349,7 +400,7 @@ impl Ticket {
     }
 }
 
-impl fields::Item for Ticket {
+impl Item for Ticket {
     fn encode(&self, _tag: Tag, version: Version) -> Result<Ttlv> {
         Ticket::encode(self, version)
     }
@@ -377,6 +428,16 @@ impl Nonce {
         };
         nonce.finish()?;
         Ok(decoded)
+    }
+}
+
+impl Item for Nonce {
+    fn encode(&self, _tag: Tag, version: Version) -> Result<Ttlv> {
+        Nonce::encode(self, version)
+    }
+
+    fn decode(item: &Ttlv, _tag: Tag, version: Version) -> Result<Nonce> {
+        Nonce::decode(item, version)
     }
 }
 
@@ -437,6 +498,10 @@ impl fmt::Debug for Credential {
                 .field("hashed_password", &REDACTED)
                 .finish(),
             Credential::Ticket(ticket) => f.debug_tuple("Ticket").field(ticket).finish(),
+            Credential::Password(password) => f.debug_tuple("Password").field(password).finish(),
+            Credential::Certificate(certificate) => {
+                f.debug_tuple("Certificate").field(certificate).finish()
+            }
             Credential::Other {
                 credential_type, ..
             } => f

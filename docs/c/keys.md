@@ -429,32 +429,30 @@ item:
 ```c
 kmip_cryptographic_parameters key_wrap = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 key_wrap.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_NISTKEYWRAP;
-kmip_item *parameters = kmip_item_cryptographic_parameters(&key_wrap);
-bool built = parameters != NULL;
-/* Inside an item, an identifier has the type the KMIP version gives it. */
-kmip_item *information = kmip_item_structure(KMIP_TAG_ENCRYPTION_KEY_INFORMATION);
-built &= kmip_item_add(information,
-                       kmip_item_unique_identifier(KMIP_TAG_UNIQUE_IDENTIFIER, wrapping_key,
-                                                   kmip_client_version(client)));
-built &= kmip_item_add(information, parameters);
-
-kmip_item *wrapping = kmip_item_structure(KMIP_TAG_KEY_WRAPPING_SPECIFICATION);
-built &= kmip_item_add(wrapping, kmip_item_enumeration(KMIP_TAG_WRAPPING_METHOD,
-                                                       KMIP_WRAPPING_METHOD_ENCRYPT));
-built &= kmip_item_add(wrapping, information);
+kmip_key_information information = KMIP_KEY_INFORMATION_INIT;
+information.unique_identifier.text = wrapping_key;
+information.cryptographic_parameters = &key_wrap;
+kmip_key_wrapping_specification how = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+how.wrapping_method = KMIP_WRAPPING_METHOD_ENCRYPT;
+how.encryption_key_information = &information;
+kmip_item *wrapping = NULL;
+kmip_status status = kmip_key_wrapping_specification_to_item(&how, &wrapping, &error);
 
 kmip_get_request request = KMIP_GET_REQUEST_INIT;
 request.unique_identifier.text = key;
 request.key_wrapping_specification = wrapping;
 kmip_get_response wrapped = KMIP_GET_RESPONSE_INIT;
-if (built && kmip_get(client, &request, &wrapped, &error) == KMIP_STATUS_OK) {
-    /* The Key Value of a wrapped key is a Byte String. */
-    const kmip_item *block = kmip_item_child(wrapped.object, KMIP_TAG_KEY_BLOCK);
-    kmip_bytes value = kmip_item_get_bytes(kmip_item_child(block, KMIP_TAG_KEY_VALUE));
-    printf("the key, wrapped: %zu bytes\n", value.len);
+if (status == KMIP_STATUS_OK) {
+    status = kmip_get(client, &request, &wrapped, &error);
 }
+kmip_symmetric_key got = KMIP_SYMMETRIC_KEY_INIT;
+if (status == KMIP_STATUS_OK &&
+    kmip_symmetric_key_from_item(wrapped.object, &got, &error) == KMIP_STATUS_OK) {
+    printf("the key, wrapped: %zu bytes\n", got.key_block->wrapped_key_value.len);
+}
+kmip_symmetric_key_free(&got);
 kmip_response_free(&wrapped);
-kmip_item_free(wrapping);   /* frees `information` and `parameters` with it */
+kmip_item_free(wrapping);
 ```
 
 `kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an
