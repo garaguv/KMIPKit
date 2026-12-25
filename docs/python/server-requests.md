@@ -28,11 +28,15 @@ extension is ignored, or the message refused if it is critical. Any other
 refusal refuses the whole message.
 
 ```python
+import kmipkit
+from kmipkit.constants import ResultReason, Tag
+
+
 class Acme(kmipkit.Handler):
     def on_message_extension(self, operation, extension, version):
         if extension.child(Tag.VENDOR_IDENTIFICATION).get_text() != "acme":
             raise kmipkit.Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
-        note(extension.child(Tag.VENDOR_EXTENSION))
+        print(extension.child(Tag.VENDOR_EXTENSION))
         return None  # no extension in the response
 ```
 
