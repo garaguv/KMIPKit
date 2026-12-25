@@ -8,6 +8,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import io.github.kmipkit.ActivateRequest;
 import io.github.kmipkit.AddAttributeRequest;
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Batch;
 import io.github.kmipkit.BatchResults;
@@ -47,6 +48,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -82,29 +85,64 @@ final class Steps {
             List<SignatureCheck> checks, String jsonText) {}
 
     /**
-     * Does a task with {@code client}, whose other fields {@code fill} writes
-     * if it is not null. Whatever a request throws is told to the library,
-     * which knows whether a new key was made: only then does it not end the
-     * task, and otherwise it is thrown as it is.
+     * How the requests of a task are sent: each has its answer at once, from
+     * a client, or later, from an asynchronous pool.
+     *
+     * @param version the version of KMIP it speaks
+     * @param send sends one request
+     * @param batch an empty batch
+     * @param together sends a batch
      */
-    static Done run(Guard guard, Client client, int kind, String recipe, String name,
-            BiConsumer<Arena, MemorySegment> fill) {
-        return run(guard, client.version().number(), request -> client.sendRaw(request), client::batch,
-            kind, recipe, name, fill);
+    record Sender(int version, Function<Request<?>, CompletableFuture<Item>> send, Supplier<Batch> batch,
+            Function<Batch, CompletableFuture<BatchResults>> together) {
+        static Sender of(Client client) {
+            return now(client.version().number(), request -> client.sendRaw(request), client::batch);
+        }
+
+        static Sender of(AsyncPool pool) {
+            return new Sender(pool.version().number(), request -> pool.sendRaw(request), pool::batch, Batch::sendAsync);
+        }
+
+        static Sender now(int version, Function<Request<?>, Item> send, Supplier<Batch> batch) {
+            return new Sender(version, request -> CompletableFuture.completedFuture(send.apply(request)),
+                batch, requests -> CompletableFuture.completedFuture(requests.send()));
+        }
     }
 
-    /** The same, with {@code send} and {@code batch} for a client of KMIP {@code version}. */
+    /** What {@code task}, whose sender answers at once, gives, or throws. */
+    static <T> T now(CompletableFuture<T> task) {
+        try {
+            return task.join();
+        } catch (CompletionException why) {
+            if (cause(why) instanceof Error serious) {
+                throw serious;
+            }
+            throw (RuntimeException) cause(why);
+        }
+    }
+
+    private static Throwable cause(Throwable why) {
+        return why instanceof CompletionException && why.getCause() != null ? why.getCause() : why;
+    }
+
+    /** {@link #start}, with {@code send} and {@code batch} of a client of KMIP {@code version}. */
     static Done run(Guard guard, int version, Function<Request<?>, Item> send, Supplier<Batch> batch, int kind,
             String recipe, String name, BiConsumer<Arena, MemorySegment> fill) {
-        // Until the end, for its listener to be told every finding.
-        return guard.holding(() -> steps(guard, version, send, batch, kind, recipe, name, fill));
+        return now(start(guard, Sender.now(version, send, batch), kind, recipe, name, fill));
     }
 
-    /** The task, with {@code guard} held. */
-    private static Done steps(Guard guard, int version, Function<Request<?>, Item> send, Supplier<Batch> batch,
-            int kind, String recipe, String name, BiConsumer<Arena, MemorySegment> fill) {
+    /**
+     * Does a task, whose other fields {@code fill} writes if it is not null.
+     * Whatever a request throws is told to the library, which knows whether a
+     * new key was made: only then does it not end the task, and otherwise the
+     * task fails with it as it is.
+     */
+    static CompletableFuture<Done> start(Guard guard, Sender sender, int kind, String recipe, String name,
+            BiConsumer<Arena, MemorySegment> fill) {
         boolean makes = kind == ROTATE || kind == ROTATE_IF_DUE || kind == MIGRATE;
-        return started(makes, send, batch, (arena, out) -> {
+        // Until the end, for its listener to be told every finding.
+        guard.hold();
+        return start(sender, makes, guard::release, (arena, out) -> {
             MemorySegment task = arena.allocate(Native.TASK);
             task.set(JAVA_LONG, 0, Native.TASK.byteSize());
             task.set(JAVA_INT, Native.offset(Native.TASK, "kind"), kind);
@@ -114,7 +152,7 @@ final class Steps {
                 fill.accept(arena, task);
             }
             Native.check(arena, error -> (int) Native.GUARD_START.invokeExact(
-                guard.pointer(), task, version, out, error));
+                guard.pointer(), task, sender.version(), out, error));
         });
     }
 
@@ -122,11 +160,12 @@ final class Steps {
      * The task {@code start} begins, which needs no guard; {@code makes} says
      * whether it makes an object that must not be lost.
      */
-    static Done run(Client client, boolean makes, BiConsumer<Arena, MemorySegment> start) {
-        return started(makes, request -> client.sendRaw(request), client::batch, start);
+    static CompletableFuture<Done> start(Sender sender, boolean makes, BiConsumer<Arena, MemorySegment> start) {
+        return start(sender, makes, () -> { }, start);
     }
 
-    private static Done started(boolean makes, Function<Request<?>, Item> send, Supplier<Batch> batch,
+    /** The same; {@code last} runs when it ends, or if it does not begin. */
+    private static CompletableFuture<Done> start(Sender sender, boolean makes, Runnable last,
             BiConsumer<Arena, MemorySegment> start) {
         MemorySegment steps;
         // What is signed and the parameters may be secret.
@@ -134,95 +173,142 @@ final class Steps {
             MemorySegment out = arena.allocate(ADDRESS);
             start.accept(arena, out);
             steps = out.get(ADDRESS, 0);
+        } catch (AgilityException refused) {
+            last.run();
+            return CompletableFuture.failedFuture(refused);
+        } catch (RuntimeException | Error why) {
+            last.run();
+            throw why;
         }
-        try {
-            Throwable failure = null;
-            Error stopped = null;
-            while (true) {
-                try (Arena arena = Arena.ofConfined()) {
-                    MemorySegment step;
-                    try {
-                        step = next(arena, steps, failure);
-                    } catch (AgilityException ended) {
-                        // The library may take the failure for less than it is.
-                        if (stopped != null) {
-                            throw stopped;
-                        }
-                        throw ended;
-                    }
-                    try {
-                        if (step.get(JAVA_INT, Native.offset(Native.STEP, "operation")) == 0) {
-                            return done(step);
-                        }
-                        failure = exchange(arena, steps, step, send, batch);
-                        if (failure instanceof Error error) {
-                            if (!makes) {
-                                throw error;
-                            }
-                            stopped = error;
-                        }
-                    } finally {
-                        Native.run(Native.STEP_FREE, step);
-                    }
-                }
-            }
-        } finally {
-            Native.run(Native.STEPS_FREE, steps);
-        }
+        Task task = new Task(steps, sender, makes, last);
+        task.go();
+        return task.ended;
     }
 
-    /** The next request, or the end; {@code failure} itself is thrown if the task ends with it. */
-    private static MemorySegment next(Arena arena, MemorySegment steps, Throwable failure) {
-        MemorySegment step = arena.allocate(Native.STEP);
-        step.set(JAVA_LONG, 0, Native.STEP.byteSize());
-        try {
-            Native.check(arena, error -> (int) Native.STEPS_NEXT.invokeExact(steps, step, error));
-        } catch (AgilityException ended) {
-            if (ended.status() == AgilityException.SENDING) {
-                if (failure instanceof Error serious) {
-                    throw serious;
-                }
-                throw (RuntimeException) failure;
-            }
-            throw ended;
+    /** The answer of a request, or why there is none. */
+    private record Answer(byte[] payload, Throwable failure) {}
+
+    /** A task in progress: one request after the other, on the thread that has the answer of the last. */
+    private static final class Task {
+        final CompletableFuture<Done> ended = new CompletableFuture<>();
+        private final MemorySegment steps;
+        private final Sender sender;
+        private final boolean makes;
+        private final Runnable last;
+        private Throwable failure;
+        private Error stopped;
+
+        Task(MemorySegment steps, Sender sender, boolean makes, Runnable last) {
+            this.steps = steps;
+            this.sender = sender;
+            this.makes = makes;
+            this.last = last;
         }
-        return step;
+
+        /** Goes on until an answer has to be waited for, or the end. */
+        void go() {
+            try {
+                while (true) {
+                    CompletableFuture<Void> told;
+                    try (Arena arena = Arena.ofConfined()) {
+                        MemorySegment step = next(arena);
+                        try {
+                            if (step.get(JAVA_INT, Native.offset(Native.STEP, "operation")) == 0) {
+                                end(done(step), null);
+                                return;
+                            }
+                            told = answers(step, sender).thenAccept(this::tell);
+                        } finally {
+                            Native.run(Native.STEP_FREE, step);
+                        }
+                    }
+                    if (!told.isDone()) {
+                        told.whenComplete((nothing, why) -> {
+                            if (why == null) {
+                                go();
+                            } else {
+                                end(null, cause(why));
+                            }
+                        });
+                        return;
+                    }
+                    now(told);
+                }
+            } catch (RuntimeException | Error why) {
+                end(null, why);
+            }
+        }
+
+        private void end(Done done, Throwable why) {
+            Native.run(Native.STEPS_FREE, steps);
+            last.run();
+            if (why == null) {
+                ended.complete(done);
+            } else {
+                ended.completeExceptionally(why);
+            }
+        }
+
+        /** The next request, or the end; the failure itself is thrown if the task ends with it. */
+        private MemorySegment next(Arena arena) {
+            MemorySegment step = arena.allocate(Native.STEP);
+            step.set(JAVA_LONG, 0, Native.STEP.byteSize());
+            try {
+                Native.check(arena, error -> (int) Native.STEPS_NEXT.invokeExact(steps, step, error));
+            } catch (AgilityException ended) {
+                // The library may take the failure for less than it is.
+                if (stopped != null) {
+                    throw stopped;
+                }
+                if (ended.status() == AgilityException.SENDING) {
+                    if (failure instanceof Error serious) {
+                        throw serious;
+                    }
+                    throw (RuntimeException) failure;
+                }
+                throw ended;
+            }
+            return step;
+        }
+
+        /** Tells the library the answers of a step, or what was thrown instead. */
+        private void tell(List<Answer> answers) {
+            failure = null;
+            for (Answer answer : answers) {
+                Steps.tell(steps, answer.payload(), answer.failure());
+                failure = failure == null ? answer.failure() : failure;
+            }
+            if (failure instanceof Error error) {
+                if (!makes) {
+                    throw error;
+                }
+                stopped = error;
+            }
+        }
     }
 
     /**
      * Sends the request of {@code step}, or all in one message if there are
-     * several, and tells the library their answers, or what was thrown
-     * instead: the first of these is returned, or null.
+     * several: their answers, or one that is what was thrown. The step can be
+     * freed once this returns.
      */
-    private static Throwable exchange(Arena arena, MemorySegment steps, MemorySegment step,
-            Function<Request<?>, Item> send, Supplier<Batch> batch) {
-        List<byte[]> payloads = new ArrayList<>();
-        List<RuntimeException> failures = new ArrayList<>();
+    private static CompletableFuture<List<Answer>> answers(MemorySegment step, Sender sender) {
+        CompletableFuture<List<Answer>> answers;
         try {
-            if (next(step).equals(MemorySegment.NULL) && !ephemeral(step)) {
-                payloads.add(send.apply(request(step)).encode(Encoding.TTLV));
-                failures.add(null);
-            } else {
-                together(step, batch, payloads, failures);
-            }
+            answers = next(step).equals(MemorySegment.NULL) && !ephemeral(step)
+                ? sender.send().apply(request(step))
+                    .thenApply(answer -> List.of(new Answer(answer.encode(Encoding.TTLV), null)))
+                : together(step, sender);
         } catch (RuntimeException | Error why) {
-            payloads.forEach(Steps::wipe);
-            tell(arena, steps, null, why);
-            return why;
+            answers = CompletableFuture.failedFuture(why);
         }
-        Throwable first = null;
-        for (int index = 0; index < payloads.size(); index++) {
-            RuntimeException failure = failures.get(index);
-            tell(arena, steps, payloads.get(index), failure);
-            first = first == null ? failure : first;
-        }
-        return first;
+        return answers.exceptionally(why -> List.of(new Answer(null, cause(why))));
     }
 
     /** Sends {@code step} and those that follow it in one message: of each, its payload or its failure. */
-    static void together(MemorySegment step, Supplier<Batch> batches, List<byte[]> payloads,
-            List<RuntimeException> failures) {
-        try (Batch batch = batches.get()) {
+    static CompletableFuture<List<Answer>> together(MemorySegment step, Sender sender) {
+        Batch batch = sender.batch().get();
+        try {
             List<Receipt<?>> receipts = new ArrayList<>();
             for (MemorySegment part = step; !part.equals(MemorySegment.NULL);
                     part = Native.at(next(part), Native.STEP.byteSize())) {
@@ -236,19 +322,29 @@ final class Steps {
                     batch.ephemeral(receipt);
                 }
             }
-            BatchResults results = batch.send();
-            for (Receipt<?> receipt : receipts) {
-                byte[] payload = null;
-                RuntimeException failure = null;
-                try {
-                    payload = payload(results.get(receipt));
-                } catch (KmipException why) {
-                    failure = why;
-                }
-                payloads.add(payload);
-                failures.add(failure);
-            }
+            return sender.together().apply(batch).thenApply(results -> payloads(results, receipts))
+                .whenComplete((answers, why) -> batch.close());
+        } catch (RuntimeException | Error why) {
+            batch.close();
+            throw why;
         }
+    }
+
+    private static List<Answer> payloads(BatchResults results, List<Receipt<?>> receipts) {
+        List<Answer> answers = new ArrayList<>();
+        try {
+            for (Receipt<?> receipt : receipts) {
+                try {
+                    answers.add(new Answer(payload(results.get(receipt)), null));
+                } catch (KmipException why) {
+                    answers.add(new Answer(null, why));
+                }
+            }
+        } catch (RuntimeException | Error why) {
+            answers.forEach(answer -> wipe(answer.payload()));
+            throw why;
+        }
+        return answers;
     }
 
     /**
@@ -280,6 +376,12 @@ final class Steps {
     }
 
     /** Gives the library an answer, whose bytes are wiped, or why there is none. */
+    private static void tell(MemorySegment steps, byte[] payload, Throwable failure) {
+        try (Arena arena = Arena.ofConfined()) {
+            tell(arena, steps, payload, failure);
+        }
+    }
+
     private static void tell(Arena arena, MemorySegment steps, byte[] payload, Throwable failure) {
         MemorySegment answer = payload == null ? MemorySegment.NULL : arena.allocateFrom(JAVA_BYTE, payload);
         MemorySegment told = MemorySegment.NULL;

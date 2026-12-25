@@ -294,8 +294,35 @@ the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `createKey`, take a `Client`, and wait. A client lent by
-a `Pool` is one; an `AsyncPool` is not: call them on a thread of the
-program's, with a client of its own.
+a `Pool` is one.
+
+### Without blocking a thread
+
+From 1.4.0 on, each has its pair with the same name and `Async` at the end,
+which takes an `AsyncPool` where the other takes the client, and every
+argument: null for no `offset`, 0 for the usual page and `new ...Options()` for
+no options. It returns a `CompletableFuture` that gives, or fails with, the
+same. The hook of the pool sees each request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.createKey`, `guard.key` | `guard.createKeyAsync`, `guard.keyAsync` |
+| `guard.rotate`, `guard.rotateIfDue` | `guard.rotateAsync`, `guard.rotateIfDueAsync` |
+| `guard.migrate`, `guard.reencrypt` | `guard.migrateAsync`, `guard.reencryptAsync` |
+| `guard.signDual`, `guard.verifyDual` | `guard.signDualAsync`, `guard.verifyDualAsync` |
+| `guard.inventory`, [`Inventory.read`](#what-is-in-the-kms-without-policies) | `guard.inventoryAsync`, `Inventory.readAsync` |
+| [`Certificates.list`, `Certificates.renew`](#certificates-that-expire-and-their-renewal) | `Certificates.listAsync`, `Certificates.renewAsync` |
+
+```java
+guard.rotateAsync(pool, "orders-dek", "orders", null).thenAccept(rotated ->
+    System.out.println("the new key is " + rotated.created().uniqueIdentifier()));
+```
+
+What follows runs on the thread of the pool, which must not wait there.
+Cancelling the future, or an `orTimeout` on it, does not stop the task: it goes
+on to its end, and what it did is lost to the program, the identifier of the
+new key too. To give up waiting, do it on a `copy()` of the future and keep the
+first.
 
 ## Certificates that expire, and their renewal
 
@@ -672,9 +699,10 @@ a Locate by it finds 1 key(s), fake-1 among them: true
 
 ## With an asynchronous pool
 
-`createKey` takes a client and waits, so with an `AsyncPool` the program asks
-the guard for the request (`keyRequest`) and gives it to the pool, whose
-answer is a `CompletableFuture`. The hook is in the options of the pool: every
+[`createKeyAsync`](#without-blocking-a-thread) makes a key over an `AsyncPool`.
+To send the request itself, or with an older version, the program asks the
+guard for it (`keyRequest`) and gives it to the pool, whose answer is a
+`CompletableFuture`. The hook is in the options of the pool: every
 connection asks the same guard, on the thread of the pool
 ([`PolicyAsyncExample.java`](../../bindings/java-agility/examples/PolicyAsyncExample.java)):
 

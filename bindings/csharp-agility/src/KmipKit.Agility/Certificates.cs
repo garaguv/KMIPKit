@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 
 using KmipKit.Spec;
 
@@ -178,25 +180,33 @@ public static unsafe class Certificates
     /// <see cref="InventoryCertificate.Error"/>, and an <c>Expiring</c> of null, of which a program that warns has to warn
     /// too.
     /// </summary>
-    public static CertificateInventory List(Client client, TimeSpan within, int pageSize = 0)
+    public static CertificateInventory List(Client client, TimeSpan within, int pageSize = 0) =>
+        Steps.Now(ListWith(Steps.Sender.Of(client), within, pageSize));
+
+    /// <summary>
+    /// <see cref="List"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// </summary>
+    public static Task<CertificateInventory> ListAsync(
+        AsyncPool pool, TimeSpan within, int pageSize = 0, CancellationToken cancellationToken = default) =>
+        ListWith(Steps.Sender.Of(pool, cancellationToken), within, pageSize);
+
+    private static Task<CertificateInventory> ListWith(Steps.Sender sender, TimeSpan within, int pageSize)
     {
         AgilityNative.RequireCertificates();
-        ArgumentNullException.ThrowIfNull(client);
         ArgumentOutOfRangeException.ThrowIfLessThan(within, TimeSpan.Zero);
         ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
-        Steps.Done done = Steps.Run(client, makes: false, _ =>
+        return Steps.Start(sender, makes: false, _ =>
         {
             AgilityException.Check(
                 AgilityNative.kmip_agility_certificates_start(
                     (ulong)(within.Ticks / TimeSpan.TicksPerSecond),
                     (uint)pageSize,
-                    (uint)client.Version,
+                    (uint)sender.Version,
                     out nint steps,
                     out nint error),
                 error);
             return steps;
-        });
-        return Json.Read(done.Json!, CertificateInventory.Of);
+        }).Then(done => Json.Read(done.Json!, CertificateInventory.Of));
     }
 
     /// <summary>
@@ -213,12 +223,25 @@ public static unsafe class Certificates
     /// <see cref="AgilityStatus.NotKnown"/> if the certificate cannot be read, <see cref="AgilityStatus.Several"/> if it is
     /// not known which one renews it, <see cref="AgilityStatus.Refused"/> if what is asked cannot be done.
     /// </exception>
-    public static Renewed Renew(Client client, string certificate, RenewOptions? options = null)
+    public static Renewed Renew(Client client, string certificate, RenewOptions? options = null) =>
+        Steps.Now(RenewWith(Steps.Sender.Of(client), certificate, options));
+
+    /// <summary>
+    /// <see cref="Renew"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// <para>
+    /// A cancelled one stops before its next request, never in the middle of one that may make the new certificate: once it is
+    /// made this gives what was done, with the rest in <see cref="Renewed.Problems"/>.
+    /// </para>
+    /// </summary>
+    public static Task<Renewed> RenewAsync(
+        AsyncPool pool, string certificate, RenewOptions? options = null, CancellationToken cancellationToken = default) =>
+        RenewWith(Steps.Sender.Of(pool, cancellationToken), certificate, options);
+
+    private static Task<Renewed> RenewWith(Steps.Sender sender, string certificate, RenewOptions? options)
     {
         AgilityNative.RequireCertificates();
-        ArgumentNullException.ThrowIfNull(client);
         options ??= new RenewOptions();
-        Steps.Done done = Steps.Run(client, makes: true, arena =>
+        return Steps.Start(sender, makes: true, arena =>
         {
             KmipAgilityRenewal renewal = default;
             renewal.Size = (nuint)sizeof(KmipAgilityRenewal);
@@ -233,10 +256,9 @@ public static unsafe class Certificates
             }
             AgilityException.Check(
                 AgilityNative.kmip_agility_renewal_start(
-                    (nint)(&renewal), (uint)client.Version, out nint steps, out nint error),
+                    (nint)(&renewal), (uint)sender.Version, out nint steps, out nint error),
                 error);
             return steps;
-        });
-        return Json.Read(done.Json!, Renewed.Of);
+        }).Then(done => Json.Read(done.Json!, Renewed.Of));
     }
 }

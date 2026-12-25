@@ -53,18 +53,7 @@ InventoryCertificate certificate_of(const Json& json) {
     return one;
 }
 
-} // namespace
-
-CertificateInventory certificates(
-    Client& client, std::chrono::seconds within, std::uint32_t page_size) {
-    if (within.count() < 0) {
-        detail::fail(Status::InvalidArgument, "the time is negative");
-    }
-    auto done = detail::run(
-        detail::sender_of(client), false, [&](std::uint32_t version, auto** out, auto** error) {
-            return kmip_agility_certificates_start(
-                static_cast<std::uint64_t>(within.count()), page_size, version, out, error);
-        });
+CertificateInventory certificates_in(detail::Done done) {
     const Json json = Json::read(done.json);
     CertificateInventory found{};
     for (const Json& one : json["certificates"].array()) {
@@ -75,8 +64,31 @@ CertificateInventory certificates(
     return found;
 }
 
-Renewed renew_certificate(
-    Client& client, std::string_view certificate, const RenewOptions& options) {
+Renewed renewed_in(const detail::Done& done) {
+    const Json json = Json::read(done.json);
+    return Renewed{
+        certificate_of(json["created"]), certificate_of(json["replaced"]),
+        detail::problems_of(json["problems"])};
+}
+
+// What each function does, with a `detail::Now` or a `detail::Later`.
+
+template <typename By>
+auto certificates_by(const By& by, std::chrono::seconds within, std::uint32_t page_size) {
+    if (within.count() < 0) {
+        detail::fail(Status::InvalidArgument, "the time is negative");
+    }
+    return by(
+        false,
+        [&](std::uint32_t version, auto** out, auto** error) {
+            return kmip_agility_certificates_start(
+                static_cast<std::uint64_t>(within.count()), page_size, version, out, error);
+        },
+        certificates_in);
+}
+
+template <typename By>
+auto renew_by(const By& by, std::string_view certificate, const RenewOptions& options) {
     const std::string id = detail::c_text(certificate);
     const auto public_key = detail::c_text(options.public_key);
     const std::uint32_t offset = options.offset ? detail::c_offset(*options.offset) : 0;
@@ -89,14 +101,35 @@ Renewed renew_certificate(
     renewal.public_key = detail::c_str(public_key);
     renewal.certificate_request = detail::c_bytes(options.certificate_request);
     renewal.attributes = detail::c_bytes(attributes);
-    const auto done = detail::run(
-        detail::sender_of(client), true, [&](std::uint32_t version, auto** out, auto** error) {
+    return by(
+        true,
+        [&](std::uint32_t version, auto** out, auto** error) {
             return kmip_agility_renewal_start(&renewal, version, out, error);
-        });
-    const Json json = Json::read(done.json);
-    return Renewed{
-        certificate_of(json["created"]), certificate_of(json["replaced"]),
-        detail::problems_of(json["problems"])};
+        },
+        renewed_in);
+}
+
+} // namespace
+
+CertificateInventory certificates(
+    Client& client, std::chrono::seconds within, std::uint32_t page_size) {
+    return certificates_by(detail::Now{client}, within, page_size);
+}
+
+std::future<CertificateInventory> certificates_async(
+    AsyncPool& pool, std::chrono::seconds within, std::uint32_t page_size, std::stop_token stop) {
+    return certificates_by(detail::Later{pool, std::move(stop)}, within, page_size);
+}
+
+Renewed renew_certificate(
+    Client& client, std::string_view certificate, const RenewOptions& options) {
+    return renew_by(detail::Now{client}, certificate, options);
+}
+
+std::future<Renewed> renew_certificate_async(
+    AsyncPool& pool, std::string_view certificate, const RenewOptions& options,
+    std::stop_token stop) {
+    return renew_by(detail::Later{pool, std::move(stop)}, certificate, options);
 }
 
 } // namespace kmipkit::agility

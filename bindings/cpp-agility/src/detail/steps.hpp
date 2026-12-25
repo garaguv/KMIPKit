@@ -3,14 +3,19 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <exception>
 #include <functional>
+#include <future>
 #include <memory>
 #include <optional>
 #include <span>
+#include <stop_token>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
+#include <kmipkit/async_pool.hpp>
 #include <kmipkit/batch.hpp>
 #include <kmipkit/client.hpp>
 #include <kmipkit/generated/operations.hpp>
@@ -42,6 +47,19 @@ struct Sender {
 
 Sender sender_of(Client& client);
 
+using OnError = std::function<void(std::exception_ptr)>;
+
+/// The same for an asynchronous pool, whose answers come to a function: maybe before it returns.
+struct AsyncSender {
+    Version version{};
+    std::function<void(const AnyRequest&, std::function<void(Item)>, OnError)> send;
+    std::function<Batch()> batch;
+    std::function<void(Batch&, std::function<void(BatchResults)>, OnError)> send_batch;
+    std::stop_token stop;
+};
+
+AsyncSender sender_of(AsyncPool& pool, std::stop_token stop);
+
 /// What a task gave: each field, of the tasks that have it.
 struct Done {
     /// The identifier of the key.
@@ -58,6 +76,12 @@ struct Done {
 /// was made: only then does it not end the task, and otherwise it is thrown as it is.
 Done run(const kmip_agility_guard* guard, const Sender& sender, const kmip_agility_task& task);
 
+/// The inventory a task gave.
+Inventory inventory_in(Done done);
+
+/// Whether `task` makes a key, which must not be lost.
+bool makes_a_key(const kmip_agility_task& task) noexcept;
+
 /// Begins a task for a client of a version.
 using Start = std::function<kmip_status(
     std::uint32_t version, kmip_agility_steps** out, kmip_agility_error** error)>;
@@ -65,6 +89,46 @@ using Start = std::function<kmip_status(
 /// Does the task `start` begins, which needs no guard; `makes` says whether it makes an object
 /// that must not be lost.
 Done run(const Sender& sender, bool makes, const Start& start);
+
+/// The same task without waiting for it: what it gave goes to `on_done`, or what `run` would have
+/// thrown to `on_error`, on the thread of the pool. `start` is called before this returns.
+void begin(
+    AsyncSender sender, bool makes, const Start& start, std::function<void(Done)> on_done,
+    OnError on_error);
+
+/// Does a task with a client, and gives what `read` makes of what it gave.
+struct Now {
+    Client& client;
+
+    template <typename Read>
+    auto operator()(bool makes, const Start& start, const Read& read) const {
+        return read(run(sender_of(client), makes, start));
+    }
+};
+
+/// Does it over a pool: the same in a future.
+struct Later {
+    AsyncPool& pool;
+    std::stop_token stop;
+
+    template <typename Read>
+    auto operator()(bool makes, const Start& start, const Read& read) const {
+        using Result = decltype(read(Done{}));
+        auto promise = std::make_shared<std::promise<Result>>();
+        auto future = promise->get_future();
+        begin(
+            sender_of(pool, stop), makes, start,
+            [promise, read](Done done) {
+                try {
+                    promise->set_value(read(std::move(done)));
+                } catch (...) {
+                    promise->set_exception(std::current_exception());
+                }
+            },
+            [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
+        return future;
+    }
+};
 
 /// The request of `step`, typed. A field this package does not know is an error: without it the
 /// request would ask for something else.

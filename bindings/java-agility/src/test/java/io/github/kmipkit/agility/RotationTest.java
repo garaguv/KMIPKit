@@ -62,7 +62,7 @@ class RotationTest {
      * A guard and a client of it, whose hook keeps the operation of each
      * request, and runs {@code before} first if there is one.
      */
-    private static final class Connected implements AutoCloseable {
+    static final class Connected implements AutoCloseable {
         final Guard guard;
         final Client client;
         final List<Integer> sent = new ArrayList<>();
@@ -108,7 +108,7 @@ class RotationTest {
         }
     }
 
-    private static Connected connected() {
+    static Connected connected() {
         return new Connected(TestServer.get().port);
     }
 
@@ -494,7 +494,7 @@ class RotationTest {
             set(arena, step, "fields", none);
             step.set(ValueLayout.ADDRESS, Native.offset(Native.STEP, "unique_identifier"), arena.allocateFrom("k"));
             fails(AgilityException.INTERNAL,
-                () -> Steps.together(step, client::batch, new ArrayList<>(), new ArrayList<>()));
+                () -> Steps.together(step, Steps.Sender.of(client)));
             assertEquals(List.of(), messages);
         }
     }

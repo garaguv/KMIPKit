@@ -21,7 +21,8 @@ int main(int argc, char** argv) {
                 continue;
             }
             functions += "\nvoid block" + std::to_string(count++) +
-                "([[maybe_unused]] Client& client, [[maybe_unused]] agility::Guard& guard) {\n";
+                "([[maybe_unused]] Client& client, [[maybe_unused]] agility::Guard& guard,\n"
+                "    [[maybe_unused]] AsyncPool& pool) {\n";
             for (const auto& line : block.lines) {
                 (line.starts_with("#include") ? includes : functions) += line + "\n";
             }

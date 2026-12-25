@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 
 using KmipKit.Spec;
 
@@ -13,7 +15,7 @@ namespace KmipKit.Agility;
 /// Keys by name, rotation, the inventory, the migration and the certificates: the library says each request and what the
 /// answers mean, and the program's client sends it (decisions 0039, 0040 and 0059).
 /// </summary>
-internal static unsafe class Steps
+internal static unsafe partial class Steps
 {
     internal const uint Key = 1;
     internal const uint Rotate = 2;
@@ -41,19 +43,8 @@ internal static unsafe class Steps
     }
 
     /// <summary>
-    /// Does a task with <paramref name="client"/>. Whatever a request throws is told to the library, which knows whether a
-    /// new key was made: only then does it not end the task, and otherwise it is thrown as it is.
-    /// </summary>
-    internal static Done Run(Guard guard, Client client, uint kind, string? recipe, string? name, Fill? fill = null)
-    {
-        ArgumentNullException.ThrowIfNull(client);
-        return Run(
-            guard, client.Version, request => client.SendRaw(request), client.Batch, kind, recipe, name, fill);
-    }
-
-    /// <summary>
-    /// The same, with <paramref name="send"/> and <paramref name="batch"/> for a client of KMIP
-    /// <paramref name="version"/>.
+    /// <see cref="Start(Guard, Sender, uint, string?, string?, Fill?)"/>, with <paramref name="send"/> and
+    /// <paramref name="batch"/> for a client of KMIP <paramref name="version"/>.
     /// </summary>
     internal static Done Run(
         Guard guard,
@@ -63,12 +54,19 @@ internal static unsafe class Steps
         uint kind,
         string? recipe,
         string? name,
-        Fill? fill = null)
+        Fill? fill = null) => Now(Start(guard, Sender.Now(version, send, batch), kind, recipe, name, fill));
+
+    /// <summary>
+    /// Does a task. Whatever a request throws is told to the library, which knows whether a new key was made: only then does
+    /// it not end the task, and otherwise it is thrown as it is.
+    /// </summary>
+    internal static Task<Done> Start(
+        Guard guard, Sender sender, uint kind, string? recipe, string? name, Fill? fill = null)
     {
         // Until the end, for its listener to be told every finding.
-        using var holds = new Holds();
+        var holds = new Holds();
         holds.Pointer(guard);
-        return Run(send, batch, makes: kind is Rotate or RotateIfDue or Migrate, arena =>
+        return Start(sender, makes: kind is Rotate or RotateIfDue or Migrate, holds, arena =>
         {
             KmipAgilityTask task = default;
             task.Size = (nuint)sizeof(KmipAgilityTask);
@@ -77,144 +75,94 @@ internal static unsafe class Steps
             task.Name = arena.WriteText(name, nameof(name));
             fill?.Invoke(arena, &task);
             AgilityException.Check(
-                AgilityNative.kmip_agility_guard_start(guard.Handle, (nint)(&task), (uint)version, out nint steps, out nint error),
+                AgilityNative.kmip_agility_guard_start(
+                    guard.Handle, (nint)(&task), (uint)sender.Version, out nint steps, out nint error),
                 error);
             return steps;
         });
     }
 
     /// <summary>
-    /// Does the task <paramref name="start"/> begins, which needs no guard; <paramref name="makes"/> says whether it makes an
-    /// object that must not be lost.
+    /// The next request, sent, or what the task gave if it ended. What the last one threw is thrown if the task ends with it.
     /// </summary>
-    internal static Done Run(Client client, bool makes, Func<MarshalArena, nint> start) =>
-        Run(request => client.SendRaw(request), client.Batch, makes, start);
-
-    private static Done Run(Func<Request, Item> send, Func<Batch> batch, bool makes, Func<MarshalArena, nint> start)
+    private static (Done? Done, Task<List<Answer>> Answers) Next(
+        nint steps, Sender sender, bool makes, ExceptionDispatchInfo? failure, ExceptionDispatchInfo? stopped)
     {
-        nint steps;
-        // The arena wipes what is signed, which may be secret.
-        using (var arena = new MarshalArena())
-        {
-            steps = start(arena);
-        }
+        KmipAgilityStep step = default;
+        step.Size = (nuint)sizeof(KmipAgilityStep);
+        uint status = AgilityNative.kmip_agility_steps_next(steps, (nint)(&step), out nint error);
         try
         {
-            ExceptionDispatchInfo? failure = null;
-            ExceptionDispatchInfo? stopped = null;
-            while (true)
+            if (status == (uint)AgilityException.Sending && failure is not null)
             {
-                KmipAgilityStep step = default;
-                step.Size = (nuint)sizeof(KmipAgilityStep);
-                uint status = AgilityNative.kmip_agility_steps_next(steps, (nint)(&step), out nint error);
-                try
-                {
-                    if (status == (uint)AgilityException.Sending && failure is not null)
-                    {
-                        AgilityNative.kmip_agility_error_free(error);
-                        failure.Throw();
-                    }
-                    if (status != 0 && stopped is not null)
-                    {
-                        // The library may take the failure for less than it is.
-                        AgilityNative.kmip_agility_error_free(error);
-                        stopped.Throw();
-                    }
-                    AgilityException.Check(status, error);
-                    if (step.Operation == 0)
-                    {
-                        return Read(step);
-                    }
-                    Exception? why = Exchange(steps, &step, send, batch);
-                    failure = why is null ? null : ExceptionDispatchInfo.Capture(why);
-                    // Not an answer of the client's: out of memory, a mistake of the program.
-                    if (why is not (null or KmipException or ObjectDisposedException))
-                    {
-                        if (!makes)
-                        {
-                            failure!.Throw();
-                        }
-                        stopped = failure;
-                    }
-                }
-                finally
-                {
-                    AgilityNative.kmip_agility_step_free((nint)(&step));
-                }
+                AgilityNative.kmip_agility_error_free(error);
+                failure.Throw();
             }
+            if (status != 0 && stopped is not null)
+            {
+                // The library may take the failure for less than it is.
+                AgilityNative.kmip_agility_error_free(error);
+                stopped.Throw();
+            }
+            AgilityException.Check(status, error);
+            return step.Operation == 0 ? (Read(step), Task.FromResult(new List<Answer>())) : (null, Send(&step, sender, makes));
         }
         finally
         {
-            AgilityNative.kmip_agility_steps_free(steps);
+            AgilityNative.kmip_agility_step_free((nint)(&step));
         }
     }
 
     /// <summary>
-    /// Sends the request of <paramref name="step"/>, or all in one message if there are several, and tells the library
-    /// their answers, or what was thrown instead: the first of these is returned, or null.
+    /// Sends the request of <paramref name="step"/>, or all in one message if there are several. The step can be freed once
+    /// this returns.
     /// </summary>
-    private static Exception? Exchange(nint steps, KmipAgilityStep* step, Func<Request, Item> send, Func<Batch> batch)
+    private static Task<List<Answer>> Send(KmipAgilityStep* step, Sender sender, bool makes)
     {
-        var answers = new List<(byte[]? Payload, Exception? Failure)>();
         try
         {
-            if (step->Next == 0 && step->Ephemeral == 0)
-            {
-                answers.Add((send(Request(*step)).Encode(Encoding.Ttlv), null));
-            }
-            else
-            {
-                Together(step, batch, answers);
-            }
+            sender.Cancelled.ThrowIfCancellationRequested();
+            // The answer that names a new object is waited for: without it the object is lost.
+            CancellationToken during = makes ? default : sender.Cancelled;
+            return step->Next == 0 && step->Ephemeral == 0
+                ? Then(sender.Send(Request(*step), during), answer => new List<Answer> { new(answer.Encode(Encoding.Ttlv), null) })
+                : Together(step, sender, during);
         }
         catch (Exception why)
         {
-            answers.ForEach(answer => CryptographicOperations.ZeroMemory(answer.Payload));
-            Tell(steps, null, why);
-            return why;
+            return Task.FromException<List<Answer>>(why);
         }
-        Exception? first = null;
-        foreach ((byte[]? payload, Exception? failure) in answers)
-        {
-            Tell(steps, payload, failure);
-            first ??= failure;
-        }
-        return first;
     }
 
     /// <summary>
     /// Sends <paramref name="step"/> and those that follow it in one message: of each, its payload or its failure.
     /// </summary>
-    private static void Together(
-        KmipAgilityStep* step, Func<Batch> batches, List<(byte[]? Payload, Exception? Failure)> answers)
+    private static Task<List<Answer>> Together(KmipAgilityStep* step, Sender sender, CancellationToken during)
     {
-        using Batch batch = batches();
-        var receipts = new List<Receipt>();
-        for (KmipAgilityStep* part = step; part is not null; part = (KmipAgilityStep*)part->Next)
+        Batch batch = sender.Batch();
+        try
         {
-            Receipt receipt = Request(*part) switch
+            var receipts = new List<Receipt>();
+            for (KmipAgilityStep* part = step; part is not null; part = (KmipAgilityStep*)part->Next)
             {
-                DecryptRequest decrypt => batch.Add(decrypt),
-                EncryptRequest encrypt => batch.Add(encrypt),
-                _ => throw Unknown(part->Operation),
-            };
-            receipts.Add(receipt);
-            if (part->Ephemeral != 0)
-            {
-                batch.Ephemeral(receipt);
+                Receipt receipt = Request(*part) switch
+                {
+                    DecryptRequest decrypt => batch.Add(decrypt),
+                    EncryptRequest encrypt => batch.Add(encrypt),
+                    _ => throw Unknown(part->Operation),
+                };
+                receipts.Add(receipt);
+                if (part->Ephemeral != 0)
+                {
+                    batch.Ephemeral(receipt);
+                }
             }
+            return Payloads(batch, sender.Together(batch, during), receipts);
         }
-        BatchResults results = batch.Send();
-        foreach (Receipt receipt in receipts)
+        catch
         {
-            try
-            {
-                answers.Add((Payload(results, receipt), null));
-            }
-            catch (KmipException why)
-            {
-                answers.Add((null, why));
-            }
+            batch.Dispose();
+            throw;
         }
     }
 
@@ -411,4 +359,138 @@ internal static unsafe class Steps
 
     private static AgilityException Unknown(uint operation) => new(
         AgilityStatus.Internal, $"kmipkit-agility: a request this package does not know ({operation})");
+}
+
+/// <summary>What waits, which an unsafe context cannot.</summary>
+internal static partial class Steps
+{
+    /// <summary>The payload of the answer of a request, or why there is none.</summary>
+    private readonly record struct Answer(byte[]? Payload, Exception? Failure);
+
+    /// <summary>
+    /// How the requests of a task are sent: each has its answer at once, from a client, or later, from an asynchronous pool.
+    /// </summary>
+    internal sealed record Sender(
+        KmipVersion Version,
+        Func<Request, CancellationToken, Task<Item>> Send,
+        Func<Batch> Batch,
+        Func<Batch, CancellationToken, Task<BatchResults>> Together,
+        CancellationToken Cancelled = default)
+    {
+        internal static Sender Of(Client client)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return Now(client.Version, request => client.SendRaw(request), client.Batch);
+        }
+
+        internal static Sender Of(AsyncPool pool, CancellationToken cancelled)
+        {
+            ArgumentNullException.ThrowIfNull(pool);
+            return new(
+                pool.Version,
+                (request, during) => pool.SendRawAsync(request, null, during),
+                pool.Batch,
+                (batch, during) => batch.SendAsync(during),
+                cancelled);
+        }
+
+        internal static Sender Now(KmipVersion version, Func<Request, Item> send, Func<Batch> batch) => new(
+            version, (request, _) => Task.FromResult(send(request)), batch, (requests, _) => Task.FromResult(requests.Send()));
+    }
+
+    /// <summary>What <paramref name="task"/> gives, whose sender answers at once: it has ended.</summary>
+    internal static T Now<T>(Task<T> task) => task.GetAwaiter().GetResult();
+
+    /// <summary>What <paramref name="read"/> makes of what <paramref name="task"/> gives.</summary>
+    internal static async Task<TResult> Then<T, TResult>(this Task<T> task, Func<T, TResult> read) =>
+        read(await task.ConfigureAwait(false));
+
+    /// <summary>
+    /// Does the task <paramref name="start"/> begins, which needs no guard; <paramref name="makes"/> says whether it makes an
+    /// object that must not be lost.
+    /// </summary>
+    internal static Task<Done> Start(Sender sender, bool makes, Func<MarshalArena, nint> start) =>
+        Start(sender, makes, null, start);
+
+    private static async Task<Done> Start(Sender sender, bool makes, Holds? holds, Func<MarshalArena, nint> start)
+    {
+        using Holds? held = holds;
+        nint steps;
+        // The arena wipes what is signed, which may be secret.
+        using (var arena = new MarshalArena())
+        {
+            steps = start(arena);
+        }
+        try
+        {
+            ExceptionDispatchInfo? failure = null;
+            ExceptionDispatchInfo? stopped = null;
+            while (true)
+            {
+                (Done? done, Task<List<Answer>> sent) = Next(steps, sender, makes, failure, stopped);
+                if (done is not null)
+                {
+                    return done;
+                }
+                List<Answer> answers;
+                try
+                {
+                    answers = await sent.ConfigureAwait(false);
+                }
+                catch (Exception why)
+                {
+                    answers = [new(null, why)];
+                }
+                failure = null;
+                foreach (Answer answer in answers)
+                {
+                    Tell(steps, answer.Payload, answer.Failure);
+                    if (failure is null && answer.Failure is not null)
+                    {
+                        failure = ExceptionDispatchInfo.Capture(answer.Failure);
+                    }
+                }
+                // Not an answer of the client's: out of memory, a mistake of the program, an order to stop.
+                if (failure?.SourceException is not (null or KmipException or ObjectDisposedException))
+                {
+                    if (!makes)
+                    {
+                        failure.Throw();
+                    }
+                    stopped = failure;
+                }
+            }
+        }
+        finally
+        {
+            AgilityNative.kmip_agility_steps_free(steps);
+        }
+    }
+
+    private static async Task<List<Answer>> Payloads(Batch batch, Task<BatchResults> sent, List<Receipt> receipts)
+    {
+        using Batch sending = batch;
+        BatchResults results = await sent.ConfigureAwait(false);
+        var answers = new List<Answer>();
+        try
+        {
+            foreach (Receipt receipt in receipts)
+            {
+                try
+                {
+                    answers.Add(new(Payload(results, receipt), null));
+                }
+                catch (KmipException why)
+                {
+                    answers.Add(new(null, why));
+                }
+            }
+        }
+        catch
+        {
+            answers.ForEach(answer => CryptographicOperations.ZeroMemory(answer.Payload));
+            throw;
+        }
+        return answers;
+    }
 }

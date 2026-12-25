@@ -287,20 +287,40 @@ the CBOM is CycloneDX 1.6: True
 ```
 
 These methods, like `create_key`, take a synchronous `Client`, and wait. A
-client lent by a `Pool` is one; an `AsyncPool` is not: call them in a thread
-(`asyncio.to_thread`) with a client of its own. Cancelling the task that
-awaits it does not stop the thread: the rotation goes on, and its `Rotated`
-is lost. Keep the task of the thread and await it through `asyncio.shield`, so
-that after a cancellation the program can still await the task itself:
+client lent by a `Pool` is one.
+
+### Without blocking the event loop
+
+From 1.4.0 on, each has its coroutine, with the same name and `_async` at the
+end, which takes an `AsyncPool` where the other takes the client, and gives and
+raises the same. The hook of the pool sees each request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.create_key`, `guard.key` | `guard.create_key_async`, `guard.key_async` |
+| `guard.rotate`, `guard.rotate_if_due` | `guard.rotate_async`, `guard.rotate_if_due_async` |
+| `guard.migrate`, `guard.reencrypt` | `guard.migrate_async`, `guard.reencrypt_async` |
+| `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_async`, `guard.verify_dual_async` |
+| `guard.inventory`, [`inventory`](#what-is-in-the-kms-without-policies) | `guard.inventory_async`, `inventory_async` |
+| [`certificates`, `renew_certificate`](#certificates-that-expire-and-their-renewal) | `certificates_async`, `renew_certificate_async` |
+
+A task of asyncio that is cancelled meanwhile ends once the request under way
+is answered or fails, and sends nothing after it. If the server had made the
+new key, or the new certificate, the `asyncio.CancelledError` has it in its
+attribute `rotated`, or `renewed`. With `asyncio.timeout` that error is the
+`__cause__` of the `TimeoutError`. Do not use `asyncio.wait_for` before Python
+3.12: if the program cancels it, it raises an error of its own, without them.
+With Python 3.10, who awaits a task that was cancelled gets another
+`asyncio.CancelledError`, whose `__context__` is the one with the attribute.
 
 ```python
-async def rotated_whole(client: Client, guard: Guard) -> Rotated:
-    task = asyncio.create_task(asyncio.to_thread(guard.rotate, client, "orders-dek", "orders"))
+async def rotate_whole(pool: AsyncPool, guard: Guard) -> Rotated:
     try:
-        return await asyncio.shield(task)
-    except asyncio.CancelledError:
-        rotated = await task
-        print(f"cancelled, and the new key is {rotated.created.unique_identifier}")
+        return await guard.rotate_async(pool, "orders-dek", "orders")
+    except asyncio.CancelledError as cancelled:
+        rotated = getattr(cancelled, "rotated", None)
+        if rotated is not None:
+            print(f"cancelled, and the new key is {rotated.created.unique_identifier}")
         raise
 ```
 
@@ -665,8 +685,9 @@ a Locate by it finds 1 key(s), fake-1 among them: True
 
 ## With an asynchronous pool
 
-`create_key` takes a client and blocks, so with an `AsyncPool` the program
-asks the guard for the request (`key_request`) and awaits the pool's `send`.
+[`create_key_async`](#without-blocking-the-event-loop) makes a key over an
+`AsyncPool`. To send the request itself, or with an older version, the program
+asks the guard for it (`key_request`) and awaits the pool's `send`.
 The hook is in the options of the pool: every connection asks the same guard,
 on the thread of the pool
 ([`policy_async.py`](../../bindings/python-agility/examples/policy_async.py)):
