@@ -811,16 +811,18 @@ pub unsafe extern "C" fn kmip_verdict_fill(
             .ok_or_else(|| Failure::argument("message is required"))?;
         // Why, and what the failure knows of it as values.
         let read = decode_whole(&bytes)
-            .map_err(|e| (e.to_string(), Failure::detailed(&e)))
+            .map_err(|e| Box::new((e.to_string(), Failure::detailed(&e))))
             .and_then(|tree| {
-                RequestMessage::decode(&tree).map_err(|e| (e.to_string(), Failure::detailed(&e)))
+                RequestMessage::decode(&tree)
+                    .map_err(|e| Box::new((e.to_string(), Failure::detailed(&e))))
             });
         match read {
             Ok(filled) => {
                 verdict.said = Verdict::Fill(filled);
                 Ok(())
             }
-            Err((why, failure)) => {
+            Err(said) => {
+                let (why, failure) = *said;
                 verdict.said = Verdict::Refuse(format!(
                     "the request hook gave back a message that is not a KMIP request: {why}"
                 ));
