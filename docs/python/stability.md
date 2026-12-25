@@ -60,7 +60,10 @@ The public interface is what `kmipkit`, `kmipkit.constants`,
 `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`,
 `kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.transfer`, `kmipkit.jws`,
 `kmipkit.cryptography`, `kmipkit.sqlalchemy` and `kmipkit.telemetry` export
-(their `__all__`), and what this guide describes. The modules whose
+(their `__all__`), and what this guide describes. `kmipkit.client`,
+`kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` and `kmipkit.serve`
+export nothing that `kmipkit` does not: import their names from `kmipkit`.
+The modules whose
 name starts with `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`,
 `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`) are not part of it, nor is anything else with a leading
 `_`.
