@@ -12,46 +12,28 @@
 
 /*
  * How to wrap: encrypt the key bytes with the wrapping key, using AES Key
- * Wrap (RFC 3394), the algorithm made for this. *Key Wrapping
- * Specification* is a structure built as an item, with two more inside.
- * The caller frees it.
+ * Wrap (RFC 3394), the algorithm made for this. The caller frees the item.
  */
-static kmip_item *specification(kmip_client *client, const char *wrapping_key)
+static kmip_status specification(const char *wrapping_key, kmip_item **wrapping,
+                                 kmip_error **error)
 {
-    bool added = true;
-
     kmip_cryptographic_parameters key_wrap = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     key_wrap.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_NISTKEYWRAP;
     key_wrap.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
-    kmip_item *parameters = kmip_item_cryptographic_parameters(&key_wrap);
-    added &= parameters != NULL;
 
-    /*
-     * Inside an item, an identifier has the type the version of KMIP of the
-     * connection gives it; this function chooses it.
-     */
-    kmip_item *identifier = kmip_item_unique_identifier(KMIP_TAG_UNIQUE_IDENTIFIER, wrapping_key,
-                                                        kmip_client_version(client));
-    kmip_item *key_information = kmip_item_structure(KMIP_TAG_ENCRYPTION_KEY_INFORMATION);
-    added &= kmip_item_add(key_information, identifier);
-    /* An item added to a structure belongs to it from then on. */
-    added &= kmip_item_add(key_information, parameters);
+    kmip_key_information information = KMIP_KEY_INFORMATION_INIT;
+    information.unique_identifier.text = wrapping_key;
+    information.cryptographic_parameters = &key_wrap;
 
-    kmip_item *wrapping = kmip_item_structure(KMIP_TAG_KEY_WRAPPING_SPECIFICATION);
-    added &= kmip_item_add(wrapping, kmip_item_enumeration(KMIP_TAG_WRAPPING_METHOD,
-                                                           KMIP_WRAPPING_METHOD_ENCRYPT));
-    added &= kmip_item_add(wrapping, key_information);
+    kmip_key_wrapping_specification how = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+    how.wrapping_method = KMIP_WRAPPING_METHOD_ENCRYPT;
+    how.encryption_key_information = &information;
     /*
      * Wrap the key bytes alone, not a TTLV structure around them: what any
      * other implementation of RFC 3394 unwraps.
      */
-    added &= kmip_item_add(wrapping, kmip_item_enumeration(KMIP_TAG_ENCODING_OPTION,
-                                                           KMIP_ENCODING_OPTION_NO_ENCODING));
-    if (!added) {
-        fprintf(stderr, "could not build the key wrapping specification\n");
-        exit(EXIT_FAILURE);
-    }
-    return wrapping;
+    how.encoding_option = KMIP_ENCODING_OPTION_NO_ENCODING;
+    return kmip_key_wrapping_specification_to_item(&how, wrapping, error);
 }
 
 static kmip_status example(kmip_client *client, const char *wrapping_key, const char *data_key,
@@ -65,7 +47,12 @@ static kmip_status example(kmip_client *client, const char *wrapping_key, const 
         return status;
     }
 
-    kmip_item *wrapping = specification(client, wrapping_key);
+    kmip_item *wrapping = NULL;
+    status = specification(wrapping_key, &wrapping, error);
+    if (status != KMIP_STATUS_OK) {
+        return status;
+    }
+    kmip_symmetric_key key = KMIP_SYMMETRIC_KEY_INIT;
     kmip_get_response wrapped = KMIP_GET_RESPONSE_INIT;
     kmip_get_response plain = KMIP_GET_RESPONSE_INIT;
 
@@ -76,28 +63,20 @@ static kmip_status example(kmip_client *client, const char *wrapping_key, const 
     if (status != KMIP_STATUS_OK) {
         goto done;
     }
-    /*
-     * The object is an item: a Symmetric Key, with a Key Block inside. The
-     * *Key Value* of a wrapped key is a Byte String; of one in the clear, a
-     * structure with the Key Material in it.
-     */
-    const kmip_item *block = kmip_item_child(wrapped.object, KMIP_TAG_KEY_BLOCK);
-    const kmip_item *value = kmip_item_child(block, KMIP_TAG_KEY_VALUE);
-    if (kmip_item_type(value) != KMIP_ITEM_TYPE_BYTE_STRING) {
+    /* The key block says how it was wrapped, for whoever unwraps it. */
+    status = kmip_symmetric_key_from_item(wrapped.object, &key, error);
+    if (status != KMIP_STATUS_OK) {
+        goto done;
+    }
+    const kmip_key_wrapping_data *how = key.key_block->key_wrapping_data;
+    if (how == NULL) {
         fprintf(stderr, "the server returned the key unwrapped\n");
         exit(EXIT_FAILURE);
     }
     /* 32 bytes of key become 40: RFC 3394 adds 8 of integrity check. */
-    printf("the key, wrapped: %zu bytes\n", kmip_item_get_bytes(value).len);
-
-    /* The key block says how it was wrapped, for whoever unwraps it. */
-    const kmip_item *how = kmip_item_child(block, KMIP_TAG_KEY_WRAPPING_DATA);
-    uint32_t method = 0;
-    if (!kmip_item_get_enumeration(kmip_item_child(how, KMIP_TAG_WRAPPING_METHOD), &method)) {
-        fprintf(stderr, "the wrapped key does not say how it was wrapped\n");
-        exit(EXIT_FAILURE);
-    }
-    printf("wrapping method: %s\n", common_value_name(KMIP_TAG_WRAPPING_METHOD, method));
+    printf("the key, wrapped: %zu bytes\n", key.key_block->wrapped_key_value.len);
+    printf("wrapping method: %s\n",
+           common_value_name(KMIP_TAG_WRAPPING_METHOD, how->wrapping_method));
 
     /*
      * For comparison, the same key in the clear. A server lets a key out
@@ -120,6 +99,7 @@ static kmip_status example(kmip_client *client, const char *wrapping_key, const 
     kmip_buffer_free(&bytes);
 
 done:
+    kmip_symmetric_key_free(&key);
     kmip_response_free(&plain);
     kmip_response_free(&wrapped);
     kmip_item_free(wrapping);

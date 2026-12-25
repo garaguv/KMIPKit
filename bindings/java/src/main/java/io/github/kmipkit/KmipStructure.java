@@ -235,11 +235,18 @@ public abstract class KmipStructure {
      * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if a required field is unset,
      *     or a text has what the library cannot be given (a NUL); ({@link
      *     ErrorKind#INVALID_REQUEST}) if its fields cannot go together
+     * @throws UnsupportedOperationException the native library is older than 1.4.0; {@link
+     *     CryptographicParameters} does with 1.0.0
      */
     public Item item() {
         try (Marshal marshal = new Marshal()) {
             MemorySegment made = marshal.pointer();
             MemorySegment error = marshal.pointer();
+            if (this instanceof CryptographicParameters && !Library.has("kmip_type_to_item")) {
+                // A library older than 1.4.0 makes this one, as it did.
+                return Item.owned(
+                    Native.kmip_item_cryptographic_parameters(write(marshal)), "the structure");
+            }
             KmipException.check(
                 Native.kmip_type_to_item(shape.number, write(marshal), made, error), error);
             return Item.owned(made.get(ADDRESS, 0), "the structure");

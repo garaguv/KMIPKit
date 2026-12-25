@@ -453,7 +453,7 @@ class Structure:
         text = ", ".join(
             f"{each.name}={getattr(self, each.name)!r}"
             for each in shown
-            if not (later and each.kw_only and getattr(self, each.name) == each.default)
+            if not later or not each.kw_only or getattr(self, each.name) != each.default
         )
         return f"{type(self).__qualname__}({text})"
 
@@ -466,6 +466,8 @@ class Structure:
         out, error = c_void_p(), c_void_p()
         try:
             c = _structure_to_c(self, keep)
+            if not _library.has_release("1.4.0"):
+                return Item._own(_made_before_1_4_0(self, c), type(self).__name__)
             check(
                 _library.lib().kmip_type_to_item(self._TYPE, byref(c), byref(out), byref(error)),
                 error,
@@ -506,6 +508,62 @@ def _structure_to_c(value: Structure, keep: Keep) -> Any:
             raise ValueError(f"{what} is required, not 0")
         to_c_field(c, value._C_NAMES.get(name, name), kind, given, keep, what=what)
     return c
+
+
+#: How the classes of 1.3.0 are made by a library that has no `kmip_type_to_item`:
+#: the function, and the fields it takes. The others need 1.4.0.
+_BEFORE_1_4_0 = {
+    "Name": ("kmip_item_name", ("value",)),
+    "RevocationReason": ("kmip_item_revocation_reason", ("code", "message")),
+    "CryptographicDomainParameters": (
+        "kmip_item_cryptographic_domain_parameters",
+        ("recommended_curve", "qlength"),
+    ),
+    "CryptographicParameters": ("kmip_item_cryptographic_parameters", ()),
+    "KeyBlock": (
+        "kmip_item_key_block",
+        (
+            "key_format_type",
+            "key_material",
+            "cryptographic_algorithm",
+            "cryptographic_length",
+        ),
+    ),
+    "SymmetricKey": ("kmip_item_symmetric_key", ("key_block",)),
+    "PrivateKey": ("kmip_item_private_key", ("key_block",)),
+    "PublicKey": ("kmip_item_public_key", ("key_block",)),
+    "SecretData": ("kmip_item_secret_data", ("secret_data_type", "key_block")),
+    "Certificate": ("kmip_item_certificate", ("certificate_type", "certificate_value")),
+}
+
+
+def _made_before_1_4_0(value: Structure, c: Any) -> int | None:
+    """The item a library older than 1.4.0 makes of a structure."""
+    owner = type(value).__name__
+    set_later = [
+        each.name
+        for each in fields(value)  # type: ignore[arg-type]
+        if each.kw_only and getattr(value, each.name) != each.default
+    ]
+    known = owner in ("CryptographicParameters", "CryptographicDomainParameters")
+    if owner not in _BEFORE_1_4_0 or (set_later and not known):
+        _library.lib_since("1.4.0")
+    function, names = _BEFORE_1_4_0[owner]
+    arguments: list[Any] = [] if names else [byref(c)]
+    for name in names:
+        given = getattr(c, name)
+        if name == "key_block":
+            arguments.append(_made_before_1_4_0(value.key_block, given[0]))  # type: ignore[attr-defined]
+        elif isinstance(given, _ffi.kmip_bytes):
+            arguments += [given.data, given.len]
+        elif name in ("qlength", "cryptographic_length"):
+            arguments.append(given[0] if given else 0)
+        else:
+            arguments.append(given)
+    made: int | None = getattr(_library.lib(), function)(*arguments)
+    if not made:
+        raise ValueError(f"the {owner} could not be made from the fields given")
+    return made
 
 
 def _nested_to_c(value: Any, kind: str, keep: Keep, what: str) -> Any:

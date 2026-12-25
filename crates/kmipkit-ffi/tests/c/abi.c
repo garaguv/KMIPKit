@@ -4123,7 +4123,7 @@ static void test_types(void)
      * another structure: refused, naming it, and nothing is written. */
     CHECK(kmip_item_add(item, kmip_item_text(KMIP_TAG_COMMENT, "new")));
     back.total = 7;
-    CHECK(kmip_usage_limits_from_item(item, &back, &why) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_usage_limits_from_item(item, &back, &why) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(why != NULL && strstr(kmip_error_message(why), "Comment") != NULL);
     CHECK(back.total == 7 && back.owner == NULL);
     kmip_error_free(why);
@@ -4135,7 +4135,7 @@ static void test_types(void)
     }
     kmip_item_add(item, kmip_item_bytes(KMIP_TAG_NONCE_VALUE, (const uint8_t *)"value", 5));
     kmip_nonce nonce = KMIP_NONCE_INIT;
-    CHECK(kmip_nonce_from_item(item, &nonce, &why) == KMIP_STATUS_INVALID_REQUEST);
+    CHECK(kmip_nonce_from_item(item, &nonce, &why) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(why != NULL && strstr(kmip_error_message(why), "Nonce ID") != NULL);
     kmip_error_free(why);
     why = NULL;

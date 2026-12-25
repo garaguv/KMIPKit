@@ -646,7 +646,9 @@ class TransparentSymmetricKey(Structure):
 
     _TYPE: ClassVar[int] = 22
     _C: ClassVar[Any] = _ffi.kmip_transparent_symmetric_key
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("key", "secret"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("key", "secret"),
+    )
 
     _: KW_ONLY
     key: Bytes = field(repr=False)
@@ -1051,7 +1053,9 @@ class PrivateKey(Structure):
 
     _TYPE: ClassVar[int] = 37
     _C: ClassVar[Any] = _ffi.kmip_private_key
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("key_block", "nested:KeyBlock"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("key_block", "nested:KeyBlock"),
+    )
 
     key_block: KeyBlock
 
@@ -1067,7 +1071,9 @@ class PublicKey(Structure):
 
     _TYPE: ClassVar[int] = 38
     _C: ClassVar[Any] = _ffi.kmip_public_key
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("key_block", "nested:KeyBlock"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("key_block", "nested:KeyBlock"),
+    )
 
     key_block: KeyBlock
 
@@ -1140,7 +1146,9 @@ class SymmetricKey(Structure):
 
     _TYPE: ClassVar[int] = 41
     _C: ClassVar[Any] = _ffi.kmip_symmetric_key
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("key_block", "nested:KeyBlock"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("key_block", "nested:KeyBlock"),
+    )
 
     key_block: KeyBlock
 
@@ -1462,7 +1470,9 @@ class CredentialTicket(Structure):
 
     _TYPE: ClassVar[int] = 53
     _C: ClassVar[Any] = _ffi.kmip_credential_ticket
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("ticket", "nested:Ticket"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("ticket", "nested:Ticket"),
+    )
 
     _: KW_ONLY
     ticket: Ticket
@@ -1570,7 +1580,9 @@ class Operations(Structure):
 
     _TYPE: ClassVar[int] = 57
     _C: ClassVar[Any] = _ffi.kmip_operations
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("operations", "enumerations"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("operations", "enumerations"),
+    )
 
     _: KW_ONLY
     operations: Sequence[int] = ()
@@ -1587,7 +1599,9 @@ class ObjectTypes(Structure):
 
     _TYPE: ClassVar[int] = 58
     _C: ClassVar[Any] = _ffi.kmip_object_types
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("object_types", "enumerations"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("object_types", "enumerations"),
+    )
 
     _: KW_ONLY
     object_types: Sequence[int] = ()
@@ -1608,7 +1622,9 @@ class ObjectGroups(Structure):
 
     _TYPE: ClassVar[int] = 59
     _C: ClassVar[Any] = _ffi.kmip_object_groups
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("groups", "ids"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("groups", "ids"),
+    )
 
     _: KW_ONLY
     groups: Sequence[str | Id] = ()
@@ -1699,7 +1715,9 @@ class Constraints(Structure):
 
     _TYPE: ClassVar[int] = 63
     _C: ClassVar[Any] = _ffi.kmip_constraints
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("constraints", "nested_list:Constraint"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("constraints", "nested_list:Constraint"),
+    )
 
     _: KW_ONLY
     constraints: Sequence[Constraint] = ()
@@ -1715,7 +1733,9 @@ class Objects(Structure):
 
     _TYPE: ClassVar[int] = 64
     _C: ClassVar[Any] = _ffi.kmip_objects
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("unique_identifiers", "ids"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("unique_identifiers", "ids"),
+    )
 
     _: KW_ONLY
     unique_identifiers: Sequence[str | Id] = ()
@@ -1758,7 +1778,9 @@ class Rights(Structure):
 
     _TYPE: ClassVar[int] = 66
     _C: ClassVar[Any] = _ffi.kmip_rights
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("rights", "nested_list:Right"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("rights", "nested_list:Right"),
+    )
 
     _: KW_ONLY
     rights: Sequence[Right] = ()
@@ -2013,7 +2035,9 @@ class CredentialInformation(Structure):
 
     _TYPE: ClassVar[int] = 73
     _C: ClassVar[Any] = _ffi.kmip_credential_information
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("credential_types", "enumerations"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("credential_types", "enumerations"),
+    )
 
     _: KW_ONLY
     credential_types: Sequence[int] = ()
@@ -2029,7 +2053,9 @@ class AsynchronousCorrelationValues(Structure):
 
     _TYPE: ClassVar[int] = 74
     _C: ClassVar[Any] = _ffi.kmip_asynchronous_correlation_values
-    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (("values", "bytes_list"),)
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("values", "bytes_list"),
+    )
 
     _: KW_ONLY
     values: Sequence[Bytes] = ()

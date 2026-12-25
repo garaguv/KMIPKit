@@ -18,6 +18,7 @@ from kmipkit import (
     KeyBlock,
     Name,
     SymmetricKey,
+    _library,
     structures,
 )
 from kmipkit.constants import (
@@ -199,6 +200,38 @@ def test_what_the_library_refuses_is_a_value_error() -> None:
     with pytest.raises(ValueError, match="KeyBlock") as refused:
         both.to_item()
     assert isinstance(refused.value.__cause__, InvalidArgument | InvalidRequest)
+
+
+def test_the_classes_of_1_3_0_do_without_the_library_of_1_4_0(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    block = KeyBlock(KeyFormatType.RAW, b"k" * 16, CryptographicAlgorithm.AES, 128)
+    made: list[Structure] = [
+        Name("a"),
+        structures.RevocationReason(1, "why"),
+        structures.RevocationReason(6),
+        CryptographicDomainParameters(recommended_curve=6, qlength=256),
+        CryptographicDomainParameters(),
+        structures.CryptographicParameters(block_cipher_mode=9, tag_length=16),
+        block,
+        KeyBlock(KeyFormatType.RAW, b"k"),
+        SymmetricKey(block),
+        structures.PrivateKey(block),
+        structures.PublicKey(block),
+        structures.SecretData(1, block),
+        structures.Certificate(1, b"der"),
+    ]
+    now = [each.to_item() for each in made]
+    monkeypatch.setattr(_library, "_missing", frozenset({"1.4.0"}))
+    assert [each.to_item() for each in made] == now
+    later: list[Structure] = [
+        UsageLimits(total=1, unit=1),
+        Name("a", name_type=2),
+        SymmetricKey(KeyBlock(KeyFormatType.RAW, wrapped_key_value=b"w")),
+    ]
+    for each in later:
+        with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
+            each.to_item()
 
 
 def test_the_fields_are_checked() -> None:

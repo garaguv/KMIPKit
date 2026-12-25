@@ -42,9 +42,17 @@ public abstract class KmipStructure
 
     /// <summary>What it has as the item a request, a list of attributes or another item takes.</summary>
     /// <exception cref="KmipException">A required property is unset, or they cannot go together.</exception>
+    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0; <see
+    /// cref="CryptographicParameters"/> does with 1.0.0.</exception>
     public unsafe Item ToItem()
     {
         using var arena = new MarshalArena();
+        if (this is CryptographicParameters && !Library.Has("kmip_type_to_item"))
+        {
+            return Item.TakeNative(
+                Native.kmip_item_cryptographic_parameters(Write(arena)), "invalid CryptographicParameters");
+        }
+        Library.Require("kmip_type_to_item", "kmipkit_c 1.4.0");
         nint made = arena.AllocPointer();
         nint error = arena.AllocPointer();
         KmipException.Check(Native.kmip_type_to_item(StructureType, Write(arena), made, error), error);
@@ -67,6 +75,7 @@ public abstract class KmipStructure
     private protected static unsafe T Read<T>(T empty, Item item) where T : KmipStructure
     {
         ArgumentNullException.ThrowIfNull(item);
+        Library.Require("kmip_type_from_item", "kmipkit_c 1.4.0");
         using var arena = new MarshalArena();
         nint pointer = arena.Alloc(empty.NativeSize);
         *(nuint*)pointer = empty.NativeSize;
