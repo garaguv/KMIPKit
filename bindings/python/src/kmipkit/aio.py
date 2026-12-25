@@ -48,7 +48,7 @@ from .client import (
     reason_of,
 )
 from .constants import Version
-from .errors import check, error_from
+from .errors import KmipError, check, error_from
 from .item import Item, _take_string
 from .operations import AsyncOperations, DestroyResponse
 
@@ -702,11 +702,18 @@ class AsyncPool(_Changeable, AsyncOperations):
             # a request sent meanwhile has the old one, which keeps the new.
             self._held.append(traced.function)
             self._traced.next = traced
-            with self._life.call() as handle:
-                status = _lib().kmip_async_pool_set_trace(
-                    handle, traced.function, None, byref(error)
-                )
-            check(status, error)
+            try:
+                with self._life.call() as handle:
+                    status = _lib().kmip_async_pool_set_trace(
+                        handle, traced.function, None, byref(error)
+                    )
+                check(status, error)
+            except (KmipError, ValueError, RuntimeError):
+                # A closed pool, a call from one of its functions, or C refused: C has not
+                # the new one, and nothing keeps it.
+                self._held.pop()
+                self._traced.next = None
+                raise
             self._traced = traced
             self._held[0] = self._held.pop()
 
@@ -724,11 +731,16 @@ class AsyncPool(_Changeable, AsyncOperations):
             # As in `set_trace`.
             self._held.append(hooked.function)
             self._hooked.next = hooked
-            with self._life.call() as handle:
-                status = _lib().kmip_async_pool_set_request_hook(
-                    handle, hooked.function, None, byref(error)
-                )
-            check(status, error)
+            try:
+                with self._life.call() as handle:
+                    status = _lib().kmip_async_pool_set_request_hook(
+                        handle, hooked.function, None, byref(error)
+                    )
+                check(status, error)
+            except (KmipError, ValueError, RuntimeError):
+                self._held.pop()
+                self._hooked.next = None
+                raise
             self._hooked = hooked
             self._held[1] = self._held.pop()
 
@@ -774,10 +786,18 @@ class AsyncPool(_Changeable, AsyncOperations):
     async def send(self, request: Request[_R], call: Call | None = None) -> _R:
         """Sends a request without blocking and waits for its answer: the
         response, or a `KmipError`."""
-        response: _R = await self._give_request(
+        response: _R = await self._answer(request, call)
+        return response
+
+    def _answer(self, request: Request[Any], call: Call | None = None) -> asyncio.Future[Any]:
+        """The future `send` awaits; `_answer_raw` and `_answer_batch` are those of
+        the others. No task has it: who must have an answer although its task
+        is cancelled (kmipkit_agility, of a request that makes a key) waits
+        for the future, which the end of the event loop does not cancel as it
+        does every task."""
+        return self._give_request(
             request, call, request._RESPONSE, lambda *given: _lib().kmip_async_send_with(*given)
         )
-        return response
 
     def _give_request(
         self, request: Request[Any], call: Call | None, how: Any, give: Callable[..., int]
@@ -807,10 +827,13 @@ class AsyncPool(_Changeable, AsyncOperations):
         `UnreadableAttributes.KEEP` does not set attributes apart here,
         whether the call, the pool or its profile says it; the settings of
         JSON and XML still say how the message is written and read."""
-        payload: Item = await self._give_request(
+        payload: Item = await self._answer_raw(request, call)
+        return payload
+
+    def _answer_raw(self, request: Request[Any], call: Call | None = None) -> asyncio.Future[Any]:
+        return self._give_request(
             request, call, _RAW, lambda *given: _lib().kmip_async_send_raw(*given)
         )
-        return payload
 
     async def retire(
         self, unique_identifier: str, reason: Item, state: int | None = None
@@ -844,6 +867,10 @@ class AsyncPool(_Changeable, AsyncOperations):
 
     async def send_batch(self, batch: Batch) -> BatchResults:
         """Sends a batch without blocking and waits for its results."""
+        results: BatchResults = await self._answer_batch(batch)
+        return results
+
+    def _answer_batch(self, batch: Batch) -> asyncio.Future[Any]:
         from .batch import Batch, _fill
 
         if not isinstance(batch, Batch):
@@ -863,8 +890,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             )
         finally:
             c.kmip_batch_free(handle)
-        results: BatchResults = await future
-        return results
+        return future
 
     async def detect_profile(self) -> DetectedProfile:
         """Asks the server what it is and which profile there is for it, as

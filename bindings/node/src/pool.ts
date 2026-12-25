@@ -26,7 +26,7 @@ import {
   responseFromC,
   specificationOf,
 } from './convert.ts';
-import { attempt, attemptOff, errorFrom, PoolTimeout, StateError } from './errors.ts';
+import { attempt, attemptOff, errorFrom, PoolTimeout, StateError, waitedValues } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeText } from './item.ts';
 import { keptBy, Life, tell } from './life.ts';
@@ -172,6 +172,7 @@ export class Pool {
             'every connection was in use: make the pool larger, wait longer ' +
             '(`Options.poolWaitMs`), or give clients back sooner.',
           nothingWasSent: true,
+          values: waitedValues(Math.round(performance.now() - started)),
         }),
       );
     };

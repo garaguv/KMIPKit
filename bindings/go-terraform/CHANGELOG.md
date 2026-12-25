@@ -18,6 +18,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
   resources and in `kmip_object`: the object may have been revoked outside Terraform.
 - When a server denies the destruction of an object over KMIP 3.0, the error says to try
   `kmip_version = "2.1"`: Utimaco ESKM 8.54.9 lets nobody deactivate over 3.0.
+- `kmip_key_pair` looks at its public key as at the private one: a public key that was
+  revoked, or whose *State* cannot be read, is said with a warning, and a custom attribute
+  changed or removed only on the public key is a change to put back.
+- A `profile` without a version is named in the error, and not as `""`.
+- The SBOM writes the package URLs of Go modules in lower case, as their format says.
 
 ## [1.3.0] - 2026-12-24
 

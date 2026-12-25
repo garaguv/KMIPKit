@@ -145,7 +145,8 @@ public:
 
 private:
     friend class BlindIndex;
-    std::unique_ptr<detail::EnvelopeState> state_;
+    /// Shared with the calls running: one of their functions may destroy the envelope.
+    std::shared_ptr<detail::EnvelopeState> state_;
 };
 
 /// Finds a row by the exact value of an encrypted column (`kmip_blind_index` in C): a second

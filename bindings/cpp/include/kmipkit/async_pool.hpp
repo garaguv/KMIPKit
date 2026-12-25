@@ -134,7 +134,9 @@ public:
 
     /// `send_raw` for a program that waits for no future: the payload is given to `on_ok`, or what
     /// was wrong to `on_err`. One of them is called, once: on the library's thread, or on this one
-    /// before it returns if the request was not sent. Neither may throw. From 1.4.0 on.
+    /// before it returns if the request was not sent. What one of them throws on the library's
+    /// thread is logged and goes no further; an empty one is `ErrorKind::InvalidArgument`. From
+    /// 1.4.0 on.
     template <typename Request>
     void send_raw_then(
         const Request& request,

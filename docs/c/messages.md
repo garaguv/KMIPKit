@@ -87,7 +87,10 @@ Dates are seconds since 1970-01-01 UTC (`int64_t`); intervals are seconds
 ### Lists
 
 Every list is a pointer and a count. In a request it points to an array
-of the program; in a response, into the response.
+of the program; in a response, into the response. A list of the program
+with a null pointer and a count that is not 0 is refused
+(`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an
+empty list.
 
 | List | Of |
 |---|---|

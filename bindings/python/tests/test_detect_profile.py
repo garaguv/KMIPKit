@@ -201,6 +201,13 @@ def test_what_is_wrong_is_said_as_values() -> None:
     assert values is not None
     assert (values.ttlv_problem, values.ttlv_value) == (TtlvProblem.INVALID_LENGTH, 3)
     assert values.found_type == ItemType.INTEGER and values.ttlv_offset is not None
+    assert isinstance(values.ttlv_problem, TtlvProblem)
+    # A type of zero is none of KMIP, and is what was found.
+    with pytest.raises(kmipkit.InvalidArgument) as typeless:
+        kmipkit.Item.decode(bytes([0x42, 0, 0x0D, 0, 0, 0, 0, 0]))
+    values = typeless.value.values
+    assert values is not None
+    assert (values.ttlv_problem, values.found_type) == (TtlvProblem.UNKNOWN_ITEM_TYPE, 0)
     json = b'{"tag":"RequestMessage","value":[{"tag":"BatchCount","type":"Integer","value":"x"}]}'
     with pytest.raises(kmipkit.InvalidArgument) as text:
         kmipkit.Item.decode(json, Encoding.JSON)

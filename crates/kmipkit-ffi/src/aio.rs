@@ -660,7 +660,7 @@ pub unsafe extern "C" fn kmip_async_pool_set_trace(
         let pool = pool(pool_pointer)?;
         match client::tracer(trace, user) {
             Some(trace) => pool.pool.set_trace(trace),
-            None => pool.pool.set_trace(|_| {}),
+            None => pool.pool.clear_trace(),
         }
         Ok(())
     })
@@ -1252,7 +1252,7 @@ pub unsafe extern "C" fn kmip_async_retire(
         let reason = crate::item::required(reason).map_err(|failure| failure.at("reason"))?;
         let context = pool.context;
         let reason = RevocationReason::decode(reason, Tag::RevocationReason, context.version)
-            .map_err(|_| Failure::argument("reason: not a Revocation Reason"))?;
+            .map_err(|error| Failure::detailed(&error).at("reason"))?;
         let id = Identifier::from(id);
         pool.spawn(
             Completion::new(function, user),

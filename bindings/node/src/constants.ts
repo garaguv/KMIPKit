@@ -84,7 +84,7 @@ export const Status = {
   HTTP: 0xc,
   /**
    * The listener was closed (`Listener.close`) before or while
-   * `kmip_listener_accept` waited for a server: not a failure, the end of accepting.
+   * `Listener.accept` waited for a server: not a failure, the end of accepting.
    * Nothing was sent.
    */
   LISTENER_CLOSED: 0xd,

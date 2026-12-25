@@ -159,7 +159,7 @@ pub(crate) mod get {
 
     pub(crate) fn ids(c: &kmip_list<kmip_id>, context: Context) -> Get<Vec<Identifier>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let ids = unsafe { c.values() }.iter();
+        let ids = unsafe { c.values() }?.iter();
         ids.map(|c| id(c, context)).collect()
     }
 
@@ -185,7 +185,7 @@ pub(crate) mod get {
 
     pub(crate) fn bytes_list(c: &kmip_list<kmip_bytes>, context: Context) -> Get<Vec<Vec<u8>>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| bytes(c, context)).collect()
     }
 
@@ -194,7 +194,7 @@ pub(crate) mod get {
         context: Context,
     ) -> Get<Vec<Secret<Vec<u8>>>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| secret(c, context)).collect()
     }
 
@@ -209,7 +209,7 @@ pub(crate) mod get {
 
     pub(crate) fn texts(c: &kmip_list<*const c_char>, context: Context) -> Get<Vec<String>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| text(c, context)).collect()
     }
 
@@ -230,7 +230,7 @@ pub(crate) mod get {
         _: Context,
     ) -> Get<Vec<Enumerated<T>>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         Ok(all.map(|c| Enumerated::from_value(*c)).collect())
     }
 
@@ -244,7 +244,7 @@ pub(crate) mod get {
             return Ok(None);
         }
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         Ok(Some(all.map(|bits| T::from_bits(*bits)).collect()))
     }
 
@@ -307,7 +307,7 @@ pub(crate) mod get {
 
     pub(crate) fn items(c: &kmip_list<*const kmip_item>, _: Context) -> Get<Vec<Ttlv>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| item::required(*c).cloned()).collect()
     }
 
@@ -334,7 +334,7 @@ pub(crate) mod get {
         context: Context,
     ) -> Get<Vec<T>> {
         // SAFETY: a list of the caller (kmipkit.h).
-        let all = unsafe { c.values() }.iter();
+        let all = unsafe { c.values() }?.iter();
         all.map(|c| structure(c, tag, context)).collect()
     }
 

@@ -32,6 +32,8 @@ public final class Connection implements AutoCloseable {
                 Native.kmip_buffer_free(buffer);
             }
         }
+        // The cleaner must not free it while it is read here.
+        Reference.reachabilityFence(this);
     }
 
     private <T> T with(java.util.function.Function<MemorySegment, T> body) {

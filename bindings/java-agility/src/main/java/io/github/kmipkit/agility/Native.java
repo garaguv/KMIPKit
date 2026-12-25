@@ -172,6 +172,23 @@ final class Native {
         }
     }
 
+    /**
+     * Fails if the library is from before 1.1.0, which passes over what it does
+     * not know: a central server would start without the authorities, or the
+     * passphrase, it was given. A later one refuses them itself.
+     */
+    static void requireCentralInMemory() {
+        requireCentralInMemory(LOOKUP);
+    }
+
+    static void requireCentralInMemory(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_agility_inventory_export").isEmpty()) {
+            throw new UnsupportedOperationException("the kmipkit-agility library is older than 1.1.0 and "
+                + "would ignore certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem of a "
+                + "central server: use kmipkit_agility_c 1.3.0 or later");
+        }
+    }
+
     /** Fails if the library is from before 1.2.0: it has no certificates. */
     static void requireCertificates() {
         requireCertificates(LOOKUP);
@@ -200,19 +217,26 @@ final class Native {
         if (LOOKUP == null) {
             return failing(descriptor, FAILURE);
         }
+        // A library that is there and older: no error of the JVM, as in kmipkit.
         return LOOKUP.find(name)
             .map(address -> LINKER.downcallHandle(address, descriptor))
-            .orElseGet(() -> failing(descriptor, "the kmipkit-agility library has no function " + name));
+            .orElseGet(() -> failing(descriptor, UnsupportedOperationException.class,
+                "the kmipkit-agility library has no function " + name + ": it is older than this function"));
     }
 
     static MethodHandle failing(FunctionDescriptor descriptor, String why) {
+        return failing(descriptor, UnsatisfiedLinkError.class, why);
+    }
+
+    /** A function that throws a new {@code kind} that says {@code why}, whatever it is called with. */
+    static MethodHandle failing(FunctionDescriptor descriptor, Class<? extends Throwable> kind, String why) {
         MethodType type = descriptor.toMethodType();
         MethodHandle thrower;
         try {
             // A new one for each call, with the caller's stack trace.
             thrower = MethodHandles.collectArguments(
-                MethodHandles.throwException(type.returnType(), UnsatisfiedLinkError.class), 0,
-                MethodHandles.lookup().findConstructor(UnsatisfiedLinkError.class,
+                MethodHandles.throwException(type.returnType(), kind), 0,
+                MethodHandles.lookup().findConstructor(kind,
                     MethodType.methodType(void.class, String.class)));
         } catch (ReflectiveOperationException impossible) {
             throw new AssertionError(impossible);

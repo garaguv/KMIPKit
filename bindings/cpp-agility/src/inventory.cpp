@@ -37,7 +37,9 @@ Inventory inventory(Client& client, std::uint32_t page_size) {
 
 std::future<Inventory> inventory_async(
     AsyncPool& pool, std::uint32_t page_size, std::stop_token stop) {
-    return inventory_by(detail::Later{pool, std::move(stop)}, page_size);
+    return detail::later([&] {
+        return inventory_by(detail::Later{pool, std::move(stop)}, page_size);
+    });
 }
 
 std::string Inventory::cbom(const CertificateInventory& certificates) const {
@@ -64,6 +66,10 @@ std::string SigningKey::sign_with(
 }
 
 std::optional<Recipe> Policy::recipe(std::string_view name) const {
+    // Before the answer that needs no policy: a moved one has no recipes.
+    if (policy_ == nullptr) {
+        detail::fail(Status::InvalidArgument, "the policy was moved from");
+    }
     if (std::find(recipes_.begin(), recipes_.end(), name) == recipes_.end()) {
         return std::nullopt;
     }

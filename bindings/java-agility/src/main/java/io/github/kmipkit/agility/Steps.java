@@ -197,6 +197,8 @@ final class Steps {
         private final Runnable last;
         private Throwable failure;
         private Error stopped;
+        /** Set by {@code end}: the steps are freed, and nothing more is asked of them. */
+        private volatile boolean over;
 
         Task(MemorySegment steps, Sender sender, boolean makes, Runnable last) {
             this.steps = steps;
@@ -224,10 +226,10 @@ final class Steps {
                     }
                     if (!told.isDone()) {
                         told.whenComplete((nothing, why) -> {
-                            if (why == null) {
-                                go();
-                            } else {
+                            if (why != null) {
                                 end(null, cause(why));
+                            } else if (!over) {
+                                go();
                             }
                         });
                         return;
@@ -239,13 +241,27 @@ final class Steps {
             }
         }
 
+        /**
+         * Once, however many times it is reached: the steps are freed once and the guard given back
+         * once. Whoever waits is told also if that throws (the JVM out of memory).
+         */
         private void end(Done done, Throwable why) {
-            Native.run(Native.STEPS_FREE, steps);
-            last.run();
-            if (why == null) {
-                ended.complete(done);
-            } else {
-                ended.completeExceptionally(why);
+            if (over) {
+                return;
+            }
+            over = true;
+            try {
+                try {
+                    Native.run(Native.STEPS_FREE, steps);
+                } finally {
+                    last.run();
+                }
+            } finally {
+                if (why == null) {
+                    ended.complete(done);
+                } else {
+                    ended.completeExceptionally(why);
+                }
             }
         }
 
@@ -273,6 +289,10 @@ final class Steps {
 
         /** Tells the library the answers of a step, or what was thrown instead. */
         private void tell(List<Answer> answers) {
+            // Ended while the answer was on its way: the steps are freed.
+            if (over) {
+                return;
+            }
             failure = null;
             for (Answer answer : answers) {
                 Steps.tell(steps, answer.payload(), answer.failure());

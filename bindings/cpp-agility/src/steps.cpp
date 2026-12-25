@@ -283,6 +283,8 @@ private:
         try {
             answers = read();
         } catch (...) {
+            // shortcut: if there is no memory for this either (after a std::bad_alloc), the program
+            // ends, for this is noexcept; give on_error_ the exception if one must survive that.
             answers = failed(current_failure());
         }
         arrived(std::move(answers));

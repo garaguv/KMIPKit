@@ -288,6 +288,12 @@ class Inventory:
         sent. From 1.2.0 on."""
         if certificates is None:
             return self._export(2)
+        from .renewal import CertificateInventory  # Here: it imports this module.
+
+        if not isinstance(certificates, CertificateInventory):
+            raise TypeError(
+                f"certificates is a CertificateInventory, not {type(certificates).__name__}"
+            )
         if self.json is None or certificates.json is None:
             raise ValueError("an inventory made without its JSON cannot be written out")
         needs_130("kmip_agility_inventory_cbom")
@@ -415,9 +421,9 @@ async def stopping(
     done: list[_T] = []
     ended: Exception | None = None
     # The signals are those of the event loop with a pool, and come where it waits.
-    held: AbstractContextManager[list[BaseException]]
-    held = _stops_held() if isinstance(client, Now) else nullcontext([])
-    with held as stops:
+    holding: AbstractContextManager[list[BaseException]]
+    holding = stops_held() if isinstance(client, Now) else nullcontext([])
+    with holding as stops:
         try:
             done.append(await work(stops))
         except Exception as why:  # noqa: BLE001 - raised below, or the cause of a stop
@@ -436,7 +442,7 @@ async def stopping(
 
 
 @contextmanager
-def _stops_held() -> Iterator[list[BaseException]]:
+def stops_held() -> Iterator[list[BaseException]]:
     """The handlers of the signals run as ever, but what they raise, as Ctrl+C
     does, is left in the list: raised where Python raises it, after any line,
     it would lose the answer of the request that makes a key. In a thread where Python raises
@@ -519,14 +525,16 @@ def _done(step: _ffi.Step) -> Done:
     )
 
 
-async def until_answered(
-    client: Sender, sending: Coroutine[Any, Any, _T], stops: list[BaseException]
-) -> _T:
-    """What `sending` gives. The end of the asyncio task waits for it in
+async def answered(client: Sender, kind: str, sent: Any, stops: list[BaseException]) -> Any:
+    """What `client.send` (`kind` is ""), `send_raw` ("_raw") or `send_batch`
+    ("_batch") gives for `sent`. The end of the asyncio task waits for it in
     `stops`, as a signal does: the answer may name a new key."""
     if isinstance(client, Now):
-        return await sending
-    answer = asyncio.ensure_future(sending)
+        return await getattr(client, "send" + kind)(sent)
+    # The future of the pool, and not a task made for it: who cancels every
+    # task, as the end of `asyncio.run` does, would cancel the request too,
+    # and its answer would be lost.
+    answer: asyncio.Future[Any] = getattr(client, "_answer" + kind)(sent)
     while not answer.done():
         try:
             await asyncio.wait([answer])
@@ -543,7 +551,7 @@ async def _exchange(
     that of the first that failed is returned."""
     try:
         if not step.next and not step.ephemeral:
-            answer = await until_answered(client, client.send_raw(_request(step)), stops)
+            answer = await answered(client, "_raw", _request(step), stops)
             _tell(steps, answer.encode(), None)
             return None
         batch = Batch()
@@ -556,7 +564,7 @@ async def _exchange(
             if part.contents.ephemeral:
                 batch.ephemeral(receipts[-1])
             part = part.contents.next
-        results = await until_answered(client, client.send_batch(batch), stops)
+        results = await answered(client, "_batch", batch, stops)
         failures = [results.error(receipt) for receipt in receipts]
         payloads = [
             None if failure is not None else _payload(results.get(receipt))

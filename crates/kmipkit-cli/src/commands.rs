@@ -209,7 +209,6 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
             }) => continue,
             answer => answer?,
         };
-        let needed = [Tag::ObjectType, Tag::State, Tag::Name];
         if (answer.unread_attributes.iter())
             .any(|unread| needed.iter().any(|tag| unread.tag == *tag))
         {
@@ -383,6 +382,38 @@ fn is_pair(algorithm: CryptographicAlgorithm) -> bool {
     matches!(algorithm, A::Rsa | A::Ec | A::Ecdsa | A::Ecdh | A::Dsa)
 }
 
+/// Refuses the other algorithms of key pairs: neither a symmetric key is made
+/// of them, nor a pair, whose length or curve this command does not know.
+fn not_other_pair(algorithm: CryptographicAlgorithm) -> Result<(), Failure> {
+    use CryptographicAlgorithm as A;
+    let name = algorithm.name();
+    if matches!(
+        algorithm,
+        A::Dh
+            | A::Ecmqv
+            | A::Ed25519
+            | A::Ed448
+            | A::X25519
+            | A::X448
+            | A::Sm2
+            | A::GostR34_10_2012
+            | A::Xmss
+            | A::Sphincs256
+            | A::McEliece
+            | A::McEliece6960119
+            | A::McEliece8192128
+            | A::X25519mlkem768
+            | A::Secp256r1mlkem768
+    ) || name.contains("-DSA-")
+        || name.starts_with("ML-KEM-")
+    {
+        return Err(Failure::Usage(format!(
+            "--algorithm {name}: it is of key pairs, and those made here are RSA, EC, ECDSA, ECDH and DSA; a recipe of a policy (--recipe) says the others"
+        )));
+    }
+    Ok(())
+}
+
 /// The curve of NIST a length is of. A server that is given only the length
 /// chooses: Cosmian KMS 5.30.0 makes 256 bits a Curve25519 pair, which does not
 /// sign.
@@ -425,6 +456,7 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
             None => 256,
         };
         let pair = is_pair(algorithm);
+        not_other_pair(algorithm)?;
         let (own, public) = usage(args, if pair { "sign" } else { "encrypt,decrypt" })?;
         let mut common = Vec::new();
         let name = |name: String| Attribute::Name(kmipkit::protocol::attributes::Name::new(name));
@@ -861,6 +893,7 @@ fn import(args: &Args, client: &mut Client) -> Result<Done, Failure> {
             "key import takes symmetric keys, as raw bytes".into(),
         ));
     }
+    not_other_pair(algorithm)?;
     let bytes =
         std::fs::read(path).map_err(|error| Failure::Other(format!("{path}: {error}"), None))?;
     let length =
@@ -1364,8 +1397,9 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
             .flatten()
             .filter_map(Value::as_str)
             .collect();
-        text.push_str(&format!(
-            "{}  {}  made under: {}  today: {}{}  due: {}\n",
+        // What the server says (an identifier, a name) does not end the line.
+        let one = format!(
+            "{}  {}  made under: {}  today: {}{}  due: {}",
             key["id"].as_str().unwrap_or_default(),
             if names.is_empty() {
                 "-".into()
@@ -1379,7 +1413,8 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
                 .map(|why| format!(" ({why})"))
                 .unwrap_or_default(),
             yes_no(&key["due"]),
-        ));
+        );
+        text.push_str(&(one.replace('\n', "\\n") + "\n"));
     }
     if !inventory.complete {
         text.push_str(&format!("{NOT_COMPLETE}\n"));

@@ -118,7 +118,9 @@ CertificateInventory certificates(
 
 std::future<CertificateInventory> certificates_async(
     AsyncPool& pool, std::chrono::seconds within, std::uint32_t page_size, std::stop_token stop) {
-    return certificates_by(detail::Later{pool, std::move(stop)}, within, page_size);
+    return detail::later([&] {
+        return certificates_by(detail::Later{pool, std::move(stop)}, within, page_size);
+    });
 }
 
 Renewed renew_certificate(
@@ -129,7 +131,9 @@ Renewed renew_certificate(
 std::future<Renewed> renew_certificate_async(
     AsyncPool& pool, std::string_view certificate, const RenewOptions& options,
     std::stop_token stop) {
-    return renew_by(detail::Later{pool, std::move(stop)}, certificate, options);
+    return detail::later([&] {
+        return renew_by(detail::Later{pool, std::move(stop)}, certificate, options);
+    });
 }
 
 } // namespace kmipkit::agility

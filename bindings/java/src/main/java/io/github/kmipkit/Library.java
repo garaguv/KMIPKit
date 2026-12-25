@@ -291,6 +291,22 @@ final class Library {
     }
 
     /**
+     * Fails if the library is from before 1.2.0, which passes over what it does
+     * not know: every request would leave without the credentials, and no
+     * word of it. A later one that does not know them refuses them itself.
+     */
+    static void requireCredentials() {
+        requireCredentials(LOOKUP);
+    }
+
+    static void requireCredentials(SymbolLookup lookup) {
+        if (lookup != null && lookup.find("kmip_client_set_request_hook").isEmpty()) {
+            throw new UnsupportedOperationException("the KMIPKit library is older than the option "
+                + "credential, and would send every request without it: use kmipkit_c 1.4.0 or later");
+        }
+    }
+
+    /**
      * Fails if the library is from before 1.2.0: a listener would accept the
      * TLS its options forbid, without a word.
      */

@@ -303,7 +303,7 @@ pub unsafe extern "C" fn kmip_retire(
             .map_err(|failure| failure.at("unique_identifier"))?;
         let reason = crate::item::required(reason).map_err(|failure| failure.at("reason"))?;
         let reason = RevocationReason::decode(reason, Tag::RevocationReason, client.version())
-            .map_err(|_| Failure::argument("reason: not a Revocation Reason"))?;
+            .map_err(|error| Failure::detailed(&error).at("reason"))?;
         let mut call = client.retire(Identifier::from(id), reason);
         if state != 0 {
             call = call.state(Enumerated::from_value(state));

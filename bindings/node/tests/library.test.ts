@@ -176,6 +176,17 @@ test('an empty list of ciphers is an option that an older library lacks', async 
   await assert.rejects(kmipkit.Listener.bind({ cipherList: '' } as never), {
     code: 'ERR_KMIP_LIBRARY_TOO_OLD',
   });
+  // Nor does it send every request without the credentials of the options.
+  const { Item, Tag } = kmipkit;
+  const credential = Item.structure(
+    Tag.CREDENTIAL,
+    Item.enumeration(Tag.CREDENTIAL_TYPE, kmipkit.CredentialType.DEVICE),
+    Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, 'SN-0042')),
+  );
+  await assert.rejects(kmipkit.Client.connect({ host: 'localhost', credentials: [credential] }), {
+    code: 'ERR_KMIP_LIBRARY_TOO_OLD',
+    message: /Options\.credentials: use 1\.4\.0/,
+  });
   // Zero is the default, as a bigint too.
   await assert.rejects(kmipkit.Listener.bind({ messageTimeoutMs: 0n } as never), {
     message: /address is required/,

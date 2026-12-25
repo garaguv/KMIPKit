@@ -250,6 +250,26 @@ func TestKeyPair(t *testing.T) {
 					t.Fatalf("custom attributes of %s: %v", id, f.custom)
 				}
 			}
+			// What was changed, or removed, of the public key alone is put back.
+			reference := customReference("team")
+			must(other.ModifyAttribute(t.Context(), kmipkit.NewModifyAttributeRequest(kmipkit.TextID(public),
+				customAttribute("team", "nobody"), kmipkit.WithReplacing(customAttribute("team", "billing")))))(t)
+			drifted, diagnostics := c.read(pair, state)
+			none(t, diagnostics)
+			if drifted.Equal(state.Value) {
+				t.Fatal("the change of the public key is not seen")
+			}
+			state = c.change(pair, drifted, config)
+			must(other.DeleteAttribute(t.Context(), kmipkit.NewDeleteAttributeRequest(kmipkit.TextID(public), reference)))(t)
+			drifted, diagnostics = c.read(pair, state)
+			none(t, diagnostics)
+			if drifted.Equal(state.Value) {
+				t.Fatal("what the public key lost is not seen")
+			}
+			state = c.change(pair, drifted, config)
+			if f := factsAt(t, other, public, "team"); f.custom["x:team"] != "billing" {
+				t.Fatalf("custom attributes of the public key: %v", f.custom)
+			}
 			to := c.plan(pair, state, with(config, values{"recommended_curve": "P-384"}))
 			says(t, to.diagnostics, "KMIP cannot change recommended_curve")
 
@@ -259,7 +279,7 @@ func TestKeyPair(t *testing.T) {
 				equal(t, "public_key_id", adopted.text(t, "public_key_id"), public)
 				c.change(pair, adopted, config)
 			}
-			_, diagnostics := c.adopt(pair, public)
+			_, diagnostics = c.adopt(pair, public)
 			says(t, diagnostics, "is a Public Key, not a Private Key")
 			_, diagnostics = c.adopt(pair, private+","+private)
 			says(t, diagnostics, "is a Private Key, not a Public Key")
@@ -398,6 +418,10 @@ func TestStateThatCannotBeRead(t *testing.T) {
 	kms := startFake(t)
 	c := kms.core(t, kms.pairs)
 	state := c.make(symmetric, aes("garbled"))
+	keys := c.make(pair, values{"private_key_name": "garbled-pair", "public_key_name": "garbled-public",
+		"algorithm": "EC", "recommended_curve": "P-256",
+		"private_key_usage": []string{"Sign"}, "public_key_usage": []string{"Verify"}})
+	public := keys.text(t, "public_key_id")
 	garble := func(tags string) {
 		t.Helper()
 		fmt.Fprintln(kms.in, "garbles "+tags)
@@ -410,11 +434,18 @@ func TestStateThatCannotBeRead(t *testing.T) {
 	says(t, diagnostics, "The State of the object", "cannot be read", "may have been revoked")
 	_, diagnostics = c.data(values{"id": state.text(t, "id")})
 	says(t, diagnostics, "The State of the object", "cannot be read", "may have been revoked")
+	// Of a pair, that of the public key too.
+	_, diagnostics = c.read(pair, keys)
+	says(t, diagnostics, "The State of the object "+public+" cannot be read")
 	garble("")
 	read, diagnostics = c.read(symmetric, read)
 	none(t, diagnostics)
 	equal(t, "state", read.text(t, "state"), "Active")
 	c.destroy(symmetric, read)
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}
+	must(kms.client(t, kms.pairs).Revoke(t.Context(), kmipkit.NewRevokeRequest(kmipkit.TextID(public), reason.Item())))(t)
+	_, diagnostics = c.read(pair, keys)
+	says(t, diagnostics, "The object "+public+" is Deactivated")
 }
 
 // What fails after the object is made leaves it in the state, and the
