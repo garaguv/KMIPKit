@@ -102,6 +102,70 @@ const (
 	IdentifierCheckOff IdentifierCheck = C.KMIP_IDENTIFIER_CHECK_OFF
 )
 
+// TimeStamp says whether the header of a request has a Time Stamp
+// (HeaderFields.TimeStamp). From 1.4.0 on.
+type TimeStamp uint32
+
+// Whether the header has a Time Stamp. 0 says nothing: none but in a Put or
+// a Notify, where KMIP requires it.
+const (
+	// TimeStampOmitted writes none.
+	TimeStampOmitted TimeStamp = C.KMIP_TIME_STAMP_OMITTED
+	// TimeStampNow writes the time of this machine when the message is made.
+	TimeStampNow TimeStamp = C.KMIP_TIME_STAMP_NOW
+	// TimeStampAt writes that of HeaderFields.TimeStampAt.
+	TimeStampAt TimeStamp = C.KMIP_TIME_STAMP_AT
+)
+
+// HeaderFields are fields of the Request Header that only the program can
+// say, for every request of a connection (Options.HeaderFields), for a call
+// (CallOptions.HeaderFields) or for a batch (Batch.HeaderFields). The
+// nearest that says a field is heard, field by field.
+//
+// The library writes none by itself, but the Time Stamp of a Put or a
+// Notify. The rest of the header is not the program's: the version, the
+// credentials and the number of requests are the library's to write. From
+// 1.4.0 on; an older kmipkit_c refuses the call.
+type HeaderFields struct {
+	// MaximumResponseSize is the most bytes of TTLV the program is able to
+	// receive in the response. A server that would answer with more refuses
+	// instead (ResultReasonResponseTooLarge). It is never said from
+	// Options.MaxMessageSize, which is what the library reads and not what
+	// the server writes. 0: not said.
+	MaximumResponseSize int32
+	// AttestationCapable is the Attestation Capable Indicator: whether the
+	// client is able to produce an attestation, should the server ask for
+	// one. Nil: not said.
+	AttestationCapable *bool
+	// AttestationTypes are the kinds of attestation the client supports.
+	AttestationTypes []AttestationType
+	// ServerCorrelationValue is the text a server gave for its logs, in a
+	// request that goes with an earlier answer of it. "": not said.
+	ServerCorrelationValue string
+	// TimeStamp says whether the header has a Time Stamp.
+	TimeStamp TimeStamp
+	// TimeStampAt is the time of the TimeStamp TimeStampAt, to the second.
+	TimeStampAt time.Time
+}
+
+// headerFields are the fields as the library takes them, or nil for nil.
+func (a *arena) headerFields(fields *HeaderFields) *C.kmip_header_fields {
+	if fields == nil {
+		return nil
+	}
+	c := (*C.kmip_header_fields)(a.alloc(C.sizeof_kmip_header_fields))
+	c.size = C.sizeof_kmip_header_fields
+	c.maximum_response_size = C.int32_t(fields.MaximumResponseSize)
+	c.attestation_capable = a.optionalBool(fields.AttestationCapable)
+	c.attestation_types = u32List(a, fields.AttestationTypes)
+	c.server_correlation_value = a.cTextOrNil(fields.ServerCorrelationValue)
+	c.time_stamp = C.uint32_t(fields.TimeStamp)
+	if fields.TimeStamp == TimeStampAt {
+		c.time_stamp_at = C.int64_t(fields.TimeStampAt.Unix())
+	}
+	return c
+}
+
 // TagNames says how the tags of KMIP are written in JSON and XML.
 type TagNames uint32
 
@@ -472,6 +536,11 @@ type Options struct {
 	// way every time: a program that tries again for long waits as long to
 	// see that error. Each attempt is in the trace (EventRetrying).
 	ConnectRetry *Retry
+	// HeaderFields are fields of the header of every request, such as the
+	// Maximum Response Size, but of those that agree on the version. A call
+	// or a batch may say others. Nil, the default: none. From 1.4.0 on; an
+	// older kmipkit_c refuses them.
+	HeaderFields *HeaderFields
 	// Connection says whether a connection is kept between requests.
 	Connection ConnectionMode
 	// Trace is told what the client does, on the goroutine that uses the
@@ -644,6 +713,7 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	}
 	c.retry = a.retry("Retry", options.Retry)
 	c.connect_retry = a.retry("ConnectRetry", options.ConnectRetry)
+	c.header_fields = a.headerFields(options.HeaderFields)
 	c.connection = C.uint32_t(options.Connection)
 	var handles optionHandles
 	if options.Trace != nil {

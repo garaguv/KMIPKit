@@ -269,6 +269,22 @@ char *kmipkit_go_async_pool_copy_tls_detail(const kmip_async_pool *pool, uint32_
 /* 0, if the library is older than 1.4.0. */
 size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user);
 #endif
+/* Whether the library has it, and so those that follow (1.4.0). */
+int kmipkit_go_send_operation_present(void);
+kmip_status kmipkit_go_send_operation(kmip_client *client, uint32_t operation,
+                                      const kmip_item *payload, const kmip_call *call,
+                                      kmip_item **response_payload, kmip_error **error);
+kmip_status kmipkit_go_batch_add_operation(kmip_batch *batch, uint32_t operation,
+                                           const kmip_item *payload, size_t *receipt,
+                                           kmip_error **error);
+kmip_status kmipkit_go_batch_get_payload(const kmip_batch_results *results, size_t receipt,
+                                         kmip_item **payload, kmip_error **error);
+kmip_status kmipkit_go_batch_set_any_order(kmip_batch *batch, bool any_order, kmip_error **error);
+#ifndef KMIP_NO_ASYNC
+kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_t operation,
+                                            const kmip_item *payload, const kmip_call *call,
+                                            uintptr_t handle, kmip_error **error);
+#endif
 int kmipkit_go_rewrap_files_present(void);
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,
                                              const char *const *files, size_t count,

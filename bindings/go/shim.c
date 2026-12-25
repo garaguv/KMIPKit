@@ -355,7 +355,12 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_incoming_peer
 #pragma weak kmip_incoming_handshake
 #pragma weak kmip_incoming_free
+#pragma weak kmip_send_operation
+#pragma weak kmip_batch_add_operation
+#pragma weak kmip_batch_get_payload
+#pragma weak kmip_batch_set_any_order
 #ifndef KMIP_NO_ASYNC
+#pragma weak kmip_async_send_operation
 #pragma weak kmip_async_pool_in_use
 #pragma weak kmip_async_pool_copy_tls_detail
 #pragma weak kmip_async_pool_cancel
@@ -839,6 +844,48 @@ size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user)
 {
     __typeof__(&kmip_async_pool_cancel) cancel = KMIPKIT_GO_C(kmip_async_pool_cancel);
     return cancel != NULL ? cancel(pool, (const void *)user) : 0;
+}
+#endif
+
+/* These came together with 1.4.0. */
+int kmipkit_go_send_operation_present(void)
+{
+    return KMIPKIT_GO_C(kmip_send_operation) != NULL;
+}
+
+kmip_status kmipkit_go_send_operation(kmip_client *client, uint32_t operation,
+                                      const kmip_item *payload, const kmip_call *call,
+                                      kmip_item **response_payload, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_send_operation)(client, operation, payload, call, response_payload,
+                                             error);
+}
+
+kmip_status kmipkit_go_batch_add_operation(kmip_batch *batch, uint32_t operation,
+                                           const kmip_item *payload, size_t *receipt,
+                                           kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_batch_add_operation)(batch, operation, payload, receipt, error);
+}
+
+kmip_status kmipkit_go_batch_get_payload(const kmip_batch_results *results, size_t receipt,
+                                         kmip_item **payload, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_batch_get_payload)(results, receipt, payload, error);
+}
+
+kmip_status kmipkit_go_batch_set_any_order(kmip_batch *batch, bool any_order, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_batch_set_any_order)(batch, any_order, error);
+}
+
+#ifndef KMIP_NO_ASYNC
+kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_t operation,
+                                            const kmip_item *payload, const kmip_call *call,
+                                            uintptr_t handle, kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_async_send_operation)(pool, operation, payload, call,
+                                                   kmipkit_go_completion, (void *)handle, error);
 }
 #endif
 
