@@ -39,9 +39,13 @@ pub mod item;
 pub mod jws;
 pub mod logs;
 pub mod memory;
+pub(crate) mod mirror;
 pub mod operations;
 #[cfg(feature = "probe")]
 pub mod probe;
+#[cfg(test)]
+#[rustfmt::skip]
+mod samples;
 pub mod serve;
 pub mod shortcuts;
 pub mod signing;
@@ -49,3 +53,4 @@ pub mod stack;
 pub mod status;
 pub mod structures;
 pub mod transfer;
+pub mod types;

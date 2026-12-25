@@ -25,7 +25,8 @@ class HintNamesTest {
     private static final Pattern CODE = Pattern.compile("`([^`]*)`");
     private static final Pattern SNAKE = Pattern.compile("\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b");
     private static final Pattern MEMBER = Pattern.compile("\\b([A-Z][A-Za-z0-9]*)\\.([A-Za-z_][A-Za-z0-9_]*)");
-    private static final String[] PACKAGES = {"io.github.kmipkit", "io.github.kmipkit.spec", "io.github.kmipkit.vendors"};
+    private static final String[] PACKAGES = {"io.github.kmipkit", "io.github.kmipkit.spec",
+        "io.github.kmipkit.types", "io.github.kmipkit.vendors"};
 
     static List<String> hintsInC() throws IOException {
         Path file = TestServer.repository().resolve("crates/kmipkit-ffi/tests/hints.txt");

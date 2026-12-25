@@ -81,7 +81,7 @@ cmake --build build/examples
 
 `tls_key.c` needs BoringSSL or AWS-LC, so neither of the two above builds it. The build of the
 C++ package does, with its option `KMIPKIT_CPP_BORINGSSL`
-([how](../../../bindings/cpp/examples/README.md#building)): the program is `c_example_tls_key`.
+([how](../../../bindings/cpp/examples/README.md#running-them)): the program is `c_example_tls_key`.
 
 ### What they share
 

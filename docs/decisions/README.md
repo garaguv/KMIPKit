@@ -72,6 +72,7 @@ under the table says so.
 | [0062](0062-moving-keys-between-servers.md) | Moving the keys of a server to another: a transfer, in one function of the core | Accepted |
 | [0063](0063-the-node-binding.md) | The Node.js binding: an addon in C that loads the C library, and promises | Accepted |
 | [0064](0064-openssl-provider.md) | The PKCS#11 module is also a provider of OpenSSL | Accepted |
+| [0065](0065-a-type-for-every-structure.md) | A type for every structure of KMIP, generated, in every language | Accepted |
 | [0068](0068-the-context-of-a-request.md) | The span of a call is under the span of the program, in every language | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
@@ -183,6 +184,8 @@ to Node.js.
 now made (its point 10 says that it is not), and
 [0055](0055-pkcs11-module.md) on what the module exports: two functions,
 and not one.
+[0065](0065-a-type-for-every-structure.md) adds to
+[0019](0019-the-c-abi.md) and [0021](0021-versions-and-releases.md).
 [0068](0068-the-context-of-a-request.md) changes
 [0047](0047-metrics-and-traces.md).
 
@@ -200,6 +203,7 @@ and not one.
 | How does the client know a response is the one to its request? | [0029](0029-a-response-names-the-object-of-its-request.md) |
 | Which span is the parent of the span of a call, and how does it get there? | [0068](0068-the-context-of-a-request.md) |
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
+| How does a structure of KMIP become a type in each language, and what if a server sends one that is not as expected? | [0065](0065-a-type-for-every-structure.md) |
 | Does a server pass the test cases OASIS publishes, and what may its answers differ in? | [0051](0051-the-oasis-case-player.md) |
 | How should a program encrypt fields and files with a KMS key, and rotate that key without encrypting them again? | [0043](0043-envelope-encryption.md) |
 | How much may one data key seal, and what happens to it when the KMS key is revoked? | [0054](0054-limits-of-a-reused-data-key.md) |

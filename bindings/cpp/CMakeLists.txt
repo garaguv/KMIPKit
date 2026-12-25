@@ -101,6 +101,7 @@ add_library(kmipkit_cpp STATIC
     src/kmip_key.cpp
     src/generated/constants.cpp
     src/generated/operations.cpp
+    src/generated/types.cpp
     src/generated/c_names.cpp
 )
 add_library(kmipkit::cpp ALIAS kmipkit_cpp)

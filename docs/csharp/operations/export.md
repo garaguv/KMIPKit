@@ -39,21 +39,26 @@ key with the same identifier. The program that carries it never sees the
 key.
 
 ```csharp
+using KmipKit.Types;
+
 static Id MoveWrapped(Client source, Client target, string key, string wrappingKey)
 {
-    Item specification = Item.Structure(Tag.KeyWrappingSpecification,
-        Item.Enumeration(Tag.WrappingMethod, WrappingMethod.Encrypt),
-        Item.Structure(Tag.EncryptionKeyInformation,
-            source.UniqueIdentifier(Tag.UniqueIdentifier, wrappingKey),
-            new CryptographicParameters()
-                .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap)
-                .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
-                .ToItem()),
-        Item.Enumeration(Tag.EncodingOption, EncodingOption.NoEncoding));
+    var specification = new KeyWrappingSpecification
+    {
+        WrappingMethod = WrappingMethod.Encrypt,
+        EncryptionKeyInformation = new KeyInformation
+        {
+            UniqueIdentifier = wrappingKey,
+            CryptographicParameters = new CryptographicParameters()
+                .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap) // RFC 3394
+                .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes),
+        },
+        EncodingOption = EncodingOption.NoEncoding,
+    };
 
     ExportResponse exported = source.Export(new ExportRequest()
         .WithUniqueIdentifier(key)
-        .WithKeyWrappingSpecification(specification));
+        .WithKeyWrappingSpecification(specification.ToItem()));
     if (exported.Object!.Find(Tag.KeyWrappingData) is null)
     {
         throw new InvalidOperationException("the server returned the key in the clear");

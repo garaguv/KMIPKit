@@ -914,6 +914,21 @@ static void test_kmip_3_0(void)
         CHECK(got.unique_identifier.text != NULL && strcmp(got.unique_identifier.text, id) == 0);
         kmip_response_free(&got);
 
+        /* A structure built with no version is sent as this one writes it:
+         * its identifier is a Reference in 3.0. */
+        kmip_key_information with = KMIP_KEY_INFORMATION_INIT;
+        with.unique_identifier.text = id;
+        kmip_key_wrapping_specification wrapping = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+        wrapping.wrapping_method = KMIP_WRAPPING_METHOD_ENCRYPT;
+        wrapping.encryption_key_information = &with;
+        kmip_item *specification = NULL;
+        OK(kmip_key_wrapping_specification_to_item(&wrapping, &specification, &error));
+        kmip_get_request wrapped = KMIP_GET_REQUEST_INIT;
+        wrapped.unique_identifier.text = id;
+        wrapped.key_wrapping_specification = specification;
+        OK(kmip_request_validate(client, KMIP_OPERATION_GET, &wrapped, NULL, &error));
+        kmip_item_free(specification);
+
         /* By name: what KMIP 2.x cannot say is a valid request here. */
         kmip_get_request by_name = KMIP_GET_REQUEST_INIT;
         by_name.unique_identifier.kind = KMIP_ID_NAME;
@@ -4272,6 +4287,141 @@ static void test_structures_from_named_fields(void)
     kmip_item_free(version);
 }
 
+/* The structures of KMIP as structures of C (KMIP_TYPE_*): what the samples
+ * of `types.rs`, which has one of each, cannot say. */
+static void test_types(void)
+{
+    /* One inside another, by its address, and what it says read back. */
+    kmip_cryptographic_parameters key_wrap = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+    key_wrap.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_NISTKEYWRAP;
+    kmip_key_information with = KMIP_KEY_INFORMATION_INIT;
+    with.unique_identifier.text = "wrapping-key";
+    with.cryptographic_parameters = &key_wrap;
+    kmip_key_wrapping_specification wrapping = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+    wrapping.encryption_key_information = &with;
+    kmip_item *item = NULL;
+    kmip_error *why = NULL;
+    /* A required field that is absent is named, wherever it is. */
+    CHECK(kmip_key_wrapping_specification_to_item(&wrapping, &item, &why) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(item == NULL && why != NULL &&
+          strstr(kmip_error_message(why), "wrapping_method: is required") != NULL);
+    kmip_error_free(why);
+    why = NULL;
+    wrapping.wrapping_method = KMIP_WRAPPING_METHOD_ENCRYPT;
+    with.unique_identifier.text = NULL;
+    CHECK(kmip_key_wrapping_specification_to_item(&wrapping, &item, &why) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(why != NULL && strstr(kmip_error_message(why),
+                                "encryption_key_information: unique_identifier: is required"));
+    kmip_error_free(why);
+    why = NULL;
+    with.unique_identifier.text = "wrapping-key";
+    OK(kmip_key_wrapping_specification_to_item(&wrapping, &item, &error));
+    CHECK(kmip_item_tag(item) == KMIP_TAG_KEY_WRAPPING_SPECIFICATION);
+    /* Freed by mistake: the program's own is left alone. */
+    kmip_key_wrapping_specification_free(&wrapping);
+    kmip_key_wrapping_specification read = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+    OK(kmip_key_wrapping_specification_from_item(item, &read, &error));
+    kmip_item_free(item);
+    item = NULL;
+    /* What was read is its own, whatever became of the item. */
+    CHECK(read.wrapping_method == KMIP_WRAPPING_METHOD_ENCRYPT);
+    CHECK(read.mac_signature_key_information == NULL && read.attribute_names.count == 0);
+    CHECK(read.encryption_key_information != NULL &&
+          strcmp(read.encryption_key_information->unique_identifier.text, "wrapping-key") == 0 &&
+          read.encryption_key_information->cryptographic_parameters->block_cipher_mode ==
+              KMIP_BLOCK_CIPHER_MODE_NISTKEYWRAP);
+    kmip_key_wrapping_specification_free(&read);
+    kmip_key_wrapping_specification_free(&read);
+
+    /* A value nobody defines yet is its number, there and back. */
+    kmip_usage_limits limits = KMIP_USAGE_LIMITS_INIT;
+    limits.total = 1000;
+    limits.unit = 0x7F;
+    OK(kmip_usage_limits_to_item(&limits, &item, &error));
+    kmip_usage_limits back = KMIP_USAGE_LIMITS_INIT;
+    OK(kmip_usage_limits_from_item(item, &back, &error));
+    CHECK(back.total == 1000 && back.count == NULL && back.unit == 0x7F);
+    kmip_usage_limits_free(&back);
+
+    /* A field the structure has no place for, one twice and the item of
+     * another structure: refused, naming it, and nothing is written. */
+    CHECK(kmip_item_add(item, kmip_item_text(KMIP_TAG_COMMENT, "new")));
+    back.total = 7;
+    CHECK(kmip_usage_limits_from_item(item, &back, &why) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(why != NULL && strstr(kmip_error_message(why), "Comment") != NULL);
+    CHECK(back.total == 7 && back.owner == NULL);
+    kmip_error_free(why);
+    why = NULL;
+    kmip_item_free(item);
+    item = kmip_item_structure(KMIP_TAG_NONCE);
+    for (int time = 0; time < 2; time++) {
+        kmip_item_add(item, kmip_item_bytes(KMIP_TAG_NONCE_ID, (const uint8_t *)"id", 2));
+    }
+    kmip_item_add(item, kmip_item_bytes(KMIP_TAG_NONCE_VALUE, (const uint8_t *)"value", 5));
+    kmip_nonce nonce = KMIP_NONCE_INIT;
+    CHECK(kmip_nonce_from_item(item, &nonce, &why) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(why != NULL && strstr(kmip_error_message(why), "Nonce ID") != NULL);
+    kmip_error_free(why);
+    why = NULL;
+    CHECK(kmip_usage_limits_from_item(item, &back, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_item_free(item);
+    item = NULL;
+
+    /* A text with a zero byte does not become a shorter one. */
+    const char *zero = "{\"tag\":\"Name\",\"value\":["
+                       "{\"tag\":\"NameValue\",\"type\":\"TextString\",\"value\":\"a\\u0000b\"},"
+                       "{\"tag\":\"NameType\",\"type\":\"Enumeration\",\"value\":\"0x00000001\"}]}";
+    OK(kmip_item_decode(KMIP_ENCODING_JSON, (const uint8_t *)zero, strlen(zero), &item, &error));
+    kmip_name name = KMIP_NAME_INIT;
+    REFUSED(kmip_name_from_item(item, &name, &error));
+    kmip_item_free(item);
+    item = NULL;
+
+    /* A transparent key: its numbers in their structure, inside the block,
+     * inside the object. */
+    static const uint8_t modulus[] = {0x00, 0xC1, 0x02, 0x03}, exponent[] = {0x01, 0x00, 0x01};
+    kmip_transparent_rsa_public_key numbers = KMIP_TRANSPARENT_RSA_PUBLIC_KEY_INIT;
+    numbers.modulus = (kmip_bytes){modulus, sizeof modulus};
+    numbers.public_exponent = (kmip_bytes){exponent, sizeof exponent};
+    kmip_item *material = NULL;
+    OK(kmip_transparent_rsa_public_key_to_item(&numbers, &material, &error));
+    kmip_key_block block = KMIP_KEY_BLOCK_INIT;
+    block.key_format_type = KMIP_KEY_FORMAT_TYPE_TRANSPARENT_RSA_PUBLIC_KEY;
+    block.key_material_structure = material;
+    kmip_public_key public_key = KMIP_PUBLIC_KEY_INIT;
+    public_key.key_block = &block;
+    OK(kmip_public_key_to_item(&public_key, &item, &error));
+    kmip_public_key key = KMIP_PUBLIC_KEY_INIT;
+    OK(kmip_public_key_from_item(item, &key, &error));
+    CHECK(key.key_block->key_material.data == NULL);
+    kmip_transparent_rsa_public_key same = KMIP_TRANSPARENT_RSA_PUBLIC_KEY_INIT;
+    OK(kmip_transparent_rsa_public_key_from_item(key.key_block->key_material_structure, &same,
+                                                 &error));
+    /* The bytes are those given: only the message pads them. */
+    CHECK(same.modulus.len == 4 && memcmp(same.modulus.data, modulus, 4) == 0);
+    kmip_transparent_rsa_public_key_free(&same);
+    kmip_public_key_free(&key);
+    kmip_item_free(item);
+    item = NULL;
+    /* A key that is in two forms is none. */
+    block.key_material = (kmip_bytes){modulus, sizeof modulus};
+    CHECK(kmip_public_key_to_item(&public_key, &item, NULL) == KMIP_STATUS_INVALID_REQUEST);
+    kmip_item_free(material);
+
+    /* What the caller must give. */
+    kmip_nonce unsized = {0};
+    REFUSED(kmip_nonce_to_item(&unsized, &item, &error));
+    REFUSED(kmip_nonce_to_item(NULL, &item, &error));
+    REFUSED(kmip_nonce_to_item(&nonce, NULL, &error));
+    REFUSED(kmip_nonce_from_item(NULL, &nonce, &error));
+    REFUSED(kmip_type_to_item(9999, &nonce, &item, &error));
+    CHECK(item == NULL);
+    kmip_nonce_free(NULL);
+    kmip_type_free(9999, &nonce);
+}
+
 /* The preview of `request` of `operation` on `client`; the caller frees it
  * (kmip_string_free). */
 static char *preview(kmip_client *client, uint32_t operation, const void *request)
@@ -4619,6 +4769,7 @@ int main(void)
 {
     test_names_and_statuses();
     test_items();
+    test_types();
     test_attributes();
     test_key_lifecycle();
     test_kmip_3_0();

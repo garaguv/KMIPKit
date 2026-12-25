@@ -42,25 +42,26 @@ to give it to a device that has the wrapping key. The wrapping is AES Key
 Wrap (RFC 3394).
 
 ```csharp
-Item specification = Item.Structure(Tag.KeyWrappingSpecification,
-    Item.Enumeration(Tag.WrappingMethod, WrappingMethod.Encrypt),
-    Item.Structure(Tag.EncryptionKeyInformation,
-        client.UniqueIdentifier(Tag.UniqueIdentifier, wrappingKey),
-        new CryptographicParameters()
-            .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap)
-            .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
-            .ToItem()),
-    // The bytes of the key alone, as any other program unwraps them.
-    Item.Enumeration(Tag.EncodingOption, EncodingOption.NoEncoding));
+using KmipKit.Types;
 
-Item wrapped = client.Get(key).WithWrappedWith(specification).Send().Object!;
-Item block = wrapped.Child(Tag.KeyBlock)!;
-if (block.Child(Tag.KeyWrappingData) is null)
+var specification = new KeyWrappingSpecification
 {
-    throw new InvalidOperationException("the server returned the key in the clear");
-}
-// The Key Value of a wrapped key is a Byte String.
-File.WriteAllBytes("data-key.wrapped", block.Child(Tag.KeyValue)!.BytesValue!);
+    WrappingMethod = WrappingMethod.Encrypt,
+    EncryptionKeyInformation = new KeyInformation
+    {
+        UniqueIdentifier = wrappingKey,
+        CryptographicParameters = new CryptographicParameters()
+            .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap) // RFC 3394
+            .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes),
+    },
+    // The bytes of the key alone, as any other program unwraps them.
+    EncodingOption = EncodingOption.NoEncoding,
+};
+
+Item wrapped = client.Get(key).WithWrappedWith(specification.ToItem()).Send().Object!;
+byte[] bytes = SymmetricKey.Of(wrapped).KeyBlock.WrappedKeyValue
+    ?? throw new InvalidOperationException("the server returned the key in the clear");
+File.WriteAllBytes("data-key.wrapped", bytes);
 ```
 
 The wrapping key must be active, with *Wrap Key* in its *Cryptographic Usage

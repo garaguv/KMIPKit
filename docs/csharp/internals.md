@@ -24,6 +24,7 @@ bindings/csharp/
       IAsyncOperations.g.cs                    IAsyncOperations interface and AsyncPool partial methods
       Operations/*Request.g.cs, *Response.g.cs All 66 KMIP request and response types
       Spec/*.g.cs                              All KMIP tags, enumerations, masks (KmipKit.Spec)
+      Types/*.g.cs                             The structures of KMIP (KmipKit.Types)
       Vendors/Cosmian.g.cs                     Generated vendor constants (KmipKit.Vendors)
       c-names.txt                              Embedded resource: C ABI name -> C# name table
     Client.cs, ClientOptions.cs, Pool.cs,
@@ -33,11 +34,13 @@ bindings/csharp/
     Probe.cs, ServerRequests.cs, Kmip.cs,
     Library.cs, HandleLock.cs, MarshalArena.cs,
     NativeRead.cs, Upcalls.cs, Logs.cs,
+    KmipStructure.cs,
     CNames.cs, Show.cs, Verdict.cs,
     ErrorValues.cs, VendorEntry.cs             Hand-written runtime
     Envelope.cs, BlindIndex.cs, Telemetry.cs,
     Byok.cs, Transfer.cs, JwsKey.cs,
-    KmipRsa.cs, KmipECDsa.cs, SigningKey.cs    Hand-written: those with a guide of their own
+    KmipRsa.cs, KmipECDsa.cs, KmipEd25519.cs,
+    SigningKey.cs                              Hand-written: those with a guide of their own
     Vendors/CosmianCertificateAttributes.cs    Hand-written vendor structure builder
   tests/KmipKit.Tests/                         xUnit test suite
   examples/                                    Runnable example programs (one per task)
@@ -52,6 +55,7 @@ the C ABI headers and protocol tables:
 |---|---|
 | `crates/kmipkit-ffi/include/kmipkit.h` | `Native.g.cs` (`[LibraryImport("kmipkit_c")]` declarations), `Structs.g.cs` (sequential native structs), `Abi.g.cs`, `ErrorKind.g.cs`. |
 | `crates/kmipkit-ffi/include/kmipkit_operations.h` | Every `*Request.g.cs` and `*Response.g.cs` under `Generated/Operations/`, `IOperations.g.cs`, and `IAsyncOperations.g.cs`. |
+| `crates/kmipkit/src`: the types of Rust for the structures of KMIP, as `cargo xtask ffi` reads them | `Generated/Types/*.g.cs`. What they do is in `KmipStructure.cs`. |
 | `spec/` and `vendors/` | `Generated/Spec/*.g.cs` and `Generated/Vendors/Cosmian.g.cs`. |
 | `crates/kmipkit-ffi/include/kmipkit_constants.h` and headers | `Generated/c-names.txt` (embedded as `KmipKit.c-names.txt`), mapping C ABI names to C# names for error messages, hints, and logs. |
 
@@ -84,7 +88,7 @@ followed by `cargo xtask csharp` ([codegen.md](../codegen.md)).
   against concurrent disposal, use-after-dispose, closing a pool before the
   clients it lent, and same-thread callback re-entry. The two whose native object
   has nothing secret and nothing to close, `JwsKey` and `SigningKey` (inside
-  `KmipRsa` and `KmipECDsa`), only have a finalizer.
+  `KmipRsa`, `KmipECDsa` and `KmipEd25519`), only have a finalizer.
 - **Upcalls (`Upcalls.cs`).** Exposes static
   `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` trampolines for
   traces, request hooks, custom transports, async completions, server handlers,
@@ -125,13 +129,14 @@ dotnet test bindings/csharp/KmipKit.sln
 | `RequestHookTest.cs` | The request hook on `Client`, `Pool`, `AsyncPool` and batches: what it sees, refusing, filling, every way it can fail (each refuses), and that it is let go when replaced, closed, lost or not taken. |
 | `EnvelopeTest.cs`, `BlindIndexTest.cs` | [Envelope encryption](envelope.md) and the blind index: the vectors every language has, every size and every change of the sealed data, streams and files, the keys accepted, the rewrap of many files after a stop, the data keys kept and cleared, threads. |
 | `TelemetryTest.cs` | Every call is an event, a measure and an activity ([metrics and traces](telemetry.md)). |
-| `JwsKeyTest.cs`, `SigningKeyTest.cs` | Another library verifies each algorithm of the [tokens](jwt.md), and .NET what the [keys](platform-keys.md) sign, requests and certificates too; what would not verify is refused. |
+| `JwsKeyTest.cs`, `SigningKeyTest.cs` | Another library verifies each algorithm of the [tokens](jwt.md), and .NET (of Ed25519, BouncyCastle) what the [keys](platform-keys.md) sign, requests and certificates too; what would not verify is refused. |
 | `ByokTest.cs`, `TransferTest.cs` | A key [wrapped for each cloud](byok.md) opens; objects [moved](transfer.md) both ways between two servers, also at once and from a callback. |
 | `NativeLibrariesTest.cs` | Which of the libraries inside the package is taken. |
 | `LifetimeTest.cs` | Finalizers of lost handles, also of those their own functions refer to, and closing a `Pool`, `Client`, `AsyncPool` or `Listener` with clients, batches or connections still open. |
 | `ProcessTest.cs` | What needs a process of its own (`ChildProgram.cs`, the `Main` of the test assembly): loading, answers of the default depth, a log sink that never returns, signals during a probe. |
 | `CNamesTest.cs` | The names of C# in messages and hints: every hint of `crates/kmipkit-ffi/tests/hints.txt` and every name of `c-names.txt` is public. |
 | `SecretsTest.cs` | No `ToString()` of a request, response, item or options shows a secret. |
+| `TypesTest.cs` | The classes of `KmipKit.Types`: every one is built from `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back property by property; what has no place is an error that names it; a password is not shown. |
 | `LayoutTest.cs` | The native structs have the size and offsets of the C headers. |
 | `GuideTest.cs` | Every block of C# of `docs/csharp.md`, of `docs/csharp/` and of the binding's README compiles against it (the pages of the other two packages, `agility.md`, `aspnetcore.md` and `field-encryption.md`, are read by the tests of those), without a warning about null: each page is a class, whose members are the methods and types its blocks declare, and what else a block has is the body of a method, with what [the guide says is given](../csharp.md#how-calls-work). An error names the page and its line. |
 | `ExamplesTest.cs` | Runs programs of `bindings/csharp/examples/` end-to-end against `kmipkit-test-server`, and compares what five of them print with the pages that show it (`<!-- output: ... -->`): `ReencryptExample`, `RequestHookExample` and `SigningKeyExample` with those of C#, `JwtExample` and `PostQuantumExample` with those for every language (the last only if OpenSSL has ML-DSA). |

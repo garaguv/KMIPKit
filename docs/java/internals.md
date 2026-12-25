@@ -17,6 +17,7 @@ bindings/java/
   src/main/java/io/github/kmipkit/
     *Request.java, *Response.java, Operations.java, AsyncOperations.java,
     Native.java, Structs.java, Abi.java, ErrorKind.java   generated
+    types/, CryptographicParameters.java                 generated: the structures of KMIP
     spec/, vendors/                                      generated, but for
                                                          vendors/CosmianCertificateAttributes.java
     Client.java, ClientOptions.java, Item.java, ...      written by hand
@@ -46,6 +47,7 @@ the C ABI is made of:
 |---|---|
 | `crates/kmipkit-ffi/include/kmipkit.h`: every structure and function of the ABI, with its documentation | `Native.java` (a typed method per C function), `Structs.java` (a `StructLayout` per C structure), `Abi.java` (the ABI's own numbers), `ErrorKind.java` |
 | `crates/kmipkit-ffi/include/kmipkit_operations.h`: every operation, its request and response structures | A request class and a response record per operation; `Operations` and `AsyncOperations` |
+| `crates/kmipkit/src`: the types of Rust for the structures of KMIP, as `cargo xtask ffi` reads them | `types/*.java`, `CryptographicParameters.java` |
 | The tables of the specification (`spec/`) and of the vendors (`vendors/`), the same ones the Rust library and the C constants come from | `spec/*.java`, `vendors/*.java`, and the `package-info.java` of both |
 | `crates/kmipkit-ffi/include/kmipkit_constants.h` | `c-names.txt`: each name of the C ABI and its Java name, with which the binding rewrites the messages and hints of the library |
 
@@ -130,6 +132,7 @@ builds; the tests that need it are skipped when neither is there.
 | `LayoutTest` | Every structure has the layout C gives it, computed from the header with C's rules, without a C compiler: a second reading, independent of the generator's. |
 | `CNamesTest` | The table of C names is the header's. |
 | `HintNamesTest` | Every hint of the library, as C writes it (`crates/kmipkit-ffi/tests/hints.txt`), read with the names of Java: no `kmip_`, `KMIP_`, `::`, assignment or snake_case name is left, and every `Class.member` it names is public in the jar. |
+| `TypesTest` | The classes of `io.github.kmipkit.types`: every one is built from `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back field by field; what has no place is an error that names it; a password is not shown. |
 | `StructuresTest` | The builders of structures (`CryptographicParameters`, `Structures`, `ProtocolVersion`) and `CosmianCertificateAttributes`, which gives the same item as C's `kmip_item_cosmian_certificate_attributes`; a required field is refused before sending, and a value no version defines is sent as given. |
 | `ShortcutsTest` | Every start and refinement of the [shortcuts](shortcuts.md), from a `Client` and from an `AsyncPool`: the request it builds, its preview and what the echo server receives are those of the same request in the request form; that the 24 starts of [shortcuts.md](../shortcuts.md) are here under their Rust names; a round trip with each the test server carries out (the life of a key, its attributes, *Locate*, *Encrypt* and *Decrypt*), alone and in a batch, and the others refused by name; that a `null` literal does not compile where a start and the request form share a name; what every shortcut has (`with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`). |
 | `RequestHookTest` | The [request hook](request-hook.md): it sees each request without its credentials; what it refuses, or fails on, is not sent, what it fills is; every client of a pool and the asynchronous pool ask it. |

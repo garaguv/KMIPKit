@@ -488,6 +488,8 @@ into the types of the Rust library, calls it and converts the answer back
 | `src/operations.rs`, `src/batch.rs`, `src/aio.rs` | Sending: alone, in a batch, without waiting. |
 | `src/client.rs`, `src/serve.rs` | Connections, pools, a transport of the caller; listeners and handlers. |
 | `src/shortcuts.rs`, `src/structures.rs` | The shortcuts that fill more than their arguments; the structures from named fields. |
+| `src/types.rs`, `src/mirror.rs` | `kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free`; the Rust types whose shape C does not have (a key block, a credential), as structures that have it. |
+| `src/samples.rs`, `tests/types.txt` | A value of every type, and the bytes Rust writes for it: what the tests of each binding compare theirs with. |
 | `src/envelope.rs`, `src/blind_index.rs` | Envelope encryption and the blind index. |
 | `src/signing.rs`, `src/jws.rs` | A private key of the KMS that signs for other libraries; tokens. |
 | `src/byok.rs`, `src/transfer.rs` | A key wrapped for a cloud; moving keys to another server. |
@@ -504,6 +506,10 @@ into the types of the Rust library, calls it and converts the answer back
 - the structures of the operations, from the declarations of the payloads
   in `crates/kmipkit/src/protocol/operations` (name, type and documentation
   of each field);
+- those of KMIP itself (`kmip_usage_limits`), from the Rust types that `TYPES`
+  in `crates/xtask/src/ffi.rs` lists
+  ([decision 0065](decisions/0065-a-type-for-every-structure.md)). The
+  generators of the bindings take them from there too;
 - `kmipkit.h`, from the `extern "C"` functions, `repr(C)` structures and
   `KMIP_*` constants of the crate, with their documentation comments;
 - `kmipkit_constants.h`, from the tables of `spec/` and `vendors/`
