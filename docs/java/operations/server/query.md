@@ -24,9 +24,9 @@ operations the library accepts from a server and the object types of the
 KMIP version.
 
 ```java
-Handler handlerWithItsOwnQuery = new Handler()
+Handler onlyPut = new Handler()
     .onPut(put -> System.out.println("put " + put.uniqueIdentifier().text()));
-ServeEnd end = client.serve(handlerWithItsOwnQuery);   // a Query is answered here
+ServeEnd end = client.serve(onlyPut);   // a Query is answered here
 System.out.println("the connection ended: " + end);
 ```
 
