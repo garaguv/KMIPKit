@@ -295,6 +295,9 @@ public:
     const kmip_settings* settings(const Settings& s);
     const kmip_naming* naming(const Naming& n);
     const kmip_retry* retry(const std::optional<RetryPolicy>& r);
+    const kmip_header_fields* header_fields(const std::optional<HeaderFields>& fields);
+    /// The *Request Payload* of an operation of a vendor, with these fields.
+    const kmip_item* vendor_payload(const std::vector<Item>& payload);
     /// `trace` and `hook` are where the callbacks live as long as the connection.
     kmip_options build_options(
         const ClientOptions& opts, const TraceCallback& trace, const RequestHook& hook);

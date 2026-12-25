@@ -45,6 +45,30 @@ client.delete_attribute(
     key, kmipkit::Structures::custom_attribute_reference("example", "tier")).send();
 ```
 
+## Operations of a vendor
+
+An operation KMIP does not define, whose number is `0x80000000` to
+`0x8FFFFFFF`, is asked for by its number and the fields of its *Request
+Payload*, with `Client::send_operation` (or `AsyncPool::send_operation` and
+`send_operation_then`). What comes back is the *Response Payload* as the server
+sent it:
+
+```cpp
+// 0x80000001 stands for the number the vendor documents.
+const kmipkit::Item answer = client.send_operation(
+    0x80000001u, {kmipkit::Item::text(kmipkit::Tag::Comment, "hello")});
+if (const kmipkit::Item* comment = answer.child(kmipkit::Tag::Comment)) {
+    std::cout << comment->as_text().value_or("") << '\n';
+}
+```
+
+It is a call as any other: the version, the credentials and the header of the
+connection, its errors and its trace. The library cannot know what the
+operation does, so the request is sent again only if nothing of it had been
+sent. Any other number is an `ErrorKind::InvalidRequest` and nothing is sent:
+an operation of KMIP has its own request. In a batch it is
+`Batch::add_operation`, whose answer `BatchResults::get` gives. From 1.4.0 on.
+
 ## Runtime vendor lookup
 
 You can also query vendor tables dynamically through the metadata helpers in

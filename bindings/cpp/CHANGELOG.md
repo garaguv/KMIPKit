@@ -20,6 +20,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `Client::send_operation`, `AsyncPool::send_operation` and `Batch::add_operation`: an operation of a vendor
+  (`0x80000000` to `0x8FFFFFFF`) by its number and the fields of its payload
+  ([vendors](../../docs/cpp/vendors.md#operations-of-a-vendor)).
+- `HeaderFields`, in `ClientOptions` and `CallOptions`: the fields of the request
+  header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/cpp/settings.md#the-fields-of-the-request-header)).
+- `Batch::any_order`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
 

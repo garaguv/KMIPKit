@@ -157,6 +157,33 @@ struct Settings {
     bool operator==(const Settings&) const noexcept = default;
 };
 
+/// Fields of the *Request Header* that only the program can say, for every request of a connection
+/// (`ClientOptions::header_fields`), for a call or for a batch (`CallOptions::header_fields`). The
+/// nearest that says a field is heard, field by field. The library writes none by itself, but the
+/// *Time Stamp* of a *Put* or a *Notify*. The rest of the header is not the program's: the
+/// version, the credentials and the number of requests are the library's to write. From 1.4.0 on;
+/// an older kmipkit_c refuses the call.
+struct HeaderFields {
+    /// *Maximum Response Size*: the most bytes of TTLV the program is able to receive in the
+    /// response, above 0. A server that would answer with more refuses instead
+    /// (`ResultReason::ResponseTooLarge`). It is never said from `ClientOptions::max_message_size`,
+    /// which is what the library reads and not what the server writes.
+    std::optional<std::int32_t> maximum_response_size{};
+    /// *Attestation Capable Indicator*: whether the client is able to produce an attestation,
+    /// should the server ask for one.
+    std::optional<bool> attestation_capable{};
+    /// *Attestation Type*: the kinds of attestation the client supports.
+    std::vector<spec::AttestationType> attestation_types{};
+    /// *Server Correlation Value*: the text a server gave for its logs, in a request that goes
+    /// with an earlier answer of it.
+    std::optional<std::string> server_correlation_value{};
+    /// Whether the header has a *Time Stamp*. Not said: none but in a *Put* or a *Notify*, where
+    /// KMIP requires it.
+    std::optional<TimeStamp> time_stamp{};
+    /// The time of `TimeStamp::At`.
+    std::chrono::sys_seconds time_stamp_at{};
+};
+
 /// Per-call options overriding connection defaults for a single request or batch.
 struct CallOptions {
     /// Whether the server may answer later: Optional lets it, Mandatory requires it, Prohibited
@@ -181,6 +208,9 @@ struct CallOptions {
     /// server may write in its logs, to find there what this call did. Not the correlation value
     /// of an asynchronous operation. From 1.2.0 on; an older kmipkit_c ignores it.
     std::optional<std::string> client_correlation_value{};
+    /// Other fields of the request header, before those of `ClientOptions::header_fields`, field
+    /// by field. From 1.4.0 on; an older kmipkit_c refuses them.
+    std::optional<HeaderFields> header_fields{};
 
     CallOptions& with_settings(const Settings& s) noexcept {
         if (s.tag_names) tag_names = s.tag_names;
