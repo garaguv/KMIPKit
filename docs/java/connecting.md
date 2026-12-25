@@ -672,8 +672,8 @@ never closed, is in [safety](safety.md#closing).
 
 `Client.connect` covers TLS and HTTPS. For anything else (a tunnel, a test
 double, a transport the library does not have) implement `Transport`, one
-method that takes a request message in TTLV and returns the response
-message, and give it to `Client.over`:
+method that takes a request message and returns the response message, both in
+TTLV unless it says another encoding, and give it to `Client.over`:
 
 ```java
 static Client loopBack(Handler handler) {
@@ -700,6 +700,21 @@ when it is closed; either way `close()` is called once.
 The method runs on the thread that called the client, inside the call:
 [what such a function may do](safety.md#functions-the-library-calls).
 
+The rest is optional: methods of `Transport` with a default. From 1.4.0 on.
+
+| Method | What it says | Without it |
+|---|---|---|
+| `encoding()` | `JSON` or `XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is an `UnsupportedOperationException`. | TTLV |
+| `tlsDetails()` | What TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Asked once, by `over`. | Empty |
+| `limitNextExchange(timeout)` | Called before `exchange` for a call with `Call.exchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. | Such a call fails with `CONFIGURATION`, nothing sent |
+| `receive()` and `reply(response)`, of the interface `Responder` | The next request of the server (null: it closed the connection) and the response to it, for [`client.serve`](server-requests.md): the class implements `Transport` and `Responder`. | `serve` fails with `CONFIGURATION`, nothing sent |
+
+A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.messageLength(header)`
+how long the whole message is, and reads the rest. It fails if what arrived is
+not the start of a KMIP message, or if the message is larger than the limit it is
+given (16 MiB without one). From 1.4.0 on.
+
 For an `AsyncPool` there is `AsyncTransport`, whose `exchange` returns the
-answer as a `CompletionStage`:
+answer as a `CompletionStage`, with the same `encoding()` and `tlsDetails()`;
+the pool keeps the time of each call itself:
 [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

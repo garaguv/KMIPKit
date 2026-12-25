@@ -84,6 +84,7 @@ var noWrapper = map[string]string{
 	"kmip_incoming_peer":              "called by shim.c through a reference that may be null",
 	"kmip_incoming_handshake":         "called by shim.c through a reference that may be null",
 	"kmip_incoming_free":              "called by shim.c through a reference that may be null",
+	"kmip_message_length":             "called by shim.c through a reference that may be null",
 	"kmip_error_get_values":           "called by shim.c through a reference that may be null",
 	"kmip_vendor_tag_count":           "called by shim.c through a reference that may be null",
 	"kmip_vendor_tag_at":              "called by shim.c through a reference that may be null",

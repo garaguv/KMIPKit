@@ -29,7 +29,16 @@ from ._core import _given as _given_settings
 from ._life import Life, Uncopied, received, taken
 from ._values import buffer, number, set_field, wipe
 from ._values import text as c_text
-from .constants import EventKind, Negotiation, ServeEnd, Status, TlsDetail, Version, VersionFrom
+from .constants import (
+    Encoding,
+    EventKind,
+    Negotiation,
+    ServeEnd,
+    Status,
+    TlsDetail,
+    Version,
+    VersionFrom,
+)
 from .errors import check, in_python, stopped
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
@@ -1076,10 +1085,33 @@ class Transport(Protocol):
     closed, or as soon as an exchange fails (`exchange` raised, or what it
     returned is not bytes), since a late answer must not be read as the
     answer to the next request. Bytes that come back keep the transport,
-    even bytes that cannot be read as a response."""
+    even bytes that cannot be read as a response.
+
+    It may also have these, from 1.4.0 on:
+
+    - `encoding`, an `Encoding`: what the messages are written in, TTLV
+      without it. With JSON or XML, `exchange` is given that text, and what
+      it returns is read as it: the library translates. With an older
+      kmipkit_c, another than TTLV is a `NotImplementedError`.
+    - `tls_details`, a `TlsDetails`: what TLS agreed on for the connection
+      the messages travel on, for `Client.tls_details`.
+    - `limit_next_exchange(timeout_ms) -> bool`: called before `exchange`
+      for a call with an `exchange_timeout_ms` of its own, with what the
+      next exchange, and only that one, may take (negative: no limit). The
+      transport keeps it: the library cannot interrupt `exchange`. False, or
+      no such method: the call raises `ConfigurationError` and nothing is
+      sent.
+    - `receive() -> bytes | None` and `reply(response: bytes) -> None`, for
+      `Client.serve`: the next request message of the server (None: it
+      closed the connection), and the response to it. An exception ends
+      `serve` with a `ConnectionFailure` that says its text. Without both,
+      `serve` raises `ConfigurationError`.
+
+    The first two are read once, by `Client.over`."""
 
     def exchange(self, request: bytes) -> bytes:
-        """Sends one request message (TTLV) and returns the response message.
+        """Sends one request message (TTLV, or `encoding`) and returns the
+        response message, in the same.
         An exception says there is none; its text is the reason.
 
         `request` is an immutable `bytes` with the whole message, key
@@ -1098,16 +1130,37 @@ def reason_of(error: BaseException) -> bytes:
     return message.replace("\0", " ").encode("utf-8", "replace")
 
 
+def say_carried(c: Any, transport: object) -> None:
+    """What a transport says of itself, in its C structure."""
+    encoding = getattr(transport, "encoding", Encoding.TTLV)
+    if encoding != Encoding.TTLV:
+        # An older one would give it TTLV without a word.
+        if not _library.has_release("1.4.0"):
+            raise NotImplementedError(
+                "the kmipkit_c library is older than the encoding of a transport: "
+                "it needs 1.4.0 or later"
+            )
+        c.encoding = number(encoding, c_uint32, "encoding")
+    details: TlsDetails | None = getattr(transport, "tls_details", None)
+    if details is not None:
+        c.tls_version = c_text(details.version, "TlsDetails.version")
+        if details.cipher_suite is not None:
+            c.tls_cipher_suite = c_text(details.cipher_suite, "TlsDetails.cipher_suite")
+        if details.group is not None:
+            c.tls_group = c_text(details.group, "TlsDetails.group")
+
+
 def _transport_functions(transport: Transport) -> Any:
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_transport._fields_}
 
-    def exchange(user: int | None, data: Any, length: int, reply: int) -> None:
-        del user
+    def give(reply: int, message: Callable[[], bytes | None], what: str) -> None:
         # Nothing may cross back into C, and the reply is always answered.
         try:
             try:
-                response = transport.exchange(string_at(data, length))
-                array, size = buffer(response, "what Transport.exchange returns")
+                response = message()
+                if response is None and what == "receive":
+                    return
+                array, size = buffer(response, f"what Transport.{what} returns")
             except BaseException as error:  # noqa: BLE001
                 _lib().kmip_reply_fail(reply, reason_of(error))
                 return
@@ -1117,6 +1170,28 @@ def _transport_functions(transport: Transport) -> Any:
                 wipe(array)
         except BaseException:  # noqa: BLE001
             _lib().kmip_reply_fail(reply, b"the transport failed")
+
+    def exchange(user: int | None, data: Any, length: int, reply: int) -> None:
+        del user
+        give(reply, lambda: transport.exchange(string_at(data, length)), "exchange")
+
+    def limit(user: int | None, timeout_ms: int) -> bool:
+        del user
+        try:
+            return bool(limiter(timeout_ms))
+        except BaseException:  # noqa: BLE001
+            return False
+
+    def receive(user: int | None, reply: int) -> None:
+        del user
+        give(reply, receiver, "receive")
+
+    def respond(user: int | None, data: Any, length: int, failure: int) -> None:
+        del user
+        try:
+            replier(string_at(data, length))
+        except BaseException as error:  # noqa: BLE001
+            _lib().kmip_reply_fail(failure, reason_of(error))
 
     def close(user: int | None) -> None:
         del user
@@ -1128,6 +1203,15 @@ def _transport_functions(transport: Transport) -> Any:
     c.size = sizeof(_ffi.kmip_transport)
     c.exchange = fields["exchange"](exchange)
     c.close = fields["close"](close)
+    say_carried(c, transport)
+    limiter: Any = getattr(transport, "limit_next_exchange", None)
+    if callable(limiter):
+        c.limit_next_exchange = fields["limit_next_exchange"](limit)
+    receiver: Any = getattr(transport, "receive", None)
+    replier: Any = getattr(transport, "reply", None)
+    if callable(receiver) and callable(replier):
+        c.receive = fields["receive"](receive)
+        c.reply = fields["reply"](respond)
     return c
 
 

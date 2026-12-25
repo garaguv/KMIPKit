@@ -2487,6 +2487,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_mac_verify_response.unread_attributes", "MACVerifyResponse.UnreadAttributes"},
 	{"kmip_mac_verify_response.validity_indicator", "MACVerifyResponse.ValidityIndicator"},
 	{"kmip_mask_describe", "DescribeMask"},
+	{"kmip_message_length", "MessageLength"},
 	{"kmip_modify_attribute", "Client.ModifyAttribute"},
 	{"kmip_modify_attribute_request", "ModifyAttributeRequest"},
 	{"kmip_modify_attribute_request.current_attribute", "ModifyAttributeRequest.CurrentAttribute"},

@@ -104,7 +104,7 @@ Per-request overrides passed to `client.send(req, call)`,
 - `asynchronous` (`std::optional<spec::AsynchronousIndicator>`): whether the server may answer later: `Optional`, `Mandatory` or `Prohibited`.
 - `extensions` (`std::vector<Item>`): vendor extension items appended to the payload. A batch refuses them (`InvalidArgumentError`).
 - `values_as_given` (`bool`): send enumeration values and masks as given, without checking that the KMIP version of the connection has them. A batch refuses it too.
-- `exchange_timeout` (`std::optional<std::chrono::milliseconds>`): the longest the exchange of this call may take, instead of the connection's; negative: no limit; zero is refused. `Client::over` refuses it, since its transport cannot limit one exchange; `AsyncPool::over` does limit it.
+- `exchange_timeout` (`std::optional<std::chrono::milliseconds>`): the longest the exchange of this call may take, instead of the connection's; negative: no limit; zero is refused. `Client::over` refuses it, unless its transport has `limit_next_exchange`; `AsyncPool::over` does limit it.
 - `client_correlation_value` (`std::optional<std::string>`): the *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it.
 - All 12 `Settings` fields (or apply a bundle via `call.with_settings(s)`).
 

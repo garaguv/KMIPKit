@@ -57,8 +57,9 @@ static string Health(Client client)
 
 The limit covers sending the request and reading the answer. Opening a lost
 connection again has the limits of the options (`ConnectTimeout`). A client
-over a transport of the program's own (`Client.Over`) cannot limit one
-exchange: the call fails before anything is sent.
+over a transport of the program's own (`Client.Over`) limits one
+exchange only if it has `LimitNextExchange`: without it the call fails before
+anything is sent.
 
 <!-- generated: reference -->
 

@@ -412,8 +412,8 @@ func serveOnClient(client *kmipkit.Client, handler *kmipkit.Handler) error {
 
 It needs a connection straight over TLS that stays open (the default):
 over HTTPS, with a connection per request (`ConnectionPerRequest`) or over
-a [transport of the program's](connecting.md#custom-transports), it fails
-with `StatusConfiguration` before anything is sent. Waiting for each
+a [transport of the program's](connecting.md#custom-transports) that is no
+`Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each
 request is subject to the client's timeout: make the client with
 `Timeout: -1` to wait for as long as it takes. The client is busy
 meanwhile: its other methods and `Close` wait for `Serve` to return.

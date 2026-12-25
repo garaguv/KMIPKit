@@ -32,6 +32,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   program that acts as the server.
 - `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `TlsDetails::new`: a transport of the program can say what TLS agreed on
+  (`Transport::tls_details`), with the fields it knows set after.
 
 ## [1.3.0] - 2026-12-24
 

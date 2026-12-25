@@ -180,4 +180,11 @@ struct RespondResult {
 [[nodiscard]] RespondResult respond(
     const Handler& handler, std::span<const std::uint8_t> request_bytes);
 
+/// The size in bytes, header included, of the TTLV message that starts with `header`, its first 8
+/// bytes or more: for a `CustomTransport` that reads its messages from a stream. Throws if they do
+/// not start a KMIP message, or if it is larger than `max_message_size` (0: 16 MiB). From 1.4.0
+/// on: with an older kmipkit_c it throws a `LibraryError`.
+[[nodiscard]] std::size_t message_length(
+    std::span<const std::uint8_t> header, std::size_t max_message_size = 0);
+
 } // namespace kmipkit

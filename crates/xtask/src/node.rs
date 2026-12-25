@@ -46,6 +46,9 @@ const ASKED: &[(&str, &str)] = &[
     ("kmip_completion", "0"),
     ("kmip_batch_completion", "0"),
     ("kmip_transport.exchange", "0"),
+    ("kmip_transport.limit_next_exchange", "0"),
+    ("kmip_transport.receive", "0"),
+    ("kmip_transport.reply", "0"),
     ("kmip_handler.on_put", "KMIP_RESULT_REASON_GENERAL_FAILURE"),
     (
         "kmip_handler.on_notify",

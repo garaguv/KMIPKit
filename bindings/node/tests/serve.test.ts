@@ -111,6 +111,68 @@ test('a transport of the program, straight into a handler', async () => {
   assert.equal(closed, 1);
 });
 
+test('a transport in each encoding, with its TLS, limits and the requests of the server', async () => {
+  const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const tlsDetails = { version: 'TLSv1.3', cipherSuite: null, group: 'X25519MLKEM768' };
+  const rewritten = (from: k.Encoding, message: Buffer, to: k.Encoding) =>
+    k.Item.decode(message, from).encode(to);
+  for (const [encoding, first] of [
+    [k.Encoding.TTLV, 0x42],
+    [k.Encoding.JSON, 0x7b],
+    [k.Encoding.XML, 0x3c],
+  ] as const) {
+    let last: Buffer = Buffer.alloc(0);
+    const carried: k.Transport = {
+      encoding,
+      tlsDetails,
+      async exchange(request) {
+        last = request;
+        const ttlv = rewritten(encoding, request, k.Encoding.TTLV);
+        const { response } = await k.respond({}, ttlv);
+        return rewritten(k.Encoding.TTLV, response, encoding);
+      },
+    };
+    const pool = closing(await k.AsyncPool.over(carried, Version.V2_1));
+    await pool.send(query);
+    assert.equal(last[0], first);
+    assert.deepEqual(pool.tlsDetails(), tlsDetails);
+
+    const plain = closing(await Client.over(carried, Version.V2_1));
+    assert.deepEqual(await plain.tlsDetails(), tlsDetails);
+    // One that says no more can do neither.
+    await assert.rejects(plain.send(query, { exchangeTimeoutMs: 1000 }), k.ConfigurationError);
+    await assert.rejects(plain.serve({}), k.ConfigurationError);
+
+    const limits: number[] = [];
+    let toCome = 2;
+    const replies: Buffer[] = [];
+    const whole: k.Transport = {
+      ...carried,
+      limitNextExchange: (timeoutMs) => limits.push(timeoutMs) > 0,
+      // What the client sent last, as if the server sent it; then, the end.
+      receive: () => (toCome-- > 0 ? last : null),
+      reply(response) {
+        if (toCome < 0) throw new Error('the tunnel is down');
+        replies.push(rewritten(encoding, response, k.Encoding.TTLV));
+      },
+    };
+    const client = closing(await Client.over(whole, Version.V2_1));
+    await client.send(query, { exchangeTimeoutMs: 1500 });
+    await client.send(query, { exchangeTimeoutMs: -1 });
+    assert.deepEqual(limits, [1500, -1]);
+    assert.equal(await client.serve({}), k.ServeEnd.CLOSED);
+    assert.equal(replies.length, 2);
+
+    const broken = { ...whole, receive: () => last };
+    const failing = closing(await Client.over(broken, Version.V2_1));
+    await assert.rejects(failing.serve({}), (error) => {
+      assert.ok(error instanceof k.ConnectionFailure, String(error));
+      assert.match(error.message, /the tunnel is down/);
+      return true;
+    });
+  }
+});
+
 test('a transport that fails, or answers something else', async () => {
   const cases: [(request: Buffer) => unknown, RegExp][] = [
     [() => Promise.reject(new Error('the tunnel is down')), /the tunnel is down/],
@@ -281,4 +343,14 @@ test('an accept gives up when told, and the listener is still good', async () =>
   await assert.rejects(listener.accept(), k.TimeoutFailure);
   await assert.rejects(Listener.bind(listening({ cipherList: 'nonsense' })), k.ConfigurationError);
   await assert.rejects(Listener.bind({ ...listening(), nope: 1 } as never), /nope/);
+});
+
+test('the size of a message', () => {
+  const header = Buffer.from('42007b010000001042', 'hex');
+  assert.equal(k.messageLength(header), 24);
+  assert.equal(k.messageLength(header, 24), 24);
+  assert.throws(() => k.messageLength(header, 23), k.KmipError);
+  assert.throws(() => k.messageLength(header.subarray(0, 7)), k.KmipError);
+  header[3] = 2; // no structure
+  assert.throws(() => k.messageLength(header), k.KmipError);
 });

@@ -55,6 +55,12 @@ says so, and the heading of the release gives the new number.
 - `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
   given with a `user`. Their completion functions are called with the new status
   `KMIP_STATUS_CANCELLED`, which no time that ran out has.
+- A transport of the program (`kmip_transport`) may carry JSON or XML (`encoding`),
+  say its TLS details (`tls_version`, `tls_cipher_suite`, `tls_group`), limit one exchange
+  (`limit_next_exchange`) and receive the requests of the server for `kmip_client_serve`
+  (`receive`, `reply`). `kmip_async_transport` has the encoding and the TLS details too.
+- `kmip_message_length`: the size of the TTLV message that starts with a header, for a
+  transport of the program that reads from a stream.
 
 ## [1.3.0] - 2026-12-24
 

@@ -375,4 +375,42 @@ public final class Kmip {
             }
         });
     }
+
+    /**
+     * {@link #messageLength(byte[], long)} with the limit of a connection of
+     * the library, 16 MiB.
+     *
+     * @param header the first bytes of the message, 8 or more
+     * @return the size in bytes, header included
+     * @throws KmipException if they do not start a KMIP message, or it is larger
+     */
+    public static long messageLength(byte[] header) {
+        return messageLength(header, 0);
+    }
+
+    /**
+     * The size of the TTLV message that starts with {@code header}, for a
+     * {@link Transport} that reads its messages from a stream. From 1.4.0 on:
+     * with an older kmipkit_c it is an {@link UnsupportedOperationException}.
+     *
+     * @param header the first bytes of the message, 8 or more
+     * @param maxMessageSize the largest message accepted, in bytes; 0: 16 MiB
+     * @return the size in bytes, header included
+     * @throws KmipException if they do not start a KMIP message, or it is larger
+     */
+    public static long messageLength(byte[] header, long maxMessageSize) {
+        Objects.requireNonNull(header, "header");
+        if (maxMessageSize < 0) {
+            throw new IllegalArgumentException("maxMessageSize is negative");
+        }
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment start = marshal.allocate(Structs.KMIP_BYTES);
+            marshal.bytes(start, 0, header);
+            MemorySegment length = marshal.allocate(JAVA_LONG);
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_message_length(start.get(ADDRESS, 0), header.length, maxMessageSize,
+                length, error), error);
+            return length.get(JAVA_LONG, 0);
+        }
+    }
 }

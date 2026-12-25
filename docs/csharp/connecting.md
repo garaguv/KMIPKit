@@ -506,8 +506,8 @@ for and how finalizers act as a safety net.
 
 `Client.Connect` covers TLS and HTTPS. For anything else (a tunnel, a test
 double, or a custom transport), implement `ITransport` — one `Exchange(byte[])`
-method taking a TTLV request and returning a TTLV response, plus an optional
-`Dispose()` — and pass it to `Client.Over`:
+method taking a request and returning the response, both in TTLV unless it says
+another encoding, plus an optional `Dispose()` — and pass it to `Client.Over`:
 
 ```csharp
 using var client = Client.Over(new LoopbackTransport(handler), KmipVersion.V3_0);
@@ -530,6 +530,21 @@ A client created with `Client.Over` cannot reconnect or retry on its own.
 `Exchange` runs synchronously on the calling thread inside the native call
 ([what such a callback may do](safety.md#functions-the-library-calls)).
 
+The rest is optional: members of `ITransport` with a default. From 1.4.0 on.
+
+| Member | What it says | Without it |
+|---|---|---|
+| `Encoding` | `Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `NotSupportedException`. | TTLV |
+| `TlsDetails` | What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked once, by `Over`. | Null |
+| `LimitNextExchange(timeout)` | Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `Configuration`, nothing sent |
+| `Receive()` and `Reply(response)`, of the interface `IResponder` | The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md): the class implements `ITransport` and `IResponder`. | `Serve` fails with `Configuration`, nothing sent |
+
+A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.MessageLength(header)`
+how long the whole message is, and reads the rest. It fails if what arrived is
+not the start of a KMIP message, or if the message is larger than the limit it is
+given (16 MiB without one). From 1.4.0 on.
+
 For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the
-answer as a `Task<byte[]>`:
+answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`; the pool
+keeps the time of each call itself:
 [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

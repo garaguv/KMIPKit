@@ -355,4 +355,13 @@ RespondResult respond(const Handler& handler, std::span<const std::uint8_t> requ
     return result;
 }
 
+std::size_t message_length(std::span<const std::uint8_t> header, std::size_t max_message_size) {
+    std::size_t length = 0;
+    kmip_error* err = nullptr;
+    detail::check(KMIPKIT_C(kmip_message_length)(detail::address(header), header.size(),
+                      max_message_size, &length, &err),
+        &err);
+    return length;
+}
+
 } // namespace kmipkit

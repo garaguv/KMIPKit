@@ -171,6 +171,30 @@ func Respond(h *Handler, request []byte) (reply []byte, role EndpointRole, err e
 	return reply, role, err
 }
 
+// MessageLength is the size in bytes, header included, of the TTLV message
+// that starts with header, its first 8 bytes or more: for a Transport that
+// reads its messages from a stream. It fails if they do not start a KMIP
+// message, or if it is larger than maxMessageSize (0: 16 MiB). It needs
+// kmipkit_c 1.4.0 or later.
+func MessageLength(header []byte, maxMessageSize int) (int, error) {
+	if C.kmipkit_go_since_1_4() == 0 {
+		return 0, argumentError("MessageLength needs kmipkit_c 1.4.0 or later")
+	}
+	a := newArena()
+	defer a.free()
+	start := a.bytes(nonNil(header))
+	limit := a.count("maxMessageSize", maxMessageSize)
+	if a.err != nil {
+		return 0, a.err
+	}
+	var length C.size_t
+	var failure *C.kmip_error
+	if status := C.kmipkit_go_message_length(start.data, start.len, limit, &length, &failure); status != C.KMIP_STATUS_OK {
+		return 0, newError(status, failure)
+	}
+	return int(length), nil
+}
+
 // ListenerOptions says where servers connect to.
 type ListenerOptions struct {
 	// Address is the address to listen at: "0.0.0.0:5697", "127.0.0.1:0"...

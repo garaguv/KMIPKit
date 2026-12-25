@@ -156,7 +156,8 @@ language have a type as objects.
 | An asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cancelling a request that is under way [(9)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server [(10)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The size of the TTLV message that starts with a header, for a transport over a stream | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Servers that differ from the standard
 
@@ -236,7 +237,6 @@ A note keeps its number when another goes, so some are missing.
 - **(5)** Built and read as items, by tag.
 - **(7)** Built from items, in Rust too (`Credential::Other`).
 - **(9)** Of the asynchronous pools (in Rust, of the asynchronous client), in the eight: the time limit of the exchange ends one of a blocking client. In no language is what the server did undone.
-- **(10)** Nothing instead.
 - **(12)** One that is not critical is ignored. With a critical one, the message is refused.
 - **(15)** C and C++ have the events, and no adapter.
 - **(16)** In Go no span of a call has a parent. C and C++ have no adapter.

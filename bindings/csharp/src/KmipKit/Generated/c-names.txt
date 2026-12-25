@@ -2087,6 +2087,7 @@ kmip_mac_verify	Client.MacVerify
 kmip_mac_verify_request	MacVerifyRequest
 kmip_mac_verify_response	MacVerifyResponse
 kmip_mask_describe	Kmip.MaskDescribe()
+kmip_message_length	Kmip.MessageLength()
 kmip_modify_attribute	Client.ModifyAttribute
 kmip_modify_attribute_request	ModifyAttributeRequest
 kmip_modify_attribute_response	ModifyAttributeResponse

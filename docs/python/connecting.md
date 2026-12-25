@@ -717,5 +717,20 @@ def through(send: Callable[[bytes], bytes]) -> Client:
   that cannot be read as a response (the call raises `InvalidResponse`).
 - `exchange` cannot use the client that called it (`RuntimeError`).
 
+A transport may have more than `exchange` and `close`. From 1.4.0 on.
+
+| Attribute or method | What it says | Without it |
+|---|---|---|
+| `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `NotImplementedError`. | TTLV |
+| `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details()`. Read once, by `over`. | None |
+| `limit_next_exchange(timeout_ms)` | Called before `exchange` for a call with `Call.exchange_timeout_ms`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True. | Such a call raises `ConfigurationError`, nothing sent |
+| `receive()` and `reply(response)` | The next request of the server (None: it closed the connection) and the response to it, for [`client.serve`](server-requests.md). | `serve` raises `ConfigurationError`, nothing sent |
+
+A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)`
+how long the whole message is, and reads the rest. It fails if what arrived is
+not the start of a KMIP message, or if the message is larger than the limit it is
+given (16 MiB without one). From 1.4.0 on.
+
 For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a
-coroutine: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).
+coroutine, with the same `encoding` and `tls_details`; the pool keeps the time
+of each call itself: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

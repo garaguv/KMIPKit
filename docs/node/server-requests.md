@@ -139,8 +139,9 @@ A server may ask a client for the roles to be exchanged (*Set Endpoint
 Role*), and then send its requests over the same connection.
 `client.serve(handler)` does that, and gives the `ServeEnd`. It needs a
 connection straight over TLS that stays open: over HTTPS, with
-`Connection.PER_REQUEST` or over a transport of the program, it is a
-`ConfigurationError` before anything is sent.
+`Connection.PER_REQUEST` or over a
+[transport of the program](connecting.md#custom-transports) without `receive`
+and `reply`, it is a `ConfigurationError` before anything is sent.
 
 ## Customising the Query answer
 

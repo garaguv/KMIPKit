@@ -524,6 +524,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_mac': 'Client.mac',
   'kmip_mac_verify': 'Client.macVerify',
   'kmip_mask_describe': 'maskDescribe',
+  'kmip_message_length': 'messageLength',
   'kmip_modify_attribute': 'Client.modifyAttribute',
   'kmip_naming': 'Naming',
   'kmip_naming.hexadecimal_date_times': 'Naming.hexadecimalDateTimes',

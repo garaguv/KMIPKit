@@ -43,6 +43,11 @@ inline bool older_than_1_2() noexcept {
     return find("kmip_abi_version") != nullptr && find("kmip_connection_close") == nullptr;
 }
 
+/// The same of 1.4.0.
+inline bool older_than_1_4() noexcept {
+    return find("kmip_abi_version") != nullptr && find("kmip_error_get_values") == nullptr;
+}
+
 /// A function of the C library, looked up, not linked: a kmipkit_c older than the release that
 /// added it lacks it, and the binding still builds and runs with that library (as
 /// `openssl_version` does).

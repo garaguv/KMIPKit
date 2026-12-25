@@ -15,7 +15,7 @@ import {
   responseToC,
   valuesFromC,
 } from './convert.ts';
-import { attemptOff, ListenerClosed, StateError } from './errors.ts';
+import { attempt, attemptOff, ListenerClosed, StateError } from './errors.ts';
 import * as ffi from './ffi.ts';
 import type { Naming } from './item.ts';
 import { namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
@@ -24,7 +24,7 @@ import type { Layout, Pointer } from './native.ts';
 import { callbacks, lib, library, off, readSized, Struct, writeBytes } from './native.ts';
 import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
 import { scalarsToC } from './options.ts';
-import { bytes, callable, fields, kindOf, present } from './values.ts';
+import { bytes, callable, fields, kindOf, number, present } from './values.ts';
 
 /** Thrown by a function of a `Handler` to refuse the request, with the *Result Reason* and *Result
  * Message* to answer with. */
@@ -208,6 +208,21 @@ export async function respond(
       off().kmip_respond(c, at.address, reply.address, how, error),
     );
     return { response: takeBuffer(reply), role };
+  });
+}
+
+/** The size in bytes, header included, of the TTLV message that starts with `header`, its first 8 bytes
+ * or more: for a transport that reads its messages from a stream. A `KmipError` if they do not start a
+ * KMIP message, or it is larger than `maxMessageSize` (0: 16 MiB). From 1.4.0 on. */
+export function messageLength(header: Uint8Array, maxMessageSize = 0): number {
+  const given = bytes(header, 'header');
+  const limit = number(maxMessageSize, 'size_t', 'maxMessageSize');
+  return keepingNow((keep) => {
+    const length = keep.cell('z');
+    attempt(keep, (error) =>
+      lib().kmip_message_length(keep.bytes(given), given.length, limit, length.address, error),
+    );
+    return length.get('value');
   });
 }
 

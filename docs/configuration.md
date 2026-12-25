@@ -61,8 +61,9 @@ One call can have its own `exchange_timeout`, instead of the connection's:
 `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout`
 in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that
 must end in two seconds on a client whose other calls may take minutes, or
-for one slow operation. A transport of the program's own cannot limit one
-exchange: a call that asks for it fails before it is sent.
+for one slow operation. A transport of the program's own limits one exchange
+only if it can (`limit_next_exchange`, with the case of each language): over
+another, a call that asks for it fails before it is sent.
 
 In Rust the three timeouts are also settings of `TlsConfig`, for a
 transport used on its own; which one counts on a builder is in

@@ -1040,6 +1040,25 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_MESSAGE_LENGTH =
+        Library.function("kmip_message_length", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The size in bytes, header included, of the TTLV message that starts with
+     * the {@code len} bytes of {@code header}, 8 or more: for a transport of the program
+     * that reads its messages from a stream. It fails if they are not the
+     * start of a KMIP message, or if the message is larger than
+     * {@code max_message_size} (0: 16 MiB, as a connection of the library). Since
+     * 1.4.0.
+     */
+    static int kmip_message_length(MemorySegment header, long len, long maxMessageSize, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_MESSAGE_LENGTH.invokeExact(header, len, maxMessageSize, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ITEM_DECODE_NAMING =
         Library.function("kmip_item_decode_naming", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
 
@@ -2475,7 +2494,8 @@ final class Native {
         Library.function("kmip_reply_set", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG));
 
     /**
-     * Gives the answer: one whole response message, in TTLV. Without bytes
+     * Gives the answer: one whole message, in TTLV or in the encoding the
+     * transport says ({@code kmip_transport.encoding}). Without bytes
      * ({@code data} null) there is no answer, also if one was given before, and the
      * exchange fails.
      */
@@ -5828,7 +5848,8 @@ final class Native {
         FunctionDescriptor.ofVoid(ADDRESS, JAVA_LONG, ADDRESS);
 
     /**
-     * Sends one request message (TTLV) and leaves the response in {@code reply}
+     * Sends one request message (in TTLV, or in {@code encoding}) and leaves the
+     * response, written in the same, in {@code reply}
      * with {@code kmip_reply_set}, or the reason there is none with
      * {@code kmip_reply_fail}.
      */
@@ -5849,8 +5870,38 @@ final class Native {
         FunctionDescriptor.ofVoid(ADDRESS);
 
     /**
-     * Starts sending one request message (TTLV) and returns without waiting
-     * for the answer: it is called on the thread of the pool, where every
+     * Called before {@code exchange} for a call with a time limit of its own
+     * ({@code kmip_call.exchange_timeout_ms}): the milliseconds the next
+     * exchange, and only that one, may take; negative is no limit. The
+     * transport keeps it: the library cannot interrupt {@code exchange}. False:
+     * it cannot, and the call fails with {@code KMIP_STATUS_CONFIGURATION},
+     * nothing sent. Null: the same as false.
+     */
+    static final FunctionDescriptor KMIP_TRANSPORT_LIMIT_NEXT_EXCHANGE =
+        FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, JAVA_LONG);
+
+    /**
+     * Waits for the next request message of the server, once the two ends
+     * exchanged roles, and leaves it in {@code reply} with {@code kmip_reply_set}; or
+     * why it cannot with {@code kmip_reply_fail}. Neither: the server closed the
+     * connection. With this and {@code reply}, {@code kmip_client_serve} works over
+     * the transport; without either it fails with
+     * {@code KMIP_STATUS_CONFIGURATION}, nothing sent.
+     */
+    static final FunctionDescriptor KMIP_TRANSPORT_RECEIVE =
+        FunctionDescriptor.ofVoid(ADDRESS, ADDRESS);
+
+    /**
+     * Sends the response message to the request just received. If it
+     * cannot, it says why with {@code kmip_reply_fail}; nothing else is read of
+     * {@code failure}.
+     */
+    static final FunctionDescriptor KMIP_TRANSPORT_REPLY =
+        FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS);
+
+    /**
+     * Starts sending one request message (in TTLV, or in {@code encoding}) and
+     * returns without waiting for the answer: it is called on the thread of the pool, where every
      * request of the pool advances. The answer is given with
      * {@code kmip_async_reply_set}, or the reason there is none with
      * {@code kmip_async_reply_fail}: inside this function or later, from any
@@ -5980,6 +6031,7 @@ final class Native {
         "kmip_item_encode",
         "kmip_item_decode",
         "kmip_item_encode_naming",
+        "kmip_message_length",
         "kmip_item_decode_naming",
         "kmip_mask_describe",
         "kmip_tag_name",

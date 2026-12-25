@@ -31,7 +31,7 @@ import logging
 import os
 import weakref
 from collections.abc import Callable, Iterator
-from ctypes import addressof, byref, c_uint32, c_void_p, memset, pointer, sizeof
+from ctypes import addressof, byref, c_size_t, c_uint32, c_void_p, memset, pointer, sizeof
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any
@@ -255,6 +255,23 @@ def respond(handler: Handler, request: bytes) -> tuple[bytes, EndpointRole]:
         functions.answer.wipe()
     check(status, error)
     return _take_buffer(reply), EndpointRole(role.value)
+
+
+def message_length(header: bytes, max_message_size: int = 0) -> int:
+    """The size in bytes, header included, of the TTLV message that starts
+    with `header`, its first 8 bytes or more: for a transport that reads its
+    messages from a stream. A `KmipError` if they do not start a KMIP
+    message, or it is larger than `max_message_size` (0: 16 MiB). From 1.4.0
+    on."""
+    lib = _library.lib_since("1.4.0")
+    keep = _convert.Keep()
+    given = keep.data(header, True, "header")
+    limit = _convert._number(max_message_size, c_size_t, "max_message_size")
+    length = c_size_t()
+    error = c_void_p()
+    status = lib.kmip_message_length(given.data, given.len, limit, byref(length), byref(error))
+    check(status, error)
+    return length.value
 
 
 @dataclass(kw_only=True)

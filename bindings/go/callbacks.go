@@ -17,6 +17,7 @@ import (
 	"log/slog"
 	"runtime/cgo"
 	"runtime/debug"
+	"time"
 	"unsafe"
 )
 
@@ -106,6 +107,50 @@ func goExchange(user C.uintptr_t, request *C.uint8_t, length C.size_t, reply *C.
 	}
 	bytes := a.bytes(nonNil(response))
 	C.kmip_reply_set(reply, bytes.data, bytes.len)
+}
+
+//export goLimitNextExchange
+func goLimitNextExchange(user C.uintptr_t, milliseconds C.int64_t) (can C.int) {
+	defer func() { _ = recover() }()
+	limited := cgo.Handle(user).Value().(*callerTransport).Transport.(limiter)
+	if limited.LimitNextExchange(time.Duration(milliseconds) * time.Millisecond) {
+		can = 1
+	}
+	return can
+}
+
+//export goReceive
+func goReceive(user C.uintptr_t, reply *C.kmip_reply) {
+	a := newArena()
+	defer a.free()
+	defer func() {
+		if failure := recover(); failure != nil {
+			C.kmip_reply_fail(reply, a.cMessage(fmt.Sprint("the transport panicked: ", failure)))
+		}
+	}()
+	request, err := cgo.Handle(user).Value().(*callerTransport).Transport.(Responder).Receive()
+	if err != nil {
+		C.kmip_reply_fail(reply, a.cMessage(err.Error()))
+	} else if request != nil {
+		bytes := a.bytes(request)
+		C.kmip_reply_set(reply, bytes.data, bytes.len)
+	}
+}
+
+//export goReply
+func goReply(user C.uintptr_t, response *C.uint8_t, length C.size_t, reply *C.kmip_reply) {
+	a := newArena()
+	defer a.free()
+	defer func() {
+		if failure := recover(); failure != nil {
+			C.kmip_reply_fail(reply, a.cMessage(fmt.Sprint("the transport panicked: ", failure)))
+		}
+	}()
+	message := goBytes(unsafe.Pointer(response), length)
+	defer clear(message)
+	if err := cgo.Handle(user).Value().(*callerTransport).Transport.(Responder).Reply(message); err != nil {
+		C.kmip_reply_fail(reply, a.cMessage(err.Error()))
+	}
 }
 
 //export goClose

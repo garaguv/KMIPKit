@@ -47,6 +47,12 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   ([docs/cpp/server-requests.md](../../docs/cpp/server-requests.md)).
 - `KmipKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- A `CustomTransport` may carry JSON or XML (`encoding`), say its TLS details
+  (`tls_details`), limit one exchange (`limit_next_exchange`) and carry the requests of the server for
+  `Client::serve` (`responder`, a `Responder`). `AsyncTransport` has the first two. They need
+  kmipkit_c 1.4.0.
+- `message_length`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
 
 ### Changed
 

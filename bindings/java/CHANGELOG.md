@@ -54,6 +54,12 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   ([docs/java/server-requests.md](../../docs/java/server-requests.md)).
 - An RSA `KmipKey` decrypts with OAEP: with a `Cipher` of the `KmipProvider`, and with
   `KmipKey.decrypt` ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- A `Transport` may carry JSON or XML (`encoding()`), say its TLS details
+  (`tlsDetails()`) and limit one exchange (`limitNextExchange`), and one that is also a `Responder`
+  carries the requests of the server for `Client.serve`. `AsyncTransport` has the first two.
+  They need kmipkit_c 1.4.0.
+- `Kmip.messageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
 
 ### Changed
 

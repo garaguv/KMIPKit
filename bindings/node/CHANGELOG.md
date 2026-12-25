@@ -38,6 +38,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 - `Call.signal`: an `AbortSignal` that cancels a request of an `AsyncPool`; `retire`, `sendBatch` and
   `detectProfile` take one too.
+- A `Transport` may carry JSON or XML (`encoding`), say its TLS details
+  (`tlsDetails`), limit one exchange (`limitNextExchange`) and carry the requests of the server for
+  `Client.serve` (`receive`, `reply`). They need kmipkit_c 1.4.0.
+- `messageLength`: the size of the TTLV message that starts with a header, for a transport
+  that reads from a stream. It needs kmipkit_c 1.4.0.
 
 ### Fixed
 

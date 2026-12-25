@@ -11,6 +11,7 @@ import {
   closeTransport,
   exchangeWith,
   retireToC,
+  sayCarried,
   settingsStruct,
   tlsDetailsOf,
   transportOf,
@@ -21,6 +22,7 @@ import {
   callToC,
   keeping,
   keepingNow,
+  loose,
   needs,
   requestToC,
   responseFromC,
@@ -422,6 +424,7 @@ export class AsyncPool extends Operations<'client'> {
         .set('close', called.function('kmip_async_transport.close'));
       const out = keep.cell('p');
       try {
+        sayCarried(transport, keep, loose(c));
         await attemptOff(keep, (error) =>
           off().kmip_async_pool_over(c.address, of, out.address, error),
         );

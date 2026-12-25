@@ -530,6 +530,7 @@ NAMES: dict[str, str] = {
     "kmip_mac": "Client.mac",
     "kmip_mac_verify": "Client.mac_verify",
     "kmip_mask_describe": "kmipkit.mask_describe",
+    "kmip_message_length": "kmipkit.message_length",
     "kmip_modify_attribute": "Client.modify_attribute",
     "kmip_naming": "Naming",
     "kmip_naming.hexadecimal_date_times": "Naming.hexadecimal_date_times",

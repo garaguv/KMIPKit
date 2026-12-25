@@ -273,6 +273,69 @@ internal static unsafe class Upcalls
         });
     }
 
+    internal static nint TransportLimitPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, long, byte>)&OnTransportLimit;
+
+    internal static nint TransportReceivePtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnTransportReceive;
+
+    internal static nint TransportReplyPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, nuint, nint, void>)&OnTransportReply;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static byte OnTransportLimit(nint user, long milliseconds)
+    {
+        bool can = false;
+        Guarded(() => can = Get(user) is ITransport transport
+            && transport.LimitNextExchange(TimeSpan.FromMilliseconds(milliseconds)));
+        return can ? (byte)1 : (byte)0;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnTransportReceive(nint user, nint reply)
+    {
+        Guarded(() =>
+        {
+            byte[]? request;
+            try
+            {
+                request = ((IResponder)Get(user)!).Receive();
+            }
+            catch (Exception ex)
+            {
+                FailReply(reply, string.IsNullOrEmpty(ex.Message) ? ex.ToString() : ex.Message);
+                return;
+            }
+            if (request is not null)
+            {
+                using var arena = new MarshalArena();
+                var raw = arena.WriteBytes(request);
+                Native.kmip_reply_set(reply, raw.Data, raw.Len);
+            }
+        });
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnTransportReply(nint user, nint responsePtr, nuint len, nint failure)
+    {
+        Guarded(() =>
+        {
+            byte[] response = new ReadOnlySpan<byte>((void*)responsePtr, checked((int)len)).ToArray();
+            try
+            {
+                ((IResponder)Get(user)!).Reply(response);
+            }
+            catch (Exception ex)
+            {
+                FailReply(failure, string.IsNullOrEmpty(ex.Message) ? ex.ToString() : ex.Message);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(response);
+            }
+        });
+    }
+
     private static void FailReply(nint reply, string reason)
     {
         using var arena = new MarshalArena();

@@ -381,7 +381,8 @@ server closes the connection or gives the roles back, which it returns.
 Only a connection over TLS that stays open can receive the server's
 requests: over HTTPS, with a connection per request
 (`Connection.PER_REQUEST`), or over a
-[transport of the program's](connecting.md#custom-transports), it raises
+[transport of the program's](connecting.md#custom-transports) without
+`receive` and `reply`, it raises
 `ConfigurationError` (`this transport cannot receive requests from the
 server`) before anything is sent. A server that takes another role than the one asked makes it
 raise `InvalidResponse`.

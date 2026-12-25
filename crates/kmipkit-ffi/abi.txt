@@ -222,6 +222,10 @@ struct-sized kmip_async_transport
     void * user
     void (*exchange)(void *, const uint8_t *, size_t, kmip_async_reply *)
     void (*close)(void *)
+    uint32_t encoding
+    const char * tls_version
+    const char * tls_cipher_suite
+    const char * tls_group
 opaque kmip_attributes
 function kmip_attributes_add_boolean(kmip_attributes *, uint32_t, bool) -> bool
 function kmip_attributes_add_bytes(kmip_attributes *, uint32_t, const uint8_t *, size_t) -> bool
@@ -1139,6 +1143,7 @@ struct-sized kmip_mac_verify_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
 function kmip_mask_describe(uint32_t, uint32_t) -> char *
+function kmip_message_length(const uint8_t *, size_t, size_t, size_t *, kmip_error **) -> kmip_status
 struct-sized kmip_modify_attribute_request
     size_t size
     kmip_id unique_identifier
@@ -1825,6 +1830,13 @@ struct-sized kmip_transport
     void * user
     void (*exchange)(void *, const uint8_t *, size_t, kmip_reply *)
     void (*close)(void *)
+    uint32_t encoding
+    const char * tls_version
+    const char * tls_cipher_suite
+    const char * tls_group
+    bool (*limit_next_exchange)(void *, int64_t)
+    void (*receive)(void *, kmip_reply *)
+    void (*reply)(void *, const uint8_t *, size_t, kmip_reply *)
 struct kmip_u32_list
     const uint32_t * items
     size_t count

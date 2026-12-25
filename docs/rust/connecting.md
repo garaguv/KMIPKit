@@ -575,7 +575,13 @@ it. The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to
 
 A transport may also say which encoding its messages travel in
 (`Transport::encoding`; the library's own say it, and so does the C
-transport of `kmip_client_over`, which carries TTLV). The client then knows
+transport of `kmip_client_over`). The client then knows
 how a refused request was written, and the
 [hint](errors.md#hints) of a refusal fits it; one that does not say gets a
-hint that covers every encoding.
+hint that covers every encoding. What TLS agreed on (`Transport::tls_details`)
+is a `TlsDetails::new(version)`, with its other two fields set after.
+
+A transport over a stream reads the first 8 bytes of the answer, asks
+`kmipkit::ttlv::message_length` how long the whole message is, and reads the
+rest. It fails if what arrived is not the start of a KMIP message, or if the
+message is larger than its `Limits` (16 MiB by default).

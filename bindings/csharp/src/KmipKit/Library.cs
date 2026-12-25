@@ -143,6 +143,22 @@ internal static class Library
         }
     }
 
+    /// <summary>
+    /// The number of the encoding of a transport of the program. Fails if the library is from before 1.4.0 and it is
+    /// not TTLV: it would give the transport TTLV, without a word.
+    /// </summary>
+    internal static uint EncodingOfTransport(Encoding encoding)
+    {
+        // It came with that field.
+        if (encoding != Encoding.Ttlv && !Has("kmip_error_get_values"))
+        {
+            throw new NotSupportedException(
+                "the KMIPKit library is older than 1.4.0 and would give the transport TTLV, not its Encoding: use "
+                + "kmipkit_c 1.4.0 or later");
+        }
+        return (uint)encoding;
+    }
+
     /// <summary>Whether the library has <paramref name="function"/>: an older one may lack it.</summary>
     internal static bool Has(string function)
     {

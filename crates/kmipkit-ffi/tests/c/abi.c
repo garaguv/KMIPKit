@@ -1431,6 +1431,181 @@ static void test_transport_and_handler(void)
     kmip_error_free(error);
 }
 
+/* A transport whose messages are JSON or XML, over a handler in memory. */
+struct written {
+    uint32_t encoding;
+    kmip_handler handler;
+    /* The last message of the client, and the time its exchange had. */
+    kmip_buffer kept;
+    int64_t limit;
+    bool can_limit;
+    /* The requests of the server still to come, and the answers to them. */
+    int to_come;
+    int replies;
+};
+
+/* The same message in another encoding. */
+static kmip_buffer rewritten(uint32_t from, const uint8_t *data, size_t len, uint32_t to)
+{
+    kmip_buffer out = KMIP_BUFFER_INIT;
+    kmip_item *item = NULL;
+    OK(kmip_item_decode(from, data, len, &item, &error));
+    OK(kmip_item_encode(item, to, &out, &error));
+    kmip_item_free(item);
+    return out;
+}
+
+static void written_exchange(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    struct written *written = user;
+    CHECK(len > 0 && request[0] == (written->encoding == KMIP_ENCODING_JSON ? '{' : '<'));
+    kmip_buffer_free(&written->kept);
+    written->kept = rewritten(written->encoding, request, len, written->encoding);
+    kmip_buffer ttlv = rewritten(written->encoding, request, len, KMIP_ENCODING_TTLV);
+    kmip_bytes message = {ttlv.data, ttlv.len};
+    kmip_buffer response = KMIP_BUFFER_INIT;
+    OK(kmip_respond(&written->handler, message, &response, NULL, &error));
+    kmip_buffer text =
+        rewritten(KMIP_ENCODING_TTLV, response.data, response.len, written->encoding);
+    kmip_reply_set(reply, text.data, text.len);
+    kmip_buffer_free(&text);
+    kmip_buffer_free(&response);
+    kmip_buffer_free(&ttlv);
+}
+
+static bool written_limit(void *user, int64_t timeout_ms)
+{
+    struct written *written = user;
+    written->limit = timeout_ms;
+    return written->can_limit;
+}
+
+/* What the client sent last, as if the server sent it; then, the end. */
+static void written_receive(void *user, kmip_reply *reply)
+{
+    struct written *written = user;
+    if (written->to_come-- > 0) {
+        kmip_reply_set(reply, written->kept.data, written->kept.len);
+    }
+}
+
+static void written_reply(void *user, const uint8_t *response, size_t len, kmip_reply *failure)
+{
+    struct written *written = user;
+    kmip_buffer ttlv = rewritten(written->encoding, response, len, KMIP_ENCODING_TTLV);
+    CHECK(ttlv.len > 0);
+    kmip_buffer_free(&ttlv);
+    if (++written->replies == 3) {
+        kmip_reply_fail(failure, "the tunnel is down");
+    }
+}
+
+static void test_message_length(void)
+{
+    const uint8_t header[8] = {0x42, 0x00, 0x7b, 0x01, 0, 0, 0, 0x90};
+    const uint8_t integer[8] = {0x42, 0x00, 0x7b, 0x02, 0, 0, 0, 4};
+    size_t length = 0;
+    OK(kmip_message_length(header, 8, 0, &length, NULL));
+    CHECK(length == 8 + 0x90);
+    OK(kmip_message_length(header, 8, length, &length, NULL));
+    CHECK(kmip_message_length(header, 8, length - 1, &length, NULL) != KMIP_STATUS_OK);
+    CHECK(kmip_message_length(integer, 8, 0, &length, NULL) != KMIP_STATUS_OK);
+    CHECK(kmip_message_length(header, 7, 0, &length, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_message_length(header, 8, 0, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+}
+
+static void test_transport_in_text(void)
+{
+    const uint32_t encodings[] = {KMIP_ENCODING_JSON, KMIP_ENCODING_XML};
+    for (size_t i = 0; i < 2; i++) {
+        struct received received = {0};
+        struct written written = {.encoding = encodings[i], .handler = handler_for(&received)};
+        written.kept = (kmip_buffer)KMIP_BUFFER_INIT;
+        kmip_transport transport = KMIP_TRANSPORT_INIT;
+        transport.user = &written;
+        transport.exchange = written_exchange;
+        transport.encoding = encodings[i];
+        transport.tls_version = "TLSv1.3";
+        transport.tls_group = "X25519MLKEM768";
+        kmip_client *client = NULL;
+
+        /* Without the functions, neither a limit nor the server's requests. */
+        OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+        send_as_server(client, &received);
+        const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_SERVER_INFORMATION};
+        kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+        query.query_functions.items = functions;
+        query.query_functions.count = 1;
+        kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+        kmip_call call = KMIP_CALL_INIT;
+        call.exchange_timeout_ms = 1500;
+        kmip_error *error = NULL;
+        CHECK(kmip_send_with(client, KMIP_OPERATION_QUERY, &query, &call, &answer, &error) ==
+              KMIP_STATUS_CONFIGURATION);
+        kmip_error_free(error);
+        error = NULL;
+        uint32_t how = 0;
+        CHECK(kmip_client_serve(client, &written.handler, &how, &error) ==
+              KMIP_STATUS_CONFIGURATION);
+        kmip_error_free(error);
+        error = NULL;
+        char *tls = kmip_client_copy_tls_detail(client, KMIP_TLS_DETAIL_VERSION);
+        char *group = kmip_client_copy_tls_detail(client, KMIP_TLS_DETAIL_GROUP);
+        CHECK(tls != NULL && strcmp(tls, "TLSv1.3") == 0);
+        CHECK(group != NULL && strcmp(group, "X25519MLKEM768") == 0);
+        CHECK(kmip_client_copy_tls_detail(client, KMIP_TLS_DETAIL_CIPHER_SUITE) == NULL);
+        kmip_string_free(tls);
+        kmip_string_free(group);
+        kmip_client_free(client);
+
+        /* With them, both; the transport may still refuse a limit. */
+        transport.limit_next_exchange = written_limit;
+        transport.receive = written_receive;
+        transport.reply = written_reply;
+        OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+        CHECK(kmip_send_with(client, KMIP_OPERATION_QUERY, &query, &call, &answer, &error) ==
+              KMIP_STATUS_CONFIGURATION);
+        CHECK(kmip_error_nothing_was_sent(error));
+        kmip_error_free(error);
+        error = NULL;
+        written.can_limit = true;
+        CHECK(written.limit == 1500);
+        call.exchange_timeout_ms = -1;
+        OK(kmip_send_with(client, KMIP_OPERATION_QUERY, &query, &call, &answer, &error));
+        CHECK(written.limit == -1);
+        kmip_response_free(&answer);
+
+        /* The server sends what the client sent last: Set Endpoint Role. */
+        written.to_come = 2;
+        OK(kmip_client_serve(client, &written.handler, &how, &error));
+        CHECK(how == KMIP_SERVE_END_CLOSED && written.replies == 2);
+        kmip_client_free(client);
+
+        /* A reply that does not go out ends it with its reason. */
+        OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+        written.to_come = 1;
+        CHECK(kmip_client_serve(client, &written.handler, &how, &error) ==
+              KMIP_STATUS_CONNECTION);
+        CHECK(error != NULL && strstr(kmip_error_detail(error), "the tunnel is down") != NULL);
+        kmip_error_free(error);
+        kmip_client_free(client);
+        kmip_buffer_free(&written.kept);
+    }
+
+    /* An encoding there is not is refused, and `close` not called. */
+    int before = closed;
+    struct received received = {0};
+    kmip_handler handler = handler_for(&received);
+    kmip_transport unknown = KMIP_TRANSPORT_INIT;
+    unknown.user = &handler;
+    unknown.exchange = loop_back;
+    unknown.close = count_close;
+    unknown.encoding = 9;
+    kmip_client *client = NULL;
+    REFUSED(kmip_client_over(&unknown, KMIP_VERSION_2_1, &client, &error));
+    CHECK(closed == before);
+}
+
 /* A response made by hand, in `user`. */
 static void by_hand(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
 {
@@ -2881,6 +3056,7 @@ struct tunnel {
     pthread_mutex_t lock;
     pthread_cond_t changed;
     enum answers how;
+    uint32_t encoding;
     int asked;
     int closed;
     bool eva;
@@ -2929,10 +3105,14 @@ static void tunnel_exchange(void *user, const uint8_t *request, size_t len,
     struct tunnel *tunnel = user;
     struct received received = {0};
     kmip_handler handler = handler_for(&received);
-    kmip_bytes message = {request, len};
+    kmip_buffer ttlv = rewritten(tunnel->encoding, request, len, KMIP_ENCODING_TTLV);
+    kmip_bytes message = {ttlv.data, ttlv.len};
     uint32_t role = 0;
-    tunnel->response = (kmip_buffer)KMIP_BUFFER_INIT;
-    OK(kmip_respond(&handler, message, &tunnel->response, &role, &error));
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    OK(kmip_respond(&handler, message, &answer, &role, &error));
+    tunnel->response = rewritten(KMIP_ENCODING_TTLV, answer.data, answer.len, tunnel->encoding);
+    kmip_buffer_free(&answer);
+    kmip_buffer_free(&ttlv);
     bool eva = false;
     for (size_t i = 0; i + 3 <= len; i++) {
         eva = eva || memcmp(request + i, "eva", 3) == 0;
@@ -3149,6 +3329,25 @@ static void test_async_transport(void)
     transport.size = 0;
     REFUSED(kmip_async_pool_over(&transport, 0, &pool, &error));
     CHECK(tunnel.closed == 2);
+    tunnel_end(&tunnel);
+
+    /* In JSON, with what the program says of its TLS. */
+    outcomes_end(&outcomes);
+    outcomes_start(&outcomes);
+    tunnel_start(&tunnel, LATER);
+    tunnel.encoding = KMIP_ENCODING_JSON;
+    transport = tunnel_transport(&tunnel);
+    transport.encoding = KMIP_ENCODING_JSON;
+    transport.tls_version = "TLSv1.2";
+    transport.tls_cipher_suite = "ECDHE-RSA-AES256-GCM-SHA384";
+    OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, &error));
+    char *suite = kmip_async_pool_copy_tls_detail(pool, KMIP_TLS_DETAIL_CIPHER_SUITE);
+    CHECK(suite != NULL && strcmp(suite, "ECDHE-RSA-AES256-GCM-SHA384") == 0);
+    kmip_string_free(suite);
+    ask_versions(pool, NULL, &outcomes);
+    CHECK(outcome(&outcomes, 1) == KMIP_STATUS_OK);
+    pthread_join(tunnel.thread, NULL);
+    kmip_async_pool_free(pool);
     tunnel_end(&tunnel);
 
     /* An answer that does not come is a timeout; given after the call ended
@@ -4497,6 +4696,8 @@ int main(void)
     test_pool();
     test_connection_errors();
     test_transport_and_handler();
+    test_transport_in_text();
+    test_message_length();
     test_identifier_with_a_zero_byte();
     test_pending();
     test_listener();

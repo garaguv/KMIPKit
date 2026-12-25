@@ -456,6 +456,99 @@ class LoopBack:
         self.closed += 1
 
 
+class Written(LoopBack):
+    """The same in an encoding, with what it says of itself."""
+
+    tls_details = kmipkit.TlsDetails("TLSv1.3", None, "X25519MLKEM768")
+
+    def __init__(self, encoding: Encoding) -> None:
+        super().__init__(Handler())
+        self.encoding = encoding
+        self.last = b""
+
+    def to_ttlv(self, message: bytes) -> bytes:
+        return Item.decode(message, self.encoding).encode()
+
+    def exchange(self, request: bytes) -> bytes:
+        self.last = request
+        return Item.decode(super().exchange(self.to_ttlv(request))).encode(self.encoding)
+
+
+class Whole(Written):
+    """The same, which can do the rest too."""
+
+    def __init__(self, encoding: Encoding, to_come: int, broken: str = "") -> None:
+        super().__init__(encoding)
+        self.to_come = to_come
+        self.broken = broken
+        self.limits: list[int] = []
+        self.replies: list[bytes] = []
+
+    def limit_next_exchange(self, timeout_ms: int) -> bool:
+        self.limits.append(timeout_ms)
+        return True
+
+    def receive(self) -> bytes | None:
+        # What the client sent last, as if the server sent it; then, the end.
+        self.to_come -= 1
+        return self.last if self.to_come >= 0 else None
+
+    def reply(self, response: bytes) -> None:
+        if self.broken:
+            raise OSError(self.broken)
+        self.replies.append(self.to_ttlv(response))
+
+
+@pytest.mark.parametrize(
+    ("encoding", "first"),
+    [(Encoding.TTLV, b"B"), (Encoding.JSON, b"{"), (Encoding.XML, b"<")],
+)
+def test_a_transport_in_each_encoding(encoding: Encoding, first: bytes) -> None:
+    written = Written(encoding)
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    with Client.over(written, Version.V2_1) as client:
+        client.send(query)
+        assert written.last.startswith(first)
+        assert client.tls_details == Written.tls_details
+        # One that says no more can do neither.
+        with pytest.raises(kmipkit.ConfigurationError):
+            client.send(query, Call(exchange_timeout_ms=1000))
+        with pytest.raises(kmipkit.ConfigurationError):
+            client.serve(Handler())
+    whole = Whole(encoding, 2)
+    with Client.over(whole, Version.V2_1) as client:
+        client.send(query, Call(exchange_timeout_ms=1500))
+        client.send(query, Call(exchange_timeout_ms=-1))
+        assert whole.limits == [1500, -1]
+        assert client.serve(Handler()) == ServeEnd.CLOSED
+        assert len(whole.replies) == 2
+    broken = Whole(encoding, 1, "the tunnel is down")
+    with (
+        Client.over(broken, Version.V2_1) as client,
+        pytest.raises(kmipkit.ConnectionFailure, match="the tunnel is down"),
+    ):
+        client.serve(Handler())
+
+
+def test_an_asynchronous_transport_in_json() -> None:
+    written = Written(Encoding.JSON)
+
+    class Carried:
+        encoding = written.encoding
+        tls_details = written.tls_details
+
+        async def exchange(self, request: bytes) -> bytes:
+            return written.exchange(request)
+
+    async def ask() -> None:
+        async with await kmipkit.AsyncPool.over(Carried(), Version.V2_1) as pool:
+            await pool.send(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
+            assert pool.tls_details == Written.tls_details
+
+    asyncio.run(ask())
+    assert written.last.startswith(b"{")
+
+
 class Broken:
     def exchange(self, request: bytes) -> bytes:
         raise ConnectionResetError("the tunnel is down")
@@ -1059,3 +1152,11 @@ def test_a_credential_of_any_type_in_the_options(servers: Servers) -> None:
         Client(wrong)
     with pytest.raises(TypeError, match=r"Options\.credentials"):
         Client(options(servers, credentials=["alice"]))
+
+
+def test_message_length() -> None:
+    header = bytes.fromhex("42007b0100000010") + b"B"
+    assert kmipkit.message_length(header) == kmipkit.message_length(header, 24) == 24
+    for wrong, limit in ((header, 23), (header[:7], 0), (bytes.fromhex("42007b0200000004"), 0)):
+        with pytest.raises(kmipkit.KmipError):
+            kmipkit.message_length(wrong, limit)

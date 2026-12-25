@@ -1558,6 +1558,7 @@ kmip_async_sign	AsyncPool.sign
 kmip_async_signature_verify	AsyncPool.signatureVerify
 kmip_async_transport	AsyncTransport
 kmip_async_transport.close	AsyncTransport.close()
+kmip_async_transport.encoding	AsyncTransport.encoding()
 kmip_async_validate	AsyncPool.validate
 kmip_attributes_add_boolean	Attributes.addBoolean
 kmip_attributes_add_bytes	Attributes.addBytes
@@ -2009,6 +2010,7 @@ kmip_mac_verify	Client.macVerify
 kmip_mac_verify_request	MacVerifyRequest
 kmip_mac_verify_response	MacVerifyResponse
 kmip_mask_describe	Kmip.maskDescribe
+kmip_message_length	Kmip.messageLength
 kmip_modify_attribute	Client.modifyAttribute
 kmip_modify_attribute_request	ModifyAttributeRequest
 kmip_modify_attribute_response	ModifyAttributeResponse
@@ -2240,6 +2242,8 @@ kmip_transferred_object.not_compared	TransferredObject.notCompared()
 kmip_transferred_object.reason	TransferredObject.reason()
 kmip_transport	Transport
 kmip_transport.close	Transport.close()
+kmip_transport.encoding	Transport.encoding()
+kmip_transport.limit_next_exchange	Transport.limitNextExchange
 kmip_validate	Client.validate
 kmip_validate_request	ValidateRequest
 kmip_validate_response	ValidateResponse
