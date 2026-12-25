@@ -409,12 +409,6 @@ func (g *Guard) CreateKey(ctx context.Context, client *kmipkit.Client, recipe, n
 	return g.createKeyWith(ctx, byClient(client), recipe, name)
 }
 
-// CreateKeyAsync is CreateKey over the connections of pool: the goroutine
-// waits, and no thread does. ctx may be nil.
-func (g *Guard) CreateKeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string) (Created, error) {
-	return g.createKeyWith(ctx, byPool(pool), recipe, name)
-}
-
 func (g *Guard) createKeyWith(ctx context.Context, client sender, recipe, name string) (Created, error) {
 	if client == nil {
 		return Created{}, argument("the client, or the pool, is nil")

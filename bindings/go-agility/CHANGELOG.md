@@ -43,6 +43,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A copy of a `Source` given to `NewStore` is the same object, as the documentation
+  says. The original stayed open, and freed what the store had taken.
 - `RenewCertificate` with a server that writes the link between a certificate and its key on
   the key only: when that key could not be read (a connection that drops), the new
   certificate was said not to be of the key asked for, as if it were of another. It is

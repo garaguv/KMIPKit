@@ -163,7 +163,7 @@ const (
 // UnmarshalText reads what the library says.
 func (m *MadeUnder) UnmarshalText(text []byte) error {
 	switch read := MadeUnder(text); read {
-	case MadeUnderInForce, MadeUnderOther, MadeUnderUnmarked:
+	case MadeUnderInForce, MadeUnderOther, MadeUnderUnmarked, MadeUnderNotAsked:
 		*m = read
 	default:
 		*m = MadeUnderUnknown
@@ -190,7 +190,7 @@ const (
 // UnmarshalText reads what the library says.
 func (r *Rules) UnmarshalText(text []byte) error {
 	switch read := Rules(text); read {
-	case RulesAllowed, RulesRefused:
+	case RulesAllowed, RulesRefused, RulesNotAsked:
 		*r = read
 	default:
 		*r = RulesUnknown
@@ -347,12 +347,6 @@ func (g *Guard) Key(ctx context.Context, client *kmipkit.Client, name string) (s
 	return g.keyWith(ctx, byClient(client), name)
 }
 
-// KeyAsync is Key over the connections of pool: the goroutine waits, and no
-// thread does. ctx may be nil.
-func (g *Guard) KeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, name string) (string, error) {
-	return g.keyWith(ctx, byPool(pool), name)
-}
-
 func (g *Guard) keyWith(ctx context.Context, client sender, name string) (string, error) {
 	done, err := g.steps(ctx, client, C.KMIP_AGILITY_TASK_KEY, "", name, nil)
 	return done.key, err
@@ -373,12 +367,6 @@ func (g *Guard) Rotate(ctx context.Context, client *kmipkit.Client, recipe, name
 	return g.rotateWith(ctx, byClient(client), recipe, name, options)
 }
 
-// RotateAsync is Rotate over the connections of pool: the goroutine waits,
-// and no thread does. ctx may be nil.
-func (g *Guard) RotateAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string, options *RotateOptions) (*Rotated, error) {
-	return g.rotateWith(ctx, byPool(pool), recipe, name, options)
-}
-
 func (g *Guard) rotateWith(ctx context.Context, client sender, recipe, name string, options *RotateOptions) (*Rotated, error) {
 	return g.rotate(ctx, client, C.KMIP_AGILITY_TASK_ROTATE, recipe, name, options)
 }
@@ -389,12 +377,6 @@ func (g *Guard) rotateWith(ctx context.Context, client sender, recipe, name stri
 // one scheduled task.
 func (g *Guard) RotateIfDue(ctx context.Context, client *kmipkit.Client, recipe, name string, options *RotateOptions) (*Rotated, error) {
 	return g.rotateIfDueWith(ctx, byClient(client), recipe, name, options)
-}
-
-// RotateIfDueAsync is RotateIfDue over the connections of pool: the
-// goroutine waits, and no thread does. ctx may be nil.
-func (g *Guard) RotateIfDueAsync(ctx context.Context, pool *kmipkit.AsyncPool, recipe, name string, options *RotateOptions) (*Rotated, error) {
-	return g.rotateIfDueWith(ctx, byPool(pool), recipe, name, options)
 }
 
 func (g *Guard) rotateIfDueWith(ctx context.Context, client sender, recipe, name string, options *RotateOptions) (*Rotated, error) {
@@ -428,12 +410,6 @@ func (g *Guard) Inventory(ctx context.Context, client *kmipkit.Client, options *
 	return g.inventoryWith(ctx, byClient(client), options)
 }
 
-// InventoryAsync is Inventory over the connections of pool: the goroutine
-// waits, and no thread does. ctx may be nil.
-func (g *Guard) InventoryAsync(ctx context.Context, pool *kmipkit.AsyncPool, options *InventoryOptions) (*Inventory, error) {
-	return g.inventoryWith(ctx, byPool(pool), options)
-}
-
 func (g *Guard) inventoryWith(ctx context.Context, client sender, options *InventoryOptions) (*Inventory, error) {
 	size, err := options.size()
 	if err != nil {
@@ -455,12 +431,6 @@ func (g *Guard) inventoryWith(ctx context.Context, client sender, options *Inven
 // options may be nil. From 1.3.0 on, with kmipkit_agility_c 1.3.0.
 func ReadInventory(ctx context.Context, client *kmipkit.Client, options *InventoryOptions) (*Inventory, error) {
 	return readInventoryWith(ctx, byClient(client), options)
-}
-
-// ReadInventoryAsync is ReadInventory over the connections of pool: the
-// goroutine waits, and no thread does. ctx may be nil.
-func ReadInventoryAsync(ctx context.Context, pool *kmipkit.AsyncPool, options *InventoryOptions) (*Inventory, error) {
-	return readInventoryWith(ctx, byPool(pool), options)
 }
 
 func readInventoryWith(ctx context.Context, client sender, options *InventoryOptions) (*Inventory, error) {
@@ -505,50 +475,6 @@ func byClient(client *kmipkit.Client) sender {
 		return nil
 	}
 	return client
-}
-
-// byPool is the same for a pool.
-func byPool(pool *kmipkit.AsyncPool) sender {
-	if pool == nil {
-		return nil
-	}
-	return onPool{pool}
-}
-
-// onPool is a pool that, as a Client, looks at ctx before a request and not
-// while it waits for the answer: it may name a new key, and the pool drops
-// the answer of a request whose ctx ends.
-type onPool struct{ *kmipkit.AsyncPool }
-
-func (p onPool) Send(ctx context.Context, request kmipkit.Request, response kmipkit.Response) error {
-	ctx, err := untilAnswered(ctx)
-	if err != nil {
-		return err
-	}
-	return p.AsyncPool.Send(ctx, request, response)
-}
-
-func (p onPool) SendRaw(ctx context.Context, request kmipkit.Request, options *kmipkit.CallOptions) (*kmipkit.Item, error) {
-	ctx, err := untilAnswered(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return p.AsyncPool.SendRaw(ctx, request, options)
-}
-
-func (p onPool) SendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.BatchResults, error) {
-	ctx, err := untilAnswered(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return p.AsyncPool.SendBatch(ctx, batch)
-}
-
-func untilAnswered(ctx context.Context) (context.Context, error) {
-	if ctx == nil {
-		return context.Background(), nil
-	}
-	return context.WithoutCancel(ctx), ctx.Err()
 }
 
 // steps does a task of kind, whose other fields fill writes if there are.

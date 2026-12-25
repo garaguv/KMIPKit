@@ -5,6 +5,7 @@ package agility_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"reflect"
 	"strings"
@@ -76,6 +77,11 @@ func TestTheCBOMHasThemAndNeedsNoPolicy(t *testing.T) {
 	keys := must(agility.ReadInventory(ctx, client, &agility.InventoryOptions{PageSize: 1}))
 	if !keys.Complete || len(keys.Keys) != 2 {
 		t.Fatalf("%+v", keys)
+	}
+	// Written and read again it is the same: what was not asked stays so.
+	var again agility.Inventory
+	if err := json.Unmarshal(must(json.Marshal(keys)), &again); err != nil || !reflect.DeepEqual(again.Keys, keys.Keys) {
+		t.Errorf("read again: %v %+v", err, again.Keys)
 	}
 	for _, key := range keys.Keys {
 		if key.MadeUnder != agility.MadeUnderNotAsked || key.Today != (agility.RulesToday{Rules: agility.RulesNotAsked}) ||
