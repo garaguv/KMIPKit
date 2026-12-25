@@ -307,12 +307,43 @@ impl Client {
         request: &O,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let mut message = self.core.message(request, true, options)?;
+        let message = self.core.message(request, true, options)?;
+        self.payload_of(message, options).await
+    }
+
+    /// The payload of the answer to the one request of `message`.
+    async fn payload_of(
+        &mut self,
+        mut message: RequestMessage,
+        options: &CallOptions,
+    ) -> Result<Ttlv, Error> {
         let (response, _raw) = self
             .round_trip(&mut message, &options.settings, options.timeout)
             .await?;
+        self.core.payload(&message, &response, &options.settings)
+    }
+
+    /// Asks for an operation of a vendor, 0x80000000 to 0x8FFFFFFF, with the
+    /// fields of its payload, and returns the payload of the response as the
+    /// server sent it: what
+    /// [`Client::send_operation`](crate::Client::send_operation) of the
+    /// synchronous client does.
+    pub async fn send_operation(
+        &mut self,
+        number: u32,
+        payload: Vec<Ttlv>,
+        options: &CallOptions,
+    ) -> Result<Ttlv, Error> {
+        let started = Instant::now();
+        let operation = crate::protocol::Enumerated::<crate::spec::Operation>::Unknown(number);
+        let message = core::vendor_operation(number)
+            .and_then(|operation| self.core.message_of(operation, payload, true, options));
+        let result = match message {
+            Ok(message) => self.payload_of(message, options).await,
+            Err(error) => Err(error),
+        };
         self.core
-            .payload::<O>(&message, &response, &options.settings)
+            .traced(result, &options.settings, &operation, started)
     }
 
     /// Checks a request built by hand without sending it: what
@@ -544,10 +575,17 @@ impl Batch<'_, Client> {
     pub async fn send(self) -> Result<BatchResults, Error> {
         let started = Instant::now();
         let (client, mut sealed) = self.seal();
-        sealed.message.header.credentials = client.core.credentials.clone();
-        let answer = client
-            .round_trip(&mut sealed.message, &sealed.settings, sealed.timeout)
-            .await;
+        let written = client
+            .core
+            .write_header(&mut sealed.message, &sealed.header_fields);
+        let answer = match written {
+            Ok(()) => {
+                client
+                    .round_trip(&mut sealed.message, &sealed.settings, sealed.timeout)
+                    .await
+            }
+            Err(error) => Err(error),
+        };
         let reading = client.core.reading(&sealed.settings);
         let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
         client

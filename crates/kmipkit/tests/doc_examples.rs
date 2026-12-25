@@ -6926,6 +6926,25 @@ mod docs_rust_settings_3 {
     }
 }
 
+/// `docs/rust/settings.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_settings_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        use kmipkit::client::HeaderFields;
+
+        // A server that would answer with more than 64 KiB refuses instead.
+        let object = client
+            .get("payroll")
+            .header_fields(HeaderFields::new().maximum_response_size(65_536))
+            .send()?;
+        Ok(())
+    }
+}
+
 /// `docs/rust/shortcuts.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_shortcuts_1 {
@@ -7317,6 +7336,28 @@ mod docs_rust_vendors_6 {
         static MINE: Vendor = Vendor { product: "My KMS", tags: &TAGS, values: &[] };
 
         let client = Client::builder(host).vendor(&MINE).connect()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/vendors.md`, example 7.
+#[rustfmt::skip]
+mod docs_rust_vendors_7 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let tag: Vec<u8> = todo!();
+        use kmipkit::client::CallOptions;
+        use kmipkit::spec::Tag;
+        use kmipkit::ttlv::{Ttlv, Value};
+
+        // 0x80000001 stands for the number the vendor documents.
+        let asked = Ttlv::new(Tag::Comment, Value::TextString("hello".into()));
+        let answer = client.send_operation(0x8000_0001, vec![asked], &CallOptions::new())?;
+        for field in answer.children() {
+            println!("{}", field.tag);
+        }
         Ok(())
     }
 }

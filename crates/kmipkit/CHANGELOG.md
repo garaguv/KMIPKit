@@ -27,6 +27,15 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `Client::send_operation`, that of `aio::Client`, and `Batch::add_operation`: an operation of a vendor
+  (`0x80000000` to `0x8FFFFFFF`) by its number and the fields of its payload
+  ([vendors](../../docs/rust/vendors.md#operations-of-a-vendor)). `BatchResults::payload` gives the payload of any request of a batch as the server sent it.
+- `HeaderFields`, in `ClientBuilder::header_fields`, `Call::header_fields` and
+  `Batch::header_fields`: the fields of the request
+  header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/rust/settings.md#the-fields-of-the-request-header)).
+- `Batch::any_order`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
 - `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
 - `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
   program that acts as the server.
