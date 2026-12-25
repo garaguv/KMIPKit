@@ -74,9 +74,10 @@ if lacks:
     raise SystemExit("the server does not have: " + ", ".join(lacks))
 ```
 
-Some servers do not list everything they do, and an operation may be there
-but not be allowed to this client. Treat the answer as a help, and the error
-of the operation as what counts.
+Some servers do not say their profiles (Cosmian KMS 5.30.0 gives none), and
+a server may list an operation and refuse it to this client (Utimaco ESKM
+8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and
+the error of the operation as what counts.
 
 <!-- generated: reference -->
 

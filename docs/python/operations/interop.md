@@ -18,8 +18,7 @@ known state before each case. A server in production must not have it.
 
 ## Basic example
 
-Marks the start and the end of a test case. The server of a test session
-writes down what comes between them.
+Tells the server under test that a test case begins, and that it ends.
 
 ```python
 from kmipkit.constants import InteropFunction
@@ -73,6 +72,10 @@ def create_and_destroy(server: Client) -> None:
 for name, result in run(client, {"SKLC-M-1-21": create_and_destroy}).items():
     print(name, result)
 ```
+
+*Reset* puts the server as it was at the start of the test session, so it
+may delete what the server has. Never send it to a server that is used for
+anything but tests.
 
 <!-- generated: reference -->
 
