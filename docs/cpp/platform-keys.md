@@ -52,5 +52,13 @@ const kmipkit::Secret plaintext =
 ## The example
 
 [`signing_key.cpp`](../../bindings/cpp/examples/signing_key.cpp) has the callback with its
-pool. How to build and run it is in the
+pool, joined to no library.
+
+[`tls_key.cpp`](../../bindings/cpp/examples/tls_key.cpp), from 1.4.0 on, is a TLS 1.3 and 1.2
+server on it, with the `SSL_PRIVATE_KEY_METHOD` of BoringSSL and AWS-LC, for an EC or an RSA
+key. It prints the line of [the page for every language](../platform-keys.md), and it is run
+with BoringSSL on Windows and macOS in every change. The other libraries are not in the tests
+of the project.
+
+How to build and run them is in the
 [README of the examples](../../bindings/cpp/examples/README.md).
