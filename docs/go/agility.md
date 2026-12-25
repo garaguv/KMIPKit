@@ -362,7 +362,7 @@ request.
 | [`agility.Certificates`, `agility.RenewCertificate`](#certificates-that-expire-and-their-renewal) | `agility.CertificatesAsync`, `agility.RenewCertificateAsync` |
 
 With both, `ctx` is looked at before each request: the one under way is waited
-for, within the [timeouts](settings.md#timeouts) of the pool, because its
+for, within the [timeouts](settings.md#timeouts-and-retries) of the pool, because its
 answer may be the identifier of a new key.
 
 ```go
