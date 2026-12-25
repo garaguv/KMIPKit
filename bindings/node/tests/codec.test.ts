@@ -148,7 +148,10 @@ for (const [name, encoding] of Object.entries(Encoding)) {
       () => Item.decode(whole, encoding, undefined, { maxMessageSize: whole.length - 1 }),
       k.InvalidArgument,
     );
-    assert.throws(() => Item.decode(whole, encoding, undefined, { maxDepth: 1 }), k.InvalidArgument);
+    assert.throws(
+      () => Item.decode(whole, encoding, undefined, { maxDepth: 1 }),
+      k.InvalidArgument,
+    );
     assert.throws(() => Item.decode(whole, encoding, undefined, { maxDepth: -1 }), RangeError);
   });
 }

@@ -146,7 +146,7 @@ true
 | *Link* | `Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version |
 | *Protocol Version* | `Item.protocolVersion(version)`; read with `getProtocolVersion()` |
 | An item from TTLV, JSON or XML | `Item.decode(data, encoding?, naming?)` |
-| The same, from data the program does not trust | `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. Left out, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
+| The same, from data the program does not trust | `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. Left out, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
 
 | To read | Use |
 |---|---|
