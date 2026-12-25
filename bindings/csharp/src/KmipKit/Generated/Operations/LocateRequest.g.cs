@@ -60,15 +60,15 @@ public sealed class LocateRequest : Request<LocateResponse>
     }
 
     /// <summary>
-    /// *Storage Status Mask*: search online objects, archived ones or both
-    /// (online only, if absent).
+    /// *Storage Status Mask*: search online objects, archived ones,
+    /// destroyed ones or any combination (online only, if absent).
     /// Null if absent.
     /// </summary>
     public uint? StorageStatusMask { get; set; }
 
     /// <summary>
-    /// *Storage Status Mask*: search online objects, archived ones or both
-    /// (online only, if absent).
+    /// *Storage Status Mask*: search online objects, archived ones,
+    /// destroyed ones or any combination (online only, if absent).
     /// Null if absent.
     /// </summary>
     public LocateRequest WithStorageStatusMask(uint? value)

@@ -9,7 +9,7 @@ page. [vendors.md](../vendors.md) explains the cross-language rules and
 |---|---|
 | `KmipKit.Vendors.Cosmian` | Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`"Cosmian KMS"`). Generated from `vendors/`. |
 | `Vendor.Of(Cosmian.Product)`, `Vendor.Of(Cosmian.Product, 5, 30, 0)` | Declares that the server is this product (unversioned or at `major.minor.patch`). |
-| `ClientOptions.WithVendor(vendor)`, `client.AddVendor(vendor)` | Registers the vendor product on a connection so version checks and JSON/XML vendor names apply. |
+| `ClientOptions.WithVendor(vendor)`, `client.AddVendor(vendor)` | Registers the vendor product on a connection: a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML are read; they are written only with `ExtensionNames.ByName` ([below](#json-and-xml)). |
 | `KmipKit.Vendors.CosmianCertificateAttributes` | Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](#cosmian-kms-certificate-attributes)). |
 | `Attributes.AddItem(item)` | Adds a vendor attribute alongside standard attributes. |
 | `GetAttributes(id).WithAttribute(reference)`, `DeleteAttribute(id, reference)` | Queries or deletes a vendor attribute by *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |

@@ -79,7 +79,7 @@ while the loop runs do not move the pages.
 |---|---|---|
 | `maximum_items` | `Option<i32>` | *Maximum Items*: return at most this many identifiers. |
 | `offset_items` | `Option<i32>` | *Offset Items*: skip this many matches first. |
-| `storage_status_mask` | `Option<StorageStatusMask>` | *Storage Status Mask*: search online objects, archived ones or both (online only, if absent). |
+| `storage_status_mask` | `Option<StorageStatusMask>` | *Storage Status Mask*: search online objects, archived ones, destroyed ones or any combination (online only, if absent). |
 | `object_group_member` | `Option<Enumerated<ObjectGroupMember>>` | *Object Group Member*: which members of an object group to return. KMIP 2.x. |
 | `object_class_mask` | `Option<ObjectClassMask>` | *Object Class Mask*: which classes of object to search (user objects only, if absent). KMIP 3.0. |
 | `attributes` | `Vec<Attribute>` | *Attributes* an object must have to match; all objects match if empty. |

@@ -134,6 +134,7 @@ ResponseMessage
 
 kmip: failed: KMIP server: Get refused (Item Not Found): "no object there is no such object"
 kmip: hint: no object has that identifier for this client: `Client.locate` finds objects by name or other attributes.
+kmip: call Get took 421.302us: SERVER (Item Not Found)
 ```
 
 | `event.kind()` | When | Also in the `Event` |

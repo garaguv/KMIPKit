@@ -23,5 +23,7 @@ dotnet test bindings/csharp-aspnetcore/KmipKit.AspNetCore.sln
 ```
 
 The guide: [ASP.NET Core](https://github.com/garaguv/KMIPKit/blob/main/docs/csharp/aspnetcore.md). The example
-application: [`examples/Program.cs`](https://github.com/garaguv/KMIPKit/blob/main/bindings/csharp-aspnetcore/examples/Program.cs). The changes:
+applications: [`examples/Program.cs`](https://github.com/garaguv/KMIPKit/blob/main/bindings/csharp-aspnetcore/examples/Program.cs),
+[`examples/FieldEncryption`](https://github.com/garaguv/KMIPKit/blob/main/bindings/csharp-aspnetcore/examples/FieldEncryption/Program.cs) (an encrypted column) and
+[`examples/Tokens`](https://github.com/garaguv/KMIPKit/blob/main/bindings/csharp-aspnetcore/examples/Tokens/Program.cs) (signed tokens and their JWK Set). The changes:
 [CHANGELOG.md](https://github.com/garaguv/KMIPKit/blob/main/bindings/csharp-aspnetcore/CHANGELOG.md). Licence: Apache-2.0.

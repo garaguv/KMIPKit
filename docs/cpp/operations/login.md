@@ -73,7 +73,7 @@ client.remove_credential(credential);
 
 - **The ticket is a credential**: who has it is the client. Keep it as a password, and end it with *Logout*.
 - **The ticket is not sent by itself**: it goes as a credential in the requests that follow.
-- **Few servers have it**: most authenticate with the certificate of the TLS connection.
+- **The ticket may not be what authenticates**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 give a ticket, and also do the request without any credential.
 
 ## Related
 

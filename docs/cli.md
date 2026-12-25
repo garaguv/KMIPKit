@@ -153,8 +153,8 @@ ca: /home/ana/kms/ca.pem (file)
 host: localhost (file)
 port: 1 (flag)
 ...
-not connected: (CONNECTION) KMIPKit: could not connect to localhost:1: Connection refused
-hint: check --host and --port, that the server runs, and the TLS files: --ca for its certificate, --cert and --key if it asks for a client certificate, --server-name if its certificate has another name
+not connected: (CONNECTION) KMIPKit: could not connect to localhost:1 (connection refused)
+hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).; check --host and --port, that the server runs, and the TLS files: --ca for its certificate, --cert and --key if it asks for a client certificate, --server-name if its certificate has another name
 ```
 
 ## The commands
@@ -351,7 +351,7 @@ the certificate. Who has the names then depends on the operation. With
 not what it had to be, with no link to the public key asked for, or not valid
 yet. With *Re-certify* the server moves them itself, before the new one can be
 compared: it has them whatever the problem is
-([more](certificates.md#what-it-does-in-this-order)). Many servers do not have *Re-certify*:
+([more](certificates.md#what-it-does-in-this-order)). A server may not have *Re-certify* (PQCToday KMIP 0.17.0 does not):
 [what to do then](certificates.md#a-server-that-cannot-renew).
 
 ```text
@@ -478,7 +478,7 @@ file says it: verified only when it is opened) and its sizes.
 ```text
 $ kmipkit inspect q4.pdf.sealed
 q4.pdf.sealed: sealed with the KMS key 9a1d... (as the file says, not yet verified)
-segments of 65536 bytes; 1048706 bytes sealed, 1048576 bytes of plaintext
+segments of 65536 bytes; 1049011 bytes sealed, 1048576 bytes of plaintext
 ```
 
 ### `kmipkit policy validate PATH`

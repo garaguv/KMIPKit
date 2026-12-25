@@ -41,7 +41,7 @@ NOT_THERE = (ResultReason.OBJECT_NOT_FOUND, ResultReason.ITEM_NOT_FOUND)
 
 
 def erase(identifier: str) -> None:
-    client.destroy(identifier)  # the key has to be Deactivated or Compromised
+    client.destroy(identifier)  # the key must not be Active
     client.obliterate(unique_identifier=identifier)
     try:
         client.get_attributes(identifier)
@@ -71,7 +71,7 @@ No fields.
 ## What can go wrong
 
 - **The connection is in 2.0 or 2.1**: the library refuses it before sending anything.
-- **The server refuses**: the standard asks for a special permission, and a server may keep it for its administrators.
+- **The server refuses**: KMIP asks for a special permission, and Utimaco ESKM 8.54.9 denies the operation.
 - **It cannot be undone, and leaves no record** of the object.
 
 ## Related

@@ -61,8 +61,8 @@ given, and that the certificate is for the host:
 | `serverName` | The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel |
 | `insecureSkipVerification: true` | No verification at all. Only for a test with throwaway certificates. |
 
-A KMIP server usually has a private authority: without `caFile` the
-handshake fails with a `TlsError`
+With a server whose certificate is of a private authority, the handshake
+fails with a `TlsError` without `caFile`
 ([what that looks like](troubleshooting.md#the-servers-certificate-is-not-trusted)).
 
 ```ts
@@ -79,7 +79,8 @@ await byAddress.close();
 
 ## Client certificates: mutual TLS
 
-Most KMIP servers know the user by the certificate the client presents. Give
+A KMIP server knows the user by the certificate the client presents: the
+profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it. Give
 it in one of three ways:
 
 | Options | Format |
@@ -167,7 +168,7 @@ connection used last, which is known from the moment the pool is made.
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may take KMIP
-in HTTPS requests too, usually on another port, and in JSON or XML:
+in HTTPS requests too, perhaps on another port, and in JSON or XML:
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -317,7 +318,7 @@ await acme.close();
 `username` and `password` make a *Username and Password* credential, sent in
 the header of every request, besides the client certificate. A trace or a
 preview shows the size of the password, not its value. Any other credential
-is a *Credential* structure:
+is a *Credential* structure, given in `credentials` (from 1.4.0 on):
 
 ```ts
 import { AsyncPool, CredentialType, Item, Tag } from 'kmipkit';
@@ -413,9 +414,9 @@ await client.close();
 ```
 
 `retry: { attempts: 0 }` never sends anything twice. How the waits add up is
-the same in every language: [connections.md](../connections.md). There is no
-`AbortSignal` for a call: the timeout is what bounds it
-([why](concurrency.md#a-call-cannot-be-interrupted)).
+the same in every language: [connections.md](../connections.md). A call of an
+`AsyncPool` takes an `AbortSignal` too
+([cancelling a request](concurrency.md#cancelling-a-request)).
 
 ## Closing
 

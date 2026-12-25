@@ -74,6 +74,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_async_pool': 'AsyncPool',
   'kmip_async_pool_add_credential': 'AsyncPool.addCredential',
   'kmip_async_pool_add_vendor': 'AsyncPool.addVendor',
+  'kmip_async_pool_cancel': 'Call.signal',
   'kmip_async_pool_copy_tls_detail': 'AsyncPool.tlsDetails',
   'kmip_async_pool_idle': 'AsyncPool.idle',
   'kmip_async_pool_in_flight': 'AsyncPool.inFlight',

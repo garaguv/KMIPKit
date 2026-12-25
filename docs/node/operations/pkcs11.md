@@ -97,8 +97,8 @@ KMIP.
 | Field | Type | What it is |
 |---|---|---|
 | `interface` | `string` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `number` | **Required.** *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlationValue` | `Uint8Array` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `number` | **Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlationValue` | `Uint8Array` | *Correlation Value*: the one an earlier response had, if any; it must be sent back. |
 | `inputParameters` | `Uint8Array` | *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says. |
 
 ## The response
@@ -106,16 +106,16 @@ KMIP.
 | Field | Type | What it is |
 |---|---|---|
 | `interface` | `string \| null` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `number` | *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlationValue` | `Buffer \| null` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `number` | *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlationValue` | `Buffer \| null` | *Correlation Value*: a value of the server's, which the next request must send back. |
 | `outputParameters` | `Buffer \| null` | *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says. |
 | `returnCode` | `number` | *PKCS#11 Return Code*: a `CK_RV` value. |
 
 ## What can go wrong
 
 - **The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`.
-- **The correlation value has to be sent back**: it is the session of PKCS#11.
-- **Few servers have it.**
+- **The correlation value has to be sent back**: the one an answer brings goes in the next request.
+- **None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP.
 
 ## Related
 

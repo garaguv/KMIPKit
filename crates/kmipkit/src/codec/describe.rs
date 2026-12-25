@@ -47,7 +47,8 @@ const PUBLIC: [Tag; 6] = [
 ];
 
 /// Writes `item` as indented text, one item per line, safe to put in a
-/// log: every value that may be a secret is replaced by its size.
+/// log: every value that may be a secret is hidden. Of bytes it shows the
+/// size (`(32 bytes, hidden)`); of a text or a number, nothing (`(hidden)`).
 ///
 /// A tree cannot tell a key from a certificate, so **every** Byte String
 /// and Big Integer is hidden, and so is every text and number that a

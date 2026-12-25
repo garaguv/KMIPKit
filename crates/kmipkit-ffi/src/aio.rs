@@ -6,13 +6,17 @@
 //! function, and the function is called on that thread when the answer
 //! arrives; the call that gave it returns at once.
 
+use std::collections::HashMap;
 use std::ffi::{c_char, c_void};
+use std::future::poll_fn;
 use std::io;
-use std::sync::{Arc, Condvar, Mutex, PoisonError};
+use std::pin::{Pin, pin};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::task::Poll;
 use std::thread;
 use std::time::Duration;
 
-use kmipkit::aio::{AsyncTransport, Exchange, Pool};
+use kmipkit::aio::{AsyncTransport, Exchange, Pool, PooledClient};
 use kmipkit::protocol::operations::{Operation, Response};
 use kmipkit::transport::tls::TlsDetails;
 use kmipkit::transport::{self, Encoding, Received, tls};
@@ -54,43 +58,116 @@ pub type kmip_batch_completion = Option<
     unsafe extern "C" fn(*mut c_void, kmip_status, *const kmip_batch_results, *const kmip_error),
 >;
 
-/// How many requests are in flight, and a way to wait until none is.
+/// The requests in flight, and a way to wait until there is none.
 #[derive(Default)]
 struct InFlight {
-    count: Mutex<usize>,
+    requests: Mutex<Requests>,
     none: Condvar,
 }
 
+/// By a number of their own: the address of the `user` each was given with,
+/// and what cancels it, once.
+#[derive(Default)]
+struct Requests {
+    last: u64,
+    each: HashMap<u64, (usize, Option<oneshot::Sender<()>>)>,
+}
+
 impl InFlight {
-    fn count(&self) -> std::sync::MutexGuard<'_, usize> {
-        self.count
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    fn requests(&self) -> MutexGuard<'_, Requests> {
+        self.requests.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn one_more(self: &Arc<Self>) -> Flight {
-        *self.count() += 1;
-        Flight(Arc::clone(self))
+    fn count(&self) -> usize {
+        self.requests().each.len()
+    }
+
+    /// One more, and what is told if it is cancelled.
+    fn one_more(self: &Arc<Self>, user: *mut c_void) -> (Flight, oneshot::Receiver<()>) {
+        let (cancel, cancelled) = oneshot::channel();
+        let mut requests = self.requests();
+        requests.last += 1;
+        let number = requests.last;
+        requests.each.insert(number, (user.addr(), Some(cancel)));
+        (Flight(Arc::clone(self), number), cancelled)
+    }
+
+    /// Cancels those given with `user`, and says how many.
+    fn cancel(&self, user: *const c_void) -> usize {
+        let mut requests = self.requests();
+        let given = requests.each.values_mut();
+        given
+            .filter(|(of, _)| *of == user.addr())
+            .filter_map(|(_, cancel)| cancel.take()?.send(()).ok())
+            .count()
     }
 
     fn wait_for_none(&self) {
-        let mut count = self.count();
-        while *count != 0 {
-            count = self
+        let mut requests = self.requests();
+        while !requests.each.is_empty() {
+            requests = self
                 .none
-                .wait(count)
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
+                .wait(requests)
+                .unwrap_or_else(PoisonError::into_inner);
         }
     }
 }
 
 /// One request in flight: counted while it lives.
-struct Flight(Arc<InFlight>);
+struct Flight(Arc<InFlight>, u64);
 
 impl Drop for Flight {
     fn drop(&mut self) {
-        *self.0.count() -= 1;
+        self.0.requests().each.remove(&self.1);
         self.0.none.notify_all();
+    }
+}
+
+/// What `work` gives, or `None` if it was cancelled before it ended.
+async fn until<T>(
+    work: impl Future<Output = T>,
+    cancelled: &mut oneshot::Receiver<()>,
+) -> Option<T> {
+    // Before it begins, for it may send something at once.
+    if cancelled.try_recv().is_ok() {
+        return None;
+    }
+    let mut work = pin!(work);
+    poll_fn(|context| match work.as_mut().poll(context) {
+        Poll::Ready(done) => Poll::Ready(Some(done)),
+        Poll::Pending => Pin::new(&mut *cancelled).poll(context).map(|_| None),
+    })
+    .await
+}
+
+impl kmip_async_pool {
+    /// Runs `work` with a client of the pool, on its thread, and gives what
+    /// comes of it to `finish`: a failure, if the request is cancelled before
+    /// it ends, once its connection is closed.
+    fn spawn<F, T, W>(
+        &self,
+        completion: Completion<F>,
+        work: impl FnOnce(PooledClient) -> W + Send + 'static,
+        finish: impl FnOnce(Completion<F>, Result<T, Failure>) + Send + 'static,
+    ) where
+        F: Finish + 'static,
+        T: Send + 'static,
+        W: Future<Output = Result<T, Error>> + Send,
+    {
+        let (flight, mut cancelled) = self.in_flight.one_more(completion.user);
+        let completion = completion.armed(flight);
+        let connections = self.pool.clone();
+        self.runtime.spawn(async move {
+            let result = match until(connections.get(), &mut cancelled).await {
+                Some(Ok(client)) => match until(work(client), &mut cancelled).await {
+                    Some(done) => done.map_err(Failure::from),
+                    None => Err(Failure::Cancelled { sent: true }),
+                },
+                Some(Err(error)) => Err(error.into()),
+                None => Err(Failure::Cancelled { sent: false }),
+            };
+            finish(completion, result);
+        });
     }
 }
 
@@ -230,12 +307,10 @@ impl<F: Finish> Completion<F> {
 }
 
 impl Completion<Callback> {
-    fn complete<Rs: Structure>(self, result: Result<Rs::Rust, Error>, context: Context) {
+    fn complete<Rs: Structure>(self, result: Result<Rs::Rust, Failure>, context: Context) {
         let mut owner = kmip_owner::default();
         let mut structure = Rs::empty();
-        let written = result
-            .map_err(Failure::from)
-            .and_then(|response| structure.write(&response, &mut owner, context));
+        let written = result.and_then(|response| structure.write(&response, &mut owner, context));
         match written {
             Ok(()) => {
                 let (function, user, _flight) = self.take();
@@ -250,10 +325,8 @@ impl Completion<Callback> {
 
     /// Calls the function with what the server said it is, lent for the
     /// call as a response structure is.
-    fn complete_detected(self, result: Result<kmipkit::profiles::Detected, Error>) {
-        let detected = result
-            .map_err(Failure::from)
-            .and_then(crate::detect::kmip_detected::new);
+    fn complete_detected(self, result: Result<kmipkit::profiles::Detected, Failure>) {
+        let detected = result.and_then(crate::detect::kmip_detected::new);
         match detected {
             Ok(detected) => {
                 let (function, user, _flight) = self.take();
@@ -266,7 +339,7 @@ impl Completion<Callback> {
         }
     }
 
-    fn complete_raw(self, result: Result<Ttlv, Error>) {
+    fn complete_raw(self, result: Result<Ttlv, Failure>) {
         match result {
             Ok(payload) => {
                 let (function, user, _flight) = self.take();
@@ -275,7 +348,7 @@ impl Completion<Callback> {
                 // gave; the payload lives until it returns.
                 unsafe { function(user, KMIP_STATUS_OK, payload.cast(), std::ptr::null()) };
             }
-            Err(error) => self.fail(Failure::from(error)),
+            Err(failure) => self.fail(failure),
         }
     }
 }
@@ -374,7 +447,34 @@ pub unsafe extern "C" fn kmip_async_pool_version(pool_pointer: *const kmip_async
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_pool_in_flight(pool_pointer: *const kmip_async_pool) -> usize {
     guard_value(0, || {
-        pool(pool_pointer).map_or(0, |pool| *pool.in_flight.count())
+        pool(pool_pointer).map_or(0, |pool| pool.in_flight.count())
+    })
+}
+
+/// Cancels the requests in flight that were given with this `user`, whatever
+/// function gave them (`kmip_async_send_with`, `kmip_async_batch_send`,
+/// `kmip_async_retire`...), and returns how many. From 1.4.0 on.
+///
+/// Each still has its completion function called, once and on the thread of
+/// the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer
+/// arrived first. If it was still waiting for a connection nothing was sent
+/// (`kmip_error_nothing_was_sent`). If not, the exchange is abandoned: its
+/// connection is closed, and the next request opens another.
+/// **Nothing is undone in the server**, which may have done the request, or
+/// be doing it. Over a `kmip_async_transport` it is closed, and the pool sends no more.
+///
+/// It does not wait, and may be called from any thread, a completion function
+/// included, and while `kmip_async_pool_free` waits, if a request with this
+/// `user` is known to be in flight. Do not give the `user` of a request whose
+/// function has returned: another may have the same address by then. 0 if
+/// `pool` is null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_pool_cancel(
+    pool_pointer: *const kmip_async_pool,
+    user: *const c_void,
+) -> usize {
+    guard_value(0, || {
+        pool(pool_pointer).map_or(0, |pool| pool.in_flight.cancel(user))
     })
 }
 
@@ -601,6 +701,7 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// returned, closes the connections and stops the thread. Not to be called
 /// on the thread of the pool: from a completion function, a trace function,
 /// a request hook or a function of a `kmip_async_transport`. Null is accepted.
+/// `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
 ///
 /// A request a `kmip_async_transport` never answers fails when its time is
 /// over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -707,8 +808,8 @@ pub struct kmip_async_transport {
     pub exchange:
         Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, *mut kmip_async_reply)>,
     /// Called once, when the pool will give the transport no more requests:
-    /// when an exchange fails or its time runs out (before the completion
-    /// function of that request), since a late answer must not be read as
+    /// when an exchange fails, its time runs out or it is cancelled (before the
+    /// completion function of that request), since a late answer must not be read as
     /// the answer to the next request; when the pool is freed (before
     /// `kmip_async_pool_free` returns); or by `kmip_async_pool_over` itself
     /// when it fails after taking the transport. An answer that cannot be
@@ -861,24 +962,19 @@ impl Visitor for Launch<'_> {
         // SAFETY: the structure is the one of the operation (kmipkit.h).
         let (request, call) =
             unsafe { operations::called::<Rq>(self.request, self.call, context) }?;
-        let connections = self.pool.pool.clone();
-        let completion = self.completion.armed(self.pool.in_flight.one_more());
-        let raw = self.raw;
-        self.pool.runtime.spawn(async move {
-            if raw {
-                let result = async {
-                    let mut client = connections.get().await?;
-                    client.send_raw(&request, &call.options).await
-                };
-                completion.complete_raw(result.await);
-            } else {
-                let result = async {
-                    let mut client = connections.get().await?;
-                    client.send_with(&request, &call.options).await
-                };
-                completion.complete::<Rs>(result.await, context);
-            }
-        });
+        if self.raw {
+            self.pool.spawn(
+                self.completion,
+                async move |mut client| client.send_raw(&request, &call.options).await,
+                Completion::complete_raw,
+            );
+        } else {
+            self.pool.spawn(
+                self.completion,
+                async move |mut client| client.send_with(&request, &call.options).await,
+                move |completion, result| completion.complete::<Rs>(result, context),
+            );
+        }
         Ok(())
     }
 }
@@ -1158,19 +1254,17 @@ pub unsafe extern "C" fn kmip_async_retire(
         let reason = RevocationReason::decode(reason, Tag::RevocationReason, context.version)
             .map_err(|_| Failure::argument("reason: not a Revocation Reason"))?;
         let id = Identifier::from(id);
-        let completion = Completion::new(function, user).armed(pool.in_flight.one_more());
-        let connections = pool.pool.clone();
-        pool.runtime.spawn(async move {
-            let result = async {
-                let mut client = connections.get().await?;
+        pool.spawn(
+            Completion::new(function, user),
+            async move |mut client| {
                 let mut call = client.retire(id, reason);
                 if state != 0 {
                     call = call.state(Enumerated::from_value(state));
                 }
                 call.send().await
-            };
-            completion.complete::<kmip_destroy_response>(result.await, context);
-        });
+            },
+            move |completion, result| completion.complete::<kmip_destroy_response>(result, context),
+        );
         Ok(())
     })
 }
@@ -1200,15 +1294,11 @@ pub unsafe extern "C" fn kmip_async_detect_profile(
         let pool = pool(pool_pointer)?;
         let function =
             completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
-        let completion = Completion::new(function, user).armed(pool.in_flight.one_more());
-        let connections = pool.pool.clone();
-        pool.runtime.spawn(async move {
-            let result = async {
-                let mut client = connections.get().await?;
-                client.detect_profile().await
-            };
-            completion.complete_detected(result.await);
-        });
+        pool.spawn(
+            Completion::new(function, user),
+            async move |mut client| client.detect_profile().await,
+            Completion::complete_detected,
+        );
         Ok(())
     })
 }
@@ -1268,11 +1358,10 @@ pub unsafe extern "C" fn kmip_async_batch_send(
         let settings = batch.settings;
         let timeout = batch.timeout;
         let correlation = batch.client_correlation_value.clone();
-        let (connections, context) = (pool.pool.clone(), pool.context);
-        let completion = Completion::new(function, user).armed(pool.in_flight.one_more());
-        pool.runtime.spawn(async move {
-            let sent = async {
-                let mut client = connections.get().await?;
+        let context = pool.context;
+        pool.spawn(
+            Completion::new(function, user),
+            async move |mut client| {
                 let mut real = client.batch();
                 if let Some(option) = on_error {
                     real = real.on_error(option);
@@ -1292,22 +1381,22 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                     outcomes.push(waiting.add_async(&mut real, ephemeral.contains(&index))?);
                 }
                 let results = real.send().await?;
-                Ok::<_, Error>(kmip_batch_results {
+                Ok(kmip_batch_results {
                     results,
                     outcomes,
                     context,
                 })
-            };
-            match sent.await {
+            },
+            |completion, sent| match sent {
                 Ok(results) => {
                     let (function, user, _flight) = completion.take();
                     // SAFETY: the function the caller gave, with the user
                     // it gave; the results live until it returns.
                     unsafe { function(user, KMIP_STATUS_OK, &results, std::ptr::null()) };
                 }
-                Err(error) => completion.fail(Failure::from(error)),
-            }
-        });
+                Err(failure) => completion.fail(failure),
+            },
+        );
         Ok(())
     })
 }
@@ -1334,7 +1423,7 @@ mod tests {
     fn a_pool_is_used_while_it_waits_for_being_freed() {
         let pool = Box::into_raw(Box::new(idle(Version::V2_1)));
         // SAFETY: the pool just made, alive until it is freed below.
-        let flight = unsafe { &*pool }.in_flight.one_more();
+        let (flight, _) = unsafe { &*pool }.in_flight.one_more(std::ptr::null_mut());
         let shared = std::sync::atomic::AtomicPtr::new(pool);
         let function = thread::spawn(move || {
             thread::sleep(std::time::Duration::from_millis(50));
@@ -1413,11 +1502,12 @@ mod tests {
         let in_flight = Arc::new(InFlight::default());
         drop(Completion::<Callback>::new(record, std::ptr::null_mut()));
         assert_eq!(STATUS.load(Ordering::SeqCst), u32::MAX);
-        let completion =
-            Completion::<Callback>::new(record, std::ptr::null_mut()).armed(in_flight.one_more());
-        assert_eq!(*in_flight.count(), 1);
+        let null = std::ptr::null_mut();
+        let (flight, _) = in_flight.one_more(null);
+        let completion = Completion::<Callback>::new(record, null).armed(flight);
+        assert_eq!(in_flight.count(), 1);
         drop(completion);
         assert_eq!(STATUS.load(Ordering::SeqCst), KMIP_STATUS_INTERNAL);
-        assert_eq!(*in_flight.count(), 0);
+        assert_eq!(in_flight.count(), 0);
     }
 }

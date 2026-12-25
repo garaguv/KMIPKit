@@ -489,7 +489,7 @@ void kmip_string_free(char *text);
 
 /**
  * What a function returns: `0` if it worked, the number of an
- * `ErrorKind` if the library failed, or one of the two numbers below.
+ * `ErrorKind` if the library failed, or one of the numbers below.
  */
 typedef uint32_t kmip_status;
 
@@ -510,6 +510,12 @@ typedef uint32_t kmip_status;
  * and nothing was sent (`kmip_error_nothing_was_sent`).
  */
 #define KMIP_STATUS_INTERNAL 101u
+
+/**
+ * The program cancelled the request (`kmip_async_pool_cancel`): not
+ * `KMIP_STATUS_TIMEOUT`, for no time ran out. From 1.4.0 on.
+ */
+#define KMIP_STATUS_CANCELLED 102u
 
 /**
  * Where an error comes from (`kmip_error_origin`): the library, with no
@@ -3890,6 +3896,27 @@ uint32_t kmip_async_pool_version(const kmip_async_pool *pool_pointer);
 size_t kmip_async_pool_in_flight(const kmip_async_pool *pool_pointer);
 
 /**
+ * Cancels the requests in flight that were given with this `user`, whatever
+ * function gave them (`kmip_async_send_with`, `kmip_async_batch_send`,
+ * `kmip_async_retire`...), and returns how many. From 1.4.0 on.
+ *
+ * Each still has its completion function called, once and on the thread of
+ * the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer
+ * arrived first. If it was still waiting for a connection nothing was sent
+ * (`kmip_error_nothing_was_sent`). If not, the exchange is abandoned: its
+ * connection is closed, and the next request opens another.
+ * **Nothing is undone in the server**, which may have done the request, or
+ * be doing it. Over a `kmip_async_transport` it is closed, and the pool sends no more.
+ *
+ * It does not wait, and may be called from any thread, a completion function
+ * included, and while `kmip_async_pool_free` waits, if a request with this
+ * `user` is known to be in flight. Do not give the `user` of a request whose
+ * function has returned: another may have the same address by then. 0 if
+ * `pool` is null.
+ */
+size_t kmip_async_pool_cancel(const kmip_async_pool *pool_pointer, const void *user);
+
+/**
  * How many connections the pool may have open at once.
  */
 size_t kmip_async_pool_size(const kmip_async_pool *pool_pointer);
@@ -4032,6 +4059,7 @@ kmip_status kmip_async_pool_set_request_hook(
  * returned, closes the connections and stops the thread. Not to be called
  * on the thread of the pool: from a completion function, a trace function,
  * a request hook or a function of a `kmip_async_transport`. Null is accepted.
+ * `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -4087,8 +4115,8 @@ typedef struct kmip_async_transport {
     void (*exchange)(void *, const uint8_t *, size_t, kmip_async_reply *);
     /**
      * Called once, when the pool will give the transport no more requests:
-     * when an exchange fails or its time runs out (before the completion
-     * function of that request), since a late answer must not be read as
+     * when an exchange fails, its time runs out or it is cancelled (before the
+     * completion function of that request), since a late answer must not be read as
      * the answer to the next request; when the pool is freed (before
      * `kmip_async_pool_free` returns); or by `kmip_async_pool_over` itself
      * when it fails after taking the transport. An answer that cannot be
@@ -4762,8 +4790,8 @@ kmip_status kmip_register_request_set_object(
  * 6.1.15), and a Compromised one becomes Destroyed Compromised (the state
  * model, section 4.57), so an Active object must be revoked first; and a
  * server may refuse to revoke an object that is not Active (Cosmian KMS
- * 5.30.0 refuses it for a Pre-Active one). So it sends, in this order,
- * each in a message of its own:
+ * 5.30.0 refuses it for a Pre-Active one, unless the reason is a
+ * compromise). So it sends, in this order, each in a message of its own:
  *
  * 1. *Get Attributes* of the object's *State*, unless `state` gives it
  *    (`KMIP_STATE_*`; 0: read it). Only the state is read: an attribute

@@ -113,6 +113,7 @@ any other setting of the connection: it is an error that says so. Give them as
 files only the program's user can read, from what your platform has for it: a
 systemd credential, a volume of the orchestrator, a certificate the machine
 renews by itself. What is gained is that there is one such secret instead of
-many, it can be revoked in one place, and the KMS records who read what.
+many, it can be revoked in one place, and the logs of the KMS, where it keeps
+them, say who read what.
 
 In the KMS, let that client read its own secrets and nothing else.

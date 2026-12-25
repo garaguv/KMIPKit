@@ -67,7 +67,8 @@ as a `str`. The other forms the specification allows are made by `Id`:
 
 An `Id` is a frozen dataclass of `kind` (`IdKind.TEXT`,
 `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX`),
-`text` and `number`; `str()` of it is its text. A form the KMIP version of the connection does not
+`text` and `number`; `str()` of it is its text, or its form and its number
+(`PLACEHOLDER:1`) when it has none. A form the KMIP version of the connection does not
 have is refused before it is sent
 ([as here](diagnostics.md#checking-and-previewing-a-request)).
 Inside an item built by hand, where the library cannot know the version,
@@ -77,10 +78,11 @@ that version does: a Text String before 3.0, an Identifier from 3.0.
 ## Attributes
 
 `Attributes` is a list of items, each an attribute. Its `add_*` methods
-check that the tag is one the attribute can have with that type, and return
-the list, so that they chain. Whether the KMIP version of the connection has
-the attribute is checked when the request is sent (`InvalidRequest`, with
-`is_not_in_version`).
+check that the number is a tag and that the value is of the type and in
+its range (`TypeError`, `ValueError`), and return the list, so that they chain. Whether the
+attribute has that type in KMIP, and whether the KMIP version of the
+connection has the attribute, is checked when the request is sent
+(`InvalidRequest`, with `is_not_in_version` for the version).
 
 <!-- python-example: bindings/python/tests/guide.py#attributes -->
 ```python
@@ -186,7 +188,7 @@ Encrypt | Decrypt
 | A value | `get_integer()`, `get_long_integer()`, `get_enumeration()`, `get_boolean()`, `get_date_time()`, `get_interval()`, `get_text()`, `get_bytes()`; or `value`, whatever the type |
 | What is inside a structure | `len(item)`, `item[i]`, iteration, `child(tag)` (the first directly inside), `children(tag)` (all of them), `find(tag)` (the first at any depth) |
 | The key of an object | `item.key_bytes(version)`: the *Key Material* of a Symmetric Key, a Secret Data, a key in PKCS #8... in a format whose material is bytes, as long as it is not wrapped. Anything else (a certificate, a wrapped key, a transparent format) raises `InvalidArgument`, whose message says why and whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`) |
-| It as text for a person | `item.describe()`: names, and the size instead of every Byte String, Big Integer and password |
+| It as text for a person | `item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password |
 | It encoded | `item.encode(encoding, naming=None)`: TTLV, or the UTF-8 text of JSON or XML |
 
 - What is read from an item (`item[0]`, `child`, `find`, iterating) is a
@@ -433,7 +435,7 @@ And the numbers of the library itself:
 
 | Enumeration | Members | Used by |
 |---|---|---|
-| `Status` | `Status.OK`, `Status.CONFIGURATION`, `Status.CONNECTION`, `Status.TIMEOUT`, `Status.TLS`, `Status.INVALID_REQUEST`, `Status.INVALID_RESPONSE`, `Status.SERVER`, `Status.PENDING`, `Status.NOT_PERFORMED`, `Status.POOL_TIMEOUT`, `Status.NO_COMMON_VERSION`, `Status.HTTP`, `Status.LISTENER_CLOSED`, `Status.REFUSED`, `Status.INTEGRITY`, `Status.INVALID_ARGUMENT`, `Status.INTERNAL` | `KmipError.kind` ([exceptions](errors.md)) |
+| `Status` | `Status.OK`, `Status.CONFIGURATION`, `Status.CONNECTION`, `Status.TIMEOUT`, `Status.TLS`, `Status.INVALID_REQUEST`, `Status.INVALID_RESPONSE`, `Status.SERVER`, `Status.PENDING`, `Status.NOT_PERFORMED`, `Status.POOL_TIMEOUT`, `Status.NO_COMMON_VERSION`, `Status.HTTP`, `Status.LISTENER_CLOSED`, `Status.REFUSED`, `Status.INTEGRITY`, `Status.INVALID_ARGUMENT`, `Status.INTERNAL`, `Status.CANCELLED` | `KmipError.kind` ([exceptions](errors.md)) |
 | `Version` | `Version.V2_0`, `Version.V2_1`, `Version.V3_0`: the major in the high byte, the minor in the low (`0x0201`); `str()` writes `2.1`, and a version the library does not speak (`Version(0x0104)`, `1.4`) is one too | `Options.versions`, `Client.version`, `AsyncPool.version`, `Item.get_protocol_version` |
 | `Encoding` | `Encoding.TTLV`, `Encoding.JSON`, `Encoding.XML` | `Options.encoding`, `Item.encode` |
 | `TlsVersion` | `TlsVersion.TLS_1_2`, `TlsVersion.TLS_1_3` | `Options.minimum_tls_version`, `Options.maximum_tls_version` |
@@ -455,6 +457,7 @@ And the numbers of the library itself:
 | `IdKind` | `IdKind.TEXT`, `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX` | `Id.kind` |
 | `DataKind` | `DataKind.BYTES`, `DataKind.OUTPUT_OF`, `DataKind.INDEX` | `DataSource.kind` |
 | `Origin` | `Origin.LIBRARY`, `Origin.SERVER` | `KmipError.origin` ([exceptions](errors.md#the-servers-or-the-librarys)) |
+| `TtlvProblem` | `TtlvProblem.TRUNCATED`, `TtlvProblem.TRAILING_BYTES`, `TtlvProblem.TOO_LARGE`, `TtlvProblem.TOO_DEEP`, `TtlvProblem.INVALID_TAG`, `TtlvProblem.UNKNOWN_ITEM_TYPE`, `TtlvProblem.INVALID_LENGTH`, `TtlvProblem.INVALID_BOOLEAN`, `TtlvProblem.INVALID_UTF8`, `TtlvProblem.STRUCTURE_OVERRUN`, `TtlvProblem.NOT_A_STRUCTURE` | `ErrorValues.ttlv_problem` ([exceptions](errors.md)). From 1.4.0 on |
 | `LogLevel` | `LogLevel.OFF`, `LogLevel.ERROR`, `LogLevel.WARN`, `LogLevel.INFO`, `LogLevel.DEBUG`, `LogLevel.TRACE` | the native library; a program gives the levels of `logging` ([its logs](diagnostics.md#the-librarys-logs)) |
 | `TlsDetail` | `TlsDetail.VERSION`, `TlsDetail.CIPHER_SUITE`, `TlsDetail.GROUP` | the native library; a program reads `Client.tls_details` ([connecting](connecting.md)) |
 | `VersionFrom` | `VersionFrom.SERVER_VERSION` | `version_from` of a profile's `ProfileIdentity` ([connecting](connecting.md#loading-a-profile-from-a-file)) |

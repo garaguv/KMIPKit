@@ -105,8 +105,11 @@ console.log(await decryptRow(7, stored)); // ES91 0000
 console.log(await decryptRow(8, stored)); // undefined
 ```
 
-Not every server gives *Cryptographic Failure* for a wrong tag. Whatever the
-reason, an error means that there is no data: never use a part of it.
+KMIP does not say which *Result Reason* a wrong tag gets, of those it gives
+*Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0
+gives for other additional data). See which one your server gives before
+relying on it: with another, `decryptRow` throws. Whatever the reason, an
+error means that there is no data: never use a part of it.
 
 <!-- generated: reference -->
 

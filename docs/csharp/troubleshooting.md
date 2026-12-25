@@ -261,11 +261,12 @@ and never held across unrelated I/O, increase pool size, or switch to
 
 ## Globalization invariant mode
 
-In minimal container images (such as Alpine or distroless .NET images) running
-with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, `KmipKit` works normally: all
-internal number, version, and date formatting (`Profile`, `ProbeOptions.Date`,
-example parsers) explicitly uses `CultureInfo.InvariantCulture` and does not
-depend on ICU libraries.
+With `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, as minimal container images
+set it, `KmipKit` works the same: it asks for no culture, and where it writes
+or reads numbers, versions and dates as text (`Profile`, `ProbeOptions.Date`)
+it uses `CultureInfo.InvariantCulture`, so it does not need the ICU libraries.
+No job of CI runs in that mode. An Alpine image is another matter: the
+package has no library for musl ([what to ship](install.md#what-to-ship)).
 
 ## What to send in a report
 

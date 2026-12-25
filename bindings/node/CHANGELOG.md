@@ -20,6 +20,7 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   from memory or in PKCS#12, and an encrypted key.
 - The addon has the function of `kmipkit_agility_c` 1.3.0 that reports the clients of a
   central server.
+- The addon has the options of a connection of `kmipkit_agility_c` 1.3.0.
 - `Options.credentials`: credentials of any type (device, attestation, one-time password,
   ticket...) sent by every connection made with the options, those of a `Pool` or an
   `AsyncPool` included.
@@ -39,11 +40,19 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   ([docs/node/server-requests.md](../../docs/node/server-requests.md)).
 - `KmipKey.decrypt`: what an RSA key of the KMS decrypts, with OAEP
   ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `Call.signal`: an `AbortSignal` that cancels a request of an `AsyncPool`; `retire`, `sendBatch` and
+  `detectProfile` take one too.
 
 ### Fixed
 
 - The type `CertificateAttributesFields`, of what `Cosmian.certificateAttributes` takes, is
   exported.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
 
 ## [1.3.0] - 2026-12-24
 

@@ -24,7 +24,7 @@ public sealed class SetDefaultsRequest : Request<SetDefaultsResponse>
 
     /// <summary>
     /// *Defaults Information*: the new defaults. If absent, the server
-    /// returns to its own.
+    /// removes every default it had.
     /// An item with tag <c>DefaultsInformation</c>.
     /// Null if absent.
     /// </summary>
@@ -32,7 +32,7 @@ public sealed class SetDefaultsRequest : Request<SetDefaultsResponse>
 
     /// <summary>
     /// *Defaults Information*: the new defaults. If absent, the server
-    /// returns to its own.
+    /// removes every default it had.
     /// An item with tag <c>DefaultsInformation</c>.
     /// Null if absent.
     /// </summary>

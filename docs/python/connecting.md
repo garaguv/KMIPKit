@@ -231,12 +231,13 @@ numbers the three as the C ABI asks for them; a program has no use for it.)
   last connection opened.
 
 An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its
-connection used last, which is known from the moment the pool is made.
+connection used last, which is known from the moment the pool is made. It is
+`None` for a pool over a transport of the program's own.
 
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may offer
-KMIP in HTTPS requests too (usually on another port), and in JSON or XML:
+KMIP in HTTPS requests too (its port may be another), and in JSON or XML:
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -566,8 +567,9 @@ with Client(options) as client:
 ```
 
 Every connection made with the options sends them: those of a `Pool` or an
-`AsyncPool`, and those opened again after a failure. `add_credential` is for
-a credential the program gets later, such as the ticket of a *Login*.
+`AsyncPool`, and those opened again after a failure. `credentials` is in
+the options from 1.4.0 on. `add_credential` is for a credential the program
+gets later, such as the ticket of a *Login*.
 
 `remove_credential` removes every credential equal to the one given, added
 this way or given in the options. A program does this with the ticket of a
@@ -578,8 +580,9 @@ until the client is given back.
 
 `username` and `password` make a *Username and Password* credential sent in
 the header of every request, besides the client certificate (most servers
-want the certificate in any case). The password is not in the `repr` of
-`Options`, and a trace or a preview shows its size, not its value.
+want the certificate in any case). Neither the password nor `credentials`
+is in the `repr` of `Options`, and a trace or a preview shows `(hidden)` in
+the place of the password.
 
 ## The KMIP version
 

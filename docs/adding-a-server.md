@@ -31,10 +31,10 @@ What it needs, whatever the product calls it:
 |---|---|
 | KMIP enabled on a port | 5696 for TTLV over TLS. If it also has KMIP over HTTPS (TTLV, JSON, XML), its port and path too. |
 | The certificate of its CA | As PEM: `ca.pem`. |
-| A client certificate it accepts, with its key | Most servers ask for one (mutual TLS) and take the user from a field of it, often the *Common Name*: the certificate has to name a user that exists. |
+| A client certificate it accepts, with its key | The profiles of KMIP 2.0 and 2.1 require one (mutual TLS), and those of 3.0 recommend it. The server takes the user from it: the certificate has to name a user that exists, in the field the product reads. |
 | A user for KMIP, of its own | Not the administrator. |
-| Every permission for that user, over its own objects | In many products a new user may do only part: look for a page of permissions or of allowed operations, and for one per group. Those of KMIP 3.0 may be apart (*Deactivate*, *Obliterate*, *Create User*, *Create Group*, *Create Credential*). What is not allowed is measured as *Permission Denied*, which says nothing of the server. |
-| Its name and exact version | From its administration pages: many servers do not say them in KMIP. |
+| Every permission for that user, over its own objects | A new user may be allowed only part: look for a page of permissions or of allowed operations, and for one per group. Utimaco ESKM 8.54.9 gives them to the user's group, toward each group of objects, and has none for *Deactivate*, *Obliterate*, *Create User*, *Create Group* and *Create Credential* of KMIP 3.0. What is not allowed is measured as *Permission Denied*, which says nothing of the server. |
+| Its name and exact version | From its administration pages: a server may not say them in KMIP (Utimaco ESKM 8.54.9 says neither, and PQCToday KMIP 0.17.0 not its name). |
 
 ## 2. Check that you get in
 
@@ -172,8 +172,8 @@ the pull request needs.
 | The connection ends in the middle of the handshake, or right after | The server does not accept your client certificate: it does not know the CA that signed it, or it has no user with that name. Look at its log. |
 | *Authentication Not Successful* | The certificate is right and the user is not: it does not exist, it is not active, or the server also wants a name and a password (`--username`, and the password in `KMIPKIT_PROBE_PASSWORD`). |
 | *Permission Denied* in everything that creates | The permissions of the user, or of its group. |
-| Only TTLV/TLS answers | Many servers have nothing else. `--transports ttlv-tls` avoids the waiting. |
-| The first request works and the next ones end with *the other end closed the connection*, or work only because they are sent again | The server closes the connection after each answer. Verify with `--connection per-request`; a program sets `Connection::PerRequest` ([connections](connections.md#persistent-or-one-connection-per-request)). |
+| Only TTLV/TLS answers | The server may have nothing else: Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 have not. `--transports ttlv-tls` avoids the waiting. |
+| The first request works and the next ones end with *the other end closed the connection*, or work only because they are sent again | The server closes the connection after each answer, as PQCToday KMIP 0.17.0 does. Verify with `--connection per-request`; a program sets `Connection::PerRequest` ([connections](connections.md#persistent-or-one-connection-per-request)). |
 | A version is missing | It may be turned off in the server's settings. |
 | The verification ends with 1 and a list of objects | They could not be destroyed. Their names start with `kmipkit-interop-`: remove them from the server's pages. In KMIP 3.0 they may be users or credentials: remove those without fail. |
 

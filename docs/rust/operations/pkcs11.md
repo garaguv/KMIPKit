@@ -42,9 +42,9 @@ have failed: look at the return code.
 
 ## Advanced example
 
-The first answer has a *Correlation Value*, which says to what session of
-PKCS#11 the next calls belong. This reads the version of the module and ends
-the session.
+An answer may bring a *Correlation Value*: it goes back in the next request,
+so that the server knows the calls belong together. This starts a session,
+reads the version of the module and ends it.
 
 ```rust
 use kmipkit::spec::{Enumeration, Pkcs11Function};
@@ -87,8 +87,8 @@ check("C_Finalize", ended.return_code)?;
 | Field | Type | What it is |
 |---|---|---|
 | `interface` | `Option<String>` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `u32` | **Required.** *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlation_value` | `Option<Vec<u8>>` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `u32` | **Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlation_value` | `Option<Vec<u8>>` | *Correlation Value*: the one an earlier response had, if any; it must be sent back. |
 | `input_parameters` | `Option<Secret<Vec<u8>>>` | *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says. |
 
 ## The response
@@ -96,16 +96,16 @@ check("C_Finalize", ended.return_code)?;
 | Field | Type | What it is |
 |---|---|---|
 | `interface` | `Option<String>` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `u32` | *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlation_value` | `Option<Vec<u8>>` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `u32` | *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlation_value` | `Option<Vec<u8>>` | *Correlation Value*: a value of the server's, which the next request must send back. |
 | `output_parameters` | `Option<Secret<Vec<u8>>>` | *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says. |
 | `return_code` | `u32` | *PKCS#11 Return Code*: a `CK_RV` value. |
 
 ## What can go wrong
 
 - **The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`.
-- **The correlation value has to be sent back**: it is the session of PKCS#11.
-- **Few servers have it.**
+- **The correlation value has to be sent back**: the one an answer brings goes in the next request.
+- **None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP.
 
 ## Related
 

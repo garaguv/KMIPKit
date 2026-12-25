@@ -74,9 +74,10 @@ if lacks:
     raise SystemExit("the server does not have: " + ", ".join(lacks))
 ```
 
-Some servers do not list everything they do, and an operation may be there
-but not be allowed to this client. Treat the answer as a help, and the error
-of the operation as what counts.
+Some servers do not say their profiles (Cosmian KMS 5.30.0 gives none), and
+a server may list an operation and refuse it to this client (Utimaco ESKM
+8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and
+the error of the operation as what counts.
 
 <!-- generated: reference -->
 
@@ -110,7 +111,7 @@ of the operation as what counts.
 ## What can go wrong
 
 - **A part is missing**: the server has nothing to say of that function, or does not know it. It is not an error.
-- **What it lists and what it does are not always the same**: a server may list an operation and refuse it to this client, or for this type of key.
+- **What it lists and what it does are not always the same**: Utimaco ESKM 8.54.9 lists *Adjust Attribute* and *Set Endpoint Role*, and denies both.
 
 ## Related
 

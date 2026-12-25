@@ -29,7 +29,7 @@ cargo run -p kmipkit-verify -- --host 127.0.0.1 --tls-port 1
 ```
 
 ```text
-kmipkit-verify: cannot connect over TTLV/TLS: KMIPKit: could not connect to 127.0.0.1:1 (connection refused). nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).
+kmipkit-verify: cannot connect over TTLV/TLS: KMIPKit: could not connect to 127.0.0.1:1 (connection refused). nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS may be on another).
 ```
 
 To see what the library does while it runs, turn on

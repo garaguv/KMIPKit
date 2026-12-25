@@ -30,10 +30,11 @@ out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with
 every server. The library does not
 check the state; the server does. A server may not enforce the rule;
 Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
-[verification](../interop/README.md)). A key that has been re-keyed is no
-longer Active: Cosmian's Re-Key leaves the old key Deactivated, and it can
-be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to
-revoke a key that is still Pre-Active. `client.retire(key_id,
+[verification](../interop/README.md)). KMIP does not say that *Re-key*
+changes the state of the old key: some servers leave it Deactivated after
+the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without
+revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still
+Pre-Active, unless the reason is a compromise. `client.retire(key_id,
 reason.to_item())` does the right thing in every state (below).
 
 **In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the
@@ -106,8 +107,8 @@ client.destroy(key_id)
 A key pair is two objects, made by one *Create Key Pair*. The algorithm and
 the length go in the common attributes; `usage=` is the private key's mask,
 then the public key's. Give each key a name in its own attributes: a name is
-of one object only, and `name=` gives the same to both, which some servers
-refuse. An elliptic-curve pair names its
+of one object only, Utimaco ESKM 8.54.9 holds to it (`NOT_UNIQUE`), and
+`name=` gives the same to both. An elliptic-curve pair names its
 curve with *Cryptographic Domain Parameters* in the common attributes:
 
 ```python
@@ -165,7 +166,7 @@ A secret that is not a key (a password, a seed) is a *Secret Data* object,
 stored with [*Register*](#importing-and-exporting-keys). Split keys are
 `client.create_split_key` and `client.join_split_key`. Which algorithms,
 lengths and curves a server has is the server's to say:
-[what was tested](../interop.md) lists them for the server this project
+[what was tested](../interop.md) lists them for the servers this project
 tests against.
 
 ## Attributes
@@ -413,8 +414,10 @@ value = got.object.child(Tag.CERTIFICATE_VALUE)
 der = value.get_bytes() if value is not None else None   # the certificate, in DER
 ```
 
-Without an issuer the certificate is self-signed with the private key of
-the pair. A certificate request made elsewhere is given as
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed), which is why that key was made with *Certificate Sign*. A
+certificate request made elsewhere is given as
 `certificate_request_type` and `certificate_request_value` instead of the
 public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0
 refuses the attributes of KMIP for it and reads a structure of its own,

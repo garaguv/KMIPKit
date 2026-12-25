@@ -4,10 +4,10 @@
 
 Part of the [Node.js guide](../../node.md): [every operation](../operations.md).
 
-The server signs a certificate, with the authority it is configured
-with, and stores it. The request names a public key of the server or
-brings a certificate request (PKCS#10) made elsewhere. The certificate
-is then read with *Get*.
+The server signs a certificate and stores it; who signs is the server's
+to say. The request names a public key of the server or brings a
+certificate request (PKCS#10) made elsewhere. The certificate is then
+read with *Get*.
 
 | | |
 |---|---|
@@ -70,9 +70,10 @@ async function issue(
 console.log('issued:', await issue('partner.csr', privateKey));
 ```
 
-Servers differ in how they choose the issuer and the dates of the
-certificate. Read it after issuing it, and look in the documentation of the
-server ([vendors](../vendors.md)).
+Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named
+in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with
+an authority of its own. Read the certificate after issuing it, and look in
+the documentation of the server ([vendors](../vendors.md)).
 
 <!-- generated: reference -->
 
@@ -95,7 +96,7 @@ server ([vendors](../vendors.md)).
 ## What can go wrong
 
 - **No authority is configured** in the server, or this client may not use it.
-- **The subject is missing**: without a certificate request, it goes in the attributes, and servers differ in how they want it.
+- **The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own.
 - **The request and the attributes disagree**: the certificate request wins.
 
 ## Related

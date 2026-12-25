@@ -122,7 +122,7 @@ the request, named as the specification names them.
 
 | Rust | On | Python |
 |---|---|---|
-| `.name(text)` | `create*`, `create_key_pair`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*); for a key pair, in the common attributes, so both keys get the same, which some servers refuse |
+| `.name(text)` | `create*`, `create_key_pair`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*); for a key pair, in the common attributes, so both keys get the same, and in KMIP a name is of one object only |
 | `.usage(mask)` | `create*`, `register` | `usage=CryptographicUsageMask.ENCRYPT \| CryptographicUsageMask.DECRYPT` |
 | `.usage(private, public)` | `create_key_pair` | `usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)` |
 | `.attribute(attribute)` | `create*`, `register`, `locate`, `re_key`, `certify` | `attributes=Attributes(item)`, or built with its `add_*` methods |

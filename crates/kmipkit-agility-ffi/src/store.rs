@@ -10,16 +10,19 @@ use std::ptr;
 use std::sync::Arc;
 use std::time::Duration;
 
+use kmipkit::Client;
+use kmipkit::client::ClientBuilder;
+use kmipkit::profiles::Profile;
 use kmipkit::protocol::operations::{Payload, QueryResponse};
 use kmipkit::spec::Tag;
 use kmipkit::transport::tls::{DEFAULT_TIMEOUT, TlsConfig};
 use kmipkit::ttlv::{self, Value};
-use kmipkit::{Client, Version};
 use kmipkit_agility::{
     Change, ChangeKind, Policy, RECONNECT_BETWEEN, Source, Store, StoreError, WhenUnavailable,
 };
 
-use crate::steps::version_of;
+use crate::options::{self, kmip_options};
+use crate::steps::{kmip_bytes, version_of};
 use crate::{
     Failure, Slot, bytes_at, call, guard_at, guard_value, guard_void, kmip_agility_error,
     kmip_agility_guard, kmip_agility_policy, kmip_agility_trusted_key, kmip_status, mode_of,
@@ -56,6 +59,12 @@ pub struct kmip_agility_connection {
     /// How long a request may take, in milliseconds; 0 for the library's
     /// default (30 seconds).
     pub timeout_ms: u64,
+    /// The whole options of a connection, in place of every other field. A
+    /// library older than 1.3.0 does not know this field, and refuses it.
+    pub options: *const kmip_options,
+    /// The credentials of `options`, whose own are objects of the other
+    /// library: an *Authentication* structure in TTLV.
+    pub credentials: kmip_bytes,
 }
 
 /// What a store reads from (`kmip_agility_source`).
@@ -76,83 +85,108 @@ pub(crate) unsafe fn optional<'a>(
     }
 }
 
-/// A function that connects as `connection` says, checked now.
+/// A server profile the library has, or `None` if none is named.
+pub(crate) fn profile_of(
+    product: Option<&str>,
+    version: Option<&str>,
+) -> Result<Option<Profile>, Failure> {
+    match product {
+        None if version.is_some() => Err(Failure::argument(
+            "a profile_version needs its profile_product",
+        )),
+        None => Ok(None),
+        Some(product) => kmipkit::profiles::find(product, version.unwrap_or(""))
+            .map(Some)
+            .map_err(|why| Failure::new(CONFIGURATION, why.to_string())),
+    }
+}
+
+/// A function that connects as `connection` says, checked now. The files of
+/// its certificate are read at each connection: one renewed on disk is used.
 unsafe fn connector(
     connection: *const kmip_agility_connection,
 ) -> Result<impl Fn() -> Result<Client, kmipkit::Error> + Send + Sync + 'static, Failure> {
     // SAFETY: null or the caller's structure.
     let connection = unsafe { sized(connection, "connection") }?
         .ok_or_else(|| Failure::argument("connection is null"))?;
+    let (builder, tls) = if connection.options.is_null() {
+        if !connection.credentials.data.is_null() {
+            return Err(Failure::argument(
+                "connection.credentials go with connection.options",
+            ));
+        }
+        // SAFETY: the header's contract for each text.
+        unsafe { files(&connection) }?
+    } else {
+        let alone = connection.host.is_null()
+            && connection.port == 0
+            && connection.ca_file.is_null()
+            && connection.certificate_file.is_null()
+            && connection.key_file.is_null()
+            && connection.version == 0
+            && connection.profile_product.is_null()
+            && connection.profile_version.is_null()
+            && connection.timeout_ms == 0;
+        if !alone {
+            return Err(Failure::argument(
+                "connection.options is the whole connection: the other fields are not given with it",
+            ));
+        }
+        // SAFETY: the header's contract, that of `kmip_connect`.
+        unsafe { options::builder(connection.options, connection.credentials) }?
+    };
+    Ok(move || builder.clone().tls(tls.clone()).connect())
+}
+
+/// The connection of the fields that are not `options`: TTLV, with the
+/// client's certificate in files.
+unsafe fn files(
+    connection: &kmip_agility_connection,
+) -> Result<(ClientBuilder, TlsConfig), Failure> {
     // The store always shows a certificate (mutual TLS): a KMIP client is
     // identified by its certificate.
-    let identity =
-        |file: *const c_char, what: &str| {
-            // SAFETY: the header's contract for the text.
-            unsafe { str_at(file, what) }.map(str::to_string).map_err(|_| {
+    let identity = |file: *const c_char, what: &str| {
+        // SAFETY: the header's contract for the text.
+        unsafe { str_at(file, what) }.map_err(|_| {
             Failure::argument(format!(
                 "{what} is required: the store connects with a client certificate and its key \
                  (mutual TLS)"
             ))
         })
-        };
-    let (certificate, key) = (
+    };
+    let mut tls = TlsConfig::new().identity_files(
         identity(connection.certificate_file, "connection.certificate_file")?,
         identity(connection.key_file, "connection.key_file")?,
     );
     // SAFETY: the header's contract for each text.
     let (host, ca, product, product_version) = unsafe {
         (
-            str_at(connection.host, "connection.host")?.to_string(),
-            optional(connection.ca_file, "connection.ca_file")?.map(str::to_string),
+            str_at(connection.host, "connection.host")?,
+            optional(connection.ca_file, "connection.ca_file")?,
             optional(connection.profile_product, "connection.profile_product")?,
             optional(connection.profile_version, "connection.profile_version")?,
         )
     };
-    let version = match connection.version {
-        0 => None,
-        number => Some(
-            Version::from_parts((number >> 8) as i32, (number & 0xff) as i32).ok_or_else(|| {
-                Failure::argument(format!("{number:#06x} is not a KMIP_VERSION_*"))
-            })?,
-        ),
+    if let Some(ca) = ca {
+        tls = tls.ca_file(ca);
+    }
+    // The whole request, however its reads are spread, and each of them.
+    let limit = match connection.timeout_ms {
+        0 => DEFAULT_TIMEOUT,
+        milliseconds => Duration::from_millis(milliseconds),
     };
-    let profile = match product {
-        None if product_version.is_some() => {
-            return Err(Failure::argument(
-                "connection.profile_version needs connection.profile_product",
-            ));
-        }
-        None => None,
-        Some(product) => Some(
-            kmipkit::profiles::find(product, product_version.unwrap_or(""))
-                .map_err(|why| Failure::new(CONFIGURATION, why.to_string()))?,
-        ),
-    };
-    let (port, timeout) = (connection.port, connection.timeout_ms);
-    Ok(move || {
-        let mut tls = TlsConfig::new();
-        if let Some(ca) = &ca {
-            tls = tls.ca_file(ca);
-        }
-        tls = tls.identity_files(&certificate, &key);
-        // The whole request, however its reads are spread, and each of them.
-        let limit = match timeout {
-            0 => DEFAULT_TIMEOUT,
-            milliseconds => Duration::from_millis(milliseconds),
-        };
-        tls = tls.timeout(Some(limit)).exchange_timeout(Some(limit));
-        let mut builder = Client::builder(host.clone()).tls(tls);
-        if port != 0 {
-            builder = builder.port(port);
-        }
-        if let Some(version) = version {
-            builder = builder.version(version);
-        }
-        if let Some(profile) = profile {
-            builder = builder.profile(profile);
-        }
-        builder.connect()
-    })
+    tls = tls.timeout(Some(limit)).exchange_timeout(Some(limit));
+    let mut builder = Client::builder(host);
+    if connection.port != 0 {
+        builder = builder.port(connection.port);
+    }
+    if connection.version != 0 {
+        builder = builder.version(version_of(connection.version)?);
+    }
+    if let Some(profile) = profile_of(product, product_version)? {
+        builder = builder.profile(profile);
+    }
+    Ok((builder, tls))
 }
 
 /// A profile loaded, or why not.

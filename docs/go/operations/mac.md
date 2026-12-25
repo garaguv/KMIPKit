@@ -76,7 +76,7 @@ func authenticateStream(
 }
 ```
 
-Not every server takes data in parts.
+Not every server takes data in parts: PQCToday KMIP 0.17.0 does not.
 
 <!-- generated: reference -->
 

@@ -37,6 +37,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `rotateAsync`, `rotateIfDueAsync`, `inventoryAsync`, `migrateAsync`, `reencryptAsync`,
   `signDualAsync` and `verifyDualAsync`, `Inventory.readAsync`, `Certificates.listAsync`
   and `Certificates.renewAsync`.
+- `new Connection(options)` takes the whole `ClientOptions` of `kmipkit`: a
+  store reads its policies from a KMS, and checks one, over any connection
+  (HTTPS, JSON, XML, a certificate from memory or in PKCS#12, credentials, a
+  profile). It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

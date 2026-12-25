@@ -13,7 +13,7 @@ with `kmipkit::Listener` or swaps roles on an existing client connection with
 
 Set the callback functions on `kmipkit::Handler`. Return normally to accept, or
 throw `kmipkit::Refusal(reason, message)` to send a KMIP refusal back to the
-server:
+server (`reason()` and `refusal_message()` read them back):
 
 ```cpp
 kmipkit::Handler handler{};
@@ -89,6 +89,11 @@ std::cout << "Listening on port " << listener.port() << '\n';
 auto conn = listener.accept();
 auto end = conn.serve(handler);
 ```
+
+`serve` returns how it ended, a `ServeEnd`: `Closed` (the server closed the
+connection) or `RolesRestored` (it gave the roles back). Every field of
+`ListenerOptions`, with its default, is in
+[the settings](settings.md#listeneroptions).
 
 `accept()` waits `lopts.accept_timeout` for a server to connect, 5 minutes
 unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. The

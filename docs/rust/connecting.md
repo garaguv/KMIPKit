@@ -175,8 +175,8 @@ if let Some(details) = client.tls_details() {               // None: no connecti
   (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require
   a hybrid group, set the minimum to TLS 1.3 as well
   (`.minimum_version(TlsVersion::Tls13)`), and check the group agreed on
-  (`client.tls_details()`; `tls_details()` of an `aio::Pool` gives that of an
-  idle connection).
+  (`client.tls_details()`; `tls_details()` of an `aio::Pool`, from 1.4.0 on,
+  gives that of the idle connection used last).
 - **The group agreed on** is read from the connection, with the version and
   the cipher suite. It has the same names, and a group with none is its
   number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport

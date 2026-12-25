@@ -2425,6 +2425,8 @@ fn c_names(
             names.insert(func.name.clone(), cs);
         }
     }
+    // Not `AsyncPool.CancelAsync()`, the operation.
+    names.insert("kmip_async_pool_cancel".into(), "CancellationToken".into());
 
     for func in &header.functions {
         let Some(rest) = func.name.strip_prefix("kmip_item_") else {

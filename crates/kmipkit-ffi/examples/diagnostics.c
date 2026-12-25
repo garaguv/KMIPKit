@@ -11,8 +11,8 @@
 
 /*
  * 1. A trace: every message, as it is exchanged. The text has no secrets in
- *    it (keys, data and passwords are shown as their size), so it can go to
- *    a log. The function is called by the thread that uses the client, and
+ *    it (keys and data are shown as their size, a password as `(hidden)`), so
+ *    it can go to a log. The function is called by the thread that uses the client, and
  *    the event lives only during the call.
  */
 static void trace(void *user, const kmip_event *event)

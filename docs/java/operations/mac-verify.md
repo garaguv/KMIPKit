@@ -34,7 +34,7 @@ static boolean matches(Client client, String key, byte[] data, byte[] code) {
 ## Advanced example
 
 A token that another service gives to the users: the data and its code, in
-Base64 and with a point between them. The program accepts the data only if
+Base64url and with a point between them. The program accepts the data only if
 the server says that the code is valid. In every other case, an error of the
 server included, it does not.
 

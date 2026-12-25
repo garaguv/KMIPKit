@@ -16,7 +16,7 @@ use kmipkit::{Error, ErrorKind, Origin, Secret, codec, protocol, transport};
 use crate::memory::{self, kmip_bytes, kmip_list};
 
 /// What a function returns: `0` if it worked, the number of an
-/// [`ErrorKind`] if the library failed, or one of the two numbers below.
+/// [`ErrorKind`] if the library failed, or one of the numbers below.
 pub type kmip_status = u32;
 
 /// The call worked.
@@ -28,6 +28,9 @@ pub const KMIP_STATUS_INVALID_ARGUMENT: u32 = 100;
 /// nothing is known about what was sent; or the system refused it a thread,
 /// and nothing was sent (`kmip_error_nothing_was_sent`).
 pub const KMIP_STATUS_INTERNAL: u32 = 101;
+/// The program cancelled the request (`kmip_async_pool_cancel`): not
+/// `KMIP_STATUS_TIMEOUT`, for no time ran out. From 1.4.0 on.
+pub const KMIP_STATUS_CANCELLED: u32 = 102;
 
 /// Where an error comes from (`kmip_error_origin`): the library, with no
 /// KMIP answer to act on. Its own refusal, its settings, the network, TLS,
@@ -481,6 +484,9 @@ pub(crate) enum Failure {
     /// The system refused what the library needs to start: nothing was sent.
     #[cfg(any(feature = "async", feature = "probe"))]
     System(String),
+    /// The program cancelled the request, before or after a connection took it.
+    #[cfg(feature = "async")]
+    Cancelled { sent: bool },
     /// The library panicked: a defect. What `guard` reports for a panic it
     /// catches, for a place that learns of the panic after it was caught.
     Panicked,
@@ -535,6 +541,19 @@ impl Failure {
             Failure::System(message) => {
                 let mut details = kmip_error::plain(KMIP_STATUS_INTERNAL, &message);
                 details.nothing_was_sent = true;
+                details
+            }
+            #[cfg(feature = "async")]
+            Failure::Cancelled { sent } => {
+                let mut details = kmip_error::plain(
+                    KMIP_STATUS_CANCELLED,
+                    if sent {
+                        "the request was cancelled: the server may have done it"
+                    } else {
+                        "the request was cancelled before it was sent"
+                    },
+                );
+                details.nothing_was_sent = !sent;
                 details
             }
             Failure::Panicked => kmip_error::plain(KMIP_STATUS_INTERNAL, PANICKED),
@@ -942,7 +961,9 @@ pub unsafe extern "C" fn kmip_status_origin(status: kmip_status) -> u32 {
 
 fn status_origin(status: kmip_status) -> u32 {
     match status {
-        KMIP_STATUS_INVALID_ARGUMENT | KMIP_STATUS_INTERNAL => KMIP_ORIGIN_LIBRARY,
+        KMIP_STATUS_INVALID_ARGUMENT | KMIP_STATUS_INTERNAL | KMIP_STATUS_CANCELLED => {
+            KMIP_ORIGIN_LIBRARY
+        }
         _ => ErrorKind::from_code(status).map_or(0, |kind| match kind.origin() {
             Origin::Server => KMIP_ORIGIN_SERVER,
             _ => KMIP_ORIGIN_LIBRARY,
@@ -1103,6 +1124,7 @@ pub unsafe extern "C" fn kmip_status_name(status: kmip_status) -> *const c_char 
             KMIP_STATUS_OK => c"OK",
             KMIP_STATUS_INVALID_ARGUMENT => c"INVALID_ARGUMENT",
             KMIP_STATUS_INTERNAL => c"INTERNAL",
+            KMIP_STATUS_CANCELLED => c"CANCELLED",
             _ => match ErrorKind::from_code(status) {
                 Some(kind) => return memory::static_text(kind.name()),
                 None => return ptr::null(),

@@ -55,8 +55,7 @@ func renameKey(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, from
 }
 ```
 
-Servers differ in the *Result Reason* they give: any other error is
-returned as it is.
+Any other error is returned as it is.
 
 <!-- generated: reference -->
 

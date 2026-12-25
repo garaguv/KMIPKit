@@ -22,11 +22,12 @@ destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP
 state model, §4.57), so an Active key is taken out of use first
 (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the
 server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
-[verification](../interop/README.md)). A key that has been re-keyed is no
-longer active: Cosmian's Re-Key leaves the old key Deactivated, and it can
-be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to
-revoke a key that is still Pre-Active. `client.retire(id, reason)` does the right
-thing in every state (below).
+[verification](../interop/README.md)). KMIP does not say that *Re-key*
+changes the state of the old key: some servers leave it Deactivated after
+the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without
+revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still
+Pre-Active, unless the reason is a compromise. `client.retire(id, reason)`
+does the right thing in every state (below).
 
 **In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the
 reason (§6.1.51). To end the use of a key that is not compromised there is
@@ -99,8 +100,8 @@ should do the same.
 ## Other key types
 
 A key pair is two objects. Each gets its own usage mask and its own name (a
-name is of one object only: `.name(...)` gives the same to both, which some
-servers refuse); what both share goes in the common attributes:
+name is of one object only, and Utimaco ESKM 8.54.9 holds to it, `NOT_UNIQUE`:
+`.name(...)` gives the same to both); what both share goes in the common attributes:
 
 ```java
 // The algorithm and the length go in the common attributes; usage gives the
@@ -150,7 +151,7 @@ A secret that is not a key (a password, a seed) is a *Secret Data* object,
 stored with [*Register*](#importing-and-exporting-keys). Split keys are
 `client.createSplitKey` and `client.joinSplitKey`. Which algorithms,
 lengths and curves a server has is the server's to say:
-[what was tested](../interop.md) lists them for the server this project
+[what was tested](../interop.md) lists them for the servers this project
 tests against.
 
 ## Attributes
@@ -357,8 +358,7 @@ issue one for a public key it holds (or for a certificate request);
 *Get* returns it in DER.
 
 ```java
-// Without an issuer, the certificate is signed with the private key of the
-// same pair: self-signed. The subject is one attribute per field.
+// The subject is one attribute per field.
 Id issued = client.certify(publicKey)
     .attribute(Item.enumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509))
     .attribute(Item.text(Tag.CERTIFICATE_SUBJECT_CN, "service.example.com"))
@@ -374,6 +374,11 @@ if (fetched.objectType() == ObjectType.CERTIFICATE) {
 
 The DER bytes are what `java.security.cert.CertificateFactory` reads, for a
 program that wants an `X509Certificate`.
+
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed), which is why the program makes that key with *Certificate
+Sign*.
 
 - `client.reCertify(...)` renews one. `client.validate(...)` asks the server
   to validate a chain, given as certificates or as identifiers.

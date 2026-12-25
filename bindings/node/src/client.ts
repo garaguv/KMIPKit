@@ -68,7 +68,7 @@ export interface Transport {
    * `request` is the whole message, key material included: the package erases its own copies of it,
    * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
    * same holds of what this returns. `signal` is aborted when nobody waits for the answer any more:
-   * the exchange of an `AsyncPool` ran out of time, or the pool was closed. */
+   * the exchange of an `AsyncPool` ran out of time or was cancelled, or the pool was closed. */
   exchange(request: Buffer, signal: AbortSignal): Uint8Array | Promise<Uint8Array>;
   /** Called once: when the client is closed, or as soon as an exchange fails (`exchange` threw, or
    * what it returned is not bytes), since a late answer must not be read as the answer to the next
@@ -529,7 +529,8 @@ export class Client extends Operations<'client'> {
    * KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 6.1.15), and a
    * Compromised one becomes Destroyed Compromised (the state model, 4.57), so an Active object must be
    * revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0
-   * refuses it for a Pre-Active one). So it sends, in this order, each in a message of its own:
+   * refuses it for a Pre-Active one, unless the reason is a compromise). So it sends, in this order,
+   * each in a message of its own:
    *
    * 1. *Get Attributes* of the object's *State*, unless `state` gives it. Only the state is read: an
    *    attribute of the answer that cannot be read is set aside (`UnreadableAttributes.KEEP`) whatever

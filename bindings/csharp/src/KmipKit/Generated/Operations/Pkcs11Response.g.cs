@@ -40,14 +40,14 @@ public sealed class Pkcs11Response : Response, IEquatable<Pkcs11Response>
     public string? Interface { get; }
 
     /// <summary>
-    /// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-    /// profile.
+    /// *PKCS#11 Function*: the function, by its place in the list of
+    /// functions of PKCS#11 3.0, from 1.
     /// </summary>
     public uint Function { get; }
 
     /// <summary>
-    /// *Correlation Value*: ties together the calls of one PKCS#11
-    /// session; the server gives it in its first response.
+    /// *Correlation Value*: a value of the server's, which the next
+    /// request must send back.
     /// Null if absent.
     /// </summary>
     public byte[]? CorrelationValue { get; }

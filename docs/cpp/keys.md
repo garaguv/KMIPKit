@@ -51,6 +51,11 @@ auto found = client.locate()
     .send();
 ```
 
+A server may ignore an attribute it does not search by, and then *Locate*
+finds more objects than were asked for, not fewer (the three
+[servers tested](../interop.md#servers-tested) do): check what was found
+before destroying it.
+
 ## Importing and exporting keys
 
 Build managed objects using `Structures::key_block` +

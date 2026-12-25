@@ -74,8 +74,8 @@ The names are the ones the product writes in JSON and XML
 [`examples/certificate`](../../bindings/go/examples/certificate/main.go) is
 a whole program that sends a vendor's attribute (`KMIP_PROFILE="Cosmian KMS 5.30.0"`).
 The standard way, one attribute per field
-(`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says and
-what other servers read; Cosmian KMS 5.30.0 refuses it
+(`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says;
+Cosmian KMS 5.30.0 refuses it
 ([discrepancy D13](../interop/cosmian-kms-5.30.0.md#the-differences)).
 
 A vendor's field of a request (not an attribute) goes in

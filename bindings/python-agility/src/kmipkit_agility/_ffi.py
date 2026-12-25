@@ -178,6 +178,8 @@ class Connection(Structure):
         ("profile_product", c_char_p),
         ("profile_version", c_char_p),
         ("timeout_ms", c_uint64),
+        ("options", c_void_p),
+        ("credentials", Bytes),
     ]
 
 

@@ -164,7 +164,7 @@ that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it, with PSS an
 them; of the others it says why not. It counts as a use of the key in both servers. If the target refuses, the
 object `differs` and the reason says so: that is not proof of another key.
 
-Some servers give a *Digest* that is not of the key ([below](#what-each-server-does)). `Digest: it is not
+A server may give a *Digest* that is not of the key, as Cosmian KMS 5.30.0 does ([below](#what-each-server-does)). `Digest: it is not
 the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under
 `not_compared` and the object no longer `differs`.
 

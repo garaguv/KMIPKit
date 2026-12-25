@@ -8339,8 +8339,8 @@ typedef struct kmip_locate_request {
      */
     const int32_t *offset_items;
     /**
-     * *Storage Status Mask*: search online objects, archived ones or both
-     * (online only, if absent).
+     * *Storage Status Mask*: search online objects, archived ones,
+     * destroyed ones or any combination (online only, if absent).
      * Null if absent.
      */
     const uint32_t *storage_status_mask;
@@ -9478,13 +9478,13 @@ typedef struct kmip_pkcs11_request {
      */
     const char *interface;
     /**
-     * *PKCS#11 Function*: the function, numbered as in the PKCS#11
-     * profile.
+     * *PKCS#11 Function*: the function, by its place in the list of
+     * functions of PKCS#11 3.0, from 1.
      */
     uint32_t function;
     /**
-     * *Correlation Value*: ties together the calls of one PKCS#11
-     * session; the server gives it in its first response.
+     * *Correlation Value*: the one an earlier response had, if any; it
+     * must be sent back.
      * `data` null if absent.
      */
     kmip_bytes correlation_value;
@@ -9521,13 +9521,13 @@ typedef struct kmip_pkcs11_response {
      */
     const char *interface;
     /**
-     * *PKCS#11 Function*: the function, numbered as in the PKCS#11
-     * profile.
+     * *PKCS#11 Function*: the function, by its place in the list of
+     * functions of PKCS#11 3.0, from 1.
      */
     uint32_t function;
     /**
-     * *Correlation Value*: ties together the calls of one PKCS#11
-     * session; the server gives it in its first response.
+     * *Correlation Value*: a value of the server's, which the next
+     * request must send back.
      * `data` null if absent.
      */
     kmip_bytes correlation_value;
@@ -11288,7 +11288,7 @@ typedef struct kmip_set_defaults_request {
     size_t size;
     /**
      * *Defaults Information*: the new defaults. If absent, the server
-     * returns to its own.
+     * removes every default it had.
      * An item with tag `DefaultsInformation`; null if absent.
      */
     const kmip_item *defaults_information;

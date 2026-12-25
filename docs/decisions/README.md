@@ -88,13 +88,14 @@ branches that take it; `fix/` is no longer named for a version; a
 `release/` branch of another name than `release/<package>-X.Y.Z`
 releases several packages.
 [0028](0028-shortcuts-in-every-binding.md) amends
-[0019](0019-the-c-abi.md) on the fluent conveniences of Rust: Java,
-Python, Go and C now have the same shortcuts (24 starts and their
-refinements), each in the idiom of its language, and C has functions for
-those that fill more than their arguments.
+[0019](0019-the-c-abi.md) on the fluent conveniences of Rust: every
+binding now has the same shortcuts (24 starts and their refinements), each
+in the idiom of its language, and C has functions for those that fill more
+than their arguments.
 [0025](0025-publishing-to-registries.md) supersedes the point "No registry
 yet" of [0021](0021-versions-and-releases.md): the release workflow now
-publishes to crates.io, PyPI and Maven Central. [0022](0022-server-profiles-and-settings-precedence.md)
+publishes to the registries: crates.io, PyPI and Maven Central then, and
+since, NuGet, npm and the others of [releases](../releases.md#registries). [0022](0022-server-profiles-and-settings-precedence.md)
 amends [0017](0017-client-decisions-are-settings.md): a call may make the
 decisions that concern only its own message; and
 [0013](0013-standard-first-flexible-on-request.md): masks are written by
@@ -104,7 +105,7 @@ settings, still on by default.
 [0019](0019-the-c-abi.md) and [0021](0021-versions-and-releases.md)
 (every structure a pointer is passed to starts with `size`: responses,
 `kmip_buffer`, the lent structures, `kmip_retry`, `kmip_vendor`,
-`kmip_transport` and `kmip_handler` too)
+`kmip_transport` and `kmip_handler` too),
 rule 4 of [0015](0015-async-is-a-second-client.md) (more types are
 `#[non_exhaustive]`) and a consequence of
 [0022](0022-server-profiles-and-settings-precedence.md) (`codec::Naming` is
@@ -124,6 +125,8 @@ version without a dated section in its changelog is never released, and the
 first publish of a crate is made by hand.
 [0034](0034-the-stack-of-the-callers-thread.md) adds to
 [0033](0033-the-profile-probe.md) and [0019](0019-the-c-abi.md).
+[0035](0035-the-documentation-by-language-and-level.md) adds to
+[0030](0030-the-documentation-website.md).
 [0036](0036-crypto-agility-a-package-of-its-own.md) adds to
 [0021](0021-versions-and-releases.md) (the packages `kmipkit-agility`, in
 every language) and to [0026](0026-branches-and-contributions.md) (the
@@ -155,13 +158,18 @@ deleted.
 [0015](0015-async-is-a-second-client.md) and [0041](0041-the-asynchronous-pool-changes-and-takes-a-transport.md).
 [0049](0049-field-encryption.md) adds to
 [0043](0043-envelope-encryption.md) and [0045](0045-integrations-with-frameworks.md).
+[0050](0050-terraform-provider.md) adds to
+[0025](0025-publishing-to-registries.md) and [0045](0045-integrations-with-frameworks.md).
 [0051](0051-the-oasis-case-player.md) adds to
-[0016](0016-verification-is-its-own-project.md); the number 0050 is
-that of a decision of 1.3.0, not merged yet.
+[0016](0016-verification-is-its-own-project.md).
 [0052](0052-policies-for-standards-are-files.md) adds to
 [0036](0036-crypto-agility-a-package-of-its-own.md) and [0044](0044-the-command-line.md).
+[0053](0053-kubernetes.md) adds to
+[0025](0025-publishing-to-registries.md) and [0043](0043-envelope-encryption.md).
 [0054](0054-limits-of-a-reused-data-key.md) adds to
 [0043](0043-envelope-encryption.md) and [0047](0047-metrics-and-traces.md).
+[0055](0055-pkcs11-module.md) adds to
+[0025](0025-publishing-to-registries.md) and [0017](0017-client-decisions-are-settings.md).
 [0056](0056-blind-index.md) adds to
 [0049](0049-field-encryption.md).
 [0057](0057-secrets-in-configuration.md) adds to
@@ -208,7 +216,7 @@ to Node.js.
 | How do the asynchronous client, C and the other languages relate to the Rust library? | [0007](0007-synchronous-first-io-free-core.md), [0015](0015-async-is-a-second-client.md), [0019](0019-the-c-abi.md), [0020](0020-the-bindings.md), [0028](0028-shortcuts-in-every-binding.md) |
 | What is stable? | [0018](0018-errors-have-a-kind-with-a-number.md), [0017](0017-client-decisions-are-settings.md), [0021](0021-versions-and-releases.md), [0023](0023-listener-close-sized-outputs-non-exhaustive.md), and [governance](../evaluating/governance.md#stability) |
 | How are versions numbered, and how is a release made? | [0021](0021-versions-and-releases.md), [0026](0026-branches-and-contributions.md), [0027](0027-branch-names-and-merges.md), [releases](../releases.md) |
-| What is published to crates.io, PyPI and Maven Central, and how? | [0025](0025-publishing-to-registries.md), [releases](../releases.md#registries) |
+| What is published to the registries, and how? | [0025](0025-publishing-to-registries.md), [releases](../releases.md#registries) |
 | How is the website of the documentation made, and why mdBook? | [0030](0030-the-documentation-website.md), [the website](../website/README.md) |
 | How are changes made and reviewed? Which branches are there, and where may each be merged? | [0026](0026-branches-and-contributions.md), [0027](0027-branch-names-and-merges.md), [branching](../branching.md) |
 
@@ -217,8 +225,8 @@ to Node.js.
 Not changes of a decision, but things an old record could not know:
 
 - [0002](0002-scope.md) names C, Java and Python after Rust. All three
-  exist, and Go was added with them ([0020](0020-the-bindings.md)), and C# and
-  C++ later. Its
+  exist, and Go was added with them ([0020](0020-the-bindings.md)), and C#,
+  C++ and Node.js ([0063](0063-the-node-binding.md)) later. Its
   last paragraph says the library will be tested against the KMIP profiles
   to state which it meets: no such statement has been made
   ([adoption](../evaluating/adoption.md#what-it-is-and-what-it-is-not)).

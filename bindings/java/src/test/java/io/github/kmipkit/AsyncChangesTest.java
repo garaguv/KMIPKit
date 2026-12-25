@@ -320,6 +320,26 @@ class AsyncChangesTest {
     }
 
     @Test
+    void cancellingAFutureAbandonsItsRequest() throws Exception {
+        Held transport = new Held();
+        try (AsyncPool pool = AsyncPool.over(transport, KmipVersion.V2_1)) {
+            CompletableFuture<QueryResponse> underWay = pool.query(QUERY);
+            assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
+            CompletableFuture<LocateResponse> waiting = pool.locate().send();
+            assertTrue(waiting.cancel(true));
+            waitFor("one in flight", () -> pool.inFlight() == 1);
+            assertEquals(0, transport.closed.get());
+            assertTrue(underWay.cancel(true));
+            // Nobody told the answer, and closing does not wait for it.
+            waitFor("none in flight", () -> pool.inFlight() == 0);
+            assertThrows(java.util.concurrent.CancellationException.class, underWay::join);
+        }
+        assertEquals(1, transport.closed.get());
+        assertEquals(1, transport.handed.size());
+        transport.told.complete(null);
+    }
+
+    @Test
     void aRequestInFlightKeepsTheTraceItHad() throws Exception {
         Held transport = new Held();
         Counter old = new Counter();

@@ -122,8 +122,8 @@ does not write past the end of the shorter structure of a program
 compiled before. A `size` of 0 (what `= {0}` leaves) or one too small for
 what must be written is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and
 nothing is written; for a response, nothing is sent either. The structures the library makes and lends,
-`kmip_event`, `kmip_profile_entry`, `kmip_transferred_object`,
-`kmip_probe_finding`, `kmip_probe_observation`,
+`kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`,
+`kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`,
 `kmip_probe_object` and `kmip_probe_lost` (and a response given to a
 completion), have their `size` set by the library (and `kmip_profile_identity`,
 which the program starts from `KMIP_PROFILE_IDENTITY_INIT` and the library

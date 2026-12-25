@@ -194,7 +194,12 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     /// <summary>Number of requests and batches currently in flight.</summary>
     public int InFlight => _lock.Use(h => checked((int)Native.kmip_async_pool_in_flight(h)));
 
-    /// <summary>Sends a request without blocking and returns a task for its response.</summary>
+    /// <summary>
+    /// Sends a request without blocking and returns a task for its response. If
+    /// <paramref name="cancellationToken"/> is cancelled before it is answered, the task is cancelled, and so is the
+    /// request: one that waits for a connection is not sent; one already sent is abandoned, its connection closed, and
+    /// the server may have done it. From 1.4.0 on: an older kmipkit_c looks at the token only before sending.
+    /// </summary>
     public Task<TResponse> SendAsync<TResponse>(Request<TResponse> request, CancellationToken cancellationToken = default)
         where TResponse : Response =>
         SendAsync(request, null, cancellationToken);
@@ -204,11 +209,6 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
         where TResponse : Response
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return Task.FromCanceled<TResponse>(cancellationToken);
-        }
-
         return Start(request.ReadResponse, (h, arena, user, errPtr) => Native.kmip_async_send_with(
             h,
             request.Operation,
@@ -216,16 +216,27 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             arena.WriteCall(call),
             Upcalls.CompletionPtr,
             user,
-            errPtr));
+            errPtr), cancellationToken);
     }
 
     /// <summary>
     /// Sends what <paramref name="send"/> does, and gives what <paramref name="read"/> makes of the answer, which
-    /// lives only while it is read. The functions the pool may call for it are kept until it is answered.
+    /// lives only while it is read. The functions the pool may call for it are kept until it is answered. When
+    /// <paramref name="cancellationToken"/> is cancelled the task is, and the library abandons the request.
     /// </summary>
-    private Task<T> Start<T>(Func<nint, T> read, Func<nint, MarshalArena, nint, nint, uint> send)
+    private Task<T> Start<T>(
+        Func<nint, T> read, Func<nint, MarshalArena, nint, nint, uint> send, CancellationToken cancellationToken)
     {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromCanceled<T>(cancellationToken);
+        }
+
         var tcs = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Until it is answered the library has the request, and so its pool, closing or not.
+        var answering = new object();
+        bool answered = false;
+        nint pool = 0;
         Registered trace, hook;
         lock (_functions)
         {
@@ -239,6 +250,10 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
         }
         nint user = Upcalls.Register((Upcalls.CompletionHandler)((status, answerPtr, errorPtr) =>
         {
+            lock (answering)
+            {
+                answered = true;
+            }
             try
             {
                 if (status == 0)
@@ -268,6 +283,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
                 nint errPtr = arena.AllocPointer();
                 // If the call itself fails, the completion is never called.
                 KmipException.Check(send(h, arena, user, errPtr), errPtr);
+                pool = h;
             });
         }
         catch (Exception ex)
@@ -275,8 +291,28 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             Upcalls.Unregister(user);
             LetGo();
             tcs.TrySetException(ex);
+            return tcs.Task;
         }
 
+        if (cancellationToken.CanBeCanceled && Library.Has("kmip_async_pool_cancel"))
+        {
+            CancellationTokenRegistration registration = cancellationToken.Register(() =>
+            {
+                tcs.TrySetCanceled(cancellationToken);
+                lock (answering)
+                {
+                    if (!answered)
+                    {
+                        Native.kmip_async_pool_cancel(pool, user);
+                    }
+                }
+            });
+            _ = tcs.Task.ContinueWith(
+                _ => registration.Unregister(),
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+        }
         return tcs.Task;
     }
 
@@ -284,11 +320,6 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     public Task<Item> SendRawAsync(Request request, Call? call = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return Task.FromCanceled<Item>(cancellationToken);
-        }
-
         return Start(Item.FromNative, (h, arena, user, errPtr) => Native.kmip_async_send_raw(
             h,
             request.Operation,
@@ -296,7 +327,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             arena.WriteCall(call),
             Upcalls.CompletionPtr,
             user,
-            errPtr));
+            errPtr), cancellationToken);
     }
 
     /// <summary>Revokes the object if Active, then destroys it, asynchronously on a pooled connection.</summary>
@@ -307,7 +338,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
     public RetireCall<Task<DestroyResponse>> Retire(Id id, Item reason) =>
         Retire(Id.RequireServerText(id, nameof(Retire)), reason);
 
-    private Task<DestroyResponse> SendRetireAsync(string id, Item reason, uint state) =>
+    private Task<DestroyResponse> SendRetireAsync(string id, Item reason, uint state, CancellationToken cancellationToken) =>
         Start(new DestroyRequest().ReadResponse, (h, arena, user, errPtr) => Native.kmip_async_retire(
             h,
             arena.WriteText(id, "id"),
@@ -315,21 +346,15 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
             state,
             Upcalls.CompletionPtr,
             user,
-            errPtr));
+            errPtr), cancellationToken);
 
     /// <summary>Queries the server for its identity and returns matching profiles asynchronously.</summary>
-    public Task<DetectedProfile> DetectProfileAsync(CancellationToken cancellationToken = default)
-    {
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return Task.FromCanceled<DetectedProfile>(cancellationToken);
-        }
+    public Task<DetectedProfile> DetectProfileAsync(CancellationToken cancellationToken = default) =>
+        Start(DetectedProfile.Read, (h, _, user, errPtr) =>
+            Native.kmip_async_detect_profile(h, Upcalls.CompletionPtr, user, errPtr), cancellationToken);
 
-        return Start(DetectedProfile.Read, (h, _, user, errPtr) =>
-            Native.kmip_async_detect_profile(h, Upcalls.CompletionPtr, user, errPtr));
-    }
-
-    internal Task<BatchResults> SendBatchAsync(nint batchPtr, IReadOnlyList<Receipt> receipts, Action onTaken) =>
+    internal Task<BatchResults> SendBatchAsync(
+        nint batchPtr, IReadOnlyList<Receipt> receipts, Action onTaken, CancellationToken cancellationToken) =>
         Start(results => BatchResults.Read(results, receipts), (h, _, user, errPtr) =>
         {
             uint status = Native.kmip_async_batch_send(h, batchPtr, Upcalls.CompletionPtr, user, errPtr);
@@ -338,7 +363,7 @@ public sealed partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisp
                 onTaken();
             }
             return status;
-        });
+        }, cancellationToken);
 
     /// <summary>
     /// Sends <paramref name="credential"/> with every request that takes a connection from now on, as

@@ -19,6 +19,9 @@
 #![allow(clippy::missing_safety_doc)]
 
 pub mod central;
+// Its structures are those of the core, documented in kmipkit.h.
+#[allow(missing_docs)]
+pub mod options;
 /// The caller's stack made ready on Windows: the core's module
 /// (`crates/kmipkit-ffi/src/stack.rs`), for the same JVMs.
 #[doc(hidden)]
@@ -1781,6 +1784,11 @@ mod tests {
             profile_product: ptr::null(),
             profile_version: ptr::null(),
             timeout_ms: 0,
+            options: ptr::null(),
+            credentials: steps::kmip_bytes {
+                data: ptr::null(),
+                len: 0,
+            },
         };
         edit(&mut connection);
         let (mut source, mut error) = (ptr::null_mut(), ptr::null_mut());

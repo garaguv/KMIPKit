@@ -32,9 +32,8 @@ binding, [`go-terraform/`](go-terraform/README.md), the Terraform provider
 ## What only Rust has
 
 [What each language has](../docs/languages.md) says it, row by row, and what
-there is instead: some types, details of errors and of a connection, and part
-of crypto-agility. C has little more than its bindings, which can do what the C
-library can.
+there is instead: some types, and details of errors and of a connection. C has
+little more than its bindings, which can do what the C library can.
 
 ## What they share
 

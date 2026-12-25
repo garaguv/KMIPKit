@@ -24,7 +24,8 @@ has to be derived again.
 
 ## Basic example
 
-Derive a 256-bit AES key from an existing base key using PBKDF2:
+Derive a 256-bit AES key with PBKDF2 from a key or a secret that the server has, which must have
+the usage *Derive Key*:
 
 ```cpp
 kmipkit::DeriveKeyRequest req{};
@@ -93,7 +94,7 @@ auto res = client.derive_key(req);
 
 - **The base object is refused**: its *Cryptographic Usage Mask* does not have *Derive Key*.
 - **The length is missing**: the attributes of the new object have to give its *Cryptographic Length*, and its algorithm if it is a symmetric key.
-- **The method is not supported**: servers differ much here.
+- **The method is not supported**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Cosmian has HKDF.
 
 ## Related
 

@@ -551,7 +551,7 @@ ClientOptions withPassword = new ClientOptions().host("kms.example.com")
 
 The other kinds KMIP defines (device, attestation, one-time password, hashed
 password, ticket) are built as the *Credential* structure they are, and given
-to the options too, one call for each:
+to the options too, one call for each (from 1.4.0 on):
 
 ```java
 ClientOptions asDevice = new ClientOptions().host("kms.example.com")
@@ -656,7 +656,8 @@ ClientOptions starting = new ClientOptions().host("kms.example.com")
 
 A thread waiting in a request is waiting in native code:
 `Thread.interrupt()` does not wake it. The timeouts are what bound the
-wait: `exchangeTimeout` a whole exchange, `timeout` each read and write
+wait: `exchangeTimeout` a whole exchange, `timeout` each read and write; a
+request of an `AsyncPool` is cancelled with its future
 ([threads](concurrency.md#a-request-cannot-be-interrupted)).
 
 ## Closing

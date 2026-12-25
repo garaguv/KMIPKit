@@ -2,16 +2,31 @@
 
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using KmipKit.Spec;
 
 namespace KmipKit.Agility;
 
 /// <summary>
 /// How a store connects to a KMIP server or a central server: a connection of the store's own, apart from the program's
-/// clients. Every connection is mutual TLS: <see cref="CertificateFile"/> and <see cref="KeyFile"/> are required.
+/// clients. Either of a host, in TTLV over mutual TLS, with <see cref="CertificateFile"/> and <see cref="KeyFile"/>
+/// required, or of the whole <see cref="ClientOptions"/> of the core: HTTPS, JSON, XML, a certificate from memory or in
+/// PKCS #12, a user name and a password, and the rest.
 /// </summary>
 /// <param name="host">The server's host name.</param>
 public sealed unsafe class ServerConnection(string host)
 {
+    private readonly ClientOptions? _options;
+
+    /// <summary>
+    /// The connection that <paramref name="options"/> describe, read when a source is made of it or it is given to a store:
+    /// the other properties are not set with it. They have neither a trace nor a request hook, which are of a client. Their
+    /// profile is one built in, or loaded into this library, which has its own.
+    /// </summary>
+    /// <param name="options">What <c>Client.Connect</c> takes.</param>
+    public ServerConnection(ClientOptions options)
+        : this((options ?? throw new ArgumentNullException(nameof(options))).Host ?? string.Empty) => _options = options;
+
     /// <summary>The server's host name.</summary>
     public string Host { get; } = host ?? throw new ArgumentNullException(nameof(host));
 
@@ -44,6 +59,31 @@ public sealed unsafe class ServerConnection(string host)
 
     internal nint Write(MarshalArena arena)
     {
+        if (_options is not null)
+        {
+            if (Port != 0 || CaFile is not null || CertificateFile is not null || KeyFile is not null || Version is not null
+                || ProfileProduct is not null || ProfileVersion is not null || Timeout is not null)
+            {
+                throw new InvalidOperationException("a ServerConnection of ClientOptions takes everything from them");
+            }
+            if (_options.Trace is not null || _options.RequestHook is not null)
+            {
+                throw new InvalidOperationException(
+                    "a trace or a request hook is of a client: nobody would call it here");
+            }
+            var whole = (KmipAgilityConnection*)arena.Alloc((nuint)sizeof(KmipAgilityConnection));
+            whole->Size = (nuint)sizeof(KmipAgilityConnection);
+            whole->Options = _options.Write(arena, 0, 0);
+            if (_options.Credentials.Count > 0)
+            {
+                // Items of the other library: this one takes them in TTLV.
+                ((KmipOptions*)whole->Options)->Credentials = default;
+                byte[] encoded = Item.Structure(Tag.Authentication, _options.Credentials).Encode(Encoding.Ttlv);
+                whole->Credentials = arena.WriteBytes(encoded);
+                CryptographicOperations.ZeroMemory(encoded);
+            }
+            return (nint)whole;
+        }
         if (CertificateFile is null || KeyFile is null)
         {
             throw new InvalidOperationException(

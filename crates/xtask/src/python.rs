@@ -987,6 +987,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
         "kmip_async_pool_copy_tls_detail"
+        | "kmip_async_pool_cancel"
         | "kmip_error_get_values"
         | "kmip_listener_address"
         | "kmip_listener_incoming"
@@ -2213,6 +2214,7 @@ fn in_python_names(text: &str, names: &BTreeMap<String, String>) -> String {
         match name {
             "kmip_error" => Some("KmipError".to_string()),
             "kmip_error_correlation_value" => Some("KmipError.correlation_value".to_string()),
+            "kmip_async_pool_cancel" => Some("asyncio.Task.cancel".to_string()),
             _ => names.get(name).cloned(),
         }
     };

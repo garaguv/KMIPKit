@@ -54,7 +54,7 @@ it is honoured as far as the library can be stopped:
 | `Client`: every operation, `Send`, `SendBatch`, `SendRaw` | returns `ctx.Err()`; nothing sent | **not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes |
 | `Pool`: every operation, `Send` | returns `ctx.Err()`; nothing sent | **not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: `ctx.Err()`, and nothing sent. **Not noticed** while the request is out |
 | `Pool.Acquire` | returns `ctx.Err()` | **not noticed** while waiting: `Options.PoolWait` |
-| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | returns `ctx.Err()`; nothing sent | **returns `ctx.Err()` at once**; the request goes on, its answer is dropped and its response left as it was |
+| `AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile` | returns `ctx.Err()`; nothing sent | **returns `ctx.Err()` at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed |
 | `Connect`, `NewPool`, `NewAsyncPool`, `Listen` | take no context | `Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails |
 
 The error returned for a context is the context's own (`context.Canceled`,
@@ -65,9 +65,8 @@ The error returned for a context is the context's own (`context.Canceled`,
 error: context canceled
 ```
 
-Why not more: the request is in C, in the middle of a TLS exchange, and
-there is no way to take it back without losing the connection and not
-knowing whether the server performed it. So a request that is out is
+Why not more in a `Client`: its request is in C, in the middle of a TLS
+exchange, on the thread that called. So a request that is out there is
 bounded by time, not by a context:
 
 - **`Options.Timeout`** bounds each wait for the server (30 seconds by
@@ -83,9 +82,16 @@ bounded by time, not by a context:
   `StatusPoolTimeout` when it passes (no limit by default).
 
 A program that serves requests with deadlines sets `Timeout` below them,
-or uses an `AsyncPool`, whose waits end with the context. Even then the
-request is not cancelled on the server: a *Create* whose wait was abandoned
-may still create the key. The server's own *Cancel* is for asynchronous
+or uses an `AsyncPool`, whose requests end with the context. Even then
+nothing is undone on the server: **a *Create* that was abandoned may have
+created the key**, or be creating it. To find
+out, *Locate* what it made by the name it was given, or read the state of what
+it changed, before you send it again
+([was anything sent](errors.md#was-anything-sent)). What `Go`, `GoRaw` and `GoBatch` gave,
+which take no context, is abandoned with `Pending.Cancel`: its `Pending` is
+still sent on `Done`, with an `Err` of kind `StatusCancelled`. With a kmipkit_c older
+than 1.4.0 the request goes on, its answer is dropped, and `Cancel` returns
+false. The server's own *Cancel* is for asynchronous
 operations ([batches](batches.md#asynchronous-operations)).
 
 ## What blocks in C
@@ -375,8 +381,8 @@ func poolOver(tunnel kmipkit.Transport) (*kmipkit.AsyncPool, error) {
   `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`.
   `Exchange` is not interrupted: the transport's `Close` should make it
   return. What it returns then is dropped.
-- `Close`, if the transport has it, is called once: when an exchange fails
-  or runs out of time, before its request is answered, or when the pool is
+- `Close`, if the transport has it, is called once: when an exchange fails,
+  runs out of time or is abandoned, before its request is answered, or when the pool is
   closed. It runs on the pool's thread, or in the pool's `Close`: it must not
   wait for long.
 - The pool cannot open the transport again: after a failure every request

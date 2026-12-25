@@ -4,9 +4,8 @@
 
 Part of the [Node.js guide](../../node.md): [every operation](../operations.md).
 
-Random data from the server's generator, usually that of its
-cryptographic module. To make a key, use *Create*: it does not leave
-the server.
+Random data from the server's generator. To make a key, use *Create*:
+it does not leave the server.
 
 | | |
 |---|---|
@@ -28,8 +27,8 @@ console.log(random.length, 'random bytes');
 
 ## Advanced example
 
-Asks for many bytes, in blocks, because a server has a limit for one answer.
-A server may also return fewer than it was asked for.
+Asks for many bytes, in blocks: a server may have a limit for one answer,
+and may return fewer than it was asked for.
 
 ```ts
 async function randomFromServer(count: number, block = 1024): Promise<Buffer> {
@@ -62,7 +61,7 @@ console.log((await randomFromServer(10_000)).length, 'random bytes');
 
 ## What can go wrong
 
-- **Too many at once**: servers limit how many bytes they return. Ask several times.
+- **The length is in bytes**, not in bits.
 
 ## Related
 
