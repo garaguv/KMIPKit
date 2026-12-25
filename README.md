@@ -113,7 +113,8 @@ and [Node.js](docs/node.md) is at the top of each guide.
 
 The repository has the small server its own tests use. It answers *Create*,
 *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*,
-*Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Encrypt*
+*Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Re-key Key
+Pair*, *Encrypt*
 and *Decrypt* (a XOR with the key, not cryptography), *Discover Versions*
 and *Query*
 ([how](docs/testing.md#the-fake-server)), and keeps its keys in memory:

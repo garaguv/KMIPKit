@@ -6,7 +6,8 @@ as the standard says. This page is about meeting real ones:
 - [Standard first, flexible on request](#standard-first-flexible-on-request):
   what the library does when a server is not strict.
 - [Quick tests against a real server](#quick-tests-against-a-real-server):
-  six tests of the library, a minute.
+  six tests of the library, and one more of its asynchronous client; a
+  minute.
 - [Verifying a server completely](#verifying-a-server-completely): some
   620 checks and a report.
 - [Servers tested](#servers-tested): the record. Three so far: Cosmian KMS
@@ -105,6 +106,7 @@ cargo test -p kmipkit --test interop -- --ignored --nocapture --test-threads 1
 | `a_batch_creates_activates_and_reads_a_key` | Create, Activate and Get in one message, the last two on the ID Placeholder. |
 | `the_server_encrypts_and_decrypts` | Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy. |
 | `cosmian_takes_and_gives_its_own_items` | Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Cosmian's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Cosmian's. In JSON it needs `EXTENSION_NAMES=names` (see below). |
+| `the_asynchronous_client_does_the_same` | Only with `--features tokio`: the asynchronous client and its pool. Create, Get, Locate, Activate; Get Attributes and Get Attribute List in one message; Encrypt and Decrypt (AES-GCM) from six tasks over three connections; Revoke, Destroy. |
 
 Each test creates the objects it uses, with names starting with
 `kmipkit-interop-`, and destroys them at the end. A test that fails halfway
