@@ -39,7 +39,8 @@ bindings/csharp/
     ErrorValues.cs, VendorEntry.cs             Hand-written runtime
     Envelope.cs, BlindIndex.cs, Telemetry.cs,
     Byok.cs, Transfer.cs, JwsKey.cs,
-    KmipRsa.cs, KmipECDsa.cs, SigningKey.cs    Hand-written: those with a guide of their own
+    KmipRsa.cs, KmipECDsa.cs, KmipEd25519.cs,
+    SigningKey.cs                              Hand-written: those with a guide of their own
     Vendors/CosmianCertificateAttributes.cs    Hand-written vendor structure builder
   tests/KmipKit.Tests/                         xUnit test suite
   examples/                                    Runnable example programs (one per task)
@@ -87,7 +88,7 @@ followed by `cargo xtask csharp` ([codegen.md](../codegen.md)).
   against concurrent disposal, use-after-dispose, closing a pool before the
   clients it lent, and same-thread callback re-entry. The two whose native object
   has nothing secret and nothing to close, `JwsKey` and `SigningKey` (inside
-  `KmipRsa` and `KmipECDsa`), only have a finalizer.
+  `KmipRsa`, `KmipECDsa` and `KmipEd25519`), only have a finalizer.
 - **Upcalls (`Upcalls.cs`).** Exposes static
   `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` trampolines for
   traces, request hooks, custom transports, async completions, server handlers,
@@ -128,7 +129,7 @@ dotnet test bindings/csharp/KmipKit.sln
 | `RequestHookTest.cs` | The request hook on `Client`, `Pool`, `AsyncPool` and batches: what it sees, refusing, filling, every way it can fail (each refuses), and that it is let go when replaced, closed, lost or not taken. |
 | `EnvelopeTest.cs`, `BlindIndexTest.cs` | [Envelope encryption](envelope.md) and the blind index: the vectors every language has, every size and every change of the sealed data, streams and files, the keys accepted, the rewrap of many files after a stop, the data keys kept and cleared, threads. |
 | `TelemetryTest.cs` | Every call is an event, a measure and an activity ([metrics and traces](telemetry.md)). |
-| `JwsKeyTest.cs`, `SigningKeyTest.cs` | Another library verifies each algorithm of the [tokens](jwt.md), and .NET what the [keys](platform-keys.md) sign, requests and certificates too; what would not verify is refused. |
+| `JwsKeyTest.cs`, `SigningKeyTest.cs` | Another library verifies each algorithm of the [tokens](jwt.md), and .NET (of Ed25519, BouncyCastle) what the [keys](platform-keys.md) sign, requests and certificates too; what would not verify is refused. |
 | `ByokTest.cs`, `TransferTest.cs` | A key [wrapped for each cloud](byok.md) opens; objects [moved](transfer.md) both ways between two servers, also at once and from a callback. |
 | `NativeLibrariesTest.cs` | Which of the libraries inside the package is taken. |
 | `LifetimeTest.cs` | Finalizers of lost handles, also of those their own functions refer to, and closing a `Pool`, `Client`, `AsyncPool` or `Listener` with clients, batches or connections still open. |

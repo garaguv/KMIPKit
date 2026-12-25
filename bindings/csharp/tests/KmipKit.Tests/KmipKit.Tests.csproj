@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- The keys of the KMS are also tested with .NET 10, which CI gives: -p:TestFramework=net10.0 -->
+    <TestFramework Condition="'$(TestFramework)' == ''">net8.0</TestFramework>
+    <TargetFramework>$(TestFramework)</TargetFramework>
     <LangVersion>12</LangVersion>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

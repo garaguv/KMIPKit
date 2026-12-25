@@ -7,7 +7,7 @@ using KmipKit.Spec;
 
 namespace KmipKit;
 
-/// <summary>What <see cref="KmipRsa"/> and <see cref="KmipECDsa"/> share: a pair of the KMS (<c>kmip_signing_key</c>
+/// <summary>What <see cref="KmipRsa"/>, <see cref="KmipECDsa"/> and <see cref="KmipEd25519"/> share: a pair of the KMS (<c>kmip_signing_key</c>
 /// in C) and the pool that signs with it.</summary>
 internal sealed unsafe class SigningKey
 {
@@ -52,9 +52,12 @@ internal sealed unsafe class SigningKey
     }
 
     /// <summary>The signature of a message, or of its digest; <paramref name="padding"/> is 0 for ECDSA.</summary>
-    internal byte[] Sign(HashAlgorithmName hash, uint padding, bool digested, ReadOnlySpan<byte> data)
+    internal byte[] Sign(HashAlgorithmName hash, uint padding, bool digested, ReadOnlySpan<byte> data) =>
+        Sign(Hash(hash), padding, digested, data);
+
+    /// <summary>The same with KMIP's number of the hash: 0 for Ed25519, which takes none.</summary>
+    internal byte[] Sign(uint hashing, uint padding, bool digested, ReadOnlySpan<byte> data)
     {
-        uint hashing = Hash(hash);
         using Client client = Pool.Get();
         fixed (byte* d = data)
         {
