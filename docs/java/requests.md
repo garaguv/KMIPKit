@@ -185,7 +185,15 @@ System.out.println(Kmip.maskDescribe(Tag.CRYPTOGRAPHIC_USAGE_MASK, 12)); // "Enc
 - The library checks an item when it is used (sent, encoded), not when it is
   built: a tag that is not one is an `INVALID_ARGUMENT` then.
 - `toString()` and `describe()` show the size of bytes and of secret texts,
-  never their content ([secrets](safety.md#secrets)).
+  never their content ([secrets](safety.md#secrets)). `describe(naming)`
+  writes what is of the products of a `Naming` by its name instead of its
+  number ([vendors](vendors.md#json-and-xml)). From 1.4.0 on.
+- `Item.decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up
+  to 16 MiB, nested up to 64 levels. For bytes the program does not trust,
+  `Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads
+  within limits: the most bytes, in the three encodings, and the deepest
+  nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels.
+  What is beyond one is an `INVALID_ARGUMENT`. From 1.4.0 on.
 - An identifier inside an item is written with
   `client.uniqueIdentifier(tag, text)`, which gives it the type the
   connection's KMIP version uses (a Text String before 3.0, an Identifier

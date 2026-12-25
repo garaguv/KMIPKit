@@ -347,7 +347,47 @@ static void test_items(void)
         kmip_buffer_free(&plain);
         kmip_buffer_free(&named);
     }
+    /* The text for a person names what is the vendor's only when told whose. */
+    char *plainly = kmip_item_describe(theirs);
+    char *by_name = kmip_item_describe_naming(theirs, &names);
+    char *unnamed = kmip_item_describe_naming(theirs, NULL);
+    CHECK(plainly != NULL && strstr(plainly, "Certificate Attributes") == NULL);
+    CHECK(by_name != NULL && strncmp(by_name, "Certificate Attributes\n", 23) == 0);
+    CHECK(unnamed != NULL && strcmp(unnamed, plainly) == 0);
+    CHECK(kmip_item_describe_naming(NULL, &names) == NULL);
+    kmip_string_free(plainly);
+    kmip_string_free(by_name);
+    kmip_string_free(unnamed);
+
+    /* An item read within limits: its size in bytes, and how deep it nests. */
+    for (uint32_t encoding = KMIP_ENCODING_TTLV; encoding <= KMIP_ENCODING_XML; encoding++) {
+        kmip_buffer whole = KMIP_BUFFER_INIT;
+        kmip_item *back = NULL;
+        CHECK(kmip_item_encode(theirs, encoding, &whole, &naming_error) == KMIP_STATUS_OK);
+        CHECK(kmip_item_decode_with(encoding, whole.data, whole.len, NULL, 0, 0, &back,
+                                    &naming_error) == KMIP_STATUS_OK);
+        kmip_item_free(back);
+        back = NULL;
+        CHECK(kmip_item_decode_with(encoding, whole.data, whole.len, NULL, whole.len, 2, &back,
+                                    &naming_error) == KMIP_STATUS_OK);
+        CHECK(kmip_item_count(back) == 1);
+        kmip_item_free(back);
+        back = NULL;
+        CHECK(kmip_item_decode_with(encoding, whole.data, whole.len, NULL, whole.len - 1, 0,
+                                    &back, &naming_error) == KMIP_STATUS_INVALID_ARGUMENT);
+        CHECK(back == NULL && naming_error != NULL);
+        kmip_error_free(naming_error);
+        naming_error = NULL;
+        CHECK(kmip_item_decode_with(encoding, whole.data, whole.len, NULL, 0, 1, &back,
+                                    &naming_error) == KMIP_STATUS_INVALID_ARGUMENT);
+        CHECK(back == NULL && naming_error != NULL);
+        kmip_error_free(naming_error);
+        naming_error = NULL;
+        kmip_buffer_free(&whole);
+    }
+
     products[0] = "no such product";
+    CHECK(kmip_item_describe_naming(theirs, &names) == NULL);
     kmip_buffer never = KMIP_BUFFER_INIT;
     CHECK(kmip_item_encode_naming(theirs, KMIP_ENCODING_JSON, &names, &never, &naming_error) ==
           KMIP_STATUS_INVALID_ARGUMENT);
@@ -2159,8 +2199,10 @@ static void test_listener_close(void)
         pthread_t thread;
         pthread_create(&thread, NULL, accept_once, &waiting);
         wait_until_calling(&waiting);
+        CHECK(!kmip_listener_is_closed(waiting.listener));
         double closed = seconds_now();
         kmip_listener_close(waiting.listener);
+        CHECK(kmip_listener_is_closed(waiting.listener));
         pthread_join(thread, NULL);
         CHECK(waiting.status == KMIP_STATUS_LISTENER_CLOSED);
         CHECK(waiting.returned - closed < 1.0);
@@ -2179,6 +2221,14 @@ static void test_listener_close(void)
         kmip_listener_free(waiting.listener);
     }
     kmip_listener_close(NULL);
+    CHECK(kmip_listener_is_closed(NULL));
+
+    /* Whether the options ask who connects for a certificate. */
+    CHECK(kmip_listener_options_verifies_clients(&listen));
+    CHECK(kmip_listener_options_verifies_clients(NULL));
+    kmip_listener_options anyone = KMIP_LISTENER_OPTIONS_INIT;
+    anyone.insecure_accept_anyone = true;
+    CHECK(!kmip_listener_options_verifies_clients(&anyone));
 
     /* kmip_listener_free from another thread interrupts it too, and waits
      * for it to return before freeing. */

@@ -59,15 +59,37 @@ a certificate of CN=web.example.com, issued by CN=Example CA
 
 ## TLS
 
-**`SslStream`, Kestrel and `HttpClient` cannot use these classes, on any system.** They want
-an `X509Certificate2` with its private key, and `CopyWithPrivateKey` makes one by copying
-the parameters of the key. With `KmipRsa` or `KmipECDsa` it throws a
-`CryptographicException` that says so.
+**`SslStream`, Kestrel (`UseHttps`) and `HttpClient` cannot use these classes, on any system.**
+They want an `X509Certificate2` with its private key, and .NET joins a key to a certificate
+only when it is a key of the system (of CNG on Windows, of the keychain on macOS, of
+OpenSSL on Linux) or by copying its parameters, which a key of the KMS does not give. With
+`KmipRsa` or `KmipECDsa`, `CopyWithPrivateKey` throws a `CryptographicException` that says so.
 
 | System | What to use |
 |---|---|
-| Linux, .NET 9 or later | The PKCS#11 module of KMIPKit, [as below](#tls-on-linux) |
-| Linux with .NET 8, Windows and macOS | A proxy in front that ends TLS, such as nginx with the PKCS#11 module. On Windows a key is remote only through a provider of CNG, and KMIPKit has none |
+| Windows, macOS and Linux | The TLS of Bouncy Castle, which asks an interface for each signature, [as below](#tls-with-bouncy-castle) |
+| Linux, .NET 9 or later | Also `SslStream` and Kestrel, with the PKCS#11 module of KMIPKit, [as below](#tls-on-linux) |
+| Any | A proxy in front that ends TLS, such as nginx with the PKCS#11 module |
+
+### TLS with Bouncy Castle
+
+The package `BouncyCastle.Cryptography` has a TLS 1.3 and 1.2 of its own, all in .NET, the
+same on every system, and its server takes the key as an interface, `TlsCredentialedSigner`.
+[The example](../../bindings/csharp/examples/TlsKeyExample.cs) has the two classes a program
+needs, to copy:
+
+- `KmsSigner`, the key: the handshake gives it the whole message, and it calls `SignData` of
+  the `KmipECDsa`, so the KMS hashes and **each handshake is one *Sign***.
+- `Server`, a `DefaultTlsServer` that gives that key and its certificate.
+
+`new TlsServerProtocol(stream).Accept(server)` does the handshake over any `Stream`, and its
+`Stream` is the connection. The example serves an `SslStream` that knows nothing of the KMS,
+and prints the line of [the page for every language](../platform-keys.md); it is run on
+Linux, Windows and macOS in every change. `SslStream` of macOS does not do TLS 1.3 unless it is asked to, so it prints
+`TLSv1.2` there.
+
+It is a `Stream` and not a web server: Kestrel does its own TLS with `SslStream`, and
+KMIPKit has no middleware that puts this one in its place.
 
 ### TLS on Linux
 

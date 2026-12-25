@@ -102,6 +102,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | Fields of a vendor in any request, and those of a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An operation of a vendor (`8XXXXXXX`), or a header field no client sets, such as *Maximum Response Size* [(3)](#notes) | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Tags, attributes and objects
@@ -165,6 +166,7 @@ language have a type as objects.
 | The settings of [server compatibility](configuration.md#server-compatibility), for a connection, a batch or one call | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The profiles of the servers known, one from a file or a text, and finding which fits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The tags and values of a vendor, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An item as text for a person, with what is of a vendor by its name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The list of them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Measuring what a server needs ([probe](probe.md)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -176,6 +178,8 @@ language have a type as objects.
 | A listener for them, over TLS or HTTPS, and the certificate of who calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading a *Message Extension* in them [(12)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Whether a listener was closed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Whether the options of a listener ask whoever connects for a certificate | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Errors, logs and telemetry
 
@@ -203,7 +207,7 @@ language have a type as objects.
 | Decrypting with it: RSA, OAEP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same for signing: Ed25519 [(19)](#notes) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | A TLS server whose key stays in the KMS, on Linux [(20)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same, on Windows and macOS [(21)](#notes) | ✅ | 🟡 | ✅ | ❌ | 🟡 | ❌ | ✅ | ❌ |
+| The same, on Windows and macOS [(21)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 
 ## Crypto-agility
 
@@ -221,6 +225,14 @@ language have a type as objects.
 | Its certificate in PKCS#12 or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | All its reports: address of each client, whether it listens, the object of each delivery | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+## Examples
+
+The programs in the folder `examples` of each language, one for each thing.
+
+| Examples | Rust | C | Java | C# | C++ | Python | Go | Node.js |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| The same examples, doing the same: the first request, connecting, the life of a key, encrypting, signing, a wrapped key, a certificate, the two pools, a batch, diagnostics, profiles, the probe and the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 What plugs into the libraries of one language is not here: Spring Boot,
 ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
@@ -243,7 +255,7 @@ A note keeps its number when another goes, so some are missing.
 - **(17)** The span has no parent; C and C++ have no adapter.
 - **(19)** .NET has no class for such a key. *Sign*, or `JwsKey` for a JWT.
 - **(20)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](pkcs11.md) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module.
-- **(21)** In C and C++, with the TLS libraries that sign through a callback. The TLS of .NET, Python and Node.js takes no such key there, or it has not been tried ([platform keys](platform-keys.md)).
+- **(21)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. The TLS of Python and Node.js takes none either ([platform keys](platform-keys.md)).
 
 ## How it is known
 

@@ -573,11 +573,11 @@ mod tests {
 
     /// The fields of `pub struct name` in `source`, and their types.
     fn fields<'a>(source: &'a str, name: &str) -> Vec<&'a str> {
-        let (_, after) = source
-            .split_once(&format!("pub struct {name} {{\n"))
-            .unwrap();
-        let (body, _) = after.split_once("\n}\n").unwrap();
-        body.lines()
+        // By lines: on Windows git may have written them with "\r\n".
+        let start = format!("pub struct {name} {{");
+        let after = source.lines().skip_while(|line| *line != start).skip(1);
+        after
+            .take_while(|line| *line != "}")
             .map(str::trim)
             .filter(|line| line.starts_with("pub "))
             .collect()

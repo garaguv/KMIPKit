@@ -337,6 +337,14 @@ static void call_kmip_item_decode_naming(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const kmip_naming *, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, a[4].p, a[5].p);
 }
+static void call_kmip_item_decode_with(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const kmip_naming *, size_t, size_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, (size_t)a[4].u, (size_t)a[5].u, a[6].p, a[7].p);
+}
+static void call_kmip_item_describe_naming(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((char * (*)(const kmip_item *, const kmip_naming *))f)(a[0].p, a[1].p);
+}
 static void call_kmip_mask_describe(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((char * (*)(uint32_t, uint32_t))f)((uint32_t)a[0].u, (uint32_t)a[1].u);
@@ -2170,6 +2178,14 @@ static void call_kmip_listener_address(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((char * (*)(const kmip_listener *))f)(a[0].p);
 }
+static void call_kmip_listener_is_closed(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(const kmip_listener *))f)(a[0].p);
+}
+static void call_kmip_listener_options_verifies_clients(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(const kmip_listener_options *))f)(a[0].p);
+}
 static void call_kmip_listener_incoming(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_listener *, kmip_incoming **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -3302,6 +3318,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_item_decode", call_kmip_item_decode, "upzpp", 'u'},
     {"kmip_item_encode_naming", call_kmip_item_encode_naming, "puppp", 'u'},
     {"kmip_item_decode_naming", call_kmip_item_decode_naming, "upzppp", 'u'},
+    {"kmip_item_decode_with", call_kmip_item_decode_with, "upzpzzpp", 'u'},
+    {"kmip_item_describe_naming", call_kmip_item_describe_naming, "pp", 'p'},
     {"kmip_mask_describe", call_kmip_mask_describe, "uu", 'p'},
     {"kmip_tag_name", call_kmip_tag_name, "u", 'p'},
     {"kmip_tag_in_version", call_kmip_tag_in_version, "uu", 'b'},
@@ -3452,6 +3470,8 @@ static const struct function FUNCTIONS[] = {
     {"kmip_listener_bind", call_kmip_listener_bind, "ppp", 'u'},
     {"kmip_listener_port", call_kmip_listener_port, "p", 'h'},
     {"kmip_listener_address", call_kmip_listener_address, "p", 'p'},
+    {"kmip_listener_is_closed", call_kmip_listener_is_closed, "p", 'b'},
+    {"kmip_listener_options_verifies_clients", call_kmip_listener_options_verifies_clients, "p", 'b'},
     {"kmip_listener_incoming", call_kmip_listener_incoming, "ppp", 'u'},
     {"kmip_incoming_peer", call_kmip_incoming_peer, "p", 'p'},
     {"kmip_incoming_handshake", call_kmip_incoming_handshake, "ppp", 'u'},

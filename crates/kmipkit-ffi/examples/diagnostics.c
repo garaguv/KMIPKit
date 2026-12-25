@@ -99,15 +99,12 @@ static kmip_status example(kmip_client *client, kmip_error **error)
         }
         /* Errors are data, too: a program can tell them apart. The first
          * question: did the server answer, or was there nothing to act on? */
-        printf("kind: %s\n", kmip_status_name(refused));
         if (kmip_error_origin(refusal) == KMIP_ORIGIN_SERVER) {
-            printf("the server refused; result reason: %s\n",
+            printf("the server refused; kind: %s, result reason: %s\n", kmip_status_name(refused),
                    common_value_name(KMIP_TAG_RESULT_REASON, kmip_error_result_reason(refusal)));
         } else {
-            printf("the library's error\n");
+            printf("the library's error; kind: %s\n", kmip_status_name(refused));
         }
-        printf("connection failure: %s\n",
-               kmip_error_is_connection_failure(refusal) ? "true" : "false");
     }
     kmip_error_free(refusal);
     kmip_response_free(&got);

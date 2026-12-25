@@ -171,6 +171,37 @@ int main() {
                      Item::boolean(Tag::Sensitive, false)}));
             KMIP_CHECK(message.find(Tag::Digest) == nullptr);
         }},
+        {"an_item_is_read_within_limits", [&] {
+            const Item item = Item::structure(
+                Tag::Attributes, {Item::integer(Tag::CryptographicLength, 256)});
+            for (Encoding enc : {Encoding::Ttlv, Encoding::Json, Encoding::Xml}) {
+                const auto whole = item.encode(enc);
+                KMIP_CHECK(Item::decode_with(enc, whole, whole.size(), 2) == item);
+                KMIP_CHECK(Item::decode_with(enc, whole, 0, 0) == item);
+                (void)error_of<Error>(
+                    [&] { (void)Item::decode_with(enc, whole, whole.size() - 1, 0); },
+                    ErrorKind::InvalidArgument);
+                (void)error_of<Error>(
+                    [&] { (void)Item::decode_with(enc, whole, 0, 1); }, ErrorKind::InvalidArgument);
+            }
+        }},
+        {"an_item_is_described_with_the_names_of_a_vendor", [&] {
+            const Item theirs = Item::structure(
+                static_cast<Tag>(vendor_tag("Cosmian KMS", "CertificateAttributes")));
+            KMIP_CHECK(theirs.describe().find("Certificate Attributes") == std::string::npos);
+            Naming names;
+            names.vendors = {"Cosmian KMS"};
+            KMIP_CHECK_EQ(theirs.describe(names), std::string("Certificate Attributes\n"));
+            names.vendors = {"no such product"};
+            (void)error_of<InvalidArgumentError>(
+                [&] { (void)theirs.describe(names); }, ErrorKind::InvalidArgument);
+        }},
+        {"listener_options_say_whether_they_verify_clients", [&] {
+            ListenerOptions options;
+            KMIP_CHECK(options.verifies_clients());
+            options.insecure_accept_anyone = true;
+            KMIP_CHECK(!options.verifies_clients());
+        }},
         {"ttlv_of_any_size_is_read", [&] {
             const Item large = Item::bytes(
                 Tag::Data, std::vector<std::uint8_t>((std::size_t{16} << 20) + 1));

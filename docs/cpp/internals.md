@@ -51,7 +51,8 @@ grows.
   README against its headers. `guide_blocks.cpp` takes them out of the pages, and
   `guide_given.hpp` declares what a fragment takes as given; an error names the page and its
   line. A block after `<!-- cpp-example: path -->` is that file, to the letter.
-- **Runnable examples** (`bindings/cpp/examples/`): all are built as part of the CMake build.
+- **Runnable examples** (`bindings/cpp/examples/`): all are built as part of the CMake build,
+  and `test_examples` runs ten of them and reads what they print; the programs above, others.
 - **Verification battery** (`verifications/cpp/`): the full multi-transport,
   multi-version interoperability battery (`kmipkit-verify-cpp`), compared row-for-row
   against Rust, C, Java, C#, Python, Go and Node.js via `cargo xtask verify`. It shares with the C

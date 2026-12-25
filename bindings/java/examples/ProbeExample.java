@@ -69,7 +69,9 @@ public final class ProbeExample {
             System.exit(Common.report(error));
             return;
         }
-        System.out.println(result.serverName() + " " + result.serverVersion());
+        // A server may not say who it is.
+        System.out.println((result.serverName() != null ? result.serverName() : "a server without a name")
+            + " " + (result.serverVersion() != null ? result.serverVersion() : ""));
         for (ProbeFinding found : result.findings()) {
             if (found.outcome() == ProbeOutcome.NEEDS) {
                 System.out.println("  " + found.setting() + ": " + found.value());
@@ -90,8 +92,10 @@ public final class ProbeExample {
         // program can load the first with Profile.loadText.
         if (result.profile() != null) {
             Files.writeString(Path.of("profile.yaml"), result.profile());
+            System.out.println("wrote profile.yaml");
         }
         Files.writeString(Path.of("report.md"), result.report());
+        System.out.println("wrote report.md");
         // A run that only reads writes no ledger: one that is there is of an
         // earlier run, and says what that one left on the server.
         if (result.exit() != ProbeExit.FAILED && Common.variable("KMIP_PROBE_READ_ONLY") == null) {

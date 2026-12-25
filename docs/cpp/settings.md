@@ -120,7 +120,7 @@ overwrites its secrets with zeros.
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | as in `ClientOptions` | none: one of the three is required | The certificate and private key this end presents. |
 | `key_passphrase` | `std::optional<Secret>` | none | The passphrase of an encrypted PEM key. |
 | `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::vector<std::uint8_t>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. |
-| `insecure_accept_anyone` | `bool` | `false` | Accepts any peer, with or without a certificate. Only for tests. |
+| `insecure_accept_anyone` | `bool` | `false` | Accepts any peer, with or without a certificate. Only for tests. `options.verifies_clients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | The encoding of the messages. |
 | `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Messages arrive as HTTPS `POST` requests to that path. |
 | `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | How long to wait for a server to speak. Negative: for ever. |

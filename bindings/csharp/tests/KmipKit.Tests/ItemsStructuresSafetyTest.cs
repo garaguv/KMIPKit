@@ -83,6 +83,42 @@ public sealed class ItemsStructuresSafetyTest
         Assert.Equal(data.Length, read.Length);
     }
 
+    /// <summary>An item read within limits of the program's own: its size in bytes, and how deep it nests.</summary>
+    [Fact]
+    public void AnItemIsReadWithinLimits()
+    {
+        TestServer.EnsureLibraryLoaded();
+        Item item = Item.Structure(Tag.Attributes, Item.Integer(Tag.CryptographicLength, 256));
+        foreach (var enc in new[] { Encoding.Ttlv, Encoding.Json, Encoding.Xml })
+        {
+            byte[] whole = item.Encode(enc);
+            Assert.Equal(item, Item.Decode(enc, whole, null, (nuint)whole.Length, 2));
+            var large = Assert.Throws<KmipLibraryException>(() => Item.Decode(enc, whole, null, (nuint)whole.Length - 1, 0));
+            Assert.Equal(ErrorKind.InvalidArgument, large.Kind);
+            var deep = Assert.Throws<KmipLibraryException>(() => Item.Decode(enc, whole, null, 0, 1));
+            Assert.Equal(ErrorKind.InvalidArgument, deep.Kind);
+        }
+    }
+
+    /// <summary>The text for a person names what is a vendor's only when told whose.</summary>
+    [Fact]
+    public void AnItemIsDescribedWithTheNamesOfAVendor()
+    {
+        TestServer.EnsureLibraryLoaded();
+        Item theirs = Item.Structure(Cosmian.TagCertificateAttributes);
+        Assert.DoesNotContain("Certificate Attributes", theirs.Describe());
+        Assert.Equal("Certificate Attributes\n", theirs.Describe(new Naming().WithVendor(Cosmian.Product)));
+        Assert.Throws<ArgumentException>(() => theirs.Describe(new Naming().WithVendor("no such product")));
+    }
+
+    /// <summary>Whether the options of a listener ask who connects for a certificate.</summary>
+    [Fact]
+    public void ListenerOptionsSayWhetherTheyVerifyClients()
+    {
+        Assert.True(new ListenerOptions("127.0.0.1:0").VerifiesClients);
+        Assert.False(new ListenerOptions("127.0.0.1:0").WithInsecureAcceptAnyone().VerifiesClients);
+    }
+
     [Fact]
     public void AWaitOfARetryIsNotNegativeAndAShortLongestOneIsNotTheDefault()
     {

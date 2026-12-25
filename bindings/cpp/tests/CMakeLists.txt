@@ -45,6 +45,12 @@ if(KMIPKIT_CPP_TEST_TELEMETRY)
         opentelemetry-cpp::in_memory_span_exporter opentelemetry-cpp::in_memory_metric_exporter)
 endif()
 
+if(TARGET example_quickstart)
+    add_kmipkit_cpp_test(test_examples test_examples.cpp "$<TARGET_FILE:example_quickstart>")
+    foreach(example quickstart connect key_lifecycle encrypt batch pool async_pool diagnostics profiles probe)
+        add_dependencies(test_examples example_${example})
+    endforeach()
+endif()
 if(TARGET example_signing_key)
     add_kmipkit_cpp_test(test_kmip_key test_kmip_key.cpp "$<TARGET_FILE:example_signing_key>")
     add_dependencies(test_kmip_key example_signing_key)
@@ -66,6 +72,26 @@ if(TARGET example_post_quantum)
     add_dependencies(test_post_quantum example_post_quantum)
     # No OpenSSL with ML-DSA and ML-KEM.
     set_tests_properties(test_post_quantum PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+
+if(TARGET example_tls_key)
+    # The example of C too: this is the only suite of the two that runs on Windows and macOS.
+    enable_language(C)
+    find_package(OpenSSL CONFIG REQUIRED)
+    set(_c_examples "${CMAKE_CURRENT_SOURCE_DIR}/../../../crates/kmipkit-ffi/examples")
+    add_executable(c_example_tls_key "${_c_examples}/tls_key.c")
+    target_include_directories(c_example_tls_key PRIVATE "${KMIPKIT_C_INCLUDE_DIR}")
+    target_link_libraries(c_example_tls_key PRIVATE kmipkit::cpp OpenSSL::SSL OpenSSL::Crypto)
+    # BoringSSL is C++ inside.
+    set_target_properties(c_example_tls_key PROPERTIES C_STANDARD 11 LINKER_LANGUAGE CXX)
+    if(MSVC)
+        target_compile_options(c_example_tls_key PRIVATE /W3 /WX /utf-8)
+    else()
+        target_compile_options(c_example_tls_key PRIVATE -Wall -Wextra -Wpedantic -Wsign-conversion -Werror)
+    endif()
+    add_kmipkit_cpp_test(test_tls_key test_tls_key.cpp
+        "$<TARGET_FILE:example_tls_key>" "$<TARGET_FILE:c_example_tls_key>")
+    add_dependencies(test_tls_key example_tls_key c_example_tls_key)
 endif()
 
 # The blocks of C++ of the guide compile. The test builds them, so that one that does not is a test
