@@ -22,11 +22,12 @@ destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP
 state model, §4.57), so an Active key is taken out of use first
 (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the
 server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
-[verification](../interop/README.md)). A key that has been re-keyed is no
-longer active: Cosmian's Re-Key leaves the old key Deactivated, and it can
-be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to
-revoke a key that is still Pre-Active. `client.retire(id, reason)` does the right
-thing in every state (below).
+[verification](../interop/README.md)). KMIP does not say that *Re-key*
+changes the state of the old key: some servers leave it Deactivated after
+the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without
+revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still
+Pre-Active, unless the reason is a compromise. `client.retire(id, reason)`
+does the right thing in every state (below).
 
 **In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the
 reason (§6.1.51). To end the use of a key that is not compromised there is

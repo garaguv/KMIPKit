@@ -22,8 +22,8 @@ an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0):
 that works with every server.
 The library does not check the state; the server does. A server may enforce the
 rule strictly (Cosmian KMS 5.30.0 refuses with *Wrong Key Lifecycle State*, and
-also refuses to revoke a Pre-Active key). `client.Retire(id, reason)` does the
-right thing in every state (below).
+also refuses to revoke a Pre-Active key, unless the reason is a compromise).
+`client.Retire(id, reason)` does the right thing in every state (below).
 
 **In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the
 reason (§6.1.51). To end the use of a key that is not compromised there is
