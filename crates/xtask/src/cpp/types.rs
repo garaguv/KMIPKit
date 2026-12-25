@@ -2,7 +2,7 @@
 //! types of Rust that `ffi.rs` lists: each becomes an item and is read from
 //! one, by the library.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
 use super::{Crossing, NOTICE, Names, WipeKind, crossing, doc_comment, member};
@@ -15,11 +15,6 @@ struct TypeField<'a> {
 
 /// Written by hand in `structures.hpp`, before the others were generated.
 const BY_HAND: &str = ffi::BY_HAND;
-
-/// *Protocol Version* is `kmipkit::ProtocolVersion`, and has no type here.
-fn is_here(each: &Type) -> bool {
-    each.payload.name != "ProtocolVersion"
-}
 
 fn type_fields<'a>(each: &'a Type, names: &Names) -> Result<Vec<TypeField<'a>>, String> {
     let owner = &each.payload.name;
@@ -129,32 +124,6 @@ fn secret_text(required: bool) -> Crossing {
     }
 }
 
-/// The types with each after those it has inside: a member needs the whole of
-/// its type.
-fn in_order(types: &[Type]) -> Vec<&Type> {
-    let mut order: Vec<&Type> = Vec::new();
-    let mut known = BTreeSet::new();
-    while order.len() < types.len() {
-        let before = order.len();
-        for each in types {
-            let name = each.payload.name.as_str();
-            let ready = each.payload.fields.iter().all(|field| {
-                let of = ffi::element(&field.rust_type);
-                !ffi::is_type(of) || known.contains(of)
-            });
-            if ready && known.insert(name) {
-                order.push(each);
-            }
-        }
-        assert!(
-            order.len() > before,
-            "a structure of KMIP has itself inside"
-        );
-    }
-    order.retain(|each| is_here(each));
-    order
-}
-
 pub(super) fn header(types: &[Type], names: &Names) -> Result<String, String> {
     let mut out = format!(
         "{NOTICE}\n\n\
@@ -175,7 +144,7 @@ pub(super) fn header(types: &[Type], names: &Names) -> Result<String, String> {
          namespace kmipkit::types {{\n\n\
          using kmipkit::{BY_HAND};\n"
     );
-    for each in in_order(types) {
+    for each in ffi::in_order(types) {
         let name = &each.payload.name;
         if name == BY_HAND {
             continue;
@@ -221,7 +190,7 @@ pub(super) fn source(types: &[Type], names: &Names) -> Result<String, String> {
          namespace kmipkit::detail {{\n\
          namespace {{\n\n"
     );
-    let types = in_order(types);
+    let types = ffi::in_order(types);
     for each in &types {
         let (name, snake) = (&each.payload.name, &each.snake);
         let _ = writeln!(
@@ -376,7 +345,7 @@ auto type_from_item(std::uint32_t type, const Item& item) {
 /// What the C names of the types are called in C++, for the texts of the library.
 pub(super) fn c_names(types: &[Type]) -> BTreeMap<String, String> {
     let mut names = BTreeMap::new();
-    for each in types.iter().filter(|each| is_here(each)) {
+    for each in ffi::in_order(types) {
         let (snake, name) = (&each.snake, &each.payload.name);
         let class = format!("types::{name}");
         names.insert(format!("kmip_{snake}_to_item"), format!("{class}::to_item"));
@@ -391,7 +360,7 @@ pub(super) fn c_names(types: &[Type]) -> BTreeMap<String, String> {
 
 /// What the test of the types needs to go over them, as C++ cannot by itself.
 pub(super) fn test_header(types: &[Type]) -> String {
-    let types = in_order(types);
+    let types = ffi::in_order(types);
     let mut out = format!(
         "{NOTICE}\n\n\
          #pragma once\n\n\

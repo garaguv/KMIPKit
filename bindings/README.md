@@ -49,7 +49,7 @@ All six are built the same way
   in its package
   ([supply chain](../docs/evaluating/supply-chain.md#what-each-binding-adds)).
 - **What KMIP defines is generated**: the request and the response of each
-  operation, the tags, the enumerations, the masks and the vendors'
+  operation, the structures inside them, the tags, the enumerations, the masks and the vendors'
   constants, by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and
   `node`, from the C headers and `spec/`. Nothing of KMIP is
   typed by hand in a binding.

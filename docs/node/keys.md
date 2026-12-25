@@ -231,26 +231,22 @@ encoding gives what any implementation of RFC 3394 unwraps:
 ```ts
 import {
   BlockCipherMode,
-  cryptographicParameters,
   EncodingOption,
-  Item,
-  Tag,
   WrappingMethod,
+  types,
 } from 'kmipkit';
 
-const specification = Item.structure(
-  Tag.KEY_WRAPPING_SPECIFICATION,
-  Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-  Item.structure(
-    Tag.ENCRYPTION_KEY_INFORMATION,
-    // Inside an item the identifier has the type of the connection's version.
-    Item.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, wrappingKey, client.version),
-    cryptographicParameters({ blockCipherMode: BlockCipherMode.NISTKEYWRAP }),
-  ),
-  Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING),
-);
+const specification = types.keyWrappingSpecification.toItem({
+  wrappingMethod: WrappingMethod.ENCRYPT,
+  encryptionKeyInformation: {
+    uniqueIdentifier: wrappingKey,
+    cryptographicParameters: { blockCipherMode: BlockCipherMode.NISTKEYWRAP },
+  },
+  encodingOption: EncodingOption.NO_ENCODING,
+});
 const wrapped = await client.get(key, { keyWrappingSpecification: specification });
-const bytes = wrapped.object?.find(Tag.KEY_VALUE)?.getBytes(); // 40 bytes for a 256-bit key
+const { keyBlock } = types.symmetricKey.fromItem(wrapped.object);
+const bytes = keyBlock.wrappedKeyValue; // 40 bytes for a 256-bit key; null if it is not wrapped
 ```
 
 *[Export](operations/export.md)* and *[Import](operations/import.md)* do the

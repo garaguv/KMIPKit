@@ -46,31 +46,26 @@ wrapping key can open it. A *Sensitive* key is given only like this.
 import {
   BlockCipherMode,
   CryptographicAlgorithm,
-  cryptographicParameters,
   EncodingOption,
-  Item,
-  Tag,
   WrappingMethod,
+  types,
 } from 'kmipkit';
 
-const specification = Item.structure(
-  Tag.KEY_WRAPPING_SPECIFICATION,
-  Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.ENCRYPT),
-  Item.structure(
-    Tag.ENCRYPTION_KEY_INFORMATION,
-    Item.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, wrappingKey, client.version),
-    cryptographicParameters({
+const specification = types.keyWrappingSpecification.toItem({
+  wrappingMethod: WrappingMethod.ENCRYPT,
+  encryptionKeyInformation: {
+    uniqueIdentifier: wrappingKey,
+    cryptographicParameters: {
       blockCipherMode: BlockCipherMode.NISTKEYWRAP,
       cryptographicAlgorithm: CryptographicAlgorithm.AES,
-    }),
-  ),
-  Item.enumeration(Tag.ENCODING_OPTION, EncodingOption.NO_ENCODING),
-);
+    },
+  },
+  encodingOption: EncodingOption.NO_ENCODING,
+});
 const got = await client.get(key, { keyWrappingSpecification: specification });
 
-// The Key Value of a wrapped key is bytes, not a structure.
-const wrapped = got.object.find(Tag.KEY_VALUE)?.getBytes();
-if (wrapped == null) throw new Error('the server did not wrap the key');
+const wrapped = types.symmetricKey.fromItem(got.object).keyBlock.wrappedKeyValue;
+if (wrapped === null) throw new Error('the server did not wrap the key');
 console.log(wrapped.length, 'bytes'); // 40 for a key of 256 bits: RFC 3394 adds 8
 ```
 

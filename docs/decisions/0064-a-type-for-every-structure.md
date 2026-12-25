@@ -43,6 +43,15 @@ Specification* takes a *Key Information*. The fields of requests and
 responses that were released as an item stay an item: the type makes it and
 reads it.
 
+Java, C# and Python have a class for each, C++ and Go a structure, and
+Node.js a plain object with a pair of functions (`types.usageLimits.toItem`
+and `fromItem`): what each language has for data. In Go *Name* is
+`ObjectName`, since `Name` was a function already.
+
+With a C library older than 1.4.0, a type says that the library lacks it.
+What a program of 1.3.0 already made goes by the function it went by, so it
+works as it did.
+
 What Rust has as a variant of an enumeration is a type of its own, since C
 has no such thing: each transparent key (`TransparentRsaPrivateKey`), and
 each credential of a request (`CredentialDevice`; the prefix tells it from

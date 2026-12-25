@@ -9,6 +9,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `types` (and `kmipkit/types`): each structure of KMIP by its fields, as a plain object
+  (`usageLimits`, `keyWrappingSpecification`, `splitKey`, `opaqueObject`, `digest`, the
+  transparent keys, every credential...). `types.usageLimits.toItem({ ... })` makes the item a
+  request takes and `types.usageLimits.fromItem(item)` reads the one of a response.
 - The addon has the functions of `kmipkit_agility_c` 1.3.0 that the next `kmipkit-agility`
   calls: the inventory without policies, the CBOM with certificates, what a recipe says, a
   policy under another and another digest to sign one with.

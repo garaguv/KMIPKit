@@ -1423,6 +1423,32 @@ fn constants_header(root: &Path, spec: &Spec) -> Result<String, String> {
     Ok(out)
 }
 
+/// The types with each after those it has inside: a member needs the whole of
+/// its type. Without *Protocol Version*, which every binding has as a version.
+pub(crate) fn in_order(types: &[Type]) -> Vec<&Type> {
+    let mut order: Vec<&Type> = Vec::new();
+    let mut known = BTreeSet::new();
+    while order.len() < types.len() {
+        let before = order.len();
+        for each in types {
+            let name = each.payload.name.as_str();
+            let ready = each.payload.fields.iter().all(|field| {
+                let of = element(&field.rust_type);
+                !is_type(of) || known.contains(of)
+            });
+            if ready && known.insert(name) {
+                order.push(each);
+            }
+        }
+        assert!(
+            order.len() > before,
+            "a structure of KMIP has itself inside"
+        );
+    }
+    order.retain(|each| each.payload.name != "ProtocolVersion");
+    order
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

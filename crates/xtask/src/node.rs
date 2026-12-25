@@ -28,6 +28,9 @@ use crate::ident;
 use crate::python::{self, Operation, Payload, PayloadField, Shortcut};
 use crate::python_c::{self, Declaration, Structure};
 
+#[path = "node_types.rs"]
+mod types;
+
 const OUT_DIR: &str = "bindings/node";
 const AGILITY_DIR: &str = "bindings/node-agility";
 const AGILITY_HEADER: &str = "crates/kmipkit-agility-ffi/include/kmipkit_agility.h";
@@ -81,6 +84,10 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (source("vendors.ts"), vendors(root, &spec)?),
         (source("names.ts"), names_module(&spec, &names)?),
         (source("operations.ts"), operations_module(&operations)?),
+        (
+            source("types.ts"),
+            types::module(&crate::ffi::load_types(root)?)?,
+        ),
         (
             format!("{AGILITY_DIR}/src/ffi.ts"),
             ffi(&types, &agility, true)?,
