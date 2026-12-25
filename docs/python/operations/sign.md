@@ -84,8 +84,7 @@ release.with_name(release.name + ".sig").write_bytes(sign_file(release))
 ```
 
 Who verifies needs the same parameters. Without them, KMIP takes SHA-1 for
-the mask generator and the length of its block for the salt, which few other
-programs expect.
+the mask generator and the length of its block for the salt.
 
 <!-- generated: reference -->
 

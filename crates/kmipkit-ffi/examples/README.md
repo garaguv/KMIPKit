@@ -5,7 +5,8 @@ single file meant to be read from top to bottom and copied from; none needs
 any knowledge of the protocol. They are the examples of the Rust library
 ([`crates/kmipkit/examples`](../../kmipkit/examples)) written against the C
 header, [`kmipkit.h`](../include/kmipkit.h): the same names, the same steps, the
-same output. The guide of the C API is [`docs/c-abi.md`](../../../docs/c-abi.md),
+same output. Three are C's own: `signing_key.c` (Rust has `tls_key.rs`, a TLS
+server) and the two of the probe. The guide of the C API is [`docs/c-abi.md`](../../../docs/c-abi.md),
 which shows `quickstart.c`, `batch.c`, `listener.c` and `profiles.c` with what
 they print.
 

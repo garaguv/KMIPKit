@@ -180,7 +180,7 @@ Give the port apart (`ClientBuilder::port`), and an IPv6 address as `::1` or
 
 ```text
 error: KMIPKit: could not connect to kms.example.com:5696 (connection refused)
-hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).
+hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS may be on another).
 ```
 
 ```text

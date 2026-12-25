@@ -1456,8 +1456,8 @@ struct LocateRequest {
     /// *Offset Items*: skip this many matches first.
     /// `std::nullopt` if absent.
     std::optional<std::int32_t> offset_items{};
-    /// *Storage Status Mask*: search online objects, archived ones or both
-    /// (online only, if absent).
+    /// *Storage Status Mask*: search online objects, archived ones,
+    /// destroyed ones or any combination (online only, if absent).
     /// `std::nullopt` if absent.
     std::optional<spec::StorageStatusMask> storage_status_mask{};
     /// *Object Group Member*: which members of an object group to return.
@@ -1913,11 +1913,11 @@ struct PKCS11Request {
     /// PKCS#11 3.0, if absent).
     /// `std::nullopt` if absent.
     std::optional<std::string> interface_{};
-    /// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-    /// profile.
+    /// *PKCS#11 Function*: the function, by its place in the list of
+    /// functions of PKCS#11 3.0, from 1.
     std::uint32_t function{};
-    /// *Correlation Value*: ties together the calls of one PKCS#11
-    /// session; the server gives it in its first response.
+    /// *Correlation Value*: the one an earlier response had, if any; it
+    /// must be sent back.
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> correlation_value{};
     /// *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says.
@@ -1936,11 +1936,11 @@ struct PKCS11Response {
     /// PKCS#11 3.0, if absent).
     /// `std::nullopt` if absent.
     std::optional<std::string> interface_{};
-    /// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-    /// profile.
+    /// *PKCS#11 Function*: the function, by its place in the list of
+    /// functions of PKCS#11 3.0, from 1.
     std::uint32_t function{};
-    /// *Correlation Value*: ties together the calls of one PKCS#11
-    /// session; the server gives it in its first response.
+    /// *Correlation Value*: a value of the server's, which the next
+    /// request must send back.
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> correlation_value{};
     /// *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says.
@@ -2634,7 +2634,7 @@ struct OperationTraits<SetConstraintsRequest> {
 /// The request payload of *Set Defaults*.
 struct SetDefaultsRequest {
     /// *Defaults Information*: the new defaults. If absent, the server
-    /// returns to its own.
+    /// removes every default it had.
     /// An item with tag `Tag::DefaultsInformation`; `std::nullopt` if absent.
     std::optional<Item> defaults_information{};
 

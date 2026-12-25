@@ -299,7 +299,7 @@ authority gets in**: what arrives here is key material to trust.
 | `kmip_incoming_peer` | The address that server connected from, to free with `kmip_string_free`. |
 | `kmip_incoming_handshake` | The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other. |
 | `kmip_incoming_free` | Closes the connection of a server whose handshake was not made. |
-| `kmip_connection_peer` | The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (since 1.3.0). |
+| `kmip_connection_peer` | The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (from 1.3.0 on). |
 | `kmip_connection_peer_certificate` | The certificate it presented, in DER, in a `kmip_buffer`: to tell servers apart. Any thread, as the one above. |
 | `kmip_connection_serve` | Answers what the server sends until it closes the connection or gives the roles back. `how` receives which: `KMIP_SERVE_END_CLOSED` or `KMIP_SERVE_END_ROLES_RESTORED`. |
 | `kmip_listener_close` | Interrupts a `kmip_listener_accept` that waits, in any thread, within a few milliseconds: it returns `KMIP_STATUS_LISTENER_CLOSED`, and so does every call after it. The connections already accepted are not touched. |

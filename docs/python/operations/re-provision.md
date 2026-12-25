@@ -44,9 +44,11 @@ below.
 ## Advanced example
 
 Changes the certificate of a client for one that an authority of yours has
-already issued. The program has the new file before it starts, so it cannot
-be left outside, and it closes the old connection only when another one
-works with the new certificate.
+already issued. The program has the new file before it starts, so it does
+not have to read it from the server, and it closes the old connection only
+when another one works with the new certificate: the old certificate stops
+working once the server has answered, so that connection is the only way
+back in until the new one works.
 
 ```python
 import dataclasses
@@ -96,8 +98,8 @@ next start uses them.
 ## What can go wrong
 
 - **The old certificate stops working**: the new one, with its key, has to be stored before closing the connection.
-- **It is too late**: servers refuse it when the current certificate has expired or was revoked.
-- **Few servers have it.**
+- **It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired.
+- **None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it.
 
 ## Related
 

@@ -20,6 +20,12 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `Envelope`, its `Info` and its `InfoFile`, with a `kmipkit_c` 1.0.0 of your own, throw
   `NotSupportedException`, which says the release that has them, as everything else that
   came later: it was `EntryPointNotFoundException`.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
 
 ### Added
 

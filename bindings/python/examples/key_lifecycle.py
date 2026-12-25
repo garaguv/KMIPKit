@@ -70,10 +70,11 @@ def example(client: Client) -> None:
         print(f"rotated: {key} is replaced by {rotated}")
 
         # 5. Retire both. KMIP does not let an Active key be destroyed: it is
-        #    taken out of use first. The old key is Deactivated by the
-        #    Re-key and the new one may not be Active yet, so `retire` reads
-        #    the state (Get Attributes), revokes the key (in KMIP 3.0,
-        #    deactivates it) only if it is Active, and then destroys it.
+        #    taken out of use first. Some servers leave the old key
+        #    Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and the
+        #    new one may not be Active yet, so `retire` reads the state (Get
+        #    Attributes), revokes the key (in KMIP 3.0, deactivates it) only
+        #    if it is Active, and then destroys it.
         for identifier in (key, rotated):
             client.retire(identifier, revocation_reason("the example is over"))
             print(f"destroyed {identifier}")

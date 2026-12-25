@@ -84,7 +84,7 @@ func hashFile(ctx context.Context, client *kmipkit.Client, path string) ([]byte,
 }
 ```
 
-Not every server takes data in parts.
+Not every server takes data in parts: PQCToday KMIP 0.17.0 does not.
 
 <!-- generated: reference -->
 

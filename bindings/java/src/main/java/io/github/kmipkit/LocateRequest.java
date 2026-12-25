@@ -91,8 +91,8 @@ public final class LocateRequest extends Request<LocateResponse> {
     }
 
     /**
-     * <em>Storage Status Mask</em>: search online objects, archived ones or both
-     * (online only, if absent).
+     * <em>Storage Status Mask</em>: search online objects, archived ones,
+     * destroyed ones or any combination (online only, if absent).
      * Null if absent.
      *
      * @return the value, as set
@@ -102,8 +102,8 @@ public final class LocateRequest extends Request<LocateResponse> {
     }
 
     /**
-     * <em>Storage Status Mask</em>: search online objects, archived ones or both
-     * (online only, if absent).
+     * <em>Storage Status Mask</em>: search online objects, archived ones,
+     * destroyed ones or any combination (online only, if absent).
      * Null if absent.
      *
      * @param value the value

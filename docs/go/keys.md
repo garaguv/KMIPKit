@@ -23,10 +23,11 @@ taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works
 with every server. The library
 does not check the state; the server does. A server may not enforce the
 rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
-[verification](../interop/README.md)). A key that has been re-keyed is no
-longer active: Cosmian's Re-Key leaves the old key Deactivated, and it can
-be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to
-revoke a key that is still Pre-Active. `client.Retire(ctx, id, reason)` does the right
+[verification](../interop/README.md)). KMIP leaves a key that has been
+re-keyed in the state it had. Some servers leave it Deactivated (Cosmian
+KMS 5.30.0 does), and then it can be destroyed without revoking it. Cosmian
+KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless
+the reason is a compromise. `client.Retire(ctx, id, reason)` does the right
 thing in every state (below).
 
 **In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the
@@ -104,7 +105,7 @@ for each: the algorithm and the length, and `WithName` and `WithAttribute`,
 go in the common attributes; `WithKeyPairUsage(private, public)`,
 `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key.
 A name is of one object only, so give each key its own: `WithName` gives the
-same to both, which some servers refuse:
+same to both, which Utimaco ESKM 8.54.9 refuses:
 
 ```go
 func rsaKeyPair(ctx context.Context, client *kmipkit.Client) (private, public kmipkit.ID, err error) {
@@ -237,9 +238,11 @@ func activeAESKeys(ctx context.Context, client *kmipkit.Client) ([]kmipkit.ID, e
 `OffsetItems`) page through many results;
 `LocatedItems`, when the server says it, is how many there are in all. An
 empty result is not an error. How a server matches (a name exactly, a date
-as a range) is the specification's, and servers differ in what they index:
-a *Locate* by an attribute the server does not search by returns nothing
-rather than an error.
+as a range) is the specification's, and servers differ in what they search
+by: Cosmian KMS 5.30.0 ignores an attribute it does not index, so a
+*Locate* by it also finds objects that do not have it
+([D12](../interop/cosmian-kms-5.30.0.md#d12-locate-ignores-attributes-it-does-not-index)).
+Check what is found before destroying it.
 
 ## Importing and exporting keys
 
@@ -503,8 +506,9 @@ func selfSigned(ctx context.Context, client *kmipkit.Client, publicKey kmipkit.I
 }
 ```
 
-Without an issuer, the certificate is signed with the private key of the
-same pair: self-signed. The DER is what `crypto/x509` reads and
+KMIP does not say who signs the certificate: the server decides. Cosmian
+KMS 5.30.0 signs it with the private key of the same pair (self-signed)
+when the request names no issuer. The DER is what `crypto/x509` reads and
 `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one.
 How the subject is given differs between servers: KMIP 2.x has an attribute
 per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its

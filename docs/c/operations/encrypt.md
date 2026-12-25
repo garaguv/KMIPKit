@@ -131,9 +131,9 @@ static kmip_status encrypt_file(kmip_client *client, const char *key, FILE *in, 
 }
 ```
 
-If it fails, throw away what was written. Not every server works in parts. The shorter way for much data is a key of
-its own: encrypt the data in the program with a new key, and only that key
-here.
+If it fails, throw away what was written. Not every server works in parts.
+The shorter way for much data is a key of its own: encrypt the data in the
+program with a new key, and only that key here.
 
 <!-- generated: reference -->
 

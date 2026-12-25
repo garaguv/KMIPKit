@@ -61,7 +61,7 @@ How to use them: [connecting](connecting.md).
 | `versions` | empty: the one the server prefers | The KMIP versions to accept (`Version`). One: that one, without asking the server. |
 | `username` | `None` | The *Username* of a credential sent with every request. |
 | `password` | `None` | Its *Password*. Not in the `repr`. |
-| `credentials` | empty | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). Not in the `repr`. |
+| `credentials` | empty | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). Not in the `repr`. From 1.4.0 on. |
 | `connection` | `0`: persistent | `Connection.PERSISTENT`, or `Connection.PER_REQUEST`: one connection per request. |
 
 ### Timeouts

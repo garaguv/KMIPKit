@@ -68,7 +68,32 @@ and `report.problems` says why. Besides the two texts above, `ProbeReport` has
 changes), `objects` (each object made, and what `remains` of it), `lost` (where
 it cannot know whether an object is there), what the server said of itself
 (`vendor_identification`, `server_name`, `product_name`, `server_version`) and
-`replay_mismatch`. [The guide of the probe](../probe.md) says how to read them.
+`replay_mismatch`, `run_id` and `transcript` (if `record` asked for it).
+[The guide of the probe](../probe.md) says how to read them.
+
+| Struct | Its fields |
+|---|---|
+| `ProbeFinding` | The `setting` by its name in a profile; the `outcome`; the `value` the server needs; `why` it was not measured or conflicts; the outcome in words (`text`); the numbers of the requests that show it in the report (`evidence`); what happened on each transport and version (`details`). |
+| `ProbeObservation` | The `subject` by its name in KMIP; the `transport` and the `version` it was seen in; what was seen (`text`); `evidence`; the `verdict`. |
+| `ProbeObject` | The `unique_identifier`, the `name` and the `kind` of the object; what the server answered to *Destroy* (`destroyed`); what `remains` of it, in words in `remains_text`. |
+| `ProbeLost` | The `names` of the objects, and `why` it cannot know. |
+
+| Enumeration | Value | Means |
+|---|---|---|
+| `ProbeOutcome` | `StandardWorks` | The form of the standard works. |
+| | `Needs` | The server needs `value`. |
+| | `NoValueWorks` | None does: for a person. |
+| | `NotObserved` | No answer needed the setting. |
+| | `NotProbed` | Not measured: `why`. |
+| | `Conflict` | One transport or version needs what another refuses: `why`. |
+| `ProbeVerdict` | `AsStandard` | It is as KMIP says. |
+| | `Deviates` | It departs from KMIP, and no setting changes it. |
+| | `NotSupported` | The server does not have it and says so, as KMIP allows. |
+| | `Unclear` | The answer does not tell. |
+| `ProbeRemains` | `Nothing` | The server knows nothing of it. |
+| | `Record` | A record in the state *Destroyed*, [which KMIP cannot erase](../probe.md#what-kmip-cannot-erase). |
+| | `Unusable` | Nothing that can be used; the server does not say more. |
+| | `Left` | It may still be usable: [clean up](#if-the-process-ends-in-the-middle). |
 
 ### If the process ends in the middle
 

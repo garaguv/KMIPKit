@@ -254,7 +254,7 @@ check the name and the DNS). In both, nothing left the program:
 <!-- c-output: guide#trouble-refused -->
 ```text
 status: CONNECTION
-hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).
+hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS may be on another).
 nothing was sent: true
 ```
 

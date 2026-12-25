@@ -81,7 +81,7 @@ state, `kmipkit.WithState(kmipkit.StateActive)` saves the first request.
 
 - **It is still Active**: revoke it first (*Revoke*, or *Deactivate* in 3.0).
 - **It cannot be undone**: what only that key could decrypt is lost.
-- **A pair is two objects**: some servers destroy both keys with one, and others do not.
+- **A pair is two objects**: each key is destroyed with a request of its own.
 - **The name may stay taken** by the record of the destroyed object.
 
 ## Related

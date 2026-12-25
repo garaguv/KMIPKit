@@ -38,7 +38,7 @@ try {
 - A few connections serve many requests: start with 4 to 8, and look at
   how long requests wait (`EventKind.POOL_WAITED` of the
   [trace](diagnostics.md#tracing-every-exchange), or the
-  [metrics](telemetry.md)) before asking for more. A server limits how many
+  [metrics](telemetry.md)) before asking for more. A server may limit how many
   it accepts.
 - A request waits for a connection without a limit, unless `poolWaitMs`
   says one: then it is a `PoolTimeout`.

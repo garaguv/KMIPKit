@@ -90,7 +90,6 @@ static kmip_status seed_and_retrieve(kmip_client *client, kmip_bytes seed, uint8
 ## What can go wrong
 
 - **Zero bytes used**: the server does not take seeds from clients.
-- **Few servers allow it.**
 
 ## Related
 

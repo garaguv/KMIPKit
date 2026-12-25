@@ -551,7 +551,7 @@ ClientOptions withPassword = new ClientOptions().host("kms.example.com")
 
 The other kinds KMIP defines (device, attestation, one-time password, hashed
 password, ticket) are built as the *Credential* structure they are, and given
-to the options too, one call for each:
+to the options too, one call for each (from 1.4.0 on):
 
 ```java
 ClientOptions asDevice = new ClientOptions().host("kms.example.com")

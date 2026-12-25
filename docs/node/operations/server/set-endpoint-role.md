@@ -82,7 +82,7 @@ async function serveAlways(
 ```
 
 After connecting again, ask the server for what may have changed in the
-meantime: it does not repeat what it could not send.
+meantime: it may not repeat what it could not send.
 
 <!-- generated: reference -->
 

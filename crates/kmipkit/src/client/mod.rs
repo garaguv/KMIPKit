@@ -879,7 +879,7 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
         transport::Error::Io(error) => match error.kind() {
             io::ErrorKind::ConnectionRefused => {
                 "nothing listens there: check the host and the port (5696 is KMIP over TLS; \
-                 HTTPS usually has another)."
+                 HTTPS may be on another)."
             }
             io::ErrorKind::NotFound => {
                 "the name of the host has no address: check the host name, and that this \

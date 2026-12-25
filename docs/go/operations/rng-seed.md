@@ -86,7 +86,6 @@ func seedAndRetrieve(ctx context.Context, client *kmipkit.Client, generator io.R
 ## What can go wrong
 
 - **Zero bytes used**: the server does not take seeds from clients.
-- **Few servers allow it.**
 
 ## Related
 

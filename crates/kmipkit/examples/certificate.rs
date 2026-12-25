@@ -63,8 +63,10 @@ fn example(
     client.activate(public).send()?;
     let common_name = common::unique_name("certificate");
 
-    // Certify the public key. Without an issuer, the certificate is signed
-    // with the private key of the same pair: self-signed.
+    // Certify the public key. The request names no authority, and KMIP
+    // leaves to the server which one signs then. Cosmian KMS 5.30.0 signs
+    // with the private key of the same pair (self-signed), which is why that
+    // key was made with Certificate Sign.
     let call = client.certify(public);
     let call = if for_cosmian() {
         call.attribute(cosmian_subject(&common_name))

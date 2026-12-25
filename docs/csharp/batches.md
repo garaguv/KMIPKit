@@ -82,7 +82,7 @@ static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptRes
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
-(AES-GCM, the usual default, has both), and the new ciphertext is kept with its
+(AES-GCM has both), and the new ciphertext is kept with its
 own: without them neither opens.
 
 - **`batch.Ephemeral(receipt)`** marks a request already added and returns the

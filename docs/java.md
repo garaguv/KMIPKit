@@ -23,7 +23,7 @@ static byte[] encryptWithNewKey(ClientOptions options, byte[] data) {
 | | |
 |---|---|
 | **KMIP** | 2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting. |
-| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](java/operations.md)); the 24 asked most also start with a shortcut named as in Rust, `client.createAesKey(256).name("k").send()` ([shortcuts](java/shortcuts.md)). The server-to-client ones are answered ([guide](java/server-requests.md)). |
+| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](java/operations.md)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.createAesKey(256).name("k").send()` ([shortcuts](java/shortcuts.md)). The server-to-client ones are answered ([guide](java/server-requests.md)). |
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the JDK. |
 | **Shape** | A blocking `Client`, closed with try-with-resources. A `Pool` for threads. An `AsyncPool` whose methods return `CompletableFuture`s. |
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through the Foreign Function & Memory API (`java.lang.foreign`). No JNI, and no C code of the binding's own. |
@@ -283,19 +283,13 @@ library not found, and lines that start with `WARNING: A restricted method`
 are a missing `--enable-native-access`. These and the others that come up
 first are in [troubleshooting](java/troubleshooting.md).
 
-**In a project of your own**, the dependency is the one `mvn install` put in
-the local Maven repository:
-
-```xml
-<dependency>
-  <groupId>io.github.kmipkit</groupId>
-  <artifactId>kmipkit</artifactId>
-  <version>1.3.0</version>
-</dependency>
-```
-
-and the program is started with the same two flags. Gradle, the module path
-and where to put the native library in a deployment are in
+**In a project of your own**, add the dependency of
+[Installation](#installation) and start the JVM with
+`--enable-native-access`. The jar of Maven Central needs nothing else. A jar
+built from the clone has no native library inside: it is the one `mvn install`
+put in the local Maven repository, and the JVM is also given
+`-Dkmipkit.library.path`, as above. Gradle, the module path and where to put
+the native library in a deployment are in
 [Installing and running](java/install.md).
 
 ## How calls work

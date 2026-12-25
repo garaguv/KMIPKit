@@ -88,7 +88,7 @@ first.
 |---|---|---|
 | `maximumItems` | `number` | *Maximum Items*: return at most this many identifiers. |
 | `offsetItems` | `number` | *Offset Items*: skip this many matches first. |
-| `storageStatusMask` | `number` | *Storage Status Mask*: search online objects, archived ones or both (online only, if absent). |
+| `storageStatusMask` | `number` | *Storage Status Mask*: search online objects, archived ones, destroyed ones or any combination (online only, if absent). |
 | `objectGroupMember` | `ObjectGroupMember` | *Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`; 0 if absent. |
 | `objectClassMask` | `number` | *Object Class Mask*: which classes of object to search (user objects only, if absent). KMIP 3.0. |
 | `attributes` | `Attributes` | *Attributes* an object must have to match; all objects match if empty. |

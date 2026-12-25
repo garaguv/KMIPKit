@@ -42,6 +42,9 @@ auto placeholder = kmipkit::Id::placeholder(); // or another spec::UniqueIdentif
 auto by_index = kmipkit::Id::at_index(0);
 ```
 
+`Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the
+object that has that *Name*, and a reference.
+
 In the same way, the data of a cryptographic operation in a batch can be what
 an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or
 `OperationData::output_of(index)` for the nth data of the batch. The shortcuts
@@ -68,16 +71,24 @@ auto attrs = kmipkit::Attributes{}
     .extractable(false);
 ```
 
-Typed fluent builders (`name`, `cryptographic_algorithm`, `cryptographic_length`,
-`usage`, `object_type`, `state`, `extractable`, `sensitive`, `link`, `custom`)
-and low-level TTLV helpers (`add_integer`, `add_long_integer`,
-`add_enumeration`, `add_mask`, `add_boolean`, `add_text`, `add_bytes`,
-`add_date_time`, `add_interval`, `add_item`) cover every KMIP attribute.
+Typed fluent builders (`name`, `object_group`, `object_type`, `state`,
+`unique_identifier`, `cryptographic_algorithm`, `cryptographic_length`,
+`cryptographic_domain_parameters`, `cryptographic_parameters`, `usage`,
+`sensitive`, `always_sensitive`, `extractable`, `never_extractable`,
+`activation_date`, `deactivation_date`, `process_start_date`,
+`protect_stop_date`, `lease_time`, `link`, `custom`) and low-level TTLV helpers
+(`add_integer`, `add_long_integer`, `add_enumeration`, `add_mask`,
+`add_boolean`, `add_text`, `add_bytes`, `add_date_time`, `add_interval`,
+`add_item`) cover every KMIP attribute.
 `link(type, id, version)` takes the version of the client, since KMIP 3.0 has an
 attribute for each type of link. `append(other)` adds the attributes of another
 list, and `add_raw(item)` adds one that is sent without being checked.
 Inspect attributes returned by *Get Attributes* via `attrs.items()`,
-`attrs.get(tag)`, `attrs.all(tag)`, `attrs.state()`, `attrs.name()`, and `attrs.usage()`.
+`attrs.at(index)`, `attrs.get(tag)` and `attrs.all(tag)`, or by name:
+`attrs.name()`, `attrs.state()`, `attrs.usage()`, `attrs.object_type()`,
+`attrs.cryptographic_algorithm()`, `attrs.cryptographic_length()` and
+`attrs.unique_identifier()`, each empty if the list does not have it.
+`attrs.is_raw(index)` says whether one was added with `add_raw`.
 
 ## Items: any structure of KMIP
 
@@ -115,8 +126,19 @@ The identifiers of KMIP 3.0 have types of their own (`Item::identifier`,
 a Text String. Two items are equal (`==`) if their tag, type and value are.
 
 `child(tag)` looks directly inside a structure and `find(tag)` at any depth;
-`find`, `at(index)` and `children()` of an item that is not `const` give the
-items inside to change in place.
+`children_with(tag)` gives every direct child with that tag, and `count()` how
+many items a structure has. `find`, `at(index)` and `children()` of an item
+that is not `const` give the items inside to change in place, and `add(child)`
+puts one more at the end.
+
+The value is read with the function of its type: `as_integer`,
+`as_long_integer`, `as_enumeration`, `as_mask`, `as_boolean`, `as_text`,
+`as_bytes`, `as_date_time`, `as_interval` and `as_protocol_version`. Each is
+empty if the item is of another type; `type()` says which it is, an
+`ItemType`. Besides the constructors of the examples there are `Item::mask`,
+`Item::boolean`, `Item::long_integer`, `Item::big_integer`, `Item::bytes`,
+`Item::date_time`, `Item::date_time_extended` (in microseconds) and
+`Item::interval`.
 
 An item can be written and read outside a connection, in any of the three
 encodings, and shown as text:

@@ -163,7 +163,15 @@ kmip_options Arena::build_options(
     c.username = optional_text(opts.username);
     c.password = optional_secret_text(opts.password);
 
-    if (!opts.credentials.empty()) c.credentials = items(opts.credentials);
+    if (!opts.credentials.empty()) {
+        if (older_than_1_2()) {
+            throw LibraryError(ErrorKind::Internal,
+                "the kmipkit_c library is older than the credentials of a client, and would not "
+                "send them",
+                "use kmipkit_c 1.4.0 or later");
+        }
+        c.credentials = items(opts.credentials);
+    }
 
     if (!opts.vendors.empty()) {
         auto* arr = alloc_array<kmip_vendor>(opts.vendors.size());

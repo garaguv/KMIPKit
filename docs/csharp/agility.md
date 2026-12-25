@@ -78,11 +78,11 @@ refuses, or warns of, a program that asks for another `KmipKit`.
 |---|---|
 | `Policy` | A policy, read and checked: `Policy.FromYaml(text)`, `FromFile(path)`, `FromSignedYaml(text, keys)`; its `Name`, `Version`, `Serial`, `Deprecated` and `Recipes`. `Recipe(name)` is what a recipe says: `Makes`, the request that makes the key (a `KeyRequest`), and `RotateEvery`. `Under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`Sign(text)`; `SignWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or null for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both `FromPem`, of any algorithm. |
-| `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `store.Guard(mode)`; `Hook` for a `Client`, a `Pool` or an `AsyncPool`, `CreateKey`, `KeyRequest`, [`Key`, `Rotate`, `RotateIfDue`, `Inventory`](#keys-by-name-rotation-and-the-inventory), `OnFinding`, `SetPolicy`, `Mode`, `Tag`, `Policies()`. Disposed, it refuses every request. A guard of a store keeps the store alive. |
+| `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `store.Guard(mode)`; `Hook` for a `Client`, a `Pool` or an `AsyncPool` (`Decide(message)` is what it answers for one request message, a `Verdict`), `CreateKey`, `KeyRequest`, [`Key`, `Rotate`, `RotateIfDue`, `Inventory`](#keys-by-name-rotation-and-the-inventory), `OnFinding`, `SetPolicy`, `Mode`, `Tag`, `Policies()`. Disposed, it refuses every request. A guard of a store keeps the store alive. |
 | `Mode` | `Off`, `Warn` (only report), `Enforce`; `Other`, one of a later library this package does not know (a guard refuses it). |
-| `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default), `VendorAttribute`, `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `Other`, as for `Mode`. |
+| `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default; its namespace is `Guard.TagNamespace`), `VendorAttribute` (of the vendor `Guard.TagVendor`, named `Guard.TagAttribute`), `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `Other`, as for `Mode`. |
 | `Finding` | What a rule did or found: the policy, the rule, its `FindingKind` (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `Other`, a kind of a later library), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends, to send another way. |
+| `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. The name of the public key of a pair is that of the private one and `Guard.PublicSuffix`. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `ServerConnection`, `Store`, `StoreOptions`, `Change` (its `ChangeKind`; `Other` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
@@ -846,6 +846,14 @@ private static void Told(Change change) => Console.WriteLine(change.Kind == Chan
     : $"the store says of {change.Policy}: {change.Message}");
 ```
 
+A `Change` has the `Policy` (its name; empty for a file of the folder that
+does not say it), the `Kind` and a `Message`. The kind is a `ChangeKind`:
+`Applied`, `Invalid` (the version in force stays), `Unavailable`,
+`Available` (it can be had again, unchanged), `Deprecated`, `Withdrawn` (the
+source no longer gives it, and it is no longer applied) or `Kept` (the source
+no longer gives it, and it stays in force). A `Stored` has the `Policy` and
+the `Fingerprint` of the text it was read from.
+
 The listener of `OnChange` is called on the thread that read the policy:
 the store's, the program's (`Refresh`, the first `Guard`), or the
 connection to a central server, maybe two at once. It may use its store
@@ -1046,14 +1054,18 @@ key and the authority of the clients' certificates, and may set `Address`,
 `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`. The server
 has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new
 version) and `Status()` (the JSON of its `status.json`). `Admin.Validate`,
-`Admin.Deprecate` and `Admin.Restore` are its commands.
+`Admin.Deprecate` and `Admin.Restore` are its commands, and need no server:
+`Admin.Validate(folder, clients, keys, state)` gives a line for each mistake
+of the folder, none if it can be published (all but the folder may be left
+out); `Admin.Deprecate(folder, name, signing)` and `Admin.Restore` give the
+file they wrote, signed again with `signing` if the policy is signed.
 
 `central.Clients()` gives what it knows of each connection, those open and the last
 256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its
 certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
-*Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`) and `Why`.
+*Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`.
 From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 `new CentralOptions(folder)` is given what the other constructor takes as files:

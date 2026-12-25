@@ -19,7 +19,7 @@ same identifier.
 
 ## Basic example
 
-Export an object together with all of its attributes (note the C++ keyword escape `export_object`):
+Export an object together with all of its attributes (the method is `export_object`: `export` is a keyword of C++):
 
 ```cpp
 kmipkit::ExportRequest req{};
@@ -69,7 +69,7 @@ auto res = client.export_object(req);
 
 ## What can go wrong
 
-- **The server refuses**: exporting is often a permission of its own, and a key that is not *Extractable* is never given.
+- **The server refuses**: a key that is not *Extractable* is never given.
 - **The object is destroyed**: its attributes come back, its key does not.
 - **Some attributes mean nothing elsewhere**: a *Link* names an object of the first server.
 

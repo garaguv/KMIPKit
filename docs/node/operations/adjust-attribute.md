@@ -6,8 +6,9 @@ Part of the [Node.js guide](../../node.md): [every operation](../operations.md).
 
 The server does the sum, so two programs that count on the same object
 do not overwrite each other, as they would reading and then setting.
-Numbers and intervals are incremented and decremented; a Boolean is
-negated. One the object does not have counts as zero, or false.
+Numbers, intervals and dates are incremented and decremented; a number
+or a Boolean is negated. One the object does not have counts as zero, or
+false.
 
 | | |
 |---|---|
@@ -88,8 +89,8 @@ same result.
 ## What can go wrong
 
 - **The attribute has several values**: the server refuses.
-- **The attribute is not a number or a Boolean**, or is read-only.
-- **Few servers have it.** *Query* says so.
+- **The attribute is not a number, an interval, a date or a Boolean**, or is read-only.
+- **None of the servers tested carried it out**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it.
 
 ## Related
 

@@ -72,7 +72,7 @@ To look in both places, join the two bits: `StorageStatusMask::ON_LINE_STORAGE
 
 - **Nothing seems to change**: the server may archive it later, or never.
 - **Later operations fail**: an archived object is not found by *Locate*, unless asked for, nor returned by *Get*.
-- **Few servers have it.** *Query* says so.
+- **Not every server has it**: Cosmian KMS 5.30.0 does not. *Query* lists the operations of a server.
 
 ## Related
 

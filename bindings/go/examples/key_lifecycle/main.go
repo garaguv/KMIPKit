@@ -87,10 +87,11 @@ func example(ctx context.Context, client *kmipkit.Client) (err error) {
 	fmt.Printf("rotated: %s is replaced by %s\n", key, rotated)
 
 	// 5. Retire both. KMIP does not let an Active key be destroyed: it is
-	//    taken out of use first. The old key is Deactivated by the Re-key
-	//    and the new one may not be Active yet, so Retire reads the state
-	//    (Get Attributes), revokes the key (in KMIP 3.0, deactivates it)
-	//    only if it is Active, and then destroys it.
+	//    taken out of use first. Some servers leave the old key Deactivated
+	//    after the Re-key (Cosmian KMS 5.30.0 does) and the new one may not
+	//    be Active yet, so Retire reads the state (Get Attributes), revokes
+	//    the key (in KMIP 3.0, deactivates it) only if it is Active, and
+	//    then destroys it.
 	for _, id := range []string{key, rotated} {
 		if _, err = client.Retire(ctx, kmipkit.TextID(id), common.RevocationReason("the example is over")); err != nil {
 			return err

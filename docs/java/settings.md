@@ -47,7 +47,7 @@ is the library's default. The options are read when a `Client`, `Pool` or
 | `serverName(String)` | the host, an IPv6 address without its zone | The name the server's certificate must have. |
 | `insecureSkipVerification(boolean)` | false: verify | Whether the server's certificate is checked at all. Only for tests. |
 | `credential(String, String)` | none | A *Username and Password* credential sent with every request; the password may be null. |
-| `credential(Item)` | none | One more credential of any type, a *Credential* structure, sent with every request ([how](connecting.md#user-names-passwords-and-other-credentials)). |
+| `credential(Item)` | none | One more credential of any type, a *Credential* structure, sent with every request ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 
 How to use each: [Connecting](connecting.md).
 
@@ -375,14 +375,18 @@ static CreateResponse createWithNumbers(Client client, CreateRequest request) {
 ## A batch
 
 A `Batch` is one message, and takes the settings of a call for it: the
-same setters, `tagNames`, `enumerationNames`, `maskNames`,
+same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`,
 `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`,
 `xmlNamespace`, `textReading`, `unreadableAttributes`,
 `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`,
 `exchangeTimeout` and `clientCorrelationValue`, and `settings(Settings)`
 for the twelve of `Settings` at once, which return the
 batch ([batches](batches.md#the-settings-of-a-batch)). It has no `extension`
-and no `valuesAsGiven`: a request that needs one is sent alone. Each comes before
+and no `valuesAsGiven`: a request that needs one is sent alone. One setter is
+the batch's alone: `onError(int)`, what the server does with the rest when a
+request fails
+([each request has its own outcome](batches.md#each-request-has-its-own-outcome)).
+Each of the settings comes before
 the connection's for the batch's message, adds to those given before, and
 stays for the next time the batch is sent. None of them takes null, which in
 a `Call` leaves the setting to the connection: it is a

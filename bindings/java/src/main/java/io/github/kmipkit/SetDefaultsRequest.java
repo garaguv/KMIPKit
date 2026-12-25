@@ -33,7 +33,7 @@ public final class SetDefaultsRequest extends Request<SetDefaultsResponse> {
 
     /**
      * <em>Defaults Information</em>: the new defaults. If absent, the server
-     * returns to its own.
+     * removes every default it had.
      * An item with tag {@code DefaultsInformation}.
      * Null if absent.
      *
@@ -45,7 +45,7 @@ public final class SetDefaultsRequest extends Request<SetDefaultsResponse> {
 
     /**
      * <em>Defaults Information</em>: the new defaults. If absent, the server
-     * returns to its own.
+     * removes every default it had.
      * An item with tag {@code DefaultsInformation}.
      * Null if absent.
      *

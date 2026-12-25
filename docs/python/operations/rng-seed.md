@@ -70,7 +70,6 @@ that, [derive a key](derive-key.md).
 ## What can go wrong
 
 - **Zero bytes used**: the server does not take seeds from clients.
-- **Few servers allow it.**
 
 ## Related
 

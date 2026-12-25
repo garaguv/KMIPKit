@@ -245,8 +245,8 @@ pub unsafe extern "C" fn kmip_register_request_set_object(
 /// 6.1.15), and a Compromised one becomes Destroyed Compromised (the state
 /// model, section 4.57), so an Active object must be revoked first; and a
 /// server may refuse to revoke an object that is not Active (Cosmian KMS
-/// 5.30.0 refuses it for a Pre-Active one). So it sends, in this order,
-/// each in a message of its own:
+/// 5.30.0 refuses it for a Pre-Active one, unless the reason is a
+/// compromise). So it sends, in this order, each in a message of its own:
 ///
 /// 1. *Get Attributes* of the object's *State*, unless `state` gives it
 ///    (`KMIP_STATE_*`; 0: read it). Only the state is read: an attribute
