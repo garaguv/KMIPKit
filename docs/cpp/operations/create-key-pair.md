@@ -24,8 +24,8 @@ wins over what is common.
 ## Basic example
 
 Generate an RSA-2048 key pair using the shortcut. Each key gets a name of its
-own: `.name(...)` gives the same to both, which a server that keeps a name for
-one object only, as KMIP says, refuses.
+own: `.name(...)` gives the same to both, and in KMIP a name is of one object
+only.
 
 ```cpp
 auto pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::RSA, 2048)
