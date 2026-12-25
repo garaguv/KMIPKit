@@ -699,7 +699,10 @@ mod tests {
         let other = kmip_attributes::of(std::slice::from_ref(&rotated), Version::V2_0).unwrap();
         assert_eq!(other.items, [rotated.encode(Version::V3_0).unwrap()]);
         // And it is read as it is written, whatever the connection writes.
-        assert_eq!(other.read(Version::V2_1).unwrap(), [rotated.clone()]);
+        assert_eq!(
+            other.read(Version::V2_1).unwrap(),
+            std::slice::from_ref(&rotated)
+        );
         let structure = kmip_attributes::of(std::slice::from_ref(&rotated), Version::V2_1);
         assert_eq!(structure.unwrap().read(Version::V3_0).unwrap(), [rotated]);
         // What no version has is the fault of who answered.

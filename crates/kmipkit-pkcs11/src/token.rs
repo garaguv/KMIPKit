@@ -13,7 +13,6 @@ use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, Enumeration, KeyFormatType, LinkType, Mask,
     ObjectType, RecommendedCurve, ResultReason, State, Tag,
 };
-use kmipkit::ttlv::Ttlv;
 use openssl::asn1::Asn1Object;
 use openssl::bn::{BigNum, BigNumContext, BigNumRef};
 use openssl::ec::{EcGroup, EcKey, EcPoint, PointConversionForm};
