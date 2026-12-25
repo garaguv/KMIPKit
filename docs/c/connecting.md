@@ -387,7 +387,7 @@ request, besides or instead of the client certificate. `password` needs
 Any other credential (device, attestation, one-time password, ticket) is a
 *Credential* structure built as an item
 ([items](messages.md#items-any-structure-of-kmip)) and given in
-`credentials`, as many as needed. Every connection made with the options
+`credentials`, as many as needed (from 1.4.0 on). Every connection made with the options
 sends them: each one of a pool, synchronous or asynchronous, and those
 opened again after a failure.
 

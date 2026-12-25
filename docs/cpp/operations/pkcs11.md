@@ -51,8 +51,8 @@ res.wipe();
 | Field | Type | What it is |
 |---|---|---|
 | `interface_` | `std::optional<std::string>` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `std::uint32_t` | **Required.** *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlation_value` | `std::optional<std::vector<std::uint8_t>>` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `std::uint32_t` | **Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlation_value` | `std::optional<std::vector<std::uint8_t>>` | *Correlation Value*: the one an earlier response had, if any; it must be sent back. |
 | `input_parameters` | `std::optional<Secret>` | *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says. |
 
 ## The response
@@ -60,8 +60,8 @@ res.wipe();
 | Field | Type | What it is |
 |---|---|---|
 | `interface_` | `std::optional<std::string>` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `std::uint32_t` | *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlation_value` | `std::optional<std::vector<std::uint8_t>>` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `std::uint32_t` | *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlation_value` | `std::optional<std::vector<std::uint8_t>>` | *Correlation Value*: a value of the server's, which the next request must send back. |
 | `output_parameters` | `std::optional<Secret>` | *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says. |
 | `return_code` | `std::uint32_t` | *PKCS#11 Return Code*: a `CK_RV` value. |
 

@@ -198,7 +198,7 @@ kmip_batch_free(batch);
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
-returned (AES-GCM, the usual default, has both), and the new ciphertext is
+returned (AES-GCM has both), and the new ciphertext is
 kept with its own: without them neither opens.
 
 - **`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request

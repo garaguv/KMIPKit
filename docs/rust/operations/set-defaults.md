@@ -86,7 +86,7 @@ client.set_defaults(Some(defaults)).send()?;
 
 | Field | Type | What it is |
 |---|---|---|
-| `defaults_information` | `Option<DefaultsInformation>` | *Defaults Information*: the new defaults. If absent, the server returns to its own. |
+| `defaults_information` | `Option<DefaultsInformation>` | *Defaults Information*: the new defaults. If absent, the server removes every default it had. |
 
 ## The response
 

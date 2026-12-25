@@ -66,11 +66,14 @@ covers and where it lives, are in [testing.md](../testing.md#levels):
 - unit tests next to the code;
 - `tests/profiles_examples.rs` and the `tests/oasis_*.rs` files: the
   examples of the Profiles and the 609 OASIS test vectors;
-- `tests/client.rs`, `batch.rs` and `vendors.rs`: the client against the
-  fake server of `tests/fake/`;
-- `tests/tls.rs`, `https.rs`, `connection.rs`, `aio.rs`, `identifiers.rs`,
-  `settings.rs` and `profiles.rs`: the same server behind real TLS and
-  HTTPS on the loopback interface (`tests/servers/`);
+- `tests/client.rs`, `client_calls.rs`, `batch.rs` and `vendors.rs`: the
+  client against the fake server of `tests/fake/`;
+- `tests/tls.rs`, `https.rs`, `connection.rs`, `aio.rs`, `aio_pool.rs`,
+  `identifiers.rs`, `request_hook.rs`, `settings.rs` and `profiles.rs`: the
+  same server behind real TLS and HTTPS on the loopback interface
+  (`tests/servers/`);
+- `tests/post_quantum.rs`: the example of post-quantum keys, run against a
+  server of KMIP 3.0 and one of 2.1;
 - `tests/envelope.rs`, `blind_index.rs`, `signing.rs`, `jws.rs`, `byok.rs`
   and `transfer.rs`: what is built over the client;
 - `tests/telemetry.rs`: the metrics and the spans, with the SDK of

@@ -43,10 +43,11 @@ to the standard error or to the file `KMIPKIT_LOG_FILE` names
 ([what each level adds](../diagnostics.md#the-librarys-logs)).
 
 Without a function, `set_logger(LogLevel::Debug)` writes to the standard error.
-`set_logger(LogLevel::Off)` turns the logs off. The function may be called from
-several threads at once. `AsyncPool::close` throws `LibraryError` in it: the line
-may be on the thread of the pool, for which it waits. Assigning a new `ScopedLogger` to another leaves the
-new one in force.
+`set_logger(LogLevel::Off)` turns the logs off, and `log_level()` says the
+level in force. A `LogRecord` has `level`, `target` and `message`. The function
+may be called from several threads at once. `AsyncPool::close` throws
+`LibraryError` in it: the line may be on the thread of the pool, for which it
+waits. Assigning a new `ScopedLogger` to another leaves the new one in force.
 
 Log messages never include key material, passwords, or plaintext data. One line
 has the program's own words: the `what()` of an exception that a function of a

@@ -88,5 +88,5 @@ a message that one side encrypts and the other decrypts. How to run it, and
 its variables, are in the [README of the examples](../../crates/kmipkit/examples/README.md).
 
 ```sh
-cargo run --example post_quantum
+cargo run -p kmipkit --example post_quantum
 ```

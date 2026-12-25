@@ -52,6 +52,11 @@ Give `true` in place of `false` if the library gives the digest. Free the signat
 `kmip_buffer_free`. Many threads use one `kmip_signing_key` at once, each with its own
 client; it is freed once, when nobody uses it.
 
+Besides the errors of any call, there are [two](../platform-keys.md#errors):
+`KMIP_STATUS_CONFIGURATION` for a key, a hash or a padding that cannot be used
+(nothing was sent), and `KMIP_STATUS_INVALID_RESPONSE` for a signature that is
+not of the public key (it is not given).
+
 ## Decrypting
 
 An RSA key also decrypts, from 1.4.0 on, with [OAEP only](../platform-keys.md#decrypting):

@@ -28,7 +28,8 @@ std::cout << "New private key: " << pair.private_key_unique_identifier.text << '
 
 ## Advanced example
 
-Rotate an asymmetric key pair with a delayed activation offset and updated public/private names:
+Rotate an asymmetric key pair with a delayed activation offset and one more name for each key.
+The new keys take the names of the old ones, which are left without them (KMIP 2.1 §6.1.47):
 
 ```cpp
 kmipkit::ReKeyKeyPairRequest req{};

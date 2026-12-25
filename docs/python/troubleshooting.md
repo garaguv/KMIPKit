@@ -228,7 +228,7 @@ Nothing listens at that port:
 <!-- python-output: guide#refused -->
 ```text
 KMIPKit: could not connect to localhost:1 (connection refused)
-hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).
+hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS may be on another).
 ```
 
 A name that cannot be resolved reads `KMIPKit: could not find the address

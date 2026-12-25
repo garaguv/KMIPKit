@@ -18,7 +18,7 @@ A field that is an empty `std::optional`, an empty vector or an empty `Secret` i
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `host` | `std::string` | none: required | A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise). |
-| `port` | `std::uint16_t` | `5696` | The port of KMIP over TLS; a server's HTTPS port is usually another. |
+| `port` | `std::uint16_t` | `5696` | The port of KMIP over TLS; a server's HTTPS port may be another. |
 | `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::vector<std::uint8_t>` | the system's authorities | The authorities that may have signed the server's certificate, in PEM. |
 | `certificate_file` and `key_file` | `std::optional<std::string>` | no client certificate | The client's certificate and its private key, as PEM files. The two go together. |
 | `certificate_pem` and `key_pem` | `std::vector<std::uint8_t>` / `Secret` | | The same two, in memory. |
@@ -38,7 +38,7 @@ A field that is an empty `std::optional`, an empty vector or an empty `Secret` i
 | `pool_wait` | the same | for as long as it takes | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero: one millisecond, the shortest wait; `Pool::try_get()` does not wait. |
 | `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested response read. A depth of more than 128 is taken as 128. |
 | `username` / `password` | `std::optional<std::string>` / `std::optional<Secret>` | no credential | A *Username and Password* credential sent with every request. |
-| `credentials` | `std::vector<Item>` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |
+| `credentials` | `std::vector<Item>` | none | From 1.4.0 on. More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |
 | `vendors` | `std::vector<Vendor>` | none, or the profile's product | The products the server is: `Vendor::of("cosmian")`, or with a version, `Vendor::of("cosmian", 5, 30, 0)` ([vendors](vendors.md)). |
 | `connection` | `std::optional<ConnectionMode>` | `ConnectionMode::Persistent` | Or `PerRequest`: a connection opened and closed for each request. |
 | `retry` | `std::optional<RetryPolicy>` | once, for the operations that only read | When a request is sent again after the connection failed ([below](#retrypolicy)). |
