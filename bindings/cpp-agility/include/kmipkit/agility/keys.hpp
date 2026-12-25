@@ -1,13 +1,16 @@
 #pragma once
 
 #include <cstdint>
+#include <future>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <tuple>
 #include <variant>
 #include <vector>
 
+#include <kmipkit/async_pool.hpp>
 #include <kmipkit/client.hpp>
 #include <kmipkit/generated/constants.hpp>
 #include <kmipkit/generated/operations.hpp>
@@ -219,6 +222,10 @@ struct Inventory {
 /// listed: one that cannot be read has its `error`. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or
 /// later.
 [[nodiscard]] Inventory inventory(Client& client, std::uint32_t page_size = 0);
+
+/// `inventory` over the connections of `pool`, without blocking a thread. From 1.4.0 on.
+[[nodiscard]] std::future<Inventory> inventory_async(
+    AsyncPool& pool, std::uint32_t page_size = 0, std::stop_token stop = {});
 
 /// Data a key encrypted, and all that *Decrypt* needs: what a program keeps, whole.
 struct Encrypted {

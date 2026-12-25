@@ -30,6 +30,12 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `CentralServer.Clients` gives what the server knows of each connection (a `ClientReport`): from
   where it connected, whether it listens, and the version of each policy it was sent (a
   `Delivery`), with its answer. It needs `kmipkit_agility_c` 1.3.0.
+- Every task that asks the server has a pair that takes an `AsyncPool` and blocks no
+  thread: `Guard.CreateKeyAsync`, `KeyAsync`, `RotateAsync`, `RotateIfDueAsync`,
+  `InventoryAsync`, `MigrateAsync`, `ReencryptAsync`, `SignDualAsync` and
+  `VerifyDualAsync`, and the functions `ReadInventoryAsync`, `CertificatesAsync` and
+  `RenewCertificateAsync`. As with a `Client`, the end of `ctx` does not lose the key
+  the server had made.
 
 ### Fixed
 

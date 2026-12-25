@@ -523,7 +523,8 @@ def test_several_requests_whose_answers_cannot_all_be_read(
     told: list[object] = []
     monkeypatch.setattr(rotation, "_tell", lambda steps, payload, why: told.append(why))
     # Without a client: nothing is sent.
-    failure = rotation._exchange(None, c_void_p(), step)  # type: ignore[arg-type]
+    exchange = rotation._exchange(None, c_void_p(), step, [])  # type: ignore[arg-type]
+    failure = rotation.now(exchange)
     assert isinstance(failure, AgilityError)
     assert failure.status == agility.INTERNAL
     assert told == [failure]

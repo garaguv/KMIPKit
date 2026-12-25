@@ -57,12 +57,14 @@ public sealed class GuideTest
     {
         string[] blocks = Blocks().Where(block => block.Mark.Length == 0).Select(block => block.Code).ToArray();
         Assert.True(blocks.Length >= 2);
-        // What a fragment takes as given: a client and a guard.
-        var guide = new StringBuilder("using System;\nusing System.Collections.Generic;\nusing KmipKit;\nusing KmipKit.Agility;\n")
+        // What a fragment takes as given: a client, a guard, and for what awaits a pool and a token.
+        var guide = new StringBuilder("using System;\nusing System.Collections.Generic;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing KmipKit;\nusing KmipKit.Agility;\n")
             .Append("internal static class Guide\n{\n");
         for (int index = 0; index < blocks.Length; index++)
         {
-            guide.Append($"internal static void Block{index}(Client client, Guard guard)\n{{\n{blocks[index]}}}\n");
+            guide.Append($"internal static async Task Block{index}(")
+                .Append("Client client, Guard guard, AsyncPool pool, CancellationToken cancelled)\n")
+                .Append($"{{\nawait Task.CompletedTask;\n{blocks[index]}}}\n");
         }
         guide.Append("}\n");
         static string Reference(Type type) =>

@@ -1176,6 +1176,21 @@ fn generate_operations_cpp(
              \x20       std::move(stop));\n\
              }}\n\n\
              template <>\n\
+             void AsyncPool::send_raw_then(\n\
+             \x20   const {req_name}& request,\n\
+             \x20   const CallOptions& call,\n\
+             \x20   std::stop_token stop,\n\
+             \x20   std::function<void(Item)> on_ok,\n\
+             \x20   std::function<void(std::exception_ptr)> on_err) {{\n\
+             \x20   send_raw_then_c(\n\
+             \x20       spec::to_raw(spec::Operation::{pascal}),\n\
+             \x20       [&](detail::Arena& arena) -> const void* {{ return detail::to_c(request, arena); }},\n\
+             \x20       call,\n\
+             \x20       std::move(stop),\n\
+             \x20       std::move(on_ok),\n\
+             \x20       std::move(on_err));\n\
+             }}\n\n\
+             template <>\n\
              void AsyncPool::validate_request(const {req_name}& request, const CallOptions& call) const {{\n\
              \x20   detail::Arena arena;\n\
              \x20   auto* c_req = detail::to_c(request, arena);\n\

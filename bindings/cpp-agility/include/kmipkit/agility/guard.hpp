@@ -4,13 +4,16 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <memory>
 #include <optional>
 #include <span>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include <kmipkit/async_pool.hpp>
 #include <kmipkit/client.hpp>
 #include <kmipkit/generated/constants.hpp>
 #include <kmipkit/item.hpp>
@@ -171,12 +174,26 @@ public:
     /// may have made the key.
     Created create_key(Client& client, std::string_view recipe, std::string_view name) const;
 
+    // The functions with `_async` do the same over the connections of an `AsyncPool`, whose hook
+    // this guard should be, without blocking a thread: what the other gives, or throws, is in the
+    // future. The pool may be destroyed or closed meanwhile: the requests left fail. From 1.4.0
+    // on.
+
+    /// `create_key` over `pool`.
+    [[nodiscard]] std::future<Created> create_key_async(
+        AsyncPool& pool, std::string_view recipe, std::string_view name,
+        std::stop_token stop = {}) const;
+
     /// The *Unique Identifier* of the *Active* key named `name`; of a pair, the private key's, and
     /// `name` + `kPublicSuffix` leads to the public one. It asks the server each time, so it
     /// follows a rotation. `client` sends each request, which its hook sees, as in the functions
     /// that follow. Throws `Status::NotFound` or `Status::Several` if it is not one key;
     /// `Status::NotKnown` if the server did not look at the name.
     [[nodiscard]] std::string key(Client& client, std::string_view name) const;
+
+    /// `key` over `pool`.
+    [[nodiscard]] std::future<std::string> key_async(
+        AsyncPool& pool, std::string_view name, std::stop_token stop = {}) const;
 
     /// Gives the key named `name`, made as the recipe `recipe` says, new material with *Re-key*
     /// (*Re-key Key Pair* for a pair): a new key that has its name, *Active* after `offset`, or at
@@ -196,6 +213,17 @@ public:
         std::string_view name,
         std::optional<std::chrono::seconds> offset = std::nullopt) const;
 
+    /// `rotate` over `pool`.
+    ///
+    /// It stops, once `stop` asks, before its next request and never in the middle of one: once
+    /// the new key is made it gives what was done, with the rest in `Rotated::problems`.
+    [[nodiscard]] std::future<Rotated> rotate_async(
+        AsyncPool& pool,
+        std::string_view recipe,
+        std::string_view name,
+        std::optional<std::chrono::seconds> offset = std::nullopt,
+        std::stop_token stop = {}) const;
+
     /// `rotate` if the key is older than the `rotate_every` of its recipe; none if it is not, or
     /// its recipe has none. Nothing calls it by itself: call it from one program, or one scheduled
     /// task.
@@ -205,11 +233,23 @@ public:
         std::string_view name,
         std::optional<std::chrono::seconds> offset = std::nullopt) const;
 
+    /// `rotate_if_due` over `pool`; it stops as `rotate_async`.
+    [[nodiscard]] std::future<std::optional<Rotated>> rotate_if_due_async(
+        AsyncPool& pool,
+        std::string_view recipe,
+        std::string_view name,
+        std::optional<std::chrono::seconds> offset = std::nullopt,
+        std::stop_token stop = {}) const;
+
     /// The keys `client` sees, and of each, which policies it was made under, whether the rules
     /// would allow it today and whether it is due to rotate. It only reads: a *Locate* for each
     /// `page_size` keys (0: 500), then a request for each key. It fails only if the keys cannot be
     /// listed.
     [[nodiscard]] Inventory inventory(Client& client, std::uint32_t page_size = 0) const;
+
+    /// `inventory` over `pool`.
+    [[nodiscard]] std::future<Inventory> inventory_async(
+        AsyncPool& pool, std::uint32_t page_size = 0, std::stop_token stop = {}) const;
 
     /// Replaces the *Active* key named `name` with a new one, made as the recipe says now, if it
     /// is not what the recipe says (its algorithm, length or usage mask, of either key of a pair);
@@ -226,6 +266,11 @@ public:
     /// cannot go on with (`AgilityError::unfinished`).
     std::optional<Rotated> migrate(
         Client& client, std::string_view recipe, std::string_view name) const;
+
+    /// `migrate` over `pool`; it stops as `rotate_async`.
+    [[nodiscard]] std::future<std::optional<Rotated>> migrate_async(
+        AsyncPool& pool, std::string_view recipe, std::string_view name,
+        std::stop_token stop = {}) const;
 
     /// Encrypts `data`, which an old key did, under the key in use named `name`, which has to be
     /// what the recipe says now; none if that key encrypted it already. Store what it gives whole
@@ -244,6 +289,15 @@ public:
         const Encrypted& data,
         const ReencryptOptions& options = {}) const;
 
+    /// `reencrypt` over `pool`. What it is given is copied before it returns.
+    [[nodiscard]] std::future<std::optional<Encrypted>> reencrypt_async(
+        AsyncPool& pool,
+        std::string_view recipe,
+        std::string_view name,
+        const Encrypted& data,
+        const ReencryptOptions& options = {},
+        std::stop_token stop = {}) const;
+
     /// Signs `data`, which may be empty, with the keys in use of two recipes, of different kinds
     /// (algorithm or length), for the program to keep both signatures, in the order of `keys`. If
     /// either fails it fails, and gives none. Throws `Status::Refused` if the two are of one kind;
@@ -252,6 +306,13 @@ public:
         Client& client,
         const std::array<SignWith, 2>& keys,
         std::span<const std::uint8_t> data) const;
+
+    /// `sign_dual` over `pool`. What it is given is copied before it returns.
+    [[nodiscard]] std::future<std::array<KeySignature, 2>> sign_dual_async(
+        AsyncPool& pool,
+        const std::array<SignWith, 2>& keys,
+        std::span<const std::uint8_t> data,
+        std::stop_token stop = {}) const;
 
     /// Verifies the two signatures of `data`, and gives what each is. It returns only if they are
     /// what was asked for, by default both valid; else it throws `Status::NotVerified`, with what
@@ -264,6 +325,14 @@ public:
         std::span<const std::uint8_t> data,
         const std::array<KeySignature, 2>& signatures,
         const VerifyOptions& options = {}) const;
+
+    /// `verify_dual` over `pool`. What it is given is copied before it returns.
+    [[nodiscard]] std::future<std::array<SignatureCheck, 2>> verify_dual_async(
+        AsyncPool& pool,
+        std::span<const std::uint8_t> data,
+        const std::array<KeySignature, 2>& signatures,
+        const VerifyOptions& options = {},
+        std::stop_token stop = {}) const;
 
 private:
     friend class Store;

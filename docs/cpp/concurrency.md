@@ -56,6 +56,11 @@ auto r2 = f2.get();
 `AsyncPool` also supports `send(req, call_opts, stop_token)`,
 `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`,
 `detect_profile(stop_token)`, and `retire(id, reason, state, stop_token)`.
+`send_raw_then(req, call_opts, stop_token, on_ok, on_err)` and
+`batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a
+function instead, for a program that goes on when the answer comes and has no
+thread to wait for a future. One of the two is called, once, on the pool's
+thread, or before the call returns if nothing was sent; neither may throw.
 `in_flight()` is how many requests and batches sent with it have not finished.
 
 `kmipkit::has_async()` is false, and `AsyncPool::open` throws `LibraryError`, only if

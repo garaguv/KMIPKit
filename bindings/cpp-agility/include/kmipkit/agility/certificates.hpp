@@ -2,13 +2,16 @@
 
 #include <chrono>
 #include <cstdint>
+#include <future>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <tuple>
 #include <vector>
 
 #include <kmipkit/attributes.hpp>
+#include <kmipkit/async_pool.hpp>
 #include <kmipkit/client.hpp>
 #include <kmipkit/generated/constants.hpp>
 
@@ -123,6 +126,11 @@ struct RenewOptions {
 [[nodiscard]] CertificateInventory certificates(
     Client& client, std::chrono::seconds within, std::uint32_t page_size = 0);
 
+/// `certificates` over the connections of `pool`, without blocking a thread. From 1.4.0 on.
+[[nodiscard]] std::future<CertificateInventory> certificates_async(
+    AsyncPool& pool, std::chrono::seconds within, std::uint32_t page_size = 0,
+    std::stop_token stop = {});
+
 /// Renews a certificate: the server issues another for the same subject, by *Re-certify* or, for
 /// another key, by *Certify*, and its names move to it. The old one is neither revoked nor
 /// destroyed.
@@ -135,5 +143,12 @@ struct RenewOptions {
 /// certificate made before.
 Renewed renew_certificate(
     Client& client, std::string_view certificate, const RenewOptions& options = {});
+
+/// `renew_certificate` over the connections of `pool`, without blocking a thread. It stops, once
+/// `stop` asks, before its next request: once the new certificate is made it gives what was done,
+/// with the rest in `Renewed::problems`. From 1.4.0 on.
+[[nodiscard]] std::future<Renewed> renew_certificate_async(
+    AsyncPool& pool, std::string_view certificate, const RenewOptions& options = {},
+    std::stop_token stop = {});
 
 } // namespace kmipkit::agility

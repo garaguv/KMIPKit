@@ -136,11 +136,21 @@ func certificatesMissing() error {
 // a nil Expiring, of which a program that warns has to warn too. options may
 // be nil. From 1.2.0 on (docs/certificates.md).
 func Certificates(ctx context.Context, client *kmipkit.Client, within time.Duration, options *InventoryOptions) (*CertificateInventory, error) {
+	return certificatesWith(ctx, byClient(client), within, options)
+}
+
+// CertificatesAsync is Certificates over the connections of pool: the
+// goroutine waits, and no thread does. ctx may be nil.
+func CertificatesAsync(ctx context.Context, pool *kmipkit.AsyncPool, within time.Duration, options *InventoryOptions) (*CertificateInventory, error) {
+	return certificatesWith(ctx, byPool(pool), within, options)
+}
+
+func certificatesWith(ctx context.Context, client sender, within time.Duration, options *InventoryOptions) (*CertificateInventory, error) {
 	if C.kmipkit_agility_go_certificates_present() == 0 {
 		return nil, certificatesMissing()
 	}
 	if client == nil {
-		return nil, argument("the client is nil")
+		return nil, argument("the client, or the pool, is nil")
 	}
 	if within < 0 {
 		return nil, argument("the time is negative (%v)", within)
@@ -175,11 +185,21 @@ func Certificates(ctx context.Context, client *kmipkit.Client, within time.Durat
 // options if it was interrupted or has problems: it goes on with the
 // certificate made before.
 func RenewCertificate(ctx context.Context, client *kmipkit.Client, certificate string, options *RenewOptions) (*Renewed, error) {
+	return renewCertificateWith(ctx, byClient(client), certificate, options)
+}
+
+// RenewCertificateAsync is RenewCertificate over the connections of pool:
+// the goroutine waits, and no thread does. ctx may be nil.
+func RenewCertificateAsync(ctx context.Context, pool *kmipkit.AsyncPool, certificate string, options *RenewOptions) (*Renewed, error) {
+	return renewCertificateWith(ctx, byPool(pool), certificate, options)
+}
+
+func renewCertificateWith(ctx context.Context, client sender, certificate string, options *RenewOptions) (*Renewed, error) {
 	if C.kmipkit_agility_go_certificates_present() == 0 {
 		return nil, certificatesMissing()
 	}
 	if client == nil {
-		return nil, argument("the client is nil")
+		return nil, argument("the client, or the pool, is nil")
 	}
 	if options == nil {
 		options = &RenewOptions{}
