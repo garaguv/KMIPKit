@@ -100,7 +100,7 @@ export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';
 export { Listener, Refusal, respond } from './serve.ts';
 export type { AcceptedConnection, Handler, Incoming, ListenerOptions } from './serve.ts';
 export { KmipKey } from './signing.ts';
-export type { SignOptions } from './signing.ts';
+export type { OaepOptions, SignOptions } from './signing.ts';
 export * from './structures.ts';
 export * as transfer from './transfer.ts';
 export * from './vendors.ts';

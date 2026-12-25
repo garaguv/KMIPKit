@@ -41,6 +41,8 @@ says so, and the heading of the release gives the new number.
   `kmip_incoming_free`: accepting a connection apart from its TLS handshake, so that a slow
   server holds no other; and `kmip_listener_address`, the whole address a listener is at
   ([docs/c/server-requests.md](../../docs/c/server-requests.md)).
+- `kmip_signing_key_decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
 ## [1.3.0] - 2026-12-24
 

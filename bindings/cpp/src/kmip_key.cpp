@@ -73,4 +73,16 @@ std::vector<std::uint8_t> KmipKey::signature(Client& client,
     return {made.value.data, made.value.data + made.value.len};
 }
 
+Secret KmipKey::decrypt(Client& client, spec::HashingAlgorithm hash,
+    std::span<const std::uint8_t> ciphertext, std::optional<spec::HashingAlgorithm> mask) const {
+    const detail::Use use(client.state_);
+    detail::Buffer plain;
+    kmip_error* error = nullptr;
+    detail::check(KMIPKIT_C(kmip_signing_key_decrypt)(state_->handle, use.handle(),
+                      static_cast<std::uint32_t>(hash), mask ? static_cast<std::uint32_t>(*mask) : 0,
+                      ciphertext.data(), ciphertext.size(), &plain.value, &error),
+        &error);
+    return Secret(std::span<const std::uint8_t>(plain.value.data, plain.value.len));
+}
+
 } // namespace kmipkit

@@ -2,7 +2,7 @@
 // of the tests whose signatures are real.
 
 import assert from 'node:assert/strict';
-import { constants, createHash, verify } from 'node:crypto';
+import { constants, createHash, publicEncrypt, verify } from 'node:crypto';
 import { after, before, test } from 'node:test';
 
 import { activePair } from './pairs.ts';
@@ -15,6 +15,7 @@ import {
   KmipKey,
   PaddingMethod,
   Pool,
+  ServerError,
 } from '../src/index.ts';
 import type { SignOptions } from '../src/index.ts';
 
@@ -93,6 +94,32 @@ test('an Ed25519 key signs', async () => {
     assert.equal(signature.length, 64);
     assert.ok(verify(null, message, key.publicKey, signature));
   }
+});
+
+test('an RSA key decrypts with OAEP', async () => {
+  const [rsa, ec] = [await read(RSA, 2048), await read(EC, 256)];
+  const { SHA_1, SHA_256, MD5 } = HashingAlgorithm;
+  const padding = constants.RSA_PKCS1_OAEP_PADDING;
+  for (const [hashingAlgorithm, oaepHash] of [[SHA_1, 'sha1'] as const, ...HASHES]) {
+    // The mask of `node:crypto` has the same hash.
+    const sealed = publicEncrypt({ key: rsa.publicKey, padding, oaepHash }, MESSAGE);
+    assert.deepEqual(await rsa.decrypt(sealed, { hashingAlgorithm }), MESSAGE);
+    const maskHashingAlgorithm = hashingAlgorithm === SHA_1 ? SHA_256 : SHA_1;
+    await assert.rejects(
+      rsa.decrypt(sealed, { hashingAlgorithm, maskHashingAlgorithm }),
+      ServerError,
+    );
+  }
+  for (const [key, hashingAlgorithm] of [
+    [rsa, MD5],
+    [ec, SHA_256],
+  ] as const) {
+    await assert.rejects(
+      key.decrypt(Buffer.alloc(256), { hashingAlgorithm }),
+      (error) => error instanceof ConfigurationError && error.nothingWasSent,
+    );
+  }
+  await assert.rejects(rsa.decrypt(MESSAGE, {} as never), TypeError);
 });
 
 test('what would not verify is refused', async () => {

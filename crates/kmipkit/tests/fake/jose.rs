@@ -236,6 +236,31 @@ impl FakeServer {
         response.encode(version).map_err(invalid)
     }
 
+    /// Encrypt with a public key of RSA and RSA-OAEP; of another key, what
+    /// the server does without `signs_tokens`.
+    pub(super) fn jose_encrypt(
+        &mut self,
+        fields: &[Ttlv],
+        version: Version,
+    ) -> Result<Vec<Ttlv>, Failure> {
+        let request = EncryptRequest::decode(fields, version).map_err(invalid)?;
+        let id = self.target(request.unique_identifier.clone())?;
+        if !matches!(self.object(&id)?.object, ManagedObject::PublicKey(_)) {
+            return self.encrypt(fields, version);
+        }
+        let public = self.usable(&id, CryptographicUsageMask::ENCRYPT)?;
+        let asked = request.cryptographic_parameters.unwrap_or_default();
+        let Some(Data::Bytes(data)) = &request.data else {
+            return Err((ResultReason::InvalidField, "no Data".into()));
+        };
+        let response = EncryptResponse {
+            unique_identifier: Some(id.into()),
+            data: Some(Secret::new(wrapping::with_rsa(&public, &asked, data)?)),
+            ..Default::default()
+        };
+        response.encode(version).map_err(invalid)
+    }
+
     /// Decrypt with a private key of RSA and RSA-OAEP; of another key, what
     /// the server does without `signs_tokens`.
     pub(super) fn jose_decrypt(

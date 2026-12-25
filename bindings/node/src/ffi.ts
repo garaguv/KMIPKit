@@ -2508,6 +2508,7 @@ export interface Functions {
   kmip_signing_key_private_key(key: Memory): Pointer | null;
   kmip_signing_key_public_key(key: Memory, length: Memory): Pointer | null;
   kmip_signing_key_sign(key: Memory, client: Memory, hashingAlgorithm: number, paddingMethod: number, digested: boolean, data: Memory, dataLen: number, signature: Memory, error: Memory): number;
+  kmip_signing_key_decrypt(key: Memory, client: Memory, hashingAlgorithm: number, maskHashingAlgorithm: number, ciphertext: Memory, ciphertextLen: number, plaintext: Memory, error: Memory): number;
   kmip_signing_key_free(key: Memory): undefined;
   kmip_byok_wrap(client: Memory, key: Memory, cloud: number, wrappingKey: Memory, wrappingKeyLen: number, kekId: Memory, wrapped: Memory, error: Memory): number;
   kmip_transfer(source: Memory, target: Memory, sourceName: Memory, journal: Memory, options: Memory, report: Memory, error: Memory): number;
@@ -2639,6 +2640,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_signing_key_private_key: '1.3.0',
   kmip_signing_key_public_key: '1.3.0',
   kmip_signing_key_sign: '1.3.0',
+  kmip_signing_key_decrypt: '1.4.0',
   kmip_signing_key_free: '1.3.0',
   kmip_byok_wrap: '1.3.0',
   kmip_transfer: '1.3.0',

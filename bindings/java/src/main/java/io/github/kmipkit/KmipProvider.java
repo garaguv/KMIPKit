@@ -27,7 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The provider of the Java Cryptography Architecture that signs with the
+ * The provider of the Java Cryptography Architecture that signs, and decrypts, with the
  * {@linkplain KmipKey#privateKey() keys of a KMS}, by the name {@code KMIPKit}.
  *
  * <p>{@code Security.addProvider(new KmipProvider())}, once, puts it after those of
@@ -46,9 +46,14 @@ import java.util.Map;
  * Java does, and {@code NONEwithRSAandMGF1}, with its {@link PSSParameterSpec}. Some
  * servers hash a digest again, which fails: give the message when it is at hand.
  *
- * <p>It does not verify, which is of the public key and needs no KMS, and has no {@code
- * Cipher}. An error of the KMS is the {@link KmipException} that is the cause of the
- * {@link SignatureException}. Since 1.3.0.
+ * <p>From 1.4.0 on it also decrypts, with RSA-OAEP: {@code
+ * Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding")}, and with SHA-1, SHA-384 or
+ * SHA-512, and {@code RSA/ECB/OAEPPadding}. An {@code OAEPParameterSpec} says more; without one the
+ * mask has SHA-1, as in the JDK. The JDK of Oracle loads a {@code Cipher} only from a provider they
+ * have signed: there, {@link KmipKey#decrypt}.
+ *
+ * <p>It does not verify nor encrypt, which are of the public key and need no KMS. An error of the KMS is the {@link KmipException} that is the cause of the
+ * {@link SignatureException}, or of the {@code BadPaddingException}. Since 1.3.0.
  */
 public final class KmipProvider extends Provider {
     @Serial
@@ -79,6 +84,25 @@ public final class KmipProvider extends Provider {
         put("RSASSA-PSS", KmipKey.Rsa.class, 0, PaddingMethod.PSS);
         put("EdDSA", KmipKey.Ed25519.class, 0, 0);
         put("Ed25519", KmipKey.Ed25519.class, 0, 0);
+        putOaep("OAEPPadding", "SHA-1");
+        for (String digest : new String[] {"SHA-1", "SHA1", "SHA-256", "SHA-384", "SHA-512"}) {
+            putOaep("OAEPWith" + digest + "AndMGF1Padding", digest);
+        }
+    }
+
+    private void putOaep(String padding, String digest) {
+        putService(new Service(this, "Cipher", "RSA/ECB/" + padding, OaepCipher.class.getName(), List.of(),
+            Map.of()) {
+            @Override
+            public Object newInstance(Object parameter) {
+                return new OaepCipher(digest);
+            }
+
+            @Override
+            public boolean supportsParameter(Object key) {
+                return key instanceof KmipKey.Rsa;
+            }
+        });
     }
 
     private void put(String algorithm, Class<? extends KmipKey.Remote> keys, int hash, int padding) {

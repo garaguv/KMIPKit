@@ -985,6 +985,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_error_get_values"
         | "kmip_listener_address"
         | "kmip_listener_incoming"
+        | "kmip_signing_key_decrypt"
         | "kmip_vendor_tag_count"
         | "kmip_vendor_tag_at"
         | "kmip_vendor_value_count"
