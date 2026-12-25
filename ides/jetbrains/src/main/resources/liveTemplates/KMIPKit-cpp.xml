@@ -9,15 +9,15 @@
       <option name="OC_SOURCE" value="true" />
     </context>
   </template>
-  <template name="kmip-create-key" value="auto created = client.create_aes_key(256)&#10;    .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)&#10;    .send();&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
+  <template name="kmip-create-key" value="const auto created = client.create_aes_key(256)&#10;    .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)&#10;    .send();&#10;$END$" description="KMIPKit: create a 256-bit AES key" toReformat="false" toShortenFQNames="false">
     <context>
       <option name="OC_SOURCE" value="true" />
     </context>
   </template>
-  <template name="kmip-encrypt" value="CryptographicParameters gcm{};&#10;gcm.block_cipher_mode = spec::BlockCipherMode::GCM;&#10;gcm.random_iv = true;&#10;gcm.iv_length = 96;   // bits&#10;gcm.tag_length = 16;  // bytes&#10;auto enc = client.encrypt($V1$, $V2$)&#10;    .cryptographic_parameters(gcm)&#10;    .authenticated_encryption_additional_data($V3$)&#10;    .send();&#10;auto dec_call = client.decrypt($V1$, enc.data.value().span())&#10;    .cryptographic_parameters(gcm)&#10;    .authenticated_encryption_additional_data($V3$);&#10;if (enc.iv_counter_nonce) dec_call.iv(*enc.iv_counter_nonce);&#10;auto dec = dec_call.send();&#10;$END$" description="KMIPKit: encrypt and decrypt with AES-GCM on the server" toReformat="false" toShortenFQNames="false">
-    <variable name="V1" expression="" defaultValue="&quot;key_id&quot;" alwaysStopAt="true" />
-    <variable name="V2" expression="" defaultValue="&quot;plain&quot;" alwaysStopAt="true" />
-    <variable name="V3" expression="" defaultValue="&quot;aad&quot;" alwaysStopAt="true" />
+  <template name="kmip-encrypt" value="CryptographicParameters parameters{};&#10;parameters.block_cipher_mode = spec::BlockCipherMode::GCM;&#10;parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;&#10;parameters.random_iv = true; // the server makes the IV&#10;const auto encrypted = client.encrypt($V1$, $V2$)&#10;    .cryptographic_parameters(parameters)&#10;    .authenticated_encryption_additional_data($V3$)&#10;    .send();&#10;if (!encrypted.data || !encrypted.iv_counter_nonce || !encrypted.authenticated_encryption_tag) {&#10;    throw std::runtime_error(&quot;the server did not return the ciphertext, an IV and a tag&quot;);&#10;}&#10;const auto decrypted = client.decrypt($V1$, encrypted.data-&gt;span())&#10;    .cryptographic_parameters(parameters)&#10;    .iv(*encrypted.iv_counter_nonce)&#10;    .authenticated_encryption_tag(*encrypted.authenticated_encryption_tag)&#10;    .authenticated_encryption_additional_data($V3$)&#10;    .send();&#10;$END$" description="KMIPKit: encrypt and decrypt with AES-GCM on the server" toReformat="false" toShortenFQNames="false">
+    <variable name="V1" expression="" defaultValue="&quot;key&quot;" alwaysStopAt="true" />
+    <variable name="V2" expression="" defaultValue="&quot;plaintext&quot;" alwaysStopAt="true" />
+    <variable name="V3" expression="" defaultValue="&quot;context&quot;" alwaysStopAt="true" />
     <context>
       <option name="OC_SOURCE" value="true" />
     </context>

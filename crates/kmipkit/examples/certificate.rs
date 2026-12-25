@@ -84,7 +84,7 @@ fn example(
     // A certificate is a managed object like a key: Get returns it, in DER.
     let got = client.get(&certificate).send()?;
     let ManagedObject::Certificate(object) = got.object else {
-        panic!("{certificate} is not a certificate");
+        return Err(common::missing("a certificate"));
     };
     println!("{}", pem(&object.certificate_value));
     Ok(())

@@ -89,9 +89,10 @@ node bindings/node/examples/signing-key.ts
 take this object**: `createSecureContext` takes the key itself in `key`, and there is no option for a
 function that signs.
 
-The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux. They are OpenSSL, so
-what [nginx](../pkcs11.md#nginx) needs is enough: `openssl.cnf` with the provider, and the PEM file that
-has the address of the key.
+The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows.
+They are OpenSSL, and the module is [a provider of OpenSSL](../pkcs11.md#as-a-provider-of-openssl) from
+1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of
+the key.
 
 ```js
 import { readFileSync } from "node:fs";
@@ -104,13 +105,15 @@ createServer(options, (_, response) => response.end("hello")).listen(8443);
 
 ```sh
 export KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf
-node --openssl-shared-config server.mjs
+node server.mjs
 ```
 
-Without `--openssl-shared-config`, Node.js does not read that part of the file, and says `DECODER
-routines::unsupported`. The Node.js of nodejs.org works, although it has its own OpenSSL inside.
+Node.js reads the part of the file that `nodejs_conf` names. With a file that has only `openssl_conf`, it
+needs `node --openssl-shared-config server.mjs`, and without it says `DECODER routines::unsupported`. The
+Node.js of nodejs.org works, although it has its own OpenSSL inside: 22, 24 and 26 are tried.
 Nothing of the package `kmipkit` is used. [A whole server](../../crates/kmipkit-pkcs11/tests/servers/server.mjs) is tried in every change of the
 module, with keys of RSA and of EC.
 
-On Windows and macOS the project has not tried it. What does not depend on Node.js is a proxy in front
-that ends TLS and takes the key by PKCS#11, such as nginx.
+On Windows and macOS it is tried in every change too
+([`provider.rs`](../../crates/kmipkit-pkcs11/tests/provider.rs)). What does not depend on Node.js is a
+proxy in front that ends TLS and takes the key by PKCS#11, such as nginx.

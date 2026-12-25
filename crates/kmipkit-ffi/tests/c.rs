@@ -45,7 +45,7 @@ use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 
 use build::{WARNINGS, compile, compiler, leak_detection};
 use certificates::Certificates;
@@ -834,7 +834,20 @@ impl Ground {
     /// The same, with more variables: `profiles` is given the HTTPS server
     /// as its second server.
     fn run_example_with(&self, name: &str, more: &[(&str, String)]) -> String {
-        let output = Command::new(self.example(name))
+        let output = self.example_output(name, more);
+        assert!(
+            output.status.success(),
+            "{name}.c failed ({}):\n{}{}",
+            output.status,
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout).unwrap()
+    }
+
+    /// The same, whether it ends well or not.
+    fn example_output(&self, name: &str, more: &[(&str, String)]) -> Output {
+        Command::new(self.example(name))
             .env("KMIP_HOST", "localhost")
             .env("KMIP_PORT", self.server.port.to_string())
             .env("KMIP_CA", self.file("ca.pem"))
@@ -846,15 +859,7 @@ impl Ground {
             .envs(more.iter().map(|(name, value)| (*name, value)))
             .env("ASAN_OPTIONS", leak_detection())
             .output()
-            .unwrap();
-        assert!(
-            output.status.success(),
-            "{name}.c failed ({}):\n{}{}",
-            output.status,
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        );
-        String::from_utf8(output.stdout).unwrap()
+            .unwrap()
     }
 
     /// Runs the listener of the examples, sends it a *Put* and a *Notify*
@@ -1219,6 +1224,21 @@ fn the_programs_run_and_print_what_the_guide_shows() {
         &|said, real| without_numbers(said) == without_numbers(real),
     );
     assert!(count >= 5, "the guide shows what the examples print");
+}
+
+/// The server says "success" and gives no IV and no tag: the example stops,
+/// and its key does not stay in the server.
+#[test]
+fn an_example_that_stops_leaves_no_key() {
+    let ground = Ground::new("c-example-stops");
+    let output = ground.example_output("encrypt", &[]);
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        error.contains("did not return the ciphertext, an IV"),
+        "{error}"
+    );
+    assert_eq!(output.status.code(), Some(1), "{error}");
+    assert_eq!(ground.stored(), 0);
 }
 
 /// `post_quantum.c`, under the sanitizers, against the server that does

@@ -44,6 +44,48 @@ pub fn module() -> PathBuf {
     ))
 }
 
+/// The file with the address of the key of that name, for the provider of
+/// OpenSSL: the PEM of docs/pkcs11.md.
+pub fn address_file(object: &str) -> String {
+    let der = |tag: u8, held: &[u8]| [&[tag, held.len().try_into().unwrap()], held].concat();
+    let uri = format!("pkcs11:token=default;object={object};type=private");
+    let inside = [
+        der(0x1a, b"PKCS#11 Provider URI v1.0"),
+        der(0x0c, uri.as_bytes()),
+    ];
+    let label = "PKCS#11 PROVIDER URI";
+    let body = openssl::base64::encode_block(&der(0x30, &inside.concat()));
+    format!("-----BEGIN {label}-----\n{body}\n-----END {label}-----\n")
+}
+
+/// The configuration of OpenSSL that has the module as a provider, as
+/// docs/pkcs11.md says, in `provider.cnf`.
+pub fn provider_config(kms: &Kms) -> PathBuf {
+    let file = kms.directory.join("provider.cnf");
+    let text = format!(
+        "openssl_conf = openssl_init
+nodejs_conf = openssl_init
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+kmipkit = kmipkit_sect
+
+[default_sect]
+activate = 1
+
+[kmipkit_sect]
+module = {}
+activate = 1
+",
+        module().display().to_string().replace('\\', "/")
+    );
+    fs::write(&file, text).unwrap();
+    file
+}
+
 /// A KMS and the files a client of it needs.
 pub struct Kms {
     pub server: Server,

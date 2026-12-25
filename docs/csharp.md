@@ -84,7 +84,8 @@ NativeAOT compatibility, what to ship, and the systems tested.
 
 A whole program: connect, have the server make a key, read it back, destroy it.
 It is what [`examples/Quickstart.cs`](../bindings/csharp/examples/Quickstart.cs)
-does, written here as the `Program.cs` of a new project.
+does, written here as the `Program.cs` of a new project; the example also takes the
+server's profile from `KMIP_PROFILE`.
 
 ```csharp
 using System;
@@ -111,22 +112,26 @@ if (!string.IsNullOrEmpty(cert) && !string.IsNullOrEmpty(key))
 try
 {
     using var client = Client.Connect(opts);
-    Console.WriteLine($"connected (KMIP {client.Version.Label()})");
+    Console.WriteLine($"connected, speaking KMIP {client.Version.Label()}");
 
     CreateResponse created = client.CreateAesKey(256)
-        .WithName("kmipkit-csharp-quickstart")
         .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
         .Send();
     Id id = created.UniqueIdentifier!;
     Console.WriteLine($"created {id}");
 
-    GetResponse got = client.Get(id).Send();
-    byte[] keyBytes = client.KeyBytes(got.Object!);
-    Console.WriteLine($"read key ({keyBytes.Length * 8} bits)");
-    CryptographicOperations.ZeroMemory(keyBytes);
-
-    client.Destroy(id).Send();
-    Console.WriteLine($"destroyed {id}");
+    try
+    {
+        GetResponse got = client.Get(id).Send();
+        byte[] keyBytes = client.KeyBytes(got.Object!);
+        Console.WriteLine($"read it back: {keyBytes.Length} bytes of key");
+        CryptographicOperations.ZeroMemory(keyBytes);
+    }
+    finally
+    {
+        client.Destroy(id).Send();
+        Console.WriteLine($"destroyed {id}");
+    }
 }
 catch (KmipException ex)
 {
@@ -165,9 +170,9 @@ dotnet run --project bindings/csharp/examples -- Quickstart
 ```
 
 ```text
-connected (KMIP 2.1)
+connected, speaking KMIP 2.1
 created fake-1
-read key (256 bits)
+read it back: 32 bytes of key
 destroyed fake-1
 ```
 
@@ -341,6 +346,7 @@ is needed to start.
 | Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0) | [Post-quantum keys](csharp/post-quantum.md) | [`PostQuantumExample.cs`](../bindings/csharp/examples/PostQuantumExample.cs) |
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](csharp/jwt.md) | [`JwtExample.cs`](../bindings/csharp/examples/JwtExample.cs) |
 | Give `CertificateRequest`, or what takes an `RSA` or an `ECDsa`, a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](csharp/platform-keys.md) | [`SigningKeyExample.cs`](../bindings/csharp/examples/SigningKeyExample.cs) |
+| Serve TLS with a private key that stays in the KMS, on Windows, macOS and Linux | [TLS with Bouncy Castle](csharp/platform-keys.md#tls-with-bouncy-castle) | [`TlsKeyExample.cs`](../bindings/csharp/examples/TlsKeyExample.cs) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](csharp/byok.md) | [`ByokExample.cs`](../bindings/csharp/examples/ByokExample.cs) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](csharp/transfer.md) | [`TransferExample.cs`](../bindings/csharp/examples/TransferExample.cs) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on) | [Certificates that expire, and their renewal](csharp/agility.md#certificates-that-expire-and-their-renewal) | [`CertificateExpiryExample.cs`](../bindings/csharp-agility/examples/CertificateExpiryExample.cs) |

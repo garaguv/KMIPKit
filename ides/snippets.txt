@@ -28,7 +28,7 @@ let id = created.unique_identifier;
 $0
 
 === rust kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
-from: crates/kmipkit/examples/encrypt.rs
+from: crates/kmipkit/examples/encrypt.rs, crates/kmipkit/examples/common/mod.rs
 let gcm = || CryptographicParameters {
     cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
     block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
@@ -39,11 +39,12 @@ let encrypted = client
     .parameters(gcm().random_iv(true))
     .additional_data(&${3:context}[..])
     .send()?;
-let ciphertext = encrypted.data.expect("the server returns the ciphertext");
-let iv = encrypted.iv_counter_nonce.expect("the server chose an IV");
+let missing = |what: &str| Error::UnexpectedResponse(format!("the server did not return {what}"));
+let ciphertext = encrypted.data.ok_or_else(|| missing("the ciphertext"))?;
+let iv = encrypted.iv_counter_nonce.ok_or_else(|| missing("an IV"))?;
 let tag = encrypted
     .authenticated_encryption_tag
-    .expect("GCM gives an authentication tag");
+    .ok_or_else(|| missing("a tag"))?;
 let decrypted = client
     .decrypt(${1:key}, ciphertext.to_vec())
     .parameters(gcm())
@@ -173,28 +174,31 @@ auto client = Client::connect(opts);
 $0
 
 === cpp kmip-create-key | KMIPKit: create a 256-bit AES key
-from: bindings/cpp/examples/encrypt.cpp
-auto created = client.create_aes_key(256)
+from: bindings/cpp/examples/quickstart.cpp
+const auto created = client.create_aes_key(256)
     .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
     .send();
 $0
 
 === cpp kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
 from: bindings/cpp/examples/encrypt.cpp
-CryptographicParameters gcm{};
-gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
-gcm.random_iv = true;
-gcm.iv_length = 96;   // bits
-gcm.tag_length = 16;  // bytes
-auto enc = client.encrypt(${1:key_id}, ${2:plain})
-    .cryptographic_parameters(gcm)
-    .authenticated_encryption_additional_data(${3:aad})
+CryptographicParameters parameters{};
+parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
+parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
+parameters.random_iv = true; // the server makes the IV
+const auto encrypted = client.encrypt(${1:key}, ${2:plaintext})
+    .cryptographic_parameters(parameters)
+    .authenticated_encryption_additional_data(${3:context})
     .send();
-auto dec_call = client.decrypt(${1:key_id}, enc.data.value().span())
-    .cryptographic_parameters(gcm)
-    .authenticated_encryption_additional_data(${3:aad});
-if (enc.iv_counter_nonce) dec_call.iv(*enc.iv_counter_nonce);
-auto dec = dec_call.send();
+if (!encrypted.data || !encrypted.iv_counter_nonce || !encrypted.authenticated_encryption_tag) {
+    throw std::runtime_error("the server did not return the ciphertext, an IV and a tag");
+}
+const auto decrypted = client.decrypt(${1:key}, encrypted.data->span())
+    .cryptographic_parameters(parameters)
+    .iv(*encrypted.iv_counter_nonce)
+    .authenticated_encryption_tag(*encrypted.authenticated_encryption_tag)
+    .authenticated_encryption_additional_data(${3:context})
+    .send();
 $0
 
 === cpp kmip-envelope | KMIPKit: envelope encryption, seal and open
@@ -272,10 +276,10 @@ try (Policy policy = Policy.fromFile(${1:path});
 
 === csharp kmip-connect | KMIPKit: connect to a KMIP server over TLS
 from: bindings/csharp/examples/Quickstart.cs
-var opts = new ClientOptions(${1:Environment.GetEnvironmentVariable("KMIP_HOST") ?? "localhost"});
-opts.WithCaFile(${2:ca});
-opts.WithCertificateFile(${3:cert}).WithKeyFile(${4:key});
-using var client = Client.Connect(opts);
+var options = new ClientOptions(${1:Environment.GetEnvironmentVariable("KMIP_HOST") ?? "localhost"});
+options.WithCaFile(${2:authority});
+options.WithCertificateFile(${3:certificate}).WithKeyFile(${4:privateKey});
+using var client = Client.Connect(options);
 $0
 
 === csharp kmip-create-key | KMIPKit: create a 256-bit AES key
@@ -287,21 +291,24 @@ $0
 
 === csharp kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
 from: bindings/csharp/examples/Encrypt.cs
-var gcm = new CryptographicParameters()
+CryptographicParameters parameters = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
-    .WithTagLength(16)
-    .WithIvLength(96)
-    .WithRandomIv(true);
-EncryptResponse enc = client.Encrypt(${1:keyId!}, ${2:plaintext})
-    .WithParameters(gcm)
-    .WithAdditionalData(${3:aad})
+    .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
+    .WithRandomIv(true); // the server makes the IV
+EncryptResponse encrypted = client.Encrypt(${1:key}, ${2:plaintext})
+    .WithParameters(parameters)
+    .WithAdditionalData(${3:context})
     .Send();
-DecryptCall<DecryptResponse> decCall = client.Decrypt(${1:keyId!}, enc.Data!)
-    .WithParameters(gcm)
-    .WithAdditionalData(${3:aad});
-if (enc.IvCounterNonce is not null) decCall.WithIv(enc.IvCounterNonce);
-if (enc.AuthenticatedEncryptionTag is not null) decCall.WithTag(enc.AuthenticatedEncryptionTag);
-DecryptResponse dec = decCall.Send();
+if (encrypted is not { Data: { } ciphertext, IvCounterNonce: { } iv, AuthenticatedEncryptionTag: { } tag })
+{
+    throw new InvalidOperationException("the server did not return the ciphertext, an IV and a tag");
+}
+DecryptResponse decrypted = client.Decrypt(${1:key}, ciphertext)
+    .WithParameters(parameters)
+    .WithIv(iv)
+    .WithTag(tag)
+    .WithAdditionalData(${3:context})
+    .Send();
 $0
 
 === csharp kmip-envelope | KMIPKit: envelope encryption, seal and open

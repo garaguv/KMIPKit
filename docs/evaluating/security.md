@@ -12,7 +12,7 @@ every change. To report a vulnerability, see
 | Vulnerability history | None reported, no advisory published. The history of the repository starts on 2026-12-07, so that says little yet. |
 | Has it been audited? | No. No external security audit, no penetration test, no bug bounty. |
 | What does it parse from the network? | KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's. |
-| Is that fuzzed? | Yes, all that `kmipkit` reads: eleven fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night. |
+| Is that fuzzed? | Yes, all that `kmipkit` reads: twelve fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night. |
 | `unsafe` code | Forbidden in the Rust library by the compiler. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature. |
 | Secrets in memory | Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed. |
 | Secrets in logs | The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](../diagnostics.md#the-librarys-logs)). |
@@ -86,7 +86,7 @@ the JSON, XML or HTTP code.
 
 ## How it is fuzzed
 
-[`fuzz/`](../../fuzz/README.md) has eleven fuzzers
+[`fuzz/`](../../fuzz/README.md) has twelve fuzzers
 ([cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz), libFuzzer) that
 cover every row of the table above that is KMIPKit's:
 
@@ -100,6 +100,7 @@ cover every row of the table above that is KMIPKit's:
 | `http`, `stream` | HTTP as the transport and the listener read it; where a message ends on a stream. |
 | `profiles` | Any text as a server profile file (feature `profile-files`). |
 | `envelope` | Any bytes as sealed data of [envelope encryption](../envelope.md). |
+| `address` | Any bytes as the file with the address of a key, which the [PKCS#11 module](../pkcs11.md#as-a-provider-of-openssl) reads as a provider of OpenSSL. |
 
 They start from the OASIS test cases, so that the fuzzer mutates real
 messages. [`fuzz.yml`](../../.github/workflows/fuzz.yml) runs each for
@@ -185,6 +186,11 @@ module of the process are the other two places. No panic crosses either. The pro
 is trusted no more than its pointers have to be: `tests/hostile.rs` gives the module
 null pointers, lengths that lie, handles of nothing and calls out of order, and ends it
 while other threads use it ([its safety](../pkcs11.md#safety)).
+From 1.4.0 on it is also a provider of OpenSSL, whose interface is in one file more,
+`src/provider/mod.rs`. What reads the file with the address of the key (`file.rs`) and
+what signs (`key.rs`) have no `unsafe`. The tests that fill the memory of OpenSSL were run
+under [Miri](https://github.com/rust-lang/miri) on 2026-12-25, by hand and not in the CI, and
+`tests/provider.rs` makes handshakes in the OpenSSL of real programs.
 
 **The bindings** reach that ABI with what each language has for it: the
 Foreign Function & Memory API in Java, `[LibraryImport]` P/Invoke in C#,
@@ -220,7 +226,7 @@ change" below is every pull request and every push to `main`, `release/*` and
 | Workflow | What it checks | When |
 |---|---|---|
 | `dependencies.yml` | [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) with [`deny.toml`](../../deny.toml): no known vulnerability or unmaintained crate, only the allowed licences, only crates.io. | Every change, and daily. |
-| `fuzz.yml` | The eleven fuzzers. | Every change (twenty seconds each), and nightly (ten minutes each). |
+| `fuzz.yml` | The twelve fuzzers. | Every change (twenty seconds each), and nightly (ten minutes each). |
 | `codeql.yml` | GitHub's CodeQL static analysis of the Rust code and of the workflows. | Every change but a pull request from a fork (which has no permission to publish findings), and weekly. |
 | `zizmor.yml` | [zizmor](https://github.com/zizmorcore/zizmor) audits the workflows themselves: permissions, unpinned actions, injection. | Every change, and weekly. On a pull request from a fork, which has no permission to publish findings, they are in the log and one of low severity or more fails the job. |
 | `ci.yml` | Clippy with warnings as errors; the tests on Linux, macOS and Windows; the C test program under the sanitizers; that generated code and headers are what the sources generate; that no protocol number is typed by hand. | Every change, and weekly. |

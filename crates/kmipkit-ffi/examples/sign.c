@@ -73,7 +73,8 @@ static kmip_status example(kmip_client *client, const char *private_key, const c
     }
     if (signed_.signature_data.data == NULL) {
         fprintf(stderr, "the server did not return the signature\n");
-        exit(EXIT_FAILURE);
+        status = KMIP_STATUS_INVALID_RESPONSE;
+        goto done;
     }
     printf("signature of %zu bytes\n", signed_.signature_data.len);
 

@@ -26,9 +26,9 @@ The arguments:
 
 The source is
 [`bindings/go-terraform`](https://github.com/garaguv/KMIPKit/tree/main/bindings/go-terraform)
-of the repository of KMIPKit, where issues and changes go;
-`KMIPKit/terraform-provider-kmip` only has what the registries read. From a
-clone, with Go, Rust and OpenSSL 3:
+of the repository of KMIPKit, where issues and changes go. What the registries
+read goes to a repository of its own, with no source in it. From a clone, with
+Go, Rust and OpenSSL 3:
 
 ```sh
 make -C bindings/go-terraform test

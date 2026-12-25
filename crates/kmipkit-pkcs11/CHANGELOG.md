@@ -13,6 +13,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- The module is also a provider of OpenSSL 3 and 4 (`OSSL_provider_init`): a program that
+  reads the key of its TLS from a file, as Python, Node.js and nginx do, has it in the
+  KMS without the project pkcs11-provider, on Windows and macOS too.
 - `CKA_EC_POINT` also with the private key of a pair, not only with the public one: the
   provider of OpenSSL reads the public half from it, and without it .NET takes no EC key
   of the module for TLS. TLS with a key of the KMS is tried with Python, Node.js and .NET.

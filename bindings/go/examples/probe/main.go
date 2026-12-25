@@ -71,7 +71,11 @@ func probe() (kmipkit.ProbeExit, error) {
 	if result == nil || (err != nil && !errors.Is(err, context.Canceled)) {
 		return kmipkit.ProbeExitFailed, err
 	}
-	fmt.Println(result.ServerName, result.ServerVersion)
+	name := result.ServerName
+	if name == "" {
+		name = "a server without a name"
+	}
+	fmt.Println(name, result.ServerVersion)
 	for _, found := range result.Findings {
 		if found.Outcome == kmipkit.ProbeOutcomeNeeds {
 			fmt.Printf("  %s: %s\n", found.Setting, found.Value)
@@ -94,16 +98,14 @@ func probe() (kmipkit.ProbeExit, error) {
 	}
 	// The profile and the report are texts: the library writes neither. A
 	// program can load the first with kmipkit.LoadProfileText.
-	for name, text := range map[string]string{
-		"profile.yaml": result.Profile, "report.md": result.Report,
-	} {
-		if text == "" {
+	for _, file := range [][2]string{{"profile.yaml", result.Profile}, {"report.md", result.Report}} {
+		if file[1] == "" {
 			continue
 		}
-		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+		if err := os.WriteFile(file[0], []byte(file[1]), 0o644); err != nil {
 			return kmipkit.ProbeExitFailed, err
 		}
-		fmt.Println("wrote", name)
+		fmt.Println("wrote", file[0])
 	}
 	// A run that only reads writes no ledger: one that is there is of an
 	// earlier run, and says what that one left on the server.

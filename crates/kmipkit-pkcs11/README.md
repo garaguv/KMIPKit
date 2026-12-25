@@ -13,6 +13,9 @@ ssh -o PKCS11Provider=./libkmipkit_pkcs11.so user@host
 It signs with RSA (PKCS#1 v1.5, PSS) and with the curves P-256, P-384 and P-521, and
 encrypts with AES (CBC, GCM). It makes and destroys nothing.
 
+It is also a provider of OpenSSL 3 and 4, for the TLS of Python, Node.js and nginx, on Windows
+and macOS too.
+
 The guide, with the configuration of each program:
 [docs/pkcs11.md](https://github.com/garaguv/KMIPKit/blob/main/docs/pkcs11.md). Why it
 is as it is:
