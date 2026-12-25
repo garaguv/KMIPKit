@@ -143,7 +143,9 @@ connection for its next call; one made with `aio::Client::over`, or the
 pool made with `aio::Pool::over`, cannot, and its next calls fail with a connection error. A client of an
 `aio::Pool` goes back to the pool without a connection, and opens one when
 next lent. Whether the server performed the abandoned request is not
-known, as with any lost connection ([safety](safety.md#cancelling-an-asynchronous-call)).
+known, as with any lost connection ([safety](safety.md#cancelling-an-asynchronous-call)):
+to find out, *Locate* what it made by the name it was given, or read the state of
+what it changed, before sending it again.
 
 [`crates/kmipkit/examples/async_pool.rs`](../../crates/kmipkit/examples/async_pool.rs)
 is a complete program.
