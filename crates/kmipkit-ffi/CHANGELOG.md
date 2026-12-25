@@ -73,6 +73,9 @@ says so, and the heading of the release gives the new number.
 
 A program that gave a wrong list sees this:
 
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed.
 - A list of the caller that counts items and has a null `items` is refused with
   `KMIP_STATUS_INVALID_ARGUMENT`: `versions`, `vendors` and `credentials` of
   `kmip_options`, `also` of a `kmip_retry`, `extensions` of a `kmip_call`, `vendors` of a

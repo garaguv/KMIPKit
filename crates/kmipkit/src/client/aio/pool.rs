@@ -317,9 +317,7 @@ impl Pool {
     pub fn tls_details(&self) -> Option<crate::transport::tls::TlsDetails> {
         // Taken out and put back: a transport of the program may answer this,
         // and none of its functions runs with the state locked.
-        let permit = Arc::clone(&self.shared.permits)
-            .try_acquire_owned()
-            .ok()?;
+        let permit = Arc::clone(&self.shared.permits).try_acquire_owned().ok()?;
         let client = self.shared.state().idle.pop()?;
         // Lent: if that function panics, dropping it gives the connection
         // back.

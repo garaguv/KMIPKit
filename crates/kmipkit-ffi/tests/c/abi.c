@@ -582,8 +582,8 @@ static void test_key_lifecycle(void)
     later.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
     kmip_attributes *checked = kmip_attributes_new();
     kmip_attributes *raw = kmip_attributes_new();
-    CHECK(kmip_attributes_add_item(checked, kmip_item_text(KMIP_TAG_ROTATE_NAME, "next")));
-    CHECK(kmip_attributes_add_raw(raw, kmip_item_text(KMIP_TAG_ROTATE_NAME, "next")));
+    CHECK(kmip_attributes_add_item(checked, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
+    CHECK(kmip_attributes_add_raw(raw, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
     CHECK(!kmip_attributes_add_raw(raw, NULL));
     CHECK(kmip_attributes_count(raw) == 1);
     later.attributes = checked;
@@ -593,6 +593,13 @@ static void test_key_lifecycle(void)
     error = NULL;
     later.attributes = raw;
     OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error));
+    /* A Rotate Name, like a Name, is read in the form it is written in: the
+     * text of KMIP 3.0 is sent as this connection writes it. */
+    kmip_attributes *as_text = kmip_attributes_new();
+    CHECK(kmip_attributes_add_item(as_text, kmip_item_text(KMIP_TAG_ROTATE_NAME, "next")));
+    later.attributes = as_text;
+    OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error));
+    kmip_attributes_free(as_text);
     kmip_attributes_free(checked);
     kmip_attributes_free(raw);
 

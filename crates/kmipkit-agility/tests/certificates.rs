@@ -14,8 +14,7 @@ use kmipkit::protocol::objects::{Certificate, ManagedObject};
 use kmipkit::protocol::operations::{AddAttributeRequest, DeleteAttributeRequest, RegisterRequest};
 use kmipkit::spec::{
     CertificateType, CryptographicAlgorithm, Enumeration, LinkType, ObjectType, Operation,
-    RevocationReasonCode,
-    State, Tag,
+    RevocationReasonCode, State, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};

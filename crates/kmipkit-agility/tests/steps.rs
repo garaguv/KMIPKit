@@ -6,8 +6,8 @@ mod keys;
 
 use keys::{fake::Shared, turns};
 use kmipkit::client::CallOptions;
-use kmipkit::protocol::operations::{self, Payload};
 use kmipkit::protocol::attributes::{Attribute, Link};
+use kmipkit::protocol::operations::{self, Payload};
 use kmipkit::spec::{LinkType, Operation, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};

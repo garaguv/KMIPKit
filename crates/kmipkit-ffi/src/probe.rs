@@ -484,7 +484,8 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
         read.https_port = options.https_port;
     }
     // SAFETY: a list of the caller.
-    let transports = unsafe { options.transports.values() }.map_err(|failure| failure.at("transports"))?;
+    let transports =
+        unsafe { options.transports.values() }.map_err(|failure| failure.at("transports"))?;
     if !transports.is_empty() {
         read.channels = Vec::new();
         for number in transports {

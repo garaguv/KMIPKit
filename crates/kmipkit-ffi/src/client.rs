@@ -695,7 +695,9 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
         retry = retry.max_delay(Duration::from_millis(given.max_delay_ms));
     }
     // SAFETY: a list of the caller.
-    for operation in unsafe { given.also.values() }.map_err(|failure| failure.at(&format!("{field}.also")))? {
+    for operation in
+        unsafe { given.also.values() }.map_err(|failure| failure.at(&format!("{field}.also")))?
+    {
         let operation = spec::Operation::from_value(*operation).ok_or_else(|| {
             Failure::argument(format!("{field}.also: not one of KMIP_OPERATION_*"))
         })?;
@@ -1712,7 +1714,9 @@ pub(crate) unsafe fn credentials_of(options: &kmip_options) -> Result<Vec<Creden
         versions = Version::ALL.to_vec();
     }
     // SAFETY: the caller's promise.
-    for item in unsafe { options.credentials.values() }.map_err(|failure| failure.at("credentials"))? {
+    for item in
+        unsafe { options.credentials.values() }.map_err(|failure| failure.at("credentials"))?
+    {
         // The version is not agreed yet: one of those it can be will do.
         let mut read = Err(Failure::argument("no version"));
         for version in &versions {

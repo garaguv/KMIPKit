@@ -1011,11 +1011,7 @@ async fn issue(
 ///
 /// An error is the public key that could not be read: that says nothing of
 /// whose the certificate is.
-async fn not_of(
-    client: &mut AnyClient<'_>,
-    new: &Read,
-    of: &Of,
-) -> Result<Option<String>, Failed> {
+async fn not_of(client: &mut AnyClient<'_>, new: &Read, of: &Of) -> Result<Option<String>, Failed> {
     let id = &new.entry.unique_identifier;
     Ok(match of {
         Of::Key(key) => {
@@ -1407,7 +1403,7 @@ mod tests {
     #[test]
     fn the_error_of_a_certificate_follows_what_is_read_again() {
         use kmipkit::Version;
-        use kmipkit::protocol::operations::Response;
+        use kmipkit::protocol::operations::{Payload, Response};
         use kmipkit::spec::Enumeration;
         use kmipkit::ttlv::{Ttlv, Value};
         let attributes = |state: Value| {
@@ -1429,11 +1425,17 @@ mod tests {
             unreadable: None,
         };
         read.told();
-        assert_eq!(read.entry.error.as_deref(), Some("its State cannot be read"));
+        assert_eq!(
+            read.entry.error.as_deref(),
+            Some("its State cannot be read")
+        );
         // Read now, it is no longer said.
         read.attributes = active();
         read.told();
-        assert_eq!((read.entry.state, &read.entry.error), (Some(State::Active), &None));
+        assert_eq!(
+            (read.entry.state, &read.entry.error),
+            (Some(State::Active), &None)
+        );
         // A value that could not be read is said whatever the State does.
         read.unreadable = Some("its value".to_string());
         read.told();

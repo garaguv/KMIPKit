@@ -639,8 +639,15 @@ mod tests {
         let why = format!("{:?}", unsafe { sized_values(&nothing) }.err());
         assert!(why.contains("its pointer is null"), "{why}");
         // No items at all, with a pointer or without, is an empty list.
-        assert!(unsafe { kmip_list::<u32>::NONE.values() }.unwrap().is_empty());
-        let empty = kmip_list { items: &7, count: 0 };
+        assert!(
+            unsafe { kmip_list::<u32>::NONE.values() }
+                .unwrap()
+                .is_empty()
+        );
+        let empty = kmip_list {
+            items: &7,
+            count: 0,
+        };
         assert!(unsafe { empty.values() }.unwrap().is_empty());
         let two = kmip_list::of(&[7, 8]);
         assert_eq!(unsafe { two.values() }.unwrap(), [7, 8]);

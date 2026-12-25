@@ -20,6 +20,9 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- A *Rotate Name* given as an item is sent in the form of the connection's version,
+  whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
+  as a *Name* is: it was refused when the two differed. With the shared library 1.4.0.
 - A request message whose *Credential* is of a type for which KMIP gives no structure
   (any but Username and Password, Device, Attestation, One Time Password, Hashed
   Password and Ticket) is read whatever its *Credential Value* is, and the value is kept
