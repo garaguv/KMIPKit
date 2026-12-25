@@ -63,6 +63,9 @@ NOT_WRAPPED = {
     # An Item read from another is a copy (Item.find, Item.child): a change is
     # made by building the new item, so nothing is lent to be changed in place.
     "kmip_item_at_mut": "items read from an Item are copies",
+    # What the binding knows without asking the library.
+    "kmip_listener_is_closed": "Listener.closed says whether close was called",
+    "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
     "kmip_item_find_mut": "items read from an Item are copies",
 }
 
@@ -314,6 +317,49 @@ def test_items_are_encoded_and_decoded(encoding: Encoding) -> None:
     )
     encoded = item.encode(encoding)
     assert Item.decode(encoded, encoding) == item
+
+
+@pytest.mark.parametrize("encoding", [Encoding.TTLV, Encoding.JSON, Encoding.XML])
+def test_an_item_is_read_within_limits(encoding: Encoding) -> None:
+    item = Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))
+    encoded = item.encode(encoding)
+    assert Item.decode(encoded, encoding, max_message_size=len(encoded), max_depth=2) == item
+    with pytest.raises(kmipkit.KmipError):
+        Item.decode(encoded, encoding, max_message_size=len(encoded) - 1)
+    with pytest.raises(kmipkit.KmipError):
+        Item.decode(encoded, encoding, max_depth=1)
+    with pytest.raises(ValueError):
+        Item.decode(encoded, encoding, max_depth=-1)
+
+
+def test_an_item_is_described_with_the_names_of_a_vendor() -> None:
+    item = Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES)
+    assert "Certificate Attributes" not in item.describe()
+    named = item.describe(Naming(vendors=[Cosmian.PRODUCT]))
+    assert named == "Certificate Attributes\n"
+    with pytest.raises(ValueError, match="no product"):
+        item.describe(Naming(vendors=["no such product"]))
+
+
+def test_listener_options_say_whether_they_verify_clients() -> None:
+    assert kmipkit.ListenerOptions(address="127.0.0.1:0").verifies_clients
+    anyone = kmipkit.ListenerOptions(address="127.0.0.1:0", insecure_accept_anyone=True)
+    assert not anyone.verifies_clients
+
+
+def test_what_came_with_1_4_0_says_so_with_an_older_library(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    item = Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)
+    encoded = item.encode()
+    kmipkit.library_version()
+    monkeypatch.setattr(_library, "_missing", frozenset({"1.4.0"}))
+    with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
+        Item.decode(encoded, max_depth=4)
+    with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
+        item.describe(Naming())
+    # What they had before is as it was.
+    assert Item.decode(encoded) == item and item.describe()
 
 
 def test_vendor_names_in_json() -> None:

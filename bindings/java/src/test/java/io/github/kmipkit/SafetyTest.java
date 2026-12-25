@@ -422,6 +422,9 @@ class SafetyTest {
             .certificateFile(server.file("server.pem")).keyFile(server.file("server.key"))
             .insecureAcceptAnyone(true));
         assertFalse(pool.isClosed() || async.isClosed() || envelope.isClosed() || listener.isClosed());
+        // Whether the options of a listener ask who connects for a certificate.
+        assertTrue(new ListenerOptions("127.0.0.1:0").verifiesClients());
+        assertFalse(new ListenerOptions("127.0.0.1:0").insecureAcceptAnyone(true).verifiesClients());
         for (int times = 0; times < 2; times++) {
             pool.close();
             async.close();

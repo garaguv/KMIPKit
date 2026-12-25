@@ -146,7 +146,8 @@ until the server returns the role or closes the connection.
 ## Stopping
 
 Call `listener.close()` from another thread to interrupt a blocked `accept()`
-(which throws `kmipkit::ListenerClosedError`) and release the listening socket.
+(which throws `kmipkit::ListenerClosedError`) and release the listening socket;
+`listener.is_open()` is false from then on.
 The connections already accepted go on. `connection.close()`, from another
 thread, ends a `serve()` in progress: it throws `kmipkit::ConnectionError` at
 once, or when the handler's function it is in returns, and `close()` waits for

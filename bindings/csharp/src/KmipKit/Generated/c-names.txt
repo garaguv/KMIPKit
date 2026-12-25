@@ -2015,7 +2015,9 @@ kmip_item_date_time	Item.DateTime()
 kmip_item_date_time_extended	Item.DateTimeExtended()
 kmip_item_decode	Item.Decode()
 kmip_item_decode_naming	Item.Decode()
+kmip_item_decode_with	Item.Decode()
 kmip_item_describe	Item.Describe()
+kmip_item_describe_naming	Item.Describe()
 kmip_item_encode	Item.Encode()
 kmip_item_encode_naming	Item.Encode()
 kmip_item_enumeration	Item.Enumeration()
@@ -2042,6 +2044,7 @@ kmip_listener_address	Listener.Address
 kmip_listener_bind	Listener.Bind()
 kmip_listener_close	Listener.Dispose()
 kmip_listener_incoming	Listener.Incoming()
+kmip_listener_is_closed	Listener.IsClosed
 kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.AcceptTimeout
 kmip_listener_options.address	ListenerOptions.Address

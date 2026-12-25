@@ -186,6 +186,19 @@ public final class ListenerOptions {
     }
 
     /**
+     * Whether a listener with these options asks whoever connects for a
+     * certificate that its authorities sign: true unless
+     * {@link #insecureAcceptAnyone(boolean)} was set. For a program that
+     * takes its options from elsewhere and must not start open to anyone.
+     * From 1.4.0 on.
+     *
+     * @return whether a client must show such a certificate
+     */
+    public boolean verifiesClients() {
+        return !insecureAcceptAnyone;
+    }
+
+    /**
      * The encoding of the messages. Default: TTLV.
      *
      * @param encoding the encoding
