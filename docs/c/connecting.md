@@ -406,7 +406,8 @@ options.credentials.items = credentials;
 options.credentials.count = 1;
 if (built) {
     kmip_status status = kmip_connect(&options, &client, &error);
-    /* Sent with every request, that of the version included. */
+    /* Sent with every request. The question about the versions while
+     * connecting (Discover Versions) carries no credentials. */
 }
 kmip_item_free(credential); /* the client has its own copy */
 ```
