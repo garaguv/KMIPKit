@@ -148,7 +148,10 @@ misbehave with the newer library:
 | KMIP's numbers (`kmipkit_constants.h`), the `static inline` functions | Not part of it |
 
 A program of ABI *N* runs with a library of ABI *N* that is **the release
-its header came from or newer**. An older library of the same ABI may not
+its header came from or newer**. On a 32-bit system, which the library is
+not released for, only with the library of the same release
+([why](platforms.md#what-is-not-tested)). An older library of the same ABI
+may not
 have a function the program calls (the loader says so). A field of a request
 or of options that it does not know, and that the program set, it refuses
 with `KMIP_STATUS_INVALID_ARGUMENT` from `kmipkit_c` 1.2.0 and
