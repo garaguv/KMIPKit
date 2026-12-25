@@ -38,41 +38,42 @@ A function that fails is not an exception: read the *Return Code*.
 
 ## Advanced example
 
-A session of three calls: start, ask what the server is, and end. The first
-answer has a *Correlation Value*, and the other calls give it back so that
-the server knows they go together.
+Three calls in a row: start, ask who made the module, and end. Each sends
+the *Correlation Value* the server last gave, which is how the server knows
+that they belong together. The module is finalized at the end, also when the
+call in between fails.
 
 ```csharp
 static string CryptokiLibrary(Client client)
 {
-    Pkcs11Response start = Checked("C_Initialize", client.Pkcs11(new Pkcs11Request()
-        .WithFunction(Pkcs11Function.CInitialize)
-        .WithInputParameters([1])));
-    byte[]? session = start.CorrelationValue;
+    byte[]? correlation = null;                     // what the server last gave
+
+    byte[]? Call(string name, uint function, byte[]? input = null)
+    {
+        Pkcs11Response answer = client.Pkcs11(new Pkcs11Request()
+            .WithFunction(function)
+            .WithCorrelationValue(correlation)
+            .WithInputParameters(input));
+        correlation = answer.CorrelationValue ?? correlation;
+        if (answer.ReturnCode != 0)
+        {
+            throw new InvalidOperationException($"{name}: 0x{answer.ReturnCode:X8}");
+        }
+        return answer.OutputParameters;
+    }
+
+    Call("C_Initialize", Pkcs11Function.CInitialize, [1]);
     try
     {
-        byte[] info = Checked("C_GetInfo", client.Pkcs11(new Pkcs11Request()
-            .WithFunction(Pkcs11Function.CGetInfo)
-            .WithCorrelationValue(session))).OutputParameters!;
+        byte[] info = Call("C_GetInfo", Pkcs11Function.CGetInfo)!;
         // CK_INFO: the version in 2 bytes, then the maker in 32, with spaces.
         string maker = System.Text.Encoding.UTF8.GetString(info, 2, 32).Trim();
         return $"PKCS#11 {info[0]}.{info[1]}, {maker}";
     }
     finally
     {
-        Checked("C_Finalize", client.Pkcs11(new Pkcs11Request()
-            .WithFunction(Pkcs11Function.CFinalize)
-            .WithCorrelationValue(session)));
+        Call("C_Finalize", Pkcs11Function.CFinalize);
     }
-}
-
-static Pkcs11Response Checked(string function, Pkcs11Response answer)
-{
-    if (answer.ReturnCode != 0)
-    {
-        throw new InvalidOperationException($"{function}: 0x{answer.ReturnCode:X8}");
-    }
-    return answer;
 }
 ```
 
@@ -83,8 +84,8 @@ static Pkcs11Response Checked(string function, Pkcs11Response answer)
 | Field | Type | What it is |
 |---|---|---|
 | `Interface` | `string?` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `Function` | `uint` | **Required.** *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `CorrelationValue` | `byte[]?` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `Function` | `uint` | **Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `CorrelationValue` | `byte[]?` | *Correlation Value*: the one an earlier response had, if any; it must be sent back. |
 | `InputParameters` | `byte[]?` | *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says. |
 
 ## The response
@@ -92,8 +93,8 @@ static Pkcs11Response Checked(string function, Pkcs11Response answer)
 | Field | Type | What it is |
 |---|---|---|
 | `Interface` | `string?` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `Function` | `uint` | *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `CorrelationValue` | `byte[]?` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `Function` | `uint` | *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `CorrelationValue` | `byte[]?` | *Correlation Value*: a value of the server's, which the next request must send back. |
 | `OutputParameters` | `byte[]?` | *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says. |
 | `ReturnCode` | `uint` | *PKCS#11 Return Code*: a `CK_RV` value. |
 

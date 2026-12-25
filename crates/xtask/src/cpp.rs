@@ -1176,6 +1176,21 @@ fn generate_operations_cpp(
              \x20       std::move(stop));\n\
              }}\n\n\
              template <>\n\
+             void AsyncPool::send_raw_then(\n\
+             \x20   const {req_name}& request,\n\
+             \x20   const CallOptions& call,\n\
+             \x20   std::stop_token stop,\n\
+             \x20   std::function<void(Item)> on_ok,\n\
+             \x20   std::function<void(std::exception_ptr)> on_err) {{\n\
+             \x20   send_raw_then_c(\n\
+             \x20       spec::to_raw(spec::Operation::{pascal}),\n\
+             \x20       [&](detail::Arena& arena) -> const void* {{ return detail::to_c(request, arena); }},\n\
+             \x20       call,\n\
+             \x20       std::move(stop),\n\
+             \x20       std::move(on_ok),\n\
+             \x20       std::move(on_err));\n\
+             }}\n\n\
+             template <>\n\
              void AsyncPool::validate_request(const {req_name}& request, const CallOptions& call) const {{\n\
              \x20   detail::Arena arena;\n\
              \x20   auto* c_req = detail::to_c(request, arena);\n\
@@ -1307,6 +1322,8 @@ fn generate_c_names_cpp(
         ("kmip_verdict_fill", "Verdict::fill"),
         ("KMIP_STATUS_REFUSED", "ErrorKind::Refused"),
         ("KMIP_STATUS_INTEGRITY", "ErrorKind::Integrity"),
+        ("KMIP_STATUS_CANCELLED", "CancelledError"),
+        ("kmip_async_pool_cancel", "std::stop_token"),
         ("kmip_blind_index", "BlindIndex"),
         ("kmip_blind_index_new_key", "BlindIndex::new_key"),
         ("kmip_blind_index_open", "BlindIndex::BlindIndex"),
@@ -1325,6 +1342,7 @@ fn generate_c_names_cpp(
         ("kmip_signing_key_private_key", "KmipKey::private_key"),
         ("kmip_signing_key_public_key", "KmipKey::public_key"),
         ("kmip_signing_key_sign", "KmipKey::sign"),
+        ("kmip_signing_key_decrypt", "KmipKey::decrypt"),
         ("kmip_signing_key_free", "~KmipKey"),
         ("kmip_byok_wrap", "Byok::wrap"),
         ("kmip_transfer", "Transfer::run"),
@@ -1433,6 +1451,11 @@ fn generate_c_names_cpp(
         ("kmip_listener_bind", "Listener::bind"),
         ("kmip_listener_accept", "Listener::accept"),
         ("kmip_listener_close", "Listener::close"),
+        ("kmip_listener_address", "Listener::address"),
+        ("kmip_listener_incoming", "Listener::incoming"),
+        ("kmip_incoming_peer", "Incoming::peer"),
+        ("kmip_incoming_handshake", "Incoming::handshake"),
+        ("kmip_incoming_free", "~Incoming"),
         ("kmip_listener_free", "~Listener"),
         ("kmip_connection_serve", "Connection::serve"),
         ("kmip_connection_close", "Connection::close"),
@@ -1486,6 +1509,7 @@ fn generate_c_names_cpp(
         ("kmip_batch", "Batch"),
         ("kmip_batch_results", "BatchResults"),
         ("kmip_listener", "Listener"),
+        ("kmip_incoming", "Incoming"),
         ("kmip_listener_options", "ListenerOptions"),
         ("kmip_item", "Item"),
         ("kmip_attributes", "Attributes"),

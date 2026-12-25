@@ -337,6 +337,13 @@ typedef struct kmip_listener kmip_listener;
 typedef struct kmip_connection kmip_connection;
 
 /**
+ * A server that connected, before the TLS handshake
+ * (`kmip_listener_incoming`). Used by one thread at a time, which need not
+ * be the one that accepted it.
+ */
+typedef struct kmip_incoming kmip_incoming;
+
+/**
  * What a server says it is, and the profiles there are for it
  * (`kmip_profile_detect`, `kmip_profile_identify`). Freed with
  * `kmip_detected_free`; the profiles it gives live as long as the program.
@@ -482,7 +489,7 @@ void kmip_string_free(char *text);
 
 /**
  * What a function returns: `0` if it worked, the number of an
- * `ErrorKind` if the library failed, or one of the two numbers below.
+ * `ErrorKind` if the library failed, or one of the numbers below.
  */
 typedef uint32_t kmip_status;
 
@@ -503,6 +510,12 @@ typedef uint32_t kmip_status;
  * and nothing was sent (`kmip_error_nothing_was_sent`).
  */
 #define KMIP_STATUS_INTERNAL 101u
+
+/**
+ * The program cancelled the request (`kmip_async_pool_cancel`): not
+ * `KMIP_STATUS_TIMEOUT`, for no time ran out. From 1.4.0 on.
+ */
+#define KMIP_STATUS_CANCELLED 102u
 
 /**
  * Where an error comes from (`kmip_error_origin`): the library, with no
@@ -3825,6 +3838,27 @@ uint32_t kmip_async_pool_version(const kmip_async_pool *pool_pointer);
 size_t kmip_async_pool_in_flight(const kmip_async_pool *pool_pointer);
 
 /**
+ * Cancels the requests in flight that were given with this `user`, whatever
+ * function gave them (`kmip_async_send_with`, `kmip_async_batch_send`,
+ * `kmip_async_retire`...), and returns how many. From 1.4.0 on.
+ *
+ * Each still has its completion function called, once and on the thread of
+ * the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer arrived first. If it was still
+ * waiting for a connection nothing was sent
+ * (`kmip_error_nothing_was_sent`). If not, the exchange is abandoned: its
+ * connection is closed, and the next request opens another. **Nothing is
+ * undone in the server**, which may have done the request, or be doing it.
+ * Over a `kmip_async_transport` it is closed, and the pool sends no more.
+ *
+ * It does not wait, and may be called from any thread, a completion function
+ * included, and while `kmip_async_pool_free` waits, if a request with this
+ * `user` is known to be in flight. Do not give the `user` of a request whose
+ * function has returned: another may have the same address by then. 0 if
+ * `pool` is null.
+ */
+size_t kmip_async_pool_cancel(const kmip_async_pool *pool_pointer, const void *user);
+
+/**
  * How many connections the pool may have open at once.
  */
 size_t kmip_async_pool_size(const kmip_async_pool *pool_pointer);
@@ -3967,6 +4001,7 @@ kmip_status kmip_async_pool_set_request_hook(
  * returned, closes the connections and stops the thread. Not to be called
  * on the thread of the pool: from a completion function, a trace function,
  * a request hook or a function of a `kmip_async_transport`. Null is accepted.
+ * `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -4022,8 +4057,8 @@ typedef struct kmip_async_transport {
     void (*exchange)(void *, const uint8_t *, size_t, kmip_async_reply *);
     /**
      * Called once, when the pool will give the transport no more requests:
-     * when an exchange fails or its time runs out (before the completion
-     * function of that request), since a late answer must not be read as
+     * when an exchange fails, its time runs out or it is cancelled (before the
+     * completion function of that request), since a late answer must not be read as
      * the answer to the next request; when the pool is freed (before
      * `kmip_async_pool_free` returns); or by `kmip_async_pool_over` itself
      * when it fails after taking the transport. An answer that cannot be
@@ -4477,6 +4512,51 @@ kmip_status kmip_listener_bind(
 uint16_t kmip_listener_port(const kmip_listener *listener_pointer);
 
 /**
+ * The whole address it listens at, `"127.0.0.1:5697"` (`"[::1]:5697"` for
+ * IPv6), with the port the system chose if the options asked for port 0. To
+ * free with `kmip_string_free`. Null if it cannot be known.
+ */
+char *kmip_listener_address(const kmip_listener *listener_pointer);
+
+/**
+ * Waits for a server to connect, as `kmip_listener_accept` does (its time
+ * limit, its statuses, and how closing the listener ends it), and gives it
+ * before the TLS handshake: `incoming` receives it. A program that serves
+ * many can look at who connected (`kmip_incoming_peer`) and make the
+ * handshake (`kmip_incoming_handshake`) in a thread of the connection's
+ * own, so that a slow one holds no other.
+ */
+kmip_status kmip_listener_incoming(
+    const kmip_listener *listener_pointer,
+    kmip_incoming **incoming,
+    kmip_error **error);
+
+/**
+ * The address the server connected from (`"192.0.2.1:40312"`), to free with
+ * `kmip_string_free`. Null if it cannot be known.
+ */
+char *kmip_incoming_peer(const kmip_incoming *incoming);
+
+/**
+ * Makes the TLS handshake with a server that connected, within the
+ * `handshake_timeout_ms` of the listener's options. `connection` receives
+ * the connection, to free with `kmip_connection_free`. It takes `incoming`,
+ * whether it fails or not: do not use it nor free it after. A server that
+ * is not accepted, or not in time, is `KMIP_STATUS_TLS`. The listener may be
+ * closed, or freed, meanwhile.
+ */
+kmip_status kmip_incoming_handshake(
+    kmip_incoming *incoming,
+    kmip_connection **connection,
+    kmip_error **error);
+
+/**
+ * Closes the connection of a server whose handshake was not made. Null is
+ * accepted.
+ */
+void kmip_incoming_free(kmip_incoming *incoming);
+
+/**
  * Waits for a server to connect and does the TLS handshake with it.
  * `connection` receives it, to free with `kmip_connection_free`.
  *
@@ -4652,8 +4732,8 @@ kmip_status kmip_register_request_set_object(
  * 6.1.15), and a Compromised one becomes Destroyed Compromised (the state
  * model, section 4.57), so an Active object must be revoked first; and a
  * server may refuse to revoke an object that is not Active (Cosmian KMS
- * 5.30.0 refuses it for a Pre-Active one). So it sends, in this order,
- * each in a message of its own:
+ * 5.30.0 refuses it for a Pre-Active one, unless the reason is a
+ * compromise). So it sends, in this order, each in a message of its own:
  *
  * 1. *Get Attributes* of the object's *State*, unless `state` gives it
  *    (`KMIP_STATE_*`; 0: read it). Only the state is read: an attribute
@@ -5299,6 +5379,30 @@ kmip_status kmip_signing_key_sign(
     const uint8_t *data,
     size_t data_len,
     kmip_buffer *signature,
+    kmip_error **error);
+
+/**
+ * Decrypts with one *Decrypt* of `client`, with RSA-OAEP, what was encrypted
+ * with the public key. `plaintext` receives it: `kmip_buffer_free` erases it. The
+ * private key must have *Decrypt* in its *Cryptographic Usage Mask*.
+ *
+ * `hashing_algorithm` is `KMIP_HASHING_ALGORITHM_SHA_1`, `..._SHA_256`,
+ * `..._SHA_384` or `..._SHA_512`; `mask_hashing_algorithm` is that of MGF1, one of
+ * the same, and 0 for the same as `hashing_algorithm`. Another value of KMIP, and
+ * a key that is not RSA, fail with `KMIP_STATUS_CONFIGURATION`, and a number that
+ * is none with `KMIP_STATUS_INVALID_ARGUMENT`; nothing is sent.
+ *
+ * There is no PKCS#1 v1.5: who can see whether it failed can decrypt what others
+ * encrypted. Nor is there a label.
+ */
+kmip_status kmip_signing_key_decrypt(
+    const kmip_signing_key *key,
+    kmip_client *client,
+    uint32_t hashing_algorithm,
+    uint32_t mask_hashing_algorithm,
+    const uint8_t *ciphertext,
+    size_t ciphertext_len,
+    kmip_buffer *plaintext,
     kmip_error **error);
 
 /**

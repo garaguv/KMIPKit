@@ -24,9 +24,9 @@ operations the library accepts from a server and the object types of the
 KMIP version.
 
 ```csharp
-Handler handlerWithItsOwnQuery = new Handler()
+Handler onlyPut = new Handler()
     .OnPut(put => Console.WriteLine($"put {put.UniqueIdentifier?.Text}"));
-ServeEnd end = client.Serve(handlerWithItsOwnQuery);   // a Query is answered here
+ServeEnd end = client.Serve(onlyPut);   // a Query is answered here
 Console.WriteLine($"the connection ended: {end}");
 ```
 

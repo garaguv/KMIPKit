@@ -44,9 +44,10 @@ An error of PKCS#11 is in `return_code`; it does not raise an exception.
 
 ## Advanced example
 
-A whole session: initialize, ask who made the module, and finalize. The
-server gives a *Correlation Value* in its first answer, and each call has to
-send back the last one it gave.
+Three calls in a row: initialize, ask who made the module, and finalize.
+Each sends the *Correlation Value* the server last gave, which is how the
+server knows that they belong together. The module is finalized at the end,
+also when the call in between fails.
 
 ```python
 from kmipkit.constants import Pkcs11Function
@@ -54,7 +55,7 @@ from kmipkit.constants import Pkcs11Function
 CKR_OK = 0
 
 
-class Pkcs11Session:
+class Pkcs11Calls:
     def __init__(self) -> None:
         self.correlation_value: bytes | None = None
 
@@ -70,14 +71,14 @@ class Pkcs11Session:
         return answer.output_parameters or b""
 
 
-session = Pkcs11Session()
-session.call(Pkcs11Function.C_INITIALIZE, b"\x01")  # the version of the encoding of the parameters
+calls = Pkcs11Calls()
+calls.call(Pkcs11Function.C_INITIALIZE, b"\x01")  # the version of the encoding of the parameters
 try:
-    info = session.call(Pkcs11Function.C_GETINFO)
+    info = calls.call(Pkcs11Function.C_GETINFO)
     # CK_INFO: the version of PKCS#11 in two bytes, then 32 of manufacturer.
     print(f"PKCS#11 {info[0]}.{info[1]}", info[2:34].decode().rstrip())
 finally:
-    session.call(Pkcs11Function.C_FINALIZE)
+    calls.call(Pkcs11Function.C_FINALIZE)
 ```
 
 How the parameters of each function are encoded is in the PKCS#11 profile of
@@ -90,8 +91,8 @@ KMIP.
 | Field | Type | What it is |
 |---|---|---|
 | `interface` | `str \| None` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `int` | **Required.** *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlation_value` | `Bytes \| None` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `int` | **Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlation_value` | `Bytes \| None` | *Correlation Value*: the one an earlier response had, if any; it must be sent back. |
 | `input_parameters` | `Bytes \| None` | *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says. |
 
 ## The response
@@ -99,8 +100,8 @@ KMIP.
 | Field | Type | What it is |
 |---|---|---|
 | `interface` | `str \| None` | *PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent). |
-| `function` | `int` | *PKCS#11 Function*: the function, numbered as in the PKCS#11 profile. |
-| `correlation_value` | `bytes \| None` | *Correlation Value*: ties together the calls of one PKCS#11 session; the server gives it in its first response. |
+| `function` | `int` | *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1. |
+| `correlation_value` | `bytes \| None` | *Correlation Value*: a value of the server's, which the next request must send back. |
 | `output_parameters` | `bytes \| None` | *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says. |
 | `return_code` | `int` | *PKCS#11 Return Code*: a `CK_RV` value. |
 

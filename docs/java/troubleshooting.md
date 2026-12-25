@@ -362,7 +362,7 @@ Give the port apart (`ClientOptions.port`), and an IPv6 address as `::1` or
 <!-- error-hint: refused -->
 ```text
 error: KMIPKit: could not connect to localhost:1 (connection refused)
-hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).
+hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS may be on another).
 ```
 
 ```text

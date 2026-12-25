@@ -36,6 +36,21 @@ Ed25519. A `KmipKey`
 does not change, its copies are the same key, and many threads use one at once, each
 with a client of the [pool](concurrency.md).
 
+## Decrypting
+
+An RSA key also decrypts, from 1.4.0 on, with [OAEP only](../platform-keys.md#decrypting). The
+plaintext is a `Secret`, which erases itself:
+
+```cpp
+const kmipkit::KmipKey key(client, "the-private-key-id", "the-public-key-id");
+const std::vector<std::uint8_t> ciphertext(256);
+// A last argument says the hash of the mask, if it is not the same.
+const kmipkit::Secret plaintext =
+    key.decrypt(client, kmipkit::spec::HashingAlgorithm::SHA256, ciphertext);
+```
+
+## The example
+
 [`signing_key.cpp`](../../bindings/cpp/examples/signing_key.cpp) has the callback with its
 pool. How to build and run it is in the
 [README of the examples](../../bindings/cpp/examples/README.md).

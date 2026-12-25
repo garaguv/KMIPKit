@@ -1,8 +1,8 @@
 # Memory: who frees what
 
 Part of the [C guide](../c-abi.md). The header has no hidden allocator, no
-reference counts and nothing to initialise. It has three rules, and this page is
-those rules with a program for each.
+reference counts and nothing to initialise. It has three rules. This page is
+those rules, with a program for each.
 
 ## The three rules
 
@@ -22,13 +22,26 @@ The one to never get wrong is the second half of rule 2: **a pointer you
 read from a response dies in `kmip_response_free`**. Copy the identifier
 before freeing the response it came in.
 
-Each rule has its exceptions, and there are few:
+The exceptions are few:
 
-| Rule | Exception |
-|---|---|
-| 1 | `kmip_item_add`, `kmip_attributes_add_item` and `kmip_attributes_add_raw` take the item they are given, and `kmip_item_symmetric_key`, `kmip_item_private_key`, `kmip_item_public_key` and `kmip_item_secret_data` the key block: it is theirs, even when they fail. |
-| 1 | A function you give (a trace, a request hook, a log function, a completion, a transport, a handler) and the `user` pointer given with it are kept, and must stay valid as long as what uses them ([callbacks](safety.md#callbacks-and-how-long-they-must-live)). |
-| 2 | `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return text that belongs to the library and lives as long as the program: it is never freed. So do the profiles (`kmip_profile_at`, `kmip_profile_find`, `kmip_profile_load_file`, `kmip_detected_profile_at`), loaded ones included, their texts (`kmip_profile_product`...) and their entries (`kmip_profile_entry_at`). The texts of a `kmip_detected` live as long as it. |
+- **Rule 1: seven functions take the item they are given.** It is theirs,
+  even when they fail
+  ([which](#the-functions-that-take-what-they-are-given)).
+- **Rule 1: a function you give is kept**, and the `user` pointer given
+  with it: a trace, a request hook, a log function, a completion, a
+  transport, a handler. Both must stay valid as long as what uses them
+  ([callbacks](safety.md#callbacks-and-how-long-they-must-live)).
+- **Rule 2: what belongs to the library is never freed.** It lives as long
+  as the program:
+  - the text that `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`,
+    `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`,
+    `kmip_vendor_product` and `kmip_vendor_product_at` return;
+  - the entries that `kmip_vendor_tag_at` and `kmip_vendor_value_at`
+    return;
+  - the profiles (`kmip_profile_at`, `kmip_profile_find`,
+    `kmip_profile_load_file`, `kmip_detected_profile_at`,
+    `kmip_detected_nearest`), loaded ones included, their texts
+    (`kmip_profile_product`...) and their entries (`kmip_profile_entry_at`).
 
 ## What you give
 
@@ -58,9 +71,9 @@ not by a client, not by a batch (`kmip_batch_add` copies the request), not
 by the asynchronous pool (`kmip_async_send` copies it before it returns).
 
 The same holds for `kmip_options`: `kmip_connect`, `kmip_pool_new` and
-`kmip_async_pool_new` copy the host, the paths and the PEM bytes. The
-exception is in the table above: `trace` and `trace_user`, and
-`request_hook` and `request_hook_user`.
+`kmip_async_pool_new` copy the host, the paths and the PEM bytes. Only its
+functions are kept, as said above: `trace` with `trace_user`, and
+`request_hook` with `request_hook_user`.
 
 ### The functions that take what they are given
 
@@ -79,27 +92,33 @@ added &= kmip_attributes_add_item(attributes, parameters); /* and `parameters` t
 kmip_attributes_free(attributes); /* frees the list, the structure and the mode in it */
 ```
 
+Seven functions take what they are given. It is theirs from then on, also
+when they fail: then it is freed, not handed back.
+
+| Function | What it takes |
+|---|---|
+| `kmip_item_add` | The item added |
+| `kmip_attributes_add_item`, `kmip_attributes_add_raw` | The item added |
+| `kmip_item_symmetric_key`, `kmip_item_private_key`, `kmip_item_public_key`, `kmip_item_secret_data` | The key block ([structures from named fields](messages.md#structures-from-named-fields)) |
+
 That is why an item can be built inside the call that adds it, as
-`kmip_item_integer` is above: there is no pointer left to free. The
-functions that put a key block in an object take it the same way, also
-when they fail: `kmip_item_symmetric_key`, `kmip_item_private_key`,
-`kmip_item_public_key` and `kmip_item_secret_data`
-([structures from named fields](messages.md#structures-from-named-fields)). An item
-given to a request (`request.cryptographic_parameters = parameters`) is not
-taken: the request only points to it, and you free it with `kmip_item_free`
-after the call.
+`kmip_item_integer` is above: there is no pointer left to free.
+
+An item given to a request (`request.cryptographic_parameters = parameters`)
+is not taken. The request only points to it, and you free it with
+`kmip_item_free` after the call.
 
 ## What a response owns
 
 A response structure starts from its `_INIT` macro and is filled by the
-library. Its first field, `size`, is set by the macro to the `sizeof` the
-program was compiled with: the library writes only the fields that fit in
-it, so a program built with an older header is not written past, and one
-with a newer header keeps zero in the fields this library does not know
-(a size of 0, as `{0}` leaves it, is refused with
-`KMIP_STATUS_INVALID_ARGUMENT`, before the request is sent). Its second
-field, `owner`, holds everything the other fields point to: texts, bytes,
-items, lists, the raw message.
+library. Every response has the same two fields first:
+
+- `size`, which the macro sets to the `sizeof` the program was compiled
+  with. The library writes only the fields that fit in it. So a program
+  built with an older header is not written past, and one built with a
+  newer header keeps zero in the fields this library does not know.
+- `owner`, which the macro leaves null. It holds everything the other
+  fields point to: texts, bytes, items, lists, the raw message.
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#memory-response -->
 ```c
@@ -125,15 +144,15 @@ kmip_response_free(&response); /* one call frees everything the fields point to 
 fake-1 is a Symmetric Key
 ```
 
-| | |
+| Rule | Why |
 |---|---|
-| Start a response from its `_INIT` macro (`KMIP_GET_RESPONSE_INIT`) | It sets `size`, without which the call is refused, and leaves `owner` null, so that `kmip_response_free` is right whether the call filled it or not: the cleanup is the same on every path. |
-| A response without its `size` is refused before anything is sent | A null response, or one whose `size` is 0 (`{0}`) or too small for its `owner`, makes the call fail with `KMIP_STATUS_INVALID_ARGUMENT` before the request leaves: the server does nothing (no key created, none destroyed), `kmip_error_nothing_was_sent` is true, and the call can be made again with a right response ([every status](errors.md#every-status)). |
+| Start a response from its `_INIT` macro (`KMIP_GET_RESPONSE_INIT`) | `kmip_response_free` is then right whether the call filled it or not: the cleanup is the same on every path. |
+| A response without its `size` is refused | A null response, or one whose `size` is 0 (as `{0}` leaves it) or too small for its `owner`, makes the call fail with `KMIP_STATUS_INVALID_ARGUMENT` before the request leaves. The server does nothing (no key created, none destroyed), `kmip_error_nothing_was_sent` is true, and the call can be made again with a right response ([every status](errors.md#every-status)). |
 | One `kmip_response_free` per response the library filled | It frees what the fields point to and sets `owner` to null. The other fields keep their old values: do not read them afterwards. |
 | Free it before giving the structure to another call | A call that succeeds writes the whole structure (as much as `size` says), `owner` too, without looking at what was there: the earlier response would leak. |
 | A call that fails writes nothing | The structure is as it was before the call. |
-| Freeing twice | Does nothing the second time, because `owner` is null. |
-| Copying the structure (`a = b`) | Copies the pointers, not what they point to. Free one of the two, once. |
+| Freeing twice does nothing the second time | `owner` is null by then. |
+| Copying the structure (`a = b`) copies the pointers | Not what they point to. Free one of the two, once. |
 
 A list of attributes in a response (`response.attributes`) and an item in
 a response (`response.object`) are `const`: they belong to the response and
@@ -163,13 +182,13 @@ kmip_response_free(&response); /* nothing was written to it: nothing to free */
 SERVER: KMIP server: Get refused (Item Not Found): "no object no-such-object"
 ```
 
-| | |
+| Rule | Why |
 |---|---|
 | The place for the error starts null | The library writes it only when the call fails. After a call that worked it holds whatever it held before. |
 | Free the error, then set the variable to null | `kmip_error_free` cannot clear your variable. If the next call fails, the library writes the new error over the old pointer without freeing it: an error left there leaks. |
 | The place may be null (`NULL` as the last argument) | The status still says what kind of failure it was; there are no details to free. |
-| `kmip_error_message`, `kmip_error_hint`, `kmip_error_result_message`, `kmip_error_correlation_value`, `kmip_error_unread_answer`, `kmip_error_unread_answer_text` | Return what belongs to the error: gone when it is freed. The kept answer is erased then, as it can hold secrets. |
-| Freeing an error twice | Is a double free. `kmip_error_free(NULL)` does nothing. |
+| What the error gives belongs to it | The texts and bytes that `kmip_error_message`, `kmip_error_hint`, `kmip_error_detail`, `kmip_error_result_message`, `kmip_error_correlation_value`, `kmip_error_unread_answer`, `kmip_error_unread_answer_text` and `kmip_error_get_values` return are gone when the error is freed. The kept answer is erased then, as it can hold secrets. |
+| Freeing an error twice is a double free | `kmip_error_free(NULL)` does nothing. |
 
 ## What a getter returns
 
@@ -212,15 +231,37 @@ backups, backups
 | `kmip_error_*` | The error | `kmip_error_clone`, or copy the text |
 | `kmip_detected_*` texts (`kmip_detected_text`...) | The `kmip_detected`, freed with `kmip_detected_free` | Copy the text; its profiles are the library's |
 
+The same holds for what the other objects give: the texts of a report, of a
+result of the probe, of a key read from a file.
+
 ## Buffers and text
 
-Two kinds of memory are handed to you directly, each with its own
-function:
+Two kinds of memory are handed to you directly. Each has its own function
+to free it. Neither is freed with `free()`: the library allocated the
+memory, and only the library knows how to release it.
 
-| What | Returned by | Freed with |
-|---|---|---|
-| `kmip_buffer` (bytes), started from `KMIP_BUFFER_INIT` (a `size` of 0 is refused) | `kmip_object_key_bytes`, `kmip_item_encode`, `kmip_item_encode_naming`, `kmip_respond`, `kmip_connection_peer_certificate`, `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`, `kmip_blind_index_new_key`, `kmip_jws_key_sign`, `kmip_signing_key_sign`, `kmip_byok_wrap` | `kmip_buffer_free` |
-| `char *` (text) | `kmip_item_describe`, `kmip_item_copy_text`, `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`, `kmip_mask_describe`, `kmip_request_preview`, `kmip_async_request_preview`, `kmip_client_copy_tls_detail`, `kmip_async_pool_copy_tls_detail`, `kmip_connection_peer`, `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set` | `kmip_string_free` |
+**A `kmip_buffer` is bytes.** It starts from `KMIP_BUFFER_INIT` (a `size` of
+0 is refused) and is freed with `kmip_buffer_free`. These functions fill
+one:
+
+- `kmip_object_key_bytes`
+- `kmip_item_encode`, `kmip_item_encode_naming`
+- `kmip_respond`, `kmip_connection_peer_certificate`
+- `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`,
+  `kmip_blind_index_new_key`
+- `kmip_jws_key_sign`, `kmip_signing_key_sign`,
+  `kmip_signing_key_decrypt`, `kmip_byok_wrap`
+
+**A `char *` is text.** It is freed with `kmip_string_free`. These functions
+return one:
+
+- `kmip_item_describe`, `kmip_item_copy_text`,
+  `kmip_item_copy_linked_object`, `kmip_attributes_copy_name`,
+  `kmip_mask_describe`
+- `kmip_request_preview`, `kmip_async_request_preview`
+- `kmip_client_copy_tls_detail`, `kmip_async_pool_copy_tls_detail`,
+  `kmip_connection_peer`, `kmip_listener_address`, `kmip_incoming_peer`
+- `kmip_blind_index_fingerprint`, `kmip_jws_jwk_set`
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#memory-buffer -->
 ```c
@@ -238,9 +279,6 @@ kmip_buffer_free(&key);        /* overwritten with zeros, then freed */
 ```text
 32 bytes of key
 ```
-
-Neither is freed with `free()`: the memory was allocated by the library,
-and only the library knows how to release it.
 
 `kmip_buffer_free` overwrites the bytes with zeros before releasing them,
 because a buffer may hold a key. `kmip_string_free` does not: the texts
@@ -325,7 +363,7 @@ kmip_async_pool_free(async_pool); /* waits for the answer and for `on_created` *
 | Your function | What it is lent | To keep it |
 |---|---|---|
 | `kmip_trace_function` | The `kmip_event` and its texts (its `size` says which fields it has) | Copy the text |
-| `kmip_completion` | The response structure (its `size` set by the library), the payload item of `kmip_async_send_raw`, the `kmip_detected` of `kmip_async_detect_profile`, or the error | Copy the fields; `kmip_item_clone`; the texts of the `kmip_detected` (its profiles live as long as the program); `kmip_error_clone` |
+| `kmip_completion` | One of: the response structure (its `size` set by the library); the payload item of `kmip_async_send_raw`; the `kmip_detected` of `kmip_async_detect_profile`; the error | Copy the fields; `kmip_item_clone`; copy the texts of the `kmip_detected` (its profiles live as long as the program); `kmip_error_clone` |
 | `kmip_batch_completion` | The results. A response read from them with `kmip_batch_get` is yours and is freed as always. | Read the responses during the call |
 | `exchange` of a `kmip_transport` | The bytes of the request, and the `kmip_reply` | `kmip_reply_set` copies the answer you give it |
 | `exchange` of a `kmip_async_transport` | The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once | Copy the bytes; `kmip_async_reply_set` copies the answer you give it |
@@ -338,32 +376,40 @@ valid until the request has been answered
 
 ## Every object and its function
 
-| Object | Made by | Freed with | Null accepted |
-|---|---|---|:---:|
-| `kmip_client` | `kmip_connect`, `kmip_client_over`, `kmip_pool_get`, `kmip_pool_try_get` | `kmip_client_free` (a client of a pool goes back to it) | yes |
-| `kmip_pool` | `kmip_pool_new` | `kmip_pool_free`, after every client it lent | yes |
-| `kmip_async_pool` | `kmip_async_pool_new`, `kmip_async_pool_over` | `kmip_async_pool_free`, which waits for what is in flight | yes |
-| `kmip_async_reply` | The library, for each `exchange` of a `kmip_async_transport` | `kmip_async_reply_set` or `kmip_async_reply_fail`, also when the pool is gone | yes |
-| `kmip_attributes` | `kmip_attributes_new` | `kmip_attributes_free` | yes |
-| `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_send_raw` | `kmip_item_free`, unless it was added to a structure or a list | yes |
-| A response (`kmip_*_response`) | Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get` | `kmip_response_free` | yes |
-| `kmip_error` | A call that fails; `kmip_error_clone` | `kmip_error_free` | yes |
-| `kmip_batch` | `kmip_batch_new`, `kmip_async_batch_new` | `kmip_batch_free`, also after sending it | yes |
-| `kmip_batch_results` | `kmip_batch_send` | `kmip_batch_results_free` | yes |
-| `kmip_listener` | `kmip_listener_bind` | `kmip_listener_free`, which interrupts a `kmip_listener_accept` that waits and waits for it to return; no thread may start one after (`kmip_listener_close` first, to stop a thread that accepts) | yes |
-| `kmip_connection` | `kmip_listener_accept` | `kmip_connection_free` | yes |
-| `kmip_detected` | `kmip_profile_detect`, `kmip_profile_identify` | `kmip_detected_free` | yes |
-| `kmip_envelope` | `kmip_envelope_new` | `kmip_envelope_free` | yes |
-| `kmip_rewrap_report` | `kmip_envelope_rewrap_files` | `kmip_rewrap_report_free` | yes |
-| `kmip_sealed_info` | `kmip_envelope_info`, `kmip_envelope_info_file` | `kmip_sealed_info_free` | yes |
-| `kmip_blind_index` | `kmip_blind_index_open` | `kmip_blind_index_free` | yes |
-| `kmip_jws_key` | `kmip_jws_key_read` | `kmip_jws_key_free` | yes |
-| `kmip_signing_key` | `kmip_signing_key_read` | `kmip_signing_key_free` | yes |
-| `kmip_transfer_report` | `kmip_transfer` | `kmip_transfer_report_free` | yes |
-| `kmip_probe_stop` | `kmip_probe_stop_new` | `kmip_probe_stop_free` | yes |
-| `kmip_probe_result` | `kmip_probe_run`, `kmip_probe_cleanup` | `kmip_probe_result_free` | yes |
-| `kmip_buffer` | See above, from `KMIP_BUFFER_INIT` | `kmip_buffer_free` | yes, and an empty one |
-| `char *` | See above | `kmip_string_free` | yes |
+Every function that frees accepts null.
+
+| Object | Made by | Freed with |
+|---|---|---|
+| `kmip_client` | `kmip_connect`, `kmip_client_over`, `kmip_pool_get`, `kmip_pool_try_get` | `kmip_client_free` (a client of a pool goes back to it) |
+| `kmip_pool` | `kmip_pool_new` | `kmip_pool_free`, after every client it lent |
+| `kmip_async_pool` | `kmip_async_pool_new`, `kmip_async_pool_over` | `kmip_async_pool_free`, which waits for what is in flight |
+| `kmip_async_reply` | The library, for each `exchange` of a `kmip_async_transport` | `kmip_async_reply_set` or `kmip_async_reply_fail`, also when the pool is gone |
+| `kmip_attributes` | `kmip_attributes_new` | `kmip_attributes_free` |
+| `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_send_raw` | `kmip_item_free`, unless it was added to a structure or a list |
+| A response (`kmip_*_response`) | Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get` | `kmip_response_free` |
+| `kmip_error` | A call that fails; `kmip_error_clone` | `kmip_error_free` |
+| `kmip_batch` | `kmip_batch_new`, `kmip_async_batch_new` | `kmip_batch_free`, also after sending it |
+| `kmip_batch_results` | `kmip_batch_send` | `kmip_batch_results_free` |
+| `kmip_listener` | `kmip_listener_bind` | `kmip_listener_free` (see below) |
+| `kmip_incoming` | `kmip_listener_incoming` | `kmip_incoming_free`, unless given to `kmip_incoming_handshake` |
+| `kmip_connection` | `kmip_listener_accept`, `kmip_incoming_handshake` | `kmip_connection_free` |
+| `kmip_detected` | `kmip_profile_detect`, `kmip_profile_identify` | `kmip_detected_free` |
+| `kmip_envelope` | `kmip_envelope_new` | `kmip_envelope_free` |
+| `kmip_rewrap_report` | `kmip_envelope_rewrap_files` | `kmip_rewrap_report_free` |
+| `kmip_sealed_info` | `kmip_envelope_info`, `kmip_envelope_info_file` | `kmip_sealed_info_free` |
+| `kmip_blind_index` | `kmip_blind_index_open` | `kmip_blind_index_free` |
+| `kmip_jws_key` | `kmip_jws_key_read` | `kmip_jws_key_free` |
+| `kmip_signing_key` | `kmip_signing_key_read` | `kmip_signing_key_free` |
+| `kmip_transfer_report` | `kmip_transfer` | `kmip_transfer_report_free` |
+| `kmip_probe_stop` | `kmip_probe_stop_new` | `kmip_probe_stop_free` |
+| `kmip_probe_result` | `kmip_probe_run`, `kmip_probe_cleanup` | `kmip_probe_result_free` |
+| `kmip_buffer` | [The functions that fill one](#buffers-and-text), from `KMIP_BUFFER_INIT` | `kmip_buffer_free`; an empty one is accepted too |
+| `char *` | [The functions that return one](#buffers-and-text) | `kmip_string_free` |
+
+`kmip_listener_free` interrupts a `kmip_listener_accept` that waits, and
+waits for it to return. No thread may start one after. To stop a thread
+that accepts in a loop: `kmip_listener_close`, wait for the thread, then
+free.
 
 `kmip_owner`, `kmip_reply` and `kmip_refusal` are never made or freed by a
 program: the first is the `owner` field of a response, the other two are
@@ -394,8 +440,9 @@ stay where you put them.
 | `kmip_item_free` on an item that was added to a structure or a list, or that came from a response | Double free |
 | Reusing an error variable without freeing it and setting it to null | A leak, when the next call fails |
 | Giving a filled response to another call without freeing it | A leak |
-| A response declared without its `_INIT` macro | Refused (`KMIP_STATUS_INVALID_ARGUMENT`) if its `size` is 0 or too small, before anything is sent ([above](#what-a-response-owns)); with no initialiser at all, `size` and `owner` are whatever was in memory, and `kmip_response_free` on a path where the call failed reads an `owner` that was never set |
-| A `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport` or `kmip_handler` from `{0}`, or from a designated initialiser without `.size` | Refused (`KMIP_STATUS_INVALID_ARGUMENT`, "start from its _INIT macro"): start from `KMIP_RETRY_INIT`, `KMIP_VENDOR_INIT`, `KMIP_TRANSPORT_INIT`, `KMIP_ASYNC_TRANSPORT_INIT`, `KMIP_HANDLER_INIT` and set the fields after |
+| A response from `{0}` | Refused (`KMIP_STATUS_INVALID_ARGUMENT`), before anything is sent ([above](#what-a-response-owns)) |
+| A response with no initialiser at all | `size` and `owner` are whatever was in memory: `kmip_response_free` on a path where the call failed reads an `owner` that was never set |
+| A `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport` or `kmip_handler` from `{0}`, or from a designated initialiser without `.size` | Refused (`KMIP_STATUS_INVALID_ARGUMENT`, "start from its _INIT macro"). Start from `KMIP_RETRY_INIT`, `KMIP_VENDOR_INIT`, `KMIP_TRANSPORT_INIT`, `KMIP_ASYNC_TRANSPORT_INIT` or `KMIP_HANDLER_INIT` and set the fields after |
 | A `user` pointer to a local variable that goes out of scope before the completion function runs | Use after return |
 
 The address sanitizer of GCC and Clang reports a use after free and a double

@@ -31,6 +31,16 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - `CentralServer.clients` gives what the server knows of each connection (a `ClientReport`): from
   where it connected, whether it listens, and the version of each policy it was sent (a
   `Delivery`), with its answer. It needs `kmipkit_agility_c` 1.3.0.
+- Every task that asks the server has a coroutine that takes an `AsyncPool` and does not
+  block the event loop: `Guard.create_key_async`, `key_async`, `rotate_async`,
+  `rotate_if_due_async`, `inventory_async`, `migrate_async`, `reencrypt_async`,
+  `sign_dual_async` and `verify_dual_async`, and the functions `inventory_async`,
+  `certificates_async` and `renew_certificate_async`. A cancelled one does not lose the
+  key it had made: `CancelledError` has it in `rotated` or `renewed`.
+- `Source.kmip`, `Source.central` and `Store.check_with` take the whole
+  `Options` of `kmipkit`: a store reads its policies from a KMS, and checks
+  one, over any connection (HTTPS, JSON, XML, a certificate from memory or in
+  PKCS#12, credentials, a profile). It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

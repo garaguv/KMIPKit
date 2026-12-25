@@ -19,7 +19,7 @@ same identifier.
 
 ## Basic example
 
-Export an object together with all of its attributes (note the C++ keyword escape `export_object`):
+Export an object together with all of its attributes (the method is `export_object`: `export` is a keyword of C++):
 
 ```cpp
 kmipkit::ExportRequest req{};

@@ -31,7 +31,8 @@ auto res = client.re_certify(req);
 
 ## Advanced example
 
-Renew a certificate with an activation offset (1 hour) and updated name attribute:
+Renew a certificate with an activation offset (1 hour) and one more name. The new certificate
+takes the names of the old one, which is left without them (KMIP 2.1 §6.1.45):
 
 ```cpp
 kmipkit::ReCertifyRequest req{};

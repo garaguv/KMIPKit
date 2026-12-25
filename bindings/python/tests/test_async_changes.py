@@ -471,6 +471,28 @@ def test_an_exchange_that_never_answers_runs_out_of_time() -> None:
     asyncio.run(main())
 
 
+def test_a_cancelled_request_is_abandoned() -> None:
+    async def main() -> None:
+        transport = Held()
+        async with await AsyncPool.over(transport, Version.V2_1) as pool:
+            under_way = asyncio.ensure_future(pool.discover_versions())
+            await transport.asked.wait()
+            waiting = asyncio.ensure_future(pool.discover_versions())
+            await asyncio.sleep(0)
+            waiting.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await waiting
+            assert transport.closed == 0
+            under_way.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await under_way
+        # Closed without waiting for the answer, which nobody told.
+        assert (transport.closed, transport.requests) == (1, 1)
+        assert transport.cancelled
+
+    asyncio.run(asyncio.wait_for(main(), 30))
+
+
 def test_an_answer_after_the_pool_is_closed_is_dropped() -> None:
     """One that does not let itself be cancelled answers too late."""
 

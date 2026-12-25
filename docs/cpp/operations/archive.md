@@ -19,7 +19,7 @@ is brought back with *Recover* before it is used.
 
 ## Basic example
 
-Mark an inactive object so the server may move it to slower archival storage:
+Tell the server that it may archive an object. When, and where to, the server decides:
 
 ```cpp
 kmipkit::ArchiveRequest req{};

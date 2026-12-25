@@ -16,9 +16,7 @@ recipe, keys by name with their rotation and the inventory, the store, and
 the central server with its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -60,7 +58,7 @@ then the library is looked for by its name where the system's loader looks.
 
 | Name | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key, and `rotate_every`, a `timedelta`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
+| `Policy` | A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe` (None if the policy has no such recipe): `makes`, the request that makes the key, and `rotate_every`, a `timedelta`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or None for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both from PEM (`bytes`, or a `bytearray` the program wipes after), of any algorithm. |
 | `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`, and `decide(message)`, which says what the policies do with a message (an `Item`) and is what `hook` gives the client. Its methods may be called from any thread. |
 | `Mode` | `OFF`, `WARN` (only report), `ENFORCE` (the default). |
@@ -87,8 +85,8 @@ Python's garbage collector finds them.
 
 What C cannot be given is refused before anything is called, with a
 `ValueError`: a text with a zero byte (C would cut it short there), a port
-out of 0-65535, a negative cap of `CentralServer`, a negative duration or wait, a `Connection` without
-`certificate_file` and `key_file`, a mode or a tag that is not a number of 32
+out of 0-65535, a negative cap of `CentralServer`, a negative duration or wait, a `Connection` whose
+`certificate_file` or `key_file` is None, a mode or a tag that is not a number of 32
 bits. An object of another class (a `Source` for a `Policy`) is a
 `TypeError`, and so is an option that is not a boolean. A verdict, or a kind of key request, of
 a later library that this package does not know is a refusal
@@ -287,20 +285,40 @@ the CBOM is CycloneDX 1.6: True
 ```
 
 These methods, like `create_key`, take a synchronous `Client`, and wait. A
-client lent by a `Pool` is one; an `AsyncPool` is not: call them in a thread
-(`asyncio.to_thread`) with a client of its own. Cancelling the task that
-awaits it does not stop the thread: the rotation goes on, and its `Rotated`
-is lost. Keep the task of the thread and await it through `asyncio.shield`, so
-that after a cancellation the program can still await the task itself:
+client lent by a `Pool` is one.
+
+### Without blocking the event loop
+
+From 1.4.0 on, each has its coroutine, with the same name and `_async` at the
+end, which takes an `AsyncPool` where the other takes the client, and gives and
+raises the same. The hook of the pool sees each request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.create_key`, `guard.key` | `guard.create_key_async`, `guard.key_async` |
+| `guard.rotate`, `guard.rotate_if_due` | `guard.rotate_async`, `guard.rotate_if_due_async` |
+| `guard.migrate`, `guard.reencrypt` | `guard.migrate_async`, `guard.reencrypt_async` |
+| `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_async`, `guard.verify_dual_async` |
+| `guard.inventory`, [`inventory`](#what-is-in-the-kms-without-policies) | `guard.inventory_async`, `inventory_async` |
+| [`certificates`, `renew_certificate`](#certificates-that-expire-and-their-renewal) | `certificates_async`, `renew_certificate_async` |
+
+A task of asyncio that is cancelled meanwhile ends once the request under way
+is answered or fails, and sends nothing after it. If the server had made the
+new key, or the new certificate, the `asyncio.CancelledError` has it in its
+attribute `rotated`, or `renewed`. With `asyncio.timeout` that error is the
+`__cause__` of the `TimeoutError`. Do not use `asyncio.wait_for` before Python
+3.12: if the program cancels it, it raises an error of its own, without them.
+With Python 3.10, who awaits a task that was cancelled gets another
+`asyncio.CancelledError`, whose `__context__` is the one with the attribute.
 
 ```python
-async def rotated_whole(client: Client, guard: Guard) -> Rotated:
-    task = asyncio.create_task(asyncio.to_thread(guard.rotate, client, "orders-dek", "orders"))
+async def rotate_whole(pool: AsyncPool, guard: Guard) -> Rotated:
     try:
-        return await asyncio.shield(task)
-    except asyncio.CancelledError:
-        rotated = await task
-        print(f"cancelled, and the new key is {rotated.created.unique_identifier}")
+        return await guard.rotate_async(pool, "orders-dek", "orders")
+    except asyncio.CancelledError as cancelled:
+        rotated = getattr(cancelled, "rotated", None)
+        if rotated is not None:
+            print(f"cancelled, and the new key is {rotated.created.unique_identifier}")
         raise
 ```
 
@@ -665,8 +683,9 @@ a Locate by it finds 1 key(s), fake-1 among them: True
 
 ## With an asynchronous pool
 
-`create_key` takes a client and blocks, so with an `AsyncPool` the program
-asks the guard for the request (`key_request`) and awaits the pool's `send`.
+[`create_key_async`](#without-blocking-the-event-loop) makes a key over an
+`AsyncPool`. To send the request itself, or with an older version, the program
+asks the guard for it (`key_request`) and awaits the pool's `send`.
 The hook is in the options of the pool: every connection asks the same guard,
 on the thread of the pool
 ([`policy_async.py`](../../bindings/python-agility/examples/policy_async.py)):
@@ -743,6 +762,28 @@ the profile has none), and not a `kmipkit.Profile`.
 Every duration of this package is a `timedelta`, here and in a central server;
 only the `offset` of a rotation or a renewal is a number of seconds.
 
+Instead of a `Connection`, the `Options` of the core can be given, and
+nothing else beside it: the whole of a connection, over HTTPS, in JSON or
+XML, with a certificate from memory or in PKCS#12, credentials, a profile.
+The store reads the policies with it, and `store.check_with` checks a KMS
+with it. A trace and a request hook are of a client, and are refused here. A
+profile is one that the crypto-agility library knows. A central server
+speaks TTLV over TLS only. From 1.4.0 on; it needs `kmipkit_agility_c`
+1.3.0.
+
+```python
+kms = Options(
+    host="kms.example.com",
+    port=9998,
+    https=True,
+    encoding=Encoding.JSON,
+    ca_file="ca.pem",
+    certificate_file="client.pem",
+    key_file="client.key",
+)
+store = Store(Source.kmip(kms, ["payments"]))
+```
+
 A folder, changed while the program runs
 ([`store.py`](../../bindings/python-agility/examples/store.py)):
 
@@ -765,6 +806,15 @@ def told(change: Change) -> None:
     else:
         print(f"the store says of {change.policy}: {change.message}")
 ```
+
+A `Change` has the `policy` (its name; empty for a file of the folder that
+does not say it), the `kind` and a `message`. The kind is a `ChangeKind`:
+`APPLIED`, `INVALID` (the version in force stays), `UNAVAILABLE`,
+`AVAILABLE` (it can be had again, unchanged), `DEPRECATED`, `WITHDRAWN` (the
+source no longer gives it, and it is no longer applied) or `KEPT` (the source
+no longer gives it, and it stays in force); a plain number for a kind of a
+later library. A `Stored` has the `policy` and the `fingerprint` of the text
+it was read from.
 
 The listener of `on_change` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the
@@ -948,14 +998,18 @@ most at once in all and from one address, `(64, 8)` by default; and
 `max_connections` is 2048 by default. It has `address`,
 `port`, `refresh()` (the names of the policies with a new version) and
 `status()` (its `status.json`, as a `dict`). `validate`, `deprecate` and
-`restore` are its commands.
+`restore` are its commands, and need no server: `validate(folder,
+clients=None, keys=(), state=None)` gives a line for each mistake of the
+folder, none if it can be published; `deprecate(folder, name, signing=None)`
+and `restore` give the file they wrote, signed again with `signing` if the
+policy is signed.
 
 `central.clients()` gives what it knows of each connection, those open and the last
 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its
 certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (None if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
-*Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`) and `why`.
+*Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why`.
 From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 The certificate of the server is given in one of three ways; the authorities of

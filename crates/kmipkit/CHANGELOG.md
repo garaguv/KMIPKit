@@ -19,10 +19,19 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `transfer::transfer` refuses a wrapping key whose *State* a server gives and cannot
   be read: it took the key for an *Active* one. The report says it of an object that
   was not moved too, and of the *State* in the target.
+- The hint of a connection that is refused said that HTTPS usually has another
+  port than 5696. The KMIP Profiles ask for 5696 for HTTPS too, so it says that
+  HTTPS may be on another.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
 
 ### Added
 
 - `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
+- `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
+  program that acts as the server.
+- `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
 
 ## [1.3.0] - 2026-12-24
 

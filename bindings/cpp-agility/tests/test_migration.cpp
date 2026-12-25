@@ -380,6 +380,43 @@ void a_serious_failure_ends_the_others_and_a_guard_closed_does_not() {
         [](const auto& problem) { return contains(problem.message, "closed"); }));
 }
 
+void the_same_over_an_asynchronous_pool() {
+    Payments on;
+    const Encrypted kept = on.encrypted("cpp-async-data");
+    const std::string old = on.old("dek", "cpp-async-old");
+    on.make("signing", "cpp-async-one");
+    on.make("classic", "cpp-async-two");
+    auto pool = pool_of(on.guard, pairs());
+    KMIP_CHECK(
+        on.guard.create_key_async(pool, "signing", "cpp-async-pair").get().public_key.has_value());
+    const Rotated migrated = on.guard.migrate_async(pool, "dek", "cpp-async-old").get().value();
+    KMIP_CHECK(migrated.problems.empty());
+    KMIP_CHECK_EQ(migrated.replaced.unique_identifier, old);
+    KMIP_CHECK(!on.guard.migrate_async(pool, "dek", "cpp-async-old").get());
+
+    // Several requests in one message.
+    const Encrypted moved =
+        on.guard.reencrypt_async(pool, "dek", "cpp-async-data", kept).get().value();
+    KMIP_CHECK_EQ(moved.unique_identifier, on.guard.key(on.client, "cpp-async-data"));
+    on.reads(moved);
+
+    // What is given is copied: it may go before the answer.
+    std::vector<std::uint8_t> order(kOrder.begin(), kOrder.end());
+    auto signing = on.guard.sign_dual_async(
+        pool,
+        {SignWith{.recipe = "signing", .name = "cpp-async-one"},
+         SignWith{.recipe = "classic", .name = "cpp-async-two"}},
+        order);
+    order.assign(order.size(), 0);
+    const auto pair = signing.get();
+    order.assign(kOrder.begin(), kOrder.end());
+    const States good{State::Valid, State::Valid};
+    KMIP_CHECK(states(on.guard.verify_dual_async(pool, order, pair).get()) == good);
+    order[0] ^= 1;
+    fails(Status::NotVerified,
+          [&] { (void)on.guard.verify_dual_async(pool, order, pair).get(); });
+}
+
 } // namespace
 
 int main() {
@@ -393,6 +430,7 @@ int main() {
           the_plaintext_comes_only_if_the_program_says_so},
          {"data_without_a_tag_is_wrong", data_without_a_tag_is_wrong},
          {"two_signatures", two_signatures},
+         {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
          {"a_check_of_a_newer_library_is_not_valid", a_check_of_a_newer_library_is_not_valid},
          {"a_serious_failure_ends_the_others_and_a_guard_closed_does_not",
           a_serious_failure_ends_the_others_and_a_guard_closed_does_not}});

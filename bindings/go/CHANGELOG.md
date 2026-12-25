@@ -25,6 +25,12 @@ its shared library: the notes of each release say which release of
   `StatusInvalidArgument`, as those of a `Client` are: they waited for ever. And a
   stream that seals or opens with its own envelope no longer waits for ever while
   another goroutine closes it.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one. With the shared library 1.4.0.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both. With the shared library 1.4.0.
 
 ### Added
 
@@ -42,6 +48,18 @@ its shared library: the notes of each release say which release of
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- `Options.WithC` gives the options, as `kmipkit.h` has them, to another C
+  library of KMIPKit: `kmipkit-agility` uses it.
+- `Listener.Incoming`, which gives an `*Incoming` before the TLS handshake, and its `Handshake`: a slow
+  server holds no other; and `Listener.Address`, the whole address a listener is at
+  ([docs/go/server-requests.md](../../docs/go/server-requests.md)).
+- `Pending.Cancel`, and `StatusCancelled`: a request given with `Go`, `GoRaw` or `GoBatch` can be
+  abandoned.
+
+### Changed
+
+- A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
+  closed. It went on, and only its answer was dropped.
 
 ## [1.3.0] - 2026-12-24
 

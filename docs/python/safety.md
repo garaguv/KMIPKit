@@ -15,7 +15,7 @@ go. The same questions for the library itself are answered in
 
 ## Closing
 
-`Client`, `Pool`, `AsyncPool`, `Listener` and `Connection` hold a native
+`Client`, `Pool`, `AsyncPool`, `Listener`, `Incoming` and `Connection` hold a native
 object: a connection, its TLS state, a thread. So do an `Envelope` and a
 `BlindIndex`: the keys they keep, which `close()` erases. Each is a context
 manager and has `close()`:
@@ -264,7 +264,7 @@ raw messages are not in any `repr`.
   capture_locals=True)`, some error-reporting services, a debugger) show
   them through `repr`, so the rules above hold for the package's objects;
   a program's own `bytes` of a key are shown as they are.
-- The package logs only a handler's unexpected exception
+- Of its own, the package logs only a handler's unexpected exception
   ([answering the server](server-requests.md#what-a-handler-does)), with
   its traceback.
 - `raw_ttlv` and the others, and anything decoded from them with

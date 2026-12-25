@@ -26,11 +26,21 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `kmipkit_agility_c` 1.3.0.
 - A central server takes its certificate and its key from memory, in PEM or in a PKCS#12
   archive, an encrypted key with its passphrase, and the authorities of the clients from
-  memory (`CentralOptions`: `certificate_pem`, `key_pem`, `pkcs12`, `key_passphrase` and `ca_pem`). They need
-  `kmipkit_agility_c` 1.3.0.
+  memory (`CentralOptions`: `certificate_pem`, `key_pem`, `pkcs12`, `pkcs12_password`,
+  `key_passphrase` and `ca_pem`). They need `kmipkit_agility_c` 1.3.0.
 - `CentralServer::clients` gives what the server knows of each connection (a `ClientReport`): from
   where it connected, whether it listens, and the version of each policy it was sent (a
   `Delivery`), with its answer. It needs `kmipkit_agility_c` 1.3.0.
+- Every task that asks the server has a pair that takes an `AsyncPool`, returns a
+  `std::future` and blocks no thread: `Guard::create_key_async`, `key_async`,
+  `rotate_async`, `rotate_if_due_async`, `inventory_async`, `migrate_async`,
+  `reencrypt_async`, `sign_dual_async` and `verify_dual_async`, and the functions
+  `inventory_async`, `certificates_async` and `renew_certificate_async`. One that is
+  stopped does not lose the key the server had made. They need `kmipkit-cpp` 1.4.0.
+- `Connection::options` takes the whole `ClientOptions` of `kmipkit`: a store
+  reads its policies from a KMS, and checks one, over any connection (HTTPS,
+  JSON, XML, a certificate from memory or in PKCS#12, credentials, a profile).
+  It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 
@@ -38,7 +48,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
   it may be *Compromised*, and it was renewed with the same key. The error is
   an `AgilityError`, `NotKnown`. Such a *State*, also of the certificate that replaces
   another, is told in `InventoryCertificate::error`:
-  it was taken for one the server does not say.
+  it was taken for one the server does not say. With `kmipkit_agility_c` 1.3.0.
 
 ## [1.3.0] - 2026-12-24
 

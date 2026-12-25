@@ -386,7 +386,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// Revokes the object if it is Active (or deactivates in KMIP 3.0 for non-compromise reasons), then destroys it.
     /// </summary>
     public RetireCall<DestroyResponse> Retire(string id, Item reason) =>
-        new(SendRetire, id, reason);
+        new((of, why, state, _) => SendRetire(of, why, state), id, reason);
 
     /// <summary>Retires the object identified by a server-assigned text <see cref="Id"/>.</summary>
     public RetireCall<DestroyResponse> Retire(Id id, Item reason) =>

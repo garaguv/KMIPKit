@@ -20,6 +20,12 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `Envelope`, its `Info` and its `InfoFile`, with a `kmipkit_c` 1.0.0 of your own, throw
   `NotSupportedException`, which says the release that has them, as everything else that
   came later: it was `EntryPointNotFoundException`.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
 
 ### Added
 
@@ -37,6 +43,14 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- `Listener.Incoming()`, which gives an `Incoming` before the TLS handshake, and its `Handshake()`: a slow
+  server holds no other; and `Listener.Address`, the whole address a listener is at
+  ([docs/csharp/server-requests.md](../../docs/csharp/server-requests.md)).
+
+### Changed
+
+- A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
+  was not sent: its task is cancelled at once, and its connection closed.
 
 ## [1.3.0] - 2026-12-24
 

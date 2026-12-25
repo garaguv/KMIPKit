@@ -11,8 +11,10 @@ requests are one thread, not a hundred), and is handed to the event loop
 that awaits it. Nothing of the event loop is blocked while requests are in
 flight.
 
-An awaited request that is cancelled is still sent and answered: only its
-answer is dropped.
+An awaited request that is cancelled is abandoned: one that waits for a
+connection is not sent, and the connection of one already sent is closed; the
+server may have done it. With a kmipkit_c older than 1.4.0 it is still sent and
+answered, and only its answer is dropped.
 
 `AsyncPool.over` carries the messages through a transport of the program
 (`AsyncTransport`), whose `exchange` is a coroutine.
@@ -23,6 +25,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import contextvars
+import functools
 import itertools
 import threading
 import weakref
@@ -83,6 +86,16 @@ def _settle(future: asyncio.Future[Any], outcome: Any) -> None:
         future.set_exception(outcome)
     else:
         future.set_result(outcome)
+
+
+def _abandon(pool: int, user: int, future: asyncio.Future[Any]) -> None:
+    """Cancels in C the request whose future was cancelled."""
+    if not future.cancelled() or not _library.has_release("1.4.0"):
+        return
+    with _pending_lock:
+        # Until its completion is called C has the request, and so its pool.
+        if user in _pending:
+            _lib().kmip_async_pool_cancel(pool, user)
 
 
 def _running_loop() -> asyncio.AbstractEventLoop | None:
@@ -743,6 +756,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             with self._life.call() as handle:
                 given = True
                 status = give(handle, ticket, byref(error))
+                future.add_done_callback(functools.partial(_abandon, handle, ticket))
         except BaseException:
             # Ctrl+C comes as C returns: the request may be in flight, and then
             # its entry keeps the functions it may call until it is answered.

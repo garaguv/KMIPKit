@@ -98,7 +98,9 @@ the KMIPKit library, or one older than this package can use (it needs ABI
 
 **A library of the package's ABI but older than it** (an older release)
 works: what was added after it raises `NotImplementedError` when it is
-called. One that lacks a function of 1.0.0 is refused: `OSError: ... has no
+called, and a setting that came after it (`Options.credentials`, of 1.4.0)
+is refused by the library, never ignored: `InvalidArgument`, `the structure
+sets a field this library does not know`. One that lacks a function of 1.0.0 is refused: `OSError: ... has no
 function kmip_...: it is not the KMIPKit library this package was generated
 for`.
 
@@ -228,7 +230,7 @@ Nothing listens at that port:
 <!-- python-output: guide#refused -->
 ```text
 KMIPKit: could not connect to localhost:1 (connection refused)
-hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).
+hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS may be on another).
 ```
 
 A name that cannot be resolved reads `KMIPKit: could not find the address
@@ -256,7 +258,7 @@ hint: the server closed the connection. If it happens on the first request, it m
 ```
 
 Ask the server's administrator which port speaks what: 5696 is KMIP's port
-for TTLV over TLS; HTTPS is usually on another, with `https=True` and
+for TTLV over TLS; HTTPS may be on another, with `https=True` and
 perhaps another `https_path`.
 
 ## The KMIP version

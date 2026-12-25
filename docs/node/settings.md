@@ -205,6 +205,7 @@ What one request is sent with, in the field `call` of any operation:
 | `extensions` | none | Items with a vendor's tag, sent after the request's fields |
 | `valuesAsGiven` | `false` | Send enumeration values without checking that the version has them |
 | `exchangeTimeoutMs` | the connection's | The longest its exchange may take. When it passes, the connection is closed, and the server may still do what was asked. Over `Client.over` the call is refused before anything is sent: such a transport cannot limit one exchange. `AsyncPool.over` does. |
+| `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | A text of the program that a server may write in its logs |
 | the fields of [`Settings`](#settings-as-one-value) | the connection's | Before those of the connection |
 

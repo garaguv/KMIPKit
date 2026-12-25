@@ -81,8 +81,8 @@ The tests automatically locate `target/debug/libkmipkit_c.{so,dylib,dll}` (or
 ## Running
 
 The binding finds `kmipkit_c` through `Kmip.LoadLibrary(path)`, the
-`KMIPKIT_LIBRARY` environment variable, `runtimes/<rid>/native/` next to the
-application, or the system dynamic loader, and then (from 1.1.0 on) the one
+`KMIPKIT_LIBRARY` environment variable, the folder of the application or its
+`runtimes/<rid>/native/`, or the system dynamic loader, and then (from 1.1.0 on) the one
 the package carries ([finding the native library](https://github.com/garaguv/KMIPKit/blob/main/docs/csharp/install.md#finding-the-native-library)).
 
 ## What is in it

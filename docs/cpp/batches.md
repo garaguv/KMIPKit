@@ -39,6 +39,10 @@ Each `results.get(receipt)` returns the typed response or rethrows the specific
 `kmipkit::Error` for that batch item if it failed while earlier or later items
 succeeded under `BatchErrorContinuationOption::Continue`.
 
+`results.count()` is how many answers the batch has, and
+`results.raw(encoding)` the whole response as it arrived, a `Secret`: empty
+for an encoding it did not arrive in.
+
 `Batch::id_placeholder()` names the object the request before made or found
 (the *ID Placeholder*), and `Batch::id_at(index)` the nth identifier of the
 batch ([identifiers](requests.md#identifiers-id)).
@@ -54,7 +58,9 @@ A batch is sent once, also if the sending fails: using it again throws
 does. The batch then keeps its requests.
 
 `Batch` can also be executed asynchronously via `async_pool.batch()` and
-`batch.send_async(stop_token)`, returning `std::future<BatchResults>`.
+`batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or
+`batch.send_async_then(stop_token, on_ok, on_err)`, which calls one of two
+functions ([when](concurrency.md)).
 
 ### Keeping an output on the server (Ephemeral)
 
@@ -98,7 +104,7 @@ kmipkit::EncryptResponse reencrypt(
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
-(AES-GCM, the usual default, has both), and the new ciphertext is kept with its
+(AES-GCM has both), and the new ciphertext is kept with its
 own: without them neither opens.
 
 - **`batch.ephemeral(receipt)`** marks a request already added. A receipt beyond
@@ -138,5 +144,6 @@ try {
 ```
 
 Use `client.cancel(CancelRequest)` to abort a pending server-side operation,
-`client.process(ProcessRequest)` to trigger immediate execution (KMIP 2.1+), or
-`client.query_asynchronous_requests(...)` to list pending tasks.
+`client.process(ProcessRequest)` to trigger immediate execution, or
+`client.query_asynchronous_requests(...)` to list pending tasks (the last two
+from KMIP 2.1 on).

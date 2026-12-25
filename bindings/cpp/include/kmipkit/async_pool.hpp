@@ -31,7 +31,10 @@ class Arena;
 /// Asynchronous KMIP connection pool backed by `kmip_async_pool`.
 ///
 /// Operations return `std::future<Response>` and accept an optional `std::stop_token`
-/// that is looked at before the request is sent: a request already sent is not cancelled.
+/// that cancels the request, whose future then throws `CancelledError`. One that waits for a
+/// connection is not sent (`nothing_was_sent`); one already sent is abandoned: its connection is
+/// closed, and the server may have done it. With a kmipkit_c older than 1.4.0 the token is looked
+/// at only before the request is sent.
 class AsyncPool {
 public:
     AsyncPool(const AsyncPool&) = delete;
@@ -128,6 +131,17 @@ public:
         const Request& request,
         const CallOptions& call = {},
         std::stop_token stop = {});
+
+    /// `send_raw` for a program that waits for no future: the payload is given to `on_ok`, or what
+    /// was wrong to `on_err`. One of them is called, once: on the library's thread, or on this one
+    /// before it returns if the request was not sent. Neither may throw. From 1.4.0 on.
+    template <typename Request>
+    void send_raw_then(
+        const Request& request,
+        const CallOptions& call,
+        std::stop_token stop,
+        std::function<void(Item)> on_ok,
+        std::function<void(std::exception_ptr)> on_err);
 
     template <typename Request>
     void validate_request(const Request& request, const CallOptions& call = {}) const;
@@ -299,6 +313,14 @@ private:
         const ToC& request,
         const CallOptions& call,
         std::stop_token stop) const;
+
+    void send_raw_then_c(
+        std::uint32_t op,
+        const ToC& request,
+        const CallOptions& call,
+        std::stop_token stop,
+        std::function<void(Item)> on_ok,
+        std::function<void(std::exception_ptr)> on_err) const;
 
     void validate_request_c(
         std::uint32_t op, const void* c_request, const CallOptions& call) const;

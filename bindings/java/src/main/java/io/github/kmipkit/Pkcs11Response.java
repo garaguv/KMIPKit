@@ -17,8 +17,8 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  * A copy in Java of what the library read: nothing in it points to memory of the library. The bytes it holds may be secret (a key, a plaintext): its {@code toString} only says how many there are.
  *
  * @param interface_ <em>PKCS#11 Interface</em>: the name of the interface (the default one of PKCS#11 3.0, if absent). Null if absent.
- * @param function <em>PKCS#11 Function</em>: the function, numbered as in the PKCS#11 profile.
- * @param correlationValue <em>Correlation Value</em>: ties together the calls of one PKCS#11 session; the server gives it in its first response. Null if absent.
+ * @param function <em>PKCS#11 Function</em>: the function, by its place in the list of functions of PKCS#11 3.0, from 1.
+ * @param correlationValue <em>Correlation Value</em>: a value of the server's, which the next request must send back. Null if absent.
  * @param outputParameters <em>PKCS#11 Output Parameters</em>, encoded as the PKCS#11 profile says. Null if absent.
  * @param returnCode <em>PKCS#11 Return Code</em>: a {@code CK_RV} value.
  * @param rawTtlv the response message as it arrived, if it was TTLV; null otherwise

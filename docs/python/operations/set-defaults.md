@@ -83,7 +83,7 @@ set_defaults_of(
 
 | Field | Type | What it is |
 |---|---|---|
-| `defaults_information` | `Item \| None` | *Defaults Information*: the new defaults. If absent, the server returns to its own. An item with tag `Tag.DEFAULTS_INFORMATION`. |
+| `defaults_information` | `Item \| None` | *Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DEFAULTS_INFORMATION`. |
 
 ## The response
 

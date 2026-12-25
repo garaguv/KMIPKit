@@ -1024,9 +1024,50 @@ public sealed class AgilityTest
     [Fact]
     public void APolicyKeptInAKms()
     {
-        const string Name = "kept-in-the-kms";
         TestServer server = TestServer.Get();
-        using (Client client = Client.Connect(server.Options()))
+        var kms = new ServerConnection("localhost")
+        {
+            Port = (ushort)server.Port,
+            CaFile = server.File("ca.pem"),
+            CertificateFile = server.File("client.pem"),
+            KeyFile = server.File("client.key"),
+            Version = KmipVersion.V2_1,
+            Timeout = TimeSpan.FromSeconds(10),
+        };
+        Assert.Equal("localhost", kms.Host);
+        KeptIn(server.Options(), kms);
+
+        // Any other connection: here JSON over HTTPS, with the certificate from memory.
+        ClientOptions Https(Item? credential = null) => new ClientOptions
+        {
+            Host = "localhost",
+            Port = (ushort)server.Https,
+            Https = true,
+            Encoding = Encoding.Json,
+            CaFile = server.File("ca.pem"),
+            CertificatePem = File.ReadAllBytes(server.File("client.pem")),
+            KeyPem = File.ReadAllBytes(server.File("client.key")),
+            Username = "alice",
+            Password = "secret",
+        }.WithVersions(KmipVersion.V2_1).WithCredential(credential ?? Item.Structure(
+            Tag.Credential,
+            Item.Enumeration(Tag.CredentialType, (uint)CredentialType.Device),
+            Item.Structure(Tag.CredentialValue, Item.Text(Tag.DeviceSerialNumber, "SN-0042"))));
+        KeptIn(Https(), new ServerConnection(Https()));
+        Assert.Throws<InvalidOperationException>(() => Source.Central(new ServerConnection(Https()) { Port = 1 }));
+        ClientOptions traced = Https();
+        traced.Trace = _ => { };
+        Assert.Throws<InvalidOperationException>(() => Source.Central(new ServerConnection(traced)));
+        ClientOptions wrong = Https(Item.Text(Tag.Username, "not a credential"));
+        Assert.Contains(
+            "connection.credentials",
+            Assert.Throws<AgilityException>(() => Source.Central(new ServerConnection(wrong))).Message);
+    }
+
+    private static void KeptIn(ClientOptions admin, ServerConnection kms)
+    {
+        const string Name = "kept-in-the-kms";
+        using (Client client = Client.Connect(admin))
         {
             client.Send(new RegisterRequest
             {
@@ -1038,16 +1079,6 @@ public sealed class AgilityTest
                     Item.Bytes(Tag.OpaqueDataValue, Ascii(Version(5, "DES").Replace("payments", Name)))),
             });
         }
-        var kms = new ServerConnection("localhost")
-        {
-            Port = (ushort)server.Port,
-            CaFile = server.File("ca.pem"),
-            CertificateFile = server.File("client.pem"),
-            KeyFile = server.File("client.key"),
-            Version = KmipVersion.V2_1,
-            Timeout = TimeSpan.FromSeconds(10),
-        };
-        Assert.Equal("localhost", kms.Host);
         using var store = new Store(Source.Kmip(kms, [Name]));
         using Guard guard = store.Guard(Mode.Enforce);
         using Policy held = Assert.Single(guard.Policies());

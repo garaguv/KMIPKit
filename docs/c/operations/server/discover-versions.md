@@ -34,9 +34,9 @@ static kmip_status serve(kmip_connection *connection, kmip_error **error)
 ## Advanced example
 
 Learns which version the server chose. After *Discover Versions* the server
-sends its messages in one of the versions, and `on_message` is told the version
-of every message, before the function that answers it. Use it to know when no server needs an old version
-any more.
+sends its messages in one of the versions, and `on_message` is told the
+version of every message, before the function that answers it. Use it to
+know when no server needs an old version any more.
 
 ```c
 static void note_version(void *user, uint32_t version)

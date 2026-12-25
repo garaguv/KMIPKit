@@ -22,7 +22,7 @@ was deactivated or revoked before.
 
 ## Basic example
 
-Destroy an inactive key's cryptographic material using the shortcut:
+Destroy the key material of a key that is *Pre-Active* or *Deactivated* using the shortcut:
 
 ```cpp
 auto res = client.destroy(key).send();

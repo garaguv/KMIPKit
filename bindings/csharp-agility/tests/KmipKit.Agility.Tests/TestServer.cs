@@ -44,7 +44,11 @@ internal sealed class TestServer
             _folder.Dispose();
         };
         _process = process;
-        Port = Read("ready");
+        string? ready = process.StandardOutput.ReadLine();
+        Assert.StartsWith("ready ", ready);
+        string[] ports = ready!.Split(' ');
+        Port = int.Parse(ports[1], CultureInfo.InvariantCulture);
+        Https = int.Parse(ports[2], CultureInfo.InvariantCulture);
         Pairs = Read("identity");
         Forgets = Read("forgets-output");
     }
@@ -65,6 +69,9 @@ internal sealed class TestServer
     }
 
     internal int Port { get; }
+
+    /// <summary>The port of another one, over HTTPS.</summary>
+    internal int Https { get; }
 
     /// <summary>The port of another one, which makes key pairs, signs, and authenticates what it encrypts.</summary>
     internal int Pairs { get; }

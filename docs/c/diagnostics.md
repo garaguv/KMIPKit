@@ -205,9 +205,11 @@ once, are [its logs](#the-librarys-logs).
 
 ### What a trace never shows
 
-Every Byte String and Big Integer is replaced by its size, and so are the
-passwords and other secrets of credentials: keys, plaintext, ciphertext, IVs, signatures
-and digests are all hidden. Names and identifiers are shown
+Every Byte String and Big Integer is replaced by its size
+(`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and
+digests are all hidden. A password, or another secret that is a text or a
+number, is replaced by `(hidden)`, without its size. Names and identifiers
+are shown
 ([what a trace never shows](../diagnostics.md#what-a-trace-never-shows)).
 
 ## The raw message

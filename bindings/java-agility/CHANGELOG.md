@@ -32,6 +32,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - `CentralServer.clients` gives what the server knows of each connection (a `ClientReport`): from
   where it connected, whether it listens, and the version of each policy it was sent (a
   `Delivery`), with its answer. It needs `kmipkit_agility_c` 1.3.0.
+- Every task that asks the server has a pair that takes an `AsyncPool`, returns a
+  `CompletableFuture` and blocks no thread: `Guard.createKeyAsync`, `keyAsync`,
+  `rotateAsync`, `rotateIfDueAsync`, `inventoryAsync`, `migrateAsync`, `reencryptAsync`,
+  `signDualAsync` and `verifyDualAsync`, `Inventory.readAsync`, `Certificates.listAsync`
+  and `Certificates.renewAsync`.
+- `new Connection(options)` takes the whole `ClientOptions` of `kmipkit`: a
+  store reads its policies from a KMS, and checks one, over any connection
+  (HTTPS, JSON, XML, a certificate from memory or in PKCS#12, credentials, a
+  profile). It needs `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

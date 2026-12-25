@@ -19,7 +19,7 @@ import { attemptOff, ListenerClosed, StateError } from './errors.ts';
 import * as ffi from './ffi.ts';
 import type { Naming } from './item.ts';
 import { namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
-import { Life, reasonOf, tell, Turns } from './life.ts';
+import { Life, Owned, reasonOf, tell, Turns } from './life.ts';
 import type { Layout, Pointer } from './native.ts';
 import { callbacks, lib, library, off, readSized, Struct, writeBytes } from './native.ts';
 import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
@@ -436,14 +436,40 @@ export class Listener {
     return this.#port;
   }
 
+  /** The whole address it listens at (`'127.0.0.1:5697'`), with the port the system chose if the
+   * options asked for port 0; null if it cannot be known. It needs kmipkit_c 1.4.0. */
+  get address(): string | null {
+    return takeText(lib().kmip_listener_address(this.#life.handle));
+  }
+
   /** Waits for a server to connect and does the TLS handshake with it. */
-  async accept(): Promise<AcceptedConnection> {
+  accept(): Promise<AcceptedConnection> {
+    return this.#next(
+      (handle, out, error) => off().kmip_listener_accept(handle, out, error),
+      (made) => new AcceptedConnection(made),
+    );
+  }
+
+  /** Waits for a server to connect, as `accept` does, and gives it before the TLS handshake: look at
+   * who connected (`peer`) and make the handshake (`handshake()`) without waiting for it to accept
+   * the next one, so that a slow server holds no other. It needs kmipkit_c 1.4.0. */
+  incoming(): Promise<Incoming> {
+    return this.#next(
+      (handle, out, error) => off().kmip_listener_incoming(handle, out, error),
+      (made) => new Incoming(made),
+    );
+  }
+
+  async #next<T>(
+    accept: (handle: Pointer, out: Pointer, error: Pointer) => Promise<number>,
+    made: (handle: Pointer) => T,
+  ): Promise<T> {
     try {
       return await this.#life.use((handle) =>
         keeping(async (keep) => {
           const out = keep.cell('p');
-          await attemptOff(keep, (error) => off().kmip_listener_accept(handle, out.address, error));
-          return new AcceptedConnection(out.get('value')!);
+          await attemptOff(keep, (error) => accept(handle, out.address, error));
+          return made(out.get('value')!);
         }),
       );
     } catch (error) {
@@ -470,6 +496,48 @@ export class Listener {
   /** Whether `close` was called. */
   get closed(): boolean {
     return this.#life.closed;
+  }
+}
+
+/** A server that connected to a `Listener`, before the TLS handshake (`Listener.incoming`). From
+ * 1.4.0 on. */
+export class Incoming {
+  readonly #owned: Owned;
+  /** The address of the server (`'192.0.2.1:40312'`), if it can be known. */
+  readonly peer: string | null;
+
+  /** @internal */
+  constructor(handle: Pointer) {
+    this.#owned = new Owned(
+      this,
+      handle,
+      (freed) => {
+        lib().kmip_incoming_free(freed);
+      },
+      'incoming connection',
+    );
+    this.peer = takeText(lib().kmip_incoming_peer(handle));
+  }
+
+  /** Makes the TLS handshake, within `ListenerOptions.handshakeTimeoutMs`; the listener may be
+   * closed meanwhile. It can be made once, whether it fails or not. A server that is not accepted,
+   * or not in time, is a `TlsError`. */
+  async handshake(): Promise<AcceptedConnection> {
+    return await keeping(async (keep) => {
+      const out = keep.cell('p');
+      const handle = this.#owned.take();
+      await attemptOff(keep, (error) => off().kmip_incoming_handshake(handle, out.address, error));
+      return new AcceptedConnection(out.get('value')!);
+    });
+  }
+
+  /** Closes the connection if its handshake was not made; nothing otherwise. */
+  close(): void {
+    this.#owned.dispose();
+  }
+
+  [Symbol.dispose](): void {
+    this.close();
   }
 }
 

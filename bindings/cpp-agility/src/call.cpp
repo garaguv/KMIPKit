@@ -1,9 +1,11 @@
 #include "detail/call.hpp"
 
+#include <optional>
 #include <utility>
 
 #include "detail/access.hpp"
 #include "detail/read.hpp"
+#include "detail/steps.hpp"
 
 namespace kmipkit::agility::detail {
 
@@ -122,6 +124,37 @@ CConnection::CConnection(const Connection& connection)
     value_.profile_product = c_str(product_);
     value_.profile_version = c_str(version_);
     value_.timeout_ms = c_millis(connection.timeout, "the timeout");
+}
+
+void with_connection(
+    const Connection& connection,
+    const std::function<void(const kmip_agility_connection*)>& use) {
+    if (!connection.options) {
+        const CConnection given(connection);
+        use(given.get());
+        return;
+    }
+    if (!connection.host.empty() || connection.port != 0 || connection.ca_file ||
+        !connection.certificate_file.empty() || !connection.key_file.empty() ||
+        connection.version || connection.profile_product || connection.profile_version ||
+        connection.timeout.count() != 0) {
+        fail(Status::InvalidArgument, "a Connection with options takes everything from them");
+    }
+    // The credentials are items of the other library: this one takes them in TTLV.
+    ClientOptions given = *connection.options;
+    std::optional<Secret> credentials;
+    if (!given.credentials.empty()) {
+        Item all = Item::structure(Tag::Authentication, std::move(given.credentials));
+        given.credentials.clear();
+        credentials = Secret(all.encode(Encoding::Ttlv));
+        all.wipe();
+    }
+    kmipkit::detail::with_c_options(given, [&](const kmip_options* options) {
+        kmip_agility_connection whole = KMIP_AGILITY_CONNECTION_INIT;
+        whole.options = options;
+        whole.credentials = c_bytes(credentials);
+        use(&whole);
+    });
 }
 
 } // namespace kmipkit::agility::detail

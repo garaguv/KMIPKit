@@ -360,8 +360,14 @@ pub(super) fn file(
 
     // `Go` and `SendWith` share what calls it, which is not exported.
     table.insert("kmip_async_send_with".into(), "AsyncPool.Go".into());
-    // What an error knows and what a vendor adds are read all at once.
+    // What an error knows and what a vendor adds are read all at once; the
+    // rest shim.c calls.
     for (function, name) in [
+        ("kmip_listener_address", "Listener.Address"),
+        ("kmip_listener_incoming", "Listener.Incoming"),
+        ("kmip_incoming_peer", "Incoming.Peer"),
+        ("kmip_incoming_handshake", "Incoming.Handshake"),
+        ("kmip_incoming_free", "Incoming.Close"),
         ("kmip_error_get_values", "Error.Values"),
         ("kmip_vendor_tag_count", "VendorTags"),
         ("kmip_vendor_tag_at", "VendorTags"),
@@ -375,6 +381,7 @@ pub(super) fn file(
         "kmip_async_pool_copy_tls_detail".into(),
         "AsyncPool.TLSDetails".into(),
     );
+    table.insert("kmip_async_pool_cancel".into(), "Pending.Cancel".into());
 
     // Structures and their fields.
     let mut types: BTreeMap<&str, String> = BTreeMap::new();

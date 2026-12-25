@@ -136,8 +136,9 @@ dotnet build bindings/csharp/KmipKit.sln -c Release
 dotnet pack bindings/csharp/src/KmipKit/KmipKit.csproj -c Release -o bindings/csharp/nupkg
 ```
 
-`--release` is the build to deploy (about 11 MB on Linux, versus nearly 100 MB
-for a debug build in `target/debug/`). `AsyncPool` and `Probe` are in it by
+`--release` is the build to deploy: about a tenth of the size of the debug
+build that `cargo build -p kmipkit-ffi` leaves in `target/debug/`, which is
+over 100 MB on Linux. Both behave the same. `AsyncPool` and `Probe` are in it by
 default (the features `async` and `probe`). It links to the system's OpenSSL;
 `--features vendored-openssl` builds OpenSSL from source inside it, which needs
 Perl (and NASM on Windows).
@@ -227,10 +228,13 @@ release, as 1.0.0 needed: [from a release's files](#from-a-releases-files).
 
 The assembly is generated for one binary interface of the C library, its ABI
 (`Abi.AbiVersion`, `1` today). When the library is loaded, `KmipKit` calls
-`kmip_abi_version()` and refuses a library of another ABI with
-`InvalidOperationException` naming the file and both ABI numbers
-([troubleshooting](troubleshooting.md#the-library-has-another-abi)). A library
-without that function is refused the same way.
+`kmip_abi_version()` and refuses a library of another ABI, or without that
+function. One that the program or `KMIPKIT_LIBRARY` names, and the
+package's own, are refused with `InvalidOperationException` naming the file
+and both ABI numbers
+([troubleshooting](troubleshooting.md#the-library-has-another-abi)). One
+found in rows 3 to 5 is passed over; if no other is found, the
+`DllNotFoundException` says why it was.
 `Kmip.AbiVersion` gives the loaded library's ABI and `Kmip.LibraryVersion` its
 version string. `Kmip.LibraryPath`, from 1.3.0 on, is the file it was loaded from,
 or only its name when the system's loader or .NET's found it, since they do not say
@@ -251,8 +255,10 @@ library is the release the package was generated against, or a newer one
 source-generated `[LibraryImport("kmipkit_c")]` P/Invoke declarations and
 `[UnmanagedCallersOnly]` function pointers for all native callbacks. There is no
 runtime marshalling reflection, no `Marshal.GetFunctionPointerForDelegate`, and
-no dynamic code generation. Publishing a consumer application with
-`<PublishAot>true</PublishAot>` works without trimming warnings from `KmipKit`.
+no dynamic code generation. The analyzers of trimming and of NativeAOT that
+`IsAotCompatible` turns on run in every build of `KmipKit`, where a warning
+is an error: that is what checks it. No job of CI publishes a program with
+`<PublishAot>true</PublishAot>`.
 The native library is still loaded dynamically via `NativeLibrary`: from
 1.1.0 on, `dotnet publish -r <rid>` puts the package's next to the
 executable, where it is found; a library of your own goes there too, or in

@@ -1974,8 +1974,10 @@ mod docs_rust_keys_14 {
         use kmipkit::protocol::objects::ManagedObject;
         use kmipkit::spec::CertificateType;
 
-        // Without an issuer, the certificate is signed with the private key of the
-        // same pair: self-signed. The subject is one attribute per field.
+        // The request names no authority, and KMIP leaves to the server which one
+        // signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+        // (self-signed), which is why that key was made with Certificate Sign.
+        // The subject is one attribute per field.
         let certificate = client
             .certify(&public_key)
             .attribute(Attribute::CertificateType(CertificateType::X509.into()))
@@ -6293,6 +6295,31 @@ mod docs_rust_platform_keys_2 {
         ) -> Result<Vec<u8>, kmipkit::Error> {
             // RSA. An EC key has no padding, and Ed25519 neither of the two.
             key.sign(client, Some(HashingAlgorithm::Sha256), Some(PaddingMethod::Pss), message)
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/platform-keys.md`, example 3.
+#[rustfmt::skip]
+mod docs_rust_platform_keys_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let ciphertext: Vec<u8> = todo!();
+        use kmipkit::Secret;
+        use kmipkit::signing::SigningKey;
+        use kmipkit::spec::HashingAlgorithm;
+
+        fn data_key(
+            client: &mut kmipkit::Client,
+            key: &SigningKey,
+            ciphertext: &[u8],
+        ) -> Result<Secret<Vec<u8>>, kmipkit::Error> {
+            // None: the mask has the same hash. Some(hash), if whoever encrypted used another.
+            key.decrypt(client, HashingAlgorithm::Sha256, None, ciphertext)
         }
         Ok(())
     }

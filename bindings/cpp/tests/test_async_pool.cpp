@@ -70,6 +70,43 @@ int main() {
             KMIP_CHECK_EQ(created.unique_identifier.text, activated.unique_identifier.text);
             pool.retire(created.unique_identifier.text).get();
         }},
+        {"answers_given_to_a_function", [&] {
+            auto pool = AsyncPool::open(server.tls_options(), 1);
+            const auto raw = [&](const auto& request, std::stop_token stop) {
+                std::promise<Item> answer;
+                pool.send_raw_then(
+                    request, {}, stop,
+                    [&](Item payload) { answer.set_value(std::move(payload)); },
+                    [&](std::exception_ptr why) { answer.set_exception(std::move(why)); });
+                return answer.get_future().get();
+            };
+            KMIP_CHECK(raw(query_operations(), {}).find(Tag::Operation) != nullptr);
+            const auto batched = [&](std::stop_token stop) {
+                auto batch = pool.batch();
+                const auto receipt = batch.add(query_operations());
+                std::promise<std::size_t> operations;
+                batch.send_async_then(
+                    stop,
+                    [&](BatchResults results) {
+                        operations.set_value(results.get(receipt).operations.size());
+                    },
+                    [&](std::exception_ptr why) { operations.set_exception(std::move(why)); });
+                return operations.get_future().get();
+            };
+            KMIP_CHECK(batched({}) != 0);
+
+            std::stop_source stopped;
+            stopped.request_stop();
+            const auto stop = stopped.get_token();
+            (void)error_of<TimeoutError>(
+                [&] { (void)raw(query_operations(), stop); }, ErrorKind::Timeout);
+            (void)error_of<TimeoutError>([&] { (void)batched(stop); }, ErrorKind::Timeout);
+            // What cannot be written, and a refusal of the server.
+            const DestroyRequest unwritable{.unique_identifier = Id::of(std::string("a\0b", 3))};
+            (void)error_of<Error>([&] { (void)raw(unwritable, {}); });
+            const DestroyRequest missing{.unique_identifier = Id::of("no-such-key")};
+            (void)error_of<ServerError>([&] { (void)raw(missing, {}); }, ErrorKind::Server);
+        }},
         {"cancelled_stop_token_and_closed_pool", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 2);
 

@@ -25,13 +25,19 @@ used, and must be taken out of use before it is destroyed. KMIP destroys an obje
 only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a
 Compromised one becomes Destroyed Compromised (the state model, §4.57), so
 an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP
-3.0. The library does not check the state; the
-server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
-[verification](../interop/README.md)), and it also refuses to revoke a key
-that is still Pre-Active. A key that has been re-keyed is no longer
-active: Cosmian's Re-Key leaves the old key Deactivated, and it can be
-destroyed without revoking it. `client.retire(&key, reason)` does the
-right thing in every state (below).
+3.0. The library does not check the state; the server does, and a server
+may not enforce the rule. Cosmian KMS 5.30.0:
+
+- enforces it: it refuses with *Wrong Key Lifecycle State*
+  ([verification](../interop/README.md));
+- refuses to revoke a key that is still Pre-Active, unless the reason is a
+  compromise: the only *Revoke* the state model has for that state;
+- leaves the old key Deactivated after a *Re-key*
+  ([what was tested](../interop.md#servers-tested)), so it is destroyed
+  without revoking it. KMIP itself says nothing that changes the state of
+  the old key (KMIP 2.1 §6.1.46).
+
+`client.retire(&key, reason)` does the right thing in every state (below).
 
 **In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the
 reason (§6.1.51). To end the use of a key that is not compromised there is
@@ -303,6 +309,11 @@ Without attributes, *Locate* returns every object the client may see.
 all. The fields of the request that have no method of their own are reached
 with `with`: `.with(|request| request.storage_status_mask = ...)`.
 
+A server may ignore an attribute it does not search by, and then *Locate*
+finds more objects than were asked for, not fewer (the three
+[servers tested](../interop.md#servers-tested) do): check what was found
+before destroying it.
+
 ## Importing and exporting keys
 
 Program: [`wrap_export.rs`](../../crates/kmipkit/examples/wrap_export.rs).
@@ -431,8 +442,10 @@ use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::spec::CertificateType;
 
-// Without an issuer, the certificate is signed with the private key of the
-// same pair: self-signed. The subject is one attribute per field.
+// The request names no authority, and KMIP leaves to the server which one
+// signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+// (self-signed), which is why that key was made with Certificate Sign.
+// The subject is one attribute per field.
 let certificate = client
     .certify(&public_key)
     .attribute(Attribute::CertificateType(CertificateType::X509.into()))

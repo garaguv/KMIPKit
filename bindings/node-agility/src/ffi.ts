@@ -160,7 +160,7 @@ export const kmip_agility_way_ = {
 } as const;
 
 export const kmip_agility_connection = {
-  size: 80,
+  size: 104,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -172,6 +172,8 @@ export const kmip_agility_connection = {
     profile_product: [56, 'p'],
     profile_version: [64, 'p'],
     timeout_ms: [72, 'U'],
+    options: [80, 'p'],
+    credentials: [88, ffi.kmip_bytes],
   },
 } as const;
 

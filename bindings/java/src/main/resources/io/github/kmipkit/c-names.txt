@@ -889,6 +889,7 @@ KMIP_STATE_DEACTIVATED	State.DEACTIVATED
 KMIP_STATE_DESTROYED	State.DESTROYED
 KMIP_STATE_DESTROYED_COMPROMISED	State.DESTROYED_COMPROMISED
 KMIP_STATE_PRE_ACTIVE	State.PRE_ACTIVE
+KMIP_STATUS_CANCELLED	ErrorKind.CANCELLED
 KMIP_STATUS_CONFIGURATION	ErrorKind.CONFIGURATION
 KMIP_STATUS_CONNECTION	ErrorKind.CONNECTION
 KMIP_STATUS_HTTP	ErrorKind.HTTP
@@ -1515,6 +1516,7 @@ kmip_async_pkcs11	AsyncPool.pkcs11
 kmip_async_poll	AsyncPool.poll
 kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
+kmip_async_pool_cancel	AsyncPool.cancel
 kmip_async_pool_copy_tls_detail	AsyncPool.tlsDetails()
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()
@@ -1923,6 +1925,8 @@ kmip_id.text	Id.text()
 kmip_import	Client.import_
 kmip_import_request	ImportRequest
 kmip_import_response	ImportResponse
+kmip_incoming_handshake	Incoming.handshake()
+kmip_incoming_peer	Incoming.peer()
 kmip_interop	Client.interop
 kmip_interop_request	InteropRequest
 kmip_interop_response	InteropResponse
@@ -1959,8 +1963,10 @@ kmip_join_split_key_request	JoinSplitKeyRequest
 kmip_join_split_key_response	JoinSplitKeyResponse
 kmip_library_version	Kmip.libraryVersion()
 kmip_listener_accept	Listener.accept()
+kmip_listener_address	Listener.address()
 kmip_listener_bind	Listener.bind
 kmip_listener_close	Listener.close()
+kmip_listener_incoming	Listener.incoming()
 kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.acceptTimeout
 kmip_listener_options.ca_file	ListenerOptions.caFile

@@ -16,9 +16,7 @@ rotation and the inventory, the store, and the central server with its
 commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -80,13 +78,13 @@ name where the system's loader looks, then in `java.library.path`, then
 
 | Class | What it is |
 |---|---|
-| `Policy` | A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. `recipe(name)` is what a recipe says: `makes()`, the request that makes the key (a `KeyRequest`), and `rotateEvery()`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
+| `Policy` | A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. `recipe(name)` is what a recipe says, a `Recipe`: `makes()`, the request that makes the key (a `KeyRequest`), and `rotateEvery()`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `signWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or null for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both from PEM, of any algorithm. |
-| `Guard` | Policies applied to every request: `Guard.of(policy, mode)` or `store.guard(mode)`; `hook()` for the client, `createKey`, `keyRequest`, [`key`, `rotate`, `rotateIfDue`, `inventory`](#keys-by-name-rotation-and-the-inventory), `onFinding`, `setPolicy`, `setMode`, `setTag`, `policies()`. Its methods may be called from any thread; closed, it refuses every request a client still sends through it. A guard of a store keeps the store alive. |
+| `Guard` | Policies applied to every request: `Guard.of(policy, mode)` or `store.guard(mode)`; `hook()` for the client (`decide(message)` is what it answers for one request message, a `Verdict`), `createKey`, `keyRequest`, [`key`, `rotate`, `rotateIfDue`, `inventory`](#keys-by-name-rotation-and-the-inventory), `onFinding`, `setPolicy`, `setMode`, `setTag`, `policies()`. Its methods may be called from any thread; closed, it refuses every request a client still sends through it. A guard of a store keeps the store alive. |
 | `Mode` | `OFF`, `WARN` (only report), `ENFORCE`; `OTHER`, one of a later library this package does not know (a guard refuses it). |
-| `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `OTHER`, as for `Mode`. |
+| `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default; its namespace is `Guard.TAG_NAMESPACE`), `VENDOR_ATTRIBUTE` (of the vendor `Guard.TAG_VENDOR`, named `Guard.TAG_ATTRIBUTE`), `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `OTHER`, as for `Mode`. |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `OTHER`, a kind of a later library), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `createKey` made; the request it sends, to send another way. |
+| `Created`, `KeyRequest` | The key `createKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. The name of the public key of a pair is that of the private one and `Guard.PUBLIC_SUFFIX`. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its kind; `OTHER` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
@@ -294,8 +292,35 @@ the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `createKey`, take a `Client`, and wait. A client lent by
-a `Pool` is one; an `AsyncPool` is not: call them on a thread of the
-program's, with a client of its own.
+a `Pool` is one.
+
+### Without blocking a thread
+
+From 1.4.0 on, each has its pair with the same name and `Async` at the end,
+which takes an `AsyncPool` where the other takes the client, and every
+argument: null for no `offset`, 0 for the usual page and `new ...Options()` for
+no options. It returns a `CompletableFuture` that gives, or fails with, the
+same. The hook of the pool sees each request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.createKey`, `guard.key` | `guard.createKeyAsync`, `guard.keyAsync` |
+| `guard.rotate`, `guard.rotateIfDue` | `guard.rotateAsync`, `guard.rotateIfDueAsync` |
+| `guard.migrate`, `guard.reencrypt` | `guard.migrateAsync`, `guard.reencryptAsync` |
+| `guard.signDual`, `guard.verifyDual` | `guard.signDualAsync`, `guard.verifyDualAsync` |
+| `guard.inventory`, [`Inventory.read`](#what-is-in-the-kms-without-policies) | `guard.inventoryAsync`, `Inventory.readAsync` |
+| [`Certificates.list`, `Certificates.renew`](#certificates-that-expire-and-their-renewal) | `Certificates.listAsync`, `Certificates.renewAsync` |
+
+```java
+guard.rotateAsync(pool, "orders-dek", "orders", null).thenAccept(rotated ->
+    System.out.println("the new key is " + rotated.created().uniqueIdentifier()));
+```
+
+What follows runs on the thread of the pool, which must not wait there.
+Cancelling the future, or an `orTimeout` on it, does not stop the task: it goes
+on to its end, and what it did is lost to the program, the identifier of the
+new key too. To give up waiting, do it on a `copy()` of the future and keep the
+first.
 
 ## Certificates that expire, and their renewal
 
@@ -672,9 +697,10 @@ a Locate by it finds 1 key(s), fake-1 among them: true
 
 ## With an asynchronous pool
 
-`createKey` takes a client and waits, so with an `AsyncPool` the program asks
-the guard for the request (`keyRequest`) and gives it to the pool, whose
-answer is a `CompletableFuture`. The hook is in the options of the pool: every
+[`createKeyAsync`](#without-blocking-a-thread) makes a key over an `AsyncPool`.
+To send the request itself, or with an older version, the program asks the
+guard for it (`keyRequest`) and gives it to the pool, whose answer is a
+`CompletableFuture`. The hook is in the options of the pool: every
 connection asks the same guard, on the thread of the pool
 ([`PolicyAsyncExample.java`](../../bindings/java-agility/examples/PolicyAsyncExample.java)):
 
@@ -751,6 +777,23 @@ store's own; without it, the program calls `refresh()`), `floor(policy)`,
 apart from the program's clients: host, port, `caFile`, `identityFiles`
 (required: mutual TLS), `version`, `profile`, `timeout`.
 
+`new Connection(options)` takes the `ClientOptions` of the core, and nothing
+else beside it: the whole of a connection, over HTTPS, in JSON or XML, with
+a certificate from memory or in PKCS#12, credentials, a profile. The store
+reads the policies with it, and `store.checkWith` checks a KMS with it. A
+trace and a request hook are of a client, and are refused here. A profile is
+one that the crypto-agility library knows. A central server speaks TTLV over
+TLS only. From 1.4.0 on; it needs `kmipkit_agility_c` 1.3.0.
+
+```java
+ClientOptions kms = new ClientOptions().host("kms.example.com").port(9998)
+    .https(true).encoding(Encoding.JSON).caFile(Path.of("ca.pem"))
+    .certificateFile(Path.of("client.pem")).keyFile(Path.of("client.key"));
+try (Store store = Store.of(Source.kmip(new Connection(kms), List.of("payments")))) {
+    System.out.println(store.guard(Mode.ENFORCE).policies());
+}
+```
+
 A folder, changed while the program runs
 ([`StoreExample.java`](../../bindings/java-agility/examples/StoreExample.java)):
 
@@ -777,6 +820,14 @@ static void told(Change change) {
     }
 }
 ```
+
+A `Change` has the `policy()` (its name; empty for a file of the folder that
+does not say it), the `kind()` and a `message()`. The kind is a
+`Change.Kind`: `APPLIED`, `INVALID` (the version in force stays),
+`UNAVAILABLE`, `AVAILABLE` (it can be had again, unchanged), `DEPRECATED`,
+`WITHDRAWN` (the source no longer gives it, and it is no longer applied) or
+`KEPT` (the source no longer gives it, and it stays in force). A `Stored`
+has the `policy()` and the `fingerprint()` of the text it was read from.
 
 The listener of `onChange` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the
@@ -970,14 +1021,19 @@ version. `CentralServer.builder(folder, certificate, key, caFile)` sets
 the folder or `clients.yaml` cannot be published. It has `address()`,
 `port()`, `refresh()` (the names of the policies with a new version) and
 `status()` (the JSON of its `status.json`). `Admin.validate`,
-`Admin.deprecate` and `Admin.restore` are its commands.
+`Admin.deprecate` and `Admin.restore` are its commands, and need no server:
+`Admin.validate(folder, clients, keys, state)` gives a line for each mistake
+of the folder, none if it can be published (`clients` and `state` may be
+null); `Admin.deprecate(folder, name, signing)` and `Admin.restore` give the
+file they wrote, signed again with `signing` if the policy is signed (null
+if it is not).
 
 `central.clients()` gives what it knows of each connection, those open and the last
 256 that ended, a `ClientReport` for each: `number()`, `identity()` (the subject of its
 certificate), `address()` (from where it connected), `connected()`, `listening()`,
 `policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A
 `Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its
-*Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`) and `why()`.
+*Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why()`.
 From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
 
 `CentralServer.builder(folder)` is given what the other `builder` takes as files:

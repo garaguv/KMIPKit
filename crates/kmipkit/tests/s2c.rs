@@ -94,7 +94,7 @@ fn notify(id: &str) -> NotifyRequest {
 /// What a server does once it may send requests: push two objects, one of
 /// which the client refuses, notify, and ask what the client supports.
 fn act_as_server(client: &mut Client) {
-    client.send(&put("key-1")).unwrap();
+    client.put("key-1", put("key-1").object).send().unwrap();
     match client.send(&put("refused")) {
         Err(Error::Server {
             reason, message, ..
@@ -104,7 +104,11 @@ fn act_as_server(client: &mut Client) {
         }
         other => panic!("{other:?}"),
     }
-    client.send(&notify("key-1")).unwrap();
+    client
+        .notify("key-1", [Attribute::CryptographicLength(256)])
+        .with(|request| request.deleted_attributes.push(Tag::Name.into()))
+        .send()
+        .unwrap();
     let supported = client
         .query([QueryFunction::QueryOperations])
         .send()

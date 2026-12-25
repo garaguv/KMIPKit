@@ -248,28 +248,74 @@ std::uint16_t Listener::port() const noexcept {
     return listener.handle() != nullptr ? kmip_listener_port(listener.handle()) : 0;
 }
 
-Connection Listener::accept() const {
+std::string Listener::address() const {
     const detail::Share listener(state_);
-    if (listener.handle() == nullptr) {
+    return listener.handle() != nullptr
+        ? detail::take_text(KMIPKIT_C(kmip_listener_address)(listener.handle()))
+        : std::string();
+}
+
+namespace {
+
+void check_open(const kmip_listener* listener) {
+    if (listener == nullptr) {
         std::rethrow_exception(detail::binding_error(
             ErrorKind::ListenerClosed,
             "the listener was closed",
             "the listener was closed (Listener::close()): stop accepting. To accept again, "
             "bind a new listener."));
     }
+}
+
+/// The connection `accept` gives, a function of the C library that fails as they all do.
+template <typename Accept>
+std::shared_ptr<detail::ConnectionState> connected(Accept accept) {
     auto state = std::make_shared<detail::ConnectionState>();
     kmip_connection* conn = nullptr;
     kmip_error* err = nullptr;
-    const kmip_status st = kmip_listener_accept(listener.handle(), &conn, &err);
+    const kmip_status st = accept(&conn, &err);
     state->handle = conn;
-    if (st != KMIP_STATUS_OK) {
-        detail::throw_error(st, err);
-    }
+    detail::check(st, &err);
     state->peer = detail::take_text(kmip_connection_peer(conn));
     detail::Buffer certificate;
     kmip_connection_peer_certificate(conn, &certificate.value);
     state->peer_certificate = certificate.copy();
-    return Connection(std::move(state));
+    return state;
+}
+
+} // namespace
+
+Connection Listener::accept() const {
+    const detail::Share listener(state_);
+    check_open(listener.handle());
+    return Connection(connected([&](kmip_connection** out, kmip_error** error) {
+        return kmip_listener_accept(listener.handle(), out, error);
+    }));
+}
+
+Incoming Listener::incoming() const {
+    const detail::Share listener(state_);
+    check_open(listener.handle());
+    kmip_incoming* came = nullptr;
+    kmip_error* err = nullptr;
+    detail::check(KMIPKIT_C(kmip_listener_incoming)(listener.handle(), &came, &err), &err);
+    return Incoming(came);
+}
+
+Incoming::Incoming(kmip_incoming* incoming)
+    : handle_(incoming), peer_(detail::take_text(KMIPKIT_C(kmip_incoming_peer)(incoming))) {}
+
+void Incoming::Free::operator()(kmip_incoming* incoming) const noexcept {
+    KMIPKIT_C(kmip_incoming_free)(incoming);
+}
+
+Connection Incoming::handshake() {
+    if (!handle_) {
+        detail::throw_closed("Incoming");
+    }
+    return Connection(connected([&](kmip_connection** out, kmip_error** error) {
+        return KMIPKIT_C(kmip_incoming_handshake)(handle_.release(), out, error);
+    }));
 }
 
 void Listener::close() {

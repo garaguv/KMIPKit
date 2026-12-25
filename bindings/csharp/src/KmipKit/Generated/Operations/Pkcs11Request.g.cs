@@ -44,14 +44,14 @@ public sealed class Pkcs11Request : Request<Pkcs11Response>
     }
 
     /// <summary>
-    /// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-    /// profile.
+    /// *PKCS#11 Function*: the function, by its place in the list of
+    /// functions of PKCS#11 3.0, from 1.
     /// </summary>
     public uint Function { get; set; }
 
     /// <summary>
-    /// *PKCS#11 Function*: the function, numbered as in the PKCS#11
-    /// profile.
+    /// *PKCS#11 Function*: the function, by its place in the list of
+    /// functions of PKCS#11 3.0, from 1.
     /// </summary>
     public Pkcs11Request WithFunction(uint value)
     {
@@ -60,15 +60,15 @@ public sealed class Pkcs11Request : Request<Pkcs11Response>
     }
 
     /// <summary>
-    /// *Correlation Value*: ties together the calls of one PKCS#11
-    /// session; the server gives it in its first response.
+    /// *Correlation Value*: the one an earlier response had, if any; it
+    /// must be sent back.
     /// Null if absent.
     /// </summary>
     public byte[]? CorrelationValue { get; set; }
 
     /// <summary>
-    /// *Correlation Value*: ties together the calls of one PKCS#11
-    /// session; the server gives it in its first response.
+    /// *Correlation Value*: the one an earlier response had, if any; it
+    /// must be sent back.
     /// Null if absent.
     /// </summary>
     public Pkcs11Request WithCorrelationValue(byte[]? value)

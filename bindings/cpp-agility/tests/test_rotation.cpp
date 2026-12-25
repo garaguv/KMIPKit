@@ -3,8 +3,10 @@
 
 #include <atomic>
 #include <chrono>
+#include <future>
 #include <new>
 #include <optional>
+#include <stop_token>
 #include <thread>
 #include <utility>
 
@@ -453,6 +455,97 @@ void a_request_this_package_does_not_know() {
     KMIP_CHECK(!std::get<LocateRequest>(detail::request_of(step)).maximum_items);
 }
 
+void the_same_over_an_asynchronous_pool() {
+    Orders on;
+    auto pool = pool_of(on.guard, server().port);
+    const std::string old =
+        on.guard.create_key_async(pool, "dek", "cpp-async").get().unique_identifier;
+    on.client.activate(old).send();
+    KMIP_CHECK_EQ(on.guard.key_async(pool, "cpp-async").get(), old);
+    KMIP_CHECK(!on.guard.rotate_if_due_async(pool, "dek", "cpp-async").get());
+    const Rotated rotated = on.guard.rotate_async(pool, "dek", "cpp-async").get();
+    KMIP_CHECK(rotated.problems.empty());
+    KMIP_CHECK_EQ(rotated.replaced.unique_identifier, old);
+    KMIP_CHECK_EQ(rotated.created.unique_identifier, on.guard.key(on.client, "cpp-async"));
+    const auto same = [](const Inventory& found, const Inventory& other) {
+        KMIP_CHECK(found.complete);
+        KMIP_CHECK_EQ(found.keys.size(), other.keys.size());
+        KMIP_CHECK_EQ(
+            found.keys.back().unique_identifier, other.keys.back().unique_identifier);
+    };
+    same(on.guard.inventory_async(pool, 1).get(), on.guard.inventory(on.client));
+    same(inventory_async(pool).get(), inventory(on.client));
+
+    // Two at once, and the errors are those of the others.
+    auto nobody = on.guard.rotate_async(pool, "dek", "cpp-async-nobody");
+    auto key = on.guard.key_async(pool, "cpp-async");
+    fails(Status::NotFound, [&] { (void)nobody.get(); });
+    KMIP_CHECK_EQ(key.get(), rotated.created.unique_identifier);
+    pool.close();
+    bool closed = false;
+    try {
+        (void)on.guard.key_async(pool, "cpp-async").get();
+    } catch (const kmipkit::Error&) {
+        closed = true;
+    }
+    KMIP_CHECK(closed);
+}
+
+/// The hook holds the first request: the call has returned all the same.
+void the_caller_is_not_blocked() {
+    Orders on;
+    on.make("dek", "cpp-async-held");
+    std::promise<void> release;
+    auto pool = pool_of(
+        on.guard, server().port, [held = release.get_future().share()](Operation) {
+            held.wait_for(20s);
+        });
+    auto rotation = on.guard.rotate_async(pool, "dek", "cpp-async-held");
+    KMIP_CHECK(rotation.wait_for(0s) == std::future_status::timeout);
+    release.set_value();
+    KMIP_CHECK(rotation.get().problems.empty());
+}
+
+void a_stop_does_not_lose_the_new_key() {
+    Orders on;
+    on.make("dek", "cpp-async-stop");
+    std::stop_source stop;
+    std::atomic<Operation> at{Operation::ReKey};
+    std::atomic<Operation> last{Operation::Query};
+    auto pool = pool_of(on.guard, server().port, [&](Operation operation) {
+        last = operation;
+        if (operation == at) {
+            stop.request_stop();
+        }
+    });
+    const Rotated rotated =
+        on.guard.rotate_async(pool, "dek", "cpp-async-stop", {}, stop.get_token()).get();
+    KMIP_CHECK(last == Operation::ReKey);
+    KMIP_CHECK(!rotated.problems.empty());
+    KMIP_CHECK_EQ(rotated.created.unique_identifier, on.guard.key(on.client, "cpp-async-stop"));
+
+    stop = std::stop_source();
+    at = Operation::Create;
+    KMIP_CHECK(!on.guard.create_key_async(pool, "dek", "cpp-async-stopped", stop.get_token())
+                    .get()
+                    .unique_identifier.empty());
+    // Before it is made, and in what makes none, the error is that of the stop.
+    const auto cancelled = [](auto future) {
+        try {
+            (void)future.get();
+        } catch (const TimeoutError& why) {
+            KMIP_CHECK(why.nothing_was_sent());
+            return;
+        }
+        throw kmipkit::test::AssertionFailed("it was not stopped");
+    };
+    cancelled(on.guard.rotate_async(pool, "dek", "cpp-async-stop", {}, stop.get_token()));
+    cancelled(on.guard.create_key_async(pool, "dek", "cpp-async-none", stop.get_token()));
+    stop = std::stop_source();
+    at = Operation::GetAttributes;
+    cancelled(on.guard.inventory_async(pool, 0, stop.get_token()));
+}
+
 } // namespace
 
 int main() {
@@ -468,6 +561,9 @@ int main() {
          {"a_serious_failure_is_not_taken_for_another",
           a_serious_failure_is_not_taken_for_another},
          {"the_inventory", the_inventory},
+         {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
+         {"the_caller_is_not_blocked", the_caller_is_not_blocked},
+         {"a_stop_does_not_lose_the_new_key", a_stop_does_not_lose_the_new_key},
          {"a_newer_library_is_read", a_newer_library_is_read},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
          {"a_request_this_package_does_not_know", a_request_this_package_does_not_know}});

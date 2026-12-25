@@ -30,8 +30,6 @@ client.Interop(new InteropRequest()
     .WithInteropFunction(InteropFunction.End).WithInteropIdentifier("TC-CREATE-1"));
 ```
 
-Only a server made for tests has this operation.
-
 ## Advanced example
 
 Runs a list of test cases. Before each one the server goes back to a known

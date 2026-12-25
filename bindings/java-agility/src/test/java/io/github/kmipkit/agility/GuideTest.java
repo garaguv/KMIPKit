@@ -30,7 +30,7 @@ class GuideTest {
         "(?:^<!-- ([^\\n]*?) -->\\n)?^```([A-Za-z0-9]*)\\n(.*?)^```$", Pattern.DOTALL | Pattern.MULTILINE);
 
     /** What a fragment of the guide takes as given. */
-    private static final String GIVEN = "Client client, Guard guard";
+    private static final String GIVEN = "Client client, Guard guard, AsyncPool pool";
 
     record Block(String mark, String language, String text) {}
 
@@ -91,6 +91,7 @@ class GuideTest {
         StringBuilder guide = new StringBuilder("""
             import io.github.kmipkit.*;
             import io.github.kmipkit.agility.*;
+            import io.github.kmipkit.agility.Connection;
             import java.nio.file.Path;
             import java.time.Duration;
             import java.util.List;

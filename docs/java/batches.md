@@ -146,7 +146,8 @@ static BatchResults createTwoWithNumbers(Client client, CreateRequest first, Cre
 
 Each setter adds to what was said before, and what a batch was told stays
 when it is filled and sent again. Over TTLV only `unreadableAttributes`,
-`keepUnreadAnswer` and `identifierCheck` change anything.
+`keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout` and
+`clientCorrelationValue` change anything.
 
 ### Keeping an output on the server (Ephemeral)
 
@@ -181,8 +182,8 @@ static EncryptResponse reencrypt(Client client, String oldKey, String newKey, En
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
-returned (AES-GCM, the usual default, has both), and the new ciphertext is
-kept with its own: without them neither opens.
+returned (AES-GCM has both), and the new ciphertext is kept with its own:
+without them neither opens.
 
 - **`batch.ephemeral(receipt)`** marks a request already added and returns
   the batch; a receipt of another batch, or of one already sent, is an

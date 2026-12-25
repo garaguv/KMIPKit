@@ -156,8 +156,9 @@ The client answers these ([how](server-requests.md)).
 
 ## Notes on naming
 
-Three KMIP operation names are reserved keywords in C++ (`register`, `export`,
-and `import`). They are named:
+Three KMIP operation names cannot be the name of a method in C++, or are better
+not: `register` and `export` are keywords, and `import` has a meaning of its
+own since C++20. They are named:
 
 | On `Client` and `AsyncPool` | On `Batch` |
 |---|---|

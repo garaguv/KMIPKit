@@ -1,4 +1,4 @@
-# A key of the KMS that signs, in Node.js
+# A key of the KMS that signs or decrypts, in Node.js
 
 From 1.3.0 on. What it signs with, who hashes and what does not work are on the
 [page for every language](../platform-keys.md).
@@ -54,7 +54,27 @@ const signed = await rsa.sign(digest, {
   pool, and waits if all are in use. **The pool is yours, and has to outlive it.**
 - What it does not sign with is a `ConfigurationError`, and nothing is sent. A signature that is
   not of its public key is an `InvalidResponse`, and is not given.
-- It does not decrypt: use [`client.decrypt`](operations/decrypt.md).
+
+## Decrypting
+
+An RSA key also decrypts, from 1.4.0 on, with [OAEP only](../platform-keys.md#decrypting):
+
+```ts
+import { constants, publicEncrypt } from 'node:crypto';
+
+import { HashingAlgorithm, KmipKey } from 'kmipkit';
+
+const rsa = await KmipKey.read(pool, privateKey, publicKey);
+const padding = constants.RSA_PKCS1_OAEP_PADDING;
+const sealed = publicEncrypt({ key: rsa.publicKey, padding, oaepHash: 'sha256' }, Buffer.from('a data key'));
+const opened = await rsa.decrypt(sealed, { hashingAlgorithm: HashingAlgorithm.SHA_256 });
+```
+
+The mask has the same hash, as in `node:crypto`. `maskHashingAlgorithm` of `OaepOptions` says another,
+for what was encrypted elsewhere: Java uses SHA-1 there if nothing says otherwise. The plaintext is a `Buffer`, yours to
+erase.
+
+## The example
 
 [The example](../../bindings/node/examples/signing-key.ts) prints the public key and a
 signature:

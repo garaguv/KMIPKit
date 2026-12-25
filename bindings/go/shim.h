@@ -241,6 +241,16 @@ size_t kmipkit_go_vendor_tag_count(const char *product);
 const kmip_vendor_entry *kmipkit_go_vendor_tag_at(const char *product, size_t index);
 size_t kmipkit_go_vendor_value_count(const char *product);
 const kmip_vendor_entry *kmipkit_go_vendor_value_at(const char *product, size_t index);
+/* NULL, if the library is older than 1.4.0. */
+char *kmipkit_go_listener_address(const kmip_listener *listener);
+/* Whether the library has it, and so those that follow. */
+int kmipkit_go_listener_incoming_present(void);
+kmip_status kmipkit_go_listener_incoming(const kmip_listener *listener, kmip_incoming **incoming,
+                                         kmip_error **error);
+char *kmipkit_go_incoming_peer(const kmip_incoming *incoming);
+kmip_status kmipkit_go_incoming_handshake(kmip_incoming *incoming, kmip_connection **connection,
+                                          kmip_error **error);
+void kmipkit_go_incoming_free(kmip_incoming *incoming);
 /* Nothing, if the library is older than 1.2.0. */
 void kmipkit_go_connection_close(const kmip_connection *connection);
 /* Whether the library has it, and so the options of a listener of 1.2.0. */
@@ -249,6 +259,8 @@ int kmipkit_go_connection_close_present(void);
 int64_t kmipkit_go_async_pool_in_use(const kmip_async_pool *pool);
 /* NULL, if the library is older than 1.4.0. */
 char *kmipkit_go_async_pool_copy_tls_detail(const kmip_async_pool *pool, uint32_t detail);
+/* 0, if the library is older than 1.4.0. */
+size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user);
 #endif
 int kmipkit_go_rewrap_files_present(void);
 kmip_status kmipkit_go_envelope_rewrap_files(kmip_envelope *envelope, kmip_client *client,

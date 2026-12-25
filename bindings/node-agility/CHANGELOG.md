@@ -29,6 +29,11 @@ follow [Semantic Versioning](https://semver.org/) as
 - `CentralServer.clients` gives what the server knows of each connection (a `ClientReport`): from
   where it connected, whether it listens, and the version of each policy it was sent (a
   `Delivery`), with its answer. It needs `kmipkit_agility_c` 1.3.0.
+- `Source.kmip`, `Source.central` and `store.checkWith` take the whole
+  `Options` (an `OptionsConnection`) of `kmipkit`: a store reads its policies
+  from a KMS, and checks one, over any connection (HTTPS, JSON, XML, a
+  certificate from memory or in PKCS#12, credentials, a profile). It needs
+  `kmipkit_agility_c` 1.3.0.
 
 ### Fixed
 

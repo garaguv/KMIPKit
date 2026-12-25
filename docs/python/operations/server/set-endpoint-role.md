@@ -76,7 +76,8 @@ def serve_always(options: Options, handler: Handler, stop: threading.Event) -> N
 ```
 
 After connecting again, ask the server for what may have changed in the
-meantime: it does not repeat what it could not send.
+meantime: KMIP does not say that a server sends again what it could not
+send.
 
 <!-- generated: reference -->
 

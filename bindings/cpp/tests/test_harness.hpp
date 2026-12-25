@@ -455,10 +455,13 @@ inline std::pair<std::string, std::string> pair_of(
     if (length > 0) {
         request.common_attributes->cryptographic_length(length);
     }
-    request.private_key_attributes = Attributes{}.usage(spec::CryptographicUsageMask::Sign);
-    request.public_key_attributes = Attributes{}.usage(spec::CryptographicUsageMask::Verify);
+    request.private_key_attributes = Attributes{}.usage(
+        spec::CryptographicUsageMask::Sign | spec::CryptographicUsageMask::Decrypt);
+    request.public_key_attributes = Attributes{}.usage(
+        spec::CryptographicUsageMask::Verify | spec::CryptographicUsageMask::Encrypt);
     const auto made = client.create_key_pair(request);
     client.activate(made.private_key_unique_identifier).send();
+    client.activate(made.public_key_unique_identifier).send();
     return {made.private_key_unique_identifier.text, made.public_key_unique_identifier.text};
 }
 

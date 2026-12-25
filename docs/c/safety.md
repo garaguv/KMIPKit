@@ -10,10 +10,11 @@ the header, and the tests of the library keep them
 | Object | Use from threads |
 |---|---|
 | `kmip_client` | One connection, one request at a time: **one thread at a time**. It may be used by one thread and later by another; it must not be used by two at once. The library does not lock it. |
-| `kmip_pool` | Shared. Any thread may call `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size` and `kmip_pool_idle` at any time. A client it lends is a `kmip_client`: for one thread at a time. |
+| `kmip_pool` | Shared. Any thread may call `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size`, `kmip_pool_idle` and `kmip_pool_in_use` at any time. A client it lends is a `kmip_client`: for one thread at a time. |
 | `kmip_async_pool` | Shared. Any thread may give it requests, and [change it](pools.md#changing-the-pool). |
 | `kmip_async_reply` | Given back once, from any thread. |
 | `kmip_listener` | Shared: several threads may wait in `kmip_listener_accept`. |
+| `kmip_incoming` | One thread at a time, which need not be the one that accepted it. |
 | `kmip_connection` | One thread at a time, but any thread may call `kmip_connection_close`, `kmip_connection_peer` and `kmip_connection_peer_certificate`, also while another is in `kmip_connection_serve` (the last two from 1.3.0 on). |
 | `kmip_envelope` | Shared, each thread with its own client, once its settings are made: they must not change while another thread uses it. Any thread may call `kmip_envelope_clear_data_keys`. |
 | `kmip_blind_index`, `kmip_jws_key`, `kmip_signing_key` | Shared: they do not change. Each thread signs with its own client. |

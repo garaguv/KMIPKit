@@ -178,7 +178,8 @@ library that claims the package's ABI and lays out a structure otherwise
 
 The library is loaded the first time something needs it (the first
 `Client`, `Item`, `Attributes`...), once per process. It is looked for in
-this order, and the first that loads is used:
+this order. A path that was given (1 or 2) is the only one tried; without
+one, the first of 3 and 4 that loads is used:
 
 1. The path given to `kmipkit.load_library(path)`, called before anything
    else of the package.
@@ -279,7 +280,8 @@ python -c "import kmipkit; kmipkit.load_library(); print(kmipkit.library_version
 ## Where it is tested
 
 The workflow [`python.yml`](../../.github/workflows/python.yml) runs on
-every change and every week:
+every pull request, on every push to `main` and to a release branch, and
+every week:
 
 | Job | Systems | Python | What |
 |---|---|---|---|

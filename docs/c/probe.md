@@ -208,9 +208,10 @@ if (kmip_probe_cleanup(&cleanup, &result, &error) == KMIP_STATUS_OK) {
 ```
 
 `result` has the objects, what remains of them and a report. The server, the
-ports, `https_path` and `server_name` must be those of the run; the function
-reads no other field of the options but `transports`, `run` and `read_only`,
-which it refuses. It can be repeated, and nothing stops it. What the server
+ports, `https_path`, `server_name` and `transports` must be those of the run.
+Of the other options the function reads only `ledger`, `run` and `read_only`,
+and it refuses a `read_only` that is set: a cleanup destroys objects. It can
+be repeated, and nothing stops it. What the server
 does not prove to be of the run [is not
 touched](../probe.md#if-a-run-is-cut), and is in `kmip_probe_result_lost_at`.
 

@@ -41,6 +41,12 @@ final class Handle {
             }
         }
 
+        synchronized MemorySegment take() {
+            MemorySegment taken = pointer;
+            pointer = null;
+            return taken;
+        }
+
         synchronized MemorySegment pointer() {
             return pointer;
         }
@@ -70,6 +76,16 @@ final class Handle {
         if (pointer == null) {
             throw new IllegalStateException("the " + what + " is closed");
         }
+        return pointer;
+    }
+
+    /** The pointer, which is of whoever takes it from now on; fails if it was freed or taken. */
+    MemorySegment take(String what) {
+        MemorySegment pointer = state.take();
+        if (pointer == null) {
+            throw new IllegalStateException("the " + what + " is closed");
+        }
+        cleanable.clean();
         return pointer;
     }
 

@@ -182,7 +182,7 @@ class Status(IntEnum):
     #: credentials), or something that is not HTTP.
     HTTP = 0xc
     #: The listener was closed (`Listener.close`) before or while
-    #: `Listener.accept` waited for a server: not a failure, the end of accepting.
+    #: `kmip_listener_accept` waited for a server: not a failure, the end of accepting.
     #: Nothing was sent.
     LISTENER_CLOSED = 0xd
     #: The request hook the program gave the client
@@ -201,6 +201,9 @@ class Status(IntEnum):
     #: nothing is known about what was sent; or the system refused it a thread,
     #: and nothing was sent (`kmip_error_nothing_was_sent`).
     INTERNAL = 0x65
+    #: The program cancelled the request (`kmip_async_pool_cancel`): not
+    #: `KMIP_STATUS_TIMEOUT`, for no time ran out. From 1.4.0 on.
+    CANCELLED = 0x66
 
 class Origin(IntEnum):
     """Where an error comes from (`KmipError.origin`): the library, with no KMIP answer

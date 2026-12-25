@@ -291,7 +291,8 @@ final class Native {
         ADDRESS.withName("certificate_file"), ADDRESS.withName("key_file"),
         JAVA_INT.withName("version"), MemoryLayout.paddingLayout(4),
         ADDRESS.withName("profile_product"), ADDRESS.withName("profile_version"),
-        JAVA_LONG.withName("timeout_ms"));
+        JAVA_LONG.withName("timeout_ms"), ADDRESS.withName("options"),
+        MemoryLayout.structLayout(ADDRESS.withName("data"), JAVA_LONG.withName("len")).withName("credentials"));
 
     static final StructLayout STORE_OPTIONS = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_LONG.withName("every_ms"), ADDRESS.withName("floor"),

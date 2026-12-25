@@ -7,9 +7,7 @@ from a folder, a KMS or a [central server](../agility/central-server.md). A
 program that does not use it does not install it.
 
 It has what the C library of crypto-agility has
-([its guide](../c/agility.md)). A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+([its guide](../c/agility.md)).
 
 What crypto-agility does not do in any language:
 [what it is not](../agility.md#what-it-is-not).
@@ -43,7 +41,7 @@ a commit that is not released, build it from the repository, as the
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding`, `FindingKind` | What a rule did or found: `policy`, `rule`, `kind` (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`), `operation`, `message`, `enforced`. |
 | `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. |
-| `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `ChangeKind`, `Stored`, `Unavailable` | [Policies kept outside the program](#policies-kept-outside-the-program-the-store). |
+| `Source`, `Connection`, `OptionsConnection`, `Store`, `StoreOptions`, `Change`, `ChangeKind`, `Stored`, `Unavailable` | [Policies kept outside the program](#policies-kept-outside-the-program-the-store). |
 | `certificates`, `renewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). |
 | `inventory`, `Inventory` | The keys a client sees, [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on) or [against those of a guard](#keys-by-name-rotation-and-the-inventory). |
 | `CentralServer`, `ClientReport`, `Delivery`, `DeliveryAnswer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `checkWithServer` | [The central server](#a-central-server), and its commands. |
@@ -664,6 +662,33 @@ refers to is closed when it is collected.
 A `Connection` is the store's own, apart from the program's clients: `host`,
 `certificateFile` and `keyFile` (required: mutual TLS), `port`, `caFile`,
 `version`, `profile` (`[product, version]`) and `timeoutMs`.
+
+Instead of a `Connection`, an `OptionsConnection`, `{ options }`, takes the
+`Options` of the core, and nothing else beside it: the whole of a
+connection, over HTTPS, in JSON or XML, with a certificate from memory or in
+PKCS#12, credentials, a profile. The store reads the policies with it, and
+`store.checkWith` checks a KMS with it. A trace and a request hook are of a
+client, and are refused here. A profile is one that the crypto-agility
+library knows. A central server speaks TTLV over TLS only. From 1.4.0 on; it
+needs `kmipkit_agility_c` 1.3.0.
+
+```ts
+import { Encoding } from 'kmipkit';
+import { Source, Store } from 'kmipkit-agility';
+
+const kms = {
+  options: {
+    host: 'kms.example.com',
+    port: 9998,
+    https: true,
+    encoding: Encoding.JSON,
+    caFile: 'ca.pem',
+    certificateFile: 'client.pem',
+    keyFile: 'client.key',
+  },
+};
+const store = new Store(Source.kmip(kms, ['payments']));
+```
 
 A folder, changed while the program runs
 ([`store.ts`](../../bindings/node-agility/examples/store.ts)):

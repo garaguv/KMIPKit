@@ -348,9 +348,15 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_vendor_value_count
 #pragma weak kmip_vendor_value_at
 #pragma weak kmip_connection_close
+#pragma weak kmip_listener_address
+#pragma weak kmip_listener_incoming
+#pragma weak kmip_incoming_peer
+#pragma weak kmip_incoming_handshake
+#pragma weak kmip_incoming_free
 #ifndef KMIP_NO_ASYNC
 #pragma weak kmip_async_pool_in_use
 #pragma weak kmip_async_pool_copy_tls_detail
+#pragma weak kmip_async_pool_cancel
 #endif
 #define KMIPKIT_GO_C(name) (&name)
 #endif
@@ -706,6 +712,40 @@ void kmipkit_go_sealed_info_free(kmip_sealed_info *info)
     KMIPKIT_GO_C(kmip_sealed_info_free)(info);
 }
 
+/* These came with 1.4.0. All but the first two are given what the third gave. */
+char *kmipkit_go_listener_address(const kmip_listener *listener)
+{
+    __typeof__(&kmip_listener_address) address = KMIPKIT_GO_C(kmip_listener_address);
+    return address != NULL ? address(listener) : NULL;
+}
+
+int kmipkit_go_listener_incoming_present(void)
+{
+    return KMIPKIT_GO_C(kmip_listener_incoming) != NULL;
+}
+
+kmip_status kmipkit_go_listener_incoming(const kmip_listener *listener, kmip_incoming **incoming,
+                                         kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_listener_incoming)(listener, incoming, error);
+}
+
+char *kmipkit_go_incoming_peer(const kmip_incoming *incoming)
+{
+    return KMIPKIT_GO_C(kmip_incoming_peer)(incoming);
+}
+
+kmip_status kmipkit_go_incoming_handshake(kmip_incoming *incoming, kmip_connection **connection,
+                                          kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_incoming_handshake)(incoming, connection, error);
+}
+
+void kmipkit_go_incoming_free(kmip_incoming *incoming)
+{
+    KMIPKIT_GO_C(kmip_incoming_free)(incoming);
+}
+
 /* These came with 1.2.0. */
 int kmipkit_go_connection_close_present(void)
 {
@@ -768,6 +808,12 @@ char *kmipkit_go_async_pool_copy_tls_detail(const kmip_async_pool *pool, uint32_
     __typeof__(&kmip_async_pool_copy_tls_detail) copy =
         KMIPKIT_GO_C(kmip_async_pool_copy_tls_detail);
     return copy != NULL ? copy(pool, detail) : NULL;
+}
+
+size_t kmipkit_go_async_pool_cancel(const kmip_async_pool *pool, uintptr_t user)
+{
+    __typeof__(&kmip_async_pool_cancel) cancel = KMIPKIT_GO_C(kmip_async_pool_cancel);
+    return cancel != NULL ? cancel(pool, (const void *)user) : 0;
 }
 #endif
 

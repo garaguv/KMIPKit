@@ -33,7 +33,8 @@ auto res = client.encapsulate(req);
 
 ## Advanced example
 
-Encapsulate with ML-KEM parameters (the key decides the parameter set) and name the server-stored shared secret:
+Encapsulate with ML-KEM parameters (the key decides the parameter set), and give the shared secret
+that the server keeps a name and the usage *Derive Key*:
 
 ```cpp
 kmipkit::EncapsulateRequest req{};
@@ -42,7 +43,7 @@ req.cryptographic_parameters = kmipkit::Structures::cryptographic_parameters(
     kmipkit::CryptographicParameters{.kem_algorithm = kmipkit::spec::KEMAlgorithm::MLKEM});
 req.attributes = kmipkit::Attributes{}
     .name("kem-shared-secret")
-    .usage(kmipkit::spec::CryptographicUsageMask::Encrypt);
+    .usage(kmipkit::spec::CryptographicUsageMask::DeriveKey);
 
 auto res = client.encapsulate(req);
 ```

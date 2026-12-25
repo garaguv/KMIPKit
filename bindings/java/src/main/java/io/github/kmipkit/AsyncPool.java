@@ -41,6 +41,12 @@ import java.util.function.Function;
  * the caller chains to it never holds up the other answers. Closing the pool
  * waits for every answer. It can be used by several threads at once.
  *
+ * <p>Cancelling the future of a request cancels the request: one that waits for
+ * a connection is not sent; one already sent is abandoned, its connection
+ * closed, and the server may have done it. With a kmipkit_c older than 1.4.0 it
+ * goes on, and only its answer is dropped. {@code thenApply} and its like give
+ * another future, whose {@code cancel} does not reach the request.
+ *
  * <p>What the options said can be changed while it is used
  * ({@link #addCredential}, {@link #setSettings}, {@link #setTrace},
  * {@link #setRequestHook}...), and {@link #over} makes one over a transport of
@@ -113,11 +119,35 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
         this.handle = new Handle(this, pointer, Native::kmip_async_pool_free, null);
     }
 
+    /** The future of a request: cancelling it cancels the request. */
+    private static final class InFlight<T> extends CompletableFuture<T> {
+        /** Null before the library is given the request and once it answers: until then its pool lives. */
+        private MemorySegment pool;
+        private MemorySegment user;
+
+        synchronized void given(MemorySegment pool, MemorySegment user) {
+            this.pool = pool;
+            this.user = user;
+        }
+
+        @Override
+        public boolean cancel(boolean mayInterruptIfRunning) {
+            boolean cancelled = super.cancel(mayInterruptIfRunning);
+            synchronized (this) {
+                if (cancelled && pool != null && Library.has("kmip_async_pool_cancel")) {
+                    Native.kmip_async_pool_cancel(pool, user);
+                }
+            }
+            return cancelled;
+        }
+    }
+
     /** Registers what the library calls with the answer to a request about to be sent. */
-    private MemorySegment pending(Upcalls.Completion completion) {
+    private MemorySegment pending(InFlight<?> future, Upcalls.Completion completion) {
         Registered trace = functions.trace;
         Registered hook = functions.hook;
         return Upcalls.register((Upcalls.Completion) (status, response, error) -> {
+            future.given(null, null);
             try {
                 completion.complete(status, response, error);
             } finally {
@@ -284,8 +314,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      *     refused it
      */
     public <R extends Response> CompletableFuture<R> send(Request<R> request, Call call) {
-        CompletableFuture<R> future = new CompletableFuture<>();
-        MemorySegment user = pending((status, response, error) -> {
+        InFlight<R> future = new InFlight<>();
+        MemorySegment user = pending(future, (status, response, error) -> {
             // The response lives only during this call: read now, deliver later.
             R value = null;
             Throwable failure = null;
@@ -336,8 +366,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      *     refused it
      */
     public CompletableFuture<Item> sendRaw(Request<?> request, Call call) {
-        CompletableFuture<Item> future = new CompletableFuture<>();
-        MemorySegment user = pending((status, payload, error) -> {
+        InFlight<Item> future = new InFlight<>();
+        MemorySegment user = pending(future, (status, payload, error) -> {
             // The payload lives only during this call: read now, deliver later.
             Item value = null;
             Throwable failure = null;
@@ -399,8 +429,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
     /** What {@link RetireCall#send()} does on this pool. */
     private CompletableFuture<DestroyResponse> sendRetire(String id, Item reason, int state) {
         DestroyRequest destroy = new DestroyRequest();
-        CompletableFuture<DestroyResponse> future = new CompletableFuture<>();
-        MemorySegment user = pending((status, response, error) -> {
+        InFlight<DestroyResponse> future = new InFlight<>();
+        MemorySegment user = pending(future, (status, response, error) -> {
             // The response lives only during this call: read now, deliver later.
             DestroyResponse value = null;
             Throwable failure = null;
@@ -426,8 +456,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * {@code taken} runs once the library has taken the requests out of it.
      */
     CompletableFuture<BatchResults> sendBatch(MemorySegment batch, List<Receipt<?>> receipts, Runnable taken) {
-        CompletableFuture<BatchResults> future = new CompletableFuture<>();
-        MemorySegment user = pending((status, results, error) -> {
+        InFlight<BatchResults> future = new InFlight<>();
+        MemorySegment user = pending(future, (status, results, error) -> {
             BatchResults value = null;
             Throwable failure = null;
             try {
@@ -524,8 +554,8 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      *     if the server refused <em>Query</em> or its answer cannot be read
      */
     public CompletableFuture<Profile.Detected> detectProfile() {
-        CompletableFuture<Profile.Detected> future = new CompletableFuture<>();
-        MemorySegment user = pending((status, response, error) -> {
+        InFlight<Profile.Detected> future = new InFlight<>();
+        MemorySegment user = pending(future, (status, response, error) -> {
             // The detection lives only during this call: read now, deliver later.
             Profile.Detected value = null;
             Throwable failure = null;
@@ -558,9 +588,12 @@ public final class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoClo
      * If the call itself fails, that is never called: {@code future} fails
      * instead, but for an {@link Error}, which is thrown.
      */
-    private void start(CompletableFuture<?> future, MemorySegment user, Change call) {
+    private void start(InFlight<?> future, MemorySegment user, Change call) {
         try {
-            change(call);
+            change((pool, marshal, error) -> {
+                future.given(pool, user);
+                return call.call(pool, marshal, error);
+            });
         } catch (Throwable failure) {
             Upcalls.unregister(user);
             if (failure instanceof Error serious) {

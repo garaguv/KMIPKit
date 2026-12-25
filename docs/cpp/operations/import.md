@@ -22,7 +22,7 @@ without it, the server refuses if there is one.
 
 ## Basic example
 
-Import an exported object with its identifier and attributes (note the C++ keyword escape `import_object`):
+Import an exported object with its identifier and attributes (the method is `import_object`: `import` has a meaning of its own in C++):
 
 ```cpp
 kmipkit::ImportRequest req{};

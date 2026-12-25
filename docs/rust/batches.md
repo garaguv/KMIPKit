@@ -143,7 +143,7 @@ let rewrapped = results.get(&encrypted)?;
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
-returned (AES-GCM, the usual default, has both), and the new ciphertext is
+returned (AES-GCM has both), and the new ciphertext is
 kept with its own: without them neither opens.
 
 - **`batch.ephemeral(&receipt)`** marks a request already added. KMIP 2.0
@@ -210,5 +210,5 @@ With the correlation value: `client.poll(value)` asks for the result,
 `client.process(value)` asks it to start without waiting and
 `client.query_asynchronous_requests()` lists what is pending.
 
-`error.kind()` of a pending request is `ErrorKind::Pending`: the one kind
-that is not a failure.
+`error.kind()` of a pending request is `ErrorKind::Pending`. It is not a
+failure: the answer comes later.

@@ -360,7 +360,7 @@ Give the port apart (`Options.Port`), and an IPv6 address as `::1` or
 <!-- go-error-hint: refused -->
 ```text
 error: KMIPKit: could not connect to 127.0.0.1:1 (connection refused)
-hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS usually has another).
+hint: nothing listens there: check the host and the port (5696 is KMIP over TLS; HTTPS may be on another).
 ```
 
 ```text

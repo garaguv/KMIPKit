@@ -23,7 +23,7 @@ bindings ([decision 0020](../decisions/0020-the-bindings.md)):
 2. **Hand-written C++20 runtime** (`include/kmipkit/*.hpp`, `src/*.cpp`,
    `src/detail/{arena,convert,look_up,state}.hpp`): RAII handles, `Secret`, typed exceptions,
    `Item`, `Attributes`, `Structures`, `Client`, `Pool`, `AsyncPool`, `Batch`,
-   `Listener`, `Probe`, `Logs`, `RequestHook`, `Envelope`, `BlindIndex`, `JwsKey`,
+   `Listener`, `Probe`, the logs, `RequestHook`, `Envelope`, `BlindIndex`, `JwsKey`,
    `KmipKey`, `Byok`, `Transfer`, and the 24 fluent shortcuts.
 
 `cargo xtask cpp --check` runs in CI to guarantee generated files never drift

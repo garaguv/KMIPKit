@@ -7,12 +7,13 @@
 #include <string_view>
 
 #include <kmipkit/enums.hpp>
+#include <kmipkit/options.hpp>
 
 namespace kmipkit::agility {
 
 /// How a store connects to a KMIP server or a central server: a connection of the store's own,
-/// apart from the program's clients. Every connection is mutual TLS: `certificate_file` and
-/// `key_file` are required.
+/// apart from the program's clients. Either `options`, or the fields before it, which are those of
+/// TTLV over mutual TLS: `certificate_file` and `key_file` are then required.
 struct Connection {
     /// The server's host name.
     std::string host{};
@@ -33,6 +34,11 @@ struct Connection {
     std::optional<std::string> profile_version{};
     /// How long a request may take; zero for 30 seconds.
     std::chrono::milliseconds timeout{0};
+    /// The whole options of a client of the core, in place of every other field: HTTPS, JSON, XML,
+    /// a certificate from memory or in PKCS #12, a user name and a password, and the rest. They
+    /// have neither a trace nor a request hook, which are of a client. Their profile is one built
+    /// in, or loaded with `load_profile`.
+    std::optional<ClientOptions> options{};
 };
 
 /// Loads the server profile in the file `path` (docs/profiles/format.md) into the agility

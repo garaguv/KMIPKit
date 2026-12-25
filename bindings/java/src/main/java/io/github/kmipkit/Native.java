@@ -3025,6 +3025,38 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ASYNC_POOL_CANCEL =
+        Library.function("kmip_async_pool_cancel", FunctionDescriptor.of(JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Cancels the requests in flight that were given with this {@code user}, whatever
+     * function gave them ({@code kmip_async_send_with}, {@code kmip_async_batch_send},
+     * {@code kmip_async_retire}...), and returns how many. From 1.4.0 on.
+     *
+     * Each still has its completion function called, once and on the thread of
+     * the pool, soon after: with {@code KMIP_STATUS_CANCELLED}, unless its answer arrived first. If it was still
+     * waiting for a connection nothing was sent
+     * ({@code kmip_error_nothing_was_sent}). If not, the exchange is abandoned: its
+     * connection is closed, and the next request opens another. <strong>Nothing is</strong>
+     * undone in the server**, which may have done the request, or be doing it.
+     * Over a {@code kmip_async_transport} it is closed, and the pool sends no more.
+     *
+     * It does not wait, and may be called from any thread, a completion function
+     * included, and while {@code kmip_async_pool_free} waits, if a request with this
+     * {@code user} is known to be in flight. Do not give the {@code user} of a request whose
+     * function has returned: another may have the same address by then. 0 if
+     * {@code pool} is null.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static long kmip_async_pool_cancel(MemorySegment poolPointer, MemorySegment user) {
+        try {
+            return (long) KMIP_ASYNC_POOL_CANCEL.invokeExact(poolPointer, user);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ASYNC_POOL_SIZE =
         Library.function("kmip_async_pool_size", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
@@ -3276,6 +3308,7 @@ final class Native {
      * returned, closes the connections and stops the thread. Not to be called
      * on the thread of the pool: from a completion function, a trace function,
      * a request hook or a function of a {@code kmip_async_transport}. Null is accepted.
+     * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for.
      *
      * A request a {@code kmip_async_transport} never answers fails when its time is
      * over (120 seconds, or {@code kmip_call.exchange_timeout_ms}), so this does not
@@ -3633,6 +3666,90 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_LISTENER_ADDRESS =
+        Library.function("kmip_listener_address", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The whole address it listens at, {@code "127.0.0.1:5697"} ({@code "[::1]:5697"} for
+     * IPv6), with the port the system chose if the options asked for port 0. To
+     * free with {@code kmip_string_free}. Null if it cannot be known.
+     */
+    static MemorySegment kmip_listener_address(MemorySegment listenerPointer) {
+        try {
+            return (MemorySegment) KMIP_LISTENER_ADDRESS.invokeExact(listenerPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_LISTENER_INCOMING =
+        Library.function("kmip_listener_incoming", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Waits for a server to connect, as {@code kmip_listener_accept} does (its time
+     * limit, its statuses, and how closing the listener ends it), and gives it
+     * before the TLS handshake: {@code incoming} receives it. A program that serves
+     * many can look at who connected ({@code kmip_incoming_peer}) and make the
+     * handshake ({@code kmip_incoming_handshake}) in a thread of the connection's
+     * own, so that a slow one holds no other.
+     */
+    static int kmip_listener_incoming(MemorySegment listenerPointer, MemorySegment incoming, MemorySegment error) {
+        try {
+            return (int) KMIP_LISTENER_INCOMING.invokeExact(listenerPointer, incoming, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_INCOMING_PEER =
+        Library.function("kmip_incoming_peer", FunctionDescriptor.of(ADDRESS, ADDRESS));
+
+    /**
+     * The address the server connected from ({@code "192.0.2.1:40312"}), to free with
+     * {@code kmip_string_free}. Null if it cannot be known.
+     */
+    static MemorySegment kmip_incoming_peer(MemorySegment incoming) {
+        try {
+            return (MemorySegment) KMIP_INCOMING_PEER.invokeExact(incoming);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_INCOMING_HANDSHAKE =
+        Library.function("kmip_incoming_handshake", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Makes the TLS handshake with a server that connected, within the
+     * {@code handshake_timeout_ms} of the listener's options. {@code connection} receives
+     * the connection, to free with {@code kmip_connection_free}. It takes {@code incoming},
+     * whether it fails or not: do not use it nor free it after. A server that
+     * is not accepted, or not in time, is {@code KMIP_STATUS_TLS}. The listener may be
+     * closed, or freed, meanwhile.
+     */
+    static int kmip_incoming_handshake(MemorySegment incoming, MemorySegment connection, MemorySegment error) {
+        try {
+            return (int) KMIP_INCOMING_HANDSHAKE.invokeExact(incoming, connection, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_INCOMING_FREE =
+        Library.function("kmip_incoming_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Closes the connection of a server whose handshake was not made. Null is
+     * accepted.
+     */
+    static void kmip_incoming_free(MemorySegment incoming) {
+        try {
+            KMIP_INCOMING_FREE.invokeExact(incoming);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_LISTENER_ACCEPT =
         Library.function("kmip_listener_accept", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -3893,8 +4010,8 @@ final class Native {
      * 6.1.15), and a Compromised one becomes Destroyed Compromised (the state
      * model, section 4.57), so an Active object must be revoked first; and a
      * server may refuse to revoke an object that is not Active (Cosmian KMS
-     * 5.30.0 refuses it for a Pre-Active one). So it sends, in this order,
-     * each in a message of its own:
+     * 5.30.0 refuses it for a Pre-Active one, unless the reason is a
+     * compromise). So it sends, in this order, each in a message of its own:
      *
      * 1. <em>Get Attributes</em> of the object's <em>State</em>, unless {@code state} gives it
      *    ({@code KMIP_STATE_*}; 0: read it). Only the state is read: an attribute
@@ -4841,6 +4958,31 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_SIGNING_KEY_DECRYPT =
+        Library.function("kmip_signing_key_decrypt", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * Decrypts with one <em>Decrypt</em> of {@code client}, with RSA-OAEP, what was encrypted
+     * with the public key. {@code plaintext} receives it: {@code kmip_buffer_free} erases it. The
+     * private key must have <em>Decrypt</em> in its <em>Cryptographic Usage Mask</em>.
+     *
+     * {@code hashing_algorithm} is {@code KMIP_HASHING_ALGORITHM_SHA_1}, {@code ..._SHA_256},
+     * {@code ..._SHA_384} or {@code ..._SHA_512}; {@code mask_hashing_algorithm} is that of MGF1, one of
+     * the same, and 0 for the same as {@code hashing_algorithm}. Another value of KMIP, and
+     * a key that is not RSA, fail with {@code KMIP_STATUS_CONFIGURATION}, and a number that
+     * is none with {@code KMIP_STATUS_INVALID_ARGUMENT}; nothing is sent.
+     *
+     * There is no PKCS#1 v1.5: who can see whether it failed can decrypt what others
+     * encrypted. Nor is there a label.
+     */
+    static int kmip_signing_key_decrypt(MemorySegment key, MemorySegment client, int hashingAlgorithm, int maskHashingAlgorithm, MemorySegment ciphertext, long ciphertextLen, MemorySegment plaintext, MemorySegment error) {
+        try {
+            return (int) KMIP_SIGNING_KEY_DECRYPT.invokeExact(key, client, hashingAlgorithm, maskHashingAlgorithm, ciphertext, ciphertextLen, plaintext, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_SIGNING_KEY_FREE =
         Library.function("kmip_signing_key_free", FunctionDescriptor.ofVoid(ADDRESS));
 
@@ -5726,8 +5868,8 @@ final class Native {
 
     /**
      * Called once, when the pool will give the transport no more requests:
-     * when an exchange fails or its time runs out (before the completion
-     * function of that request), since a late answer must not be read as
+     * when an exchange fails, its time runs out or it is cancelled (before the
+     * completion function of that request), since a late answer must not be read as
      * the answer to the next request; when the pool is freed (before
      * {@code kmip_async_pool_free} returns); or by {@code kmip_async_pool_over} itself
      * when it fails after taking the transport. An answer that cannot be
@@ -5957,6 +6099,7 @@ final class Native {
         "kmip_async_pool_new",
         "kmip_async_pool_version",
         "kmip_async_pool_in_flight",
+        "kmip_async_pool_cancel",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
         "kmip_async_pool_copy_tls_detail",
@@ -5987,6 +6130,11 @@ final class Native {
         "kmip_respond",
         "kmip_listener_bind",
         "kmip_listener_port",
+        "kmip_listener_address",
+        "kmip_listener_incoming",
+        "kmip_incoming_peer",
+        "kmip_incoming_handshake",
+        "kmip_incoming_free",
         "kmip_listener_accept",
         "kmip_listener_close",
         "kmip_listener_free",
@@ -6055,6 +6203,7 @@ final class Native {
         "kmip_signing_key_private_key",
         "kmip_signing_key_public_key",
         "kmip_signing_key_sign",
+        "kmip_signing_key_decrypt",
         "kmip_signing_key_free",
         "kmip_byok_wrap",
         "kmip_transfer",

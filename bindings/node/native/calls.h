@@ -1018,6 +1018,10 @@ static void call_kmip_async_pool_in_flight(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((size_t (*)(const kmip_async_pool *))f)(a[0].p);
 }
+static void call_kmip_async_pool_cancel(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((size_t (*)(const kmip_async_pool *, const void *))f)(a[0].p, a[1].p);
+}
 static void call_kmip_async_pool_size(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((size_t (*)(const kmip_async_pool *))f)(a[0].p);
@@ -2161,6 +2165,26 @@ static void call_kmip_listener_port(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((uint16_t (*)(const kmip_listener *))f)(a[0].p);
 }
+static void call_kmip_listener_address(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((char * (*)(const kmip_listener *))f)(a[0].p);
+}
+static void call_kmip_listener_incoming(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_listener *, kmip_incoming **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_incoming_peer(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((char * (*)(const kmip_incoming *))f)(a[0].p);
+}
+static void call_kmip_incoming_handshake(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_incoming *, kmip_connection **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_incoming_free(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(kmip_incoming *))f)(a[0].p);
+}
 static void call_kmip_listener_accept(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_listener *, kmip_connection **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -2438,6 +2462,10 @@ static void call_kmip_signing_key_public_key(void *f, const value *a, value *r) 
 static void call_kmip_signing_key_sign(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, bool, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, (uint32_t)a[3].u, a[4].b, a[5].p, (size_t)a[6].u, a[7].p, a[8].p);
+}
+static void call_kmip_signing_key_decrypt(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_signing_key *, kmip_client *, uint32_t, uint32_t, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, (uint32_t)a[3].u, a[4].p, (size_t)a[5].u, a[6].p, a[7].p);
 }
 static void call_kmip_signing_key_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3006,7 +3034,7 @@ static void call_kmip_agility_inventory_cbom(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, const char *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
 }
-_Static_assert(sizeof(kmip_agility_connection) == 80, "kmip_agility_connection");
+_Static_assert(sizeof(kmip_agility_connection) == 104, "kmip_agility_connection");
 _Static_assert(offsetof(kmip_agility_connection, size) == 0, "kmip_agility_connection.size");
 _Static_assert(offsetof(kmip_agility_connection, host) == 8, "kmip_agility_connection.host");
 _Static_assert(offsetof(kmip_agility_connection, port) == 16, "kmip_agility_connection.port");
@@ -3017,6 +3045,8 @@ _Static_assert(offsetof(kmip_agility_connection, version) == 48, "kmip_agility_c
 _Static_assert(offsetof(kmip_agility_connection, profile_product) == 56, "kmip_agility_connection.profile_product");
 _Static_assert(offsetof(kmip_agility_connection, profile_version) == 64, "kmip_agility_connection.profile_version");
 _Static_assert(offsetof(kmip_agility_connection, timeout_ms) == 72, "kmip_agility_connection.timeout_ms");
+_Static_assert(offsetof(kmip_agility_connection, options) == 80, "kmip_agility_connection.options");
+_Static_assert(offsetof(kmip_agility_connection, credentials) == 88, "kmip_agility_connection.credentials");
 static void call_kmip_agility_profile_load_file(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, kmip_agility_error **))f)(a[0].p, a[1].p);
@@ -3389,6 +3419,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_pool_new", call_kmip_async_pool_new, "pzpp", 'u'},
     {"kmip_async_pool_version", call_kmip_async_pool_version, "p", 'u'},
     {"kmip_async_pool_in_flight", call_kmip_async_pool_in_flight, "p", 'z'},
+    {"kmip_async_pool_cancel", call_kmip_async_pool_cancel, "pp", 'z'},
     {"kmip_async_pool_size", call_kmip_async_pool_size, "p", 'z'},
     {"kmip_async_pool_idle", call_kmip_async_pool_idle, "p", 'z'},
     {"kmip_async_pool_copy_tls_detail", call_kmip_async_pool_copy_tls_detail, "pu", 'p'},
@@ -3419,6 +3450,11 @@ static const struct function FUNCTIONS[] = {
     {"kmip_respond", call_kmip_respond, "psppp", 'u'},
     {"kmip_listener_bind", call_kmip_listener_bind, "ppp", 'u'},
     {"kmip_listener_port", call_kmip_listener_port, "p", 'h'},
+    {"kmip_listener_address", call_kmip_listener_address, "p", 'p'},
+    {"kmip_listener_incoming", call_kmip_listener_incoming, "ppp", 'u'},
+    {"kmip_incoming_peer", call_kmip_incoming_peer, "p", 'p'},
+    {"kmip_incoming_handshake", call_kmip_incoming_handshake, "ppp", 'u'},
+    {"kmip_incoming_free", call_kmip_incoming_free, "p", 'v'},
     {"kmip_listener_accept", call_kmip_listener_accept, "ppp", 'u'},
     {"kmip_listener_close", call_kmip_listener_close, "p", 'v'},
     {"kmip_listener_free", call_kmip_listener_free, "p", 'v'},
@@ -3487,6 +3523,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_signing_key_private_key", call_kmip_signing_key_private_key, "p", 'p'},
     {"kmip_signing_key_public_key", call_kmip_signing_key_public_key, "pp", 'p'},
     {"kmip_signing_key_sign", call_kmip_signing_key_sign, "ppuubpzpp", 'u'},
+    {"kmip_signing_key_decrypt", call_kmip_signing_key_decrypt, "ppuupzpp", 'u'},
     {"kmip_signing_key_free", call_kmip_signing_key_free, "p", 'v'},
     {"kmip_byok_wrap", call_kmip_byok_wrap, "ppupzppp", 'u'},
     {"kmip_transfer", call_kmip_transfer, "ppppppp", 'u'},

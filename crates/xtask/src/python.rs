@@ -982,12 +982,17 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
         "kmip_async_pool_copy_tls_detail"
+        | "kmip_async_pool_cancel"
         | "kmip_error_get_values"
+        | "kmip_listener_address"
+        | "kmip_listener_incoming"
+        | "kmip_signing_key_decrypt"
         | "kmip_vendor_tag_count"
         | "kmip_vendor_tag_at"
         | "kmip_vendor_value_count"
         | "kmip_vendor_value_at" => Some("1.4.0"),
         "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
+        _ if name.starts_with("kmip_incoming_") => Some("1.4.0"),
         _ if name.starts_with("kmip_blind_index_") => Some("1.3.0"),
         _ if name.starts_with("kmip_jws_") => Some("1.3.0"),
         _ if name.starts_with("kmip_signing_key_") => Some("1.3.0"),

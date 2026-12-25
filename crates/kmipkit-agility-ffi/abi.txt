@@ -133,6 +133,8 @@ struct-sized kmip_agility_connection
     const char * profile_product
     const char * profile_version
     uint64_t timeout_ms
+    const kmip_options * options
+    kmip_bytes credentials
 struct kmip_agility_created
     char * unique_identifier
     char * public_key

@@ -1842,8 +1842,8 @@ export interface LocateFields {
   /** *Offset Items*: skip this many matches first. */
   offsetItems?: number | null | undefined;
   /**
-   * *Storage Status Mask*: search online objects, archived ones or both
-   * (online only, if absent).
+   * *Storage Status Mask*: search online objects, archived ones,
+   * destroyed ones or any combination (online only, if absent).
    */
   storageStatusMask?: number | null | undefined;
   /**
@@ -2408,13 +2408,13 @@ export interface Pkcs11Fields {
    */
   interface?: string | null | undefined;
   /**
-   * *PKCS#11 Function*: the function, numbered as in the PKCS#11
-   * profile.
+   * *PKCS#11 Function*: the function, by its place in the list of
+   * functions of PKCS#11 3.0, from 1.
    */
   function?: number | null | undefined;
   /**
-   * *Correlation Value*: ties together the calls of one PKCS#11
-   * session; the server gives it in its first response.
+   * *Correlation Value*: the one an earlier response had, if any; it
+   * must be sent back.
    */
   correlationValue?: Uint8Array | null | undefined;
   /** *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says. */
@@ -2460,13 +2460,13 @@ export interface Pkcs11Response {
    */
   readonly interface: string | null;
   /**
-   * *PKCS#11 Function*: the function, numbered as in the PKCS#11
-   * profile.
+   * *PKCS#11 Function*: the function, by its place in the list of
+   * functions of PKCS#11 3.0, from 1.
    */
   readonly function: number;
   /**
-   * *Correlation Value*: ties together the calls of one PKCS#11
-   * session; the server gives it in its first response.
+   * *Correlation Value*: a value of the server's, which the next
+   * request must send back.
    */
   readonly correlationValue: Buffer | null;
   /** *PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says. */
@@ -3319,7 +3319,7 @@ export interface SetConstraintsResponse {
 export interface SetDefaultsFields {
   /**
    * *Defaults Information*: the new defaults. If absent, the server
-   * returns to its own.
+   * removes every default it had.
    * An item with tag `DefaultsInformation`.
    */
   defaultsInformation?: Item | null | undefined;

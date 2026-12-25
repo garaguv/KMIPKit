@@ -19,6 +19,15 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Fixed
+
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
+
 ### Added
 
 - `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time
@@ -37,6 +46,15 @@ says so, and the heading of the release gives the new number.
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- `kmip_listener_incoming`, `kmip_incoming_peer`, `kmip_incoming_handshake` and
+  `kmip_incoming_free`: accepting a connection apart from its TLS handshake, so that a slow
+  server holds no other; and `kmip_listener_address`, the whole address a listener is at
+  ([docs/c/server-requests.md](../../docs/c/server-requests.md)).
+- `kmip_signing_key_decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `kmip_async_pool_cancel`: cancels the requests in flight of an asynchronous pool that were
+  given with a `user`. Their completion functions are called with the new status
+  `KMIP_STATUS_CANCELLED`, which no time that ran out has.
 
 ## [1.3.0] - 2026-12-24
 

@@ -24,6 +24,12 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `close` and the settings of an `Envelope`, called from one of its own streams or from
   another function that its call calls (a trace), throw `IllegalStateException`, as
   those of a `Client` do: they waited for ever.
+- The documentation in the code of *Locate*, *PKCS#11*, *Set Defaults* and of retiring
+  an object says what KMIP and the servers tried do. No behaviour changes.
+- Moving keys between servers refuses a wrapping key whose *State* cannot be read: it was
+  taken for an *Active* one.
+- The hint of a refused connection says that HTTPS may be on another port, not that it
+  usually is: KMIP asks for 5696 for both.
 
 ### Added
 
@@ -41,6 +47,18 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   is not as KMIP defines it and what was expected, the byte where TTLV is wrong
   and why, the place where JSON or XML is, the versions a profile knows, what the
   wrapping of a key was doing, and where a profile is wrong.
+- The internal class that `kmipkit-agility` calls gives a `ClientOptions` to
+  another C library of KMIPKit.
+- `Listener.incoming()`, which gives an `Incoming` before the TLS handshake, and its `handshake()`: a slow
+  server holds no other; and `Listener.address()`, the whole address a listener is at
+  ([docs/java/server-requests.md](../../docs/java/server-requests.md)).
+- An RSA `KmipKey` decrypts with OAEP: with a `Cipher` of the `KmipProvider`, and with
+  `KmipKey.decrypt` ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+
+### Changed
+
+- Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
+  connection is closed. It went on, and only its answer was dropped.
 
 ## [1.3.0] - 2026-12-24
 

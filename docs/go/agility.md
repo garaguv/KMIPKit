@@ -16,9 +16,7 @@ recipe, keys by name with their rotation and the inventory, the store, and
 the central server with its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -342,7 +340,38 @@ the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `CreateKey`, take a `*kmipkit.Client`, and wait. A client
-lent by a `Pool` (`Acquire`) is one; a `Pool` itself or an `AsyncPool` is not.
+lent by a `Pool` (`Acquire`) is one; a `Pool` itself is not.
+
+### Without blocking a thread
+
+From 1.3.0 on, each has its pair with the same name and `Async` at the end,
+which takes a `*kmipkit.AsyncPool` where the other takes the client, and gives
+the same. The goroutine waits for the end, and no thread of the system waits
+with it, so thousands of them may be under way. The hook of the pool sees each
+request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.CreateKey`, `guard.Key` | `guard.CreateKeyAsync`, `guard.KeyAsync` |
+| `guard.Rotate`, `guard.RotateIfDue` | `guard.RotateAsync`, `guard.RotateIfDueAsync` |
+| `guard.Migrate`, `guard.Reencrypt` | `guard.MigrateAsync`, `guard.ReencryptAsync` |
+| `guard.SignDual`, `guard.VerifyDual` | `guard.SignDualAsync`, `guard.VerifyDualAsync` |
+| `guard.Inventory`, [`agility.ReadInventory`](#what-is-in-the-kms-without-policies) | `guard.InventoryAsync`, `agility.ReadInventoryAsync` |
+| [`agility.Certificates`, `agility.RenewCertificate`](#certificates-that-expire-and-their-renewal) | `agility.CertificatesAsync`, `agility.RenewCertificateAsync` |
+
+With both, `ctx` is looked at before each request: the one under way is waited
+for, within the [timeouts](settings.md#timeouts-and-retries) of the pool, because its
+answer may be the identifier of a new key.
+
+```go
+func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Guard) (string, error) {
+	rotated, err := guard.RotateAsync(ctx, pool, "orders-dek", "orders", nil)
+	if err != nil {
+		return "", err
+	}
+	return rotated.Created.UniqueIdentifier, nil
+}
+```
 
 ## Certificates that expire, and their renewal
 
@@ -771,9 +800,10 @@ a Locate by it finds 1 key(s), fake-1 among them: true
 
 ## With an asynchronous pool
 
-`CreateKey` takes a client and waits, so with an `AsyncPool` the program asks
-the guard for the request (`KeyRequest`) and gives it to `Go`, whose answer
-arrives on a channel. The hook is in the options of the pool: every connection
+[`CreateKeyAsync`](#without-blocking-a-thread) makes a key over an `AsyncPool`.
+To send the request itself, or with an older version, the program asks the
+guard for it (`KeyRequest`) and gives it to `Go`, whose answer arrives on a
+channel. The hook is in the options of the pool: every connection
 asks the same guard, on the thread of the pool
 ([`examples/policy_async`](../../bindings/go-agility/examples/policy_async/main.go)):
 
@@ -872,6 +902,27 @@ guards it gives, and keeps them up to date:
 the store's own, apart from the program's clients: `Host`, `Port`,
 `CAFile`, `CertificateFile` and `KeyFile` (both required: mutual TLS),
 `Version`, `ProfileProduct` and `ProfileVersion`, `Timeout`.
+
+`Connection.Options` takes the `Options` of the core, and nothing else
+beside it: the whole of a connection, over HTTPS, in JSON or XML, with a
+certificate from memory or in PKCS#12, credentials, a profile. The store
+reads the policies with it, and `Store.CheckWith` checks a KMS with it. A
+trace and a request hook are of a client, and are refused here. A profile is
+one that the crypto-agility library knows. A central server speaks TTLV over
+TLS only. From 1.3.0 on; it needs `kmipkit_agility_c` 1.3.0.
+
+```go
+func overHTTPS() (*agility.Store, error) {
+	source, err := agility.SourceKMIP(agility.Connection{Options: &kmipkit.Options{
+		Host: "kms.example.com", Port: 9998, HTTPS: true, Encoding: kmipkit.EncodingJSON,
+		CAFile: "ca.pem", CertificateFile: "client.pem", KeyFile: "client.key",
+	}}, []string{"payments"})
+	if err != nil {
+		return nil, err
+	}
+	return agility.NewStore(source, nil)
+}
+```
 
 A folder, changed while the program runs
 ([`examples/store`](../../bindings/go-agility/examples/store/main.go)):

@@ -623,6 +623,8 @@ internal struct KmipAgilityConnection
     public nint ProfileProduct;
     public nint ProfileVersion;
     public ulong TimeoutMs;
+    public nint Options;
+    public KmipBytes Credentials;
 }
 
 [StructLayout(LayoutKind.Sequential)]

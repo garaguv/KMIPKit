@@ -30,7 +30,8 @@ auto res = client.decapsulate(req);
 
 ## Advanced example
 
-Decapsulate with explicit ML-KEM parameters and store the resulting shared secret with a name and usage mask:
+Decapsulate with explicit ML-KEM parameters, and give the shared secret a name and the usage
+*Derive Key*, so that [Derive Key](derive-key.md) can make a key from it:
 
 ```cpp
 kmipkit::DecapsulateRequest req{};
@@ -40,9 +41,7 @@ req.cryptographic_parameters = kmipkit::Structures::cryptographic_parameters(
 req.data = kmipkit::Secret(ciphertext);
 req.attributes = kmipkit::Attributes{}
     .name("session-shared-secret")
-    .usage(
-        kmipkit::spec::CryptographicUsageMask::Encrypt
-            | kmipkit::spec::CryptographicUsageMask::Decrypt);
+    .usage(kmipkit::spec::CryptographicUsageMask::DeriveKey);
 
 auto res = client.decapsulate(req);
 ```

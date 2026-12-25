@@ -1,23 +1,30 @@
 # Envelope encryption
 
-Part of the [C guide](../c-abi.md). From 1.1.0 on. Data is sealed in the
-program with a key of its own, used once, and the KMS encrypts only that
-key with one of its keys. What it is, when to use it and when not, and
-what each setting costs, are in [envelope.md](../envelope.md); the bytes,
-in [the format](../envelope/format.md). This page is the C of it.
+Part of the [C guide](../c-abi.md). From 1.1.0 on.
+
+With envelope encryption the program seals the data itself, with a key of
+its own that it uses once, and the KMS encrypts only that key with one of
+its keys. This page is how to do it in C. What it is, when to use it and
+when not, and what each setting costs, are in [envelope.md](../envelope.md);
+the bytes, in [the format](../envelope/format.md).
 
 It is synchronous only. The example is
 [`examples/envelope.c`](../../crates/kmipkit-ffi/examples/envelope.c).
 
 ## Sealing and opening bytes
 
-`kmip_envelope_new` makes an envelope for the KMS key (its *Unique
-Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*).
-`kmip_envelope_seal` seals bytes with one *Encrypt* of the client, bound
-to a *context*: bytes of yours, not stored, that must be the same to open.
-`kmip_envelope_open` opens them with one *Decrypt*. Both fill a
-`kmip_buffer`; the opened data is erased when `kmip_buffer_free` frees
-it.
+| Function | What it does |
+|---|---|
+| `kmip_envelope_new` | Makes an envelope for a KMS key, named by its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*. |
+| `kmip_envelope_seal` | Seals bytes, with one *Encrypt* of the client. |
+| `kmip_envelope_open` | Opens them, with one *Decrypt* of the client. |
+
+Sealing binds the data to a *context*: bytes of yours that say where the
+data belongs. The context is not stored, and the same bytes are needed to
+open.
+
+Sealing and opening fill a `kmip_buffer`. The opened data is erased when
+`kmip_buffer_free` frees it.
 
 ```c
 static const char iban[] = "ES91 2100 0418 4502 0005 1332";
@@ -38,23 +45,27 @@ kmip_buffer_free(&sealed);
 kmip_envelope_free(envelope);
 ```
 
-Data that was changed, or a context or a KMS key that is not the one it
-was sealed with, fail with `KMIP_STATUS_INTEGRITY`, with one message that
-does not say which. Data sealed with a KMS key the envelope does not
-accept fails with `KMIP_STATUS_CONFIGURATION` before anything is sent.
-
 An envelope is used by many threads at once, each with its own client:
 `kmip_pool_get` gives them ([pools](pools.md)). Set it up before it is
 shared: its settings must not change while another thread uses it.
 
+## Errors
+
+| Status | When |
+|---|---|
+| `KMIP_STATUS_INTEGRITY` | The data was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which. |
+| `KMIP_STATUS_CONFIGURATION` | The data was sealed with a KMS key the envelope does not accept: it fails before anything is sent. Also a segment size out of its bounds, and a file or a stream that cannot be read or written. |
+| Any other | From the *Encrypt* or *Decrypt* of the client: the server, the connection, the request hook ([every status](errors.md#every-status)). |
+
 ## A column of a database
 
-Seal the value before it is bound to the statement and open it after it is
-read, with the table and the column in the context, so that a value copied
-to another column does not open there. The sealed bytes go to a binary
-column (`BYTEA`, `BLOB`), a missing value as `NULL`. What to know about a
-sealed column (its size, no search, rotation) is on the
-[page for every language](../field-encryption.md).
+Seal the value before it is bound to the statement, and open it after it is
+read. Put the table and the column in the context, so that a value copied
+to another column does not open there.
+
+The sealed bytes go to a binary column (`BYTEA`, `BLOB`), and a missing
+value is `NULL`. What to know about a sealed column (its size, no search,
+rotation) is on the [page for every language](../field-encryption.md).
 
 ```c
 static const char column[] = "customers.iban";
@@ -145,6 +156,9 @@ data, or to change its key:
 
 ## Settings
 
+Each is a function that takes the envelope. Call them before the envelope
+is shared between threads.
+
 | Function | What it does | Default |
 |---|---|---|
 | `kmip_envelope_accept` | Also opens data sealed with another KMS key: an older one, after a rotation. | Only the envelope's key. |
@@ -155,17 +169,19 @@ data, or to change its key:
 | `kmip_envelope_set_cache_data_keys` | Keeps up to `entries` opened data keys, each for `time_ms` milliseconds. Zero for either turns it off. | Off. |
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
-working**, until the time given passes. `kmip_envelope_clear_data_keys` (from 1.3.0 on)
-erases the data keys kept, so that the next call asks the KMS; any thread may call it, unlike the settings. What
-else these settings cost, and how to choose the numbers, is in
+working**, until the time given passes. `kmip_envelope_clear_data_keys`
+(from 1.3.0 on) erases the data keys kept, so that the next call asks the
+KMS. Unlike the settings, any thread may call it. What else these settings
+cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ## Streams
 
-`kmip_envelope_seal_stream` and `kmip_envelope_open_stream` read through a
-`kmip_read_function` and write through a `kmip_write_function`, a segment
-at a time, each with a context pointer of yours. A function returns 0, or
-any other number to fail the call (`KMIP_STATUS_CONFIGURATION`).
+`kmip_envelope_seal_stream` and `kmip_envelope_open_stream` work a segment
+at a time. They read through a function of yours, a `kmip_read_function`,
+and write through another, a `kmip_write_function`. Each is given a context
+pointer of yours. It returns 0, or any other number to fail the call
+(`KMIP_STATUS_CONFIGURATION`).
 
 ```c
 static int32_t read_file(void *context, uint8_t *buffer, size_t capacity, size_t *read)
@@ -197,10 +213,11 @@ the last of them: check that `fclose(out)` returns 0 before you trust the file.
 
 ## Files
 
-`kmip_envelope_seal_file` and `kmip_envelope_open_file` take two paths.
-The target is written to a new file beside it and renamed only at the
-end; when opening, that file can be read only by its owner (on Unix), and
-a failure removes it and leaves the target as it was.
+`kmip_envelope_seal_file` and `kmip_envelope_open_file` take two paths: the
+source and the target. The target is written whole or not at all: the bytes
+go to a new file beside it, renamed only at the end. When opening, only its
+owner can read that new file (on Unix), and a failure removes it and leaves
+the target as it was.
 
 ```c
 kmip_envelope *envelope = NULL; /* made as above */
@@ -212,12 +229,13 @@ if (kmip_envelope_open_file(envelope, client, "report.sealed", "report.pdf",
 
 ## Rotating the KMS key: rewrap
 
-`kmip_envelope_rewrap` gives the same sealed data for another KMS key:
-the KMS decrypts the data key with the old key and encrypts it with the
-new one. Only the key part changes; the data is copied, not decrypted,
-and the context is not needed. `kmip_envelope_rewrap_file` does it for a
-file (the target may be the source). The old key must be one the
-envelope accepts.
+`kmip_envelope_rewrap` gives the same sealed data for another KMS key. The
+KMS decrypts the data key with the old key and encrypts it with the new
+one. Only the key part changes: the data is copied, not decrypted, and the
+context is not needed. The old key must be one the envelope accepts.
+
+`kmip_envelope_rewrap_file` does it for a file. The target may be the
+source.
 
 ```c
 kmip_buffer sealed = KMIP_BUFFER_INIT; /* sealed with old-key-id */
@@ -239,12 +257,16 @@ kmip_envelope_free(rotated);
 ### Many files, and a run that can stop
 
 `kmip_envelope_rewrap_files` (from 1.2.0 on) moves many sealed files to the
-envelope's own key, in place. A file already under it is left alone; the
-others must be under a key the envelope accepts. The header of each file is
-read, every time, so after a stop you run it again and it goes on where it
-was. A file that fails is in the report with its error (lent with the
-report: never free it), and the other files still move. What the file keeps,
-and what to check before you destroy the old key:
+envelope's own key, in place:
+
+- A file already under that key is left alone. The others must be under a
+  key the envelope accepts.
+- The header of each file is read, every time. So after a stop you run it
+  again and it goes on where it was.
+- A file that fails is in the report with its error, and the other files
+  still move. The error is lent with the report: never free it.
+
+What the file keeps, and what to check before you destroy the old key:
 [envelope.md](../envelope.md#rotating-the-kms-key).
 
 ```c
@@ -268,10 +290,10 @@ kmip_envelope_free(rotated);
 ## What sealed data says of itself
 
 `kmip_envelope_info` (bytes) and `kmip_envelope_info_file` (a path) read
-the header without the KMS: a `kmip_sealed_info` with the KMS key it
-names, `segment_size`, `header_size`, `sealed_size` and
-`plaintext_size`, freed with `kmip_sealed_info_free`. Nothing of it is
-authenticated until the data is opened.
+the header without the KMS. They give a `kmip_sealed_info`, freed with
+`kmip_sealed_info_free`: the KMS key the data names (`key`),
+`segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing
+of it is authenticated until the data is opened.
 
 ```c
 kmip_buffer sealed = KMIP_BUFFER_INIT; /* sealed as above */

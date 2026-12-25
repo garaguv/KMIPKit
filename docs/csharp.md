@@ -23,7 +23,7 @@ static byte[] EncryptWithNewKey(ClientOptions options, byte[] data)
 | | |
 |---|---|
 | **KMIP** | 2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting. |
-| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](csharp/operations.md)); the 24 asked most also start with a shortcut named as in Rust, `client.CreateAesKey(256).WithName("k").Send()` ([shortcuts](csharp/shortcuts.md)). The server-to-client ones are answered ([guide](csharp/server-requests.md)). |
+| **Operations** | Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](csharp/operations.md)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName("k").Send()` ([shortcuts](csharp/shortcuts.md)). The server-to-client ones are answered ([guide](csharp/server-requests.md)). |
 | **On the wire** | TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`. |
 | **Shape** | A blocking `Client`, disposed with `using`. A `Pool` for threads. An `AsyncPool` whose methods return `Task<T>` and implements `IAsyncDisposable`. |
 | **How it is made** | The Rust library of this project behind its [C ABI](c-abi.md), called through source-generated `[LibraryImport("kmipkit_c")]` P/Invoke and `[UnmanagedCallersOnly]` callbacks. No C glue code, and NativeAOT compatible (`IsAotCompatible=true`). |

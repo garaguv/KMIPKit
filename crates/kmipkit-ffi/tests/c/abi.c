@@ -1564,9 +1564,16 @@ static void *accept_and_serve(void *argument)
     struct listening *listening = argument;
     kmip_connection *connection = NULL;
     kmip_error *error = NULL;
-    listening->status = kmip_listener_accept(listening->listener, &connection, &error);
+    /* What kmip_listener_accept does, in its two steps. */
+    kmip_incoming *incoming = NULL;
+    listening->status = kmip_listener_incoming(listening->listener, &incoming, &error);
+    char *before = kmip_incoming_peer(incoming);
+    if (listening->status == KMIP_STATUS_OK) {
+        listening->status = kmip_incoming_handshake(incoming, &connection, &error);
+    }
     if (listening->status == KMIP_STATUS_OK) {
         char *peer = kmip_connection_peer(connection);
+        CHECK(before != NULL && strcmp(before, peer) == 0);
         CHECK(peer != NULL && strncmp(peer, "127.0.0.1:", 10) == 0);
         kmip_string_free(peer);
         kmip_buffer certificate = KMIP_BUFFER_INIT;
@@ -1582,8 +1589,55 @@ static void *accept_and_serve(void *argument)
         fprintf(stderr, "listener: %s\n", kmip_error_message(error));
     }
     kmip_error_free(error);
+    kmip_string_free(before);
     kmip_connection_free(connection);
     return NULL;
+}
+
+/* A server that connects and says nothing holds nobody: the next one is
+ * accepted before its handshake is made. */
+static void test_incoming(void)
+{
+    kmip_error *error = NULL;
+    kmip_listener_options listen_at = KMIP_LISTENER_OPTIONS_INIT;
+    listen_at.address = "127.0.0.1:0";
+    listen_at.certificate_file = env("KMIP_TEST_SERVER_CERT");
+    listen_at.key_file = env("KMIP_TEST_SERVER_KEY");
+    listen_at.ca_file = env("KMIP_TEST_CA");
+    listen_at.accept_timeout_ms = 10000;
+    kmip_listener *listener = NULL;
+    OK(kmip_listener_bind(&listen_at, &listener, &error));
+    char expected[64];
+    snprintf(expected, sizeof expected, "127.0.0.1:%u", (unsigned)kmip_listener_port(listener));
+    char *address = kmip_listener_address(listener);
+    CHECK(address != NULL && strcmp(address, expected) == 0);
+    kmip_string_free(address);
+    CHECK(kmip_listener_address(NULL) == NULL && kmip_incoming_peer(NULL) == NULL);
+
+    struct sockaddr_in to = {0};
+    to.sin_family = AF_INET;
+    to.sin_addr.s_addr = inet_addr("127.0.0.1");
+    to.sin_port = htons(kmip_listener_port(listener));
+    int silent = socket(AF_INET, SOCK_STREAM, 0);
+    int gone = socket(AF_INET, SOCK_STREAM, 0);
+    CHECK(connect(silent, (struct sockaddr *)&to, sizeof to) == 0);
+    CHECK(connect(gone, (struct sockaddr *)&to, sizeof to) == 0);
+    kmip_incoming *first = NULL, *second = NULL;
+    OK(kmip_listener_incoming(listener, &first, &error));
+    OK(kmip_listener_incoming(listener, &second, &error));
+    close(gone);
+    /* The listener is not needed for the handshake. */
+    kmip_listener_free(listener);
+    kmip_connection *connection = NULL;
+    CHECK(kmip_incoming_handshake(second, &connection, &error) == KMIP_STATUS_TLS);
+    CHECK(connection == NULL && error != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    CHECK(kmip_incoming_handshake(NULL, &connection, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error_free(error);
+    kmip_incoming_free(first);
+    kmip_incoming_free(NULL);
+    close(silent);
 }
 
 static void test_listener(void)
@@ -2527,6 +2581,7 @@ struct outcomes {
     pthread_cond_t changed;
     int arrived;
     kmip_status last;
+    bool nothing_was_sent;
     char sent[8192];
 };
 
@@ -2551,6 +2606,7 @@ static void on_outcome(void *user, kmip_status status, const void *response,
     pthread_mutex_lock(&outcomes->lock);
     outcomes->arrived++;
     outcomes->last = status;
+    outcomes->nothing_was_sent = kmip_error_nothing_was_sent(error);
     /* What the echo server says it received. */
     const char *message = error != NULL ? kmip_error_result_message(error) : NULL;
     snprintf(outcomes->sent, sizeof outcomes->sent, "%s", message != NULL ? message : "");
@@ -2984,6 +3040,47 @@ static void test_async_pool_request_hook(void)
     kmip_async_pool_free(pool);
     tunnel_end(&tunnel);
     outcomes_end(&outcomes);
+}
+
+/* A request that the server does not answer is cancelled by its `user`, and
+ * so is one that waits for the connection, of which nothing was sent. */
+static void test_async_cancel(void)
+{
+    struct outcomes under_way, waiting, other;
+    struct tunnel tunnel;
+    outcomes_start(&under_way);
+    outcomes_start(&waiting);
+    outcomes_start(&other);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    CHECK(kmip_async_pool_cancel(pool, &under_way) == 0);
+    CHECK(kmip_async_pool_cancel(NULL, &under_way) == 0);
+    ask_versions(pool, NULL, &under_way);
+    wait_asked(&tunnel, 1);
+    ask_versions(pool, NULL, &waiting);
+    ask_versions(pool, NULL, &other);
+    CHECK(kmip_async_pool_in_flight(pool) == 3);
+
+    CHECK(kmip_async_pool_cancel(pool, &waiting) == 1);
+    CHECK(outcome(&waiting, 1) == KMIP_STATUS_CANCELLED);
+    CHECK(waiting.nothing_was_sent);
+    CHECK(tunnel.closed == 0);
+
+    CHECK(kmip_async_pool_cancel(pool, &under_way) == 1);
+    CHECK(outcome(&under_way, 1) == KMIP_STATUS_CANCELLED);
+    CHECK(!under_way.nothing_was_sent);
+    CHECK(tunnel.closed == 1);
+    /* Its transport is gone, and the one that nobody cancelled says so. */
+    CHECK(outcome(&other, 1) == KMIP_STATUS_CONNECTION);
+
+    /* Its answer comes late, and is dropped. */
+    answer_kept(&tunnel);
+    kmip_async_pool_free(pool);
+    CHECK(under_way.arrived == 1 && waiting.arrived == 1);
+    tunnel_end(&tunnel);
+    outcomes_end(&other);
+    outcomes_end(&waiting);
+    outcomes_end(&under_way);
 }
 
 static void test_async_transport(void)
@@ -4403,6 +4500,7 @@ int main(void)
     test_identifier_with_a_zero_byte();
     test_pending();
     test_listener();
+    test_incoming();
     test_listener_close();
     test_listener_handshake_timeout();
     test_listener_tls_settings();
@@ -4423,6 +4521,7 @@ int main(void)
     test_async_pool_changes();
     test_async_pool_changed_by_threads();
     test_async_pool_request_hook();
+    test_async_cancel();
     test_async_transport();
     test_async_pool_changes_in_flight();
     test_exchange_timeout();

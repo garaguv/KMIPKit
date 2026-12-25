@@ -96,7 +96,9 @@ const TYPES = new Map(
     .flatMap((source) =>
       [...source.matchAll(/^export (?:interface|class) (\w+)[^]*?\n\}/gm)].map(([body, name]) => [
         name!,
-        new Set([...body.matchAll(/^ {2}(?:readonly |get )?(\w+)[?]?[:(]/gm)].map(([, m]) => m!)),
+        new Set(
+          [...body.matchAll(/^ {2}(?:readonly |get |async )?(\w+)[?]?[:(]/gm)].map(([, m]) => m!),
+        ),
       ]),
     ),
 );

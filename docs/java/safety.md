@@ -28,7 +28,7 @@ What that changes for a Java program:
 
 ## Closing
 
-Eight classes own something native and are `AutoCloseable`. Open them in a
+Nine classes own something native and are `AutoCloseable`. Open them in a
 try-with-resources.
 
 | `close()` of | Does | Waits for |
@@ -39,6 +39,7 @@ try-with-resources.
 | `AsyncPool` | Stops taking requests, then closes its connections and its thread. | Every answer still expected. |
 | `Batch` | Frees the batch. | Nothing. |
 | `Listener` | Interrupts an `accept()` another thread is in (it throws `LISTENER_CLOSED` within a few milliseconds), then stops listening. | That `accept()` to return, which is at once ([stopping](server-requests.md#stopping)). |
+| `Incoming` | Closes the connection to the server, if its handshake was not made. | Nothing. |
 | `Connection` | Ends a `serve` another thread is in (it throws the kind `CONNECTION`), then closes the connection to the server. | That `serve` to return, which is at once unless a handler's function is running ([stopping](server-requests.md#stopping)). |
 | `Envelope` | Frees the envelope and erases the data keys it kept. | The calls running with it. |
 | `BlindIndex` | Frees the index and erases its key. | The calls running with it. |

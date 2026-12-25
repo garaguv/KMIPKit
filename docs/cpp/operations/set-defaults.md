@@ -76,7 +76,7 @@ req.defaults_information = all;
 
 | Field | Type | What it is |
 |---|---|---|
-| `defaults_information` | `std::optional<Item>` | *Defaults Information*: the new defaults. If absent, the server returns to its own. An item with tag `Tag::DefaultsInformation`. |
+| `defaults_information` | `std::optional<Item>` | *Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag::DefaultsInformation`. |
 
 ## The response
 

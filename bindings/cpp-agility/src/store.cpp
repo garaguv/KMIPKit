@@ -87,24 +87,26 @@ Source Source::folder(std::string_view path) {
 }
 
 Source Source::kmip(const Connection& connection, const std::vector<std::string>& names) {
-    const detail::CConnection server(connection);
     std::vector<const char*> pointers;
     for (const std::string& name : names) {
         c_text(name);
         pointers.push_back(name.c_str());
     }
     kmip_agility_source* source = nullptr;
-    call_c([&](auto error) {
-        return kmip_agility_source_kmip(
-            server.get(), pointers.data(), pointers.size(), &source, error);
+    detail::with_connection(connection, [&](const kmip_agility_connection* server) {
+        call_c([&](auto error) {
+            return kmip_agility_source_kmip(
+                server, pointers.data(), pointers.size(), &source, error);
+        });
     });
     return Source(source);
 }
 
 Source Source::central(const Connection& connection) {
-    const detail::CConnection server(connection);
     kmip_agility_source* source = nullptr;
-    call_c([&](auto error) { return kmip_agility_source_central(server.get(), &source, error); });
+    detail::with_connection(connection, [&](const kmip_agility_connection* server) {
+        call_c([&](auto error) { return kmip_agility_source_central(server, &source, error); });
+    });
     return Source(source);
 }
 
@@ -198,9 +200,10 @@ std::vector<Change> Store::refresh() const {
 void Store::check_with(std::string_view name, const Connection& connection) const {
     const auto store = detail::pointer(state_);
     const std::string named = c_text(name);
-    const detail::CConnection kms(connection);
-    call_c([&](auto error) {
-        return kmip_agility_store_check_with(store.get(), named.c_str(), kms.get(), error);
+    detail::with_connection(connection, [&](const kmip_agility_connection* kms) {
+        call_c([&](auto error) {
+            return kmip_agility_store_check_with(store.get(), named.c_str(), kms, error);
+        });
     });
 }
 

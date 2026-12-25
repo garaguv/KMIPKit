@@ -43,22 +43,15 @@ static void ListArchive(Client client)
         .Send().UniqueIdentifiers ?? [];
     foreach (Id id in archived)
     {
-        // The attributes can be read without recovering the object.
-        Attributes attributes = client.GetAttributes(id)
-            .WithAttribute(Tag.Name)
-            .WithAttribute(Tag.ArchiveDate)
-            .Send().Attributes!;
-        Item? since = attributes.First(Tag.ArchiveDate);
-        string date = since is null
-            ? ""
-            : DateTimeOffset.FromUnixTimeSeconds(since.DateTimeValue!.Value).ToString("O");
-        Console.WriteLine($"{id.Text} {attributes.Name()} {date}");
+        Console.WriteLine($"archived: {id.Text}");
     }
 }
 ```
 
 To look in both places, give `StorageStatusMask.OnLineStorage |
-StorageStatusMask.ArchivalStorage`.
+StorageStatusMask.ArchivalStorage`. To read or use one of them,
+[recover](recover.md) it first: KMIP asks for that before any other
+operation on an archived object.
 
 <!-- generated: reference -->
 

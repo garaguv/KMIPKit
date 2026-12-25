@@ -284,6 +284,6 @@ Guides: [what the server supports](connecting.md#what-the-server-supports),
 |---|---|
 | Several requests in one message | `client.batch()` ([batches](batches.md)) |
 | Taking an object out of use whatever its state | `client.retire(id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([the life of a key](keys.md#the-life-of-a-key)) |
-| *Put* and *Notify*, which only a server sends | `kmipkit::s2c::Handler` ([answering the server](server-requests.md)) |
+| Answering *Put* and *Notify*, which a server sends | `kmipkit::s2c::Handler` ([answering the server](server-requests.md)). A program that acts as a server sends them with `client.put(id, object)` and `client.notify(id, attributes)`, from 1.4.0 on |
 | A request built by hand | `client.send(&request)`, with any type that implements `protocol::operations::Operation` ([requests](requests.md#sending-any-request-send)) |
 | A check or a preview without sending | `call.validate()`, `call.preview()` ([diagnostics](diagnostics.md#checking-and-previewing-a-request)) |

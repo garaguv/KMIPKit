@@ -34,6 +34,7 @@ implements `IAsyncDisposable`). Always wrap them in `using` or `await using`:
 | `AsyncPool` (`Dispose` / `DisposeAsync`) | Stops accepting new requests, closes connections, stops native worker thread. | Every in-flight request and batch. |
 | `Batch` | Frees native batch handle. | Any active call on the batch. |
 | `Listener` | Signals `kmip_listener_close` so waiting `Accept()` throws `ErrorKind.ListenerClosed` promptly, then frees listener. | Any in-progress `Accept()`. Accepted `Connection`s are not touched. |
+| `Incoming` | Closes the inbound connection, if its handshake was not made. | Nothing. |
 | `Connection` | Ends an active `Serve(...)` (it fails with `ErrorKind.Connection`), then closes the accepted inbound connection. | That `Serve(...)`, which returns at once unless a handler's function is running. |
 | `Envelope` | Frees the envelope and erases the data keys it kept. | The calls running with it. |
 | `BlindIndex` | Frees the index and erases its key. | The calls running with it. |
@@ -125,8 +126,14 @@ Safety guarantees on every upcall:
   generation, zero runtime marshalling stubs).
 - All native callbacks use `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]`
   static function pointers (`delegate* unmanaged[Cdecl]<...>`).
-- No runtime reflection or dynamic code generation is used anywhere in the
-  library (not even for `ToString()`, `Equals()`, or `CNames` translation).
+- No code is generated at run time, and no member is looked up by reflection:
+  `ToString()` and `Equals()` are written out for each type. What the library
+  asks of reflection is the name of a type (`GetType().Name`, in the
+  `ToString()` of an exception and of a shortcut), the version of its assembly
+  and the resource `c-names.txt` embedded in it.
+- The analyzers of trimming and of NativeAOT run in every build, where a
+  warning is an error. No job of CI publishes a program with
+  `<PublishAot>true</PublishAot>` ([install](install.md)).
 
 ## When native code fails
 

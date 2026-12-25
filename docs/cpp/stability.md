@@ -28,23 +28,42 @@ result reason.
 `kmipkit::cpp` checks compatibility against `kmipkit_c` via
 `kmipkit::kExpectedAbiVersion` (`1`) and `kmipkit::check_abi()`. It runs with
 the `kmipkit_c` whose headers it was built with, or a newer one of the same ABI.
+
 An older one of the same ABI may lack functions, or not know an option ([the
-rules](../releases.md#the-abi-of-the-c-library)): the TLS and the message
-timeout of a listener, of 1.2.0, then throw `LibraryError`, and any other is
-ignored. What was added
-after 1.0.0 (`openssl_version` and the envelope in 1.1.0; `rewrap_files` and
-the `in_use` of the pools in 1.2.0; transfers, `Byok`, `KmipKey`, `JwsKey`,
-`BlindIndex`, and `reuse_data_key_bytes` and `clear_data_keys` of the envelope in
-1.3.0) is looked up when it is called instead of
-linked, so the binding still builds and runs with the older library, and only
-that call throws `LibraryError`. It cannot be looked up in a `kmipkit_c` linked
-statically: there the call throws too. `Connection::close()` never throws for this:
-with a library older than 1.2.0, or linked statically, it waits for the `serve()` in
-progress ([stopping](server-requests.md#stopping)).
+rules](../releases.md#the-abi-of-the-c-library)):
+
+- **A function added after 1.0.0** is looked up when it is called instead of
+  linked, so the binding still builds and runs with the older library, and only
+  that call throws `LibraryError`. It cannot be looked up in a `kmipkit_c`
+  linked statically: there the call throws too.
+
+  | `kmipkit_c` | What it brought |
+  |---|---|
+  | 1.1.0 | `openssl_version` and the envelope |
+  | 1.2.0 | `Envelope::rewrap_files` and the `in_use` of the pools |
+  | 1.3.0 | `Transfer`, `Byok`, `KmipKey`, `JwsKey`, `BlindIndex`, and `reuse_data_key_bytes` and `clear_data_keys` of the envelope |
+  | 1.4.0 | `AsyncPool::tls_details`, `Listener::incoming` and `address`, `KmipKey::decrypt`, `vendor_tags` and `vendor_values` |
+
+  Two do not throw: `Error::values()` is none with a library older than 1.4.0,
+  and `Connection::close()`, with one older than 1.2.0 or linked statically,
+  waits for the `serve()` in progress
+  ([stopping](server-requests.md#stopping)).
+- **An option the library does not know**: from 1.2.0 on, `kmipkit_c` refuses
+  it, and the call throws `InvalidArgumentError` with `the structure sets a
+  field this library does not know`. A `kmipkit_c` 1.0 or 1.1 ignores it
+  without a word, so the binding itself refuses with them (`LibraryError`) the
+  TLS settings and the message timeout of a listener, and
+  `ClientOptions::credentials`, of 1.4.0.
 
 ## Supported compilers and platforms
 
 - **C++ standard**: C++20 (`cxx_std_20`).
-- **Compilers**: GCC 11+, Clang 15+, Apple Clang 15+, MSVC 19.30+ (Visual Studio 2022).
+- **Compilers**: one of C++20 with its standard library (the headers use
+  `std::span` and `std::stop_token`). Every pull request builds and tests it
+  with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the
+  MSVC of `windows-latest`; no older compiler is tested.
 - **CMake**: 3.21+.
-- **Operating systems**: Linux (x86-64, aarch64), macOS (arm64, x86-64), Windows (x86-64).
+- **Operating systems**: Linux, macOS and Windows, on those three runners of
+  GitHub ([where it is tested](install.md#where-it-is-tested)). `kmipkit_c` is
+  released for Linux (x86-64, aarch64), macOS (arm64, x86-64) and Windows
+  (x86-64): on the two that the runners are not, the binding is not tested.

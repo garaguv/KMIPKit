@@ -17,9 +17,7 @@ with their rotation and the inventory, the store, and the central server with
 its commands.
 
 It also has migration, re-encryption, two signatures and the check of what
-a KMS can make. A store
-connects to its server with TTLV over mutual TLS, with a certificate and a key
-in PEM files (in Rust, with any client).
+a KMS can make.
 
 What crypto-agility does not do, in any language (it reads no
 calendar, rotates nothing by itself, destroys no key):
@@ -91,9 +89,9 @@ core's ([where](install.md#runtime-library-path)).
 |---|---|
 | `Policy` | A policy, read and checked: `Policy::from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. It does not change, and copies share it. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key (a `KeyRequest`), and `rotate_every`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or none for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both `from_pem`, of any algorithm. The program wipes the text of a private key (`kmipkit::secure_erase`). |
-| `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook()` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `decide`, `set_policy`, `set_mode`, `set_tag`, `policies()`. It moves and is not copied. |
+| `Guard` | Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook()` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](#keys-by-name-rotation-and-the-inventory), `on_finding`, `decide`, `set_policy`, `set_mode` and `mode()`, `set_tag` and `tag()`, `policies()`. Of a pair, `create_key` names the private key `name` and the public one `name` + `Guard::kPublicSuffix` (`-public`). It moves and is not copied. |
 | `Mode` | `Off`, `Warn` (only report), `Enforce`. |
-| `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default), `VendorAttribute`, `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
+| `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default, with the namespace `Guard::kTagNamespace`), `VendorAttribute` (`Guard::kTagVendor`, `Guard::kTagAttribute`), `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked), the operation, a message, and whether it was applied. |
 | `Created`, `KeyRequest` | The key `create_key` made; the request it sends, to send another way. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
@@ -204,7 +202,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.rotate_if_due(client, recipe, name, offset)` | The same if the key is older than the `rotate_every` of its recipe; if not, `std::nullopt`. |
 | `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
-| `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
+| `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0 they throw an `AgilityError` with `Status::Configuration`; with one linked statically they work on Linux, throw the same on Windows, and on macOS work only if the program exports `kmip_agility_inventory_export`, which is looked up by name there). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
@@ -322,8 +320,35 @@ the CBOM is CycloneDX 1.6: true
 ```
 
 These methods, like `create_key`, take a `Client`, and wait. A client lent by
-a `Pool` is one; an `AsyncPool` is not: call them on a thread of the
-program's, with a client of its own.
+a `Pool` is one.
+
+### Without blocking a thread
+
+From 1.4.0 on, each has its pair with the same name and `_async` at the end,
+which takes an `AsyncPool` where the other takes the client, and a
+`std::stop_token` at the end, which may be left out. It returns a `std::future`
+that gives, or throws, the same. What it is given is copied before it returns.
+The hook of the pool sees each request.
+
+| With a `Client` | With an `AsyncPool` |
+|---|---|
+| `guard.create_key`, `guard.key` | `guard.create_key_async`, `guard.key_async` |
+| `guard.rotate`, `guard.rotate_if_due` | `guard.rotate_async`, `guard.rotate_if_due_async` |
+| `guard.migrate`, `guard.reencrypt` | `guard.migrate_async`, `guard.reencrypt_async` |
+| `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_async`, `guard.verify_dual_async` |
+| `guard.inventory`, [`agility::inventory`](#what-is-in-the-kms-without-policies) | `guard.inventory_async`, `agility::inventory_async` |
+| [`agility::certificates`, `agility::renew_certificate`](#certificates-that-expire-and-their-renewal) | `agility::certificates_async`, `agility::renew_certificate_async` |
+
+```cpp
+std::future<agility::Rotated> rotation = guard.rotate_async(pool, "orders-dek", "orders");
+// The program does something else, and asks for the result when it needs it.
+std::cout << "the new key is " << rotation.get().created.unique_identifier << "\n";
+```
+
+A stop is looked at before each request, and the one under way is waited for:
+the future then throws a `CancelledError` (a `TimeoutError`). If the server had
+already made the new key, or the new certificate, it does not throw, and gives
+it, with what was left to do in its `problems`.
 
 ## Certificates that expire, and their renewal
 
@@ -708,9 +733,10 @@ a Locate by it finds 1 key(s), fake-1 among them: true
 
 ## With an asynchronous pool
 
-`create_key` takes a client and waits, so with an `AsyncPool` the program asks
-the guard for the request (`key_request`) and gives it to the pool, whose
-answer is a `std::future`. The hook is in the options of the pool: every
+[`create_key_async`](#without-blocking-a-thread) makes a key over an
+`AsyncPool`. To send the request itself, or with an older version, the program
+asks the guard for it (`key_request`) and gives it to the pool, whose answer is
+a `std::future`. The hook is in the options of the pool: every
 connection asks the same guard, on the thread of the pool
 ([`policy_async.cpp`](../../bindings/cpp-agility/examples/policy_async.cpp)):
 
@@ -804,6 +830,27 @@ const agility::Store store(
 client.set_request_hook(store.guard(agility::Mode::Enforce).hook());
 ```
 
+`Connection::options` takes the `ClientOptions` of the core, and nothing
+else beside it: the whole of a connection, over HTTPS, in JSON or XML, with
+a certificate from memory or in PKCS#12, credentials, a profile. The store
+reads the policies with it, and `Store::check_with` checks a KMS with it. A
+trace and a request hook are of a client, and are refused here. A profile is
+one that the crypto-agility library knows. A central server speaks TTLV over
+TLS only. From 1.4.0 on; it needs `kmipkit_agility_c` 1.3.0.
+
+```cpp
+agility::Connection kms;
+kms.options.emplace();
+kms.options->host = "kms.example.com";
+kms.options->port = 9998;
+kms.options->https = true;
+kms.options->encoding = Encoding::Json;
+kms.options->ca_file = "ca.pem";
+kms.options->certificate_file = "client.pem";
+kms.options->key_file = "client.key";
+const agility::Store store(agility::Source::kmip(kms, {"payments"}));
+```
+
 A folder, changed while the program runs
 ([`store.cpp`](../../bindings/cpp-agility/examples/store.cpp)):
 
@@ -833,6 +880,14 @@ static void told(const agility::Change& change) {
     }
 }
 ```
+
+`store.refresh()` returns what happened, a `Change` for each policy that
+changed, and `on_change` tells a listener the same: the `policy`, a `message`
+and the `kind`, which is `Applied`, `Invalid` (the previous version stays),
+`Unavailable`, `Available`, `Deprecated`, `Withdrawn` (the source no longer
+gives it) or `Kept` (it no longer gives it, and it stays in force).
+`store.policies()` is every policy the store holds, deprecated ones too, each
+a `Stored`: the `policy` and its `fingerprint`.
 
 The listener of `on_change` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the

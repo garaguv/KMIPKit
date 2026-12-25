@@ -101,7 +101,8 @@ for_both_clients! {
     }
 
     /// *PKCS#11*: calls a function of the PKCS#11 API on the server.
-    /// `function` is its number in the PKCS#11 profile.
+    /// `function` is its place in the list of functions of PKCS#11 3.0,
+    /// from 1.
     pub fn pkcs11(&mut self, function: u32) -> Call<'_, Pkcs11Request, Self> {
         Call::new(self, Pkcs11Request {
             interface: None,

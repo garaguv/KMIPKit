@@ -18,6 +18,13 @@ const RANGES = {
 /** The integer types of C that a value is checked against. */
 export type IntegerType = keyof typeof RANGES;
 
+/** `signal` of the options of a call, checked. */
+export function checkSignal(signal: unknown): void {
+  if (signal !== undefined && signal !== null && !(signal instanceof AbortSignal)) {
+    throw new TypeError(`signal is an AbortSignal, not ${kindOf(signal)}`);
+  }
+}
+
 /** What a value is, for the message of an error that says what it is not. */
 export function kindOf(value: unknown): string {
   if (value === null) return 'null';
