@@ -101,8 +101,9 @@ await main(async () => {
   const client = await Client.connect({
     ...options(),
     // 1. A trace: every message, as it is exchanged. The text has no secrets in
-    //    it (keys, data and passwords are shown as their size), so it can go to
-    //    a log. The function is called soon after: nothing waits for it.
+    //    it (keys and data are shown as their size, a password as "(hidden)"),
+    //    so it can go to a log. The function is called soon after: nothing
+    //    waits for it.
     trace: (event) => {
       console.error(`${event.text}\n`);
     },

@@ -42,7 +42,7 @@ const NOT_THERE: number[] = [
 ];
 
 async function erase(identifier: string): Promise<void> {
-  await client.destroy(identifier); // the key has to be Deactivated or Compromised
+  await client.destroy(identifier); // the key must not be Active
   await client.obliterate({ uniqueIdentifier: identifier });
   try {
     await client.getAttributes(identifier);

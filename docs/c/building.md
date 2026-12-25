@@ -205,7 +205,6 @@ CoreFoundation`.
 |---|---|---|
 | The program needs the library at run time | Yes | No |
 | A fix in KMIPKit reaches the program by | Installing the new library | Linking the program again |
-| Size (Linux x86-64, release, not stripped) | A library of about 11 MB | About 19 MB added to the program |
 | Built by the continuous integration | Yes | No: the command above was run by hand on Linux |
 
 Either way OpenSSL is the system's shared library, unless the library was

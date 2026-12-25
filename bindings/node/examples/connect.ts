@@ -47,7 +47,8 @@ await main(async () => {
   }
   if (process.env['KMIP_TRACE']) options.trace = trace;
 
-  // Connecting agrees on the newest KMIP version both ends speak.
+  // Connecting agrees on the KMIP version the server prefers of those both
+  // ends speak.
   const client = await Client.connect(options);
   try {
     console.log(`connected to ${host}, speaking KMIP ${versionName(client.version)}`);
