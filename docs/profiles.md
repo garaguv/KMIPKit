@@ -338,7 +338,7 @@ examples and test cases.
 | Masks (§5.4.1.6.4, §5.5.1.6.4) | the names of the bits: `"Encrypt\|Decrypt"`, in XML `"Encrypt Decrypt"` | `mask_names`: `MaskNames::Number` writes `12` | yes | `Number` |
 | A vendor's items (§5.4.1.3, §5.5.1.3: no name of their own) | hexadecimal | `extension_names`: `ExtensionNames::ByName` writes the names of the declared products | yes | `ByName` |
 | JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6) | JSON numbers and booleans: `10`, `true` | `json_numbers`: `JsonNumbers::Hexadecimal` writes `"0x0000000A"`, `"0x0000000000000001"` | yes | — |
-| JSON: Date-Time (§5.5.1.6.9) | ISO 8601 text in UTC | `json_date_times`: `JsonDateTimes::Hexadecimal` writes `"0x000000003A505520"` | yes | — |
+| JSON: Date-Time (§5.5.1.6.11) | ISO 8601 text in UTC | `json_date_times`: `JsonDateTimes::Hexadecimal` writes `"0x000000003A505520"` | yes | — |
 | The type of a structure (§5.4.1.4, §5.5.1.4: optional) | left out | `structure_types`: `StructureTypes::Written` writes `"type":"Structure"`, `type="Structure"` | yes | — |
 | XML namespace (§5.4: "if namespaces are required") | none | `xml_namespace`: `XmlNamespace::Written` puts the root element in `urn:oasis:tc:kmip:xmlns` | yes | — |
 

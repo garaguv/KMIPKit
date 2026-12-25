@@ -697,6 +697,8 @@ fn node_names(python: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     python
         .iter()
         .map(|(c, python)| (c.clone(), node_name(c, python)))
+        // Which Python has in asyncio, not in the package.
+        .chain([("kmip_async_pool_cancel".into(), "Call.signal".into())])
         .collect()
 }
 

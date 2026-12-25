@@ -50,9 +50,10 @@ func example(ctx context.Context, client *kmipkit.Client, privateKey, publicKey 
 	}
 	commonName := common.UniqueName("certificate")
 
-	// Certify the public key. Who signs is the server's choice: Cosmian KMS
-	// 5.30.0, without an issuer, signs with the private key of the same
-	// pair (self-signed).
+	// Certify the public key. The request names no authority, and KMIP
+	// leaves to the server which one signs then. Cosmian KMS 5.30.0 signs
+	// with the private key of the same pair (self-signed), which is why
+	// that key was made with Certificate Sign.
 	var subject []kmipkit.CertifyOption
 	if forCosmian() {
 		// A vendor's attribute is given as the item it is.

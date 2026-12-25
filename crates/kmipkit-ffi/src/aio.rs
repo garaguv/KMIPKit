@@ -462,12 +462,12 @@ pub unsafe extern "C" fn kmip_async_pool_in_flight(pool_pointer: *const kmip_asy
 /// `kmip_async_retire`...), and returns how many. From 1.4.0 on.
 ///
 /// Each still has its completion function called, once and on the thread of
-/// the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer arrived first. If it was still
-/// waiting for a connection nothing was sent
+/// the pool, soon after: with `KMIP_STATUS_CANCELLED`, unless its answer
+/// arrived first. If it was still waiting for a connection nothing was sent
 /// (`kmip_error_nothing_was_sent`). If not, the exchange is abandoned: its
-/// connection is closed, and the next request opens another. **Nothing is
-/// undone in the server**, which may have done the request, or be doing it.
-/// Over a `kmip_async_transport` it is closed, and the pool sends no more.
+/// connection is closed, and the next request opens another.
+/// **Nothing is undone in the server**, which may have done the request, or
+/// be doing it. Over a `kmip_async_transport` it is closed, and the pool sends no more.
 ///
 /// It does not wait, and may be called from any thread, a completion function
 /// included, and while `kmip_async_pool_free` waits, if a request with this

@@ -138,9 +138,9 @@ misbehave with the newer library:
 | Change | Breaks the ABI? |
 |---|---|
 | A function added; a structure, status, constant or event kind added | No |
-| A field added **at the end** of a structure that starts with `size` (requests, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`) | No: the library reads no more than `size` says, and writes no more into a `kmip_settings` it fills (in a list of `kmip_vendor`, it steps by `size`). **Yes** if it falls in the padding the structure had at its end (a tenth `bool` after nine): an older program's `size` covers those bytes, and it never set them |
-| A field added **at the end** of a response or `kmip_buffer` (they start with `size` too) | No: the library writes no more than `size` says |
-| A field added at the end of `kmip_event`, `kmip_profile_entry`, `kmip_probe_finding`, `kmip_probe_object` or `kmip_probe_lost` | No: the library allocates them, lends them and sets their `size` |
+| A field added **at the end** of a structure that starts with `size` (requests, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor`, `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transfer_options`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`) | No: the library reads no more than `size` says, and writes no more into a `kmip_settings` it fills (in a list of `kmip_vendor`, it steps by `size`). **Yes** if it falls in the padding the structure had at its end (a tenth `bool` after nine): an older program's `size` covers those bytes, and it never set them |
+| A field added **at the end** of a response, `kmip_buffer` or `kmip_profile_identity` (they start with `size` too) | No: the library writes no more than `size` says |
+| A field added at the end of `kmip_event`, `kmip_profile_entry`, `kmip_error_values`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` or `kmip_probe_lost` | No: the library allocates them, lends them and sets their `size` |
 | A function removed, renamed, or with another signature | **Yes** |
 | Any change to a value held inside a structure (`kmip_bytes`, `kmip_id`, `kmip_data`, the lists: no `size`) | **Yes** |
 | A field inserted, removed, reordered or retyped in any structure | **Yes** |
@@ -502,8 +502,8 @@ The key was also sent to the key servers, but do not count on them: use
 the file. keys.openpgp.org publishes a user ID only with a verified e-mail
 address, and this key has none, so it serves the key without one, which
 `gpg --recv-keys` skips (`contains no user ID - skipped`); keyserver.ubuntu.com
-had not found it when it was last tried
-([what was tried](decisions/0025-publishing-to-registries.md#record-before-the-first-release)).
+has it whole since 2026-12-10, a day after it was sent
+([what was tried then](decisions/0025-publishing-to-registries.md#record-before-the-first-release)).
 
 ## Making a release
 

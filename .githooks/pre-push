@@ -23,9 +23,10 @@ while read -r _local_ref local_sha _remote_ref remote_sha; do
 done
 
 # On a machine that limits builds to one at a time, wait for the others.
+lock=${KMIPKIT_BUILD_LOCK:-$HOME/.cache/kmipkit-build.lock}
 run() {
-    if [ -e "$HOME/.cache/kmipkit-build.lock" ] && command -v flock >/dev/null; then
-        flock "$HOME/.cache/kmipkit-build.lock" "$@"
+    if [ -e "$lock" ] && command -v flock >/dev/null; then
+        flock "$lock" "$@"
     else
         "$@"
     fi

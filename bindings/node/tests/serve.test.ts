@@ -166,7 +166,8 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
     }),
   ];
   waiting.abort(new Error('not needed'));
-  for (const other of others) await assert.rejects(other, /not needed/);
+  // All at once: one rejected before it is awaited would fail the test.
+  await Promise.all(others.map((other) => assert.rejects(other, /not needed/)));
   assert.equal(closed, 0);
   underWay.abort();
   await assert.rejects(first, { name: 'AbortError' });

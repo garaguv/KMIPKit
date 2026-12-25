@@ -58,8 +58,8 @@ persistent connection.
 
 ## A lost connection is opened again
 
-Servers close connections that stay idle, and networks drop them. A client
-made by `Client::builder(...).connect()` remembers how it connected, and
+A server may close a connection that stays idle, and a network may drop
+it. A client made by `Client::builder(...).connect()` remembers how it connected, and
 opens a new connection, speaking the KMIP version agreed the first time, in
 two cases. A client is never left unusable.
 
@@ -126,7 +126,7 @@ when it is dropped; each other language's guide says what its `close` is.
 A connection the client closes (a client dropped, a connection per request,
 an HTTPS response that says `Connection: close`) is closed as TLS asks:
 the client says so first (`close_notify`), without waiting for the server's
-answer. A server that closes without saying so, as many do, is understood
+answer. A server that closes without saying so is understood
 all the same: it is the end of the connection, not an error of its own,
 whichever version of OpenSSL the program is built with.
 

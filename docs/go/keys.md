@@ -104,8 +104,8 @@ A key pair is created in one request, with attributes for both halves and
 for each: the algorithm and the length, and `WithName` and `WithAttribute`,
 go in the common attributes; `WithKeyPairUsage(private, public)`,
 `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key.
-A name is of one object only, so give each key its own: `WithName` gives the
-same to both, which Utimaco ESKM 8.54.9 refuses:
+In KMIP a name is of one object only, and Utimaco ESKM 8.54.9 holds to it
+(`NOT_UNIQUE`), so give each key its own: `WithName` gives the same to both:
 
 ```go
 func rsaKeyPair(ctx context.Context, client *kmipkit.Client) (private, public kmipkit.ID, err error) {
@@ -506,9 +506,10 @@ func selfSigned(ctx context.Context, client *kmipkit.Client, publicKey kmipkit.I
 }
 ```
 
-KMIP does not say who signs the certificate: the server decides. Cosmian
-KMS 5.30.0 signs it with the private key of the same pair (self-signed)
-when the request names no issuer. The DER is what `crypto/x509` reads and
+The request names no authority, and KMIP leaves to the server which one
+signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+(self-signed), which is why `examples/certificate` makes that key with
+*Certificate Sign*. The DER is what `crypto/x509` reads and
 `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one.
 How the subject is given differs between servers: KMIP 2.x has an attribute
 per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its
