@@ -431,7 +431,12 @@ func errInCall(what string) error {
 
 // here is whether this goroutine has the turn: it is then in a function
 // that its call calls.
-func (t *turn) here() bool { return t.thread.Load() == uintptr(C.kmipkit_go_thread()) }
+func (t *turn) here() bool {
+	// Or the goroutine could move between the two, to the thread a call just left.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	return t.thread.Load() == uintptr(C.kmipkit_go_thread())
+}
 
 func (t *turn) leave() {
 	t.thread.Store(0)

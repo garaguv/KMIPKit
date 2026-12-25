@@ -616,6 +616,15 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.username = a.cTextOrNil(options.Username)
 	c.password = a.cTextOrNil(string(options.Password))
 	if len(options.Credentials) > 0 {
+		// It passes over what it does not know, and says nothing.
+		if C.kmipkit_go_connection_close_present() == 0 {
+			a.fail(&Error{
+				Kind: StatusConfiguration,
+				Message: libraryPrefix + "the C library is older than Options.Credentials, and would send " +
+					"every request without them: use kmipkit_c 1.4.0 or later",
+				NothingWasSent: true,
+			})
+		}
 		c.credentials = a.items(options.Credentials)
 	}
 	if options.Vendors != nil {

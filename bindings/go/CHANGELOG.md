@@ -20,6 +20,16 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- A copy of an `Envelope` or of a `BlindIndex` (`other := *envelope`) is the same
+  object, as the documentation says. Closing one freed what the other went on
+  using, and freed again.
+- The `Decrypter` of a `SigningKey` sends a nil ciphertext as an empty *Data*, and
+  refuses a key whose private identifier is empty (`StatusConfiguration`). It sent
+  neither, and with no identifier the server uses the last key of the connection.
+- A call of a `Client`, a `Connection` or an `AsyncPool` could, very rarely, be
+  taken for one made in a function of the same object, and fail with
+  `StatusInvalidArgument`: when its goroutine moved to the thread that such a
+  function had just left.
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
   whichever form it was written in (the text of KMIP 3.0 or the structure of KMIP 2.1),
   as a *Name* is: it was refused when the two differed. With the shared library 1.4.0.

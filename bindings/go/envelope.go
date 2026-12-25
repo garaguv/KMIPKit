@@ -48,6 +48,8 @@ type SealedInfo struct {
 // the calls running. From 1.1.0 on; with a kmipkit_c older than that,
 // NewEnvelope fails.
 type Envelope struct {
+	// self is the envelope NewEnvelope made: a copy of the struct is the same one.
+	self    *Envelope
 	mu      sync.RWMutex
 	handle  *C.kmip_envelope
 	cleanup runtime.Cleanup
@@ -58,6 +60,7 @@ type Envelope struct {
 // inCall is whether this goroutine is in a call of the envelope: in a function
 // that the call calls, where waiting for its end would be for ever.
 func (e *Envelope) inCall() bool {
+	e = original(e.self, e)
 	// Or the goroutine could move, and find the call of another.
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -69,6 +72,7 @@ func (e *Envelope) inCall() bool {
 // that a call calls has it already: asking again would wait for a Close that
 // waits for the call.
 func (e *Envelope) share() (leave func()) {
+	e = original(e.self, e)
 	if e.inCall() {
 		return func() {}
 	}
@@ -78,6 +82,7 @@ func (e *Envelope) share() (leave func()) {
 
 // alone has the envelope for a change or its end, after the calls running.
 func (e *Envelope) alone() error {
+	e = original(e.self, e)
 	if e.inCall() {
 		return argumentError("the envelope is in a call on this goroutine: a function it calls (a stream, a trace, a request hook, a transport) cannot close it or change its settings")
 	}
@@ -113,6 +118,7 @@ func NewEnvelope(key string) (*Envelope, error) {
 		return nil, newError(status, failure)
 	}
 	e := &Envelope{handle: handle}
+	e.self = e
 	e.cleanup = runtime.AddCleanup(e, func(handle *C.kmip_envelope) { C.kmipkit_go_envelope_free(handle) }, handle)
 	return e, nil
 }
@@ -122,6 +128,7 @@ func NewEnvelope(key string) (*Envelope, error) {
 // function that a call of the envelope calls (its reader or writer, the trace
 // of the client).
 func (e *Envelope) Close() error {
+	e = original(e.self, e)
 	if err := e.alone(); err != nil {
 		return err
 	}
@@ -137,11 +144,13 @@ func (e *Envelope) Close() error {
 // Closed is whether it is closed. While it is being closed, or a setting is
 // changed, it waits for that. From 1.3.0 on.
 func (e *Envelope) Closed() bool {
+	e = original(e.self, e)
 	defer e.share()()
 	return e.handle == nil
 }
 
 func (e *Envelope) set(f func(handle *C.kmip_envelope, a *arena, failure **C.kmip_error) C.kmip_status) error {
+	e = original(e.self, e)
 	if err := e.alone(); err != nil {
 		return err
 	}
@@ -165,6 +174,7 @@ func (e *Envelope) set(f func(handle *C.kmip_envelope, a *arena, failure **C.kmi
 // Accept also opens (and rewraps) data sealed with the KMS key key: an
 // older one, after a rotation.
 func (e *Envelope) Accept(key string) error {
+	e = original(e.self, e)
 	return e.set(func(handle *C.kmip_envelope, a *arena, failure **C.kmip_error) C.kmip_status {
 		text := a.cText(key)
 		if a.err != nil {
@@ -178,6 +188,7 @@ func (e *Envelope) Accept(key string) error {
 // by default: whoever can write sealed data then chooses the key it is
 // opened with.
 func (e *Envelope) AcceptAnyKey() error {
+	e = original(e.self, e)
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_accept_any_key(handle, failure)
 	})
@@ -186,6 +197,7 @@ func (e *Envelope) AcceptAnyKey() error {
 // SetSegmentSize is the size of the segments it seals, 16 bytes to 16
 // MiB; 64 KiB by default.
 func (e *Envelope) SetSegmentSize(bytes uint32) error {
+	e = original(e.self, e)
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_set_segment_size(handle, C.uint32_t(bytes), failure)
 	})
@@ -196,6 +208,7 @@ func (e *Envelope) SetSegmentSize(bytes uint32) error {
 // either turns it off, and more than 2^32 messages count as 2^32. A KMS key
 // revoked still seals until the time passes, or ClearDataKeys.
 func (e *Envelope) ReuseDataKey(messages uint64, time time.Duration) error {
+	e = original(e.self, e)
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
 		return C.kmipkit_go_envelope_set_reuse_data_key(handle, C.uint64_t(messages), envelopeMilliseconds(time), failure)
 	})
@@ -207,6 +220,7 @@ func (e *Envelope) ReuseDataKey(messages uint64, time time.Duration) error {
 // counts at its end. Zero turns the reuse off. Needs kmipkit_c 1.3.0 or
 // later.
 func (e *Envelope) ReuseDataKeyBytes(bytes uint64) error {
+	e = original(e.self, e)
 	if C.kmipkit_go_data_keys_present() == 0 {
 		return dataKeysMissing("ReuseDataKeyBytes")
 	}
@@ -221,6 +235,7 @@ func (e *Envelope) ReuseDataKeyBytes(bytes uint64) error {
 // ClearDataKeys; and the keys kept open for every client the envelope is
 // used with.
 func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
+	e = original(e.self, e)
 	if entries < 0 {
 		return argumentError("entries is negative: %d", entries)
 	}
@@ -234,6 +249,7 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 // For when the KMS key was revoked or a permission withdrawn. Needs kmipkit_c
 // 1.3.0 or later.
 func (e *Envelope) ClearDataKeys() error {
+	e = original(e.self, e)
 	if C.kmipkit_go_data_keys_present() == 0 {
 		return dataKeysMissing("ClearDataKeys")
 	}
@@ -265,6 +281,7 @@ func envelopeMilliseconds(time time.Duration) C.uint64_t {
 
 // call runs f with the envelope shared and the client held.
 func (e *Envelope) call(client *Client, f func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status) error {
+	e = original(e.self, e)
 	if client == nil {
 		return argumentError("no client")
 	}
@@ -307,6 +324,7 @@ func (a *arena) cBytes(data []byte) (*C.uint8_t, C.size_t) {
 
 // Seal seals data, bound to context, with one Encrypt of client.
 func (e *Envelope) Seal(client *Client, data, context []byte) ([]byte, error) {
+	e = original(e.self, e)
 	var sealed []byte
 	err := e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
 		d, dl := a.cBytes(data)
@@ -324,6 +342,7 @@ func (e *Envelope) Seal(client *Client, data, context []byte) ([]byte, error) {
 // Open opens sealed, which must have been sealed with context, with one
 // Decrypt of client (none if its data key is in the cache).
 func (e *Envelope) Open(client *Client, sealed, context []byte) (Secret, error) {
+	e = original(e.self, e)
 	var opened []byte
 	err := e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
 		s, sl := a.cBytes(sealed)
@@ -345,6 +364,7 @@ func (e *Envelope) Open(client *Client, sealed, context []byte) (Secret, error) 
 // changes, the data is copied, and the context is not needed. Its key must
 // be one this envelope accepts.
 func (e *Envelope) Rewrap(client *Client, sealed []byte, newKey string) ([]byte, error) {
+	e = original(e.self, e)
 	var rewrapped []byte
 	err := e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
 		s, sl := a.cBytes(sealed)
@@ -363,6 +383,7 @@ func (e *Envelope) Rewrap(client *Client, sealed []byte, newKey string) ([]byte,
 }
 
 func (e *Envelope) stream(seal bool, client *Client, reader io.Reader, writer io.Writer, context []byte) error {
+	e = original(e.self, e)
 	if reader == nil || writer == nil {
 		return argumentError("no reader or no writer")
 	}
@@ -390,6 +411,7 @@ func (e *Envelope) stream(seal bool, client *Client, reader io.Reader, writer io
 // a time. What a stream fails with, this fails with; what it panics with,
 // this panics with.
 func (e *Envelope) SealStream(client *Client, reader io.Reader, writer io.Writer, context []byte) error {
+	e = original(e.self, e)
 	return e.stream(true, client, reader, writer, context)
 }
 
@@ -397,10 +419,12 @@ func (e *Envelope) SealStream(client *Client, reader io.Reader, writer io.Writer
 // Bytes are written to writer before the end is verified: if this fails,
 // discard everything it wrote. OpenFile does that for files.
 func (e *Envelope) OpenStream(client *Client, reader io.Reader, writer io.Writer, context []byte) error {
+	e = original(e.self, e)
 	return e.stream(false, client, reader, writer, context)
 }
 
 func (e *Envelope) file(seal bool, client *Client, source, target string, context []byte) error {
+	e = original(e.self, e)
 	sealing := C.int(0)
 	if seal {
 		sealing = 1
@@ -418,6 +442,7 @@ func (e *Envelope) file(seal bool, client *Client, source, target string, contex
 // SealFile seals the file source into the file target, written beside it
 // and renamed at the end: whole or not at all.
 func (e *Envelope) SealFile(client *Client, source, target string, context []byte) error {
+	e = original(e.self, e)
 	return e.file(true, client, source, target, context)
 }
 
@@ -426,12 +451,14 @@ func (e *Envelope) SealFile(client *Client, source, target string, context []byt
 // once the last segment is verified: a failure leaves target as it was and
 // removes what was written.
 func (e *Envelope) OpenFile(client *Client, source, target string, context []byte) error {
+	e = original(e.self, e)
 	return e.file(false, client, source, target, context)
 }
 
 // RewrapFile is Rewrap of the file source into the file target, which may
 // be source: whole or not at all.
 func (e *Envelope) RewrapFile(client *Client, source, target, newKey string) error {
+	e = original(e.self, e)
 	return e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
 		s, t, key := a.cText(source), a.cText(target), a.cText(newKey)
 		if a.err != nil {
@@ -467,6 +494,7 @@ type RewrapFailure struct {
 // itself: a closed client or envelope, a path no C text can hold.
 // Needs kmipkit_c 1.2.0 or later.
 func (e *Envelope) RewrapFiles(client *Client, files []string) (RewrapReport, error) {
+	e = original(e.self, e)
 	if C.kmipkit_go_rewrap_files_present() == 0 {
 		return RewrapReport{}, &Error{
 			Kind:           StatusConfiguration,

@@ -339,7 +339,8 @@ func serveNext(listener *kmipkit.Listener, handler *kmipkit.Handler) error {
 ```
 
 `Incoming` fails as `Accept` does, but for the handshake. `Close` of an
-`*Incoming` whose handshake was not made closes its connection.
+`*Incoming` whose handshake was not made closes its connection, and `Closed()`
+says whether the handshake can no longer be made.
 
 ### Stopping
 
