@@ -73,6 +73,25 @@ jobs:
         run: |
           echo 'C:\Program Files\OpenSSL\bin' >> "$GITHUB_PATH"
           echo "$GITHUB_WORKSPACE\target\debug" >> "$GITHUB_PATH"
+      # The library of the TLS example, whose version is that of the baseline of
+      # its vcpkg.json. Not on Linux: there the BoringSSL in the program would
+      # answer for the OpenSSL of the system that this kmipkit_c uses.
+      - name: Build BoringSSL
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/boringssl"
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install --quiet nasm
+            triplet=arm64-osx-release
+          else
+            root="$(cygpath -m "$root")"
+            triplet=x64-windows-static-md-release
+          fi
+          "$VCPKG_INSTALLATION_ROOT/vcpkg" install --x-manifest-root=bindings/cpp/tests/boringssl \
+            --x-install-root="$root" --triplet="$triplet" --host-triplet="$triplet"
+          echo "BORINGSSL=$root/$triplet" >> "$GITHUB_ENV"
       - name: Configure, build, test, install
         shell: bash
         run: |
@@ -85,7 +104,8 @@ jobs:
           # The core's package, then that of crypto-agility, which builds the
           # core's again, inside.
           for package in cpp cpp-agility; do
-            cmake -S "bindings/$package" -B "build-$package" -DCMAKE_BUILD_TYPE=Release
+            cmake -S "bindings/$package" -B "build-$package" -DCMAKE_BUILD_TYPE=Release \
+              ${BORINGSSL:+-DKMIPKIT_CPP_BORINGSSL=ON "-DCMAKE_PREFIX_PATH=$BORINGSSL"}
             cmake --build "build-$package" --config Release --parallel
             ctest --test-dir "build-$package" -C Release --output-on-failure
             cmake --install "build-$package" --config Release --prefix "$RUNNER_TEMP/kmipkit-$package-install"

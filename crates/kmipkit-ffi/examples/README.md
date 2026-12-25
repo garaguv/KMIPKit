@@ -5,8 +5,7 @@ single file meant to be read from top to bottom and copied from; none needs
 any knowledge of the protocol. They are the examples of the Rust library
 ([`crates/kmipkit/examples`](../../kmipkit/examples)) written against the C
 header, [`kmipkit.h`](../include/kmipkit.h): the same names, the same steps, the
-same output. Three are C's own: `signing_key.c` (Rust has `tls_key.rs`, a TLS
-server) and the two of the probe. The guide of the C API is [`docs/c-abi.md`](../../../docs/c-abi.md),
+same output. Three are C's own: `signing_key.c` and the two of the probe. The guide of the C API is [`docs/c-abi.md`](../../../docs/c-abi.md),
 which shows `quickstart.c`, `batch.c`, `listener.c` and `profiles.c` with what
 they print.
 
@@ -31,6 +30,7 @@ they print.
 | [`post_quantum.c`](post_quantum.c) | Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](../../../docs/c/post-quantum.md)). It needs a KMIP 3.0 server; from 1.2.0 on |
 | [`jwt.c`](jwt.c) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own; any JOSE library verifies them ([the guide](../../../docs/c/jwt.md)). From 1.3.0 on |
 | [`signing_key.c`](signing_key.c) | The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool: it prints the public key and a signature, for any tool to verify ([the guide](../../../docs/c/platform-keys.md)). From 1.3.0 on |
+| [`tls_key.c`](tls_key.c) | A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux, with BoringSSL or AWS-LC, [which it needs](#the-tls-server) ([the guide](../../../docs/c/platform-keys.md)). From 1.4.0 on |
 | [`byok.c`](byok.c) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/c/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
 | [`transfer.c`](transfer.c) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/c/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
 | [`listener.c`](listener.c) | The other direction: listen for a server, and answer the *Put* and *Notify* it sends. Uses nothing of the others. |
@@ -75,6 +75,14 @@ cargo build -p kmipkit-ffi
 cmake -S crates/kmipkit-ffi/examples -B build/examples
 cmake --build build/examples
 ```
+
+### The TLS server
+
+`tls_key.c` needs BoringSSL or AWS-LC, so neither of the two above builds it. The build of the
+C++ package does, with its option `KMIPKIT_CPP_BORINGSSL`
+([how](../../../bindings/cpp/examples/README.md#building)): the program is `c_example_tls_key`.
+
+### What they share
 
 `portable.h` is what lets the examples be written once: the number of the
 process, a clock and threads, which are POSIX on Linux and macOS and the
@@ -163,7 +171,8 @@ it at work:
 repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`,
 `profiles`, `listener` and `post_quantum`, comparing what they print with the
 guide, and `envelope`, `jwt`, `signing_key`, `byok`, `transfer`, `probe` and
-`kmipkit_probe`, checking what they do. The other examples are built by CI with
+`kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and
+macOS ([`test_tls_key.cpp`](../../../bindings/cpp/tests/test_tls_key.cpp)). The other examples are built by CI with
 `make` and CMake, and run only against a real server, by hand.
 
 | Date | Server | Result |
