@@ -41,20 +41,15 @@ static void listArchive(Client client) {
         .with(request -> request.storageStatusMask(StorageStatusMask.ARCHIVAL_STORAGE))
         .send().uniqueIdentifiers();
     for (Id id : archived) {
-        // The attributes can be read without recovering the object.
-        Attributes attributes = client.getAttributes(id)
-            .attribute(Tag.NAME)
-            .attribute(Tag.ARCHIVE_DATE)
-            .send().attributes();
-        Item since = attributes.first(Tag.ARCHIVE_DATE);
-        System.out.println(id.text() + " " + attributes.name() + " "
-            + (since == null ? "" : java.time.Instant.ofEpochSecond(since.dateTimeValue())));
+        System.out.println("archived: " + id.text());
     }
 }
 ```
 
 To look in both places, give `StorageStatusMask.ON_LINE_STORAGE |
-StorageStatusMask.ARCHIVAL_STORAGE`.
+StorageStatusMask.ARCHIVAL_STORAGE`. To read or use one of them,
+[recover](recover.md) it first: KMIP asks for that before any other
+operation on an archived object.
 
 <!-- generated: reference -->
 
