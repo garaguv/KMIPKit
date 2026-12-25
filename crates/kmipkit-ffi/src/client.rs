@@ -10,11 +10,13 @@ use std::time::Duration;
 use zeroize::Zeroizing;
 
 use kmipkit::client::{
-    ClientBuilder, Connection, EnumerationNames, Event, ExtensionNames, IdentifierCheck,
-    JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Pool, PooledClient, Retry, Settings,
-    StructureTypes, TagNames, TextReading, UnreadableAttributes, Verdict, XmlNamespace,
+    ClientBuilder, Connection, EnumerationNames, Event, ExtensionNames, HeaderFields,
+    IdentifierCheck, JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Pool, PooledClient, Retry,
+    Settings, StructureTypes, TagNames, TextReading, TimeStamp, UnreadableAttributes, Verdict,
+    XmlNamespace,
 };
 use kmipkit::profiles;
+use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::RequestMessage;
 use kmipkit::spec::{self, Enumeration, Tag};
@@ -73,6 +75,91 @@ pub struct kmip_retry {
     /// Operations (`KMIP_OPERATION_*`) to repeat besides the ones that
     /// only read.
     pub also: kmip_list<u32>,
+}
+
+/// Fields of the *Request Header* that only a program can say, for every
+/// request of a connection (`kmip_options.header_fields`) or for one call or
+/// batch (`kmip_call.header_fields`), whose fields come before the
+/// connection's one by one. The library writes none by itself, but the *Time
+/// Stamp* of a *Put* or a *Notify*. The rest of the header is not the
+/// program's: the version, the credentials and the number of requests are the
+/// library's to write.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_header_fields {
+    /// `sizeof(kmip_header_fields)`: set by `KMIP_HEADER_FIELDS_INIT`.
+    pub size: usize,
+    /// *Maximum Response Size*: the most bytes of TTLV the program is able
+    /// to receive in the response. A server that would answer with more
+    /// refuses instead, with *Response Too Large*
+    /// (`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`). It is never said from
+    /// `kmip_options.max_message_size`, which is what the library reads and
+    /// not what the server writes. 0: not said.
+    pub maximum_response_size: i32,
+    /// *Attestation Capable Indicator*: whether the client is able to
+    /// produce an attestation, should the server ask for one. Null: not
+    /// said.
+    pub attestation_capable: *const bool,
+    /// *Attestation Type* (`KMIP_ATTESTATION_TYPE_*`): the kinds of
+    /// attestation the client supports. Empty: not said.
+    pub attestation_types: kmip_list<u32>,
+    /// *Server Correlation Value*: the text a server gave for its logs, in a
+    /// request that goes with an earlier answer of it. Null: not said.
+    pub server_correlation_value: *const c_char,
+    /// `KMIP_TIME_STAMP_*`: whether the header has a *Time Stamp*. 0: not
+    /// said, which is none but in a *Put* or a *Notify*, where KMIP requires
+    /// it.
+    pub time_stamp: u32,
+    /// The time of `KMIP_TIME_STAMP_AT`, in seconds since the Unix epoch.
+    pub time_stamp_at: i64,
+}
+
+/// The header has no *Time Stamp*.
+pub const KMIP_TIME_STAMP_OMITTED: u32 = 1;
+/// The *Time Stamp* is the time of this machine when the message is made.
+pub const KMIP_TIME_STAMP_NOW: u32 = 2;
+/// The *Time Stamp* is `time_stamp_at`.
+pub const KMIP_TIME_STAMP_AT: u32 = 3;
+
+/// The header fields of a call or of the options; none if null.
+///
+/// # Safety
+/// `given` is null or points to a `kmip_header_fields` that keeps the rules
+/// of the header.
+pub(crate) unsafe fn header_fields_of(
+    given: *const kmip_header_fields,
+) -> Result<HeaderFields, Failure> {
+    let mut fields = HeaderFields::new();
+    if given.is_null() {
+        return Ok(fields);
+    }
+    let at = |failure: Failure| failure.at("header_fields");
+    // SAFETY: the caller's promise.
+    let given = unsafe { memory::sized(given) }.map_err(at)?;
+    if given.maximum_response_size != 0 {
+        fields = fields.maximum_response_size(given.maximum_response_size);
+    }
+    // SAFETY: null or a value of the caller.
+    fields.attestation_capable = unsafe { given.attestation_capable.as_ref() }.copied();
+    // SAFETY: a list of the caller.
+    for number in unsafe { given.attestation_types.values() } {
+        fields = fields.attestation_type(Enumerated::from_value(*number));
+    }
+    // SAFETY: null or C text of the caller.
+    fields.server_correlation_value =
+        unsafe { memory::text(given.server_correlation_value) }.map_err(at)?;
+    fields.time_stamp = match given.time_stamp {
+        0 => None,
+        KMIP_TIME_STAMP_OMITTED => Some(TimeStamp::Omitted),
+        KMIP_TIME_STAMP_NOW => Some(TimeStamp::Now),
+        KMIP_TIME_STAMP_AT => Some(TimeStamp::At(given.time_stamp_at)),
+        _ => {
+            return Err(Failure::argument(
+                "header_fields.time_stamp is not one of KMIP_TIME_STAMP_*",
+            ));
+        }
+    };
+    Ok(fields)
 }
 
 /// A product of a vendor the server is, so that its extensions have names.
@@ -355,6 +442,9 @@ pub struct kmip_options {
     /// freed; the caller frees its items. One that is not a credential of
     /// any version of `versions` fails with `KMIP_STATUS_INVALID_ARGUMENT`.
     pub credentials: kmip_list<*const kmip_item>,
+    /// Fields of the header of every request, but those that agree on the
+    /// version. Null: none. It is copied.
+    pub header_fields: *const kmip_header_fields,
 }
 
 /// KMIP 2.0.
@@ -1873,7 +1963,9 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if let Some(hook) = request_hook(options.request_hook, options.request_hook_user) {
         builder = builder.request_hook(hook);
     }
-    Ok(builder)
+    // SAFETY: null or fields of the caller, which start with their size.
+    let header_fields = unsafe { header_fields_of(options.header_fields) }?;
+    Ok(builder.header_fields(header_fields))
 }
 
 /// Refuses a null place for a result: checked before anything is opened

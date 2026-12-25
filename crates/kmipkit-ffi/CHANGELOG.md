@@ -30,6 +30,14 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `kmip_send_operation`, `kmip_async_send_operation` and `kmip_batch_add_operation`: an operation of a vendor
+  (`0x80000000` to `0x8FFFFFFF`) by its number and the fields of its payload
+  ([vendors](../../docs/c/vendors.md#operations-of-a-vendor)). `kmip_batch_get_payload` gives the payload of any request of a batch as the server sent it.
+- `kmip_header_fields`, in `kmip_options` and in `kmip_call`: the fields of the request
+  header only the program knows, such as the *Maximum Response Size*
+  ([settings](../../docs/c/options.md#the-fields-of-the-request-header)).
+- `kmip_batch_set_any_order`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
 - `credentials` of `kmip_options`: credentials of any type (device, attestation, one-time
   password, ticket...) sent by every connection made with the options, those of a pool,
   synchronous or asynchronous, included. A probe takes one, of any type

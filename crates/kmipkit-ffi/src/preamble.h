@@ -41,8 +41,8 @@
  *
  *   Every structure the caller allocates starts with its size, so that the
  *   library can grow it: those the caller fills (requests, options,
- *   kmip_retry, kmip_vendor, kmip_transport, kmip_async_transport,
- *   kmip_handler) and those the library fills (responses, kmip_settings,
+ *   kmip_retry, kmip_header_fields, kmip_vendor, kmip_transport,
+ *   kmip_async_transport, kmip_handler) and those the library fills (responses, kmip_settings,
  *   kmip_buffer). Always start from the _INIT macro, which sets it and leaves
  *   the rest at zero; each element of an array of kmip_vendor has it too.
  *   Only the values held inside another structure (kmip_bytes, kmip_id,

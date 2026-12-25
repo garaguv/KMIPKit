@@ -6,13 +6,15 @@
 
 use std::ffi::c_void;
 
-use kmipkit::client::{Batch, BatchResults, Receipt, Settings};
+use kmipkit::client::{Batch, BatchResults, HeaderFields, Receipt, Settings};
 use kmipkit::protocol::operations::{Operation, Response};
 use kmipkit::spec::{AsynchronousIndicator, BatchErrorContinuationOption, Enumeration};
+use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error};
 
 use crate::client::kmip_client;
 use crate::convert::Context;
+use crate::item::kmip_item;
 use crate::memory::kmip_bytes;
 use crate::operations::{self, Structure, Visitor, kmip_call};
 use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
@@ -44,6 +46,9 @@ pub(crate) trait Outcome: Send {
         response: *mut c_void,
         context: Context,
     ) -> Result<(), Failure>;
+
+    /// The payload of the response as the server sent it.
+    fn payload(&self, results: &BatchResults) -> Result<Ttlv, Failure>;
 }
 
 struct Request<Rq: Structure, Rs> {
@@ -112,6 +117,71 @@ where
         // this operation as far as C lets it: by the number the caller gave.
         unsafe { operations::give::<Rs>(response, &result, context) }
     }
+
+    fn payload(&self, results: &BatchResults) -> Result<Ttlv, Failure> {
+        Ok(results.payload(&self.receipt)?)
+    }
+}
+
+/// A request of an operation of a vendor.
+struct VendorRequest {
+    operation: u32,
+    payload: Vec<Ttlv>,
+}
+
+/// How to read its result: only as an item.
+struct VendorResult {
+    operation: u32,
+    receipt: Receipt<Ttlv>,
+}
+
+impl VendorRequest {
+    fn add_to<C>(
+        &self,
+        batch: &mut Batch<'_, C>,
+        ephemeral: bool,
+    ) -> Result<Box<dyn Outcome>, Error> {
+        let receipt = batch.add_operation(self.operation, self.payload.clone())?;
+        if ephemeral {
+            batch.ephemeral(&receipt)?;
+        }
+        Ok(Box::new(VendorResult {
+            operation: self.operation,
+            receipt,
+        }))
+    }
+}
+
+impl Waiting for VendorRequest {
+    fn add(&self, batch: &mut Batch<'_>, ephemeral: bool) -> Result<Box<dyn Outcome>, Error> {
+        self.add_to(batch, ephemeral)
+    }
+
+    #[cfg(feature = "async")]
+    fn add_async(
+        &self,
+        batch: &mut Batch<'_, kmipkit::aio::Client>,
+        ephemeral: bool,
+    ) -> Result<Box<dyn Outcome>, Error> {
+        self.add_to(batch, ephemeral)
+    }
+}
+
+impl Outcome for VendorResult {
+    fn operation(&self) -> u32 {
+        self.operation
+    }
+
+    fn give(&self, _: &BatchResults, _: *mut c_void, _: Context) -> Result<(), Failure> {
+        Err(Failure::argument(
+            "the result of an operation of a vendor has no structure: read it with \
+             kmip_batch_get_payload",
+        ))
+    }
+
+    fn payload(&self, results: &BatchResults) -> Result<Ttlv, Failure> {
+        Ok(results.payload(&self.receipt)?)
+    }
 }
 
 /// A batch being filled. It belongs to the client it was made for, which
@@ -131,6 +201,10 @@ pub struct kmip_batch {
     pub(crate) timeout: Option<Option<std::time::Duration>>,
     /// `kmip_call.client_correlation_value`, read.
     pub(crate) client_correlation_value: Option<String>,
+    /// `kmip_call.header_fields`, read.
+    pub(crate) header_fields: HeaderFields,
+    /// `kmip_batch_set_any_order`.
+    pub(crate) any_order: bool,
 }
 
 impl kmip_batch {
@@ -145,6 +219,8 @@ impl kmip_batch {
             settings: Settings::new(),
             timeout: None,
             client_correlation_value: None,
+            header_fields: HeaderFields::new(),
+            any_order: false,
         }
     }
 }
@@ -228,10 +304,27 @@ pub unsafe extern "C" fn kmip_batch_set_asynchronous(
     })
 }
 
+/// Whether the server may perform the requests in any order, and not in the
+/// one they were added in (the *Batch Order Option*, false): for requests
+/// that do not depend on one another. None of them may name the object of
+/// another by the *ID Placeholder*. KMIP 2.0 and 2.1 only: in 3.0, where the
+/// field does not exist, sending the batch fails before anything is sent.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_batch_set_any_order(
+    batch_pointer: *mut kmip_batch,
+    any_order: bool,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        batch(batch_pointer)?.any_order = any_order;
+        Ok(())
+    })
+}
+
 /// Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
-/// `asynchronous`, as `kmip_batch_set_asynchronous`, and its settings
-/// (`tag_names`, `mask_names`...), which come before those of the
-/// connection for the message of the batch. A batch has no fields of a
+/// `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
+/// (`tag_names`, `mask_names`...) and its `header_fields`, which come before
+/// those of the connection for the message of the batch. A batch has no fields of a
 /// vendor of its own nor values sent as given: `extensions` and
 /// `values_as_given` must be empty.
 #[unsafe(no_mangle)]
@@ -255,6 +348,8 @@ pub unsafe extern "C" fn kmip_batch_set_call(
         // SAFETY: null or C text of the caller (kmipkit.h).
         let correlation = unsafe { crate::memory::text(call.client_correlation_value) }
             .map_err(|failure| failure.at("client_correlation_value"))?;
+        // SAFETY: null or fields of the caller, which start with their size.
+        let header_fields = unsafe { crate::client::header_fields_of(call.header_fields) }?;
         if call.asynchronous != 0 {
             let indicator =
                 AsynchronousIndicator::from_value(call.asynchronous).ok_or_else(|| {
@@ -269,6 +364,7 @@ pub unsafe extern "C" fn kmip_batch_set_call(
         if correlation.is_some() {
             batch.client_correlation_value = correlation;
         }
+        batch.header_fields = header_fields.or(&batch.header_fields);
         Ok(())
     })
 }
@@ -322,6 +418,38 @@ pub unsafe extern "C" fn kmip_batch_add(
                 context,
             },
         )??;
+        if !receipt.is_null() {
+            // SAFETY: the caller gave a place for one number.
+            unsafe { receipt.write(index) };
+        }
+        Ok(())
+    })
+}
+
+/// Adds a request of an operation of a vendor, as `kmip_send_operation`
+/// takes it: `operation` from 0x80000000 to 0x8FFFFFFF, and `payload` a
+/// *Request Payload* item, which is copied, or null. `receipt` receives what
+/// to give to `kmip_batch_get_payload`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_batch_add_operation(
+    batch_pointer: *mut kmip_batch,
+    operation: u32,
+    payload: *const kmip_item,
+    receipt: *mut usize,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let batch = batch(batch_pointer)?;
+        let index = batch.waiting.len();
+        if operation >> 28 != 0x8 {
+            return Err(Failure::argument(
+                "operation is not one of a vendor, which are 0x80000000 to 0x8FFFFFFF",
+            ));
+        }
+        batch.waiting.push(Box::new(VendorRequest {
+            operation,
+            payload: operations::vendor_payload(payload)?,
+        }));
         if !receipt.is_null() {
             // SAFETY: the caller gave a place for one number.
             unsafe { receipt.write(index) };
@@ -386,6 +514,10 @@ pub unsafe extern "C" fn kmip_batch_send(
         if let Some(value) = &batch.client_correlation_value {
             real = real.client_correlation_value(value);
         }
+        real = real.header_fields(batch.header_fields.clone());
+        if batch.any_order {
+            real = real.any_order();
+        }
         let mut outcomes = Vec::with_capacity(batch.waiting.len());
         let ephemeral = std::mem::take(&mut batch.ephemeral);
         for (index, waiting) in batch.waiting.drain(..).enumerate() {
@@ -431,6 +563,30 @@ pub unsafe extern "C" fn kmip_batch_get(
             ));
         }
         outcome.give(&sent.results, response, sent.context)
+    })
+}
+
+/// The payload of the response to the request with receipt `receipt`, as the
+/// server sent it, or why there is none, as `kmip_batch_get` says it: a
+/// *Response Payload* item for the caller to free with `kmip_item_free`. It
+/// is how the answer to an operation of a vendor is read
+/// (`kmip_batch_add_operation`); for any other request it is what
+/// `kmip_send_raw` is for one alone.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_batch_get_payload(
+    results_pointer: *const kmip_batch_results,
+    receipt: usize,
+    payload: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let sent = results(results_pointer)?;
+        crate::client::place_for(payload)?;
+        let outcome = sent
+            .outcomes
+            .get(receipt)
+            .ok_or_else(|| Failure::argument("the receipt is not of this batch"))?;
+        crate::client::hand_over(payload, outcome.payload(&sent.results)?)
     })
 }
 

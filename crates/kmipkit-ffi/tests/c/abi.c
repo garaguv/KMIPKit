@@ -2173,6 +2173,155 @@ static void test_client_correlation_value(void)
     kmip_client_free(client);
 }
 
+/* The kmip_header_fields of a kmip_call are in the header that arrives. */
+static void test_header_fields(void)
+{
+    kmip_client *client = echo_client(options(), KMIP_ENCODING_XML);
+    const uint32_t types[] = {KMIP_ATTESTATION_TYPE_TPM_QUOTE};
+    const bool capable = false;
+    kmip_header_fields fields = KMIP_HEADER_FIELDS_INIT;
+    fields.maximum_response_size = 4096;
+    fields.attestation_capable = &capable;
+    fields.attestation_types.items = types;
+    fields.attestation_types.count = 1;
+    fields.server_correlation_value = "answer-1";
+    fields.time_stamp = KMIP_TIME_STAMP_AT;
+    fields.time_stamp_at = 7;
+    kmip_call call = KMIP_CALL_INIT;
+    char *sent = echoed_create(client, &call);
+    CHECK(strstr(sent, "MaximumResponseSize") == NULL && strstr(sent, "TimeStamp") == NULL);
+    free(sent);
+    call.header_fields = &fields;
+    sent = echoed_create(client, &call);
+    CHECK(strstr(sent, "MaximumResponseSize") != NULL && strstr(sent, "4096") != NULL);
+    CHECK(strstr(sent, "AttestationCapableIndicator") != NULL);
+    CHECK(strstr(sent, "AttestationType") != NULL);
+    CHECK(strstr(sent, "answer-1") != NULL);
+    CHECK(strstr(sent, "1970-01-01T00:00:07") != NULL);
+    free(sent);
+
+    /* A size no response has, and a time stamp that is none, are refused. */
+    kmip_item *payload = NULL;
+    kmip_error *error = NULL;
+    fields.maximum_response_size = -1;
+    CHECK(kmip_send_operation(client, 0x80000001u, NULL, &call, &payload, &error) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    kmip_error_free(error);
+    error = NULL;
+    fields.maximum_response_size = 0;
+    fields.time_stamp = 9;
+    CHECK(kmip_send_operation(client, 0x80000001u, NULL, &call, &payload, &error) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error_free(error);
+    CHECK(payload == NULL);
+    kmip_client_free(client);
+}
+
+/* The operation of a vendor the test server has: it answers its payload. */
+#define VENDOR_OPERATION 0x80000001u
+
+static bool says_hello(const kmip_item *payload)
+{
+    kmip_bytes said = kmip_item_get_text(kmip_item_child(payload, KMIP_TAG_COMMENT));
+    return kmip_item_tag(payload) == KMIP_TAG_RESPONSE_PAYLOAD && said.len == 5 &&
+           memcmp(said.data, "hello", 5) == 0;
+}
+
+static void on_vendor(void *user, kmip_status status, const void *response,
+                      const kmip_error *error)
+{
+    /* Read once the pool is freed, which waits for this. */
+    *(bool *)user = status == KMIP_STATUS_OK && error == NULL && says_hello(response);
+}
+
+static void test_vendor_operation(void)
+{
+    kmip_options opts = options();
+    kmip_client *client = NULL;
+    OK(kmip_connect(&opts, &client, &error));
+    kmip_item *payload = kmip_item_structure(KMIP_TAG_REQUEST_PAYLOAD);
+    CHECK(kmip_item_add(payload, kmip_item_text(KMIP_TAG_COMMENT, "hello")));
+
+    kmip_item *answer = NULL;
+    OK(kmip_send_operation(client, VENDOR_OPERATION, payload, NULL, &answer, &error));
+    CHECK(says_hello(answer));
+    kmip_item_free(answer);
+    answer = NULL;
+    OK(kmip_send_operation(client, VENDOR_OPERATION, NULL, NULL, &answer, &error));
+    CHECK(kmip_item_count(answer) == 0);
+    kmip_item_free(answer);
+    answer = NULL;
+
+    /* An operation of KMIP is not asked for here, nor one with another item. */
+    kmip_error *error = NULL;
+    CHECK(kmip_send_operation(client, KMIP_OPERATION_GET, payload, NULL, &answer, &error) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    kmip_error_free(error);
+    error = NULL;
+    kmip_item *loose = kmip_item_text(KMIP_TAG_COMMENT, "hello");
+    CHECK(kmip_send_operation(client, VENDOR_OPERATION, loose, NULL, &answer, &error) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error_free(error);
+    error = NULL;
+    kmip_item_free(loose);
+
+    /* The server refuses an answer larger than the program can receive: of a
+     * call, and of every request of a connection. */
+    kmip_header_fields small = KMIP_HEADER_FIELDS_INIT;
+    small.maximum_response_size = 64;
+    kmip_call call = KMIP_CALL_INIT;
+    call.header_fields = &small;
+    CHECK(kmip_send_operation(client, VENDOR_OPERATION, payload, &call, &answer, &error) ==
+          KMIP_STATUS_SERVER);
+    CHECK(kmip_error_result_reason(error) == KMIP_RESULT_REASON_RESPONSE_TOO_LARGE);
+    kmip_error_free(error);
+    error = NULL;
+    CHECK(answer == NULL);
+    kmip_options careful = options();
+    careful.header_fields = &small;
+    kmip_client *other = NULL;
+    OK(kmip_connect(&careful, &other, &error));
+    CHECK(kmip_send_operation(other, VENDOR_OPERATION, payload, NULL, &answer, &error) ==
+          KMIP_STATUS_SERVER);
+    kmip_error_free(error);
+    error = NULL;
+    kmip_client_free(other);
+
+    /* In a batch, whose order may be the server's. */
+    kmip_batch *batch = kmip_batch_new(client);
+    OK(kmip_batch_set_any_order(batch, true, &error));
+    size_t asked = 0;
+    size_t queried = 0;
+    const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_OPERATIONS};
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    query.query_functions.items = functions;
+    query.query_functions.count = 1;
+    OK(kmip_batch_add_operation(batch, VENDOR_OPERATION, payload, &asked, &error));
+    OK(kmip_batch_add_query(batch, &query, &queried, &error));
+    kmip_batch_results *results = NULL;
+    OK(kmip_batch_send(batch, &results, &error));
+    OK(kmip_batch_get_payload(results, asked, &answer, &error));
+    CHECK(says_hello(answer));
+    kmip_item_free(answer);
+    answer = NULL;
+    /* The payload of an operation of KMIP is given as it came too. */
+    OK(kmip_batch_get_payload(results, queried, &answer, &error));
+    CHECK(kmip_item_tag(answer) == KMIP_TAG_RESPONSE_PAYLOAD);
+    kmip_item_free(answer);
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    kmip_client_free(client);
+
+    bool answered = false;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_new(&opts, 1, &pool, &error));
+    OK(kmip_async_send_operation(pool, VENDOR_OPERATION, payload, NULL, on_vendor, &answered,
+                                 &error));
+    kmip_item_free(payload);
+    kmip_async_pool_free(pool);
+    CHECK(answered);
+}
+
 static void test_listener_close(void)
 {
     kmip_listener_options listen = KMIP_LISTENER_OPTIONS_INIT;
@@ -4557,6 +4706,8 @@ int main(void)
     test_listener_message_timeout();
     test_connection_close();
     test_client_correlation_value();
+    test_header_fields();
+    test_vendor_operation();
     test_sizes();
     test_sizes_of_what_the_library_reads();
     test_async();

@@ -41,7 +41,8 @@ use crate::status::{
 /// Called when a request is answered, on the thread of the pool, with the
 /// `user` given with the request: `status` says how it went; if it went
 /// well `response` points to the response structure of the operation (a
-/// `const kmip_item *`, the payload, for `kmip_async_send_raw`; a
+/// `const kmip_item *`, the payload, for `kmip_async_send_raw` and
+/// `kmip_async_send_operation`; a
 /// `const kmip_detected *` for `kmip_async_detect_profile`), and if not
 /// `error` has the details. Both live only during the call: what is
 /// to be kept is copied (`kmip_item_clone` for a payload,
@@ -1070,6 +1071,38 @@ pub unsafe extern "C" fn kmip_async_send_raw(
     }
 }
 
+/// `kmip_send_operation` without waiting: asks for an operation of a vendor,
+/// 0x80000000 to 0x8FFFFFFF, with the fields of `payload` (a *Request
+/// Payload* item, which is copied, or null), and `completion` receives the
+/// payload of the response as its `response`: a `const kmip_item *` (a
+/// *Response Payload* item) that lives only during the call;
+/// `kmip_item_clone` keeps it. `call` may be null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_send_operation(
+    pool_pointer: *const kmip_async_pool,
+    operation: u32,
+    payload: *const kmip_item,
+    call: *const kmip_call,
+    completion: kmip_completion,
+    user: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let pool = pool(pool_pointer)?;
+        let function =
+            completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
+        // SAFETY: the caller's promises, passed on.
+        let (payload, options) =
+            unsafe { operations::vendor_request(payload, call, pool.context) }?;
+        pool.spawn(
+            Completion::new(function, user),
+            async move |mut client| client.send_operation(operation, payload, &options).await,
+            Completion::complete_raw,
+        );
+        Ok(())
+    })
+}
+
 /// # Safety
 /// As the functions above.
 #[allow(clippy::too_many_arguments)]
@@ -1358,6 +1391,7 @@ pub unsafe extern "C" fn kmip_async_batch_send(
         let settings = batch.settings;
         let timeout = batch.timeout;
         let correlation = batch.client_correlation_value.clone();
+        let (header_fields, any_order) = (batch.header_fields.clone(), batch.any_order);
         let context = pool.context;
         pool.spawn(
             Completion::new(function, user),
@@ -1375,6 +1409,10 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                 }
                 if let Some(value) = correlation {
                     real = real.client_correlation_value(value);
+                }
+                real = real.header_fields(header_fields);
+                if any_order {
+                    real = real.any_order();
                 }
                 let mut outcomes = Vec::with_capacity(waiting.len());
                 for (index, waiting) in waiting.iter().enumerate() {

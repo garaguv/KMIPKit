@@ -392,6 +392,7 @@ Given to `kmip_send_with` and the functions like it; null is the same as
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | 0: what the connection says | The settings of `kmip_options` of the same names, with the same constants, for this request only: they come before the connection's and its profile's. |
 | `exchange_timeout_ms` | 0: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) cannot limit one exchange: the call fails before anything is sent. |
 | `client_correlation_value` | null: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older library ignores it. |
+| `header_fields` | null: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
 ```c
 kmip_call numbers = KMIP_CALL_INIT;
@@ -406,6 +407,30 @@ A batch has its settings as functions:
 `client_correlation_value`) for the message of the batch (its `extensions` and
 `values_as_given` must be empty: they belong to each request)
 ([batches](batches.md)).
+
+## The fields of the request header
+
+The library writes in the *Request Header* what is its own to know: the
+version, the credentials, the number of requests. These fields only the
+program can say, for a connection (`header_fields` of `kmip_options`), for a call (`header_fields` of `kmip_call`)
+or for a batch (the `kmip_call` of `kmip_batch_set_call`); the nearest that says one is heard, field by
+field. From 1.4.0 on. An older kmipkit_c refuses them.
+
+| Field | Not said | What it is |
+|---|---|---|
+| `maximum_response_size` | none is sent | *Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`). It is never taken from `max_message_size`, which is what the library reads. |
+| `attestation_capable` | none is sent | *Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one. |
+| `attestation_types` | none is sent | *Attestation Type*: the kinds of attestation the client supports. |
+| `server_correlation_value` | none is sent | *Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it. |
+| `time_stamp` | only in a *Put* and a *Notify*, which must have one | *Time Stamp*: `KMIP_TIME_STAMP_OMITTED`, `KMIP_TIME_STAMP_NOW`, or `KMIP_TIME_STAMP_AT` with `time_stamp_at`. |
+
+```c
+/* A server that would answer with more than 64 KiB refuses instead. */
+kmip_header_fields fields = KMIP_HEADER_FIELDS_INIT;
+fields.maximum_response_size = 65536;
+kmip_call call = KMIP_CALL_INIT;
+call.header_fields = &fields;
+```
 
 ## Names in JSON and XML: `kmip_naming`
 
