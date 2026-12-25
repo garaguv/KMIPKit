@@ -381,6 +381,26 @@ fn the_life_of_a_key() {
         0 => assert!(pair.json()["public_key"].is_string()),
         code => assert!(code == 1 && pair.err.contains("error"), "{}", pair.err),
     }
+
+    // Nor is a symmetric key made of any other algorithm of key pairs.
+    for algorithm in [
+        "Ed25519",
+        "ML-DSA-65",
+        "Hash-SLH-DSA-SHA2-128s-with-SHA256",
+        "X25519MLKEM768",
+    ] {
+        let pair = lab.run(&["key", "create", "--algorithm", algorithm]);
+        assert_eq!(pair.code, 2, "{algorithm}: {}", pair.err);
+        assert!(pair.err.contains("it is of key pairs"), "{}", pair.err);
+        let stored = lab.run(&[
+            "key",
+            "import",
+            &lab.path("ca.pem"),
+            "--algorithm",
+            algorithm,
+        ]);
+        assert_eq!(stored.code, 2, "{algorithm}: {}", stored.err);
+    }
 }
 
 #[test]
@@ -925,6 +945,13 @@ fn policies() {
     // A name the terminal must not get as it is, in a JSON that still is JSON.
     let odd = "odd\u{7f}\u{9b}2J";
     lab.ok(&["key", "create", "--name", odd, "--json"]);
+    // Nor one that would be a line of its own.
+    lab.ok(&["key", "create", "--name", "two\nlines  allowed", "--json"]);
+    let text = lab.run(&["policy", "inventory", &policy]).out;
+    assert!(
+        text.contains("  two\\nlines  allowed  made under: "),
+        "{text}"
+    );
     let broken = lab.run(&["policy", "inventory", &policy, "--json"]);
     assert_eq!(broken.code, 3, "{}", broken.err);
     let keys = broken.json()["keys"].as_array().unwrap().clone();
